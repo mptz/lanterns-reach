@@ -1048,3 +1048,20 @@ record list; **d** the soak test.
 - **Captures:** greedy (69 runs), unmerged and per-cell (63 each) pass with
   synchronisation validation on, and every capture is identical to
   v0.2.5's for its mesher.
+- **On the HD 620** (`perf-1080p`, `--gpu-report`, 1,377 frames, the
+  `v0.2.5` tag against `bee48e8`, alternating, on the owner's display with
+  no input): no change, as expected on one memory.
+
+  | Pass | v0.2.5 ms | v0.2.6b ms |
+  |---|---|---|
+  | gbuffer | 3.17, 3.16 | 3.17, 3.16 |
+  | lighting | 4.53, 4.47 | 4.47, 4.44 |
+  | absorbance | 0.52, 0.48 | 0.50, 0.48 |
+  | translucent | 0.45, 0.45 | 0.46, 0.45 |
+  | total | 11.30, 11.23 | 11.23, 11.18 |
+
+  **Its memory:** one heap (7,942 MiB of system RAM, device-local) and six
+  types, three of them repeated: device-local; device-local, host-visible
+  and coherent; and that plus host-cached. VMA put staging in type 1
+  (host-visible, coherent, uncached: write-combined, as asked) and meshes
+  in type 0 (device-local only).
