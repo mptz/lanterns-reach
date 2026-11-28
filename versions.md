@@ -314,7 +314,7 @@ The chunk payload, single-threaded:
 - **v0.2.6 The mesh pool:** device-local meshes, VMA virtual ranges, staging
   blocks, deferred release by timeline value, a record list rebuilt each
   frame. *Claim: meshes upload and retire without stalls, and the pool's
-  health metric stays sound.* `sim/concurrency-model` ("Meshes and the GPU").
+  health metric stays sound.* `sim/concurrency-model` ("Meshes and the GPU"). (Detailed below.)
 - **v0.2.7 Operations: logging, counters, profiling and the dev UI's
   layout:** structured logging (levels, per-subsystem channels, rate
   limiting, an in-memory ring and a file); a registry of named counters,
@@ -1519,6 +1519,195 @@ Display-required:
 - [voxel.wiki, vertex pulling](https://voxel.wiki/wiki/vertex-pulling/) and
   [cgerikj, binary-greedy-meshing](https://github.com/cgerikj/binary-greedy-meshing):
   8-byte quads pulled in the vertex shader, one index buffer for every mesh.
+
+## v0.2.6 — The mesh pool
+- Status: SPECIFIED 2026-11-27, not started. Depends on v0.2.5. To be built
+  in steps a–d (below), each committed with its own checks.
+- **Claim:** meshes live in device-local memory as ranges of a few large
+  pool buffers, arrive through bounded staging within a per-frame upload
+  budget, and are released when the GPU's timeline says nothing can read
+  them, so meshes upload and retire without stalls and the pool's health
+  metric stays sound under sustained churn. **Falsifying tests:** a capture
+  fails its pixel check against v0.2.5; synchronisation validation reports
+  an error; a staging block or pool range is reused before its timeline
+  value completes (debug audit); in the soak test a frame waits on the GPU
+  beyond its frames-in-flight wait, a frame's uploads exceed the budget, a
+  mesh that fits the budget waits more than one frame, the mesh path
+  allocates in steady state, or the health metric falls below its recorded
+  floor.
+- **Builds on:** v0.2.5 (packed quads pulled through buffer device
+  addresses, which a pool range serves as well as a buffer);
+  `sim/concurrency-model`, "Meshes and the GPU" (staging blocks and their
+  lifecycle, the descriptor path, range management, the record list,
+  deferred release, the invariants); `render/gpu-driven`;
+  `engine/reference-hardware`; `deps` (VMA's virtual allocator).
+- **What the step is** (owner, 2026-11-27): from a buffer per mesh, written
+  by the CPU and read by the GPU wherever it lives, to a GPU-resident mesh
+  store managed by the engine. Three concerns, kept apart: **addressing**
+  (meshes are ranges in a few large buffers, so a draw, and later one
+  culling pass, reaches any mesh by offset; the same on every GPU);
+  **lifetime** (release by timeline value, uploads within a budget; the
+  same on every GPU); **placement** (device-local memory, reached through a
+  staging copy: on a discrete GPU, VRAM instead of system RAM across PCIe;
+  on an integrated GPU one memory either way, so the copy buys nothing and
+  costs little, since uploads are small next to what a frame reads).
+
+### Scope
+- **a. Timeline semaphore and deferred release.** One timeline semaphore
+  counts submitted frames; a frame's submission signals its value, and the
+  CPU waits on a value (the frame `kFramesInFlight` back) instead of a
+  per-frame fence. Binary semaphores stay for acquire and present.
+  Everything retired (a replaced mesh's buffers, readback buffers, later
+  staging blocks and pool ranges) goes on a **release queue** tagged with
+  the value of the last submission that could read it, and is freed once
+  the semaphore reaches it; the frame-number bookkeeping (`retiredMeshes_`)
+  goes. No visible change.
+- **b. Placement: staging into device-local memory.**
+  - **Staging blocks:** a pool of host-visible, sequential-write blocks of
+    **64 KB** (a placeholder), created only by the frame thread through
+    VMA, in a batch at startup and more between frames when the pool runs
+    low, up to a **memory cap** (a placeholder, 16 MB). Free blocks are a
+    mutex-guarded stack of indices (`std::vector` plus `std::mutex`,
+    capacity reserved for the cap). A mesh is written into a **chain of
+    blocks**, never sharing a block with another mesh. Each block carries
+    its lifecycle state (free, filling, handed off, in flight, returned),
+    asserted on every transition in Debug builds
+    (`invariant/concurrency/staging-block-one-owner`).
+  - **Producer, single-threaded for now:** the mesher still writes its
+    `WorldMesh` vectors (meshing straight into staging is v0.2.20's); the
+    producer copies them into a block chain and hands a **descriptor**
+    (render item, content version, chain, lengths, origin) to the frame
+    thread through the mutex-guarded descriptor vector the design
+    describes, swapped once per frame with `try_lock`. Latest version wins
+    per render item (`invariant/concurrency/mesh-never-older`). A shortage
+    of blocks leaves the mesh stale and retries next frame; nothing waits.
+  - **Copies:** the frame thread records the copies at the start of the
+    frame's command buffer (`vkCmdCopyBuffer` with one region per block),
+    then a barrier from transfer writes to vertex and storage reads, so a
+    mesh is drawn the frame it arrives; the blocks go in flight with the
+    frame's timeline value and return after it.
+  - **Device-local buffers, still one per mesh array** in this step, so the
+    placement change is measured on its own. One path on every GPU
+    (owner, 2026-11-27): a direct write on integrated GPUs is a later
+    optimisation, at one point, if a measurement asks.
+- **c. The pool and the record list.**
+  - **Pool buffers:** device-local buffers of **64 MB** (a placeholder),
+    created through VMA, with storage and device-address usage and the
+    transfer destination; more are added when an allocation doesn't fit
+    (up to a cap), never per mesh. A `VmaVirtualBlock` per buffer keeps
+    its ranges (TLSF), owned by the frame thread alone. A mesh's three
+    arrays (opaque, translucent, cutout) are one range, an 8-byte-aligned
+    run of quads, with the array offsets in its record.
+  - **Upload budget:** at most **4 MB** of copies per frame (a
+    placeholder); a descriptor that doesn't fit waits for the next frame,
+    oldest first. Allocation happens when the copy is recorded.
+  - **The record list,** rebuilt every frame: one fixed-size entry per
+    drawable render item (pool buffer and range, quad counts per array,
+    origin relative to the camera, flags), written into a host-visible
+    buffer, one per frame in flight
+    (`invariant/concurrency/record-buffer-not-shared`). Until v0.2.16's
+    GPU culling it is drawn by a CPU loop, **one draw per item and array**,
+    with the range's device address and the origin in push constants; the
+    G-buffer, cutout, translucency and F3 passes read the same list. Only
+    completed uploads enter it.
+  - **Deferred release:** a replaced or retired item's range is freed by
+    timeline value, as in step a.
+  - **The move primitive** (owner, 2026-11-27: mechanism, no policy): copy
+    a live range to a newly allocated one on the GPU, within the upload
+    budget, point the next frame's record at it, free the old by timeline
+    value. Nothing calls it automatically; a test and the soak's
+    compaction option (below) do.
+  - **The health metric:** per pool buffer and overall, the largest free
+    range over total free space, and occupancy (live over capacity), from
+    `vmaCalculateVirtualBlockStatistics`; shown in F1 (counters are
+    v0.2.7's) and printed by the soak.
+  - **`VK_EXT_memory_budget`,** where present, is reported at startup and
+    in F1, not yet used for sizing.
+- **d. The soak test.** A scenario field, `render.soak`
+  (`{"copies": n, "churn": per_second, "seed": s, "frames": f}`), makes the
+  renderer hold n render items besides the world's: copies of the
+  chunk's mesh, at seeded origins on a grid around it, each altered so
+  sizes spread from a few KB to the full mesh and beyond (a seeded prefix
+  of its quads, or the quads repeated with offsets, for a spread over a
+  decade or two), replaced at the churn rate (a new size for the same
+  item, or a retire and a new item), so ranges free and reallocate in
+  mixed sizes for f frames. The scenario's world is the v0.1 scene. An
+  option, `"compact": true`, moves the worst-placed ranges within the
+  budget each frame when the metric falls below its floor, to show
+  whether moving helps; off by default. At the end it prints frame-time
+  percentiles, waits, budget overruns, upload latency (frames from
+  descriptor to drawn), the metric over time, occupancy, allocations on
+  the mesh path, and staging high-water.
+
+### Stand-ins
+- **One producer, the main thread:** until v0.2.19's workers and v0.2.20's
+  concurrent meshing; the staging pool and descriptor vector are built for
+  them already.
+- **Copy from vectors into staging:** until meshing writes straight into
+  staging (v0.2.20).
+- **A CPU draw loop over the record list:** until v0.2.16's compute
+  culling and indirect-count draws.
+- **The placeholders:** 64 KB blocks, a 16 MB staging cap, 64 MB pool
+  buffers, a 4 MB per-frame budget, the metric's floor; the soak sets the
+  last.
+- **Moving without a policy:** until the soak or real sessions show
+  fragmentation building up.
+- **One graphics queue:** a transfer queue only if uploads are shown to
+  compete with rendering.
+
+### Out of scope
+GPU culling, indirect draws and the connectivity flood fill (v0.2.16);
+concurrent meshing, real workers and meshing into staging (v0.2.19,
+v0.2.20); render residency and priorities (v0.2.15, v0.2.21); a transfer
+queue, staging in the BAR window, paging; a compaction policy; direct
+writes on integrated GPUs; sizing from `VK_EXT_memory_budget`.
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings.
+2. After each step, every capture is pixel-checked against v0.2.5's with
+   every mesher, `--check-absorbance` and `--check-quads` pass, and the
+   order-invariance comparisons pass; synchronisation validation reports
+   no error.
+3. Staging: the block lifecycle's debug assertions hold through every
+   headless run and the soak; a unit test drives a block through every
+   state and checks each illegal transition is fatal; a shortage defers a
+   mesh without waiting (a test with a tiny cap).
+4. Pool: tests of allocation, free and move bookkeeping (a moved range's
+   contents equal the original's after the copy, read back), freeing only
+   after the timeline value, a new pool buffer when one is full, and the
+   health metric on constructed layouts.
+5. Soak, headless on lavapipe (a short run in `headless_check.sh`, a long
+   one by hand): no frame waits on the GPU beyond its frames-in-flight
+   wait; no frame's copies exceed the budget; every mesh that fits the
+   budget is drawn the frame after its descriptor or sooner; no
+   allocation on the mesh path in steady state
+   (`invariant/concurrency/mesh-path-no-allocation`, a counter); staging
+   stays under its cap; the health metric stays above its floor without
+   compaction, or the run says how far it falls and whether `compact`
+   recovers it (recorded either way).
+6. The record list is written only to the buffer of a frame whose timeline
+   value has completed (a debug audit).
+
+Display-required:
+7. The v0.1 world plays unchanged on the HD 620, edits and F3 included
+   (owner).
+8. The soak at scale on the GTX 1050M, v0.2.5 against v0.2.6 (owner,
+   2026-11-27: one A/B run): GPU frame time with many copies, meshes in
+   VRAM against meshes in host-visible memory, and the same on the HD 620.
+
+### Measurements
+- Per step: `perf-1080p` GPU time on the HD 620 against v0.2.5; step b
+  and c's on the 1050M with the soak (criterion 8).
+- The soak: frame-time percentiles (p50, p99, max), upload latency,
+  budget use per frame, staging high-water, pool occupancy, and the health
+  metric over a long run, with and without `compact`.
+- The cost of a mesh's trip: producer copy into staging, recording, GPU
+  copy time (timestamps), for the v0.1 scene's mesh and the largest soak
+  mesh.
+- Memory heaps and types each machine reports, and where VMA placed
+  staging, pool and record buffers.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
