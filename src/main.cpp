@@ -21,6 +21,9 @@
 //   --check-quads        run the shaders' packed-quad unpacking over pinned
 //                        quads and compare with the C++ (quad_check.h);
 //                        exits non-zero on any difference, drawing no frame
+//   --inject-fault NAME  tests only: make the mistake a built-in fatal check
+//                        guards against, so the test sees it fire
+//                        (timeline-wait: wait for a value never signalled)
 //   --blocks DIR         block definitions directory (default: assets/blocks)
 //   --check-blocks       load the definitions, report, and exit (no window;
 //                        non-zero if any definition is rejected)
@@ -103,6 +106,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--gpu-report") c.run.gpuReport = true;
         else if (a == "--check-absorbance") c.run.checkAbsorbance = true;
         else if (a == "--check-quads") c.run.checkQuads = true;
+        else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();
         else if (a == "--check-blocks") c.checkBlocks = true;
         else {

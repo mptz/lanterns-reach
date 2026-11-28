@@ -128,5 +128,6 @@ void runPlacementTests();
 void runInputTests();
 void runTranslucencyTests();
 void runCutoutTests();
+void runReleaseQueueTests();
 void runToolsTests();
 void runScenarioTests();

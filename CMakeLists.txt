@@ -278,6 +278,7 @@ add_executable(sandbox_tests
   tests/tests_input.cpp
   tests/tests_translucency.cpp
   tests/tests_cutout.cpp
+  tests/tests_release_queue.cpp
   tests/tests_tools.cpp
   tests/tests_scenario.cpp
   tests/measurements.cpp)

@@ -84,6 +84,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     VkPhysicalDeviceVulkan12Features f12{};
     f12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     f12.bufferDeviceAddress = VK_TRUE;
+    f12.timelineSemaphore = VK_TRUE;  // frame completion and deferred release (v0.2.6)
 
     vkb::PhysicalDeviceSelector selector(vkbInstance, *surface);
     vkb::PhysicalDevice vkbPhys = unwrap(

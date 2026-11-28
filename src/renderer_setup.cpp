@@ -414,6 +414,10 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     quadLinesPipelineLayout_ = makePipelineLayout<QuadLinesPush>(dev, {*linesLayout_}, S::eVertex);
     createPresentPipeline();
 
+    // The timeline: value 0 is "nothing submitted yet".
+    const vk::SemaphoreTypeCreateInfo timelineType{.semaphoreType = vk::SemaphoreType::eTimeline, .initialValue = 0};
+    timeline_ = vk::raii::Semaphore(dev, vk::SemaphoreCreateInfo{.pNext = &timelineType});
+
     // Per-frame sync + command buffers.
     for (Frame& f : frames_) {
         f.pool = vk::raii::CommandPool(dev, vk::CommandPoolCreateInfo{
@@ -421,7 +425,6 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         f.cmd = std::move(vk::raii::CommandBuffers(dev, vk::CommandBufferAllocateInfo{
             .commandPool = *f.pool, .level = vk::CommandBufferLevel::ePrimary, .commandBufferCount = 1})[0]);
         f.imageAvailable = vk::raii::Semaphore(dev, vk::SemaphoreCreateInfo{});
-        f.inFlight = vk::raii::Fence(dev, vk::FenceCreateInfo{.flags = vk::FenceCreateFlagBits::eSignaled});
         if (ctx_.timestampBits > 0)
             f.timestamps = vk::raii::QueryPool(dev, vk::QueryPoolCreateInfo{
                 .queryType = vk::QueryType::eTimestamp, .queryCount = 2 * kMaxTimedPasses});
@@ -453,7 +456,10 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     devUi_ = std::make_unique<DevUi>(ctx_, static_cast<std::uint32_t>(kFramesInFlight));
 }
 
-Renderer::~Renderer() { ctx_.device.waitIdle(); }
+Renderer::~Renderer() {
+    ctx_.device.waitIdle();
+    released_.clear();
+}
 
 ImTextureID Renderer::blockIcon(std::uint32_t layer) {
     return devUi_->layerTexture(textures_.image.image(), textures_.image.format(), std::min(layer, textures_.layerCount - 1));

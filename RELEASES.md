@@ -961,3 +961,43 @@ within 0.1 ms.
 | 8 | Every `--time-meshers` mesh at most a tenth of its v0.2.4 bytes | ✅ (1/33) |
 | 9 | The v0.1 world plays; merged glass in F3, closed inner corners; the grate's holes | ✅ owner |
 | 10 | No visible off-tint specks at translucent T-junctions | ✅ owner |
+
+## v0.2.6 (in progress)
+Built in steps (versions.md): **a** timeline semaphore and deferred
+release; **b** staging into device-local memory; **c** the pool and the
+record list; **d** the soak test.
+
+### v0.2.6a: the timeline semaphore and deferred release (built 2026-11-27)
+#### Choices
+- **One timeline semaphore** (`Renderer::timeline_`, Vulkan 1.2's
+  `timelineSemaphore`, now required) numbers submissions: frame N signals
+  N, beside the swapchain's binary semaphores, which stay for acquire and
+  present. The per-frame fences are gone; a frame slot waits for the value
+  its last submission signalled, which also covers its readbacks.
+- **`ReleaseQueue<T>`** (`release_queue.h`, CPU only): retired items carry
+  the value of the last submission that could read them (a replaced mesh:
+  the last submitted value), and are freed when the counter, read once a
+  frame, reaches it. The frame-number bookkeeping (`retiredMeshes_`) is gone.
+- **Built-in checks in every build:** a submission's value is the previous
+  plus one; values are retired in order; the completed value never goes
+  backwards or past the last submission; a timeline wait has a 2 s timeout
+  (a placeholder) and is fatal past it, reporting the awaited, completed and
+  submitted values. **`VMA_ASSERT` is the engine's fatal check**
+  (`thirdparty_impl.cpp`), so VMA's own checks, leak checks at shutdown
+  included, run in Release too; `VMA_HEAVY_ASSERT` stays off. None fired.
+- **`--inject-fault NAME`** (tests only): makes the mistake a check guards
+  against; `timeline-wait` waits for a value never signalled.
+  `headless_check.sh` expects the fatal report.
+- **The one-shot uploads** (`VkContext::submitOnce`, textures at startup)
+  and `--check-quads` keep their own fence: they wait once, outside frames.
+
+#### Results
+- `ctest` passes, Debug (27) and Release (26), zero warnings. Tests: the
+  release queue frees nothing before its value and everything at it, in
+  order; each of its checks fires.
+- **Captures:** greedy (69 runs), unmerged and per-cell (63 each) all pass,
+  synchronisation validation included, and every capture is identical to
+  v0.2.5's for the same mesher (`cap-025`, and `cap-025-unmerged` and
+  `cap-025-percell`, made from the `v0.2.5` tag in a worktree). The timeline
+  fault check fires in 2.5 s.
+- `perf-1080p` on the HD 620: pending, with step b's (owner's display).

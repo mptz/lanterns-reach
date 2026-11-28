@@ -27,7 +27,9 @@ void Renderer::setWorldMesh(const WorldMesh& mesh) {
     // The current buffers may still be read by frames in flight: retire
     // them, tagged with the current frame number, and free them once every
     // frame that could use them has completed (see drawFrame).
-    if (mesh_.quads || mesh_.tQuads || mesh_.cQuads) retiredMeshes_.emplace_back(frameNumber_, std::move(mesh_));
+    // Every submission so far may read the current mesh: it is freed once the
+    // last of them completes.
+    if (mesh_.quads || mesh_.tQuads || mesh_.cQuads) released_.retire(submitted_, std::move(mesh_));
     mesh_ = GpuMesh{.origin = mesh.origin};
     using U = vk::BufferUsageFlagBits;
     const auto pulled = U::eStorageBuffer | U::eShaderDeviceAddress;
@@ -67,6 +69,24 @@ void Renderer::setWorldMesh(const WorldMesh& mesh) {
     mesh_.payloads = payloads_;
 }
 
+void Renderer::waitTimeline(std::uint64_t value) {
+    if (value == 0) return;  // nothing submitted from this slot yet
+    const VkSemaphore sem = *timeline_;
+    const VkSemaphoreWaitInfo info{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1,
+                                   .pSemaphores = &sem, .pValues = &value};
+    const VkResult r = vkWaitSemaphores(*ctx_.device, &info, kWaitTimeoutNs);
+    if (r == VK_SUCCESS) return;
+    // A missing signal or a hung GPU: a report, not a frozen window (built-in checks).
+    std::uint64_t completed = 0;
+    vkGetSemaphoreCounterValue(*ctx_.device, sem, &completed);
+    char what[200];
+    std::snprintf(what, sizeof what, "timeline wait %s: awaited %llu, completed %llu, last submitted %llu",
+                  r == VK_TIMEOUT ? "timed out" : vk::to_string(static_cast<vk::Result>(r)).c_str(),
+                  static_cast<unsigned long long>(value), static_cast<unsigned long long>(completed),
+                  static_cast<unsigned long long>(submitted_));
+    fatal(what);
+}
+
 void Renderer::readTimestamps(Frame& f) {
     if (f.timedPasses.empty()) return;
     const auto n = static_cast<std::uint32_t>(f.timedPasses.size());
@@ -90,8 +110,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     devUi_->endFrame();  // even if this frame is skipped below
 
     Frame& f = frames_[frameIndex_];
-    if (ctx_.device.waitForFences(*f.inFlight, VK_TRUE, UINT64_MAX) != vk::Result::eSuccess)
-        throw std::runtime_error("waitForFences failed");
+    waitTimeline(f.value);  // this slot's previous frame has completed
     readTimestamps(f);
     // Readbacks recorded into this frame are complete now.
     if (f.captureBuffer) {
@@ -111,11 +130,8 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         probe_ = texel;
         f.probeBuffer.reset();
     }
-    // Frames are submitted in order and this frame's fence has signalled, so
-    // every frame numbered ≤ frameNumber_ − kFramesInFlight has completed: a
-    // mesh retired at frame N is unused once frameNumber_ ≥ N + kFramesInFlight.
-    std::erase_if(retiredMeshes_, [&](const auto& r) { return frameNumber_ >= r.first + kFramesInFlight; });
-    ++frameNumber_;
+    // Free what no submission can still read: one read of the counter a frame.
+    released_.collect(timeline_.getCounterValue(), submitted_);
 
     auto recreate = [&] {
         ctx_.device.waitIdle();
@@ -134,7 +150,6 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR)
         throw std::runtime_error("vkAcquireNextImageKHR: " + vk::to_string(static_cast<vk::Result>(acq)));
 
-    ctx_.device.resetFences(*f.inFlight);
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
@@ -143,13 +158,21 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
 
     const vk::SemaphoreSubmitInfo wait{
         .semaphore = *f.imageAvailable, .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput};
-    const vk::SemaphoreSubmitInfo signal{
-        .semaphore = *renderFinished_[imageIndex], .stageMask = vk::PipelineStageFlagBits2::eAllCommands};
+    // Signals the swapchain image's binary semaphore for present, and the
+    // timeline's next value: each submission's value is the previous plus one.
+    const std::uint64_t value = submitted_ + 1;
+    FATAL_UNLESS(value > f.value, "timeline: a frame slot's value didn't increase");
+    const vk::SemaphoreSubmitInfo signals[] = {
+        {.semaphore = *renderFinished_[imageIndex], .stageMask = vk::PipelineStageFlagBits2::eAllCommands},
+        {.semaphore = *timeline_, .value = value, .stageMask = vk::PipelineStageFlagBits2::eAllCommands},
+    };
     const vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
     ctx_.queue.submit2(vk::SubmitInfo2{
         .waitSemaphoreInfoCount = 1, .pWaitSemaphoreInfos = &wait,
         .commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo,
-        .signalSemaphoreInfoCount = 1, .pSignalSemaphoreInfos = &signal}, *f.inFlight);
+        .signalSemaphoreInfoCount = 2, .pSignalSemaphoreInfos = signals});
+    submitted_ = value;
+    f.value = value;
 
     const VkSemaphore renderDone = *renderFinished_[imageIndex];
     const VkSwapchainKHR swap = *ctx_.swapchain.handle;

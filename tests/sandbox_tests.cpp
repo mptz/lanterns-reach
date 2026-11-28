@@ -51,6 +51,7 @@ int main(int argc, char** argv) {
         runInputTests();
         runTranslucencyTests();
         runCutoutTests();
+        runReleaseQueueTests();
         runToolsTests();
         runScenarioTests();
     }

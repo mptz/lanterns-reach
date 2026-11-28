@@ -297,6 +297,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
             if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
             renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
+            if (frame == 0 && !opt.fault.empty()) {  // tests only: the check must end the run
+                if (opt.fault != "timeline-wait") throw std::runtime_error("--inject-fault: unknown fault " + opt.fault);
+                renderer.waitForUnsignalledValue();
+            }
         }
         if (opt.gpuReport) gpuStats.report();
         state.renderer = nullptr;

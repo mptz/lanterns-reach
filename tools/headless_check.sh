@@ -106,6 +106,13 @@ else echo "FAIL absorbance (see $OUT/absorbance.log)"; fail=1; fi
 if "$BIN" --check-quads >"$OUT/quads.log" 2>&1; then echo "PASS quad unpacking ($(grep -o '[0-9]* quads' "$OUT/quads.log"))"
 else echo "FAIL quad unpacking (see $OUT/quads.log)"; fail=1; fi
 
+# A built-in check fires: a wait for a value never signalled times out fatally.
+# (in its own shell, so the abort it expects is reported into the log, not here)
+if sh -c '"$0" --scenario "$1" --inject-fault timeline-wait' "$BIN" "$SCN/one-frame.json" >"$OUT/fault_timeline.log" 2>&1; then
+    echo "FAIL fault timeline-wait (exited 0)"; fail=1
+elif grep -q 'timeline wait timed out' "$OUT/fault_timeline.log"; then echo "PASS fault timeline-wait"
+else echo "FAIL fault timeline-wait (no report; see $OUT/fault_timeline.log)"; fail=1; fi
+
 if grep -q 'validation: on' "$OUT/lit.log"; then
     if VK_LOADER_LAYERS_DISABLE='~all~' "$BIN" --scenario "$SCN/one-frame.json" >"$OUT/novalidation.log" 2>&1; then
         echo "FAIL novalidation (exited 0 without the layer)"; fail=1

@@ -25,6 +25,7 @@
 #include "dev_ui.h"
 #include "gbuffer.h"
 #include "gpu_buffer.h"
+#include "release_queue.h"
 #include "scene.h"
 #include "texture.h"
 #include "vk_context.h"
@@ -112,6 +113,9 @@ public:
     void drawFrame(const Camera& camera, const FrameOptions& options, const std::vector<PointLight>& lights,
                    const std::vector<DebugLine>& lines, const std::vector<GhostCell>& ghosts);
     void notifyResized() { resized_ = true; }
+    // Tests only (--inject-fault timeline-wait): waits for a value no
+    // submission signals, which the wait's timeout turns into a fatal report.
+    void waitForUnsignalledValue() { waitTimeline(submitted_ + 1); }
     // Replaces the world mesh (after an edit, or a translucent face reorder).
     // Cheap to call; the GPU upload is a host-visible copy.
     void setWorldMesh(const WorldMesh& mesh);
@@ -161,7 +165,7 @@ private:
         vk::raii::CommandPool pool = nullptr;
         vk::raii::CommandBuffer cmd = nullptr;
         vk::raii::Semaphore imageAvailable = nullptr;
-        vk::raii::Fence inFlight = nullptr;
+        std::uint64_t value = 0;  // the timeline value its last submission signals (0: never submitted)
         vk::raii::QueryPool timestamps = nullptr;  // 2 per pass; null without GPU timing
         std::vector<std::string> timedPasses;      // names of the passes last recorded here
         std::unique_ptr<HostBuffer> lines;         // debug-line vertices, rewritten each frame
@@ -189,14 +193,20 @@ private:
     HostBuffer materials_;  // SSBO: per material id (then one ghost material per type): PBR, emission, translucency
     TextureArray textures_;
     GpuMesh mesh_;
+    // The timeline semaphore numbering submissions (v0.2.6): frame N's
+    // submission signals N. A frame slot is reused once its last value has
+    // completed, and retired resources are freed by value.
+    vk::raii::Semaphore timeline_ = nullptr;
+    std::uint64_t submitted_ = 0;  // the last value a submission signals
+    ReleaseQueue<GpuMesh> released_;
+    static constexpr std::uint64_t kWaitTimeoutNs = 2'000'000'000;  // a wait past it is fatal (a placeholder)
+    void waitTimeline(std::uint64_t value);
     // The static quad index buffer (0 1 2 0 2 3 per quad, offset 4 per quad),
     // grown to the largest mesh, and the appearance table, grown with the
     // state table (append-only, so old meshes read the new one correctly).
     std::shared_ptr<HostBuffer> quadIndices_, payloads_;
     std::uint32_t quadIndexCapacity_ = 0;  // quads
     std::size_t payloadCount_ = 0;
-    std::vector<std::pair<std::uint64_t, GpuMesh>> retiredMeshes_;  // (frame it was replaced in, mesh)
-    std::uint64_t frameNumber_ = 0;
     std::unique_ptr<GBuffer> gbuffer_;
 
     vk::raii::Sampler targetSampler_ = nullptr;  // nearest/clamp for G-buffer reads
