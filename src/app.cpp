@@ -114,6 +114,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         MeshStats meshStats;
         std::optional<WorldMesh> pendingMesh;  // built, not yet staged
         std::uint64_t meshVersion = 0, pendingVersion = 0;
+        double poolShownAt = -1.0;
         std::vector<PointLight> lights;
         FiredLog firedLog;
 
@@ -266,6 +267,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             // The producer's side: staging never waits; a short pool leaves the
             // mesh here for next frame (v0.2.6).
             if (pendingMesh && renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
+            if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 
             const std::optional<RayHit> target = world.raycast(camera.position, camera.forward(), kReach);
             std::vector<DebugLine> lines;
@@ -292,6 +294,17 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             renderer.devUi().beginFrame();
             hud(game, target, plans, [&](std::uint32_t layer) { return renderer.blockIcon(layer); });
             crosshair();
+            if (stats && glfwGetTime() - poolShownAt >= 1.0) {  // the pool's health walks its statistics: once a second
+                const MeshPool::Health h = renderer.poolHealth();
+                meshStats.poolContiguity = h.contiguity();
+                meshStats.poolOccupancy = h.occupancy();
+                meshStats.poolBuffers = h.buffers;
+                meshStats.poolRanges = h.ranges;
+                const auto [usage, budget] = renderer.deviceMemoryBudget();
+                meshStats.budgetUsage = usage;
+                meshStats.budget = budget;
+                poolShownAt = glfwGetTime();
+            }
             if (stats) statsOverlay(clock, gpuStats, ctx, camera, frameOpts, meshStats);
             if (orientation && target) orientationOverlay(*target, registry, renderer, camera, lines);
             if (frameOpts.lighting) lightingPanel(frameOpts.light, lights.size());

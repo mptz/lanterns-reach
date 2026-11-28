@@ -130,5 +130,6 @@ void runTranslucencyTests();
 void runCutoutTests();
 void runReleaseQueueTests();
 void runStagingTests();
+void runMeshPoolTests();
 void runToolsTests();
 void runScenarioTests();

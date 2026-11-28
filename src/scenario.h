@@ -70,6 +70,7 @@ struct Scenario {
     FaceOrder faceOrder;
     int oitView = 0;
     Mesher mesher = Mesher::Greedy;
+    int moveEvery = 0;  // render.moveEvery: move the world's mesh to a new pool range every n frames (0: never; tests)
     // tools
     int patch = 1;
     bool consume = false;

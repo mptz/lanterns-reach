@@ -25,83 +25,124 @@ glm::mat4 Renderer::viewProjection(const Camera& camera) const {
     return Camera::projection(Camera::kFovY, aspect, Camera::kNear, Camera::kFar) * camera.view();
 }
 
-bool Renderer::submitMesh(const WorldMesh& mesh, std::uint64_t version) {
-    return stageMesh(*staging_, descriptors_, 0, version, mesh);  // one render item until the soak (step d)
+bool Renderer::submitMesh(const WorldMesh& mesh, std::uint64_t version, std::uint32_t item) {
+    return stageMesh(*staging_, descriptors_, item, version, mesh);
 }
 
 void Renderer::installMeshes() {
     // Staging first: blocks whose copies have completed, and superseded
     // chains, go back to the pool (one try_lock batch each; kept for next
     // frame if the lock is held); then the pool grows toward what producers
-    // asked for, or past its low-water mark, between frames.
-    blockRelease_.collect(timeline_.getCounterValue(), submitted_, [this](std::vector<std::uint32_t> chain) {
+    // asked for, or past its low-water mark, between frames. Ranges and
+    // buffers no submission can read any more are freed.
+    const std::uint64_t completed = timeline_.getCounterValue();
+    blockRelease_.collect(completed, submitted_, [this](std::vector<std::uint32_t> chain) {
         returning_.insert(returning_.end(), chain.begin(), chain.end());
     });
+    rangeRelease_.collect(completed, submitted_, [this](PoolRange r) { pool_->free(r); });
+    bufferRelease_.collect(completed, submitted_);
     if (!returning_.empty()) staging_->giveBack(returning_, BlockState::Flight);
     if (!superseded_.empty()) staging_->giveBack(superseded_, BlockState::Handed);
     const std::size_t shortfall = staging_->takeShortfall();
     if (shortfall > 0 || staging_->count(BlockState::Free) < kStagingLowWater)
         staging_->grow(std::max(shortfall, kStagingStartBlocks));
-    if (const double now = glfwGetTime(); lastSpotCheck_ < 0.0 || now - lastSpotCheck_ >= 1.0) {
-        staging_->spotCheck();  // at most once a second (built-in checks)
-        lastSpotCheck_ = now;
+
+    // New descriptors join the waiting ones: per item the newest wins, and
+    // the rest are superseded (their blocks go back).
+    if (descriptors_.takeAll(taken_)) {
+        for (MeshDescriptor& d : taken_) {
+            auto same = std::find_if(waiting_.begin(), waiting_.end(), [&](const MeshDescriptor& w) { return w.item == d.item; });
+            if (same == waiting_.end()) {
+                waiting_.push_back(std::move(d));
+            } else if (d.version > same->version) {
+                superseded_.insert(superseded_.end(), same->chain.begin(), same->chain.end());
+                *same = std::move(d);
+            } else {
+                superseded_.insert(superseded_.end(), d.chain.begin(), d.chain.end());
+            }
+        }
+        taken_.clear();
     }
 
-    // The newest descriptor wins; older ones, and any not newer than what is
-    // installed, are superseded and their blocks returned.
-    if (!descriptors_.takeAll(taken_)) return;  // the lock is held: next frame
-    MeshDescriptor* newest = nullptr;
-    for (MeshDescriptor& d : taken_) {
-        if (!newest || d.version > newest->version) {
-            if (newest) superseded_.insert(superseded_.end(), newest->chain.begin(), newest->chain.end());
-            newest = &d;
-        } else {
+    // Install, oldest first, within the upload budget: a descriptor that
+    // doesn't fit waits for the next frame (one larger than the whole budget
+    // goes alone, first in its frame), and so does one the pool has no room
+    // for.
+    frameCopyBytes_ = 0;
+    frameCopies_ = 0;
+    std::size_t kept = 0;
+    bool stop = false;
+    for (std::size_t i = 0; i < waiting_.size(); ++i) {
+        MeshDescriptor& d = waiting_[i];
+        if (d.item >= items_.size()) items_.resize(d.item + 1);
+        RenderItem& item = items_[d.item];
+        if (d.version <= item.version) {  // outdated
             superseded_.insert(superseded_.end(), d.chain.begin(), d.chain.end());
+            continue;
+        }
+        const std::uint64_t bytes = d.quads() * sizeof(std::uint64_t);
+        if (!stop && frameCopies_ > 0 && frameCopyBytes_ + bytes > kUploadBudget) stop = true;
+        std::optional<PoolRange> range;
+        if (!stop && bytes > 0) {
+            range = pool_->allocate(bytes);
+            if (!range) stop = true;  // the pool is full: wait
+        }
+        if (stop) {
+            waiting_[kept++] = std::move(d);
+            continue;
+        }
+        FATAL_UNLESS(d.version > item.version, "mesh install: a descriptor not newer than the installed mesh (invariant/concurrency/mesh-never-older)");
+        // Every submission so far may read the item's old range: it is freed
+        // once the last of them completes.
+        if (item.range.valid()) rangeRelease_.retire(submitted_, item.range);
+        item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin, .version = d.version,
+                          .uploadValue = submitted_ + 1};
+        for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
+        staging_->inFlight(d.chain);
+        if (range) {
+            const RangeInfo& info = pool_->info(*range);
+            FATAL_UNLESS(info.size == bytes, "mesh install: a range's size isn't its quads' (built-in checks)");
+            copies_.push_back({std::move(d), info.buffer, info.offset});
+            frameCopyBytes_ += bytes;
+            ++frameCopies_;
+        } else {  // an empty mesh: nothing to copy, nothing drawn
+            blockRelease_.retire(submitted_, std::move(d.chain));
         }
     }
-    if (!newest) return;
-    if (newest->version <= installedVersion_) {
-        superseded_.insert(superseded_.end(), newest->chain.begin(), newest->chain.end());
-        return;
-    }
-    MeshDescriptor& d = *newest;
-    FATAL_UNLESS(d.version > installedVersion_, "mesh install: a descriptor not newer than the installed mesh (invariant/concurrency/mesh-never-older)");
-    installedVersion_ = d.version;
+    waiting_.resize(kept);
 
-    // The new mesh's device-local buffers, one per array in this step; every
-    // submission so far may read the current mesh, which is freed once the
-    // last of them completes.
-    if (mesh_.quads || mesh_.tQuads || mesh_.cQuads) released_.retire(submitted_, std::move(mesh_));
-    mesh_ = GpuMesh{.origin = d.origin};
+    // Requested moves, within what is left of the budget: to a new range, by
+    // a GPU copy, the old range freed by this frame's value.
+    for (const std::uint32_t id : moveRequests_) {
+        if (id >= items_.size() || !items_[id].range.valid()) continue;
+        RenderItem& item = items_[id];
+        if (item.uploadValue == submitted_ + 1) continue;  // installed this frame: its copy is still to come
+        const RangeInfo from = pool_->info(item.range);
+        if (frameCopies_ > 0 && frameCopyBytes_ + from.size > kUploadBudget) break;
+        const std::optional<PoolRange> to = pool_->allocate(from.size);
+        if (!to) break;
+        const RangeInfo& info = pool_->info(*to);
+        moves_.push_back({from.buffer, info.buffer, from.offset, info.offset, from.size, item.range});
+        item.range = *to;
+        item.uploadValue = submitted_ + 1;
+        frameCopyBytes_ += from.size;
+        ++frameCopies_;
+    }
+    moveRequests_.clear();
+    FATAL_UNLESS(frameCopyBytes_ <= kUploadBudget || frameCopies_ == 1, "uploads over the frame's budget (built-in checks)");
+
+    // The static index buffer covers the largest array drawn so far; a
+    // bigger one replaces it (the old one is freed by timeline value).
     using U = vk::BufferUsageFlagBits;
-    const auto pulled = U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst;
-    std::unique_ptr<DeviceBuffer>* targets[3] = {&mesh_.quads, &mesh_.tQuads, &mesh_.cQuads};
-    std::uint32_t* counts[3] = {&mesh_.quadCount, &mesh_.tQuadCount, &mesh_.cQuadCount};
-    for (int a = 0; a < 3; ++a) {
-        *counts[a] = d.counts[static_cast<std::size_t>(a)];
-        if (*counts[a] > 0) *targets[a] = std::make_unique<DeviceBuffer>(ctx_, sizeof(std::uint64_t) * *counts[a], pulled);
-    }
-    for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
-    if (!placementReported_) {
-        for (const auto* t : targets)
-            if (*t) {
-                std::fprintf(stderr, "[sandbox] meshes in memory type %u\n", (*t)->memoryType());
-                placementReported_ = true;
-                break;
-            }
-    }
-    staging_->inFlight(d.chain);
-    copies_.push_back(std::move(d));
-
-    // The static index buffer covers the largest mesh drawn so far; a
-    // bigger one replaces it (the old one stays with the meshes using it).
-    const std::uint32_t need = std::max({mesh_.quadCount, mesh_.tQuadCount, mesh_.cQuadCount});
+    std::uint32_t need = 0;
+    for (const RenderItem& it : items_) need = std::max({need, it.counts[0], it.counts[1], it.counts[2]});
     if (need > quadIndexCapacity_) {
         quadIndexCapacity_ = std::max(need, 2 * quadIndexCapacity_);
         std::vector<std::uint32_t> indices;
         indices.reserve(std::size_t{6} * quadIndexCapacity_);
         for (std::uint32_t q = 0; q < quadIndexCapacity_; ++q)
             for (std::uint32_t i : {0u, 1u, 2u, 0u, 2u, 3u}) indices.push_back(4 * q + i);
+        if (quadIndices_) bufferRelease_.retire(submitted_, std::move(quadIndices_));
         quadIndices_ = std::make_shared<HostBuffer>(ctx_, sizeof(std::uint32_t) * indices.size(), U::eIndexBuffer);
         quadIndices_->write(indices.data(), sizeof(std::uint32_t) * indices.size());
     }
@@ -112,43 +153,61 @@ void Renderer::installMeshes() {
         std::vector<glm::uvec4> table;
         table.reserve(payloads.size());
         for (const FacePayload& p : payloads) table.emplace_back(p.layer, p.material, p.texInfo, 0u);
+        if (payloads_) bufferRelease_.retire(submitted_, std::move(payloads_));
         payloads_ = std::make_shared<HostBuffer>(ctx_, sizeof(glm::uvec4) * std::max<std::size_t>(table.size(), 1),
                                                  U::eStorageBuffer | U::eShaderDeviceAddress);
         payloads_->write(table.data(), sizeof(glm::uvec4) * table.size());
     }
-    mesh_.quadIndices = quadIndices_;
-    mesh_.payloads = payloads_;
 }
 
 void Renderer::recordCopies(vk::CommandBuffer cmd) {
-    if (copies_.empty()) return;
-    // Each descriptor's chain holds its three arrays one after another; each
-    // block's share of an array is one copy region.
-    for (const MeshDescriptor& d : copies_) {
-        const DeviceBuffer* targets[3] = {mesh_.quads.get(), mesh_.tQuads.get(), mesh_.cQuads.get()};
-        std::uint64_t at = 0;  // quads into the chain
-        for (std::size_t a = 0; a < 3; ++a) {
-            const std::uint64_t n = d.counts[a];
-            FATAL_UNLESS(n == 0 || (targets[a] && targets[a]->size() == n * sizeof(std::uint64_t)),
-                         "mesh copy: an array's quad count doesn't match its buffer (built-in checks)");
-            for (std::uint64_t done = 0; done < n;) {
-                const std::uint64_t block = at / StagingPool::kQuadsPerBlock, offset = at % StagingPool::kQuadsPerBlock;
-                const std::uint64_t k = std::min(n - done, StagingPool::kQuadsPerBlock - offset);
-                FATAL_UNLESS(block < d.chain.size(), "mesh copy: past the end of its staging chain (built-in checks)");
-                const vk::BufferCopy region{.srcOffset = offset * sizeof(std::uint64_t), .dstOffset = done * sizeof(std::uint64_t),
-                                            .size = k * sizeof(std::uint64_t)};
-                cmd.copyBuffer(stagingBuffers_[d.chain[static_cast<std::size_t>(block)]]->get(), targets[a]->get(), region);
-                done += k;
-                at += k;
-            }
+    if (copies_.empty() && moves_.empty()) return;
+    // A staged mesh's chain holds its three arrays one after another, as its
+    // range does: one region per block.
+    for (const StagingCopy& c : copies_) {
+        const std::uint64_t bytes = c.d.quads() * sizeof(std::uint64_t);
+        for (std::size_t i = 0; i < c.d.chain.size(); ++i) {
+            const std::uint64_t at = i * StagingPool::kBlockBytes;
+            const std::uint64_t n = std::min<std::uint64_t>(StagingPool::kBlockBytes, bytes - at);
+            FATAL_UNLESS(c.offset + at + n <= kPoolBufferBytes, "mesh copy: past its pool buffer (built-in checks)");
+            cmd.copyBuffer(stagingBuffers_[c.d.chain[i]]->get(), poolBuffers_[c.buffer]->get(),
+                           vk::BufferCopy{.srcOffset = 0, .dstOffset = c.offset + at, .size = n});
         }
     }
+    for (const MoveCopy& m : moves_)
+        cmd.copyBuffer(poolBuffers_[m.srcBuffer]->get(), poolBuffers_[m.dstBuffer]->get(),
+                       vk::BufferCopy{.srcOffset = m.srcOffset, .dstOffset = m.dstOffset, .size = m.size});
     // The copies before any shader reads the quads, this frame.
     const vk::MemoryBarrier2 barrier{.srcStageMask = vk::PipelineStageFlagBits2::eCopy,
                                      .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
                                      .dstStageMask = vk::PipelineStageFlagBits2::eVertexShader,
                                      .dstAccessMask = vk::AccessFlagBits2::eShaderStorageRead};
     cmd.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &barrier});
+}
+
+void Renderer::buildRecords(Frame& frame, bool spotCheck) {
+    records_.clear();
+    std::vector<GpuRecord> gpu;
+    gpu.reserve(items_.size());
+    for (const RenderItem& it : items_) {
+        if (!it.range.valid()) continue;
+        if (spotCheck)  // at most once a second (built-in checks)
+            FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
+                         "record list: a record naming a dead range, or one not yet uploaded (spot check)");
+        const RangeInfo& info = pool_->info(it.range);
+        const std::uint64_t base = poolBuffers_[info.buffer]->address() + info.offset;
+        DrawRecord r{.counts = it.counts, .origin = it.origin};
+        r.address = {base, base + std::uint64_t{it.counts[0]} * 8, base + (std::uint64_t{it.counts[0]} + it.counts[1]) * 8};
+        records_.push_back(r);
+        const CellPos cell = cellContaining(it.origin);
+        gpu.push_back({.address = base, .counts = {it.counts[0], it.counts[1], it.counts[2]},
+                       .originCell = {static_cast<std::int32_t>(cell.x), static_cast<std::int32_t>(cell.y), static_cast<std::int32_t>(cell.z)}});
+    }
+    FATAL_UNLESS(gpu.size() <= kMaxRecords, "record list: more drawable items than its buffer holds");
+    // This frame's buffer: no submission still reading it (its slot's last
+    // value has completed; invariant/concurrency/record-buffer-not-shared).
+    FATAL_UNLESS(frame.value == 0 || timeline_.getCounterValue() >= frame.value, "record list: written while the GPU may read it");
+    if (!gpu.empty()) frame.records->write(gpu.data(), sizeof(GpuRecord) * gpu.size());
 }
 
 void Renderer::waitTimeline(std::uint64_t value) {
@@ -212,8 +271,8 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         probe_ = texel;
         f.probeBuffer.reset();
     }
-    // Free what no submission can still read: one read of the counter a frame.
-    released_.collect(timeline_.getCounterValue(), submitted_);
+    // What no submission can still read is freed in installMeshes, after a
+    // successful acquire (one read of the counter a frame).
 
     auto recreate = [&] {
         ctx_.device.waitIdle();
@@ -233,6 +292,14 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         throw std::runtime_error("vkAcquireNextImageKHR: " + vk::to_string(static_cast<vk::Result>(acq)));
 
     installMeshes();  // after a successful acquire, so what it installs is recorded this frame
+    const double now = glfwGetTime();
+    const bool spot = lastSpotCheck_ < 0.0 || now - lastSpotCheck_ >= 1.0;  // at most once a second
+    if (spot) {
+        staging_->spotCheck();
+        pool_->spotCheck();
+        lastSpotCheck_ = now;
+    }
+    buildRecords(f, spot);
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
@@ -257,9 +324,12 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         .signalSemaphoreInfoCount = 2, .pSignalSemaphoreInfos = signals});
     submitted_ = value;
     f.value = value;
-    // This frame's copies read their staging chains: the blocks return once it completes.
-    for (MeshDescriptor& d : copies_) blockRelease_.retire(value, std::move(d.chain));
+    // This frame's copies read their staging chains, and its moves their old
+    // ranges: both are freed once it completes.
+    for (StagingCopy& c : copies_) blockRelease_.retire(value, std::move(c.d.chain));
     copies_.clear();
+    for (const MoveCopy& m : moves_) rangeRelease_.retire(value, m.old);
+    moves_.clear();
 
     const VkSemaphore renderDone = *renderFinished_[imageIndex];
     const VkSwapchainKHR swap = *ctx_.swapchain.handle;
@@ -286,20 +356,29 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // The camera is the render origin: the mesh origin (and every light and
     // debug line) is rebased against it in f64, then the f32 matrices built.
     const glm::mat4 viewProj = viewProjection(camera);
-    const glm::vec3 meshRel = rebase(mesh_.origin, camera.position).v;
-    // Mesh origins lie on the lattice; the fragment shader hashes variant
-    // cells and edges from this cell plus the mesh-relative position (32-bit
-    // wrap, as on the CPU, block_mesh.cpp resolvePositional).
-    const CellPos originCell = cellContaining(mesh_.origin);
-    const GBufferPush meshPush{viewProj * glm::translate(glm::mat4(1.0f), meshRel),
-                               glm::ivec4(static_cast<int>(originCell.x), static_cast<int>(originCell.y),
-                                          static_cast<int>(originCell.z), (options.view == DebugView::Variant ? 1 : 0) | (options.variants ? 0 : 2))};
-    const bool hasMesh = mesh_.quadCount > 0 || mesh_.cQuadCount > 0;
-    const bool drawEdges = options.wireframe && (hasMesh || mesh_.tQuadCount > 0);
-    const std::uint64_t payloadsAddress = mesh_.payloads ? mesh_.payloads->address() : 0;
-    GBufferPush meshPushPulled = meshPush;
-    meshPushPulled.quads = mesh_.quads ? mesh_.quads->address() : 0;
-    meshPushPulled.payloads = payloadsAddress;
+    // Per record: its origin rebased against the camera, and its origin's
+    // cell (mesh origins lie on the lattice; the fragment shader hashes
+    // variant cells and edges from this cell plus the mesh-relative position,
+    // with 32-bit wrap, as on the CPU, block_mesh.cpp resolvePositional).
+    const int viewFlags = (options.view == DebugView::Variant ? 1 : 0) | (options.variants ? 0 : 2);
+    const std::uint64_t payloadsAddress = payloads_ ? payloads_->address() : 0;
+    auto meshRelOf = [&](const DrawRecord& r) { return rebase(r.origin, camera.position).v; };
+    auto originCellOf = [](const DrawRecord& r, int w) {
+        const CellPos c = cellContaining(r.origin);
+        return glm::ivec4(static_cast<int>(c.x), static_cast<int>(c.y), static_cast<int>(c.z), w);
+    };
+    auto gbufferPush = [&](const DrawRecord& r, std::size_t array) {
+        return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)), originCellOf(r, viewFlags), r.address[array],
+                           payloadsAddress};
+    };
+    bool anyOpaque = false, anyTranslucent = false, anyCutout = false;
+    for (const DrawRecord& r : records_) {
+        anyOpaque = anyOpaque || r.counts[0] > 0;
+        anyTranslucent = anyTranslucent || r.counts[1] > 0;
+        anyCutout = anyCutout || r.counts[2] > 0;
+    }
+    const bool hasMesh = anyOpaque || anyCutout;
+    const bool drawEdges = options.wireframe && !records_.empty();
 
     std::vector<LineVertex> lines;
     for (const DebugLine& l : debugLines) {
@@ -360,9 +439,9 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                   static_cast<float>(kMaxPointLights),
                                   options.oit.view};
     const OitSettings& oit = options.oit;
-    const TranslucentPush translucentPush{viewProj,  // the vertex shader adds meshRel itself
-                                          glm::vec4(meshRel, ls.ambient), meshPush.originCell,
-                                          mesh_.tQuads ? mesh_.tQuads->address() : 0, payloadsAddress};
+    auto translucentPush = [&](const DrawRecord& r) {  // the vertex shader adds meshRel itself
+        return TranslucentPush{viewProj, glm::vec4(meshRelOf(r), ls.ambient), originCellOf(r, 0), r.address[1], payloadsAddress};
+    };
     const TranslucentFrame translucentFrame{glm::vec4(-kLightDir, oit.momentBias),
                                             glm::vec4(glm::vec3(kPi * ls.sun), oit.overestimation),
                                             glm::vec4(Camera::kNear, Camera::kFar, static_cast<float>(gpuLights.size()),
@@ -396,12 +475,11 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         frame.ghostIndices->write(ghostIdx.data(), sizeof(std::uint32_t) * ghostIdx.size());
     }
     const auto ghostIndexCount = static_cast<std::uint32_t>(ghostIdx.size());
-    TranslucentPush ghostPush = translucentPush;
-    ghostPush.meshRel = glm::vec4(rebase(ghostOrigin, camera.position).v, ls.ambient);
-    ghostPush.quads = 0;
-    const bool hasTranslucent = mesh_.tQuadCount > 0 || ghostIndexCount > 0;
+    const TranslucentPush ghostPush{viewProj, glm::vec4(rebase(ghostOrigin, camera.position).v, ls.ambient), glm::ivec4(0), 0,
+                                    payloadsAddress};
+    const bool hasTranslucent = anyTranslucent || ghostIndexCount > 0;
     const LinesPush linesPush{viewProj, glm::vec4(0.0f, 0.0f, 0.0f, kLineBias)};  // already camera-relative
-    QuadLinesPush edgesPush{viewProj, glm::vec4(meshRel, kLineBias), glm::vec4(kWireColor, 1.0f)};  // mesh-relative
+
 
     // Swapchain contents are discarded every frame; the acquire semaphore
     // wait is at COLOR_ATTACHMENT_OUTPUT, so the first barrier chains off it.
@@ -438,18 +516,25 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
             if (!hasMesh) return;
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
-            c.bindIndexBuffer(mesh_.quadIndices->get(), 0, vk::IndexType::eUint32);
+            c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
             const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
-            if (mesh_.quadCount > 0) {  // one draw for the whole world's opaque faces
-                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &meshPushPulled);
-                c.drawIndexed(6 * mesh_.quadCount, 1, 0, 0, 0);
+            // The record list, one draw per item and array (v0.2.16 makes it
+            // one culled indirect draw): opaque faces, then cutout faces,
+            // alpha-tested.
+            for (const DrawRecord& r : records_) {
+                if (r.counts[0] == 0) continue;
+                const GBufferPush push = gbufferPush(r, 0);
+                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                c.drawIndexed(6 * r.counts[0], 1, 0, 0, 0);
             }
-            if (mesh_.cQuadCount > 0) {  // and one for its cutout faces, alpha-tested
-                GBufferPush cutoutPush = meshPushPulled;
-                cutoutPush.quads = mesh_.cQuads->address();
+            if (anyCutout) {
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
-                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &cutoutPush);
-                c.drawIndexed(6 * mesh_.cQuadCount, 1, 0, 0, 0);
+                for (const DrawRecord& r : records_) {
+                    if (r.counts[2] == 0) continue;
+                    const GBufferPush push = gbufferPush(r, 2);
+                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                    c.drawIndexed(6 * r.counts[2], 1, 0, 0, 0);
+                }
             }
         },
     });
@@ -471,11 +556,15 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // mesh, then the preview ghosts (order doesn't matter: both passes sum).
     auto drawTranslucent = [&](vk::CommandBuffer c, vk::PipelineLayout layout, vk::Pipeline world, vk::Pipeline ghost) {
         const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
-        if (mesh_.tQuadCount > 0) {
+        if (anyTranslucent) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, world);
-            c.bindIndexBuffer(mesh_.quadIndices->get(), 0, vk::IndexType::eUint32);
-            c.pushConstants(layout, stages, 0, sizeof(TranslucentPush), &translucentPush);
-            c.drawIndexed(6 * mesh_.tQuadCount, 1, 0, 0, 0);
+            c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
+            for (const DrawRecord& r : records_) {
+                if (r.counts[1] == 0) continue;
+                const TranslucentPush push = translucentPush(r);
+                c.pushConstants(layout, stages, 0, sizeof(TranslucentPush), &push);
+                c.drawIndexed(6 * r.counts[1], 1, 0, 0, 0);
+            }
         }
         if (ghostIndexCount > 0) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, ghost);
@@ -550,11 +639,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                     // Every quad's outline, opaque, translucent then cutout, from the quads themselves.
                     c.bindPipeline(vk::PipelineBindPoint::eGraphics, *quadLinesPipeline_);
                     c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *quadLinesPipelineLayout_, 0, *linesSet_, {});
-                    for (const auto& [buffer, count] : {std::pair{mesh_.quads.get(), mesh_.quadCount},
-                                                        std::pair{mesh_.tQuads.get(), mesh_.tQuadCount},
-                                                        std::pair{mesh_.cQuads.get(), mesh_.cQuadCount}}) {
+                    for (const DrawRecord& r : records_)
+                    for (std::size_t a = 0; a < 3; ++a) {
+                        const std::uint32_t count = r.counts[a];
                         if (count == 0) continue;
-                        edgesPush.quads = buffer->address();
+                        const QuadLinesPush edgesPush{viewProj, glm::vec4(meshRelOf(r), kLineBias), glm::vec4(kWireColor, 1.0f),
+                                                      r.address[a]};  // mesh-relative
                         c.pushConstants(*quadLinesPipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0,
                                         sizeof(QuadLinesPush), &edgesPush);
                         c.draw(8 * count, 1, 0, 0);

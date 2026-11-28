@@ -1065,3 +1065,67 @@ record list; **d** the soak test.
   and coherent; and that plus host-cached. VMA put staging in type 1
   (host-visible, coherent, uncached: write-combined, as asked) and meshes
   in type 0 (device-local only).
+
+### v0.2.6c: the pool and the record list (built 2026-11-27)
+#### Choices
+- **`MeshPool`** (`mesh_pool.h`, its own library so the tests link it):
+  pool buffers of 64 MB (a placeholder), created on demand up to 8, each
+  with a VMA virtual block (TLSF); ranges aligned to 16 bytes. A range is a
+  handle (slot, generation): freeing bumps the slot's generation, so a
+  double free or any use of a freed range is fatal in every build, and
+  every allocation is checked to lie inside its buffer. VMA's virtual
+  blocks need no device, so the bookkeeping is unit-tested; the tests link
+  the VMA implementation and the Vulkan loader, but create no instance.
+- **A render item's mesh is one range,** its opaque, translucent and cutout
+  quads one after another, as its staging chain already was: an upload is
+  one copy region per block, a move one region. Per-array device buffers
+  (step b) are gone.
+- **The render table** (`items_`, by render item: range, counts, origin,
+  version, the value whose submission recorded its upload) and **the
+  record list**, rebuilt every frame: drawable items with their arrays'
+  addresses, drawn by a CPU loop, one draw per item and array, in every
+  pass that drew the one mesh before. Its GPU form (40-byte entries, one
+  host-visible buffer per frame in flight) is written every frame for
+  v0.2.16's culling to read, after a check that the frame's slot has
+  completed (`invariant/concurrency/record-buffer-not-shared`).
+- **Waiting and the budget:** staged descriptors join a waiting list (per
+  item the newest wins); a frame installs them oldest first within a
+  4 MB copy budget (a placeholder), and one larger than the whole budget
+  goes alone, first in its frame (so the largest chunk meshes, about 6 MB,
+  upload at all). A descriptor the pool has no room for also waits. The
+  budget is a built-in check.
+- **The move primitive:** `requestMove(item)` copies a live range to a new
+  one on the GPU within the budget, points the next record at it and frees
+  the old by the frame's value. Nothing calls it but tests: a scenario
+  field, `render.moveEvery`, moves the world's mesh every n frames, and
+  `move_walls` moves it every frame and must equal `walls` exactly.
+- **Replaced index and appearance buffers** are freed by timeline value
+  (a third release queue), no longer by holding them in each mesh.
+- **The health metric and the memory budget in F1:** ranges, buffers,
+  occupancy and contiguity (largest free range over free space), refreshed
+  once a second; `VK_EXT_memory_budget` is enabled where present and the
+  device-local heaps' usage and budget are shown and printed at startup.
+- **Spot checks, at most once a second:** staging's counts, the pool's live
+  bytes against VMA's, and every record's range alive and uploaded.
+- `compare_captures.sh` masks a taller F1 panel (480×360), which has two
+  more lines now.
+
+#### Results
+- `ctest` passes, Debug (27) and Release (26), zero warnings. Tests
+  (`tests_mesh_pool.cpp`): allocation and free, buffers created on
+  demand, a second buffer when one is full, waiting at the cap, a freed
+  slot reused with a new generation, the health metric on a full pool, on
+  every other range freed (contiguity 0.25) and on an empty one; a double
+  free, a stale handle, a range larger than a buffer, an invalid handle and
+  a corrupted live count are fatal.
+- **Captures:** greedy (71 runs), unmerged and per-cell (65 each) pass with
+  synchronisation validation on; every capture is identical to v0.2.5's
+  for its mesher once the F1 panel is masked, and `move_walls` (a move
+  every frame) is identical to `walls` with every mesher.
+- On lavapipe the pool buffers share the one memory type; the budget is
+  15,884 MiB.
+
+### Pending for v0.2.6
+- **The budget check's own test** (criterion 7): it needs several
+  descriptors in one frame, which only the soak (step d) makes.
+- **GPU time per step on the HD 620,** and the 1050M A/B, with step d.

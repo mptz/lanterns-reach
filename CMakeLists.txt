@@ -141,6 +141,12 @@ add_custom_target(shaders DEPENDS ${SHADER_OUTPUTS})
 # ---------------------------------------------------------------------------
 add_library(thirdparty_impl STATIC src/thirdparty_impl.cpp)
 target_link_libraries(thirdparty_impl PUBLIC Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator)
+# The device mesh pool's range bookkeeping (VMA virtual blocks: CPU only, no
+# device), shared by the engine and its tests.
+add_library(mesh_pool STATIC src/mesh_pool.cpp)
+target_include_directories(mesh_pool PUBLIC src)
+target_compile_options(mesh_pool PRIVATE ${SANDBOX_WARNINGS})
+target_link_libraries(mesh_pool PUBLIC thirdparty_impl)
 add_library(stb_impl STATIC src/stb_impl.cpp)
 target_include_directories(stb_impl SYSTEM PUBLIC ${stb_SOURCE_DIR})
 
@@ -249,7 +255,7 @@ target_compile_definitions(sandbox PRIVATE
 target_compile_options(sandbox PRIVATE ${SANDBOX_WARNINGS})
 target_link_libraries(sandbox PRIVATE
   Vulkan::Vulkan glfw glm::glm GPUOpen::VulkanMemoryAllocator vk-bootstrap::vk-bootstrap
-  thirdparty_impl imgui sandbox_core)
+  thirdparty_impl mesh_pool imgui sandbox_core)
 
 # ---------------------------------------------------------------------------
 # Tests (deps/testing): one executable with an in-house CHECK macro, plus
@@ -281,13 +287,14 @@ add_executable(sandbox_tests
   tests/tests_cutout.cpp
   tests/tests_release_queue.cpp
   tests/tests_staging.cpp
+  tests/tests_mesh_pool.cpp
   tests/tests_tools.cpp
   tests/tests_scenario.cpp
   tests/measurements.cpp)
 target_include_directories(sandbox_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
 target_compile_options(sandbox_tests PRIVATE ${SANDBOX_WARNINGS})
 find_package(Threads REQUIRED)
-target_link_libraries(sandbox_tests PRIVATE sandbox_core Threads::Threads)
+target_link_libraries(sandbox_tests PRIVATE sandbox_core mesh_pool Threads::Threads)
 target_compile_definitions(sandbox_tests PRIVATE SANDBOX_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
                                                SANDBOX_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
                                                SANDBOX_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")

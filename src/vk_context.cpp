@@ -101,6 +101,9 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
         vkbPhys = unwrap(selector.set_required_features(want).select(), "physical device (anisotropy)");
         maxSamplerAnisotropy = vkbPhys.properties.limits.maxSamplerAnisotropy;
     }
+    // VK_EXT_memory_budget where present: reported (startup, F1), not yet
+    // used for sizing (v0.2.6).
+    memoryBudget = vkbPhys.enable_extension_if_present(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);
     gpuName = vkbPhys.properties.deviceName;
     std::fprintf(stderr, "[sandbox] GPU: %s\n", gpuName.c_str());
 
@@ -121,7 +124,8 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     aci.instance = *instance;
     aci.physicalDevice = *physicalDevice;
     aci.device = *device;
-    aci.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
+    aci.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT |
+                (memoryBudget ? VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT : 0);
     VmaAllocator a = VK_NULL_HANDLE;
     if (vmaCreateAllocator(&aci, &a) != VK_SUCCESS) throw std::runtime_error("vmaCreateAllocator failed");
     allocator = VmaAllocatorOwner(a);

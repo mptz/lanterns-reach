@@ -53,6 +53,7 @@ int main(int argc, char** argv) {
         runCutoutTests();
         runReleaseQueueTests();
         runStagingTests();
+        runMeshPoolTests();
         runToolsTests();
         runScenarioTests();
     }

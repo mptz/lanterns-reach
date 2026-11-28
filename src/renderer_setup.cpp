@@ -423,6 +423,14 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         return static_cast<std::byte*>(stagingBuffers_.back()->mapped());
     });
     staging_->grow(kStagingStartBlocks);
+    // Pool buffers: device-local, created on demand by the pool (this thread).
+    pool_ = std::make_unique<MeshPool>(kPoolBufferBytes, kMaxPoolBuffers, [this](std::uint32_t index, std::uint64_t bytes) {
+        FATAL_UNLESS(index == poolBuffers_.size(), "mesh pool: buffers are created in order");
+        using U = vk::BufferUsageFlagBits;
+        poolBuffers_.push_back(std::make_unique<DeviceBuffer>(
+            ctx_, bytes, U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst | U::eTransferSrc));
+        if (index == 0) std::fprintf(stderr, "[sandbox] mesh pool buffers in memory type %u\n", poolBuffers_.back()->memoryType());
+    });
     reportMemory();
 
     // The timeline: value 0 is "nothing submitted yet".
@@ -450,6 +458,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         const vk::DescriptorSetLayout layout = *lightsLayout_;
         f.lightSet = std::move(vk::raii::DescriptorSets(dev, vk::DescriptorSetAllocateInfo{
             .descriptorPool = *descriptorPool_, .descriptorSetCount = 1, .pSetLayouts = &layout})[0]);
+        f.records = std::make_unique<HostBuffer>(ctx_, sizeof(GpuRecord) * kMaxRecords, vk::BufferUsageFlagBits::eStorageBuffer,
+                                                 HostAccess::SequentialWrite);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
         const vk::DescriptorBufferInfo lightInfo{.buffer = f.lights->get(), .offset = 0, .range = VK_WHOLE_SIZE};
@@ -476,12 +486,34 @@ void Renderer::reportMemory() const {
         std::fprintf(stderr, "[sandbox] memory type %u: heap %u, %s\n", t, mp.memoryTypes[t].heapIndex,
                      vk::to_string(mp.memoryTypes[t].propertyFlags).c_str());
     std::fprintf(stderr, "[sandbox] staging blocks in memory type %u\n", stagingBuffers_.front()->memoryType());
+    const auto [usage, budget] = deviceMemoryBudget();
+    if (budget > 0)
+        std::fprintf(stderr, "[sandbox] device-local memory budget: %.0f MiB (%.0f MiB in use)\n", static_cast<double>(budget) / 1048576.0,
+                     static_cast<double>(usage) / 1048576.0);
+    else
+        std::fprintf(stderr, "[sandbox] device-local memory budget: not reported (no VK_EXT_memory_budget)\n");
+}
+
+std::pair<std::uint64_t, std::uint64_t> Renderer::deviceMemoryBudget() const {
+    if (!ctx_.memoryBudget) return {0, 0};
+    VmaBudget budgets[VK_MAX_MEMORY_HEAPS];
+    vmaGetHeapBudgets(ctx_.allocator.get(), budgets);
+    const vk::PhysicalDeviceMemoryProperties mp = ctx_.physicalDevice.getMemoryProperties();
+    std::uint64_t usage = 0, budget = 0;
+    for (std::uint32_t h = 0; h < mp.memoryHeapCount; ++h)
+        if (mp.memoryHeaps[h].flags & vk::MemoryHeapFlagBits::eDeviceLocal) {
+            usage += budgets[h].usage;
+            budget += budgets[h].budget;
+        }
+    return {usage, budget};
 }
 
 Renderer::~Renderer() {
     ctx_.device.waitIdle();
-    released_.clear();
     blockRelease_.clear();
+    rangeRelease_.clear();
+    bufferRelease_.clear();
+    pool_.reset();  // its ranges freed before its buffers
 }
 
 ImTextureID Renderer::blockIcon(std::uint32_t layer) {

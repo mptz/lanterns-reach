@@ -1,0 +1,4 @@
+{
+  "include": "walls.json",
+  "render": {"moveEvery": 1}
+}

@@ -26,6 +26,7 @@
 #include "gbuffer.h"
 #include "gpu_buffer.h"
 #include "release_queue.h"
+#include "mesh_pool.h"
 #include "staging.h"
 #include "scene.h"
 #include "texture.h"
@@ -122,7 +123,22 @@ public:
     // from then on. Never waits and never calls Vulkan; false if staging is
     // short, in which case the caller keeps the mesh and tries again next
     // frame (the pool grows toward what was asked).
-    bool submitMesh(const WorldMesh& mesh, std::uint64_t version);
+    bool submitMesh(const WorldMesh& mesh, std::uint64_t version, std::uint32_t item = 0);
+    // Moves a render item's mesh to a newly allocated range on the GPU next
+    // frame, within the upload budget (the mechanism; nothing calls it
+    // automatically: tests and the soak do).
+    void requestMove(std::uint32_t item) { moveRequests_.push_back(item); }
+    // The pool's health (walks the allocator's statistics: call rarely).
+    MeshPool::Health poolHealth() const { return pool_->health(); }
+    // Device-local heaps' usage and budget (VK_EXT_memory_budget), bytes;
+    // {0, 0} without the extension.
+    std::pair<std::uint64_t, std::uint64_t> deviceMemoryBudget() const;
+    // Last frame's uploads: bytes and copies recorded, descriptors waiting.
+    struct UploadStats {
+        std::uint64_t bytes = 0;
+        std::uint32_t copies = 0, waiting = 0;
+    };
+    UploadStats uploadStats() const { return {frameCopyBytes_, frameCopies_, static_cast<std::uint32_t>(waiting_.size())}; }
 
     // Readbacks (headless checks). A request applies to the next frame that
     // is recorded; its result can be taken once that frame has completed
@@ -156,14 +172,32 @@ private:
     static constexpr std::size_t kMaxLineVertices = 16384;
     static constexpr std::size_t kMaxGhostCells = 1024;
 
-    struct GpuMesh {
+    // A render item in the render table (v0.2.6 step c): its mesh is one
+    // pool range holding the opaque, translucent and cutout quads one after
+    // another.
+    struct RenderItem {
+        PoolRange range;
+        std::array<std::uint32_t, 3> counts{};
         WorldPos origin;
-        std::unique_ptr<DeviceBuffer> quads, tQuads, cQuads;  // opaque, translucent, cutout; device-local
-        std::uint32_t quadCount = 0, tQuadCount = 0, cQuadCount = 0;
-        // What the mesh's draws read besides its quads, kept alive with it
-        // (both are replaced, never rewritten, when they grow).
-        std::shared_ptr<HostBuffer> quadIndices, payloads;
+        std::uint64_t version = 0;      // content version installed
+        std::uint64_t uploadValue = 0;  // the timeline value whose submission recorded its upload (or move)
     };
+    // One drawable item this frame: its arrays' device addresses and counts.
+    struct DrawRecord {
+        std::array<std::uint64_t, 3> address{};
+        std::array<std::uint32_t, 3> counts{};
+        WorldPos origin;
+    };
+    // The record list's GPU form, one fixed-size entry per drawable item
+    // (read by v0.2.16's culling; written every frame now).
+    struct GpuRecord {
+        std::uint64_t address = 0;           // the item's range
+        std::uint32_t counts[3] = {0, 0, 0};
+        std::int32_t originCell[3] = {0, 0, 0};
+        std::uint32_t flags = 0, pad = 0;
+    };
+    static_assert(sizeof(GpuRecord) == 40);
+    static constexpr std::size_t kMaxRecords = 4096;  // per frame (a placeholder)
 
     struct Frame {
         vk::raii::CommandPool pool = nullptr;
@@ -179,6 +213,7 @@ private:
         // A readback recorded into this frame: copied out after its fence.
         std::unique_ptr<HostBuffer> captureBuffer, probeBuffer;
         std::unique_ptr<HostBuffer> ghostVertices, ghostIndices;  // rebuilt each frame from the preview
+        std::unique_ptr<HostBuffer> records;  // the record list, rewritten each frame (invariant/concurrency/record-buffer-not-shared)
         vk::Extent2D captureExtent{};
         vk::Format captureFormat = vk::Format::eUndefined;
     };
@@ -196,13 +231,32 @@ private:
     const BlockRegistry& registry_;
     HostBuffer materials_;  // SSBO: per material id (then one ghost material per type): PBR, emission, translucency
     TextureArray textures_;
-    GpuMesh mesh_;
+    // The device mesh pool (v0.2.6 step c): pool buffers, their ranges, the
+    // render table and this frame's record list.
+    static constexpr std::uint64_t kPoolBufferBytes = 64ull << 20;  // a placeholder
+    static constexpr std::uint32_t kMaxPoolBuffers = 8;             // 512 MB (a placeholder)
+    static constexpr std::uint64_t kUploadBudget = 4ull << 20;      // copy bytes per frame (a placeholder)
+    std::vector<std::unique_ptr<DeviceBuffer>> poolBuffers_;
+    std::unique_ptr<MeshPool> pool_;
+    std::vector<RenderItem> items_;          // the render table, by render item
+    std::vector<DrawRecord> records_;        // this frame's drawable items
+    std::vector<std::uint32_t> moveRequests_;
+    struct MoveCopy {
+        std::uint32_t srcBuffer, dstBuffer;
+        std::uint64_t srcOffset, dstOffset, size;
+        PoolRange old;
+    };
+    std::vector<MoveCopy> moves_;            // this frame's moves
+    std::uint64_t frameCopyBytes_ = 0;       // this frame's recorded copies
+    std::uint32_t frameCopies_ = 0;
+    std::vector<MeshDescriptor> waiting_;    // staged, not yet installed (over this frame's budget, or the pool full)
+    ReleaseQueue<PoolRange> rangeRelease_;
+    ReleaseQueue<std::shared_ptr<HostBuffer>> bufferRelease_;  // replaced index and appearance buffers
     // The timeline semaphore numbering submissions (v0.2.6): frame N's
     // submission signals N. A frame slot is reused once its last value has
     // completed, and retired resources are freed by value.
     vk::raii::Semaphore timeline_ = nullptr;
     std::uint64_t submitted_ = 0;  // the last value a submission signals
-    ReleaseQueue<GpuMesh> released_;
     // Staging (v0.2.6 step b): the block pool and its mapped buffers, the
     // descriptor vector, and the frame thread's side of the path.
     static constexpr std::size_t kStagingCapBlocks = 256;     // 16 MB (a placeholder)
@@ -212,14 +266,18 @@ private:
     std::unique_ptr<StagingPool> staging_;
     DescriptorQueue descriptors_;
     std::vector<MeshDescriptor> taken_;      // this frame's swapped-out descriptors
-    std::vector<MeshDescriptor> copies_;     // installed this frame: their copies are recorded into it
+    struct StagingCopy {
+        MeshDescriptor d;
+        std::uint32_t buffer;  // the pool buffer
+        std::uint64_t offset;  // and the range's offset in it
+    };
+    std::vector<StagingCopy> copies_;  // installed this frame: their copies are recorded into it
     ReleaseQueue<std::vector<std::uint32_t>> blockRelease_;  // in-flight chains, by their copy's value
     std::vector<std::uint32_t> returning_, superseded_;      // blocks to give back (flight, handed)
-    std::uint64_t installedVersion_ = 0;
     double lastSpotCheck_ = -1.0;
-    bool placementReported_ = false;  // the memory types staging and meshes landed in, printed once
     void reportMemory() const;         // the device's heaps and memory types, at startup  // seconds (steady clock); the spot checks run at most once a second
-    void installMeshes();          // between acquire and recording: takes descriptors, makes device buffers
+    void installMeshes();          // between acquire and recording: takes descriptors, allocates ranges, moves
+    void buildRecords(Frame& frame, bool spotCheck);  // the record list, from the render table
     void recordCopies(vk::CommandBuffer cmd);
     static constexpr std::uint64_t kWaitTimeoutNs = 2'000'000'000;  // a wait past it is fatal (a placeholder)
     void waitTimeline(std::uint64_t value);

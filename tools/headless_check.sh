@@ -65,13 +65,18 @@ visible() {  # label, a, b: no visible difference (tolerant, clustered)
 
 for f in "$SCN"/headless/*.json; do
     name=$(basename "$f" .json)
-    case "$name" in order_*|ghost_order_*|variant_run|quad_*) continue ;; esac
+    case "$name" in order_*|ghost_order_*|variant_run|quad_*|move_*) continue ;; esac
     shot "$name"
 done
 
 # Variant choice is deterministic: two runs, identical. Selection is per
 # fragment: one merged quad over 4×4 stone cells looks exactly like the 16
 # faces it replaces.
+# The world's mesh moved to a new pool range every frame (v0.2.6): the image
+# must not change at all.
+shot move_walls
+compare "moved every frame vs walls" "$OUT/walls.png" "$OUT/move_walls.png" 0
+
 shot variant_run variant_run_a
 shot variant_run variant_run_b
 compare "variant runs a vs b" "$OUT/variant_run_a.png" "$OUT/variant_run_b.png" 0

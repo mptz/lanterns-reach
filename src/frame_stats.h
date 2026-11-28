@@ -84,4 +84,10 @@ struct MeshStats {
     double rebuildMs = 0.0;  // buildMesh + upload, last rebuild
     std::size_t faces = 0;
     std::uint64_t rebuilds = 0;
+    // The device mesh pool (v0.2.6), refreshed at most once a second: its
+    // health metric (largest free range over free space), occupancy and
+    // buffers; and the memory budget of the device-local heaps, if reported.
+    double poolContiguity = 1.0, poolOccupancy = 0.0;
+    std::uint32_t poolBuffers = 0, poolRanges = 0;
+    std::uint64_t budgetUsage = 0, budget = 0;  // bytes; 0 if VK_EXT_memory_budget is absent
 };

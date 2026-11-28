@@ -84,6 +84,7 @@ public:
 
     bool validation = false;          // layer enabled on this instance
     std::string gpuName;
+    bool memoryBudget = false;  // VK_EXT_memory_budget enabled
     float timestampPeriod = 0.0f;     // ns per timestamp tick
     float maxSamplerAnisotropy = 0.0f;  // 0 = samplerAnisotropy not enabled
     std::uint32_t timestampBits = 0;  // valid bits on the graphics queue; 0 = no GPU timing
