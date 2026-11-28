@@ -1001,3 +1001,50 @@ record list; **d** the soak test.
   `cap-025-percell`, made from the `v0.2.5` tag in a worktree). The timeline
   fault check fires in 2.5 s.
 - `perf-1080p` on the HD 620: pending, with step b's (owner's display).
+
+### v0.2.6b: staging into device-local memory (built 2026-11-27)
+#### Choices
+- **`StagingPool`** (`staging.h`, CPU only; memory from a callback, so tests
+  use plain memory): blocks of 64 KB, 16 at startup, more between frames
+  when producers fell short or fewer than 8 are free, up to a cap of 256
+  (16 MB); a mutex-guarded free stack; one state byte per block (free,
+  filling, handed, in flight) checked on every transition in every build,
+  with running counts per state that a spot check recounts at most once a
+  second. The renderer's blocks are host-visible, sequential-write, mapped
+  VMA buffers (`HostAccess::SequentialWrite`), flushed by the frame thread
+  before their copy.
+- **`stageMesh`** (the producer, today the main thread): takes all the
+  blocks a mesh needs or none (a shortage records how many were missing,
+  for the frame thread to grow toward; a mesh over the whole cap is fatal),
+  writes the opaque, translucent and cutout quads one after another, and
+  pushes a `MeshDescriptor` (render item, version, chain, counts, origin)
+  to the `DescriptorQueue`. `Renderer::submitMesh` replaces `setWorldMesh`;
+  the app keeps a mesh it couldn't stage and offers it again next frame,
+  with a version per build.
+- **The frame thread** (`installMeshes`, after a successful acquire): gives
+  back completed and superseded blocks, grows the pool, spot-checks it,
+  swaps out the descriptors with `try_lock`, keeps the newest, retires the
+  installed mesh by timeline value, makes the new mesh's device-local
+  buffers (`DeviceBuffer`, one per array in this step), and records the
+  copies first in the frame's command buffer, one region per block share
+  of an array, then a barrier from copies to vertex-shader storage reads.
+  The chains go on a second release queue with the frame's value.
+- **Built-in checks** added: block transitions; a mesh over the cap; a
+  descriptor not newer than the installed mesh
+  (`invariant/concurrency/mesh-never-older`); an array's quad count against
+  its buffer's size; a copy past its chain; the spot check's recount.
+- **The appearance table and the quad index buffer** stay host-visible:
+  they change rarely and aren't meshes; step c leaves them as they are.
+- **A memory report at startup:** every heap and memory type, and the types
+  staging and meshes landed in. On lavapipe there is one type
+  (device-local, host-visible, coherent, cached), so both share it.
+
+#### Results
+- `ctest` passes, Debug (27) and Release (26), zero warnings. Tests
+  (`tests_staging.cpp`): a block through every state with its counts;
+  seven illegal transitions, a mesh over the cap and a corrupted count are
+  fatal; a shortage takes nothing and reports its shortfall; a mesh staged
+  across two blocks has every quad where its copy regions read it.
+- **Captures:** greedy (69 runs), unmerged and per-cell (63 each) pass with
+  synchronisation validation on, and every capture is identical to
+  v0.2.5's for its mesher.

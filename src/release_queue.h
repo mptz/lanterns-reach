@@ -35,6 +35,18 @@ public:
         completed_ = completed;
         while (!items_.empty() && items_.front().first <= completed) items_.pop_front();
     }
+    // The same, handing each released item to `release` first (staging
+    // blocks go back to their pool rather than being destroyed).
+    template <class F>
+    void collect(std::uint64_t completed, std::uint64_t submitted, F&& release) {
+        FATAL_UNLESS(completed >= completed_, "timeline: the completed value went backwards");
+        FATAL_UNLESS(completed <= submitted, "timeline: completed past the last submission");
+        completed_ = completed;
+        while (!items_.empty() && items_.front().first <= completed) {
+            release(std::move(items_.front().second));
+            items_.pop_front();
+        }
+    }
     std::size_t size() const { return items_.size(); }
     // Frees everything (the device is idle).
     void clear() { items_.clear(); }

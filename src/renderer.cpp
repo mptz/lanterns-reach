@@ -11,6 +11,8 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
 
+#include <GLFW/glfw3.h>
+
 #include "block_mesh.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
@@ -23,25 +25,73 @@ glm::mat4 Renderer::viewProjection(const Camera& camera) const {
     return Camera::projection(Camera::kFovY, aspect, Camera::kNear, Camera::kFar) * camera.view();
 }
 
-void Renderer::setWorldMesh(const WorldMesh& mesh) {
-    // The current buffers may still be read by frames in flight: retire
-    // them, tagged with the current frame number, and free them once every
-    // frame that could use them has completed (see drawFrame).
-    // Every submission so far may read the current mesh: it is freed once the
+bool Renderer::submitMesh(const WorldMesh& mesh, std::uint64_t version) {
+    return stageMesh(*staging_, descriptors_, 0, version, mesh);  // one render item until the soak (step d)
+}
+
+void Renderer::installMeshes() {
+    // Staging first: blocks whose copies have completed, and superseded
+    // chains, go back to the pool (one try_lock batch each; kept for next
+    // frame if the lock is held); then the pool grows toward what producers
+    // asked for, or past its low-water mark, between frames.
+    blockRelease_.collect(timeline_.getCounterValue(), submitted_, [this](std::vector<std::uint32_t> chain) {
+        returning_.insert(returning_.end(), chain.begin(), chain.end());
+    });
+    if (!returning_.empty()) staging_->giveBack(returning_, BlockState::Flight);
+    if (!superseded_.empty()) staging_->giveBack(superseded_, BlockState::Handed);
+    const std::size_t shortfall = staging_->takeShortfall();
+    if (shortfall > 0 || staging_->count(BlockState::Free) < kStagingLowWater)
+        staging_->grow(std::max(shortfall, kStagingStartBlocks));
+    if (const double now = glfwGetTime(); lastSpotCheck_ < 0.0 || now - lastSpotCheck_ >= 1.0) {
+        staging_->spotCheck();  // at most once a second (built-in checks)
+        lastSpotCheck_ = now;
+    }
+
+    // The newest descriptor wins; older ones, and any not newer than what is
+    // installed, are superseded and their blocks returned.
+    if (!descriptors_.takeAll(taken_)) return;  // the lock is held: next frame
+    MeshDescriptor* newest = nullptr;
+    for (MeshDescriptor& d : taken_) {
+        if (!newest || d.version > newest->version) {
+            if (newest) superseded_.insert(superseded_.end(), newest->chain.begin(), newest->chain.end());
+            newest = &d;
+        } else {
+            superseded_.insert(superseded_.end(), d.chain.begin(), d.chain.end());
+        }
+    }
+    if (!newest) return;
+    if (newest->version <= installedVersion_) {
+        superseded_.insert(superseded_.end(), newest->chain.begin(), newest->chain.end());
+        return;
+    }
+    MeshDescriptor& d = *newest;
+    FATAL_UNLESS(d.version > installedVersion_, "mesh install: a descriptor not newer than the installed mesh (invariant/concurrency/mesh-never-older)");
+    installedVersion_ = d.version;
+
+    // The new mesh's device-local buffers, one per array in this step; every
+    // submission so far may read the current mesh, which is freed once the
     // last of them completes.
     if (mesh_.quads || mesh_.tQuads || mesh_.cQuads) released_.retire(submitted_, std::move(mesh_));
-    mesh_ = GpuMesh{.origin = mesh.origin};
+    mesh_ = GpuMesh{.origin = d.origin};
     using U = vk::BufferUsageFlagBits;
-    const auto pulled = U::eStorageBuffer | U::eShaderDeviceAddress;
-    auto upload = [&](const std::vector<std::uint64_t>& quads, std::unique_ptr<HostBuffer>& buffer, std::uint32_t& count) {
-        if (quads.empty()) return;
-        buffer = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint64_t) * quads.size(), pulled);
-        buffer->write(quads.data(), sizeof(std::uint64_t) * quads.size());
-        count = static_cast<std::uint32_t>(quads.size());
-    };
-    upload(mesh.quads, mesh_.quads, mesh_.quadCount);
-    upload(mesh.translucentQuads, mesh_.tQuads, mesh_.tQuadCount);
-    upload(mesh.cutoutQuads, mesh_.cQuads, mesh_.cQuadCount);
+    const auto pulled = U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst;
+    std::unique_ptr<DeviceBuffer>* targets[3] = {&mesh_.quads, &mesh_.tQuads, &mesh_.cQuads};
+    std::uint32_t* counts[3] = {&mesh_.quadCount, &mesh_.tQuadCount, &mesh_.cQuadCount};
+    for (int a = 0; a < 3; ++a) {
+        *counts[a] = d.counts[static_cast<std::size_t>(a)];
+        if (*counts[a] > 0) *targets[a] = std::make_unique<DeviceBuffer>(ctx_, sizeof(std::uint64_t) * *counts[a], pulled);
+    }
+    for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
+    if (!placementReported_) {
+        for (const auto* t : targets)
+            if (*t) {
+                std::fprintf(stderr, "[sandbox] meshes in memory type %u\n", (*t)->memoryType());
+                placementReported_ = true;
+                break;
+            }
+    }
+    staging_->inFlight(d.chain);
+    copies_.push_back(std::move(d));
 
     // The static index buffer covers the largest mesh drawn so far; a
     // bigger one replaces it (the old one stays with the meshes using it).
@@ -62,11 +112,43 @@ void Renderer::setWorldMesh(const WorldMesh& mesh) {
         std::vector<glm::uvec4> table;
         table.reserve(payloads.size());
         for (const FacePayload& p : payloads) table.emplace_back(p.layer, p.material, p.texInfo, 0u);
-        payloads_ = std::make_shared<HostBuffer>(ctx_, sizeof(glm::uvec4) * std::max<std::size_t>(table.size(), 1), pulled);
+        payloads_ = std::make_shared<HostBuffer>(ctx_, sizeof(glm::uvec4) * std::max<std::size_t>(table.size(), 1),
+                                                 U::eStorageBuffer | U::eShaderDeviceAddress);
         payloads_->write(table.data(), sizeof(glm::uvec4) * table.size());
     }
     mesh_.quadIndices = quadIndices_;
     mesh_.payloads = payloads_;
+}
+
+void Renderer::recordCopies(vk::CommandBuffer cmd) {
+    if (copies_.empty()) return;
+    // Each descriptor's chain holds its three arrays one after another; each
+    // block's share of an array is one copy region.
+    for (const MeshDescriptor& d : copies_) {
+        const DeviceBuffer* targets[3] = {mesh_.quads.get(), mesh_.tQuads.get(), mesh_.cQuads.get()};
+        std::uint64_t at = 0;  // quads into the chain
+        for (std::size_t a = 0; a < 3; ++a) {
+            const std::uint64_t n = d.counts[a];
+            FATAL_UNLESS(n == 0 || (targets[a] && targets[a]->size() == n * sizeof(std::uint64_t)),
+                         "mesh copy: an array's quad count doesn't match its buffer (built-in checks)");
+            for (std::uint64_t done = 0; done < n;) {
+                const std::uint64_t block = at / StagingPool::kQuadsPerBlock, offset = at % StagingPool::kQuadsPerBlock;
+                const std::uint64_t k = std::min(n - done, StagingPool::kQuadsPerBlock - offset);
+                FATAL_UNLESS(block < d.chain.size(), "mesh copy: past the end of its staging chain (built-in checks)");
+                const vk::BufferCopy region{.srcOffset = offset * sizeof(std::uint64_t), .dstOffset = done * sizeof(std::uint64_t),
+                                            .size = k * sizeof(std::uint64_t)};
+                cmd.copyBuffer(stagingBuffers_[d.chain[static_cast<std::size_t>(block)]]->get(), targets[a]->get(), region);
+                done += k;
+                at += k;
+            }
+        }
+    }
+    // The copies before any shader reads the quads, this frame.
+    const vk::MemoryBarrier2 barrier{.srcStageMask = vk::PipelineStageFlagBits2::eCopy,
+                                     .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+                                     .dstStageMask = vk::PipelineStageFlagBits2::eVertexShader,
+                                     .dstAccessMask = vk::AccessFlagBits2::eShaderStorageRead};
+    cmd.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &barrier});
 }
 
 void Renderer::waitTimeline(std::uint64_t value) {
@@ -150,9 +232,11 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR)
         throw std::runtime_error("vkAcquireNextImageKHR: " + vk::to_string(static_cast<vk::Result>(acq)));
 
+    installMeshes();  // after a successful acquire, so what it installs is recorded this frame
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
+    recordCopies(cmd);
     record(f, imageIndex, camera, options, lights, debugLines, ghosts);
     cmd.end();
 
@@ -173,6 +257,9 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         .signalSemaphoreInfoCount = 2, .pSignalSemaphoreInfos = signals});
     submitted_ = value;
     f.value = value;
+    // This frame's copies read their staging chains: the blocks return once it completes.
+    for (MeshDescriptor& d : copies_) blockRelease_.retire(value, std::move(d.chain));
+    copies_.clear();
 
     const VkSemaphore renderDone = *renderFinished_[imageIndex];
     const VkSwapchainKHR swap = *ctx_.swapchain.handle;

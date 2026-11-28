@@ -201,6 +201,7 @@ add_library(sandbox_core STATIC
   src/intentions.cpp
   src/bindings.cpp
   src/translucency.cpp
+  src/staging.cpp
   src/png_write.cpp
   src/block_mesh.cpp
   src/camera.cpp
@@ -279,6 +280,7 @@ add_executable(sandbox_tests
   tests/tests_translucency.cpp
   tests/tests_cutout.cpp
   tests/tests_release_queue.cpp
+  tests/tests_staging.cpp
   tests/tests_tools.cpp
   tests/tests_scenario.cpp
   tests/measurements.cpp)

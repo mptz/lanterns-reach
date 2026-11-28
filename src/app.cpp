@@ -112,6 +112,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         std::set<ChunkId> meshedChunks;  // the renderer keeps one mesh per chunk (one, until v0.2.24)
         std::optional<std::uint64_t> lightsGeneration;  // the world generation the lights were built from
         MeshStats meshStats;
+        std::optional<WorldMesh> pendingMesh;  // built, not yet staged
+        std::uint64_t meshVersion = 0, pendingVersion = 0;
         std::vector<PointLight> lights;
         FiredLog firedLog;
 
@@ -252,13 +254,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 for (const ChunkId& id : stale) {
                     WorldMesh mesh = world.buildMesh(id);
                     orderTranslucentFaces(mesh, order, camera.position);
-                    renderer.setWorldMesh(mesh);  // one chunk: the renderer holds one mesh
+                    pendingMesh = std::move(mesh);  // one chunk: the renderer holds one mesh
+                    pendingVersion = ++meshVersion;
                     meshedChunks.insert(id);
-                    meshStats = {(glfwGetTime() - t0) * 1000.0, mesh.quads.size(), meshStats.rebuilds + 1};
+                    meshStats = {(glfwGetTime() - t0) * 1000.0, pendingMesh->quads.size(), meshStats.rebuilds + 1};
                 }
                 lights = lightsFromEmitters(world.emitters(), Renderer::kMaxPointLights);
                 lightsGeneration = world.generation();
             }
+
+            // The producer's side: staging never waits; a short pool leaves the
+            // mesh here for next frame (v0.2.6).
+            if (pendingMesh && renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
 
             const std::optional<RayHit> target = world.raycast(camera.position, camera.forward(), kReach);
             std::vector<DebugLine> lines;

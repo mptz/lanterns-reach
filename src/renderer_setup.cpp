@@ -414,6 +414,17 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     quadLinesPipelineLayout_ = makePipelineLayout<QuadLinesPush>(dev, {*linesLayout_}, S::eVertex);
     createPresentPipeline();
 
+    // Staging blocks: host-visible, sequential-write, mapped, created by this
+    // (the frame) thread only.
+    staging_ = std::make_unique<StagingPool>(kStagingCapBlocks, [this](std::uint32_t index) {
+        FATAL_UNLESS(index == stagingBuffers_.size(), "staging: blocks are created in order");
+        stagingBuffers_.push_back(std::make_unique<HostBuffer>(ctx_, StagingPool::kBlockBytes, vk::BufferUsageFlagBits::eTransferSrc,
+                                                               HostAccess::SequentialWrite));
+        return static_cast<std::byte*>(stagingBuffers_.back()->mapped());
+    });
+    staging_->grow(kStagingStartBlocks);
+    reportMemory();
+
     // The timeline: value 0 is "nothing submitted yet".
     const vk::SemaphoreTypeCreateInfo timelineType{.semaphoreType = vk::SemaphoreType::eTimeline, .initialValue = 0};
     timeline_ = vk::raii::Semaphore(dev, vk::SemaphoreCreateInfo{.pNext = &timelineType});
@@ -456,9 +467,21 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     devUi_ = std::make_unique<DevUi>(ctx_, static_cast<std::uint32_t>(kFramesInFlight));
 }
 
+void Renderer::reportMemory() const {
+    const vk::PhysicalDeviceMemoryProperties mp = ctx_.physicalDevice.getMemoryProperties();
+    for (std::uint32_t h = 0; h < mp.memoryHeapCount; ++h)
+        std::fprintf(stderr, "[sandbox] memory heap %u: %.0f MiB%s\n", h, static_cast<double>(mp.memoryHeaps[h].size) / (1024.0 * 1024.0),
+                     mp.memoryHeaps[h].flags & vk::MemoryHeapFlagBits::eDeviceLocal ? ", device-local" : "");
+    for (std::uint32_t t = 0; t < mp.memoryTypeCount; ++t)
+        std::fprintf(stderr, "[sandbox] memory type %u: heap %u, %s\n", t, mp.memoryTypes[t].heapIndex,
+                     vk::to_string(mp.memoryTypes[t].propertyFlags).c_str());
+    std::fprintf(stderr, "[sandbox] staging blocks in memory type %u\n", stagingBuffers_.front()->memoryType());
+}
+
 Renderer::~Renderer() {
     ctx_.device.waitIdle();
     released_.clear();
+    blockRelease_.clear();
 }
 
 ImTextureID Renderer::blockIcon(std::uint32_t layer) {

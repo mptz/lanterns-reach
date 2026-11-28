@@ -1,0 +1,128 @@
+#pragma once
+// Mesh staging (versions.md v0.2.6 step b; sim/concurrency-model, "Meshes
+// and the GPU"): a shared pool of fixed-size host-visible blocks that
+// producers write meshes into, one mesh per chain of blocks, and the
+// descriptor vector that hands a finished chain to the frame thread, which
+// copies it into device-local memory and returns the blocks once the copy's
+// timeline value has completed.
+//
+// CPU only: the block memory comes from a callback (the renderer's mapped
+// VMA buffers; plain memory in tests), so the bookkeeping is tested without
+// a device. Built for concurrent producers already; today the main thread is
+// the only one.
+//
+// A block's lifecycle, one owner at each stage
+// (invariant/concurrency/staging-block-one-owner):
+//   free -> filling     a producer takes it (take)
+//   filling -> free     the producer abandons its mesh (abandon)
+//   filling -> handed   the producer commits its chain in a descriptor (handOff)
+//   handed -> flight    the frame thread records its copy (inFlight)
+//   handed -> free      the descriptor was superseded (giveBack)
+//   flight -> free      its copy's timeline value has completed (giveBack)
+// Every transition checks the state it leaves, fatally, in every build: one
+// byte per block. (The states and counts are plain, not atomic: each block
+// has one owner at a time, and the counts become per-owner when producers
+// go concurrent, v0.2.20.) Block storage is reserved for the cap, so growing
+// never moves what a producer is writing. Counts per state are kept as it goes, and spotCheck()
+// recounts them (at most once a second, versions.md v0.2.6).
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <mutex>
+#include <span>
+#include <vector>
+
+#include "coords.h"
+
+enum class BlockState : std::uint8_t { Free, Filling, Handed, Flight };
+struct StagingTestAccess;
+inline constexpr std::size_t kBlockStates = 4;
+
+class StagingPool {
+public:
+    static constexpr std::size_t kBlockBytes = 64 * 1024;  // a placeholder
+    static constexpr std::size_t kQuadsPerBlock = kBlockBytes / sizeof(std::uint64_t);
+
+    // Creates block `index` and returns its mapped memory (kBlockBytes,
+    // sequential-write). Called by the frame thread only.
+    using Allocate = std::function<std::byte*(std::uint32_t index)>;
+
+    StagingPool(std::size_t capBlocks, Allocate allocate);
+
+    // --- The frame thread ---
+    // Adds blocks (between frames), up to the cap; returns how many were added.
+    std::size_t grow(std::size_t blocks);
+    // Blocks a producer asked for and didn't get, since the last call (the
+    // frame thread grows the pool toward it).
+    std::size_t takeShortfall();
+    // Records that a descriptor's chain is being copied.
+    void inFlight(std::span<const std::uint32_t> chain);
+    // Returns blocks to the free stack, from `from` (Handed: superseded;
+    // Flight: copy complete), in one batch; if the stack's lock is held,
+    // keeps them in `pending` for next frame and returns false (never waits).
+    bool giveBack(std::vector<std::uint32_t>& pending, BlockState from);
+    // Recounts every block's state against the running counts: fatal on a
+    // mismatch. O(blocks).
+    void spotCheck() const;
+
+    // --- A producer ---
+    // Takes `n` blocks into `chain` (all or none: a shortage takes none and
+    // records the shortfall). Fatal if `n` exceeds the cap: such a mesh
+    // could never be staged.
+    bool take(std::size_t n, std::vector<std::uint32_t>& chain);
+    std::byte* data(std::uint32_t block) const { return memory_[block]; }
+    void abandon(std::span<const std::uint32_t> chain);
+    void handOff(std::span<const std::uint32_t> chain);
+
+    std::size_t total() const { return memory_.size(); }
+    std::size_t cap() const { return cap_; }
+    std::size_t count(BlockState s) const { return counts_[static_cast<std::size_t>(s)]; }
+
+private:
+    friend struct StagingTestAccess;
+    void move(std::uint32_t block, BlockState from, BlockState to);
+
+    std::size_t cap_;
+    Allocate allocate_;
+    std::vector<std::byte*> memory_;    // per block; grown by the frame thread only
+    std::vector<BlockState> state_;     // per block
+    std::array<std::size_t, kBlockStates> counts_{};
+    mutable std::mutex mutex_;          // guards free_ and shortfall_
+    std::vector<std::uint32_t> free_;   // a stack of free block indices
+    std::size_t shortfall_ = 0;
+};
+
+// A finished mesh, handed to the frame thread: which render item, its
+// content version (latest wins), its quads in a block chain (the opaque,
+// translucent and cutout arrays one after another), and its origin.
+struct MeshDescriptor {
+    std::uint32_t item = 0;
+    std::uint64_t version = 0;
+    std::vector<std::uint32_t> chain;
+    std::array<std::uint32_t, 3> counts{};  // opaque, translucent, cutout quads
+    WorldPos origin;
+    std::uint64_t quads() const { return std::uint64_t{counts[0]} + counts[1] + counts[2]; }
+};
+
+// The mutex-guarded descriptor vector: producers push; the frame thread
+// swaps the whole vector out once a frame with try_lock, never waiting.
+class DescriptorQueue {
+public:
+    void push(MeshDescriptor d);
+    // Swaps the queued descriptors into `out` (emptied first); false, and
+    // nothing taken, if the lock is held.
+    bool takeAll(std::vector<MeshDescriptor>& out);
+    std::size_t size() const;
+
+private:
+    mutable std::mutex mutex_;
+    std::vector<MeshDescriptor> queued_;
+};
+
+// A producer's whole path: copies `mesh`'s quads into a block chain and
+// hands it off. False if the pool is short (the mesh stays the producer's,
+// to retry); nothing waits.
+struct WorldMesh;
+bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, std::uint64_t version, const WorldMesh& mesh);

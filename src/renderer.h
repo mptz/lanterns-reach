@@ -26,6 +26,7 @@
 #include "gbuffer.h"
 #include "gpu_buffer.h"
 #include "release_queue.h"
+#include "staging.h"
 #include "scene.h"
 #include "texture.h"
 #include "vk_context.h"
@@ -116,9 +117,12 @@ public:
     // Tests only (--inject-fault timeline-wait): waits for a value no
     // submission signals, which the wait's timeout turns into a fatal report.
     void waitForUnsignalledValue() { waitTimeline(submitted_ + 1); }
-    // Replaces the world mesh (after an edit, or a translucent face reorder).
-    // Cheap to call; the GPU upload is a host-visible copy.
-    void setWorldMesh(const WorldMesh& mesh);
+    // A producer's call (v0.2.6): stages the world mesh, `version` above any
+    // submitted before, for a frame to copy into device-local memory and draw
+    // from then on. Never waits and never calls Vulkan; false if staging is
+    // short, in which case the caller keeps the mesh and tries again next
+    // frame (the pool grows toward what was asked).
+    bool submitMesh(const WorldMesh& mesh, std::uint64_t version);
 
     // Readbacks (headless checks). A request applies to the next frame that
     // is recorded; its result can be taken once that frame has completed
@@ -154,7 +158,7 @@ private:
 
     struct GpuMesh {
         WorldPos origin;
-        std::unique_ptr<HostBuffer> quads, tQuads, cQuads;  // opaque, translucent, cutout
+        std::unique_ptr<DeviceBuffer> quads, tQuads, cQuads;  // opaque, translucent, cutout; device-local
         std::uint32_t quadCount = 0, tQuadCount = 0, cQuadCount = 0;
         // What the mesh's draws read besides its quads, kept alive with it
         // (both are replaced, never rewritten, when they grow).
@@ -199,6 +203,24 @@ private:
     vk::raii::Semaphore timeline_ = nullptr;
     std::uint64_t submitted_ = 0;  // the last value a submission signals
     ReleaseQueue<GpuMesh> released_;
+    // Staging (v0.2.6 step b): the block pool and its mapped buffers, the
+    // descriptor vector, and the frame thread's side of the path.
+    static constexpr std::size_t kStagingCapBlocks = 256;     // 16 MB (a placeholder)
+    static constexpr std::size_t kStagingStartBlocks = 16;    // created at startup
+    static constexpr std::size_t kStagingLowWater = 8;        // free blocks below which a frame adds more
+    std::vector<std::unique_ptr<HostBuffer>> stagingBuffers_;  // per block; created by the frame thread
+    std::unique_ptr<StagingPool> staging_;
+    DescriptorQueue descriptors_;
+    std::vector<MeshDescriptor> taken_;      // this frame's swapped-out descriptors
+    std::vector<MeshDescriptor> copies_;     // installed this frame: their copies are recorded into it
+    ReleaseQueue<std::vector<std::uint32_t>> blockRelease_;  // in-flight chains, by their copy's value
+    std::vector<std::uint32_t> returning_, superseded_;      // blocks to give back (flight, handed)
+    std::uint64_t installedVersion_ = 0;
+    double lastSpotCheck_ = -1.0;
+    bool placementReported_ = false;  // the memory types staging and meshes landed in, printed once
+    void reportMemory() const;         // the device's heaps and memory types, at startup  // seconds (steady clock); the spot checks run at most once a second
+    void installMeshes();          // between acquire and recording: takes descriptors, makes device buffers
+    void recordCopies(vk::CommandBuffer cmd);
     static constexpr std::uint64_t kWaitTimeoutNs = 2'000'000'000;  // a wait past it is fatal (a placeholder)
     void waitTimeline(std::uint64_t value);
     // The static quad index buffer (0 1 2 0 2 3 per quad, offset 4 per quad),

@@ -129,5 +129,6 @@ void runInputTests();
 void runTranslucencyTests();
 void runCutoutTests();
 void runReleaseQueueTests();
+void runStagingTests();
 void runToolsTests();
 void runScenarioTests();
