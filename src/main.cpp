@@ -23,7 +23,10 @@
 //                        exits non-zero on any difference, drawing no frame
 //   --inject-fault NAME  tests only: make the mistake a built-in fatal check
 //                        guards against, so the test sees it fire
-//                        (timeline-wait: wait for a value never signalled)
+//                        (timeline-wait: wait for a value never signalled;
+//                        upload-over-budget: install past the copy budget;
+//                        older-descriptor: install a mesh older than the
+//                        installed one; dead-record: free a drawn range)
 //   --blocks DIR         block definitions directory (default: assets/blocks)
 //   --check-blocks       load the definitions, report, and exit (no window;
 //                        non-zero if any definition is rejected)

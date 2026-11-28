@@ -14,6 +14,7 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
 
+#include "alloc_count.h"
 #include "block_mesh.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
@@ -418,20 +419,28 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // (the frame) thread only.
     staging_ = std::make_unique<StagingPool>(kStagingCapBlocks, [this](std::uint32_t index) {
         FATAL_UNLESS(index == stagingBuffers_.size(), "staging: blocks are created in order");
+        const alloc_count::Growth growth;  // not steady state
         stagingBuffers_.push_back(std::make_unique<HostBuffer>(ctx_, StagingPool::kBlockBytes, vk::BufferUsageFlagBits::eTransferSrc,
                                                                HostAccess::SequentialWrite));
         return static_cast<std::byte*>(stagingBuffers_.back()->mapped());
     });
     staging_->grow(kStagingStartBlocks);
-    // Pool buffers: device-local, created on demand by the pool (this thread).
-    pool_ = std::make_unique<MeshPool>(kPoolBufferBytes, kMaxPoolBuffers, [this](std::uint32_t index, std::uint64_t bytes) {
-        FATAL_UNLESS(index == poolBuffers_.size(), "mesh pool: buffers are created in order");
-        using U = vk::BufferUsageFlagBits;
-        poolBuffers_.push_back(std::make_unique<DeviceBuffer>(
-            ctx_, bytes, U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst | U::eTransferSrc));
-        if (index == 0) std::fprintf(stderr, "[sandbox] mesh pool buffers in memory type %u\n", poolBuffers_.back()->memoryType());
-    });
+    makeMeshPool(kPoolBufferBytes);
     reportMemory();
+    // The mesh path's working vectors, reserved up front so steady state
+    // allocates nothing (invariant/concurrency/mesh-path-no-allocation).
+    items_.reserve(kMaxRecords);
+    records_.reserve(kMaxRecords);
+    gpuRecords_.reserve(kMaxRecords);
+    waiting_.reserve(kMaxRecords);
+    taken_.reserve(kMaxRecords);
+    copies_.reserve(kMaxRecords);
+    moves_.reserve(kMaxRecords);
+    moveRequests_.reserve(kMaxRecords);
+    superseded_.reserve(kStagingCapBlocks);
+    returning_.reserve(kStagingCapBlocks);
+    blockRelease_.reserve(kMaxRecords);
+    rangeRelease_.reserve(kMaxRecords);
 
     // The timeline: value 0 is "nothing submitted yet".
     const vk::SemaphoreTypeCreateInfo timelineType{.semaphoreType = vk::SemaphoreType::eTimeline, .initialValue = 0};
@@ -492,6 +501,31 @@ void Renderer::reportMemory() const {
                      static_cast<double>(usage) / 1048576.0);
     else
         std::fprintf(stderr, "[sandbox] device-local memory budget: not reported (no VK_EXT_memory_budget)\n");
+}
+
+// Pool buffers: device-local (or host-visible, the A/B), created on demand by
+// the pool (this thread).
+void Renderer::makeMeshPool(std::uint64_t bufferBytes) {
+    poolBuffers_.reserve(kMaxPoolBuffers);
+    pool_ = std::make_unique<MeshPool>(bufferBytes, kMaxPoolBuffers, [this](std::uint32_t index, std::uint64_t bytes) {
+        FATAL_UNLESS(index == poolBuffers_.size(), "mesh pool: buffers are created in order");
+        const alloc_count::Growth growth;  // not steady state
+        using U = vk::BufferUsageFlagBits;
+        const auto usage = U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst | U::eTransferSrc;
+        PoolBuffer b;
+        if (poolInHost_) b.host = std::make_unique<HostBuffer>(ctx_, bytes, usage);
+        else b.device = std::make_unique<DeviceBuffer>(ctx_, bytes, usage);
+        poolBuffers_.push_back(std::move(b));
+        if (index == 0)
+            std::fprintf(stderr, "[sandbox] mesh pool buffers in memory type %u (%s)\n", poolBuffers_.back().memoryType(),
+                         poolInHost_ ? "host-visible, render.poolMemory host" : "device-local");
+    });
+}
+
+void Renderer::setPoolShape(bool host, std::uint64_t bufferBytes) {
+    FATAL_UNLESS(poolBuffers_.empty(), "mesh pool: reshaped after its first buffer");
+    poolInHost_ = host;
+    makeMeshPool(bufferBytes ? bufferBytes : kPoolBufferBytes);
 }
 
 std::pair<std::uint64_t, std::uint64_t> Renderer::deviceMemoryBudget() const {

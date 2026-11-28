@@ -13,7 +13,7 @@
 // completes, by construction: collect() frees only what is at or below it.
 
 #include <cstdint>
-#include <deque>
+#include <vector>
 #include <utility>
 
 #include "fatal.h"
@@ -23,17 +23,14 @@ class ReleaseQueue {
 public:
     // Holds `item` until the GPU completes `value`.
     void retire(std::uint64_t value, T item) {
-        FATAL_UNLESS(items_.empty() || items_.back().first <= value, "release queue: retired out of timeline order");
+        FATAL_UNLESS(head_ == items_.size() || items_.back().first <= value, "release queue: retired out of timeline order");
         items_.emplace_back(value, std::move(item));
     }
     // Frees everything whose value is at or below `completed`, the
     // semaphore's value read this frame; `submitted` is the last value
     // signalled by a submission.
     void collect(std::uint64_t completed, std::uint64_t submitted) {
-        FATAL_UNLESS(completed >= completed_, "timeline: the completed value went backwards");
-        FATAL_UNLESS(completed <= submitted, "timeline: completed past the last submission");
-        completed_ = completed;
-        while (!items_.empty() && items_.front().first <= completed) items_.pop_front();
+        collect(completed, submitted, [](T) {});
     }
     // The same, handing each released item to `release` first (staging
     // blocks go back to their pool rather than being destroyed).
@@ -42,16 +39,31 @@ public:
         FATAL_UNLESS(completed >= completed_, "timeline: the completed value went backwards");
         FATAL_UNLESS(completed <= submitted, "timeline: completed past the last submission");
         completed_ = completed;
-        while (!items_.empty() && items_.front().first <= completed) {
-            release(std::move(items_.front().second));
-            items_.pop_front();
+        while (head_ < items_.size() && items_[head_].first <= completed) {
+            release(std::move(items_[head_].second));
+            ++head_;
+        }
+        // A vector used as a queue: what is released at the front is erased
+        // once it is most of the vector, so its capacity settles and steady
+        // state allocates nothing.
+        if (head_ == items_.size()) {
+            items_.clear();
+            head_ = 0;
+        } else if (head_ > 64 && head_ * 2 > items_.size()) {
+            items_.erase(items_.begin(), items_.begin() + static_cast<std::ptrdiff_t>(head_));
+            head_ = 0;
         }
     }
-    std::size_t size() const { return items_.size(); }
+    std::size_t size() const { return items_.size() - head_; }
+    void reserve(std::size_t n) { items_.reserve(n); }
     // Frees everything (the device is idle).
-    void clear() { items_.clear(); }
+    void clear() {
+        items_.clear();
+        head_ = 0;
+    }
 
 private:
-    std::deque<std::pair<std::uint64_t, T>> items_;
+    std::vector<std::pair<std::uint64_t, T>> items_;
+    std::size_t head_ = 0;
     std::uint64_t completed_ = 0;
 };

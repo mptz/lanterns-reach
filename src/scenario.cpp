@@ -261,7 +261,26 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (r.is_object() && r.contains("mergedQuad"))
             fail("render.mergedQuad", "removed in v0.2.3 (the mesher merges quads itself); use render.mesher");
         onlyFields(r, "render", {"anisotropy", "variants", "glassFrames", "momentBias", "faceOrder", "oitView",
-                                 "mesher", "moveEvery"});
+                                 "mesher", "moveEvery", "soak", "poolMemory"});
+        if (r.contains("soak")) {
+            const json& k = r["soak"];
+            onlyFields(k, "render.soak", {"copies", "churn", "seed", "compact", "floor", "poolBufferKiB"});
+            SoakParams p;
+            if (k.contains("poolBufferKiB"))
+                p.poolBufferKiB = static_cast<std::uint64_t>(integer(k["poolBufferKiB"], "render.soak.poolBufferKiB", 64, 1L << 20));
+            if (k.contains("copies")) p.copies = static_cast<int>(integer(k["copies"], "render.soak.copies", 1, 4000));
+            if (k.contains("churn")) p.churn = number(k["churn"], "render.soak.churn");
+            if (k.contains("seed")) p.seed = static_cast<std::uint64_t>(integer(k["seed"], "render.soak.seed", 0, 1L << 40));
+            if (k.contains("compact")) p.compact = boolean(k["compact"], "render.soak.compact");
+            if (k.contains("floor")) p.floor = number(k["floor"], "render.soak.floor");
+            if (p.churn < 0.0 || p.floor < 0.0 || p.floor > 1.0) fail("render.soak", "churn must be ≥ 0 and floor in [0, 1]");
+            s.soak = p;
+        }
+        if (r.contains("poolMemory")) {
+            const std::string m = string(r["poolMemory"], "render.poolMemory");
+            if (m != "device" && m != "host") fail("render.poolMemory", "\"" + m + "\" is not device | host");
+            s.poolInHost = m == "host";
+        }
         if (r.contains("moveEvery")) s.moveEvery = static_cast<int>(integer(r["moveEvery"], "render.moveEvery", 1, 1000));
         if (r.contains("anisotropy")) s.anisotropy = static_cast<float>(number(r["anisotropy"], "render.anisotropy"));
         if (r.contains("variants")) s.variants = boolean(r["variants"], "render.variants");

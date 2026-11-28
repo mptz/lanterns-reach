@@ -1,0 +1,6 @@
+{
+  "include": "soak-short.json",
+  "window": {"size": [1920, 1080]},
+  "render": {"soak": {"copies": 400, "churn": 4.0, "seed": 7}},
+  "frames": 1500
+}

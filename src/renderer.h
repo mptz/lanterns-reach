@@ -130,15 +130,31 @@ public:
     void requestMove(std::uint32_t item) { moveRequests_.push_back(item); }
     // The pool's health (walks the allocator's statistics: call rarely).
     MeshPool::Health poolHealth() const { return pool_->health(); }
+    std::uint64_t poolFragmentationMisses() const { return pool_->fragmentationMisses(); }
     // Device-local heaps' usage and budget (VK_EXT_memory_budget), bytes;
     // {0, 0} without the extension.
     std::pair<std::uint64_t, std::uint64_t> deviceMemoryBudget() const;
-    // Last frame's uploads: bytes and copies recorded, descriptors waiting.
+    // The mesh path's running totals since startup (the soak's report).
     struct UploadStats {
-        std::uint64_t bytes = 0;
-        std::uint32_t copies = 0, waiting = 0;
+        std::uint64_t frames = 0, installs = 0;
+        std::uint64_t latencySum = 0, latencyMax = 0;  // frames from a descriptor's arrival to its upload
+        std::uint64_t latencyFitMax = 0;               // the same, for descriptors never held back
+        std::uint64_t bytesSum = 0, bytesMax = 0;      // copy bytes per frame
+        std::uint64_t overBudget = 0;                  // frames over the budget (one oversize mesh, alone)
+        std::uint64_t waitingMax = 0, stagingHigh = 0; // descriptors waiting; blocks not free
+        double waitMs = 0.0, waitMaxMs = 0.0;          // time in the frames-in-flight wait
+        double installMs = 0.0, installMaxMs = 0.0;    // CPU time installing meshes and building the record list
     };
-    UploadStats uploadStats() const { return {frameCopyBytes_, frameCopies_, static_cast<std::uint32_t>(waiting_.size())}; }
+    const UploadStats& uploadStats() const { return upload_; }
+    // Where pool buffers live: device-local (the design), or host-visible
+    // system memory (render.poolMemory "host": the placement A/B, v0.2.6);
+    // and their size (0: the default; the soak uses small ones to fill the
+    // pool). Before the first mesh only.
+    void setPoolShape(bool host, std::uint64_t bufferBytes);
+    // Tests only (--inject-fault): makes the mistake a built-in check guards
+    // against, so the check is seen to fire.
+    enum class Fault { None, OverBudget, OlderDescriptor, DeadRecord };
+    void setFault(Fault f) { fault_ = f; }
 
     // Readbacks (headless checks). A request applies to the next frame that
     // is recorded; its result can be taken once that frame has completed
@@ -233,10 +249,23 @@ private:
     TextureArray textures_;
     // The device mesh pool (v0.2.6 step c): pool buffers, their ranges, the
     // render table and this frame's record list.
-    static constexpr std::uint64_t kPoolBufferBytes = 64ull << 20;  // a placeholder
+    static constexpr std::uint64_t kPoolBufferBytes = 64ull << 20;  // a placeholder (the default)
+    void makeMeshPool(std::uint64_t bufferBytes);
     static constexpr std::uint32_t kMaxPoolBuffers = 8;             // 512 MB (a placeholder)
     static constexpr std::uint64_t kUploadBudget = 4ull << 20;      // copy bytes per frame (a placeholder)
-    std::vector<std::unique_ptr<DeviceBuffer>> poolBuffers_;
+    // A pool buffer: device-local, or (the A/B) host-visible.
+    struct PoolBuffer {
+        std::unique_ptr<DeviceBuffer> device;
+        std::unique_ptr<HostBuffer> host;
+        vk::Buffer get() const { return device ? device->get() : host->get(); }
+        std::uint64_t address() const { return device ? device->address() : host->address(); }
+        std::uint32_t memoryType() const { return device ? device->memoryType() : host->memoryType(); }
+    };
+    std::vector<PoolBuffer> poolBuffers_;
+    bool poolInHost_ = false;
+    Fault fault_ = Fault::None;
+    UploadStats upload_;
+    std::vector<GpuRecord> gpuRecords_;  // this frame's record list, before its upload
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items

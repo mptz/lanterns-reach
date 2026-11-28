@@ -11,6 +11,9 @@ std::uint64_t aligned(std::uint64_t bytes) { return (bytes + MeshPool::kAlignmen
 MeshPool::MeshPool(std::uint64_t bufferBytes, std::uint32_t maxBuffers, CreateBuffer create)
     : bufferBytes_(bufferBytes), maxBuffers_(maxBuffers), create_(std::move(create)) {
     FATAL_UNLESS(bufferBytes_ % kAlignment == 0 && maxBuffers_ >= 1, "mesh pool: bad shape");
+    blocks_.reserve(maxBuffers_);
+    slots_.reserve(kReservedSlots);  // so a new high of live ranges allocates nothing (up to this many)
+    freeSlots_.reserve(kReservedSlots);
 }
 
 MeshPool::~MeshPool() {
@@ -25,6 +28,16 @@ std::optional<PoolRange> MeshPool::allocate(std::uint64_t bytes) {
     ci.alignment = kAlignment;
     for (std::uint32_t b = 0;; ++b) {
         if (b == blocks_.size()) {
+            // Every buffer refused: if one had the bytes free, only
+            // fragmentation stopped it.
+            for (VmaVirtualBlock vb : blocks_) {
+                VmaStatistics st{};
+                vmaGetVirtualBlockStatistics(vb, &st);
+                if (st.blockBytes - st.allocationBytes >= ci.size) {
+                    ++misses_;
+                    break;
+                }
+            }
             if (blocks_.size() == maxBuffers_) return std::nullopt;  // full: the caller waits
             VmaVirtualBlockCreateInfo bci{};
             bci.size = bufferBytes_;
@@ -99,6 +112,7 @@ MeshPool::Health MeshPool::health() const {
         // one free range.
         const std::uint64_t largest = st.statistics.allocationCount == 0 ? st.statistics.blockBytes : st.unusedRangeSizeMax;
         h.largestFree = std::max(h.largestFree, largest);
+        if (free > 0) h.bufferContiguityMin = std::min(h.bufferContiguityMin, static_cast<double>(largest) / static_cast<double>(free));
     }
     return h;
 }

@@ -1,0 +1,5 @@
+{
+  "include": "soak-short.json",
+  "render": {"soak": {"copies": 400, "churn": 4.0, "seed": 7, "poolBufferKiB": 4096}},
+  "frames": 20000
+}

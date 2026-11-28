@@ -1521,7 +1521,7 @@ Display-required:
   8-byte quads pulled in the vertex shader, one index buffer for every mesh.
 
 ## v0.2.6 — The mesh pool
-- Status: IN PROGRESS (steps a, b and c built 2026-11-27; RELEASES.md). Depends on v0.2.5. To be built
+- Status: IN PROGRESS (steps a–d built 2026-11-27; RELEASES.md). Display checks pending. Depends on v0.2.5. To be built
   in steps a–d (below), each committed with its own checks.
 - **Claim:** meshes live in device-local memory as ranges of a few large
   pool buffers, arrive through bounded staging within a per-frame upload

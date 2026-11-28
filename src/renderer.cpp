@@ -13,6 +13,7 @@
 
 #include <GLFW/glfw3.h>
 
+#include "alloc_count.h"
 #include "block_mesh.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
@@ -26,10 +27,12 @@ glm::mat4 Renderer::viewProjection(const Camera& camera) const {
 }
 
 bool Renderer::submitMesh(const WorldMesh& mesh, std::uint64_t version, std::uint32_t item) {
+    const alloc_count::Scope meshPath;
     return stageMesh(*staging_, descriptors_, item, version, mesh);
 }
 
 void Renderer::installMeshes() {
+    const alloc_count::Scope meshPath;  // invariant/concurrency/mesh-path-no-allocation
     // Staging first: blocks whose copies have completed, and superseded
     // chains, go back to the pool (one try_lock batch each; kept for next
     // frame if the lock is held); then the pool grows toward what producers
@@ -38,6 +41,7 @@ void Renderer::installMeshes() {
     const std::uint64_t completed = timeline_.getCounterValue();
     blockRelease_.collect(completed, submitted_, [this](std::vector<std::uint32_t> chain) {
         returning_.insert(returning_.end(), chain.begin(), chain.end());
+        staging_->recycleChain(std::move(chain));
     });
     rangeRelease_.collect(completed, submitted_, [this](PoolRange r) { pool_->free(r); });
     bufferRelease_.collect(completed, submitted_);
@@ -51,14 +55,17 @@ void Renderer::installMeshes() {
     // the rest are superseded (their blocks go back).
     if (descriptors_.takeAll(taken_)) {
         for (MeshDescriptor& d : taken_) {
+            d.taken = submitted_ + 1;
             auto same = std::find_if(waiting_.begin(), waiting_.end(), [&](const MeshDescriptor& w) { return w.item == d.item; });
             if (same == waiting_.end()) {
                 waiting_.push_back(std::move(d));
             } else if (d.version > same->version) {
                 superseded_.insert(superseded_.end(), same->chain.begin(), same->chain.end());
+                staging_->recycleChain(std::move(same->chain));
                 *same = std::move(d);
             } else {
                 superseded_.insert(superseded_.end(), d.chain.begin(), d.chain.end());
+                staging_->recycleChain(std::move(d.chain));
             }
         }
         taken_.clear();
@@ -70,27 +77,37 @@ void Renderer::installMeshes() {
     // for.
     frameCopyBytes_ = 0;
     frameCopies_ = 0;
+    // (Tests only: the over-budget fault shrinks the budget to 1 KiB and
+    // stops honouring it, so a frame with two copies breaks it.)
+    const std::uint64_t budget = fault_ == Fault::OverBudget ? 1024 : kUploadBudget;
     std::size_t kept = 0;
     bool stop = false;
     for (std::size_t i = 0; i < waiting_.size(); ++i) {
         MeshDescriptor& d = waiting_[i];
         if (d.item >= items_.size()) items_.resize(d.item + 1);
         RenderItem& item = items_[d.item];
-        if (d.version <= item.version) {  // outdated
+        if (d.version <= item.version && fault_ != Fault::OlderDescriptor) {  // outdated
             superseded_.insert(superseded_.end(), d.chain.begin(), d.chain.end());
+            staging_->recycleChain(std::move(d.chain));
             continue;
         }
         const std::uint64_t bytes = d.quads() * sizeof(std::uint64_t);
-        if (!stop && frameCopies_ > 0 && frameCopyBytes_ + bytes > kUploadBudget) stop = true;
+        if (!stop && frameCopies_ > 0 && frameCopyBytes_ + bytes > budget && fault_ != Fault::OverBudget) stop = true;
         std::optional<PoolRange> range;
         if (!stop && bytes > 0) {
             range = pool_->allocate(bytes);
             if (!range) stop = true;  // the pool is full: wait
         }
         if (stop) {
-            waiting_[kept++] = std::move(d);
+            d.deferred = true;
+            if (kept != i) waiting_[kept] = std::move(d);
+            ++kept;
             continue;
         }
+        upload_.latencyMax = std::max(upload_.latencyMax, submitted_ + 1 - d.taken);
+        upload_.latencySum += submitted_ + 1 - d.taken;
+        if (!d.deferred) upload_.latencyFitMax = std::max(upload_.latencyFitMax, submitted_ + 1 - d.taken);
+        ++upload_.installs;
         FATAL_UNLESS(d.version > item.version, "mesh install: a descriptor not newer than the installed mesh (invariant/concurrency/mesh-never-older)");
         // Every submission so far may read the item's old range: it is freed
         // once the last of them completes.
@@ -118,7 +135,7 @@ void Renderer::installMeshes() {
         RenderItem& item = items_[id];
         if (item.uploadValue == submitted_ + 1) continue;  // installed this frame: its copy is still to come
         const RangeInfo from = pool_->info(item.range);
-        if (frameCopies_ > 0 && frameCopyBytes_ + from.size > kUploadBudget) break;
+        if (frameCopies_ > 0 && frameCopyBytes_ + from.size > budget) break;
         const std::optional<PoolRange> to = pool_->allocate(from.size);
         if (!to) break;
         const RangeInfo& info = pool_->info(*to);
@@ -129,7 +146,22 @@ void Renderer::installMeshes() {
         ++frameCopies_;
     }
     moveRequests_.clear();
-    FATAL_UNLESS(frameCopyBytes_ <= kUploadBudget || frameCopies_ == 1, "uploads over the frame's budget (built-in checks)");
+    FATAL_UNLESS(frameCopyBytes_ <= budget || frameCopies_ == 1, "uploads over the frame's budget (built-in checks)");
+    upload_.overBudget += frameCopyBytes_ > budget ? 1u : 0u;  // one mesh larger than the budget, alone
+    upload_.bytesMax = std::max(upload_.bytesMax, frameCopyBytes_);
+    upload_.bytesSum += frameCopyBytes_;
+    upload_.waitingMax = std::max<std::uint64_t>(upload_.waitingMax, waiting_.size());
+    upload_.stagingHigh = std::max<std::uint64_t>(upload_.stagingHigh, staging_->total() - staging_->count(BlockState::Free));
+    ++upload_.frames;
+    if (fault_ == Fault::DeadRecord) {  // tests only: a record whose range is freed under it
+        for (RenderItem& it : items_)
+            if (it.range.valid()) {
+                pool_->free(it.range);
+                break;
+            }
+        lastSpotCheck_ = -1.0;  // the spot check, this frame
+        fault_ = Fault::None;
+    }
 
     // The static index buffer covers the largest array drawn so far; a
     // bigger one replaces it (the old one is freed by timeline value).
@@ -161,6 +193,8 @@ void Renderer::installMeshes() {
 }
 
 void Renderer::recordCopies(vk::CommandBuffer cmd) {
+    // Not counted: it only records commands, and the driver's command
+    // recording allocates as it likes (lavapipe's does).
     if (copies_.empty() && moves_.empty()) return;
     // A staged mesh's chain holds its three arrays one after another, as its
     // range does: one region per block.
@@ -169,13 +203,13 @@ void Renderer::recordCopies(vk::CommandBuffer cmd) {
         for (std::size_t i = 0; i < c.d.chain.size(); ++i) {
             const std::uint64_t at = i * StagingPool::kBlockBytes;
             const std::uint64_t n = std::min<std::uint64_t>(StagingPool::kBlockBytes, bytes - at);
-            FATAL_UNLESS(c.offset + at + n <= kPoolBufferBytes, "mesh copy: past its pool buffer (built-in checks)");
-            cmd.copyBuffer(stagingBuffers_[c.d.chain[i]]->get(), poolBuffers_[c.buffer]->get(),
+            FATAL_UNLESS(c.offset + at + n <= pool_->bufferBytes(), "mesh copy: past its pool buffer (built-in checks)");
+            cmd.copyBuffer(stagingBuffers_[c.d.chain[i]]->get(), poolBuffers_[c.buffer].get(),
                            vk::BufferCopy{.srcOffset = 0, .dstOffset = c.offset + at, .size = n});
         }
     }
     for (const MoveCopy& m : moves_)
-        cmd.copyBuffer(poolBuffers_[m.srcBuffer]->get(), poolBuffers_[m.dstBuffer]->get(),
+        cmd.copyBuffer(poolBuffers_[m.srcBuffer].get(), poolBuffers_[m.dstBuffer].get(),
                        vk::BufferCopy{.srcOffset = m.srcOffset, .dstOffset = m.dstOffset, .size = m.size});
     // The copies before any shader reads the quads, this frame.
     const vk::MemoryBarrier2 barrier{.srcStageMask = vk::PipelineStageFlagBits2::eCopy,
@@ -186,16 +220,17 @@ void Renderer::recordCopies(vk::CommandBuffer cmd) {
 }
 
 void Renderer::buildRecords(Frame& frame, bool spotCheck) {
+    const alloc_count::Scope meshPath;  // invariant/concurrency/mesh-path-no-allocation
     records_.clear();
-    std::vector<GpuRecord> gpu;
-    gpu.reserve(items_.size());
+    std::vector<GpuRecord>& gpu = gpuRecords_;
+    gpu.clear();
     for (const RenderItem& it : items_) {
         if (!it.range.valid()) continue;
         if (spotCheck)  // at most once a second (built-in checks)
             FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
                          "record list: a record naming a dead range, or one not yet uploaded (spot check)");
         const RangeInfo& info = pool_->info(it.range);
-        const std::uint64_t base = poolBuffers_[info.buffer]->address() + info.offset;
+        const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
         DrawRecord r{.counts = it.counts, .origin = it.origin};
         r.address = {base, base + std::uint64_t{it.counts[0]} * 8, base + (std::uint64_t{it.counts[0]} + it.counts[1]) * 8};
         records_.push_back(r);
@@ -215,7 +250,11 @@ void Renderer::waitTimeline(std::uint64_t value) {
     const VkSemaphore sem = *timeline_;
     const VkSemaphoreWaitInfo info{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1,
                                    .pSemaphores = &sem, .pValues = &value};
+    const double t0 = glfwGetTime();
     const VkResult r = vkWaitSemaphores(*ctx_.device, &info, kWaitTimeoutNs);
+    const double ms = (glfwGetTime() - t0) * 1000.0;
+    upload_.waitMs += ms;
+    upload_.waitMaxMs = std::max(upload_.waitMaxMs, ms);
     if (r == VK_SUCCESS) return;
     // A missing signal or a hung GPU: a report, not a frozen window (built-in checks).
     std::uint64_t completed = 0;
@@ -291,6 +330,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR)
         throw std::runtime_error("vkAcquireNextImageKHR: " + vk::to_string(static_cast<vk::Result>(acq)));
 
+    const double installStart = glfwGetTime();
     installMeshes();  // after a successful acquire, so what it installs is recorded this frame
     const double now = glfwGetTime();
     const bool spot = lastSpotCheck_ < 0.0 || now - lastSpotCheck_ >= 1.0;  // at most once a second
@@ -300,6 +340,9 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         lastSpotCheck_ = now;
     }
     buildRecords(f, spot);
+    const double installMs = (glfwGetTime() - installStart) * 1000.0;
+    upload_.installMs += installMs;
+    upload_.installMaxMs = std::max(upload_.installMaxMs, installMs);
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
@@ -324,12 +367,15 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         .signalSemaphoreInfoCount = 2, .pSignalSemaphoreInfos = signals});
     submitted_ = value;
     f.value = value;
-    // This frame's copies read their staging chains, and its moves their old
-    // ranges: both are freed once it completes.
-    for (StagingCopy& c : copies_) blockRelease_.retire(value, std::move(c.d.chain));
-    copies_.clear();
-    for (const MoveCopy& m : moves_) rangeRelease_.retire(value, m.old);
-    moves_.clear();
+    {
+        const alloc_count::Scope meshPath;
+        // This frame's copies read their staging chains, and its moves their
+        // old ranges: both are freed once it completes.
+        for (StagingCopy& c : copies_) blockRelease_.retire(value, std::move(c.d.chain));
+        copies_.clear();
+        for (const MoveCopy& m : moves_) rangeRelease_.retire(value, m.old);
+        moves_.clear();
+    }
 
     const VkSemaphore renderDone = *renderFinished_[imageIndex];
     const VkSwapchainKHR swap = *ctx_.swapchain.handle;

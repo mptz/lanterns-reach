@@ -32,6 +32,12 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
 - `one-frame.json`: runs one frame (the missing-validation-layer test).
 - `perf-1080p.json`: the v0.1 scene at 1920×1080 for 1,500 frames, for
   `--gpu-report` (the v0.1.9 baseline's setup).
+- `soak-short.json`: the mesh pool soak, 100 items for 400 frames in 1 MiB
+  pool buffers (`tools/headless_check.sh` runs it); `soak-long.json`: 400
+  items for 20,000 frames, by hand; `soak-1080p.json`: 400 items at
+  1920×1080 for 1,500 frames, for `--gpu-report` (the placement A/B, with
+  `render.poolMemory` `host` against `device`); `soak-1080p-host.json`:
+  the same with the pool in host-visible memory.
 
 ## Fields
 All optional. Coordinates are world cells or positions (z up).
@@ -53,6 +59,8 @@ All optional. Coordinates are world cells or positions (z up).
 | `render.momentBias` | MBOIT moment bias | 5e-4 |
 | `render.faceOrder` | translucent face order: `forward`, `reverse`, `shuffle:<seed>` | as built |
 | `render.oitView` | F9: 0 off, 1 absorbance, 2 moments b1 b2, 3 moments b3 b4 | 0 |
+| `render.soak` | the mesh pool soak (v0.2.6): `{"copies": n, "churn": c, "seed": s, "compact": b, "floor": f, "poolBufferKiB": k}`: n render items besides the world's (copies of its mesh on a grid of chunks around it, sizes spread by a seeded fraction of its quads repeated up to 64 times), c of them replaced or retired a frame on average; `compact` moves ranges while the worst buffer's contiguity is below `floor`; `poolBufferKiB` sizes the pool buffers (0: 64 MiB). A report at exit | none |
+| `render.poolMemory` | `device` or `host`: where pool buffers live (`host`: host-visible system memory, the placement A/B) | `device` |
 | `render.moveEvery` | move the world's mesh to a newly allocated pool range every n frames, by a GPU copy (v0.2.6; tests the move: the image must not change) | 0 (never) |
 | `render.mesher` | how chunks are meshed: `greedy` (bitmask mesher, coplanar faces of equal appearance merged), `unmerged` (the same path, one quad per face), `per-cell` (the reference rule). `render.mergedQuad` (v0.1.8's harness) is rejected | `greedy` |
 | `tools.patch`, `tools.consume` | the held container's patch size N (1–9) and the survival consumption rule | 1, false |

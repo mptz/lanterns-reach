@@ -110,6 +110,20 @@ build-release/sandbox_tests --time-chunk  # edits, growth, compaction, the diges
 build-release/sandbox_tests --long        # the tests with the longer equivalence run
 ```
 
+The mesh pool soak (v0.2.6) and the placement A/B, on a display:
+
+```
+build-release/sandbox --scenario scenarios/soak-short.json   # 100 items, 400 frames (the headless check runs it)
+build-release/sandbox --scenario scenarios/soak-long.json    # 400 items, 20,000 frames
+build-release/sandbox --scenario scenarios/soak-1080p.json --gpu-report       # meshes in device-local memory
+build-release/sandbox --scenario scenarios/soak-1080p-host.json --gpu-report  # the same, in host-visible memory
+```
+
+Each prints a report at exit (`soak:` lines: frame times, uploads, the
+pool's health, allocations on the mesh path) and exits non-zero if the
+soak's criteria fail. Run the two 1080p runs alternately, twice each, with
+no input.
+
 ## Finding slow or hung tests
 Every mesh-equivalence case is its own `ctest` entry with a timeout, and
 `sandbox_tests --mesh-case=N` runs one. To see where a slow run spends its

@@ -20,6 +20,7 @@
 #include "game.h"
 #include "harness_checks.h"
 #include "quad_check.h"
+#include "soak.h"
 #include "png_write.h"
 #include "renderer.h"
 #include "scene.h"
@@ -97,6 +98,14 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                      ctx.maxSamplerAnisotropy >= 1.0f ? std::to_string(std::min(kMaxAnisotropy, ctx.maxSamplerAnisotropy)).c_str() : "off");
         // The app's GLFW callbacks are set above, so ImGui chains after them.
         Renderer renderer(ctx, registry);
+        renderer.setPoolShape(sc.poolInHost, sc.soak ? sc.soak->poolBufferKiB * 1024ull : 0);  // render.poolMemory, render.soak
+        if (!opt.fault.empty() && opt.fault != "timeline-wait" && opt.fault != "upload-over-budget" && opt.fault != "dead-record" &&
+            opt.fault != "older-descriptor")
+            throw std::runtime_error("--inject-fault: unknown fault " + opt.fault);
+        std::optional<Soak> soak;
+        if (sc.soak) soak.emplace(*sc.soak);
+        std::optional<WorldMesh> lastWorld;  // the world's last mesh (the soak's template)
+        double frameMs = 0.0;
         state.renderer = &renderer;
         DevUi::setMouseEnabled(!state.captured);
 
@@ -162,6 +171,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
             const double now = glfwGetTime();
             const double dt = now - last;
+            frameMs = dt * 1000.0;
             last = now;
             clock.tick(now);
             gpuStats.add(renderer.gpuTimes(), now);
@@ -255,6 +265,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 for (const ChunkId& id : stale) {
                     WorldMesh mesh = world.buildMesh(id);
                     orderTranslucentFaces(mesh, order, camera.position);
+                    if (soak || !opt.fault.empty()) lastWorld = mesh;
                     pendingMesh = std::move(mesh);  // one chunk: the renderer holds one mesh
                     pendingVersion = ++meshVersion;
                     meshedChunks.insert(id);
@@ -296,7 +307,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             crosshair();
             if (stats && glfwGetTime() - poolShownAt >= 1.0) {  // the pool's health walks its statistics: once a second
                 const MeshPool::Health h = renderer.poolHealth();
-                meshStats.poolContiguity = h.contiguity();
+                meshStats.poolContiguity = h.bufferContiguityMin;
                 meshStats.poolOccupancy = h.occupancy();
                 meshStats.poolBuffers = h.buffers;
                 meshStats.poolRanges = h.ranges;
@@ -317,11 +328,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
             if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
             renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
-            if (frame == 0 && !opt.fault.empty()) {  // tests only: the check must end the run
-                if (opt.fault != "timeline-wait") throw std::runtime_error("--inject-fault: unknown fault " + opt.fault);
-                renderer.waitForUnsignalledValue();
+            // Tests only (--inject-fault): each makes the mistake a built-in
+            // check guards against, and the check must end the run.
+            if (opt.fault == "timeline-wait" && frame == 0) renderer.waitForUnsignalledValue();
+            if (opt.fault == "upload-over-budget" && frame == 0) renderer.setFault(Renderer::Fault::OverBudget);
+            if (opt.fault == "dead-record" && frame == 3) renderer.setFault(Renderer::Fault::DeadRecord);
+            if (opt.fault == "older-descriptor" && frame == 3 && lastWorld) {
+                renderer.setFault(Renderer::Fault::OlderDescriptor);
+                renderer.submitMesh(*lastWorld, 1);  // older than the installed one
             }
+            if (soak && lastWorld) soak->frame(renderer, *lastWorld, frame, frameMs);
         }
+        if (soak && !soak->report(renderer)) rc = 1;
         if (opt.gpuReport) gpuStats.report();
         state.renderer = nullptr;
         state.intentions = nullptr;

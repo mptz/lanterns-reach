@@ -44,6 +44,7 @@ class StagingPool {
 public:
     static constexpr std::size_t kBlockBytes = 64 * 1024;  // a placeholder
     static constexpr std::size_t kQuadsPerBlock = kBlockBytes / sizeof(std::uint64_t);
+    static constexpr std::size_t kReservedChains = 4096;  // spare chain vectors held without allocating
 
     // Creates block `index` and returns its mapped memory (kBlockBytes,
     // sequential-write). Called by the frame thread only.
@@ -73,6 +74,11 @@ public:
     // could never be staged.
     bool take(std::size_t n, std::vector<std::uint32_t>& chain);
     std::byte* data(std::uint32_t block) const { return memory_[block]; }
+    // Chain vectors are recycled, so steady state allocates none: a producer
+    // takes a spare (empty, with capacity) for its descriptor, and whoever
+    // ends a chain's life hands its vector back.
+    std::vector<std::uint32_t> spareChain();
+    void recycleChain(std::vector<std::uint32_t>&& chain);
     void abandon(std::span<const std::uint32_t> chain);
     void handOff(std::span<const std::uint32_t> chain);
 
@@ -91,6 +97,7 @@ private:
     std::array<std::size_t, kBlockStates> counts_{};
     mutable std::mutex mutex_;          // guards free_ and shortfall_
     std::vector<std::uint32_t> free_;   // a stack of free block indices
+    std::vector<std::vector<std::uint32_t>> spareChains_;  // guarded by mutex_
     std::size_t shortfall_ = 0;
 };
 
@@ -103,6 +110,8 @@ struct MeshDescriptor {
     std::vector<std::uint32_t> chain;
     std::array<std::uint32_t, 3> counts{};  // opaque, translucent, cutout quads
     WorldPos origin;
+    std::uint64_t taken = 0;  // the frame (timeline value) that took it from the queue (upload latency)
+    bool deferred = false;    // held back a frame by the budget or a full pool
     std::uint64_t quads() const { return std::uint64_t{counts[0]} + counts[1] + counts[2]; }
 };
 

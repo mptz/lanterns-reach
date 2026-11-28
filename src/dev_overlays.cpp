@@ -206,7 +206,8 @@ void statsOverlay(const FrameClock& clock, const GpuTimeStats& gpu, const VkCont
                     frame.lighting ? " + lighting" : "");
         ImGui::Text("world mesh: %zu faces, last rebuild %.2f ms (%llu rebuilds)", mesh.faces, mesh.rebuildMs,
                     static_cast<unsigned long long>(mesh.rebuilds));
-        ImGui::Text("mesh pool: %u ranges in %u buffer(s), %.1f%% full, contiguity %.2f", mesh.poolRanges, mesh.poolBuffers,
+        // contiguity: the worst buffer's largest free range over its free space
+        ImGui::Text("mesh pool: %u ranges, %u buffers, %.1f%% full, contiguity %.2f", mesh.poolRanges, mesh.poolBuffers,
                     100.0 * mesh.poolOccupancy, mesh.poolContiguity);
         if (mesh.budget > 0)
             ImGui::Text("device memory: %.0f of %.0f MiB budget", static_cast<double>(mesh.budgetUsage) / 1048576.0,

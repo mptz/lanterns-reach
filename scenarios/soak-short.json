@@ -1,0 +1,6 @@
+{
+  "include": "v0.1-scene.json",
+  "camera": {"pos": [32.0, -60.0, 70.0], "look": [32.0, 32.0, 0.0]},
+  "render": {"soak": {"copies": 100, "churn": 2.0, "seed": 1, "poolBufferKiB": 1024}},
+  "frames": 400
+}

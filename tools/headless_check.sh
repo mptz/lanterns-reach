@@ -111,6 +111,25 @@ else echo "FAIL absorbance (see $OUT/absorbance.log)"; fail=1; fi
 if "$BIN" --check-quads >"$OUT/quads.log" 2>&1; then echo "PASS quad unpacking ($(grep -o '[0-9]* quads' "$OUT/quads.log"))"
 else echo "FAIL quad unpacking (see $OUT/quads.log)"; fail=1; fi
 
+# The mesh pool soak (v0.2.6): 100 items churned while frames run; its
+# report says PASS (no allocation on the mesh path, no mesh the budget had
+# room for held back).
+if "$BIN" --scenario "$SCN/soak-short.json" >"$OUT/soak.log" 2>&1 && grep -q 'soak: PASS' "$OUT/soak.log"; then
+    echo "PASS soak ($(grep -o 'worst-buffer contiguity min [0-9.]*' "$OUT/soak.log"))"
+else echo "FAIL soak (see $OUT/soak.log)"; fail=1; fi
+
+# Built-in checks fire (each run makes the mistake its check guards against;
+# in its own shell, so the abort it expects is reported into the log).
+fault() {  # name scenario expected-text
+    if sh -c '"$0" --scenario "$1" --inject-fault "$2"' "$BIN" "$2" "$1" >"$OUT/fault_$1.log" 2>&1; then
+        echo "FAIL fault $1 (exited 0)"; fail=1
+    elif grep -q "$3" "$OUT/fault_$1.log"; then echo "PASS fault $1"
+    else echo "FAIL fault $1 (no report; see $OUT/fault_$1.log)"; fail=1; fi
+}
+fault upload-over-budget "$SCN/soak-short.json" "uploads over the frame's budget"
+fault older-descriptor "$SCN/headless/walls.json" "not newer than the installed mesh"
+fault dead-record "$SCN/headless/walls.json" "record naming a dead range"
+
 # A built-in check fires: a wait for a value never signalled times out fatally.
 # (in its own shell, so the abort it expects is reported into the log, not here)
 if sh -c '"$0" --scenario "$1" --inject-fault timeline-wait' "$BIN" "$SCN/one-frame.json" >"$OUT/fault_timeline.log" 2>&1; then

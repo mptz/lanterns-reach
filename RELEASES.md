@@ -1125,7 +1125,76 @@ record list; **d** the soak test.
 - On lavapipe the pool buffers share the one memory type; the budget is
   15,884 MiB.
 
+### v0.2.6d: the soak (built 2026-11-27)
+#### Choices
+- **`render.soak`** (`soak.h`): n render items besides the world's, copies
+  of its mesh on a grid of chunks around it, each a seeded fraction (1/16
+  to 1) of its quads repeated 2^k times (k up to 6; repeats draw the same
+  faces again, hidden by the depth test), so sizes run from about a hundred
+  quads to 64 times the world's; on average c items a frame get a new size
+  and version, or (one in four) are retired as an empty mesh or revived.
+  Churn is per frame, not per second as the spec had it, so runs are
+  deterministic on any machine. `poolBufferKiB` shrinks the pool buffers
+  so the soak fills them (the world's mesh is 2.3 KB; at the default 64 MiB
+  the pool stays under 2% full). With `compact`, eight items a frame are
+  moved round-robin while the worst buffer's contiguity is below `floor`.
+- **The health metric is judged per buffer:** a range must fit in one
+  buffer, so the worst buffer's contiguity (its largest free range over its
+  free space) is what fragmentation costs; the overall figure also falls
+  when free space is merely split between buffers. Reported beside it:
+  **allocations refused for fragmentation alone** (the free bytes were in
+  one buffer, not in one range), which is what fragmentation actually cost.
+  The soak's verdict is on the hard criteria (no allocation in steady
+  state, no mesh the budget had room for held back); the metric against its
+  floor is reported, as the criterion asks.
+- **The allocation counter** (`alloc_count.h`): the sandbox replaces the
+  global `operator new` and counts allocations made inside scopes on the
+  mesh path (staging a mesh, installing, building the record list, the
+  submit-time releases). Recording copy commands is not counted: lavapipe
+  allocates inside `vkCmdCopyBuffer`. Growth (a new pool buffer, more
+  staging blocks) is counted apart, as growth events. Getting to zero took:
+  the release queue as a vector used as a queue (a `deque` allocates as it
+  pops); recycled chain vectors, each reserved for the longest chain; and
+  reserving the per-frame vectors, the pool's slots and the spare chains
+  up front (4,096 each, placeholders).
+- **Faults for the remaining checks** (`--inject-fault`):
+  `upload-over-budget` (the budget shrunk to 1 KiB and not honoured, in the
+  soak), `older-descriptor` (the world's mesh resubmitted as version 1, with
+  the outdated filter off), `dead-record` (a drawn range freed under its
+  record); with `timeline-wait`, all four run in `headless_check.sh`.
+- **The placement A/B:** `render.poolMemory` `host` puts the pool buffers
+  in host-visible memory instead; `soak-1080p.json` and
+  `soak-1080p-host.json` are the pair (`BUILD.md`).
+- **Also measured:** frames-in-flight wait time, producer staging time,
+  and the frame thread's install-and-records time.
+
+#### Results (lavapipe, Release)
+- `ctest` passes, Debug (27) and Release (26), zero warnings. Captures:
+  greedy (75 runs), unmerged and per-cell (69 each) pass with
+  synchronisation validation on, identical to v0.2.5's for their mesher
+  with the F1 panel masked; the soak and all four faults pass in each.
+- **Short soak** (`soak-short.json`, 100 items, churn 2, 1 MiB buffers, 279
+  frames after warm-up): 890 meshes staged and installed, upload latency 0
+  frames, never over the budget, nothing waiting; frames-in-flight waits
+  1.4 ms in all (longest 0.01 ms); 0 allocations on the mesh path; pool at
+  most 45% full in 2 buffers, worst-buffer contiguity at least 0.17; no
+  allocation refused for fragmentation. Lavapipe's frame time (95 ms p50)
+  is its rasterising the copies.
+- **Long soak** (400 items, churn 4, 4 MiB buffers, 2,879 frames after
+  warm-up, about 12 minutes): 12,331 meshes (109 MiB) staged and installed,
+  latency 0, never over budget, nothing waiting; waits 10 ms in all, longest
+  0.1 ms; staging high-water 79 blocks (5 MB); 0 allocations; producer
+  staging at 4.4 GB/s; install and records 0.044 ms a frame (0.5 ms at
+  most). **Fragmentation:** at 46–59% occupancy the worst buffer's
+  contiguity fell to 0.06, and once in the run an allocation was refused for
+  fragmentation alone (the second buffer took it). With `compact` (792
+  moves): the same minimum (0.057) and the same single refusal; it ended a
+  little better (0.070 against 0.063). So round-robin moving doesn't help;
+  a policy, if one is ever needed, would move the ranges next to the
+  largest holes, and the evidence doesn't ask for one yet: one refusal in
+  12,000 allocations, absorbed by a buffer the pool had room for.
+
 ### Pending for v0.2.6
-- **The budget check's own test** (criterion 7): it needs several
-  descriptors in one frame, which only the soak (step d) makes.
-- **GPU time per step on the HD 620,** and the 1050M A/B, with step d.
+- **On the owner's display (HD 620):** `perf-1080p` against v0.2.5; the
+  1080p soak, device against host memory; the long soak.
+- **The 1050M A/B** (owner): the 1080p soak, device against host memory.

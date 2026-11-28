@@ -10,6 +10,7 @@ StagingPool::StagingPool(std::size_t capBlocks, Allocate allocate) : cap_(capBlo
     memory_.reserve(cap_);
     state_.reserve(cap_);
     free_.reserve(cap_);
+    spareChains_.reserve(kReservedChains);
 }
 
 std::size_t StagingPool::grow(std::size_t blocks) {
@@ -52,6 +53,29 @@ bool StagingPool::take(std::size_t n, std::vector<std::uint32_t>& chain) {
     }
     for (const std::uint32_t b : chain) move(b, BlockState::Free, BlockState::Filling);
     return true;
+}
+
+std::vector<std::uint32_t> StagingPool::spareChain() {
+    {
+        const std::lock_guard lock(mutex_);
+        if (!spareChains_.empty()) {
+            std::vector<std::uint32_t> c = std::move(spareChains_.back());
+            spareChains_.pop_back();
+            return c;
+        }
+    }
+    // A new chain vector holds the longest chain there can be, so no chain
+    // ever regrows (1 KB at the 256-block cap).
+    std::vector<std::uint32_t> c;
+    c.reserve(cap_);
+    return c;
+}
+
+void StagingPool::recycleChain(std::vector<std::uint32_t>&& chain) {
+    chain.clear();
+    if (chain.capacity() == 0) return;
+    const std::lock_guard lock(mutex_);
+    spareChains_.push_back(std::move(chain));
 }
 
 void StagingPool::abandon(std::span<const std::uint32_t> chain) {
@@ -111,9 +135,13 @@ bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, st
                      .counts = {static_cast<std::uint32_t>(mesh.quads.size()), static_cast<std::uint32_t>(mesh.translucentQuads.size()),
                                 static_cast<std::uint32_t>(mesh.cutoutQuads.size())},
                      .origin = mesh.origin};
+    d.chain = pool.spareChain();
     const std::uint64_t quads = d.quads();
     const std::size_t blocks = static_cast<std::size_t>((quads + StagingPool::kQuadsPerBlock - 1) / StagingPool::kQuadsPerBlock);
-    if (!pool.take(blocks, d.chain)) return false;
+    if (!pool.take(blocks, d.chain)) {
+        pool.recycleChain(std::move(d.chain));
+        return false;
+    }
     // The three arrays one after another, written sequentially, block by block.
     std::uint64_t at = 0;
     for (const auto* array : {&mesh.quads, &mesh.translucentQuads, &mesh.cutoutQuads})

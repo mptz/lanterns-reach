@@ -34,6 +34,7 @@ struct RangeInfo {
 class MeshPool {
 public:
     static constexpr std::uint64_t kAlignment = 16;  // quads are 8 bytes; 16 for any later record
+    static constexpr std::size_t kReservedSlots = 4096;  // live ranges held without allocating
 
     // Creates pool buffer `index` of `bytes` (frame thread only).
     using CreateBuffer = std::function<void(std::uint32_t index, std::uint64_t bytes)>;
@@ -56,6 +57,11 @@ public:
     struct Health {
         std::uint64_t capacity = 0, used = 0, free = 0, largestFree = 0;
         std::uint32_t buffers = 0, ranges = 0;
+        // Per buffer: the lowest contiguity of any buffer with free space (a
+        // range must fit in one buffer, so this is what fragmentation costs;
+        // the overall figure also falls when free space is split between
+        // buffers, which costs nothing).
+        double bufferContiguityMin = 1.0;
         // The health metric: the largest free range over all free space (1
         // when free space is one range; low when it is in scraps), and
         // occupancy, live bytes over capacity.
@@ -68,6 +74,10 @@ public:
 
     std::uint64_t bufferBytes() const { return bufferBytes_; }
     std::uint32_t buffers() const { return static_cast<std::uint32_t>(blocks_.size()); }
+    // Allocations refused although the free space added up to enough: what
+    // fragmentation has actually cost (a buffer added at the cap, or a mesh
+    // made to wait).
+    std::uint64_t fragmentationMisses() const { return misses_; }
 
 private:
     friend struct MeshPoolTestAccess;
@@ -87,4 +97,5 @@ private:
     std::vector<std::uint32_t> freeSlots_;
     std::uint64_t liveBytes_ = 0;  // aligned sizes, as VMA counts them
     std::uint32_t liveRanges_ = 0;
+    std::uint64_t misses_ = 0;
 };

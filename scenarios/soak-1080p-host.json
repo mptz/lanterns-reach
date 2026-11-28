@@ -1,0 +1,4 @@
+{
+  "include": "soak-1080p.json",
+  "render": {"poolMemory": "host"}
+}

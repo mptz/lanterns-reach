@@ -230,6 +230,8 @@ add_executable(sandbox
   src/game.cpp
   src/harness_checks.cpp
   src/quad_check.cpp
+  src/alloc_count.cpp
+  src/soak.cpp
   src/scene.cpp
   src/dev_ui.cpp
   src/vk_context.cpp

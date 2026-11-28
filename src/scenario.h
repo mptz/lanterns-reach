@@ -15,6 +15,18 @@
 #include "blocks.h"
 #include "coords.h"
 #include "mesher.h"
+
+// render.soak (versions.md v0.2.6 step d): `copies` render items churned at
+// `churn` replacements a frame (seeded), `compact` moving ranges while the
+// health metric is below `floor`.
+struct SoakParams {
+    int copies = 100;
+    double churn = 2.0;
+    std::uint64_t seed = 1;
+    bool compact = false;
+    double floor = 0.5;
+    std::uint64_t poolBufferKiB = 0;  // pool buffer size for the run (0: the default, 64 MiB)
+};
 #include "intentions.h"
 #include "translucency.h"
 #include "world_query.h"
@@ -70,6 +82,8 @@ struct Scenario {
     FaceOrder faceOrder;
     int oitView = 0;
     Mesher mesher = Mesher::Greedy;
+    std::optional<SoakParams> soak;  // render.soak (v0.2.6)
+    bool poolInHost = false;         // render.poolMemory "host": pool buffers in host-visible memory (the A/B)
     int moveEvery = 0;  // render.moveEvery: move the world's mesh to a new pool range every n frames (0: never; tests)
     // tools
     int patch = 1;

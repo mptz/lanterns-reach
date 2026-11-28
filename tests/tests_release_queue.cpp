@@ -13,7 +13,13 @@ namespace {
 struct Tracked {
     explicit Tracked(int& alive) : alive_(&alive) { ++*alive_; }
     Tracked(Tracked&& o) noexcept : alive_(std::exchange(o.alive_, nullptr)) {}
-    Tracked& operator=(Tracked&&) = delete;
+    Tracked& operator=(Tracked&& o) noexcept {
+        if (this != &o) {
+            if (alive_) --*alive_;
+            alive_ = std::exchange(o.alive_, nullptr);
+        }
+        return *this;
+    }
     ~Tracked() {
         if (alive_) --*alive_;
     }
@@ -43,6 +49,16 @@ void testReleaseOrder() {
     q.retire(7, Tracked(alive));
     q.clear();
     CHECK(alive == 0);
+    // Many cycles, collecting part of the queue each time (the front erase).
+    ReleaseQueue<Tracked> r;
+    for (std::uint64_t v = 1; v <= 1000; ++v) {
+        r.retire(v, Tracked(alive));
+        r.retire(v, Tracked(alive));
+        if (v % 3 == 0) r.collect(v - 2, v);
+    }
+    CHECK(alive == static_cast<int>(r.size()) && r.size() == 6);  // values 998 to 1000 remain
+    r.collect(1000, 1000);
+    CHECK(alive == 0 && r.size() == 0);
 }
 
 // The built-in checks fire: a value retired out of order, the completed
