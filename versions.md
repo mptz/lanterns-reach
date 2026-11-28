@@ -1742,7 +1742,7 @@ Display-required:
 
 ### Measurements
 - Per step: `perf-1080p` GPU time on the HD 620 against v0.2.5; step b
-  and c's on the 1050M with the soak (criterion 8).
+  and c's on the 1050M with the soak (criterion 9).
 - The soak: frame-time percentiles (p50, p99, max), upload latency,
   budget use per frame, staging high-water, pool occupancy, and the health
   metric over a long run, with and without `compact`.
