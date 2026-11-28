@@ -1571,8 +1571,7 @@ Display-required:
     capacity reserved for the cap). A mesh is written into a **chain of
     blocks**, never sharing a block with another mesh. Each block carries
     its lifecycle state (free, filling, handed off, in flight, returned),
-    asserted on every transition in Debug builds
-    (`invariant/concurrency/staging-block-one-owner`).
+    checked on every transition in every build (built-in checks, below).
   - **Producer, single-threaded for now:** the mesher still writes its
     `WorldMesh` vectors (meshing straight into staging is v0.2.20's); the
     producer copies them into a block chain and hands a **descriptor**
@@ -1639,6 +1638,45 @@ Display-required:
   descriptor to drawn), the metric over time, occupancy, allocations on
   the mesh path, and staging high-water.
 
+### Built-in checks (owner, 2026-11-27)
+Buffer lifetimes go wrong quietly, so the mesh path checks itself with
+fatal checks (`FATAL_UNLESS`) in every build, each a compare or a counter
+per event:
+- **Staging block state:** one byte per block holds its lifecycle state,
+  and every transition checks the state it leaves (a double return, reuse
+  while in flight, a block in two chains).
+  `invariant/concurrency/staging-block-one-owner` becomes this check.
+- **Timeline values:** each submission's value is the previous plus one;
+  the release queue's values never decrease; nothing is freed unless its
+  value is at or below the semaphore's completed value (read once per
+  frame).
+- **Generations:** a pool range is named by (buffer, offset, generation),
+  and the render table keeps the live generation; a record, move or free
+  that doesn't match it is fatal (a double free, a stale reference).
+- **Never older:** installing a descriptor checks its content version
+  exceeds the installed one (`invariant/concurrency/mesh-never-older`
+  becomes this check).
+- **Budget and bounds:** a frame's recorded copy bytes fit the budget;
+  every allocation lies inside its buffer; a mesh's quad counts × 8 equal
+  its range's size.
+- **Waits time out:** waiting on the timeline semaphore takes a timeout (2 s,
+  a placeholder) and is fatal past it, reporting the awaited and completed
+  values, so a missing signal is a report rather than a hang;
+  `VK_ERROR_DEVICE_LOST` stays fatal.
+- **VMA's own assertions in every build:** `VMA_ASSERT` is defined as the
+  engine's fatal check, which covers the virtual allocator too;
+  `VMA_HEAVY_ASSERT` stays off.
+
+Spot checks, at most once a second (a placeholder), not per frame:
+- **The record list:** every record names a live range of matching
+  generation whose upload was recorded in this frame or earlier.
+- **Conservation:** staging blocks by state sum to the total; bytes in
+  live ranges equal the allocator's used bytes.
+
+Not built: a GPU-side bounds check on quad reads (every shader would carry
+it; buffer device addresses have no robust access to fall back on). Debug
+only, later, if something points there.
+
 ### Stand-ins
 - **One producer, the main thread:** until v0.2.19's workers and v0.2.20's
   concurrent meshing; the staging pool and descriptor vector are built for
@@ -1689,11 +1727,16 @@ Headless:
    recovers it (recorded either way).
 6. The record list is written only to the buffer of a frame whose timeline
    value has completed (a debug audit).
+7. Every built-in check fires: a test per check (Release and Debug) drives
+   the mistake it guards against (a double return, a free before its
+   value, a stale generation, an older descriptor, a copy over budget, a
+   range outside its buffer, a wait on a value never signalled, a corrupted
+   count for each spot check) and expects the fatal report.
 
 Display-required:
-7. The v0.1 world plays unchanged on the HD 620, edits and F3 included
+8. The v0.1 world plays unchanged on the HD 620, edits and F3 included
    (owner).
-8. The soak at scale on the GTX 1050M, v0.2.5 against v0.2.6 (owner,
+9. The soak at scale on the GTX 1050M, v0.2.5 against v0.2.6 (owner,
    2026-11-27: one A/B run): GPU frame time with many copies, meshes in
    VRAM against meshes in host-visible memory, and the same on the HD 620.
 
