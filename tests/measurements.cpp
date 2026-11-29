@@ -8,6 +8,7 @@
 #include <tuple>
 
 #include "log.h"
+#include "telemetry.h"
 #include "test_support.h"
 
 // `sandbox_tests --time-mesh`: the v0.2.1 measurement. Time to mesh the full
@@ -505,4 +506,58 @@ void timeLog() {
                 logging::kRingRecords, sizeof(logging::Record));
     log.reset();
     std::fclose(null);
+}
+
+// `sandbox_tests --time-telemetry` (versions.md v0.2.7, measurements): the
+// cost of recording into a histogram (alone, and through the registry), and
+// of the frame thread's merge with as many metrics as the engine registers
+// (20 histograms of timings and sizes, 20 counters and gauges), each
+// histogram given one value a frame. Medians of seven runs. Release.
+void timeTelemetry() {
+    auto median = [](auto&& body, int n) {
+        std::vector<double> ns;
+        for (int run = 0; run < 7; ++run) {
+            const auto t0 = std::chrono::steady_clock::now();
+            body(n);
+            const auto t1 = std::chrono::steady_clock::now();
+            ns.push_back(std::chrono::duration<double, std::nano>(t1 - t0).count() / n);
+        }
+        std::sort(ns.begin(), ns.end());
+        return ns[ns.size() / 2];
+    };
+    std::uint64_t sink = 0;
+    telemetry::Histogram local(telemetry::Layout::make(1ull << 36, 64));
+    std::mt19937_64 rng(1);
+    std::vector<std::uint64_t> values(1 << 16);
+    for (auto& v : values) v = rng() % 50'000'000;
+    const double plain = median([&](int n) {
+        for (int i = 0; i < n; ++i) local.record(values[static_cast<std::size_t>(i) & 0xffff]);
+        sink += local.count();
+    }, 10'000'000);
+    auto reg = std::make_unique<telemetry::Registry>();
+    reg->attachThread();
+    std::vector<telemetry::HistogramId> hs;
+    for (int i = 0; i < 20; ++i) {
+        const std::string name = "m.histogram" + std::to_string(i);
+        hs.push_back(reg->histogram(name.c_str(), "ns", 1ull << 36, i == 0 ? 64 : (i < 12 ? 32 : 16)));
+    }
+    std::vector<telemetry::CounterId> cs;
+    for (int i = 0; i < 10; ++i) cs.push_back(reg->counter(("m.counter" + std::to_string(i)).c_str(), "count"));
+    for (int i = 0; i < 10; ++i) reg->gauge(("m.gauge" + std::to_string(i)).c_str(), "count");
+    const double viaRegistry = median([&](int n) {
+        for (int i = 0; i < n; ++i) reg->record(hs[0], values[static_cast<std::size_t>(i) & 0xffff]);
+    }, 10'000'000);
+    const double merge = median([&](int n) {
+        for (int f = 0; f < n; ++f) {
+            for (std::size_t i = 0; i < hs.size(); ++i) reg->record(hs[i], values[(static_cast<std::size_t>(f) * 20 + i) & 0xffff]);
+            for (const auto& c : cs) reg->add(c);
+            reg->mergeFrame();
+        }
+    }, 2000);
+    std::printf("telemetry: a histogram record                %8.1f ns\n", plain);
+    std::printf("telemetry: a record through the registry      %8.1f ns\n", viaRegistry);
+    std::printf("telemetry: a frame's records and merge        %8.1f us (20 histograms, 10 counters, 10 gauges)\n", merge / 1000.0);
+    std::printf("telemetry: memory                             %8.0f KiB (these metrics, one thread)\n",
+                static_cast<double>(reg->bytes()) / 1024.0);
+    if (sink == 1) std::printf("\n");  // keeps the plain records from being optimized away
 }

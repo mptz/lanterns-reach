@@ -81,6 +81,8 @@ build-debug/sandbox --scenario scenarios/headless/lit.json --capture lit.png
 build-release/sandbox --scenario scenarios/perf-1080p.json --gpu-report
 build-debug/sandbox --scenario scenarios/v0.1-scene.json --check-absorbance
 build-debug/sandbox --log run.log                     # the log also to a file
+build-release/sandbox --scenario scenarios/soak-short.json --dump-telemetry soak.json
+python3 tools/telemetry_dump.py soak.json             # every metric; --soak checks the soak's criteria
 ```
 
 A run is a scenario file (`scenarios/README.md` has the schema, flags and
@@ -91,6 +93,14 @@ stderr lines are the `[sandbox] ...` and `[vulkan ...]` lines; `--log FILE`
 writes the same lines with each one's time in seconds, frame, thread,
 level and channel. A failed fatal check prints `FATAL:` with the check, the
 source location, the frame and the thread, to both.
+
+Every measurement is a metric in the telemetry registry (`src/telemetry.h`):
+counters, gauges and log-linear histograms, merged once a frame into
+windows (this frame, the last second, the last minute, the run after a
+120-frame warm-up). F1, `--gpu-report` and the soak's report read it;
+`--dump-telemetry FILE` writes the run window as JSON, histograms as their
+bucket counts, and `tools/telemetry_dump.py` recomputes percentiles from
+them (`--verify` checks they match the engine's).
 
 ## Headless checks
 
@@ -129,6 +139,7 @@ build-release/sandbox_tests --time-meshers  # greedy, unmerged, per-cell: time, 
 build-release/sandbox_tests --time-mesh   # time to mesh a full 64³ chunk (per-cell)
 build-release/sandbox_tests --time-chunk  # edits, growth, compaction, the digest, memory
 build-release/sandbox_tests --time-log    # the logger: a call below threshold, a record, its sinks
+build-release/sandbox_tests --time-telemetry  # the registry: a record, a frame's merge, memory
 build-release/sandbox_tests --long        # the tests with the longer equivalence run
 ```
 

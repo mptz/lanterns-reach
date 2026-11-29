@@ -12,11 +12,11 @@
 
 #include <GLFW/glfw3.h>
 
+#include "alloc_count.h"
 #include "app_input.h"
 #include "block_mesh.h"
 #include "chunk_world.h"
 #include "dev_overlays.h"
-#include "frame_stats.h"
 #include "game.h"
 #include "harness_checks.h"
 #include "log.h"
@@ -25,6 +25,7 @@
 #include "png_write.h"
 #include "renderer.h"
 #include "scene.h"
+#include "telemetry.h"
 #include "texture.h"
 #include "tools.h"
 #include "vk_context.h"
@@ -32,6 +33,54 @@
 namespace {
 
 constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by eye (rebindable sensitivity later)
+
+// The engine loop's metrics (the renderer and the soak register their own).
+struct EngineMetrics {
+    telemetry::HistogramId frameNs, rebuildNs, mergeNs;
+    telemetry::CounterId rebuilds, allocs, growths;
+    telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
+    static EngineMetrics registerAll() {
+        telemetry::Registry& r = telemetry::registry();
+        return {.frameNs = r.histogram("engine.frame_ns", "ns", kNanosecondsMax, 64),
+                .rebuildNs = r.histogram("mesh.rebuild_ns", "ns", kNanosecondsMax, 32),
+                .mergeNs = r.histogram("telemetry.merge_ns", "ns", kNanosecondsMax, 32),
+                .rebuilds = r.counter("mesh.rebuilds", "count"),
+                .allocs = r.counter("mesh.alloc.count", "count"),
+                .growths = r.counter("mesh.alloc.growth", "count"),
+                .faces = r.gauge("mesh.faces", "count"),
+                .poolRanges = r.gauge("pool.ranges", "count"),
+                .poolBuffers = r.gauge("pool.buffers", "count"),
+                .poolOccupancy = r.gauge("pool.occupancy", "ratio"),
+                .poolContiguity = r.gauge("pool.contiguity_worst", "ratio"),
+                .memoryUsage = r.gauge("render.memory.device_usage", "bytes"),
+                .memoryBudget = r.gauge("render.memory.device_budget", "bytes")};
+    }
+};
+
+// --gpu-report: each timed pass's mean over the run window (after the warm-up).
+void gpuReport() {
+    const telemetry::Registry& reg = telemetry::registry();
+    if (reg.frames() <= static_cast<std::uint64_t>(telemetry::kRunWarmupFrames)) {
+        LOG_INFO(Render, "gpu report: no timed frames after the %ld-frame warm-up", telemetry::kRunWarmupFrames);
+        return;
+    }
+    double total = 0.0;
+    bool first = true;
+    for (std::uint32_t i = 0; i < reg.size(); ++i) {
+        const std::string& name = reg.name(i);
+        if (name.rfind("render.gpu.", 0) != 0) continue;
+        const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, telemetry::Window::Run);
+        if (first) LOG_INFO(Render, "gpu report: mean over %llu frames (after %ld warm-up)", static_cast<unsigned long long>(h.count()),
+                            telemetry::kRunWarmupFrames);
+        first = false;
+        const double ms = h.mean() * 1e-6;
+        total += ms;
+        const std::string pass = name.substr(11, name.size() - 11 - 3);  // render.gpu.<pass>_ns
+        LOG_INFO(Render, "  %-12s %7.3f ms", pass.c_str(), ms);
+    }
+    if (first) LOG_INFO(Render, "gpu report: no timed passes (no timestamp support)");
+    else LOG_INFO(Render, "  %-12s %7.3f ms", "total", total);
+}
 
 DebugView stepView(DebugView v, int step) {
     const int i = (static_cast<int>(v) - 1 + step + kDebugViewCount) % kDebugViewCount;
@@ -106,7 +155,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         std::optional<Soak> soak;
         if (sc.soak) soak.emplace(*sc.soak);
         std::optional<WorldMesh> lastWorld;  // the world's last mesh (the soak's template)
-        double frameMs = 0.0;
+        telemetry::Registry& reg = telemetry::registry();
+        const EngineMetrics metrics = EngineMetrics::registerAll();
+        std::uint64_t allocsSeen = alloc_count::count(), growthsSeen = alloc_count::growths();
         state.renderer = &renderer;
         DevUi::setMouseEnabled(!state.captured);
 
@@ -121,10 +172,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         Game game = makeGame(world, registry, sc);
         std::set<ChunkId> meshedChunks;  // the renderer keeps one mesh per chunk (one, until v0.2.24)
         std::optional<std::uint64_t> lightsGeneration;  // the world generation the lights were built from
-        MeshStats meshStats;
         std::optional<WorldMesh> pendingMesh;  // built, not yet staged
         std::uint64_t meshVersion = 0, pendingVersion = 0;
-        double poolShownAt = -1.0;
+        double poolSampledAt = -1.0;
         std::vector<PointLight> lights;
         FiredLog firedLog;
 
@@ -133,8 +183,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         camera.lookAt(sc.look);
 
         double last = glfwGetTime();
-        FrameClock clock{.windowStart = last};
-        GpuTimeStats gpuStats{.windowStart = last};
         try {
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
                 logging::logger().setFrame(frame);
@@ -175,10 +223,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
                 const double now = glfwGetTime();
                 const double dt = now - last;
-                frameMs = dt * 1000.0;
+                reg.record(metrics.frameNs, static_cast<std::uint64_t>(dt * 1e9));
                 last = now;
-                clock.tick(now);
-                gpuStats.add(renderer.gpuTimes(), now);
 
                 // Raw input → intentions (ImGui's claims are from the last frame).
                 const IntentionFrame in = intentions.process({DevUi::wantsMouse(), DevUi::wantsKeyboard()});
@@ -273,7 +319,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         pendingMesh = std::move(mesh);  // one chunk: the renderer holds one mesh
                         pendingVersion = ++meshVersion;
                         meshedChunks.insert(id);
-                        meshStats = {(glfwGetTime() - t0) * 1000.0, pendingMesh->quads.size(), meshStats.rebuilds + 1};
+                        reg.record(metrics.rebuildNs, static_cast<std::uint64_t>((glfwGetTime() - t0) * 1e9));
+                        reg.add(metrics.rebuilds);
+                        reg.set(metrics.faces, static_cast<double>(pendingMesh->quads.size()));
                     }
                     lights = lightsFromEmitters(world.emitters(), Renderer::kMaxPointLights);
                     lightsGeneration = world.generation();
@@ -309,18 +357,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 renderer.devUi().beginFrame();
                 hud(game, target, plans, [&](std::uint32_t layer) { return renderer.blockIcon(layer); });
                 crosshair();
-                if (stats && glfwGetTime() - poolShownAt >= 1.0) {  // the pool's health walks its statistics: once a second
+                if (glfwGetTime() - poolSampledAt >= 1.0) {  // the pool's health walks its statistics: once a second
                     const MeshPool::Health h = renderer.poolHealth();
-                    meshStats.poolContiguity = h.bufferContiguityMin;
-                    meshStats.poolOccupancy = h.occupancy();
-                    meshStats.poolBuffers = h.buffers;
-                    meshStats.poolRanges = h.ranges;
+                    reg.set(metrics.poolContiguity, h.bufferContiguityMin);
+                    reg.set(metrics.poolOccupancy, h.occupancy());
+                    reg.set(metrics.poolBuffers, h.buffers);
+                    reg.set(metrics.poolRanges, h.ranges);
                     const auto [usage, budget] = renderer.deviceMemoryBudget();
-                    meshStats.budgetUsage = usage;
-                    meshStats.budget = budget;
-                    poolShownAt = glfwGetTime();
+                    reg.set(metrics.memoryUsage, static_cast<double>(usage));
+                    reg.set(metrics.memoryBudget, static_cast<double>(budget));
+                    poolSampledAt = glfwGetTime();
                 }
-                if (stats) statsOverlay(clock, gpuStats, ctx, camera, frameOpts, meshStats);
+                if (stats) statsOverlay(ctx, camera, frameOpts);
                 if (orientation && target) orientationOverlay(*target, registry, renderer, camera, lines);
                 if (frameOpts.lighting) lightingPanel(frameOpts.light, lights.size());
                 if (targeting) targetingOverlay(camera, target, registry.states(), lines);
@@ -341,7 +389,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     renderer.setFault(Renderer::Fault::OlderDescriptor);
                     renderer.submitMesh(*lastWorld, 1);  // older than the installed one
                 }
-                if (soak && lastWorld) soak->frame(renderer, *lastWorld, frame, frameMs);
+                if (soak && lastWorld) soak->frame(renderer, *lastWorld, frame);
+                // The frame's end: the mesh path's allocations, then the
+                // registry's merge; the run window starts after the warm-up.
+                const std::uint64_t allocs = alloc_count::count(), growths = alloc_count::growths();
+                reg.add(metrics.allocs, allocs - allocsSeen);
+                reg.add(metrics.growths, growths - growthsSeen);
+                allocsSeen = allocs;
+                growthsSeen = growths;
+                const double mergeStart = glfwGetTime();
+                reg.mergeFrame();
+                reg.record(metrics.mergeNs, static_cast<std::uint64_t>((glfwGetTime() - mergeStart) * 1e9));  // in the next merge
+                if (frame + 1 == telemetry::kRunWarmupFrames) reg.restartRun();
                 if (opt.fault == "device-lost" && frame == 3) throw vk::DeviceLostError("injected (--inject-fault device-lost)");
             }
         } catch (const vk::DeviceLostError& e) {
@@ -353,12 +412,22 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             fatal("device lost (VK_ERROR_DEVICE_LOST)");
         }
         if (soak && !soak->report(renderer)) rc = 1;
-        if (opt.gpuReport) gpuStats.report();
+        if (opt.gpuReport) gpuReport();
+        LOG_INFO(Engine, "telemetry: %u metrics, %.0f KiB; merging took %.1f us a frame on average", reg.size(),
+                 static_cast<double>(reg.bytes()) / 1024.0, reg.window(metrics.mergeNs, telemetry::Window::Run).mean() * 1e-3);
         state.renderer = nullptr;
         state.intentions = nullptr;
         // renderer then ctx destruct here, before the window.
     }
     glfwDestroyWindow(window);
+
+    if (!opt.dumpTelemetry.empty()) {
+        if (telemetry::registry().dump(opt.dumpTelemetry.c_str())) LOG_INFO(Engine, "telemetry dumped to %s", opt.dumpTelemetry.c_str());
+        else {
+            LOG_ERROR(Engine, "cannot write %s", opt.dumpTelemetry.c_str());
+            rc = 1;
+        }
+    }
 
     const std::uint32_t validationErrors = validationStats().errors.load();
     if (validationErrors > 0) {

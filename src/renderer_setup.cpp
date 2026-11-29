@@ -278,6 +278,19 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
       materials_(ctx, sizeof(GpuMaterial) * (2 * registry.defs().size() + 1), vk::BufferUsageFlagBits::eStorageBuffer),
       textures_(ctx, registry.layers()) {
     GBuffer::checkFormats(ctx_);
+    telemetry::Registry& reg = telemetry::registry();
+    metrics_.installs = reg.counter("mesh.upload.installs", "count");
+    metrics_.overBudget = reg.counter("mesh.upload.over_budget_frames", "frames");
+    metrics_.fragmentationRefusals = reg.counter("pool.fragmentation_refusals", "count");
+    metrics_.latency = reg.histogram("mesh.upload.latency_frames", "frames", 1u << 12, 16);
+    metrics_.latencyFit = reg.histogram("mesh.upload.latency_fit_frames", "frames", 1u << 12, 16);
+    metrics_.uploadBytes = reg.histogram("mesh.upload.bytes", "bytes", 1ull << 32, 16);
+    metrics_.waiting = reg.histogram("mesh.upload.waiting", "count", 1u << 16, 16);
+    metrics_.stagingInUse = reg.histogram("mesh.staging.in_use_blocks", "blocks", 1u << 16, 16);
+    metrics_.waitNs = reg.histogram("render.wait_ns", "ns", kNanosecondsMax, 32);
+    metrics_.installNs = reg.histogram("render.install_ns", "ns", kNanosecondsMax, 32);
+    metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
+                        reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // The G-buffer pass has four colour attachments, Vulkan's guaranteed
     // minimum (emission is computed in the lighting pass, REVIEW D2).
     // Host writes before the first submit need no barrier (submission makes

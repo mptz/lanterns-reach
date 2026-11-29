@@ -1338,3 +1338,92 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   below its threshold 2.7 ns; a record into the ring 128 ns; with its
   stderr line (to `/dev/null`) 209 ns; the file sink adds 915 ns a line,
   paid in the pump between frames.
+
+### v0.2.7b: the telemetry registry (built 2026-11-29)
+- **`src/telemetry.h`, `src/telemetry.cpp`** (library `sandbox_telemetry`):
+  counters (monotonic), gauges (last value) and histograms, registered
+  once by name with a unit (twice is fatal), up to 256 metrics.
+- **Histograms:** log-linear, as `engine/telemetry` describes: values below
+  S have a bucket each, and above that each power of two has S linear
+  buckets, so a bucket is at most 1/S of its values wide. Integer inputs
+  (nanoseconds, bytes, counts; fractions as per mille). Values past the
+  maximum are clamped into the last bucket and counted. Percentiles are the
+  middle of the bucket holding the rank. Each histogram's windows remember
+  the buckets touched since they were last cleared, so clearing, reading
+  and merging walk only those.
+- **Choices of S and range (placeholders):** frame time S = 64; GPU pass,
+  wait, install, rebuild and staging times S = 32; sizes and counts S = 16;
+  timings up to 2^36 ns (69 s). The per-mille samples (pool contiguity and
+  occupancy) use S = 1,024 over 0 to 1,000, which makes them exact: with
+  S = 64 the worst contiguity read 0.166 instead of 0.167.
+- **Per-thread accumulation:** a thread attaches once, which allocates its
+  slot, and then records with single-writer atomics: a load and a store,
+  no lock, no allocation (recording unattached is fatal). Gauges are one
+  atomic per metric. The frame thread merges every slot once a frame,
+  taking each bucket's difference from what it took before.
+- **Windows:** this frame; the last second (the last complete one); the
+  last minute, a ring of 60 one-second histograms (32-bit counts) with a
+  running sum; and the run, which `restartRun()` empties after the
+  120-frame warm-up (`kRunWarmupFrames`, the soak's and `--gpu-report`'s).
+  After a pause longer than a minute, the second and minute windows are
+  empty.
+- **What moved into it:**
+  - `Renderer::UploadStats` became `mesh.upload.*` (installs, latency
+    histograms, bytes per frame, waiting, frames over budget),
+    `mesh.staging.*` (gauges by state, blocks in use), `render.wait_ns`,
+    `render.install_ns` and `pool.fragmentation_refusals`.
+  - The GPU pass times became `render.gpu.<pass>_ns`, registered the first
+    time a pass is timed.
+  - The app's `FrameClock`, `GpuTimeStats` and `MeshStats` became
+    `engine.frame_ns`, `mesh.rebuild_ns`, `mesh.rebuilds`, `mesh.faces`,
+    the pool's gauges (sampled once a second, now whether F1 is open or
+    not) and the device memory budget. `src/frame_stats.h` is gone.
+  - The mesh path's allocations and growth are `mesh.alloc.count` and
+    `mesh.alloc.growth`, added once a frame.
+  - The soak's own figures are `soak.*`, and its samples of the pool are
+    `pool.contiguity_worst_permille`, `pool.occupancy_permille` and
+    `pool.buffers_sampled`.
+- **Readers:** F1 shows the last second's means (and the frame time's
+  p99); its layout waits for step d. `--gpu-report` is each pass's mean
+  over the run window. The soak's report is read from the registry's run
+  window, so every line now covers the frames after the warm-up; before,
+  the counts of staged meshes, retries, uploads' maximum and staging's
+  high-water included the warm-up's first fill (557 staged against 890).
+  The final pool state is the same (76 ranges, contiguity 0.672 overall,
+  0.523 in the worst buffer).
+- **The dump:** `--dump-telemetry FILE` writes every metric at exit as
+  JSON: counters' run value and total, gauges' last value, and
+  histograms' run window as [index, count] pairs with their layout and,
+  for reading by eye, p50, p90, p99, min and max.
+  `tools/telemetry_dump.py` lists a dump, checks the soak's criteria from
+  it (`--soak`), and recomputes every histogram's percentiles from the
+  bucket counts and compares them with the engine's (`--verify`).
+  `headless_check.sh` runs both on the soak's dump.
+- **Checks:** ctest 28/28 Debug and 27/27 Release, with the telemetry
+  tests:
+  - the layout;
+  - every percentile of seeded uniform, exponential, bimodal and
+    single-value distributions within a bucket's width, at S = 8, 16 and
+    64;
+  - merging equals recording both;
+  - the second and minute windows across the ring's wrap, and after a
+    long pause;
+  - the frame and run windows, and `restartRun`;
+  - registering twice, and recording unattached, are fatal;
+  - two threads' records merge to the total while merging runs;
+  - the dump read back gives the same percentiles;
+  - recording and merging allocate nothing.
+
+  `headless_check.sh` 77 runs pass, the soak from its dump included. All
+  58 captures are identical to `cap-026d` (F1's text changed, but under
+  its mask).
+- **Cost** (`sandbox_tests --time-telemetry`, Release): a histogram
+  record 5 ns; through the registry 8 ns; a frame's records and merge with
+  20 histograms, 10 counters and 10 gauges, 5 µs. In the engine, the soak
+  registers 41 metrics; their merge takes 144 µs a frame in a Debug build
+  under lavapipe (606 µs before the merge walked only touched buckets),
+  timed by the engine itself as `telemetry.merge_ns`.
+- **Memory:** 4.9 MB for the soak's 41 metrics, most of it the minute's
+  ring (60 one-second histograms per histogram metric). The engine logs
+  the figure at exit. A coarser ring (12 five-second histograms) would
+  cut it fivefold if it matters.

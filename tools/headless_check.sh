@@ -114,9 +114,15 @@ else echo "FAIL quad unpacking (see $OUT/quads.log)"; fail=1; fi
 # The mesh pool soak (v0.2.6): 100 items churned while frames run; its
 # report says PASS (no allocation on the mesh path, no mesh the budget had
 # room for held back).
-if "$BIN" --scenario "$SCN/soak-short.json" >"$OUT/soak.log" 2>&1 && grep -q 'soak: PASS' "$OUT/soak.log"; then
+if "$BIN" --scenario "$SCN/soak-short.json" --dump-telemetry "$OUT/soak.json" >"$OUT/soak.log" 2>&1 && grep -q 'soak: PASS' "$OUT/soak.log"; then
     echo "PASS soak ($(grep -o 'worst-buffer contiguity min [0-9.]*' "$OUT/soak.log"))"
 else echo "FAIL soak (see $OUT/soak.log)"; fail=1; fi
+# Its criteria again, from the telemetry dump (v0.2.7): the counts alone,
+# percentiles recomputed offline.
+if python3 -I "$(dirname "$0")/telemetry_dump.py" "$OUT/soak.json" --soak >"$OUT/soak_dump.log" 2>&1 &&
+   python3 -I "$(dirname "$0")/telemetry_dump.py" "$OUT/soak.json" --verify >>"$OUT/soak_dump.log" 2>&1; then
+    echo "PASS soak from the dump ($(grep -o '[0-9]* of [0-9]* histograms' "$OUT/soak_dump.log"))"
+else echo "FAIL soak from the dump (see $OUT/soak_dump.log)"; fail=1; fi
 
 # Built-in checks fire (each run makes the mistake its check guards against;
 # in its own shell, so the abort it expects is reported into the log). The

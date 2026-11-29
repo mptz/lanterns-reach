@@ -31,6 +31,8 @@
 //                        had returned VK_ERROR_DEVICE_LOST)
 //   --log FILE           also write the log to FILE, with each line's time,
 //                        frame, thread, level and channel (log.h)
+//   --dump-telemetry FILE  at exit, write every metric (telemetry.h) as JSON:
+//                        the run window, after a 120-frame warm-up
 //   --blocks DIR         block definitions directory (default: assets/blocks)
 //   --check-blocks       load the definitions, report, and exit (no window;
 //                        non-zero if any definition is rejected)
@@ -53,6 +55,7 @@
 #include "app.h"
 #include "blocks.h"
 #include "log.h"
+#include "telemetry.h"
 #include "scenario.h"
 #include "vk_context.h"
 
@@ -119,6 +122,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();
         else if (a == "--log") c.logFile = value();
+        else if (a == "--dump-telemetry") c.run.dumpTelemetry = value();
         else if (a == "--check-blocks") c.checkBlocks = true;
         else {
             for (const auto& [flag, field] : kRemovedFlags)
@@ -197,6 +201,7 @@ int runMain(const CommandLine& cl) {
 
 int main(int argc, char** argv) {
     logging::setThreadName("main");
+    telemetry::registry().attachThread();
     const CommandLine cl = parseCommandLine(argc, argv);
     if (!cl.logFile.empty() && !logging::logger().openFile(cl.logFile.c_str())) usage("--log: cannot open " + cl.logFile);
     const int rc = runMain(cl);

@@ -28,6 +28,7 @@
 #include "release_queue.h"
 #include "mesh_pool.h"
 #include "staging.h"
+#include "telemetry.h"
 #include "scene.h"
 #include "texture.h"
 #include "vk_context.h"
@@ -91,10 +92,8 @@ struct DebugLine {
     glm::vec3 color{1.0f};
 };
 
-struct PassTime {
-    std::string name;
-    double ms;
-};
+// Timings' histograms cover up to 2^36 ns (about 69 s).
+inline constexpr std::uint64_t kNanosecondsMax = 1ull << 36;
 
 class Renderer {
 public:
@@ -134,18 +133,10 @@ public:
     // Device-local heaps' usage and budget (VK_EXT_memory_budget), bytes;
     // {0, 0} without the extension.
     std::pair<std::uint64_t, std::uint64_t> deviceMemoryBudget() const;
-    // The mesh path's running totals since startup (the soak's report).
-    struct UploadStats {
-        std::uint64_t frames = 0, installs = 0;
-        std::uint64_t latencySum = 0, latencyMax = 0;  // frames from a descriptor's arrival to its upload
-        std::uint64_t latencyFitMax = 0;               // the same, for descriptors never held back
-        std::uint64_t bytesSum = 0, bytesMax = 0;      // copy bytes per frame
-        std::uint64_t overBudget = 0;                  // frames over the budget (one oversize mesh, alone)
-        std::uint64_t waitingMax = 0, stagingHigh = 0; // descriptors waiting; blocks not free
-        double waitMs = 0.0, waitMaxMs = 0.0;          // time in the frames-in-flight wait
-        double installMs = 0.0, installMaxMs = 0.0;    // CPU time installing meshes and building the record list
-    };
-    const UploadStats& uploadStats() const { return upload_; }
+    // The mesh path's statistics are registry metrics (telemetry.h, v0.2.7):
+    // mesh.upload.*, mesh.staging.*, pool.fragmentation_refusals,
+    // render.wait_ns, render.install_ns, and render.gpu.<pass>_ns per timed
+    // pass.
     // Where pool buffers live: device-local (the design), or host-visible
     // system memory (render.poolMemory "host": the placement A/B, v0.2.6);
     // and their size (0: the default; the soak uses small ones to fill the
@@ -173,9 +164,6 @@ public:
     // A block texture layer as a dev-UI image (hotbar icons; mip 0, drawn
     // with the nearest sampler).
     ImTextureID blockIcon(std::uint32_t layer);
-    // Per-pass GPU times of the most recently completed frame; empty if the
-    // queue has no timestamp support.
-    const std::vector<PassTime>& gpuTimes() const { return gpuTimes_; }
     // Camera-relative view-projection at the current swapchain aspect.
     glm::mat4 viewProjection(const Camera& camera) const;
 
@@ -264,7 +252,16 @@ private:
     std::vector<PoolBuffer> poolBuffers_;
     bool poolInHost_ = false;
     Fault fault_ = Fault::None;
-    UploadStats upload_;
+    struct Metrics {
+        telemetry::CounterId installs, overBudget, fragmentationRefusals;
+        telemetry::HistogramId latency, latencyFit;  // frames from a descriptor's arrival to its upload (fit: never held back)
+        telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
+        telemetry::HistogramId waitNs, installNs;  // the frames-in-flight wait; installing and the record list
+        std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
+        std::uint64_t fragmentationSeen = 0;
+    } metrics_;
+    std::vector<std::pair<std::string, telemetry::HistogramId>> gpuPassMetrics_;  // by timed pass, registered on first sight
+    telemetry::HistogramId gpuPassMetric(const std::string& pass);
     std::vector<GpuRecord> gpuRecords_;  // this frame's record list, before its upload
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
@@ -358,7 +355,6 @@ private:
     std::vector<ImageState> swapchainStates_;          // per swapchain image
     std::size_t frameIndex_ = 0;
     bool resized_ = false;
-    std::vector<PassTime> gpuTimes_;
     bool wantCapture_ = false;
     std::optional<glm::ivec2> wantProbe_;
     std::optional<Capture> capture_;

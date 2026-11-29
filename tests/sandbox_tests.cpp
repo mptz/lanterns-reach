@@ -8,6 +8,7 @@
 //   sandbox_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
 //   sandbox_tests --time-states   interning, loading, the state table's size (Release)
 //   sandbox_tests --time-meshers  greedy, unmerged and per-cell meshing: time, phases, sizes (Release)
+//   sandbox_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
 //   sandbox_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
 //   sandbox_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
 
@@ -17,6 +18,10 @@ int main(int argc, char** argv) {
     const std::string arg = argc > 1 ? argv[1] : "";
     if (arg == "--time-mesh") {
         timeChunkMesh();
+        return 0;
+    }
+    if (arg == "--time-telemetry") {
+        timeTelemetry();
         return 0;
     }
     if (arg == "--time-log") {
@@ -58,6 +63,7 @@ int main(int argc, char** argv) {
         runCutoutTests();
         runReleaseQueueTests();
         runLogTests();
+        runTelemetryTests();
         runStagingTests();
         runMeshPoolTests();
         runToolsTests();

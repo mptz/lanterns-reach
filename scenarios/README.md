@@ -13,7 +13,7 @@ build-debug/sandbox --scenario scenarios/v0.1-scene.json --check-absorbance
 
 Without `--scenario`, `scenarios/v0.1-scene.json` runs. The remaining flags
 are `--scenario`, `--capture`, `--gpu-report`, `--check-absorbance`,
-`--check-quads`, `--log FILE`, `--inject-fault NAME` (tests), `--blocks`
+`--check-quads`, `--log FILE`, `--dump-telemetry FILE`, `--inject-fault NAME` (tests), `--blocks`
 and `--check-blocks` (`src/main.cpp` describes each); every older flag is rejected with the name
 of the field below that replaced it.
 

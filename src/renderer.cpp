@@ -104,10 +104,10 @@ void Renderer::installMeshes() {
             ++kept;
             continue;
         }
-        upload_.latencyMax = std::max(upload_.latencyMax, submitted_ + 1 - d.taken);
-        upload_.latencySum += submitted_ + 1 - d.taken;
-        if (!d.deferred) upload_.latencyFitMax = std::max(upload_.latencyFitMax, submitted_ + 1 - d.taken);
-        ++upload_.installs;
+        telemetry::Registry& reg = telemetry::registry();
+        reg.record(metrics_.latency, submitted_ + 1 - d.taken);
+        if (!d.deferred) reg.record(metrics_.latencyFit, submitted_ + 1 - d.taken);
+        reg.add(metrics_.installs);
         FATAL_UNLESS(d.version > item.version, "mesh install: a descriptor not newer than the installed mesh (invariant/concurrency/mesh-never-older)");
         // Every submission so far may read the item's old range: it is freed
         // once the last of them completes.
@@ -147,12 +147,16 @@ void Renderer::installMeshes() {
     }
     moveRequests_.clear();
     FATAL_UNLESS(frameCopyBytes_ <= budget || frameCopies_ == 1, "uploads over the frame's budget (built-in checks)");
-    upload_.overBudget += frameCopyBytes_ > budget ? 1u : 0u;  // one mesh larger than the budget, alone
-    upload_.bytesMax = std::max(upload_.bytesMax, frameCopyBytes_);
-    upload_.bytesSum += frameCopyBytes_;
-    upload_.waitingMax = std::max<std::uint64_t>(upload_.waitingMax, waiting_.size());
-    upload_.stagingHigh = std::max<std::uint64_t>(upload_.stagingHigh, staging_->total() - staging_->count(BlockState::Free));
-    ++upload_.frames;
+    telemetry::Registry& reg = telemetry::registry();
+    reg.add(metrics_.overBudget, frameCopyBytes_ > budget ? 1u : 0u);  // one mesh larger than the budget, alone
+    reg.record(metrics_.uploadBytes, frameCopyBytes_);
+    reg.record(metrics_.waiting, waiting_.size());
+    reg.record(metrics_.stagingInUse, staging_->total() - staging_->count(BlockState::Free));
+    for (std::size_t s = 0; s < kBlockStates; ++s)
+        reg.set(metrics_.staging[s], static_cast<double>(staging_->count(static_cast<BlockState>(s))));
+    const std::uint64_t misses = pool_->fragmentationMisses();
+    reg.add(metrics_.fragmentationRefusals, misses - metrics_.fragmentationSeen);
+    metrics_.fragmentationSeen = misses;
     if (fault_ == Fault::DeadRecord) {  // tests only: a record whose range is freed under it
         for (RenderItem& it : items_)
             if (it.range.valid()) {
@@ -252,9 +256,7 @@ void Renderer::waitTimeline(std::uint64_t value) {
                                    .pSemaphores = &sem, .pValues = &value};
     const double t0 = glfwGetTime();
     const VkResult r = vkWaitSemaphores(*ctx_.device, &info, kWaitTimeoutNs);
-    const double ms = (glfwGetTime() - t0) * 1000.0;
-    upload_.waitMs += ms;
-    upload_.waitMaxMs = std::max(upload_.waitMaxMs, ms);
+    telemetry::registry().record(metrics_.waitNs, static_cast<std::uint64_t>((glfwGetTime() - t0) * 1e9));
     if (r == VK_SUCCESS) return;
     if (r == VK_ERROR_DEVICE_LOST) ctx_.reportDeviceFault();
     // A missing signal or a hung GPU: a report, not a frozen window (built-in checks).
@@ -268,6 +270,15 @@ void Renderer::waitTimeline(std::uint64_t value) {
     fatal(what);
 }
 
+telemetry::HistogramId Renderer::gpuPassMetric(const std::string& pass) {
+    for (const auto& [name, id] : gpuPassMetrics_)
+        if (name == pass) return id;
+    // A pass seen for the first time (the first frames; registering allocates).
+    const std::string metric = "render.gpu." + pass + "_ns";
+    gpuPassMetrics_.emplace_back(pass, telemetry::registry().histogram(metric.c_str(), "ns", kNanosecondsMax, 32));
+    return gpuPassMetrics_.back().second;
+}
+
 void Renderer::readTimestamps(Frame& f) {
     if (f.timedPasses.empty()) return;
     const auto n = static_cast<std::uint32_t>(f.timedPasses.size());
@@ -277,10 +288,10 @@ void Renderer::readTimestamps(Frame& f) {
         vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
     if (result == vk::Result::eSuccess) {
         const std::uint64_t mask = ctx_.timestampBits >= 64 ? ~0ull : (1ull << ctx_.timestampBits) - 1;
-        gpuTimes_.clear();
         for (std::uint32_t i = 0; i < n; ++i) {
             const std::uint64_t dt = (ticks[2 * i + 1] - ticks[2 * i]) & mask;
-            gpuTimes_.push_back({f.timedPasses[i], static_cast<double>(dt) * ctx_.timestampPeriod * 1e-6});
+            telemetry::registry().record(gpuPassMetric(f.timedPasses[i]),
+                                         static_cast<std::uint64_t>(static_cast<double>(dt) * ctx_.timestampPeriod));
         }
     }
     f.timedPasses.clear();
@@ -341,9 +352,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         lastSpotCheck_ = now;
     }
     buildRecords(f, spot);
-    const double installMs = (glfwGetTime() - installStart) * 1000.0;
-    upload_.installMs += installMs;
-    upload_.installMaxMs = std::max(upload_.installMaxMs, installMs);
+    telemetry::registry().record(metrics_.installNs, static_cast<std::uint64_t>((glfwGetTime() - installStart) * 1e9));
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});

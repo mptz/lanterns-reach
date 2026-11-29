@@ -13,7 +13,6 @@
 #include <imgui.h>
 
 #include "camera.h"
-#include "frame_stats.h"
 #include "game.h"
 #include "chunk.h"
 #include "intentions.h"
@@ -39,8 +38,8 @@ std::string itemName(const Item& item, const BlockRegistry& registry);
 void hud(const Game& game, const std::optional<RayHit>& target, const std::array<PlannedEdit, kHandCount>& plans,
          const std::function<ImTextureID(std::uint32_t)>& icon);
 void crosshair();
-void statsOverlay(const FrameClock& clock, const GpuTimeStats& gpu, const VkContext& ctx, const Camera& camera,
-                  const FrameOptions& frame, const MeshStats& mesh);
+// F1, from the registry (telemetry.h): the last second's means.
+void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions& frame);
 void lightingPanel(LightingSettings& ls, std::size_t lightCount);
 void inputOverlay(const IntentionFrame& f, const FiredLog& log, double now);
 void orientationOverlay(const RayHit& target, const BlockRegistry& registry, const Renderer& renderer,

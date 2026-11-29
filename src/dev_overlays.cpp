@@ -9,6 +9,7 @@
 
 #include "dev_ui.h"
 #include "placement.h"
+#include "telemetry.h"
 
 namespace shader {
 using namespace glm;
@@ -179,39 +180,61 @@ void crosshair() {
     }
 }
 
-void statsOverlay(const FrameClock& clock, const GpuTimeStats& gpu, const VkContext& ctx, const Camera& camera,
-                  const FrameOptions& frame, const MeshStats& mesh) {
+namespace {
+const telemetry::Histogram* histogramNamed(const char* name, telemetry::Window w) {
+    const auto i = telemetry::registry().find(name);
+    return i ? &telemetry::registry().window(telemetry::HistogramId{*i}, w) : nullptr;
+}
+double gaugeNamed(const char* name) {
+    const auto i = telemetry::registry().find(name);
+    return i ? telemetry::registry().value(telemetry::GaugeId{*i}) : 0.0;
+}
+}  // namespace
+
+void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions& frame) {
+    using telemetry::Window;
+    const telemetry::Registry& reg = telemetry::registry();
     ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowBgAlpha(0.65f);
     constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                                         ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav;
     if (ImGui::Begin("Stats (F1)", nullptr, kFlags)) {
         ImGui::Text("sandbox %s", SANDBOX_VERSION);
-        ImGui::Text("%.1f fps  %.2f ms/frame", clock.fps, clock.frameMs);
+        if (const telemetry::Histogram* f = histogramNamed("engine.frame_ns", Window::Second); f && f->count() > 0)
+            ImGui::Text("%.1f fps  %.2f ms/frame  (p99 %.2f ms)", 1e9 / f->mean(), f->mean() * 1e-6,
+                        static_cast<double>(f->valueAt(0.99)) * 1e-6);
+        else
+            ImGui::TextUnformatted("frame time: the first second");
         ImGui::Separator();
-        if (gpu.names.empty()) {
-            ImGui::TextUnformatted("GPU pass times: n/a (no timestamp support)");
-        } else {
-            double total = 0.0;
-            for (std::size_t i = 0; i < gpu.names.size(); ++i) {
-                ImGui::Text("GPU %-12s %7.3f ms", gpu.names[i].c_str(), gpu.shown[i]);
-                total += gpu.shown[i];
-            }
-            ImGui::Text("GPU %-12s %7.3f ms  (means over %.1f s)", "total", total, GpuTimeStats::kWindowSeconds);
+        double total = 0.0;
+        bool any = false;
+        for (std::uint32_t i = 0; i < reg.size(); ++i) {
+            const std::string& name = reg.name(i);
+            if (name.rfind("render.gpu.", 0) != 0) continue;
+            const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, Window::Second);
+            const double ms = h.mean() * 1e-6;
+            ImGui::Text("GPU %-12s %7.3f ms", name.substr(11, name.size() - 14).c_str(), ms);
+            total += ms;
+            any = true;
         }
+        if (any) ImGui::Text("GPU %-12s %7.3f ms  (means over the last second)", "total", total);
+        else ImGui::TextUnformatted("GPU pass times: n/a (no timestamp support)");
         ImGui::Separator();
         const WorldPos& p = camera.position;
         ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
         ImGui::Text("view %s%s%s", debugViewName(frame.view), frame.wireframe ? " + wireframe" : "",
                     frame.lighting ? " + lighting" : "");
-        ImGui::Text("world mesh: %zu faces, last rebuild %.2f ms (%llu rebuilds)", mesh.faces, mesh.rebuildMs,
-                    static_cast<unsigned long long>(mesh.rebuilds));
+        const telemetry::Histogram* rebuild = histogramNamed("mesh.rebuild_ns", Window::Run);
+        const auto rebuilds = reg.find("mesh.rebuilds");
+        ImGui::Text("world mesh: %.0f faces, rebuild max %.2f ms (%llu rebuilds)", gaugeNamed("mesh.faces"),
+                    rebuild ? static_cast<double>(rebuild->max()) * 1e-6 : 0.0,
+                    rebuilds ? static_cast<unsigned long long>(reg.total(telemetry::CounterId{*rebuilds})) : 0ull);
         // contiguity: the worst buffer's largest free range over its free space
-        ImGui::Text("mesh pool: %u ranges, %u buffers, %.1f%% full, contiguity %.2f", mesh.poolRanges, mesh.poolBuffers,
-                    100.0 * mesh.poolOccupancy, mesh.poolContiguity);
-        if (mesh.budget > 0)
-            ImGui::Text("device memory: %.0f of %.0f MiB budget", static_cast<double>(mesh.budgetUsage) / 1048576.0,
-                        static_cast<double>(mesh.budget) / 1048576.0);
+        ImGui::Text("mesh pool: %.0f ranges, %.0f buffers, %.1f%% full, contiguity %.2f", gaugeNamed("pool.ranges"),
+                    gaugeNamed("pool.buffers"), 100.0 * gaugeNamed("pool.occupancy"), gaugeNamed("pool.contiguity_worst"));
+        if (const double budget = gaugeNamed("render.memory.device_budget"); budget > 0)
+            ImGui::Text("device memory: %.0f of %.0f MiB budget", gaugeNamed("render.memory.device_usage") / 1048576.0,
+                        budget / 1048576.0);
         ImGui::Text("GPU  %s", ctx.gpuName.c_str());
         ImGui::Text("validation: %s", ctx.validation ? "on" : "off");
     }

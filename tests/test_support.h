@@ -125,12 +125,14 @@ void timeChunkRepresentations();  // sandbox_tests --time-chunk
 void timeMeshers();               // sandbox_tests --time-meshers
 void timeStates();                // sandbox_tests --time-states
 void timeLog();                   // sandbox_tests --time-log
+void timeTelemetry();             // sandbox_tests --time-telemetry
 void runPlacementTests();
 void runInputTests();
 void runTranslucencyTests();
 void runCutoutTests();
 void runReleaseQueueTests();
 void runLogTests();
+void runTelemetryTests();
 void runStagingTests();
 void runMeshPoolTests();
 void runToolsTests();

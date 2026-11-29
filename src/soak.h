@@ -8,13 +8,16 @@
 // replaced or retired and revived at a churn rate, so pool ranges free and
 // reallocate in mixed sizes while frames run. With `compact`, it moves
 // ranges while the health metric is below its floor, to show whether moving
-// helps. At the end it prints what the claim is judged by.
+// helps. Its statistics are registry metrics (soak.*, and the engine's and
+// renderer's); at the end it prints what the claim is judged by, read from
+// the registry's run window (after the 120-frame warm-up).
 
 #include <cstdint>
 #include <random>
 #include <vector>
 
 #include "scenario.h"
+#include "telemetry.h"
 #include "world_query.h"
 
 class Renderer;
@@ -23,10 +26,10 @@ class Soak {
 public:
     explicit Soak(const SoakParams& params);
     // Once a frame, after the world's mesh exists: submits new and pending
-    // items, churns, samples, requests compaction moves. `dtMs` is the last
-    // frame's time.
-    void frame(Renderer& renderer, const WorldMesh& world, long frame, double dtMs);
-    // The report (stderr); returns false if a criterion failed.
+    // items, churns, samples, requests compaction moves.
+    void frame(Renderer& renderer, const WorldMesh& world, long frame);
+    // The report (the log), from the registry; returns false if a
+    // criterion failed.
     bool report(const Renderer& renderer) const;
 
 private:
@@ -43,14 +46,12 @@ private:
     std::vector<Item> items_;  // render items 1..copies
     double churnCarry_ = 0.0;
     std::uint64_t nextVersion_ = 1;
-    std::vector<double> frameMs_;
-    std::uint64_t allocsAtWarmup_ = 0, allocsAtEnd_ = 0, growthsAtWarmup_ = 0, growthsAtEnd_ = 0;
-    long warmupFrames_ = 120;
-    double contiguityMin_ = 1.0, occupancyMax_ = 0.0;
-    std::uint32_t buffersMax_ = 0;
-    std::uint64_t submitted_ = 0, retries_ = 0, moves_ = 0;
-    double stageMs_ = 0.0;            // producer time staging meshes
-    std::uint64_t stagedBytes_ = 0;
+    struct Metrics {
+        telemetry::CounterId staged, retries, moves, stagedBytes;
+        telemetry::HistogramId stageNs;                    // producer time staging one mesh
+        telemetry::HistogramId contiguity, occupancy;      // per mille, sampled every 30 frames
+        telemetry::HistogramId buffers;                    // pool buffers, sampled with them
+    } m_;
     std::size_t compactCursor_ = 0;
     bool started_ = false;
 };

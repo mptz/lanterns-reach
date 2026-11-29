@@ -179,6 +179,13 @@ target_include_directories(sandbox_log PUBLIC src)
 target_compile_options(sandbox_log PRIVATE ${SANDBOX_WARNINGS})
 target_link_libraries(sandbox_log PUBLIC Threads::Threads)
 
+# The telemetry registry (telemetry.h): counters, gauges, log-linear
+# histograms, merged once a frame; dumped as JSON.
+add_library(sandbox_telemetry STATIC src/telemetry.cpp)
+target_include_directories(sandbox_telemetry PUBLIC src)
+target_compile_options(sandbox_telemetry PRIVATE ${SANDBOX_WARNINGS})
+target_link_libraries(sandbox_telemetry PUBLIC sandbox_log PRIVATE nlohmann_json::nlohmann_json)
+
 # CPU-only core (no Vulkan): orientation group, block definitions, the
 # WorldQuery chunk, placement rule, hands/hotbars, the intention layer and
 # the free-fly camera.
@@ -211,7 +218,7 @@ target_include_directories(sandbox_core PRIVATE shaders)
 target_include_directories(sandbox_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
 target_compile_definitions(sandbox_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
 target_compile_options(sandbox_core PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 sandbox_log)
+target_link_libraries(sandbox_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 sandbox_log sandbox_telemetry)
 
 add_executable(sandbox
   src/main.cpp
@@ -280,6 +287,7 @@ add_executable(sandbox_tests
   tests/tests_cutout.cpp
   tests/tests_release_queue.cpp
   tests/tests_log.cpp
+  tests/tests_telemetry.cpp
   src/alloc_count.cpp  # the allocation counter (the logger's test)
   tests/tests_staging.cpp
   tests/tests_mesh_pool.cpp

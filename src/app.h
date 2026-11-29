@@ -15,6 +15,7 @@ struct RunOptions {
     bool checkAbsorbance = false; // --check-absorbance: run the scenario's checks
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)
+    std::string dumpTelemetry;    // --dump-telemetry FILE: every metric as JSON at exit
 };
 
 // Runs the scenario; returns the exit code (non-zero on validation errors,
