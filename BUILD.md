@@ -42,7 +42,7 @@ list is in `attic/build-notes-v0.1.md`. Debian 13's Vulkan headers are 1.4.x,
 newer than the 1.3.275 that the vk-bootstrap pin was chosen for; it builds
 regardless.
 
-For the Tracy viewer (v0.2.7; see "Profiling with Tracy" below) add:
+For Tracy's tools (v0.2.7; see "Profiling with Tracy" below) add:
 
 ```
 sudo apt install libdbus-1-dev libcurl4-openssl-dev libfreetype-dev libpugixml-dev
@@ -159,8 +159,8 @@ no input.
 
 ## Profiling with Tracy
 
-The engine's Tracy client is vendored (`third_party/tracy/`, Tracy v0.14.0,
-`099df3de3dc37eca4712c06b8320fb9c53596edd`) and compiled in only when
+The engine's Tracy client is vendored (`third_party/tracy/`, at the commit
+`third_party/vendor.json` pins) and compiled in only when
 `SANDBOX_PROFILING` is on, in a build directory of its own:
 
 ```
@@ -189,31 +189,29 @@ What it shows (`src/profiling.h`):
 - **Messages and plots:** warnings and errors from the log; frame time,
   upload KiB a frame and pool occupancy.
 
-The viewer is a separate program, built from the same commit outside the
-engine's build, because its CMake fetches its own dependencies (ImGui, zstd,
-capstone and others) with CPM:
+Tracy's tools (the viewer, `tracy-capture` and `tracy-csvexport`) are
+built from a clone of Tracy at the commit `third_party/vendor.json` pins for
+the client, so the two always match:
 
 ```
-git clone https://github.com/wolfpld/tracy.git ~/src/tracy
-git -C ~/src/tracy checkout 099df3de3dc37eca4712c06b8320fb9c53596edd   # v0.14.0
-CC=clang CXX=clang++ cmake -S ~/src/tracy/profiler -B ~/src/tracy/build -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release -DLEGACY=ON
-cmake --build ~/src/tracy/build      # ~/src/tracy/build/tracy-profiler, about 10 minutes
+tools/build_tracy_tools.sh            # into ~/src/tracy (or give a directory); about 15 minutes
+~/src/tracy/bin/tracy-profiler &      # the viewer; connect to 127.0.0.1
 ```
 
-`LEGACY=ON` builds the X11 (GLFW) window instead of the default Wayland one,
-which needs `wl_display_dispatch_timeout` from Wayland 1.24; Debian 13 has
-1.23. The configure step downloads about 500 MB of sources into
-`build/.cpm-cache`.
+They aren't vendored like the client: their CMake downloads its own
+dependencies (ImGui, zstd, capstone and others, about 500 MB) on the first
+build, kept in `~/src/tracy/cpm-cache` so a rebuild needs no network. The
+viewer is built `LEGACY=ON` (X11 through GLFW) because Tracy's Wayland
+backend needs `wl_display_dispatch_timeout` from Wayland 1.24, and Debian 13
+has 1.23. When the pin changes, rerun the script.
 
-Without a display, `tracy-capture` (same tree, `-S ~/src/tracy/capture`)
-records a trace to a file, and `tracy-csvexport` (`-S ~/src/tracy/csvexport`)
-lists its zones:
+Without a display, `tracy-capture` records a trace to a file and
+`tracy-csvexport` lists its zones:
 
 ```
-tracy-capture -o run.tracy -a 127.0.0.1 -f &      # waits for the client
+~/src/tracy/bin/tracy-capture -o run.tracy -a 127.0.0.1 -f &   # waits for the client
 build-release-prof/sandbox --scenario scenarios/soak-short.json
-tracy-csvexport run.tracy                         # CPU zones; -g GPU zones
+~/src/tracy/bin/tracy-csvexport run.tracy                      # CPU zones; -g GPU zones
 ```
 
 The viewer and the client must come from the same release: the viewer

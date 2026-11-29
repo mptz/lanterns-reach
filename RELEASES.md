@@ -1482,3 +1482,9 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
 - **Still to do:** criterion 10 on the HD 620 (owner: the viewer
   connected to the v0.1 world and the 1080p soak), and Tracy's overhead
   (`perf-1080p` with profiling on against off).
+- **Tracy's tools:** `tools/build_tracy_tools.sh [DIR]` (default
+  `~/src/tracy`) clones Tracy at the commit `third_party/vendor.json` pins
+  for the client, checks the SHA, and builds the viewer (`LEGACY=ON`),
+  `tracy-capture` and `tracy-csvexport` into `DIR/bin`, with their
+  downloaded dependencies cached in `DIR/cpm-cache`. It replaces BUILD.md's
+  hand-written clone, which repeated the commit (a second pin).

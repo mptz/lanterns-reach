@@ -526,8 +526,10 @@ Clear winner; the de facto standard for in-engine tool UI.
   mechanism: vk-bootstrap isn't packaged, ImGui's packaging is uneven, and
   distro versions vary by release (GLM 0.9.9 vs 1.0, GLFW 3.3 vs 3.5), which
   defeats pinning. Individual well-packaged libraries may still use them.
-- **Tools are not vendored:** the Tracy viewer is built outside the engine's
-  build from the client's commit, and fetches its own dependencies.
+- **Tools are not vendored:** Tracy's viewer and command-line tools are
+  built outside the engine's build by `tools/build_tracy_tools.sh`, from a
+  clone at the commit `vendor.json` pins for the client (the one pin), and
+  their build fetches its own dependencies.
 
 ## Summary — where there are clear winners
 
