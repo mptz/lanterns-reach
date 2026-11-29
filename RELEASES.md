@@ -1486,8 +1486,30 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   world and the 1080p soak (recorded with `tracy-capture`, opened in the
   viewer; live, the view moves too much to read) show the CPU zones, the
   GPU passes and the frame marks.
-- **Still to do:** Tracy's overhead (`perf-1080p` with profiling on
-  against off).
+- **Tracy's overhead** (owner, 2026-11-29, HD 620, Mesa 25.0.7,
+  `perf-1080p --gpu-report`, one run each):
+
+  | Pass | Profiling off | Compiled in, no viewer | Viewer connected |
+  |---|---|---|---|
+  | gbuffer | 3.094 ms | 3.094 | 3.574 |
+  | lighting | 4.728 | 3.813 | 5.095 |
+  | absorbance | 0.410 | 0.421 | 0.503 |
+  | translucent | 0.447 | 0.457 | 0.507 |
+  | present | 2.410 | 2.449 | 2.802 |
+  | ui | 0.036 | 0.038 | 0.079 |
+  | **total** | **11.125** | **10.272** | **12.559** |
+
+  - Compiled in with no viewer, it costs nothing measurable: five passes
+    within 0.04 ms. The lower total is all in lighting (3.81 ms, against
+    4.44–4.70 in every earlier release on this machine); no Tracy code runs
+    without a viewer, so it is read as a faster GPU clock in that run.
+  - With the viewer connected, every pass is slower, by 1.4 ms (13%) in
+    all. A likely cause, not confirmed: the client's threads collecting and
+    sending keep the CPU busy, which on an integrated GPU costs GPU clock
+    (one power budget), plus the extra timestamp queries. GPU times from a
+    connected session read high by about that much; `--gpu-report` without
+    a viewer is the number to compare.
+
 - **Tracy's tools:** `tools/build_tracy_tools.sh SOURCE [OUT]` builds the
   viewer (`LEGACY=ON`), `tracy-capture` and `tracy-csvexport` from the
   owner's clone of Tracy (`~/git/tracy`, kept outside this repository to
