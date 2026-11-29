@@ -1329,6 +1329,11 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   `--inject-fault` runs now writes `--log`, and stderr and the file must
   both hold the message, the location, the frame and the thread. All 58
   captures are identical to `cap-026d`.
+- **Build fix:** `mesh_pool` was defined before `SANDBOX_WARNINGS` and the
+  directory's compile options, so since v0.2.6 `src/mesh_pool.cpp` had been
+  built without the warnings, `-Werror`, `-ffp-contract=off` or frame
+  pointers. It is now defined after them, and builds clean. ctest, the
+  headless check (76) and the captures (58 identical) pass again.
 - **Cost** (`sandbox_tests --time-log`, Release, this machine): a call
   below its threshold 2.7 ns; a record into the ring 128 ns; with its
   stderr line (to `/dev/null`) 209 ns; the file sink adds 915 ns a line,

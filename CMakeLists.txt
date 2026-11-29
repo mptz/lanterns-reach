@@ -123,12 +123,6 @@ add_custom_target(shaders DEPENDS ${SHADER_OUTPUTS})
 # ---------------------------------------------------------------------------
 add_library(thirdparty_impl STATIC src/thirdparty_impl.cpp)
 target_link_libraries(thirdparty_impl PUBLIC Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator sandbox_log)
-# The device mesh pool's range bookkeeping (VMA virtual blocks: CPU only, no
-# device), shared by the engine and its tests.
-add_library(mesh_pool STATIC src/mesh_pool.cpp)
-target_include_directories(mesh_pool PUBLIC src)
-target_compile_options(mesh_pool PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(mesh_pool PUBLIC thirdparty_impl)
 add_library(stb_impl STATIC src/stb_impl.cpp)
 target_include_directories(stb_impl SYSTEM PUBLIC ${stb_SOURCE_DIR})
 
@@ -169,6 +163,14 @@ add_compile_options(-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer)
 set(SANDBOX_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-missing-field-initializers -Werror)
 # deps/toolchain: Clang, libstdc++, thread-safety analysis on (the annotations arrive with the concurrency work).
 list(APPEND SANDBOX_WARNINGS -Wthread-safety)
+
+# The device mesh pool's range bookkeeping (VMA virtual blocks: CPU only, no
+# device), shared by the engine and its tests. Defined after the warnings and
+# the compile options above, which apply only to targets defined after them.
+add_library(mesh_pool STATIC src/mesh_pool.cpp)
+target_include_directories(mesh_pool PUBLIC src)
+target_compile_options(mesh_pool PRIVATE ${SANDBOX_WARNINGS})
+target_link_libraries(mesh_pool PUBLIC thirdparty_impl)
 
 # The logger and the fatal-check report (log.h, fatal.h): everything that
 # prints or checks links it.
