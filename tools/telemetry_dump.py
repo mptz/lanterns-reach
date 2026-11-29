@@ -66,11 +66,11 @@ def load(path):
 def check_soak(metrics):
     allocs = metrics["mesh.alloc.count"]["value"]
     fit = Histogram(metrics["mesh.upload.latency_fit_frames"])
-    frame = Histogram(metrics["engine.frame_ns"])
+    frame = Histogram(metrics["engine.frame_us"])
     ok = allocs == 0 and fit.max() <= 1
     print(f"soak (from the dump): {allocs} allocation(s) after the warm-up; latency max {fit.max()} frame(s) "
-          f"for meshes not held back; frame time p50 {frame.value_at(0.5) / 1e6:.2f} ms, "
-          f"p99 {frame.value_at(0.99) / 1e6:.2f} ms over {frame.count} frames: {'PASS' if ok else 'FAIL'}")
+          f"for meshes not held back; frame time p50 {frame.value_at(0.5) / 1e3:.2f} ms, "
+          f"p99 {frame.value_at(0.99) / 1e3:.2f} ms over {frame.count} frames: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 

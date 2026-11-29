@@ -287,8 +287,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.uploadBytes = reg.histogram("mesh.upload.bytes", "bytes", 1ull << 32, 16);
     metrics_.waiting = reg.histogram("mesh.upload.waiting", "count", 1u << 16, 16);
     metrics_.stagingInUse = reg.histogram("mesh.staging.in_use_blocks", "blocks", 1u << 16, 16);
-    metrics_.waitNs = reg.histogram("render.wait_ns", "ns", kNanosecondsMax, 32);
-    metrics_.installNs = reg.histogram("render.install_ns", "ns", kNanosecondsMax, 32);
+    metrics_.waitUs = reg.histogram("render.wait_us", "us", telemetry::kMicrosecondsMax, 16);
+    metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // The G-buffer pass has four colour attachments, Vulkan's guaranteed

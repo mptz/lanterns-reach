@@ -99,7 +99,8 @@ std::uint64_t gClockNs = 0;
 std::uint64_t testClock() { return gClockNs; }
 
 // The second and minute windows: the last completed second, and the sum of
-// the last 60, across the ring's wrap; the frame and run windows.
+// the last 12 complete five-second blocks, across the ring's wrap; the frame
+// and run windows.
 void testWindows() {
     gClockNs = 1'000'000'000ull * 1000;  // second 1000
     auto reg = std::make_unique<Registry>(testClock);
@@ -120,11 +121,13 @@ void testWindows() {
         }
         perSecond.push_back(times);
         // Second s has ended: it is the last second, and the minute holds
-        // seconds s-59 .. s.
+        // the 60 seconds before the end of the last complete block.
         const Histogram& last = reg->window(h, Window::Second);
         CHECK(last.count() == times && last.sum() == s * times);
+        const std::uint64_t end = telemetry::kBlockSeconds * ((s + 1) / telemetry::kBlockSeconds);
+        const std::uint64_t span = telemetry::kBlockSeconds * telemetry::kMinuteBlocks;
         std::uint64_t count = 0, sum = 0;
-        for (std::uint64_t t = s >= 59 ? s - 59 : 0; t <= s; ++t) {
+        for (std::uint64_t t = end >= span ? end - span : 0; t < end; ++t) {
             count += perSecond[t];
             sum += t * perSecond[t];
         }

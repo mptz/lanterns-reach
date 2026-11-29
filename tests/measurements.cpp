@@ -511,7 +511,7 @@ void timeLog() {
 // `sandbox_tests --time-telemetry` (versions.md v0.2.7, measurements): the
 // cost of recording into a histogram (alone, and through the registry), and
 // of the frame thread's merge with as many metrics as the engine registers
-// (20 histograms of timings and sizes, 20 counters and gauges), each
+// (20 histograms of timings, 20 counters and gauges), each
 // histogram given one value a frame. Medians of seven runs. Release.
 void timeTelemetry() {
     auto median = [](auto&& body, int n) {
@@ -526,10 +526,10 @@ void timeTelemetry() {
         return ns[ns.size() / 2];
     };
     std::uint64_t sink = 0;
-    telemetry::Histogram local(telemetry::Layout::make(1ull << 36, 64));
+    telemetry::Histogram local(telemetry::Layout::make(telemetry::kMicrosecondsMax, 32));
     std::mt19937_64 rng(1);
     std::vector<std::uint64_t> values(1 << 16);
-    for (auto& v : values) v = rng() % 50'000'000;
+    for (auto& v : values) v = rng() % 50'000;  // up to 50 ms
     const double plain = median([&](int n) {
         for (int i = 0; i < n; ++i) local.record(values[static_cast<std::size_t>(i) & 0xffff]);
         sink += local.count();
@@ -539,7 +539,7 @@ void timeTelemetry() {
     std::vector<telemetry::HistogramId> hs;
     for (int i = 0; i < 20; ++i) {
         const std::string name = "m.histogram" + std::to_string(i);
-        hs.push_back(reg->histogram(name.c_str(), "ns", 1ull << 36, i == 0 ? 64 : (i < 12 ? 32 : 16)));
+        hs.push_back(reg->histogram(name.c_str(), "us", telemetry::kMicrosecondsMax, i == 0 ? 32 : 16));
     }
     std::vector<telemetry::CounterId> cs;
     for (int i = 0; i < 10; ++i) cs.push_back(reg->counter(("m.counter" + std::to_string(i)).c_str(), "count"));

@@ -4,7 +4,7 @@
 // registered once by name with a unit. Any thread that has attached records
 // without locking or allocating, into its own slot; the frame thread merges
 // the slots once a frame into windows: this frame, the last second, the last
-// minute and the run (since the warm-up). Headless runs dump everything as
+// minute (in five-second blocks) and the run (since the warm-up). Headless runs dump everything as
 // JSON (--dump-telemetry FILE), histograms as their bucket counts.
 //
 // Histograms (the HdrHistogram scheme): values are integers (nanoseconds,
@@ -98,9 +98,19 @@ private:
     }
 };
 
+// Timings are recorded in microseconds, up to 2^24 µs (about 17 s); past
+// that they are clamped.
+constexpr std::uint64_t kMicrosecondsMax = 1ull << 24;
+inline std::uint64_t microseconds(double seconds) {
+    return seconds <= 0.0 ? 0 : static_cast<std::uint64_t>(seconds * 1e6 + 0.5);
+}
+
 constexpr std::size_t kMaxMetrics = 256;
 constexpr std::size_t kMaxThreads = 16;
-constexpr std::size_t kMinuteSeconds = 60;  // placeholder
+// The minute window: the last 12 complete five-second blocks (placeholders),
+// so it lags by up to five seconds.
+constexpr std::size_t kBlockSeconds = 5;
+constexpr std::size_t kMinuteBlocks = 12;
 constexpr long kRunWarmupFrames = 120;      // the run window starts after these (the soak's and --gpu-report's warm-up)
 
 enum class Kind : std::uint8_t { Counter, Gauge, Histogram };
@@ -171,6 +181,7 @@ private:
     struct Slot;
     Slot* slot();
     void stepSecond(Metric& m);
+    void stepBlock(Metric& m);
     std::uint32_t add(const char* name, const char* unit, Kind kind, Layout layout);
 
     Clock clock_;

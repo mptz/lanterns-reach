@@ -92,9 +92,6 @@ struct DebugLine {
     glm::vec3 color{1.0f};
 };
 
-// Timings' histograms cover up to 2^36 ns (about 69 s).
-inline constexpr std::uint64_t kNanosecondsMax = 1ull << 36;
-
 class Renderer {
 public:
     // Capacity of the per-frame light buffer; the lighting pass loops over
@@ -135,7 +132,7 @@ public:
     std::pair<std::uint64_t, std::uint64_t> deviceMemoryBudget() const;
     // The mesh path's statistics are registry metrics (telemetry.h, v0.2.7):
     // mesh.upload.*, mesh.staging.*, pool.fragmentation_refusals,
-    // render.wait_ns, render.install_ns, and render.gpu.<pass>_ns per timed
+    // render.wait_us, render.install_us, and render.gpu.<pass>_us per timed
     // pass.
     // Where pool buffers live: device-local (the design), or host-visible
     // system memory (render.poolMemory "host": the placement A/B, v0.2.6);
@@ -256,7 +253,7 @@ private:
         telemetry::CounterId installs, overBudget, fragmentationRefusals;
         telemetry::HistogramId latency, latencyFit;  // frames from a descriptor's arrival to its upload (fit: never held back)
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
-        telemetry::HistogramId waitNs, installNs;  // the frames-in-flight wait; installing and the record list
+        telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;

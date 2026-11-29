@@ -1820,7 +1820,9 @@ Display-required:
     …), with a unit and, for histograms, a range and S.
   - **Per-thread accumulation, merged once a frame** by the frame thread;
     **windows:** this frame, the last second and the last minute, summed
-    from per-second histograms in a ring, so percentiles don't jump about.
+    from a ring of 12 five-second histograms (owner, 2026-11-29: a
+    per-second ring cost about 4 MB for the engine's metrics), so
+    percentiles don't jump about.
   - **Everything v0.2.6 measured moves into it:** frame time, GPU pass
     times (the `--gpu-report` table becomes a registry readout), the mesh
     rebuild, uploads (bytes, copies, latency, waiting), staging (blocks by

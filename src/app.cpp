@@ -36,14 +36,15 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::HistogramId frameNs, rebuildNs, mergeNs;
+    telemetry::HistogramId frameUs, rebuildUs, mergeUs;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
-        return {.frameNs = r.histogram("engine.frame_ns", "ns", kNanosecondsMax, 64),
-                .rebuildNs = r.histogram("mesh.rebuild_ns", "ns", kNanosecondsMax, 32),
-                .mergeNs = r.histogram("telemetry.merge_ns", "ns", kNanosecondsMax, 32),
+        using telemetry::kMicrosecondsMax;
+        return {.frameUs = r.histogram("engine.frame_us", "us", kMicrosecondsMax, 32),
+                .rebuildUs = r.histogram("mesh.rebuild_us", "us", kMicrosecondsMax, 16),
+                .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
                 .growths = r.counter("mesh.alloc.growth", "count"),
@@ -73,9 +74,9 @@ void gpuReport() {
         if (first) LOG_INFO(Render, "gpu report: mean over %llu frames (after %ld warm-up)", static_cast<unsigned long long>(h.count()),
                             telemetry::kRunWarmupFrames);
         first = false;
-        const double ms = h.mean() * 1e-6;
+        const double ms = h.mean() * 1e-3;
         total += ms;
-        const std::string pass = name.substr(11, name.size() - 11 - 3);  // render.gpu.<pass>_ns
+        const std::string pass = name.substr(11, name.size() - 11 - 3);  // render.gpu.<pass>_us
         LOG_INFO(Render, "  %-12s %7.3f ms", pass.c_str(), ms);
     }
     if (first) LOG_INFO(Render, "gpu report: no timed passes (no timestamp support)");
@@ -223,7 +224,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
                 const double now = glfwGetTime();
                 const double dt = now - last;
-                reg.record(metrics.frameNs, static_cast<std::uint64_t>(dt * 1e9));
+                reg.record(metrics.frameUs, telemetry::microseconds(dt));
                 last = now;
 
                 // Raw input → intentions (ImGui's claims are from the last frame).
@@ -319,7 +320,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         pendingMesh = std::move(mesh);  // one chunk: the renderer holds one mesh
                         pendingVersion = ++meshVersion;
                         meshedChunks.insert(id);
-                        reg.record(metrics.rebuildNs, static_cast<std::uint64_t>((glfwGetTime() - t0) * 1e9));
+                        reg.record(metrics.rebuildUs, telemetry::microseconds(glfwGetTime() - t0));
                         reg.add(metrics.rebuilds);
                         reg.set(metrics.faces, static_cast<double>(pendingMesh->quads.size()));
                     }
@@ -399,7 +400,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 growthsSeen = growths;
                 const double mergeStart = glfwGetTime();
                 reg.mergeFrame();
-                reg.record(metrics.mergeNs, static_cast<std::uint64_t>((glfwGetTime() - mergeStart) * 1e9));  // in the next merge
+                reg.record(metrics.mergeUs, telemetry::microseconds(glfwGetTime() - mergeStart));  // in the next merge
                 if (frame + 1 == telemetry::kRunWarmupFrames) reg.restartRun();
                 if (opt.fault == "device-lost" && frame == 3) throw vk::DeviceLostError("injected (--inject-fault device-lost)");
             }
@@ -414,7 +415,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.gpuReport) gpuReport();
         LOG_INFO(Engine, "telemetry: %u metrics, %.0f KiB; merging took %.1f us a frame on average", reg.size(),
-                 static_cast<double>(reg.bytes()) / 1024.0, reg.window(metrics.mergeNs, telemetry::Window::Run).mean() * 1e-3);
+                 static_cast<double>(reg.bytes()) / 1024.0, reg.window(metrics.mergeUs, telemetry::Window::Run).mean());
         state.renderer = nullptr;
         state.intentions = nullptr;
         // renderer then ctx destruct here, before the window.

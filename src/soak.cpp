@@ -16,9 +16,9 @@ Soak::Soak(const SoakParams& params) : params_(params), rng_(params.seed), items
     m_.retries = reg.counter("soak.staging_retries", "count");
     m_.moves = reg.counter("soak.moves_requested", "count");
     m_.stagedBytes = reg.counter("soak.staged_bytes", "bytes");
-    m_.stageNs = reg.histogram("soak.stage_ns", "ns", kNanosecondsMax, 32);
-    m_.contiguity = reg.histogram("pool.contiguity_worst_permille", "per mille", 1000, 1024);
-    m_.occupancy = reg.histogram("pool.occupancy_permille", "per mille", 1000, 1024);
+    m_.stageUs = reg.histogram("soak.stage_us", "us", telemetry::kMicrosecondsMax, 16);
+    m_.contiguity = reg.histogram("pool.contiguity_worst_permille", "per mille", 1000, 64);
+    m_.occupancy = reg.histogram("pool.occupancy_permille", "per mille", 1000, 64);
     m_.buffers = reg.histogram("pool.buffers_sampled", "count", 64, 16);
 }
 
@@ -80,8 +80,7 @@ void Soak::frame(Renderer& renderer, const WorldMesh& world, long frame) {
         if (!item.pending) continue;
         const auto t0 = std::chrono::steady_clock::now();
         const bool staged = renderer.submitMesh(item.mesh, item.version, i + 1);
-        reg.record(m_.stageNs, static_cast<std::uint64_t>(
-                                   std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count()));
+        reg.record(m_.stageUs, telemetry::microseconds(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()));
         if (staged) {
             item.pending = false;
             reg.add(m_.staged);
@@ -119,22 +118,22 @@ telemetry::CounterId counterNamed(const char* name) {
     FATAL_UNLESS(i && telemetry::registry().kind(*i) == telemetry::Kind::Counter, "soak report: a counter isn't registered");
     return {*i};
 }
-double ms(std::uint64_t ns) { return static_cast<double>(ns) * 1e-6; }
+double ms(std::uint64_t us) { return static_cast<double>(us) * 1e-3; }
 unsigned long long ull(std::uint64_t v) { return static_cast<unsigned long long>(v); }
 }  // namespace
 
 bool Soak::report(const Renderer& renderer) const {
     using telemetry::Window;
     const telemetry::Registry& reg = telemetry::registry();
-    const telemetry::Histogram& frame = reg.window(histogramNamed("engine.frame_ns"), Window::Run);
+    const telemetry::Histogram& frame = reg.window(histogramNamed("engine.frame_us"), Window::Run);
     const telemetry::Histogram& latency = reg.window(histogramNamed("mesh.upload.latency_frames"), Window::Run);
     const telemetry::Histogram& latencyFit = reg.window(histogramNamed("mesh.upload.latency_fit_frames"), Window::Run);
     const telemetry::Histogram& bytes = reg.window(histogramNamed("mesh.upload.bytes"), Window::Run);
     const telemetry::Histogram& waiting = reg.window(histogramNamed("mesh.upload.waiting"), Window::Run);
-    const telemetry::Histogram& wait = reg.window(histogramNamed("render.wait_ns"), Window::Run);
+    const telemetry::Histogram& wait = reg.window(histogramNamed("render.wait_us"), Window::Run);
     const telemetry::Histogram& inUse = reg.window(histogramNamed("mesh.staging.in_use_blocks"), Window::Run);
-    const telemetry::Histogram& install = reg.window(histogramNamed("render.install_ns"), Window::Run);
-    const telemetry::Histogram& stage = reg.window(m_.stageNs, Window::Run);
+    const telemetry::Histogram& install = reg.window(histogramNamed("render.install_us"), Window::Run);
+    const telemetry::Histogram& stage = reg.window(m_.stageUs, Window::Run);
     const telemetry::Histogram& contiguity = reg.window(m_.contiguity, Window::Run);
     const telemetry::Histogram& occupancy = reg.window(m_.occupancy, Window::Run);
     const telemetry::Histogram& buffers = reg.window(m_.buffers, Window::Run);
@@ -154,7 +153,7 @@ bool Soak::report(const Renderer& renderer) const {
              ms(wait.max()), ull(inUse.max()));
     LOG_INFO(Mesh, "soak: staging %.1f MiB took %.1f ms on the producer (%.2f GB/s); installing and records %.3f ms a frame on average, %.2f ms at most",
              static_cast<double>(stagedBytes) / 1048576.0, ms(stage.sum()),
-             stage.sum() > 0 ? static_cast<double>(stagedBytes) / static_cast<double>(stage.sum()) : 0.0, install.mean() * 1e-6,
+             stage.sum() > 0 ? static_cast<double>(stagedBytes) / (static_cast<double>(stage.sum()) * 1e3) : 0.0, install.mean() * 1e-3,
              ms(install.max()));
     LOG_INFO(Mesh, "soak: pool now %u ranges in %u buffer(s), %.1f%% full, contiguity %.3f overall, %.3f in its worst buffer; over the run: worst-buffer contiguity min %.3f, occupancy max %.1f%%, buffers max %llu; %llu moves requested",
              h.ranges, h.buffers, 100.0 * h.occupancy(), h.contiguity(), h.bufferContiguityMin,

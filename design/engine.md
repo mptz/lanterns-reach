@@ -236,8 +236,8 @@ Language, rendering backend, and target platform.
     from the counts is accurate to that relative error at every
     percentile, the far tail included.
   - **Fixed memory per metric,** set by its range and precision, never by
-    sample count: one nanosecond to about 17 minutes at S = 64 is 2,560
-    counters, about 10 KB per histogram per thread.
+    sample count: one microsecond to 17 seconds at S = 16 is 352 counters,
+    about 3 KB per histogram per thread (each window holds as many).
   - **Recording** is a count-leading-zeros, a shift and an increment: no
     allocation, no comparison, a few nanoseconds.
   - **Integer inputs** (nanoseconds, counts; floating-point values scaled
@@ -249,10 +249,14 @@ Language, rendering backend, and target platform.
     from short ones, so p50, p90 and p99 don't jump about. Headless runs
     dump the counts, so reports compute exact-to-the-bucket percentiles
     offline.
-  - **Precision per metric:** S = 64 (about 1.6%) for frame and turn times;
-    coarser (S = 8 or 16, a fraction of the memory) for queue depths,
-    palette sizes and the like. S, the ranges and the window lengths are
-    placeholders until v0.2.7 measures them.
+  - **Precision and range per metric** (v0.2.7, owner): timings in
+    microseconds up to 2^24 µs (17 s), S = 32 (about 3%) for frame and turn
+    times and S = 16 (about 6%) for the rest; per-mille samples S = 64.
+    Percentiles are read at a bucket's middle, so their error is half a
+    bucket; means are exact (the sum is kept). A timing histogram is then
+    350 to 670 buckets, and the range, not the precision, set the count:
+    nanoseconds to a minute was 36 powers of two for data that spans about
+    14. S and the ranges are placeholders.
   - **Rejected as the default:** t-digest (order-dependent, allocates,
     merges less simply), P² and similar single-quantile estimators (one
     instance per percentile, not mergeable), reservoir sampling (noisy

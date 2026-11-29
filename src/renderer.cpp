@@ -256,7 +256,7 @@ void Renderer::waitTimeline(std::uint64_t value) {
                                    .pSemaphores = &sem, .pValues = &value};
     const double t0 = glfwGetTime();
     const VkResult r = vkWaitSemaphores(*ctx_.device, &info, kWaitTimeoutNs);
-    telemetry::registry().record(metrics_.waitNs, static_cast<std::uint64_t>((glfwGetTime() - t0) * 1e9));
+    telemetry::registry().record(metrics_.waitUs, telemetry::microseconds(glfwGetTime() - t0));
     if (r == VK_SUCCESS) return;
     if (r == VK_ERROR_DEVICE_LOST) ctx_.reportDeviceFault();
     // A missing signal or a hung GPU: a report, not a frozen window (built-in checks).
@@ -274,8 +274,8 @@ telemetry::HistogramId Renderer::gpuPassMetric(const std::string& pass) {
     for (const auto& [name, id] : gpuPassMetrics_)
         if (name == pass) return id;
     // A pass seen for the first time (the first frames; registering allocates).
-    const std::string metric = "render.gpu." + pass + "_ns";
-    gpuPassMetrics_.emplace_back(pass, telemetry::registry().histogram(metric.c_str(), "ns", kNanosecondsMax, 32));
+    const std::string metric = "render.gpu." + pass + "_us";
+    gpuPassMetrics_.emplace_back(pass, telemetry::registry().histogram(metric.c_str(), "us", telemetry::kMicrosecondsMax, 16));
     return gpuPassMetrics_.back().second;
 }
 
@@ -291,7 +291,7 @@ void Renderer::readTimestamps(Frame& f) {
         for (std::uint32_t i = 0; i < n; ++i) {
             const std::uint64_t dt = (ticks[2 * i + 1] - ticks[2 * i]) & mask;
             telemetry::registry().record(gpuPassMetric(f.timedPasses[i]),
-                                         static_cast<std::uint64_t>(static_cast<double>(dt) * ctx_.timestampPeriod));
+                                         telemetry::microseconds(static_cast<double>(dt) * ctx_.timestampPeriod * 1e-9));
         }
     }
     f.timedPasses.clear();
@@ -352,7 +352,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         lastSpotCheck_ = now;
     }
     buildRecords(f, spot);
-    telemetry::registry().record(metrics_.installNs, static_cast<std::uint64_t>((glfwGetTime() - installStart) * 1e9));
+    telemetry::registry().record(metrics_.installUs, telemetry::microseconds(glfwGetTime() - installStart));
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
     cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});

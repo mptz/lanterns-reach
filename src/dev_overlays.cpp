@@ -200,9 +200,9 @@ void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions
                                         ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav;
     if (ImGui::Begin("Stats (F1)", nullptr, kFlags)) {
         ImGui::Text("sandbox %s", SANDBOX_VERSION);
-        if (const telemetry::Histogram* f = histogramNamed("engine.frame_ns", Window::Second); f && f->count() > 0)
-            ImGui::Text("%.1f fps  %.2f ms/frame  (p99 %.2f ms)", 1e9 / f->mean(), f->mean() * 1e-6,
-                        static_cast<double>(f->valueAt(0.99)) * 1e-6);
+        if (const telemetry::Histogram* f = histogramNamed("engine.frame_us", Window::Second); f && f->count() > 0)
+            ImGui::Text("%.1f fps  %.2f ms/frame  (p99 %.2f ms)", 1e6 / f->mean(), f->mean() * 1e-3,
+                        static_cast<double>(f->valueAt(0.99)) * 1e-3);
         else
             ImGui::TextUnformatted("frame time: the first second");
         ImGui::Separator();
@@ -212,7 +212,7 @@ void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions
             const std::string& name = reg.name(i);
             if (name.rfind("render.gpu.", 0) != 0) continue;
             const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, Window::Second);
-            const double ms = h.mean() * 1e-6;
+            const double ms = h.mean() * 1e-3;
             ImGui::Text("GPU %-12s %7.3f ms", name.substr(11, name.size() - 14).c_str(), ms);
             total += ms;
             any = true;
@@ -224,10 +224,10 @@ void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions
         ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
         ImGui::Text("view %s%s%s", debugViewName(frame.view), frame.wireframe ? " + wireframe" : "",
                     frame.lighting ? " + lighting" : "");
-        const telemetry::Histogram* rebuild = histogramNamed("mesh.rebuild_ns", Window::Run);
+        const telemetry::Histogram* rebuild = histogramNamed("mesh.rebuild_us", Window::Run);
         const auto rebuilds = reg.find("mesh.rebuilds");
         ImGui::Text("world mesh: %.0f faces, rebuild max %.2f ms (%llu rebuilds)", gaugeNamed("mesh.faces"),
-                    rebuild ? static_cast<double>(rebuild->max()) * 1e-6 : 0.0,
+                    rebuild ? static_cast<double>(rebuild->max()) * 1e-3 : 0.0,
                     rebuilds ? static_cast<unsigned long long>(reg.total(telemetry::CounterId{*rebuilds})) : 0ull);
         // contiguity: the worst buffer's largest free range over its free space
         ImGui::Text("mesh pool: %.0f ranges, %.0f buffers, %.1f%% full, contiguity %.2f", gaugeNamed("pool.ranges"),

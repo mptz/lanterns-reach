@@ -1351,31 +1351,37 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   middle of the bucket holding the rank. Each histogram's windows remember
   the buckets touched since they were last cleared, so clearing, reading
   and merging walk only those.
-- **Choices of S and range (placeholders):** frame time S = 64; GPU pass,
-  wait, install, rebuild and staging times S = 32; sizes and counts S = 16;
-  timings up to 2^36 ns (69 s). The per-mille samples (pool contiguity and
-  occupancy) use S = 1,024 over 0 to 1,000, which makes them exact: with
-  S = 64 the worst contiguity read 0.166 instead of 0.167.
+- **Choices of S and range (owner, after a first cut that was too fine):**
+  timings in microseconds up to 2^24 µs (17 s, `kMicrosecondsMax`), rounded
+  to the nearest µs; frame time S = 32 (641 buckets), the other timings
+  S = 16 (337 to 352); sizes and counts S = 16; per-mille samples S = 64.
+  The first cut recorded nanoseconds up to 2^36 at S = 32 and 64 (1,025 and
+  1,985 buckets) and per mille at S = 1,024, though the soak's histograms
+  used 1 to 154 buckets each; the range set the count, 36 powers of two for
+  data spanning about 14. Percentiles are now within about 3% (frame time)
+  or 6%, half a bucket; means stay exact. The soak's worst contiguity reads
+  0.166 against an exact 0.167 (a bucket two per mille wide).
 - **Per-thread accumulation:** a thread attaches once, which allocates its
   slot, and then records with single-writer atomics: a load and a store,
   no lock, no allocation (recording unattached is fatal). Gauges are one
   atomic per metric. The frame thread merges every slot once a frame,
   taking each bucket's difference from what it took before.
 - **Windows:** this frame; the last second (the last complete one); the
-  last minute, a ring of 60 one-second histograms (32-bit counts) with a
-  running sum; and the run, which `restartRun()` empties after the
-  120-frame warm-up (`kRunWarmupFrames`, the soak's and `--gpu-report`'s).
-  After a pause longer than a minute, the second and minute windows are
-  empty.
-- **What moved into it:**
+  last minute, a ring of 12 five-second blocks (32-bit counts) with a
+  running sum, so it lags by up to five seconds (first built as 60
+  one-second histograms: 4.9 MB for the soak's metrics); and the run, which
+  `restartRun()` empties after the 120-frame warm-up (`kRunWarmupFrames`,
+  the soak's and `--gpu-report`'s). After a pause longer than a minute,
+  the second and minute windows are empty.
+- **What moved into it** (timings named `*_us`):
   - `Renderer::UploadStats` became `mesh.upload.*` (installs, latency
     histograms, bytes per frame, waiting, frames over budget),
-    `mesh.staging.*` (gauges by state, blocks in use), `render.wait_ns`,
-    `render.install_ns` and `pool.fragmentation_refusals`.
-  - The GPU pass times became `render.gpu.<pass>_ns`, registered the first
+    `mesh.staging.*` (gauges by state, blocks in use), `render.wait_us`,
+    `render.install_us` and `pool.fragmentation_refusals`.
+  - The GPU pass times became `render.gpu.<pass>_us`, registered the first
     time a pass is timed.
   - The app's `FrameClock`, `GpuTimeStats` and `MeshStats` became
-    `engine.frame_ns`, `mesh.rebuild_ns`, `mesh.rebuilds`, `mesh.faces`,
+    `engine.frame_us`, `mesh.rebuild_us`, `mesh.rebuilds`, `mesh.faces`,
     the pool's gauges (sampled once a second, now whether F1 is open or
     not) and the device memory budget. `src/frame_stats.h` is gone.
   - The mesh path's allocations and growth are `mesh.alloc.count` and
@@ -1406,8 +1412,8 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
     single-value distributions within a bucket's width, at S = 8, 16 and
     64;
   - merging equals recording both;
-  - the second and minute windows across the ring's wrap, and after a
-    long pause;
+  - the second and minute windows (seconds into five-second blocks)
+    across the ring's wrap, and after a long pause;
   - the frame and run windows, and `restartRun`;
   - registering twice, and recording unattached, are fatal;
   - two threads' records merge to the total while merging runs;
@@ -1419,11 +1425,13 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   its mask).
 - **Cost** (`sandbox_tests --time-telemetry`, Release): a histogram
   record 5 ns; through the registry 8 ns; a frame's records and merge with
-  20 histograms, 10 counters and 10 gauges, 5 µs. In the engine, the soak
-  registers 41 metrics; their merge takes 144 µs a frame in a Debug build
-  under lavapipe (606 µs before the merge walked only touched buckets),
-  timed by the engine itself as `telemetry.merge_ns`.
-- **Memory:** 4.9 MB for the soak's 41 metrics, most of it the minute's
-  ring (60 one-second histograms per histogram metric). The engine logs
-  the figure at exit. A coarser ring (12 five-second histograms) would
-  cut it fivefold if it matters.
+  20 histograms, 10 counters and 10 gauges, 4 µs. In the engine, the soak
+  registers 41 metrics; their merge takes 80 µs a frame in a Debug build
+  under lavapipe (606 µs when it walked every bucket, 144 µs with
+  nanosecond histograms walking only touched buckets), timed by the engine
+  itself as `telemetry.merge_us`.
+- **Memory:** 722 KiB for the soak's 41 metrics (20 histograms, 6,206
+  buckets), logged at exit; 4.9 MB in the first cut. Each histogram holds
+  six full windows (frame, the current second, the last second, the
+  current block, the minute, the run), 12 blocks of 32-bit counts and a
+  slot per thread.

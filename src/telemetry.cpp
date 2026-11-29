@@ -155,10 +155,12 @@ struct Registry::Metric {
     std::atomic<double> gauge{0.0};
     std::uint64_t total = 0, runBase = 0, frameDelta = 0;  // counters
     // Histograms: the windows. `current` fills during a second; at its end
-    // it becomes `lastSecond` and goes into the minute's ring.
-    Histogram frame, current, lastSecond, minute, run;
-    std::vector<std::uint32_t> ring;  // kMinuteSeconds × buckets
-    std::array<std::uint64_t, kMinuteSeconds> ringSum{}, ringCount{}, ringClamped{};
+    // it becomes `lastSecond` and is added to `block`; every five seconds
+    // the block goes into the minute's ring.
+    Histogram frame, current, lastSecond, block, minute, run;
+    std::size_t blockSeconds = 0;
+    std::vector<std::uint32_t> ring;  // kMinuteBlocks × buckets
+    std::array<std::uint64_t, kMinuteBlocks> ringSum{}, ringClamped{};
     std::size_t ringHead = 0;
 };
 
@@ -185,8 +187,8 @@ std::uint32_t Registry::add(const char* name, const char* unit, Kind kind, Layou
     m->kind = kind;
     m->layout = layout;
     if (kind == Kind::Histogram) {
-        m->frame = m->current = m->lastSecond = m->minute = m->run = Histogram(layout);
-        m->ring.assign(kMinuteSeconds * layout.buckets, 0);
+        m->frame = m->current = m->lastSecond = m->block = m->minute = m->run = Histogram(layout);
+        m->ring.assign(kMinuteBlocks * layout.buckets, 0);
         for (std::uint32_t t = 0; t < slotCount_.load(std::memory_order_relaxed); ++t) {
             Slot& s = *slots_[t];
             s.owned[n] = std::make_unique<ThreadHistogram>(layout);
@@ -263,15 +265,23 @@ void Registry::record(HistogramId h, std::uint64_t v) {
 
 void Registry::stepSecond(Metric& m) {
     m.lastSecond = m.current;  // same size: no allocation
+    m.block.merge(m.current);
+    m.current.clear();
+    if (++m.blockSeconds == kBlockSeconds) {
+        stepBlock(m);
+        m.blockSeconds = 0;
+    }
+}
+
+void Registry::stepBlock(Metric& m) {
     const std::size_t buckets = m.layout.buckets;
     std::uint32_t* oldest = m.ring.data() + m.ringHead * buckets;
-    // Every bucket either second touched lies in the minute's range or the
-    // current second's.
-    const auto [lo, hi] = m.minute.touched(m.current);
-    // The minute: drop the second leaving the ring, add the one entering
-    // (what leaves was added a minute ago, so the minute holds it).
+    // The minute: drop the block leaving the ring, add the one entering
+    // (what leaves was added a minute ago, so the minute holds it). Every
+    // bucket either touched lies in the minute's range or the block's.
     Histogram& minute = m.minute;
-    const std::vector<std::uint64_t>& entering = m.current.counts();
+    const std::vector<std::uint64_t>& entering = m.block.counts();
+    const auto [lo, hi] = minute.touched(m.block);
     for (std::size_t b = lo; b <= hi && b < buckets; ++b) {
         const std::uint64_t out = oldest[b], in = entering[b];
         if (out == in) continue;
@@ -279,15 +289,14 @@ void Registry::stepSecond(Metric& m) {
         else minute.removeBucket(static_cast<std::uint32_t>(b), out - in);
         oldest[b] = static_cast<std::uint32_t>(std::min<std::uint64_t>(in, UINT32_MAX));
     }
-    minute.addSum(m.current.sum());
+    minute.addSum(m.block.sum());
     minute.removeSum(m.ringSum[m.ringHead]);
-    minute.addClamped(m.current.clamped());
+    minute.addClamped(m.block.clamped());
     minute.removeClamped(m.ringClamped[m.ringHead]);
-    m.ringSum[m.ringHead] = m.current.sum();
-    m.ringCount[m.ringHead] = m.current.count();
-    m.ringClamped[m.ringHead] = m.current.clamped();
-    m.ringHead = (m.ringHead + 1) % kMinuteSeconds;
-    m.current.clear();
+    m.ringSum[m.ringHead] = m.block.sum();
+    m.ringClamped[m.ringHead] = m.block.clamped();
+    m.ringHead = (m.ringHead + 1) % kMinuteBlocks;
+    m.block.clear();
 }
 
 void Registry::mergeFrame() {
@@ -339,7 +348,7 @@ void Registry::mergeFrame() {
     const std::uint64_t now = clock_() / 1'000'000'000ull;
     if (second_ == 0 || now < second_) second_ = now;
     for (int steps = 0; second_ < now; ++second_) {
-        if (steps++ < static_cast<int>(kMinuteSeconds) + 1)
+        if (steps++ < static_cast<int>(kBlockSeconds * (kMinuteBlocks + 1)))
             for (std::uint32_t i = 0; i < n; ++i)
                 if (metrics_[i]->kind == Kind::Histogram) stepSecond(*metrics_[i]);
     }
@@ -449,7 +458,7 @@ std::size_t Registry::bytes() const {
         const Metric& m = *metrics_[i];
         total += sizeof(Metric) + m.name.capacity() + m.unit.capacity();
         if (m.kind == Kind::Histogram) {
-            total += 5 * m.layout.buckets * sizeof(std::uint64_t) + m.ring.size() * sizeof(std::uint32_t);
+            total += 6 * m.layout.buckets * sizeof(std::uint64_t) + m.ring.size() * sizeof(std::uint32_t);
             total += threads * (sizeof(ThreadHistogram) + 2 * m.layout.buckets * sizeof(std::uint64_t));
         }
     }

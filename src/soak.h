@@ -48,7 +48,7 @@ private:
     std::uint64_t nextVersion_ = 1;
     struct Metrics {
         telemetry::CounterId staged, retries, moves, stagedBytes;
-        telemetry::HistogramId stageNs;                    // producer time staging one mesh
+        telemetry::HistogramId stageUs;                    // producer time staging one mesh
         telemetry::HistogramId contiguity, occupancy;      // per mille, sampled every 30 frames
         telemetry::HistogramId buffers;                    // pool buffers, sampled with them
     } m_;
