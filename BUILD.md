@@ -88,6 +88,12 @@ python3 tools/telemetry_dump.py soak.json             # every metric; --soak che
 A run is a scenario file (`scenarios/README.md` has the schema, flags and
 shipped scenarios). Esc quits; Tab toggles mouse capture.
 
+The Vulkan device is a discrete GPU if one can present to the window, else
+an integrated one, else a CPU implementation; the startup log lists the
+candidates and the chosen device's driver. `SANDBOX_GPU=<part of a name>`
+picks one by name (`SANDBOX_GPU=Intel` for the integrated GPU of a laptop
+that has both).
+
 Every line the engine prints goes through the logger (`src/log.h`). Its
 stderr lines are the `[sandbox] ...` and `[vulkan ...]` lines; `--log FILE`
 writes the same lines with each one's time in seconds, frame, thread,

@@ -1,6 +1,7 @@
 #include "vk_context.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
 
@@ -90,9 +91,36 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     f12.timelineSemaphore = VK_TRUE;  // frame completion and deferred release (v0.2.6)
 
     vkb::PhysicalDeviceSelector selector(vkbInstance, *surface);
-    vkb::PhysicalDevice vkbPhys = unwrap(
-        selector.set_minimum_version(1, 3).set_required_features_12(f12).set_required_features_13(f13).select(),
-        "physical device");
+    selector.set_minimum_version(1, 3).set_required_features_12(f12).set_required_features_13(f13);
+    // The device: of those that meet the requirements and can present to
+    // the window, a discrete GPU before an integrated one, a virtual one,
+    // then a CPU implementation, each kind in the order Vulkan lists them;
+    // SANDBOX_GPU=<part of a name> picks one by name instead. (vk-bootstrap
+    // alone takes the first listed, which on a laptop with both is usually
+    // the integrated GPU.) The re-selection below is pinned to it by name.
+    {
+        const std::vector<vkb::PhysicalDevice> candidates = unwrap(selector.select_devices(), "physical devices");
+        auto rank = [](VkPhysicalDeviceType t) {
+            switch (t) {
+                case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU: return 0;
+                case VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU: return 1;
+                case VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU: return 2;
+                case VK_PHYSICAL_DEVICE_TYPE_CPU: return 3;
+                default: return 4;
+            }
+        };
+        const char* wanted = std::getenv("SANDBOX_GPU");
+        const vkb::PhysicalDevice* chosen = nullptr;
+        for (const vkb::PhysicalDevice& c : candidates) {
+            const bool named = wanted && std::string(c.properties.deviceName).find(wanted) != std::string::npos;
+            LOG_INFO(Render, "GPU candidate: %s (%s)", c.properties.deviceName,
+                     vk::to_string(static_cast<vk::PhysicalDeviceType>(c.properties.deviceType)).c_str());
+            if (wanted ? named && !chosen : !chosen || rank(c.properties.deviceType) < rank(chosen->properties.deviceType)) chosen = &c;
+        }
+        if (!chosen) throw std::runtime_error(std::string("SANDBOX_GPU=") + wanted + ": no suitable device's name contains it");
+        selector.set_name(chosen->properties.deviceName);
+    }
+    vkb::PhysicalDevice vkbPhys = unwrap(selector.select(), "physical device");
     // Anisotropic filtering (block textures at grazing angles) where the
     // device has it: re-select with the feature required, which picks the
     // same device and enables it.
@@ -124,6 +152,14 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
 #endif
     gpuName = vkbPhys.properties.deviceName;
     LOG_INFO(Render, "GPU: %s", gpuName.c_str());
+    {
+        VkPhysicalDeviceDriverProperties driver{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES};
+        VkPhysicalDeviceProperties2 props{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &driver};
+        vkGetPhysicalDeviceProperties2(vkbPhys.physical_device, &props);
+        const std::uint32_t api = props.properties.apiVersion;
+        LOG_INFO(Render, "driver: %s %s (Vulkan %u.%u.%u, driver version 0x%08x)", driver.driverName, driver.driverInfo,
+                 VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api), VK_API_VERSION_PATCH(api), props.properties.driverVersion);
+    }
     LOG_INFO(Render, "device fault reports: %s", deviceFault ? "VK_EXT_device_fault" : "not available (no VK_EXT_device_fault)");
 
     vkb::DeviceBuilder deviceBuilder(vkbPhys);

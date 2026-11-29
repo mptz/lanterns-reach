@@ -1490,3 +1490,21 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   `build-tracy/` (gitignored) with the downloaded dependencies in
   `build-tracy/cpm-cache`. It replaces BUILD.md's hand-written clone, which
   repeated the commit (a second pin).
+
+### v0.2.7: the GPU's choice and its driver in the log (2026-11-29)
+- **Why:** on the owner's laptop (Intel integrated and a GTX 1050), the
+  engine ran on the integrated GPU unless `__NV_PRIME_RENDER_OFFLOAD=1` was
+  set. vk-bootstrap's selector allows any device type by default, and then
+  takes the first suitable device in Vulkan's list, which there puts the
+  integrated GPU first; NVIDIA's variable makes its layer list the NVIDIA
+  GPU first.
+- **Now:** of the devices that meet the requirements and can present to
+  the window, the engine takes a discrete GPU before an integrated one,
+  then virtual, then CPU (stable within a kind), and pins the anisotropy
+  re-selection to it by name. `SANDBOX_GPU=<part of a name>` overrides it;
+  a name that matches nothing is an error. The log lists every candidate
+  and the chosen device's driver name, driver info, Vulkan version and raw
+  driver version (the owner's GTX 1050 run lacked `VK_EXT_device_fault`,
+  and the driver version would say whether it's the driver or the GPU).
+- **Checked here** only with lavapipe (on Xvfb the HD 620 can't present, so
+  it isn't a candidate): ctest 28/28 Debug. The ranking needs the laptop.

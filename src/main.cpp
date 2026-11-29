@@ -41,6 +41,8 @@
 // layers reported any error, or (Debug builds) if the validation layer is
 // unavailable or a block definition is rejected.
 //
+// SANDBOX_GPU=<part of a device name> picks the Vulkan device by name
+// (default: a discrete GPU before an integrated one; vk_context.cpp).
 // SANDBOX_GLFW_PLATFORM=x11|wayland forces GLFW's window-system backend
 // (default: GLFW's own choice, which prefers Wayland when available).
 
