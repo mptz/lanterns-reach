@@ -190,28 +190,31 @@ What it shows (`src/profiling.h`):
   upload KiB a frame and pool occupancy.
 
 Tracy's tools (the viewer, `tracy-capture` and `tracy-csvexport`) are
-built from a clone of Tracy at the commit `third_party/vendor.json` pins for
-the client, so the two always match:
+built from your own clone of Tracy, which must be checked out at the commit
+`third_party/vendor.json` pins for the client, so the two match:
 
 ```
-tools/build_tracy_tools.sh            # into ~/src/tracy (or give a directory); about 15 minutes
-~/src/tracy/bin/tracy-profiler &      # the viewer; connect to 127.0.0.1
+git clone https://github.com/wolfpld/tracy.git ~/git/tracy && git -C ~/git/tracy checkout v0.14.0
+tools/build_tracy_tools.sh ~/git/tracy        # into build-tracy/ here (or name a directory); about 15 minutes
+build-tracy/bin/tracy-profiler &              # the viewer; connect to 127.0.0.1
 ```
 
-They aren't vendored like the client: their CMake downloads its own
-dependencies (ImGui, zstd, capstone and others, about 500 MB) on the first
-build, kept in `~/src/tracy/cpm-cache` so a rebuild needs no network. The
-viewer is built `LEGACY=ON` (X11 through GLFW) because Tracy's Wayland
-backend needs `wl_display_dispatch_timeout` from Wayland 1.24, and Debian 13
-has 1.23. When the pin changes, rerun the script.
+The script only reads the clone: it refuses one at another commit and
+builds nothing inside it. The tools aren't vendored like the client: their
+CMake downloads its own dependencies (ImGui, zstd, capstone and others,
+about 500 MB) on the first build, kept in `build-tracy/cpm-cache` so a
+rebuild needs no network. The viewer is built `LEGACY=ON` (X11 through
+GLFW) because Tracy's Wayland backend needs `wl_display_dispatch_timeout`
+from Wayland 1.24, and Debian 13 has 1.23. When the pin changes, check out
+the new commit in the clone and rerun.
 
 Without a display, `tracy-capture` records a trace to a file and
 `tracy-csvexport` lists its zones:
 
 ```
-~/src/tracy/bin/tracy-capture -o run.tracy -a 127.0.0.1 -f &   # waits for the client
+build-tracy/bin/tracy-capture -o run.tracy -a 127.0.0.1 -f &   # waits for the client
 build-release-prof/sandbox --scenario scenarios/soak-short.json
-~/src/tracy/bin/tracy-csvexport run.tracy                      # CPU zones; -g GPU zones
+build-tracy/bin/tracy-csvexport run.tracy                      # CPU zones; -g GPU zones
 ```
 
 The viewer and the client must come from the same release: the viewer

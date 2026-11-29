@@ -1,43 +1,52 @@
 #!/usr/bin/env bash
-# Builds Tracy's tools at the commit the engine's client is vendored from
-# (third_party/vendor.json, the one pin): the viewer (tracy-profiler), and
-# the command-line capture and CSV export (tracy-capture, tracy-csvexport).
-# They aren't vendored (deps/acquisition: tools are built from a clone), and
-# their CMake downloads its own dependencies (about 500 MB, kept in
-# DIR/cpm-cache, so a rebuild needs no network).
+# Builds Tracy's tools from your clone of Tracy: the viewer
+# (tracy-profiler), and the command-line capture and CSV export
+# (tracy-capture, tracy-csvexport). They aren't vendored (deps/acquisition:
+# tools are built from a clone), and must match the engine's client, so the
+# clone's HEAD must be the commit third_party/vendor.json pins (the one pin).
 #
-# usage: tools/build_tracy_tools.sh [DIR]     (default: ~/src/tracy)
+# usage: tools/build_tracy_tools.sh SOURCE [OUT]
+#   SOURCE  a clone of Tracy checked out at the pinned commit (e.g. ~/git/tracy).
+#           It is only read: nothing is fetched, checked out or written there.
+#   OUT     where to build (default: build-tracy/ in this repository, which
+#           git ignores): OUT/build/<tool>, the tools in OUT/bin, and their
+#           CMake's downloaded dependencies (about 500 MB) in OUT/cpm-cache,
+#           so a rebuild needs no network.
 #
-# DIR/src is the clone, checked out at the pinned commit; the tools end up
-# in DIR/bin. Rerunning after the pin changes fetches and checks out the new
-# commit and rebuilds. The viewer is built LEGACY=ON (X11 through GLFW):
-# Tracy's Wayland backend needs Wayland 1.24, and Debian 13 has 1.23.
+# The viewer is built LEGACY=ON (X11 through GLFW): Tracy's Wayland backend
+# needs Wayland 1.24, and Debian 13 has 1.23. When the pin changes, check out
+# the new commit in SOURCE and rerun.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DIR="${1:-$HOME/src/tracy}"
-read -r REPO COMMIT TAG < <(python3 -I - "$ROOT/third_party/vendor.json" <<'EOF'
+if [ $# -lt 1 ] || [ $# -gt 2 ]; then sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2; fi
+SOURCE="$(cd "$1" && pwd)"
+OUT="${2:-$ROOT/build-tracy}"
+read -r COMMIT TAG < <(python3 -I - "$ROOT/third_party/vendor.json" <<'EOF'
 import json, sys
 lib = next(l for l in json.load(open(sys.argv[1]))["libraries"] if l["name"] == "tracy")
-print(lib["repo"], lib["commit"], lib["tag"])
+print(lib["commit"], lib["tag"])
 EOF
 )
-echo "Tracy $TAG ($COMMIT) into $DIR"
-mkdir -p "$DIR/bin"
-if [ ! -d "$DIR/src/.git" ]; then git init -q "$DIR/src"; fi
-git -C "$DIR/src" fetch -q --depth 1 "$REPO" "$COMMIT"
-git -C "$DIR/src" checkout -q --detach "$COMMIT"
-HEAD="$(git -C "$DIR/src" rev-parse HEAD)"
-[ "$HEAD" = "$COMMIT" ] || { echo "checked out $HEAD, expected $COMMIT" >&2; exit 1; }
-
-export CC=clang CXX=clang++ CPM_SOURCE_CACHE="$DIR/cpm-cache"
-build() {  # name subdir extra-cmake-args...
-    local name="$1" sub="$2"; shift 2
-    echo "== $name"
-    cmake -S "$DIR/src/$sub" -B "$DIR/build/$sub" -G Ninja -DCMAKE_BUILD_TYPE=Release "$@" >/dev/null
-    cmake --build "$DIR/build/$sub"
-    cp "$DIR/build/$sub/$name" "$DIR/bin/$name"
+HEAD="$(git -C "$SOURCE" rev-parse HEAD)"
+if [ "$HEAD" != "$COMMIT" ]; then
+    echo "$SOURCE is at $HEAD; the engine's client is Tracy $TAG ($COMMIT)." >&2
+    echo "Check that out there (git -C $SOURCE checkout $TAG), or change the pin in third_party/vendor.json." >&2
+    exit 1
+fi
+if [ -n "$(git -C "$SOURCE" status --porcelain --untracked-files=no)" ]; then
+    echo "warning: $SOURCE has local changes; building them" >&2
+fi
+echo "Tracy $TAG ($COMMIT) from $SOURCE into $OUT"
+mkdir -p "$OUT/bin"
+export CC=clang CXX=clang++ CPM_SOURCE_CACHE="$OUT/cpm-cache"
+build() {  # tool subdir extra-cmake-args...
+    local tool="$1" sub="$2"; shift 2
+    echo "== $tool"
+    cmake -S "$SOURCE/$sub" -B "$OUT/build/$sub" -G Ninja -DCMAKE_BUILD_TYPE=Release "$@" >/dev/null
+    cmake --build "$OUT/build/$sub"
+    cp "$OUT/build/$sub/$tool" "$OUT/bin/$tool"
 }
 build tracy-profiler profiler -DLEGACY=ON
 build tracy-capture capture
 build tracy-csvexport csvexport
-echo "done: $DIR/bin/tracy-profiler, tracy-capture, tracy-csvexport ($TAG)"
+echo "done: $OUT/bin/tracy-profiler, tracy-capture, tracy-csvexport ($TAG)"
