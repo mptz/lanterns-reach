@@ -2,7 +2,10 @@
 // The intention layer (sim/player-embodiment, input/*): raw input maps to
 // INTENTIONS through a stack of mapping contexts. The base context is
 // gameplay; an orientation context is pushed while X (the orientation
-// modifier) is held, remapping the wheel to ghost rotation; a dev-UI
+// modifier) is held, remapping the wheel to ghost rotation; a dev-features
+// context while Right Alt is held, remapping the features' mnemonic letters
+// to toggling them (input/debug-keys: keys are physical, so AltGr layouts
+// don't matter, and a letter it doesn't bind falls through); a dev-UI
 // context is pushed while ImGui wants the mouse and/or keyboard and swallows
 // that device's presses. A press is matched against the topmost context
 // that binds it. Releases always pass through
@@ -23,8 +26,11 @@
 #include "hands.h"
 
 enum class IntentionKind : std::uint8_t {
-    Move, Ascend, Descend, Fast, OrientModifier,  // continuous
-    Use, SelectSlot, Scroll, Bare, SwapHotbars, PickBlock, ToggleOverlay,
+    Move, Ascend, Descend, Fast, OrientModifier, DevModifier,  // continuous
+    Use, SelectSlot, Scroll, Bare, SwapHotbars, PickBlock,
+    ToggleScreen,     // a function key: arg = its number (F1 = 1); dev_views.h maps it
+    CycleBufferView,  // F2: the buffer view; secondary = backward (Shift+F2)
+    ToggleFeature,    // Right Alt + a mnemonic: arg = the Feature
     TogglePreview,    // Q (input/preview-mode)
     CycleMode,        // M: the held container's placement mode (for now)
     RotateGhost,      // orientation context: arg +1 = wheel up, −1 = wheel down; secondary = Shift (tip axis)
@@ -33,8 +39,8 @@ enum class IntentionKind : std::uint8_t {
 struct Intention {
     IntentionKind kind;
     Hand hand = Hand::Right;  // physical hand (Use, SelectSlot, Scroll, Bare)
-    int arg = 0;              // slot index / scroll ±1 / overlay F-key number
-    bool secondary = false;   // Use: secondary action; ToggleOverlay: backward (Shift+F2)
+    int arg = 0;              // slot index / scroll ±1 / F-key number / Feature
+    bool secondary = false;   // Use: secondary action; CycleBufferView: backward (Shift+F2)
 };
 std::string describe(const Intention& i);
 
@@ -52,7 +58,7 @@ struct RawEvent {
 // left/right for the mouse buttons.
 enum class ShiftReq : std::uint8_t { Any, Without, With };
 enum class HandRef : std::uint8_t { None, Left, Right, Main, Off };
-enum class Context : std::uint8_t { Gameplay, Orientation };
+enum class Context : std::uint8_t { Gameplay, Orientation, DevFeatures };
 struct Binding {
     Device device;
     int code;
@@ -75,6 +81,7 @@ struct IntentionFrame {
     double forward = 0.0, right = 0.0, up = 0.0;  // move/ascend/descend, each in [−1, 1]
     bool fast = false;
     bool orientHeld = false;                  // X held: the orientation context is on the stack
+    bool devModifierHeld = false;             // Right Alt held: the dev-features context (and the legend)
     std::array<bool, kHandCount> useHeld{};  // primary use held, per physical hand
     std::vector<std::string> contexts;       // the context stack this frame, bottom → top
 };
@@ -94,7 +101,7 @@ private:
         const Binding* binding;  // the binding matched at press time
     };
     Hand resolve(HandRef h) const;
-    const Binding* match(const RawEvent& e, bool orientation) const;
+    const Binding* match(const RawEvent& e, bool orientation, bool devFeatures) const;
 
     Hand main_;
     std::vector<RawEvent> queue_;

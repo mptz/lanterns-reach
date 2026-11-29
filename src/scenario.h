@@ -7,11 +7,13 @@
 // CPU only (key codes come from GLFW's header, as in bindings.cpp).
 
 #include <cstdint>
+#include <bitset>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "dev_views.h"
 #include "blocks.h"
 #include "coords.h"
 #include "mesher.h"
@@ -54,9 +56,6 @@ struct AbsorbanceCase {
     std::vector<std::pair<CellPos, std::string>> cubes;
 };
 
-// Indices for Scenario::overlays.
-enum class Overlay : std::uint8_t { Stats, Wireframe, Orientation, Lighting, Targeting, Input, Bounds, EditSet };
-inline constexpr int kOverlayCount = 8;
 
 struct Scenario {
     // world
@@ -70,9 +69,11 @@ struct Scenario {
     int width = 1280, height = 720;
     std::optional<long> resizeFrame;
     int resizeWidth = 0, resizeHeight = 0;
-    // view: the F2 buffer view (1 lit … 7 texture variant), overlays, preview
+    // view: the F2 buffer view (1 lit … 7 texture variant), the developer
+    // views open at the start (dev_views.h), preview
     int bufferView = 1;
-    bool overlays[kOverlayCount] = {};
+    std::bitset<kScreenCount> screens;
+    std::bitset<kFeatureCount> features;
     bool preview = false;
     // render
     std::optional<float> anisotropy;  // cap on the block sampler's (1 = off)
@@ -94,7 +95,6 @@ struct Scenario {
     // checks
     std::vector<AbsorbanceCase> absorbance;
 
-    bool overlay(Overlay o) const { return overlays[static_cast<int>(o)]; }
 
     // How many frames to run: `frames` if given; otherwise, when capturing,
     // 20 past the last event (60 past a resize, so the new size settles), at

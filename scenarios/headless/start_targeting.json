@@ -1,7 +1,7 @@
 {
   "include": "../v0.1-scene.json",
   "view": {
-    "overlays": [
+    "features": [
       "targeting"
     ]
   }

@@ -9,7 +9,7 @@
 //   Depth D32_SFLOAT           depth (cleared to 1.0 = background)
 //   HDR   R16G16B16A16_SFLOAT  emission + lighting, written by the lighting pass
 //                              (emission from the material id × albedo);
-//                              alpha = point lights covering the pixel (F5)
+//                              alpha = point lights covering the pixel (the heatmap feature)
 //   OIT targets (render/transparency), written by the translucency passes:
 //   B0    R32G32B32A32_SFLOAT  total absorbance: rgb per channel, a = scalar (mean σ)
 //   MOM   R32G32B32A32_SFLOAT  moments b1..b4 of the scalar absorbance (warped depth)

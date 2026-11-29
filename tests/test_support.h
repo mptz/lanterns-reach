@@ -32,6 +32,7 @@
 #include "fatal.h"
 #include "coords.h"
 #include "hands.h"
+#include "dev_views.h"
 #include "intentions.h"
 #include "orientation.h"
 #include "packed_quad.h"

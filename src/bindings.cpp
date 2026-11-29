@@ -4,6 +4,7 @@
 
 #include <GLFW/glfw3.h>
 
+#include "dev_views.h"
 #include "intentions.h"
 
 namespace {
@@ -62,18 +63,30 @@ constexpr Binding kBindings[] = {
     {D::Wheel, +1, S::With, K::RotateGhost, H::None, +1, true, Context::Orientation},
     {D::Wheel, -1, S::With, K::RotateGhost, H::None, -1, true, Context::Orientation},
 
-    // Debug overlays (input/debug-keys). Shift+F2 cycles the buffer view backward.
-    {D::Key, GLFW_KEY_F1, S::Any, K::ToggleOverlay, H::None, 1},
-    {D::Key, GLFW_KEY_F2, S::Without, K::ToggleOverlay, H::None, 2},
-    {D::Key, GLFW_KEY_F2, S::With, K::ToggleOverlay, H::None, 2, true},
-    {D::Key, GLFW_KEY_F3, S::Any, K::ToggleOverlay, H::None, 3},
-    {D::Key, GLFW_KEY_F4, S::Any, K::ToggleOverlay, H::None, 4},
-    {D::Key, GLFW_KEY_F5, S::Any, K::ToggleOverlay, H::None, 5},
-    {D::Key, GLFW_KEY_F6, S::Any, K::ToggleOverlay, H::None, 6},
-    {D::Key, GLFW_KEY_F7, S::Any, K::ToggleOverlay, H::None, 7},
-    {D::Key, GLFW_KEY_F8, S::Any, K::ToggleOverlay, H::None, 8},
-    {D::Key, GLFW_KEY_F9, S::Any, K::ToggleOverlay, H::None, 9},
-    {D::Key, GLFW_KEY_F10, S::Any, K::ToggleOverlay, H::None, 10},
+    // Developer views (input/debug-keys, dev_views.h), two tiers. Function
+    // keys: screens (F1 stats, F3 tuning, F4 inspector, F5 launcher, F6–F10
+    // favourites) and F2 the buffer view (Shift+F2 backward). Right Alt held
+    // pushes the dev-features context: its letters toggle features.
+    {D::Key, GLFW_KEY_F1, S::Any, K::ToggleScreen, H::None, 1},
+    {D::Key, GLFW_KEY_F2, S::Without, K::CycleBufferView, H::None, 2},
+    {D::Key, GLFW_KEY_F2, S::With, K::CycleBufferView, H::None, 2, true},
+    {D::Key, GLFW_KEY_F3, S::Any, K::ToggleScreen, H::None, 3},
+    {D::Key, GLFW_KEY_F4, S::Any, K::ToggleScreen, H::None, 4},
+    {D::Key, GLFW_KEY_F5, S::Any, K::ToggleScreen, H::None, 5},
+    {D::Key, GLFW_KEY_F6, S::Any, K::ToggleScreen, H::None, 6},
+    {D::Key, GLFW_KEY_F7, S::Any, K::ToggleScreen, H::None, 7},
+    {D::Key, GLFW_KEY_F8, S::Any, K::ToggleScreen, H::None, 8},
+    {D::Key, GLFW_KEY_F9, S::Any, K::ToggleScreen, H::None, 9},
+    {D::Key, GLFW_KEY_F10, S::Any, K::ToggleScreen, H::None, 10},
+    {D::Key, GLFW_KEY_RIGHT_ALT, S::Any, K::DevModifier},
+    {D::Key, GLFW_KEY_W, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Wireframe), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_O, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Orientation), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_L, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::LightGizmos), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_H, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Heatmap), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_T, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Targeting), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_I, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Input), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_E, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::EditSet), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_B, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Bounds), false, Context::DevFeatures},
     // Unbound for now: 0, E, G, R, T, Tab.
 };
 

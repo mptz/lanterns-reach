@@ -11,8 +11,7 @@
   },
   "view": {
     "buffer": "lit",
-    "overlays": [
-      "stats",
+    "features": [
       "wireframe"
     ]
   }

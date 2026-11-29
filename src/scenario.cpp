@@ -19,8 +19,18 @@ using json = nlohmann::json;
 constexpr int kMaxIncludeDepth = 8;
 
 constexpr const char* kBufferViews[] = {"lit", "albedo", "normal", "depth", "roughmetal", "material", "variant"};
-constexpr const char* kOverlayNames[kOverlayCount] = {"stats",     "wireframe", "orientation", "lighting",
-                                                      "targeting", "input",     "bounds",      "editSet"};
+// v0.2.7 replaced view.overlays: each old name and what opens it now.
+constexpr std::pair<const char*, const char*> kOverlayReplacements[] = {
+    {"stats", "view.screens [\"stats\"]"},
+    {"wireframe", "view.features [\"wireframe\"]"},
+    {"orientation", "view.features [\"orientation\"]"},
+    {"lighting", "view.screens [\"tuning\"] for the panel, view.features [\"lightGizmos\", \"heatmap\"] for what it drew"},
+    {"targeting", "view.features [\"targeting\"] for the lines, view.screens [\"inspector\"] for the readout"},
+    {"input", "view.features [\"input\"]"},
+    {"bounds", "view.features [\"bounds\"]"},
+    {"editSet", "view.features [\"editSet\"]"},
+};
+
 
 // A parse error carrying the field path, e.g. "events[3].key".
 struct Error {
@@ -28,6 +38,32 @@ struct Error {
 };
 
 [[noreturn]] void fail(const std::string& path, const std::string& what) { throw Error{path + ": " + what}; }
+
+template <std::size_t N, typename Lookup>
+std::bitset<N> namesList(const json& list, const std::string& field, Lookup lookup, const std::string& known) {
+    if (!list.is_array()) fail(field, "must be a list of names");
+    std::bitset<N> out;
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        const std::string path = field + "[" + std::to_string(i) + "]";
+        const std::string name = list[i].is_string() ? list[i].get<std::string>() : std::string();
+        if (!list[i].is_string()) fail(path, "must be a string");
+        const auto found = lookup(name);
+        if (!found) fail(path, "unknown name \"" + name + "\" (" + known + ")");
+        out.set(static_cast<std::size_t>(*found));
+    }
+    return out;
+}
+
+std::string screenNames() {
+    std::string s;
+    for (std::size_t i = 0; i < kScreenCount; ++i) s += std::string(i ? ", " : "") + info(static_cast<Screen>(i)).name;
+    return s;
+}
+std::string featureNames() {
+    std::string s;
+    for (std::size_t i = 0; i < kFeatureCount; ++i) s += std::string(i ? ", " : "") + info(static_cast<Feature>(i)).name;
+    return s;
+}
 
 void onlyFields(const json& j, const std::string& path, std::initializer_list<const char*> allowed) {
     if (!j.is_object()) fail(path, "must be an object");
@@ -231,7 +267,18 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     }
     if (j.contains("view")) {
         const json& v = j["view"];
-        onlyFields(v, "view", {"buffer", "overlays", "preview"});
+        if (v.is_object() && v.contains("overlays")) {
+            std::string replacement;
+            if (v["overlays"].is_array())
+                for (const json& o : v["overlays"])
+                    for (const auto& [old, now] : kOverlayReplacements)
+                        if (o.is_string() && o.get<std::string>() == old)
+                            replacement += std::string(replacement.empty() ? "" : "; ") + old + ": " + now;
+            fail("view.overlays", "removed in v0.2.7: the developer views are view.screens (" + screenNames() +
+                                      ") and view.features (" + featureNames() + ")" +
+                                      (replacement.empty() ? "" : "; for these: " + replacement));
+        }
+        onlyFields(v, "view", {"buffer", "screens", "features", "preview"});
         if (v.contains("buffer")) {
             const std::string name = string(v["buffer"], "view.buffer");
             const auto it = std::find_if(std::begin(kBufferViews), std::end(kBufferViews),
@@ -240,20 +287,10 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                 fail("view.buffer", "unknown view \"" + name + "\" (lit, albedo, normal, depth, roughmetal, material, variant)");
             s.bufferView = static_cast<int>(it - std::begin(kBufferViews)) + 1;
         }
-        if (v.contains("overlays")) {
-            if (!v["overlays"].is_array()) fail("view.overlays", "must be a list of names");
-            std::fill(std::begin(s.overlays), std::end(s.overlays), false);
-            for (std::size_t i = 0; i < v["overlays"].size(); ++i) {
-                const std::string path = "view.overlays[" + std::to_string(i) + "]";
-                const std::string name = string(v["overlays"][i], path);
-                const auto it = std::find_if(std::begin(kOverlayNames), std::end(kOverlayNames),
-                                             [&](const char* o) { return name == o; });
-                if (it == std::end(kOverlayNames))
-                    fail(path, "unknown overlay \"" + name +
-                                   "\" (stats, wireframe, orientation, lighting, targeting, input, bounds, editSet)");
-                s.overlays[it - std::begin(kOverlayNames)] = true;
-            }
-        }
+        if (v.contains("screens"))
+            s.screens = namesList<kScreenCount>(v["screens"], "view.screens", screenNamed, screenNames());
+        if (v.contains("features"))
+            s.features = namesList<kFeatureCount>(v["features"], "view.features", featureNamed, featureNames());
         if (v.contains("preview")) s.preview = boolean(v["preview"], "view.preview");
     }
     if (j.contains("render")) {
@@ -376,6 +413,7 @@ EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector
 }
 
 std::optional<int> keyFromName(std::string_view k) {
+    if (k == "right_alt") return GLFW_KEY_RIGHT_ALT;  // the developer features' modifier
     if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') return GLFW_KEY_A + (k[0] - 'a');
     if (k.size() == 1 && k[0] >= 'A' && k[0] <= 'Z') return GLFW_KEY_A + (k[0] - 'A');
     if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') return GLFW_KEY_0 + (k[0] - '0');

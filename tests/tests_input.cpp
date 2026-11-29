@@ -114,7 +114,7 @@ void testIntentions() {
         CHECK(f.fired[4].kind == IntentionKind::Bare && f.fired[4].hand == Hand::Left);
         CHECK(f.fired[5].kind == IntentionKind::Use && f.fired[5].hand == Hand::Right && !f.fired[5].secondary);
         CHECK(f.fired[6].kind == IntentionKind::Use && f.fired[6].hand == Hand::Left && f.fired[6].secondary);
-        CHECK(f.fired[7].kind == IntentionKind::ToggleOverlay && f.fired[7].arg == 2 && f.fired[7].secondary);
+        CHECK(f.fired[7].kind == IntentionKind::CycleBufferView && f.fired[7].secondary);
     }
     CHECK(f.useHeld[1] && !f.useHeld[0]);  // RMB primary held; LMB was a secondary
     CHECK(f.contexts.size() == 1 && f.contexts[0] == "gameplay");
@@ -151,10 +151,117 @@ void testIntentions() {
 
 }  // namespace
 
+// The developer views' keys (input/debug-keys, two tiers): function keys
+// fire ToggleScreen; Right Alt held pushes the dev-features context, whose
+// letters toggle features; letters it doesn't bind fall through; keys held
+// before Right Alt keep their gameplay meaning; the dev UI swallows them.
+void testDevViewKeys() {
+    IntentionLayer layer(Hand::Right);
+    auto press = [&](int code) { layer.push({Device::Key, code, true, false}); };
+    auto release = [&](int code) { layer.push({Device::Key, code, false, false}); };
+
+    press(GLFW_KEY_F1);
+    press(GLFW_KEY_F2);
+    press(GLFW_KEY_F7);
+    IntentionFrame f = layer.process({});
+    CHECK(f.fired.size() == 3);
+    if (f.fired.size() == 3) {
+        CHECK(f.fired[0].kind == IntentionKind::ToggleScreen && f.fired[0].arg == 1);
+        CHECK(f.fired[1].kind == IntentionKind::CycleBufferView && !f.fired[1].secondary);
+        CHECK(f.fired[2].kind == IntentionKind::ToggleScreen && f.fired[2].arg == 7);
+    }
+    release(GLFW_KEY_F1);
+    release(GLFW_KEY_F2);
+    release(GLFW_KEY_F7);
+
+    // W held first (moving), then Right Alt: still moving; Right Alt + L, H
+    // toggle features; Right Alt + A still moves; nothing else fires.
+    press(GLFW_KEY_W);
+    press(GLFW_KEY_RIGHT_ALT);
+    press(GLFW_KEY_L);
+    press(GLFW_KEY_H);
+    press(GLFW_KEY_A);
+    f = layer.process({});
+    CHECK(f.devModifierHeld && f.forward == 1.0 && f.right == -1.0);
+    CHECK(f.fired.size() == 2);
+    if (f.fired.size() == 2) {
+        CHECK(f.fired[0].kind == IntentionKind::ToggleFeature && f.fired[0].arg == static_cast<int>(Feature::LightGizmos));
+        CHECK(f.fired[1].kind == IntentionKind::ToggleFeature && f.fired[1].arg == static_cast<int>(Feature::Heatmap));
+    }
+    CHECK(f.contexts.size() == 2 && f.contexts[1] == "dev features (Right Alt)");
+    release(GLFW_KEY_W);
+    release(GLFW_KEY_L);
+    release(GLFW_KEY_H);
+    release(GLFW_KEY_A);
+    // With Right Alt held, W toggles the wireframe and doesn't move.
+    press(GLFW_KEY_W);
+    f = layer.process({});
+    CHECK(f.forward == 0.0 && f.fired.size() == 1 && f.fired[0].kind == IntentionKind::ToggleFeature &&
+          f.fired[0].arg == static_cast<int>(Feature::Wireframe));
+    release(GLFW_KEY_W);
+    release(GLFW_KEY_RIGHT_ALT);
+    // Right Alt released: W moves again, H is bare hands again.
+    press(GLFW_KEY_W);
+    press(GLFW_KEY_H);
+    f = layer.process({});
+    CHECK(!f.devModifierHeld && f.forward == 1.0 && f.fired.size() == 1 && f.fired[0].kind == IntentionKind::Bare);
+    release(GLFW_KEY_W);
+    release(GLFW_KEY_H);
+    // The dev UI wanting the keyboard swallows Right Alt's letters too.
+    press(GLFW_KEY_RIGHT_ALT);
+    layer.process({});
+    press(GLFW_KEY_B);
+    f = layer.process({.devUiWantsMouse = false, .devUiWantsKeyboard = true});
+    CHECK(f.fired.empty());
+    release(GLFW_KEY_B);
+    release(GLFW_KEY_RIGHT_ALT);
+    layer.process({});
+}
+
+// The table of screens and features: names and mnemonics unique; every
+// feature bound to its letter in the dev-features context and every screen
+// to its function key; function keys toggle screens and favourites.
+void testDevViewTable() {
+    for (std::size_t i = 0; i < kScreenCount; ++i)
+        for (std::size_t j = i + 1; j < kScreenCount; ++j)
+            CHECK(std::string(info(static_cast<Screen>(i)).name) != info(static_cast<Screen>(j)).name &&
+                  info(static_cast<Screen>(i)).fkey != info(static_cast<Screen>(j)).fkey);
+    for (std::size_t i = 0; i < kFeatureCount; ++i) {
+        const FeatureInfo& a = info(static_cast<Feature>(i));
+        for (std::size_t j = i + 1; j < kFeatureCount; ++j)
+            CHECK(std::string(a.name) != info(static_cast<Feature>(j)).name && a.mnemonic != info(static_cast<Feature>(j)).mnemonic);
+        CHECK(featureNamed(a.name) == static_cast<Feature>(i));
+        bool bound = false;
+        for (const Binding& b : bindings())
+            bound = bound || (b.context == Context::DevFeatures && b.kind == IntentionKind::ToggleFeature &&
+                              b.arg == static_cast<int>(i) && b.code == GLFW_KEY_A + (a.mnemonic - 'A'));
+        CHECK(bound);
+    }
+    for (std::size_t i = 0; i < kScreenCount; ++i) {
+        const ScreenInfo& s = info(static_cast<Screen>(i));
+        CHECK(screenNamed(s.name) == static_cast<Screen>(i) && screenOnKey(s.fkey) == static_cast<Screen>(i));
+        bool bound = false;
+        for (const Binding& b : bindings())
+            bound = bound || (b.kind == IntentionKind::ToggleScreen && b.arg == s.fkey && b.code == GLFW_KEY_F1 + s.fkey - 1);
+        CHECK(bound);
+    }
+    CHECK(!screenOnKey(2) && !screenNamed("overlays") && !featureNamed("stats"));
+    DevViews v;
+    CHECK(v.pressFunctionKey(1) && v.shown(Screen::Stats));
+    CHECK(v.pressFunctionKey(1) && !v.shown(Screen::Stats));
+    CHECK(!v.pressFunctionKey(6) && !v.pressFunctionKey(2));  // an unbound favourite; F2 is the buffer view's
+    v.favourites[0] = Screen::Inspector;
+    CHECK(v.pressFunctionKey(6) && v.shown(Screen::Inspector));
+    v.toggle(Feature::Bounds);
+    CHECK(v.on(Feature::Bounds) && !v.on(Feature::Wireframe));
+}
+
 void runInputTests() {
     testHotbar();
     testUseRepeater();
     testSwapKey();
     testCameraRelativeAscend();
     testIntentions();
+    testDevViewKeys();
+    testDevViewTable();
 }

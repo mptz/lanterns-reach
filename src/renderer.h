@@ -2,8 +2,8 @@
 // Frame loop. Each frame builds the pass graph — G-buffer (+ emission into
 // HDR), lighting (PBR: ambient + directional + 16 point lights, added onto
 // HDR), the two moment-based OIT passes over the translucent mesh
-// (absorbance, then shading), present (translucency composite + AgX), optional debug lines (F3 wireframe, F5 light
-// gizmos, and whatever lines the caller passes: F4/F6/F10), then the dev UI —
+// (absorbance, then shading), present (translucency composite + AgX), optional debug lines (the wireframe and
+// light-gizmo features, and whatever lines the caller passes), then the dev UI —
 // and lets the render-graph seam derive all synchronization and per-pass GPU
 // timing.
 //
@@ -41,7 +41,7 @@ enum class DebugView : int { Lit = 1, Albedo = 2, Normal = 3, Depth = 4, RoughMe
 inline constexpr int kDebugViewCount = 7;
 const char* debugViewName(DebugView v);
 
-// Tunables exposed in the F5 lighting panel.
+// Tunables exposed in the F3 tuning screen's lighting tab.
 struct LightingSettings {
     float exposureEv = 0.0f;  // AgX input = HDR × 2^EV
     // Directional irradiance E (a white Lambert face facing the sun shows
@@ -50,11 +50,9 @@ struct LightingSettings {
     float sun = 0.25f;
     float ambient = 0.04f;
     float pointScale = 1.0f;  // multiplies every point light's intensity
-    bool heatmap = true;      // F5: per-pixel light-count tint
-    bool gizmos = true;       // F5: light positions + radius spheres
 };
 
-// Moment-based OIT (render/transparency), tunable in the F9 panel.
+// Moment-based OIT (render/transparency), tunable in the F3 tuning screen's translucency tab.
 struct OitSettings {
     // Bias toward a safe moment vector. 5e-4, not the paper's single-precision
     // value: boundary-integral moments are sums of large ±σ·F_k(r) terms that
@@ -63,15 +61,16 @@ struct OitSettings {
     // tests (measured: 5e-7 → up to 4/255 between face orders; 5e-4 → 0).
     float momentBias = 5e-4f;
     float overestimation = 0.25f;  // β: interpolation toward the upper bound (the paper's value)
-    int view = 0;                  // F9: 0 off, 1 total absorbance, 2 moments b1 b2, 3 moments b3 b4
+    int view = 0;                  // the translucency view: 0 off, 1 total absorbance, 2 moments b1 b2, 3 moments b3 b4
     bool glassFrames = true;       // connected-glass frames on absorbing translucent faces
 };
 
 struct FrameOptions {
     DebugView view = DebugView::Lit;
     OitSettings oit;
-    bool wireframe = false;  // F3: outlines of every face of the world mesh
-    bool lighting = false;   // F5: heatmap + gizmos (as enabled in `light`) + panel
+    bool wireframe = false;    // the wireframe feature: outlines of every face of the world mesh
+    bool lightGizmos = false;  // the light-gizmo feature: light positions and radius spheres
+    bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
 };

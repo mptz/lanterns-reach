@@ -476,7 +476,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         if (gpuLights.size() == kMaxPointLights) break;
         const RenderPos rel = rebase(l.pos, camera.position);
         gpuLights.push_back({glm::vec4(rel.v, l.radius), glm::vec4(l.color * (l.intensity * ls.pointScale), 0.0f)});
-        if (options.lighting && ls.gizmos) {
+        if (options.lightGizmos) {
             // A small cross at the light, and its radius sphere as three
             // great circles, in the light's color.
             const glm::vec3 c = glm::min(l.color, glm::vec3(1.0f));
@@ -517,7 +517,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                   Camera::kFar,
                                   kDepthVisRange,
                                   std::exp2(ls.exposureEv),
-                                  options.lighting && ls.heatmap ? 1 : 0,
+                                  options.heatmap ? 1 : 0,
                                   static_cast<float>(kMaxPointLights),
                                   options.oit.view};
     const OitSettings& oit = options.oit;

@@ -220,6 +220,7 @@ add_library(sandbox_core STATIC
   src/hands.cpp
   src/intentions.cpp
   src/bindings.cpp
+  src/dev_views.cpp
   src/translucency.cpp
   src/staging.cpp
   src/png_write.cpp

@@ -216,9 +216,9 @@ differently. The decisions below remove the overload structurally instead.
   | Right Alt + W | Wireframe (quad outlines) |
   | Right Alt + O | Orientation axes |
   | Right Alt + L | Light gizmos; + H the light-count heatmap |
-  | Right Alt + T | Targeting readout |
+  | Right Alt + T | Targeting: the ray, the hit face and the placement rule's regions (its readout is F4's) |
   | Right Alt + I | Input readout |
-  | Right Alt + E | Edit-set preview |
+  | Right Alt + E | Edit set & tools (a text panel) |
   | Right Alt + B | Bounds |
 
   Mnemonics are first letters where they can be, unique, and listed in the

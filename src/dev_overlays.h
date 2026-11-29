@@ -1,7 +1,8 @@
 #pragma once
 // The dev UI (render/dev-ui): the HUD (corner hotbars, status), the crosshair
-// and the F1–F10 overlays and panels. Built each frame between
-// DevUi::beginFrame and the renderer's draw; overlays add debug lines.
+// and the developer views in two tiers (dev_views.h): screens on the
+// function keys and features on Right Alt + a letter. Built each frame
+// between DevUi::beginFrame and the renderer's draw; features add debug lines.
 
 #include <deque>
 #include <functional>
@@ -13,6 +14,7 @@
 #include <imgui.h>
 
 #include "camera.h"
+#include "dev_views.h"
 #include "game.h"
 #include "chunk.h"
 #include "intentions.h"
@@ -38,16 +40,21 @@ std::string itemName(const Item& item, const BlockRegistry& registry);
 void hud(const Game& game, const std::optional<RayHit>& target, const std::array<PlannedEdit, kHandCount>& plans,
          const std::function<ImTextureID(std::uint32_t)>& icon);
 void crosshair();
-// F1, from the registry (telemetry.h): the last second's means.
-void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions& frame);
-void lightingPanel(LightingSettings& ls, std::size_t lightCount);
-void inputOverlay(const IntentionFrame& f, const FiredLog& log, double now);
+// The screens (F1 stats, F3 tuning, F4 inspector, F5 launcher) and the
+// legend Right Alt draws (dev_views.h). Each marks itself drawn in `views`.
+void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
+                 const IntentionFrame& input);
+void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, FaceOrder& order,
+                  bool& reorder);
+void inspectorScreen(DevViews& views, const std::optional<RayHit>& target, const BlockRegistry& registry);
+void launcherScreen(DevViews& views);
+void featureLegend(const DevViews& views);
+// The features (Right Alt + a letter).
+void inputOverlay(DevViews& views, const IntentionFrame& f, const FiredLog& log, double now);
 void orientationOverlay(const RayHit& target, const BlockRegistry& registry, const Renderer& renderer,
                         const Camera& camera, std::vector<DebugLine>& lines);
-void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target, const StateTable& states,
-                      std::vector<DebugLine>& lines);
+void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target, std::vector<DebugLine>& lines);
 void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines);
 // The preview outline: a cell's 12 edges, just outside its faces.
 void outlineCell(const CellPos& c, const glm::vec3& color, std::vector<DebugLine>& lines);
 void editSetOverlay(Game& game, const PlannedEdit& plan);
-void translucencyPanel(OitSettings& oit, FaceOrder& order, bool& reorder);

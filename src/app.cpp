@@ -17,6 +17,7 @@
 #include "block_mesh.h"
 #include "chunk_world.h"
 #include "dev_overlays.h"
+#include "dev_views.h"
 #include "game.h"
 #include "harness_checks.h"
 #include "log.h"
@@ -105,8 +106,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
     FrameOptions frameOpts;
     frameOpts.view = static_cast<DebugView>(sc.bufferView);
-    frameOpts.wireframe = sc.overlay(Overlay::Wireframe);
-    frameOpts.lighting = sc.overlay(Overlay::Lighting);
+    // The developer views (dev_views.h): the scenario's screens and features
+    // at the start; the keys and the launcher toggle them after.
+    DevViews views{.screens = sc.screens, .features = sc.features};
     frameOpts.variants = sc.variants;
     frameOpts.oit.glassFrames = sc.glassFrames;
     frameOpts.oit.momentBias = sc.momentBias;
@@ -139,9 +141,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         }
         return ok ? 0 : 1;
     }
-    bool stats = sc.overlay(Overlay::Stats), orientation = sc.overlay(Overlay::Orientation),
-         targeting = sc.overlay(Overlay::Targeting), input = sc.overlay(Overlay::Input),
-         bounds = sc.overlay(Overlay::Bounds), editSet = sc.overlay(Overlay::EditSet);
     {
         VkContext ctx(window, validation);
         // render.anisotropy: cap the block sampler's anisotropy (1 = off), for A/B timing.
@@ -267,21 +266,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::Bare: bar.setBare(); break;
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
-                        case IntentionKind::ToggleOverlay:
-                            switch (i.arg) {
-                                case 1: stats = !stats; break;
-                                case 2: frameOpts.view = stepView(frameOpts.view, i.secondary ? -1 : 1); break;
-                                case 3: frameOpts.wireframe = !frameOpts.wireframe; break;
-                                case 4: orientation = !orientation; break;
-                                case 5: frameOpts.lighting = !frameOpts.lighting; break;
-                                case 6: targeting = !targeting; break;
-                                case 7: input = !input; break;
-                                case 8: editSet = !editSet; break;
-                                case 9: frameOpts.oit.view = (frameOpts.oit.view + 1) % 4; break;
-                                case 10: bounds = !bounds; break;
-                                default: break;
-                            }
-                            break;
+                        case IntentionKind::ToggleScreen: views.pressFunctionKey(i.arg); break;
+                        case IntentionKind::CycleBufferView: frameOpts.view = stepView(frameOpts.view, i.secondary ? -1 : 1); break;
+                        case IntentionKind::ToggleFeature: views.toggle(static_cast<Feature>(i.arg)); break;
                         default: break;
                     }
                 }
@@ -312,7 +299,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 TracyCZoneEnd(zoneSimulation);
                 TracyCZoneN(zoneMeshing, "meshing", 1);
                 // Derived views follow the world: rebuild the mesh and lights after
-                // edits (or a translucent face reorder from the F9 panel). The
+                // edits (or a translucent face reorder from the F3 translucency tab). The
                 // translucent faces are ordered from the camera at build time.
                 std::vector<ChunkId> stale = world.dirtyChunks();
                 if (reorder) {
@@ -383,15 +370,36 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     reg.set(metrics.memoryBudget, static_cast<double>(budget));
                     poolSampledAt = glfwGetTime();
                 }
-                if (stats) statsOverlay(ctx, camera, frameOpts);
-                if (orientation && target) orientationOverlay(*target, registry, renderer, camera, lines);
-                if (frameOpts.lighting) lightingPanel(frameOpts.light, lights.size());
-                if (targeting) targetingOverlay(camera, target, registry.states(), lines);
-                if (input) inputOverlay(in, firedLog, now);
-                if (bounds)
+                // The developer views (dev_views.h): features, then screens,
+                // then the legend while Right Alt is held. Each one drawn is
+                // marked in `views` (acceptance 8).
+                frameOpts.wireframe = views.on(Feature::Wireframe);
+                frameOpts.lightGizmos = views.on(Feature::LightGizmos);
+                frameOpts.heatmap = views.on(Feature::Heatmap);
+                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap})
+                    if (views.on(f)) views.drawn(f);  // the renderer draws them
+                if (views.on(Feature::Orientation) && target) {
+                    orientationOverlay(*target, registry, renderer, camera, lines);
+                    views.drawn(Feature::Orientation);
+                }
+                if (views.on(Feature::Targeting)) {
+                    targetingOverlay(camera, target, lines);
+                    views.drawn(Feature::Targeting);
+                }
+                if (views.on(Feature::Bounds)) {
                     for (const ChunkId& id : meshedChunks) boundsOverlay(id, lines);
-                if (editSet) editSetOverlay(game, mainPlan);
-                if (frameOpts.oit.view != 0) translucencyPanel(frameOpts.oit, order, reorder);
+                    views.drawn(Feature::Bounds);
+                }
+                if (views.on(Feature::Input)) inputOverlay(views, in, firedLog, now);
+                if (views.on(Feature::EditSet)) {
+                    editSetOverlay(game, mainPlan);
+                    views.drawn(Feature::EditSet);
+                }
+                if (views.shown(Screen::Stats)) statsScreen(views, ctx, camera, frameOpts, in);
+                if (views.shown(Screen::Tuning)) tuningScreen(views, frameOpts.light, lights.size(), frameOpts.oit, order, reorder);
+                if (views.shown(Screen::Inspector)) inspectorScreen(views, target, registry);
+                if (views.shown(Screen::Launcher)) launcherScreen(views);
+                if (in.devModifierHeld) featureLegend(views);
 
                 TracyCZoneEnd(zoneUi);
                 if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
@@ -454,6 +462,27 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             LOG_ERROR(Engine, "cannot write %s", opt.dumpTelemetry.c_str());
             rc = 1;
         }
+    }
+
+    // Every screen and feature the scenario opened was drawn (acceptance 8:
+    // seen through the UI's state, not pixels).
+    {
+        std::string drawn;
+        for (std::size_t i = 0; i < kScreenCount; ++i)
+            if (views.drawnScreens.test(i)) drawn += std::string(drawn.empty() ? "" : " ") + info(static_cast<Screen>(i)).name;
+        for (std::size_t i = 0; i < kFeatureCount; ++i)
+            if (views.drawnFeatures.test(i)) drawn += std::string(drawn.empty() ? "" : " ") + info(static_cast<Feature>(i)).name;
+        LOG_INFO(Engine, "dev views drawn: %s", drawn.empty() ? "none" : drawn.c_str());
+        for (std::size_t i = 0; i < kScreenCount; ++i)
+            if (sc.screens.test(i) && !views.drawnScreens.test(i)) {
+                LOG_ERROR(Engine, "the scenario opened screen %s, but it was never drawn", info(static_cast<Screen>(i)).name);
+                rc = 1;
+            }
+        for (std::size_t i = 0; i < kFeatureCount; ++i)
+            if (sc.features.test(i) && !views.drawnFeatures.test(i)) {
+                LOG_ERROR(Engine, "the scenario turned on feature %s, but it was never drawn", info(static_cast<Feature>(i)).name);
+                rc = 1;
+            }
     }
 
     const std::uint32_t validationErrors = validationStats().errors.load();

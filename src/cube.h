@@ -24,6 +24,6 @@ inline constexpr std::size_t kEdgeIndexCount = 24;  // 12 edges as a line list
 const std::array<Vertex, kVertexCount>& vertices();
 const std::array<std::uint16_t, kIndexCount>& indices();
 // The cube's 12 edges, indexing into vertices() (one line per edge, each
-// shared face edge listed once) — the F3 wireframe overlay.
+// shared face edge listed once) — the wireframe feature (Right Alt+W).
 const std::array<std::uint16_t, kEdgeIndexCount>& edgeIndices();
 }  // namespace cube

@@ -181,104 +181,277 @@ void crosshair() {
 }
 
 namespace {
-const telemetry::Histogram* histogramNamed(const char* name, telemetry::Window w) {
-    const auto i = telemetry::registry().find(name);
-    return i ? &telemetry::registry().window(telemetry::HistogramId{*i}, w) : nullptr;
+
+constexpr ImGuiWindowFlags kPanelFlags = ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing;
+
+// A metric's row in the F1 dashboard: its value now (a histogram's mean this
+// frame, a counter's total, a gauge's value) and, for histograms, the last
+// second's p50, p90 and p99. Microseconds are shown in milliseconds.
+void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
+    using telemetry::Kind;
+    using telemetry::Window;
+    const std::string& unit = reg.unit(i);
+    const bool us = unit == "us";
+    const double scale = us ? 1e-3 : 1.0;
+    const char* shown = us ? "ms" : unit.c_str();
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    ImGui::TextUnformatted(reg.name(i).c_str());
+    ImGui::TableNextColumn();
+    switch (reg.kind(i)) {
+        case Kind::Counter: ImGui::Text("%llu", static_cast<unsigned long long>(reg.total(telemetry::CounterId{i}))); break;
+        case Kind::Gauge: ImGui::Text("%.3g", reg.value(telemetry::GaugeId{i})); break;
+        case Kind::Histogram: {
+            const telemetry::Histogram& f = reg.window(telemetry::HistogramId{i}, Window::Frame);
+            if (f.count() > 0) ImGui::Text("%.3f", f.mean() * scale);
+            else ImGui::TextDisabled("-");
+            const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, Window::Second);
+            for (double q : {0.5, 0.9, 0.99}) {
+                ImGui::TableNextColumn();
+                if (h.count() > 0) ImGui::Text("%.3f", static_cast<double>(h.valueAt(q)) * scale);
+                else ImGui::TextDisabled("-");
+            }
+            break;
+        }
+    }
+    ImGui::TableSetColumnIndex(5);
+    ImGui::TextUnformatted(shown);
 }
-double gaugeNamed(const char* name) {
-    const auto i = telemetry::registry().find(name);
-    return i ? telemetry::registry().value(telemetry::GaugeId{*i}) : 0.0;
+
+// Every metric whose name starts with one of `prefixes`, in a table.
+void metricTable(const char* id, std::initializer_list<const char*> prefixes) {
+    const telemetry::Registry& reg = telemetry::registry();
+    if (!ImGui::BeginTable(id, 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) return;
+    for (const char* h : {"metric", "now", "p50", "p90", "p99", "unit"}) ImGui::TableSetupColumn(h);
+    ImGui::TableHeadersRow();
+    for (std::uint32_t i = 0; i < reg.size(); ++i)
+        for (const char* p : prefixes)
+            if (reg.name(i).rfind(p, 0) == 0) {
+                metricRow(reg, i);
+                break;
+            }
+    ImGui::EndTable();
 }
+
 }  // namespace
 
-void statsOverlay(const VkContext& ctx, const Camera& camera, const FrameOptions& frame) {
-    using telemetry::Window;
-    const telemetry::Registry& reg = telemetry::registry();
+// F1: the stats dashboard over the registry, a tab per subsystem.
+void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
+                 const IntentionFrame& input) {
+    views.drawn(Screen::Stats);
     ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowBgAlpha(0.65f);
-    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
-                                        ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav;
-    if (ImGui::Begin("Stats (F1)", nullptr, kFlags)) {
-        ImGui::Text("sandbox %s", SANDBOX_VERSION);
-        if (const telemetry::Histogram* f = histogramNamed("engine.frame_us", Window::Second); f && f->count() > 0)
-            ImGui::Text("%.1f fps  %.2f ms/frame  (p99 %.2f ms)", 1e6 / f->mean(), f->mean() * 1e-3,
-                        static_cast<double>(f->valueAt(0.99)) * 1e-3);
-        else
-            ImGui::TextUnformatted("frame time: the first second");
-        ImGui::Separator();
-        double total = 0.0;
-        bool any = false;
-        for (std::uint32_t i = 0; i < reg.size(); ++i) {
-            const std::string& name = reg.name(i);
-            if (name.rfind("render.gpu.", 0) != 0) continue;
-            const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, Window::Second);
-            const double ms = h.mean() * 1e-3;
-            ImGui::Text("GPU %-12s %7.3f ms", name.substr(11, name.size() - 14).c_str(), ms);
-            total += ms;
-            any = true;
-        }
-        if (any) ImGui::Text("GPU %-12s %7.3f ms  (means over the last second)", "total", total);
-        else ImGui::TextUnformatted("GPU pass times: n/a (no timestamp support)");
-        ImGui::Separator();
-        const WorldPos& p = camera.position;
-        ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
-        ImGui::Text("view %s%s%s", debugViewName(frame.view), frame.wireframe ? " + wireframe" : "",
-                    frame.lighting ? " + lighting" : "");
-        const telemetry::Histogram* rebuild = histogramNamed("mesh.rebuild_us", Window::Run);
-        const auto rebuilds = reg.find("mesh.rebuilds");
-        ImGui::Text("world mesh: %.0f faces, rebuild max %.2f ms (%llu rebuilds)", gaugeNamed("mesh.faces"),
-                    rebuild ? static_cast<double>(rebuild->max()) * 1e-3 : 0.0,
-                    rebuilds ? static_cast<unsigned long long>(reg.total(telemetry::CounterId{*rebuilds})) : 0ull);
-        // contiguity: the worst buffer's largest free range over its free space
-        ImGui::Text("mesh pool: %.0f ranges, %.0f buffers, %.1f%% full, contiguity %.2f", gaugeNamed("pool.ranges"),
-                    gaugeNamed("pool.buffers"), 100.0 * gaugeNamed("pool.occupancy"), gaugeNamed("pool.contiguity_worst"));
-        if (const double budget = gaugeNamed("render.memory.device_budget"); budget > 0)
-            ImGui::Text("device memory: %.0f of %.0f MiB budget", gaugeNamed("render.memory.device_usage") / 1048576.0,
-                        budget / 1048576.0);
-        ImGui::Text("GPU  %s", ctx.gpuName.c_str());
-        ImGui::Text("validation: %s", ctx.validation ? "on" : "off");
-    }
-    ImGui::End();
-}
-
-// F5: the lighting panel (release the mouse with Esc to use it).
-void lightingPanel(LightingSettings& ls, std::size_t lightCount) {
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, 10.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
     ImGui::SetNextWindowBgAlpha(0.75f);
-    if (ImGui::Begin("Lighting (F5)", nullptr,
-                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoMove)) {
-        ImGui::SliderFloat("exposure (EV)", &ls.exposureEv, -6.0f, 6.0f, "%+.2f");
-        ImGui::SliderFloat("sun", &ls.sun, 0.0f, 3.0f, "%.2f");
-        ImGui::SliderFloat("ambient", &ls.ambient, 0.0f, 0.5f, "%.3f");
-        ImGui::SliderFloat("point lights ×", &ls.pointScale, 0.0f, 4.0f, "%.2f");
-        ImGui::Checkbox("light gizmos", &ls.gizmos);
-        ImGui::Checkbox("light-count heatmap", &ls.heatmap);
-        ImGui::Text("%zu point lights from lamp blocks (max %u)", lightCount, Renderer::kMaxPointLights);
-        if (ls.heatmap) {
-            // The present pass's ramp (shaders/heat.glsl).
-            ImGui::TextUnformatted("lights covering a pixel:");
-            ImDrawList* draw = ImGui::GetWindowDrawList();
-            const ImVec2 at = ImGui::GetCursorScreenPos();
-            constexpr int kMax = static_cast<int>(Renderer::kMaxPointLights);
-            for (int i = 1; i <= kMax; ++i) {
-                const glm::vec3 rgb = shader::heat(static_cast<float>(i) / kMax);
-                const float r = rgb.r, g = rgb.g, b = rgb.b;
-                const ImVec2 min(at.x + static_cast<float>(i - 1) * 14.0f, at.y);
-                draw->AddRectFilled(min, ImVec2(min.x + 13.0f, min.y + 13.0f), ImGui::GetColorU32(ImVec4(r, g, b, 1.0f)));
+    if (ImGui::Begin(info(Screen::Stats).title, nullptr, kPanelFlags)) {
+        ImGui::Text("sandbox %s  |  GPU %s  |  validation %s", SANDBOX_VERSION, ctx.gpuName.c_str(), ctx.validation ? "on" : "off");
+        ImGui::TextDisabled("now: this frame; p50, p90, p99: the last second");
+        if (ImGui::BeginTabBar("stats tabs")) {
+            if (ImGui::BeginTabItem("frame & GPU")) {
+                metricTable("frame", {"engine.", "render.", "telemetry."});
+                ImGui::EndTabItem();
             }
-            ImGui::Dummy(ImVec2(14.0f * kMax, 14.0f));
-            ImGui::Text("1%*s%d", 14 * kMax / 7 - 2, "", kMax);
+            if (ImGui::BeginTabItem("meshes & pool")) {
+                metricTable("meshes", {"mesh.", "pool.", "soak."});
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("world")) {
+                const WorldPos& p = camera.position;
+                ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
+                ImGui::Text("buffer view: %s", debugViewName(frame.view));
+                std::string on;
+                for (std::size_t f = 0; f < kFeatureCount; ++f)
+                    if (views.on(static_cast<Feature>(f))) on += std::string(on.empty() ? "" : ", ") + info(static_cast<Feature>(f)).name;
+                ImGui::Text("features on: %s", on.empty() ? "none" : on.c_str());
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("input")) {
+                std::string stack;
+                for (const std::string& c : input.contexts) stack += (stack.empty() ? "" : " > ") + c;
+                ImGui::Text("contexts: %s", stack.c_str());
+                ImGui::Text("move fwd %+.0f right %+.0f up %+.0f%s", input.forward, input.right, input.up, input.fast ? "  fast" : "");
+                ImGui::EndTabItem();
+            }
+            ImGui::EndTabBar();
         }
     }
     ImGui::End();
 }
 
-// F7: the mapping-context stack and the intentions fired recently.
+// F3: tuning panels in tabs (release the mouse with Esc to use them).
+void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, FaceOrder& order,
+                  bool& reorder) {
+    views.drawn(Screen::Tuning);
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, 10.0f), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
+    ImGui::SetNextWindowBgAlpha(0.75f);
+    if (!ImGui::Begin(info(Screen::Tuning).title, nullptr, kPanelFlags)) {
+        ImGui::End();
+        return;
+    }
+    if (ImGui::BeginTabBar("tuning tabs")) {
+        if (ImGui::BeginTabItem("lighting")) {
+            ImGui::SliderFloat("exposure (EV)", &ls.exposureEv, -6.0f, 6.0f, "%+.2f");
+            ImGui::SliderFloat("sun", &ls.sun, 0.0f, 3.0f, "%.2f");
+            ImGui::SliderFloat("ambient", &ls.ambient, 0.0f, 0.5f, "%.3f");
+            ImGui::SliderFloat("point lights ×", &ls.pointScale, 0.0f, 4.0f, "%.2f");
+            for (Feature f : {Feature::LightGizmos, Feature::Heatmap}) {
+                bool on = views.on(f);
+                const std::string label = std::string(info(f).title) + " (Right Alt+" + info(f).mnemonic + ")";
+                if (ImGui::Checkbox(label.c_str(), &on)) views.toggle(f);
+            }
+            ImGui::Text("%zu point lights from lamp blocks (max %u)", lightCount, Renderer::kMaxPointLights);
+            if (views.on(Feature::Heatmap)) {
+                // The present pass's ramp (shaders/heat.glsl).
+                ImGui::TextUnformatted("lights covering a pixel:");
+                ImDrawList* draw = ImGui::GetWindowDrawList();
+                const ImVec2 at = ImGui::GetCursorScreenPos();
+                constexpr int kMax = static_cast<int>(Renderer::kMaxPointLights);
+                for (int i = 1; i <= kMax; ++i) {
+                    const glm::vec3 rgb = shader::heat(static_cast<float>(i) / kMax);
+                    const float r = rgb.r, g = rgb.g, b = rgb.b;
+                    const ImVec2 min(at.x + static_cast<float>(i - 1) * 14.0f, at.y);
+                    draw->AddRectFilled(min, ImVec2(min.x + 13.0f, min.y + 13.0f), ImGui::GetColorU32(ImVec4(r, g, b, 1.0f)));
+                }
+                ImGui::Dummy(ImVec2(14.0f * kMax, 14.0f));
+                ImGui::Text("1%*s%d", 14 * kMax / 7 - 2, "", kMax);
+            }
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("translucency")) {
+            ImGui::RadioButton("image", &oit.view, 0);
+            ImGui::SameLine();
+            ImGui::RadioButton("absorbance", &oit.view, 1);
+            ImGui::SameLine();
+            ImGui::RadioButton("moments b1 b2", &oit.view, 2);
+            ImGui::SameLine();
+            ImGui::RadioButton("moments b3 b4", &oit.view, 3);
+            ImGui::SliderFloat("moment bias", &oit.momentBias, 1e-9f, 1e-2f, "%.1e", ImGuiSliderFlags_Logarithmic);
+            ImGui::SliderFloat("overestimation", &oit.overestimation, 0.0f, 1.0f, "%.2f");
+            ImGui::Checkbox("glass frames", &oit.glassFrames);
+            int kind = static_cast<int>(order.kind);
+            const char* kinds[] = {"as built", "forward", "reverse", "shuffle"};
+            ImGui::Combo("face order", &kind, kinds, 4);
+            int seed = static_cast<int>(order.seed);
+            if (kind == 3) ImGui::InputInt("seed", &seed);
+            if (kind != static_cast<int>(order.kind) || static_cast<std::uint64_t>(seed) != order.seed) {
+                order = {static_cast<FaceOrder::Kind>(kind), static_cast<std::uint64_t>(std::max(seed, 0))};
+                reorder = true;
+            }
+            if (ImGui::Button("re-sort from here")) reorder = true;
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+    ImGui::End();
+}
 
-void inputOverlay(const IntentionFrame& f, const FiredLog& log, double now) {
+// F4: what is under the crosshair (the targeting readout grown into a panel).
+void inspectorScreen(DevViews& views, const std::optional<RayHit>& target, const BlockRegistry& registry) {
+    views.drawn(Screen::Inspector);
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, ImGui::GetIO().DisplaySize.y * 0.5f),
+                            ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.5f));
+    ImGui::SetNextWindowBgAlpha(0.75f);
+    if (ImGui::Begin(info(Screen::Inspector).title, nullptr, kPanelFlags)) {
+        if (target) {
+            const StateTable& states = registry.states();
+            int face = -1;
+            for (int f = 0; f < orient::kFaceCount; ++f)
+                if (orient::faceNormal(static_cast<orient::Face>(f)) == target->normal) face = f;
+            const BlockDef& def = registry.def(states.type(target->state));
+            ImGui::Text("block %s", def.name.c_str());
+            ImGui::Text("cell (%lld, %lld, %lld)", static_cast<long long>(target->cell.x), static_cast<long long>(target->cell.y),
+                        static_cast<long long>(target->cell.z));
+            auto chunkOf = [](std::int64_t v) { return v >= 0 ? v / 64 : -((-v + 63) / 64); };
+            ImGui::Text("chunk (%lld, %lld, %lld)", static_cast<long long>(chunkOf(target->cell.x)),
+                        static_cast<long long>(chunkOf(target->cell.y)), static_cast<long long>(chunkOf(target->cell.z)));
+            ImGui::Text("state #%u, canonical orientation #%d (%s)", static_cast<unsigned>(target->state.value),
+                        states.orientation(target->state), orient::symmetry(def.symmetry).keyword);
+            ImGui::Text("face %s", face < 0 ? "inside" : orient::kFaceNames[static_cast<std::size_t>(face)]);
+            ImGui::Text("distance %.2f blocks (reach %.0f)", target->distance, kReach);
+        } else {
+            ImGui::Text("no target within %.0f blocks", kReach);
+        }
+    }
+    ImGui::End();
+}
+
+// F5: every screen and feature with its key, searchable; toggles them and
+// binds the favourite keys F6-F10 to screens.
+void launcherScreen(DevViews& views) {
+    views.drawn(Screen::Launcher);
+    static char filter[64] = "";
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f),
+                            ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+    if (ImGui::Begin(info(Screen::Launcher).title, nullptr, kPanelFlags)) {
+        ImGui::InputTextWithHint("##filter", "search", filter, sizeof filter);
+        auto matches = [](const char* a, const char* b) {
+            if (!filter[0]) return true;
+            const std::string f(filter);
+            return std::string(a).find(f) != std::string::npos || std::string(b).find(f) != std::string::npos;
+        };
+        ImGui::SeparatorText("screens");
+        for (std::size_t i = 0; i < kScreenCount; ++i) {
+            const auto s = static_cast<Screen>(i);
+            if (!matches(info(s).name, info(s).about)) continue;
+            ImGui::PushID(static_cast<int>(i));
+            bool shown = views.shown(s);
+            if (ImGui::Checkbox(info(s).title, &shown)) views.toggle(s);
+            ImGui::SameLine();
+            ImGui::TextDisabled("%s", info(s).about);
+            ImGui::PopID();
+        }
+        ImGui::SeparatorText("features (Right Alt + letter)");
+        for (std::size_t i = 0; i < kFeatureCount; ++i) {
+            const auto f = static_cast<Feature>(i);
+            if (!matches(info(f).name, info(f).about)) continue;
+            ImGui::PushID(100 + static_cast<int>(i));
+            bool on = views.on(f);
+            const std::string label = std::string(1, info(f).mnemonic) + "  " + info(f).title;
+            if (ImGui::Checkbox(label.c_str(), &on)) views.toggle(f);
+            ImGui::SameLine();
+            ImGui::TextDisabled("%s", info(f).about);
+            ImGui::PopID();
+        }
+        ImGui::SeparatorText("favourites");
+        for (int k = 0; k < kFavouriteCount; ++k) {
+            ImGui::PushID(200 + k);
+            std::optional<Screen>& fav = views.favourites[static_cast<std::size_t>(k)];
+            const std::string label = "F" + std::to_string(kFirstFavouriteKey + k);
+            ImGui::SetNextItemWidth(160.0f);
+            if (ImGui::BeginCombo(label.c_str(), fav ? info(*fav).title : "(none)")) {
+                if (ImGui::Selectable("(none)", !fav)) fav.reset();
+                for (std::size_t i = 0; i < kScreenCount; ++i)
+                    if (ImGui::Selectable(info(static_cast<Screen>(i)).title, fav == static_cast<Screen>(i))) fav = static_cast<Screen>(i);
+                ImGui::EndCombo();
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::End();
+}
+
+// While Right Alt is held: each feature's letter and whether it is on.
+void featureLegend(const DevViews& views) {
+    const ImVec2 display = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y - 60.0f), ImGuiCond_Always, ImVec2(0.5f, 1.0f));
+    ImGui::SetNextWindowBgAlpha(0.8f);
+    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
+                                        ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoInputs;
+    if (ImGui::Begin("Features (Right Alt)", nullptr, kFlags)) {
+        for (std::size_t i = 0; i < kFeatureCount; ++i) {
+            const auto f = static_cast<Feature>(i);
+            const bool on = views.on(f);
+            ImGui::TextColored(on ? ImVec4(0.5f, 1.0f, 0.5f, 1.0f) : ImVec4(0.7f, 0.7f, 0.7f, 1.0f), "%c  %-20s %s",
+                               info(f).mnemonic, info(f).title, on ? "on" : "off");
+        }
+    }
+    ImGui::End();
+}
+
+// Right Alt+I: the mapping-context stack and the intentions fired recently.
+void inputOverlay(DevViews& views, const IntentionFrame& f, const FiredLog& log, double now) {
+    views.drawn(Feature::Input);
     ImGui::SetNextWindowPos(ImVec2(10.0f, ImGui::GetIO().DisplaySize.y * 0.45f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowBgAlpha(0.65f);
-    if (ImGui::Begin("Input (F7)", nullptr,
+    if (ImGui::Begin("Input (Right Alt+I)", nullptr,
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav)) {
         std::string stack;
         for (const std::string& c : f.contexts) stack += (stack.empty() ? "" : " > ") + c;
@@ -292,7 +465,7 @@ void inputOverlay(const IntentionFrame& f, const FiredLog& log, double now) {
     ImGui::End();
 }
 
-// F4: the targeted block's local axes (from its stored, canonical rotation)
+// Right Alt+O: the targeted block's local axes (from its stored, canonical rotation)
 // and its symmetry keyword + canonical index at the block.
 void orientationOverlay(const RayHit& target, const BlockRegistry& registry, const Renderer& renderer,
                         const Camera& camera, std::vector<DebugLine>& lines) {
@@ -319,35 +492,15 @@ void orientationOverlay(const RayHit& target, const BlockRegistry& registry, con
     draw->AddText(ImVec2(min.x + 3.0f, min.y + 1.5f), IM_COL32(255, 255, 255, 255), text);
 }
 
-// F6: the ray, the hit face's outline and normal, the hit point, and the
+// Right Alt+T: the ray, the hit face's outline and normal, the hit point, and the
 // hit-point regions the placement rule reads (quadrants → nearest vertex,
 // diagonals → nearest edge), with the selected vertex and edge highlighted.
-void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target, const StateTable& states,
-                      std::vector<DebugLine>& lines) {
+void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target, std::vector<DebugLine>& lines) {
     const glm::dvec3 fwd = camera.forward();
     const WorldPos end = target ? target->point : camera.position + fwd * kReach;
     lines.push_back({camera.position + glm::dvec3(0.0, 0.0, -0.05), end, {1.0f, 1.0f, 1.0f}});
 
-    // The target's coordinates live here, in the dev overlay, not the HUD.
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, ImGui::GetIO().DisplaySize.y * 0.5f),
-                            ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.5f));
-    ImGui::SetNextWindowBgAlpha(0.65f);
-    if (ImGui::Begin("Targeting (F6)", nullptr,
-                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav)) {
-        if (target) {
-            int face = -1;
-            for (int f = 0; f < orient::kFaceCount; ++f)
-                if (orient::faceNormal(static_cast<orient::Face>(f)) == target->normal) face = f;
-            ImGui::Text("cell (%lld, %lld, %lld)", static_cast<long long>(target->cell.x),
-                        static_cast<long long>(target->cell.y), static_cast<long long>(target->cell.z));
-            ImGui::Text("face %s", face < 0 ? "inside" : orient::kFaceNames[static_cast<std::size_t>(face)]);
-            ImGui::Text("canonical orientation #%d", states.orientation(target->state));
-            ImGui::Text("distance %.2f blocks (reach %.0f)", target->distance, kReach);
-        } else {
-            ImGui::Text("no target within %.0f blocks", kReach);
-        }
-    }
-    ImGui::End();
+    // The readout (cell, face, distance) is the F4 inspector's.
     if (!target || target->normal == glm::ivec3(0)) return;
     const glm::ivec3 n = target->normal;
     const glm::dvec3 nd(n), R(placement::faceRight(n)), U(placement::faceUp(n));
@@ -395,7 +548,7 @@ void boxEdges(const WorldPos& lo, double size, const glm::vec3& color, std::vect
 
 }  // namespace
 
-// F10: a chunk's bounds.
+// Right Alt+B: a chunk's bounds.
 void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines) {
     boxEdges(cellCorner(chunkOrigin(chunk.coord)), kChunkSize, {0.9f, 0.5f, 0.1f}, lines);
 }
@@ -409,7 +562,7 @@ void outlineCell(const CellPos& c, const glm::vec3& color, std::vector<DebugLine
     boxEdges(cellCorner(c) + glm::dvec3(-kOutlineInflate), 1.0 + 2.0 * kOutlineInflate, color, lines);
 }
 
-// F8: the raw edit set of the main hand's planned edit (cell, before →
+// Right Alt+E: the raw edit set of the main hand's planned edit (cell, before →
 // after), and the tool settings (shovel fill, the container, the latch).
 void editSetOverlay(Game& game, const PlannedEdit& plan) {
     const BlockRegistry& reg = game.registry;
@@ -419,7 +572,7 @@ void editSetOverlay(Game& game, const PlannedEdit& plan) {
     };
     ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowBgAlpha(0.8f);
-    if (ImGui::Begin("Edit set & tools (F8)", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing)) {
+    if (ImGui::Begin("Edit set & tools (Right Alt+E)", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing)) {
         ImGui::Text("%s", plan.action.c_str());
         ImGui::Text("%zu edits (fill %zu, cut %zu, blocked %zu)", plan.edits.edits.size(), plan.fill, plan.cut, plan.blocked);
         std::size_t shown = 0;
@@ -476,35 +629,6 @@ void editSetOverlay(Game& game, const PlannedEdit& plan) {
     ImGui::End();
 }
 
-// F9: what the translucency view shows, and the MBOIT tunables.
-void translucencyPanel(OitSettings& oit, FaceOrder& order, bool& reorder) {
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, ImGui::GetIO().DisplaySize.y - 120.0f),
-                            ImGuiCond_FirstUseEver, ImVec2(1.0f, 1.0f));
-    ImGui::SetNextWindowBgAlpha(0.75f);
-    if (ImGui::Begin("Translucency (F9)", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing)) {
-        ImGui::RadioButton("absorbance", &oit.view, 1);
-        ImGui::SameLine();
-        ImGui::RadioButton("moments b1 b2", &oit.view, 2);
-        ImGui::SameLine();
-        ImGui::RadioButton("moments b3 b4", &oit.view, 3);
-        ImGui::SameLine();
-        ImGui::RadioButton("image", &oit.view, 0);
-        ImGui::SliderFloat("moment bias", &oit.momentBias, 1e-9f, 1e-2f, "%.1e", ImGuiSliderFlags_Logarithmic);
-        ImGui::SliderFloat("overestimation", &oit.overestimation, 0.0f, 1.0f, "%.2f");
-        ImGui::Checkbox("glass frames", &oit.glassFrames);
-        int kind = static_cast<int>(order.kind);
-        const char* kinds[] = {"as built", "forward", "reverse", "shuffle"};
-        ImGui::Combo("face order", &kind, kinds, 4);
-        int seed = static_cast<int>(order.seed);
-        if (kind == 3) ImGui::InputInt("seed", &seed);
-        if (kind != static_cast<int>(order.kind) || static_cast<std::uint64_t>(seed) != order.seed) {
-            order = {static_cast<FaceOrder::Kind>(kind), static_cast<std::uint64_t>(std::max(seed, 0))};
-            reorder = true;
-        }
-        if (ImGui::Button("re-sort from here")) reorder = true;
-    }
-    ImGui::End();
-}
 
 // --check-absorbance: scripted views of the test scene. Each case looks at a
 // known arrangement; the OIT absorbance at the center pixel is read back and

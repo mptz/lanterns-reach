@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Headless smoke test on a software Vulkan driver (Mesa lavapipe) + Xvfb
 # (a window still needs a display; images come from the engine's --capture).
-# Runs every scenario under scenarios/headless/ (the buffer views, overlays,
-# scripted interaction, translucency, previews, tools, textures, a resize),
+# Runs every scenario under scenarios/headless/ (the buffer views, the
+# world-space developer features, scripted interaction, translucency,
+# previews, tools, textures, a resize), every developer view opened by name,
 # the order-invariance, determinism and merged-quad comparisons, the
 # Beer–Lambert check, and (Debug) the
 # missing-validation-layer check, screenshotting the window mid-run. Every
@@ -54,7 +55,7 @@ compare() {  # label, a, b, max [allowed pixels over max]
     else echo "FAIL $1: $(cat "$OUT/diff.txt")"; fail=1; fi
 }
 
-# The views, overlays, scripted interaction (v0.1.5), translucency (v0.1.6),
+# The views, world-space features, scripted interaction (v0.1.5), translucency (v0.1.6),
 # previews and tools (v0.1.7), textures, glass and the container patch
 # (v0.1.8): every scenario under scenarios/headless/ except the comparison
 # sets below, in name order.
@@ -110,6 +111,15 @@ else echo "FAIL absorbance (see $OUT/absorbance.log)"; fail=1; fi
 # The shaders unpack packed quads as the C++ does (a compute readback, v0.2.5).
 if "$BIN" --check-quads >"$OUT/quads.log" 2>&1; then echo "PASS quad unpacking ($(grep -o '[0-9]* quads' "$OUT/quads.log"))"
 else echo "FAIL quad unpacking (see $OUT/quads.log)"; fail=1; fi
+
+# Every developer screen and feature opens by name (v0.2.7, acceptance 8):
+# the engine exits non-zero if one the scenario opened was never drawn, and
+# lists those drawn. Its capture, panels and all, is for looking at by eye:
+# it goes in views/, which compare_captures.sh doesn't compare.
+mkdir -p "$OUT/views"
+if "$BIN" --scenario "$SCN/views/all_views.json" --capture "$OUT/views/all_views.png" >"$OUT/views/all_views.log" 2>&1; then
+    echo "PASS every view by name ($(grep -o 'dev views drawn: .*' "$OUT/views/all_views.log" | wc -w | awk '{print $1 - 3}') drawn)"
+else echo "FAIL every view by name (see $OUT/views/all_views.log)"; fail=1; fi
 
 # The mesh pool soak (v0.2.6): 100 items churned while frames run; its
 # report says PASS (no allocation on the mesh path, no mesh the budget had

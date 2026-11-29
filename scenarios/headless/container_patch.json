@@ -13,10 +13,7 @@
     ]
   },
   "view": {
-    "preview": true,
-    "overlays": [
-      "editSet"
-    ]
+    "preview": true
   },
   "tools": {
     "patch": 5,

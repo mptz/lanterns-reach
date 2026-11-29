@@ -21,7 +21,7 @@ void testScenarioParse() {
         "scene": [{"fill": "stone", "from": [0,0,0], "to": [1,1,0]}, {"place": "log", "at": [3,4,5], "rotation": 8}],
         "camera": {"pos": [1, 2, 3.5], "look": [4, 5, 6]},
         "window": {"size": [800, 600], "resize": {"frame": 40, "size": [640, 480]}},
-        "view": {"buffer": "variant", "overlays": ["stats", "editSet"], "preview": true},
+        "view": {"buffer": "variant", "screens": ["stats", "launcher"], "features": ["editSet"], "preview": true},
         "render": {"anisotropy": 4, "variants": false, "glassFrames": false, "momentBias": 1e-3,
                    "faceOrder": "shuffle:7", "oitView": 2, "mesher": "unmerged"},
         "tools": {"patch": 3, "consume": true},
@@ -33,7 +33,9 @@ void testScenarioParse() {
     if (!s) return;
     CHECK(s->generator == "empty" && s->scene.size() == 2 && s->scene[1].rotation == 8 && s->scene[1].from == CellPos{3, 4, 5});
     CHECK(s->camera.z == 3.5 && s->look.y == 5.0 && s->width == 800 && s->resizeFrame == 40L && s->resizeWidth == 640);
-    CHECK(s->bufferView == 7 && s->overlay(Overlay::Stats) && s->overlay(Overlay::EditSet) && !s->overlay(Overlay::Bounds));
+    CHECK(s->bufferView == 7 && s->screens.test(static_cast<std::size_t>(Screen::Stats)) &&
+          s->screens.test(static_cast<std::size_t>(Screen::Launcher)) && s->screens.count() == 2);
+    CHECK(s->features.test(static_cast<std::size_t>(Feature::EditSet)) && s->features.count() == 1);
     CHECK(s->preview && s->anisotropy == 4.0f && !s->variants && !s->glassFrames && s->oitView == 2 && s->mesher == Mesher::Unmerged);
     CHECK(s->faceOrder.kind == FaceOrder::Kind::Shuffle && s->faceOrder.seed == 7 && s->patch == 3 && s->consume);
     CHECK(s->absorbance.size() == 1 && s->absorbance[0].cubes.size() == 1);
@@ -62,7 +64,9 @@ void testScenarioParse() {
                          Bad{R"({"events": [{"frame": 1, "key": "Q1"}]})", "events[0].key"},
                          Bad{R"({"events": [{"frame": 1, "click": "side"}]})", "events[0].click"},
                          Bad{R"({"view": {"buffer": "shiny"}})", "view.buffer"},
-                         Bad{R"({"view": {"overlays": ["stats", "f12"]}})", "view.overlays[1]"},
+                         Bad{R"({"view": {"screens": ["stats", "f12"]}})", "view.screens[1]"},
+                         Bad{R"({"view": {"features": ["stats"]}})", "view.features[0]"},
+                         Bad{R"({"view": {"overlays": ["stats"]}})", "view.overlays"},
                          Bad{R"({"render": {"faceOrder": "sideways"}})", "render.faceOrder"},
                          Bad{R"({"scene": [{"fill": "stone", "from": [0,0,0]}]})", "scene[0]"},
                          Bad{R"({"scene": [{"place": "log", "at": [0,0,0], "rotation": 24}]})", "scene[0].rotation"},
@@ -70,6 +74,11 @@ void testScenarioParse() {
         CHECK(!parseScenario(b.text, ".", err));
         CHECK(err.find(b.where) != std::string::npos);
     }
+    // view.overlays is rejected with what replaced each of its names.
+    CHECK(!parseScenario(R"({"view": {"overlays": ["lighting", "targeting"]}})", ".", err));
+    CHECK(err.find("removed in v0.2.7") != std::string::npos && err.find("lighting: view.screens [\"tuning\"]") != std::string::npos &&
+          err.find("targeting: view.features [\"targeting\"]") != std::string::npos);
+    CHECK(keyFromName("right_alt") == GLFW_KEY_RIGHT_ALT);
     CHECK(keyFromName("a") == GLFW_KEY_A && keyFromName("9") == GLFW_KEY_9 && keyFromName("F12") == GLFW_KEY_F12);
     CHECK(!keyFromName("F13") && !keyFromName("esc") && !keyFromName(""));
 }
@@ -83,7 +92,7 @@ void testScenarioIncludeAndScene() {
     if (!s) return;
     const auto base = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
     CHECK(base && s->scene.size() == base->scene.size() && s->absorbance.size() == base->absorbance.size());
-    CHECK(s->camera.x == 12.5 && s->overlay(Overlay::Orientation) && s->events.size() == 5);
+    CHECK(s->camera.x == 12.5 && s->features.test(static_cast<std::size_t>(Feature::Orientation)) && s->events.size() == 5);
     // The v0.1 scene: the ground, the mound, the walls and the placements,
     // applied as one edit set (later operations overwrite earlier ones).
     ChunkWorld g(registry());

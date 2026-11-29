@@ -12,11 +12,6 @@
       16.5
     ]
   },
-  "view": {
-    "overlays": [
-      "input"
-    ]
-  },
   "events": [
     {
       "frame": 5,

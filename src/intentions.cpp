@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "dev_views.h"
+
 std::string describe(const Intention& i) {
     auto hand = [&] { return std::string(handName(i.hand)); };
     switch (i.kind) {
@@ -10,6 +12,7 @@ std::string describe(const Intention& i) {
         case IntentionKind::Descend: return "descend";
         case IntentionKind::Fast: return "fast";
         case IntentionKind::OrientModifier: return "orient_modifier";
+        case IntentionKind::DevModifier: return "dev_modifier";
         case IntentionKind::TogglePreview: return "toggle_preview";
         case IntentionKind::CycleMode: return "cycle_placement_mode";
         case IntentionKind::RotateGhost:
@@ -20,8 +23,10 @@ std::string describe(const Intention& i) {
         case IntentionKind::Bare: return "bare(" + hand() + ")";
         case IntentionKind::SwapHotbars: return "swap_hotbars";
         case IntentionKind::PickBlock: return "pick_block";
-        case IntentionKind::ToggleOverlay:
-            return "toggle_overlay(F" + std::to_string(i.arg) + (i.secondary ? ", back)" : ")");
+        case IntentionKind::ToggleScreen: return "toggle_screen(F" + std::to_string(i.arg) + ")";
+        case IntentionKind::CycleBufferView: return i.secondary ? "cycle_buffer_view(back)" : "cycle_buffer_view";
+        case IntentionKind::ToggleFeature:
+            return std::string("toggle_feature(") + info(static_cast<Feature>(i.arg)).name + ")";
     }
     return "?";
 }
@@ -37,10 +42,12 @@ Hand IntentionLayer::resolve(HandRef h) const {
     return main_;
 }
 
-const Binding* IntentionLayer::match(const RawEvent& e, bool orientation) const {
-    // Topmost context first: orientation (if X is held), then gameplay.
-    for (const Context ctx : {Context::Orientation, Context::Gameplay}) {
+const Binding* IntentionLayer::match(const RawEvent& e, bool orientation, bool devFeatures) const {
+    // Topmost context first: dev features (if Right Alt is held), orientation
+    // (if X is held), then gameplay.
+    for (const Context ctx : {Context::DevFeatures, Context::Orientation, Context::Gameplay}) {
         if (ctx == Context::Orientation && !orientation) continue;
+        if (ctx == Context::DevFeatures && !devFeatures) continue;
         for (const Binding& b : bindings()) {
             if (b.context != ctx || b.device != e.device || b.code != e.code) continue;
             if (b.shift == ShiftReq::With && !e.shift) continue;
@@ -54,9 +61,8 @@ const Binding* IntentionLayer::match(const RawEvent& e, bool orientation) const 
 IntentionFrame IntentionLayer::process(const InputContextState& ctx) {
     IntentionFrame out;
     out.contexts.push_back("gameplay");
-    auto orientHeld = [&] {
-        return std::any_of(held_.begin(), held_.end(),
-                           [](const Held& h) { return h.binding->kind == IntentionKind::OrientModifier; });
+    auto heldKind = [&](IntentionKind k) {
+        return std::any_of(held_.begin(), held_.end(), [k](const Held& h) { return h.binding->kind == k; });
     };
     if (ctx.devUiWantsMouse || ctx.devUiWantsKeyboard)
         out.contexts.push_back(std::string("dev-ui (") +
@@ -74,7 +80,8 @@ IntentionFrame IntentionLayer::process(const InputContextState& ctx) {
             continue;
         }
         if (swallowed(e.device)) continue;  // the dev-UI context consumes it
-        const Binding* b = match(e, orientHeld() && !ctx.devUiWantsKeyboard);
+        const Binding* b = match(e, heldKind(IntentionKind::OrientModifier) && !ctx.devUiWantsKeyboard,
+                                 heldKind(IntentionKind::DevModifier) && !ctx.devUiWantsKeyboard);
         if (!b) continue;
         switch (b->kind) {
             case IntentionKind::Move:
@@ -82,6 +89,7 @@ IntentionFrame IntentionLayer::process(const InputContextState& ctx) {
             case IntentionKind::Descend:
             case IntentionKind::Fast:
             case IntentionKind::OrientModifier:
+            case IntentionKind::DevModifier:
                 break;  // continuous only
             default:
                 out.fired.push_back({b->kind, resolve(b->hand), b->arg, b->secondary});
@@ -106,6 +114,7 @@ IntentionFrame IntentionLayer::process(const InputContextState& ctx) {
             case IntentionKind::Descend: out.up -= 1.0; break;
             case IntentionKind::Fast: out.fast = true; break;
             case IntentionKind::OrientModifier: out.orientHeld = true; break;
+            case IntentionKind::DevModifier: out.devModifierHeld = true; break;
             case IntentionKind::Use:
                 if (!b.secondary) out.useHeld[static_cast<std::size_t>(resolve(b.hand))] = true;
                 break;
@@ -113,6 +122,7 @@ IntentionFrame IntentionLayer::process(const InputContextState& ctx) {
         }
     }
     if (out.orientHeld) out.contexts.insert(out.contexts.begin() + 1, "orientation (X)");
+    if (out.devModifierHeld) out.contexts.insert(out.contexts.begin() + (out.orientHeld ? 2 : 1), "dev features (Right Alt)");
     out.forward = std::clamp(out.forward, -1.0, 1.0);
     out.right = std::clamp(out.right, -1.0, 1.0);
     out.up = std::clamp(out.up, -1.0, 1.0);

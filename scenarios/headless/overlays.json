@@ -2,12 +2,13 @@
   "include": "../v0.1-scene.json",
   "view": {
     "buffer": "lit",
-    "overlays": [
-      "stats",
+    "features": [
       "wireframe",
-      "input",
-      "bounds",
-      "targeting"
+      "orientation",
+      "lightGizmos",
+      "heatmap",
+      "targeting",
+      "bounds"
     ]
   }
 }

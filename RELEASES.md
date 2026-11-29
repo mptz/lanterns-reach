@@ -1571,3 +1571,79 @@ of each 1080p soak (400 items, churn 4, 1,380 frames after the warm-up),
   across machines only roughly.
 - The driver lacks `VK_EXT_device_fault`; the next run's log will give the
   driver version (now logged).
+
+### v0.2.7d: the developer views in two tiers (built 2026-11-29)
+- **`src/dev_views.{h,cpp}`** (CPU only): the one table of screens and
+  features, with each one's scenario name, title, key and description, and
+  for features whether it draws in the world or as a text panel; and
+  `DevViews`, which ones are open, the favourites, and which were drawn.
+- **Screens on the function keys:**
+  - F1 stats: a dashboard over the registry, with tabs for frame and GPU,
+    meshes and pool, world, and input. Each row is a metric: its value now
+    (a histogram's mean this frame, a counter's total, a gauge) and, for
+    histograms, the last second's p50, p90 and p99. Timings show in ms.
+  - F2 stays the buffer view's cycle.
+  - F3 tuning: the lighting and translucency panels as tabs. They were F5
+    and F9; F9 also cycled the OIT view, which is now the tab's radio
+    buttons.
+  - F4 inspector: block, cell, chunk, state, orientation and symmetry,
+    face, and distance under the crosshair. The targeting readout moved
+    here.
+  - F5 launcher: every screen and feature, searchable, with toggles, and a
+    selector per favourite key F6–F10 (none bound by default; not saved
+    between runs).
+- **Features on Right Alt + a letter:**
+  - W wireframe (was F3), O orientation axes (F4), L light gizmos, H
+    heatmap, T targeting, I input readout (F7), E edit set and tools (F8),
+    B bounds (F10).
+  - L and H were two checkboxes inside the old F5 panel, on by default
+    with it. Now each is a feature of its own, and also a checkbox in F3's
+    lighting tab.
+  - T keeps the world-space part of the old F6: the ray, the hit face, its
+    regions. Its text went to F4, the inspector.
+  - Holding Right Alt draws the legend: each letter, feature, and on or
+    off.
+- **Input:** Right Alt is a held modifier, `DevModifier`, which pushes a
+  `DevFeatures` context above the orientation context.
+  - The letters it binds toggle features. A letter it doesn't bind falls
+    through, so Right Alt + A, S, D still move.
+  - A key held before Right Alt keeps the meaning it was pressed with, so
+    W held, then Right Alt, keeps moving.
+  - Keys are GLFW key codes, which are physical, so AltGr's third-level
+    characters don't matter.
+  - `ToggleOverlay` became `ToggleScreen`, `CycleBufferView` and
+    `ToggleFeature`.
+- **Scenarios:** `view.screens` and `view.features`, by name. `view.overlays`
+  is rejected, and the message says what replaced each name it held. The
+  removed v0.2.0 flags' messages name the new fields. Events accept
+  `right_alt`.
+- **The headless scenarios open no screens and no text features** (owner,
+  2026-11-29):
+  - `lit`, `resize`, `hotbar`, `container_patch`, `container_sequence` and
+    `shovel` lost their panels.
+  - `lighting` became `lightGizmos` and `heatmap`.
+  - The targeting scenarios keep `targeting`, now lines only.
+  - `overlays` became every world-space feature: wireframe, orientation,
+    light gizmos, heatmap, targeting and bounds.
+  - `compare_captures.sh` lost its mask table; no script holds coordinates.
+- **Every view by name (acceptance 8):** at exit the engine logs the screens
+  and features it drew, and exits non-zero if the scenario opened one that
+  was never drawn. `scenarios/views/all_views.json` opens all 12, holding
+  Right Alt for the legend. `headless_check.sh` runs it (12 drawn) and
+  writes its capture to `views/`, which `compare_captures.sh` doesn't
+  compare (for looking at by eye).
+- **Checks:**
+  - ctest 28/28 Debug and 27/27 Release. New input tests cover the keys:
+    F1, F2 and F7; Right Alt + L and H; W held across Right Alt; Right Alt
+    + W not moving; release restoring W and H; the dev UI swallowing the
+    letters. New table tests cover unique names and letters, every
+    feature and screen bound to its key, and the favourites. New scenario
+    tests cover the new fields, `view.overlays`' message and `right_alt`.
+  - `headless_check.sh` passes all 78 runs.
+  - Against `cap-026d`, 45 captures are identical and 13 differ. In 12 of
+    the 13, every differing pixel lies in a removed panel's box: targeting
+    x 1037–1269, y 310–408; edit set from (10, 10), 512 wide; input
+    x 10–242, y 324–495; F1 x 10–431, y 10–320; lighting x 944–1269,
+    y 10–247; translucency x 851–1269, y 431–599.
+  - The 13th, `overlays`, gained features. It and `views/all_views.png`
+    await the owner's eye. `cap-027d` is the new reference.

@@ -30,6 +30,11 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
   (v0.2.5). The comparison sets
   (`order_*`, `ghost_order_*`, `variant_run`, `quad_*`) are run in pairs by
   the script.
+  They open no screens and no text features (`input`, `editSet`), so the
+  compared captures show no text panels (v0.2.7).
+- `views/all_views.json`: every screen and feature, with Right Alt held for
+  the legend; `headless_check.sh` checks each was drawn, and writes its
+  capture to `views/` for looking at, not for comparison.
 - `one-frame.json`: runs one frame (the missing-validation-layer test).
 - `perf-1080p.json`: the v0.1 scene at 1920×1080 for 1,500 frames, for
   `--gpu-report` (the v0.1.9 baseline's setup).
@@ -52,7 +57,8 @@ All optional. Coordinates are world cells or positions (z up).
 | `window.size` | `[width, height]` at start | [1280, 720] |
 | `window.resize` | `{"frame": n, "size": [w, h]}`: resize at frame n | — |
 | `view.buffer` | the F2 view: `lit`, `albedo`, `normal`, `depth`, `roughmetal`, `material`, `variant` | `lit` |
-| `view.overlays` | on at start: `stats` (F1), `wireframe` (F3), `orientation` (F4), `lighting` (F5), `targeting` (F6), `input` (F7), `editSet` (F8), `bounds` (F10) | none |
+| `view.screens` | developer screens open at start (`src/dev_views.h`): `stats` (F1), `tuning` (F3), `inspector` (F4), `launcher` (F5) | none |
+| `view.features` | developer features on at start (Right Alt + the letter): `wireframe` (W), `orientation` (O), `lightGizmos` (L), `heatmap` (H), `targeting` (T), `input` (I), `editSet` (E), `bounds` (B). Only `input` and `editSet` are text panels | none |
 | `view.preview` | preview mode (Q) | false |
 | `render.anisotropy` | cap on the block sampler's anisotropy (1 = off) | the device's, ≤ 16 |
 | `render.variants` | random/matched tiles (false: tile 0, for timing) | true |
@@ -71,8 +77,8 @@ All optional. Coordinates are world cells or positions (z up).
 
 **Events** go through the intention layer like real input. Each has a
 `frame` and one of:
-- `"key": k`: press at `frame`, release at `frame + 1`; `k` is a–z, 0–9 or
-  F1–F12;
+- `"key": k`: press at `frame`, release at `frame + 1`; `k` is a–z, 0–9,
+  F1–F12 or `right_alt`;
 - `"hold": k, "until": m`: press at `frame`, release at `m`;
 - `"click": b`: `left`, `right` or `middle`, pressed for one frame;
 - `"wheel": d`: `up` or `down`, one step.
