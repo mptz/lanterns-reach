@@ -1194,7 +1194,38 @@ record list; **d** the soak test.
   largest holes, and the evidence doesn't ask for one yet: one refusal in
   12,000 allocations, absorbed by a buffer the pool had room for.
 
+#### On the HD 620 (owner's display, no input, Release, 2026-11-27)
+- **`perf-1080p`, the `v0.2.5` tag against `7649bc3`, alternating:** no
+  change (total 11.31, 11.28 ms against 11.26, 11.31; every pass within
+  0.03 ms).
+- **The 1080p soak** (400 items, churn 4, default 64 MiB buffers, 1,379
+  frames), pool in device-local memory (type 0) against host-visible
+  memory (type 2, cached), alternating:
+
+  | Pass | device ms | host ms |
+  |---|---|---|
+  | gbuffer | 4.01, 4.02 | 4.04, 4.01 |
+  | absorbance | 4.24, 4.28 | 4.30, 4.30 |
+  | translucent | 3.27, 3.29 | 3.28, 3.29 |
+  | total | 16.59, 16.65 | 16.69, 16.68 |
+
+  No difference, as expected on one memory: the A/B that can show
+  placement is the 1050M's. Frame time p50 17.8 ms, p99 24–25 ms; the
+  frames-in-flight wait is about 13 ms a frame here because the GPU, at
+  16.6 ms, is the bottleneck (that wait is the one the design allows); the
+  pool stayed 6–7% full with contiguity above 0.96; 0 allocations; PASS.
+- **The long soak** (`soak-long.json`: 400 items, churn 4, 4 MiB buffers,
+  19,879 frames after warm-up, about 5.5 minutes): 80,105 meshes (727 MiB)
+  staged and installed with latency 0, never over budget, nothing waiting;
+  frame time p50 16.6 ms (vsync), p99 21.9 ms, max 37 ms; frames-in-flight
+  waits 1.0 s in all, longest 7.6 ms; install and records 0.16 ms a frame
+  on average, 3.5 ms at most; 0 allocations on the mesh path and no growth
+  after warm-up. **Fragmentation:** worst-buffer contiguity fell to 0.047 at
+  up to 59% occupancy, and once in 80,000 allocations one was refused for
+  fragmentation alone (taken by the second buffer); the overall contiguity
+  ended at 0.81. Same picture as on lavapipe, over seven times as many
+  frames: no compaction policy is called for.
+
 ### Pending for v0.2.6
-- **On the owner's display (HD 620):** `perf-1080p` against v0.2.5; the
-  1080p soak, device against host memory; the long soak.
 - **The 1050M A/B** (owner): the 1080p soak, device against host memory.
+- **The v0.1 world plays unchanged on the HD 620** (criterion 8, owner).
