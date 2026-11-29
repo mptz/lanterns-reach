@@ -1508,3 +1508,36 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   and the driver version would say whether it's the driver or the GPU).
 - **Checked here** only with lavapipe (on Xvfb the HD 620 can't present, so
   it isn't a candidate): ctest 28/28 Debug. The ranking needs the laptop.
+
+### The 1050M placement A/B (criterion 11, carried from v0.2.6; owner, 2026-11-29)
+The owner's laptop, GTX 1050 (2 GB VRAM, heap 0; 5.8 GB system memory,
+heap 1), Release build at v0.2.7b, `__NV_PRIME_RENDER_OFFLOAD=1`, one run
+of each 1080p soak (400 items, churn 4, 1,380 frames after the warm-up),
+`--gpu-report` means:
+
+| Pass | Meshes in VRAM (type 7) | In host memory (type 9, over PCIe) |
+|---|---|---|
+| gbuffer | 1.084 ms | 1.094 ms |
+| lighting | 0.589 | 0.570 |
+| absorbance | 1.840 | 1.761 |
+| translucent | 0.696 | 0.773 |
+| present | 0.456 | 0.434 |
+| ui | 0.031 | 0.031 |
+| **total** | **4.696** | **4.663** |
+
+- **No difference** in total (0.7%), as on the HD 620, and here the host
+  pool is in system memory across PCIe. The pool held at most 7.4% of a
+  64 MB buffer (about 5 MB of quads), so PCIe bandwidth wasn't stressed.
+  Per-pass differences up to 11% go both ways; at this total they change
+  nothing, so the criterion closes on one pair (owner), not two in
+  alternation.
+- Frame time was vsync-bound (p50 16.64 ms in every run), so only the GPU
+  report compares placements here.
+- The short and long soaks pass on it too. The long one matches the HD
+  620's v0.2.6 run: worst-buffer contiguity min 0.049, one fragmentation
+  refusal, no allocation on the mesh path. The pool's final layout differs
+  from lavapipe's (worst buffer 0.329 against 0.523 for the short soak),
+  since ranges free as the GPU completes frames, so contiguity compares
+  across machines only roughly.
+- The driver lacks `VK_EXT_device_fault`; the next run's log will give the
+  driver version (now logged).
