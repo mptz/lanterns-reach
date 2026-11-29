@@ -7,6 +7,7 @@
 #include <map>
 #include <tuple>
 
+#include "log.h"
 #include "test_support.h"
 
 // `sandbox_tests --time-mesh`: the v0.2.1 measurement. Time to mesh the full
@@ -448,4 +449,60 @@ void timeStates() {
         std::printf("Interning %.0f new states: %.0f ns each; an existing one: %.0f ns; table %.0f bytes per state (sink %llu)\n", n,
                     ms * 1e6 / n, lookupMs * 1e6 / n, static_cast<double>(t.bytes()) / n, static_cast<unsigned long long>(sink & 1));
     }
+}
+
+// `sandbox_tests --time-log` (versions.md v0.2.7, measurements): the cost of
+// a call below its channel's threshold, of a record into the ring, of the
+// same with its stderr line, and of a record written out by the file sink.
+// Sinks go to /dev/null; the clock moves a second a call, so the rate limit
+// never drops one. Medians of seven runs, nanoseconds per line. Release.
+namespace {
+std::uint64_t gTimeLogNs = 0;
+std::uint64_t timeLogClock() { return gTimeLogNs += 1'000'000'000ull; }
+}  // namespace
+
+void timeLog() {
+    std::FILE* null = std::fopen("/dev/null", "w");
+    if (!null) return;
+    auto median = [](auto&& body, int n) {
+        std::vector<double> ns;
+        for (int run = 0; run < 7; ++run) {
+            const auto t0 = std::chrono::steady_clock::now();
+            body(n);
+            const auto t1 = std::chrono::steady_clock::now();
+            ns.push_back(std::chrono::duration<double, std::nano>(t1 - t0).count() / n);
+        }
+        std::sort(ns.begin(), ns.end());
+        return ns[ns.size() / 2];
+    };
+    const double below = median([](int n) {
+        for (int i = 0; i < n; ++i) LOG_DEBUG(Mesh, "below the threshold %d", i);
+    }, 10'000'000);
+    auto log = std::make_unique<logging::Logger>(nullptr, timeLogClock);
+    logging::Site site{"measure", 1};
+    const double ring = median([&](int n) {
+        for (int i = 0; i < n; ++i) log->write(site, logging::Channel::Mesh, logging::Level::Info, "a record, %d of %s", i, "many");
+    }, 1'000'000);
+    log->setStderrSink(null);
+    const double withStderr = median([&](int n) {
+        for (int i = 0; i < n; ++i) log->write(site, logging::Channel::Mesh, logging::Level::Info, "a record, %d of %s", i, "many");
+    }, 1'000'000);
+    log->setStderrSink(nullptr);
+    log->attachFile(null);
+    log->pump();
+    const double file = median([&](int n) {
+        for (int i = 0; i < n; i += 1000) {
+            for (int j = 0; j < 1000; ++j)
+                log->write(site, logging::Channel::Mesh, logging::Level::Info, "a record, %d of %s", i + j, "many");
+            log->pump();
+        }
+    }, 1'000'000);
+    std::printf("log: a call below its threshold         %8.1f ns\n", below);
+    std::printf("log: a record into the ring             %8.1f ns\n", ring);
+    std::printf("log: the same, with its stderr line     %8.1f ns\n", withStderr);
+    std::printf("log: a record, then the file sink's line %7.1f ns (file line alone %.1f ns)\n", file, file - ring);
+    std::printf("log: the logger's size                  %8zu bytes (ring %zu records of %zu bytes)\n", sizeof(logging::Logger),
+                logging::kRingRecords, sizeof(logging::Record));
+    log.reset();
+    std::fclose(null);
 }

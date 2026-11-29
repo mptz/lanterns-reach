@@ -67,6 +67,10 @@ public:
     // Fails loudly if a format lacks the features the G-buffer needs.
     void requireFormat(vk::Format f, vk::FormatFeatureFlags2 features, const char* what) const;
 
+    // After VK_ERROR_DEVICE_LOST: log VK_EXT_device_fault's description,
+    // fault addresses and vendor records, or that the device has none.
+    void reportDeviceFault() const;
+
     // Record + submit + wait (setup-time uploads only).
     void submitOnce(const std::function<void(vk::CommandBuffer)>& record);
 
@@ -85,6 +89,7 @@ public:
     bool validation = false;          // layer enabled on this instance
     std::string gpuName;
     bool memoryBudget = false;  // VK_EXT_memory_budget enabled
+    bool deviceFault = false;   // VK_EXT_device_fault and its deviceFault feature enabled
     float timestampPeriod = 0.0f;     // ns per timestamp tick
     float maxSamplerAnisotropy = 0.0f;  // 0 = samplerAnisotropy not enabled
     std::uint32_t timestampBits = 0;  // valid bits on the graphics queue; 0 = no GPU timing

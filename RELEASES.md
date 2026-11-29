@@ -1275,3 +1275,61 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   Its build fetches about 500 MB of its own dependencies; it is a tool, not
   vendored. Debian packages: `libdbus-1-dev`, `libcurl4-openssl-dev`
   (required); `libfreetype-dev`, `libpugixml-dev` (spare it building them).
+
+### v0.2.7a: the logger and fatal-check reports (built 2026-11-29)
+- **`src/log.h`, `src/log.cpp`** (library `sandbox_log`, linked by
+  everything that prints or checks): levels trace to error, eight channels
+  (`engine`, `render`, `vulkan`, `mesh`, `world`, `input`, `scenario`,
+  `assets`) each with a threshold (default info), `LOG_INFO(Render, fmt,
+  ...)` and the like with printf formats checked by the compiler.
+- **Records:** fixed-size, 280 bytes (time, frame, thread, level, channel,
+  up to 240 bytes of text), in a ring of 4,096 under one short lock; the
+  logger is 1.1 MB of static storage, never freed, so lines from static
+  destructors still work. Nothing on the logging path allocates (a test,
+  with the v0.2.6 counter).
+- **Long messages (a choice beyond the spec):** a message longer than 240
+  bytes continues in up to 8 records (1,920 bytes), and only past that is
+  it cut and marked `[truncated]`. Validation messages often run to a
+  kilobyte, and cutting them at 240 bytes would lose the part that names
+  the object. Records stay fixed-size.
+- **Sinks:** stderr gets each line as it's made, in one write, with the
+  pre-v0.2.7 text (`[sandbox] ...`, `[sandbox] warning: ...`, `[sandbox]
+  error: ...`, `[vulkan ERROR] ...`), so the headless scripts' greps are
+  unchanged. `--log FILE` gets the same lines plus time, frame, thread,
+  level and channel, written from the ring by the frame thread between
+  frames (`pump()`, once a frame, in batches outside the ring's lock). If
+  the ring wraps past records the file hasn't written, the file says how
+  many were lost.
+- **Rate limit per call site:** over 20 lines a second, a site's lines are
+  dropped; the count is reported before its next line in a later second,
+  or by the pump once its second is over.
+- **Every direct print in `src/` goes through it** (52 sites in 10 files);
+  validation messages go to the `vulkan` channel. A ctest
+  (`no_direct_output`, `tests/check_no_direct_output.py`) fails on any
+  direct write to stderr or stdout outside `log.cpp` (acceptance 7).
+- **Fatal-check reports:** `FATAL_UNLESS` passes its condition's text and
+  `std::source_location`; the report is `FATAL: <message>`, `check:
+  <condition>`, `at <file>:<line> in <function>`, `frame N, thread T
+  (main)`, on stderr and in the file, which is flushed before the abort.
+  A second thread failing during a report waits for it. stderr has had
+  every record as it was made, so "flushing the ring's tail" is the file's
+  pending records.
+- **`VK_EXT_device_fault`:** enabled with its `deviceFault` feature where
+  the device has it (neither lavapipe nor the HD 620's Mesa driver does;
+  the startup log says which). A `vk::DeviceLostError` from the frame loop,
+  or `VK_ERROR_DEVICE_LOST` from the timeline wait, logs the driver's
+  description, fault addresses and vendor records, then the fatal report.
+  `--inject-fault device-lost` throws the error at frame 3 (the fault query
+  is skipped, since the device isn't lost).
+- **Checks:** Debug and Release build with zero warnings; ctest 28/28
+  Debug and 27/27 Release (the logger tests: levels and thresholds,
+  continuation and truncation, the ring's wrap, rate limiting and its
+  reports, the file against stderr, no allocation; and
+  `no_direct_output`). `headless_check.sh` 76 runs pass. Each of the five
+  `--inject-fault` runs now writes `--log`, and stderr and the file must
+  both hold the message, the location, the frame and the thread. All 58
+  captures are identical to `cap-026d`.
+- **Cost** (`sandbox_tests --time-log`, Release, this machine): a call
+  below its threshold 2.7 ns; a record into the ring 128 ns; with its
+  stderr line (to `/dev/null`) 209 ns; the file sink adds 915 ns a line,
+  paid in the pump between frames.

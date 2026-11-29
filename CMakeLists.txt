@@ -25,6 +25,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 find_package(Vulkan 1.3 REQUIRED)
+find_package(Threads REQUIRED)
 find_program(GLSLC glslc HINTS "$ENV{VULKAN_SDK}/bin" REQUIRED)
 
 # ---------------------------------------------------------------------------
@@ -121,7 +122,7 @@ add_custom_target(shaders DEPENDS ${SHADER_OUTPUTS})
 # Third-party implementation TU (warnings off; not our code).
 # ---------------------------------------------------------------------------
 add_library(thirdparty_impl STATIC src/thirdparty_impl.cpp)
-target_link_libraries(thirdparty_impl PUBLIC Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator)
+target_link_libraries(thirdparty_impl PUBLIC Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator sandbox_log)
 # The device mesh pool's range bookkeeping (VMA virtual blocks: CPU only, no
 # device), shared by the engine and its tests.
 add_library(mesh_pool STATIC src/mesh_pool.cpp)
@@ -169,6 +170,13 @@ set(SANDBOX_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-missing
 # deps/toolchain: Clang, libstdc++, thread-safety analysis on (the annotations arrive with the concurrency work).
 list(APPEND SANDBOX_WARNINGS -Wthread-safety)
 
+# The logger and the fatal-check report (log.h, fatal.h): everything that
+# prints or checks links it.
+add_library(sandbox_log STATIC src/log.cpp)
+target_include_directories(sandbox_log PUBLIC src)
+target_compile_options(sandbox_log PRIVATE ${SANDBOX_WARNINGS})
+target_link_libraries(sandbox_log PUBLIC Threads::Threads)
+
 # CPU-only core (no Vulkan): orientation group, block definitions, the
 # WorldQuery chunk, placement rule, hands/hotbars, the intention layer and
 # the free-fly camera.
@@ -201,7 +209,7 @@ target_include_directories(sandbox_core PRIVATE shaders)
 target_include_directories(sandbox_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
 target_compile_definitions(sandbox_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
 target_compile_options(sandbox_core PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3)
+target_link_libraries(sandbox_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 sandbox_log)
 
 add_executable(sandbox
   src/main.cpp
@@ -269,6 +277,8 @@ add_executable(sandbox_tests
   tests/tests_translucency.cpp
   tests/tests_cutout.cpp
   tests/tests_release_queue.cpp
+  tests/tests_log.cpp
+  src/alloc_count.cpp  # the allocation counter (the logger's test)
   tests/tests_staging.cpp
   tests/tests_mesh_pool.cpp
   tests/tests_tools.cpp
@@ -276,7 +286,6 @@ add_executable(sandbox_tests
   tests/measurements.cpp)
 target_include_directories(sandbox_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
 target_compile_options(sandbox_tests PRIVATE ${SANDBOX_WARNINGS})
-find_package(Threads REQUIRED)
 target_link_libraries(sandbox_tests PRIVATE sandbox_core mesh_pool Threads::Threads)
 target_compile_definitions(sandbox_tests PRIVATE SANDBOX_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
                                                SANDBOX_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
@@ -325,6 +334,9 @@ endforeach()
 # The capture comparison's visible-difference gate (tools/imgdiff.py --tolerant).
 add_test(NAME imgdiff_visible
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/imgdiff_selftest.py)
+# Nothing in the engine prints except through the logger (v0.2.7 acceptance 7).
+add_test(NAME no_direct_output
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_no_direct_output.py ${CMAKE_CURRENT_SOURCE_DIR}/src)
 # The ULID minting tool: well formed, distinct, monotonic; --add only inserts.
 add_test(NAME mint_ulid
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_mint_ulid.py

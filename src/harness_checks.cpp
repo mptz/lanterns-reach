@@ -1,4 +1,5 @@
 #include "harness_checks.h"
+#include "log.h"
 
 #include <cmath>
 #include <cstdio>
@@ -63,8 +64,8 @@ void AbsorbanceCheck::frame(Renderer& renderer, const Camera& camera, const Bloc
         bool ok = true;
         for (int ch = 0; ch < 3; ++ch)
             ok = ok && std::abs(got[ch] - expected[ch]) <= 0.005 * expected[ch] + 2e-4;
-        std::fprintf(stderr,
-                     "[sandbox] %s %-30s path %.4f  absorbance (%.4f %.4f %.4f) expected (%.4f %.4f %.4f)\n",
+        LOG_INFO(Render,
+                     "%s %-30s path %.4f  absorbance (%.4f %.4f %.4f) expected (%.4f %.4f %.4f)",
                      ok ? "PASS" : "FAIL", c.name.c_str(), path, got.x, got.y, got.z, expected.x, expected.y,
                      expected.z);
         failures_ += ok ? 0 : 1;
@@ -83,7 +84,7 @@ void AbsorbanceCheck::frame(Renderer& renderer, const Camera& camera, const Bloc
                 pairOk = pairOk && std::abs(measured_[2][ch] - measured_[3][ch]) <=
                                        0.005 * measured_[3][ch] + 2e-4;
             }
-            std::fprintf(stderr, "[sandbox] %s T(3 blocks)/T(1 block) = exp(-2σ); on-stone = over-air\n",
+            LOG_INFO(Render, "%s T(3 blocks)/T(1 block) = exp(-2σ); on-stone = over-air",
                          pairOk ? "PASS" : "FAIL");
             failures_ += pairOk ? 0 : 1;
         }
@@ -92,9 +93,9 @@ void AbsorbanceCheck::frame(Renderer& renderer, const Camera& camera, const Bloc
 
 int AbsorbanceCheck::result(int rc) const {
     if (!done()) {
-        std::fprintf(stderr, "[sandbox] FAIL absorbance check incomplete (%zu of %zu cases)\n", index_, cases_.size());
+        LOG_INFO(Render, "FAIL absorbance check incomplete (%zu of %zu cases)", index_, cases_.size());
         return 1;
     }
-    std::fprintf(stderr, "[sandbox] absorbance check: %d failure(s)\n", failures_);
+    LOG_INFO(Render, "absorbance check: %d failure(s)", failures_);
     return failures_ ? 1 : rc;
 }

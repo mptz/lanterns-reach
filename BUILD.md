@@ -80,10 +80,17 @@ build-debug/sandbox                                   # the v0.1 world, interact
 build-debug/sandbox --scenario scenarios/headless/lit.json --capture lit.png
 build-release/sandbox --scenario scenarios/perf-1080p.json --gpu-report
 build-debug/sandbox --scenario scenarios/v0.1-scene.json --check-absorbance
+build-debug/sandbox --log run.log                     # the log also to a file
 ```
 
 A run is a scenario file (`scenarios/README.md` has the schema, flags and
 shipped scenarios). Esc quits; Tab toggles mouse capture.
+
+Every line the engine prints goes through the logger (`src/log.h`). Its
+stderr lines are the `[sandbox] ...` and `[vulkan ...]` lines; `--log FILE`
+writes the same lines with each one's time in seconds, frame, thread,
+level and channel. A failed fatal check prints `FATAL:` with the check, the
+source location, the frame and the thread, to both.
 
 ## Headless checks
 
@@ -121,6 +128,7 @@ build-release/sandbox_tests --time-states   # interning, loading, the state tabl
 build-release/sandbox_tests --time-meshers  # greedy, unmerged, per-cell: time, phases, sizes
 build-release/sandbox_tests --time-mesh   # time to mesh a full 64³ chunk (per-cell)
 build-release/sandbox_tests --time-chunk  # edits, growth, compaction, the digest, memory
+build-release/sandbox_tests --time-log    # the logger: a call below threshold, a record, its sinks
 build-release/sandbox_tests --long        # the tests with the longer equivalence run
 ```
 

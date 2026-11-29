@@ -256,6 +256,7 @@ void Renderer::waitTimeline(std::uint64_t value) {
     upload_.waitMs += ms;
     upload_.waitMaxMs = std::max(upload_.waitMaxMs, ms);
     if (r == VK_SUCCESS) return;
+    if (r == VK_ERROR_DEVICE_LOST) ctx_.reportDeviceFault();
     // A missing signal or a hung GPU: a report, not a frozen window (built-in checks).
     std::uint64_t completed = 0;
     vkGetSemaphoreCounterValue(*ctx_.device, sem, &completed);

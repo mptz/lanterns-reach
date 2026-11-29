@@ -19,6 +19,7 @@
 #include "frame_stats.h"
 #include "game.h"
 #include "harness_checks.h"
+#include "log.h"
 #include "quad_check.h"
 #include "soak.h"
 #include "png_write.h"
@@ -68,7 +69,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     if (opt.checkAbsorbance) {
         frameOpts.oit.glassFrames = false;  // this checks the VOLUME integral; frames add surface absorbance
         if (sc.absorbance.empty()) {
-            std::fprintf(stderr, "[sandbox] error: --check-absorbance: the scenario has no checks.absorbance cases\n");
+            LOG_ERROR(Engine, "--check-absorbance: the scenario has no checks.absorbance cases");
             glfwDestroyWindow(window);
             return 1;
         }
@@ -82,7 +83,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         }
         glfwDestroyWindow(window);
         if (const std::uint32_t errors = validationStats().errors.load(); errors > 0) {
-            std::fprintf(stderr, "[sandbox] %u validation error(s) reported\n", errors);
+            LOG_ERROR(Engine, "%u validation error(s) reported", errors);
             return 1;
         }
         return ok ? 0 : 1;
@@ -94,13 +95,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         VkContext ctx(window, validation);
         // render.anisotropy: cap the block sampler's anisotropy (1 = off), for A/B timing.
         if (sc.anisotropy) ctx.maxSamplerAnisotropy = *sc.anisotropy <= 1.0f ? 0.0f : std::min(ctx.maxSamplerAnisotropy, *sc.anisotropy);
-        std::fprintf(stderr, "[sandbox] block sampler anisotropy: %s\n",
-                     ctx.maxSamplerAnisotropy >= 1.0f ? std::to_string(std::min(kMaxAnisotropy, ctx.maxSamplerAnisotropy)).c_str() : "off");
+        LOG_INFO(Render, "block sampler anisotropy: %s",
+                 ctx.maxSamplerAnisotropy >= 1.0f ? std::to_string(std::min(kMaxAnisotropy, ctx.maxSamplerAnisotropy)).c_str() : "off");
         // The app's GLFW callbacks are set above, so ImGui chains after them.
         Renderer renderer(ctx, registry);
         renderer.setPoolShape(sc.poolInHost, sc.soak ? sc.soak->poolBufferKiB * 1024ull : 0);  // render.poolMemory, render.soak
         if (!opt.fault.empty() && opt.fault != "timeline-wait" && opt.fault != "upload-over-budget" && opt.fault != "dead-record" &&
-            opt.fault != "older-descriptor")
+            opt.fault != "older-descriptor" && opt.fault != "device-lost")
             throw std::runtime_error("--inject-fault: unknown fault " + opt.fault);
         std::optional<Soak> soak;
         if (sc.soak) soak.emplace(*sc.soak);
@@ -114,7 +115,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         {
             std::vector<std::string> warnings;
             chunkWorld.applyBulk(sceneEdits(sc, registry, &warnings));
-            for (const std::string& w : warnings) std::fprintf(stderr, "[sandbox] warning: %s\n", w.c_str());
+            for (const std::string& w : warnings) LOG_WARN(Scenario, "%s", w.c_str());
         }
         WorldQuery& world = chunkWorld;  // everything below goes through the seam
         Game game = makeGame(world, registry, sc);
@@ -134,210 +135,222 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         double last = glfwGetTime();
         FrameClock clock{.windowStart = last};
         GpuTimeStats gpuStats{.windowStart = last};
-        for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
-            if (runFrames && frame >= *runFrames) {
-                if (opt.capture.empty()) break;
-                // --capture: grab the next recorded frame, then keep drawing
-                // until it has completed and been read back.
-                if (!captureRequested) {
-                    renderer.requestCapture();
-                    captureRequested = true;
-                } else if (auto image = renderer.takeCapture()) {
-                    if (writePngRgb(opt.capture, image->width, image->height, image->rgb)) {
-                        std::fprintf(stderr, "[sandbox] captured %ux%u to %s (translucent order: %s)\n", image->width,
-                                     image->height, opt.capture.c_str(), order.describe().c_str());
-                    } else {
-                        std::fprintf(stderr, "[sandbox] error: cannot write %s\n", opt.capture.c_str());
-                        rc = 1;
+        try {
+            for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
+                logging::logger().setFrame(frame);
+                logging::logger().pump();  // between frames: the file sink, and sites whose drops are over
+                if (runFrames && frame >= *runFrames) {
+                    if (opt.capture.empty()) break;
+                    // --capture: grab the next recorded frame, then keep drawing
+                    // until it has completed and been read back.
+                    if (!captureRequested) {
+                        renderer.requestCapture();
+                        captureRequested = true;
+                    } else if (auto image = renderer.takeCapture()) {
+                        if (writePngRgb(opt.capture, image->width, image->height, image->rgb)) {
+                            LOG_INFO(Engine, "captured %ux%u to %s (translucent order: %s)", image->width, image->height,
+                                     opt.capture.c_str(), order.describe().c_str());
+                        } else {
+                            LOG_ERROR(Engine, "cannot write %s", opt.capture.c_str());
+                            rc = 1;
+                        }
+                        break;
                     }
-                    break;
                 }
-            }
-            if (opt.checkAbsorbance) {
-                if (check.done()) break;
-                check.aim(camera);
-            }
-            if (sc.resizeFrame && frame == *sc.resizeFrame) glfwSetWindowSize(window, sc.resizeWidth, sc.resizeHeight);
+                if (opt.checkAbsorbance) {
+                    if (check.done()) break;
+                    check.aim(camera);
+                }
+                if (sc.resizeFrame && frame == *sc.resizeFrame) glfwSetWindowSize(window, sc.resizeWidth, sc.resizeHeight);
 
-            glfwPollEvents();
-            for (const ScenarioEvent& e : sc.events)
-                if (e.frame == frame) intentions.push(e.event);
-            int fbw = 0, fbh = 0;
-            glfwGetFramebufferSize(window, &fbw, &fbh);
-            while ((fbw == 0 || fbh == 0) && !glfwWindowShouldClose(window)) {  // minimized
-                glfwWaitEvents();
+                glfwPollEvents();
+                for (const ScenarioEvent& e : sc.events)
+                    if (e.frame == frame) intentions.push(e.event);
+                int fbw = 0, fbh = 0;
                 glfwGetFramebufferSize(window, &fbw, &fbh);
-            }
+                while ((fbw == 0 || fbh == 0) && !glfwWindowShouldClose(window)) {  // minimized
+                    glfwWaitEvents();
+                    glfwGetFramebufferSize(window, &fbw, &fbh);
+                }
 
-            const double now = glfwGetTime();
-            const double dt = now - last;
-            frameMs = dt * 1000.0;
-            last = now;
-            clock.tick(now);
-            gpuStats.add(renderer.gpuTimes(), now);
+                const double now = glfwGetTime();
+                const double dt = now - last;
+                frameMs = dt * 1000.0;
+                last = now;
+                clock.tick(now);
+                gpuStats.add(renderer.gpuTimes(), now);
 
-            // Raw input → intentions (ImGui's claims are from the last frame).
-            const IntentionFrame in = intentions.process({DevUi::wantsMouse(), DevUi::wantsKeyboard()});
-            std::array<bool, kHandCount> pressed{}, pressedSecondary{};
-            bool pick = false;
-            for (const Intention& i : in.fired) {
-                firedLog.add(now, describe(i));
-                Hotbar& bar = game.hands.bar(i.hand);
-                switch (i.kind) {
-                    case IntentionKind::Use:
-                        (i.secondary ? pressedSecondary : pressed)[static_cast<std::size_t>(i.hand)] = true;
-                        break;
-                    case IntentionKind::TogglePreview: game.preview = !game.preview; break;
-                    case IntentionKind::CycleMode:
-                        if (const Item* held = game.mainItem(); held && held->kind == Item::Kind::Container) {
-                            auto& m = game.settings.container.mode;
-                            m = static_cast<PlacementMode>((static_cast<int>(m) + 1) % kPlacementModeCount);
-                        }
-                        break;
-                    case IntentionKind::RotateGhost:
-                        // X held: the wheel turns the main hand's placement ghost about
-                        // the clicked (support) face's normal (up CW, down CCW);
-                        // Shift+wheel tips it about screen-right made perpendicular to
-                        // that normal (up = top away). Either locks the result until X is
-                        // released.
-                        if (const Item* held = game.mainItem(); held && held->kind == Item::Kind::Block)
-                            if (const auto t = game.aim(camera)) {
-                                if (i.secondary) tipGhost(held->block, *t, camera.right(), i.arg > 0, registry, game.latch);
-                                else rotateGhost(held->block, *t, i.arg < 0, registry, game.latch);
+                // Raw input → intentions (ImGui's claims are from the last frame).
+                const IntentionFrame in = intentions.process({DevUi::wantsMouse(), DevUi::wantsKeyboard()});
+                std::array<bool, kHandCount> pressed{}, pressedSecondary{};
+                bool pick = false;
+                for (const Intention& i : in.fired) {
+                    firedLog.add(now, describe(i));
+                    Hotbar& bar = game.hands.bar(i.hand);
+                    switch (i.kind) {
+                        case IntentionKind::Use:
+                            (i.secondary ? pressedSecondary : pressed)[static_cast<std::size_t>(i.hand)] = true;
+                            break;
+                        case IntentionKind::TogglePreview: game.preview = !game.preview; break;
+                        case IntentionKind::CycleMode:
+                            if (const Item* held = game.mainItem(); held && held->kind == Item::Kind::Container) {
+                                auto& m = game.settings.container.mode;
+                                m = static_cast<PlacementMode>((static_cast<int>(m) + 1) % kPlacementModeCount);
                             }
-                        break;
-                    case IntentionKind::SelectSlot: bar.select(i.arg); break;
-                    case IntentionKind::Scroll: bar.scroll(i.arg); break;
-                    case IntentionKind::Bare: bar.setBare(); break;
-                    case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
-                    case IntentionKind::PickBlock: pick = true; break;
-                    case IntentionKind::ToggleOverlay:
-                        switch (i.arg) {
-                            case 1: stats = !stats; break;
-                            case 2: frameOpts.view = stepView(frameOpts.view, i.secondary ? -1 : 1); break;
-                            case 3: frameOpts.wireframe = !frameOpts.wireframe; break;
-                            case 4: orientation = !orientation; break;
-                            case 5: frameOpts.lighting = !frameOpts.lighting; break;
-                            case 6: targeting = !targeting; break;
-                            case 7: input = !input; break;
-                            case 8: editSet = !editSet; break;
-                            case 9: frameOpts.oit.view = (frameOpts.oit.view + 1) % 4; break;
-                            case 10: bounds = !bounds; break;
-                            default: break;
-                        }
-                        break;
-                    default: break;
+                            break;
+                        case IntentionKind::RotateGhost:
+                            // X held: the wheel turns the main hand's placement ghost about
+                            // the clicked (support) face's normal (up CW, down CCW);
+                            // Shift+wheel tips it about screen-right made perpendicular to
+                            // that normal (up = top away). Either locks the result until X is
+                            // released.
+                            if (const Item* held = game.mainItem(); held && held->kind == Item::Kind::Block)
+                                if (const auto t = game.aim(camera)) {
+                                    if (i.secondary) tipGhost(held->block, *t, camera.right(), i.arg > 0, registry, game.latch);
+                                    else rotateGhost(held->block, *t, i.arg < 0, registry, game.latch);
+                                }
+                            break;
+                        case IntentionKind::SelectSlot: bar.select(i.arg); break;
+                        case IntentionKind::Scroll: bar.scroll(i.arg); break;
+                        case IntentionKind::Bare: bar.setBare(); break;
+                        case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
+                        case IntentionKind::PickBlock: pick = true; break;
+                        case IntentionKind::ToggleOverlay:
+                            switch (i.arg) {
+                                case 1: stats = !stats; break;
+                                case 2: frameOpts.view = stepView(frameOpts.view, i.secondary ? -1 : 1); break;
+                                case 3: frameOpts.wireframe = !frameOpts.wireframe; break;
+                                case 4: orientation = !orientation; break;
+                                case 5: frameOpts.lighting = !frameOpts.lighting; break;
+                                case 6: targeting = !targeting; break;
+                                case 7: input = !input; break;
+                                case 8: editSet = !editSet; break;
+                                case 9: frameOpts.oit.view = (frameOpts.oit.view + 1) % 4; break;
+                                case 10: bounds = !bounds; break;
+                                default: break;
+                            }
+                            break;
+                        default: break;
+                    }
                 }
-            }
 
-            // The orientation choice lives only while X is held (a quasimode):
-            // releasing X returns placement to plain inference.
-            if (!in.orientHeld) game.latch.clear();
+                // The orientation choice lives only while X is held (a quasimode):
+                // releasing X returns placement to plain inference.
+                if (!in.orientHeld) game.latch.clear();
 
-            CameraInput move{.forward = in.forward, .right = in.right, .up = in.up};
-            move.fast = in.fast;
-            // Screen x right = turn right (yaw decreases); screen y down = look down.
-            move.yawDelta = -state.mouseDX * kMouseSensitivity;
-            move.pitchDelta = -state.mouseDY * kMouseSensitivity;
-            state.mouseDX = state.mouseDY = 0.0;
-            camera.update(move, dt);
+                CameraInput move{.forward = in.forward, .right = in.right, .up = in.up};
+                move.fast = in.fast;
+                // Screen x right = turn right (yaw decreases); screen y down = look down.
+                move.yawDelta = -state.mouseDX * kMouseSensitivity;
+                move.pitchDelta = -state.mouseDY * kMouseSensitivity;
+                state.mouseDX = state.mouseDY = 0.0;
+                camera.update(move, dt);
 
-            // Uses: fire on press, repeat while held.
-            if (pick) game.pick(camera);
-            for (Hand h : {Hand::Left, Hand::Right}) {
-                const auto hi = static_cast<std::size_t>(h);
-                for (int n = game.repeaters[hi].update(in.useHeld[hi], pressed[hi], now); n > 0; --n)
-                    game.use(h, false, camera);
-                if (pressedSecondary[hi]) game.use(h, true, camera);  // Shift+click (wrench: CCW); fires once
-            }
-
-            // Derived views follow the world: rebuild the mesh and lights after
-            // edits (or a translucent face reorder from the F9 panel). The
-            // translucent faces are ordered from the camera at build time.
-            std::vector<ChunkId> stale = world.dirtyChunks();
-            if (reorder) {
-                for (const ChunkId& id : meshedChunks)
-                    if (std::find(stale.begin(), stale.end(), id) == stale.end()) stale.push_back(id);
-                reorder = false;
-            }
-            if (!stale.empty() || lightsGeneration != world.generation()) {
-                const double t0 = glfwGetTime();
-                for (const ChunkId& id : stale) {
-                    WorldMesh mesh = world.buildMesh(id);
-                    orderTranslucentFaces(mesh, order, camera.position);
-                    if (soak || !opt.fault.empty()) lastWorld = mesh;
-                    pendingMesh = std::move(mesh);  // one chunk: the renderer holds one mesh
-                    pendingVersion = ++meshVersion;
-                    meshedChunks.insert(id);
-                    meshStats = {(glfwGetTime() - t0) * 1000.0, pendingMesh->quads.size(), meshStats.rebuilds + 1};
+                // Uses: fire on press, repeat while held.
+                if (pick) game.pick(camera);
+                for (Hand h : {Hand::Left, Hand::Right}) {
+                    const auto hi = static_cast<std::size_t>(h);
+                    for (int n = game.repeaters[hi].update(in.useHeld[hi], pressed[hi], now); n > 0; --n)
+                        game.use(h, false, camera);
+                    if (pressedSecondary[hi]) game.use(h, true, camera);  // Shift+click (wrench: CCW); fires once
                 }
-                lights = lightsFromEmitters(world.emitters(), Renderer::kMaxPointLights);
-                lightsGeneration = world.generation();
-            }
 
-            // The producer's side: staging never waits; a short pool leaves the
-            // mesh here for next frame (v0.2.6).
-            if (pendingMesh && renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
-            if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
-
-            const std::optional<RayHit> target = world.raycast(camera.position, camera.forward(), kReach);
-            std::vector<DebugLine> lines;
-
-            // Preview (input/preview-mode): the main hand's planned edit — the
-            // same edit set a click would apply. Fills/changes are ghosts,
-            // removals red outlines. Holding X shows the placement ghost of a
-            // held block even with preview off.
-            const std::array<PlannedEdit, kHandCount> plans{game.plan(Hand::Left, false, camera),
-                                                            game.plan(Hand::Right, false, camera)};
-            const PlannedEdit& mainPlan = plans[static_cast<std::size_t>(game.hands.main())];
-            std::vector<GhostCell> ghosts;
-            const Item* held = game.mainItem();
-            const bool xGhost = in.orientHeld && held && held->kind == Item::Kind::Block;
-            if (game.preview || xGhost) {
-                for (const Edit& e : mainPlan.edits.edits) {
-                    if (e.state != kAirState) ghosts.push_back({e.cell, e.state});
-                    else if (world.probe(e.cell) != kAirState) outlineCell(e.cell, kRemovalColor, lines);
+                // Derived views follow the world: rebuild the mesh and lights after
+                // edits (or a translucent face reorder from the F9 panel). The
+                // translucent faces are ordered from the camera at build time.
+                std::vector<ChunkId> stale = world.dirtyChunks();
+                if (reorder) {
+                    for (const ChunkId& id : meshedChunks)
+                        if (std::find(stale.begin(), stale.end(), id) == stale.end()) stale.push_back(id);
+                    reorder = false;
                 }
-                // Cells a consuming container can't afford: outlined, not placed.
-                for (const CellPos& c : mainPlan.unaffordable) outlineCell(c, kUnaffordableColor, lines);
-            }
+                if (!stale.empty() || lightsGeneration != world.generation()) {
+                    const double t0 = glfwGetTime();
+                    for (const ChunkId& id : stale) {
+                        WorldMesh mesh = world.buildMesh(id);
+                        orderTranslucentFaces(mesh, order, camera.position);
+                        if (soak || !opt.fault.empty()) lastWorld = mesh;
+                        pendingMesh = std::move(mesh);  // one chunk: the renderer holds one mesh
+                        pendingVersion = ++meshVersion;
+                        meshedChunks.insert(id);
+                        meshStats = {(glfwGetTime() - t0) * 1000.0, pendingMesh->quads.size(), meshStats.rebuilds + 1};
+                    }
+                    lights = lightsFromEmitters(world.emitters(), Renderer::kMaxPointLights);
+                    lightsGeneration = world.generation();
+                }
 
-            renderer.devUi().beginFrame();
-            hud(game, target, plans, [&](std::uint32_t layer) { return renderer.blockIcon(layer); });
-            crosshair();
-            if (stats && glfwGetTime() - poolShownAt >= 1.0) {  // the pool's health walks its statistics: once a second
-                const MeshPool::Health h = renderer.poolHealth();
-                meshStats.poolContiguity = h.bufferContiguityMin;
-                meshStats.poolOccupancy = h.occupancy();
-                meshStats.poolBuffers = h.buffers;
-                meshStats.poolRanges = h.ranges;
-                const auto [usage, budget] = renderer.deviceMemoryBudget();
-                meshStats.budgetUsage = usage;
-                meshStats.budget = budget;
-                poolShownAt = glfwGetTime();
-            }
-            if (stats) statsOverlay(clock, gpuStats, ctx, camera, frameOpts, meshStats);
-            if (orientation && target) orientationOverlay(*target, registry, renderer, camera, lines);
-            if (frameOpts.lighting) lightingPanel(frameOpts.light, lights.size());
-            if (targeting) targetingOverlay(camera, target, registry.states(), lines);
-            if (input) inputOverlay(in, firedLog, now);
-            if (bounds)
-                for (const ChunkId& id : meshedChunks) boundsOverlay(id, lines);
-            if (editSet) editSetOverlay(game, mainPlan);
-            if (frameOpts.oit.view != 0) translucencyPanel(frameOpts.oit, order, reorder);
+                // The producer's side: staging never waits; a short pool leaves the
+                // mesh here for next frame (v0.2.6).
+                if (pendingMesh && renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
+                if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 
-            if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
-            renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
-            // Tests only (--inject-fault): each makes the mistake a built-in
-            // check guards against, and the check must end the run.
-            if (opt.fault == "timeline-wait" && frame == 0) renderer.waitForUnsignalledValue();
-            if (opt.fault == "upload-over-budget" && frame == 0) renderer.setFault(Renderer::Fault::OverBudget);
-            if (opt.fault == "dead-record" && frame == 3) renderer.setFault(Renderer::Fault::DeadRecord);
-            if (opt.fault == "older-descriptor" && frame == 3 && lastWorld) {
-                renderer.setFault(Renderer::Fault::OlderDescriptor);
-                renderer.submitMesh(*lastWorld, 1);  // older than the installed one
+                const std::optional<RayHit> target = world.raycast(camera.position, camera.forward(), kReach);
+                std::vector<DebugLine> lines;
+
+                // Preview (input/preview-mode): the main hand's planned edit — the
+                // same edit set a click would apply. Fills/changes are ghosts,
+                // removals red outlines. Holding X shows the placement ghost of a
+                // held block even with preview off.
+                const std::array<PlannedEdit, kHandCount> plans{game.plan(Hand::Left, false, camera),
+                                                                game.plan(Hand::Right, false, camera)};
+                const PlannedEdit& mainPlan = plans[static_cast<std::size_t>(game.hands.main())];
+                std::vector<GhostCell> ghosts;
+                const Item* held = game.mainItem();
+                const bool xGhost = in.orientHeld && held && held->kind == Item::Kind::Block;
+                if (game.preview || xGhost) {
+                    for (const Edit& e : mainPlan.edits.edits) {
+                        if (e.state != kAirState) ghosts.push_back({e.cell, e.state});
+                        else if (world.probe(e.cell) != kAirState) outlineCell(e.cell, kRemovalColor, lines);
+                    }
+                    // Cells a consuming container can't afford: outlined, not placed.
+                    for (const CellPos& c : mainPlan.unaffordable) outlineCell(c, kUnaffordableColor, lines);
+                }
+
+                renderer.devUi().beginFrame();
+                hud(game, target, plans, [&](std::uint32_t layer) { return renderer.blockIcon(layer); });
+                crosshair();
+                if (stats && glfwGetTime() - poolShownAt >= 1.0) {  // the pool's health walks its statistics: once a second
+                    const MeshPool::Health h = renderer.poolHealth();
+                    meshStats.poolContiguity = h.bufferContiguityMin;
+                    meshStats.poolOccupancy = h.occupancy();
+                    meshStats.poolBuffers = h.buffers;
+                    meshStats.poolRanges = h.ranges;
+                    const auto [usage, budget] = renderer.deviceMemoryBudget();
+                    meshStats.budgetUsage = usage;
+                    meshStats.budget = budget;
+                    poolShownAt = glfwGetTime();
+                }
+                if (stats) statsOverlay(clock, gpuStats, ctx, camera, frameOpts, meshStats);
+                if (orientation && target) orientationOverlay(*target, registry, renderer, camera, lines);
+                if (frameOpts.lighting) lightingPanel(frameOpts.light, lights.size());
+                if (targeting) targetingOverlay(camera, target, registry.states(), lines);
+                if (input) inputOverlay(in, firedLog, now);
+                if (bounds)
+                    for (const ChunkId& id : meshedChunks) boundsOverlay(id, lines);
+                if (editSet) editSetOverlay(game, mainPlan);
+                if (frameOpts.oit.view != 0) translucencyPanel(frameOpts.oit, order, reorder);
+
+                if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
+                renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
+                // Tests only (--inject-fault): each makes the mistake a built-in
+                // check guards against, and the check must end the run.
+                if (opt.fault == "timeline-wait" && frame == 0) renderer.waitForUnsignalledValue();
+                if (opt.fault == "upload-over-budget" && frame == 0) renderer.setFault(Renderer::Fault::OverBudget);
+                if (opt.fault == "dead-record" && frame == 3) renderer.setFault(Renderer::Fault::DeadRecord);
+                if (opt.fault == "older-descriptor" && frame == 3 && lastWorld) {
+                    renderer.setFault(Renderer::Fault::OlderDescriptor);
+                    renderer.submitMesh(*lastWorld, 1);  // older than the installed one
+                }
+                if (soak && lastWorld) soak->frame(renderer, *lastWorld, frame, frameMs);
+                if (opt.fault == "device-lost" && frame == 3) throw vk::DeviceLostError("injected (--inject-fault device-lost)");
             }
-            if (soak && lastWorld) soak->frame(renderer, *lastWorld, frame, frameMs);
+        } catch (const vk::DeviceLostError& e) {
+            // Fatal for now (device-lost recovery is out of scope): the
+            // report adds what VK_EXT_device_fault says, where the driver has it.
+            LOG_ERROR(Vulkan, "device lost: %s", e.what());
+            if (opt.fault == "device-lost") LOG_ERROR(Vulkan, "device fault: not queried (the loss was injected)");
+            else ctx.reportDeviceFault();
+            fatal("device lost (VK_ERROR_DEVICE_LOST)");
         }
         if (soak && !soak->report(renderer)) rc = 1;
         if (opt.gpuReport) gpuStats.report();
@@ -349,7 +362,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
     const std::uint32_t validationErrors = validationStats().errors.load();
     if (validationErrors > 0) {
-        std::fprintf(stderr, "[sandbox] %u validation error(s) reported\n", validationErrors);
+        LOG_ERROR(Engine, "%u validation error(s) reported", validationErrors);
         return 1;
     }
     if (opt.checkAbsorbance) return check.result(rc);

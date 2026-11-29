@@ -16,6 +16,7 @@
 
 #include "alloc_count.h"
 #include "block_mesh.h"
+#include "log.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
 
@@ -489,18 +490,18 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
 void Renderer::reportMemory() const {
     const vk::PhysicalDeviceMemoryProperties mp = ctx_.physicalDevice.getMemoryProperties();
     for (std::uint32_t h = 0; h < mp.memoryHeapCount; ++h)
-        std::fprintf(stderr, "[sandbox] memory heap %u: %.0f MiB%s\n", h, static_cast<double>(mp.memoryHeaps[h].size) / (1024.0 * 1024.0),
+        LOG_INFO(Render, "memory heap %u: %.0f MiB%s", h, static_cast<double>(mp.memoryHeaps[h].size) / (1024.0 * 1024.0),
                      mp.memoryHeaps[h].flags & vk::MemoryHeapFlagBits::eDeviceLocal ? ", device-local" : "");
     for (std::uint32_t t = 0; t < mp.memoryTypeCount; ++t)
-        std::fprintf(stderr, "[sandbox] memory type %u: heap %u, %s\n", t, mp.memoryTypes[t].heapIndex,
+        LOG_INFO(Render, "memory type %u: heap %u, %s", t, mp.memoryTypes[t].heapIndex,
                      vk::to_string(mp.memoryTypes[t].propertyFlags).c_str());
-    std::fprintf(stderr, "[sandbox] staging blocks in memory type %u\n", stagingBuffers_.front()->memoryType());
+    LOG_INFO(Render, "staging blocks in memory type %u", stagingBuffers_.front()->memoryType());
     const auto [usage, budget] = deviceMemoryBudget();
     if (budget > 0)
-        std::fprintf(stderr, "[sandbox] device-local memory budget: %.0f MiB (%.0f MiB in use)\n", static_cast<double>(budget) / 1048576.0,
+        LOG_INFO(Render, "device-local memory budget: %.0f MiB (%.0f MiB in use)", static_cast<double>(budget) / 1048576.0,
                      static_cast<double>(usage) / 1048576.0);
     else
-        std::fprintf(stderr, "[sandbox] device-local memory budget: not reported (no VK_EXT_memory_budget)\n");
+        LOG_INFO(Render, "device-local memory budget: not reported (no VK_EXT_memory_budget)");
 }
 
 // Pool buffers: device-local (or host-visible, the A/B), created on demand by
@@ -517,7 +518,7 @@ void Renderer::makeMeshPool(std::uint64_t bufferBytes) {
         else b.device = std::make_unique<DeviceBuffer>(ctx_, bytes, usage);
         poolBuffers_.push_back(std::move(b));
         if (index == 0)
-            std::fprintf(stderr, "[sandbox] mesh pool buffers in memory type %u (%s)\n", poolBuffers_.back().memoryType(),
+            LOG_INFO(Render, "mesh pool buffers in memory type %u (%s)", poolBuffers_.back().memoryType(),
                          poolInHost_ ? "host-visible, render.poolMemory host" : "device-local");
     });
 }

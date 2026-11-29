@@ -7,6 +7,7 @@
 #include <chrono>
 
 #include "alloc_count.h"
+#include "log.h"
 #include "renderer.h"
 
 Soak::Soak(const SoakParams& params) : params_(params), rng_(params.seed), items_(static_cast<std::size_t>(params.copies)) {}
@@ -110,41 +111,41 @@ bool Soak::report(const Renderer& renderer) const {
     const Renderer::UploadStats& u = renderer.uploadStats();
     const MeshPool::Health h = renderer.poolHealth();
     const std::uint64_t allocs = allocsAtEnd_ - allocsAtWarmup_;
-    std::fprintf(stderr, "[sandbox] soak: %d items, churn %.2f a frame, seed %llu, compact %s\n", params_.copies, params_.churn,
+    LOG_INFO(Mesh, "soak: %d items, churn %.2f a frame, seed %llu, compact %s", params_.copies, params_.churn,
                  static_cast<unsigned long long>(params_.seed), params_.compact ? "on" : "off");
-    std::fprintf(stderr, "[sandbox] soak: frames %zu after a %ld-frame warm-up; frame time p50 %.2f ms, p99 %.2f ms, max %.2f ms\n",
+    LOG_INFO(Mesh, "soak: frames %zu after a %ld-frame warm-up; frame time p50 %.2f ms, p99 %.2f ms, max %.2f ms",
                  ms.size(), warmupFrames_, pct(0.5), pct(0.99), ms.empty() ? 0.0 : ms.back());
-    std::fprintf(stderr, "[sandbox] soak: %llu meshes staged (%llu retries for staging), %llu installed, upload latency mean %.2f max %llu frames\n",
+    LOG_INFO(Mesh, "soak: %llu meshes staged (%llu retries for staging), %llu installed, upload latency mean %.2f max %llu frames",
                  static_cast<unsigned long long>(submitted_), static_cast<unsigned long long>(retries_),
                  static_cast<unsigned long long>(u.installs), u.installs ? static_cast<double>(u.latencySum) / static_cast<double>(u.installs) : 0.0,
                  static_cast<unsigned long long>(u.latencyMax));
-    std::fprintf(stderr, "[sandbox] soak: uploads mean %.1f KiB, max %.1f KiB a frame; %llu frame(s) over the budget (one oversize mesh each); %llu waiting at most\n",
+    LOG_INFO(Mesh, "soak: uploads mean %.1f KiB, max %.1f KiB a frame; %llu frame(s) over the budget (one oversize mesh each); %llu waiting at most",
                  u.frames ? static_cast<double>(u.bytesSum) / static_cast<double>(u.frames) / 1024.0 : 0.0,
                  static_cast<double>(u.bytesMax) / 1024.0, static_cast<unsigned long long>(u.overBudget),
                  static_cast<unsigned long long>(u.waitingMax));
-    std::fprintf(stderr, "[sandbox] soak: frames-in-flight waits %.1f ms in all, longest %.2f ms; staging high-water %llu blocks\n", u.waitMs,
+    LOG_INFO(Mesh, "soak: frames-in-flight waits %.1f ms in all, longest %.2f ms; staging high-water %llu blocks", u.waitMs,
                  u.waitMaxMs, static_cast<unsigned long long>(u.stagingHigh));
-    std::fprintf(stderr, "[sandbox] soak: staging %.1f MiB took %.1f ms on the producer (%.2f GB/s); installing and records %.3f ms a frame on average, %.2f ms at most\n",
+    LOG_INFO(Mesh, "soak: staging %.1f MiB took %.1f ms on the producer (%.2f GB/s); installing and records %.3f ms a frame on average, %.2f ms at most",
                  static_cast<double>(stagedBytes_) / 1048576.0, stageMs_,
                  stageMs_ > 0 ? static_cast<double>(stagedBytes_) / (stageMs_ * 1e6) : 0.0, u.frames ? u.installMs / static_cast<double>(u.frames) : 0.0,
                  u.installMaxMs);
-    std::fprintf(stderr, "[sandbox] soak: pool now %u ranges in %u buffer(s), %.1f%% full, contiguity %.3f overall, %.3f in its worst buffer; over the run: worst-buffer contiguity min %.3f, occupancy max %.1f%%, buffers max %u; %llu moves requested\n",
+    LOG_INFO(Mesh, "soak: pool now %u ranges in %u buffer(s), %.1f%% full, contiguity %.3f overall, %.3f in its worst buffer; over the run: worst-buffer contiguity min %.3f, occupancy max %.1f%%, buffers max %u; %llu moves requested",
                  h.ranges, h.buffers, 100.0 * h.occupancy(), h.contiguity(), h.bufferContiguityMin, contiguityMin_, 100.0 * occupancyMax_,
                  buffersMax_, static_cast<unsigned long long>(moves_));
-    std::fprintf(stderr, "[sandbox] soak: %llu allocation(s) refused for fragmentation alone (the free space was there, not in one range)\n",
+    LOG_INFO(Mesh, "soak: %llu allocation(s) refused for fragmentation alone (the free space was there, not in one range)",
                  static_cast<unsigned long long>(renderer.poolFragmentationMisses()));
-    std::fprintf(stderr, "[sandbox] soak: health: worst-buffer contiguity %s its floor of %.2f%s\n",
+    LOG_INFO(Mesh, "soak: health: worst-buffer contiguity %s its floor of %.2f%s",
                  contiguityMin_ >= params_.floor ? "stayed above" : "fell below", params_.floor,
                  params_.compact ? " (compacting)" : " (no compaction)");
-    std::fprintf(stderr, "[sandbox] soak: %llu allocation(s) on the mesh path after the warm-up, besides %llu growth event(s) (a pool buffer or staging blocks added)\n",
+    LOG_INFO(Mesh, "soak: %llu allocation(s) on the mesh path after the warm-up, besides %llu growth event(s) (a pool buffer or staging blocks added)",
                  static_cast<unsigned long long>(allocs), static_cast<unsigned long long>(growthsAtEnd_ - growthsAtWarmup_));
-    std::fprintf(stderr, "[sandbox] soak: meshes not held back by the budget or the pool: latency max %llu frame(s)\n",
+    LOG_INFO(Mesh, "soak: meshes not held back by the budget or the pool: latency max %llu frame(s)",
                  static_cast<unsigned long long>(u.latencyFitMax));
     // The criteria (versions.md v0.2.6, 5): no allocation in steady state;
     // a mesh the budget had room for is drawn the frame it arrives or the
     // next. The health metric against its floor is reported, not judged
     // here (the criterion records how far it falls).
     const bool ok = allocs == 0 && u.latencyFitMax <= 1;
-    std::fprintf(stderr, "[sandbox] soak: %s\n", ok ? "PASS" : "FAIL");
+    LOG_INFO(Mesh, "soak: %s", ok ? "PASS" : "FAIL");
     return ok;
 }

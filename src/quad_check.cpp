@@ -11,6 +11,7 @@
 
 #include "cube.h"
 #include "gpu_buffer.h"
+#include "log.h"
 #include "packed_quad.h"
 #include "vk_context.h"
 
@@ -86,7 +87,7 @@ bool checkQuadUnpacking(VkContext& ctx) {
     const vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
     ctx.queue.submit2(vk::SubmitInfo2{.commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo}, *fence);
     if (dev.waitForFences(*fence, VK_TRUE, UINT64_MAX) != vk::Result::eSuccess) {
-        std::fprintf(stderr, "[sandbox] check-quads: FAIL (the dispatch didn't complete)\n");
+        LOG_INFO(Render, "check-quads: FAIL (the dispatch didn't complete)");
         return false;
     }
     std::vector<glm::uvec4> got(kWordsPerQuad * quads.size());
@@ -114,13 +115,13 @@ bool checkQuadUnpacking(VkContext& ctx) {
         for (std::size_t w = 0; w < kWordsPerQuad; ++w)
             if (got[i * kWordsPerQuad + w] != want[w]) {
                 if (failures < 10)
-                    std::fprintf(stderr, "[sandbox] check-quads: quad %zu (0x%016llx) word %zu: shader (%u %u %u %u), C++ (%u %u %u %u)\n", i,
+                    LOG_INFO(Render, "check-quads: quad %zu (0x%016llx) word %zu: shader (%u %u %u %u), C++ (%u %u %u %u)", i,
                                  static_cast<unsigned long long>(quads[i]), w, got[i * kWordsPerQuad + w].x, got[i * kWordsPerQuad + w].y,
                                  got[i * kWordsPerQuad + w].z, got[i * kWordsPerQuad + w].w, want[w].x, want[w].y, want[w].z, want[w].w);
                 ++failures;
                 break;
             }
     }
-    std::fprintf(stderr, "[sandbox] check-quads: %s (%u quads, %zu differ)\n", failures == 0 ? "PASS" : "FAIL", count, failures);
+    LOG_INFO(Render, "check-quads: %s (%u quads, %zu differ)", failures == 0 ? "PASS" : "FAIL", count, failures);
     return failures == 0;
 }

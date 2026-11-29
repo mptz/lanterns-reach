@@ -27,6 +27,10 @@
 //                        upload-over-budget: install past the copy budget;
 //                        older-descriptor: install a mesh older than the
 //                        installed one; dead-record: free a drawn range)
+//                        (device-lost: report a device loss, as if a submit
+//                        had returned VK_ERROR_DEVICE_LOST)
+//   --log FILE           also write the log to FILE, with each line's time,
+//                        frame, thread, level and channel (log.h)
 //   --blocks DIR         block definitions directory (default: assets/blocks)
 //   --check-blocks       load the definitions, report, and exit (no window;
 //                        non-zero if any definition is rejected)
@@ -48,6 +52,7 @@
 
 #include "app.h"
 #include "blocks.h"
+#include "log.h"
 #include "scenario.h"
 #include "vk_context.h"
 
@@ -57,6 +62,7 @@ struct CommandLine {
     RunOptions run;
     std::string scenario = SANDBOX_SCENARIO_DIR "/v0.1-scene.json";
     std::string blocksDir = SANDBOX_ASSET_DIR "/blocks";
+    std::string logFile;
     bool checkBlocks = false;
 };
 
@@ -92,7 +98,8 @@ constexpr std::pair<std::string_view, std::string_view> kRemovedFlags[] = {
 };
 
 [[noreturn]] void usage(const std::string& message) {
-    std::fprintf(stderr, "%s\n", message.c_str());
+    LOG_ERROR(Engine, "%s", message.c_str());
+    logging::logger().pump();
     std::exit(2);
 }
 
@@ -111,6 +118,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--check-quads") c.run.checkQuads = true;
         else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();
+        else if (a == "--log") c.logFile = value();
         else if (a == "--check-blocks") c.checkBlocks = true;
         else {
             for (const auto& [flag, field] : kRemovedFlags)
@@ -125,20 +133,21 @@ CommandLine parseCommandLine(int argc, char** argv) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
-    const CommandLine cl = parseCommandLine(argc, argv);
-    std::fprintf(stderr, "[sandbox] sandbox %s\n", SANDBOX_VERSION);
+namespace {
+
+int runMain(const CommandLine& cl) {
+    LOG_INFO(Engine, "sandbox %s", SANDBOX_VERSION);
 
     // Block definitions: CPU only, so this also runs without a display.
     const BlockRegistry registry = BlockRegistry::load(cl.blocksDir);
     for (const std::string& e : registry.errors())
-        std::fprintf(stderr, "[sandbox] block definition rejected: %s\n", e.c_str());
-    std::fprintf(stderr, "[sandbox] %zu block type(s), %zu texture layer(s) from %s\n", registry.defs().size(),
-                 registry.layers().size(), cl.blocksDir.c_str());
+        LOG_ERROR(Assets, "block definition rejected: %s", e.c_str());
+    LOG_INFO(Assets, "%zu block type(s), %zu texture layer(s) from %s", registry.defs().size(), registry.layers().size(),
+             cl.blocksDir.c_str());
     if (cl.checkBlocks) return registry.errors().empty() ? 0 : 1;
 #ifdef SANDBOX_VALIDATION
     if (!registry.errors().empty()) {
-        std::fprintf(stderr, "[sandbox] error: Debug builds refuse to run with rejected block definitions\n");
+        LOG_ERROR(Assets, "Debug builds refuse to run with rejected block definitions");
         return 1;
     }
 #endif
@@ -146,7 +155,7 @@ int main(int argc, char** argv) {
     std::string error;
     const auto scenario = loadScenario(cl.scenario, error);
     if (!scenario) {
-        std::fprintf(stderr, "[sandbox] error: scenario %s\n", error.c_str());
+        LOG_ERROR(Scenario, "scenario %s", error.c_str());
         return 2;
     }
 
@@ -154,16 +163,15 @@ int main(int argc, char** argv) {
     // display: a Debug build without the layer exits non-zero right here.
 #ifdef SANDBOX_VALIDATION
     const bool validation = validationLayerAvailable();
-    std::fprintf(stderr, "[sandbox] validation: %s\n", validation ? "on" : "off");
+    LOG_INFO(Engine, "validation: %s", validation ? "on" : "off");
     if (!validation) {
-        std::fprintf(stderr,
-                     "[sandbox] error: Debug build requires VK_LAYER_KHRONOS_validation, which is not available "
-                     "(install vulkan-validationlayers, or check VK_LOADER_LAYERS_DISABLE / VK_LAYER_PATH)\n");
+        LOG_ERROR(Engine, "Debug build requires VK_LAYER_KHRONOS_validation, which is not available "
+                          "(install vulkan-validationlayers, or check VK_LOADER_LAYERS_DISABLE / VK_LAYER_PATH)");
         return 1;
     }
 #else
     const bool validation = false;
-    std::fprintf(stderr, "[sandbox] validation: off\n");
+    LOG_INFO(Engine, "validation: off");
 #endif
 
     if (const char* p = std::getenv("SANDBOX_GLFW_PLATFORM")) {
@@ -172,15 +180,26 @@ int main(int argc, char** argv) {
         else if (platform == "wayland") glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
     }
     if (!glfwInit()) {
-        std::fprintf(stderr, "glfwInit failed (no display?)\n");
+        LOG_ERROR(Engine, "glfwInit failed (no display?)");
         return 1;
     }
     int rc = 1;
     try {
         rc = run(cl.run, *scenario, validation, registry);
     } catch (const std::exception& e) {
-        std::fprintf(stderr, "fatal: %s\n", e.what());
+        LOG_ERROR(Engine, "fatal: %s", e.what());
     }
     glfwTerminate();
+    return rc;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    logging::setThreadName("main");
+    const CommandLine cl = parseCommandLine(argc, argv);
+    if (!cl.logFile.empty() && !logging::logger().openFile(cl.logFile.c_str())) usage("--log: cannot open " + cl.logFile);
+    const int rc = runMain(cl);
+    logging::logger().pump();
     return rc;
 }

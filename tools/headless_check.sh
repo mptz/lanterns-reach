@@ -119,23 +119,25 @@ if "$BIN" --scenario "$SCN/soak-short.json" >"$OUT/soak.log" 2>&1 && grep -q 'so
 else echo "FAIL soak (see $OUT/soak.log)"; fail=1; fi
 
 # Built-in checks fire (each run makes the mistake its check guards against;
-# in its own shell, so the abort it expects is reported into the log).
+# in its own shell, so the abort it expects is reported into the log). The
+# report (v0.2.7) names the check, the source location, the frame and the
+# thread, on stderr and in the --log file.
+report_ok() {  # file expected-text
+    grep -q "FATAL: .*$2" "$1" && grep -q "  at .*:[0-9]* in " "$1" && grep -q "  frame [0-9]*, thread [0-9]" "$1"
+}
 fault() {  # name scenario expected-text
-    if sh -c '"$0" --scenario "$1" --inject-fault "$2"' "$BIN" "$2" "$1" >"$OUT/fault_$1.log" 2>&1; then
+    if sh -c '"$0" --scenario "$1" --inject-fault "$2" --log "$3"' "$BIN" "$2" "$1" "$OUT/fault_$1.file.log" >"$OUT/fault_$1.log" 2>&1; then
         echo "FAIL fault $1 (exited 0)"; fail=1
-    elif grep -q "$3" "$OUT/fault_$1.log"; then echo "PASS fault $1"
-    else echo "FAIL fault $1 (no report; see $OUT/fault_$1.log)"; fail=1; fi
+    elif report_ok "$OUT/fault_$1.log" "$3" && report_ok "$OUT/fault_$1.file.log" "$3"; then echo "PASS fault $1"
+    else echo "FAIL fault $1 (no full report; see $OUT/fault_$1.log and fault_$1.file.log)"; fail=1; fi
 }
 fault upload-over-budget "$SCN/soak-short.json" "uploads over the frame's budget"
 fault older-descriptor "$SCN/headless/walls.json" "not newer than the installed mesh"
 fault dead-record "$SCN/headless/walls.json" "record naming a dead range"
-
-# A built-in check fires: a wait for a value never signalled times out fatally.
-# (in its own shell, so the abort it expects is reported into the log, not here)
-if sh -c '"$0" --scenario "$1" --inject-fault timeline-wait' "$BIN" "$SCN/one-frame.json" >"$OUT/fault_timeline.log" 2>&1; then
-    echo "FAIL fault timeline-wait (exited 0)"; fail=1
-elif grep -q 'timeline wait timed out' "$OUT/fault_timeline.log"; then echo "PASS fault timeline-wait"
-else echo "FAIL fault timeline-wait (no report; see $OUT/fault_timeline.log)"; fail=1; fi
+# A wait for a value never signalled times out fatally.
+fault timeline-wait "$SCN/one-frame.json" "timeline wait timed out"
+# A device loss (injected) is reported with what VK_EXT_device_fault says.
+fault device-lost "$SCN/headless/walls.json" "device lost"
 
 if grep -q 'validation: on' "$OUT/lit.log"; then
     if VK_LOADER_LAYERS_DISABLE='~all~' "$BIN" --scenario "$SCN/one-frame.json" >"$OUT/novalidation.log" 2>&1; then

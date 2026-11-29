@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "log.h"
 #include "renderer.h"
 
 // Frame rate / frame time averaged over half-second windows, so the F1
@@ -66,17 +67,17 @@ struct GpuTimeStats {
 
     void report() const {
         if (runFrames == 0) {
-            std::fprintf(stderr, "[sandbox] gpu report: no timed frames after the %ld-frame warm-up\n", kWarmupFrames);
+            LOG_INFO(Render, "gpu report: no timed frames after the %ld-frame warm-up", kWarmupFrames);
             return;
         }
         double total = 0.0;
-        std::fprintf(stderr, "[sandbox] gpu report: mean over %ld frames (after %ld warm-up)\n", runFrames, kWarmupFrames);
+        LOG_INFO(Render, "gpu report: mean over %ld frames (after %ld warm-up)", runFrames, kWarmupFrames);
         for (std::size_t i = 0; i < names.size(); ++i) {
             const double ms = runSum[i] / static_cast<double>(runFrames);
             total += ms;
-            std::fprintf(stderr, "[sandbox]   %-12s %7.3f ms\n", names[i].c_str(), ms);
+            LOG_INFO(Render, "  %-12s %7.3f ms", names[i].c_str(), ms);
         }
-        std::fprintf(stderr, "[sandbox]   %-12s %7.3f ms\n", "total", total);
+        LOG_INFO(Render, "  %-12s %7.3f ms", "total", total);
     }
 };
 

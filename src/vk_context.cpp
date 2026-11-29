@@ -7,6 +7,8 @@
 #include <GLFW/glfw3.h>
 #include <VkBootstrap.h>
 
+#include "log.h"
+
 namespace {
 
 template <typename T>
@@ -19,15 +21,15 @@ VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityFlagBits
                                              VkDebugUtilsMessageTypeFlagsEXT,
                                              const VkDebugUtilsMessengerCallbackDataEXT* data, void* user) {
     auto* stats = static_cast<ValidationStats*>(user);
-    const char* label = "info";
+    logging::Level level = logging::Level::Info;
     if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) {
-        label = "ERROR";
+        level = logging::Level::Error;
         stats->errors.fetch_add(1);
     } else if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
-        label = "warning";
+        level = logging::Level::Warn;
         stats->warnings.fetch_add(1);
     }
-    std::fprintf(stderr, "[vulkan %s] %s\n", label, data->pMessage);
+    LOG_AT(level, logging::Channel::Vulkan, "%s", data->pMessage);
     return VK_FALSE;
 }
 
@@ -104,10 +106,23 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     // VK_EXT_memory_budget where present: reported (startup, F1), not yet
     // used for sizing (v0.2.6).
     memoryBudget = vkbPhys.enable_extension_if_present(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);
+    // VK_EXT_device_fault where present: a device-lost report adds the
+    // driver's description and fault addresses (v0.2.7).
+    VkPhysicalDeviceFaultFeaturesEXT faultFeatures{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT};
+    if (vkbPhys.enable_extension_if_present(VK_EXT_DEVICE_FAULT_EXTENSION_NAME)) {
+        VkPhysicalDeviceFeatures2 query{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &faultFeatures};
+        vkGetPhysicalDeviceFeatures2(vkbPhys.physical_device, &query);
+        faultFeatures.pNext = nullptr;
+        faultFeatures.deviceFaultVendorBinary = VK_FALSE;
+        deviceFault = faultFeatures.deviceFault == VK_TRUE;
+    }
     gpuName = vkbPhys.properties.deviceName;
-    std::fprintf(stderr, "[sandbox] GPU: %s\n", gpuName.c_str());
+    LOG_INFO(Render, "GPU: %s", gpuName.c_str());
+    LOG_INFO(Render, "device fault reports: %s", deviceFault ? "VK_EXT_device_fault" : "not available (no VK_EXT_device_fault)");
 
-    vkb::Device vkbDevice = unwrap(vkb::DeviceBuilder(vkbPhys).build(), "device");
+    vkb::DeviceBuilder deviceBuilder(vkbPhys);
+    if (deviceFault) deviceBuilder.add_pNext(&faultFeatures);
+    vkb::Device vkbDevice = unwrap(deviceBuilder.build(), "device");
     queueFamily = unwrap(vkbDevice.get_queue_index(vkb::QueueType::graphics), "graphics queue index");
 
     physicalDevice = vk::raii::PhysicalDevice(instance, vkbPhys.physical_device);
@@ -162,8 +177,7 @@ void VkContext::recreateSwapchain() {
         });
     }
     if (swapchain.format != vk::Format::eB8G8R8A8Srgb && swapchain.format != vk::Format::eR8G8B8A8Srgb)
-        std::fprintf(stderr, "[sandbox] warning: non-sRGB swapchain format %s\n",
-                     vk::to_string(swapchain.format).c_str());
+        LOG_WARN(Render, "non-sRGB swapchain format %s", vk::to_string(swapchain.format).c_str());
 }
 
 void VkContext::requireFormat(vk::Format f, vk::FormatFeatureFlags2 features, const char* what) const {
@@ -187,4 +201,44 @@ void VkContext::submitOnce(const std::function<void(vk::CommandBuffer)>& record)
     queue.submit2(vk::SubmitInfo2{.commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo}, *fence);
     if (device.waitForFences(*fence, VK_TRUE, UINT64_MAX) != vk::Result::eSuccess)
         throw std::runtime_error("submitOnce: fence wait failed");
+}
+
+void VkContext::reportDeviceFault() const {
+    if (!deviceFault) {
+        LOG_ERROR(Vulkan, "device fault: no description (VK_EXT_device_fault not available)");
+        return;
+    }
+    const auto getInfo = reinterpret_cast<PFN_vkGetDeviceFaultInfoEXT>(vkGetDeviceProcAddr(*device, "vkGetDeviceFaultInfoEXT"));
+    if (!getInfo) {
+        LOG_ERROR(Vulkan, "device fault: vkGetDeviceFaultInfoEXT not found");
+        return;
+    }
+    VkDeviceFaultCountsEXT counts{.sType = VK_STRUCTURE_TYPE_DEVICE_FAULT_COUNTS_EXT};
+    if (getInfo(*device, &counts, nullptr) != VK_SUCCESS) {
+        LOG_ERROR(Vulkan, "device fault: the driver gave no counts");
+        return;
+    }
+    // The fatal path: allocating here is fine.
+    std::vector<VkDeviceFaultAddressInfoEXT> addresses(counts.addressInfoCount);
+    std::vector<VkDeviceFaultVendorInfoEXT> vendor(counts.vendorInfoCount);
+    counts.vendorBinarySize = 0;  // not requested (deviceFaultVendorBinary off)
+    VkDeviceFaultInfoEXT info{.sType = VK_STRUCTURE_TYPE_DEVICE_FAULT_INFO_EXT,
+                              .pAddressInfos = addresses.empty() ? nullptr : addresses.data(),
+                              .pVendorInfos = vendor.empty() ? nullptr : vendor.data()};
+    const VkResult r = getInfo(*device, &counts, &info);
+    if (r != VK_SUCCESS && r != VK_INCOMPLETE) {
+        LOG_ERROR(Vulkan, "device fault: vkGetDeviceFaultInfoEXT returned %s", vk::to_string(static_cast<vk::Result>(r)).c_str());
+        return;
+    }
+    LOG_ERROR(Vulkan, "device fault: %s", info.description);
+    for (std::uint32_t i = 0; i < counts.addressInfoCount; ++i) {
+        const VkDeviceFaultAddressInfoEXT& a = addresses[i];
+        LOG_ERROR(Vulkan, "device fault address: %s 0x%016llx (precision 0x%llx)",
+                  vk::to_string(static_cast<vk::DeviceFaultAddressTypeEXT>(a.addressType)).c_str(),
+                  static_cast<unsigned long long>(a.reportedAddress), static_cast<unsigned long long>(a.addressPrecision));
+    }
+    for (std::uint32_t i = 0; i < counts.vendorInfoCount; ++i)
+        LOG_ERROR(Vulkan, "device fault vendor: %s (code 0x%llx, data 0x%llx)", vendor[i].description,
+                  static_cast<unsigned long long>(vendor[i].vendorFaultCode),
+                  static_cast<unsigned long long>(vendor[i].vendorFaultData));
 }

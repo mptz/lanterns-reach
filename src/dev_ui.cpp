@@ -9,14 +9,17 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_vulkan.h>
 
+#include "fatal.h"
+#include "log.h"
 #include "vk_context.h"
 
 namespace {
 
 void checkVk(VkResult r) {
     if (r == VK_SUCCESS) return;
-    std::fprintf(stderr, "[sandbox] imgui_impl_vulkan: %s\n", vk::to_string(static_cast<vk::Result>(r)).c_str());
-    if (r < 0) std::abort();
+    LOG_AT(r < 0 ? logging::Level::Error : logging::Level::Warn, logging::Channel::Render, "imgui_impl_vulkan: %s",
+           vk::to_string(static_cast<vk::Result>(r)).c_str());
+    if (r < 0) fatal("imgui_impl_vulkan: a Vulkan call failed");
 }
 
 ImGui_ImplVulkan_PipelineInfo pipelineInfo(const vk::Format& format) {
