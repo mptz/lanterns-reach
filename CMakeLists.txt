@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.25)  # add_subdirectory(... SYSTEM)
 # deps/toolchain: Clang is the only supported compiler. It is the default
 # here; a caller's CC/CXX or -DCMAKE_CXX_COMPILER must also be Clang.
 if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX})
@@ -28,70 +28,51 @@ find_package(Vulkan 1.3 REQUIRED)
 find_program(GLSLC glslc HINTS "$ENV{VULKAN_SDK}/bin" REQUIRED)
 
 # ---------------------------------------------------------------------------
-# Third-party pins (FetchContent). Bump deliberately; record breakage in
-# RELEASES.md.
+# Third-party sources, vendored under third_party/ (deps/acquisition): the build needs
+# no network. third_party/vendor.json records each library's upstream repository, full
+# commit SHA, tag and the files kept; tools/vendor.py imports and verifies them.
+# Bump deliberately; record breakage in RELEASES.md.
 #   GLFW          3.5.1
 #   GLM           1.0.3
 #   VMA           v3.5.0
-#   vk-bootstrap  v1.3.275  (must match system Vulkan headers 1.3.275; see attic/build-notes-v0.1.md)
+#   vk-bootstrap  v1.3.275  (chosen for Vulkan headers 1.3.275; see attic/build-notes-v0.1.md)
 #   stb           003501f6d7a8668ce8b6d875e34dd97ad0d5d5b5 (stb_image only)
 #   Dear ImGui    v1.93.0  (core + imgui_impl_glfw + imgui_impl_vulkan)
 #   nlohmann/json v3.12.0  (v0.1.3 block definitions; temporary until the grammar)
 #   BLAKE3        1.8.8    (state hashes, deps/hashing; portable C, no assembly)
+#   Tracy         v0.14.0  (the profiler's client, deps/profiling; v0.2.7)
+# Only GLFW's own CMake runs (its platform detection and Wayland protocol
+# generation); the others get the targets their upstream CMake would define,
+# made here from the kept sources.
 # ---------------------------------------------------------------------------
-include(FetchContent)
-set(FETCHCONTENT_QUIET ON)
+set(THIRD_PARTY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(glfw
-  GIT_REPOSITORY https://github.com/glfw/glfw.git
-  GIT_TAG d9d6f0f1f967807ffade6598ea9a631ebaf37a56  # 3.5.1
-  SYSTEM)
+add_subdirectory(${THIRD_PARTY_DIR}/glfw ${CMAKE_CURRENT_BINARY_DIR}/third_party/glfw SYSTEM)
 
-set(GLM_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(GLM_BUILD_LIBRARY OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(glm
-  GIT_REPOSITORY https://github.com/g-truc/glm.git
-  GIT_TAG 8d1fd52e5ab5590e2c81768ace50c72bae28f2ed  # 1.0.3
-  SYSTEM)
+add_library(glm INTERFACE)
+add_library(glm::glm ALIAS glm)
+target_include_directories(glm SYSTEM INTERFACE ${THIRD_PARTY_DIR}/glm)
 
-FetchContent_Declare(vma
-  GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
-  GIT_TAG 0f1a757da579831283413295cc7f3b47eb521c77  # v3.5.0
-  SYSTEM)
+add_library(VulkanMemoryAllocator INTERFACE)
+add_library(GPUOpen::VulkanMemoryAllocator ALIAS VulkanMemoryAllocator)
+target_include_directories(VulkanMemoryAllocator SYSTEM INTERFACE ${THIRD_PARTY_DIR}/vma/include)
 
-set(VK_BOOTSTRAP_TEST OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(vk_bootstrap
-  GIT_REPOSITORY https://github.com/charles-lunarg/vk-bootstrap.git
-  GIT_TAG 382259e32b23e332c23829db82493bcdf1cbbe03  # v1.3.275
-  SYSTEM)
+add_library(vk-bootstrap STATIC ${THIRD_PARTY_DIR}/vk-bootstrap/src/VkBootstrap.cpp)
+add_library(vk-bootstrap::vk-bootstrap ALIAS vk-bootstrap)
+target_include_directories(vk-bootstrap SYSTEM PUBLIC ${THIRD_PARTY_DIR}/vk-bootstrap/src)
+target_link_libraries(vk-bootstrap PUBLIC Vulkan::Headers PRIVATE ${CMAKE_DL_LIBS})
 
-FetchContent_Declare(stb
-  GIT_REPOSITORY https://github.com/nothings/stb.git
-  GIT_TAG 003501f6d7a8668ce8b6d875e34dd97ad0d5d5b5  # master snapshot
-  SYSTEM)
+add_library(nlohmann_json INTERFACE)
+add_library(nlohmann_json::nlohmann_json ALIAS nlohmann_json)
+target_include_directories(nlohmann_json SYSTEM INTERFACE ${THIRD_PARTY_DIR}/json/include)
 
-FetchContent_Declare(imgui
-  GIT_REPOSITORY https://github.com/ocornut/imgui.git
-  GIT_TAG c1aaac65e896a45f81f47a4d68f9959e0f86c859  # v1.93.0
-  SYSTEM)
-
-set(JSON_BuildTests OFF CACHE INTERNAL "")
-FetchContent_Declare(json
-  GIT_REPOSITORY https://github.com/nlohmann/json.git
-  GIT_TAG 55f93686c01528224f448c19128836e7df245f72  # v3.12.0
-  SYSTEM)
-
-FetchContent_Declare(blake3
-  GIT_REPOSITORY https://github.com/BLAKE3-team/BLAKE3.git
-  GIT_TAG 282d06646f0f47d90091e3413d0be2ba5bee3b1e  # 1.8.8
-  SOURCE_SUBDIR no-cmake  # populate only: we build its portable C sources below
-  SYSTEM)
-
-FetchContent_MakeAvailable(glfw glm vma vk_bootstrap stb imgui json blake3)  # stb, imgui: no CMakeLists, populate only
+set(stb_SOURCE_DIR ${THIRD_PARTY_DIR}/stb)
+set(imgui_SOURCE_DIR ${THIRD_PARTY_DIR}/imgui)
+set(blake3_SOURCE_DIR ${THIRD_PARTY_DIR}/blake3)
 
 # ---------------------------------------------------------------------------
 # Shaders: GLSL -> SPIR-V offline, emitted as C initializer lists

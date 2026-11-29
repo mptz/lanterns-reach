@@ -39,6 +39,17 @@ list is in `attic/build-notes-v0.1.md`. Debian 13's Vulkan headers are 1.4.x,
 newer than the 1.3.275 that the vk-bootstrap pin was chosen for; it builds
 regardless.
 
+For the Tracy viewer (v0.2.7; see "Profiling with Tracy" below) add:
+
+```
+sudo apt install libdbus-1-dev libcurl4-openssl-dev libfreetype-dev libpugixml-dev
+```
+
+The first two are required: D-Bus for the file dialog (the desktop portal),
+and libcurl, whose fallback source build needs OpenSSL. Without FreeType and
+pugixml the viewer's build downloads and compiles them itself. A Wayland
+build of the viewer would also need `libegl-dev`, but see below.
+
 The Debug build requires the Khronos validation layer
 (`vulkan-validationlayers`): without it the binary prints `validation: off` and
 exits non-zero.
@@ -123,6 +134,30 @@ Each prints a report at exit (`soak:` lines: frame times, uploads, the
 pool's health, allocations on the mesh path) and exits non-zero if the
 soak's criteria fail. Run the two 1080p runs alternately, twice each, with
 no input.
+
+## Profiling with Tracy
+
+The engine's Tracy client is fetched with the other dependencies, pinned to
+Tracy v0.14.0 (`099df3de3dc37eca4712c06b8320fb9c53596edd`), and compiled in
+only when `SANDBOX_PROFILING` is on. The viewer is a separate program built
+from the same commit, outside the engine's build, because its CMake fetches
+its own dependencies (ImGui, zstd, capstone and others) with CPM:
+
+```
+git clone https://github.com/wolfpld/tracy.git ~/src/tracy
+git -C ~/src/tracy checkout 099df3de3dc37eca4712c06b8320fb9c53596edd   # v0.14.0
+CC=clang CXX=clang++ cmake -S ~/src/tracy/profiler -B ~/src/tracy/build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DLEGACY=ON
+cmake --build ~/src/tracy/build      # ~/src/tracy/build/tracy-profiler, about 10 minutes
+```
+
+`LEGACY=ON` builds the X11 (GLFW) window instead of the default Wayland one,
+which needs `wl_display_dispatch_timeout` from Wayland 1.24; Debian 13 has
+1.23. The configure step downloads about 500 MB of sources into
+`build/.cpm-cache`.
+
+The viewer and the client must come from the same release: the viewer
+refuses a client whose network protocol version differs.
 
 ## Finding slow or hung tests
 Every mesh-equivalence case is its own `ctest` entry with a timeout, and
