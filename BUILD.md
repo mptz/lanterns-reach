@@ -26,7 +26,7 @@ sudo apt install \
   libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libx11-dev libxkbcommon-dev \
   libwayland-dev wayland-protocols libwayland-bin
 sudo apt install xvfb mesa-vulkan-drivers        # the headless checks (lavapipe)
-sudo apt install libdbus-1-dev libcurl4-openssl-dev libfreetype-dev libpugixml-dev   # Tracy's tools
+sudo apt install libgl-dev libdbus-1-dev libcurl4-openssl-dev libfreetype-dev libpugixml-dev   # Tracy's tools
 ```
 
 A real GPU needs its own Vulkan driver package as usual.
