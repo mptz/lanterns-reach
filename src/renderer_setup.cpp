@@ -278,6 +278,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
       materials_(ctx, sizeof(GpuMaterial) * (2 * registry.defs().size() + 1), vk::BufferUsageFlagBits::eStorageBuffer),
       textures_(ctx, registry.layers()) {
     GBuffer::checkFormats(ctx_);
+    gpuProfiler_ = ctx_.createGpuProfiler();  // null without SANDBOX_PROFILING
     telemetry::Registry& reg = telemetry::registry();
     metrics_.installs = reg.counter("mesh.upload.installs", "count");
     metrics_.overBudget = reg.counter("mesh.upload.over_budget_frames", "frames");
@@ -558,6 +559,7 @@ std::pair<std::uint64_t, std::uint64_t> Renderer::deviceMemoryBudget() const {
 
 Renderer::~Renderer() {
     ctx_.device.waitIdle();
+    VkContext::destroyGpuProfiler(gpuProfiler_);
     blockRelease_.clear();
     rangeRelease_.clear();
     bufferRelease_.clear();

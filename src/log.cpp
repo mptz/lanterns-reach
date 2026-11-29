@@ -8,6 +8,8 @@
 #include <new>
 #include <thread>
 
+#include "profiling.h"
+
 namespace logging {
 
 namespace {
@@ -140,6 +142,7 @@ void Logger::record(Site* site, Channel c, Level l, const char* text, std::size_
     }
     if (summaryLength > 0) printStderr(c, Level::Warn, summary, summaryLength, false, false);
     printStderr(c, l, text, length, truncated, bare);
+    if (l > Level::Info) TracyMessageC(text, length, l == Level::Error ? 0xff4040 : 0xffc040);  // warnings and errors, in Tracy too
 }
 
 void Logger::emitLocked(Channel c, Level l, const char* text, std::size_t length, bool truncated, std::uint64_t timeNs) {
@@ -221,6 +224,7 @@ void Logger::pump() {
 void Logger::drain() {
     std::lock_guard fileLock(fileMutex_);
     if (!file_) return;
+    ZoneScopedN("log flush");
     constexpr std::size_t kBatch = 32;
     Record batch[kBatch];
     bool continuing = false;  // the last record written left its message open

@@ -13,6 +13,8 @@
 #include <vulkan/vulkan_raii.hpp>
 #include <vk_mem_alloc.h>
 
+#include "profiling_vk.h"
+
 struct GLFWwindow;
 
 struct ValidationStats {
@@ -71,6 +73,11 @@ public:
     // fault addresses and vendor records, or that the device has none.
     void reportDeviceFault() const;
 
+    // Tracy's GPU context for the graphics queue (profiling_vk.h); null
+    // without SANDBOX_PROFILING. Destroy it with the device idle.
+    GpuProfiler createGpuProfiler();
+    static void destroyGpuProfiler(GpuProfiler p);
+
     // Record + submit + wait (setup-time uploads only).
     void submitOnce(const std::function<void(vk::CommandBuffer)>& record);
 
@@ -90,6 +97,7 @@ public:
     std::string gpuName;
     bool memoryBudget = false;  // VK_EXT_memory_budget enabled
     bool deviceFault = false;   // VK_EXT_device_fault and its deviceFault feature enabled
+    bool calibratedTimestamps = false;  // VK_EXT_calibrated_timestamps (profiling builds only)
     float timestampPeriod = 0.0f;     // ns per timestamp tick
     float maxSamplerAnisotropy = 0.0f;  // 0 = samplerAnisotropy not enabled
     std::uint32_t timestampBits = 0;  // valid bits on the graphics queue; 0 = no GPU timing

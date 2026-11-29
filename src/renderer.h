@@ -257,6 +257,7 @@ private:
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;
+    GpuProfiler gpuProfiler_ = nullptr;  // Tracy's GPU zones (profiling builds)
     std::vector<std::pair<std::string, telemetry::HistogramId>> gpuPassMetrics_;  // by timed pass, registered on first sight
     telemetry::HistogramId gpuPassMetric(const std::string& pass);
     std::vector<GpuRecord> gpuRecords_;  // this frame's record list, before its upload

@@ -103,6 +103,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd) {
 
     for (std::size_t p = 0; p < passes_.size(); ++p) {
         const PassDesc& pass = passes_[p];
+        TracyVkZoneTransient(profiler_, gpuZone, static_cast<VkCommandBuffer>(cmd), pass.name.c_str(), profiler_ != nullptr);
         stamp(2 * p);
         for (ResourceId id : pass.sampled) batch.transition(res(id), sampledFragment());
         for (ResourceId id : pass.transferDst) batch.transition(res(id), transferDst());

@@ -10,6 +10,7 @@
 #include "block_mesh.h"
 #include "packed_quad.h"
 #include "fatal.h"
+#include "profiling.h"
 
 namespace {
 
@@ -418,6 +419,8 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
     Work& w = gWork;
     Guard guard(w);
     Phases phases(w.timings);
+    ZoneScopedN("mesh a palette brick");
+    TracyCZoneN(zoneMasks, "masks", 1);
 
     // One pass over the palette (never over cells): each entry's class and
     // six appearance ids, into tables indexed by palette index.
@@ -468,6 +471,7 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
             anyOpaque = anyOpaque || o != 0;
         }
     phases.lap(&MeshTimings::masks);
+    TracyCZoneEnd(zoneMasks);
 
     auto idAt = [&](int d) {
         return [&brick, &w, d](int slice, int bit, int row) {
@@ -481,8 +485,12 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
     // shifted: an opaque neighbour or one of the same type hides a cutout
     // face; a cutout cell hides nobody's, so it is in no occluder plane but
     // its own type's).
-    if (anyOpaque) solidFaces(w, phases, w.opaque.data(), w.opaque.data(), merge, out.quads, idAt);
+    if (anyOpaque) {
+        ZoneScopedN("opaque faces");
+        solidFaces(w, phases, w.opaque.data(), w.opaque.data(), merge, out.quads, idAt);
+    }
     if (anyCutout) {
+        ZoneScopedN("cutout faces");
         for (std::size_t s = 0; s < w.typeOfSlot.size(); ++s) {
             if (!w.slotCutout[s]) continue;
             const std::uint64_t* c = &w.groups[s * kRows];
@@ -492,6 +500,7 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
     }
 
     if (anyTranslucent) {
+        ZoneScopedN("translucent faces");
         const auto stateAt = [&brick](std::uint32_t cell) { return brick.entry(brick.indexAt(cell)); };
         if (merge) mergeTranslucent(w, ctx, out, phases, stateAt);
         else emitTranslucent(w, ctx, out, phases, stateAt);
@@ -530,6 +539,7 @@ void bitmaskMeshUniform(StateId state, const MeshContext& context, bool merge,
     Work& w = gWork;
     Guard guard(w);
     Phases phases(w.timings);
+    ZoneScopedN("mesh a uniform brick");
     if (!context.states.translucent(state)) {
         // Six sides: only the boundary slice has faces, every row full (a
         // cutout state's own type hides the rest, as opaque does).

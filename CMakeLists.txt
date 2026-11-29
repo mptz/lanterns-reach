@@ -172,12 +172,28 @@ target_include_directories(mesh_pool PUBLIC src)
 target_compile_options(mesh_pool PRIVATE ${SANDBOX_WARNINGS})
 target_link_libraries(mesh_pool PUBLIC thirdparty_impl)
 
+# Tracy (deps/profiling, profiling.h): off by default. ON compiles its
+# client in, with TRACY_ENABLE on every target that links the logger (so on
+# all of ours, consistently); OFF leaves only its headers, whose macros are
+# then empty.
+option(SANDBOX_PROFILING "Compile in the Tracy profiler's client" OFF)
+if(SANDBOX_PROFILING)
+  add_library(tracy_client STATIC ${THIRD_PARTY_DIR}/tracy/public/TracyClient.cpp)
+  target_compile_definitions(tracy_client PUBLIC TRACY_ENABLE TRACY_ON_DEMAND TRACY_ONLY_LOCALHOST)
+  target_include_directories(tracy_client SYSTEM PUBLIC ${THIRD_PARTY_DIR}/tracy/public)
+  target_link_libraries(tracy_client PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
+  message(STATUS "SANDBOX_PROFILING: on (Tracy client v0.14.0)")
+else()
+  add_library(tracy_client INTERFACE)
+  target_include_directories(tracy_client SYSTEM INTERFACE ${THIRD_PARTY_DIR}/tracy/public)
+endif()
+
 # The logger and the fatal-check report (log.h, fatal.h): everything that
 # prints or checks links it.
 add_library(sandbox_log STATIC src/log.cpp)
 target_include_directories(sandbox_log PUBLIC src)
 target_compile_options(sandbox_log PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_log PUBLIC Threads::Threads)
+target_link_libraries(sandbox_log PUBLIC Threads::Threads tracy_client)
 
 # The telemetry registry (telemetry.h): counters, gauges, log-linear
 # histograms, merged once a frame; dumped as JSON.

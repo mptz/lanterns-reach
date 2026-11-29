@@ -23,6 +23,7 @@
 #include "quad_check.h"
 #include "soak.h"
 #include "png_write.h"
+#include "profiling.h"
 #include "renderer.h"
 #include "scene.h"
 #include "telemetry.h"
@@ -159,6 +160,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         telemetry::Registry& reg = telemetry::registry();
         const EngineMetrics metrics = EngineMetrics::registerAll();
         std::uint64_t allocsSeen = alloc_count::count(), growthsSeen = alloc_count::growths();
+        [[maybe_unused]] const telemetry::HistogramId uploadBytes{*reg.find("mesh.upload.bytes")};  // the renderer's (a Tracy plot)
         state.renderer = &renderer;
         DevUi::setMouseEnabled(!state.captured);
 
@@ -212,6 +214,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 }
                 if (sc.resizeFrame && frame == *sc.resizeFrame) glfwSetWindowSize(window, sc.resizeWidth, sc.resizeHeight);
 
+                // Tracy's CPU zones over the loop's phases (profiling.h; empty
+                // without SANDBOX_PROFILING). The renderer has its own.
+                TracyCZoneN(zoneInput, "input", 1);
                 glfwPollEvents();
                 for (const ScenarioEvent& e : sc.events)
                     if (e.frame == frame) intentions.push(e.event);
@@ -281,6 +286,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     }
                 }
 
+                TracyCZoneEnd(zoneInput);
+                TracyCZoneN(zoneSimulation, "simulation", 1);
                 // The orientation choice lives only while X is held (a quasimode):
                 // releasing X returns placement to plain inference.
                 if (!in.orientHeld) game.latch.clear();
@@ -302,6 +309,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     if (pressedSecondary[hi]) game.use(h, true, camera);  // Shift+click (wrench: CCW); fires once
                 }
 
+                TracyCZoneEnd(zoneSimulation);
+                TracyCZoneN(zoneMeshing, "meshing", 1);
                 // Derived views follow the world: rebuild the mesh and lights after
                 // edits (or a translucent face reorder from the F9 panel). The
                 // translucent faces are ordered from the camera at build time.
@@ -328,11 +337,16 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     lightsGeneration = world.generation();
                 }
 
+                TracyCZoneEnd(zoneMeshing);
                 // The producer's side: staging never waits; a short pool leaves the
                 // mesh here for next frame (v0.2.6).
-                if (pendingMesh && renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
+                if (pendingMesh) {
+                    ZoneScopedN("staging");
+                    if (renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
+                }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 
+                TracyCZoneN(zoneUi, "plans and dev UI", 1);
                 const std::optional<RayHit> target = world.raycast(camera.position, camera.forward(), kReach);
                 std::vector<DebugLine> lines;
 
@@ -379,6 +393,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (editSet) editSetOverlay(game, mainPlan);
                 if (frameOpts.oit.view != 0) translucencyPanel(frameOpts.oit, order, reorder);
 
+                TracyCZoneEnd(zoneUi);
                 if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
                 renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
                 // Tests only (--inject-fault): each makes the mistake a built-in
@@ -390,7 +405,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     renderer.setFault(Renderer::Fault::OlderDescriptor);
                     renderer.submitMesh(*lastWorld, 1);  // older than the installed one
                 }
-                if (soak && lastWorld) soak->frame(renderer, *lastWorld, frame);
+                if (soak && lastWorld) {
+                    ZoneScopedN("soak");
+                    soak->frame(renderer, *lastWorld, frame);
+                }
                 // The frame's end: the mesh path's allocations, then the
                 // registry's merge; the run window starts after the warm-up.
                 const std::uint64_t allocs = alloc_count::count(), growths = alloc_count::growths();
@@ -399,9 +417,17 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 allocsSeen = allocs;
                 growthsSeen = growths;
                 const double mergeStart = glfwGetTime();
-                reg.mergeFrame();
+                {
+                    ZoneScopedN("telemetry merge");
+                    reg.mergeFrame();
+                }
                 reg.record(metrics.mergeUs, telemetry::microseconds(glfwGetTime() - mergeStart));  // in the next merge
                 if (frame + 1 == telemetry::kRunWarmupFrames) reg.restartRun();
+                // Tracy: the frame mark, and a few plotted values.
+                TracyPlot("frame ms", dt * 1000.0);
+                TracyPlot("upload KiB", static_cast<double>(reg.window(uploadBytes, telemetry::Window::Frame).sum()) / 1024.0);
+                TracyPlot("pool occupancy %", 100.0 * reg.value(metrics.poolOccupancy));
+                FrameMark;
                 if (opt.fault == "device-lost" && frame == 3) throw vk::DeviceLostError("injected (--inject-fault device-lost)");
             }
         } catch (const vk::DeviceLostError& e) {

@@ -1435,3 +1435,50 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   six full windows (frame, the current second, the last second, the
   current block, the minute, the run), 12 blocks of 32-bit counts and a
   slot per thread.
+
+### v0.2.7c: Tracy (built 2026-11-29)
+- **The option:** `-DSANDBOX_PROFILING=ON` builds `third_party/tracy/public/TracyClient.cpp`
+  as `tracy_client`, with `TRACY_ENABLE` on every target that links the
+  logger (all of ours, so the definition is the same in every translation
+  unit). Off, the default, `tracy_client` is headers only and every macro
+  is empty. `src/profiling.h` and `src/profiling_vk.h` are the includes.
+- **Client settings (choices):** `TRACY_ON_DEMAND`, so a run with no viewer
+  records nothing and holds no growing buffer (headless runs of a
+  profiling build stay as they were), at the cost of the frames before a
+  viewer connects; `TRACY_ONLY_LOCALHOST`, so it listens on 127.0.0.1 only.
+- **CPU zones:**
+  - The frame loop: input, simulation, meshing, staging, plans and dev UI,
+    the soak, the telemetry merge.
+  - The renderer: the frames-in-flight wait, install, record list,
+    recording, submit, present.
+  - The mesher's stages: masks, opaque, cutout and translucent faces, per
+    brick. Its laps within a direction are too fine for zones and stay in
+    `MeshTimings`.
+  - The log's flush to its file (only with `--log`).
+  - A frame mark at the end of each frame.
+- **GPU zones:** a transient zone per render-graph pass, plus the uploads,
+  from a Tracy Vulkan context on the graphics queue, collected at the start
+  of each frame's command buffer. The context uses
+  `VK_EXT_calibrated_timestamps` where the device has it (lavapipe does),
+  enabled only in profiling builds; otherwise Tracy aligns the clocks once
+  at startup. Its one-time setup buffer comes from a pool that allows
+  resets, since Tracy begins it more than once.
+- **Locks:** the staging pool's and the descriptor queue's mutexes are
+  `TracyLockable`s.
+- **Messages and plots:** warnings and errors from the logger, coloured;
+  plots of frame time, upload KiB a frame and pool occupancy.
+- **Checks:** with profiling off, ctest 28/28 Debug and 27/27 Release; with
+  it on, 28/28 Debug and 27/27 Release, zero warnings in all four.
+  `headless_check.sh` on the profiling Debug build (validation on) passes
+  all 77 runs, and its 58 captures are identical to `cap-026d`, as are
+  those of the default build. A soak capture with Tracy's `tracy-capture`
+  connected throughout (Debug, validation on, lavapipe) recorded:
+  - 403 frames;
+  - every CPU zone above, 400 times each for the frame thread's;
+  - GPU zones for gbuffer, lighting, absorbance, translucent, present, ui
+    and uploads, 399 each;
+  - zero validation errors, and the soak passed, so the zones allocate
+    nothing on the mesh path.
+- **Still to do:** criterion 10 on the HD 620 (owner: the viewer
+  connected to the v0.1 world and the 1080p soak), and Tracy's overhead
+  (`perf-1080p` with profiling on against off).

@@ -23,6 +23,8 @@
 
 #include <vulkan/vulkan.hpp>
 
+#include "profiling_vk.h"
+
 struct ImageState {
     vk::PipelineStageFlags2 stage = vk::PipelineStageFlagBits2::eNone;
     vk::AccessFlags2 access = vk::AccessFlagBits2::eNone;
@@ -74,6 +76,8 @@ public:
     // queries of `pool` and writes pass i's begin/end at queries 2i, 2i+1.
     // The pool must hold at least 2·passCount() timestamp queries.
     void timePasses(vk::QueryPool pool) { timestamps_ = pool; }
+    // A Tracy GPU zone per pass (profiling_vk.h; null: none).
+    void profileWith(GpuProfiler profiler) { profiler_ = profiler; }
     std::size_t passCount() const { return passes_.size(); }
     const std::string& passName(std::size_t i) const { return passes_[i].name; }
     // Records all passes (with derived barriers) into cmd, then the final
@@ -88,4 +92,5 @@ private:
     std::vector<Resource> resources_;
     std::vector<PassDesc> passes_;
     vk::QueryPool timestamps_;
+    GpuProfiler profiler_ = nullptr;
 };

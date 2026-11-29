@@ -8,6 +8,7 @@
 #include <VkBootstrap.h>
 
 #include "log.h"
+#include "profiling_vk.h"
 
 namespace {
 
@@ -116,6 +117,11 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
         faultFeatures.deviceFaultVendorBinary = VK_FALSE;
         deviceFault = faultFeatures.deviceFault == VK_TRUE;
     }
+#ifdef TRACY_ENABLE
+    // Tracy aligns its GPU clock with the CPU's through calibrated
+    // timestamps where the device has them (profiling builds only).
+    calibratedTimestamps = vkbPhys.enable_extension_if_present(VK_EXT_CALIBRATED_TIMESTAMPS_EXTENSION_NAME);
+#endif
     gpuName = vkbPhys.properties.deviceName;
     LOG_INFO(Render, "GPU: %s", gpuName.c_str());
     LOG_INFO(Render, "device fault reports: %s", deviceFault ? "VK_EXT_device_fault" : "not available (no VK_EXT_device_fault)");
@@ -241,4 +247,37 @@ void VkContext::reportDeviceFault() const {
         LOG_ERROR(Vulkan, "device fault vendor: %s (code 0x%llx, data 0x%llx)", vendor[i].description,
                   static_cast<unsigned long long>(vendor[i].vendorFaultCode),
                   static_cast<unsigned long long>(vendor[i].vendorFaultData));
+}
+
+GpuProfiler VkContext::createGpuProfiler() {
+#ifdef TRACY_ENABLE
+    // Tracy records into this buffer more than once while it synchronizes
+    // the clocks, so the pool lets a buffer be reset by beginning it.
+    vk::raii::CommandPool pool(device, vk::CommandPoolCreateInfo{
+        .flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer, .queueFamilyIndex = queueFamily});
+    vk::raii::CommandBuffers cmds(device, vk::CommandBufferAllocateInfo{
+        .commandPool = *pool, .level = vk::CommandBufferLevel::ePrimary, .commandBufferCount = 1});
+    PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT domains = nullptr;
+    PFN_vkGetCalibratedTimestampsEXT timestamps = nullptr;
+    if (calibratedTimestamps) {
+        domains = reinterpret_cast<PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT>(
+            vkGetInstanceProcAddr(*instance, "vkGetPhysicalDeviceCalibrateableTimeDomainsEXT"));
+        timestamps = reinterpret_cast<PFN_vkGetCalibratedTimestampsEXT>(vkGetDeviceProcAddr(*device, "vkGetCalibratedTimestampsEXT"));
+    }
+    GpuProfiler p = TracyVkContextCalibrated(*physicalDevice, *device, *queue, *cmds[0], domains, timestamps);
+    static constexpr char kName[] = "graphics queue";
+    TracyVkContextName(p, kName, sizeof kName - 1);
+    LOG_INFO(Render, "Tracy GPU zones: on (%s)", calibratedTimestamps ? "calibrated timestamps" : "clocks aligned once at startup");
+    return p;
+#else
+    return nullptr;
+#endif
+}
+
+void VkContext::destroyGpuProfiler(GpuProfiler p) {
+#ifdef TRACY_ENABLE
+    if (p) TracyVkDestroy(p);
+#else
+    (void)p;
+#endif
 }

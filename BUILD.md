@@ -159,11 +159,39 @@ no input.
 
 ## Profiling with Tracy
 
-The engine's Tracy client is fetched with the other dependencies, pinned to
-Tracy v0.14.0 (`099df3de3dc37eca4712c06b8320fb9c53596edd`), and compiled in
-only when `SANDBOX_PROFILING` is on. The viewer is a separate program built
-from the same commit, outside the engine's build, because its CMake fetches
-its own dependencies (ImGui, zstd, capstone and others) with CPM:
+The engine's Tracy client is vendored (`third_party/tracy/`, Tracy v0.14.0,
+`099df3de3dc37eca4712c06b8320fb9c53596edd`) and compiled in only when
+`SANDBOX_PROFILING` is on, in a build directory of its own:
+
+```
+cmake -S . -B build-release-prof -G Ninja -DCMAKE_BUILD_TYPE=Release -DSANDBOX_PROFILING=ON
+cmake --build build-release-prof
+build-release-prof/sandbox --scenario scenarios/perf-1080p.json   # then connect the viewer
+```
+
+With it off (the default), every Tracy macro is empty and nothing of Tracy
+is built. With it on, the client is built `TRACY_ON_DEMAND`, so it records
+only while a viewer is connected (a run with none costs next to nothing),
+and `TRACY_ONLY_LOCALHOST`, so it listens on 127.0.0.1 only (port 8086).
+Start the run, then in the viewer connect to `127.0.0.1`; what happened
+before the connection isn't recorded.
+
+What it shows (`src/profiling.h`):
+- **CPU zones:** the frame loop's phases (input, simulation, meshing,
+  staging, plans and dev UI, the soak, the telemetry merge), the
+  renderer's (the frames-in-flight wait, install, record list, recording,
+  submit, present), the mesher's stages (masks, opaque, cutout and
+  translucent faces) and the log's flush to its file. One frame mark a
+  frame.
+- **GPU zones:** each render-graph pass and the uploads, on the graphics
+  queue, beside the engine's own pass timestamps.
+- **Locks:** the staging pool's and the descriptor queue's mutexes.
+- **Messages and plots:** warnings and errors from the log; frame time,
+  upload KiB a frame and pool occupancy.
+
+The viewer is a separate program, built from the same commit outside the
+engine's build, because its CMake fetches its own dependencies (ImGui, zstd,
+capstone and others) with CPM:
 
 ```
 git clone https://github.com/wolfpld/tracy.git ~/src/tracy
@@ -177,6 +205,16 @@ cmake --build ~/src/tracy/build      # ~/src/tracy/build/tracy-profiler, about 1
 which needs `wl_display_dispatch_timeout` from Wayland 1.24; Debian 13 has
 1.23. The configure step downloads about 500 MB of sources into
 `build/.cpm-cache`.
+
+Without a display, `tracy-capture` (same tree, `-S ~/src/tracy/capture`)
+records a trace to a file, and `tracy-csvexport` (`-S ~/src/tracy/csvexport`)
+lists its zones:
+
+```
+tracy-capture -o run.tracy -a 127.0.0.1 -f &      # waits for the client
+build-release-prof/sandbox --scenario scenarios/soak-short.json
+tracy-csvexport run.tracy                         # CPU zones; -g GPU zones
+```
 
 The viewer and the client must come from the same release: the viewer
 refuses a client whose network protocol version differs.

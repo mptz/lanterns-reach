@@ -15,6 +15,7 @@
 
 #include "alloc_count.h"
 #include "block_mesh.h"
+#include "profiling.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
 
@@ -302,7 +303,10 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     devUi_->endFrame();  // even if this frame is skipped below
 
     Frame& f = frames_[frameIndex_];
-    waitTimeline(f.value);  // this slot's previous frame has completed
+    {
+        ZoneScopedN("frames-in-flight wait");
+        waitTimeline(f.value);  // this slot's previous frame has completed
+    }
     readTimestamps(f);
     // Readbacks recorded into this frame are complete now.
     if (f.captureBuffer) {
@@ -343,7 +347,10 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         throw std::runtime_error("vkAcquireNextImageKHR: " + vk::to_string(static_cast<vk::Result>(acq)));
 
     const double installStart = glfwGetTime();
-    installMeshes();  // after a successful acquire, so what it installs is recorded this frame
+    {
+        ZoneScopedN("install");
+        installMeshes();  // after a successful acquire, so what it installs is recorded this frame
+    }
     const double now = glfwGetTime();
     const bool spot = lastSpotCheck_ < 0.0 || now - lastSpotCheck_ >= 1.0;  // at most once a second
     if (spot) {
@@ -351,14 +358,26 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         pool_->spotCheck();
         lastSpotCheck_ = now;
     }
-    buildRecords(f, spot);
+    {
+        ZoneScopedN("record list");
+        buildRecords(f, spot);
+    }
     telemetry::registry().record(metrics_.installUs, telemetry::microseconds(glfwGetTime() - installStart));
     f.pool.reset();
     vk::CommandBuffer cmd = *f.cmd;
-    cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
-    recordCopies(cmd);
-    record(f, imageIndex, camera, options, lights, debugLines, ghosts);
-    cmd.end();
+    {
+        ZoneScopedN("recording");
+        cmd.begin(vk::CommandBufferBeginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
+        if (gpuProfiler_) {
+            TracyVkCollect(gpuProfiler_, static_cast<VkCommandBuffer>(cmd))
+        }
+        {
+            TracyVkNamedZone(gpuProfiler_, uploadsZone, static_cast<VkCommandBuffer>(cmd), "uploads", gpuProfiler_ != nullptr);
+            recordCopies(cmd);
+        }
+        record(f, imageIndex, camera, options, lights, debugLines, ghosts);
+        cmd.end();
+    }
 
     const vk::SemaphoreSubmitInfo wait{
         .semaphore = *f.imageAvailable, .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput};
@@ -371,10 +390,13 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         {.semaphore = *timeline_, .value = value, .stageMask = vk::PipelineStageFlagBits2::eAllCommands},
     };
     const vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
-    ctx_.queue.submit2(vk::SubmitInfo2{
-        .waitSemaphoreInfoCount = 1, .pWaitSemaphoreInfos = &wait,
-        .commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo,
-        .signalSemaphoreInfoCount = 2, .pSignalSemaphoreInfos = signals});
+    {
+        ZoneScopedN("submit");
+        ctx_.queue.submit2(vk::SubmitInfo2{
+            .waitSemaphoreInfoCount = 1, .pWaitSemaphoreInfos = &wait,
+            .commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo,
+            .signalSemaphoreInfoCount = 2, .pSignalSemaphoreInfos = signals});
+    }
     submitted_ = value;
     f.value = value;
     {
@@ -392,7 +414,11 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     const VkPresentInfoKHR pi{.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
                               .waitSemaphoreCount = 1, .pWaitSemaphores = &renderDone,
                               .swapchainCount = 1, .pSwapchains = &swap, .pImageIndices = &imageIndex};
-    const VkResult pres = vkQueuePresentKHR(*ctx_.queue, &pi);
+    VkResult pres = VK_SUCCESS;
+    {
+        ZoneScopedN("present");
+        pres = vkQueuePresentKHR(*ctx_.queue, &pi);
+    }
     frameIndex_ = (frameIndex_ + 1) % kFramesInFlight;
 
     if (pres == VK_ERROR_OUT_OF_DATE_KHR || pres == VK_SUBOPTIMAL_KHR || resized_) {
@@ -544,6 +570,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                  vk::ImageLayout::eUndefined};
 
     RenderGraph graph;
+    graph.profileWith(gpuProfiler_);
     const ResourceId swap = graph.importImage(
         {"swapchain", ctx_.swapchain.images[imageIndex], *ctx_.swapchain.views[imageIndex],
          vk::ImageAspectFlagBits::eColor, &swapState},

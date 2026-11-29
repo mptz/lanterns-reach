@@ -35,6 +35,7 @@
 #include <vector>
 
 #include "coords.h"
+#include "profiling.h"
 
 enum class BlockState : std::uint8_t { Free, Filling, Handed, Flight };
 struct StagingTestAccess;
@@ -95,7 +96,7 @@ private:
     std::vector<std::byte*> memory_;    // per block; grown by the frame thread only
     std::vector<BlockState> state_;     // per block
     std::array<std::size_t, kBlockStates> counts_{};
-    mutable std::mutex mutex_;          // guards free_ and shortfall_
+    mutable TracyLockable(std::mutex, mutex_);  // guards free_ and shortfall_ (a Tracy lockable: contention shows)
     std::vector<std::uint32_t> free_;   // a stack of free block indices
     std::vector<std::vector<std::uint32_t>> spareChains_;  // guarded by mutex_
     std::size_t shortfall_ = 0;
@@ -126,7 +127,7 @@ public:
     std::size_t size() const;
 
 private:
-    mutable std::mutex mutex_;
+    mutable TracyLockable(std::mutex, mutex_);
     std::vector<MeshDescriptor> queued_;
 };
 
