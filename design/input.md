@@ -177,48 +177,64 @@ differently. The decisions below remove the overload structurally instead.
 - Open: which slot the wheel lands on when leaving bare (e.g. the last selected
   slot).
 
-## input/debug-keys — Debug views live on F1–F10: a few fixed roles, a launcher and favourites
+## input/debug-keys — Developer views: F-keys select screens, Right Alt + a mnemonic toggles features
 
-- Decision: number keys belong to the hotbars (`input/hotbars`), so all debug
-  views live on **F1–F10**. One concern per key held through v0.1 but can't
-  hold once v0.2's views arrive (the mosaic, goals, the Dispenser, grace periods,
-  Vicinities), so from v0.2.7 the keys have **fixed roles plus favourites**,
-  over two kinds of view (`engine/telemetry`):
-  - **world overlays,** drawn in the 3D view and toggled while moving
-    (wireframe, orientation, lighting, targeting, translucency buffers,
-    grid, chunk and node bounds, mosaic levels, Vicinity bounds);
-  - **panels,** inspector windows (stats, input, edit set, GoalSource, the
-    Dispenser).
-- Map from v0.2.7 (refined as views arrive):
+- Decision (owner, 2026-11-27, replacing v0.1's one concern per key and the
+  draft "fixed roles plus favourites"): **two tiers.**
+  - **Function keys show, hide or select screens:** dashboards and dev-UI
+    panels, and full-screen modes such as the buffer view. A few keys have
+    fixed roles; the rest are favourites.
+  - **Right Alt + a mnemonic letter toggles one feature:** a world overlay
+    (wireframe, light gizmos, bounds), a readout, a single inspector. While
+    Right Alt is held, a legend of the mnemonics is drawn, with each
+    feature's state, so they needn't be memorised.
+- **Why Right Alt:** it is a true modifier, reported apart from the other
+  keys (in USB HID's keyboard report the modifiers are a byte of their own,
+  not one of the six key slots), so Right Alt plus a letter registers on any
+  keyboard. Minecraft's F3 + key chords run into keyboards without n-key
+  rollover. It also sits under the right hand while the left stays on WASD
+  and the mouse hand is free for a moment.
+  - **AltGr layouts:** on many non-US layouts Right Alt is AltGr. The view
+    reads key events by physical key, never typed characters, so AltGr's
+    third-level characters don't matter; GLFW reports the key as Right Alt on
+    every platform and drops the fake Left Ctrl that Windows sends with
+    AltGr (Ctrl is sprint).
+  - **Window managers** bind Alt (usually the left one, or Super) for window
+    moves; Right Alt is generally free. The rule that Alt is never a
+    *game* modifier stands: this is a developer-view modifier only.
+- Map (refined as views arrive):
 
   | Key | Role |
   |---|---|
-  | F1 | Stats dashboard, tabs per subsystem (frame and GPU passes, terrain, goals, Dispenser, simulation), over the counter registry |
-  | F2 | Buffer view, cycles: lit → albedo → normal → depth → roughness/metallic → material ID (→ velocity once it exists); Shift+F2 cycles backward |
-  | F3 | Overlay menu: toggle any world overlay; the last choice is remembered |
-  | F4 | Inspect under the crosshair: block, chunk, TerrainNode and its goals |
-  | F5 | Launcher: a searchable list of every panel and overlay |
-  | F6–F10 | Favourites the developer binds to any panel or overlay |
+  | F1 | Stats dashboard, tabs per subsystem (frame and GPU passes, meshes and the pool, terrain, goals, Dispenser, simulation), over the counter registry |
+  | F2 | Buffer view, cycles: lit → albedo → normal → depth → roughness/metallic → material ID → texture variant (→ velocity once it exists); Shift+F2 cycles backward |
+  | F3 | Tuning panels, tabs (lighting, translucency, …) |
+  | F4 | Inspector under the crosshair: block, chunk, TerrainNode and its goals |
+  | F5 | Launcher: a searchable list of every screen and feature, with its key |
+  | F6–F10 | Favourites the developer binds to any screen |
+  | Right Alt (held) | The legend of features and their mnemonics |
+  | Right Alt + W | Wireframe (quad outlines) |
+  | Right Alt + O | Orientation axes |
+  | Right Alt + L | Light gizmos; + H the light-count heatmap |
+  | Right Alt + T | Targeting readout |
+  | Right Alt + I | Input readout |
+  | Right Alt + E | Edit-set preview |
+  | Right Alt + B | Bounds |
 
-  Default favourites are chosen in v0.2.7 for the views most used in v0.2's
-  work (the mosaic, goals, bounds); v0.1's per-key assignments carry no
-  weight, and its overlays live in the overlay menu and the launcher.
-- **Scenarios open views by name** (the scenario's `view` field), so
-  captures and bug reports reproduce what was on screen without depending
-  on key bindings.
+  Mnemonics are first letters where they can be, unique, and listed in the
+  legend and the launcher; new features take a free letter.
+- **Scenarios open screens and features by name** (the scenario's `view`
+  field), so captures and bug reports reproduce what was on screen without
+  depending on keys.
 - **Layouts** are saved per developer (Dear ImGui's docking, its ini file
   enabled), `render/dev-ui`.
-- Rationale: F-keys are otherwise unused by gameplay and reachable without
-  leaving the mouse; fixed roles for the few most frequent actions, a
-  launcher for everything, and favourites for the rest scale with the
-  number of views, where one key per concern runs out.
 - Avoided: **F11** (conventional fullscreen toggle) and **F12** (commonly taken
   by screenshot tools / overlays such as Steam's).
 - **Release builds:** the views ship and are available in **creative mode**,
   like Minecraft's F3 screen. Open: whether, and how much of, them is
   available in survival.
 - Laptop Fn-lock is a known annoyance, so the keys stay rebindable like
-  everything else.
+  everything else; so is the modifier.
 
 ## input/bindings — The default keyboard and mouse map
 
@@ -248,12 +264,14 @@ differently. The decisions below remove the overload structurally instead.
   | Tab | Inventory | toggle | — |
   | T | Chat | press | — |
   | Esc | Release mouse / menu | press | — |
-  | F1–F10 | Debug views (fixed roles, launcher, favourites) | toggle | `input/debug-keys` |
+  | F1–F10 | Developer screens (dashboards, panels, the buffer view; fixed roles and favourites) | toggle | `input/debug-keys` |
+  | Right Alt + letter | Developer features (overlays, readouts), by mnemonic; held alone, the legend | toggle | `input/debug-keys` |
   | F11, F12 | Left free (fullscreen, screenshot tools) | — | `input/debug-keys` |
 
 - Rationale / notes:
   - **Ctrl is sprint**, not a tool modifier, so the orientation modifier moved to X.
-  - **Alt is never a game modifier** (Linux WMs; `input/hotbars`). That also
+  - **Alt is never a game modifier** (Linux WMs; `input/hotbars`); Right Alt
+    is the developer views' modifier only (`input/debug-keys`). That also
     keeps sprint + F-keys clear of the Ctrl+Alt+F1–F7 virtual-terminal switch.
   - **No reload key:** not a shooter; nothing currently needs one.
   - **X sits next to C/V**, so rotating a ghost while ascending is awkward.

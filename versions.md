@@ -324,9 +324,9 @@ The chunk payload, single-threaded:
   fatal-check reports (check, actor, turn) into the log; headless runs dump
   the registry and the log; Tracy zones and frame marks on the CPU and the
   GPU; the F1 dashboard over the registry, and the function keys'
-  fixed roles, overlay menu, launcher and favourites (`input/debug-keys`),
-  with every scenario that pressed a function key converted to open views
-  by name. *Claim:
+  two tiers (F-keys select screens, Right Alt + a mnemonic toggles
+  features; owner, 2026-11-27; `input/debug-keys`), with scenarios opening
+  screens and features by name. *Claim:
   every named counter can be seen in the HUD and dumped headlessly, a fatal
   check leaves an attributable report, and with profiling compiled out the
   captures are unchanged.* `engine/telemetry`, `deps/profiling`,
@@ -334,7 +334,7 @@ The chunk payload, single-threaded:
   Also (carried from v0.2.6, owner, 2026-11-27): the placement A/B on the
   GTX 1050M, `soak-1080p.json` against `soak-1080p-host.json` (meshes in
   VRAM against host-visible memory), two alternating pairs, when the owner
-  has access to it.
+  has access to it. (Detailed below.)
 
 Terrain outside in, single-threaded:
 - **v0.2.8 The Cartographer seam and the toy pyramid:** generation behind
@@ -1758,6 +1758,173 @@ Display-required:
   mesh.
 - Memory heaps and types each machine reports, and where VMA placed
   staging, pool and record buffers.
+
+## v0.2.7 — Operations: logging, counters, profiling and the developer views
+- Status: SPECIFIED 2026-11-27, not started. Depends on v0.2.6. To be built
+  in steps a–d (below), each committed with its own checks.
+- **Claim:** everything the engine measures is a named counter, gauge or
+  histogram in one registry, seen in the F1 dashboard and dumped by headless
+  runs; every log line goes through one logger, which never blocks the frame
+  for long; a fatal check leaves a report that says what failed and where;
+  Tracy shows CPU and GPU zones when compiled in, and with it compiled out
+  the captures are unchanged; every developer screen and feature is
+  reachable by a function key or Right Alt + a mnemonic, and by name from a
+  scenario. **Falsifying tests:** a measurement printed or shown anywhere
+  that doesn't come from the registry; a headless dump missing a registered
+  metric; a histogram's percentile off by more than its bucket's width; a
+  fatal check whose report lacks the check, the frame or the thread; a
+  capture that fails its pixel check against v0.2.6 with profiling compiled
+  in or out; a feature with no mnemonic, or a scenario that can't open it.
+- **Builds on:** v0.2.6 (its ad hoc statistics: frame and GPU pass times,
+  mesh stats, upload statistics, the pool's health, staging, the allocation
+  counter, the soak's report); `engine/telemetry` (logging, the registry,
+  log-linear histograms, fatal-check reports, the developer UI's layout);
+  `deps/profiling` (Tracy); `input/debug-keys` (the two tiers, owner,
+  2026-11-27); `render/dev-ui`; `data/cheap-invariants`.
+- **Also in this release:** the 1050M placement A/B carried from v0.2.6
+  (owner, when the machine is available); `VK_EXT_device_fault` in the
+  device-lost report where the driver has it.
+
+### Scope
+- **a. The logger and fatal-check reports.**
+  - **Levels** (trace, debug, info, warn, error) and **channels** per
+    subsystem (`engine`, `render`, `vulkan`, `mesh`, `world`, `input`,
+    `scenario`, `assets`), each with a level threshold; a call below its
+    channel's threshold costs a branch.
+  - **Records** are fixed-size (time, frame, thread, level, channel, a
+    message of up to 240 bytes, longer ones truncated and marked), written
+    into an **in-memory ring** of 4,096 records (placeholders) under a short
+    lock; nothing on the logging path allocates.
+  - **Sinks:** stderr, as today (the headless scripts read it; the
+    `[sandbox]` prefix stays), and a **file** (`--log FILE`; default none),
+    written from the ring by the frame thread between frames, so a turn or
+    a frame never waits on a disk.
+  - **Rate limiting per call site:** a site that logs more than N lines a
+    second (a placeholder, 20) is suppressed and reports how many it
+    dropped once a second.
+  - **Every `std::fprintf(stderr, ...)` in the engine** goes through it; the
+    validation layer's messages go to the `vulkan` channel.
+  - **Fatal-check reports:** `FATAL_UNLESS` logs the check's message, the
+    source location, the frame, the thread (and the actor and turn once
+    actors exist, v0.2.17), flushes the ring's tail to stderr and the file,
+    then aborts. A device-lost error adds `VK_EXT_device_fault`'s
+    description and fault addresses where the driver provides them.
+- **b. The registry.**
+  - **Metrics:** counters (monotonic), gauges (last value) and histograms
+    (`engine/telemetry`'s log-linear scheme: each power of two split into S
+    linear sub-buckets; integer inputs; fixed memory per metric; merging is
+    adding counts). A metric is registered once by name
+    (`render.gpu.gbuffer_ns`, `mesh.upload.bytes`, `pool.contiguity_min`,
+    …), with a unit and, for histograms, a range and S.
+  - **Per-thread accumulation, merged once a frame** by the frame thread;
+    **windows:** this frame, the last second and the last minute, summed
+    from per-second histograms in a ring, so percentiles don't jump about.
+  - **Everything v0.2.6 measured moves into it:** frame time, GPU pass
+    times (the `--gpu-report` table becomes a registry readout), the mesh
+    rebuild, uploads (bytes, copies, latency, waiting), staging (blocks by
+    state, high-water), the pool (ranges, buffers, occupancy, contiguity,
+    fragmentation refusals), waits, install time, the mesh path's
+    allocations and growth; the soak's report is computed from the
+    registry.
+  - **Headless dump:** `--dump-telemetry FILE` writes every metric at exit
+    as JSON (histograms as their counts, so percentiles can be recomputed
+    exactly offline); `headless_check.sh` dumps for the soak and checks its
+    criteria from the dump.
+- **c. Tracy.**
+  - The client, pinned through FetchContent, behind a CMake option
+    (`SANDBOX_PROFILING`, off by default); with it off, every macro is
+    empty and the client isn't built.
+  - **CPU zones:** the frame loop's phases (input, simulation, meshing,
+    staging, install, record list, recording, submit, present), the
+    mesher's phases, and the logger's flush; **frame marks** once a frame.
+  - **GPU zones:** each render-graph pass, from Tracy's Vulkan context
+    (its own timestamp queries, beside the existing ones).
+  - **Locks:** the staging pool's and the descriptor queue's mutexes as
+    Tracy lockables, so contention shows once there are workers.
+  - **Messages and plots:** log lines above `info` as Tracy messages; a few
+    gauges plotted (frame time, upload bytes, pool occupancy).
+  - **The viewer** is built separately from Tracy's tree at the pinned
+    version (Debian 13 doesn't package it); `BUILD.md` says how.
+- **d. The developer views** (`input/debug-keys`, two tiers, owner,
+  2026-11-27).
+  - **Screens on the function keys:** F1 the stats dashboard over the
+    registry, tabs per subsystem (frame and GPU passes; meshes, uploads and
+    the pool; world; input), each readout a registered metric with its
+    current value and its p50, p90 and p99 over the last second; F2 the
+    buffer view (as today); F3 tuning panels in tabs (lighting, the
+    translucency panel that was F9); F4 the inspector under the crosshair
+    (the targeting readout grown into a panel); F5 a launcher listing every
+    screen and feature with its key, searchable; F6–F10 favourites (none
+    bound by default in this release; the binding UI is the launcher's).
+  - **Features on Right Alt + a mnemonic:** W wireframe, O orientation axes,
+    L light gizmos, H the light-count heatmap, T targeting readout, I input
+    readout, E edit-set preview, B bounds. Holding Right Alt alone draws the
+    legend (each feature, its letter and whether it is on). Right Alt is
+    read as a physical key, never through typed characters.
+  - **Scenarios open screens and features by name** (`view.screens`,
+    `view.features`; `view.overlays` is rejected with the names that
+    replaced it, like v0.2.0's flags). The headless scenarios that open
+    overlays today are converted.
+  - **The F1 panel's live text stays masked** in captures (its position and
+    size are fixed now, so the mask is exact rather than generous).
+
+### Stand-ins
+- **No actors yet:** fatal reports name the frame and thread; actor and
+  turn come with the Dispenser (v0.2.17).
+- **One thread produces metrics today:** the per-thread accumulation is
+  built and tested with a second test thread, used by workers from v0.2.19.
+- **Placeholders:** the ring's 4,096 records and 240-byte messages, the
+  rate limit, S and ranges per histogram, the window lengths.
+- **Favourites unbound by default:** until v0.2's terrain and goal views
+  exist to fill them.
+
+### Out of scope
+Remote telemetry and crash upload; log rotation; a player-facing settings
+screen for the keys; layouts beyond Dear ImGui's own ini file; Tracy's
+memory profiling of the whole process (the mesh path's counter stays ours);
+device-lost recovery (a report only).
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings, with `SANDBOX_PROFILING` off and on.
+2. Every capture pixel-checks against v0.2.6's with every mesher, profiling
+   compiled out and in; the soak, absorbance, quad and fault checks pass.
+3. Logger tests: levels and thresholds; records truncated at the limit,
+   marked; the ring wraps and keeps the newest; rate limiting drops and
+   reports; the file sink holds what stderr held; nothing on the logging
+   path allocates (the v0.2.6 counter).
+4. Histogram tests: every percentile of seeded distributions (uniform,
+   exponential, bimodal, a single value) within one bucket's width of the
+   exact one; merging two equals recording both; per-second and per-minute
+   windows sum correctly across the ring's wrap; recording allocates
+   nothing.
+5. Registry tests: registering twice is fatal; two threads' increments
+   merge to the total; a dump lists every metric with its counts, and
+   reading a dump back gives the same percentiles.
+6. Fatal reports: each `--inject-fault` run's report has the check, the
+   source location, the frame and the thread, in stderr and in the log
+   file.
+7. Nothing prints outside the logger (a check of the engine's sources for
+   direct writes to stderr or stdout, beside the logger itself).
+8. Scenarios: every feature and screen opens by name; `view.overlays` is
+   rejected with its replacement.
+
+Display-required:
+9. The two tiers on the HD 620 (owner): every F-key screen, every Right
+   Alt feature, the legend; Right Alt with WASD held and with the mouse
+   moving; an AltGr layout if one is at hand.
+10. Tracy (owner and agent): a capture of the v0.1 world and of the 1080p
+    soak shows the CPU zones, the GPU passes and frame marks.
+11. The 1050M placement A/B (carried from v0.2.6, owner, when available).
+
+### Measurements
+- The cost of logging: a call below threshold, a record into the ring, a
+  flushed line; the cost of recording into a histogram; the frame-thread
+  merge per frame with every v0.2.6 metric registered.
+- Frame time with `SANDBOX_PROFILING` on against off (`perf-1080p`, the HD
+  620): Tracy's overhead.
+- The registry's memory: per histogram, per thread, in all.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
