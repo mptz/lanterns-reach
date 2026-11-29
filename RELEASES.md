@@ -962,7 +962,7 @@ within 0.1 ms.
 | 9 | The v0.1 world plays; merged glass in F3, closed inner corners; the grate's holes | ✅ owner |
 | 10 | No visible off-tint specks at translucent T-junctions | ✅ owner |
 
-## v0.2.6 (in progress)
+## v0.2.6 (closed 2026-11-27)
 Built in steps (versions.md): **a** timeline semaphore and deferred
 release; **b** staging into device-local memory; **c** the pool and the
 record list; **d** the soak test.
@@ -1226,6 +1226,15 @@ record list; **d** the soak test.
   ended at 0.81. Same picture as on lavapipe, over seven times as many
   frames: no compaction policy is called for.
 
-### Pending for v0.2.6
-- **The 1050M A/B** (owner): the 1080p soak, device against host memory.
-- **The v0.1 world plays unchanged on the HD 620** (criterion 8, owner).
+### Acceptance status (v0.2.6)
+| # | Criterion | Status |
+|---|---|---|
+| 1 | Build + ctest, Debug and Release, Clang, `-Werror`, zero warnings | ✅ (27 tests Debug; 26 Release) |
+| 2 | After each step, captures pixel-checked against v0.2.5 with every mesher; absorbance, quads, order invariance; sync validation clean | ✅ (identical, F1 panel masked) |
+| 3 | Staging: lifecycle checks, every illegal transition fatal, a shortage defers | ✅ |
+| 4 | Pool: allocation, free, move (contents kept: `move_walls` equals `walls`), freeing by timeline value, a new buffer when full, the health metric | ✅ |
+| 5 | The soak: no wait beyond frames in flight, never over budget, latency within a frame, no steady-state allocation, staging under its cap, the metric recorded | ✅ (worst-buffer contiguity falls to about 0.05 at 59% occupancy; one fragmentation refusal in 80,000; compaction recorded, not needed) |
+| 6 | The record list written only to a completed frame's buffer | ✅ (a check in every build) |
+| 7 | Every built-in check fires | ✅ (unit tests; four `--inject-fault` runs) |
+| 8 | The v0.1 world plays unchanged on the HD 620, edits and F3 included | ✅ owner |
+| 9 | The 1050M A/B at soak scale | **Moved to v0.2.7** (owner: no access for now); the HD 620 half done above |

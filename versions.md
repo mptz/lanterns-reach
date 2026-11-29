@@ -331,6 +331,10 @@ The chunk payload, single-threaded:
   check leaves an attributable report, and with profiling compiled out the
   captures are unchanged.* `engine/telemetry`, `deps/profiling`,
   `input/debug-keys`, `render/dev-ui`.
+  Also (carried from v0.2.6, owner, 2026-11-27): the placement A/B on the
+  GTX 1050M, `soak-1080p.json` against `soak-1080p-host.json` (meshes in
+  VRAM against host-visible memory), two alternating pairs, when the owner
+  has access to it.
 
 Terrain outside in, single-threaded:
 - **v0.2.8 The Cartographer seam and the toy pyramid:** generation behind
@@ -1521,7 +1525,9 @@ Display-required:
   8-byte quads pulled in the vertex shader, one index buffer for every mesh.
 
 ## v0.2.6 — The mesh pool
-- Status: IN PROGRESS (steps a–d built 2026-11-27; RELEASES.md). Display checks pending. Depends on v0.2.5. To be built
+- Status: **CLOSED 2026-11-27.** Criteria 1–8 pass; 8 confirmed by the
+  owner. Criterion 9 (the 1050M A/B) moved to v0.2.7 (owner: no access to
+  that machine for now); its HD 620 half is done. Built in steps a–d. Depends on v0.2.5. To be built
   in steps a–d (below), each committed with its own checks.
 - **Claim:** meshes live in device-local memory as ranges of a few large
   pool buffers, arrive through bounded staging within a per-frame upload
@@ -1739,6 +1745,7 @@ Display-required:
 9. The soak at scale on the GTX 1050M, v0.2.5 against v0.2.6 (owner,
    2026-11-27: one A/B run): GPU frame time with many copies, meshes in
    VRAM against meshes in host-visible memory, and the same on the HD 620.
+   **Moved to v0.2.7** (owner, 2026-11-27); the HD 620 half was run here.
 
 ### Measurements
 - Per step: `perf-1080p` GPU time on the HD 620 against v0.2.5; step b
