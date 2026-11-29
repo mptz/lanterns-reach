@@ -1867,23 +1867,24 @@ Display-required:
     `view.features`; `view.overlays` is rejected with the names that
     replaced it, like v0.2.0's flags). The headless scenarios that open
     overlays today are converted.
-  - **Masks come from the engine, not from the tests** (owner, 2026-11-29).
-    Hard-coded mask rectangles in `compare_captures.sh` have broken each
-    time a panel moved or grew, or the window size changed.
-    - Every dev-UI value that changes from run to run (frame and GPU
-      times, percentiles, input ages) is drawn through one helper that
-      records its rectangle on screen.
-    - `--capture X.png` also writes `X.png.mask.json`: the rectangles of
-      the live values drawn in the captured frame, in the image's pixels.
-    - `imgdiff.py --mask-file F` reads such a file; `compare_captures.sh`
-      masks the union of the reference's and the new capture's files (a
-      reference from before this step has none, and the new file covers it).
-    - Only the live values are masked, so labels, panel frames and layout
-      are still compared, and a moved panel or a resized window takes its
-      masks with it. Values a scenario fixes (quad counts, ranges) are
-      plain text and compared.
-    - `--mask X0,Y0,X1,Y1` stays for comparing one pair by hand; no script
-      or test holds coordinates.
+  - **No text panels in the compared captures** (owner, 2026-11-29). A
+    pixel comparison of ImGui text mostly shows that ImGui's text drawing
+    hasn't changed, and masking its live values with rectangles in
+    `compare_captures.sh` broke each time a panel moved or grew, or the
+    window size changed.
+    - The headless scenarios open no screens (F1 to F10) and no text
+      features (the targeting and input readouts). `lit`, `lighting`,
+      `resize` and `hotbar` drop theirs; `overlays` keeps only the
+      world-space features (wireframe, bounds, orientation axes, light
+      gizmos, the heatmap), which a scenario fixes as fully as the world.
+    - Panels are checked without pixels: their values through the
+      registry's dump (step b), and that every screen and feature opens
+      by name through the UI's state (acceptance 8).
+    - `compare_captures.sh` loses its table of mask rectangles; no script
+      or test holds coordinates. `imgdiff.py --mask` stays for comparing
+      one pair by hand.
+    - A capture with panels, to look at by eye, may be written outside
+      the comparison (not gated).
 
 ### Stand-ins
 - **No actors yet:** fatal reports name the frame and thread; actor and
@@ -1925,9 +1926,8 @@ Headless:
 7. Nothing prints outside the logger (a check of the engine's sources for
    direct writes to stderr or stdout, beside the logger itself).
 8. Scenarios: every feature and screen opens by name; `view.overlays` is
-   rejected with its replacement. Captures are masked only by the mask
-   files the engine writes beside them (no coordinates in a script or
-   test), and compare clean with a panel moved and at another window size.
+   rejected with its replacement. No compared capture shows a text panel,
+   and no script or test holds mask coordinates.
 
 Display-required:
 9. The two tiers on the HD 620 (owner): every F-key screen, every Right
