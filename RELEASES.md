@@ -1238,3 +1238,40 @@ record list; **d** the soak test.
 | 7 | Every built-in check fires | ✅ (unit tests; four `--inject-fault` runs) |
 | 8 | The v0.1 world plays unchanged on the HD 620, edits and F3 included | ✅ owner |
 | 9 | The 1050M A/B at soak scale | **Moved to v0.2.7** (owner: no access for now); the HD 620 half done above |
+
+## v0.2.7 (in progress)
+Built in steps (versions.md): **0** the third-party sources vendored (owner,
+2026-11-29); **a** the logger and fatal-check reports; **b** the registry
+and histograms; **c** Tracy; **d** the developer views in two tiers.
+
+### v0.2.7 step 0: third-party sources vendored (built 2026-11-29)
+- **Why:** every library was fetched from GitHub on a fresh configure, so a
+  repository that moved or disappeared would break a fresh clone (owner).
+  `deps/acquisition` had planned vendoring since v0.1.
+- **Where:** `third_party/<lib>/`, the conventional name, which GitHub's
+  language statistics treat as vendored (`3p/` was considered; GitHub
+  doesn't recognise it). Nine libraries: the eight engine dependencies and
+  the Tracy client (`public/` only, for step c).
+- **How:** `third_party/vendor.json` holds each library's repository, full
+  commit SHA (the same pins as before), tag, license and kept paths.
+  `tools/vendor.py NAME|--all` imports from upstream at that SHA and checks
+  it; `--verify` fetches everything again and reports differences.
+- **Pruned** to what the build uses: 14 MB and 685 files, against about
+  75 MB for the eight engine libraries whole. Tests, docs, examples and
+  unused backends are left out. The keep list is in the manifest, so a
+  re-import prunes the same way.
+- **CMake:** only GLFW's own CMake runs. GLM, VMA, vk-bootstrap and json get
+  the same target names their upstream CMake defined, written in
+  `CMakeLists.txt`; stb, ImGui and BLAKE3 were already built from their
+  sources. `cmake_minimum_required` is 3.25, for `add_subdirectory(... SYSTEM)`
+  (Debian 13 has 3.31).
+- **Checks:** a fresh Debug configure and build with no network (in a
+  network namespace, `unshare -rn`): 143 steps, zero warnings; ctest 27/27;
+  `headless_check.sh` 75 runs pass; all 58 captures identical to
+  `cap-026d`.
+- **Tracy viewer** (BUILD.md): built separately from the same commit with
+  `-DLEGACY=ON` (X11 through GLFW), because the Wayland build needs
+  `wl_display_dispatch_timeout` from Wayland 1.24 and Debian 13 has 1.23.
+  Its build fetches about 500 MB of its own dependencies; it is a tool, not
+  vendored. Debian packages: `libdbus-1-dev`, `libcurl4-openssl-dev`
+  (required); `libfreetype-dev`, `libpugixml-dev` (spare it building them).

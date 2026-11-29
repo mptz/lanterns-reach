@@ -411,8 +411,9 @@ needs.
   profiler, the common choice in games and engines, with CPU and Vulkan GPU
   zones, memory, and locks and their contention between threads. Its client
   is compiled into the engine behind macros that compile out entirely when
-  disabled; its viewer runs separately. Pinned like the other FetchContent
-  dependencies.
+  disabled; its viewer runs separately. The client (`public/`) is vendored like the
+  other dependencies; the viewer is built from the same commit outside the
+  engine's build (BUILD.md).
 
 ### deps/math — linear algebra / vectors / matrices
 
@@ -431,14 +432,14 @@ the authoritative coordinate type.
   for a small header-only decoder.
 
 ### deps/data-formats — temporary block definitions (COMMITTED for v0.1.x)
-- **nlohmann/json** via `FetchContent` (pinned to a commit SHA, see `deps/acquisition`) to read the v0.1.3 JSON
+- **nlohmann/json**, vendored (pinned to a commit SHA, see `deps/acquisition`), to read the v0.1.3 JSON
   block definitions. **Temporary:** JSON is replaced by grammar text files
   (`data/grammar`) — more checkable and expressive — once the grammar exists.
   Validation tooling is Python standard library only (`tools/validate_blocks.py`).
 
 ### deps/hashing — cryptographic content hashes (COMMITTED, added in v0.2.4)
 - **BLAKE3** (the official C implementation, CC0-1.0 or Apache-2.0), via
-  `FetchContent`, pinned to a release commit, built portable (no assembly;
+  vendored, pinned to a release commit, built portable (no assembly;
   hashing is not on a hot path). Used in `derive_key` mode with a
   versioned context string per use, truncated to 128 bits: state hashes
   first (`world/brick`), content-addressed authored objects later
@@ -474,46 +475,59 @@ the authoritative coordinate type.
   want to keep ours).
 
 ### deps/dev-ui — developer UI (COMMITTED)
-- **Dear ImGui**, via CMake FetchContent (pinned to a release's commit SHA), with the official
+- **Dear ImGui**, vendored (pinned to a release's commit SHA), with the official
   `imgui_impl_glfw` and `imgui_impl_vulkan` backends. Developer UI only — see
   `render/dev-ui`; the player UI is a separate later dependency set (msdfgen /
   msdf-atlas-gen, HarfBuzz, FreeType).
 Clear winner; the de facto standard for in-engine tool UI.
 
-### deps/acquisition — how third-party code enters the build (FUTURE: vendor)
-- **Today (v0.1.x):** every third-party library except Vulkan and Python is
-  fetched from GitHub by CMake `FetchContent` at configure time, **pinned to a
-  full commit SHA** (the human-readable tag kept as a comment). Convenient, but a first configure needs the network, and a
-  build depends on upstream hosting staying put.
+### deps/acquisition — how third-party code enters the build (vendored, v0.2.7)
+- **Vendored under `third_party/<lib>/`** (since v0.2.7; before that,
+  `FetchContent` at configure time). The build needs no network, every
+  machine builds byte-identical inputs, and the exact sources are in git, so
+  an upstream repository that moves or disappears doesn't break a fresh
+  clone. `third_party/` is the conventional name, and GitHub's language
+  statistics treat it as vendored code.
+- **The manifest** `third_party/vendor.json` records, per library, the
+  upstream repository, a **full commit SHA**, the human-readable tag, the
+  license and the paths kept. **`tools/vendor.py`** fetches that commit,
+  checks the SHA, and replaces `third_party/<lib>/` with the kept paths;
+  `--verify` fetches everything again and reports any file that differs.
 - **Pin rule: never a tag or branch, always a full commit SHA.** Tags are
   mutable: anyone with push access (or an attacker holding a maintainer's
-  account) can re-point one, and the next fresh configure would silently build
-  different code. A SHA is effectively immutable; you get exactly that commit
-  or the build fails. (`GIT_SHALLOW` only works with branch/tag names, so it's
-  not used.) Annotated tags pin the commit they point to (`<tag>^{}`), not the
-  tag object.
+  account) can re-point one, and the next import would silently take
+  different code. A SHA is effectively immutable; you get exactly that
+  commit or the import fails. Annotated tags pin the commit they point to
+  (`<tag>^{}`), not the tag object.
+- **Pruned to what the build uses:** sources, headers, the license, and for
+  GLFW its CMake. Tests, docs, examples and other backends are left out
+  (14 MB for all nine libraries; the eight engine libraries alone are
+  about 75 MB whole). The pruning is
+  the manifest's keep list, so a re-import applies it again and an upgrade
+  has nothing to merge by hand.
+- **Only GLFW's own CMake runs** (its platform detection and Wayland
+  protocol generation). The others get the targets their upstream CMake
+  would define (`glm::glm`, `nlohmann_json::nlohmann_json`,
+  `GPUOpen::VulkanMemoryAllocator`, `vk-bootstrap::vk-bootstrap`), written in
+  our `CMakeLists.txt` from the kept files, so less third-party code runs at
+  configure time.
 - **Security rationale (supply chain):** third-party code runs at configure
   time (a dependency's CMake scripts can run arbitrary commands) and in the
-  game. SHA pins make what runs deterministic; vendoring (below) adds the
-  missing piece, a reviewable import commit where an upgrade's diff can be
-  read before it's trusted. Distro packages (apt) are signed and
-  maintainer-mediated, a real supply-chain advantage for libraries they
-  package well.
-- **Planned (not yet scheduled):** **vendor** third-party
-  sources into the repo (e.g. `third_party/<lib>/`) for **repeatable builds**:
-  no network at build time, byte-identical inputs on every machine, the exact
-  version recorded in git.
-- **Controlled merges from upstream:** updating a vendored library is a
-  deliberate, reviewable commit (an import of a new pinned upstream version,
-  with the upstream tag/commit and any local patches recorded), never a silent
-  change at build time. Local patches stay separate from the import so the
-  next upgrade can reapply them.
+  game. SHA pins make what runs deterministic, and an import is a reviewable
+  commit: an upgrade's diff can be read before it's trusted. Distro packages
+  (apt) are signed and maintainer-mediated, a real supply-chain advantage
+  for libraries they package well.
+- **Controlled merges from upstream:** an upgrade changes the commit and tag
+  in the manifest, re-imports, builds, and is committed on its own, never a
+  silent change at build time. Local patches, if one is ever needed, are
+  separate commits on top of the import, recorded in the manifest, so the
+  next upgrade can reapply them. There are none.
 - **System packages (apt) were considered and not preferred** as the general
   mechanism: vk-bootstrap isn't packaged, ImGui's packaging is uneven, and
   distro versions vary by release (GLM 0.9.9 vs 1.0, GLFW 3.3 vs 3.5), which
   defeats pinning. Individual well-packaged libraries may still use them.
-- Until the switch: **don't add new `FetchContent` dependencies casually**;
-  each new one is one more thing to vendor.
+- **Tools are not vendored:** the Tracy viewer is built outside the engine's
+  build from the client's commit, and fetches its own dependencies.
 
 ## Summary — where there are clear winners
 

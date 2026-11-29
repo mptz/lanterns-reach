@@ -1783,7 +1783,9 @@ Display-required:
   2026-11-27); `render/dev-ui`; `data/cheap-invariants`.
 - **Also in this release:** the 1050M placement A/B carried from v0.2.6
   (owner, when the machine is available); `VK_EXT_device_fault` in the
-  device-lost report where the driver has it.
+  device-lost report where the driver has it; **step 0**, the third-party
+  sources vendored under `third_party/` (owner, 2026-11-29;
+  `deps/acquisition`).
 
 ### Scope
 - **a. The logger and fatal-check reports.**
@@ -1831,7 +1833,7 @@ Display-required:
     exactly offline); `headless_check.sh` dumps for the soak and checks its
     criteria from the dump.
 - **c. Tracy.**
-  - The client, pinned through FetchContent, behind a CMake option
+  - The client, vendored (step 0), behind a CMake option
     (`SANDBOX_PROFILING`, off by default); with it off, every macro is
     empty and the client isn't built.
   - **CPU zones:** the frame loop's phases (input, simulation, meshing,

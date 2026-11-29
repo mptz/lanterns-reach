@@ -128,7 +128,7 @@ the history). Open issues stay conversational, and may say who raised what.
 - `deps/verification` — PLANNED, out of build: TLA+/PlusCal + TLC (or Quint) for `sim/exact-core`, plus property-based conformance tests with content digests as oracle
 - `deps/audio` (proposal) — miniaudio for the device layer (callback API, ring buffer); our own mixer and DSP; Steam Audio a later option for HRTF
 - `deps/dev-ui` — Dear ImGui with the GLFW/Vulkan backends, developer UI only
-- `deps/acquisition` — FetchContent pinned to full commit SHAs, never tags; vendoring under `third_party/` later; avoid adding FetchContent deps meanwhile
+- `deps/acquisition` — vendored under `third_party/` (since v0.2.7), imported by `tools/vendor.py` from full commit SHAs, never tags, keeping only the files the build uses; the build needs no network
 
 ### `design/coords.md` — coordinates & precision
 - `coords/f64-authoritative` — pure f64 authoritative coords; MC-Java determinism tradeoff

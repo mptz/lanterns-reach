@@ -9,13 +9,16 @@ How to build, test and run the sandbox. Per-release choices and results are in
   platform's standard library (libstdc++ on Linux). `CMakeLists.txt` defaults
   to `clang`/`clang++` and fails configuration for any other compiler. The
   compiler comes from the OS package; it isn't pinned (Debian 13 has 19.1.7).
-- **CMake** 3.21 or newer, **Ninja** (any generator works), **Python 3**
+- **CMake** 3.25 or newer, **Ninja** (any generator works), **Python 3**
   (tool checks and `tools/`).
 - **Vulkan 1.3** loader and headers, and `glslc` (shaders compile to SPIR-V at
   build time, so no display is needed to build).
-- **Network access** on the first configure: GLFW, GLM, VMA, vk-bootstrap,
-  stb, Dear ImGui and nlohmann/json are fetched by `FetchContent`, each pinned
-  to a commit in `CMakeLists.txt`.
+- **No network access**: the third-party sources (GLFW, GLM, VMA,
+  vk-bootstrap, stb, Dear ImGui, nlohmann/json, BLAKE3 and the Tracy client)
+  are vendored under `third_party/`. `third_party/vendor.json` records each
+  one's upstream repository, commit and kept files; `tools/vendor.py NAME`
+  imports one again (after its commit is changed) and `tools/vendor.py
+  --verify` checks every one against upstream. Those two need the network.
 - Running needs a **GPU with a window system**, or Mesa's lavapipe under Xvfb
   for the headless checks.
 
