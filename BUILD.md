@@ -143,12 +143,14 @@ first build downloads about 500 MB of the tools' dependencies, kept in
 `build-tracy/cpm-cache`. When the pin changes, check out the new commit in
 the clone and rerun.
 
-Without a display, record a trace to a file and list its zones:
+A saved trace is easier to read than the live view, which keeps
+scrolling. To record one and open it, or list its zones without a display:
 
 ```
 build-tracy/bin/tracy-capture -o run.tracy -a 127.0.0.1 -f &   # waits for the client
 build-release-prof/sandbox --scenario scenarios/soak-short.json
-build-tracy/bin/tracy-csvexport run.tracy                      # CPU zones; -g GPU zones
+build-tracy/bin/tracy-profiler run.tracy                       # open it in the viewer
+build-tracy/bin/tracy-csvexport run.tracy                      # or list its CPU zones; -g GPU zones
 ```
 
 ## Finding slow or hung tests

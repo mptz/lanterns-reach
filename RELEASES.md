@@ -1482,9 +1482,12 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
 - **The viewer** (owner, 2026-11-29): built with
   `tools/build_tracy_tools.sh ~/git/tracy` (after adding `libgl-dev`, which
   GLFW's header needs and BUILD.md had missed), and it connects.
-- **Still to do:** criterion 10's check of what a trace shows (the v0.1
-  world and the 1080p soak: CPU zones, GPU passes, frame marks), and
-  Tracy's overhead (`perf-1080p` with profiling on against off).
+- **Criterion 10 (owner, 2026-11-29, HD 620):** saved traces of the v0.1
+  world and the 1080p soak (recorded with `tracy-capture`, opened in the
+  viewer; live, the view moves too much to read) show the CPU zones, the
+  GPU passes and the frame marks.
+- **Still to do:** Tracy's overhead (`perf-1080p` with profiling on
+  against off).
 - **Tracy's tools:** `tools/build_tracy_tools.sh SOURCE [OUT]` builds the
   viewer (`LEGACY=ON`), `tracy-capture` and `tracy-csvexport` from the
   owner's clone of Tracy (`~/git/tracy`, kept outside this repository to
