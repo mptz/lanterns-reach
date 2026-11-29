@@ -1479,9 +1479,12 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
     and uploads, 399 each;
   - zero validation errors, and the soak passed, so the zones allocate
     nothing on the mesh path.
-- **Still to do:** criterion 10 on the HD 620 (owner: the viewer
-  connected to the v0.1 world and the 1080p soak), and Tracy's overhead
-  (`perf-1080p` with profiling on against off).
+- **The viewer** (owner, 2026-11-29): built with
+  `tools/build_tracy_tools.sh ~/git/tracy` (after adding `libgl-dev`, which
+  GLFW's header needs and BUILD.md had missed), and it connects.
+- **Still to do:** criterion 10's check of what a trace shows (the v0.1
+  world and the 1080p soak: CPU zones, GPU passes, frame marks), and
+  Tracy's overhead (`perf-1080p` with profiling on against off).
 - **Tracy's tools:** `tools/build_tracy_tools.sh SOURCE [OUT]` builds the
   viewer (`LEGACY=ON`), `tracy-capture` and `tracy-csvexport` from the
   owner's clone of Tracy (`~/git/tracy`, kept outside this repository to
@@ -1507,7 +1510,9 @@ and histograms; **c** Tracy; **d** the developer views in two tiers.
   driver version (the owner's GTX 1050 run lacked `VK_EXT_device_fault`,
   and the driver version would say whether it's the driver or the GPU).
 - **Checked here** only with lavapipe (on Xvfb the HD 620 can't present, so
-  it isn't a candidate): ctest 28/28 Debug. The ranking needs the laptop.
+  it isn't a candidate): ctest 28/28 Debug.
+- **On the laptop (owner, 2026-11-29):** the GTX 1050 is chosen with no
+  `__NV_PRIME_RENDER_OFFLOAD`, and `SANDBOX_GPU` selects either GPU.
 
 ### The 1050M placement A/B (criterion 11, carried from v0.2.6; owner, 2026-11-29)
 The owner's laptop, GTX 1050 (2 GB VRAM, heap 0; 5.8 GB system memory,
