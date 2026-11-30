@@ -9,12 +9,12 @@ Prints the maximum per-channel difference (0-255) and how many pixels
 differ at all. With --max N, exits 1 if the maximum difference exceeds N;
 with --allow K as well, exits 1 only if more than K pixels exceed N (a
 recorded budget for known, isolated differences, such as the pinhole cracks
-at T-junctions between merged quads, RELEASES.md v0.2.3).
+at T-junctions between merged quads, attic/releases-v0.2.0-v0.2.7.md, v0.2.3).
 
 --mask ignores a rectangle (x0, y0 inclusive; x1, y1 exclusive), e.g. a dev
 panel whose text is live; it may be repeated.
 
---tolerant R (RELEASES.md v0.2.5) excuses a pixel over --max (default 1)
+--tolerant R (attic/releases-v0.2.0-v0.2.7.md, v0.2.5) excuses a pixel over --max (default 1)
 when its colour is within --max of some pixel of the other image no more
 than R pixels away, checked both ways: a texel seam or an edge that moved by
 a pixel shows a colour that is already there nearby, while a wrong tile or

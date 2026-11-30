@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test of tools/imgdiff.py's visible-difference gate (--tolerant 1
---cluster 4, RELEASES.md v0.2.5) on synthetic images: a texel seam moved by
+--cluster 4, attic/releases-v0.2.0-v0.2.7.md, v0.2.5) on synthetic images: a texel seam moved by
 a pixel and isolated pinholes pass; a wrong block, a crack line and a wrong
 tint fail; a mask hides what it covers. Standard library only."""
 import os
