@@ -230,7 +230,7 @@ are .21, .22; old .14 is split into .17 (terrain) and .25 (goals); old
 .31–.34; old .23–.26 are .41–.44; old .27–.30 are .51–.54; the final
 review is .60.
 
-**Arc 1 — The chunk payload** (v0.2.0–v0.2.8; v0.2.0–v0.2.7 closed),
+**Arc 1 — The chunk payload** (v0.2.0–v0.2.8, closed),
 single-threaded; v0.2.0's groundwork was its preparation:
 - **v0.2.0 Groundwork** (code done; below).
 - **v0.2.1 One chunk:** chunk data as a full-detail Brick in the palette
@@ -356,7 +356,7 @@ single-threaded; v0.2.0's groundwork was its preparation:
   GTX 1050M, `soak-1080p.json` against `soak-1080p-host.json` (meshes in
   VRAM against host-visible memory), two alternating pairs, when the owner
   has access to it. (Detailed below.)
-- **v0.2.8 Cleanup of arc 1** (owner, 2026-11-29): the roadmap in arcs;
+- **v0.2.8 Cleanup of arc 1** (owner; **CLOSED 2026-11-29**): the roadmap in arcs;
   `RELEASES.md` summarized, the detailed notes for v0.2.0–v0.2.7 moved to
   `attic/`; the design docs reconciled with the code (code wins); the
   engine named **Beacon** (the `beacon` binary, `BEACON_*` identifiers,

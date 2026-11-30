@@ -121,7 +121,7 @@ The detailed notes (every choice, check and measurement) are in
   name them. Compared captures show no text panels, and no script holds
   mask coordinates.
 
-## v0.2.8: cleanup of arc 1 (in progress)
+## v0.2.8: cleanup of arc 1 (closed 2026-11-29)
 - **The roadmap in arcs** (`versions.md`): each later arc starts at a
   multiple of ten, with preparation, operations and cleanup releases.
 - **Release notes:** v0.2.0–v0.2.7 summarized here; the detailed notes
@@ -152,3 +152,6 @@ The detailed notes (every choice, check and measurement) are in
     profiling off and on, Tracy still compiled into both profiling builds
     after their reconfigure); `headless_check.sh` passes all 78 runs; the 58
     captures are identical to `cap-027d`.
+- **Closed without a rebuild** (owner): the commit that sets the version
+  to 0.2.8 changes nothing else, and the checks above ran on the code it
+  tags.
