@@ -166,7 +166,7 @@ Language, rendering backend, and target platform.
   - **novel concurrency protocols small enough to model:** QSBR
     reclamation and GoalSource are TLA+-modelled and checked with TLC
     (`model/`, `engine/dispenser`, `engine/goal-source`); the Dispenser's
-    eventcount and its halts are next, both modelled before v0.2.19,
+    eventcount and its halts are next, both modelled before v0.2.31,
     where they first run on several workers.
 
   Do NOT formalize the whole engine; that trades a game for a

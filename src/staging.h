@@ -22,7 +22,7 @@
 // Every transition checks the state it leaves, fatally, in every build: one
 // byte per block. (The states and counts are plain, not atomic: each block
 // has one owner at a time, and the counts become per-owner when producers
-// go concurrent, v0.2.20.) Block storage is reserved for the cap, so growing
+// go concurrent, v0.2.32.) Block storage is reserved for the cap, so growing
 // never moves what a producer is writing. Counts per state are kept as it goes, and spotCheck()
 // recounts them (at most once a second, versions.md v0.2.6).
 

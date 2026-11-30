@@ -172,7 +172,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         }
         WorldQuery& world = chunkWorld;  // everything below goes through the seam
         Game game = makeGame(world, registry, sc);
-        std::set<ChunkId> meshedChunks;  // the renderer keeps one mesh per chunk (one, until v0.2.24)
+        std::set<ChunkId> meshedChunks;  // the renderer keeps one mesh per chunk (one, until v0.2.42)
         std::optional<std::uint64_t> lightsGeneration;  // the world generation the lights were built from
         std::optional<WorldMesh> pendingMesh;  // built, not yet staged
         std::uint64_t meshVersion = 0, pendingVersion = 0;

@@ -15,6 +15,11 @@ needs no locking; everything that runs on a worker is an actor's turn.
 separate from block states, so states that look alike can share faces and
 merge in meshing. `render/block-textures`
 
+**arc** — A group of point releases toward one capability, starting at a
+multiple of ten (v0.2.10, v0.2.20, …), opened by a preparation release and
+closed by an operations release and a cleanup release. `versions.md` (v0.2
+roadmap)
+
 **batch** — What the Dispenser hands a worker: one or more work items from
 one pull source, run in order. `engine/dispenser`
 

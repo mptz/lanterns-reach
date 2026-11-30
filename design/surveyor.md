@@ -377,7 +377,7 @@ contracts, invariants and open questions.
     such a process's rate only down to the floor, and at rest it costs
     nothing until woken.
   The core radius r₀, the core rate f₀ and the hysteresis bands are
-  placeholders until v0.2.27 measures them.
+  placeholders until v0.2.51 measures them.
 
 ## Vicinity membership
 - **The Surveyor decides, and does what needs a halt from the World's

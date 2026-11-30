@@ -1,7 +1,7 @@
 #pragma once
 // The v0.2.1 world: one chunk, (dimension 0, chunk (0,0,0)), holding cells
 // 0–63 per axis, behind the WorldQuery seam. Cells outside it read as air and
-// reject edits. v0.2.9 puts octree terrain around it; v0.2.24 adds several
+// reject edits. v0.2.12 puts octree terrain around it; v0.2.42 adds several
 // chunks. ChunkWorld is the world's stand-in (cells to chunks, edits outside
 // the chunk rejected, the generation counter, dirtiness, the mesher setting);
 // the chunk answers the semantic queries.

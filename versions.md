@@ -186,16 +186,16 @@ display-required) · Measurements.
 
 ### Stand-ins in v0.2, and when they expire
 - **Frame-thread `apply`** (edits written by the frame thread to the chunk
-  holding them): until v0.2.23, when edits go through the Vicinity.
+  holding them): until v0.2.41, when edits go through the Vicinity.
 - **Palette entries as today's `BlockState`** (registry index plus
   orientation): until v0.2.4, when they become state hashes.
 - **The toy pyramid generator** (a few summed sinusoid octaves per field,
   standing in for FastNoise2 behind the Cartographer seam, with stub
   keys): until v0.3, real worldgen.
 - **Generation called directly by the planner** on the frame thread,
-  within a per-frame budget: until v0.2.12, when the Surveyor states goals.
+  within a per-frame budget: until v0.2.21, when the Surveyor states goals.
 - **Goals run on an inline executor** (on the frame thread, within a
-  per-frame budget): until v0.2.17, the Dispenser.
+  per-frame budget): until v0.2.23, the Dispenser.
 - **Every octree level is meshed and drawn,** so progressive refinement can
   be seen: until fallback meshing (`world/surveyor`'s open question on
   which levels are meshed) is designed.
@@ -205,12 +205,33 @@ display-required) · Measurements.
 - **A tool user standing in for the body** in the Vicinity (it turns
   preview-and-commit edit sets into edit messages; no physics): until
   the body is written up (`sim/concurrency-model`).
-- **Edit latency of 2–4 frames accepted** from v0.2.19 (worker threads),
+- **Edit latency of 2–4 frames accepted** from v0.2.31 (worker threads),
   measured rather than hidden; `tools/breaking-as-action` is the eventual
   answer.
 
 ### Roadmap
-The chunk payload, single-threaded:
+Releases are grouped into **arcs** (owner, 2026-11-29). Each arc after the
+first starts at a multiple of ten, opens with a **preparation** release
+and ends with an **operations** release and then a **cleanup** release;
+the numbers between arcs stay unused. Preparation and cleanup contents are
+decided when the release before them starts building (rule 8):
+- **Preparation:** review the arc's designs against the code as it stands,
+  detail the arc's first releases, and build the test scaffolding and
+  refactors the arc will need, with no new claim about the world.
+- **Cleanup:** disposition the arc's open items (done, scheduled or
+  dropped, as v0.2.4 did), retire the stand-ins that expire, remove dead
+  code, bring the design docs and `BUILD.md` up to date, and refresh the
+  capture references.
+
+The roadmap was renumbered into arcs on 2026-11-29. `RELEASES.md` and git
+history use the old numbers: old v0.2.8–.11 are now .11–.14; old .12, .13
+are .21, .22; old .14 is split into .17 (terrain) and .25 (goals); old
+.15, .16 keep their numbers; old .17, .18 are .23, .24; old .19–.22 are
+.31–.34; old .23–.26 are .41–.44; old .27–.30 are .51–.54; the final
+review is .60.
+
+**Arc 1 — The chunk payload** (v0.2.0–v0.2.8; v0.2.0–v0.2.7 closed),
+single-threaded; v0.2.0's groundwork was its preparation:
 - **v0.2.0 Groundwork** (code done; below).
 - **v0.2.1 One chunk:** chunk data as a full-detail Brick in the palette
   representation at one width; the v0.1 world placed in chunk (0,0,0). *Claim: v0.1 captures are
@@ -256,7 +277,7 @@ The chunk payload, single-threaded:
     - *Mesher layering:* the bitmask mesher is `BlockState`-specific inside
       the palette representation; whether to make it entry-agnostic
       (class and appearance tables in, abstract quads out) before coarse
-      Bricks reuse it (v0.2.9). → **Dropped:** palettes hold block states at
+      Bricks reuse it (v0.2.12). → **Dropped:** palettes hold block states at
       every level, so the entry type is always `BlockState`.
     - *Cracks at T-junctions in greedy meshes:* isolated pixels on lavapipe,
       not perceptible to the owner interactively; enlarge merged quads
@@ -335,9 +356,11 @@ The chunk payload, single-threaded:
   GTX 1050M, `soak-1080p.json` against `soak-1080p-host.json` (meshes in
   VRAM against host-visible memory), two alternating pairs, when the owner
   has access to it. (Detailed below.)
+- **v0.2.8 Cleanup of arc 1:** contents decided when it starts.
 
-Terrain outside in, single-threaded:
-- **v0.2.8 The Cartographer seam and the toy pyramid:** generation behind
+**Arc 2 — Terrain outside in** (v0.2.10–v0.2.18), single-threaded:
+- **v0.2.10 Preparation for terrain:** contents decided when it starts.
+- **v0.2.11 The Cartographer seam and the toy pyramid:** generation behind
   its API in its own build target; requests of (dimension, box, level,
   ancestor node data); node-sized grids with their apron; refinement as
   one request for all eight children, sharing internal aprons; the
@@ -347,7 +370,7 @@ Terrain outside in, single-threaded:
   through the tree is bit-identical to the recursion evaluated from the
   root, and generation can't see the world.* `worldgen/cartographer`,
   `world/octave-pyramid`.
-- **v0.2.9 TerrainNodes and the mosaic, for a fixed viewpoint:** sparse roots
+- **v0.2.12 TerrainNodes and the mosaic, for a fixed viewpoint:** sparse roots
   and strict halving to chunk leaves, solid and air nodes left
   unsubdivided, the desired mosaic by screen-space error with 2:1 balance,
   node meshes as cubes at the node's spacing (reusing the greedy mesher)
@@ -355,19 +378,34 @@ Terrain outside in, single-threaded:
   scene's chunk as an edited leaf. *Claim: the mosaic covers the view exactly
   once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
   `world/chunk`.
-- **v0.2.10 Refinement as the viewpoint moves:** refine by replacing a
+- **v0.2.13 Refinement as the viewpoint moves:** refine by replacing a
   parent with all eight children, coarsening the reverse, swaps applied as
   a group in one frame, hysteresis bands, every level meshed and drawn.
   *Claim: refinement and coarsening never show a gap or a half-applied
   swap.* `world/surveyor`, `engine/frame-thread`.
-- **v0.2.11 The sky and joining:** the sky tier chosen from the viewpoint and
+- **v0.2.14 The sky and joining:** the sky tier chosen from the viewpoint and
   one coarse sample (in Terra, black below the bias surface), haze scaled
   to the view radius, the joining cascade the player waits for. *Claim:
   joining always completes outside in, and the sky is right above and
   below the surface.* `world/surveyor`, `world/octave-pyramid`.
+- **v0.2.15 Far from origin, and render residency:** 10⁸ cells out; render
+  priority classes and `visibleUntil`. *Claim: nothing degrades at
+  distance.* `coords/f64-authoritative`.
+- **v0.2.16 GPU-driven draws:** compute culling, indirect-count draws, the
+  connectivity flood fill on the render table. *Claim: per-frame CPU cost
+  is O(changes).* `render/gpu-driven`.
+- **v0.2.17 Operations: terrain inspectors and capture curation:** a
+  mosaic overlay (node outlines coloured by level, swaps highlighted);
+  Cartographer request timings; tooling to curate scenarios and captures
+  (naming, pruning, reviewed rebaselines). *Claim: the planner's state can
+  be inspected live, and a capture rebaseline is one reviewed step.*
+  `engine/telemetry`, `world/surveyor`.
+- **v0.2.18 Cleanup of arc 2:** contents decided when it starts.
 
-Goals, single-threaded:
-- **v0.2.12 GoalSource on an inline executor:** goal actors owned and
+**Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
+single-threaded, then turns in lockstep:
+- **v0.2.20 Preparation for goals:** contents decided when it starts.
+- **v0.2.21 GoalSource on an inline executor:** goal actors owned and
   registered by their clients, dependency pointers, the four-state table
   with the withdrawn flag, `withdraw` with its cascade, cleanup after it, `done()` for outside
   waiters; the Surveyor allocates sibling sets and
@@ -376,30 +414,12 @@ Goals, single-threaded:
   random-order run gives identical digests), and outside-in falls out of
   the dependencies.*
   `engine/goal-source`.
-- **v0.2.13 Replanning:** registering new goal actors and withdrawing unwanted
+- **v0.2.22 Replanning:** registering new goal actors and withdrawing unwanted
   ones each planning turn, priorities by distance ring, bulk withdrawals
   under fast flight. *Claim: replanning never redoes completed work it keeps, and
   withdrawing every goal actor leaves nothing behind but what the tree
   keeps.* `engine/dispenser`, `world/surveyor`.
-- **v0.2.14 Operations: terrain and goal inspectors, and capture
-  curation:** a mosaic overlay (node outlines coloured by level, swaps
-  highlighted); a GoalSource inspector (goal actors by state, the
-  runnable set, abandonments by cascade); Cartographer request
-  timings; tooling to curate scenarios and captures (naming, pruning,
-  reviewed rebaselines). *Claim: the planner's and GoalSource's state can be
-  inspected live, and a capture rebaseline is one reviewed step.*
-  `engine/telemetry`, `engine/goal-source`.
-
-GPU and distance:
-- **v0.2.15 Far from origin, and render residency:** 10⁸ cells out; render
-  priority classes and `visibleUntil`. *Claim: nothing degrades at
-  distance.* `coords/f64-authoritative`.
-- **v0.2.16 GPU-driven draws:** compute culling, indirect-count draws, the
-  connectivity flood fill on the render table. *Claim: per-frame CPU cost
-  is O(changes).* `render/gpu-driven`.
-
-Actors and concurrency:
-- **v0.2.17 The Dispenser with one worker in lockstep:** the baton between
+- **v0.2.23 The Dispenser with one worker in lockstep:** the baton between
   the frame thread and the worker, the actor convention types (passkeys,
   `ActorOwned`), the worker marker, function actors, and GoalSource as a
   source whose goal actors run as turns; System as the Dispenser's root
@@ -409,13 +429,22 @@ Actors and concurrency:
   concurrency to get wrong. *Claim: the world is
   identical when built through turns.* `engine/dispenser`,
   `sim/concurrency-model`.
-- **v0.2.18 Reclamation (global QSBR):** the grace-period counter,
+- **v0.2.24 Reclamation (global QSBR):** the grace-period counter,
   quiescent points at every turn's and frame's end, offline and online,
   `retire` cleanup actors, the ticker source, withdrawn goal actors
   freed after a grace period. *Claim: nothing is freed
   while borrowed (debug generation checks, stress tests).*
   `engine/dispenser`'s reclamation.
-- **v0.2.19 Worker threads:** N workers, the eventcount, wake-one and chain
+- **v0.2.25 Operations: goal and reclamation inspectors:** a GoalSource
+  inspector (goal actors by state, the runnable set, abandonments by
+  cascade); grace-period age and pending cleanups. *Claim: GoalSource's and
+  reclamation's state can be inspected live.* `engine/telemetry`,
+  `engine/goal-source`, `engine/dispenser`.
+- **v0.2.26 Cleanup of arc 3:** contents decided when it starts.
+
+**Arc 4 — Concurrency** (v0.2.30–v0.2.35):
+- **v0.2.30 Preparation for concurrency:** contents decided when it starts.
+- **v0.2.31 Worker threads:** N workers, the eventcount, wake-one and chain
   wake, GoalSource's bookkeeping under its mutex, TSan, the header gates.
   *Claim: lockstep and N workers give identical digests.* `deps/tooling`.
   Builds on passing TLA+ models of the eventcount (no lost wakeup,
@@ -423,64 +452,72 @@ Actors and concurrency:
   continuation firing once and only after its children are quiet,
   bottom-up order), written as design work beforehand, since halts first
   run alongside other workers here.
-- **v0.2.20 Concurrent meshing to the GPU:** the shared staging pool and the
+- **v0.2.32 Concurrent meshing to the GPU:** the shared staging pool and the
   descriptor vector under real concurrency, lock hold-time statistics, sync
   validation. *Claim: the frame thread never waits behind work.*
-- **v0.2.21 Priorities and ageing:** advertised priorities, render-class
+- **v0.2.33 Priorities and ageing:** advertised priorities, render-class
   meshing urgency, rate caps. *Claim: fast flight keeps frame time steady,
   and terrain degrades to coarser levels rather than gaps.*
-- **v0.2.22 Operations: concurrency telemetry:** per-source and per-class
-  wait times, grace-period age and pending cleanups, lock hold times and
+- **v0.2.34 Operations: concurrency telemetry:** per-source and per-class
+  wait times, lock hold times and
   contention (Tracy's lock instrumentation), worker utilisation. *Claim: a
   stall can be attributed from telemetry alone.* `engine/telemetry`,
   `engine/dispenser`.
+- **v0.2.35 Cleanup of arc 4:** contents decided when it starts.
 
-Chunks as simulation objects:
-- **v0.2.23 A single Vicinity, and edits:** chunk actors built from leaf
+**Arc 5 — Chunks in a Vicinity** (v0.2.40–v0.2.46):
+- **v0.2.40 Preparation for the Vicinity:** contents decided when it starts.
+- **v0.2.41 A single Vicinity, and edits:** chunk actors built from leaf
   terrain nodes' Bricks when they join and returned to terrain nodes when they leave
   (pinned until saved, here never), per-chunk queues, the nudge mask and
   mail bit, the tool-user stand-in, replies; the Vicinity joins the halt
   hierarchy under the World. *Claim: edits through actors
   play as v0.1 did, and the frame thread writes no chunk.* `sim/vicinity`,
   `world/chunk`.
-- **v0.2.24 Many chunks in the Vicinity, seams and validated reads:** rays
+- **v0.2.42 Many chunks in the Vicinity, seams and validated reads:** rays
   and edits across chunk seams, per-chunk isolated meshing, a seqlock per
   palette-form chunk with representation swap inside the write window, retry
   counters, stress-tested by reader threads. *Claim: a brute-force raycast
   agrees with the real one, a chunk's mesh doesn't depend on its
   neighbours, and readers never see a torn chunk.* `world/cubic-chunks`,
   `world/chunk-meshing`, `sim/concurrency-model`.
-
-Soft simulation:
-- **v0.2.25 World time and event streams:** world time, memoryless hashed
+- **v0.2.43 World time and event streams:** world time, memoryless hashed
   event streams keyed by state, coordinates and time block, under
   time-block keys (`sim/random-ticks`), outcomes keyed by official event
   times, the chunk's last-materialized time,
   and hidden simulation state (never persisted). `coords/typed-time`,
   `sim/block-metadata`.
-- **v0.2.26 The reed:** a closed form materialized by random-tick checks,
+- **v0.2.44 The reed:** a closed form materialized by random-tick checks,
   capped at the chunk face. *Claim: checked once or often, it reaches the
   same height.* `core/closed-form-first`, `sim/random-ticks`.
-- **v0.2.27 Simulation rates:** chunk turns at multi-rate divisors, a
+- **v0.2.45 Operations: the Vicinity** (placeholder): a Vicinity
+  inspector, for instance per-chunk queues, nudges and mail bits, seqlock
+  retries and edit latency. Detailed when the arc starts.
+- **v0.2.46 Cleanup of arc 5:** contents decided when it starts.
+
+**Arc 6 — Soft simulation at rate** (v0.2.50–v0.2.55):
+- **v0.2.50 Preparation for simulation rates:** contents decided when it starts.
+- **v0.2.51 Simulation rates:** chunk turns at multi-rate divisors, a
   soft rate falloff with Euclidean nearest-point distance, the rate
   divided by 8 per doubling of distance beyond a core (`world/surveyor`), the simulation distance as a setting in blocks.
   *Claim: rates change how often, not what results.*
   `sim/multi-rate`.
-- **v0.2.28 Running and frozen:** running and frozen chunks in the single
+- **v0.2.52 Running and frozen:** running and frozen chunks in the single
   Vicinity, full checks on load and on starting to run, no backlog.
   *Claim: a chunk that starts to run late catches up by the closed form
   alone.* `sim/residency-levels`, `sim/vicinity`.
-- **v0.2.29 Cross-chunk growth:** growing-tip markers, nudges with direction
+- **v0.2.53 Cross-chunk growth:** growing-tip markers, nudges with direction
   bits, cut states read through markers, the border boost. *Claim: lost or
   duplicated nudges change nothing.* `sim/block-metadata`,
   `core/level-triggered`.
-- **v0.2.30 Operations: simulation telemetry:** turn budgets per
+- **v0.2.54 Operations: simulation telemetry:** turn budgets per
   Vicinity, random-tick check rates, nudge and marker counters, digest
   drift. *Claim: the simulation's rates and budgets can be seen without a
   debugger.* `engine/telemetry`, `sim/vicinity`.
+- **v0.2.55 Cleanup of arc 6:** contents decided when it starts.
 
 Close:
-- **Final: review and refinement,** closing v0.2 as v0.1.9 closed v0.1.
+- **v0.2.60 Final: review and refinement,** closing v0.2 as v0.1.9 closed v0.1.
 
 ### Out of scope (all of v0.2)
 Real worldgen and the stage ladder's materials and features (v0.3); hard
@@ -666,17 +703,17 @@ Display-required:
   The chunk work then starts from the Clang reference.
 
 ### Stand-ins
-- **Frame-thread `apply`** writes the chunk directly: until v0.2.23.
+- **Frame-thread `apply`** writes the chunk directly: until v0.2.41.
 - **Palette entries are today's `BlockState`** (registry index plus
   orientation): until v0.2.4, state hashes.
-- **A single chunk as the whole world:** until v0.2.9, when octree terrain
+- **A single chunk as the whole world:** until v0.2.12, when octree terrain
   surrounds it and it becomes an edited leaf.
 
 ### Out of scope
 Uniform, the other palette widths and digests (v0.2.2); state hashes as
 palette entries (v0.2.4); greedy meshing
 (v0.2.3); device-local meshes (v0.2.6); the Cartographer seam and terrain
-(v0.2.8 onwards); several chunks and seams (v0.2.24).
+(v0.2.11 onwards); several chunks and seams (v0.2.42).
 
 ### Acceptance criteria
 Headless:
@@ -728,7 +765,7 @@ Display-required:
   Single-threaded here, so a change of representation builds the new object
   from the old, swaps the pointer and frees the old one directly; the
   seqlock window and retirement through a grace period arrive with validated
-  reads (v0.2.24, `sim/concurrency-model`'s representation swapping).
+  reads (v0.2.42, `sim/concurrency-model`'s representation swapping).
 - **Uniform:** one entry fills the Brick; probes answer it without
   per-cell storage; uniform air meshes to nothing; a uniform solid meshes
   through the per-cell rule like any other content (greedy fast paths are
@@ -793,19 +830,19 @@ Display-required:
 - **`H(s)` over today's `BlockState` encoding** (registry index plus
   orientation, process-scoped): until v0.2.4, when it hashes the state hash,
   so digests become comparable across processes.
-- **Direct representation swaps, no seqlock:** until v0.2.24, validated
+- **Direct representation swaps, no seqlock:** until v0.2.42, validated
   reads.
 
 ### Out of scope
 Greedy and bitmask meshing (v0.2.3); state hashes (v0.2.4); seqlocks,
 validated reads and retiring old representations through a grace period
-(v0.2.24); digests of other subsystems;
+(v0.2.42); digests of other subsystems;
 compaction other than after bulk fills and through the test API (saves,
 and so compaction at a save, come after v0.2; discretionary compaction
 and proactive widening need the owner's later turns, so they arrive with
-chunk actors, v0.2.23); here widening happens in the edit, the fallback
+chunk actors, v0.2.41); here widening happens in the edit, the fallback
 path; fixed generator palettes
-(the v0.2.8 toy pyramid and v0.3 worldgen); persistence. Distinct-state counts beyond
+(the v0.2.11 toy pyramid and v0.3 worldgen); persistence. Distinct-state counts beyond
 what the registry can express are unreachable before v0.2.4, so widths
 above what the registry needs are covered by forced widths, not by content.
 
@@ -1021,7 +1058,7 @@ Display-required:
   them (`world/block-states`, `render/block-textures`). Per-mesh interning is
   never written.
 - **Meshing runs on the frame thread, synchronously,** as in v0.2.1:
-  until v0.2.12 (goals on the inline executor), then v0.2.17 and v0.2.20
+  until v0.2.21 (goals on the inline executor), then v0.2.23 and v0.2.32
   (workers).
 - **The four-vertex `MeshVertex` quad:** until v0.2.5's packed quad
   format.
@@ -1030,13 +1067,13 @@ Display-required:
 Merging translucent faces (v0.2.5); ambient occlusion and any per-vertex light (they
 would split merges); occlusion culling (`world/chunk-meshing` layer 3);
 seams, padding and any neighbour read (`world/chunk-meshing`, the LoD
-design; v0.2.24 tests that a mesh does not depend on neighbours); the cutout
+design; v0.2.42 tests that a mesh does not depend on neighbours); the cutout
 class (v0.2.5 adds a test cutout block); packed quads and vertex
 pulling (v0.2.5);
 device-local meshes and the mesh pool (v0.2.6); sub-chunk blocks,
 incremental face patching and the patch-then-re-merge hybrid; node meshes at
-coarser spacing (v0.2.9 reuses this mesher); caching masks between meshes;
-SIMD-specific transposes; meshing on workers and TSan (v0.2.19 onwards).
+coarser spacing (v0.2.12 reuses this mesher); caching masks between meshes;
+SIMD-specific transposes; meshing on workers and TSan (v0.2.31 onwards).
 
 ### Acceptance criteria
 Headless:
@@ -1246,10 +1283,10 @@ Display-required:
 
 ### Stand-ins
 - **Every state interned at load:** until states also arrive at run time
-  (chunk-blob loads with persistence, generator palettes in v0.2.8 and v0.3,
+  (chunk-blob loads with persistence, generator palettes in v0.2.11 and v0.3,
   player-created blocks later).
 - **A single-threaded state table:** until states are interned off the
-  frame thread (workers, v0.2.17 onwards).
+  frame thread (workers, v0.2.23 onwards).
 - **Definitions in JSON:** until the grammar (`data/grammar`).
 - **Materials per block type** (a face's material id is its type's): until
   materials are their own definitions (open in `render/block-textures`).
@@ -1579,7 +1616,7 @@ Display-required:
     its lifecycle state (free, filling, handed off, in flight, returned),
     checked on every transition in every build (built-in checks, below).
   - **Producer, single-threaded for now:** the mesher still writes its
-    `WorldMesh` vectors (meshing straight into staging is v0.2.20's); the
+    `WorldMesh` vectors (meshing straight into staging is v0.2.32's); the
     producer copies them into a block chain and hands a **descriptor**
     (render item, content version, chain, lengths, origin) to the frame
     thread through the mutex-guarded descriptor vector the design
@@ -1684,11 +1721,11 @@ it; buffer device addresses have no robust access to fall back on). Debug
 only, later, if something points there.
 
 ### Stand-ins
-- **One producer, the main thread:** until v0.2.19's workers and v0.2.20's
+- **One producer, the main thread:** until v0.2.31's workers and v0.2.32's
   concurrent meshing; the staging pool and descriptor vector are built for
   them already.
 - **Copy from vectors into staging:** until meshing writes straight into
-  staging (v0.2.20).
+  staging (v0.2.32).
 - **A CPU draw loop over the record list:** until v0.2.16's compute
   culling and indirect-count draws.
 - **The placeholders:** 64 KB blocks, a 16 MB staging cap, 64 MB pool
@@ -1701,8 +1738,8 @@ only, later, if something points there.
 
 ### Out of scope
 GPU culling, indirect draws and the connectivity flood fill (v0.2.16);
-concurrent meshing, real workers and meshing into staging (v0.2.19,
-v0.2.20); render residency and priorities (v0.2.15, v0.2.21); a transfer
+concurrent meshing, real workers and meshing into staging (v0.2.31,
+v0.2.32); render residency and priorities (v0.2.15, v0.2.33); a transfer
 queue, staging in the BAR window, paging; a compaction policy; direct
 writes on integrated GPUs; sizing from `VK_EXT_memory_budget`.
 
@@ -1809,7 +1846,7 @@ Display-required:
     validation layer's messages go to the `vulkan` channel.
   - **Fatal-check reports:** `FATAL_UNLESS` logs the check's message, the
     source location, the frame, the thread (and the actor and turn once
-    actors exist, v0.2.17), flushes the ring's tail to stderr and the file,
+    actors exist, v0.2.23), flushes the ring's tail to stderr and the file,
     then aborts. A device-lost error adds `VK_EXT_device_fault`'s
     description and fault addresses where the driver provides them.
 - **b. The registry.**
@@ -1891,9 +1928,9 @@ Display-required:
 
 ### Stand-ins
 - **No actors yet:** fatal reports name the frame and thread; actor and
-  turn come with the Dispenser (v0.2.17).
+  turn come with the Dispenser (v0.2.23).
 - **One thread produces metrics today:** the per-thread accumulation is
-  built and tested with a second test thread, used by workers from v0.2.19.
+  built and tested with a second test thread, used by workers from v0.2.31.
 - **Placeholders:** the ring's 4,096 records and 240-byte messages, the
   rate limit, S and ranges per histogram, the window lengths.
 - **Favourites unbound by default:** until v0.2's terrain and goal views
@@ -1972,7 +2009,7 @@ Display-required:
   (`core/worldgen-integer-domain`); replacing v0.2's toy pyramid behind the
   Cartographer seam, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
-  the octree v0.2.8–v0.2.11 established.
+  the octree v0.2.11–v0.2.14 established.
 - **v0.4** — hard simulation, local first: the TLA+ model of the hard core is
   written and checked **before** the code (`sim/exact-core`); then two-phase
   outboxes, reserve-then-commit, the entity ledger with harvest minting, the

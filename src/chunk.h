@@ -10,7 +10,7 @@
 // straight to the Brick. A change of representation builds the new Brick from the old, swaps
 // the pointer and frees the old one directly (single-threaded here: the
 // seqlock window and retirement through a grace period arrive with validated
-// reads, v0.2.24).
+// reads, v0.2.42).
 
 #include <cstdint>
 #include <memory>

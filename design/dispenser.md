@@ -665,8 +665,8 @@ These mechanisms check the invariants below; each invariant's
   eventcount (no lost wakeup, wake-one, chain wake) and of halts (no
   dispatch under a halt, zero absorbing, a continuation firing once and
   only after its children are quiet, bottom-up order), both due before
-  v0.2.19 builds worker threads (halts are built single-threaded in
-  v0.2.17); plus stress tests (`engine/graphics-api`'s formal targets).
+  v0.2.31 builds worker threads (halts are built single-threaded in
+  v0.2.23); plus stress tests (`engine/graphics-api`'s formal targets).
 - **Halt asserts** (fatal check): a node is dispatch-halted only once its
   children are quiet (bottom-up order); dispatch asserts no ancestor of the
   source is dispatch-halted; subtree counts never go negative and never
@@ -694,7 +694,7 @@ These mechanisms check the invariants below; each invariant's
 - **`invariant/dispenser/no-lost-wakeup`** — If any source advertises work,
   some worker is awake or will wake.
   - **Enforced:** telemetry or watchdog: the release counters' readiness
-    watchdog; model and test: stress and model (planned, before v0.2.19).
+    watchdog; model and test: stress and model (planned, before v0.2.31).
 - **`invariant/dispenser/non-blocking-signalling`** — Signalling never
   blocks and makes no decisions: `advertise` and the idle-to-scheduled flip
   are lock-free (atomics plus at most one wake).
@@ -731,7 +731,7 @@ These mechanisms check the invariants below; each invariant's
 - **`invariant/dispenser/no-dispatch-under-halt`** — Nothing is dispatched
   under a halt: no batch of an effectively halted node's subtree starts.
   - **Enforced:** fatal check: halt asserts; model and test: stress and
-    model (planned, before v0.2.19).
+    model (planned, before v0.2.31).
 - **`invariant/dispenser/holder-releases-halt`** — Only the holder releases
   a halt, and a parent waits only on children it halted itself (halt and
   continuation are one call).
@@ -740,7 +740,7 @@ These mechanisms check the invariants below; each invariant's
   once, after every child it names is quiet, as a turn of the caller and
   never alongside another turn of the caller.
   - **Enforced:** fatal check: halt asserts; model and test: stress and
-    model (planned, before v0.2.19).
+    model (planned, before v0.2.31).
 - **`invariant/dispenser/bottom-up-halts`** — Halts take effect bottom-up:
   a node is dispatch-halted only once its children are quiet and its
   halting turn's last continuation has run; the parent chooses the order
