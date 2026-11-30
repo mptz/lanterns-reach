@@ -57,7 +57,8 @@ role, loop, invariants and open questions.
 4. **Pick up meshes:** `try_lock` the descriptor vector and swap it for an
    empty one (if the lock is held, next frame); keep the newest version per
    render item; install within the per-frame upload budget (allocate a pool
-   range, record the copy); process retire descriptors.
+   range, record the copy; one mesh larger than the budget goes alone);
+   process retire descriptors.
 5. **Evaluate published trajectories** for movers and entities at render
    time, with remote bodies drawn a small, tunable delay in the past
    (`sim/motion-segments`; how a Vicinity publishes many at once is open,

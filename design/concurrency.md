@@ -233,10 +233,10 @@ and persistence; then the components built on the model.
     nudge mask and read APIs are any-thread and its writable state is
     turn-only. The per-turn Vicinity handle a chunk turn receives is the
     same idea.
-  - **Later, if wanted:** Clang's thread-safety analysis (`-Wthread-safety`,
-    with roles such as "World turn" as capabilities) checks the same
-    split in a Clang build; the annotations are no-ops on GCC and free at
-    run time. Not needed to start.
+  - **Later, if wanted:** Clang's thread-safety analysis (roles such as
+    "World turn" as capabilities) checks the same split at compile time,
+    free at run time. Clang is the only compiler and `-Wthread-safety` is
+    already on (`deps/toolchain`); nothing is annotated yet.
 - **Compute and I/O work items, by duty cycle:** I/O items add a thread for
   their duration, so CPU threads stay at their target (`engine/dispenser`).
 - **On "actor"** (the actor model has felt non-rigorous, with
@@ -1240,7 +1240,8 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   is written once, in order, never read back (per-vertex AO is computed from
   voxel data at emission), so write-combined memory is fine: no cached
   host-visible memory type is required, and there is no intermediate copy.
-  Six streams by face direction, or one, as meshing runs direction-major.
+  A mesh is three arrays, opaque, translucent and cutout quads
+  (`world/chunk-meshing`), one after another in one block chain.
 - **Staging: one shared pool of small fixed-size blocks, one mesh per
   chain of blocks** (not sharing blocks between
   meshes makes it simple enough to get right; one pool shared by all
@@ -1279,9 +1280,12 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     sequential-write memory: a batch at startup, more between frames when
     the pool runs low, up to a memory cap). **Workers never allocate GPU
     memory or call Vulkan.**
-  - **Shortage:** when the pool is empty, every worker defers meshing alike
-    (the chunk's mesh stays stale and stops being advertised); a full
-    descriptor queue is handled the same way.
+  - **Shortage:** a mesh takes all the blocks it needs or none. When the
+    pool is short, every worker defers meshing alike (the chunk's mesh
+    stays stale and stops being advertised) and the shortfall is recorded,
+    so the frame thread grows the pool toward it; a full descriptor queue
+    is handled the same way. A mesh larger than the whole cap can never be
+    staged, so it is a fatal check.
 - **Delivery: a mutex-guarded descriptor vector to the frame thread**
   (no custom lock-free structures). A worker commits a
   mesh by locking it and `push_back`ing a descriptor (chunk id, content
@@ -1299,8 +1303,9 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     (latest wins); superseded or outdated descriptors' blocks join the
     frame's batch of blocks to return;
   - within a per-frame upload budget, allocates a range in the device mesh
-    pool and records the copy; a descriptor that doesn't fit waits for the
-    next frame;
+    pool and records the copy, oldest descriptors first; one that doesn't
+    fit waits for the next frame, except one larger than the whole budget,
+    which goes alone, first in its frame (else it would wait forever);
   - keeps its own **render table**, keyed by render item (a chunk, or a
     box of distant terrain): pool range or texture, bounds, face
     connectivity, level. Visibility culling (a flood fill through open
@@ -1340,7 +1345,9 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   fixed-size entry (~32–48 bytes) per drawable chunk mesh: offset in the
   device mesh pool, quad counts per face direction, chunk coordinate
   relative to a camera-near origin, LoD, flags (such as the result of the
-  connectivity flood fill). Each frame a culling compute shader reads it
+  connectivity flood fill). Built so far (v0.2.6): 40 bytes with the range,
+  a quad count per array (opaque, translucent, cutout) and the chunk's
+  origin; per-direction counts, LoD and flags come with GPU culling. Each frame a culling compute shader reads it
   (one thread per entry: frustum, distance and LoD, visibility flag, face
   directions that can face the camera), appends indirect draw commands and
   a count, and one indirect-count draw per pass draws them. "Only completed
@@ -1420,11 +1427,12 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     in debug runs, for missing barriers and write-after-read hazards
     (`deps/tooling`).
   - `VK_EXT_memory_budget` for sizing the pool from real video memory (2 GB
-    on a 1050M).
+    on a 1050M). Enabled where present and reported (startup, F1) since
+    v0.2.6; the pool is not yet sized from it.
   - **Vertex pulling:** quads are fetched from the pool by the vertex
-    shader (one static index buffer for quads; the draw's base offset
-    selects the mesh), standard for voxel renderers; detailed with the quad
-    format.
+    shader (one static index buffer for quads; the draw's pushed buffer
+    address selects the mesh), standard for voxel renderers; the quad
+    format is `world/chunk-meshing`'s, the addressing `render/gpu-driven`'s.
 - **Range management in the device mesh pool**. The GPU
   and driver don't manage placement inside a buffer: offsets are ours.
   - **Layers:** the driver allocates `VkDeviceMemory` (slow, count-limited:
@@ -1441,7 +1449,10 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     which suits a single owner (the frame thread). Staging blocks and pool
     buffers themselves are ordinary VMA allocations (sequential-write
     mapped memory for staging, device-preferred for the pool), so VMA also
-    picks the memory types.
+    picks the memory types. Measured (v0.2.6 and v0.2.7): with the pool in
+    host-visible memory instead, GPU time was the same on the HD 620 and on
+    the GTX 1050 over PCIe (4.70 against 4.66 ms), at a load of at most
+    5 MB of quads; no evidence yet at full load.
   - **Fragmentation is real** (mesh sizes from a few KB to a megabyte or
     more, constant churn from streaming and edits), so: keep slack (the
     pool, say, 25% larger than live meshes) and watch a health metric, per
@@ -1484,9 +1495,13 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   frame pacing: with 2–3 frames in flight, before reusing a frame slot's
   resources (command buffers, its copy of the record list) the frame thread
   waits for the submission that last used that slot. Everything else
-  polls.
+  polls. The wait has a timeout (2 s, a placeholder) past which it is a
+  fatal check, so a missing signal or a hung GPU is a report rather than a
+  frozen window. The swapchain keeps its binary semaphores for acquire and
+  present; one-time startup uploads wait on a fence of their own.
 - **Open:** block size; pool cap and growth; queue capacity; the per-frame
-  upload budget; quad format and mesh size.
+  upload budget (64 KB blocks, a cap of 256, 64 MB buffers up to 8 and
+  4 MB a frame are v0.2.6's placeholders).
 
 ### The player's body is just another physics object
 - **The body is an ordinary physical entity in the (parallel) physics

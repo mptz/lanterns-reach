@@ -730,7 +730,20 @@ features, which are not additive.
       read by the fragment shader was the alternative, rejected for its
       memory and its reads beyond the quad.
   - *the per-cell rule* — the reference meshing that the bitmask mesher
-    must match, over any representation.
+    must match, over any representation: every mesher covers the same unit
+    faces; opaque quads may differ in order and shape, and the unmerged
+    translucent output is byte-identical to the per-cell rule's.
+- **The mesh's form** (v0.2.5; owner, 2026-11-29: code wins):
+  - **A quad is one 64-bit word** (`src/packed_quad.h`, mirrored in
+    `shaders/quad.glsl`): its minimum cell in the chunk (6 bits per axis),
+    its extents along the face's two axes (1–64, 6 bits each), the face
+    direction (3 bits), four side bits and four corner bits (the frames of
+    translucent faces, `render/block-textures`) and a 23-bit appearance id.
+    8 bytes a face; the vertex shaders pull positions from it
+    (`render/gpu-driven`).
+  - **A mesh is three arrays,** opaque, translucent and cutout quads, kept
+    apart because each class is drawn by its own pass: opaque and cutout
+    in the G-buffer (`render/deferred-pipeline`), translucent by MBOIT.
 - **Whole-chunk remesh, no sub-blocks** (supersedes the sub-chunk mesh
   blocks once proposed under `world/cubic-chunks`): bitmask meshing is
   expected to remesh a 64³ chunk well under a millisecond (published claims,

@@ -145,7 +145,7 @@ the history). Open issues stay conversational, and may say who raised what.
 - `world/brick` — see `design/brick.md` (entity doc)
 - `world/block-states` — see `design/block-states.md` (entity doc)
 - `world/chunk-representation` — virtualized chunk representation (multiple reps, one interface); the representations are a Brick's (uniform, palette), chosen by content not region
-- `world/chunk-meshing` — three layers (visibility classes, potentially visible faces, camera occlusion later); per-rep binary greedy meshing, whole-chunk; meshing is isolated, one chunk's own cells only, no halos; seams conservative, designed with LoD; pop-in acceptable; one soft concurrency mechanism for rendering and simulation
+- `world/chunk-meshing` — three layers (visibility classes, potentially visible faces, camera occlusion later); per-rep binary greedy meshing, whole-chunk; meshing is isolated, one chunk's own cells only, no halos; a quad is one packed 64-bit word, a mesh three arrays (opaque, translucent, cutout); seams conservative, designed with LoD; pop-in acceptable; one soft concurrency mechanism for rendering and simulation
 - `world/chunk-scheduling` — generation is a dynamically-reprioritized frontier keyed on live viewpoint distance, frustum and motion, over terrain nodes and their levels and stages: the Surveyor's priority policy over goal actors in the World's `GoalSource`, ranked when work is taken, dependencies inheriting their dependents' priority; ordering constraints are dependencies, not queue order; withdrawal with soft hysteresis
 - `world/block-orientation` — the 24-element rotation group, no mirrors; self-symmetry as one of 11 subgroup types with canonical storage; one placement rule per type; wrench turns 90° about the clicked face (≤3 clicks to any)
 - `world/climbing-and-descent` — ropes are block columns with gravity (cut → below falls; material per foot; pulleys shift blocks); falls hurt by deceleration, survivable beyond real life; infrastructure decays; caves trend vertical in places; unaided climbing open
@@ -249,8 +249,8 @@ the history). Open issues stay conversational, and may say who raised what.
 - `light/visibility-only` — lighting is presentation-only, no gameplay role
 
 ### `design/render.md` — rendering (desktop GPUs only; all presentation-layer)
-- `render/deferred-pipeline` — deferred shading for opaque (many small dynamic lights; cheap SSAO/SSR); fixed pass structure G-buffer → lighting (HDR) → MBOIT translucency → water → TAA → tonemap; Forward+ rejected, visibility buffer a later upgrade path
-- `render/gpu-driven` — resident pooled meshes, compute culling and indirect draws, so per-frame CPU cost is O(changes); no pre-render consolidation thread; a render-thread split only if profiling demands it
+- `render/deferred-pipeline` — deferred shading for opaque (many small dynamic lights; cheap SSAO/SSR); fixed pass structure G-buffer (opaque, then alpha-tested cutout as its own draw) → lighting (HDR) → MBOIT translucency → water → TAA → tonemap; Forward+ rejected, visibility buffer a later upgrade path
+- `render/gpu-driven` — resident pooled meshes read through buffer device addresses (required), compute culling and indirect draws, so per-frame CPU cost is O(changes); no pre-render consolidation thread; a render-thread split only if profiling demands it
 - `render/gbuffer-layout` — thin per-pixel G-buffer (~18 B/px, glTF metallic-roughness) + bindless per-material table keyed by material ID, so user-authored materials extend the table not the targets
 - `render/transparency` — no sorting or peeling: cutout first, MBOIT for general translucency, a single water layer, no refraction; absorbance as an exact boundary integral over outward faces (verified v0.1.6)
 - `render/shadows` — working direction: four light classes per block (emissive, baked glow, shadowed point lights, volume later); cascaded sun shadows; sky exposure from worldgen; point-shadow technique open; a fixed per-frame shadow budget spent by a priority scheduler over independent cube faces, plus a 7th FOV face for handheld lights
@@ -308,7 +308,8 @@ the history). Open issues stay conversational, and may say who raised what.
 - `engine/reference-hardware` — old hardware from about 2016: Intel HD 530 as the minimum, GTX 1050 Mobile as the comfortable default; development and measurement on the owner's current machines (a Latitude 7480 with HD 620, and more), measurements naming their machine, the 1050M for occasional validation; expensive work is a budget tuned from measured frame time; mesh pool sized by video memory
 - `engine/telemetry` (draft) — structured logging, a counter registry read by the developer UI and dumped headlessly, with log-linear fixed-size histograms (percentiles without samples, merged by adding counts, windowed by summing), fatal-check reports, Tracy profiling; the developer UI's layout (overlays apart from panels, fixed-role keys, a launcher, favourites)
 - `engine/graphics-api` — raw Vulkan 1.3, not WebGPU: Linux-only, bindless many-chunk rendering, explicit sync, AI-authorship economics; GPU compute corroborates but doesn't decide
-- `engine/vulkan-abstraction` — 1.3 dynamic rendering + VMA/vk-bootstrap/Vulkan-Hpp + a render-graph seam for barriers/sync
+- `engine/vulkan-abstraction` — 1.3 dynamic rendering + VMA/vk-bootstrap/Vulkan-Hpp + a render-graph seam for barriers/sync; device selection ours (discrete first, `SANDBOX_GPU` by name)
+- `engine/scenarios` — every run is a scenario file (world, scene, camera, window, developer views, settings, a timed input script, length, checks); flags only choose what to do with a run; unknown fields are errors; `include` composes; input goes through the intention layer
 
 ### `design/gameplay-loop.md` — gameplay loop (deliberately deferred)
 - `loop/deferred` — loop detail deferred as a choice; engine is loop-generative; flags the loop-knob open questions

@@ -206,10 +206,10 @@ differently. The decisions below remove the overload structurally instead.
 
   | Key | Role |
   |---|---|
-  | F1 | Stats dashboard, tabs per subsystem (frame and GPU passes, meshes and the pool, terrain, goals, Dispenser, simulation), over the counter registry |
+  | F1 | Stats dashboard, tabs per subsystem over the counter registry (built: frame and GPU passes, meshes and the pool, world, input; planned: terrain, goals, Dispenser, simulation) |
   | F2 | Buffer view, cycles: lit → albedo → normal → depth → roughness/metallic → material ID → texture variant (→ velocity once it exists); Shift+F2 cycles backward |
   | F3 | Tuning panels, tabs (lighting, translucency, …) |
-  | F4 | Inspector under the crosshair: block, chunk, TerrainNode and its goals |
+  | F4 | Inspector under the crosshair: block, cell, chunk, state, face (built); TerrainNode and its goals (planned) |
   | F5 | Launcher: a searchable list of every screen and feature, with its key |
   | F6–F10 | Favourites the developer binds to any screen |
   | Right Alt (held) | The legend of features and their mnemonics |

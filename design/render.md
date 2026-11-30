@@ -17,7 +17,9 @@ bandwidth where it buys material richness and image quality.
   G-buffer (`render/gbuffer-layout`); a lighting pass shades from it into an HDR
   target. Translucency is forward-rendered after lighting (`render/transparency`).
   The frame has a **fixed pass structure** independent of scene content:
-  1. **G-buffer pass** — opaque + alpha-tested (cutout) geometry. Emission is
+  1. **G-buffer pass** — opaque + alpha-tested (cutout) geometry, as two
+     draws: opaque with no `discard`, so early depth testing holds for the
+     bulk of the world, then cutout with its alpha test (v0.2.5). Emission is
      written directly into the HDR light target here.
   2. *(later)* screen-space passes reading the G-buffer — SSAO, SSR.
   3. **Lighting pass** — ambient + directional + many dynamic point lights,
@@ -70,6 +72,12 @@ bandwidth where it buys material richness and image quality.
   ones (the frame thread picks up finished meshes from the descriptor vector, `sim/concurrency-model`),
   updates moving entities' transforms (read lock-free from published
   state), and records a near-constant number of passes.
+- **Meshes are read through buffer device addresses** (v0.2.5): each draw
+  pushes the address of its quads and of the appearance table, and the
+  vertex shader pulls from them, with one static index buffer for every
+  quad; no descriptor exists per mesh, so pool ranges need none either.
+  `bufferDeviceAddress` (core in Vulkan 1.2) is therefore required, like
+  `timelineSemaphore` (`sim/concurrency-model`).
 - **Deferred shading is not in tension with this:** deferred concerns when
   lighting is computed; the GPU sees only
   derived render data, never physics (`core/authority-derived-split`).
@@ -458,7 +466,10 @@ bandwidth where it buys material richness and image quality.
   1. **Variant selection breaks up repetition; edge matching keeps coherent
      features continuous.** Picking one of several variants per face, by a
      hash of its cell and face, is what keeps large areas of one block from
-     repeating. Edge matching is a separate tool with a narrower job: letting
+     repeating. The cell is found per fragment from its world position
+     (`floor(position − normal/2)`), not from the quad, so merged and
+     unmerged meshes choose the same tiles; they can still differ by a
+     texel's rounding at a seam, which is accepted (v0.2.5, owner). Edge matching is a separate tool with a narrower job: letting
      coherent small-scale features that cross a block edge (usually oriented
      ones such as grain or bedding) continue across it without a seam. A
      block needs it only if it has such features.

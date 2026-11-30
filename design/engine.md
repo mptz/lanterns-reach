@@ -192,6 +192,13 @@ Language, rendering backend, and target platform.
     `vkAllocateMemory` for real anymore.
   - **vk-bootstrap** — collapses instance / physical-device selection / logical
     device / swapchain creation into a few lines, keeping full control.
+    **Device selection is ours** (v0.2.7): of the devices that meet the
+    requirements and can present to the window, a discrete GPU before an
+    integrated one, then virtual, then a CPU implementation, each kind in
+    the order Vulkan lists them (vk-bootstrap alone takes the first listed,
+    usually a laptop's integrated GPU). `SANDBOX_GPU=<part of a name>`
+    picks one by name; the log lists the candidates and the chosen
+    device's driver.
   - **Vulkan-Hpp** (ships with the SDK) — RAII C++ handles (no manual
     `vkDestroy*`), scoped enums, defaulted create-info structs.
 - **The architectural principle (matters more than any library):** do NOT build a
@@ -216,6 +223,29 @@ Language, rendering backend, and target platform.
   geometry culls inside-out. A pipeline-state convention, not a transform.
 - Keep all of this behind the thin render-backend seam from
   `engine/cpp-vulkan-linux`: gameplay/sim never sees Vulkan (or Vulkan-Hpp) types.
+
+## engine/scenarios — A run is a scenario file
+
+- Decision (v0.2.0; owner, 2026-11-29): every run of the engine,
+  interactive play, a headless capture, a measurement or a check, is a
+  **scenario**: a JSON file holding the world and its scene, the camera,
+  the window, the developer views open (`input/debug-keys`), render and
+  tool settings, a timed script of input events, the run length and the
+  checks. Command-line flags only choose what to do with the run
+  (capture, report, check, log, dump, inject a fault); a setting is never
+  a flag.
+- **Strict:** an unknown field, key or name is an error naming its path,
+  as in block definitions, so a typo can't silently do nothing; a removed
+  field is rejected with the one that replaced it.
+- **Composable:** `include` makes another scenario the defaults (the
+  scene appends, sections override field by field, events replace).
+- **Input goes through the intention layer** like real input, so scripted
+  runs test the same path a player uses.
+- Why: one place for every setting; runs that reproduce exactly, from a
+  bug report or a test; headless checks that exercise the real engine
+  rather than a harness beside it.
+- The schema, the flags and the shipped scenarios are
+  `scenarios/README.md`.
 
 ## engine/telemetry (draft) — Logging, counters, profiling and the developer UI's layout
 
@@ -268,6 +298,8 @@ Language, rendering backend, and target platform.
     only for an unbounded range.
 - **Fatal-check reports:** a failed invariant logs the check, the actor and
   the turn before terminating (`sim/concurrency-model`'s pointer rules).
+  Until actors exist (v0.2.23), the report names the check, its source
+  location, the frame and the thread (v0.2.7).
 - **Profiling with Tracy** (`deps/profiling`): zones and frame marks on the
   CPU and the GPU, lock contention, compiled out when disabled.
 - **The developer UI's layout** (`render/dev-ui`, `input/debug-keys`): world
