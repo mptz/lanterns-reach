@@ -278,7 +278,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
       materials_(ctx, sizeof(GpuMaterial) * (2 * registry.defs().size() + 1), vk::BufferUsageFlagBits::eStorageBuffer),
       textures_(ctx, registry.layers()) {
     GBuffer::checkFormats(ctx_);
-    gpuProfiler_ = ctx_.createGpuProfiler();  // null without SANDBOX_PROFILING
+    gpuProfiler_ = ctx_.createGpuProfiler();  // null without BEACON_PROFILING
     telemetry::Registry& reg = telemetry::registry();
     metrics_.installs = reg.counter("mesh.upload.installs", "count");
     metrics_.overBudget = reg.counter("mesh.upload.over_budget_frames", "frames");

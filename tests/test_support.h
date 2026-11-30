@@ -1,5 +1,5 @@
 #pragma once
-// Shared by the test files (one per module; sandbox_tests.cpp runs them).
+// Shared by the test files (one per module; beacon_tests.cpp runs them).
 
 #include <algorithm>
 #include <array>
@@ -121,12 +121,12 @@ void runMeshEquivalenceTests(bool longRun, int onlyCase = -1);  // onlyCase: a f
 void runDigestTests();
 void runRepresentationTests();
 void runEquivalenceTests(bool longRun);
-void timeChunkMesh();             // sandbox_tests --time-mesh
-void timeChunkRepresentations();  // sandbox_tests --time-chunk
-void timeMeshers();               // sandbox_tests --time-meshers
-void timeStates();                // sandbox_tests --time-states
-void timeLog();                   // sandbox_tests --time-log
-void timeTelemetry();             // sandbox_tests --time-telemetry
+void timeChunkMesh();             // beacon_tests --time-mesh
+void timeChunkRepresentations();  // beacon_tests --time-chunk
+void timeMeshers();               // beacon_tests --time-meshers
+void timeStates();                // beacon_tests --time-states
+void timeLog();                   // beacon_tests --time-log
+void timeTelemetry();             // beacon_tests --time-telemetry
 void runPlacementTests();
 void runInputTests();
 void runTranslucencyTests();

@@ -1,4 +1,4 @@
-// Tests: tools. Registered through sandbox_tests.cpp.
+// Tests: tools. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

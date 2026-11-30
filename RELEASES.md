@@ -9,7 +9,7 @@ stays here.
 
 ## Tagging a release
 A point release is tagged `vX.Y.Z` (annotated, `git tag -a`) on the commit
-that closes it. That commit sets `project(sandbox VERSION X.Y.Z)` in
+that closes it. That commit sets `project(beacon VERSION X.Y.Z)` in
 `CMakeLists.txt`, so the window title, the F1 overlay and the Vulkan app
 version match the tag, and marks the release closed in `versions.md` and
 here. Documentation commits after it aren't tagged. The tag message is the
@@ -120,3 +120,35 @@ The detailed notes (every choice, check and measurement) are in
   inspector, launcher), Right Alt + a letter toggles features; scenarios
   name them. Compared captures show no text panels, and no script holds
   mask coordinates.
+
+## v0.2.8: cleanup of arc 1 (in progress)
+- **The roadmap in arcs** (`versions.md`): each later arc starts at a
+  multiple of ten, with preparation, operations and cleanup releases.
+- **Release notes:** v0.2.0–v0.2.7 summarized here; the detailed notes
+  moved verbatim to `attic/releases-v0.2.0-v0.2.7.md`.
+- **Design docs reconciled with the code** (owner: code wins):
+  - the mesh path's invariants are fatal checks in every build;
+  - the mesher's working state grows with the palette;
+  - appearance ids are 23 bits;
+  - fragmentation is judged per buffer, and compaction is a primitive with
+    no policy;
+  - logging goes to stderr and the log file, not a UI screen;
+  - new or extended entries for the packed quad and the mesh's three
+    arrays, buffer device addresses, the cutout draw, `engine/scenarios`,
+    device selection and Tracy's localhost-only client, with smaller fixes.
+- **The engine is Beacon** (owner, 2026-11-29); the game and the project
+  stay Lantern's Reach.
+  - The engine itself: the binaries are `beacon` and `beacon_tests`, the
+    CMake project and libraries `beacon_*`, the log prefix `[beacon]`, and
+    the window title and Vulkan application name "Beacon".
+  - Identifiers and docs: macros, `-DBEACON_PROFILING` and the environment
+    variables are `BEACON_*`. `DESIGN.md` is titled "Lantern's Reach —
+    Design". "Sandbox" as the game's genre, and history, are unchanged.
+  - Safeguards: a build directory with `SANDBOX_PROFILING=ON` cached stops
+    at configure and says how to carry it over (one with it off drops it
+    quietly); a `SANDBOX_GPU` or `SANDBOX_GLFW_PLATFORM` still set is
+    ignored with a warning naming its replacement.
+  - Checks: ctest passes in all four builds (28 Debug, 27 Release,
+    profiling off and on, Tracy still compiled into both profiling builds
+    after their reconfigure); `headless_check.sh` passes all 78 runs; the 58
+    captures are identical to `cap-027d`.

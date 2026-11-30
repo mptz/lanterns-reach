@@ -6,10 +6,11 @@ if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX})
   set(CMAKE_CXX_COMPILER clang++)
 endif()
 # The one version label: the window title and Vulkan app name come from
-# PROJECT_VERSION (SANDBOX_VERSION below).
-project(sandbox VERSION 0.2.7 LANGUAGES C CXX)
+# PROJECT_VERSION (BEACON_VERSION below).
+project(beacon VERSION 0.2.7 LANGUAGES C CXX)
 
-# The sandbox (versions.md): the engine, its CPU-only core and the tests.
+# Beacon, the Lantern's Reach engine (versions.md): the engine, its CPU-only core
+# and the tests.
 # Compiling needs no display; running needs a GPU + window system.
 
 if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -122,7 +123,7 @@ add_custom_target(shaders DEPENDS ${SHADER_OUTPUTS})
 # Third-party implementation TU (warnings off; not our code).
 # ---------------------------------------------------------------------------
 add_library(thirdparty_impl STATIC src/thirdparty_impl.cpp)
-target_link_libraries(thirdparty_impl PUBLIC Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator sandbox_log)
+target_link_libraries(thirdparty_impl PUBLIC Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator beacon_log)
 add_library(stb_impl STATIC src/stb_impl.cpp)
 target_include_directories(stb_impl SYSTEM PUBLIC ${stb_SOURCE_DIR})
 
@@ -160,29 +161,40 @@ add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=off>)
 # Frame pointers in every build, so `perf record --call-graph fp` gives call
 # graphs with no system setting (versions.md v0.2.4).
 add_compile_options(-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer)
-set(SANDBOX_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-missing-field-initializers -Werror)
+set(BEACON_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-missing-field-initializers -Werror)
 # deps/toolchain: Clang, libstdc++, thread-safety analysis on (the annotations arrive with the concurrency work).
-list(APPEND SANDBOX_WARNINGS -Wthread-safety)
+list(APPEND BEACON_WARNINGS -Wthread-safety)
 
 # The device mesh pool's range bookkeeping (VMA virtual blocks: CPU only, no
 # device), shared by the engine and its tests. Defined after the warnings and
 # the compile options above, which apply only to targets defined after them.
 add_library(mesh_pool STATIC src/mesh_pool.cpp)
 target_include_directories(mesh_pool PUBLIC src)
-target_compile_options(mesh_pool PRIVATE ${SANDBOX_WARNINGS})
+target_compile_options(mesh_pool PRIVATE ${BEACON_WARNINGS})
 target_link_libraries(mesh_pool PUBLIC thirdparty_impl)
 
 # Tracy (deps/profiling, profiling.h): off by default. ON compiles its
 # client in, with TRACY_ENABLE on every target that links the logger (so on
 # all of ours, consistently); OFF leaves only its headers, whose macros are
 # then empty.
-option(SANDBOX_PROFILING "Compile in the Tracy profiler's client" OFF)
-if(SANDBOX_PROFILING)
+# The option was SANDBOX_PROFILING before the engine was named Beacon
+# (v0.2.8). Every older build directory has it cached: off, the default,
+# it is dropped quietly; on, the build would otherwise lose Tracy and say
+# nothing, so configuration stops and says how to carry it over.
+if(DEFINED SANDBOX_PROFILING)
+  if(SANDBOX_PROFILING)
+    message(FATAL_ERROR "SANDBOX_PROFILING is now BEACON_PROFILING. Reconfigure this build directory with "
+                        "-USANDBOX_PROFILING -DBEACON_PROFILING=ON")
+  endif()
+  unset(SANDBOX_PROFILING CACHE)
+endif()
+option(BEACON_PROFILING "Compile in the Tracy profiler's client" OFF)
+if(BEACON_PROFILING)
   add_library(tracy_client STATIC ${THIRD_PARTY_DIR}/tracy/public/TracyClient.cpp)
   target_compile_definitions(tracy_client PUBLIC TRACY_ENABLE TRACY_ON_DEMAND TRACY_ONLY_LOCALHOST)
   target_include_directories(tracy_client SYSTEM PUBLIC ${THIRD_PARTY_DIR}/tracy/public)
   target_link_libraries(tracy_client PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
-  message(STATUS "SANDBOX_PROFILING: on (Tracy client v0.14.0)")
+  message(STATUS "BEACON_PROFILING: on (Tracy client v0.14.0)")
 else()
   add_library(tracy_client INTERFACE)
   target_include_directories(tracy_client SYSTEM INTERFACE ${THIRD_PARTY_DIR}/tracy/public)
@@ -190,23 +202,23 @@ endif()
 
 # The logger and the fatal-check report (log.h, fatal.h): everything that
 # prints or checks links it.
-add_library(sandbox_log STATIC src/log.cpp)
-target_include_directories(sandbox_log PUBLIC src)
-target_compile_options(sandbox_log PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_log PUBLIC Threads::Threads tracy_client)
+add_library(beacon_log STATIC src/log.cpp)
+target_include_directories(beacon_log PUBLIC src)
+target_compile_options(beacon_log PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon_log PUBLIC Threads::Threads tracy_client)
 
 # The telemetry registry (telemetry.h): counters, gauges, log-linear
 # histograms, merged once a frame; dumped as JSON.
-add_library(sandbox_telemetry STATIC src/telemetry.cpp)
-target_include_directories(sandbox_telemetry PUBLIC src)
-target_compile_options(sandbox_telemetry PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_telemetry PUBLIC sandbox_log PRIVATE nlohmann_json::nlohmann_json)
+add_library(beacon_telemetry STATIC src/telemetry.cpp)
+target_include_directories(beacon_telemetry PUBLIC src)
+target_compile_options(beacon_telemetry PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon_telemetry PUBLIC beacon_log PRIVATE nlohmann_json::nlohmann_json)
 
 # CPU-only core (no Vulkan): orientation group, block definitions, the
 # WorldQuery chunk, placement rule, hands/hotbars, the intention layer and
 # the free-fly camera.
-# Shared by the engine and sandbox_tests.
-add_library(sandbox_core STATIC
+# Shared by the engine and beacon_tests.
+add_library(beacon_core STATIC
   src/orientation.cpp
   src/blocks.cpp
   src/cube.cpp
@@ -228,16 +240,16 @@ add_library(sandbox_core STATIC
   src/camera.cpp
   src/scenario.cpp
   src/tools.cpp)
-target_include_directories(sandbox_core PUBLIC src)
+target_include_directories(beacon_core PUBLIC src)
 # shaders/variants.glsl is also C++ (the mesher and ghosts pick variant-set tiles with it).
-target_include_directories(sandbox_core PRIVATE shaders)
+target_include_directories(beacon_core PRIVATE shaders)
 # Key codes come from GLFW's header (bindings.cpp, tests); no GLFW linking.
-target_include_directories(sandbox_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
-target_compile_definitions(sandbox_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
-target_compile_options(sandbox_core PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 sandbox_log sandbox_telemetry)
+target_include_directories(beacon_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
+target_compile_definitions(beacon_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
+target_compile_options(beacon_core PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 beacon_log beacon_telemetry)
 
-add_executable(sandbox
+add_executable(beacon
   src/main.cpp
   src/app.cpp
   src/app_input.cpp
@@ -255,24 +267,24 @@ add_executable(sandbox
   src/render_graph.cpp
   src/gbuffer.cpp
   src/texture.cpp)
-add_dependencies(sandbox shaders)
-target_include_directories(sandbox PRIVATE src shaders ${SHADER_OUT_DIR})  # shaders: heat.glsl is also C++
-target_compile_definitions(sandbox PRIVATE
+add_dependencies(beacon shaders)
+target_include_directories(beacon PRIVATE src shaders ${SHADER_OUT_DIR})  # shaders: heat.glsl is also C++
+target_compile_definitions(beacon PRIVATE
   GLM_FORCE_DEPTH_ZERO_TO_ONE
   GLM_FORCE_RADIANS
   GLFW_INCLUDE_NONE
   VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
-  SANDBOX_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
-  SANDBOX_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
-  SANDBOX_VERSION="v${PROJECT_VERSION}"
-  SANDBOX_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
-  SANDBOX_VERSION_MINOR=${PROJECT_VERSION_MINOR}
-  SANDBOX_VERSION_PATCH=${PROJECT_VERSION_PATCH}
-  $<$<CONFIG:Debug>:SANDBOX_VALIDATION=1>)
-target_compile_options(sandbox PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox PRIVATE
+  BEACON_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
+  BEACON_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
+  BEACON_VERSION="v${PROJECT_VERSION}"
+  BEACON_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+  BEACON_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+  BEACON_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+  $<$<CONFIG:Debug>:BEACON_VALIDATION=1>)
+target_compile_options(beacon PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon PRIVATE
   Vulkan::Vulkan glfw glm::glm GPUOpen::VulkanMemoryAllocator vk-bootstrap::vk-bootstrap
-  thirdparty_impl mesh_pool imgui sandbox_core)
+  thirdparty_impl mesh_pool imgui beacon_core)
 
 # ---------------------------------------------------------------------------
 # Tests (deps/testing): one executable with an in-house CHECK macro, plus
@@ -282,8 +294,8 @@ target_link_libraries(sandbox PRIVATE
 enable_testing()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-add_executable(sandbox_tests
-  tests/sandbox_tests.cpp
+add_executable(beacon_tests
+  tests/beacon_tests.cpp
   tests/test_support.cpp
   tests/tests_coords.cpp
   tests/tests_identity.cpp
@@ -311,24 +323,24 @@ add_executable(sandbox_tests
   tests/tests_tools.cpp
   tests/tests_scenario.cpp
   tests/measurements.cpp)
-target_include_directories(sandbox_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
-target_compile_options(sandbox_tests PRIVATE ${SANDBOX_WARNINGS})
-target_link_libraries(sandbox_tests PRIVATE sandbox_core mesh_pool Threads::Threads)
-target_compile_definitions(sandbox_tests PRIVATE SANDBOX_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
-                                               SANDBOX_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
-                                               SANDBOX_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
+target_include_directories(beacon_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
+target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon_tests PRIVATE beacon_core mesh_pool Threads::Threads)
+target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
+                                               BEACON_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
+                                               BEACON_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
 # The randomized equivalence test is the long pole: its own ctest entry, so it
 # runs beside the rest under `ctest -j`.
-add_test(NAME sandbox_tests COMMAND sandbox_tests --skip-equivalence)
-add_test(NAME sandbox_equivalence COMMAND sandbox_tests --only-equivalence)
+add_test(NAME beacon_tests COMMAND beacon_tests --skip-equivalence)
+add_test(NAME beacon_equivalence COMMAND beacon_tests --only-equivalence)
 # The mesh equivalence cases (versions.md v0.2.3 acceptance 3 and 4) one per
 # entry, so `ctest -j` spreads them. A timeout on each: a hang fails, not waits.
 set(MESH_EQUIVALENCE_CASES 1 2 3 4 5 6 7 8)
 foreach(n ${MESH_EQUIVALENCE_CASES})
-  add_test(NAME mesh_equivalence_${n} COMMAND sandbox_tests --mesh-case=${n})
+  add_test(NAME mesh_equivalence_${n} COMMAND beacon_tests --mesh-case=${n})
   set_tests_properties(mesh_equivalence_${n} PROPERTIES TIMEOUT 600)
 endforeach()
-set_tests_properties(sandbox_tests sandbox_equivalence PROPERTIES TIMEOUT 600)
+set_tests_properties(beacon_tests beacon_equivalence PROPERTIES TIMEOUT 600)
 
 # Block definitions: the engine's --check-blocks is the one validator
 # (v0.1.8), checking structure only. It accepts every shipped definition and
@@ -336,7 +348,7 @@ set_tests_properties(sandbox_tests sandbox_equivalence PROPERTIES TIMEOUT 600)
 set(BLOCKS ${CMAKE_CURRENT_SOURCE_DIR}/assets/blocks)
 set(BAD_BLOCKS ${CMAKE_CURRENT_SOURCE_DIR}/tests/blocks_bad)
 set(EXPECT_FAIL ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect_failure.py)
-add_test(NAME engine_loads_blocks COMMAND sandbox --check-blocks --blocks ${BLOCKS})
+add_test(NAME engine_loads_blocks COMMAND beacon --check-blocks --blocks ${BLOCKS})
 # Negative fixtures: (name, reason).
 set(BAD_FIXTURES
   "wrong_keys|do not match the orbit representatives"
@@ -356,7 +368,7 @@ foreach(entry ${BAD_FIXTURES})
   list(GET parts 0 fixture)
   list(GET parts 1 why)
   add_test(NAME engine_rejects_${fixture}
-    COMMAND ${EXPECT_FAIL} "${why}" $<TARGET_FILE:sandbox> --check-blocks --blocks ${BAD_BLOCKS}/${fixture})
+    COMMAND ${EXPECT_FAIL} "${why}" $<TARGET_FILE:beacon> --check-blocks --blocks ${BAD_BLOCKS}/${fixture})
 endforeach()
 # The capture comparison's visible-difference gate (tools/imgdiff.py --tolerant).
 add_test(NAME imgdiff_visible
@@ -380,5 +392,5 @@ add_test(NAME gen_block_texture
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   add_test(NAME validation_missing_fails
     COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_validation_missing.py
-            $<TARGET_FILE:sandbox> ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/one-frame.json)
+            $<TARGET_FILE:beacon> ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/one-frame.json)
 endif()

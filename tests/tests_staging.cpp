@@ -1,7 +1,7 @@
 // Tests: mesh staging (staging.h; versions.md v0.2.6 step b, criterion 3 and
 // the built-in checks): the block lifecycle, illegal transitions, shortage,
 // a mesh staged across blocks, descriptors, the spot check. CPU only: blocks
-// are plain memory. Registered through sandbox_tests.cpp.
+// are plain memory. Registered through beacon_tests.cpp.
 
 #include <memory>
 

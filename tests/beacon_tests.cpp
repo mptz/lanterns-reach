@@ -1,16 +1,16 @@
-// sandbox_tests: pure-logic tests (no GPU), split by module into tests_*.cpp
+// beacon_tests: pure-logic tests (no GPU), split by module into tests_*.cpp
 // and registered with CTest.
 //
-//   sandbox_tests                 run all checks
-//   sandbox_tests --long          the same with the longer equivalence run
-//   sandbox_tests --mesh-case=N   one fixed case of the mesh equivalence test (SANDBOX_TEST_VERBOSE=1 for sizes)
-//   sandbox_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
-//   sandbox_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
-//   sandbox_tests --time-states   interning, loading, the state table's size (Release)
-//   sandbox_tests --time-meshers  greedy, unmerged and per-cell meshing: time, phases, sizes (Release)
-//   sandbox_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
-//   sandbox_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
-//   sandbox_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
+//   beacon_tests                 run all checks
+//   beacon_tests --long          the same with the longer equivalence run
+//   beacon_tests --mesh-case=N   one fixed case of the mesh equivalence test (BEACON_TEST_VERBOSE=1 for sizes)
+//   beacon_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
+//   beacon_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
+//   beacon_tests --time-states   interning, loading, the state table's size (Release)
+//   beacon_tests --time-meshers  greedy, unmerged and per-cell meshing: time, phases, sizes (Release)
+//   beacon_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
+//   beacon_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
+//   beacon_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
 
 #include "test_support.h"
 
@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
         if (!onlyEquivalence) runMeshEquivalenceTests(arg == "--long");  // under ctest, one entry per case
     }
     const int n = check::failures();
-    if (n == 0) std::printf("sandbox_tests: all checks passed\n");
-    else std::fprintf(stderr, "sandbox_tests: %d check(s) failed\n", n);
+    if (n == 0) std::printf("beacon_tests: all checks passed\n");
+    else std::fprintf(stderr, "beacon_tests: %d check(s) failed\n", n);
     return n > 125 ? 125 : n;
 }

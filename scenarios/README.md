@@ -5,10 +5,10 @@ and its scene, the camera, the window, what is shown, render and tool
 settings, a timed input script, how long to run, and checks.
 
 ```
-build-debug/sandbox --scenario scenarios/v0.1-scene.json        # interactive, in that state
-build-debug/sandbox --scenario scenarios/headless/lit.json --capture lit.png
-build-debug/sandbox --scenario scenarios/perf-1080p.json --gpu-report
-build-debug/sandbox --scenario scenarios/v0.1-scene.json --check-absorbance
+build-debug/beacon --scenario scenarios/v0.1-scene.json        # interactive, in that state
+build-debug/beacon --scenario scenarios/headless/lit.json --capture lit.png
+build-debug/beacon --scenario scenarios/perf-1080p.json --gpu-report
+build-debug/beacon --scenario scenarios/v0.1-scene.json --check-absorbance
 ```
 
 Without `--scenario`, `scenarios/v0.1-scene.json` runs. The remaining flags

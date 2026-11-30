@@ -13,7 +13,7 @@
 // it, reuse dead entries by editing back to their states, and include
 // explicit compactions down to narrower widths and to uniform.
 //
-// `sandbox_tests` runs a fixed set of seeds; `sandbox_tests --long` adds more
+// `beacon_tests` runs a fixed set of seeds; `beacon_tests --long` adds more
 // seeds and longer edit sequences.
 
 #include <chrono>

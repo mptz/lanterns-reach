@@ -1,6 +1,6 @@
 // Tests: chunk representations (world/brick): uniform, palette widths,
 // promotion, growth, compaction, the reverse lookup. Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include "test_support.h"
 
@@ -177,7 +177,7 @@ void testBulkFill() {
     ChunkWorld w(registry());
     CHECK(TA::isUniform(ChunkWorldTestAccess::chunk(w)));  // the empty generator
     std::string err;
-    const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     CHECK(scene.has_value());
     if (!scene) return;
     std::vector<std::string> warnings;

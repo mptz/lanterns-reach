@@ -41,9 +41,9 @@
 // layers reported any error, or (Debug builds) if the validation layer is
 // unavailable or a block definition is rejected.
 //
-// SANDBOX_GPU=<part of a device name> picks the Vulkan device by name
+// BEACON_GPU=<part of a device name> picks the Vulkan device by name
 // (default: a discrete GPU before an integrated one; vk_context.cpp).
-// SANDBOX_GLFW_PLATFORM=x11|wayland forces GLFW's window-system backend
+// BEACON_GLFW_PLATFORM=x11|wayland forces GLFW's window-system backend
 // (default: GLFW's own choice, which prefers Wayland when available).
 
 #include <cstdio>
@@ -51,6 +51,7 @@
 #include <exception>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <GLFW/glfw3.h>
 
@@ -65,8 +66,8 @@ namespace {
 
 struct CommandLine {
     RunOptions run;
-    std::string scenario = SANDBOX_SCENARIO_DIR "/v0.1-scene.json";
-    std::string blocksDir = SANDBOX_ASSET_DIR "/blocks";
+    std::string scenario = BEACON_SCENARIO_DIR "/v0.1-scene.json";
+    std::string blocksDir = BEACON_ASSET_DIR "/blocks";
     std::string logFile;
     bool checkBlocks = false;
 };
@@ -142,7 +143,11 @@ CommandLine parseCommandLine(int argc, char** argv) {
 namespace {
 
 int runMain(const CommandLine& cl) {
-    LOG_INFO(Engine, "sandbox %s", SANDBOX_VERSION);
+    LOG_INFO(Engine, "Beacon %s", BEACON_VERSION);
+    // The variables were SANDBOX_* before the engine was named Beacon
+    // (v0.2.8): one still set would otherwise be ignored without a word.
+    for (const auto& [old, now] : {std::pair{"SANDBOX_GPU", "BEACON_GPU"}, std::pair{"SANDBOX_GLFW_PLATFORM", "BEACON_GLFW_PLATFORM"}})
+        if (std::getenv(old)) LOG_WARN(Engine, "%s is ignored: it is now %s", old, now);
 
     // Block definitions: CPU only, so this also runs without a display.
     const BlockRegistry registry = BlockRegistry::load(cl.blocksDir);
@@ -151,7 +156,7 @@ int runMain(const CommandLine& cl) {
     LOG_INFO(Assets, "%zu block type(s), %zu texture layer(s) from %s", registry.defs().size(), registry.layers().size(),
              cl.blocksDir.c_str());
     if (cl.checkBlocks) return registry.errors().empty() ? 0 : 1;
-#ifdef SANDBOX_VALIDATION
+#ifdef BEACON_VALIDATION
     if (!registry.errors().empty()) {
         LOG_ERROR(Assets, "Debug builds refuse to run with rejected block definitions");
         return 1;
@@ -167,7 +172,7 @@ int runMain(const CommandLine& cl) {
 
     // Validation must not fail silently. Checked before GLFW so it needs no
     // display: a Debug build without the layer exits non-zero right here.
-#ifdef SANDBOX_VALIDATION
+#ifdef BEACON_VALIDATION
     const bool validation = validationLayerAvailable();
     LOG_INFO(Engine, "validation: %s", validation ? "on" : "off");
     if (!validation) {
@@ -180,7 +185,7 @@ int runMain(const CommandLine& cl) {
     LOG_INFO(Engine, "validation: off");
 #endif
 
-    if (const char* p = std::getenv("SANDBOX_GLFW_PLATFORM")) {
+    if (const char* p = std::getenv("BEACON_GLFW_PLATFORM")) {
         const std::string platform = p;
         if (platform == "x11") glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
         else if (platform == "wayland") glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);

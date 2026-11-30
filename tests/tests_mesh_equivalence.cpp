@@ -10,7 +10,7 @@
 //     every representation: uniform, a palette at each width that holds it,
 //     one built by edits (dead entries), one with its entries in another
 //     order; and again after a random edit sequence (growth included).
-// Registered through sandbox_tests.cpp (the `sandbox_equivalence` ctest entry).
+// Registered through beacon_tests.cpp (the `beacon_equivalence` ctest entry).
 
 #include <chrono>
 #include <cstdlib>
@@ -145,7 +145,7 @@ void runCase(const Case& c, bool longRun) {
     Run run{c.seed};
     std::mt19937_64 rng(c.seed);
     Cells cells = makeCells(c, rng);
-    const bool verbose = std::getenv("SANDBOX_TEST_VERBOSE") != nullptr;
+    const bool verbose = std::getenv("BEACON_TEST_VERBOSE") != nullptr;
     const auto t0 = std::chrono::steady_clock::now();
     if (verbose) {
         Chunk probe(testStates());

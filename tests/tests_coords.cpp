@@ -1,4 +1,4 @@
-// Tests: coords. Registered through sandbox_tests.cpp.
+// Tests: coords. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

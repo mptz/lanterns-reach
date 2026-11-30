@@ -196,7 +196,7 @@ Language, rendering backend, and target platform.
     requirements and can present to the window, a discrete GPU before an
     integrated one, then virtual, then a CPU implementation, each kind in
     the order Vulkan lists them (vk-bootstrap alone takes the first listed,
-    usually a laptop's integrated GPU). `SANDBOX_GPU=<part of a name>`
+    usually a laptop's integrated GPU). `BEACON_GPU=<part of a name>`
     picks one by name; the log lists the candidates and the chosen
     device's driver.
   - **Vulkan-Hpp** (ships with the SDK) — RAII C++ handles (no manual

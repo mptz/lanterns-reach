@@ -2,7 +2,7 @@
 // world/chunk-meshing). A fixture registry (tests/blocks_cutout/) has one
 // opaque block, one glass and two cutout types, so both "two of one type
 // cull" and "two types don't" can be checked. Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include "test_support.h"
 
@@ -11,7 +11,7 @@ namespace {
 using orient::Face;
 
 const BlockRegistry& cutoutRegistry() {
-    static const BlockRegistry reg = BlockRegistry::load(SANDBOX_TEST_DIR "/blocks_cutout");
+    static const BlockRegistry reg = BlockRegistry::load(BEACON_TEST_DIR "/blocks_cutout");
     return reg;
 }
 

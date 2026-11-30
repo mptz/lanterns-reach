@@ -2,7 +2,7 @@
 print `validation: off` plus an error and exit non-zero. This happens before
 any window is created, so no display is needed.
 
-usage: check_validation_missing.py <sandbox-binary> <scenario>
+usage: check_validation_missing.py <beacon-binary> <scenario>
 (the scenario runs one frame, so the check can never hang)
 """
 import os
@@ -18,8 +18,8 @@ def main(binary, scenario):
     if r.returncode == 0:
         print("FAIL: exited 0 without the validation layer")
         return 1
-    if "[sandbox] validation: off" not in out:
-        print("FAIL: did not print '[sandbox] validation: off'")
+    if "[beacon] validation: off" not in out:
+        print("FAIL: did not print '[beacon] validation: off'")
         return 1
     print(f"OK: exit status {r.returncode} with validation unavailable")
     return 0

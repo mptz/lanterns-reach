@@ -1,5 +1,5 @@
 // Tests: the telemetry registry and its histograms (telemetry.h; versions.md
-// v0.2.7 step b, acceptance 4 and 5). Registered through sandbox_tests.cpp.
+// v0.2.7 step b, acceptance 4 and 5). Registered through beacon_tests.cpp.
 
 #include <algorithm>
 #include <cmath>

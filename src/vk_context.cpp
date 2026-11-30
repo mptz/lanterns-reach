@@ -54,8 +54,8 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     if (!glfwExts) throw std::runtime_error("GLFW: Vulkan surface extensions unavailable");
 
     vkb::InstanceBuilder ib;
-    ib.set_app_name("sandbox " SANDBOX_VERSION)
-        .set_app_version(SANDBOX_VERSION_MAJOR, SANDBOX_VERSION_MINOR, SANDBOX_VERSION_PATCH)
+    ib.set_app_name("Beacon " BEACON_VERSION)
+        .set_app_version(BEACON_VERSION_MAJOR, BEACON_VERSION_MINOR, BEACON_VERSION_PATCH)
         .require_api_version(1, 3, 0)
         .enable_extensions(glfwExtCount, glfwExts);
     if (enableValidation) {
@@ -95,7 +95,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     // The device: of those that meet the requirements and can present to
     // the window, a discrete GPU before an integrated one, a virtual one,
     // then a CPU implementation, each kind in the order Vulkan lists them;
-    // SANDBOX_GPU=<part of a name> picks one by name instead. (vk-bootstrap
+    // BEACON_GPU=<part of a name> picks one by name instead. (vk-bootstrap
     // alone takes the first listed, which on a laptop with both is usually
     // the integrated GPU.) The re-selection below is pinned to it by name.
     {
@@ -109,7 +109,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
                 default: return 4;
             }
         };
-        const char* wanted = std::getenv("SANDBOX_GPU");
+        const char* wanted = std::getenv("BEACON_GPU");
         const vkb::PhysicalDevice* chosen = nullptr;
         for (const vkb::PhysicalDevice& c : candidates) {
             const bool named = wanted && std::string(c.properties.deviceName).find(wanted) != std::string::npos;
@@ -117,7 +117,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
                      vk::to_string(static_cast<vk::PhysicalDeviceType>(c.properties.deviceType)).c_str());
             if (wanted ? named && !chosen : !chosen || rank(c.properties.deviceType) < rank(chosen->properties.deviceType)) chosen = &c;
         }
-        if (!chosen) throw std::runtime_error(std::string("SANDBOX_GPU=") + wanted + ": no suitable device's name contains it");
+        if (!chosen) throw std::runtime_error(std::string("BEACON_GPU=") + wanted + ": no suitable device's name contains it");
         selector.set_name(chosen->properties.deviceName);
     }
     vkb::PhysicalDevice vkbPhys = unwrap(selector.select(), "physical device");

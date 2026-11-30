@@ -1,5 +1,5 @@
 // Tests: the content digest (data/content-digest). Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include "test_support.h"
 

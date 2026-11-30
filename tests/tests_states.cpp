@@ -1,7 +1,7 @@
 // Tests: block definitions' ULIDs, the canonical text, state hashes and the
 // state table (world/block-states, data/stable-identity, world/block-orientation;
 // versions.md v0.2.4 acceptance 4, 5 and 7). Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include <map>
 #include <set>
@@ -235,7 +235,7 @@ void testFatalChecks() {
 // run, so they are pinned.
 void testPinnedDigests() {
     std::string err;
-    const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     CHECK(scene.has_value());
     if (!scene) return;
     ChunkWorld w(registry());
@@ -255,7 +255,7 @@ void testNoInterningAfterLoad() {
     StateTable& t = testStates();
     const std::uint64_t before = t.interned();
     std::string err;
-    const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     ChunkWorld w(registry());
     std::vector<std::string> warnings;
     if (scene) w.applyBulk(sceneEdits(*scene, registry(), &warnings));

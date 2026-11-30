@@ -16,7 +16,7 @@
 # the comparisons that fix their own mesher (the quad_* pairs) are skipped.
 # Without, scenarios run as written (greedy unless they say otherwise).
 set -euo pipefail
-BIN="${1:-build-debug}/sandbox"
+BIN="${1:-build-debug}/beacon"
 OUT="${2:-build-debug/headless}"
 MESHER="${3:-}"
 mkdir -p "$OUT"
@@ -29,7 +29,7 @@ trap 'kill $XPID 2>/dev/null || true' EXIT
 sleep 1
 export DISPLAY=$DISP
 # GLFW prefers Wayland whenever a compositor is reachable; force X11 on Xvfb.
-export SANDBOX_GLFW_PLATFORM=x11
+export BEACON_GLFW_PLATFORM=x11
 
 fail=0
 SCN="$(dirname "$0")/../scenarios"

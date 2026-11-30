@@ -242,7 +242,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
     ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowBgAlpha(0.75f);
     if (ImGui::Begin(info(Screen::Stats).title, nullptr, kPanelFlags)) {
-        ImGui::Text("sandbox %s  |  GPU %s  |  validation %s", SANDBOX_VERSION, ctx.gpuName.c_str(), ctx.validation ? "on" : "off");
+        ImGui::Text("Beacon %s  |  GPU %s  |  validation %s", BEACON_VERSION, ctx.gpuName.c_str(), ctx.validation ? "on" : "off");
         ImGui::TextDisabled("now: this frame; p50, p90, p99: the last second");
         if (ImGui::BeginTabBar("stats tabs")) {
             if (ImGui::BeginTabItem("frame & GPU")) {

@@ -95,7 +95,7 @@ DebugView stepView(DebugView v, int step) {
 int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockRegistry& registry) {
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-    GLFWwindow* window = glfwCreateWindow(sc.width, sc.height, "sandbox " SANDBOX_VERSION, nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(sc.width, sc.height, "Beacon " BEACON_VERSION, nullptr, nullptr);
     if (!window) throw std::runtime_error("glfwCreateWindow failed");
 
     App state;
@@ -214,7 +214,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (sc.resizeFrame && frame == *sc.resizeFrame) glfwSetWindowSize(window, sc.resizeWidth, sc.resizeHeight);
 
                 // Tracy's CPU zones over the loop's phases (profiling.h; empty
-                // without SANDBOX_PROFILING). The renderer has its own.
+                // without BEACON_PROFILING). The renderer has its own.
                 TracyCZoneN(zoneInput, "input", 1);
                 glfwPollEvents();
                 for (const ScenarioEvent& e : sc.events)

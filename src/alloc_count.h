@@ -1,6 +1,6 @@
 #pragma once
 // A heap-allocation counter for one path (versions.md v0.2.6,
-// invariant/concurrency/mesh-path-no-allocation): the sandbox replaces the
+// invariant/concurrency/mesh-path-no-allocation): the engine replaces the
 // global operator new, and counts the allocations made on a thread while a
 // Scope is open there. The soak reads the count after its warm-up and at
 // the end; steady state must add nothing.

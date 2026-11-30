@@ -14,7 +14,7 @@
 // face n's frame onto face g·n's frame turned by k quarter turns
 // counter-clockwise (seen from outside the face) — faceTurns[g][n].
 //
-// Everything here is pure integer math; sandbox_tests checks it.
+// Everything here is pure integer math; beacon_tests checks it.
 
 #include <array>
 #include <cstdint>

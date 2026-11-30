@@ -1,8 +1,8 @@
 # Building and running
 
-How to build, test, run, measure and profile the sandbox. What each release
-is for is in `versions.md`; what was built, chosen and measured is in
-`RELEASES.md`.
+How to build, test, run, measure and profile Beacon, the Lantern's Reach
+engine (the `beacon` binary). What each release is for is in `versions.md`;
+what was built, chosen and measured is in `RELEASES.md`.
 
 ## Requirements
 
@@ -49,11 +49,11 @@ fresh one (or set `CC=clang CXX=clang++`).
 ## Run
 
 ```
-build-debug/sandbox                                   # the v0.1 world, interactive
-build-debug/sandbox --scenario scenarios/headless/lit.json --capture lit.png
-build-release/sandbox --scenario scenarios/perf-1080p.json --gpu-report
-build-debug/sandbox --log run.log                     # the log also to a file, with time, frame, thread, level, channel
-build-release/sandbox --scenario scenarios/soak-short.json --dump-telemetry soak.json
+build-debug/beacon                                   # the v0.1 world, interactive
+build-debug/beacon --scenario scenarios/headless/lit.json --capture lit.png
+build-release/beacon --scenario scenarios/perf-1080p.json --gpu-report
+build-debug/beacon --log run.log                     # the log also to a file, with time, frame, thread, level, channel
+build-release/beacon --scenario scenarios/soak-short.json --dump-telemetry soak.json
 python3 tools/telemetry_dump.py soak.json             # list a dump's metrics (--soak: the soak's criteria)
 ```
 
@@ -61,10 +61,10 @@ A run is a scenario file; `scenarios/README.md` has the schema, the flags
 and the shipped scenarios. Esc quits; Tab toggles mouse capture.
 
 Environment variables:
-- `SANDBOX_GPU=<part of a device name>` picks the Vulkan device (default: a
+- `BEACON_GPU=<part of a device name>` picks the Vulkan device (default: a
   discrete GPU, then an integrated one, then a CPU implementation; the log
   lists the candidates and the chosen driver).
-- `SANDBOX_GLFW_PLATFORM=x11|wayland` forces GLFW's window system.
+- `BEACON_GLFW_PLATFORM=x11|wayland` forces GLFW's window system.
 
 ## Headless checks
 
@@ -90,22 +90,22 @@ clusters, and exits 1 on any visible difference. For one pair: `python3 tools/im
 Release builds; each prints its results.
 
 ```
-build-release/sandbox_tests --time-states     # interning, loading, the state table's size
-build-release/sandbox_tests --time-meshers    # greedy, unmerged, per-cell: time, phases, sizes
-build-release/sandbox_tests --time-mesh       # time to mesh a full 64³ chunk (per-cell)
-build-release/sandbox_tests --time-chunk      # edits, growth, compaction, the digest, memory
-build-release/sandbox_tests --time-log        # the logger: below threshold, a record, its sinks
-build-release/sandbox_tests --time-telemetry  # the registry: a record, a frame's merge, memory
-build-release/sandbox_tests --long            # the tests with the longer equivalence run
+build-release/beacon_tests --time-states     # interning, loading, the state table's size
+build-release/beacon_tests --time-meshers    # greedy, unmerged, per-cell: time, phases, sizes
+build-release/beacon_tests --time-mesh       # time to mesh a full 64³ chunk (per-cell)
+build-release/beacon_tests --time-chunk      # edits, growth, compaction, the digest, memory
+build-release/beacon_tests --time-log        # the logger: below threshold, a record, its sinks
+build-release/beacon_tests --time-telemetry  # the registry: a record, a frame's merge, memory
+build-release/beacon_tests --long            # the tests with the longer equivalence run
 ```
 
 On a display, with no input during the run:
 
 ```
-build-release/sandbox --scenario scenarios/perf-1080p.json --gpu-report        # each pass's mean GPU time
-build-release/sandbox --scenario scenarios/soak-long.json                      # the mesh pool soak, 20,000 frames
-build-release/sandbox --scenario scenarios/soak-1080p.json --gpu-report        # the soak at 1080p, meshes in VRAM
-build-release/sandbox --scenario scenarios/soak-1080p-host.json --gpu-report   # the same, meshes in host memory
+build-release/beacon --scenario scenarios/perf-1080p.json --gpu-report        # each pass's mean GPU time
+build-release/beacon --scenario scenarios/soak-long.json                      # the mesh pool soak, 20,000 frames
+build-release/beacon --scenario scenarios/soak-1080p.json --gpu-report        # the soak at 1080p, meshes in VRAM
+build-release/beacon --scenario scenarios/soak-1080p-host.json --gpu-report   # the same, meshes in host memory
 ```
 
 A soak exits non-zero if its criteria fail. Frame times are capped by
@@ -116,13 +116,13 @@ run-to-run noise, run them again in alternation.
 ## Profiling with Tracy
 
 ```
-cmake -S . -B build-release-prof -G Ninja -DCMAKE_BUILD_TYPE=Release -DSANDBOX_PROFILING=ON
+cmake -S . -B build-release-prof -G Ninja -DCMAKE_BUILD_TYPE=Release -DBEACON_PROFILING=ON
 cmake --build build-release-prof
 build-tracy/bin/tracy-profiler &              # the viewer (built below)
-build-release-prof/sandbox                    # then connect the viewer to 127.0.0.1
+build-release-prof/beacon                    # then connect the viewer to 127.0.0.1
 ```
 
-`SANDBOX_PROFILING` (off by default) compiles in Tracy's client
+`BEACON_PROFILING` (off by default) compiles in Tracy's client
 (`src/profiling.h`). It records only while a viewer is connected, and
 listens on 127.0.0.1 only. A trace has the frame loop's, renderer's and
 mesher's CPU zones, a GPU zone per render pass, the mesh path's locks, the
@@ -148,7 +148,7 @@ scrolling. To record one and open it, or list its zones without a display:
 
 ```
 build-tracy/bin/tracy-capture -o run.tracy -a 127.0.0.1 -f &   # waits for the client
-build-release-prof/sandbox --scenario scenarios/soak-short.json
+build-release-prof/beacon --scenario scenarios/soak-short.json
 build-tracy/bin/tracy-profiler run.tracy                       # open it in the viewer
 build-tracy/bin/tracy-csvexport run.tracy                      # or list its CPU zones; -g GPU zones
 ```
@@ -156,14 +156,14 @@ build-tracy/bin/tracy-csvexport run.tracy                      # or list its CPU
 ## Finding slow or hung tests
 
 Every mesh-equivalence case is its own `ctest` entry with a timeout, and
-`sandbox_tests --mesh-case=N` runs one. To see where a run spends its time
+`beacon_tests --mesh-case=N` runs one. To see where a run spends its time
 (every build has frame pointers):
 
 ```
-perf record -F 500 --call-graph fp -o /tmp/perf.data build-release/sandbox_tests --mesh-case=4
+perf record -F 500 --call-graph fp -o /tmp/perf.data build-release/beacon_tests --mesh-case=4
 perf report -i /tmp/perf.data --children --stdio      # call graph
 perf report -i /tmp/perf.data --no-children --stdio   # flat profile
-tools/sample_stacks.sh -n 20 -- build-debug/sandbox_tests --mesh-case=4   # gdb stack samples, no perf needed
+tools/sample_stacks.sh -n 20 -- build-debug/beacon_tests --mesh-case=4   # gdb stack samples, no perf needed
 ```
 
 ### Setting up `perf`

@@ -1,4 +1,4 @@
-// Tests: translucency. Registered through sandbox_tests.cpp.
+// Tests: translucency. Registered through beacon_tests.cpp.
 
 #include <map>
 

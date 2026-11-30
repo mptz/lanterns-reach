@@ -35,7 +35,7 @@ rather than restating it). Rules:
   host. The build still needs no display to compile, link or run `ctest`,
   and the automated suite runs headlessly (lavapipe under Xvfb), so it is
   reproducible and runs anywhere.
-- **Testing conventions:** a test executable (`sandbox_tests`, its sources
+- **Testing conventions:** a test executable (`beacon_tests`, its sources
   split by module from v0.2.1) with a minimal in-house `CHECK(expr)` macro (no test framework dependency),
   registered with CTest; Python tool checks registered as CTest tests;
   `ctest --test-dir build` passes headlessly. Display-required checks run
@@ -356,7 +356,11 @@ single-threaded; v0.2.0's groundwork was its preparation:
   GTX 1050M, `soak-1080p.json` against `soak-1080p-host.json` (meshes in
   VRAM against host-visible memory), two alternating pairs, when the owner
   has access to it. (Detailed below.)
-- **v0.2.8 Cleanup of arc 1:** contents decided when it starts.
+- **v0.2.8 Cleanup of arc 1** (owner, 2026-11-29): the roadmap in arcs;
+  `RELEASES.md` summarized, the detailed notes for v0.2.0–v0.2.7 moved to
+  `attic/`; the design docs reconciled with the code (code wins); the
+  engine named **Beacon** (the `beacon` binary, `BEACON_*` identifiers,
+  `[beacon]` log lines), with the game and project still Lantern's Reach.
 
 **Arc 2 — Terrain outside in** (v0.2.10–v0.2.18), single-threaded:
 - **v0.2.10 Preparation for terrain:** contents decided when it starts.

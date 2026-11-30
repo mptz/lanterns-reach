@@ -15,7 +15,7 @@
 // longer than one record continues in up to kMaxRecordsPerMessage records
 // (validation messages run to a kilobyte or more); past that it is cut and
 // marked as truncated. The stderr lines are the ones the engine printed
-// before v0.2.7 ("[sandbox] ...", "[sandbox] warning: ...", "[vulkan ERROR]
+// before v0.2.7 ("[beacon] ...", "[beacon] warning: ...", "[vulkan ERROR]
 // ..."); the file adds the time, frame, thread, level and channel.
 
 #include <array>

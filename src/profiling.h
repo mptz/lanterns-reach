@@ -1,6 +1,6 @@
 #pragma once
 // Tracy (deps/profiling, versions.md v0.2.7 step c): CPU zones, frame
-// marks, plots, messages and lockables. Built with -DSANDBOX_PROFILING=ON,
+// marks, plots, messages and lockables. Built with -DBEACON_PROFILING=ON,
 // which compiles in Tracy's client with TRACY_ENABLE; otherwise every macro
 // is empty and nothing of Tracy is built or linked.
 //

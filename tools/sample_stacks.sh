@@ -5,7 +5,7 @@
 # that is our own code), most frequent first. Build with debug info (Debug).
 #
 # usage: tools/sample_stacks.sh [-n samples] -- command args...
-#   tools/sample_stacks.sh -n 30 -- build-debug/sandbox_tests --only-equivalence
+#   tools/sample_stacks.sh -n 30 -- build-debug/beacon_tests --only-equivalence
 set -euo pipefail
 N=20
 if [ "${1:-}" = "-n" ]; then N=$2; shift 2; fi

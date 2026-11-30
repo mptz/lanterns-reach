@@ -1,4 +1,4 @@
-// Tests: orientation. Registered through sandbox_tests.cpp.
+// Tests: orientation. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

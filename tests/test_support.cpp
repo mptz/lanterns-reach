@@ -1,7 +1,7 @@
 #include "test_support.h"
 
 const BlockRegistry& registry() {
-    static const BlockRegistry reg = BlockRegistry::load(SANDBOX_ASSET_DIR "/blocks");
+    static const BlockRegistry reg = BlockRegistry::load(BEACON_ASSET_DIR "/blocks");
     return reg;
 }
 

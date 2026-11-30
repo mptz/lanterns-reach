@@ -1,4 +1,4 @@
-// Measurements (not tests): `sandbox_tests --time-mesh` and `--time-chunk`.
+// Measurements (not tests): `beacon_tests --time-mesh` and `--time-chunk`.
 // Run them on a Release build; they print medians, and results vary by about
 // ±30% run to run. versions.md lists what each release measures.
 
@@ -11,7 +11,7 @@
 #include "telemetry.h"
 #include "test_support.h"
 
-// `sandbox_tests --time-mesh`: the v0.2.1 measurement. Time to mesh the full
+// `beacon_tests --time-mesh`: the v0.2.1 measurement. Time to mesh the full
 // 64³ chunk with the per-cell rule: the median of seven runs, for a chunk of
 // solid stone (only the shell has faces), a 3-D checkerboard of stone and air
 // (every solid cell has six faces: the most faces a chunk can have), and the
@@ -45,7 +45,7 @@ void timeChunkMesh() {
     ms = timeIt(checker, faces);
     std::printf("mesh 64^3 chunk, checkerboard:  %8.2f ms, %zu faces\n", ms, faces);
     std::string err;
-    const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     if (scene) {
         ChunkWorld w(registry());
         std::vector<std::string> warnings;
@@ -55,7 +55,7 @@ void timeChunkMesh() {
     }
 }
 
-// `sandbox_tests --time-chunk` (versions.md v0.2.2, measurements): run on a
+// `beacon_tests --time-chunk` (versions.md v0.2.2, measurements): run on a
 // Release build. Medians; nanoseconds per edit, milliseconds per operation.
 namespace {
 
@@ -238,7 +238,7 @@ void timeChunkRepresentations() {
     std::printf("\nThe v0.1 scene chunk after its bulk fill:\n");
     {
         std::string err;
-        const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+        const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
         if (scene) {
             ChunkWorld w(registry());
             std::vector<std::string> warnings;
@@ -249,7 +249,7 @@ void timeChunkRepresentations() {
     }
 }
 
-// `sandbox_tests --time-meshers` (versions.md v0.2.3, measurements): for each
+// `beacon_tests --time-meshers` (versions.md v0.2.3, measurements): for each
 // case and mesher, the median time per mesh and, for the bitmask path, where
 // it went; quads, vertices and bytes; the merge ratio (unit faces per quad);
 // the working state's size; and, in the v0.1 scene, how many coplanar
@@ -263,7 +263,7 @@ void timeMeshers() {
     std::mt19937_64 rng(77);
     {
         std::string err;
-        const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+        const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
         ChunkWorld w(registry());
         if (scene) {
             std::vector<std::string> warnings;
@@ -404,7 +404,7 @@ void timeMeshers() {
     }
 }
 
-// `sandbox_tests --time-states` (versions.md v0.2.4, measurements): the cost
+// `beacon_tests --time-states` (versions.md v0.2.4, measurements): the cost
 // of interning a state, of loading the definitions with every state interned,
 // and the state table's size.
 void timeStates() {
@@ -412,7 +412,7 @@ void timeStates() {
     std::size_t states = 0, defs = 0;
     for (int rep = 0; rep < 5; ++rep) {
         const auto t0 = Clock::now();
-        const BlockRegistry r = BlockRegistry::load(SANDBOX_ASSET_DIR "/blocks");
+        const BlockRegistry r = BlockRegistry::load(BEACON_ASSET_DIR "/blocks");
         load.push_back(msSince(t0));
         states = r.states().size();
         defs = r.defs().size();
@@ -452,7 +452,7 @@ void timeStates() {
     }
 }
 
-// `sandbox_tests --time-log` (versions.md v0.2.7, measurements): the cost of
+// `beacon_tests --time-log` (versions.md v0.2.7, measurements): the cost of
 // a call below its channel's threshold, of a record into the ring, of the
 // same with its stderr line, and of a record written out by the file sink.
 // Sinks go to /dev/null; the clock moves a second a call, so the rate limit
@@ -508,7 +508,7 @@ void timeLog() {
     std::fclose(null);
 }
 
-// `sandbox_tests --time-telemetry` (versions.md v0.2.7, measurements): the
+// `beacon_tests --time-telemetry` (versions.md v0.2.7, measurements): the
 // cost of recording into a histogram (alone, and through the registry), and
 // of the frame thread's merge with as many metrics as the engine registers
 // (20 histograms of timings, 20 counters and gauges), each

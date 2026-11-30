@@ -1,6 +1,6 @@
 // Tests: deferred release by timeline value (release_queue.h; versions.md
 // v0.2.6 step a and its built-in checks). Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include <memory>
 

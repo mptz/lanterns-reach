@@ -1,4 +1,4 @@
-// Tests: input. Registered through sandbox_tests.cpp.
+// Tests: input. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

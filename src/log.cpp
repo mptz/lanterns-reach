@@ -174,7 +174,7 @@ void Logger::printStderr(Channel c, Level l, const char* text, std::size_t lengt
     if (c == Channel::Vulkan)
         p = std::snprintf(line, sizeof line, "[vulkan %s] ", l == Level::Error ? "ERROR" : l == Level::Warn ? "warning" : "info");
     else
-        p = std::snprintf(line, sizeof line, "[sandbox] %s",
+        p = std::snprintf(line, sizeof line, "[beacon] %s",
                           bare ? "" : l == Level::Error ? "error: " : l == Level::Warn ? "warning: " : "");
     auto n = static_cast<std::size_t>(std::max(p, 0));
     std::memcpy(line + n, text, length);

@@ -1,6 +1,6 @@
 // Tests: the one identifier format and BLAKE3 (data/stable-identity,
 // deps/hashing; versions.md v0.2.4 acceptance 3). Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include "uid.h"
 #include "test_support.h"

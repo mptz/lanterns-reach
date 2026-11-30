@@ -1,5 +1,5 @@
 // Tests: chunks (world/cubic-chunks, world/brick, world/chunk). Registered
-// through sandbox_tests.cpp.
+// through beacon_tests.cpp.
 
 #include "test_support.h"
 

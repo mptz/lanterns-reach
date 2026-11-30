@@ -1,4 +1,4 @@
-// Tests: placement. Registered through sandbox_tests.cpp.
+// Tests: placement. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

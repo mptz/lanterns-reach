@@ -1,6 +1,6 @@
 // Tests: the logger (log.h; versions.md v0.2.7 step a, acceptance 3).
 // Each test makes its own Logger with temporary files for its sinks and a
-// clock it moves by hand. Registered through sandbox_tests.cpp.
+// clock it moves by hand. Registered through beacon_tests.cpp.
 
 #include <cstring>
 #include <memory>
@@ -73,7 +73,7 @@ void testLevels() {
     CHECK(t.log->written() == 4);
     const std::vector<std::string> err = readLines(t.err);
     CHECK(err.size() == 4);
-    CHECK(err.size() == 4 && err[0] == "[sandbox] at 1" && err[2] == "[sandbox] error: above");
+    CHECK(err.size() == 4 && err[0] == "[beacon] at 1" && err[2] == "[beacon] error: above");
 }
 
 // A message longer than a record continues in more records; past
@@ -95,8 +95,8 @@ void testTruncation() {
     CHECK(r[0].part == 0 && r[logging::kMaxRecordsPerMessage - 1].truncated && !r[logging::kMaxRecordsPerMessage - 1].more);
     const std::vector<std::string> err = readLines(t.err);
     CHECK(err.size() == 2);
-    CHECK(err.size() == 2 && err[0] == "[sandbox] " + two);
-    CHECK(err.size() == 2 && err[1] == "[sandbox] " + cap + " [truncated]");
+    CHECK(err.size() == 2 && err[0] == "[beacon] " + two);
+    CHECK(err.size() == 2 && err[1] == "[beacon] " + cap + " [truncated]");
 }
 
 // The ring keeps the newest kRingRecords records.
@@ -138,9 +138,9 @@ void testRateLimit() {
     const std::vector<std::string> err = readLines(t.err);
     const std::size_t base = 2 * logging::kSiteLinesPerSecond;
     CHECK(err.size() == base + 3);
-    CHECK(err.size() == base + 3 && err[base] == "[sandbox] warning: suppressed 10 line(s) from a.cpp:10 (over 20 a second)");
-    CHECK(err.size() == base + 3 && err[base + 1] == "[sandbox] a again");
-    CHECK(err.size() == base + 3 && err[base + 2] == "[sandbox] warning: suppressed 5 line(s) from b.cpp:20 (over 20 a second)");
+    CHECK(err.size() == base + 3 && err[base] == "[beacon] warning: suppressed 10 line(s) from a.cpp:10 (over 20 a second)");
+    CHECK(err.size() == base + 3 && err[base + 1] == "[beacon] a again");
+    CHECK(err.size() == base + 3 && err[base + 2] == "[beacon] warning: suppressed 5 line(s) from b.cpp:20 (over 20 a second)");
     t.log->pump();  // reported once
     CHECK(t.log->written() == base + 3);
 }
@@ -161,7 +161,7 @@ void testFileMatchesStderr() {
     const std::vector<std::string> err = readLines(t.err), file = readLines(t.file);
     CHECK(err.size() == 5 && file.size() == 5);
     if (err.size() != 5 || file.size() != 5) return;
-    const char* prefixes[] = {"[sandbox] ", "[sandbox] warning: ", "[sandbox] error: ", "[vulkan ERROR] ", "[sandbox] "};
+    const char* prefixes[] = {"[beacon] ", "[beacon] warning: ", "[beacon] error: ", "[vulkan ERROR] ", "[beacon] "};
     const char* fields[] = {"info  render", "warn  scenario", "error assets", "error vulkan", "info  mesh"};
     for (std::size_t i = 0; i < 5; ++i) {
         CHECK(err[i].rfind(prefixes[i], 0) == 0);

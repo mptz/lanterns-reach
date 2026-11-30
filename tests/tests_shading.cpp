@@ -1,4 +1,4 @@
-// Tests: shading. Registered through sandbox_tests.cpp.
+// Tests: shading. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

@@ -1,4 +1,4 @@
-// Tests: scenario. Registered through sandbox_tests.cpp.
+// Tests: scenario. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 
@@ -87,10 +87,10 @@ void testScenarioIncludeAndScene() {
     std::string err;
     // Include: the included file's fields are the defaults; scene appends,
     // sections override field by field, events replace.
-    const auto s = loadScenario(SANDBOX_SCENARIO_DIR "/headless/xghost.json", err);
+    const auto s = loadScenario(BEACON_SCENARIO_DIR "/headless/xghost.json", err);
     CHECK(s.has_value());
     if (!s) return;
-    const auto base = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto base = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     CHECK(base && s->scene.size() == base->scene.size() && s->absorbance.size() == base->absorbance.size());
     CHECK(s->camera.x == 12.5 && s->features.test(static_cast<std::size_t>(Feature::Orientation)) && s->events.size() == 5);
     // The v0.1 scene: the ground, the mound, the walls and the placements,
@@ -110,7 +110,7 @@ void testScenarioIncludeAndScene() {
     warnings.clear();
     CHECK(missing && sceneEdits(*missing, registry(), &warnings).edits.empty() && warnings.size() == 1);
     // Every shipped scenario loads.
-    for (const auto& e : std::filesystem::directory_iterator(SANDBOX_SCENARIO_DIR "/headless")) {
+    for (const auto& e : std::filesystem::directory_iterator(BEACON_SCENARIO_DIR "/headless")) {
         const bool ok = loadScenario(e.path().string(), err).has_value();
         CHECK(ok);
         if (!ok) std::printf("  %s\n", err.c_str());

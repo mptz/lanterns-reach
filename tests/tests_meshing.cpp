@@ -1,7 +1,7 @@
 // Tests: the bitmask mesher (versions.md v0.2.3, acceptance 5–8): faces at the
 // chunk's boundary, runs and rows, what merges and what doesn't, the uniform
 // fast paths, the working state, append-only output. Registered through
-// sandbox_tests.cpp.
+// beacon_tests.cpp.
 
 #include <thread>
 
@@ -275,7 +275,7 @@ void testGlassAgainstStone() {
 // same bytes, tiles included.
 void testFrameBitsFromMasks() {
     std::string err;
-    const auto scene = loadScenario(SANDBOX_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     CHECK(scene.has_value());
     ChunkWorld w(registry());
     if (scene) {

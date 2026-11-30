@@ -2,7 +2,7 @@
 // step c, criteria 4 and 7): allocation and free, a new buffer when one is
 // full, the cap, stale handles, bounds, the health metric on constructed
 // layouts, the spot check. CPU only (VMA's virtual blocks need no device).
-// Registered through sandbox_tests.cpp.
+// Registered through beacon_tests.cpp.
 
 #include "mesh_pool.h"
 #include "test_support.h"

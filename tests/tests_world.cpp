@@ -1,4 +1,4 @@
-// Tests: world. Registered through sandbox_tests.cpp.
+// Tests: world. Registered through beacon_tests.cpp.
 
 #include "test_support.h"
 

@@ -74,7 +74,7 @@ public:
     void reportDeviceFault() const;
 
     // Tracy's GPU context for the graphics queue (profiling_vk.h); null
-    // without SANDBOX_PROFILING. Destroy it with the device idle.
+    // without BEACON_PROFILING. Destroy it with the device idle.
     GpuProfiler createGpuProfiler();
     static void destroyGpuProfiler(GpuProfiler p);
 

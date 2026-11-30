@@ -1,4 +1,4 @@
-# Sandbox Game — Design
+# Lantern's Reach — Design
 
 A Minecraft / Dwarf Fortress style 3D voxel sandbox. This repo captures design
 decisions, tenets, and open questions as the discussion develops.
@@ -308,7 +308,7 @@ the history). Open issues stay conversational, and may say who raised what.
 - `engine/reference-hardware` — old hardware from about 2016: Intel HD 530 as the minimum, GTX 1050 Mobile as the comfortable default; development and measurement on the owner's current machines (a Latitude 7480 with HD 620, and more), measurements naming their machine, the 1050M for occasional validation; expensive work is a budget tuned from measured frame time; mesh pool sized by video memory
 - `engine/telemetry` (draft) — structured logging, a counter registry read by the developer UI and dumped headlessly, with log-linear fixed-size histograms (percentiles without samples, merged by adding counts, windowed by summing), fatal-check reports, Tracy profiling; the developer UI's layout (overlays apart from panels, fixed-role keys, a launcher, favourites)
 - `engine/graphics-api` — raw Vulkan 1.3, not WebGPU: Linux-only, bindless many-chunk rendering, explicit sync, AI-authorship economics; GPU compute corroborates but doesn't decide
-- `engine/vulkan-abstraction` — 1.3 dynamic rendering + VMA/vk-bootstrap/Vulkan-Hpp + a render-graph seam for barriers/sync; device selection ours (discrete first, `SANDBOX_GPU` by name)
+- `engine/vulkan-abstraction` — 1.3 dynamic rendering + VMA/vk-bootstrap/Vulkan-Hpp + a render-graph seam for barriers/sync; device selection ours (discrete first, `BEACON_GPU` by name)
 - `engine/scenarios` — every run is a scenario file (world, scene, camera, window, developer views, settings, a timed input script, length, checks); flags only choose what to do with a run; unknown fields are errors; `include` composes; input goes through the intention layer
 
 ### `design/gameplay-loop.md` — gameplay loop (deliberately deferred)
