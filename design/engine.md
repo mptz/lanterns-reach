@@ -219,10 +219,14 @@ Language, rendering backend, and target platform.
 
 ## engine/telemetry (draft) — Logging, counters, profiling and the developer UI's layout
 
-- **Structured logging:** levels and per-subsystem channels, rate-limited,
-  written to an in-memory ring (shown in the developer UI) and a file;
-  logging stays buffered and never blocks a turn for long
-  (`engine/dispenser`'s compute items).
+- **Structured logging:** levels and per-subsystem channels, rate-limited
+  per call site. Each line goes to stderr as it is made and into an
+  in-memory ring of fixed-size records, which the frame thread writes to
+  the log file (`--log FILE`) between frames, so a turn or a frame never
+  waits on a disk; in profiling builds, warnings and errors also reach
+  Tracy. Not shown in the developer UI (owner, 2026-11-29: a screen is a
+  poor place to read a log). Logging never allocates and never blocks for
+  long (`engine/dispenser`'s compute items).
 - **A counter registry:** named counters, gauges and histograms that every
   subsystem registers (the scattered "F1 overlay" counters of the
   simulation and concurrency docs, `data/cheap-invariants`'s totals,

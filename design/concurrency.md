@@ -1225,13 +1225,17 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     shortage of staging space or queue capacity simply stops it being
     advertised (no waiting). An in-turn mesh that finds no staging space
     falls back to marking the mesh stale and advertising it.
-- **Working state is fixed-size and `thread_local`**: binary greedy
-  meshing works on 64-bit column bitmasks (a 64×64 slice is 64 `uint64_t`,
-  about 32 KB per face direction per chunk), read and written while culling
-  faces and merging, binned per material. Its size is bounded by the
-  chunk's dimensions, not the mesh, so it never grows. Safe because **a turn
-  neither migrates between threads nor re-enters** (it runs to completion on
-  one thread, never suspends, never nests).
+- **Working state is `thread_local` and reused** (built in v0.2.3, code
+  wins over the earlier sketch, owner 2026-11-29): binary greedy meshing
+  works on 64-bit row bitmasks and per-palette-entry tables (each entry's
+  class and six appearance ids, and a mask per translucent or cutout
+  group). The masks are sized by the chunk's dimensions; the tables grow
+  with the largest palette and group count a thread has meshed (bounded by
+  a Brick's entries), never shrink, and are reused by every later mesh
+  (about 200 KB after the measurement cases). Re-entering it is a fatal
+  check. Safe because **a turn neither migrates between threads nor
+  re-enters** (it runs to completion on one thread, never suspends, never
+  nests).
 - **Output is append-only, written straight into staging.** Each merged quad
   is written once, in order, never read back (per-vertex AO is computed from
   voxel data at emission), so write-combined memory is fine: no cached
@@ -1258,8 +1262,8 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
        the blocks with the frame's timeline value;
     5. **returned** to the pool once that value completes.
   - **Exactly one thread owns a block at each stage,** so the blocks
-    themselves need no atomics. Debug builds keep a per-block state field
-    and assert each transition.
+    themselves need no atomics. Every build keeps a per-block state byte
+    and checks each transition (a fatal check).
   - **The pool is a mutex-guarded stack of free block indices**
     (`std::vector` plus `std::mutex`: standard C++ and standard
     sync primitives, not a custom lock-free structure; the critical section
@@ -1362,7 +1366,11 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   trajectories (as deltas, `engine/frame-thread`) and the body's published
   target and tool preview. It reads no chunk storage at
   all: targeting moved into the body's step.
-- **Invariants:**
+- **Invariants:** the mesh path's checks are fatal checks in every build,
+  not debug-only (owner, 2026-11-29: a broken invariant must stop the run,
+  so it can't go unaddressed); `--inject-fault` makes each guarded mistake
+  on purpose, and the headless checks run them. Checks that walk a whole
+  structure run at most once a second.
   - The frame thread's own invariants cover its side of the path: it alone
     calls Vulkan, allocates the mesh pool and creates staging blocks
     (`invariant/frame-thread/sole-vulkan-thread`), draws only completed
@@ -1372,16 +1380,22 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   - **`invariant/concurrency/staging-block-one-owner`** — A staging block
     has exactly one owner at a time, and is reused only after the timeline
     value of its copy has completed, returning to the pool exactly once.
-    - **Enforced:** debug audit: per-block state asserted on each
+    - **Enforced:** fatal check: the block's state checked on each
       transition (in flight → returned only once its timeline value has
-      completed).
+      completed), and at most once a second a fatal check that blocks by
+      state sum to the total.
   - **`invariant/concurrency/mesh-never-older`** — An installed mesh is
     never older than the one it replaces.
-    - **Enforced:** review: the descriptor's content version (latest
-      wins).
+    - **Enforced:** fatal check: installing a descriptor checks its
+      content version exceeds the installed one's (`--inject-fault
+      older-descriptor`).
   - **`invariant/concurrency/mesh-path-no-allocation`** — The mesh path
     makes no heap allocations in steady state.
-    - **Enforced:** telemetry or watchdog: a release counter.
+    - **Enforced:** test: an allocation counter over the mesh path's
+      scopes (`alloc_count.h`, the replaced global `operator new`) must not
+      move after the soak's warm-up; growth (a pool buffer, more staging
+      blocks) is counted apart. Vulkan's own allocations inside commands
+      are outside it.
   - **`invariant/concurrency/mesh-path-never-waits`** — Workers never wait
     for staging or queue space, and never call Vulkan; a shortage only
     defers a mesh and reduces advertising.
@@ -1389,10 +1403,15 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
       instead of blocking.
   - **`invariant/concurrency/staging-bounded`** — Staging memory is
     bounded.
-    - **Enforced:** review: the cap on blocks.
+    - **Enforced:** fatal check: the cap on blocks; a mesh larger than
+      the cap is fatal.
   - **`invariant/concurrency/record-buffer-not-shared`** — The GPU never
     reads a record buffer while the CPU writes it.
-    - **Enforced:** review: one record buffer per frame in flight.
+    - **Enforced:** one record buffer per frame in flight, and a fatal
+      check that the slot's last submission has completed before it is
+      written, and at most once a second a fatal check that every record
+      names a live range whose upload is recorded (`--inject-fault
+      dead-record`).
 - **Checks to build in:**
   - `drawIndirectCount` is optional (core in Vulkan 1.2, not guaranteed):
     check at startup; fall back to fixed-count indirect draws where culled
@@ -1425,14 +1444,21 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     picks the memory types.
   - **Fragmentation is real** (mesh sizes from a few KB to a megabyte or
     more, constant churn from streaming and edits), so: keep slack (the
-    pool, say, 25% larger than live meshes) and watch a health metric (the
-    largest free range over total free, from
-    `vmaCalculateVirtualBlockStatistics`).
-  - **If the metric degrades: incremental compaction,** our code (VMA's
-    defragmentation covers real allocations only): copy a few live ranges
-    to new offsets on the GPU within the per-frame budget; since the record
-    list is rewritten every frame, a moved mesh only needs its new offset
-    next frame; the old range is freed by fence, as for a re-mesh.
+    pool, say, 25% larger than live meshes) and watch a health metric, per
+    pool buffer since a range must fit in one: the buffer's largest free
+    range over its free space, from `vmaCalculateVirtualBlockStatistics`,
+    the worst buffer's reported. What fragmentation actually costs is
+    counted directly: allocations refused although the free space was
+    there, just not in one range (they fall to another buffer, or wait).
+  - **Measured (v0.2.6's soak, owner 2026-11-29: code wins):** worst-buffer
+    contiguity falls to about 0.05 at 59% occupancy, yet one allocation in
+    80,000 was refused for fragmentation, and round-robin compaction didn't
+    improve it. So **compaction is a primitive with no policy**: a range
+    can be moved, by a GPU copy within the per-frame budget (the record
+    list is rewritten every frame, so a moved mesh needs only its new
+    offset next frame; the old range is freed by timeline value, as for a
+    re-mesh), but nothing moves ranges on its own. If refusals ever matter,
+    a policy would move the ranges beside the largest holes.
   - **Fallback if compaction isn't enough: paging.** Meshes as lists of
     fixed-size pages (say 32–64 KB): no external fragmentation, at most one
     partial page per stream wasted, one indirect draw per page; pages pair

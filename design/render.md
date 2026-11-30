@@ -504,8 +504,10 @@ bandwidth where it buys material richness and image quality.
     engine checks structure only (no visual seam check).
 - **Appearance ids:** a process-wide **appearance table** interns each
   distinct **face payload** (texture layer, turn, set kind, random tile
-  count, material ID: everything a mesh vertex carries except position)
-  into a dense 32-bit **appearance id**. It is a separate id space from
+  count, material ID: everything a face needs except its position and
+  frame bits) into a dense **appearance id**, 23 bits wide because it is a
+  field of the packed quad (v0.2.5; running out is a fatal check). Shaders
+  read the payload from the table by id, per quad. It is a separate id space from
   block states, mapping many to many: states that differ only in data the
   face doesn't show share an id, and one state's six faces may have six.
   - **Precomputed per state:** the state table (`world/block-states`) holds six
