@@ -1760,7 +1760,8 @@ Display-required:
   staging, pool and record buffers.
 
 ## v0.2.7 — Operations: logging, counters, profiling and the developer views
-- Status: SPECIFIED 2026-11-27; IN PROGRESS (RELEASES.md). Depends on v0.2.6. To be built
+- Status: **CLOSED 2026-11-29.** Criteria 1–11 pass; 9–11 confirmed by
+  the owner (9 without an AltGr layout, owner). Built in steps 0 and a–d. Depends on v0.2.6. To be built
   in steps a–d (below), each committed with its own checks.
 - **Claim:** everything the engine measures is a named counter, gauge or
   histogram in one registry, seen in the F1 dashboard and dumped by headless

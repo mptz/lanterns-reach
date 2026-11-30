@@ -1239,7 +1239,7 @@ record list; **d** the soak test.
 | 8 | The v0.1 world plays unchanged on the HD 620, edits and F3 included | ✅ owner |
 | 9 | The 1050M A/B at soak scale | **Moved to v0.2.7** (owner: no access for now); the HD 620 half done above |
 
-## v0.2.7 (in progress)
+## v0.2.7 (closed 2026-11-29)
 Built in steps (versions.md): **0** the third-party sources vendored (owner,
 2026-11-29); **a** the logger and fatal-check reports; **b** the registry
 and histograms; **c** Tracy; **d** the developer views in two tiers.
