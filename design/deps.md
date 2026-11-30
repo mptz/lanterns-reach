@@ -414,6 +414,11 @@ needs.
   disabled; its viewer runs separately. The client (`public/`) is vendored like the
   other dependencies; the viewer is built from the same commit outside the
   engine's build (BUILD.md).
+- **The client listens on the loopback interface only**
+  (`TRACY_ONLY_LOCALHOST`): a profiling build exposes the process's
+  internals, its zones, messages and log lines, to whoever connects, so it
+  accepts connections from the same machine only (owner, 2026-11-29).
+  Profiling another machine goes through an SSH tunnel, not an open port.
 
 ### deps/math — linear algebra / vectors / matrices
 
