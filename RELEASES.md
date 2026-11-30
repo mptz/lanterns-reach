@@ -1647,3 +1647,27 @@ of each 1080p soak (400 items, churn 4, 1,380 frames after the warm-up),
     y 10–247; translucency x 851–1269, y 431–599.
   - The 13th, `overlays`, gained features. It and `views/all_views.png`
     await the owner's eye. `cap-027d` is the new reference.
+- **Every mesher:** `headless_check.sh` with `unmerged` and with
+  `per-cell` passes all 72 runs each. Against `cap-026d-unmerged` and
+  `cap-026d-percell`, 41 captures are identical and the same 13 differ,
+  each in the same box as with the greedy mesher. `cap-027d-unmerged` and
+  `cap-027d-percell` are the new references.
+- **Criterion 9 (owner, 2026-11-29, HD 620):** every F-key screen, every
+  Right Alt feature and the legend, Right Alt with WASD held and with the
+  mouse moving. The AltGr layout was not tested: the owner has none, and
+  judged it unnecessary for now.
+
+### Acceptance status (v0.2.7)
+| # | Criterion | Status |
+|---|---|---|
+| 1 | Build + ctest, Debug and Release, Clang, `-Werror`, zero warnings, profiling off and on | ✅ (28 Debug, 27 Release, in all four builds) |
+| 2 | Captures pixel-check against v0.2.6 with every mesher, profiling out and in; soak, absorbance, quad and fault checks | ✅ (steps 0–c identical, profiling in and out; step d: the 13 captures that lost text panels or, in `overlays`, gained world-space features differ in those boxes only, with all three meshers; the rest identical) |
+| 3 | Logger tests | ✅ |
+| 4 | Histogram tests | ✅ |
+| 5 | Registry tests | ✅ |
+| 6 | Fatal reports: check, location, frame, thread, in stderr and the log file | ✅ (five `--inject-fault` runs) |
+| 7 | Nothing prints outside the logger | ✅ (`no_direct_output`) |
+| 8 | Every feature and screen opens by name; `view.overlays` rejected with its replacement; no text panel in a compared capture, no mask coordinates | ✅ (`all_views`: 12 drawn) |
+| 9 | The two tiers on the HD 620 | ✅ owner (AltGr not tested: none at hand, owner) |
+| 10 | Tracy: CPU zones, GPU passes and frame marks for the v0.1 world and the 1080p soak | ✅ owner |
+| 11 | The 1050M placement A/B | ✅ owner (one pair; no difference) |
