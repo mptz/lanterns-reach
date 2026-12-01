@@ -260,7 +260,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     - Cheap regional fields MASK the expensive sampling: don't evaluate cave
       noise above the surface (from `surface`) or where a depth/`weirdness`
       gate says "no caves," so average cost ≪ worst case.
-  - Pairs with fluids (`sim/gpu-speculative-compute`: flooded caves/aquifers)
+  - Pairs with fluids (`sim/fluids`: flooded caves/aquifers)
     and
     `yield` (exposed ore in cave walls → extraction → `data/entity-ledger`).
 
@@ -379,7 +379,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     its own — per-dimension fields do NOT touch parallelism (the parallelism comes
     from per-voxel purity, not from noise being identical across dimensions). Maps
     to a compute shader with zero inter-thread communication (ties to
-    `sim/gpu-speculative-compute`).
+    `sim/fluids`).
   - **It is where the field has moved** (Minecraft 1.18, No Man's Sky, Enshrouded,
     etc.): gradient + warped noise, thresholded.
   - **It unifies surface, caves, overhangs, floating masses, and voids** into one

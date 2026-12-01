@@ -482,12 +482,12 @@ file once decided.
   whole Vicinities, `sim/concurrency-model`); GPU-sim workers are
   one motivating case (an operator
   opting into GPU infra, since servers are assumed GPU-less by default —
-  `sim/gpu-speculative-compute`). Orthogonal to the player-facing
+  `sim/cpu-parallelism`). Orthogonal to the player-facing
   `net/client-server-boundary`. Engineering caveats: inter-region boundary-exchange
   latency, region load-balancing as the player-resident set shifts, and worker
   failover (eased by chunks being reloadable). Premature at tens–hundreds
   concurrency; recorded as architecturally sound, not planned.
-  (`net/client-server-boundary`, `sim/gpu-speculative-compute`, `core/chunk-locality`,
+  (`net/client-server-boundary`, `sim/fluids`, `core/chunk-locality`,
   `core/cross-chunk-mechanism`)
 
 ## Resolved
@@ -531,8 +531,8 @@ file once decided.
   steps, don't take coarser ones.** The 2026-10-30 resolution of the swap
   cadence (an A/B slot flip in reconcile) was removed with
   the step/reconcile plan; the fluid solver's cadence under the actor model is
-  to be revisited (`design/sim-execution.md`).
-  (`sim/gpu-speculative-compute`, `sim/cpu-parallelism`)
+  to be revisited (`sim/fluids`).
+  (`sim/fluids`, `sim/cpu-parallelism`)
 - **world/dimension-gravity** — RESOLVED (2026-10-28) — there is no per-dimension
   gravity axis. Gravity is always lattice −z and blocks are always axis-aligned to
   it, in every dimension. Enigma's tilt is purely a **worldgen phenomenon**: its

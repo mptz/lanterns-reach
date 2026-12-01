@@ -213,7 +213,7 @@ deliberately excluded or parked, not overlooked:
   continuous-sim-resource open thread.
 - **Water management / hydraulics** — irrigation, drainage, flood control,
   water-powered machines: dig channels, build aqueducts, power mills. Built
-  on Minecraft-style sources and flowing water (`sim/gpu-speculative-compute`), so it is about routing and placing sources, not DF's
+  on Minecraft-style sources and flowing water (`sim/fluids`), so it is about routing and placing sources, not DF's
   volume and pressure. Hook: `sim/logic-machines` (water-powered
   contraptions). Gap: the hydraulics mechanics on top of flowing water.
 - **Weather / environmental mastery** — read → predict → shelter from →
@@ -234,7 +234,7 @@ deliberately excluded or parked, not overlooked:
   loop possible instead of faked; most games cannot do this honestly. A
   Minecraft-flavored game need not center it, but the substrate makes it a
   first-class *option* for players who want it. Hook: `data/entity-ledger`
-  (conservation), `sim/logic-machines` (the automation), `sim/gpu-speculative-compute`
+  (conservation), `sim/logic-machines` (the automation), `sim/fluids`
   (fluid/gas cycles). Gap: which cycles are expressible; tuning so loops are
   satisfying, not fiddly.
 - **Atmosphere / gas / temperature management** — breathable air, heat
@@ -243,7 +243,7 @@ deliberately excluded or parked, not overlooked:
   temperature already exists as an authoritative field (`worldgen/noise-fields`
   temperature + `sim/seasons` offset). Relevant mainly in sealed/underground/
   pocket-dimension spaces where air is not free. Hook: the fluid solver
-  (`sim/gpu-speculative-compute`, CPU only)
+  (`sim/fluids`, CPU only)
   (gas as a fluid), `worldgen/noise-fields` (temperature), `world/dimensions`
   (sealed spaces). Gap: whether gas is modeled at all or abstracted — a scope
   decision (full ONI-depth gas sim is a lot; a coarse "is this sealed space
@@ -466,7 +466,7 @@ most survival-RPGs lean on heavily and this design is currently thin on.)
    which is simultaneously the performance model AND a progression axis. That dual
    role is the engine's signature move.
 8. **Several axes are existing engine subsystems promoted to progression, not new
-   systems.** Water/hydraulics is the fluid solver (`sim/gpu-speculative-compute`,
+   systems.** Water/hydraulics is the fluid solver (`sim/fluids`,
    CPU only)
    as an axis; weather is the bookmarked vector field; pets/husbandry are the soul
    model (`sim/player-embodiment`); ritual/magic is the `liminality` field +

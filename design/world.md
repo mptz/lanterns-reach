@@ -1113,3 +1113,64 @@ features, which are not additive.
   below works; which ropes are magical and how far their reach goes;
   whether string → cord → rope are separate items or quality grades;
   whether falling objects deal impact damage (a separate mechanic).
+
+## sim/seasons — Seasons as a season-invariant core + per-block seasonal specialization
+
+- Goal: temperate biomes whose temperature and appearance (foliage, snow cover)
+  vary over a virtual year — survival challenge, visual interest, sense of time.
+- **Season = a global per-dimension clock** (position in a virtual year), a pure
+  function of world-time (reproducible, shared in multiplayer, no per-player
+  state). Having seasons / the seasonal model is a `worldgen/dimension-profiles`
+  parameter (Terra yes; a cave or pocket dimension may not).
+- **Temperature** = the static baseline `temperature` field (`worldgen/noise-fields`)
+  + a seasonal/latitudinal offset computed **at read time** (a closed form of
+  world time, `core/closed-form-first`). Not re-baked into the
+  field, not stored. Survival effects read this authoritative temperature; it is a
+  cheap derived scalar but IS gameplay-affecting, so it sits on the authoritative
+  side even though seasonal *visuals* are presentation.
+- **Worldgen core is season-invariant; seasonal appearance is block
+  SPECIALIZATION** — the same mechanism as `world/progressive-lod`. Core gen emits
+  season-invariant **superclasses** (generic leaf, generic ground cover);
+  specialization resolves superclass → seasonal member (light/dark green, fall
+  colors, bare, snow-covered) keyed on the season clock + temperature. Bounded by
+  the refinement-hierarchy invariant (a superclass resolves only into its members).
+  Season is thus "the season axis of block specialization," not a separate
+  subsystem — specialization context includes BOTH LOD and season. Snow
+  cover in particular is never materialized by random-tick checks
+  (`sim/random-ticks` catalog) unless a phenomenon is chosen to be "real".
+- **Decay-orthogonality is structural, not a rule.** Generation emits the
+  season-invariant superclass, so seasonal state is never part of what a chunk
+  persists for `persist/diegetic-persistence` — there is nothing seasonal in the
+  generation baseline, so seasonal appearance (derived at read time from the clock
+  + hash) inherently cannot enter a chunk's persisted alterations, and seasonal
+  cycling never looks like monotonic decay.
+- **Soft transitions** (`core/soft-thresholds`): snow/foliage fade in gradually and
+  patchily as temperature crosses a band — never a binary snap at a threshold, no
+  flicker as the seasonal offset drifts temperature across it.
+- **Two planes of a block:**
+  - *Authoritative existence* (it is a leaf block, it is there, part of the world
+    structure) — season-invariant.
+  - *Perceptibility / tangibility* (visible? solid? targetable?) — seasonally
+    specialized.
+  Rule: **structural operations act on the AUTHORITATIVE plane; rendering and
+  collision consult the SEASONAL plane.** Chopping a winter tree removes its
+  authoritatively-present leaves regardless of visibility (the ghost-leaf fix).
+- **"Intangible" seasonal block (e.g. winter leaf) = present-but-imperceptible,
+  and specifically:** not visible, no collision, NOT targetable — perception,
+  movement, and targeting treat the cell as empty — **but still authoritatively
+  present and OVERWRITABLE: placing a block there overwrites and removes it**
+  (mental model: Minecraft tall grass / a replaceable block). This dissolves the
+  spring-reconciliation problem by construction: the overwrite is eager at
+  placement time, so there is no lingering authoritative block to "return" in
+  spring.
+  - A static in-world block is NOT a ledger entity (it is world shape), so
+    overwriting an intangible leaf has nothing to do with `data/entity-ledger` —
+    no sink, no mint, no conservation event; it is just shape being overwritten,
+    like replacing any block. (The ledger only ever engages when a *harvest*
+    turns seasonal material into a free entity — gatherable snow → a snow item —
+    which is the ordinary extraction mint, not an overwrite.)
+- Open (see `open-questions`): per-phenomenon **reality level** — purely
+  perceptible (cosmetic frost) vs. present-but-imperceptible-overwritable (winter
+  leaves) vs. seasonally real/harvestable (gatherable snow). The interaction
+  differs per phenomenon; conservation only enters for the harvestable case (at
+  harvest, as an ordinary extraction mint).

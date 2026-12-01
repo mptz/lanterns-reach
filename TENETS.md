@@ -537,7 +537,7 @@ growth if they buy a constant-space, constant-time, convergent solution).
 - **Consequences:** random ticks are checks, not drivers of change
   (`sim/random-ticks`); cross-chunk inputs are read as level state at check
   time, not pushed as change notifications; explicit update queues
-  (`sim/queued-updates`) are the fallback, not the default.
+  (`sim/order-independence`) are the fallback, not the default.
 - **Design test:** for any reaction to change, ask "if this notification were
   lost or delivered twice, would the world still converge to the right
   state?" If not, make it a level check; if it is conserved, it belongs to

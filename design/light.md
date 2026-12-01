@@ -26,7 +26,7 @@ flood-filled light with a gameplay role (spawn suppression).
   - **Dynamic/moving light sources and per-platform fidelity scaling are free** —
     nothing gameplay-authoritative reads light, so visual differences cause no
     gameplay divergence. (Same lesson as `coords/f64-authoritative` and
-    `sim/gpu-speculative-compute`: keep gameplay-authoritative state off the
+    `sim/fluids`: keep gameplay-authoritative state off the
     fidelity-variable, platform-dependent layer.)
   - **Removes light from cross-chunk correctness obligations** (meshing
     reads no other chunk in the first pass, `world/chunk-meshing`; cross-chunk

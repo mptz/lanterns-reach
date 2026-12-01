@@ -239,7 +239,7 @@ inventory (`inventory/slots-and-pack`).
     client's replica chunk, fed by its local physics' final swing;
   - **everything else is client-only physics:** swing animation, impact
     particles, crack decals and the crumble's tumbling debris
-    (`sim/multi-rate`'s tumbling note) run on the client from known start
+    (tumbling, in `sim/motion-segments`) run on the client from known start
     times, so they never wait on the authority.
 - **Consequences:**
   - The world update's latency target is "within the action's effect", not

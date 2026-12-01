@@ -407,5 +407,8 @@ turn. `engine/dispenser`
   seam, the `WorldQuery` seam, `net/client-server-seam`): now API, boundary
   or layer (`net/client-server-boundary`). A seam is only a visible joint
   between two like things: chunk seams, texel seams, seams between levels.
+- `sim/gpu-speculative-compute`: now `sim/fluids` (the GPU solver it was
+  named for was cut). `sim/queued-updates`: now `sim/order-independence`
+  (queues are the fallback, not the rule).
 - ghost (a mover's projection into chunks): now physics proxy. "Ghost" is
   the tool preview only.

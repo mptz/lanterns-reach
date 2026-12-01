@@ -189,8 +189,8 @@ role, loop, invariants and open questions.
 ## Trajectories
 - **Segment format:** `(t₀, p₀, v₀, q₀, ω)`, with gravity and drag implied
   by the body's kind: a ballistic position and a constant angular
-  velocity, evaluated as `q(t) = exp(½ωt) ⊗ q₀` (`sim/multi-rate`'s
-  tumbling note).
+  velocity, evaluated as `q(t) = exp(½ωt) ⊗ q₀` (the tumbling
+  section of `sim/motion-segments`).
 - **Never slerp between sampled orientations:** slerp takes the shortest
   arc, at most half a turn, so a body spinning several times between
   samples would seem to barely move or to spin backwards.

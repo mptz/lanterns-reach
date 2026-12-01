@@ -76,7 +76,7 @@ Language, rendering backend, and target platform.
   - *Compute half* — raw Vulkan's compute flexibility (below) is a workload
     **corroboration**, not the deciding reason: the Vulkan choice predates and does
     not depend on any GPU-compute ambition. A *future* GPU fluid/CA accelerator
-    (`sim/gpu-speculative-compute`, parked) is one workload that would benefit from
+    (`sim/fluids`, parked) is one workload that would benefit from
     Vulkan's compute edge over WebGPU, but the decision stands on the render-side
     bindless/many-chunks workload, explicit sync, and the Linux-only point below
     even if the GPU never runs sim at all.
@@ -85,7 +85,7 @@ Language, rendering backend, and target platform.
   1. **Compute flexibility.** WebGPU's compute is a constrained subset: low
      workgroup shared-memory floor (~16 KB vs Vulkan's commonly 32–48 KB+), and
      **no subgroup/wave intrinsics** (ballot/shuffle/reductions). This bites a
-     *future* GPU fluid/CA accelerator (`sim/gpu-speculative-compute`, parked); it
+     *future* GPU fluid/CA accelerator (`sim/fluids`, parked); it
      is a corroboration, not the deciding reason.
   2. **Explicit synchronization.** WebGPU auto-inserts conservative barriers (a
      win for ordinary rendering) but this engine wants to **schedule its own
@@ -114,7 +114,7 @@ Language, rendering backend, and target platform.
   on its own grounds (Linux-only, bindless, explicit sync, AI-authorship
   economics below), and would not lose to WebGPU if GPU compute were
   descoped. GPU compute is a *corroborating* workload, not the load-bearing
-  reason. So the fluid revision (GPU fluid parked, `sim/gpu-speculative-compute`)
+  reason. So the fluid revision (GPU fluid parked, `sim/fluids`)
   does **not** weaken this decision: it stands on the render-side and
   general-concurrency grounds regardless of whether the GPU ever runs sim.
 - **Why raw Vulkan is a strength here, not a hazard (AI authorship + the
@@ -128,7 +128,7 @@ Language, rendering backend, and target platform.
     review.
   - *Hard synchronization (the ~10%: barriers, layouts, the CPU sim's
     concurrency model `sim/concurrency-model`, and a
-    future GPU fluid accelerator's pipeline `sim/gpu-speculative-compute`)* — fluency-amplification, NOT
+    future GPU fluid accelerator's pipeline `sim/fluids`)* — fluency-amplification, NOT
     substitution. Vulkan's sync model is ordinary concurrency (memory visibility,
     happens-before, producer/consumer, cross-domain cache coherence) in GPU
     vocabulary — a pipeline barrier is a happens-before edge with explicit

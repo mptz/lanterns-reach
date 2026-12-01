@@ -3,7 +3,7 @@
 Not plan of record. The first cross-chunk execution plan (2026-10-30) and
 the approaches weighed for it, replaced on 2026-11-05 by
 `sim/concurrency-model` (`design/concurrency.md`). Its three entries were
-stubs in `design/sim-execution.md` until moved here; nothing
+stubs in `design/sim-execution.md` until that file was split; nothing
 current refers to their slugs. Kept for future mining: several rows of the
 table (symmetric face fluxes, hierarchical colouring, faces-only forwarding
 for distributed servers) may suit a subsystem or a later design. Status
@@ -37,7 +37,7 @@ the Vicinity's own turn (`sim/vicinity`). Its diegetic point survives in
 use case U18 and `sim/motion-segments`: a committable action has a visible
 wind-up (a piston's pressure phase) that hides its latency.
 
-## Colouring and scheduling order (from `sim/queued-updates`)
+## Colouring and scheduling order (from `sim/queued-updates`, now `sim/order-independence`)
 
 Under the step/reconcile plan, scheduling structure (colour order,
 executor-grid position, thread count) was argued to have no visible effect,
