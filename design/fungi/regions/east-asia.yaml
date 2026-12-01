@@ -1,0 +1,1180 @@
+# Fungus candidates: east-asia. Fields per design/fungi.md.
+# Total: 48; tiers: 1: 11, 2: 23, 3: 14
+# Inclusion: well-known 6, folklore 1, cultural 22, striking 21, edible 20, poisonous 11, psychoactive 1, medicinal 15, product 21, ecological 7, lookalike 10
+# Kinds: agaric 17, bolete 1, bracket 3, tooth 1, coral 1, club 1, stinkhorn 2, jelly 3, truffle 3, mould 9, parasite 5, lichen 2
+# Genera with 5+ entries: none
+
+- id: bakanae
+  names:
+  - bakanae
+  - foolish seedling disease
+  scientific: Fusarium fujikuroi
+  rank: species
+  stands_for:
+  - Gibberella fujikuroi (former sexual-stage name)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - striking
+  kind: parasite
+  region: east-asia
+  why: Makes rice seedlings shoot up pale and spindly and then fall over; in 1926 Eiichi Kurosawa showed
+    the fungus's secretion caused it, and Teijiro Yabuta isolated the hormone in the 1930s and named it
+    gibberellin, now used worldwide to grow seedless grapes and malting barley.
+- id: bamboo-fungus
+  names:
+  - bamboo fungus
+  - bridal veil stinkhorn
+  - veiled lady
+  - zhusun
+  - kinugasatake
+  scientific: Phallus indusiatus
+  rank: group
+  stands_for:
+  - Phallus echinovolvatus
+  - Phallus rubrovolvatus (red-volva bamboo fungus of Guizhou)
+  distinct_from:
+  - 'stinkhorn: the bamboo fungus hangs a lace skirt from cap to ground; the common stinkhorn has none'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  - medicinal
+  kind: stinkhorn
+  region: east-asia
+  why: Stinkhorn whose white lace skirt hangs almost to the ground, rising overnight in tropical bamboo
+    groves on every warm continent; in China a banquet delicacy, served at Empress Dowager Cixi's 60th
+    birthday and to Henry Kissinger in the 1970s, and farmed on bamboo waste since 1979 (the dried price
+    fell from about $770/kg to $10–20).
+- id: bamboo-red-ball
+  names:
+  - bamboo red ball
+  - zhu huang
+  scientific: Shiraia bambusicola
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  - product
+  kind: mould
+  region: east-asia
+  why: Knobbly pink lumps the size of a thumb tip that wrap the twigs of bamboo in southern China and
+    Japan; zhu huang in Chinese medicine, and the source of hypocrellins, red light-activated pigments
+    studied for photodynamic therapy.
+- id: beech-mushroom
+  names:
+  - beech mushroom
+  - buna-shimeji
+  - brown beech
+  - white beech
+  - bunapi
+  - zhen gu
+  scientific: Hypsizygus marmoreus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'hon-shimeji: hon-shimeji grows from soil under pine with fat stems; the beech mushroom grows in tufts
+    on dead beech, its cap marbled'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  kind: agaric
+  region: east-asia
+  why: Tight clusters of small marbled grey-brown caps on long stems on dead beech, the 'shimeji' of world
+    supermarkets, grown in bottles since the 1970s, including a pure white form (bunapi); bitter raw,
+    nutty cooked.
+- id: black-koji
+  names:
+  - black koji
+  - awamori koji
+  - white koji (its kawachi mutant)
+  scientific: Aspergillus luchuensis
+  rank: species
+  stands_for:
+  - Aspergillus luchuensis mut. kawachii (white koji)
+  distinct_from:
+  - 'koji: black koji grows sooty black, yellow koji yellow-green'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: mould
+  region: east-asia
+  why: Sooty-black koji of Okinawa's awamori and Kyushu's shochu, whose citric acid keeps the mash from
+    spoiling in a hot climate; its pale mutant, white koji, was found by Kawachi Genichiro in 1918.
+- id: caterpillar-fungus
+  names:
+  - caterpillar fungus
+  - yartsa gunbu
+  - dongchong xiacao
+  - winter worm, summer grass
+  - tochukaso
+  scientific: Ophiocordyceps sinensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'scarlet-caterpillarclub: the caterpillar fungus is a dark brown stalk from a ghost-moth larva in
+    alpine turf; the caterpillarclub is orange and lowland'
+  - 'cicada-flower: the cicada flower sprouts pale tufts from cicada nymphs'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - striking
+  - well-known
+  - product
+  kind: parasite
+  region: east-asia
+  why: A thin brown stalk sprouting in spring from the head of a ghost-moth caterpillar it killed underground,
+    in alpine meadows of the Tibetan Plateau at 3,000–5,000 m; first written of as an aphrodisiac by the
+    Tibetan physician Zurkhar Nyamnyi Dorje in the 15th century, it fetched $3,000–18,000/kg by 2008 and
+    was some 40% of rural Tibetan cash income in 2004. Now rated Vulnerable.
+- id: chinese-black-truffle
+  names:
+  - Chinese black truffle
+  - Asian black truffle
+  - Himalayan truffle
+  scientific: Tuber indicum
+  rank: group
+  stands_for:
+  - Tuber himalayense
+  - Tuber sinense
+  distinct_from: []
+  lookalikes:
+  - black-truffle
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - lookalike
+  kind: truffle
+  region: east-asia
+  why: Black warty truffle of Yunnan and Sichuan oak and pine woods, nearly identical to the Périgord
+    truffle but far weaker in smell; exported cheaply since the 1990s and passed off as or mixed with
+    European truffles, and escaped into Italian truffle orchards.
+- id: cicada-flower
+  names:
+  - cicada flower
+  - chan hua
+  - semitake
+  scientific: Cordyceps chanhua
+  rank: species
+  stands_for:
+  - Isaria cicadae (former name)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  kind: parasite
+  region: east-asia
+  why: Pale grey-yellow powdery tufts, like a small flower, sprouting from the heads of cicada nymphs
+    killed in the soil of bamboo groves and woods in southern China; a long-used Chinese medicine, and
+    one of the few cordyceps visible in lowland woods.
+- id: cloud-ear
+  names:
+  - cloud ear
+  - hairy wood ear
+  - mao mu er
+  - arage-kikurage
+  - hakeke
+  - Taranaki wool
+  - pepeiao
+  scientific: Auricularia cornea
+  rank: species
+  stands_for:
+  - Auricularia polytricha (synonym)
+  distinct_from:
+  - 'jelly-ear: jelly ear is thin and nearly smooth; cloud ear is thicker with a felted grey-white back'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  kind: jelly
+  region: east-asia
+  why: Thick, rubbery brown ear with a velvety whitish back on dead wood through the tropics and subtropics,
+    farmed in quantity in China and Taiwan for its crunch in soups and stir-fries; from the 1870s to the
+    1950s New Zealanders gathered it from bush logs as hakeke for export to China, a trade begun in Taranaki
+    by Chew Chong.
+- id: deadly-blackening-russula
+  names:
+  - deadly blackening russula
+  - nisekurohatsu
+  scientific: Russula subnigricans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - blackening-brittlegill
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Dull grey-brown russula with widely spaced gills whose flesh reddens but never fully blackens,
+    unlike its edible look-alike; it breaks down muscle (rhabdomyolysis) and has killed people in Japan,
+    Korea, Taiwan and southern China.
+- id: dokusasako
+  names:
+  - dokusasako
+  - burning-foot mushroom
+  scientific: Paralepistopsis acromelalga
+  rank: species
+  stands_for:
+  - Clitocybe acromelalga (former name)
+  distinct_from: []
+  lookalikes:
+  - tawny-funnel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Orange-brown funnel cap among bamboo grass and leaf litter in Japan and Korea; some days after
+    eating, acromelic acids bring burning pain and redness in the hands and feet that lasts for a month
+    or more. Very like the edible tawny funnel.
+- id: east-asian-death-cap
+  names:
+  - East Asian brown death cap
+  - grey death cap
+  - kurotamagotengutake
+  scientific: Amanita fuliginea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'death-cap: the east Asian death cap is smaller and sooty grey-black'
+  lookalikes:
+  - grisette
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Small sooty-grey amanita with white gills, ring and volva, deadly with amatoxins; a review of southern
+    China's cases from 1994 to 2012 blamed it for 79 of 183 mushroom deaths.
+- id: fly-killing-tricholoma
+  names:
+  - fly-killing tricholoma
+  - haetori-shimeji
+  - haetoritake
+  scientific: Tricholoma muscarium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - poisonous
+  kind: agaric
+  region: east-asia
+  why: Greenish-yellow streaked knight of Japanese beech and oak woods, used to kill flies and eaten for
+    its strong savoury taste; it gave chemists tricholomic acid, a relative of the fly agaric's ibotenic
+    acid, also isolated in Japan from the Japanese panther cap.
+- id: fu-ling
+  names:
+  - fu ling
+  - hoelen
+  - poria
+  - China root
+  - matsuhodo
+  - tuckahoe
+  - Indian bread
+  scientific: Wolfiporia hoelen
+  rank: group
+  stands_for:
+  - Pachyma hoelen (basionym of the Asian fu ling)
+  - Wolfiporia cocos (tuckahoe of the south-eastern US, a separate species; basionym Sclerotium cocos;
+    Poria cocos and W. cocos were long misapplied to fu ling)
+  - Wolfiporia extensa (an older American name that Ginns treated as the same as W. cocos; GBIF lists
+    both)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - product
+  - cultural
+  kind: truffle
+  region: east-asia
+  why: A coconut-sized, bark-skinned underground sclerotium on the roots of dead pines, among the most
+    used ingredients in Chinese medicine and the filling of Beijing's fuling jiabing pancakes, farmed
+    on buried pine logs; the tuckahoe of the southern United States, dug as 'Indian bread', is a separate
+    sister species (Wolfiporia cocos), split from it some 48 million years ago, that looks and is used
+    the same.
+- id: ganba-fungus
+  names:
+  - ganba fungus
+  - ganbajun
+  - dry stuff fungus
+  scientific: Thelephora ganbajun
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: coral
+  region: east-asia
+  why: Shapeless grey-black frilly clump, like a dirty sponge, in Yunnan pine woods; endemic to south-west
+    China and uncultivable, it is fried with chillies and is among Yunnan's most expensive wild mushrooms.
+- id: golden-ear
+  names:
+  - golden ear
+  - jin er
+  - yellow brain (Yunnan)
+  scientific: Naematelia aurantialba
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'witches-butter: golden ear is a firm orange-gold brain with a white core, on oak in high Yunnan;
+    witches'' butter is thinner and paler'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  kind: jelly
+  region: east-asia
+  why: Firm golden-orange brain-like jelly on oak branches in the mountains of Yunnan, a parasite of the
+    false turkey tail with which it is now co-cultivated; sold as a tonic for soups.
+- id: golden-flower-fungus
+  names:
+  - golden flower fungus
+  - jin hua
+  - golden flowers
+  scientific: Aspergillus cristatus
+  rank: species
+  stands_for:
+  - Eurotium cristatum (former name)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - striking
+  kind: mould
+  region: east-asia
+  why: A mould whose tiny yellow fruiting bodies speckle the inside of Fu brick tea, a pressed dark tea
+    of Anhua in Hunan long traded to the north-west frontier and the steppe; the denser the 'golden flowers',
+    the better the brick is judged.
+- id: golden-oyster
+  names:
+  - golden oyster
+  - tamogitake
+  - yu huang mo
+  - elm oyster (Manchuria)
+  scientific: Pleurotus citrinopileatus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: the golden oyster is bright lemon-yellow and grows in bouquets; the oyster mushroom
+    is grey-brown shelves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - ecological
+  kind: agaric
+  region: east-asia
+  why: Bouquets of brilliant lemon-yellow funnels on dead elm and other hardwoods in northern China, Manchuria
+    and the Russian Far East; escaped from home grow kits, it has spread through the forests of the eastern
+    United States since the 2010s.
+- id: hon-shimeji
+  names:
+  - hon-shimeji
+  - true shimeji
+  - daikoku-shimeji
+  scientific: Lyophyllum shimeji
+  rank: group
+  stands_for:
+  - Lyophyllum decastes (hatake-shimeji, fried chicken mushroom)
+  distinct_from: []
+  lookalikes:
+  - wood-pinkgill
+  - kakishimeji
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Squat grey caps on swollen white stems in dense clumps in dry pine and oak woods, the shimeji of
+    the Japanese saying 'matsutake for scent, shimeji for taste'; mycorrhizal and long uncultivable, it
+    is now grown commercially (Takara Bio). Poisonous Entoloma and Tricholoma species are mistaken for
+    it.
+- id: japanese-oak-wilt
+  names:
+  - Japanese oak wilt
+  - nara-gare
+  scientific: Raffaelea quercivora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: east-asia
+  why: Fungus carried by the oak ambrosia beetle that clogs the sapwood of Japanese oaks, leaving whole
+    hillsides of konara and Mongolian oak turning red-brown in high summer across Japan since the 1980s;
+    the poison fire coral fruits at the base of the dead trees.
+- id: jiaobai-smut
+  names:
+  - jiaobai smut
+  - water bamboo smut
+  - makomotake
+  - gau sun
+  scientific: Ustilago esculenta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  - striking
+  kind: parasite
+  region: east-asia
+  why: Smut that infects Manchurian wild rice and swells its stem into a white, crisp vegetable, jiaobai
+    or water bamboo, grown in China for at least 400 years from plants deliberately kept infected; the
+    black spores of over-ripe stems are a pigment in Japanese lacquer.
+- id: kakishimeji
+  names:
+  - kakishimeji
+  - burnt knight
+  scientific: Tricholoma ustale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - hon-shimeji
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Sticky chestnut-brown knight whose gills spot rusty brown, in mixed woods across Japan, Europe
+    and North America; one of the three mushrooms behind most Japanese poisonings, causing hours of vomiting
+    and diarrhoea.
+- id: katsuobushi-mould
+  names:
+  - katsuobushi mould
+  - karebushi mould
+  scientific: Aspergillus glaucus
+  rank: group
+  stands_for:
+  - Aspergillus pseudoglaucus (Eurotium repens)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: mould
+  region: east-asia
+  why: Grey-green moulds deliberately grown on smoked skipjack fillets, repeatedly scraped and regrown
+    for months, which draw out water and fat and make karebushi, the hardest grade of katsuobushi, shaved
+    for dashi.
+- id: koji
+  names:
+  - koji
+  - koji mould
+  - kokkin
+  - qu mei
+  - yellow koji
+  scientific: Aspergillus oryzae
+  rank: species
+  stands_for:
+  - Aspergillus sojae (soy sauce koji)
+  distinct_from:
+  - 'aflatoxin-mould: koji is the domesticated, toxin-free form of the aflatoxin mould'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - well-known
+  kind: mould
+  region: east-asia
+  why: Yellow-green mould grown on steamed rice, barley or soybeans to turn starch to sugar for sake,
+    shochu, mirin, rice vinegar, miso and soy sauce; genomics suggests it was domesticated from Aspergillus
+    flavus, losing its aflatoxins, and in 2006 the Brewing Society of Japan named it Japan's national
+    fungus.
+- id: lantern-stinkhorn
+  names:
+  - lantern stinkhorn
+  - lizard's claw
+  - mokusin
+  scientific: Lysurus mokusin
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bamboo-fungus: no veil; the lantern stinkhorn is a pink-red ribbed column with arms fused into a
+    spire'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  kind: stinkhorn
+  region: east-asia
+  why: A pink-to-red ribbed column whose four to six arms meet in a lantern-like spire coated with stinking
+    olive slime, hatching from a small white egg; first described by the Jesuit Pierre-Martial Cibot from
+    near Beijing in 1775, it is eaten in the egg in China and has spread to Europe, North America and
+    Australia.
+- id: little-people-bolete
+  names:
+  - jian shou qing
+  - see-hand-blue
+  - sedesdem
+  scientific: Lanmaoa asiatica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - edible
+  - poisonous
+  - cultural
+  - striking
+  kind: bolete
+  region: east-asia
+  why: Reddish bolete of Yunnan pine woods whose flesh turns blue at a touch; a market favourite when
+    well cooked, but undercooked it gives, 12–24 hours later, days of visions of tiny people swarming
+    over walls and food, also reported in the Philippine Cordillera. Neither psilocybin nor muscimol is
+    present, and the cause is unknown.
+- id: little-white-mushroom
+  names:
+  - little white mushroom
+  - Yunnan sudden death mushroom
+  scientific: Trogia venenata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  kind: agaric
+  region: east-asia
+  why: A small pale pinkish mushroom of Yunnan villages that, after a five-year investigation by China's
+    CDC, was blamed in 2010 for Yunnan Sudden Unexplained Death, the cardiac deaths of hundreds of villagers
+    over three decades; it contains unusual toxic amino acids, and the barium once suspected was cleared.
+- id: matsutake
+  names:
+  - matsutake
+  - pine mushroom
+  - songi
+  - songrong
+  scientific: Tricholoma matsutake
+  rank: group
+  stands_for:
+  - Tricholoma bakamatsutake (the smaller oak-wood "fool's matsutake")
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - ecological
+  - well-known
+  kind: agaric
+  region: east-asia
+  why: Thick-stemmed, brown-scaled mushroom of Japanese red pine woods with a spicy smell, Japan's most
+    prized autumn gift, at up to about $1,000/kg early in the season. Pine wilt disease cut Japan's harvest
+    to under 1,000 t, so most is now imported from China, Korea and elsewhere (Anna Tsing's The Mushroom
+    at the End of the World).
+- id: mongolian-mushroom
+  names:
+  - Mongolian mushroom
+  - koumo
+  - white mushroom (bai mo)
+  scientific: Collybia mongolica
+  rank: species
+  stands_for:
+  - Tricholoma mongolicum, Leucocalocybe mongolica (former names)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  kind: agaric
+  region: east-asia
+  why: Fleshy white mushroom of the Inner Mongolian and Mongolian steppe that fruits in fairy rings, marked
+    by dark green rings of grass; traded through Zhangjiakou ('the Pass', kou), it gave its name koumo
+    to the best steppe mushrooms of Beijing cooking.
+- id: moonlight-mushroom
+  names:
+  - moonlight mushroom
+  - tsukiyotake
+  scientific: Omphalotus japonicus
+  rank: species
+  stands_for:
+  - Lampteromyces japonicus (former name)
+  distinct_from: []
+  lookalikes:
+  - shiitake
+  - oyster-mushroom
+  - mukitake
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Shelving brown caps on dead beech whose gills glow white at night, visible from about 30 m; it
+    caused 31.6% of Japan's mushroom poisonings in 1996–2005 (illudins, hours of vomiting), being taken
+    for shiitake, oyster and mukitake. A dark stain in the stem base is the tell.
+- id: mukitake
+  names:
+  - mukitake
+  - late oyster (Japan)
+  scientific: Sarcomyxa edulis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: mukitake has a yellow-green to olive cap whose skin peels off'
+  lookalikes:
+  - moonlight-mushroom
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Olive-yellow shelving caps on dead beech in late autumn, whose skin peels away ('muki', peeled),
+    prized in northern Japan; it grows on the same logs as the moonlight mushroom.
+- id: nameko
+  names:
+  - nameko
+  - butterscotch mushroom
+  - slime pholiota
+  scientific: Pholiota microspora
+  rank: species
+  stands_for:
+  - Pholiota nameko (synonym)
+  distinct_from:
+  - 'sheathed-woodtuft: the woodtuft is dry and two-toned; nameko is coated in clear slime'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: east-asia
+  why: Small amber-orange caps glazed in thick clear jelly, in clumps on dead beech; grown on logs and
+    sawdust in Japan, its slime thickens miso soup.
+- id: poison-fire-coral
+  names:
+  - poison fire coral
+  - kaentake
+  scientific: Trichoderma cornu-damae
+  rank: species
+  stands_for:
+  - Podostroma cornu-damae (former name)
+  distinct_from: []
+  lookalikes:
+  - scarlet-caterpillarclub
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  - lookalike
+  kind: club
+  region: east-asia
+  why: Clumps of glossy orange-red fingers at the base of oak trees killed by oak wilt in Japan and Korea,
+    spreading with the disease; its trichothecenes (satratoxin H) kill in grams, with hair loss, collapsing
+    blood counts and brain damage (deaths in Niigata 1999, Gunma 2000), and it has been mistaken for an
+    edible red coral fungus and for cordyceps steeped in sake.
+- id: qu
+  names:
+  - qu
+  - jiuqu
+  - daqu
+  - xiaoqu
+  - nuruk
+  - wine cake
+  scientific: qu starter community (moulds, yeasts and bacteria)
+  rank: group
+  stands_for:
+  - Rhizopus oryzae (the main mould of xiaoqu)
+  - Mucor species
+  - Aspergillus species (A. oryzae also has its own entry, koji)
+  - Monascus species (also red-yeast-rice)
+  - Saccharomycopsis fibuligera (starch-digesting yeast)
+  - Saccharomyces cerevisiae (the alcohol yeast)
+  - lactic acid bacteria and Bacillus
+  distinct_from:
+  - 'koji: koji is one mould on loose grain; qu and nuruk are bricks or cakes of grain grown with a wild
+    community of moulds and yeasts'
+  - 'ragi: the Southeast Asian starter is a small dry rice-flour ball, not a wheat brick'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: mould
+  region: east-asia
+  why: Bricks or cakes of crushed wheat, barley or rice left to grow a furry community of moulds and yeasts,
+    the starter for Chinese huangjiu and baijiu (daqu, xiaoqu) and Korean makgeolli and soju (nuruk);
+    each distillery's qu room and house flora is part of the spirit's character.
+- id: red-snow-tea
+  names:
+  - red snow tea
+  - hong xue cha
+  scientific: Lethariella cladonioides
+  rank: group
+  stands_for: []
+  distinct_from:
+  - 'snow-tea: red snow tea is a tangle of red-orange threads on alpine shrubs; snow tea is white worms
+    on the ground'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - striking
+  kind: lichen
+  region: east-asia
+  why: Tangles of rusty-red threads on alpine shrubs and conifers of western Sichuan and Tibet, sold and
+    brewed as red snow tea.
+- id: red-yeast-rice
+  names:
+  - red yeast rice
+  - red koji
+  - hongqu
+  - beni-koji
+  - anka
+  scientific: Monascus purpureus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - poisonous
+  - cultural
+  kind: mould
+  region: east-asia
+  why: Mould that dyes steamed rice deep crimson, used for centuries to colour red fermented tofu, char
+    siu, rice wine and Fujianese dishes; it makes monacolin K, identical to the statin lovastatin. In
+    2024 Kobayashi Pharmaceutical's beni-koji supplements, contaminated by a blue mould making puberulic
+    acid, were linked to kidney failure, hundreds of hospitalisations and many suspected deaths in Japan.
+- id: reishi
+  names:
+  - reishi
+  - lingzhi
+  - mannentake
+  - yeongji
+  - mushroom of immortality
+  - hemlock varnish shelf
+  - hemlock reishi
+  scientific: Ganoderma sichuanense
+  rank: group
+  stands_for:
+  - Ganoderma lingzhi (a later synonym, Du et al. 2023)
+  - Ganoderma sinense (black or purple zhi)
+  - Ganoderma lucidum (the European species, whose name lingzhi long carried)
+  - Ganoderma tsugae (hemlock varnish shelf, on North American conifers)
+  - Ganoderma oregonense (western North American conifer form)
+  distinct_from:
+  - 'artists-conk: artist''s conk is flat, grey-topped and unstalked; reishi is lacquered red on a side
+    stalk'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - folklore
+  - striking
+  - well-known
+  kind: bracket
+  region: east-asia
+  why: Glossy, lacquer-red kidney-shaped bracket on a side stalk at stumps, mostly of hardwoods; for 2,000
+    years China's 'mushroom of immortality', a longevity emblem in art, held by Guanyin and echoed in
+    the head of the ruyi sceptre, and now a vast cultivated supplement trade. Near-identical relatives
+    stand in for it elsewhere, the European G. lucidum (whose name it long carried) and North America's
+    hemlock varnish shelf on conifers, sold for the same teas and extracts.
+- id: rice-blast
+  names:
+  - rice blast
+  - rice fever disease
+  - imochi-byo
+  - neck blast
+  - rotten neck
+  - wheat blast
+  scientific: Pyricularia oryzae
+  rank: species
+  stands_for:
+  - Magnaporthe oryzae (sexual-stage name)
+  - Pyricularia oryzae Triticum lineage (wheat blast)
+  distinct_from:
+  - 'rice-brown-spot: blast lesions are grey-centred spindles; brown spot is round and brown'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: mould
+  region: east-asia
+  why: Grey-centred, diamond-shaped leaf spots and rotted, snapped necks of rice panicles; the most destructive
+    rice disease, in some 85 countries, destroying enough rice each year to feed about 60 million people,
+    and a constant scourge of cool, wet Japanese and Korean summers. A wheat-adapted lineage from Brazil
+    reached Bangladesh in 2016.
+- id: sanghuang
+  names:
+  - sanghuang
+  - mulberry yellow
+  - sanghwang
+  - meshimakobu
+  scientific: Sanghuangporus sanghuang
+  rank: group
+  stands_for:
+  - Sanghuangporus baumii
+  - Phellinus linteus (the name long used)
+  distinct_from:
+  - 'willow-bracket: sanghuang is a hoof with a yellow-brown cracked crust and bright yellow pores, on
+    mulberry'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  kind: bracket
+  region: east-asia
+  why: Woody yellow-rimmed hoof bracket on old mulberry, a Korean and Chinese medicinal ('mulberry yellow')
+    sold as an anti-cancer tea; the species behind the trade name Phellinus linteus.
+- id: scaly-tooth
+  names:
+  - scaly tooth
+  - kotake
+  - neungi
+  - shingled hedgehog
+  scientific: Sarcodon aspratus
+  rank: group
+  stands_for:
+  - Sarcodon imbricatus
+  distinct_from:
+  - 'hedgehog-mushroom: the scaly tooth has a cap of coarse dark upturned scales; the hedgehog is smooth
+    and pale'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  kind: tooth
+  region: east-asia
+  why: Big brown cap shingled with dark upturned scales over grey spines, in pine and oak woods; in Japan
+    kotake ('fragrant mushroom') is dried for its smell, and in Korea neungi is ranked even above shiitake
+    and matsutake, while in Europe the scaly tooth is a wool dye.
+- id: shii-torch-mushroom
+  names:
+  - shii torch mushroom
+  - shii-no-tomoshibi-take
+  - hato-no-hi ('pigeon's fire', Hachijo)
+  scientific: Mycena lux-coeli
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'moonlight-mushroom: the shii torch mushroom is a tiny glowing Mycena, not a big shelving cap'
+  - 'glowing-bonnet: the shii torch mushroom has a dry purple-brown bell cap and a glowing stem, on shii
+    trunks; the glowing bonnets are pale grey and slimy, glow in cap and gills, on twigs and palm litter'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  kind: agaric
+  region: east-asia
+  why: Small purple-brown bell-capped Mycena whose gills and stem glow bright green on rotting shii (Castanopsis)
+    trunks in the rainy season, found on Hachijo-jima south of Tokyo in 1950 and endemic to Japan, where
+    night walks to see it draw visitors; 'lux-coeli' is 'light of heaven'.
+- id: shiitake
+  names:
+  - shiitake
+  - xianggu
+  - donggu
+  - huagu
+  - pyogo
+  - black forest mushroom
+  scientific: Lentinula edodes
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - moonlight-mushroom
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - medicinal
+  kind: agaric
+  region: east-asia
+  why: Brown, white-flecked caps on dead oak and shii logs, first recorded as cultivated in China's Records
+    of Longquan County (1209) and grown on inoculated logs in Japan; about a quarter of the world's mushroom
+    crop. Eaten raw or half-cooked it can cause shiitake dermatitis, whip-like stripes of rash a day later,
+    blamed on lentinan.
+- id: shoro
+  names:
+  - shoro
+  - pine-sand truffle
+  scientific: Rhizopogon roseolus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'earthball: shoro is a soft white false truffle that blushes pink; the earthball is hard, scaly and
+    purple-black inside'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  kind: truffle
+  region: east-asia
+  why: Small white false truffle that blushes pink, half-buried in the sand of Japanese black pine coastal
+    groves; a classic Japanese delicacy, now scarce as the shore pinewoods have declined.
+- id: snow-fungus
+  names:
+  - snow fungus
+  - silver ear
+  - white jelly fungus
+  - yin er
+  - xue er
+  - shiro kikurage
+  scientific: Tremella fuciformis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'witches-butter: witches'' butter is bright yellow; snow fungus is translucent white and frond-like'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  - striking
+  kind: jelly
+  region: east-asia
+  why: Translucent white jelly like a frilled chrysanthemum, parasitic on Annulohypoxylon crust fungi
+    on dead wood; grown in China since at least the 1800s (130,000 t by 1997) for sweet soups with jujubes
+    and longans, and in skin creams for its moisture-holding.
+- id: snow-tea
+  names:
+  - snow tea
+  - xue cha
+  - whiteworm lichen
+  scientific: Thamnolia vermicularis
+  rank: group
+  stands_for:
+  - Thamnolia taurica (alpine lineage)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  kind: lichen
+  region: east-asia
+  why: Chalky-white, hollow worm-like lichen lying loose on alpine tundra across the northern world; on
+    the Tibetan Plateau and in north-west Yunnan it is drunk as 'snow tea', and tourist demand has stripped
+    wild stocks of the slow-growing lichen.
+- id: stout-camphor-fungus
+  names:
+  - stout camphor fungus
+  - niu-chang-chih
+  - antrodia
+  scientific: Taiwanofungus camphoratus
+  rank: species
+  stands_for:
+  - Antrodia cinnamomea (synonym)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - ecological
+  kind: bracket
+  region: east-asia
+  why: Orange-red crusts and small brackets inside hollows of Taiwan's endemic stout camphor tree, the
+    only host; once $15,000/kg, it is a Taiwanese folk remedy for hangovers and cancer, and poachers hollow
+    out the endangered trees to farm it.
+- id: tofu-mould
+  names:
+  - tofu mould
+  - sufu mould
+  - hairy tofu mould
+  - mao doufu
+  scientific: Actinomucor elegans
+  rank: group
+  stands_for:
+  - Mucor species (hairy tofu)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - striking
+  kind: mould
+  region: east-asia
+  why: White cottony mould grown over cubes of tofu, which are then brined in rice wine to make fermented
+    bean curd (furu, sufu); left to grow long, Mucor turns tofu into the shaggy-furred mao doufu of Anhui.
+- id: wood-pinkgill
+  names:
+  - wood pinkgill
+  - kusaurabenitake
+  scientific: Entoloma rhodopolium
+  rank: group
+  stands_for:
+  - Entoloma sarcopum
+  distinct_from:
+  - 'livid-pinkgill: the wood pinkgill is thinner, greyer and hygrophanous'
+  lookalikes:
+  - hon-shimeji
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: east-asia
+  why: Grey-brown pinkgill with a pink spore print and a fragile hollow stem; with the moonlight mushroom
+    one of Japan's two commonest poisonings, mistaken for shimeji and edible pinkgills.

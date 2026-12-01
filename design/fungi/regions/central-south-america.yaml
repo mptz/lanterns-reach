@@ -1,0 +1,628 @@
+# Fungus candidates: central-south-america. Fields per design/fungi.md.
+# Total: 27; tiers: 1: 6, 2: 14, 3: 7
+# Inclusion: well-known 3, folklore 4, cultural 14, striking 16, edible 9, poisonous 1, psychoactive 5, medicinal 1, ecological 10, lookalike 1
+# Kinds: agaric 11, bolete 1, coral 1, stinkhorn 1, cup 2, mould 5, parasite 4, lichen 2
+# Genera with 5+ entries: none
+
+- id: almond-mushroom
+  names:
+  - almond mushroom
+  - cogumelo do sol
+  - himematsutake
+  - royal sun agaricus
+  - Agaricus blazei
+  scientific: Agaricus subrufescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'horse-mushroom: no almond smell or brownish cap fibres'
+  lookalikes:
+  - yellow-stainer
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - cultural
+  kind: agaric
+  region: central-south-america
+  why: Almond-scented Agaricus with a brownish scaly cap, rediscovered in Brazil in the 1970s, misnamed
+    A. blazei and grown and sold as cogumelo do sol in a medicinal-mushroom boom centred on Japan; the
+    same species grows wild in North America.
+- id: aztec-psilocybe
+  names:
+  - Aztec psilocybe
+  - niños
+  - niñitos
+  - apipiltzin
+  scientific: Psilocybe aztecorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - galerina
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - folklore
+  kind: agaric
+  region: central-south-america
+  why: Small cap that pales from brown to almost white as it dries, in groups on woody debris under Hartweg's
+    pine at 2,000–4,000 m on Popocatépetl and the other volcanoes of central Mexico; Nahuatl apipiltzin,
+    'children of the water', and the mushroom Wasson read in the carvings of the Xochipilli statue.
+- id: belted-stinkhorn
+  names:
+  - belted stinkhorn
+  - waisted stinkhorn
+  scientific: Staheliomyces cinctus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinkhorn: the gleba sits on top of its stalk, not in a band'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: stinkhorn
+  region: central-south-america
+  why: White pitted stinkhorn 12–16 cm tall with a pinched waist of olive-brown spore slime below the
+    top, rather than a slimy cap; rainy-season forests from southern Mexico to southern Brazil.
+- id: black-sigatoka
+  names:
+  - black sigatoka
+  - black leaf streak
+  scientific: Pseudocercospora fijiensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'panama-disease: wilts the whole plant from the roots rather than streaking the leaves'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: central-south-america
+  why: Black streaks that run between the veins of banana leaves and merge until the leaf dies; described
+    from Fiji in 1963, it spread from Honduras (1972) through the Americas, where export plantations spray
+    against it up to 50 times a year, and from Zambia (1973) through Africa, where highland bananas are
+    a staple.
+- id: cacao-witches-broom
+  names:
+  - witches' broom of cacao
+  - vassoura-de-bruxa
+  - escoba de bruja
+  scientific: Moniliophthora perniciosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'witches-broom: the birch broom, on another host'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: parasite
+  region: central-south-america
+  why: Turns cacao shoots into green, then dead brown brooms and spoils the pods, fruiting as small pink
+    mushrooms on dead tissue; after it reached Bahia in 1989 the state's cacao harvest fell from about
+    380,000 to 90,000 tonnes and Brazil went from exporter to importer.
+- id: cookeina
+  names:
+  - tropical goblet cups
+  - Cookeina
+  - chak ach
+  scientific: Cookeina
+  rank: genus
+  stands_for:
+  - Cookeina speciosa
+  - Cookeina tricholoma
+  - Cookeina sulcipes
+  - Cookeina venezuelae
+  distinct_from:
+  - 'scarlet-elf-cup: a shallow temperate cup on mossy sticks in late winter, not a stalked tropical goblet'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  kind: cup
+  region: central-south-america
+  why: Deep pink, red or orange goblets on slender stalks, some fringed with hairs, on fallen branches
+    in rain forests across the tropics; eaten in the Brazilian Amazon, and the Lacandon Maya of Chiapas
+    call them chak ach and blow into the cups and hold them to the ear.
+- id: cora-lichen
+  names:
+  - Cora
+  - páramo shell lichen
+  scientific: Cora pavonia
+  rank: group
+  stands_for:
+  - Cora glabrata
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  region: central-south-america
+  why: Leafy shell-like grey-blue lobes carpeting the ground of the Andean páramo; a basidiolichen (its
+    fungus belongs with the waxcaps) once thought one species and now split into about 189, most from
+    the northern Andes.
+- id: darwins-fungus
+  names:
+  - Darwin's fungus
+  - Fuegian bread
+  - pan de indio
+  - llao llao
+  - llaullao
+  - digüeñe
+  - dihueñe
+  - lihueñe
+  - quireñe
+  - pinatra
+  - myrtle orange
+  - beech orange
+  - beech strawberry
+  scientific: Cyttaria darwinii
+  rank: group
+  stands_for:
+  - Cyttaria hariotii (llao llao, Andean-Patagonian beeches)
+  - Cyttaria espinosae (digüeñe, central-southern Chile, Valparaíso to Los Lagos)
+  - Cyttaria gunnii (myrtle orange, myrtle beech in Tasmania and Victoria)
+  - Cyttaria septentrionalis (Antarctic beech, New South Wales and Queensland)
+  - the New Zealand Cyttaria on silver beech (a distinct species from C. gunnii)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  - edible
+  - ecological
+  kind: cup
+  region: central-south-america
+  why: Golf-ball-sized orange spheres pitted like honeycomb that burst in spring from knobbly galls on
+    the southern beeches of Chile, Argentina, Tasmania, Victoria and New Zealand, one Cyttaria to each
+    group of beeches. Darwin wrote that it was almost the only vegetable food of the Fuegians; the Mapuche
+    eat digüeñe in salads and empanadas, Patagonians make llao llao into sweets and ice cream (it carries
+    Saccharomyces eubayanus, a parent of lager yeast), and Aboriginal people in Tasmania ate the myrtle
+    orange and drank the fluid inside.
+- id: djon-djon
+  names:
+  - djon djon
+  - djondjon
+  - Haitian black mushroom
+  scientific: Psathyrella cf. hymenocephala
+  rank: group
+  stands_for:
+  - Psathyrella cf. hymenocephala (the main species)
+  - other small dark agarics dried into the market product (not identified)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: central-south-america
+  why: Small dark mushrooms dried and sold in Haitian markets and abroad, boiled to make the black liquor
+    of diri djon djon, the rice served at weddings, birthdays and Christmas; the market product mixes
+    several species, mostly a Psathyrella.
+- id: eternal-light-mycena
+  names:
+  - eternal light mycena
+  - Mycena luxaeterna
+  scientific: Mycena luxaeterna
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  region: central-south-america
+  why: Small grey-brown bonnet whose thick, jelly-coated stem glows yellow-green day and night while the
+    cap stays dark; known only from Atlantic rain forest at Iporanga, São Paulo, described in 2010.
+- id: flor-de-coco
+  names:
+  - flor de coco
+  - coconut flower
+  - Gardner's glowing mushroom
+  scientific: Neonothopanus gardneri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nambi: flor de coco clusters at the base of palms and glows brighter (south-southeast-asia)'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  kind: agaric
+  region: central-south-america
+  why: Funnel-shaped mushroom at the base of babaçu and other palms in central Brazil whose cap and gills
+    glow bright green, brighter than most luminous fungi; George Gardner found it in 1839 in Goiás when
+    he saw boys playing with it, and it was lost to science until 2005.
+- id: frosty-pod-rot
+  names:
+  - frosty pod rot
+  - moniliasis
+  - monilia
+  scientific: Moniliophthora roreri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cacao-witches-broom: brooms on the shoots, not white powder on the pods'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  region: central-south-america
+  why: Cacao pods look healthy for weeks, then blacken and wear a white frost of spores; it ruined Ecuador's
+    cacao from 1918 and has spread through Peru, Central America and Mexico, where it reached in 2005.
+- id: golden-coral
+  names:
+  - golden coral
+  - changle
+  - chandi
+  - manecillas
+  - escobeta
+  scientific: Ramaria flava
+  rank: group
+  stands_for:
+  - Ramaria spp. of Mexican markets
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: coral
+  region: central-south-america
+  why: Sulphur-yellow branching coral, 6–20 cm, whitening towards the base, of humid southern Chilean
+    forests; a valued Mapuche food, sometimes eaten raw, with an autumn Fiesta del Changle in Cañete.
+    Mexican markets sell yellow corals as escobetas.
+- id: huaorani-lichen
+  names:
+  - nɇnɇndapɇ
+  - Huaorani lichen
+  scientific: Dictyonema huaorani
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - striking
+  kind: lichen
+  region: central-south-america
+  why: A mushroom-family basidiolichen from the Ecuadorian Amazon, described in 2014, which the Waorani
+    have used sporadically as an entheogen; it is the only lichen reported, not yet firmly, to contain
+    psilocybin and 5-MeO-DMT.
+- id: huitlacoche
+  names:
+  - huitlacoche
+  - cuitlacoche
+  - corn smut
+  - maize mushroom
+  scientific: Mycosarcoma maydis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - striking
+  kind: parasite
+  region: central-south-america
+  why: Swollen grey galls that burst black with spores on maize ears; an Aztec food still prized in Mexico,
+    where infected ears sell for more than clean ones, while US farmers long fought it as a blight. Formerly
+    Ustilago maydis, moved to Mycosarcoma in 2016.
+- id: indigo-milkcap
+  names:
+  - indigo milkcap
+  - blue milk mushroom
+  - indigo milky
+  - hongo azul
+  - añil
+  - quexque
+  - zuine
+  scientific: Lactarius indigo
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  kind: agaric
+  region: central-south-america
+  why: Entirely indigo-blue milkcap that bleeds blue latex, slowly greening, when cut, in oak and pine
+    woods from eastern North America (commonest along the Gulf Coast) to Central America; sold in markets
+    in Mexico (June–November) and Guatemala (May–October).
+- id: landslide-mushroom
+  names:
+  - landslide mushroom
+  - derrumbe
+  scientific: Psilocybe caerulescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mexican-psilocybe: smaller, single and conical, among grass and moss'
+  lookalikes:
+  - galerina
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  kind: agaric
+  region: central-south-america
+  why: Clustered brown caps with a silvery-blue sheen on muddy, bare disturbed ground; an important sacred
+    mushroom of the Mazatec and of the Nahua of Necaxa, and one of the few Psilocybe also found in the
+    south-eastern US.
+- id: latin-american-death-cap
+  names:
+  - Latin American death cap
+  - Amanita arocheae
+  scientific: Amanita arocheae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'death-cap: the introduced European species, greener-capped'
+  lookalikes:
+  - grisette
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: central-south-america
+  why: Deadly grey-brown amanita of the oak woods of Mexico, Costa Rica and Colombia, in the death cap's
+    own section and once called by its name; it has a white ring and membranous volva, while the edible
+    grisettes have no ring.
+- id: leafcutter-ant-fungus
+  names:
+  - leafcutter ant fungus
+  - ant garden fungus
+  scientific: Leucoagaricus gongylophorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  region: central-south-america
+  why: The grey spongy garden that Atta and Acromyrmex leafcutter ants feed with cut leaves and eat in
+    turn, as swollen hyphal tips; farmed for over 23 million years, it fruits as a small mushroom only
+    in abandoned nests, and the ants weed out the parasitic mould Escovopsis with antibiotic-making bacteria.
+- id: loyo
+  names:
+  - loyo
+  scientific: Butyriboletus loyo
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  kind: bolete
+  region: central-south-america
+  why: Huge sticky dark-red bolete of southern Chile's southern-beech forests, cap 6–35 cm, with yellow
+    pores that bruise blue; a prized edible, now scarce and listed Endangered by the IUCN.
+- id: mexican-psilocybe
+  names:
+  - Mexican psilocybe
+  - teonanácatl
+  - pajaritos
+  - little birds
+  scientific: Psilocybe mexicana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'landslide-mushroom: larger, browner caps in clusters on bare disturbed ground'
+  lookalikes:
+  - deadly-conocybe
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - folklore
+  - well-known
+  kind: agaric
+  region: central-south-america
+  why: Small conical blue-bruising cap among moss and grass by Mesoamerican cornfields; a teonanácatl
+    ('flesh of the gods') of the Mazatec veladas that Wasson attended with María Sabina in 1955, and the
+    species from which Hofmann first isolated psilocybin in 1958. It also forms underground sclerotia.
+- id: myrtle-rust
+  names:
+  - myrtle rust
+  - guava rust
+  - ʻōhiʻa rust
+  scientific: Austropuccinia psidii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coffee-rust: the orange rust of coffee leaves, on another host'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  region: central-south-america
+  why: Egg-yolk yellow pustules that crumple the new shoots of guava and other myrtles in South America,
+    its native range; carried abroad, it reached Hawaii, then Australia in 2010 and New Zealand in 2017,
+    where it threatens pōhutukawa, rātā and dozens of rainforest myrtles.
+- id: rubber-leaf-blight
+  names:
+  - South American leaf blight
+  - rubber leaf blight
+  scientific: Pseudocercospora ulei
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: central-south-america
+  why: Leaf fungus of the native rubber tree that strips any close-planted Hevea in the Americas, which
+    is why Ford's Fordlândia failed and the world's rubber is grown in Asia, where it is still absent
+    and feared.
+- id: sea-fan-mould
+  names:
+  - sea fan aspergillosis
+  - sea fan mould
+  scientific: Aspergillus sydowii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: parasite
+  region: central-south-america
+  why: A land mould that killed Caribbean sea fans (Gorgonia ventalina) in a 1990s epizootic, hitting
+    the largest fans hardest; how it reached the sea is unclear, and the flamingo tongue snail may carry
+    it.
+- id: yanomami-mushroom
+  names:
+  - naönaö amo
+  - Yanomami mushroom
+  scientific: Lentinula raphanica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'shiitake: the cultivated East Asian Lentinula, in east-asia'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: central-south-america
+  why: Pale, yellow-blotched relative of shiitake on hardwood logs, smelling of radish and garlic as it
+    dries; eaten by the Yanomami in Brazil, boiled with broth and cassava cakes, and by the Witoto and
+    Andoque in Colombia.
+- id: zapotec-psilocybe
+  names:
+  - Zapotec psilocybe
+  - badao zoo
+  - hongo borracho
+  - drunken mushroom
+  scientific: Psilocybe zapotecorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - galerina
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  kind: agaric
+  region: central-south-america
+  why: Tall wavy-capped psilocybin mushroom in clusters of up to about 50 on wet mossy ravine walls; its
+    flesh bruises cyan then black. Named for the Zapotec of the Oaxaca sierra, who use it, and found from
+    Mexico to Chile and Argentina.
+- id: zombie-ant-fungus
+  names:
+  - zombie-ant fungus
+  - zombie fungus
+  scientific: Ophiocordyceps unilateralis
+  rank: group
+  stands_for:
+  - Ophiocordyceps camponoti-balzani
+  - Ophiocordyceps camponoti-rufipedis
+  - Ophiocordyceps camponoti-melanotici
+  - Ophiocordyceps camponoti-novogranadensis
+  distinct_from:
+  - 'scarlet-caterpillarclub: an orange club from a buried pupa, not a stalk from a clinging ant'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - well-known
+  - folklore
+  kind: parasite
+  region: central-south-america
+  why: Drives carpenter ants to climb about 25 cm up a plant and bite a leaf vein in a death grip, then
+    sprouts a stalk from the dead ant's head that rains spores on the trail below; a complex of host-specific
+    species across the tropics, studied in Brazil's Atlantic forest, and the model for The Last of Us.
+    Death-grip scars appear on a 48-million-year-old leaf from Messel.

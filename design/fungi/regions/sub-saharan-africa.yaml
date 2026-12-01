@@ -1,0 +1,582 @@
+# Fungus candidates: sub-saharan-africa. Fields per design/fungi.md.
+# Total: 25; tiers: 1: 6, 2: 11, 3: 8
+# Inclusion: well-known 5, folklore 3, cultural 9, striking 6, edible 13, poisonous 4, medicinal 4, product 2, ecological 10, lookalike 2
+# Kinds: agaric 11, bracket 1, club 1, chanterelle 2, truffle 1, mould 3, parasite 4, lichen 1, null 1
+# Genera with 5+ entries: none
+
+- id: african-destroying-angel
+  names:
+  - African destroying angel
+  - African death cap
+  scientific: Amanita harkoneniana
+  rank: group
+  stands_for:
+  - Amanita albolimbata
+  distinct_from:
+  - 'destroying-angel: the European and American white amanitas (cosmopolitan)'
+  - 'death-cap: introduced under oaks and pines in South Africa (cosmopolitan)'
+  lookalikes:
+  - zambian-slender-caesar
+  - great-miombo-amanita
+  - eucalyptus-amanita
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: sub-saharan-africa
+  why: Whitish, ringed amanitas of the death cap section with a deep volva, in miombo woodland, West African
+    woods and Madagascar; Benin's A. albolimbata (described 2020) contains alpha-amanitin, and Tanzania's
+    A. harkoneniana carries the toxin gene, beside the edible ringed amanitas of the markets.
+- id: broad-gilled-chanterelle
+  names:
+  - broad-gilled chanterelle
+  - tapia chanterelle
+  scientific: Cantharellus platyphyllus
+  rank: group
+  stands_for:
+  - Cantharellus symoensii
+  - Cantharellus splendens
+  - Cantharellus platyphyllus subsp. bojeriensis
+  distinct_from:
+  - 'miombo-chanterelle: blunt low ridges rather than broad gill-like plates'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: chanterelle
+  region: sub-saharan-africa
+  why: Large chanterelles of subgenus Afrocantharellus whose ridges are deep broad plates like true gills;
+    eaten and sold through the miombo, with a Malagasy form that grows only under the tapia tree of the
+    highland woods.
+- id: cocoa-black-pod
+  names:
+  - cocoa black pod
+  - black pod disease
+  scientific: Phytophthora megakarya
+  rank: group
+  stands_for:
+  - Phytophthora palmivora
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: sub-saharan-africa
+  why: Water mould that spots cocoa pods until they blacken and mummify on the trunk; P. megakarya, the
+    most virulent, is found only in West and Central Africa, home of most of the world cocoa crop, where
+    untreated losses reach 80% of pods.
+- id: coffee-berry-disease
+  names:
+  - coffee berry disease
+  - CBD
+  scientific: Colletotrichum kahawae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coffee-rust: orange powder on the leaves, not black sunken spots on green berries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: sub-saharan-africa
+  why: Dark sunken spots that rot green arabica berries on the tree; first found in Kenya in 1922, it
+    spread over highland Africa, can take 80% of a crop, and was confined to Africa until 2018.
+- id: coffee-wilt
+  names:
+  - coffee wilt disease
+  - tracheomycosis
+  scientific: Fusarium xylarioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coffee-berry-disease: rots berries, not whole bushes'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: sub-saharan-africa
+  why: Soil fungus that blocks the water vessels of coffee bushes until they wilt and die standing; first
+    seen in the Central African Republic in 1927, where it destroyed most of the Excelsa coffee by 1945,
+    and still limited to Central and East Africa.
+- id: engleromyces
+  names:
+  - engleromyces
+  scientific: Engleromyces goetzei
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  kind: null
+  region: sub-saharan-africa
+  why: Xylaria-family fungus of Africa and Asia long used as a herbal medicine in Kenya, its Chinese relative
+    E. sinensis being used in Yunnan against infection and tumours; the source of engleromycin.
+- id: eucalyptus-amanita
+  names:
+  - eucalyptus amanita
+  scientific: Amanita bweyeyensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - african-destroying-angel
+  - marbled-death-cap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: sub-saharan-africa
+  why: Pale, sweet-smelling ringed amanita of the death cap section in old eucalyptus plantations of Rwanda,
+    Burundi and Tanzania; Rwandans gather it in quantity and eat it peeled, and no toxins were found,
+    though it carries the phallacidin gene and grows beside the probably deadly Australian A. marmorata.
+- id: giant-termite-mushroom
+  names:
+  - giant termite mushroom
+  scientific: Termitomyces titanicus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'termite-mushroom: the same rooted termite-mound form, at many times the size'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - well-known
+  kind: agaric
+  region: sub-saharan-africa
+  why: The largest edible mushroom in the world, with a cap up to about 1 m across on a stem up to 57
+    cm, rising from termite nests in Zambia, Katanga and West Africa; described only in 1980, and eaten
+    by local people, who call it savoury and smoky.
+- id: golden-fog-lichen
+  names:
+  - golden fog lichen
+  - Namib orange lichen
+  scientific: Teloschistes capensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sunburst-lichen: flat orange rosettes on bark and rock, not upright bushy tufts'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  region: sub-saharan-africa
+  why: Orange to yellow-grey shrubby lichen 3–8 cm high, endemic to the Atlantic coast of Namibia and
+    South Africa, where it dominates the soil-crust lichen fields of the fog-fed Namib, reviving with
+    each night of fog to photosynthesise briefly after sunrise.
+- id: great-miombo-amanita
+  names:
+  - great miombo amanita
+  - ndenda
+  - ondenda
+  scientific: Amanita loosei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'zambian-slender-caesar: smaller, olive-brown egg whitening from the centre'
+  lookalikes:
+  - african-destroying-angel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: sub-saharan-africa
+  why: Huge amanita with a ringed white stem, a volva and a brown-centred cap that can be 30–40 cm across
+    fresh; sold in the markets of Angola, Zimbabwe, Burundi and DR Congo, fresh rather than dried because
+    it rots before it dries.
+- id: kalahari-truffle
+  names:
+  - Kalahari truffle
+  - desert truffle
+  - ǁhabas
+  - nabbas
+  scientific: Kalaharituber pfeilii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'terfez: the brown Terfezia truffles of the Sahara and Middle East, under sunroses (middle-east-central-asia)'
+  - 'zubaidi: the white Tirmania desert truffles of the Sahara and Arabia (middle-east-central-asia)'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  kind: truffle
+  region: sub-saharan-africa
+  why: Potato-like desert truffle of the deep sands of Botswana, eastern Namibia and the Northern Cape,
+    in partnership with wild watermelon, grasses and acacias; dug and eaten by the San and other Kalahari
+    peoples and exported in good years, and also eaten by meerkats, hyenas, baboons and bat-eared foxes.
+- id: king-tuber-mushroom
+  names:
+  - king tuber mushroom
+  scientific: Pleurotus tuber-regium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: no tuber; grows in shelving tiers on logs'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  - striking
+  - product
+  kind: agaric
+  region: sub-saharan-africa
+  why: Funnel-shaped tough mushroom that rises from a buried tuber up to 30 cm across, dark brown outside
+    and white within; both are eaten, the tuber is ground for medicine (bronchitis, breast milk, bed-wetting)
+    and to scare birds from rice, and children in DR Congo carve it into toy-car wheels.
+- id: little-termite-mushroom
+  names:
+  - little termite mushroom
+  - guwande
+  scientific: Termitomyces microcarpus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'termite-mushroom: tiny caps in swarms, with no long rooting stem'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  kind: agaric
+  region: sub-saharan-africa
+  why: Caps a few centimetres across that come up in hundreds on fragments of fungus comb the worker termites
+    carry out of the nest; widely eaten in Africa and Asia, and used in Nigerian traditional medicine.
+- id: locust-fungus
+  names:
+  - locust fungus
+  - Green Muscle
+  scientific: Metarhizium acridum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'white-muscardine: chalk-white mummies of many insects; this one kills locusts and grasshoppers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  kind: parasite
+  region: sub-saharan-africa
+  why: Green-spored insect fungus that kills locusts and grasshoppers; a strain collected in Niger became
+    Green Muscle, the biological locust spray developed by the LUBILOSA programme as an alternative to
+    chemical insecticides.
+- id: madura-foot
+  names:
+  - Madura foot
+  - mycetoma fungus
+  scientific: Madurella mycetomatis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  kind: parasite
+  region: sub-saharan-africa
+  why: Soil fungus that enters bare feet through thorn pricks and slowly swells the foot into a tumour
+    weeping black grains; it causes most fungal mycetoma, which is commonest in Sudan and the Sahel, and
+    has been a WHO neglected tropical disease since 2016.
+- id: maize-ear-rot
+  names:
+  - maize ear rot
+  - pink ear rot
+  - fumonisin mould
+  scientific: Fusarium verticillioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'aflatoxin-mould: olive-green, not pinkish-white'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - ecological
+  kind: mould
+  region: sub-saharan-africa
+  why: Pinkish-white mould of maize cobs whose fumonisins were first isolated in South Africa in 1988,
+    after a 1970 outbreak of brain softening in horses fed mouldy maize; linked to oesophageal cancer
+    and neural-tube defects where home-grown maize is the staple.
+- id: miombo-brittlegill
+  names:
+  - miombo brittlegill
+  - chelene
+  - ombando
+  scientific: Russula cellulata
+  rank: group
+  stands_for:
+  - Russula congoana
+  - Russula compressa
+  - Russula sesemoindu
+  - Russula madagassensis
+  distinct_from:
+  - 'miombo-milkcap: bleeds milk when cut'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  kind: agaric
+  region: sub-saharan-africa
+  why: Brittle red, yellow and dark caps of the miombo, sold fresh and dried in Tanzanian and Angolan
+    markets by colour name (red, yellow and black chelene in Huíla); in DR Congo one species is used to
+    sow discord between friends and lovers.
+- id: miombo-chanterelle
+  names:
+  - miombo chanterelle
+  - wisogoro
+  - mkukwe
+  scientific: Cantharellus congolensis
+  rank: group
+  stands_for:
+  - Cantharellus afrocibarius
+  - Cantharellus densifolius
+  - Cantharellus pseudocibarius
+  - Cantharellus longisporus
+  - Cantharellus miniatescens
+  - Cantharellus isabellinus
+  distinct_from:
+  - 'broad-gilled-chanterelle: thick, widely spaced gill-like plates'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  kind: chanterelle
+  region: sub-saharan-africa
+  why: The yellow, orange and red chanterelles of the miombo, under Brachystegia, Julbernardia and Uapaca;
+    in Tanzania 19 kinds were among the 75 species sold in markets, by the 20-litre bucket, fresh, sun-dried
+    or smoked above the hearth, and the Hehe call almost any of them wisogoro.
+- id: miombo-milkcap
+  names:
+  - miombo milkcap
+  scientific: Lactifluus gymnocarpus
+  rank: group
+  stands_for:
+  - Lactifluus gymnocarpoides
+  - Lactifluus edulis
+  - Lactifluus phlebophyllus
+  - Lactarius kabansus
+  distinct_from:
+  - 'miombo-brittlegill: no milk when cut'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: sub-saharan-africa
+  why: Firm milkcaps that bleed milk when cut, mycorrhizal with miombo trees and a staple of the woodland
+    markets from Senegal to Zambia; tropical Africa has more than 70 Lactifluus species, the Russulaceae
+    being the commonest mycorrhizal family of its woodlands.
+- id: omajowa
+  names:
+  - omajowa
+  - ejova
+  - Termitenpilz
+  - frying-pan termite mushroom
+  scientific: Termitomyces schimperi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'termite-mushroom: clusters of thick white caps at the mound base rather than single rooted caps'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - folklore
+  kind: agaric
+  region: sub-saharan-africa
+  why: Fist-sized buttons that open to white caps 15–28 cm (sometimes 40 cm) across, in clusters of five
+    to ten at the foot of Macrotermes mounds after the January–March rains; its Herero name omajowa is
+    used across Namibia, where it stands for growth and prosperity.
+- id: sacred-polypore
+  names:
+  - sacred polypore
+  scientific: Lignosus sacer
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'king-tuber-mushroom: gilled, not pored'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  kind: bracket
+  region: sub-saharan-africa
+  why: Stalked, pored polypore that rises from a buried sclerotium in Africa and Indochina; used medicinally
+    in Kenya, Tanzania and the Central African Republic, as the sclerotium of its Malaysian relative,
+    tiger milk mushroom, is in Southeast Asia.
+- id: sorghum-ergot
+  names:
+  - sorghum ergot
+  - sugary disease
+  scientific: Claviceps africana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ergot: black horns on rye and grasses; sorghum ergot oozes sticky honeydew'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  kind: parasite
+  region: sub-saharan-africa
+  why: Turns sorghum flowers into sticky, sugary honeydew that drips onto the leaves and ground; it caused
+    a famine in northern Cameroon in 1903–06 and, after centuries in Africa and Asia, spread through the
+    Americas and Australia in the 1990s.
+- id: termite-mushroom
+  names:
+  - termite mushroom
+  - termite fungus
+  - mkufu
+  - ormambuli
+  - lyugu
+  - cendawan busut
+  - kabuting punso
+  - o-ong
+  scientific: Termitomyces
+  rank: group
+  stands_for:
+  - Termitomyces le-testui
+  - Termitomyces robustus
+  - Termitomyces clypeatus
+  - Termitomyces eurrhizus
+  - Termitomyces striatus
+  - Termitomyces aurantiacus
+  - Termitomyces umkowaan
+  - Termitomyces mammiformis
+  distinct_from:
+  - 'giant-termite-mushroom: caps up to a metre across'
+  - 'omajowa: fat white clustered caps at the foot of the mound, not single rooted caps'
+  - 'little-termite-mushroom: caps of a few cm in swarms on the mound surface'
+  lookalikes:
+  - false-parasol
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - ecological
+  - folklore
+  kind: agaric
+  region: sub-saharan-africa
+  why: Grown by fungus-farming termites (Macrotermitinae) on combs built from their own droppings, it
+    fruits after rain on a long rooting stem from the nest, its cap with a sharp nipple; eaten across
+    Africa and Asia, and in Tanzania pickers mark mounds to reserve the coming flush, while in DR Congo
+    children may not eat T. robustus for fear of becoming orphans.
+- id: termite-nest-xylaria
+  names:
+  - termite-nest xylaria
+  - termite weed fungus
+  scientific: Xylaria (Pseudoxylaria group)
+  rank: group
+  stands_for: []
+  distinct_from:
+  - 'dead-mans-fingers: grows from dead wood, not from termite combs'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: club
+  region: sub-saharan-africa
+  why: Black-and-white fingers of a weed fungus that the termites constantly suppress in their combs;
+    when a nest weakens or is abandoned it overruns the fungus garden and sprouts from the mound, a sign
+    the colony is dying.
+- id: zambian-slender-caesar
+  names:
+  - Zambian slender Caesar
+  - Christmas mushroom
+  - tente
+  - ndelema
+  scientific: Amanita zambiana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'caesars-mushroom: orange-red with yellow gills (europe-mediterranean)'
+  lookalikes:
+  - african-destroying-angel
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  kind: agaric
+  region: sub-saharan-africa
+  why: Olive-brown egg that opens to a cap 10–20 cm across which whitens from the centre, with a ring
+    and a sack-like volva, along gravel roads under Brachystegia in Zambia, Zimbabwe, Malawi and southern
+    Tanzania; peaking at Christmas, its caps are sold at roadside stalls and dried for later.

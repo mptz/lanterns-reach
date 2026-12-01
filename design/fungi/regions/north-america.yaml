@@ -1,0 +1,1043 @@
+# Fungus candidates: north-america. Fields per design/fungi.md.
+# Total: 50; tiers: 1: 8, 2: 23, 3: 19
+# Inclusion: well-known 3, folklore 1, cultural 11, striking 19, edible 14, poisonous 4, psychoactive 2, medicinal 2, product 7, ecological 24, lookalike 4
+# Kinds: agaric 5, bolete 5, bracket 2, tooth 1, chanterelle 4, stinkhorn 1, cup 2, truffle 3, crust 1, mould 7, yeast 1, parasite 11, lichen 5, null 2
+# Genera with 5+ entries: none
+
+- id: california-chanterelle
+  names:
+  - California golden chanterelle
+  - mud puppy
+  - oak chanterelle
+  scientific: Cantharellus californicus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chanterelle: the golden chanterelles (the Pacific and eastern goldens included) are smaller and fruit
+    in summer and autumn with conifers or hardwoods, not through the winter under live oak'
+  lookalikes:
+  - jack-o-lantern
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  kind: chanterelle
+  region: north-america
+  why: The largest known chanterelle, caps up to 50 cm and single fruit bodies up to 2 kg, which keep
+    growing for weeks under coast live oak from November to April; California's state mushroom since 2024.
+- id: cinnabar-chanterelle
+  names:
+  - cinnabar chanterelle
+  - red chanterelle
+  scientific: Cantharellus cinnabarinus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chanterelle: yellow-orange, not flamingo red'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: chanterelle
+  region: north-america
+  why: Small flamingo-red to cinnabar chanterelle with pink false gills, on mossy banks and paths in eastern
+    hardwood forests; edible, and coloured like no other North American chanterelle.
+- id: blue-chanterelle
+  names:
+  - blue chanterelle
+  - black chanterelle
+  - clustered blue chanterelle
+  scientific: Polyozellus multiplex
+  rank: group
+  stands_for:
+  - Polyozellus atrolazulinus
+  - Polyozellus purpureoniger
+  - Polyozellus marymargaretae
+  - Polyozellus mariae
+  distinct_from:
+  - 'black-trumpet: single hollow ash-black trumpets, not fused violet-black clumps'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: chanterelle
+  region: north-america
+  why: Fused clumps of violet-black to dusky blue fan caps with wrinkled ridges under spruce and fir;
+    called black chanterelle in Alaska and harvested commercially on Haida Gwaii; split into five species
+    in 2017.
+- id: woolly-chanterelle
+  names:
+  - woolly chanterelle
+  - scaly vase chanterelle
+  - scaly chanterelle
+  scientific: Turbinellus floccosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - chanterelle
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - lookalike
+  kind: chanterelle
+  region: north-america
+  why: Tall orange vase with a scaly, hollow cup and wrinkled cream ridges outside, under western conifers;
+    it looks edible and is sometimes picked with chanterelles, but commonly causes gastric upset.
+- id: white-matsutake
+  names:
+  - western matsutake
+  - American matsutake
+  - white matsutake
+  - pine mushroom
+  - tanoak mushroom
+  scientific: Tricholoma murrillianum
+  rank: group
+  stands_for:
+  - Tricholoma magnivelare (eastern North America)
+  - Tricholoma mesoamericanum (Mexican matsutake, exported to Japan)
+  distinct_from:
+  - 'matsutake: the Asian T. matsutake (east-asia), brown-scaled under red pine'
+  lookalikes:
+  - smiths-amanita
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  kind: agaric
+  region: north-america
+  why: Firm white, cinnamon-spotted mushroom with a cottony ring and a spicy 'dirty socks and cinnamon'
+    smell, in sandy soil under pine, Douglas-fir and tanoak; when pine wilt cut Japan's harvest, its export
+    from the Pacific Northwest became a rural industry, peaking at up to $600 a pound in the 1990s; Mexico's
+    white matsutake is exported to Japan the same way.
+- id: smiths-amanita
+  names:
+  - Smith's amanita
+  - Smith's lepidella
+  scientific: Amanita smithiana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - white-matsutake
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: north-america
+  why: White shaggy-stemmed amanita of Pacific Northwest woods that matsutake pickers mistake for their
+    quarry; after gut upset in hours, kidney failure follows two to six days later (chlorocrotylglycine
+    and allenic norleucine), usually treatable by dialysis.
+- id: coccora
+  names:
+  - coccora
+  - coccoli
+  - coccora amanita
+  scientific: Amanita calyptroderma
+  rank: group
+  stands_for:
+  - Amanita vernicoccora (spring coccora)
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  - fly-agaric
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: north-america
+  why: Large orange-brown to yellow amanita wearing a thick white felt patch of veil on its cap and a
+    deep white sack at its base, in coastal California and Oregon woods; eaten by Italian immigrants under
+    its Italian name, one of very few amanitas foragers dare to pick.
+- id: lobster-mushroom
+  names:
+  - lobster mushroom
+  - lobster
+  scientific: Hypomyces lactifluorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  kind: mould
+  region: north-america
+  why: A mould that coats short-stemmed brittlegills and milkcaps (Russula brevipes, Lactifluus piperatus)
+    in a hard red-orange crust and bends their gills to blunt ridges, turning a dull white mushroom into
+    a seafood-flavoured edible sold in markets.
+- id: candy-cap
+  names:
+  - candy cap
+  - curry milkcap
+  scientific: Lactarius rubidus
+  rank: group
+  stands_for:
+  - Lactarius rufulus (southern candy cap)
+  - Lactarius camphoratus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - product
+  kind: agaric
+  region: north-america
+  why: Small rust-orange milkcap with watery milk that, dried, smells powerfully of maple syrup (its quabalactone
+    becomes sotolon); a winter mushroom of the West Coast used in cookies, ice cream and syrups.
+- id: aborted-entoloma
+  names:
+  - aborted entoloma
+  - shrimp of the woods
+  - totlcoxcatl
+  scientific: Entoloma abortivum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'honey-fungus: the host; the lumps are honey mushrooms deformed by the entoloma'
+  lookalikes:
+  - livid-pinkgill
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: parasite
+  region: north-america
+  why: White, lumpy, shapeless balls among normal grey pink-gilled mushrooms on eastern hardwood debris;
+    the lumps were once thought to be the entoloma ruined by honey fungus, but it is the entoloma that
+    parasitises the honey mushroom. Eaten as 'shrimp of the woods', and in Mexico as totlcoxcatl, 'turkey
+    wattle'.
+- id: spring-king-bolete
+  names:
+  - spring king
+  - spring king bolete
+  scientific: Boletus rex-veris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'porcini: the autumn kings (cosmopolitan), which stand for Boletus edulis var. grandedulis,
+    B. chippewaensis and B. variipes'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: bolete
+  region: north-america
+  why: A squat, reddish-brown king bolete that fruits half-buried near melting snow under pine and fir
+    in the Sierra Nevada and Cascades in May and June, the spring harvest of western porcini hunters;
+    described in 2008.
+- id: frosts-bolete
+  names:
+  - Frost's bolete
+  - apple bolete
+  scientific: Exsudoporus frostii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: bolete
+  region: north-america
+  why: Candy-apple red bolete with a deeply netted red stem and red pores that weep amber droplets and
+    bruise blue, under eastern oaks; edible cooked and sold in rural Mexican markets, but a red-pored
+    bolete most guides tell beginners to avoid.
+- id: two-coloured-bolete
+  names:
+  - two-coloured bolete
+  - bicolor bolete
+  - red and yellow bolete
+  scientific: Baorangia bicolor
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - sensitive-bolete
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: bolete
+  region: north-america
+  why: Rose-red cap and stem with bright yellow pores that bruise blue slowly, under eastern oaks in summer;
+    a good edible with a near-twin that is not.
+- id: sensitive-bolete
+  names:
+  - sensitive bolete
+  scientific: Boletus sensibilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - two-coloured-bolete
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: bolete
+  region: north-america
+  why: Brick-red bolete with yellow pores that turns blue almost the instant it is touched, sometimes
+    smelling of curry; it makes many people ill unless boiled well, and is told from the two-coloured
+    bolete mainly by that speed.
+- id: painted-suillus
+  names:
+  - painted suillus
+  - painted slipperycap
+  - red-and-yellow suillus
+  scientific: Suillus spraguei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'slippery-jack: slimy brown cap, not dry red felted scales'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - ecological
+  kind: bolete
+  region: north-america
+  why: Dry cap of red felted scales over yellow, with a ring and yellow pores, almost always with eastern
+    white pine; edible, and one of the mycorrhizal partners of the northern pine forests.
+- id: douglas-fir-truffle
+  names:
+  - Douglas-fir false truffle
+  - rhizopogon
+  - false truffle
+  scientific: Rhizopogon vinicolor
+  rank: group
+  stands_for:
+  - Rhizopogon vesiculosus
+  - Rhizopogon parksii
+  distinct_from:
+  - 'deer-truffle: warty and yellow-rinded; these are smooth brown potatoes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: truffle
+  region: north-america
+  why: Small smooth brown underground balls, Suillus relatives, that partner Douglas-fir; they are the
+    staple food of the northern flying squirrel, the main prey of the spotted owl, and the squirrels spread
+    their spores, a chain at the centre of the old-growth forest debates.
+- id: oregon-white-truffle
+  names:
+  - Oregon white truffle
+  - Oregon winter white truffle
+  - Oregon spring white truffle
+  scientific: Tuber oregonense
+  rank: group
+  stands_for:
+  - Tuber gibbosum
+  distinct_from:
+  - 'oregon-black-truffle: black-brown, with a fruity smell'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: truffle
+  region: north-america
+  why: Pale to reddish-brown garlicky truffles under young Douglas-fir west of the Cascades, once raked
+    from the duff and now hunted with trained dogs; the basis of the Oregon Truffle Festival.
+- id: oregon-black-truffle
+  names:
+  - Oregon black truffle
+  scientific: Leucangium carthusianum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oregon-white-truffle: pale rind, garlic smell'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: truffle
+  region: north-america
+  why: Black-skinned truffle under Douglas-fir in the Pacific Northwest, scarcer and pricier than the
+    white, with a ripe, pineapple-like smell.
+- id: devils-cigar
+  names:
+  - devil's cigar
+  - Texas star
+  - kirinomitake
+  scientific: Chorioactis geaster
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'earthstar: a puffball with a spore sac, not a leathery cup'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  kind: cup
+  region: north-america
+  why: A dark brown cigar on dead cedar elm and oak roots that splits into a cream-lined star, often with
+    an audible hiss and a puff of spores; known only from Texas, Oklahoma and Japan (and Taiwan since
+    2023), and the State Mushroom of Texas since 2021.
+- id: devils-urn
+  names:
+  - devil's urn
+  - black tulip
+  scientific: Urnula craterium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: cup
+  region: north-america
+  why: Deep black leathery urns on buried oak sticks in early spring, among the first fungi of the year
+    in eastern woods.
+- id: columned-stinkhorn
+  names:
+  - columned stinkhorn
+  - column stinkhorn
+  scientific: Clathrus columnatus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinkhorn: a single stalk, not arched columns'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: stinkhorn
+  region: north-america
+  why: Two to five spongy orange-red columns joined at the top and smeared with stinking olive slime,
+    hatching from a white egg in mulch and lawns of the US South.
+- id: flying-saucer-mushroom
+  names:
+  - flying saucer mushroom
+  - blue angel
+  scientific: Psilocybe azurescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wavy-cap: smaller, inland, wavy rim; this one has a pointed caramel cap'
+  lookalikes:
+  - galerina
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  kind: agaric
+  region: north-america
+  why: Caramel cap with a sharp nipple that bruises deep blue, on woody debris in coastal dune grass around
+    the mouth of the Columbia River; among the most potent psilocybin mushrooms known.
+- id: cicada-fungus
+  names:
+  - cicada fungus
+  - salt shakers of death
+  scientific: Massospora cicadina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fly-death-fungus: kills its host; Massospora replaces the abdomen of a living cicada'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - psychoactive
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Replaces the hind abdomen of living periodical cicadas with a chalky plug of spores, so they fly
+    about scattering them; infected cicadas carry cathinone, an amphetamine-like drug, and males flick
+    their wings like females to lure more mates.
+- id: white-nose-syndrome
+  names:
+  - white-nose syndrome
+  - white-nose fungus
+  scientific: Pseudogymnoascus destructans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  region: north-america
+  why: White fuzz on the muzzles and wings of hibernating bats; first photographed in a New York cave
+    in 2006, it wakes bats so often that they starve, and had killed some 6 million by 2012, emptying
+    caves of little brown bats across eastern North America.
+- id: histoplasma
+  names:
+  - histoplasma
+  - cave disease
+  - spelunker's lung
+  scientific: Histoplasma capsulatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: null
+  region: north-america
+  why: Soil mould rich in bird and bat droppings, above all in the Ohio and Mississippi valleys and in
+    bat caves; breathed in, it causes histoplasmosis, the lung disease of cavers and of people who clear
+    old roosts.
+- id: valley-fever
+  names:
+  - valley fever fungus
+  - coccidioides
+  - San Joaquin valley fever
+  scientific: Coccidioides immitis
+  rank: group
+  stands_for:
+  - Coccidioides posadasii
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: null
+  region: north-america
+  why: Desert soil fungus of the US Southwest and northern Mexico whose spores rise with dug or shaken
+    ground; it causes valley fever, with cases jumping tenfold after the 1994 Northridge earthquake and
+    some 21,000 reported in 2023.
+- id: white-pine-blister-rust
+  names:
+  - white pine blister rust
+  scientific: Cronartium ribicola
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: north-america
+  why: Orange blisters bursting from cankers on five-needled pines; it arrived on European nursery seedlings
+    around 1900 and has killed much of the western white pine and whitebark pine, despite decades spent
+    uprooting the currants and gooseberries it alternates with.
+- id: sudden-oak-death
+  names:
+  - sudden oak death
+  - ramorum blight
+  - sudden larch death
+  scientific: Phytophthora ramorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: A water mould first seen killing tanoaks in coastal California in 1995, leaving whole hillsides
+    of brown-leaved trees bleeding dark sap; California bay laurel spreads it without dying, and since
+    2009 it has also killed Japanese larch plantations in Britain.
+- id: cedar-apple-rust
+  names:
+  - cedar-apple rust
+  scientific: Gymnosporangium juniperi-virginianae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: mould
+  region: north-america
+  why: Brown galls on eastern redcedar that sprout bright orange jelly horns after spring rain, like small
+    sea anemones, and shoot spores onto apples, which get yellow-orange leaf spots; the fungus needs both
+    trees to complete its life.
+- id: oak-wilt
+  names:
+  - oak wilt
+  scientific: Bretziella fagacearum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Blocks the water vessels of oaks, killing red oaks within weeks; sap beetles carry its spores from
+    sweet-smelling mats under dead bark, and in Texas it spreads through the root grafts of live oak mottes
+    up to 40 m a year.
+- id: beech-bark-disease
+  names:
+  - beech bark disease
+  scientific: Neonectria faginata
+  rank: group
+  stands_for:
+  - Neonectria ditissima
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Tiny red fruiting bodies in bark wounds made by an introduced woolly-white scale insect; from Nova
+    Scotia around 1920 it has girdled and snapped American beech across the Northeast, leaving 'beech
+    snap' and thickets of root sprouts.
+- id: laurel-wilt
+  names:
+  - laurel wilt
+  scientific: Harringtonia lauricola
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Fungus farmed by the redbay ambrosia beetle, found near Savannah, Georgia in 2002; it has killed
+    most redbays in the Southeast and attacks sassafras and avocado.
+- id: butternut-canker
+  names:
+  - butternut canker
+  scientific: Ophiognomonia clavigignenti-juglandacearum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Sooty, sap-weeping cankers that girdle butternut; since it was found in Wisconsin in 1967 it has
+    killed most butternuts across parts of the range, and the tree is listed as endangered in Canada.
+- id: thousand-cankers-disease
+  names:
+  - thousand cankers disease
+  scientific: Geosmithia morbida
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Carried by the tiny walnut twig beetle, it rings black walnut branches with countless small cankers
+    until the crown dies back; first noticed in the West in the 1990s and since found in the eastern walnut
+    range.
+- id: dogwood-anthracnose
+  names:
+  - dogwood anthracnose
+  scientific: Discula destructiva
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: north-america
+  why: Purple-rimmed leaf blotches and twig dieback that appeared on flowering dogwood in the Northeast
+    and on Pacific dogwood in the 1970s, and has since killed many dogwoods in cool, shaded eastern woods.
+- id: black-knot
+  names:
+  - black knot
+  scientific: Apiosporina morbosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cedar-apple-rust: brown galls with orange jelly horns, on juniper'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Hard, coal-black swellings like dog droppings on twigs of wild cherry, chokecherry and plum, growing
+    year after year until the branch dies; one of the most visible tree diseases of the North American
+    countryside.
+- id: blue-stain-fungus
+  names:
+  - blue stain fungus
+  - mountain pine beetle fungus
+  scientific: Grosmannia clavigera
+  rank: group
+  stands_for:
+  - Ophiostoma montium
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  kind: mould
+  region: north-america
+  why: Carried in pockets on the mountain pine beetle's head, it blocks a pine's resin defences and stains
+    the sapwood blue-grey in wedges; the beetle outbreaks that reddened lodgepole forests from Mexico
+    into Canada left a glut of stained timber sold as 'blue pine' panelling.
+- id: laminated-root-rot
+  names:
+  - laminated root rot
+  - yellow ring rot
+  scientific: Coniferiporia sulphurascens
+  rank: group
+  stands_for:
+  - Coniferiporia weirii (cedar form)
+  distinct_from:
+  - 'honey-fungus: has mushrooms and bootlaces; this one shows only crusts and rot that separates in sheets'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: crust
+  region: north-america
+  why: Root rot of Douglas-fir whose decayed wood peels apart in sheets along the growth rings; it spreads
+    root to root, opening slowly widening gaps of wind-thrown trees in Pacific Northwest forests.
+- id: port-orford-cedar-root-disease
+  names:
+  - Port Orford cedar root disease
+  scientific: Phytophthora lateralis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: A water mould carried in mud on boots, tyres and logging roads and along streams that kills Port
+    Orford cedar in its small native range in Oregon and California.
+- id: southern-corn-leaf-blight
+  names:
+  - southern corn leaf blight
+  scientific: Bipolaris maydis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: north-america
+  why: Tan leaf lesions that in 1970 destroyed about 15% of the US maize crop, because a new race attacked
+    the Texas male-sterile cytoplasm in nearly all hybrid corn; the standard lesson against monoculture.
+- id: agarikon
+  names:
+  - agarikon
+  - quinine conk
+  - eburiko
+  - larch bracket
+  - agaricum
+  scientific: Laricifomes officinalis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'red-belted-conk: woody and red-banded, not chalky white'
+  - 'tinder-fungus: the tinder fungus is grey, hoof-shaped and on broadleaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - product
+  - folklore
+  kind: bracket
+  region: north-america
+  why: Chalky white beehive-shaped conk that grows for decades high on old-growth larch, Douglas-fir and
+    other conifers from the Pacific Northwest to the Alps, Siberia and Morocco's cedars, and is now rare;
+    sold in Europe from Dioscorides' time as 'agaricum' for consumption, and carved by Tlingit, Haida
+    and Tsimshian into spirit figures for shamans' graves.
+- id: indian-paint-fungus
+  names:
+  - Indian paint fungus
+  - paint fungus
+  - rust-red stringy rot
+  scientific: Echinodontium tinctorium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - ecological
+  kind: tooth
+  region: north-america
+  why: Hard, black-crusted hoof conk with grey teeth beneath on true firs and hemlocks of the West, whose
+    brick-red interior was ground into a pigment for paint and smeared on skin against chapping; each
+    conk signals a trunk rotted hollow.
+- id: red-belted-conk
+  names:
+  - red-belted conk
+  - red-belted polypore
+  scientific: Fomitopsis mounceae
+  rank: group
+  stands_for:
+  - Fomitopsis schrenkii
+  - Fomitopsis pinicola (the Eurasian red-banded polypore)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: bracket
+  region: north-america
+  why: Hoof-shaped conk with a resinous red band behind a cream rim, the commonest bracket of dead conifers
+    in North American forests and a main brown-rotter of logs; split in 2019 from the Eurasian F. pinicola,
+    which looks the same and is folded in here.
+- id: horsehair-lichen
+  names:
+  - horsehair lichen
+  - black tree lichen
+  - wila
+  - hóopop
+  scientific: Bryoria fremontii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'old-mans-beard: pale grey-green with an elastic white core; Bryoria is dark brown and brittle'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  kind: lichen
+  region: north-america
+  why: Long dark brown hair-like tufts hanging from interior western conifers; Secwepemc, Okanagan, Nez
+    Perce and other Plateau peoples soaked it and pit-cooked it for a day into black jelly-like cakes
+    that kept for years, though yellowish, vulpinic-acid-rich tufts are poisonous.
+- id: british-soldiers
+  names:
+  - British soldiers
+  - British soldier lichen
+  scientific: Cladonia cristatella
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pixie-cups: grey goblets, no red caps'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  kind: lichen
+  region: north-america
+  why: Tiny grey-green stalks tipped with bright red caps on rotting logs, stumps and sandy soil in the
+    East, named for the redcoats of the Revolution.
+- id: lace-lichen
+  names:
+  - lace lichen
+  - Spanish moss lichen
+  - Menzies' cartilage lichen
+  scientific: Ramalina menziesii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'old-mans-beard: strands, not a net'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  kind: lichen
+  region: north-america
+  why: Pale green net-like curtains up to a metre long draping coastal oaks from Baja California to Alaska,
+    used by deer and nesting birds; California made it the first state lichen in the US in 2015.
+- id: tumbleweed-shield-lichen
+  names:
+  - tumbleweed shield lichen
+  - vagrant lichen
+  scientific: Xanthoparmelia chlorochroa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  - medicinal
+  kind: lichen
+  region: north-america
+  why: Loose, unattached yellow-green curls blowing across the high plains of Wyoming and the intermountain
+    West; it poisoned sheep and cattle in the 1930s and killed hundreds of elk in 2004, and Navajo weavers
+    dye wool with it.
+- id: christmas-lichen
+  names:
+  - Christmas lichen
+  - Christmas wreath lichen
+  scientific: Cryptothecia rubrocincta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: lichen
+  region: north-america
+  why: Flat bark crust in rings of grey-green, white and a bright red cottony rim, with red granules at
+    the centre, on shaded trees of Florida and the Gulf Coast; red from chiodectonic acid.
+- id: sourdough-yeast
+  names:
+  - sourdough yeast
+  - sourdough starter
+  - San Francisco sourdough yeast
+  scientific: Kazachstania humilis
+  rank: group
+  stands_for:
+  - Fructilactobacillus sanfranciscensis (the lactic bacterium)
+  distinct_from:
+  - 'bakers-yeast: the commercial yeast; this one tolerates the sour starter'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: yeast
+  region: north-america
+  why: The wild yeast of San Francisco sourdough (once called Candida milleri), living with the lactic
+    bacterium Fructilactobacillus sanfranciscensis; Klondike prospectors kept starter warm in pouches,
+    and old-timers in Alaska and the Yukon are still called 'sourdoughs'.
+- id: chestnut-blight
+  names:
+  - chestnut blight
+  scientific: Cryphonectria parasitica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: north-america
+  why: Orange cankers that girdle chestnut trunks; brought from East Asia, it was found in New York in
+    1904 and within half a century had killed some three to four billion American chestnuts, the tree
+    of the eastern forests, while in Europe a virus that weakens it has spared the sweet chestnut.

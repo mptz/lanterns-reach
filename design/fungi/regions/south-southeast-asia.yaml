@@ -1,0 +1,599 @@
+# Fungus candidates: south-southeast-asia. Fields per design/fungi.md.
+# Total: 26; tiers: 1: 5, 2: 12, 3: 9
+# Inclusion: well-known 1, folklore 1, cultural 13, striking 10, edible 9, poisonous 3, psychoactive 1, medicinal 2, product 7, ecological 9, lookalike 2
+# Kinds: agaric 10, bolete 2, bracket 3, crust 1, mould 6, yeast 1, parasite 2, lichen 1
+# Genera with 5+ entries: none
+
+- id: agarwood-fungi
+  names:
+  - agarwood fungi
+  - gaharu infection
+  - oud fungi
+  scientific: agarwood-inducing fungi (Phaeoacremonium, Fusarium, Lasiodiplodia and others)
+  rank: group
+  stands_for:
+  - Phaeoacremonium parasiticum
+  - Fusarium solani species complex
+  - Lasiodiplodia theobromae
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - cultural
+  kind: parasite
+  region: south-southeast-asia
+  why: Fungi that enter wounds in Aquilaria trunks and provoke the dark fragrant resin of agarwood (gaharu,
+    oud), the costliest wood in the world; wild trees were felled to find it, and plantations in Vietnam,
+    Indonesia and India now drill and inoculate trees with fungal cultures.
+- id: basal-stem-rot
+  names:
+  - basal stem rot
+  - oil palm ganoderma
+  scientific: Ganoderma boninense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'artists-conk: basal stem rot brackets are lacquered and sit at the foot of oil palms'
+  - 'reishi: belongs to east-asia; basal stem rot is a palm killer, not a medicine'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: bracket
+  region: south-southeast-asia
+  why: Lacquered brown brackets at the foot of oil palms mark basal stem rot, the worst disease of oil
+    palm in Malaysia and Indonesia; the trunk rots from within until the palm topples.
+- id: blue-meanie
+  names:
+  - blue meanie
+  - blue-staining panaeolus
+  - Copelandia
+  - jamur
+  scientific: Panaeolus cyanescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'golden-cap: blue meanie is small, grey-white and on dung; golden cap is larger, golden, with a ring'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  kind: agaric
+  region: south-southeast-asia
+  why: Small pale-grey mushroom of cattle and buffalo dung that bruises blue, found across the tropics;
+    among the most potent psilocybin mushrooms known, and the mainstay of the magic-mushroom omelettes
+    offered to tourists in Bali.
+- id: giant-milky-mushroom
+  names:
+  - giant milky mushroom
+  - boro dudh chhatu
+  scientific: Macrocybe gigantea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'milky-mushroom: caps two or three times larger, in clumps'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  region: south-southeast-asia
+  why: Massive clustered white mushroom of West Bengal, Nepal and Pakistan with caps up to 35 cm; sold
+    at West Bengal roadside markets and cooked in mustard oil, and gathered by the Tripuri of Tripura.
+- id: glowing-bamboo-mushroom
+  names:
+  - glowing bamboo mushroom
+  scientific: Roridomyces phyllostachydis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  region: south-southeast-asia
+  why: Small pale mushroom on rotting bamboo whose stem glows green at night; named in 2020 from Meghalaya
+    in northeast India.
+- id: glowing-bonnet
+  names:
+  - glowing bonnets
+  - luminous Mycena
+  - yakōtake
+  - green pepe
+  scientific: Mycena illuminans
+  rank: group
+  stands_for:
+  - Mycena cahaya
+  - Mycena sinar
+  - Mycena silvaelucens
+  - Mycena noctilucens
+  - Mycena deeptha
+  - Mycena chlorophos
+  distinct_from:
+  - 'shii-torch-mushroom: the shii torch mushroom has a dry purple-brown bell cap and glowing gills and
+    stem, on shii trunks; the glowing bonnets are pale grey and slimy and glow in cap and gills'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  region: south-southeast-asia
+  why: Tiny grey slimy bonnets on fallen twigs, leaves and palm leaf stalks that glow green at night;
+    the forests of peninsular Malaysia alone have yielded eight newly named luminous Mycena, several named
+    for light (cahaya, sinar), and M. chlorophos (yakōtake, described from the Bonin Islands in 1860)
+    draws night walks on Hachijō-jima.
+- id: koleroga
+  names:
+  - koleroga
+  - fruit rot of areca nut
+  - mahali
+  scientific: Phytophthora meadii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: south-southeast-asia
+  why: A water mould that rots green areca-nut bunches in the monsoon in Karnataka and Kerala (koleroga,
+    'rot disease' in Kannada); studied by Leslie Coleman in Mysore in 1910 and still fought with Bordeaux-mixture
+    sprays and plastic sleeves over the bunches.
+- id: luminous-pored-mushroom
+  names:
+  - luminous pored mushroom
+  - glowing Favolaschia
+  scientific: Filoboletus manipularis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'glowing-bonnet: pored, not gilled, and in denser clusters'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: bolete
+  region: south-southeast-asia
+  why: Clusters of small white pored mushrooms on rotting wood from Malaysia and Indochina to the Pacific
+    islands and Japan, whose caps and stems glow green bright enough to be seen by eye.
+- id: milky-mushroom
+  names:
+  - milky mushroom
+  - milky white mushroom
+  scientific: Calocybe indica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'paddy-straw-mushroom: no volva; firm all-white cap on a thick stem'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: south-southeast-asia
+  why: Sturdy all-white mushroom of grassland and road verges, first described from Kolkata in 1974 and
+    long eaten in West Bengal; now grown commercially in southern India because it fruits at 25-35 °C,
+    where button and oyster mushrooms fail.
+- id: nambi
+  names:
+  - nambi
+  - glowing funnel
+  scientific: Neonothopanus nambi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jack-o-lantern: a relative in the same family that also glows'
+  - 'flor-de-coco: flor de coco clusters at the base of palms and glows brighter (central-south-america)'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - product
+  kind: agaric
+  region: south-southeast-asia
+  why: Poisonous funnel-shaped mushroom of Malaysia, Australia and tropical America that glows green;
+    its glow chemistry, the first fungal bioluminescence pathway decoded (2018), was put into tobacco
+    in 2020 to make plants that glow by themselves.
+- id: oncom-mould
+  names:
+  - red oncom mould
+  - oncom merah
+  scientific: Neurospora intermedia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tempeh-mould: black oncom is made by the tempeh mould; red oncom is bright orange'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - striking
+  kind: mould
+  region: south-southeast-asia
+  why: Bright orange-red mould (var. oncomensis) that turns peanut press cake, tofu pulp and cassava waste
+    into red oncom in Sundanese West Java, the only traditional food made with Neurospora, the genus behind
+    the 'one gene, one enzyme' discovery.
+- id: paddy-straw-mushroom
+  names:
+  - paddy-straw mushroom
+  - straw mushroom
+  - nấm rơm
+  - jamur merang
+  - hed fang
+  - kabuteng saging
+  scientific: Volvariella volvacea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  - destroying-angel
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: south-southeast-asia
+  why: Grown on beds of rice straw across South and Southeast Asia and the third most eaten mushroom in
+    the world; sold as an egg still inside its volva, when it looks like a young death cap, and Southeast
+    Asian immigrants in California and Australia have died confusing the two (its spore print is pink,
+    the death cap's white).
+- id: pink-disease
+  names:
+  - pink disease
+  scientific: Erythricium salmonicolor
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: crust
+  region: south-southeast-asia
+  why: Salmon-pink crust spreading over branches of rubber, cocoa, citrus and coffee in the wet tropics,
+    girdling and killing the branches above it.
+- id: pink-oyster-mushroom
+  names:
+  - pink oyster mushroom
+  - flamingo oyster
+  scientific: Pleurotus djamor
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: oyster is grey-brown and grows in cool weather; pink oyster is salmon-pink and tropical'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  region: south-southeast-asia
+  why: Salmon-pink oyster mushroom of fallen tropical wood and palm debris, first described by Rumphius
+    on Ambon in 1750; now widely cultivated because it fruits at 25-30 °C, though the pink fades in cooking.
+- id: ragi
+  names:
+  - ragi
+  - ragi tapai
+  - bubod
+  - look-pang
+  - men
+  - marcha
+  - hamei
+  scientific: Saccharomycopsis fibuligera
+  rank: group
+  stands_for:
+  - Saccharomycopsis fibuligera
+  - Amylomyces rouxii
+  - Mucor circinelloides
+  - Rhizopus arrhizus
+  distinct_from:
+  - 'bakers-yeast: ragi is a dry rice-flour cake of moulds and starch-eating yeasts, not a single yeast'
+  - 'qu: the Chinese and Korean starters (east-asia), mostly wheat or barley bricks; ragi is small rice-flour
+    cakes or balls'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: yeast
+  region: south-southeast-asia
+  why: Dry rice-flour starter cakes, seeded with moulds and a starch-digesting yeast, that sweeten and
+    ferment rice and cassava into tapai, brem, tuak and lao khao in Southeast Asia, bubod tapuy in the
+    Philippines, and chhaang and tongba from Himalayan marcha; each household or village keeps its own
+    culture.
+- id: rice-brown-spot
+  names:
+  - brown spot of rice
+  - Helminthosporium blight
+  scientific: Bipolaris oryzae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rice-blast: brown spot lesions are oval and brown with grey centres, scattered over leaves and grain'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: south-southeast-asia
+  why: Oval brown spots on rice leaves and grain; an epidemic in the 1942 crop, with yields down 40-90%
+    in places, was a major cause of the Bengal famine of 1943, in which about two million people died.
+- id: rice-false-smut
+  names:
+  - rice false smut
+  - green smut
+  scientific: Ustilaginoidea virens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ergot: false smut balls are velvety orange to olive-green, not black horns'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - poisonous
+  kind: mould
+  region: south-southeast-asia
+  why: Single rice grains swell into velvety balls, orange at first and then olive-green to black, scattered
+    through the ear; the balls hold ustiloxins, toxic cyclic peptides, and the disease is spreading with
+    heavy fertiliser use and hybrid rice.
+- id: slender-caesar
+  names:
+  - head man slender Caesar
+  - hed ra-ngok khao
+  scientific: Amanita princeps
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  - destroying-angel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: south-southeast-asia
+  why: White egg-born Amanita of tropical China, Thailand, Laos and the Malay Peninsula, gathered in the
+    egg stage and sold in Northeast Thai markets; it resembles the deadly white Amanitas, and Lao and
+    Hmong immigrants to North America have been poisoned by mistaking a death cap for it.
+- id: stone-flower
+  names:
+  - stone flower
+  - black stone flower
+  - kalpasi
+  - dagad phool
+  - charila
+  - jhyau
+  scientific: Parmotrema perlatum
+  rank: group
+  stands_for:
+  - Parmotrema tinctorum
+  - Everniastrum nepalense
+  distinct_from:
+  - 'oakmoss: leafy grey rosettes on rock and bark, not shrubby'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - medicinal
+  - edible
+  kind: lichen
+  region: south-southeast-asia
+  why: Grey leafy lichen fried in oil for an earthy, smoky note in Chettinad cooking and in goda, kala
+    and potli masalas; Himalayan collections are traded across India as charila (in Ayurveda since the
+    Atharvaveda) for medicine and incense, and it gives a purple dye.
+- id: sugarcane-red-rot
+  names:
+  - red rot of sugarcane
+  scientific: Colletotrichum falcatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: south-southeast-asia
+  why: Split an infected cane and the inside is blood-red with white cross-bands and smells sour and alcoholic;
+    the most feared sugarcane disease in South Asia, it has repeatedly wiped out popular varieties.
+- id: tea-blister-blight
+  names:
+  - tea blister blight
+  scientific: Exobasidium vexans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: south-southeast-asia
+  why: Translucent spots on young tea leaves that swell into blisters, white-felted with spores beneath;
+    the most damaging disease of highland tea in Asia, able to halve the crop where unsprayed.
+- id: tempeh-mould
+  names:
+  - tempeh mould
+  - tempeh mold
+  - ragi tempe
+  - usar
+  scientific: Rhizopus microsporus
+  rank: group
+  stands_for:
+  - Rhizopus arrhizus
+  distinct_from:
+  - 'black-bread-mould: same genus, but a spoilage mould on bread, not a starter'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - edible
+  - poisonous
+  kind: mould
+  region: south-southeast-asia
+  why: White mycelium that knits boiled soybeans into the firm cakes of tempeh, a Javanese food since
+    at least the 18th century, started traditionally from spore-laden hibiscus or teak leaves (usar);
+    its relative R. arrhizus also works ragi, and drove India's 2021 'black fungus' (mucormycosis) epidemic
+    among COVID-19 patients.
+- id: tiger-milk-mushroom
+  names:
+  - tiger milk mushroom
+  - tiger's milk
+  - cendawan susu rimau
+  - lac tygridis
+  scientific: Lignosus rhinocerotis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - cultural
+  - product
+  kind: bracket
+  region: south-southeast-asia
+  why: A single stalked polypore rising from a buried tuber-like sclerotium in Malaysian and Southeast
+    Asian rainforest, said to grow where a tigress's milk fell; Malay and Orang Asli healers boil the
+    sclerotium (with tongkat ali) as a tonic, and it is now grown and sold as a supplement.
+- id: tropical-sawgill
+  names:
+  - tropical sawgill
+  - hed khon khao
+  - hed lom
+  - sajor-caju
+  scientific: Lentinus squarrosulus
+  rank: group
+  stands_for:
+  - Lentinus polychrous
+  - Lentinus sajor-caju
+  distinct_from:
+  - 'oyster-mushroom: sawgills are tough, scaly, funnel-shaped and have serrated gills'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: agaric
+  region: south-southeast-asia
+  why: Tough, funnel-shaped white to tan mushrooms with saw-edged gills on dead hardwood logs, gathered
+    and cultivated in Thailand (hed khon khao, hed lom) and across the Old World tropics.
+- id: tub-tao-bolete
+  names:
+  - tropical black bolete
+  - hed tub tao
+  - hed har
+  - salmon gum mushroom
+  - bushveld bolete
+  - Sudan bolete
+  - giant bolete
+  scientific: Phlebopus portentosus
+  rank: group
+  stands_for:
+  - Phlebopus marginatus (Australia; often treated as the senior name)
+  - Phlebopus sudanicus (African woodland)
+  - Phlebopus colossus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  kind: bolete
+  region: south-southeast-asia
+  why: Heavy dark olive-brown bolete of the tropics and subtropics from Sri Lanka, Southeast Asia and
+    Yunnan to Australia and African woodland, sold in northern Thai, Lao and Myanmar markets and one of
+    the very few boletes grown in culture. In Australia caps of 80 cm and a Victorian specimen of about
+    29 kg are recorded, but it is bland and rarely eaten there; in Africa it is eaten in Senegal and the
+    Republic of the Congo and is commonest in the South African bushveld.
+- id: white-root-rot
+  names:
+  - white root rot
+  - white root disease of rubber
+  scientific: Rigidoporus microporus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: bracket
+  region: south-southeast-asia
+  why: Orange-yellow brackets at the foot of dying rubber trees and white cords running metres through
+    the soil along the roots; first found on rubber in Singapore Botanic Gardens in 1904, it is the worst
+    root disease of Asian rubber estates.

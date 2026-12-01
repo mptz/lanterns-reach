@@ -1,0 +1,1337 @@
+# Fungus candidates: europe-mediterranean. Fields per design/fungi.md.
+# Total: 57; tiers: 1: 8, 2: 19, 3: 30
+# Inclusion: well-known 8, folklore 6, cultural 16, striking 15, edible 25, poisonous 12, medicinal 2, product 9, ecological 9, lookalike 17
+# Kinds: agaric 26, bolete 5, bracket 3, puffball 1, stinkhorn 2, cup 1, truffle 5, crust 1, mould 6, parasite 3, lichen 4
+# Genera with 5+ entries: Tuber 5
+
+- id: amanita-proxima
+  names:
+  - Amanita proxima
+  scientific: Amanita proxima
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'smiths-amanita: the same kidney toxin, but a shaggy white amanita of Pacific Northwest conifers with
+    no orange volva (north-america)'
+  lookalikes:
+  - ovoid-amanita
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Near-twin of the ovoid amanita in Mediterranean France, Italy and Spain, told by its orange-ochre
+    volva; it causes acute kidney failure a day or so after eating, from an unusual amino acid also found
+    in the American Amanita smithiana.
+- id: annosus-root-rot
+  names:
+  - annosus root rot
+  - root fomes
+  - conifer root rot
+  - Heterobasidion
+  scientific: Heterobasidion annosum
+  rank: group
+  stands_for:
+  - Heterobasidion parviporum (spruce)
+  - Heterobasidion abietinum (fir)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: bracket
+  region: europe-mediterranean
+  why: Knobbly brown-topped, white-edged brackets and crusts at the bases of spruce and pine; it enters
+    through fresh stumps and spreads root to root, rotting heartwood and felling trees, and is called
+    the most costly forest pathogen of the northern hemisphere.
+- id: ash-dieback
+  names:
+  - ash dieback
+  - chalara
+  - Chalara fraxinea
+  scientific: Hymenoscyphus fraxineus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: europe-mediterranean
+  why: Asian fungus, native and nearly harmless on Manchurian ash, first noticed killing ash in Poland
+    in 1992 and in Britain in 2012; it blackens leaves and girdles shoots until crowns die back, and is
+    expected to kill most of Europe's ash, while tiny white cups fruit on last year's fallen leaf stalks.
+- id: aspen-bolete
+  names:
+  - red-capped scaber stalk
+  - aspen bolete
+  - orange birch bolete
+  - podosinovik
+  - krasnogolovik
+  scientific: Leccinum aurantiacum
+  rank: group
+  stands_for:
+  - Leccinum versipelle (orange birch bolete)
+  - Leccinum albostipitatum (the aspen form)
+  - Leccinum vulpinum (the pine and spruce form)
+  distinct_from:
+  - 'birch-bolete: the brown birch bolete has a grey-brown, not orange, cap'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: bolete
+  region: europe-mediterranean
+  why: Tall bolete with a rusty-orange cap and a stem rough with dark scales, under aspen and birch; the
+    'under-aspen' mushroom of Russian picking, whose white flesh turns grey-violet to black when cut.
+- id: basket-stinkhorn
+  names:
+  - basket stinkhorn
+  - red cage
+  - lattice stinkhorn
+  - witch's heart
+  - cœur de sorcière
+  - Caribbean lattice stinkhorn
+  scientific: Clathrus ruber
+  rank: group
+  stands_for:
+  - Clathrus crispus (Florida and the West Indies to Uruguay; ridged rims round its meshes)
+  distinct_from:
+  - 'devils-fingers: devil''s fingers spread as free red arms (oceania)'
+  - 'stinkhorn: the common stinkhorn is a white column'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  kind: stinkhorn
+  region: europe-mediterranean
+  why: Hollow coral-red lattice ball hatching from a white egg, coated inside with carrion-smelling slime,
+    native from the Mediterranean to the Azores and Canaries, with the American Clathrus crispus (Florida
+    and the West Indies to Uruguay) as its twin; Gascons buried it as a cause of cancer, other French
+    believed it brought rashes and fits, and mulch has carried it to every continent but Antarctica.
+- id: bay-bolete
+  names:
+  - bay bolete
+  - podgrzybek
+  - Maronenröhrling
+  scientific: Imleria badia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'porcini: porcini is paler-stemmed with a white net and never blues'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  kind: bolete
+  region: europe-mediterranean
+  why: Chestnut-capped, smooth-stemmed bolete of conifer woods whose yellow pores bruise blue at a touch;
+    one of the commonest market boletes of Poland and central Europe, eaten and dried like porcini.
+- id: bianchetto
+  names:
+  - bianchetto
+  - whitish truffle
+  - spring white truffle
+  - marzuolo
+  scientific: Tuber borchii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - white-truffle
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: truffle
+  region: europe-mediterranean
+  why: Small pale spring truffle of pine and oak on sandy soil around the Mediterranean, with a sharp
+    garlicky smell; cultivated, cheaper, and sold fraudulently as the Alba white truffle.
+- id: bitter-bolete
+  names:
+  - bitter bolete
+  - bitter tylopilus
+  - Gallenröhrling
+  scientific: Tylopilus felleus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - porcini
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - lookalike
+  - well-known
+  kind: bolete
+  region: europe-mediterranean
+  why: Porcini double of acid conifer woods whose pores age pink and whose stem bears a dark brown net;
+    not dangerous, but so bitter that one specimen ruins a whole pan, so it is the first lesson of every
+    bolete hunter.
+- id: black-truffle
+  names:
+  - black truffle
+  - Périgord truffle
+  - truffe noire
+  - tartufo nero pregiato
+  - trufa negra
+  scientific: Tuber melanosporum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'summer-truffle: warted black skin but pale brown flesh, mild, and ripe in summer'
+  lookalikes:
+  - chinese-black-truffle
+  - earthball
+  - winter-truffle
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  - product
+  kind: truffle
+  region: europe-mediterranean
+  why: Black warted tuber under holm oak, downy oak and hazel on limestone, ripe in winter and found by
+    dogs and once pigs; the diamond of French cooking, now mostly grown in planted truffières, and Spain's
+    Teruel produces a third of the world's crop. The cheaper Chinese truffle is sold as it, and the winter
+    truffle that grows in the same truffières is sold mixed with it.
+- id: blackening-brittlegill
+  names:
+  - blackening brittlegill
+  - blackening russula
+  - kurohatsu
+  - Dickblättriger Schwärztäubling
+  scientific: Russula nigricans
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'charcoal-burner: the charcoal burner is violet-green with crowded greasy gills and does not blacken'
+  lookalikes:
+  - deadly-blackening-russula
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - striking
+  kind: agaric
+  region: europe-mediterranean
+  why: Big dirty-white cap with thick, very widely spaced gills that ages to a charred black husk, its
+    cut flesh turning red and then black within minutes; long eaten in Japan as kurohatsu, where the deadly
+    blackening russula, which reddens but never blackens, is taken for it.
+- id: blood-red-webcap
+  names:
+  - blood-red webcap
+  scientific: Cortinarius sanguineus
+  rank: group
+  stands_for:
+  - Cortinarius semisanguineus (surprise webcap)
+  - Cortinarius cinnamomeus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - striking
+  kind: agaric
+  region: europe-mediterranean
+  why: Small webcaps of conifer moss, blood-red or with red gills, poisonous and full of anthraquinone
+    pigments; Scandinavian and Scottish mushroom dyers use them to dye wool red, rose and orange.
+- id: caesars-mushroom
+  names:
+  - Caesar's mushroom
+  - ovolo
+  - ovolo buono
+  - Kaiserling
+  - oronge
+  - amanite des Césars
+  - tamagotake
+  - American Caesar's mushroom
+  - Jackson's slender amanita
+  - yema
+  - hongo de yema
+  - tecomate
+  - yellow-yolk amanita
+  scientific: Amanita caesarea
+  rank: group
+  stands_for:
+  - Amanita caesareoides (tamagotake, East Asia)
+  - Amanita jacksonii (American Caesar's, Quebec to Mexico)
+  - Amanita basii (yema, Mexico, under pine and oak)
+  - Amanita laurae (Mexico)
+  - Amanita yema (Mexico)
+  distinct_from: []
+  lookalikes:
+  - fly-agaric
+  - death-cap
+  - destroying-angel
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Orange-red cap with a yellow stem and gills, hatching from a white egg-like volva in oak and chestnut
+    woods of southern Europe; the Romans' 'boletus' and Claudius's favourite, eaten raw in Italian salads,
+    and legally protected in Germany, Croatia and Slovenia. Near-identical relatives under oak, pine and
+    fir stand for it from Quebec to Mexico and Guatemala (the American Caesar's, and the yemas sold in
+    highland markets) and in Japan (tamagotake). Its eggs are easily mistaken for those of the deadly
+    Amanitas, and rain-washed fly agarics for the opened cap.
+- id: charcoal-burner
+  names:
+  - charcoal burner
+  - Frauentäubling
+  scientific: Russula cyanoxantha
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sickener: the sickener is pure scarlet and burning hot to taste'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: agaric
+  region: europe-mediterranean
+  why: Common beech-wood brittlegill with a violet, green and slate-mottled cap and greasy gills that
+    bend without breaking; a reliable edible in a genus full of acrid and emetic species.
+- id: cinnamon-bracket
+  names:
+  - cinnamon bracket
+  - tender nesting polypore
+  scientific: Hapalopilus rutilans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  kind: bracket
+  region: europe-mediterranean
+  why: Soft cinnamon-orange bracket on dead oak, hazel and rowan that turns violet-purple with alkali,
+    a dyer's favourite for violets; it is up to 40% polyporic acid by dry weight, and a German family
+    who ate it in 1992 had liver and kidney failure and visual disturbance.
+- id: cudbear
+  names:
+  - cudbear
+  - cudbear lichen
+  - korkje
+  scientific: Ochrolechia tartarea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'crottle: crottle is a grey leafy rosette and dyes rust-brown'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  kind: lichen
+  region: europe-mediterranean
+  why: Thick whitish crust with pinkish fruiting discs on upland rocks and trees of Scotland and Scandinavia;
+    fermented with ammonia it gives the purple dye cudbear, patented by Cuthbert Gordon in 1758, which
+    by the 1780s needed 250 tons of lichen a year from Norway and Sweden.
+- id: cypress-canker
+  names:
+  - cypress canker
+  - Seiridium canker
+  scientific: Seiridium cardinale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: europe-mediterranean
+  why: Resin-weeping bark cankers that brown and kill branches of Italian cypress; it has destroyed millions
+    of cypresses in central Italy and reached Morocco in 2009.
+- id: deadly-webcap
+  names:
+  - deadly webcap
+  - Spitzgebuckelter Raukopf
+  - Cortinarius speciosissimus
+  scientific: Cortinarius rubellus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - chanterelle
+  - yellowfoot
+  - porcini
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Tawny-orange webcap with a pointed cap and yellow-banded stem in wet conifer woods and bogs of
+    the north; orellanine destroys the kidneys after a silent delay. In 2008 the novelist Nicholas Evans
+    and three relatives ate it in Scotland believing they were ceps, and all needed dialysis.
+- id: devils-bolete
+  names:
+  - devil's bolete
+  - Satan's bolete
+  - Satanspilz
+  scientific: Rubroboletus satanas
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - scarletina-bolete
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - folklore
+  - striking
+  kind: bolete
+  region: europe-mediterranean
+  why: Heavy chalk-loving bolete of warm oak and chestnut woods, with a chalk-white cap, blood-red pores
+    and a bulbous red-netted stem; named Satan's by Lenz in 1831, who felt ill from its 'emanations'.
+    It causes violent vomiting, and old specimens smell of carrion.
+- id: dog-lichen
+  names:
+  - dog lichen
+  - ash-coloured ground liverwort
+  - lichen caninus
+  scientific: Peltigera canina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - folklore
+  kind: lichen
+  region: europe-mediterranean
+  why: Big grey-brown leafy lobes on mossy soil and dunes, with white rhizines like teeth beneath; by
+    the doctrine of signatures it was the cure for dog-bite and rabies, and Richard Mead's 18th-century
+    powder against rabies was dog lichen and black pepper.
+- id: dog-stinkhorn
+  names:
+  - dog stinkhorn
+  - Hundsrute
+  scientific: Mutinus caninus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinkhorn: the common stinkhorn is large and white with a honeycomb cap'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: stinkhorn
+  region: europe-mediterranean
+  why: Slender orange-pink stinkhorn with a dark-slimed tip rising from a white egg among leaf litter;
+    smaller and fainter than the common stinkhorn but just as frank in shape and name.
+- id: fools-webcap
+  names:
+  - fool's webcap
+  - orange webcap
+  - Orangefuchsiger Raukopf
+  - cortinaire couleur de rocou
+  scientific: Cortinarius orellanus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - chanterelle
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Rusty-orange webcap of oak, beech and hornbeam woods in central and southern Europe that gave orellanine
+    its name; in 1952 it poisoned 102 people in Bydgoszcz, Poland, and killed 11, its danger unrecognised
+    until 1957 because kidney failure begins days to weeks after the meal.
+- id: grape-downy-mildew
+  names:
+  - grape downy mildew
+  - mildiou
+  scientific: Plasmopara viticola
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'powdery-mildew: powdery mildew is a dusty grey coat; downy mildew is oily leaf spots with white down
+    beneath'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: europe-mediterranean
+  why: Water mould brought from America with vines in the 1870s that makes oily yellow leaf spots and
+    white down; it halved French harvests until Millardet saw that roadside vines splashed with copper
+    and lime were spared, and published Bordeaux mixture in 1885.
+- id: greencracked-brittlegill
+  names:
+  - greencracked brittlegill
+  - green-cracking russula
+  - colombina verde
+  - gorro verde
+  - qing tou jun
+  - quilted green russula
+  scientific: Russula virescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Firm white-gilled brittlegill whose green cap cracks into a mosaic of verdigris patches, in oak
+    and beech woods of Europe and the pine-oak forests of Yunnan; prized in Spain, Italy and Yunnan's
+    markets, but its young pale greenish caps put pickers within reach of the death cap.
+- id: grey-knight
+  names:
+  - grey knight
+  - dirty tricholoma
+  - negrilla
+  - moretta
+  scientific: Tricholoma terreum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - tiger-tricholoma
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Small mouse-grey felted cap with white gills, in troops under pines; a traditional edible of the
+    Mediterranean pinewoods, though muscle-damage concerns after the man-on-horseback cases have clouded
+    it.
+- id: gruzd
+  names:
+  - gruzd
+  - true milk mushroom
+  - white milkcap
+  scientific: Lactarius resimus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'woolly-milkcap: the woolly milkcap is pink with a zoned cap; gruzd is white to cream with a yellowing
+    woolly rim'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: europe-mediterranean
+  why: Large creamy funnel with a shaggy in-rolled rim and acrid white milk, in birch woods of Russia,
+    Ukraine and the Baltic; inedible raw, but soaked and salted in barrels it is counted among the three
+    best mushrooms in Russia.
+- id: gurumelo
+  names:
+  - gurumelo
+  - heavy amidella
+  scientific: Amanita ponderosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  - destroying-angel
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Squat white Amanita with a thick sack-like volva that half-hatches in spring under rockrose and
+    holm or cork oak in the dehesas of south-west Iberia and Morocco; sold in the markets of Extremadura
+    and Andalusia, it is a white Amanita that pickers must tell from the deadly ones.
+- id: gypsy-mushroom
+  names:
+  - gypsy mushroom
+  - wrinkled webcap
+  - Reifpilz
+  scientific: Cortinarius caperatus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: europe-mediterranean
+  why: Straw-ochre cap with a frosted centre and a true ring, in conifer and birch heath of the north;
+    a favourite of Finnish, German and Polish pickers, and the one edible webcap most foragers know.
+- id: hair-ice-fungus
+  names:
+  - hair ice fungus
+  - hair ice
+  - ice wool
+  scientific: Exidiopsis effusa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  kind: crust
+  region: europe-mediterranean
+  why: Thin crust inside rotting broadleaf branches that, on humid nights just below freezing, makes the
+    wood extrude silky white 'hair' of ice in curls; Alfred Wegener blamed a fungus in 1918 and the species
+    was proved in 2015.
+- id: jack-o-lantern
+  names:
+  - jack-o'-lantern
+  - fungo dell'olivo
+  - clitocybe de l'olivier
+  - eastern jack-o'-lantern
+  - western jack-o'-lantern
+  scientific: Omphalotus olearius
+  rank: group
+  stands_for:
+  - Omphalotus illudens (eastern jack-o'-lantern, eastern North America)
+  - Omphalotus olivascens (western jack-o'-lantern, California)
+  distinct_from: []
+  lookalikes:
+  - chanterelle
+  - california-chanterelle
+  - oyster-mushroom
+  - chicken-of-the-woods
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - striking
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Clusters of bright orange funnels with sharp true gills that glow faintly green in the dark, on
+    stumps and buried roots of olive and oak around the Mediterranean and of hardwoods in North America;
+    its illudins cause hours of cramps and vomiting, mostly in people who took it for chanterelles.
+- id: king-oyster
+  names:
+  - king oyster
+  - king trumpet
+  - cardoncello
+  - eryngii
+  - eryngi
+  - eringi
+  - saesongi
+  - seta de cardo
+  - boletus of the steppes
+  - steppe oyster
+  - ferula mushroom
+  - bailinggu (white Xinjiang form)
+  scientific: Pleurotus eryngii
+  rank: group
+  stands_for:
+  - Pleurotus eryngii var. ferulae (on giant fennel)
+  - Pleurotus eryngii var. tingitanus
+  - Pleurotus nebrodensis (Sicilian white, rare)
+  - Pleurotus tuoliensis (bailinggu, on Ferula in Xinjiang)
+  distinct_from:
+  - 'oyster-mushroom: the oyster grows on wood in tiers; the king oyster rises singly from the ground'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  kind: agaric
+  region: europe-mediterranean
+  why: Thick-stemmed oyster that grows from the roots of eryngo and giant fennel in dry pastures and steppe
+    from the Mediterranean to Central Asia, not from wood; prized wild in Puglia and Sardinia as cardoncello,
+    and now a mass crop of Korea, Japan and China.
+- id: man-on-horseback
+  names:
+  - man on horseback
+  - yellow knight
+  - canary trich
+  - bidaou
+  - tricholome équestre
+  scientific: Tricholoma equestre
+  rank: species
+  stands_for:
+  - Tricholoma auratum (the coastal pine form)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - edible
+  kind: agaric
+  region: europe-mediterranean
+  why: Sulphur-yellow knight of sandy pinewoods, especially in western France and Portugal, long a market
+    edible; between 1992 and 2000 a dozen people in south-west France who ate it at several meals suffered
+    rhabdomyolysis, and three died, so it is now treated as poisonous.
+- id: march-mushroom
+  names:
+  - March mushroom
+  - dormiente
+  - hygrophore de mars
+  scientific: Hygrophorus marzuolus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  region: europe-mediterranean
+  why: Grey-black waxy cap that fruits under melting snow beneath silver fir and spruce, from the Pyrenees
+    to Bohemia; the first prize of the mountain foraging year in Italy and Spain.
+- id: orchil
+  names:
+  - orchil
+  - archil
+  - orseille
+  - oricello
+  - orchella weed
+  - litmus lichen
+  scientific: Roccella tinctoria
+  rank: group
+  stands_for:
+  - Roccella canariensis
+  - Roccella fuciformis
+  - Roccella phycopsis
+  distinct_from:
+  - 'cudbear: cudbear is a pale crust on northern rocks; orchil is grey tufted strands on sunny sea cliffs'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: lichen
+  region: europe-mediterranean
+  why: Grey, strap-like tufts on sea-cliffs of the Canaries, Madeira, Cape Verde and the Mediterranean
+    coast; steeped in stale urine they give a royal purple dye, the secret that enriched Florence's Rucellai
+    family (named for oricello), and the same lichens make litmus; the trade also drew on Angola, Mozambique
+    and Madagascar.
+- id: ovoid-amanita
+  names:
+  - ovoid amanita
+  - bearded amanita
+  - farinaccio
+  - amanite ovoïde
+  scientific: Amanita ovoidea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - amanita-proxima
+  - destroying-angel
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Large pure-white Amanita with a creamy volva and a mealy, fringed cap rim, under Mediterranean
+    oaks and pines on chalk; eaten in Italy and southern France, but nearly matched by Amanita proxima,
+    which damages the kidneys.
+- id: pear-rust
+  names:
+  - pear rust
+  - European pear rust
+  - juniper rust
+  scientific: Gymnosporangium sabinae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: mould
+  region: europe-mediterranean
+  why: 'Rust that alternates between savin juniper and pear: in spring it pushes orange-brown jelly horns
+    from swollen juniper twigs, in summer it turns pear leaves blotched bright orange-red with lantern-shaped
+    growths beneath.'
+- id: plane-canker-stain
+  names:
+  - canker stain of plane
+  - plane wilt
+  - chancre coloré du platane
+  scientific: Ceratocystis platani
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: europe-mediterranean
+  why: American wilt that reached Marseille in 1945, thought to be with Allied troops of Operation Dragoon,
+    and stains plane wood blue-black; it killed 13% of Marseille's planes by 1972 and since 2006 has forced
+    the felling of the 42,000 plane trees along the Canal du Midi.
+- id: poison-funnel
+  names:
+  - poison funnel
+  - Clitocybe amoenolens
+  scientific: Paralepistopsis amoenolens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dokusasako: its Japanese sister with the same burning-foot poisoning (east-asia), redder-brown and
+    larger; the poison funnel is pale beige to cream, under fir'
+  lookalikes:
+  - trooping-funnel
+  - tawny-funnel
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  kind: agaric
+  region: europe-mediterranean
+  why: 'Tawny funnel-cap described from Morocco in 1975 that, eaten in the Maurienne valley of the French
+    Alps as a tawny or trooping funnel, caused acromelalgia: weeks to months of burning pain and redness
+    in the hands and feet.'
+- id: poplar-fieldcap
+  names:
+  - poplar fieldcap
+  - poplar mushroom
+  - pioppino
+  - pholiote du peuplier
+  - yanagi-matsutake
+  - tea tree mushroom
+  - cha shu gu
+  scientific: Cyclocybe cylindracea
+  rank: group
+  stands_for:
+  - Cyclocybe chaxingu (tea tree mushroom, China)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: europe-mediterranean
+  why: Tufts of brown-capped, ringed mushrooms in hollows of living and dead poplars and willows; a staple
+    of southern European and Chinese cooking, cultivated in Italy on poplar logs and stumps.
+- id: porcelain-fungus
+  names:
+  - porcelain fungus
+  - poached-egg fungus
+  - beech tuft
+  scientific: Oudemansiella mucida
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  kind: agaric
+  region: europe-mediterranean
+  why: Translucent slimy white caps in clusters high on beech trunks and fallen limbs; its antifungal
+    mucidin, a strobilurin, was sold in Czechoslovakia as a skin medicine.
+- id: potato-blight
+  names:
+  - potato blight
+  - late blight
+  scientific: Phytophthora infestans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: europe-mediterranean
+  why: A water mould (an oomycete, not a true fungus) that blackens potato and tomato leaves and rots
+    the tubers; from the Americas (Mexico or the Andes), it reached Europe in 1845 and caused the Irish
+    famine of 1845–1852, in which about a million died.
+- id: radiotrophic-fungus
+  names:
+  - radiotrophic fungus
+  scientific: Cladosporium sphaerospermum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: mould
+  region: europe-mediterranean
+  why: Melanised black mould found growing on the walls of the ruined Chernobyl reactor at high radiation;
+    a 1.7 mm layer flown on the International Space Station in 2018–19 cut radiation slightly, and it
+    is studied as living shielding.
+- id: salami-mould
+  names:
+  - salami mould
+  - sausage mould
+  - white bloom
+  scientific: Penicillium nalgiovense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'camembert-mould: the Camembert mould rinds cheese; the salami mould coats cured meat'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  kind: mould
+  region: europe-mediterranean
+  why: The white powdery coat on Hungarian, Italian and Spanish dry salami and some hams, first isolated
+    from a Czech cheese of Nalžovy; it guards ripening meat from other moulds and bacteria.
+- id: sandy-stiltball
+  names:
+  - sandy stiltball
+  - scaly-stalked puffball
+  - donkey fungus
+  scientific: Battarrea phalloides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: puffball
+  region: europe-mediterranean
+  why: Rusty spore-ball held up on a shaggy woody stalk up to 40 cm tall, in dry sand, hedge banks and
+    desert edges; rare and protected in Britain since 1998 and in Hungary, and known in Cyprus as the
+    donkey fungus.
+- id: scarlet-waxcap
+  names:
+  - scarlet waxcap
+  - crimson waxcap
+  - waxcaps
+  scientific: Hygrocybe coccinea
+  rank: group
+  stands_for:
+  - Hygrocybe punicea (crimson waxcap)
+  - Hygrocybe splendidissima
+  - Gliophorus psittacinus (parrot waxcap)
+  distinct_from:
+  - 'witchs-hat: the witch''s hat is conical and blackens'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: agaric
+  region: europe-mediterranean
+  why: Glossy scarlet, crimson, yellow and parrot-green caps in old unfertilised pasture and lawns; the
+    'waxcap grasslands' of Britain and western Europe are among the richest left anywhere, and their waxcaps
+    mark turf undisturbed for decades.
+- id: scarletina-bolete
+  names:
+  - scarletina bolete
+  - dotted-stem bolete
+  - Flockenstieliger Hexenröhrling
+  scientific: Neoboletus luridiformis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - devils-bolete
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: bolete
+  region: europe-mediterranean
+  why: Dark brown bolete with red pores and a red-dotted stem whose yellow flesh turns ink-blue instantly;
+    a good edible when well cooked but gastric raw, and the bolete foragers learn to tell from the devil's
+    bolete.
+- id: sooty-bark-disease
+  names:
+  - sooty bark disease
+  scientific: Cryptostroma corticale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  kind: mould
+  region: europe-mediterranean
+  why: North American fungus that kills sycamore maples stressed by heat and drought; the bark peels away
+    in sheets over a layer of black soot-like spores, and breathing them causes maple bark stripper's
+    lung.
+- id: st-georges-mushroom
+  names:
+  - St George's mushroom
+  - mousseron
+  - marzolino
+  - prugnolo
+  - Maipilz
+  - perretxiko
+  scientific: Calocybe gambosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - livid-pinkgill
+  - fibrecap
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - well-known
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Thick creamy-white spring mushroom of chalk grassland and hedges that smells of fresh meal and
+    first appears in England around St George's Day, 23 April; it forms rings on the South Downs thought
+    to be centuries old, is the prized perretxiko of the Basque Country, and shares its season and habitat
+    with the deadly fibrecap.
+- id: stone-fungus
+  names:
+  - stone fungus
+  - tuberous polypore
+  - pietra fungaia
+  - mushroom stone
+  scientific: Polyporus tuberaster
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  kind: bracket
+  region: europe-mediterranean
+  why: Tan, scaly, stalked polypore that rises from a buried sclerotium of soil and roots like a stone
+    or potato; in southern Italy these 'mushroom stones' were dug up, kept in cellars and watered to raise
+    crops of mushrooms.
+- id: summer-truffle
+  names:
+  - summer truffle
+  - Burgundy truffle
+  - scorzone
+  - truffe de Bourgogne
+  scientific: Tuber aestivum
+  rank: species
+  stands_for:
+  - Tuber uncinatum (the autumn Burgundy form)
+  distinct_from:
+  - 'black-truffle: the winter black truffle has black-marbled flesh and a much stronger smell'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  kind: truffle
+  region: europe-mediterranean
+  why: Black-warted truffle with hazelnut-brown flesh, found from Spain to Sweden and Gotland under oak,
+    hazel and beech; the commonest and cheapest European truffle, widely planted, and the one most often
+    hunted in Britain.
+- id: tawny-funnel
+  names:
+  - tawny funnel
+  - tawny funnel cap
+  - Lepista flaccida
+  - Lepista inversa
+  - Clitocybe flaccida
+  - kobumino-kayatake
+  scientific: Paralepista flaccida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'trooping-funnel: the trooping funnel is tall, buff and thick-stemmed'
+  lookalikes:
+  - poison-funnel
+  - dokusasako
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - edible
+  kind: agaric
+  region: europe-mediterranean
+  why: Tawny-orange funnel with crowded decurrent gills, in troops and fairy rings in leaf and needle
+    litter, common in Europe in autumn; a poor edible at best, it was one of the funnels the Maurienne
+    victims of the poison funnel thought they were eating, and in Japan it is very like the dokusasako.
+- id: tiger-tricholoma
+  names:
+  - tiger tricholoma
+  - leopard knight
+  - Tigerritterling
+  scientific: Tricholoma pardinum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - grey-knight
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: europe-mediterranean
+  why: Big grey knight with a cap of dark concentric scales and a mealy smell, under beech and fir on
+    mountain limestone; it causes hours of violent vomiting and was behind over a fifth of Swiss mushroom
+    poisonings in the early 20th century.
+- id: tree-moss
+  names:
+  - tree moss
+  - mousse d'arbre
+  - Pseudevernia
+  scientific: Pseudevernia furfuracea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oakmoss: oakmoss has a white underside; tree moss is black beneath and grows on conifers'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: lichen
+  region: europe-mediterranean
+  why: Grey, black-backed, antler-like lichen on pine, fir and birch; processed by the ton at Grasse as
+    a perfume fixative, and found packed in the body cavities of Egyptian mummies; in 19th-century Cairo
+    it was ground into bread flour.
+- id: trooping-funnel
+  names:
+  - trooping funnel
+  - monk's head
+  - Mönchskopf
+  scientific: Infundibulicybe geotropa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - poison-funnel
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  kind: agaric
+  region: europe-mediterranean
+  why: Tall buff funnel on a thick stem, in great rings and rows through autumn beech woods and pasture
+    edges; eaten in Italy and France, and the edible that the poison funnel was taken for in the French
+    Alps.
+- id: ugly-milkcap
+  names:
+  - ugly milkcap
+  - chernushka
+  - black milk mushroom
+  - olive milkcap
+  scientific: Lactarius turpis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  kind: agaric
+  region: europe-mediterranean
+  why: Dark olive-brown milkcap with a sticky cap and acrid milk under birch, salted as a choice pickling
+    mushroom in Russia and Finland; it contains necatorin, a mutagen that boiling reduces but does not
+    remove.
+- id: violet-crown-cup
+  names:
+  - violet crown cup
+  - pink crown
+  - crown fungus
+  scientific: Sarcosphaera coronaria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  kind: cup
+  region: europe-mediterranean
+  why: Hollow egg that splits at the soil surface into a star-crowned violet cup under conifers on chalk;
+    once eaten, but it hoards arsenic, up to 7 g per kg dry weight in a Czech specimen, and a death in
+    the Jura in 1920 led to warnings.
+- id: white-truffle
+  names:
+  - white truffle
+  - Alba truffle
+  - tartufo bianco
+  - trifula
+  scientific: Tuber magnatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - bianchetto
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  kind: truffle
+  region: europe-mediterranean
+  why: Pale, smooth, knobbly tuber of moist oak, poplar and willow valleys in Piedmont, central Italy
+    and the Balkans, with an overwhelming garlic-honey scent; uncultivable, hunted at night with dogs,
+    and sold at the Alba fair; Stanley Ho paid $330,000 for a 1.5 kg specimen in 2007.
+- id: winter-truffle
+  names:
+  - winter truffle
+  - muscat truffle
+  - truffe musquée
+  - brumale
+  - ivernenco
+  - rougeotte
+  scientific: Tuber brumale
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'summer-truffle: the summer truffle has pale brown flesh and ripens in summer'
+  lookalikes:
+  - black-truffle
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  - product
+  kind: truffle
+  region: europe-mediterranean
+  why: Walnut- to egg-sized black warted truffle with grey-black flesh marbled by thick, widely spaced
+    white veins and a strong musky smell, ripe from December to March under the same oaks and in the same
+    planted truffières as the Périgord truffle, which it outcompetes. So alike that the French trade standard
+    covers both and buyers check the veins and the reddish, easily peeled skin; a harmless double, but
+    worth much less.

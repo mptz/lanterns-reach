@@ -1,0 +1,274 @@
+# Fungus candidates: middle-east-central-asia. Fields per design/fungi.md.
+# Total: 11; tiers: 1: 4, 2: 5, 3: 2
+# Inclusion: well-known 2, folklore 2, cultural 5, striking 3, edible 4, medicinal 1, product 2, ecological 7
+# Kinds: truffle 3, crust 1, mould 4, yeast 1, parasite 1, lichen 1
+# Genera with 5+ entries: none
+
+- id: terfez
+  names:
+  - terfez
+  - desert truffle
+  - kamaa
+  - kima
+  - chima
+  - faq'a
+  - fagga
+  - khalasi
+  - terfas
+  - kmehin
+  - donbalan
+  - terfass
+  - turma
+  - criadilla de tierra
+  - thunder truffle
+  scientific: Terfezia boudieri
+  rank: group
+  stands_for:
+  - Terfezia claveryi
+  - Terfezia arenaria
+  - Terfezia transcaucasica
+  distinct_from:
+  - 'zubaidi: zubaidi has a smooth white to cream peel; terfez is reddish-brown to blackish'
+  - 'picoa: picoa is small, black and warty'
+  - 'kalahari-truffle: the Kalahari truffle of southern Africa''s deep sands, a different genus (sub-saharan-africa)'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - edible
+  - folklore
+  - medicinal
+  kind: truffle
+  region: middle-east-central-asia
+  why: Brown, potato-like truffle that pushes up cracks in sandy soil beside rockroses (Helianthemum) after
+    winter thunderstorms, from Iberia and Morocco to Iraq and Iran; a hadith calls truffles a kind of manna.
+    In Syria's desert hunters die each spring from old landmines and Islamic State attacks (at least 16 in
+    a single 2024 blast in Raqqa).
+- id: zubaidi
+  names:
+  - zubaidi
+  - white desert truffle
+  - kamaa
+  scientific: Tirmania nivea
+  rank: group
+  stands_for:
+  - Tirmania pinoyi
+  - Tirmania honrubiae
+  - Tirmania sahariensis
+  distinct_from:
+  - 'terfez: terfez has a darker reddish-brown peel and is cheaper'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - product
+  kind: truffle
+  region: middle-east-central-asia
+  why: Pale-skinned desert truffle of Arabia and the Sahara, the most expensive kind in Gulf markets; Saudi
+    buyers rank zubaidi above the darker khalasi (Terfezia). Its genus was split again in 2023 (Tirmania sahariensis),
+    each species bound to its own climate band.
+- id: picoa
+  names:
+  - picoa
+  scientific: Picoa lefebvrei
+  rank: group
+  stands_for:
+  - Picoa juniperi
+  distinct_from:
+  - 'terfez: terfez is larger, smoother and reddish-brown'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  kind: truffle
+  region: middle-east-central-asia
+  why: Small black warty truffle under sunrose in North Africa and the Middle East, dug up and eaten by migrating
+    larks in winter; Bedouin hunters have used it as bait in bird traps. A 2026 revision split the genus into
+    19 taxa, 17 of them new.
+- id: manna-lichen
+  names:
+  - manna lichen
+  - desert manna
+  - wandering lichen
+  scientific: Circinaria esculenta
+  rank: group
+  stands_for:
+  - Circinaria fruticulosa
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - cultural
+  - striking
+  - edible
+  kind: lichen
+  region: middle-east-central-asia
+  why: Grey, pea- to walnut-sized lumps that grow loose on the ground of steppe and desert from North Africa
+    to Central Asia; wind rolls them into drifts that can be 15–20 cm deep in places, and it is one of the
+    candidates for biblical manna. Formerly Lecanora esculenta (moved to Circinaria in 2012).
+- id: kefir-grains
+  names:
+  - kefir grains
+  - kefir
+  - gıpı
+  - milk kefir
+  scientific: Kefir grain consortium (lactic acid bacteria and yeasts)
+  rank: group
+  stands_for:
+  - Lactobacillus kefiranofaciens (the bacterium that makes the kefiran gel)
+  - Lentilactobacillus kefiri
+  - Kluyveromyces marxianus
+  - Kluyveromyces lactis
+  - Monosporozyma unispora (syn. Kazachstania unispora, Saccharomyces unisporus)
+  - Maudiozyma turicensis (syn. Kazachstania turicensis)
+  - Torulaspora delbrueckii
+  distinct_from:
+  - 'bakers-yeast: baker''s yeast is a powder or paste; kefir grains are rubbery cauliflower-like curds'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - striking
+  kind: yeast
+  region: middle-east-central-asia
+  why: Rubbery white cauliflower-like grains of bacteria and yeasts in a kefiran gel that turn milk into fizzy,
+    slightly alcoholic kefir and grow as they are used. A North Caucasus culture; kefir became a Russian staple
+    in the 20th century, though the oldest kefir-like residues, 3,600 years old, are from Xiaohe in the Tarim
+    Basin.
+- id: apple-scab
+  names:
+  - apple scab
+  scientific: Venturia inaequalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: mould
+  region: middle-east-central-asia
+  why: Olive-black blotches and corky cracks on apple leaves and fruit, the most damaging apple disease worldwide
+    (up to 70% crop loss); it evolved with the wild apple of the Tian Shan, where an ancestral population survives
+    in the mountain forests of eastern Kazakhstan.
+- id: bayoud
+  names:
+  - bayoud
+  - fusarium wilt of date palm
+  scientific: Fusarium oxysporum f. sp. albedinis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'date-palm-false-smut: false smut spots leaves; bayoud whitens and kills whole fronds and then the palm'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: middle-east-central-asia
+  why: Soil-borne wilt that whitens date-palm fronds one by one ('bayoud' from Arabic abiadh, white) and kills
+    the tree; first reported in Morocco in 1870, it has killed some 13 million palms in the Saharan oases of
+    Morocco and Algeria.
+- id: date-palm-false-smut
+  names:
+  - false smut
+  - graphiola leaf spot
+  scientific: Graphiola phoenicis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bayoud: see bayoud'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: middle-east-central-asia
+  why: Tiny black cups that break through date-palm and Canary palm fronds and puff yellow spores, so common
+    on older fronds that it is often mistaken for potassium deficiency.
+- id: charcoal-canker
+  names:
+  - charcoal canker
+  - charcoal disease
+  scientific: Biscogniauxia mediterranea
+  rank: group
+  stands_for:
+  - Obolarina persica
+  distinct_from:
+  - 'king-alfreds-cakes: King Alfred''s cakes are separate black balls; charcoal canker is a flat black crust
+    that splits the bark in long strips'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: crust
+  region: middle-east-central-asia
+  why: A sooty black crust that bursts out under the bark of drought-stressed oaks, so the trunk looks charred;
+    it drives the oak decline of Iran's Zagros forests, with the Zagros endemic Obolarina persica doing the
+    same, and it is a main agent of cork and holm oak decline in Iberia, Sardinia and North Africa.
+- id: box-blight
+  names:
+  - box blight
+  - boxwood blight
+  scientific: Calonectria pseudonaviculata
+  rank: group
+  stands_for:
+  - Calonectria henricotiae
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: middle-east-central-asia
+  why: Dark leaf spots and black-streaked shoots that strip box bare; in summer 2012 it swept the wild Hyrcanian
+    box forests of Iran's Caspian coast, and it attacks the Colchic box forests of the Caucasus too.
+- id: septoria-tritici-blotch
+  names:
+  - septoria tritici blotch
+  - septoria leaf blotch
+  scientific: Zymoseptoria tritici
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wheat-stem-rust: stem rust makes brick-red pustules on stems; septoria makes pale brown blotches peppered
+    with black dots on leaves'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  region: middle-east-central-asia
+  why: Brown, black-speckled blotches on wheat leaves; the fungus split from a wild-grass relative still found
+    in northwest Iran when wheat was domesticated in the Fertile Crescent about 10,000 years ago, and is now
+    a leading wheat disease worldwide.

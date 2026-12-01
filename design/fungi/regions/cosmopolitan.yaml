@@ -1,0 +1,2989 @@
+# Fungus candidates: cosmopolitan. Fields per design/fungi.md.
+# Total: 135; tiers: 1: 35, 2: 73, 3: 27
+# Inclusion: well-known 28, folklore 14, cultural 31, striking 52, edible 45, poisonous 26, psychoactive 7, medicinal 16, product 29, ecological 30, lookalike 28, prehistoric 1
+# Kinds: agaric 45, bolete 3, bracket 15, tooth 3, coral 1, club 1, chanterelle 3, puffball 7, stinkhorn 1, jelly 2, cup 7, truffle 1, crust 2, mould 17, yeast 4, parasite 8, lichen 11, slime-mould 4
+# Genera with 5+ entries: Amanita 7
+
+- id: aflatoxin-mould
+  names:
+  - aflatoxin mould
+  - yellow-green aspergillus
+  scientific: Aspergillus flavus
+  rank: group
+  stands_for:
+  - Aspergillus parasiticus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - ecological
+  kind: mould
+  region: cosmopolitan
+  why: Olive-green mould of badly stored peanuts, maize and grain that makes aflatoxin, a liver poison
+    and carcinogen; it was found after 'Turkey X disease' killed some 100,000 turkeys in England in 1960.
+- id: angel-wings
+  names:
+  - angel wings
+  - angel's wings
+  scientific: Pleurocybella porrigens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - oyster-mushroom
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Thin pure-white ears on rotting conifer wood, long eaten as a wild edible; in autumn 2004 it was
+    linked to 59 cases of brain disease and 17 deaths in Japan, mostly among elderly people with existing
+    illness.
+- id: artists-conk
+  names:
+  - artist's conk
+  - artist's bracket
+  scientific: Ganoderma applanatum
+  rank: group
+  stands_for:
+  - Ganoderma australe
+  distinct_from:
+  - 'reishi: reishi is lacquered red and stalked; it belongs to east-asia'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - medicinal
+  kind: bracket
+  region: cosmopolitan
+  why: Large flat perennial bracket whose white pore surface bruises dark brown, so pictures are scratched
+    into it; it adds a layer each year and dusts the trunk below with brown spores.
+- id: bakers-yeast
+  names:
+  - baker's yeast
+  - brewer's yeast
+  - wine yeast
+  scientific: Saccharomyces cerevisiae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - well-known
+  - cultural
+  kind: yeast
+  region: cosmopolitan
+  why: The yeast of bread, ale, wine and spirits, domesticated over thousands of years; it raises dough
+    and ferments sugar to alcohol, and was the first eukaryote to have its genome sequenced (1996).
+- id: barometer-earthstar
+  names:
+  - barometer earthstar
+  - hygroscopic earthstar
+  - het thob
+  scientific: Astraeus hygrometricus
+  rank: group
+  stands_for:
+  - Astraeus odoratus (Thai het thob)
+  - Astraeus asiaticus
+  distinct_from:
+  - 'earthstar: the barometer earthstar is a bolete relative whose rays close when dry; true earthstars
+    stay open'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  kind: puffball
+  region: cosmopolitan
+  why: Earthstar look-alike from the bolete lineage whose thick rays curl shut over the spore sac in dry
+    weather and open again in rain; in Thailand the young balls are a costly, uncultivable market mushroom,
+    boiled.
+- id: beefsteak-fungus
+  names:
+  - beefsteak fungus
+  - ox tongue
+  scientific: Fistulina hepatica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - product
+  kind: bracket
+  region: cosmopolitan
+  why: Liver-red tongue on oak and sweet chestnut that looks and bleeds like raw meat; edible, and its
+    rot turns heartwood the deep 'brown oak' prized by cabinet-makers.
+- id: birch-bolete
+  names:
+  - brown birch bolete
+  - rough-stemmed bolete
+  - podberezovik
+  scientific: Leccinum scabrum
+  rank: group
+  stands_for:
+  - Leccinum variicolor
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: bolete
+  region: cosmopolitan
+  why: Grey-brown bolete on a tall stem flecked with black scales, always under birch; one of the most
+    picked mushrooms in Russia and Finland, and carried wherever birch is planted.
+- id: birch-polypore
+  names:
+  - birch polypore
+  - razor strop fungus
+  - birch bracket
+  scientific: Fomitopsis betulina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tinder-fungus: the birch polypore is a smooth, annual, kidney-shaped bracket'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - cultural
+  kind: bracket
+  region: cosmopolitan
+  why: Smooth white-pored bracket found only on birch; Ötzi carried two pieces threaded on a thong, perhaps
+    as medicine, and its leathery flesh was used to strop razors and mount insects.
+- id: birds-nest-fungus
+  names:
+  - bird's nest fungus
+  - splash cups
+  - fluted bird's nest
+  scientific: Cyathus striatus
+  rank: group
+  stands_for:
+  - Crucibulum laeve
+  - Cyathus olla
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: puffball
+  region: cosmopolitan
+  why: Tiny cups holding egg-like spore packets that raindrops splash out up to about a metre; on twigs,
+    wood chips and dung.
+- id: bitter-oyster
+  names:
+  - bitter oyster
+  - luminescent panellus
+  scientific: Panellus stipticus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  kind: agaric
+  region: cosmopolitan
+  why: Small tan kidney-shaped caps in overlapping clusters on dead wood; eastern North American strains
+    glow green in the dark, and its name records old use as a styptic.
+- id: black-aspergillus
+  names:
+  - black aspergillus
+  - black mould of onions
+  scientific: Aspergillus niger
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  kind: mould
+  region: cosmopolitan
+  why: Black sooty mould of onions and damp surfaces; grown in vats, it makes most of the world's citric
+    acid.
+- id: black-bread-mould
+  names:
+  - black bread mould
+  - pin mould
+  scientific: Rhizopus stolonifer
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  kind: mould
+  region: cosmopolitan
+  why: Grey-white fuzz dotted with black pinheads on old bread and soft fruit; a close relative binds
+    tempeh (south-southeast-asia).
+- id: black-morel
+  names:
+  - black morel
+  - fire morel
+  scientific: Morchella elata
+  rank: group
+  stands_for:
+  - Morchella importuna
+  distinct_from:
+  - 'morel: the black morel is darker and conical, with ridges in vertical rows'
+  lookalikes:
+  - false-morel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  kind: cup
+  region: cosmopolitan
+  why: Dark, conical morel that fruits in masses the spring after forest fires and on disturbed ground;
+    the morels now farmed at scale in China belong to this group.
+- id: black-staining-polypore
+  names:
+  - black-staining polypore
+  - giant polypore
+  scientific: Meripilus giganteus
+  rank: group
+  stands_for:
+  - Meripilus sumstinei
+  distinct_from: []
+  lookalikes:
+  - hen-of-the-woods
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - ecological
+  kind: bracket
+  region: cosmopolitan
+  why: Huge rosette of fan-shaped caps at the base of beech that bruises black; a root rot that topples
+    park and street trees.
+- id: black-trumpet
+  names:
+  - black trumpet
+  - horn of plenty
+  - trumpet of the dead
+  scientific: Craterellus cornucopioides
+  rank: group
+  stands_for:
+  - Craterellus fallax
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  kind: chanterelle
+  region: cosmopolitan
+  why: Hollow ash-black trumpets almost invisible in beech and oak litter; a choice edible, called the
+    'trumpet of the dead' in French (trompette de la mort) and German.
+- id: bleeding-tooth
+  names:
+  - bleeding tooth
+  - devil's tooth
+  - strawberries and cream
+  scientific: Hydnellum peckii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: tooth
+  region: cosmopolitan
+  why: Young white caps weep blood-red droplets; a tough, bitter tooth fungus of mossy conifer woods in
+    Europe, North America and parts of Asia.
+- id: blue-cheese-mould
+  names:
+  - blue cheese mould
+  - Roquefort mould
+  scientific: Penicillium roqueforti
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'camembert-mould: the Camembert mould makes a white rind, not blue veins'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: mould
+  region: cosmopolitan
+  why: The blue-green veins of Roquefort, Stilton, Gorgonzola and Danish blue; Roquefort is still ripened
+    in the Combalou caves of Roquefort-sur-Soulzon.
+- id: blusher
+  names:
+  - blusher
+  scientific: Amanita rubescens
+  rank: group
+  stands_for:
+  - Amanita amerirubescens
+  - Amanita novinupta
+  distinct_from: []
+  lookalikes:
+  - panther-cap
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Flesh and bruises slowly turn wine-red, the tell that separates it from the panther cap; widely
+    eaten in Europe, but only well cooked, since raw it contains a haemolysin.
+- id: brettanomyces
+  names:
+  - brett
+  - Brettanomyces
+  scientific: Brettanomyces bruxellensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  kind: yeast
+  region: cosmopolitan
+  why: Wild yeast that gives Belgian lambic and some wines their barnyard and leather notes; a spoiler
+    to most winemakers.
+- id: brown-roll-rim
+  names:
+  - brown roll-rim
+  - poison pax
+  scientific: Paxillus involutus
+  rank: group
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - ecological
+  kind: agaric
+  region: cosmopolitan
+  why: Brown funnel cap with an inrolled rim and gills that bruise brown, once commonly eaten in Eastern
+    Europe; repeated meals can trigger fatal immune haemolysis, which killed the mycologist Julius Schäffer
+    in 1944. A major mycorrhizal partner of birch and conifers.
+- id: button-mushroom
+  names:
+  - button mushroom
+  - champignon de Paris
+  - cremini
+  - portobello
+  - white mushroom
+  scientific: Agaricus bisporus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - yellow-stainer
+  - destroying-angel
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  kind: agaric
+  region: cosmopolitan
+  why: The world's most grown mushroom; white button, brown cremini and portobello are one organism in
+    different strains and ages. First cultivated in France in the seventeenth century and grown in the
+    old quarries under Paris, hence champignon de Paris.
+- id: camembert-mould
+  names:
+  - Camembert mould
+  - white rind mould
+  scientific: Penicillium camemberti
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  kind: mould
+  region: cosmopolitan
+  why: The white velvety rind of Camembert and Brie, a domesticated form of a wild grey-green mould.
+- id: cauliflower-fungus
+  names:
+  - cauliflower fungus
+  - wood cauliflower
+  scientific: Sparassis crispa
+  rank: group
+  stands_for:
+  - Sparassis radicata
+  - Sparassis spathulata
+  - Sparassis latifolia (hanabiratake)
+  distinct_from:
+  - 'hen-of-the-woods: grey-brown spoon-shaped caps at the base of oaks'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: coral
+  region: cosmopolitan
+  why: A cream, brain- or noodle-like ball up to football size at the base of pines; a choice edible and
+    a root rot of its host.
+- id: cellar-mould
+  names:
+  - cellar mould
+  - noble cellar mould
+  scientific: Zasmidium cellare
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: mould
+  region: cosmopolitan
+  why: Thick black felt on the walls of old wine and spirit cellars, living on alcohol vapour; recorded
+    since 1696, and long held by winemakers to be the sign of a sound cellar.
+- id: chaga
+  names:
+  - chaga
+  - clinker polypore
+  scientific: Inonotus obliquus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tinder-fungus: chaga is a sterile, burnt-looking canker, not a shelf'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - cultural
+  - striking
+  kind: bracket
+  region: cosmopolitan
+  why: Burnt-looking black canker on living birch, golden-brown inside; brewed as tea and folk medicine
+    in Russia and Siberia (it appears in Solzhenitsyn's Cancer Ward) and now sold worldwide.
+- id: chanterelle
+  names:
+  - chanterelle
+  - girolle
+  - pfifferling
+  - lisichka
+  - rebozuelo
+  - finferlo
+  - golden chanterelle
+  - Pacific golden chanterelle
+  - western chanterelle
+  - eastern golden chanterelle
+  - smooth chanterelle
+  - duraznillo
+  - hongo amarillo
+  scientific: Cantharellus cibarius
+  rank: group
+  stands_for:
+  - Cantharellus pallens
+  - Cantharellus amethysteus
+  - Cantharellus formosus, Cantharellus cascadensis, Cantharellus roseocanus (Pacific goldens)
+  - Cantharellus flavus, Cantharellus phasmatis, Cantharellus appalachiensis, Cantharellus tenuithrix,
+    Cantharellus enelensis (eastern goldens)
+  - Cantharellus lateritius (smooth chanterelle)
+  distinct_from:
+  - 'california-chanterelle: far larger, under coast live oak, fruiting through the winter (north-america)'
+  - 'cinnabar-chanterelle: flamingo red, not egg-yolk yellow (north-america)'
+  lookalikes:
+  - false-chanterelle
+  - jack-o-lantern
+  - fools-webcap
+  - deadly-webcap
+  - woolly-chanterelle
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  kind: chanterelle
+  region: cosmopolitan
+  why: Egg-yolk funnel with blunt forking ridges and an apricot smell, mycorrhizal with beech, oak, pine
+    and spruce in Europe and with Douglas-fir and hardwoods in North America; the most traded wild mushroom
+    of Europe and a major harvest of the Pacific Northwest. In Austria in 1997 four people who thought
+    they had chanterelles ate fool's webcap and suffered kidney failure.
+- id: chicken-of-the-woods
+  names:
+  - chicken of the woods
+  - sulphur shelf
+  scientific: Laetiporus sulphureus
+  rank: group
+  stands_for:
+  - Laetiporus cincinnatus
+  - Laetiporus gilbertsonii
+  - Laetiporus conifericola
+  distinct_from: []
+  lookalikes:
+  - jack-o-lantern
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  - ecological
+  kind: bracket
+  region: cosmopolitan
+  why: Bright sulphur-yellow and orange overlapping shelves on oak, willow and other trees, eaten for
+    its chicken-like texture though some people react to it; a brown heart rot that hollows trees.
+- id: chytrid
+  names:
+  - amphibian chytrid
+  - chytrid
+  scientific: Batrachochytrium dendrobatidis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: cosmopolitan
+  why: Microscopic skin fungus of frogs spread worldwide from East Asia, largely by trade; it has driven
+    declines in over 500 amphibian species and about 90 extinctions, leaving streams silent.
+- id: coffee-rust
+  names:
+  - coffee leaf rust
+  scientific: Hemileia vastatrix
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: cosmopolitan
+  why: Orange powdery spots that strip coffee bushes of leaves; it destroyed Ceylon's coffee plantations
+    from 1869, which were replanted with tea, and has since followed coffee to every growing region.
+- id: common-ink-cap
+  names:
+  - common ink cap
+  - tippler's bane
+  scientific: Coprinopsis atramentaria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - shaggy-ink-cap
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - product
+  kind: agaric
+  region: cosmopolitan
+  why: Grey clustered caps that also melt to ink; edible, but its coprine makes any alcohol drunk for
+    days afterwards cause flushing and palpitations, as the drug disulfiram does.
+- id: common-puffball
+  names:
+  - common puffball
+  - warted puffball
+  - devil's snuffbox
+  scientific: Lycoperdon perlatum
+  rank: group
+  stands_for:
+  - Apioperdon pyriforme (stump puffball)
+  distinct_from:
+  - 'giant-puffball: the giant puffball is smooth and many times larger'
+  lookalikes:
+  - earthball
+  - death-cap
+  - destroying-angel
+  - stinkhorn
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - folklore
+  - product
+  kind: puffball
+  region: cosmopolitan
+  why: White pear-shaped puffball studded with cone-like warts that puffs brown spores when ripe (the
+    devil's snuffbox); edible only while pure white inside, and cut through to rule out amanita and stinkhorn
+    eggs. Spore masses were used to staunch wounds.
+- id: crottle
+  names:
+  - crottle
+  - crotal
+  - stone parmelia
+  scientific: Parmelia saxatilis
+  rank: group
+  stands_for:
+  - Parmelia omphalodes
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: lichen
+  region: cosmopolitan
+  why: Grey leafy lichen of rocks and trees, scraped and boiled to dye wool rust-brown; the traditional
+    dye of Harris tweed and Hebridean knitwear.
+- id: cyclosporin-fungus
+  names:
+  - cyclosporin fungus
+  scientific: Tolypocladium inflatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  kind: mould
+  region: cosmopolitan
+  why: Soil mould from a Norwegian sample of 1969 that yields cyclosporin, the immunosuppressant that
+    made organ transplants routine.
+- id: dead-mans-fingers
+  names:
+  - dead man's fingers
+  scientific: Xylaria polymorpha
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  kind: club
+  region: cosmopolitan
+  why: Black, knobbly club-shaped fingers rising from buried stumps like a corpse's hand, white inside.
+- id: deadly-conocybe
+  names:
+  - deadly conocybe
+  - deadly cone cap
+  scientific: Pholiotina rugosa
+  rank: group
+  stands_for:
+  - Pholiotina filaris
+  distinct_from: []
+  lookalikes:
+  - liberty-cap
+  - wavy-cap
+  - mexican-psilocybe
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Small fragile brown ringed mushroom of wood chips, flowerbeds and compost carrying alpha-amanitin;
+    a danger to anyone picking little brown mushrooms for psilocybin.
+- id: deadly-dapperling
+  names:
+  - deadly dapperling
+  - dapperlings
+  scientific: Lepiota brunneoincarnata
+  rank: group
+  stands_for:
+  - Lepiota subincarnata
+  - Lepiota castanea
+  - Lepiota cristata (stinking dapperling)
+  distinct_from: []
+  lookalikes:
+  - parasol
+  - shaggy-parasol
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Small parasols with pinkish-brown scaly caps that carry the death cap's amatoxins; foragers who
+    take them for young parasols risk liver failure.
+- id: death-cap
+  names:
+  - death cap
+  - deathcap
+  scientific: Amanita phalloides
+  rank: group
+  stands_for:
+  - Amanita subjunquillea (East Asia)
+  distinct_from: []
+  lookalikes:
+  - paddy-straw-mushroom
+  - caesars-mushroom
+  - field-mushroom
+  - common-puffball
+  - false-death-cap
+  - grisette
+  - greencracked-brittlegill
+  - gurumelo
+  - coccora
+  - marbled-death-cap
+  - slender-caesar
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - lookalike
+  - folklore
+  kind: agaric
+  region: cosmopolitan
+  why: 'Causes most of the world''s mushroom deaths: its amatoxins destroy the liver after a deceptive
+    delay, and the death of the Emperor Claudius is traditionally laid on it. Native to Europe, it spread
+    with planted oaks and chestnuts to North America, Australia, Chile and South Africa, where immigrants
+    have taken it for the paddy-straw mushroom (south-southeast-asia).'
+- id: deer-truffle
+  names:
+  - deer truffle
+  - hart's truffle
+  scientific: Elaphomyces granulatus
+  rank: group
+  stands_for:
+  - Elaphomyces muricatus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: truffle
+  region: cosmopolitan
+  why: Warty brown underground ball under conifers, dug by deer, squirrels and boar; foragers find it
+    by the yellow club of the parasite Tolypocladium ophioglossoides growing from it.
+- id: destroying-angel
+  names:
+  - destroying angel
+  scientific: Amanita virosa
+  rank: group
+  stands_for:
+  - Amanita bisporigera
+  - Amanita ocreata
+  - Amanita verna
+  - Amanita exitialis (Guangzhou destroying angel)
+  distinct_from: []
+  lookalikes:
+  - field-mushroom
+  - horse-mushroom
+  - button-mushroom
+  - common-puffball
+  - caesars-mushroom
+  - gurumelo
+  - ovoid-amanita
+  - paddy-straw-mushroom
+  - slender-caesar
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - striking
+  kind: agaric
+  region: cosmopolitan
+  why: Pure white amanitas with ring and volva, as deadly as the death cap; A. virosa in Eurasia, A. bisporigera
+    and A. ocreata in North America. The egg stage passes for a puffball and the cap for a field mushroom,
+    but the gills stay white.
+- id: dog-vomit-slime-mould
+  names:
+  - dog vomit slime mould
+  - scrambled egg slime
+  - flowers of tan
+  scientific: Fuligo septica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: slime-mould
+  region: cosmopolitan
+  why: Bright yellow foamy mass that creeps over mulch, lawns and tan-bark heaps overnight, then hardens
+    into a brown crust of spores.
+- id: dry-rot
+  names:
+  - dry rot
+  scientific: Serpula lacrymans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: crust
+  region: cosmopolitan
+  why: 'The rot of damp buildings: rust-red spore crusts, weeping droplets, and grey strands that carry
+    water through brick and plaster to new timber; wild populations live in the Himalaya, and it spread
+    worldwide in human houses.'
+- id: dryads-saddle
+  names:
+  - dryad's saddle
+  - pheasant's back
+  scientific: Cerioporus squamosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  kind: bracket
+  region: cosmopolitan
+  why: Big fan-shaped brackets scaled like a pheasant's back on elm, sycamore and other hardwoods, smelling
+    of watermelon rind; edible when young.
+- id: dutch-elm-disease
+  names:
+  - Dutch elm disease
+  scientific: Ophiostoma novo-ulmi
+  rank: group
+  stands_for:
+  - Ophiostoma ulmi
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  region: cosmopolitan
+  why: Carried by elm bark beetles, it has killed most mature elms across Europe and North America since
+    the 1920s; named for the Dutch scientists who identified it, Bea Schwarz and Christine Buisman.
+- id: dyeball
+  names:
+  - dyeball
+  - dead man's foot
+  - dyemaker's puffball
+  scientific: Pisolithus arhizus
+  rank: group
+  stands_for:
+  - Pisolithus arenarius
+  - Pisolithus albus
+  distinct_from: []
+  lookalikes:
+  - earthball
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - striking
+  kind: puffball
+  region: cosmopolitan
+  why: Lumpy, dung-like ball packed with pea-sized spore capsules; a mycorrhizal partner of pines and
+    eucalypts used to inoculate seedlings for reforestation and mine-spoil restoration, and a yellow-brown
+    textile dye.
+- id: dyers-polypore
+  names:
+  - dyer's polypore
+  - velvet-top fungus
+  scientific: Phaeolus schweinitzii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  kind: bracket
+  region: cosmopolitan
+  why: Velvety brown-and-yellow rosettes at the base of conifers; a butt rot that weakens trees, and a
+    favourite of wool dyers for yellows, golds and browns.
+- id: early-false-morel
+  names:
+  - early false morel
+  - thimble morel
+  - wrinkled thimble-cap
+  scientific: Verpa bohemica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - morel
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - poisonous
+  kind: cup
+  region: cosmopolitan
+  why: Wrinkled thimble cap hanging free from the top of a cotton-filled stem, the first 'morel' of spring;
+    eaten by some, it poisons others.
+- id: earthball
+  names:
+  - common earthball
+  - pigskin poison puffball
+  scientific: Scleroderma citrinum
+  rank: group
+  stands_for:
+  - Scleroderma areolatum
+  - Scleroderma verrucosum
+  distinct_from: []
+  lookalikes:
+  - common-puffball
+  - giant-puffball
+  - dyeball
+  - black-truffle
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: puffball
+  region: cosmopolitan
+  why: Hard, scaly, yellowish ball that is purple-black inside from early on, never white; causes gastric
+    poisoning and is mistaken for puffballs and truffles.
+- id: earthstar
+  names:
+  - earthstar
+  - collared earthstar
+  scientific: Geastrum triplex
+  rank: group
+  stands_for:
+  - Geastrum fimbriatum
+  - Geastrum saccatum
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: puffball
+  region: cosmopolitan
+  why: A puffball whose outer skin splits into rays that fold back like a star, lifting the spore sac
+    off the ground; raindrops puff the spores out.
+- id: ergot
+  names:
+  - ergot
+  scientific: Claviceps purpurea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - psychoactive
+  - folklore
+  - cultural
+  kind: parasite
+  region: cosmopolitan
+  why: Purple-black horns replacing grains of rye and grasses; ergotism (St Anthony's fire) brought gangrene
+    and convulsions to medieval Europe, its alkaloids stop bleeding after childbirth, and Albert Hofmann
+    made LSD from them in 1938.
+- id: fairy-ring-champignon
+  names:
+  - fairy ring champignon
+  - Scotch bonnet
+  - mousseron
+  scientific: Marasmius oreades
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - fools-funnel
+  - fibrecap
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - edible
+  kind: agaric
+  region: cosmopolitan
+  why: The commonest maker of lawn fairy rings, where in folklore fairies dance and those who step in
+    are taken; dried caps revive in rain. Grows in the same turf as the muscarine-bearing fool's funnel.
+- id: false-chanterelle
+  names:
+  - false chanterelle
+  scientific: Hygrophoropsis aurantiaca
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - chanterelle
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Deeper-orange funnel with true forked gills, a velvety cap and no apricot smell, on every continent
+    with conifers; mildly upsetting to some, it is the commonest confusion for the chanterelle and its
+    regional relatives.
+- id: false-death-cap
+  names:
+  - false death cap
+  - citron amanita
+  scientific: Amanita citrina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Pale lemon or white amanita with a rimmed bulb that smells of raw potato; not deadly, but close
+    enough to the death cap to teach the eye.
+- id: false-morel
+  names:
+  - false morel
+  - brain mushroom
+  - beefsteak morel
+  - korvasieni
+  scientific: Gyromitra esculenta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - morel
+  - black-morel
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - edible
+  - cultural
+  kind: cup
+  region: cosmopolitan
+  why: Brain-like, chestnut-brown and chambered rather than hollow; its gyromitrin breaks down to monomethylhydrazine,
+    a rocket propellant, yet Finns parboil it and sell it as a delicacy.
+- id: false-parasol
+  names:
+  - false parasol
+  - green-spored parasol
+  - vomiter
+  scientific: Chlorophyllum molybdites
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - parasol
+  - shaggy-parasol
+  - termite-mushroom
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Big white parasol of lawns and parks in warm-temperate and tropical regions, with a green spore
+    print; the poisonous mushroom most often eaten in North America, causing violent vomiting.
+- id: false-turkey-tail
+  names:
+  - false turkey tail
+  - hairy curtain crust
+  scientific: Stereum hirsutum
+  rank: group
+  stands_for:
+  - Stereum ostrea
+  distinct_from: []
+  lookalikes:
+  - turkey-tail
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  kind: bracket
+  region: cosmopolitan
+  why: Orange-banded leathery crust brackets with a smooth, poreless underside, on dead hardwood everywhere.
+- id: fibrecap
+  names:
+  - fibrecaps
+  - deadly fibrecap
+  scientific: Inocybe sensu lato
+  rank: group
+  stands_for:
+  - Inosperma erubescens (deadly fibrecap)
+  - Inocybe geophylla (white fibrecap)
+  - Inocybe lilacina
+  distinct_from: []
+  lookalikes:
+  - wood-blewit
+  - fairy-ring-champignon
+  - miller
+  - st-georges-mushroom
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Small conical caps with a silky, radially splitting surface and often a spermatic smell; many contain
+    muscarine, and the deadly fibrecap has killed.
+- id: field-mushroom
+  names:
+  - field mushroom
+  - meadow mushroom
+  scientific: Agaricus campestris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - destroying-angel
+  - death-cap
+  - yellow-stainer
+  - marbled-death-cap
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  kind: agaric
+  region: cosmopolitan
+  why: The mushroom of grazed pasture after late-summer rain and the classic wild edible of Britain and
+    Ireland; gills pink then chocolate, never white, the tell against the destroying angel.
+- id: flowerpot-parasol
+  names:
+  - flowerpot parasol
+  - yellow parasol
+  - plantpot dapperling
+  scientific: Leucocoprinus birnbaumii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - well-known
+  kind: agaric
+  region: cosmopolitan
+  why: Small lemon-yellow parasol with a powdery, scaly cap and grooved edge that springs up in houseplant
+    pots and greenhouses; tropical in origin, it has travelled the world in potting soil since it was
+    first recorded in an English hothouse in 1785, and it upsets the stomach if eaten.
+- id: fly-agaric
+  names:
+  - fly agaric
+  - fly amanita
+  scientific: Amanita muscaria
+  rank: group
+  stands_for:
+  - Amanita muscaria var. guessowii (yellow-orange North American form)
+  - Amanita muscaria var. flavivolvata (red cap with yellowish warts, western North America)
+  - Amanita persicina (peach-orange, south-eastern United States; raised to species in 2015)
+  distinct_from: []
+  lookalikes:
+  - caesars-mushroom
+  - coccora
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - cultural
+  - striking
+  - poisonous
+  - psychoactive
+  - ecological
+  kind: agaric
+  region: cosmopolitan
+  why: The red, white-spotted toadstool of fairy tales and Super Mario; Koryak and other Siberian peoples
+    took it as an intoxicant (ibotenic acid and muscimol), and it was set out in milk to kill flies. A
+    Holarctic partner of birch and pine carried with pine plantations to the Southern Hemisphere; its
+    egg-stage lookalike caesars-mushroom belongs to europe-mediterranean.
+- id: fly-death-fungus
+  names:
+  - fly death fungus
+  - entomophthora
+  scientific: Entomophthora muscae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: parasite
+  region: cosmopolitan
+  why: Kills houseflies, which climb high, spread their wings and die stuck to windows and walls in a
+    halo of shot spores.
+- id: fools-funnel
+  names:
+  - fool's funnel
+  - sweating mushroom
+  - ivory funnel
+  scientific: Collybia rivulosa
+  rank: group
+  stands_for:
+  - Clitocybe dealbata
+  distinct_from: []
+  lookalikes:
+  - fairy-ring-champignon
+  - miller
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Small chalky-white funnel of lawns and pasture, often ringed among fairy ring champignons; its
+    muscarine brings sweating, salivation and tears within half an hour (atropine is the antidote). Formerly
+    Clitocybe rivulosa, moved to Collybia in 2023.
+- id: fruit-rot-mould
+  names:
+  - green mould of citrus
+  - blue mould
+  scientific: Penicillium digitatum
+  rank: group
+  stands_for:
+  - Penicillium italicum
+  - Penicillium expansum (apple blue mould)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  kind: mould
+  region: cosmopolitan
+  why: The powdery green and blue moulds of stored oranges and apples, the commonest rots of fruit in
+    storage; P. expansum makes the toxin patulin.
+- id: galerina
+  names:
+  - funeral bell
+  - deadly galerina
+  - autumn skullcap
+  scientific: Galerina marginata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - honey-fungus
+  - velvet-shank
+  - sheathed-woodtuft
+  - wavy-cap
+  - aztec-psilocybe
+  - landslide-mushroom
+  - zapotec-psilocybe
+  - flying-saucer-mushroom
+  - subs
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Small brown ringed mushroom of rotting wood carrying the death cap's amatoxins; it grows beside,
+    and is picked with, velvet shank, sheathed woodtuft and wood-chip Psilocybe. Its rust-brown spore
+    print is the tell.
+- id: giant-puffball
+  names:
+  - giant puffball
+  scientific: Calvatia gigantea
+  rank: group
+  stands_for:
+  - Langermannia wahlbergii (Africa)
+  distinct_from: []
+  lookalikes:
+  - earthball
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  - edible
+  kind: puffball
+  region: cosmopolitan
+  why: Smooth white ball often the size of a football in pasture and hedgerows, holding trillions of spores;
+    sliced and fried while firm and white inside.
+- id: golden-cap
+  names:
+  - golden cap
+  - cubensis
+  - San Isidro
+  scientific: Psilocybe cubensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - well-known
+  kind: agaric
+  region: cosmopolitan
+  why: Large golden-capped, blue-bruising psilocybin mushroom of cattle dung in the tropics and subtropics,
+    described from Cuba in 1906; now the most cultivated psychoactive mushroom in the world.
+- id: green-elfcup
+  names:
+  - green elfcup
+  - green wood cup
+  scientific: Chlorociboria aeruginascens
+  rank: group
+  stands_for:
+  - Chlorociboria aeruginosa
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - striking
+  kind: cup
+  region: cosmopolitan
+  why: 'Tiny turquoise cups, known mostly for the blue-green stain they give rotting oak and other wood:
+    the ''green oak'' of Tunbridge ware and Renaissance intarsia.'
+- id: grisette
+  names:
+  - grisette
+  - tawny grisette
+  scientific: Amanita vaginata
+  rank: group
+  stands_for:
+  - Amanita fulva
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  - panther-cap
+  - latin-american-death-cap
+  - east-asian-death-cap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Ringless amanitas with a grooved cap rim and a deep sack-like volva; edible cooked, and a reason
+    foragers learn the whole Amanita genus rather than single species.
+- id: hedgehog-mushroom
+  names:
+  - hedgehog mushroom
+  - wood hedgehog
+  - pied de mouton
+  scientific: Hydnum repandum
+  rank: group
+  stands_for:
+  - Hydnum umbilicatum
+  - Hydnum rufescens
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  kind: tooth
+  region: cosmopolitan
+  why: Buff cap with soft spines instead of gills, so it has no dangerous lookalike; a choice edible of
+    Holarctic woods.
+- id: hen-of-the-woods
+  names:
+  - hen of the woods
+  - maitake
+  - sheep's head
+  scientific: Grifola frondosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cauliflower-fungus: cream, noodle-like and at the base of pines'
+  lookalikes:
+  - black-staining-polypore
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  kind: bracket
+  region: cosmopolitan
+  why: Large grey-brown rosette of overlapping spoon-shaped caps at the base of oaks; maitake ('dancing
+    mushroom') in Japan, where it is cultivated and taken medicinally.
+- id: honey-fungus
+  names:
+  - honey fungus
+  - bootlace fungus
+  - opieńka
+  scientific: Armillaria mellea
+  rank: group
+  stands_for:
+  - Armillaria ostoyae
+  - Armillaria gallica
+  - Desarmillaria tabescens (ringless honey fungus)
+  - Armillaria luteobubalina (Australian honey fungus)
+  - Armillaria novae-zelandiae
+  distinct_from: []
+  lookalikes:
+  - galerina
+  - sulphur-tuft
+  - spectacular-rustgill
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - ecological
+  - striking
+  - cultural
+  kind: agaric
+  region: cosmopolitan
+  why: Honey-coloured clustered caps and black bootlace rhizomorphs under bark; a killer of trees whose
+    infected wood glows faintly (foxfire), and a single Armillaria ostoyae in Oregon's Malheur National
+    Forest covers about 9 km². Picked in quantity in Central and Eastern Europe, edible only well cooked.
+- id: horse-mushroom
+  names:
+  - horse mushroom
+  scientific: Agaricus arvensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - yellow-stainer
+  - destroying-angel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  kind: agaric
+  region: cosmopolitan
+  why: Big creamy field mushroom with a cogwheel ring, bruising yellow and smelling of aniseed; that smell,
+    not the yellowing, separates it from the yellow stainer.
+- id: iceland-moss
+  names:
+  - Iceland moss
+  scientific: Cetraria islandica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  kind: lichen
+  region: cosmopolitan
+  why: Brown, curled, leafy lichen of heath and tundra; soaked to remove its bitterness, it was eaten
+    in porridge and bread in Iceland and Scandinavia, and is a traditional cough remedy.
+- id: jelly-ear
+  names:
+  - jelly ear
+  - wood ear
+  - Judas's ear
+  - black fungus
+  - mu'er
+  scientific: Auricularia auricula-judae
+  rank: group
+  stands_for:
+  - Auricularia heimuer (the cultivated East Asian wood ear)
+  - Auricularia americana
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - folklore
+  - cultural
+  kind: jelly
+  region: cosmopolitan
+  why: Rubbery brown ear on dead elder, named for Judas, who in legend hanged himself on an elder; as
+    the closely related A. heimuer it is one of the most cultivated mushrooms in China.
+- id: king-alfreds-cakes
+  names:
+  - King Alfred's cakes
+  - cramp balls
+  - coal fungus
+  scientific: Daldinia concentrica
+  rank: group
+  stands_for:
+  - Daldinia childiae
+  - Daldinia eschscholtzii (tropical)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - folklore
+  kind: crust
+  region: cosmopolitan
+  why: Hard black balls on dead ash, named for the cakes King Alfred let burn; cut open they show concentric
+    rings, dried they hold a spark as tinder, and they were carried to ward off cramp.
+- id: kombucha
+  names:
+  - kombucha
+  - tea fungus
+  - tea mushroom
+  - Manchurian mushroom
+  - SCOBY
+  - kombucha mother
+  - chaynyi grib
+  - kōcha kinoko
+  - hongcha jun
+  - haibao
+  scientific: 'kombucha culture (SCOBY: acetic acid bacteria and yeasts)'
+  rank: group
+  stands_for:
+  - Komagataeibacter xylinus (syn. Gluconacetobacter xylinus; makes the cellulose mat)
+  - Brettanomyces bruxellensis (Dekkera)
+  - Zygosaccharomyces bailii
+  - Saccharomyces cerevisiae
+  - Medusomyces gisevii (Lindau's 1913 name for the whole culture)
+  distinct_from:
+  - 'kefir-grains: kefir grains are rubbery cauliflower-like curds in milk; kombucha is a flat pale disc
+    floating on sweet tea'
+  - 'brettanomyces: a single wild yeast known by its smell in beer and wine'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - cultural
+  - striking
+  kind: yeast
+  region: cosmopolitan
+  why: Rubbery, pale, pancake-like mat of bacterial cellulose that floats on sweetened tea and turns it
+    into a sour, fizzy drink, growing a new layer with each brew that is passed on as a 'mother'. Probably
+    from the Bohai Sea coast of China, it reached Russia (chaynyi grib, 'tea mushroom') and Germany by
+    the early 20th century and Japan in a 1970s fad, and is now a bottled drink worth over a billion dollars
+    a year; the tales of the Qin emperor and a Korean doctor named Kombu are marketing myths.
+- id: lager-yeast
+  names:
+  - lager yeast
+  - bottom-fermenting yeast
+  scientific: Saccharomyces pastorianus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bakers-yeast: lager yeast ferments cold, at the bottom of the vessel'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  kind: yeast
+  region: cosmopolitan
+  why: Cold-fermenting hybrid of baker's yeast and S. eubayanus, a wild parent first found in 2011 in
+    Patagonian southern-beech forests (Tibetan strains have since proved closer); it makes almost all
+    the world's lager.
+- id: lawnmowers-mushroom
+  names:
+  - lawn mower's mushroom
+  - brown hay cap
+  - haymaker
+  scientific: Panaeolina foenisecii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - liberty-cap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: The commonest little brown mushroom of mown lawns, with mottled dark gills; not reliably psychoactive,
+    and the most frequent mistaken 'magic mushroom'.
+- id: liberty-cap
+  names:
+  - liberty cap
+  - magic mushroom
+  scientific: Psilocybe semilanceata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - deadly-conocybe
+  - lawnmowers-mushroom
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - psychoactive
+  - cultural
+  kind: agaric
+  region: cosmopolitan
+  why: Slender, nipple-pointed cap of grazed and wet grassland, the most widespread psilocybin mushroom;
+    the first reliable record of its effects is a London family who ate them in 1799.
+- id: lions-mane
+  names:
+  - lion's mane
+  - bearded tooth
+  - yamabushitake
+  - hou tou gu
+  scientific: Hericium erinaceus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  kind: tooth
+  region: cosmopolitan
+  why: A white cascade of icicle spines on wounded hardwoods, eaten as a crab-like delicacy and taken
+    in Chinese and Japanese medicine; studied for compounds that stimulate nerve growth.
+- id: livid-pinkgill
+  names:
+  - livid pinkgill
+  - livid entoloma
+  - lead poisoner
+  scientific: Entoloma sinuatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - miller
+  - st-georges-mushroom
+  - aborted-entoloma
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Large pale grey cap with yellowish gills turning pink and a mealy smell; a frequent cause of severe
+    gastrointestinal poisoning in Europe and North America. Its spring confusion, st-georges-mushroom,
+    belongs to europe-mediterranean.
+- id: many-headed-slime
+  names:
+  - many-headed slime mould
+  scientific: Physarum polycephalum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: slime-mould
+  region: cosmopolitan
+  why: Yellow web of pulsing veins on rotting wood and leaves that finds the shortest path through a maze,
+    and in 2010 recreated the Tokyo rail network by linking oat flakes.
+- id: map-lichen
+  names:
+  - map lichen
+  scientific: Rhizocarpon geographicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: lichen
+  region: cosmopolitan
+  why: Yellow-green crust on rock divided by black lines like a map of countries; it grows so slowly and
+    steadily that it is used to date moraines and rockfalls (lichenometry).
+- id: mica-cap
+  names:
+  - glistening ink cap
+  - mica cap
+  scientific: Coprinellus micaceus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  region: cosmopolitan
+  why: Clusters of tan bell-shaped caps dusted with glittering mica-like grains, on buried wood and stumps
+    in towns and woods almost everywhere.
+- id: miller
+  names:
+  - the miller
+  - sweetbread mushroom
+  scientific: Clitopilus prunulus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - fools-funnel
+  - livid-pinkgill
+  - fibrecap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Soft white cap with decurrent pinkish gills and a strong smell of fresh meal; a good edible that
+    must be told from the white funnels and pinkgills.
+- id: morel
+  names:
+  - morel
+  - yellow morel
+  - common morel
+  - sponge mushroom
+  scientific: Morchella esculenta
+  rank: group
+  stands_for:
+  - Morchella americana
+  - Morchella vulgaris
+  distinct_from: []
+  lookalikes:
+  - false-morel
+  - early-false-morel
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  kind: cup
+  region: cosmopolitan
+  why: Honeycomb-capped, hollow spring mushroom, the most prized wild edible across temperate Eurasia,
+    the Himalaya and North America; toxic raw, so always cooked. Molecular work splits it into many species
+    no forager can see.
+- id: mycoprotein
+  names:
+  - mycoprotein
+  - Quorn
+  scientific: Fusarium venenatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  kind: mould
+  region: cosmopolitan
+  why: 'Soil mould found in Buckinghamshire in 1967 during a search for new foods, grown in fermenters
+    and approved as food in 1984: the meat substitute Quorn.'
+- id: noble-rot
+  names:
+  - grey mould
+  - noble rot
+  - botrytis
+  scientific: Botrytis cinerea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  kind: mould
+  region: cosmopolitan
+  why: Grey fuzzy rot of soft fruit and flowers everywhere; on late grapes in misty autumns it shrivels
+    the berries into the noble rot of Tokaji Aszú, Sauternes and Trockenbeerenauslese.
+- id: oakmoss
+  names:
+  - oakmoss
+  - oak moss
+  scientific: Evernia prunastri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'old-mans-beard: beard lichens are round-stemmed and hang in tufts'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: lichen
+  region: cosmopolitan
+  why: 'Pale grey-green antler-like lichen on oak and other trees, gathered in the Balkans and Morocco
+    for perfume: the base note of chypre and fougère scents, now restricted as an allergen.'
+- id: old-mans-beard
+  names:
+  - old man's beard
+  - beard lichen
+  - usnea
+  scientific: Usnea
+  rank: genus
+  stands_for:
+  - Usnea filipendula
+  - Usnea longissima
+  distinct_from:
+  - 'oakmoss: oakmoss is flat and antler-like with a white underside'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - product
+  kind: lichen
+  region: cosmopolitan
+  why: Grey-green tufts and long beards hanging from branches where the air is clean; its usnic acid is
+    antibacterial, it has been used to dress wounds, and dry it makes tinder.
+- id: orange-peel-fungus
+  names:
+  - orange peel fungus
+  scientific: Aleuria aurantia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  kind: cup
+  region: cosmopolitan
+  why: Bright orange wavy cups on bare disturbed soil and paths, like discarded orange peel.
+- id: oyster-mushroom
+  names:
+  - oyster mushroom
+  - pearl oyster
+  - tree oyster
+  - hiratake
+  scientific: Pleurotus ostreatus
+  rank: group
+  stands_for:
+  - Pleurotus pulmonarius
+  - Pleurotus populinus
+  - Pleurotus opuntiae (hongo de maguey, on agave and nopal)
+  - Pleurotus australis (native brown oyster of Australia and New Zealand)
+  distinct_from: []
+  lookalikes:
+  - angel-wings
+  - jack-o-lantern
+  - moonlight-mushroom
+  - ghost-fungus
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - ecological
+  kind: agaric
+  region: cosmopolitan
+  why: Grey-brown shelving caps on dead hardwood across temperate forests, first grown commercially in
+    Germany during the First World War and now farmed worldwide on straw and coffee grounds; its mycelium
+    traps and digests nematodes. The jack-o-lantern lookalike (europe-mediterranean) is orange, gilled
+    to the base and grows in clusters at stumps.
+- id: panama-disease
+  names:
+  - Panama disease
+  - Fusarium wilt of banana
+  scientific: Fusarium oxysporum f. sp. cubense
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  region: cosmopolitan
+  why: Soil fungus that wilts and kills banana plants; it wiped out the Gros Michel export banana by the
+    1960s, and its Tropical Race 4 now threatens the Cavendish that replaced it.
+- id: panther-cap
+  names:
+  - panther cap
+  - panther amanita
+  scientific: Amanita pantherina
+  rank: group
+  stands_for:
+  - Amanita pantherinoides
+  - Amanita ibotengutake
+  distinct_from: []
+  lookalikes:
+  - blusher
+  - grisette
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Brown cap with pure white warts and a rimmed bulb; richer in ibotenic acid and muscimol than the
+    fly agaric, it brings delirium and sometimes coma.
+- id: parasol
+  names:
+  - parasol
+  - parasol mushroom
+  scientific: Macrolepiota procera
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - false-parasol
+  - shaggy-parasol
+  - deadly-dapperling
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  kind: agaric
+  region: cosmopolitan
+  why: Broad scaly cap on a tall snakeskin-banded stem with a double ring that slides; a favourite European
+    edible, often fried whole like a schnitzel.
+- id: penicillin-mould
+  names:
+  - penicillin mould
+  - Fleming's mould
+  scientific: Penicillium rubens
+  rank: group
+  stands_for:
+  - Penicillium chrysogenum
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - well-known
+  - product
+  kind: mould
+  region: cosmopolitan
+  why: Blue-green mould of damp walls and stale food; Alexander Fleming's 1928 contaminant, now identified
+    as P. rubens, gave penicillin, and wartime mass production used a strain from a mouldy cantaloupe
+    in Peoria, Illinois.
+- id: pixie-cups
+  names:
+  - pixie cups
+  - pixie-cup lichen
+  scientific: Cladonia pyxidata
+  rank: group
+  stands_for:
+  - Cladonia chlorophaea
+  - Cladonia fimbriata
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  kind: lichen
+  region: cosmopolitan
+  why: Tiny grey-green goblets on soil, moss and old wood, named as the drinking cups of pixies and fairies.
+- id: porcini
+  names:
+  - porcini
+  - cep
+  - penny bun
+  - king bolete
+  - belyi grib
+  - borowik
+  - Steinpilz
+  - cèpe de Bordeaux
+  scientific: Boletus edulis
+  rank: group
+  stands_for:
+  - Boletus aereus (bronze bolete)
+  - Boletus reticulatus (summer cep)
+  - Boletus pinophilus (pine bolete)
+  - Boletus edulis var. grandedulis, Boletus chippewaensis, Boletus variipes, Boletus barrowsii (North
+    American kings)
+  - Boletus bainiugan (niuganjun, Yunnan)
+  distinct_from:
+  - 'bay-bolete: chestnut cap and pores that bruise blue; porcini flesh never blues'
+  lookalikes:
+  - bitter-bolete
+  - deadly-webcap
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - product
+  kind: bolete
+  region: cosmopolitan
+  why: Fat brown-capped bolete with a swollen, white-netted stem and pores white turning olive, mycorrhizal
+    with spruce, pine, beech, oak and chestnut; the 'white mushroom' of Russian and Polish foraging and
+    the dried porcini of Italian trade. Nicholas Evans's family took deadly webcaps for ceps in Scotland
+    in 2008.
+- id: powdery-mildew
+  names:
+  - powdery mildew
+  - oidium
+  scientific: Erysiphales
+  rank: group
+  stands_for:
+  - Erysiphe necator (grape)
+  - Erysiphe alphitoides (oak)
+  - Podosphaera pannosa (rose)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  region: cosmopolitan
+  why: White flour-like coating on oak, rose, grape and many crops; grape powdery mildew reached Europe
+    from North America in the 1840s and ruined vintages until vines were dusted with sulphur.
+- id: reindeer-lichen
+  names:
+  - reindeer lichen
+  - reindeer moss
+  - caribou moss
+  scientific: Cladonia rangiferina
+  rank: group
+  stands_for:
+  - Cladonia stellaris
+  - Cladonia arbuscula
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  - product
+  kind: lichen
+  region: cosmopolitan
+  why: Grey, finely branched mats covering tundra and pine heath, the winter food of reindeer and caribou;
+    it grows a few millimetres a year, and is dyed for wreaths and model-railway trees.
+- id: rock-tripe
+  names:
+  - rock tripe
+  - tripe de roche
+  - iwatake
+  scientific: Umbilicaria
+  rank: genus
+  stands_for:
+  - Umbilicaria esculenta
+  - Umbilicaria muhlenbergii
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: lichen
+  region: cosmopolitan
+  why: Leathery black-brown discs fixed to rock by a central cord; survival food of Arctic travellers
+    (Franklin's Coppermine expedition lived on it) and, as iwatake, a Japanese delicacy.
+- id: saffron-milkcap
+  names:
+  - saffron milkcap
+  - red pine mushroom
+  - níscalo
+  - ryzhik
+  scientific: Lactarius deliciosus
+  rank: group
+  stands_for:
+  - Lactarius deterrimus
+  - Lactarius salmonicolor
+  - Lactarius sanguifluus (bloody milkcap)
+  - Lactarius hatsudake (hatsutake)
+  distinct_from: []
+  lookalikes:
+  - woolly-milkcap
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  kind: agaric
+  region: cosmopolitan
+  why: Carrot-orange zoned cap that bleeds orange milk and bruises green; a celebrated edible in Spain
+    and Russia, spread with pine plantations to Chile, South Africa and Australasia.
+- id: scarlet-caterpillarclub
+  names:
+  - scarlet caterpillarclub
+  - cordyceps
+  scientific: Cordyceps militaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - poison-fire-coral
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  kind: parasite
+  region: cosmopolitan
+  why: Orange club rising from a buried moth pupa it has killed; cultivated on grain in China and sold
+    as 'cordyceps', a cheap stand-in for the Himalayan caterpillar fungus, which belongs to its region.
+- id: scarlet-elf-cup
+  names:
+  - scarlet elf cup
+  - scarlet cup
+  scientific: Sarcoscypha coccinea
+  rank: group
+  stands_for:
+  - Sarcoscypha austriaca
+  - Sarcoscypha dudleyi
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: cup
+  region: cosmopolitan
+  why: Scarlet cups on mossy fallen sticks in late winter and early spring, among the first fungi of the
+    year.
+- id: shaggy-ink-cap
+  names:
+  - shaggy ink cap
+  - shaggy mane
+  - lawyer's wig
+  scientific: Coprinus comatus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - common-ink-cap
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  - product
+  kind: agaric
+  region: cosmopolitan
+  why: Tall white shaggy cylinders on lawns and roadsides that dissolve into black ink within hours of
+    picking; the ink has been used for writing and drawing. Edible only very fresh.
+- id: shaggy-parasol
+  names:
+  - shaggy parasol
+  scientific: Chlorophyllum rhacodes
+  rank: group
+  stands_for:
+  - Chlorophyllum olivieri
+  - Chlorophyllum brunneum
+  distinct_from: []
+  lookalikes:
+  - false-parasol
+  - parasol
+  - deadly-dapperling
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Stockier parasol with shaggy cap scales and flesh that turns saffron-red when cut; edible for most
+    but upsets some, and stands nearest the false parasol.
+- id: sheathed-woodtuft
+  names:
+  - sheathed woodtuft
+  - two-toned pholiota
+  scientific: Kuehneromyces mutabilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - galerina
+  - sulphur-tuft
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Two-toned clustered caps on hardwood stumps, valued for soups in Central Europe; Galerina fruits
+    on the same stumps and looks almost identical, the scaly stem below the ring being the tell.
+- id: sickener
+  names:
+  - sickener
+  - emetic russula
+  scientific: Russula emetica
+  rank: group
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - well-known
+  kind: agaric
+  region: cosmopolitan
+  why: Bright scarlet brittlegill of wet conifer woods and bogs with burning-peppery flesh, which causes
+    vomiting raw; the edible red brittlegills are left to the regions.
+- id: slippery-jack
+  names:
+  - slippery jack
+  - sticky bun
+  scientific: Suillus luteus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  kind: bolete
+  region: cosmopolitan
+  why: Slimy brown-capped pine bolete with a ring, carried with pine plantations to South America, southern
+    Africa and Australasia, where it is one of the fungi that let planted pines invade open land.
+- id: spectacular-rustgill
+  names:
+  - spectacular rustgill
+  - laughing gym
+  - big laughing mushroom
+  scientific: Gymnopilus junonius
+  rank: group
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - honey-fungus
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - psychoactive
+  kind: agaric
+  region: cosmopolitan
+  why: Big golden-orange clusters on stumps with a rust-orange spore print and bitter flesh; some populations
+    contain psilocybin, others do not.
+- id: split-gill
+  names:
+  - split gill
+  - common split gill
+  scientific: Schizophyllum commune
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - ecological
+  kind: bracket
+  region: cosmopolitan
+  why: Small downy grey fans on dead wood whose gills are split lengthwise and curl shut in drought; found
+    almost worldwide, with over 23,000 mating types, and eaten in Mexico, Guatemala, Yunnan and north-east
+    India.
+- id: stemonitis
+  names:
+  - chocolate tube slime
+  - stemonitis
+  scientific: Stemonitis
+  rank: genus
+  stands_for:
+  - Stemonitis fusca
+  - Stemonitis splendens
+  - Stemonitis axifera
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - prehistoric
+  kind: slime-mould
+  region: cosmopolitan
+  why: Tufts of chocolate-brown sporangia 1-2 cm tall on hair-thin black stalks, like tiny bulrushes,
+    on rotting wood on every continent but Antarctica; a cluster in 100-million-year-old Burmese amber
+    is indistinguishable from the living genus.
+- id: stinkhorn
+  names:
+  - common stinkhorn
+  - witch's egg
+  - devil's egg
+  scientific: Phallus impudicus
+  rank: group
+  stands_for:
+  - Phallus ravenelii
+  - Phallus hadriani
+  distinct_from: []
+  lookalikes:
+  - common-puffball
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  - edible
+  kind: stinkhorn
+  region: cosmopolitan
+  why: Phallic white stalk with a slimy olive cap whose carrion stench draws flies, rising overnight from
+    a jelly-filled 'witch's egg' that is eaten in parts of Europe; a medieval love potion, and Charles
+    Darwin's daughter Etty hunted and burned them for the sake of the maids' morals.
+- id: sulphur-tuft
+  names:
+  - sulphur tuft
+  - clustered woodlover
+  scientific: Hypholoma fasciculare
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - honey-fungus
+  - sheathed-woodtuft
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Dense sulphur-yellow tufts on stumps with greenish-grey gills and an intensely bitter taste; one
+    of the commonest stump mushrooms, causing severe gastric poisoning.
+- id: sunburst-lichen
+  names:
+  - common orange lichen
+  - sunburst lichen
+  - yellow scales
+  scientific: Xanthoria parietina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  - ecological
+  kind: lichen
+  region: cosmopolitan
+  why: Bright orange-yellow rosettes on walls, roofs and bark, thriving on nitrogen from bird droppings
+    and farm dust; it spreads where the air is rich in ammonia.
+- id: tar-spot
+  names:
+  - tar spot
+  - sycamore tar spot
+  scientific: Rhytisma acerinum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: mould
+  region: cosmopolitan
+  why: Black tar-like blotches rimmed yellow on sycamore and maple leaves in late summer; scarce where
+    the air carries sulphur dioxide.
+- id: tinder-fungus
+  names:
+  - tinder fungus
+  - hoof fungus
+  - amadou
+  scientific: Fomes fomentarius
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'willow-bracket: the false tinder fungus is darker, harder and grows on willow'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  - ecological
+  kind: bracket
+  region: cosmopolitan
+  why: Grey hoof-shaped bracket on birch and beech; its felt-like flesh, boiled and beaten, is amadou,
+    which catches a spark from flint and pyrite and was carried by Ötzi the Iceman. Also made into hats
+    and wound dressings.
+- id: tree-lungwort
+  names:
+  - tree lungwort
+  - lung lichen
+  - lungwort
+  scientific: Lobaria pulmonaria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - ecological
+  - folklore
+  kind: lichen
+  region: cosmopolitan
+  why: Large green leafy lichen ribbed like lung tissue on old trees, prescribed for lung disease under
+    the doctrine of signatures; it vanishes with air pollution and marks ancient woodland.
+- id: turkey-tail
+  names:
+  - turkey tail
+  - many-zoned polypore
+  - yun zhi
+  scientific: Trametes versicolor
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - false-turkey-tail
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  - medicinal
+  kind: bracket
+  region: cosmopolitan
+  why: Thin, velvety, concentrically banded brackets in rosettes on dead hardwood; an extract (PSK, krestin)
+    has been used alongside cancer treatment in Japan since the 1970s. Pores underneath tell it from the
+    false turkey tail.
+- id: umbrella-polypore
+  names:
+  - umbrella polypore
+  - zhuling
+  - chorei
+  - lumpy bracket
+  scientific: Polyporus umbellatus
+  rank: species
+  stands_for:
+  - Grifola umbellata (synonym)
+  distinct_from:
+  - 'hen-of-the-woods: maitake has larger, uneven, overlapping spoon-shaped caps; the umbrella polypore
+    has hundreds of small round caps, each dimpled in the centre, on a branched stalk'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  kind: bracket
+  region: cosmopolitan
+  why: Bouquet of up to several hundred small, round, dimpled light-brown caps with white pores on a branched
+    white stalk, up to 40 cm across, rising in summer from a buried black tuber-like sclerotium at the
+    roots of old oaks and beeches across temperate Europe, Asia and North America. A choice edible when
+    young; the sclerotium is zhuling, a diuretic of Chinese medicine dug from the ground and now farmed,
+    which feeds on the honey fungus.
+- id: velvet-shank
+  names:
+  - velvet shank
+  - enoki
+  - enokitake
+  - winter mushroom
+  scientific: Flammulina velutipes
+  rank: group
+  stands_for:
+  - Flammulina filiformis (the cultivated East Asian enoki)
+  distinct_from: []
+  lookalikes:
+  - galerina
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  kind: agaric
+  region: cosmopolitan
+  why: Sticky orange caps on a velvety black stem on dead elm and other wood in midwinter, surviving frost;
+    the long white enoki of East Asian markets is the same mushroom grown in the dark in bottles.
+- id: wavy-cap
+  names:
+  - wavy cap
+  - potent psilocybe
+  scientific: Psilocybe cyanescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - galerina
+  - deadly-conocybe
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Caramel caps with wavy rims that bruise blue, spread in wood-chip mulch across Europe, North America
+    and New Zealand and first described from Kew Gardens; strongly psychoactive, and Galerina grows in
+    the same chips.
+- id: wheat-stem-rust
+  names:
+  - black stem rust
+  - wheat rust
+  scientific: Puccinia graminis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wheat-stripe-rust: stripe rust makes lines of yellow pustules along the leaves, not red-brown pustules
+    on the stems'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: cosmopolitan
+  why: Rust-red, then black pustules on wheat stems and barberry leaves; Romans held the Robigalia to
+    ward off crop rust, and the Ug99 strain found in Uganda in 1999 threatens much of the world's wheat.
+- id: wheat-stripe-rust
+  names:
+  - wheat stripe rust
+  - yellow rust
+  - stripe rust
+  scientific: Puccinia striiformis
+  rank: species
+  stands_for:
+  - Puccinia striiformis f. sp. tritici (the wheat form)
+  - Puccinia striiformis f. sp. hordei (barley)
+  distinct_from:
+  - 'wheat-stem-rust: stem rust makes brick-red, then black pustules scattered on stems; stripe rust makes
+    lines of yellow-orange pustules along the leaf veins'
+  - 'septoria-tritici-blotch: septoria makes pale brown, black-dotted blotches, not yellow stripes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  region: cosmopolitan
+  why: Long yellow-orange stripes of powdery pustules along the veins of wheat leaves in cool, damp springs,
+    one of the three great wheat rusts, able to cut a crop by half; its spores ride the wind for thousands
+    of kilometres. Probably from the Himalaya and nearby, where it still breeds on barberry (shown to
+    be its alternate host only in 2010), it reached Australia in 1979, and new aggressive strains have
+    swept the wheat lands of Asia, Africa, Europe and the Americas since 2000.
+- id: whiskey-fungus
+  names:
+  - whiskey fungus
+  - warehouse staining fungus
+  scientific: Baudoinia compniacensis
+  rank: group
+  stands_for:
+  - Baudoinia spp.
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: mould
+  region: cosmopolitan
+  why: Black sooty crust on walls, roofs, trees and signs around distilleries and bonded warehouses, feeding
+    on evaporating spirit (the angels' share); first described from Cognac in 1872.
+- id: white-muscardine
+  names:
+  - white muscardine
+  scientific: Beauveria bassiana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - cultural
+  kind: parasite
+  region: cosmopolitan
+  why: Wraps dead insects in white fluff; in 1835 Agostino Bassi showed it caused a disease of silkworms,
+    the first proof that a microbe causes disease in animals, and it is now sprayed as an insecticide.
+- id: willow-bracket
+  names:
+  - willow bracket
+  - false tinder fungus
+  - punk ash
+  scientific: Phellinus igniarius
+  rank: group
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: bracket
+  region: cosmopolitan
+  why: Hard, dark grey hoof bracket on willow and birch; used as tinder, and in Alaska its ash is mixed
+    with tobacco for chewing (iqmik).
+- id: witches-broom
+  names:
+  - birch witches' broom
+  scientific: Taphrina betulina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  kind: parasite
+  region: cosmopolitan
+  why: Dense nest-like tangles of twigs in birch crowns caused by the fungus, long taken for witches'
+    work.
+- id: witches-butter
+  names:
+  - witches' butter
+  - yellow brain
+  scientific: Tremella mesenterica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  kind: jelly
+  region: cosmopolitan
+  why: Bright yellow brain-like jelly on dead branches, a parasite of crust fungi, that shrivels in drought
+    and revives in rain; in northern European folklore its appearance on a house or gate meant a witch's
+    work.
+- id: witchs-hat
+  names:
+  - witch's hat
+  - blackening waxcap
+  scientific: Hygrocybe conica
+  rank: group
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  region: cosmopolitan
+  why: Pointed orange-red waxcap of grassland and dunes that blackens entirely with age or handling; waxcaps
+    mark old unfertilised grassland.
+- id: wolf-lichen
+  names:
+  - wolf lichen
+  scientific: Letharia vulpina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  - striking
+  kind: lichen
+  region: cosmopolitan
+  why: Fluorescent yellow-green shrubby lichen on old conifers in Europe and western North America; mixed
+    with fat into reindeer carcasses to poison wolves in Scandinavia, and a yellow dye for Tlingit Chilkat
+    blankets.
+- id: wolfs-milk
+  names:
+  - wolf's milk
+  - toothpaste slime
+  scientific: Lycogala epidendrum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: slime-mould
+  region: cosmopolitan
+  why: Pea-sized pink-to-grey balls on rotting logs that squirt pink paste when pressed.
+- id: wood-blewit
+  names:
+  - wood blewit
+  - blewit
+  scientific: Collybia nuda
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - fibrecap
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  region: cosmopolitan
+  why: Lilac-violet cap, gills and stem in late-autumn leaf litter and compost, with a perfumed smell;
+    edible cooked, and cultivated in Europe. Formerly Lepista nuda (moved to Collybia in 2023); the violet
+    webcaps it is confused with are left to the regions.
+- id: woolly-milkcap
+  names:
+  - woolly milkcap
+  - bearded milkcap
+  scientific: Lactarius torminosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - saffron-milkcap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - edible
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Pink zoned cap with a shaggy inrolled rim and burning white milk, under birch; poisonous raw, but
+    soaked, salted and eaten in Finland and Russia.
+- id: yellow-stainer
+  names:
+  - yellow stainer
+  scientific: Agaricus xanthodermus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - field-mushroom
+  - horse-mushroom
+  - button-mushroom
+  - almond-mushroom
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: A field mushroom double whose stem base flashes chrome-yellow when cut and smells of ink or phenol;
+    a common cause of gastric poisoning in Europe, spread to North America and Australia.
+- id: yellowfoot
+  names:
+  - yellowfoot
+  - winter chanterelle
+  - funnel chanterelle
+  scientific: Craterellus tubaeformis
+  rank: group
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - deadly-webcap
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: chanterelle
+  region: cosmopolitan
+  why: Brown-capped, yellow-stemmed little chanterelle of mossy conifer woods that fruits late into the
+    frosts; picked in quantity in Scandinavia.

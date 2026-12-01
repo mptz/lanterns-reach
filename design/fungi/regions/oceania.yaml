@@ -1,0 +1,728 @@
+# Fungus candidates: oceania. Fields per design/fungi.md.
+# Total: 32; tiers: 1: 9, 2: 16, 3: 7
+# Inclusion: well-known 2, folklore 4, cultural 15, striking 22, edible 5, poisonous 3, psychoactive 3, medicinal 3, product 5, ecological 12, lookalike 3
+# Kinds: agaric 7, bolete 1, bracket 2, tooth 1, club 1, puffball 2, stinkhorn 3, truffle 3, mould 2, yeast 1, parasite 4, lichen 4, null 1
+# Genera with 5+ entries: none
+
+- id: anemone-stinkhorn
+  names:
+  - anemone stinkhorn
+  - starfish fungus
+  - sea anemone fungus
+  - puapua-a-Autahi
+  scientific: Aseroe rubra
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'devils-fingers: arms spring from the egg without a stalk'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - cultural
+  kind: stinkhorn
+  region: oceania
+  why: A red star of forked arms on a white stalk, with a disc of brown carrion-smelling slime, common
+    in garden mulch in eastern Australia; collected in Tasmania in 1792 and named by Labillardière in
+    1800, it was the first Australian fungus described. Māori call it puapua-a-Autahi, 'blossom of Canopus'.
+- id: antarctic-beard-lichen
+  names:
+  - Antarctic beard lichen
+  - golden-black beard lichen
+  scientific: Usnea aurantiacoatra
+  rank: group
+  stands_for:
+  - Usnea antarctica
+  - Usnea sphacelata
+  distinct_from:
+  - 'old-mans-beard: hangs from tree branches; this stands upright on rock'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: lichen
+  region: oceania
+  why: Stiff yellow-green tufts with black-banded tips standing on wind-scoured rock, forming low lichen
+    stands on the Antarctic Peninsula and its islands; continental Antarctica has its own black-tipped
+    species.
+- id: antarctic-button-lichen
+  names:
+  - Antarctic button lichen
+  scientific: Buellia frigida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'map-lichen: yellow-green with black borders'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  region: oceania
+  why: Grey-black cracked rosettes on ice-free Antarctic rock up to about 2,000 m, growing perhaps 1 cm
+    in a thousand years, so that some may be 6,500 years old; a model organism flown on the International
+    Space Station.
+- id: antarctic-yeast
+  names:
+  - Antarctic yeast
+  - Candida antarctica
+  scientific: Moesziomyces antarcticus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  kind: yeast
+  region: oceania
+  why: A yeast first isolated from Antarctic lake sediment in 1969 whose lipase is among the most used
+    industrial enzymes, making esters, biodiesel and fine chemicals, and even cleaving PET plastic.
+- id: central-desert-truffle
+  names:
+  - desert truffle
+  - Aboriginal desert truffle
+  scientific: Choiromyces aboriginum
+  rank: group
+  stands_for:
+  - Mycoclelandia bulundari
+  distinct_from:
+  - 'deer-truffle: a hard-skinned, warty, inedible false truffle of temperate woods'
+  - 'mesophellia: a hard rind round an oily core, in eucalypt forest'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - medicinal
+  kind: truffle
+  region: oceania
+  why: Pale truffles of the arid centre and west, found by the cracks they raise in the soil; Aboriginal
+    people ate them raw or baked in hot sand and ashes, used them as a source of water, and put the fluid
+    of Mycoclelandia on sores and sore eyes.
+- id: cinnamon-fungus
+  names:
+  - cinnamon fungus
+  - jarrah dieback
+  - phytophthora dieback
+  scientific: Phytophthora cinnamomi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kauri-dieback: a related water mould of kauri'
+  - 'potato-blight: the Phytophthora of the potato famine'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  region: oceania
+  why: A soil water mould (an oomycete, not a true fungus) that rots roots and kills banksias, grass trees
+    and jarrah, leaving dead grey heath in southwestern Australia; it moves in mud on boots and tyres,
+    infects thousands of native plants, and is fought with phosphite sprays and closed tracks; it also
+    kills proteas and silver trees in the fynbos of the Cape.
+- id: coral-lichen
+  names:
+  - coral lichen
+  - lace lichen
+  scientific: Pulchrocladia retipora
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'reindeer-lichen: grey cushions of solid branches without the lace holes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: lichen
+  region: oceania
+  why: Pale branching coral of hollow stems riddled with holes like lace, in subalpine bogs and heaths
+    of southeastern Australia, New Zealand and its subantarctic islands; collected by Labillardière in
+    1792, the first Australian lichen described.
+- id: desert-shaggy-mane
+  names:
+  - desert shaggy mane
+  - desert inkcap
+  scientific: Podaxis pistillaris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'shaggy-ink-cap: dissolves into ink; this dries to powder'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - striking
+  kind: puffball
+  region: oceania
+  why: A shaggy white club on a woody stalk that never opens, filling with dark spore powder, on arid
+    roadsides and termite mounds after rain; desert Aboriginal people used it to darken old men's white
+    whiskers, for body paint, and against flies.
+- id: devils-fingers
+  names:
+  - devil's fingers
+  - octopus stinkhorn
+  - cuttlefish stinkhorn
+  scientific: Clathrus archeri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'anemone-stinkhorn: its arms crown a white stalk instead of rising straight from the egg'
+  - 'white-basket-fungus: a white lattice ball, not free red arms'
+  - 'basket-stinkhorn: a closed red lattice ball, not free arms (europe-mediterranean)'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: stinkhorn
+  region: oceania
+  why: Four to eight red arms burst from a white egg and splay like an octopus, smeared with olive slime
+    that stinks of carrion; native to Australia and New Zealand, it reached France and Britain about 1914,
+    probably with wool or war supplies, and has spread across Europe. Cooper (2020) would move it to Anthurus.
+- id: emperor-cortinar
+  names:
+  - emperor cortinar
+  - purple emperor
+  scientific: Cortinarius archeri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wood-blewit: also violet, but pink-spored; this has rusty spores and a cobweb veil'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  region: oceania
+  why: Deep violet slimy caps on lilac stems, one of the commonest webcaps of southern Australian eucalypt
+    forest, often after fire; edibility unknown, in a genus with deadly members.
+- id: ghost-fungus
+  names:
+  - ghost fungus
+  - Australian glow fungus
+  scientific: Omphalotus nidiformis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jack-o-lantern: the orange Omphalotus of the north (europe-mediterranean, north-america)'
+  lookalikes:
+  - oyster-mushroom
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - folklore
+  - lookalike
+  kind: agaric
+  region: oceania
+  why: Pale fans in overlapping clusters on eucalypt, banksia and pine stumps whose gills glow green at
+    night, bright enough to read a watch by; its illudins cause hours of vomiting. In 1840s Western Australia
+    Aboriginal people who saw it called out 'chinga' (spirit), and the Kombumerri of Springbrook took
+    the lights for ancestors.
+- id: hut-rot
+  names:
+  - Antarctic hut rot
+  scientific: Cadophora
+  rank: genus
+  stands_for:
+  - Cadophora malorum
+  - Cadophora luteo-olivacea
+  - Cadophora fastigiata
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: null
+  region: oceania
+  why: Soft-rot fungi that darken and slowly hollow the timbers of Scott's and Shackleton's huts on Ross
+    Island (built 1901–1911) and the food boxes beside them, among the few wood-decaying fungi in Antarctica.
+- id: kauri-dieback
+  names:
+  - kauri dieback
+  scientific: Phytophthora agathidicida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cinnamon-fungus: the dieback of Australian heath and jarrah'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  region: oceania
+  why: A water mould ('kauri killer', named 2015) that makes kauri bleed resin from collar lesions, yellow
+    and die; in 2017 Te Kawerau ā Maki laid a rāhui on the Waitākere Ranges and in 2018 Auckland Council
+    closed their forest. Boot-cleaning stations guard kauri tracks.
+- id: madness-bolete
+  names:
+  - mushroom-madness boletes
+  - gegwantsyi ngimbl
+  scientific: Boletus manicus
+  rank: group
+  stands_for:
+  - Russula species of the Wahgi
+  distinct_from:
+  - 'devils-bolete: the European bolete it resembles (europe-mediterranean)'
+  - 'little-people-bolete: the Yunnan bolete of tiny-people visions, which blues at a touch (east-asia)'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - folklore
+  kind: bolete
+  region: oceania
+  why: Bitter boletes and brittlegills that Kuma people of the Wahgi Valley in the New Guinea highlands
+    said caused 'mushroom madness', with visions of tiny people; Heim and Wasson described them in the
+    1960s but Hofmann found only traces of indoles, and the frenzy may have been social theatre.
+- id: marbled-death-cap
+  names:
+  - marbled death cap
+  scientific: Amanita marmorata
+  rank: species
+  stands_for:
+  - Amanita marmorata subsp. myrtacearum (Hawaii)
+  - Amanita reidii (synonym, South Africa)
+  distinct_from: []
+  lookalikes:
+  - death-cap
+  - field-mushroom
+  - eucalyptus-amanita
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: oceania
+  why: A whitish Amanita marbled with grey-brown streaks, a native eucalypt partner and relative of the
+    death cap, with phallotoxins (amatoxins reported but disputed); it has travelled with eucalypts and
+    other myrtles to Hawaii, South Africa and the plantations of tropical Africa, where it grows beside
+    the edible eucalyptus amanita.
+- id: mesophellia
+  names:
+  - Mesophellia
+  - woylie truffle
+  scientific: Mesophellia
+  rank: genus
+  stands_for: []
+  distinct_from:
+  - 'central-desert-truffle: soft, pale, of arid sand country'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: truffle
+  region: oceania
+  why: Some 15 Australian eucalypt-truffle species with a hard outer rind round a soft oily core; the
+    main summer food of the woylie, which digs about six tonnes of soil a year and eats only the core.
+    Potoroos and bettongs, some living almost wholly on truffles, spread the spores of the eucalypts'
+    partners.
+- id: native-bread
+  names:
+  - native bread
+  - blackfellow's bread
+  scientific: Laccocephalum mylittae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  kind: truffle
+  region: oceania
+  why: An underground sclerotium like a buried loaf, up to 60 cm and 18 kg, that turns up in quantity
+    after fire in karri and southeastern eucalypt forest; a favoured Aboriginal food (the Nyungar ate
+    it commonly), found by smell and eaten raw or roasted.
+- id: pekepeke-kiore
+  names:
+  - pekepeke-kiore
+  - New Zealand coral tooth
+  scientific: Hericium novae-zealandiae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lions-mane: a single shaggy pompom, not a branching coral'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  kind: tooth
+  region: oceania
+  why: White branching icicles on dead trunks, endemic to New Zealand and eaten by Māori.
+- id: pixies-parasol
+  names:
+  - pixie's parasol
+  scientific: Mycena interrupta
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sky-blue-mushroom: blue gills and stem, on soil'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  region: oceania
+  why: Tiny brilliant cyan caps, slimy when wet, in colonies on rotting wood in southern beech, rainforest
+    and eucalypt forest; a Gondwanan species of Australia, New Zealand, New Caledonia and Chile.
+- id: rapid-ohia-death
+  names:
+  - rapid ʻōhiʻa death
+  - ROD
+  scientific: Ceratocystis lukuohia
+  rank: group
+  stands_for:
+  - Ceratocystis huliohia
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  region: oceania
+  why: Two Ceratocystis fungi, new to science, that since 2010 have killed ʻōhiʻa lehua across Hawaiʻi
+    Island and reached Kauaʻi, Maui and Oʻahu, browning whole crowns within weeks; lukuohia means 'destroyer
+    of ʻōhiʻa', and it spreads on boots and tools and perhaps in beetle frass.
+- id: rock-interior-lichen
+  names:
+  - cryptoendolithic lichen
+  - rock-interior lichen
+  scientific: Antarctic cryptoendolithic lichen community
+  rank: group
+  stands_for:
+  - Buellia
+  - Lecidea cancriformis
+  - Acarospora
+  - Friedmanniomyces endolithicus
+  - Cryomyces antarcticus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  region: oceania
+  why: In the McMurdo Dry Valleys, where no lichen survives on the surface, fungi and algae live a few
+    millimetres inside sandstone, showing as black, white and green bands when the rock flakes; their
+    black yeast Cryomyces is tested as a model for life on Mars.
+- id: scarlet-bracket
+  names:
+  - scarlet bracket
+  - orange polypore
+  - scarlet polypore
+  - cinnabar bracket
+  - Pycnoporus
+  scientific: Fabisporus sanguineus
+  rank: group
+  stands_for:
+  - Pycnoporus sanguineus (synonym; pantropical)
+  - Trametes coccinea (Pycnoporus coccineus; Australia, New Zealand, East Asia)
+  - Trametes punicea (Pycnoporus puniceus; Southeast Asia)
+  - Trametes cinnabarina (Pycnoporus cinnabarinus; temperate Europe and North America)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  kind: bracket
+  region: oceania
+  why: Thin, tough, bright orange-red brackets on dead wood in the open throughout the tropics and subtropics,
+    with close relatives in temperate Australasia and the north; Aboriginal people sucked it for sore
+    mouths and thrush, the Guajajara of Brazil take it for stomach ailments, and it is an ear medicine
+    in DR Congo.
+- id: sky-blue-mushroom
+  names:
+  - sky-blue mushroom
+  - blue pinkgill
+  - werewere-kōkako
+  scientific: Entoloma hochstetteri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pixies-parasol: a slimy cyan cap on white gills, on wood; this is blue throughout, on soil'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - folklore
+  - well-known
+  kind: agaric
+  region: oceania
+  why: A small conical mushroom of pure azulene blue in New Zealand podocarp and broadleaf forest, printed
+    on the $50 note; Ngāi Tūhoe say the kōkako got its blue wattles by rubbing its cheek on it, hence
+    werewere-kōkako. Its edibility is unknown and many pinkgills are poisonous.
+- id: sooty-mould
+  names:
+  - sooty mould
+  - sooty mold
+  - beech sooty mould
+  - honeydew sooty mould
+  scientific: honeydew sooty moulds (Capnodiales and others)
+  rank: group
+  stands_for:
+  - Capnodium (C. citri on citrus, and others)
+  - Scorias spongiosa (the sponge-like mould under beech aphids in North America)
+  - Leptoxyphium fumago
+  - Trichomerium
+  - 'the New Zealand beech sooty-mould families: Capnodiaceae, Metacapnodiaceae, Euantennariaceae, Antennulariellaceae
+    and Chaetothyriaceae'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - product
+  kind: mould
+  region: oceania
+  why: 'Black felt or soot-like film on leaves, twigs and trunks wherever aphids, scale insects or whiteflies
+    drip honeydew: on citrus, mango, tea and laurels, and on cars and garden plants under infested pecan
+    and lime trees. Its great show is South Island beech forest, where it coats whole trunks around the
+    fine threads through which beech scale insects exude honeydew; the honeydew feeds kākā, tūī and bellbirds,
+    is now mostly taken by introduced wasps, and bees make it into dark honeydew honey.'
+- id: subs
+  names:
+  - subs
+  - Australian blue-staining psilocybe
+  scientific: Psilocybe subaeruginosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wavy-cap: a caramel cap with a wavy rim, in northern wood chips; a close relative'
+  lookalikes:
+  - galerina
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - lookalike
+  kind: agaric
+  region: oceania
+  why: Brown caps that stain blue-green when handled, on wood debris in southern Australian eucalypt forest
+    and pine plantations from April to August; Australia's chief wild magic mushroom, often found with
+    deadly Galerina in the same litter.
+- id: taro-leaf-blight
+  names:
+  - taro leaf blight
+  scientific: Phytophthora colocasiae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'potato-blight: the same genus on potatoes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  region: oceania
+  why: A water mould that turns taro leaves to brown rot within days in wet weather; in Samoa in 1993–94
+    it wiped out the clonal taro crop, cutting export earnings from about US$3.5 million a year to about
+    US$60,000.
+- id: tea-tree-fingers
+  names:
+  - tea-tree fingers
+  scientific: Hypocreopsis amplectens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: club
+  region: oceania
+  why: A rare brown mass of finger-like lobes clasping dead tea-tree branches, known from a few sites
+    in Victoria, New South Wales and New Zealand's South Island; listed vulnerable in Victoria, where
+    a reserve was set up partly to protect it.
+- id: vegetable-caterpillar
+  names:
+  - vegetable caterpillar
+  - āwheto
+  - āwhato
+  scientific: Ophiocordyceps robertsii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'caterpillar-fungus: the Himalayan Ophiocordyceps sinensis (east-asia or south-southeast-asia)'
+  - 'scarlet-caterpillarclub: an orange club from a buried pupa'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - product
+  - edible
+  kind: parasite
+  region: oceania
+  why: A moth caterpillar mummified in the leaf litter, with a slender brown stalk rising from its head;
+    Māori ate it and charred it, mixed with tree sap, to make ngārahu, the near-black pigment of tā moko
+    tattoos.
+- id: vermilion-grisette
+  names:
+  - vermilion grisette
+  - vermilion amanita
+  scientific: Amanita xanthocephala
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fly-agaric: larger, scarlet, with white warts, under pine and birch'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  kind: agaric
+  region: oceania
+  why: A small orange-red Amanita with pale warts and an orange-rimmed cup, mycorrhizal with eucalypts
+    and reported toxic; the native counterpart of the fly agaric now spreading from Australian pine plantations.
+- id: weraroa
+  names:
+  - weraroa
+  - New Zealand pouch psilocybe
+  scientific: Psilocybe weraroa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  - striking
+  kind: puffball
+  region: oceania
+  why: A pale blue-grey pouch on a stalk that never opens its gills, bruising blue, on rotting māhoe in
+    New Zealand lowland forest; endemic, and thought by some to have evolved to be eaten and spread by
+    moa.
+- id: white-basket-fungus
+  names:
+  - white basket fungus
+  - basket fungus
+  - tūtae kēhua
+  - whareatua
+  - mata kupenga
+  scientific: Ileodictyon cibarium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'devils-fingers: free red arms, not a white cage'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - folklore
+  - cultural
+  kind: stinkhorn
+  region: oceania
+  why: A white lattice ball up to 25 cm that bursts from an egg and smells of faeces; Māori have some
+    35 names for it, many tied to thunder (whatitiri) since it appears after storms, and ate the egg roasted
+    or steamed in a hāngī. Native to New Zealand, Australia and Chile; spread to East Africa and England.
+- id: white-punk
+  names:
+  - white punk
+  - pūtawa
+  - pangu
+  - beech whiskers
+  - morepork bread
+  scientific: Laetiporus portentosus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chicken-of-the-woods: sulphur-yellow and orange, not white'
+  - 'tinder-fungus: a hoof-shaped grey conk of the north'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  kind: bracket
+  region: oceania
+  why: A soft white bracket on eucalypts and southern beech that dries into slow-smouldering punk; Aboriginal
+    people and Māori carried fire with it, Māori in carved tinderboxes and as night torches, and Māori
+    bandaged wounds with its strips; settlers sent it with flints to soldiers in both World Wars.
