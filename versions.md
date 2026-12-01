@@ -558,8 +558,8 @@ drawing beyond cubes); override grids for edited chunks.
   installed by the main thread, and the simulation's halos (generation
   numbers, snapshot lifetime, when a step turn may read a neighbour's),
   per-pair outboxes and dependency counts. Meshing reads no other chunk, so it
-  needs only the snapshot rules. It builds on `sim/cpu-parallelism`,
-  `sim/execution-plan` and `sim/execution-invariants`. v0.2.0's build does
+  needs only the snapshot rules. It built on `sim/cpu-parallelism` and
+  the since-removed step/reconcile plan. v0.2.0's build does
   not depend on it.
 
 ### Scope

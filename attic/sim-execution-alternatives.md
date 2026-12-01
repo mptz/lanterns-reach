@@ -1,12 +1,52 @@
-# sim/execution-alternatives — Approaches weighed for cross-chunk execution
+# The step/reconcile plan and the alternatives weighed for cross-chunk execution
 
-Not plan of record. This table was `sim/execution-alternatives` in
-`design/sim-execution.md`: the approaches weighed for the step/reconcile
-plan (`sim/execution-plan`), which `sim/concurrency-model`
-(`design/concurrency.md`) replaced. Kept for future mining: several rows
-(symmetric face fluxes, hierarchical colouring, faces-only forwarding for
-distributed servers) may suit a subsystem or a later design. The Status
-column is as recorded when the table was current.
+Not plan of record. The first cross-chunk execution plan (2026-10-30) and
+the approaches weighed for it, replaced on 2026-11-05 by
+`sim/concurrency-model` (`design/concurrency.md`). Its three entries were
+stubs in `design/sim-execution.md` until moved here; nothing
+current refers to their slugs. Kept for future mining: several rows of the
+table (symmetric face fluxes, hierarchical colouring, faces-only forwarding
+for distributed servers) may suit a subsystem or a later design. Status
+columns are as recorded when the material was current.
+
+## sim/execution-plan (superseded) — Two-phase step/reconcile exchange over per-pair outboxes
+
+Every chunk stepped in parallel against neighbours' published halos,
+writing cross-chunk effects into 26 per-neighbour outboxes (A/B slots by
+step parity), then reconciled its incoming outboxes, scheduled by per-pair
+dependency counts. Outboxes existed for single-writer memory and
+determinism, and the phases for a global step barrier; the actor model has
+neither need (single-consumer queues, no determinism in the soft layer, no
+global phases).
+
+## sim/execution-invariants (superseded) — Invariants of the two-phase plan
+
+What survives, now stated elsewhere: a chunk is changed only by its own
+turns (`sim/concurrency-model`); bounded reach, every effect within the 26
+neighbours (`sim/speed-of-information`); conservation and exactly one
+location per entity (`data/entity-ledger`, `sim/exact-core`). Neighbour
+lag, per-step conservation in reconcile, A/B parity and "order
+independence given the schedule" belonged to the removed plan.
+
+## sim/cross-owner-commit (superseded) — Reserve-then-commit for multi-chunk actions
+
+Claim, vote and commit rounds through outboxes, with reservations,
+deadlines and pinning. Replaced by movers owned by the Vicinity, conserved
+messages between chunks and their Vicinity, and assemblies committing in
+the Vicinity's own turn (`sim/vicinity`). Its diegetic point survives in
+use case U18 and `sim/motion-segments`: a committable action has a visible
+wind-up (a piston's pressure phase) that hides its latency.
+
+## Colouring and scheduling order (from `sim/queued-updates`)
+
+Under the step/reconcile plan, scheduling structure (colour order,
+executor-grid position, thread count) was argued to have no visible effect,
+because reads came from the last committed state and write conflicts were
+merged or hash-arbitrated. Considered and rejected then: randomizing colour
+order and grid offset per tick, which still leaks executor-grid seams and
+makes results depend on scheduling.
+
+## sim/execution-alternatives — Approaches weighed
 
 | Approach | Pros | Cons | Status |
 |---|---|---|---|

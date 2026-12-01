@@ -3,19 +3,10 @@
 Execution-level rules that sit beside the concurrency model: residency, how
 subsystems degrade under load, the hard simulation and how it is modelled,
 multiple rates, and the use cases execution designs are weighed against
-(the alternatives weighed for the earlier plan are in
-`attic/sim-execution-alternatives.md`). Individual subsystem rules (fluids, logic, falling blocks,
+(the replaced step/reconcile plan and the alternatives weighed for it are
+in `attic/sim-execution-alternatives.md`). Individual subsystem rules (fluids, logic, falling blocks,
 mobs) live in `design/sim.md`; **how chunks, entities and Vicinities run
 on threads is `sim/concurrency-model` (`design/concurrency.md`).**
-
-The plan this file was first built around (a two-phase step/reconcile
-exchange over per-pair outboxes, scheduled by dependency counts, with
-reserve-then-commit for multi-chunk actions) was replaced by
-`sim/concurrency-model`; its slugs remain as short stubs so references
-resolve. Simulation is now per chunk, in each
-chunk's own turn, with cross-chunk work as Vicinity transactions and
-conserved messages, and soft cross-chunk effects as published state read at
-checks (`sim/concurrency-model`).
 
 Kinds used here beyond the usual: **Evaluation** (use cases a design is
 critically checked against).
@@ -26,34 +17,6 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
 `core/soft-state`, `sim/queued-updates` (under revision),
 `sim/speed-of-information`, `sim/cpu-parallelism`, `sim/block-metadata`,
 `sim/process-kernels`, `sim/random-ticks`.
-
-## sim/execution-plan (superseded) — Two-phase step/reconcile exchange over per-pair outboxes
-
-The plan: every chunk stepped in parallel against neighbours'
-published halos, writing cross-chunk effects into 26 per-neighbour outboxes
-(A/B slots by step parity), then reconciled its incoming outboxes, scheduled
-by per-pair dependency counts. Outboxes existed for single-writer memory and
-determinism, and the phases for a global step barrier; the actor model has
-neither need (single-consumer inboxes, no determinism in the soft layer, no
-global phases).
-
-## sim/execution-invariants (superseded) — Invariants of the two-phase plan
-
-What survives, now stated elsewhere: **a chunk is changed only by its own
-turns** (`sim/concurrency-model`); **bounded reach**, every effect within the
-26 neighbours (`sim/speed-of-information`); **conservation and exactly one
-location per entity** (`data/entity-ledger`, `sim/exact-core`). Neighbour
-lag, per-step conservation in reconcile, A/B parity and "order independence
-given the schedule" belonged to the removed plan.
-
-## sim/cross-owner-commit (superseded) — Reserve-then-commit for multi-chunk actions
-
-Claim, vote and commit rounds through outboxes, with reservations, deadlines
-and pinning. Replaced by movers owned by the Vicinity, conserved
-messages between chunks and their Vicinity, and assemblies committing in
-the Vicinity's own turn (`sim/vicinity`). The diegetic point survives: a
-committable action has a visible wind-up (a piston's pressure phase) that
-hides its latency.
 
 ## sim/residency-levels — Chunks are unloaded, held by the World, or frozen or running in a Vicinity
 

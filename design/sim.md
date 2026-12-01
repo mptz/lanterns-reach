@@ -710,13 +710,9 @@ with residency, degradation, the hard simulation and evaluation use cases in
     us** (same seed and inputs → same world on any thread count, so the
     lockstep-mode test holds). Scheduling structure — colour order,
     executor-grid position, thread count — has no visible effect, so none of
-    it needs randomizing. (Colouring survives only as a possible fallback,
-    `attic/sim-execution-alternatives.md`; the point stands for turn order
-    and thread count.) Same move as
+    it needs randomizing. Same move as
     `worldgen/metered-information`: variety
-    from a hash, free and reproducible. (Considered and rejected: randomizing
-    colour order and grid offset per tick — it still leaks executor-grid
-    seams and makes results depend on scheduling.)
+    from a hash, free and reproducible.
   - **Exception: logic machines,** whose builders want predictability — see
     the sealing rule in `sim/logic-machines`.
 - **Overload policy: subsystems slow down, the world doesn't lag.** When work

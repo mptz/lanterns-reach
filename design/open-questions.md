@@ -68,7 +68,7 @@ file once decided.
     movers owned by the Vicinity, conserved messages and assemblies for
     cross-chunk conserved work; published
     state for soft cross-chunk effects; snapshot epochs. The 2026-10-30
-    step/reconcile plan (`sim/execution-plan`) was removed. Still open:
+    step/reconcile plan was removed (`attic/sim-execution-alternatives.md`). Still open:
     validating the direction against the use cases
     (`sim/execution-use-cases`).
   - **Working framing, not yet a tenet — spill.** Coupling belongs to each
@@ -530,7 +530,7 @@ file once decided.
   **Degradation answered 2026-10-30 by `sim/subsystem-rate-degradation`: skip
   steps, don't take coarser ones.** The 2026-10-30 resolution of the swap
   cadence (an A/B slot flip in reconcile) was removed with
-  `sim/execution-plan`; the fluid solver's cadence under the actor model is
+  the step/reconcile plan; the fluid solver's cadence under the actor model is
   to be revisited (`design/sim-execution.md`).
   (`sim/gpu-speculative-compute`, `sim/cpu-parallelism`)
 - **world/dimension-gravity** — RESOLVED (2026-10-28) — there is no per-dimension
