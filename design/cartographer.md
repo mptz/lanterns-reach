@@ -1,8 +1,9 @@
-# worldgen/cartographer — The Cartographer: chunk generation
+# worldgen/cartographer — The Cartographer: terrain generation
 
 The Cartographer provides a stateless, parallel, asynchronous,
-player-independent world generation service. A requester names a box (a
-chunk, or a larger volume of distant terrain) and a level of detail, and
+player-independent world generation service. A requester names a terrain node's box
+(a chunk-sized leaf, or any larger node of the one octree that spans the
+view, `world/surveyor`) and a level of detail, and
 is returned ownership of its content in *generated baseline* form:
 the world as it would be if nobody had touched it. It encapsulates the
 whole noise schedule (fields, octaves, levels, sample grids, lattice
@@ -61,7 +62,7 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   composed fields on the node's sample grid, for each field with an
   octave at that level, rather than cells. **Refinement is one request for
   a node's eight children,** given the node's data as the ancestor, and
-  returns the sibling set (`world/octave-pyramid`) (`world/octave-pyramid`, `world/chunk`). Volumes of distant terrain are first-class requests, not
+  returns the sibling set (`world/octave-pyramid`) (`world/octave-pyramid`, `world/chunk`). Requests for coarse nodes are first-class, not
   an optimization.
 - **`requiredKeys(request) → KeySet`** (pure, cheap): the Cartographer's
   own prediction of the key regions the request will touch, per release
@@ -231,8 +232,8 @@ predictability, not correctness, though continuations aim to be
 commutative so the untouched world stays order-independent.
 
 ## Boxes, refinement and bounds
-- **One request per box:** chunk boxes near the player, volumes of
-  distant terrain further out, the coarse octaves coming from the
+- **One request per node's box:** chunk-sized leaves near the player,
+  larger nodes further out, the coarse octaves coming from the
   ancestor's node data in the request (below), so neighbouring requests
   share them through the tree; the Dispenser bundles cheap requests into
   batches.

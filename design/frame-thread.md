@@ -30,8 +30,8 @@ role, loop, invariants and open questions.
     sequence-numbered event ring in the player's input slot;
   - **viewpoints** to the Surveyor (`publishViewpoints`: store the latest
     set, nudge the Surveyor);
-  - **render hints:** `visibleUntil` on the render items it drew (chunks,
-    and boxes of distant terrain).
+  - **render hints:** `visibleUntil` on the render items it drew (chunks
+    and terrain nodes).
 - **Downstream, it consumes:**
   - **finished meshes** from the descriptor vector (`sim/concurrency-model`, "Meshes and the GPU");
   - **retire descriptors** from the Surveyor, through the same vector;

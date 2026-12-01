@@ -465,6 +465,13 @@ features, which are not additive.
   themselves (edited areas, or clients without the keys)
   (`worldgen/seed-keys`, `net/replication`).
 - **Open:**
+  - **What a node stores at each distance** (to settle in v0.2.10): its
+    composed fields (3D fields on a 66³ grid are about 1.1 MB each; 2D
+    fields on 66² about 17 KB), its cells as a coarse Brick at its spacing
+    (`world/brick`), and its mesh. Where Terra's terrain is a height field
+    at a node's level, 3D grids and a Brick are mostly wasted; drawing as
+    cubes is planned only out to about 800–1,600 units, so a Brick may be
+    needed only within that range.
   - Whether DDA ray-marching earns its place in the middle distance, and its
     cost in fragment time (marched pixels write depth, which gives up early
     depth rejection for them); shadows for marched boxes (marched too, or

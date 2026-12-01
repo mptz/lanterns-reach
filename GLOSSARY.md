@@ -404,8 +404,8 @@ turn. `engine/dispenser`
 - the cut (terrain nodes drawn): now the mosaic; consistent (save) cut: now
   consistent snapshot.
 - seam, for an interface or an architectural division (the render-graph
-  seam, the `WorldQuery` seam, `net/client-server-seam`): now API, boundary
-  or layer (`net/client-server-boundary`). A seam is only a visible joint
+  seam, the `WorldQuery` seam, `net/client-server-seam`): now interface, API,
+  boundary or layer (`net/client-server-boundary`). A seam is only a visible joint
   between two like things: chunk seams, texel seams, seams between levels.
 - `sim/gpu-speculative-compute`: now `sim/fluids` (the GPU solver it was
   named for was cut). `sim/queued-updates`: now `sim/order-independence`

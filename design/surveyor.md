@@ -95,6 +95,27 @@ contracts, invariants and open questions.
      (`sim/vicinity`).
   So a chunk's life is a terrain node that gets an actor when it joins a
   Vicinity and becomes a terrain node again when it leaves.
+- **One octree spans the whole view** (owner, 2026-11-29): there is no
+  separate structure for far terrain; every node from the 2¹⁷-unit roots
+  (the view radius) down to chunk-sized leaves is part of it.
+  - **Why it stays affordable where terrain is a surface** (Terra's far
+    view): the tree is sparse and certainly solid or air children are
+    flags, so at each level only the nodes the surface passes through
+    exist. At far levels a node is taller than any relief, so each column
+    holds one real node and the tree behaves as a quadtree; near the viewer
+    terrain is genuinely 3D. The cost is in the middle levels, where node
+    height is close to local relief and a column holds two or three nodes
+    (more nodes, meshes and joints between stacked nodes); and in what each
+    node stores (open: `world/octave-pyramid`).
+  - **Considered and deferred: a 2D height-field skirt beyond the octree**
+    (a quadtree or clipmap for far terrain, the usual choice of terrain
+    engines): cheapest far terrain, but two structures with a handover
+    band whose joint must never show, no fit for dimensions that aren't a
+    height field (an underdark, cave worlds, Enigma's cliff), large-scale
+    3D (overhangs, arches) flattened far away, and the pyramid's one
+    structure split in two. Added later if measurement asks; the
+    Cartographer API wouldn't change. Measured from v0.2.12: nodes per
+    level, columns with more than one real node, bytes per node.
 - **`Terrain` is a sparse octree of terrain nodes,** owned by the World.
   Roots are world-aligned 2¹⁷ units
   boxes (the view radius); each node splits into eight half-size children,

@@ -1199,8 +1199,8 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     occupied, about 10 Hz when visible, about 1 Hz when near; a change
     inside a cap's window becomes deferred meshing work. Values open.
   - **The frame thread's input is a timestamp, not a flag** (a hint, not a message): it writes `visibleUntil = frame + N`
-    (a relaxed atomic store) for render items it drew (chunks, and boxes
-    of distant terrain), refreshing every few frames
+    (a relaxed atomic store) for render items it drew (chunks and terrain
+    nodes), refreshing every few frames
     (say every 8 for N = 16); the chunk counts as visible while the current
     frame is before it, so nothing is ever cleared (`core/soft-state`).
     **One writer per field:** the Surveyor's class and the frame thread's
@@ -1307,11 +1307,11 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     fit waits for the next frame, except one larger than the whole budget,
     which goes alone, first in its frame (else it would wait forever);
   - keeps its own **render table**, keyed by render item (a chunk, or a
-    box of distant terrain): pool range or texture, bounds, face
+    terrain node): pool range or texture, bounds, face
     connectivity, level. Visibility culling (a flood fill through open
     faces from the camera's chunk, as Minecraft's "advanced cave culling")
-    runs on this table, not on chunk storage, so it works for boxes of
-    distant terrain, which have no chunk records, and on a multiplayer
+    runs on this table, not on chunk storage, so it works for terrain
+    nodes, which have no chunk records, and on a multiplayer
     client alike;
     GPU depth-pyramid occlusion is a later step.
   - returns blocks to the pool (one `try_lock` batch) after their copy's

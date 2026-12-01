@@ -363,9 +363,17 @@ single-threaded; v0.2.0's groundwork was its preparation:
   `[beacon]` log lines), with the game and project still Lantern's Reach.
 
 **Arc 2 — Terrain outside in** (v0.2.10–v0.2.18), single-threaded:
-- **v0.2.10 Preparation for terrain:** contents decided when it starts.
+- **v0.2.10 Preparation for terrain** (owner, 2026-11-29: design and
+  specification only, no code): review arc 2's designs (`world/octave-pyramid`,
+  `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
+  against the code arc 1 built), settle what a terrain node stores at each
+  distance, and detail v0.2.11 and v0.2.12. Done so far: "seam" kept for
+  visible joints only; one octree spans the view, a far height-field skirt
+  deferred (`world/surveyor`).
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
-  its API in its own build target; requests of (dimension, box, level,
+  its API in its own library, whose sources may include only an allowed
+  set of headers (seed keys, the generator specification, Brick types, the
+  noise library), within the one build; requests of (dimension, box, level,
   ancestor node data); node-sized grids with their apron; refinement as
   one request for all eight children, sharing internal aprons; the
   recursive, cumulative composition per field; bounds and classification;
@@ -379,7 +387,9 @@ single-threaded; v0.2.0's groundwork was its preparation:
   unsubdivided, the desired mosaic by screen-space error with 2:1 balance,
   node meshes as cubes at the node's spacing (reusing the greedy mesher)
   with skirts, full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
-  scene's chunk as an edited leaf. *Claim: the mosaic covers the view exactly
+  scene's chunk as an edited leaf; measured: nodes per level, columns with
+  more than one real node, bytes per node (whether a far height-field
+  skirt is ever needed, `world/surveyor`). *Claim: the mosaic covers the view exactly
   once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
   `world/chunk`.
 - **v0.2.13 Refinement as the viewpoint moves:** refine by replacing a
