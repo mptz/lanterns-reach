@@ -80,7 +80,7 @@ std::vector<QuadKey> quadList(const WorldMesh& m) {
 
 struct Copy {
     std::string name;
-    std::unique_ptr<ChunkWorld> world;  // reads go through the world's seam
+    std::unique_ptr<ChunkWorld> world;  // reads go through the world's WorldQuery API
     unsigned forcedWidth = 0;           // 0: not forced
     bool lazyDigest = false;            // digest asked for only at checkpoints
     Chunk& data() { return ChunkWorldTestAccess::chunk(*world); }

@@ -403,5 +403,9 @@ turn. `engine/dispenser`
   now `cleave(spec, token)`.
 - the cut (terrain nodes drawn): now the mosaic; consistent (save) cut: now
   consistent snapshot.
+- seam, for an interface or an architectural division (the render-graph
+  seam, the `WorldQuery` seam, `net/client-server-seam`): now API, boundary
+  or layer (`net/client-server-boundary`). A seam is only a visible joint
+  between two like things: chunk seams, texel seams, seams between levels.
 - ghost (a mover's projection into chunks): now physics proxy. "Ghost" is
   the tool preview only.

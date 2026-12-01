@@ -12,7 +12,7 @@ thread.
 
 `design/concurrency.md` keeps the assumptions and connective tissue it
 shares with the rest of the model; replication's content is
-`net/replication`, and the client-server split is `net/client-server-seam`
+`net/replication`, and the client-server split is `net/client-server-boundary`
 and `net/source-blind-client`.
 
 ## Architectural role

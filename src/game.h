@@ -16,7 +16,7 @@
 inline constexpr double kReach = 12.0;  // blocks (owner, 2026-10-30: revised from 16)
 
 struct Game {
-    WorldQuery& world;  // everything the game does goes through the seam
+    WorldQuery& world;  // everything the game does goes through the WorldQuery API
     const BlockRegistry& registry;
     Hands hands;
     std::array<UseRepeater, kHandCount> repeaters;

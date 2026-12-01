@@ -1,5 +1,5 @@
 #pragma once
-// The WorldQuery seam (versions.md, v0.1.x shared rules;
+// The WorldQuery API (versions.md, v0.1.x shared rules;
 // core/opaque-chunk-queries). Everything that reads or edits the world —
 // targeting, tools, preview, rendering, lighting — goes through this small
 // semantic interface. There is deliberately NO bulk cell access: the world

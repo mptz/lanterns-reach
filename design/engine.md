@@ -16,7 +16,7 @@ Language, rendering backend, and target platform.
   is ARM, where FastNoise2's speed (it is x86-first) is to be checked; a
   Mac's terrain may legitimately differ bitwise, as the determinism rule
   allows.
-- Consequences: Keep a thin render-backend seam so "Linux-only" does not become
+- Consequences: Keep a thin render-backend boundary so "Linux-only" does not become
   "Vulkan welded into gameplay." Gameplay/sim must not depend on Vulkan types.
 
 ## engine/reference-hardware — The target range is hardware from about 2016; development runs on the owner's current machines; expensive work is a budget tuned from measured frame time
@@ -172,7 +172,7 @@ Language, rendering backend, and target platform.
   Do NOT formalize the whole engine; that trades a game for a
   verification project.
 
-## engine/vulkan-abstraction — Abstraction strategy: Vulkan 1.3 features + helper libs + a render-graph seam
+## engine/vulkan-abstraction — Abstraction strategy: Vulkan 1.3 features + helper libs + a render graph
 
 - Framing: the Vulkan boilerplate is a **one-time, AI-authorable cost**, not a
   reason to fear the API. Effort goes into the characteristics distinct to this
@@ -206,12 +206,12 @@ Language, rendering backend, and target platform.
   each mirroring one object) — that reproduces the pain at the wrong granularity.
   Wrap at the level of **operations and resources the engine actually thinks in**,
   and let Vulkan objects be implementation detail beneath that.
-- **Render-graph / frame-graph seam (even a minimal one):** declare *passes* and
+- **A render graph / frame graph (even a minimal one):** declare *passes* and
   the *resources* they read/write; the graph inserts the **barriers, image-layout
   transitions, and synchronization** — the single most error-prone part of
   Vulkan. Describe intent ("this pass writes depth, that pass reads it"); the
   graph emits the correct `vkCmdPipelineBarrier` + transitions. Not a AAA
-  frame-graph on day one, but design the seam so one can grow there. (Note: the
+  frame-graph on day one, but design its interface so one can grow there. (Note: the
   render-graph's automatic sync is for the RENDER half; the CPU sim sync
   (`sim/concurrency-model`) and any future GPU accelerator deliberately schedule
   their own sync per `engine/graphics-api` — keep the two sync regimes
@@ -221,7 +221,7 @@ Language, rendering backend, and target platform.
   entries (free at runtime), but a net odd number of axis flips reverses triangle
   winding — so the pipeline's `frontFace` / cull state must be set to match, or
   geometry culls inside-out. A pipeline-state convention, not a transform.
-- Keep all of this behind the thin render-backend seam from
+- Keep all of this behind the thin render-backend boundary from
   `engine/cpp-vulkan-linux`: gameplay/sim never sees Vulkan (or Vulkan-Hpp) types.
 
 ## engine/scenarios — A run is a scenario file

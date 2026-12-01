@@ -87,7 +87,7 @@ rather than restating it). Rules:
 Each point release validated one thin layer of the eventual design, so that
 v0.2 inherits working pieces. The full specifications are history in
 `attic/versions-v0.1.md`; what later releases keep is in the design docs
-(the world query seam in `core/opaque-chunk-queries`, the one downcast site
+(the world query API in `core/opaque-chunk-queries`, the one downcast site
 in `coords/typed-positions`, and the testing conventions above).
 
 | Version | Delivered |
@@ -163,7 +163,7 @@ display-required) · Measurements.
 - **The v0.1 scene survives as a scenario** (v0.2.0) and its headless
   captures stay identical, first in one chunk (v0.2.1), then as an edited
   chunk held at full detail inside octree terrain: the strongest test that
-  the seam held.
+  the `WorldQuery` API held.
 - **No persistence in v0.2:** edited chunks stay in memory and are never
   evicted. (The persistence design is settled, `sim/concurrency-model`; it is
   built later.)
@@ -190,7 +190,7 @@ display-required) · Measurements.
 - **Palette entries as today's `BlockState`** (registry index plus
   orientation): until v0.2.4, when they become state hashes.
 - **The toy pyramid generator** (a few summed sinusoid octaves per field,
-  standing in for FastNoise2 behind the Cartographer seam, with stub
+  standing in for FastNoise2 behind the Cartographer API, with stub
   keys): until v0.3, real worldgen.
 - **Generation called directly by the planner** on the frame thread,
   within a per-frame budget: until v0.2.21, when the Surveyor states goals.
@@ -364,7 +364,7 @@ single-threaded; v0.2.0's groundwork was its preparation:
 
 **Arc 2 — Terrain outside in** (v0.2.10–v0.2.18), single-threaded:
 - **v0.2.10 Preparation for terrain:** contents decided when it starts.
-- **v0.2.11 The Cartographer seam and the toy pyramid:** generation behind
+- **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own build target; requests of (dimension, box, level,
   ancestor node data); node-sized grids with their apron; refinement as
   one request for all eight children, sharing internal aprons; the
@@ -688,7 +688,7 @@ Display-required:
   `{ "generator": "empty" }`; `empty` fills the chunk with air, and the
   scenario's `scene` placements are applied as today. `world.grid` is
   rejected with a message naming its replacement.
-- **The query seam is unchanged for callers** (`raycast`, `probe`,
+- **The query API is unchanged for callers** (`raycast`, `probe`,
   `editable`, `apply`, `emitters`, `generation`). Meshing becomes
   chunk-granular: `dirtyChunks()` plus `buildMesh(coord)`, using the existing
   per-cell rule over the chunk, with everything outside it treated as air.
@@ -716,7 +716,7 @@ Display-required:
 ### Out of scope
 Uniform, the other palette widths and digests (v0.2.2); state hashes as
 palette entries (v0.2.4); greedy meshing
-(v0.2.3); device-local meshes (v0.2.6); the Cartographer seam and terrain
+(v0.2.3); device-local meshes (v0.2.6); the Cartographer API and terrain
 (v0.2.11 onwards); several chunks and seams (v0.2.42).
 
 ### Acceptance criteria
@@ -2011,7 +2011,7 @@ Display-required:
   (rare cross-machine flips accepted, mitigated e.g. by per-world SIMD
   pinning), hard content placed in the integer domain
   (`core/worldgen-integer-domain`); replacing v0.2's toy pyramid behind the
-  Cartographer seam, and completing level of detail
+  Cartographer API, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
   the octree v0.2.11–v0.2.14 established.
 - **v0.4** — hard simulation, local first: the TLA+ model of the hard core is

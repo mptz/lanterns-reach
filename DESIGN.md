@@ -82,7 +82,7 @@ the history). Open issues stay conversational, and may say who raised what.
 - `core/worldgen-integer-domain` — worldgen RNG stays integer and the float boundary is one-way; one recorded exception: SIMD noise may gate SOFT content, with rare cross-machine flips accepted; hard content stays integer
 - `worldgen/metered-information` — worldgen meters authoritative Shannon information; no white-noise chunks; appearance variety is free via hashing
 - `core/opaque-chunk-queries` — chunks answer semantic queries; the voxel representation is never introspected (no getVoxel); a public answer is O(1) or O(surface), never O(volume); every consumer gets results (mesh, raycast with the hit cell, emitters, edit plans, shape queries such as probeVolume); no single-cell probe
-- `deps/selection-principles` — rules for taking on a dependency: no lib crosses an authority seam it doesn't belong in; reproducibility is a hard gate for anything feeding worldgen; thin replaceable seam over framework; permissive/maintained; boring beats clever
+- `deps/selection-principles` — rules for taking on a dependency: no lib crosses an authority boundary it doesn't belong in; reproducibility is a hard gate for anything feeding worldgen; thin replaceable layer over framework; permissive/maintained; boring beats clever
 
 *Simulation and concurrency*
 - `core/chunk-locality` — chunks simulate independently; cross-chunk is the controlled exception
@@ -114,7 +114,7 @@ the history). Open issues stay conversational, and may say who raised what.
 
 ### `design/deps.md` — third-party library dependencies
 - `deps/noise` — stock FastNoise2 (MIT), keyed by blending whole fields per key region, each evaluated with one call-wide seed in its key point's own frame, which also keeps f32 precision anywhere in the world (off the shelf: one seed per call, absolute float positions); a fork hashing each corner with its owner region's seed is the fallback; full SIMD, bulk-grid API, per-thread generators; output is not bit-identical across SIMD levels, the recorded exception to `core/worldgen-integer-domain`; pinned SIMD is the fallback
-- `deps/windowing-input` — GLFW (Decided): window/keyboard/mouse/Vulkan-surface; keyboard+mouse primary, weak/no gamepad acceptable for Linux/desktop v1; behind the engine's own Input seam
+- `deps/windowing-input` — GLFW (Decided): window/keyboard/mouse/Vulkan-surface; keyboard+mouse primary, weak/no gamepad acceptable for Linux/desktop v1; behind the engine's own Input abstraction
 - `deps/save-store` — SQLite is the only commit point (the manifest of immutable chunk blobs, the scarce table and world records), so the chunk-blob store's choice (LMDB, region files or plain files) is performance only; NOT LevelDB (Bedrock's, crash-fragile)
 - `deps/math` — GLM for render/derived f32 math (clear winner); authoritative f64 position stays in typed WorldPos, not GLM
 - `deps/renderer-support` — VMA + vk-bootstrap + Vulkan-Hpp + in-house render-graph (committed in `engine/vulkan-abstraction`)
@@ -239,7 +239,7 @@ the history). Open issues stay conversational, and may say who raised what.
 
 ### `design/net.md` — networking
 - `net/scale-premise` — global scale = content DISTRIBUTION infra (content-addressed bundle registry/CDN); live simulation concurrency is tens–hundreds, NOT planet-scale
-- `net/client-server-seam` — client-server is always the architecture: one authoritative sim, a separate client with bounded prediction over resident state, intentions up and derived views down; predicted edits roll back if rejected; the client predicts in local f32 with tolerance reconciliation and replay, no f64 on the client; in single-player the client reads the authoritative chunks through the client-facing read API, with no duplicated world
+- `net/client-server-boundary` — client-server is always the architecture: one authoritative sim, a separate client with bounded prediction over resident state, intentions up and derived views down; predicted edits roll back if rejected; the client predicts in local f32 with tolerance reconciliation and replay, no f64 on the client; in single-player the client reads the authoritative chunks through the client-facing read API, with no duplicated world
 - `net/replication` (proposal) — chunks replicate as deltas between states at ticks against the last acknowledged state; anchors not results; client generation of unedited content within released keys (open); linear digests for drift with sub-block drill-down
 
 ### `design/persist.md` — persistence
@@ -308,7 +308,7 @@ the history). Open issues stay conversational, and may say who raised what.
 - `engine/reference-hardware` — old hardware from about 2016: Intel HD 530 as the minimum, GTX 1050 Mobile as the comfortable default; development and measurement on the owner's current machines (a Latitude 7480 with HD 620, and more), measurements naming their machine, the 1050M for occasional validation; expensive work is a budget tuned from measured frame time; mesh pool sized by video memory
 - `engine/telemetry` (draft) — structured logging, a counter registry read by the developer UI and dumped headlessly, with log-linear fixed-size histograms (percentiles without samples, merged by adding counts, windowed by summing), fatal-check reports, Tracy profiling; the developer UI's layout (overlays apart from panels, fixed-role keys, a launcher, favourites)
 - `engine/graphics-api` — raw Vulkan 1.3, not WebGPU: Linux-only, bindless many-chunk rendering, explicit sync, AI-authorship economics; GPU compute corroborates but doesn't decide
-- `engine/vulkan-abstraction` — 1.3 dynamic rendering + VMA/vk-bootstrap/Vulkan-Hpp + a render-graph seam for barriers/sync; device selection ours (discrete first, `BEACON_GPU` by name)
+- `engine/vulkan-abstraction` — 1.3 dynamic rendering + VMA/vk-bootstrap/Vulkan-Hpp + a render graph for barriers/sync; device selection ours (discrete first, `BEACON_GPU` by name)
 - `engine/scenarios` — every run is a scenario file (world, scene, camera, window, developer views, settings, a timed input script, length, checks); flags only choose what to do with a run; unknown fields are errors; `include` composes; input goes through the intention layer
 
 ### `design/gameplay-loop.md` — gameplay loop (deliberately deferred)

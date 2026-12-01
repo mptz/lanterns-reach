@@ -161,7 +161,7 @@ file once decided.
   `sim/concurrency-model`), the per-tick budget for `core/fair-share`, and the
   resolution of the world clock (`coords/typed-time`). Minecraft's 20 Hz is
   the reference point; the client renders and predicts independently of it
-  (`net/client-server-seam`). **Narrowed 2026-11-05 (Michael):** several
+  (`net/client-server-boundary`). **Narrowed 2026-11-05 (Michael):** several
   rates, divisors of one base tick aligned with the frame rate
   (`sim/multi-rate`); the exact rates remain open.
 - **sim/regions** — (opened 2026-10-29) the scope between neighbour and
@@ -246,7 +246,7 @@ file once decided.
 - **sim/designation-authority** — whether a dream designation (`sim/dreaming-designation`)
   is strictly a queued PLAN the waking body must physically execute (leaning yes:
   subject to reachability/resources/pathing, via the `sim/player-embodiment`
-  intention-vs-actuation seam) or has any direct world effect; how designations
+  intention-vs-actuation boundary) or has any direct world effect; how designations
   queue, expire, and execute on waking; the no-acting-while-asleep multiplayer
   guarantee. Designations are coordination state, so `core/soft-state`
   applies: a TTL plus refresh rather than a queue. (`sim/dreaming-designation`,
@@ -307,7 +307,7 @@ file once decided.
   than a palette can address (`world/chunk-representation`; rejected edits
   for now), oversized per-chunk metadata or meshes, and expensive content for
   meshing or simulation. To revisit when adversarial players enter the scene,
-  with the multiplayer design (`net/client-server-seam`) and alongside
+  with the multiplayer design (`net/client-server-boundary`) and alongside
   `data/content-moderation`. Notes (assistant): every limit an edit could hit
   should fail at the edit, cheaply, on the server, not later while loading,
   meshing or sending; and per-chunk costs should have explicit bounds the
@@ -465,13 +465,13 @@ file once decided.
   `coords/f64-authoritative`). We currently assume consensus/arbitration for
   multiplayer sim, not lockstep.
 - **net/transport-and-replication** — the wire-level netcode under
-  `net/client-server-seam`: client-server vs. relay topology and host migration;
+  `net/client-server-boundary`: client-server vs. relay topology and host migration;
   what is replicated and at what rate (full state vs. deltas, per-entity cadence,
   delta compression); client-side prediction/interpolation for *remote* entities
   and the rollback/reconciliation window; join/sync of a live world; and the
   concrete **resident-vs-authoritative interaction catalog** (which interactions
   are client-predictable vs. server-deferred, decided by the network-interruption
-  test). (`net/client-server-seam`, `core/authority-derived-split`,
+  test). (`net/client-server-boundary`, `core/authority-derived-split`,
   `coords/f64-authoritative`, `core/chunk-locality`) **Chunks narrowed
   2026-11-05:** `net/replication` (proposal) and `worldgen/seed-keys`.
 - **(future, deferred) net/distributed-sim** — horizontally distributing the
@@ -483,11 +483,11 @@ file once decided.
   one motivating case (an operator
   opting into GPU infra, since servers are assumed GPU-less by default —
   `sim/gpu-speculative-compute`). Orthogonal to the player-facing
-  `net/client-server-seam`. Engineering caveats: inter-region boundary-exchange
+  `net/client-server-boundary`. Engineering caveats: inter-region boundary-exchange
   latency, region load-balancing as the player-resident set shifts, and worker
   failover (eased by chunks being reloadable). Premature at tens–hundreds
   concurrency; recorded as architecturally sound, not planned.
-  (`net/client-server-seam`, `sim/gpu-speculative-compute`, `core/chunk-locality`,
+  (`net/client-server-boundary`, `sim/gpu-speculative-compute`, `core/chunk-locality`,
   `core/cross-chunk-mechanism`)
 
 ## Resolved

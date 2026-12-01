@@ -4,7 +4,7 @@ Rendering architecture: pipeline shape, G-buffer, transparency, anti-aliasing.
 Everything here is presentation-layer (`light/visibility-only`,
 `core/authority-derived-split`): nothing gameplay-authoritative reads it, so all
 of it may vary by platform/quality setting and is reversible behind the
-render-graph seam (`engine/vulkan-abstraction`) — a wrong call costs a renderer
+render graph (`engine/vulkan-abstraction`) — a wrong call costs a renderer
 rewrite, never a sim change.
 
 Target hardware: **desktop GPUs only.** Low-spec targets (e.g. Nintendo Switch,
@@ -40,7 +40,7 @@ bandwidth where it buys material richness and image quality.
   - **Screen-space effects come cheap off the G-buffer** — SSAO (which voxel /
     density-field terrain benefits from heavily), SSR for Aether's
     water, decals.
-  - **It is exactly the multi-pass shape the render-graph seam exists for**
+  - **It is exactly the multi-pass shape the render graph exists for**
     (`engine/vulkan-abstraction`): passes declare reads/writes, the graph emits
     barriers/layout transitions.
 - Consequences:
@@ -56,7 +56,7 @@ bandwidth where it buys material richness and image quality.
     Rejected as primary.
   - **Visibility buffer** (store triangle/instance ID, shade later) — lower
     bandwidth on dense geometry and fits bindless/descriptor indexing, but more
-    complex. Retained as a possible **later upgrade behind the same seam**, not
+    complex. Retained as a possible **later upgrade behind the same render graph**, not
     the starting point.
 - Open: clustered light-list structure (tile vs 3D cluster, light budget per
   cluster); SSAO technique. Light classes and shadows: `render/shadows`.

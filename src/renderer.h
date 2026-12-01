@@ -4,7 +4,7 @@
 // HDR), the two moment-based OIT passes over the translucent mesh
 // (absorbance, then shading), present (translucency composite + AgX), optional debug lines (the wireframe and
 // light-gizmo features, and whatever lines the caller passes), then the dev UI —
-// and lets the render-graph seam derive all synchronization and per-pass GPU
+// and lets the render graph derive all synchronization and per-pass GPU
 // timing.
 //
 // The world is drawn from the mesh it builds itself (WorldQuery::buildMesh):

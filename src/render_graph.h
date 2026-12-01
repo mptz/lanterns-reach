@@ -1,5 +1,5 @@
 #pragma once
-// Minimal render-graph seam (engine/vulkan-abstraction).
+// A minimal render graph (engine/vulkan-abstraction).
 //
 // Passes declare which images they write as attachments and which they
 // sample/copy into; the graph derives every synchronization2 barrier and
@@ -11,7 +11,7 @@
 // and persists across frames, so cross-frame hazards (frame N+1 overwriting
 // a target frame N still samples) are covered by the same tracking.
 //
-// GPU timing is part of the seam too: given a query pool, execute() brackets
+// GPU timing is part of the render graph too: given a query pool, execute() brackets
 // every pass with a timestamp pair, so per-pass times need no pass-code
 // changes.
 

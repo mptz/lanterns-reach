@@ -170,7 +170,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             chunkWorld.applyBulk(sceneEdits(sc, registry, &warnings));
             for (const std::string& w : warnings) LOG_WARN(Scenario, "%s", w.c_str());
         }
-        WorldQuery& world = chunkWorld;  // everything below goes through the seam
+        WorldQuery& world = chunkWorld;  // everything below goes through the WorldQuery API
         Game game = makeGame(world, registry, sc);
         std::set<ChunkId> meshedChunks;  // the renderer keeps one mesh per chunk (one, until v0.2.42)
         std::optional<std::uint64_t> lightsGeneration;  // the world generation the lights were built from

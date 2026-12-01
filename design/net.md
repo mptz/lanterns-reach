@@ -28,18 +28,18 @@ assumes rather than restates.
   architecture the design does not need. Matches the `Minecraft-flavored
   single-player + small multiplayer` genre target in `progression.md`.
 
-## net/client-server-seam — Client-server is ALWAYS the architecture (a seam, not a deployment); one authoritative sim + a provisional client prediction over resident state
+## net/client-server-boundary — Client-server is ALWAYS the architecture (a boundary, not a deployment); one authoritative sim + a provisional client prediction over resident state
 
 - Decision: **every** game — single-player included — runs through the
-  client-server boundary. It is a **seam** (a stable message interface), not a
+  client-server boundary. It is a **boundary** (a stable message interface), not a
   **deployment** (it does not imply separate machines or processes):
   - **One authoritative simulation, and the client is a SEPARATE COMPONENT — not
     part of the server, even in single-player.** The authoritative sim is the
     **server component**; the **client component** is a distinct peer across the
-    seam. In single-player the two are *co-located* (same machine, same process)
+    boundary. In single-player the two are *co-located* (same machine, same process)
     and talk over an **in-memory transport**; opening to others promotes the server
     to a **listen server** also accepting sockets. They are co-located, never
-    *fused*. **For reads of chunk state** (`net/source-blind-client`), the seam is the client-facing read API. In
+    *fused*. **For reads of chunk state** (`net/source-blind-client`), the boundary is the client-facing read API. In
     single-player it is backed by the authoritative chunks themselves (read
     through the same thread-safe, seqlock-validated API), in multiplayer by
     replicas written by replication, so there is no duplicated world in
@@ -50,7 +50,7 @@ assumes rather than restates.
     authoritative world sim ("two world sims in tandem on one machine" is answered
     by: there is one, always).
   - **A stable message interface:** **intentions up, derived-view deltas down.**
-    This is not new — it is two seams the design already has: the client sends
+    This is not new — it is two boundaries the design already has: the client sends
     *intentions* not raw input (`sim/player-embodiment`), and receives a *derived
     view* not authoritative state (`core/authority-derived-split`). The server is
     the authoritative sim both already describe.

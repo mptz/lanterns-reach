@@ -22,7 +22,7 @@ Already decided in `engine/vulkan-abstraction`; listed here for the full picture
   pins v1.3.275 for Ubuntu 24.04's headers — newer releases don't compile
   against them). Bump the two together, or build against the LunarG SDK.
 - **Vulkan-Hpp** — RAII C++ handles (ships with the SDK).
-- **render-graph seam** — built in-house (minimal), not a third-party frame-graph.
+- **render graph** — built in-house (minimal), not a third-party frame-graph.
 - **Shader toolchain** — GLSL → SPIR-V via **`glslc`** (or `glslangValidator`)
   from the **LunarG Vulkan SDK**, compiled **offline at build time** (`.spv` baked
   into the build); no runtime shader-compile dependency (`shaderc`) unless/until
@@ -261,9 +261,9 @@ library. GLFW *does* expose a basic joystick/gamepad API (with an SDL-derived
 mapping DB) if we want minimal controller support later — enough for "a gamepad
 mostly works" without taking on SDL. If first-class controller support (rich
 hot-plug, rumble, full mapping UX) ever becomes a goal, that is a *future*
-decision to add a standalone gamepad lib behind the seam — **not** a reason to
+decision to add a standalone gamepad lib behind the `Input` abstraction — **not** a reason to
 switch windowing libraries now. Either way the input layer sits behind the
-engine's own `Input` abstraction, so gameplay never sees GLFW types (same seam
+engine's own `Input` abstraction, so gameplay never sees GLFW types (same boundary
 discipline as Vulkan) and the backend stays swappable.
 
 ### deps/save-store — persistent local save (KV + atomic SQL)
@@ -472,7 +472,7 @@ the authoritative coordinate type.
   MIT-0, a callback API on every platform we target, and a ready
   single-producer, single-consumer ring buffer for the callback's command
   queue. Mixing and DSP stay ours, so the dependency is a thin, replaceable
-  seam (`deps/selection-principles`, `engine/audio`).
+  layer (`deps/selection-principles`, `engine/audio`).
 - **Later option:** Steam Audio (Apache 2.0) for HRTF and propagation;
   ray-based estimation over our own voxel geometry may make its propagation
   unnecessary.

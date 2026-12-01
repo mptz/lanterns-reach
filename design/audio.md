@@ -92,7 +92,7 @@ wall), and as much of its compute as possible runs off the frame thread.
 ## Libraries
 - **miniaudio** for the device layer: a single file, public domain or
   MIT-0, a callback API on every platform we target; our own mixer and DSP
-  on top, so the dependency stays a thin seam (`deps/audio`).
+  on top, so the dependency stays a thin layer (`deps/audio`).
 - **Steam Audio** (Apache 2.0) for HRTF and propagation is a later
   option; voxel geometry makes our own ray-based estimation natural, so we
   may never need its propagation.

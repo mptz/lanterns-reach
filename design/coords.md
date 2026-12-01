@@ -86,7 +86,7 @@ into the f32 render/compute pipeline. See also `core/f32-origin-relative`.
   - Clean integer chunk/voxel addressing is still needed
     (`world/cubic-chunks`, `world/dimensions`); we derive it from f64 position
     via floor-to-cell with correct negative-coordinate handling (not C
-    truncation-toward-zero), localized at the addressing seam. **The integer
+    truncation-toward-zero), localized at the addressing boundary. **The integer
     unit offset is `int32`.** At the ±10⁹ bound a unit/voxel coordinate (±1×10⁹)
     fits a signed 32-bit integer (±2.14×10⁹) with ~2× headroom; chunk coordinates
     (±10⁹ ÷ 64) sit far inside int32. The reasoning runs *both* ways and is the
@@ -110,7 +110,7 @@ into the f32 render/compute pipeline. See also `core/f32-origin-relative`.
 - Consequences: Constructing a `RenderPos` requires going through a rebase that
   takes an origin (the rebase rule in `core/f32-origin-relative`), so precision
   loss has nowhere to hide. Minor ergonomic cost: conversions are explicit at
-  seams (sim→render, chunk-mesh build, GPU upload). **The rebase in
+  boundaries (sim→render, chunk-mesh build, GPU upload). **The rebase in
   `coords.h` is the only downcast site** in the code, for every object,
   meshes included.
 
@@ -148,19 +148,19 @@ into the f32 render/compute pipeline. See also `core/f32-origin-relative`.
      private to each representation (`core/opaque-chunk-queries`). (This layout follows the access
      pattern, not the axis *label* — but z-up makes "the vertical axis is the
      outer stride" the natural, legible default.)
-  3. **One render-seam transform, not a running cost.** Vulkan clip space is not
+  3. **One render-boundary transform, not a running cost.** Vulkan clip space is not
      z-up right-handed, so the view/projection matrices carry a fixed basis change
      (world z-up RH → clip space). This is a constant baked into the camera
      matrices once per draw setup — not a per-vertex or per-op conversion. It is
-     isolated at the sim→render seam, consistent with `core/f32-origin-relative` /
+     isolated at the sim→render boundary, consistent with `core/f32-origin-relative` /
      `coords/typed-positions` already localizing the authoritative→render
      projection there.
   4. **The genuine cost is ecosystem friction, not compute.** Most engines,
      middleware, art assets, and graphics tutorials assume y-up; importing content
      or following a reference means a mental/transform remap. That is a
-     human/tooling tax paid at import/integration seams, not a runtime cost — and
+     human/tooling tax paid at import/integration boundaries, not a runtime cost — and
      it is outweighed by the simulation-domain fit above. 3D art import, if/when
-     relevant, applies a fixed y-up→z-up basis swap at the asset-ingest seam.
+     relevant, applies a fixed y-up→z-up basis swap at the asset-ingest boundary.
 - Consequences:
   - Right-handed z-up is a global invariant: cross products, surface normals,
     rotation sense, and triangle winding are all defined against it. State it once
@@ -170,8 +170,8 @@ into the f32 render/compute pipeline. See also `core/f32-origin-relative`.
     cache under this convention; the stored task-fact key
     `project.sandbox_game.surface_y_cache` keeps its old literal name only as an
     external identifier — the axis it caches is z.
-  - The render seam owns exactly one world→clip basis change; the asset-ingest
-    seam owns one y-up→z-up swap. No other site converts handedness.
+  - The render boundary owns exactly one world→clip basis change; the asset-ingest
+    boundary owns one y-up→z-up swap. No other site converts handedness.
   - **Winding-order corollary:** the basis change is a reflection (net odd axis
     flips, det < 0), which reverses triangle winding. The render pipeline's
     `frontFace` / cull state must be set to match, or geometry culls inside-out.

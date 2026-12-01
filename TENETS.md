@@ -231,7 +231,7 @@ representation can ever change without breaking them.
   first), and the caller never iterates cells itself. An explosion's
   breakable cells in a sphere, or a clear-space check for placement, are
   examples.
-- **Today's seam** (`WorldQuery`, from v0.1.5, kept for callers through
+- **Today's API** (`WorldQuery`, from v0.1.5, kept for callers through
   v0.2): `raycast(origin, dir, max_dist)` returns the hit (cell, face
   normal, hit point, state), the world answering the ray itself;
   `probe(cell)` is a single-cell read for bounded, edit-local uses only
@@ -256,7 +256,7 @@ representation can ever change without breaking them.
 ### deps/selection-principles — Selection principles for taking on a dependency
 
 Rules for taking on a dependency, in priority order:
-1. **A dependency must not cross an authority seam it doesn't belong in.** A lib
+1. **A dependency must not cross an authority boundary it doesn't belong in.** A lib
    that only ever touches the *derived* side (render, audio, input) is low-risk;
    a lib that touches *authoritative* state (the save store, anything feeding
    worldgen) is held to the reproducibility/determinism bars below. This is
@@ -267,10 +267,10 @@ Rules for taking on a dependency, in priority order:
    CPU/compiler (notably SIMD float) may be used for *candidate/visual* values
    but **never** on the integer-domain decision path (`deps/noise` records the
    one exception).
-3. **Prefer a thin, replaceable seam over a framework.** Depend on libraries that
+3. **Prefer a thin, replaceable layer over a framework.** Depend on libraries that
    do *one thing* (allocation, windowing, serialization) behind the engine's own
    abstractions; avoid frameworks that want to own the main loop or the data
-   model. Matches the render-backend seam discipline in `engine/vulkan-abstraction`.
+   model. Matches the render-backend boundary discipline in `engine/vulkan-abstraction`.
 4. **Permissive license, maintained, buildable.** MIT/BSD/Zlib/Apache-2.0
    preferred; single-header or CMake-native strongly preferred; avoid abandoned
    or copyleft-for-linking libraries for anything statically linked.
@@ -446,7 +446,7 @@ classes allocates CPU, not in the order requests happen to arrive.
   sustainably slower, instead of being capped from the first tick or allowed
   to dominate forever.
 - **Priority classes.** The world clock and player responsiveness (input,
-  own-body actuation, the client seam) are the top class and are never traded
+  own-body actuation, the client boundary) are the top class and are never traded
   away; background classes such as distant worldgen and decay sit below
   ordinary sim.
 - **Degradation is per-entity and observable.** An over-budget entity slows

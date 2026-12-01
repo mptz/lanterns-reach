@@ -314,7 +314,7 @@ differently. The decisions below remove the overload structurally instead.
     consumes (material the tool draws from inventory, tool wear), so a leveling preview can mark
     the part it cannot afford.
   - **Client/server:** the preview is computed client-side from resident state
-    (`net/client-server-seam`'s bounded prediction). Commit sends the intention;
+    (`net/client-server-boundary`'s bounded prediction). Commit sends the intention;
     the server recomputes the edit set authoritatively, and if the world changed
     in between, the server's result wins and the preview simply updates. An
     edit set spanning several chunk owners (a shovel levelling, a fill) commits

@@ -265,7 +265,7 @@ with residency, degradation, the hard simulation and evaluation use cases in
     body's affordances (a mole-body "sees" differently) — a diegetic, not
     engine-special, limit, and it lives on the derived/render side so fidelity can
     vary without touching authoritative state.
-  - Intention-mapping is the clean seam for input remapping, accessibility, and
+  - Intention-mapping is the clean boundary for input remapping, accessibility, and
     non-human bodies: you remap control surface → intention, and the body is
     unchanged.
   - Multiplayer is "many player souls, each bound to a body" — no new concept;
@@ -330,7 +330,7 @@ with residency, degradation, the hard simulation and evaluation use cases in
   - `sim/designation-authority` — a dream-designation should be a **plan only**
     (a queued intent the waking body must still physically carry out, subject to
     reachability / resources / pathing — the `sim/player-embodiment`
-    intention-vs-actuation seam), never a direct world effect. Leaning plan-only;
+    intention-vs-actuation boundary), never a direct world effect. Leaning plan-only;
     confirm, and define how designations queue, expire, and are executed on
     waking (and the no-acting-while-asleep multiplayer guarantee that follows).
     Candidate: designations are coordination state, so soft
@@ -393,7 +393,7 @@ with residency, degradation, the hard simulation and evaluation use cases in
 
 - Decision: mob movement is governed by two explicit halves, and the split is the
   same propose-against-snapshot / reconcile-against-authority spine the engine
-  uses elsewhere (client prediction, `net/client-server-seam`; mobs crossing
+  uses elsewhere (client prediction, `net/client-server-boundary`; mobs crossing
   seams are U5 in `sim/execution-use-cases`):
   - **Path PLANNING (intention)** — "get to roughly *there*." Computed **off the
     hot path, on a worker thread, against a slightly STALE/imperfect snapshot** of
@@ -522,7 +522,7 @@ with residency, degradation, the hard simulation and evaluation use cases in
     be lazy: a sound-making action skips posting entirely if no listener sensor is
     within max plausible range.
 
-- **Pathing geometry access is a DELIBERATE perception seam: the pather reads
+- **Pathing geometry access is a DELIBERATE perception boundary: the pather reads
   LOCAL geometry directly (not from vision, not from memory), and goes heuristic
   at distance — a conscious performance-for-purity trade.** We explicitly reject
   routing pathing through a faithful perceptual/memory model: a mob memory rich
@@ -541,7 +541,7 @@ with residency, degradation, the hard simulation and evaluation use cases in
     stance).
   - **The governing axis is `local → remote`, a `core/soft-thresholds` falloff**
     (direct-local-read fading to heuristic-remote over distance, not a hard
-    radius). This is the one tuning knob for the seam.
+    radius). This is the one tuning knob for the boundary.
   - **Fairness re-scoped from "senses only" to "local-direct / remote-heuristic."**
     The structural guarantee is no longer "a mob acts only on rendered senses"
     (the pather breaches that by reading local authoritative geometry); it is that
@@ -568,7 +568,7 @@ with residency, degradation, the hard simulation and evaluation use cases in
 
 - The through-line: **percepts are the currency, sensors are per-body
   soft-threshold filters, stimuli ride the existing event bus and are
-  listener-culled, pathing reads LOCAL geometry directly (a scoped seam, heuristic
+  listener-culled, pathing reads LOCAL geometry directly (a scoped boundary, heuristic
   at distance) while perception feeds the decision layer, and that decision layer
   reads beliefs, never truth.** Smaller
   than full Alien-Isolation sense modeling precisely because the present-player

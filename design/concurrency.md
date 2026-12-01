@@ -724,7 +724,7 @@ and **sends no hard messages**: an edit is something the body
 does, such as a pick's final swing breaking a block, so the edit command is
 sent by the body's owner, its Vicinity, in its own turn, the same path a
 mob's action takes. Intentions cross a thread in single-player and the
-network in multiplayer (`net/client-server-seam`, `net/source-blind-client`).
+network in multiplayer (`net/client-server-boundary`, `net/source-blind-client`).
 Discrete actions (a click to place) travel in a short, bounded,
 sequence-numbered event ring in the player's input slot; they aren't conserved, so a
 lost one is a nuisance, not a duplication route.
@@ -1123,7 +1123,7 @@ from replication, and doesn't need to.
   confirms or rolls back when the server's result arrives. No separate
   prediction overlay. Considered and set aside: a client-side overlay of
   predicted cell overrides consulted by every client reader.
-- **The client-facing read API** is the seam for reads:
+- **The client-facing read API** is the boundary for reads:
   - it exposes only what a multiplayer client could know (no unresolved
     ore sites or server-only metadata, in single-player either, so the two
     modes render the same); enforced at compile time by a read-only
@@ -1131,7 +1131,7 @@ from replication, and doesn't need to.
   - positions come in the client form, an integer chunk coordinate plus an
     f32 local offset (as on the wire, `net/replication`), converted from
     f64 at the server side, so the client never sees f64
-    (`core/f32-origin-relative`, `net/client-server-seam`);
+    (`core/f32-origin-relative`, `net/client-server-boundary`);
   - state is read as **timestamped samples**, so freshness (current in
     single-player, a round trip old in multiplayer) doesn't reveal the
     source either.
@@ -1513,7 +1513,7 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   player's own actions show up without perceptible delay before the
   authoritative physics catches up.**
 - **Latency is managed by prediction, not ownership** (from
-  `net/client-server-seam`, open in detail):
+  `net/client-server-boundary`, open in detail):
   - **the client predicts its own body:** a small provisional simulation of
     the player's body against resident chunk versions, so a move or jump is
     visible on the next frame. The authoritative simulation steps the body
@@ -1560,7 +1560,7 @@ Simulation only, independent of rendering.
      rest of the client sees, and keeps a short ring buffer (about a
      second) of tick, input and predicted state.
   3. **To the authority:** "input for player P, tick n, sequence s", as a
-     message (in memory in single-player, the same seam over a socket in
+     message (in memory in single-player, the same boundary over a socket in
      multiplayer).
   4. **The authority steps the body** at tick n as a fast-tier turn with
      that tick's buffered inputs, and publishes the authoritative state for
@@ -1578,7 +1578,7 @@ Simulation only, independent of rendering.
   the two disagree.
 - **Replay versus overwrite**: overwriting the current
   state with tick n's rewinds the player by the latency's worth of movement
-  (hardly visible over single-player's in-memory seam, a rubber-band at 100 ms
+  (hardly visible over single-player's in-memory transport, a rubber-band at 100 ms
   network round trip); replay corrects only the error, and is cheap given a
   pure `stepBody`, tick-tagged inputs and states, and the ring buffer the
   tolerance check needs anyway. Delta correction (add the error at tick n,

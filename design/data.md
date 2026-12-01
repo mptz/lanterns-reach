@@ -449,7 +449,7 @@ entity ledger, and dimension garbage collection.
   - **Worldgen reproducibility:** regenerating a chunk from (seed, address)
     must reproduce its stored generation digest (`core/worldgen-integer-domain`);
     also catches the cross-SIMD divergence `deps/noise` warns about.
-  - **Client-server desync** (`net/client-server-seam`): see below.
+  - **Client-server desync** (`net/client-server-boundary`): see below.
 - **Sampled desync detection.** The server periodically sends digests (and
   step counters) for a **randomly chosen** subset of the client's
   simulated chunks (those in its Vicinities) and predicted state,
