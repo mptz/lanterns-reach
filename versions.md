@@ -2191,9 +2191,11 @@ Display-required:
   - **Fields:** 2D `landmass`, `uplift`, `erosion` and `surface` detail;
     3D `weirdness` (regional, slow, a weak vertical gradient) and `caves`
     (the 3D density noise, octaves of about 4 to 256 units). Octave
-    wavelengths step by a lacunarity of 1.8 (a placeholder; 1.9 as first
-    written left each field's octaves one per bin), so some bins hold none
-    and some two, as real noise will.
+    wavelengths halve (owner, 2026-11-29: one octave per field per level,
+    evenly, which suits the pyramid; real noise keeps lacunarity near but
+    not exactly 2 against lattice artifacts, `worldgen/noise-fields`, and
+    the toy's sinusoids have no lattice), and the binning's handling of a
+    bin with two octaves or none is tested on made-up wavelengths.
   - **`surface` = S(`landmass`, `uplift`, `erosion`) + detail octaves**
     down to about 2–4 units, S a piecewise-linear coast profile and a
     ridged uplift (placeholders); amplitudes in the `surface`-like ratio

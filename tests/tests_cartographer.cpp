@@ -478,25 +478,24 @@ void testFieldSampler() {
 }
 
 void testBinning() {
-    // Lacunarity below 2: some bins hold two of a field's octaves; some
-    // levels (just below the roots) hold none of any field's.
-    for (Field f : {Field::Detail, Field::Caves}) {
-        bool someDouble = false;
-        for (int b = cartographer::kChunkLog2; b < terra::kRootFoldLog2; ++b) {
-            int n = 0;
-            for (const auto& o : terra::octaves(f)) n += o.binLog2 == b ? 1 : 0;
-            someDouble = someDouble || n >= 2;
+    // The binning on made-up wavelengths (real noise's lacunarity isn't
+    // exactly 2, worldgen/noise-fields): two octaves can share a bin, and a
+    // level can get none.
+    CHECK(terra::binLog2For(300.0) == 13 && terra::binLog2For(260.0) == 13);  // two in 2¹³
+    CHECK(terra::binLog2For(130.0) == 12 && terra::binLog2For(130.0 / 2.1) == 10);  // a 2.1 step: 2¹¹ gets none
+    CHECK(terra::binLog2For(2.0) == 6 && terra::binLog2For(3.99) == 6 && terra::binLog2For(4.0) == 7);
+    CHECK(terra::binLog2For(2047.0) == 15 && terra::binLog2For(2048.0) == cartographer::kRootLog2);
+    CHECK(fires([] { (void)terra::binLog2For(1.9); }));
+    // The toy halves its wavelengths: one octave per field per level below
+    // the roots, from its coarsest bin to its finest.
+    for (Field f : kFields) {
+        int prevBin = -1;
+        for (const auto& o : terra::octaves(f)) {
+            if (o.binLog2 == cartographer::kRootLog2) continue;
+            if (prevBin >= 0) CHECK(o.binLog2 == prevBin - 1);
+            prevBin = o.binLog2;
         }
-        CHECK(someDouble);
     }
-    bool someEmpty = false;
-    for (int b = cartographer::kChunkLog2; b < cartographer::kRootLog2; ++b) {
-        int n = 0;
-        for (Field f : kFields)
-            for (const auto& o : terra::octaves(f)) n += o.binLog2 == b ? 1 : 0;
-        someEmpty = someEmpty || n == 0;
-    }
-    CHECK(someEmpty);
     for (Field f : kFields) {
         const auto oct = terra::octaves(f);
         CHECK(!oct.empty());
@@ -529,7 +528,8 @@ void testBinning() {
     for (const auto& o : terra::octaves(Field::Weirdness)) CHECK(o.binLog2 == cartographer::kRootLog2);
     // `surface` reaches block scale: its finest octave is binned to chunks.
     CHECK(terra::octaves(Field::Detail).back().binLog2 == cartographer::kChunkLog2);
-    CHECK(terra::octaves(Field::Detail).back().wavelength < 4.0);
+    CHECK(terra::octaves(Field::Detail).back().wavelength == 2.0);
+    CHECK(terra::octaves(Field::Caves).back().wavelength == 4.0);
     // Amplitudes are surface-like for the detail octaves (A = λ/8).
     for (const auto& o : terra::octaves(Field::Detail)) CHECK(near(o.amplitude, o.wavelength / 8.0));
 }

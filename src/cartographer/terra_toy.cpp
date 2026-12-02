@@ -13,10 +13,12 @@ namespace cartographer::terra {
 
 namespace {
 
-// Octave wavelengths step by this (placeholder): not exactly 2, so some bins
-// hold two of a field's octaves, as real noise will (world/octave-pyramid).
-// At 1.9 each field's few octaves still fell one per bin.
-constexpr double kLacunarity = 1.8;
+// Octave wavelengths halve (owner, 2026-11-29): one octave per field per
+// level, evenly, which suits the pyramid best. Real noise keeps lacunarity
+// near but not exactly 2 against lattice artifacts (worldgen/noise-fields),
+// so its bins will sometimes hold two octaves or none; the toy's sinusoids
+// have no lattice, and the binning stays general (tested on made-up octaves).
+constexpr double kLacunarity = 2.0;
 
 struct FieldShape {
     double longest;      // the coarsest octave's wavelength
@@ -31,9 +33,9 @@ constexpr FieldShape kShapes[kFieldCount] = {
     {65536.0, 2048.0, 0.5, false},   // landmass: continents to about 2 km
     {32768.0, 1024.0, 0.5, false},   // uplift: mountain ranges
     {16384.0, 512.0, 0.5, false},    // erosion
-    {512.0, 2.5, 0.0, true},         // detail: `surface`'s own octaves, down to about 3 units
+    {512.0, 1.5, 0.0, true},         // detail: `surface`'s own octaves, down to 2 units (chunks)
     {131072.0, 8192.0, 0.5, false},  // weirdness: regional, slow
-    {256.0, 4.0, 0.6, false},        // caves: the 3D density noise, about 256 down to 5 units
+    {256.0, 3.0, 0.6, false},        // caves: the 3D density noise, 256 down to 4 units
 };
 
 struct Table {
