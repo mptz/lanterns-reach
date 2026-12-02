@@ -211,9 +211,9 @@ contracts, invariants and open questions.
   in the coarsest octaves). A node's content is its **composed field**:
   its parent's composed field interpolated onto its own grid, plus the
   octaves of its own bin, and refining adds children without touching the
-  parent (`world/octave-pyramid`). Cube nodes keep it, so meshing and
-  refinement start from the parent; column nodes keep only metadata and
-  regenerate it from the root (above). **A node is never evicted while it
+  parent (`world/octave-pyramid`). Below the roots nodes keep only
+  metadata and their mesh (above), so refinement regenerates the chain
+  from the root's resident fields in one request. **A node is never evicted while it
   has resident descendants:** coarsening evicts children before parents,
   so the resident tree stays connected to its roots and needs plain
   pointers only, and refining again always starts from a resident parent.
@@ -224,8 +224,8 @@ contracts, invariants and open questions.
   (`engine/goal-source`), long-lived and held in a slab: the Surveyor
   allocates each sibling set in the World's turn, links it into the tree
   at once, and registers it with the World's `GoalSource` with the sibling
-  set holding the parent as its dependency; its turn computes its eight
-  nodes' grids from the parent's through a dependency pointer, and tree
+  set holding the parent as its dependency; its turn computes its nodes'
+  grids by a chain request from the root (`worldgen/cartographer`), and tree
   readers use a node only once its sibling set has completed. **Shape
   refinement makes children eight at a time,** by one sibling set per parent
   (`world/octave-pyramid`), since siblings share internal aprons and
