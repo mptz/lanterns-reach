@@ -14,10 +14,11 @@ This **form** is universal; its **content is per-dimension** — a dimension is 
 different worldgen objectives. Within a dimension the noise carries no built-in
 notion of up or "ground"; the **bias** is a smooth low-frequency term supplying
 large-scale structure. An **Earth-like** world is simply a **2D parameterization
-of the bias** — `bias = z − surface(x,y)`, where `surface(x,y)` is a 2D height
-field — combined with that dimension's 3D noise: the bias supplies the large-scale
-"there is ground around here," the noise supplies all the actual rock, caves, and
-overhangs. Zero the bias and you get caves everywhere; make it a function of a
+of the bias** — a function of depth below `surface(x,y)`, a 2D height field
+(air above, a solid crust just below, falling back towards zero deeper) —
+combined with that dimension's 3D noise: the bias supplies the large-scale
+"there is ground around here," the noise supplies the caves, the shelves and
+mouths at the surface, and the overhangs where the bias lets it. Zero the bias and you get caves everywhere; make it a function of a
 horizontal axis and you get an endless cliff.
 "Elevation" is therefore *emergent* (wherever the summed field crosses threshold),
 not an input the model reads.
@@ -119,7 +120,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   |---|---|---|---|---|
   | `landmass` | ~64k ft | ~8k ft | ~3 | only continents and coasts |
   | `uplift` | ~32k ft | ~1k ft | ~5 | where mountains rise; finer shape is `surface`'s |
-  | `surface` | ~32k ft | ~64–256 ft | ~7–9 | the 3D noise takes over below |
+  | `surface` | ~32k ft | ~2–4 ft | ~13–14 | relief larger than the ramp is all `surface`'s (`worldgen/dimension-profiles`) |
   | `erosion` | ~16k ft | ~256 ft | ~6 | smooth versus rugged at mid scales |
   | regional fields | ~64k ft | ~4–8k ft | 2–4 | climate varies over miles |
   | cave fields | ~256 ft | ~2–4 ft | ~6–7 | down to voxel scale |
@@ -180,7 +181,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
 
 - **Primary fields (9 sampled + the per-dimension bias), with default sample-grid spacing intent:**
   - `surface` — a 2D height field `surface(x,y)`. Its only job is to parameterize
-    the Earth-like dimension's bias as `bias = z − surface(x,y)` (the model in the
+    the Earth-like dimension's bias by depth below it (the model in the
     header; details in `worldgen/dimension-profiles`): it sets *where the ground
     tends to be*, while the uniform 3D noise supplies the actual terrain. 2D by
     nature. Not used in bias-free (no-sky) dimensions. It is not called
@@ -213,13 +214,11 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
       where it rises, a ridged term scaled up to about 10,000 ft raises
       peaks, and the same below sea level gives rare trenches. `erosion`
       still sets smooth versus rugged at mid scales.
-    - **Stops short of voxel scale:** `surface`'s octaves end around
-      64–256 ft, where the 3D noise takes over, so it lives entirely in
-      coarse levels and is never evaluated per voxel. With `bias = z − surface`
-      the bias changes by one density unit per foot, so the 3D noise's
-      amplitude near the ground, in density units, is how far in feet it can
-      move the ground, and it must cover all relief below where `surface`
-      stops.
+    - **Reaches nearly to block scale** (owner, 2026-11-29): Terra's bias
+      is a cap with a narrow ramp (`worldgen/dimension-profiles`), so the 3D
+      noise moves the ground only within the ramp and every hill and slope
+      larger than it comes from `surface`. Its octaves therefore run down to
+      a few units; they are 2D, so even the fine ones are cheap.
     - Prior art: Minecraft (1.18 onwards) shapes terrain from continentalness,
       erosion and peaks-and-valleys fields through splines.
   - `landmass` — continent scale, 2D: land versus ocean,
@@ -402,14 +401,34 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   must be **analytic or coarse-sampled low-frequency** — never another fine noise
   — so the composition stays in the established per-field sample-grid cost model.
 - **The gradient/bias is the dimension parameter.** Example profiles:
-  - **Earth-like (Terra):** a **2D parameterization of the bias**,
-    `bias = z − surface(x,y)` with `surface(x,y)` a 2D height field. This tilts
-    the field solid-below / open-above with the crossover tracking `surface`;
-    combined with the uniform noise it yields a rolling surface near
-    `z = surface(x,y)` that the noise still carves into (caves below, overhangs
-    through it). The realized surface is the threshold crossing of `bias + noise`,
-    NOT `surface(x,y)` read back — the 2D field sets the trend, the combined field
-    is the truth.
+  - **Earth-like (Terra): a profile in depth below `surface`** (owner,
+    2026-11-29). Signs: a positive bias pushes towards solid, a negative one
+    towards air, and zero leaves the 3D noise alone to decide. With
+    `d = surface(x,y) − z` the depth below the 2D height field, the bias is
+    a function of `d` and of slow regional 2D fields:
+    1. **Above the surface** (`d < 0`): strongly negative, so air, reached
+       over a **ramp** of width `w(x,y)` above `surface`. Inside the ramp
+       the noise can still reach above the cap: shelves, arches and, where
+       the ramp is wide, floating islands. Narrow in most of Terra, wide
+       in weird regions.
+    2. **Just below it, a kink to positive:** a solid **crust**, strongly
+       positive, so the surface is intact rather than riddled with holes.
+       Cave mouths break through only where the noise beats the crust;
+       weaker crusts in weird regions give more of them.
+    3. **Deeper, falling back towards zero,** so the 3D noise dominates and
+       the deep world is caves and masses, possibly about half solid far
+       down; how the profile varies with depth is open and doesn't affect
+       the surface.
+    The profile needn't be a smooth sigmoid: piecewise linear is fine, and
+    cheaper. Relief bigger than the ramp comes from `surface`, so `surface`
+    carries octaves down to a few units (`worldgen/noise-fields`); the 3D
+    noise adds shelves, mouths and texture at the surface, and the caves
+    below it. The realized surface is still the threshold crossing of
+    `bias + noise`, NOT `surface(x,y)` read back: the 2D field sets where
+    the ground is, the combined field is the truth. (Replaces
+    `bias = z − surface`, whose linear growth made the deep world solid
+    and left all relief below about 64–256 units to the 3D noise, with
+    overhangs possible almost anywhere.)
   - **Floating / sky-island ("upside-down") dimension:** a **one-sided downward
     dissolve** — terrain up top that frays into islands and then into nothing as
     z descends (bias strongly positive/open at low z, solid band up high, with

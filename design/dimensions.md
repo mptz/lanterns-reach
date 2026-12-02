@@ -128,7 +128,7 @@ not just to fit in more content.
 ## dimensions/terra — Terra: matter; the Earth-like starting dimension, about exploring nature
 
 **Terra — Earth-like, the starting dimension.** A 2D surface with perforated
-solid ground beneath (`bias = z − surface(x,y)`; the 2D-surface profile of
+solid ground beneath (a bias in depth below `surface(x,y)`: air above, a solid crust, caves deeper; the 2D-surface profile of
 `worldgen/dimension-profiles`). Baseline gravity, baseline traversal; the
 reference against which the others are "other."
 

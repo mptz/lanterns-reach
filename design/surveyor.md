@@ -99,27 +99,34 @@ contracts, invariants and open questions.
   2026-11-29): there is no separate structure for far terrain; every node
   from the 2¹⁷-unit roots (the view radius) down to chunk-sized leaves is
   part of it, and refinement always goes from a parent to its children.
-  - **Column nodes, then cube nodes.** Where a dimension's terrain is a
-    height field at a level (Terra's far view: `bias = z − surface(x,y)`
-    plus 2D fields only, `worldgen/seed-keys`), a node is a **column
-    node**: it covers its footprint at every height, holds 2D fields only
-    and is drawn as a surface, and it refines into four column nodes (a
-    quadtree). Once its 3D detail would be visible, it refines instead into
-    the **cube nodes** of half its size that its relief band passes
-    through (the rest are certainly solid or air by bounds and get no
-    data), and from there the tree is an octree of eight children down to
-    chunk-sized leaves, where the 3D fields start.
-  - **The switch is per node, by visibility,** not a fixed distance:
-    a column node bounds the largest 3D amplitude within its footprint from
-    the coarse regional fields that are resident at every level
-    (`weirdness` and the like set how strong overhangs and floating
-    islands are), and switches once that amplitude would be visible at its
-    distance by the level rule (`world/octave-pyramid`: about a pixel, so
-    a feature is visible out to about 1,000 times its size). Ordinary Terra
-    stays 2D until about 6 miles (where its coarsest 3D octaves, up to
-    about 256 units, become visible) or nearer; weird regions switch
-    further out, only where they are. Dimensions without a bias (an
-    underdark, cave worlds) are cube nodes from the root.
+  - **Column nodes, then cube nodes.** A **column node** covers its
+    footprint at every height and holds 2D data only: its 2D fields and
+    the **topmost-solid height field**, the height of the highest solid
+    block in each column (always one height, whatever lies below it, so
+    pits and cave mouths are depressions in it), with its materials. It is
+    drawn as a surface far away and as blocks within cube-drawing range
+    (top faces, and side faces where a neighbour column is lower), and it
+    refines into four column nodes (a quadtree). What it can't show is what
+    is hidden from above: the undersides of shelves, arches and floating
+    islands, and the walls of openings under their rims. A **cube node**
+    holds 3D fields as well; once a column node needs 3D, it refines into
+    the cube nodes of half its size that its relief passes through (the
+    rest are certainly solid or air and get no data), and from there the
+    tree is an octree of eight children down to chunk-sized leaves.
+  - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
+    sampling heuristics in the first version): column nodes by default,
+    cube nodes
+    1. within a fixed radius of each viewer (cube-drawing range and the
+       Vicinity's surroundings), a placeholder;
+    2. within a larger fixed radius in weird regions (read from the
+       regional fields, which are resident at every level), where shelves,
+       arches and floating islands are large;
+    3. wherever terrain is player-modified (edited chunks and their
+       ancestors' footprints), and later structures with 3D form;
+    4. in dimensions without a surface (an underdark, cave worlds), from
+       the root.
+    Bounding each node's hidden structure (the ramp's width, the size of
+    cave mouths) could later replace the fixed radii.
   - **Why not a separate far height field** (a quadtree or clipmap beyond
     an octree, the usual choice of terrain engines): it would be two
     structures with a handover band whose joint must never show, no fit

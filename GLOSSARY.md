@@ -324,10 +324,12 @@ at its level of detail, with no actor of its own; at full detail it owns
 one chunk's Brick and last-materialized time at rest. `world/surveyor`
 
 **column node** and **cube node** — The two kinds of terrain node. A column
-node covers its footprint at every height, holds 2D fields only and has
-four children; it is used where a dimension's terrain is a height field
-and its 3D detail can't yet be seen. A cube node holds 3D fields too and
-has eight children, down to chunk-sized leaves. Names provisional.
+node covers its footprint at every height, holds 2D data only (its 2D
+fields and the height of the topmost solid block in each column) and has
+four children; it is the default. A cube node holds 3D fields too and has
+eight children, down to chunk-sized leaves; it is used near viewers, in
+weird regions, where players have built, and in dimensions without a
+surface. Names provisional.
 `world/surveyor`
 
 **time block** — A span of world time in `sim/random-ticks`'s hierarchy,

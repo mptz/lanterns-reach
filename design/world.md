@@ -248,13 +248,13 @@ features, which are not additive.
   together. The tree holds sample grids only: lattices live inside the
   noise calls and are never stored, so lattice spacings can be irregular
   while every node, sample grid and box is a power of two.
-- **Two kinds of node** (`world/surveyor`): where a dimension's terrain is
-  a height field at a level, a **column node** holds only its 2D fields,
-  on N² over its footprint, and has four children; once its 3D detail
-  would be visible it refines into **cube nodes**, which hold 3D fields as
-  well and have eight. So far terrain in Terra costs 2D grids only, and 3D
-  octaves are evaluated only within the distance their features can be
-  seen.
+- **Two kinds of node** (`world/surveyor`): a **column node** holds only
+  2D data on N² over its footprint (its 2D fields and the topmost-solid
+  height field, found by evaluating density down each column from the
+  surface, usually a sample or two) and has four children; where 3D is
+  needed it refines into **cube nodes**, which hold 3D fields as well and
+  have eight. So most of Terra costs 2D grids only, and 3D grids are kept
+  only near viewers, in weird regions and where players have built.
 - **The ends of the tree:** nodes halve strictly from the roots to the
   chunks, one bin per level.
   - **The chunk** (64 units, full detail) holds only its own, finest bin

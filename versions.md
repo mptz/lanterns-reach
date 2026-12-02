@@ -368,9 +368,11 @@ single-threaded; v0.2.0's groundwork was its preparation:
   `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
   against the code arc 1 built), settle what a terrain node stores at each
   distance, and detail v0.2.11 and v0.2.12. Done so far: "seam" kept for
-  visible joints only; one tree spans the view, column nodes (2D) switching
-  per node to cube nodes (3D) once 3D detail would be visible
-  (`world/surveyor`).
+  visible joints only; one tree spans the view, column nodes (2D) by
+  default and cube nodes (3D) near viewers, in weird regions and where
+  players have built (`world/surveyor`); Terra's bias a cap with a
+  ramp above the surface and a solid crust below, `surface` reaching
+  block scale (`worldgen/dimension-profiles`).
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the

@@ -126,7 +126,7 @@ only the keys for what it may generate.
   distances (so precision is unaffected), and applies to isotropic noise
   only: 2D fields (`landmass`, `uplift`,
   `surface`'s octaves) rotate about the vertical axis; 3D noise added to a
-  bias may rotate freely, the bias itself (`z − surface`) not being
+  bias may rotate freely, the bias itself (a function of depth below `surface`) not being
   rotated; a field with a meaningful axis (a vertical gradient, anything a
   profile shapes by height) rotates only about that axis, or not at all.
 - **Warped boundaries:** the weights are evaluated at a warped position,
