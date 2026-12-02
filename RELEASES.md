@@ -398,10 +398,34 @@ version.
     children: 8 cube chunks                         378.72 ms   10864.7 KiB in 8 node(s)
     children: 2^10 column to 2^9 cubes, 2 high      761.63 ms   10864.7 KiB in 8 node(s)
     ```
-    A cube chunk costs eight full 69³ levels of 3D noise (2.6 M samples),
-    about 140 ns a sample with the toy's three sines. Eight chunks made as
-    children cost about one chunk's chain. Step e's bounds are what should
-    cut this: most samples far from the surface are decided by the bias.
+    A cube chunk then cost eight full 69³ levels of 3D noise (2.6 M
+    samples), about 140 ns a sample with the toy's three sines.
+  - **Each chain level narrowed to what the level below reads** (owner,
+    2026-11-29): its region aligned out to its own spacing, not the whole
+    ancestor's grid, the two-sample apron covering the kernel's reach
+    (checked by the interpolation's fatal bound). The values are the same,
+    so the composition test passes unchanged:
+
+    ```
+    root (2D fields, regional 3D)                    59.93 ms     474.7 KiB in 1 node(s)
+    column 2^16 (chain of 1)                          0.25 ms      74.8 KiB in 1 node(s)
+    column 2^10 (chain of 7)                          0.86 ms      74.8 KiB in 1 node(s)
+    column chunk 2^6 (chain of 11)                    0.74 ms      74.8 KiB in 1 node(s)
+    cube 2^13 (3D chain of 1)                        55.82 ms    1358.1 KiB in 1 node(s)
+    cube 2^9 (3D chain of 5)                         78.28 ms    1358.1 KiB in 1 node(s)
+    cube chunk 2^6 (3D chain of 8)                    9.04 ms    1358.1 KiB in 1 node(s)
+    children: 4 columns of 2^9                        3.24 ms     299.1 KiB in 4 node(s)
+    children: 8 cube chunks                          79.67 ms   10864.7 KiB in 8 node(s)
+    children: 2^10 column to 2^9 cubes, 2 high      435.79 ms   10864.7 KiB in 8 node(s)
+    ```
+    A cube chunk's chain fell from 360 to 9 ms, and a column chunk's from
+    6 to 1 ms. What's left is mostly the output level's own grid and the
+    `sin` of each level's octave. (A correction: the first account here
+    said the bias would decide most samples far from the surface. It
+    decides only above the surface, certainly air past the ramp, and a
+    thin crust certainly solid. Deeper, the caves noise decides. Deep
+    terrain stays cheap because the Surveyor doesn't ask for nodes nobody
+    can see, `world/surveyor`, not because of bounds.)
   - Checks: ctest passes, Debug (31) and Release (30).
 - **Later, a naming note (owner):** a `_core` library should be one the
   Cartographer can depend on, but `beacon_core` holds world, game and

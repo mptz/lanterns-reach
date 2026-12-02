@@ -131,6 +131,19 @@ Region footprint(const NodeBox& b) {
 }
 
 std::int64_t nodeSpacing(int log2) { return (std::int64_t{1} << log2) / kGridSamples; }
+int spacingLog2(int nodeLog2) { return nodeLog2 - kGridLog2; }
+
+// The regions a chain computes, from the output level (index 0) up to
+// `topLog2`: each only what the level below reads, its region aligned out to
+// its own spacing. The two-sample apron at each level then covers every
+// parent sample the kernel reaches (axisTerms checks it), so a chain to one
+// chunk computes about a sixth of each ancestor's grid, not all of it. The
+// values are the same: every sample is the same function of its position.
+std::vector<Region> chainRegions(const Region& out, int outLog2, int topLog2, bool threeD) {
+    std::vector<Region> r{out};
+    for (int l = outLog2 + 1; l <= topLog2; ++l) r.push_back(alignedOut(r.back(), spacingLog2(l), threeD));
+    return r;
+}
 
 // A root's own grids: every octave binned to the roots, on each field's grid.
 NodeData composeRoot(const NodeBox& root, const KeyView& keys) {
@@ -159,8 +172,9 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
         FATAL_UNLESS(g != nullptr, "root data without a 2D field");
         grids2.push_back(*g);
     }
+    const std::vector<Region> regions2 = chainRegions(r2, outLog2, kRootLog2 - 1, false);
     for (int l = kRootLog2 - 1; l >= outLog2; --l) {
-        const Region region = alignedOut(r2, l, false);
+        const Region& region = regions2[static_cast<std::size_t>(l - outLog2)];
         for (std::size_t i = 0; i < grids2.size(); ++i)
             grids2[i] = composeLevel(kField2D[i], l, region, nodeSpacing(l), false, &grids2[i], keys);
     }
@@ -177,8 +191,9 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
             r3.min[2] = request.childZMin;
             r3.size[2] = request.childZMax - request.childZMin;
         }
+        const std::vector<Region> regions3 = chainRegions(r3, outLog2, k3DChainTopLog2, true);
         for (int l = k3DChainTopLog2; l >= outLog2; --l) {
-            const Region region = alignedOut(r3, l, true);
+            const Region& region = regions3[static_cast<std::size_t>(l - outLog2)];
             grid3 = composeLevel(kCaves, l, region, nodeSpacing(l), true, grid3 ? &*grid3 : nullptr, keys);
         }
     }
