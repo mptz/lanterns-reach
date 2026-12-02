@@ -75,9 +75,10 @@ struct SurfaceBounds {
 };
 
 // A column node's topmost solid, per sample of its 2D grids: the top face's
-// height (at the node's spacing s: s · round(surface / s)), the top's
-// material, and where water stands (the sea's level over a sea floor, else
-// the top itself).
+// height (at the node's spacing s: s · round(surface / s)); the top's
+// material and where water stands, both decided by `surface` itself, not the
+// rounded top (land is land however coarse the block): the sea's level over
+// a sea floor, else the top.
 struct ColumnTop {
     Grid top;
     Grid water;

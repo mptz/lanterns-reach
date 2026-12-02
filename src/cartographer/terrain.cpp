@@ -202,10 +202,14 @@ ColumnTop columnTop(const TerrainInputs& in) {
     std::vector<WorldgenMaterial> material;
     for (int j = 0; j < g.size()[1]; ++j)
         for (int i = 0; i < g.size()[0]; ++i) {
-            const double t = s * std::floor(surfaceAt(in, i, j) / s + 0.5);
+            // The top face at the node's block size; land or sea floor, and
+            // the water over it, by the surface itself, so a plain lower than
+            // half a coarse block is still land (and a shallow sea still sea).
+            const double surface = surfaceAt(in, i, j);
+            const double t = s * std::floor(surface / s + 0.5);
             top.push_back(static_cast<float>(t));
-            water.push_back(static_cast<float>(std::max(t, terra::kSeaLevel)));
-            material.push_back(terra::material(t - 0.5, true, t));
+            water.push_back(static_cast<float>(surface < terra::kSeaLevel ? std::max(t, terra::kSeaLevel) : t));
+            material.push_back(terra::material(surface - 0.5, true, surface));
         }
     return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), Grid(g.origin(), g.spacing(), g.size(), std::move(water)),
             std::move(material)};

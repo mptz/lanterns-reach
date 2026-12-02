@@ -13,7 +13,8 @@
 //                          nodes' Bricks at s = 1, 4 and 16 units a cell
 //   density-1.png          the full-detail slice's density (warm solid, cool air)
 //   weird-slice-<s>.png    the same at the weirdest land column of the root
-// Heights are coloured by elevation with hill shading, water by depth;
+// Maps show `surface` itself (not block tops, rounded to each node's
+// spacing), coloured by elevation with hill shading, water by depth;
 // weird regions are tinted magenta.
 
 #include <cstdint>

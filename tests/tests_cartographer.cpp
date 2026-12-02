@@ -991,8 +991,9 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 (land ? landColumns : seaColumns)++;
                 CHECK(topMaterial == (land ? terra::kGrass : terra::kGravel));
                 if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);
+                // The column node's top material follows the surface itself.
                 CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] ==
-                      (h > terra::kSeaLevel ? terra::kGrass : terra::kGravel));
+                      (cartographer::surfaceAt(in, i + 2, j + 2) > terra::kSeaLevel ? terra::kGrass : terra::kGravel));
             }
     }
     CHECK(columnsChecked >= 500);
@@ -1112,6 +1113,25 @@ void testTerrain() {
     initFixture(f);
     // The root and column nodes carry a top; cube nodes a Brick.
     CHECK(f.rootData().top() != nullptr && f.rootData().top()->top.spacing() == cartographer::kRoot2DSpacing);
+    // At a root, blocks are 1,024 units: land lower than half a block rounds
+    // to a top of 0, but stays land (grass) by its surface, and about half
+    // the root is land (landmass above the coast's 0.025).
+    {
+        const NodeData& r = f.rootData();
+        const cartographer::TerrainInputs in{r.box(), r.fields(), f.weirdness()};
+        int land = 0, grass = 0, lowLand = 0;
+        for (int j = 2; j < 130; ++j)
+            for (int i = 2; i < 130; ++i) {
+                const double s = cartographer::surfaceAt(in, i, j);
+                const bool g = r.top()->material[static_cast<std::size_t>(i + 133 * j)] == terra::kGrass;
+                land += s > terra::kSeaLevel ? 1 : 0;
+                grass += g ? 1 : 0;
+                CHECK(g == (s > terra::kSeaLevel));
+                if (s > terra::kSeaLevel && r.top()->top.at(i, j) <= 0.0f) ++lowLand;
+            }
+        CHECK(land == grass && land > 128 * 128 * 3 / 10 && land < 128 * 128 * 7 / 10);
+        CHECK(lowLand > 0);  // the case the rounding hid
+    }
     testShapeAndBricks(f, rng);
     testCoarseBricks(f);
     testBounds(f);

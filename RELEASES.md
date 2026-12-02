@@ -524,13 +524,24 @@ version.
     (scenarios gain `world.seed` in v0.2.12). The `dump_terrain` ctest
     entry runs it and checks every file (about 10 s in Release, 50 s in
     Debug).
-  - **First look** (seed "lantern", viewpoint (5000, −3000), 238 requests,
-    5.3 s in Release):
-    - **Land is mountainous almost everywhere.** Ridges form where
-      `uplift` is near zero, and `uplift`'s spread is about ±0.24, so
-      most land is near a ridge. Green lowlands are rare.
-    - **Weird regions are nearly absent.** The weirdest land column in
-      the root is 0.24 weird, against a threshold of 0.35.
+  - **First look** (seeds "lantern", "a", "b"; 5.3 s each in Release):
+    - **The first dump drew rounded block tops,** not the surface. A
+      column node's top is rounded to its block size, 1,024 units at a
+      root, so land under 512 rounded to 0 and showed as sea. Roots looked
+      10–15% land and uniformly high, and the first account here called
+      land "mountainous almost everywhere". The maps now show `surface`.
+    - **`columnTop`'s material and water now follow the surface** (owner
+      question: "should root.png be about 50% land?"). Before, the same
+      rounding made low coastal plains gravel sea floor at coarse levels.
+    - **Measured over five seeds:** land is 42–49% of a root, exactly the
+      share of `landmass` above the coast's 0.025 (`landmass` has mean
+      about 0 and spread 0.23), and grass tops match. A test now checks a
+      root's land share, its grass and the low land the rounding hid.
+    - **Roots show islands and coasts,** green lowlands and brown-grey
+      mountain interiors.
+    - **Weird regions are rare and patchy:** none on land in "lantern"'s
+      root (the weirdest land column is 0.24 weird), one patch at sea in
+      "b"'s, and two thirds of "a"'s 8 km overview.
     - **The detail octaves show a fine regular speckle.** That is three
       sinusoids per octave; FastNoise2 replaces them in v0.3.
     - Sea floors, materials, water and caves look as specified.

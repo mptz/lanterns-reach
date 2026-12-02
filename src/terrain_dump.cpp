@@ -144,7 +144,7 @@ HeightMap columnTops(Session& s, std::int64_t x0, std::int64_t y0, int log2, int
             for (int j = 0; j < kGridSamples; ++j)
                 for (int i = 0; i < kGridSamples; ++i) {
                     const auto at = static_cast<std::size_t>(bx * kGridSamples + i + m.n * (by * kGridSamples + j));
-                    m.h[at] = static_cast<double>(d.top()->top.at(i + kApronSamples, j + kApronSamples));
+                    m.h[at] = surfaceAt(in, i + kApronSamples, j + kApronSamples);  // not the block top, rounded to the node's spacing
                     m.weird[at] = weirdShareAt(in, i + kApronSamples, j + kApronSamples);
                 }
         }
@@ -247,13 +247,12 @@ int runTerrainDump(const TerrainDumpOptions& o) {
     const NodeBox viewColumn{NodeKind::Column, {o.x & ~std::int64_t{63}, o.y & ~std::int64_t{63}, 0}, kChunkLog2};
     const NodeData& root = s.root(viewColumn);
     {
-        const ColumnTop& t = *root.top();
         const int n = static_cast<int>((std::int64_t{1} << kRootLog2) / kRoot2DSpacing);
         std::vector<double> h(static_cast<std::size_t>(n * n)), weird(h.size());
         const TerrainInputs in{root.box(), root.fields(), weirdnessOf(root)};
         for (int j = 0; j < n; ++j)
             for (int i = 0; i < n; ++i) {
-                h[static_cast<std::size_t>(i + n * j)] = static_cast<double>(t.top.at(i + kApronSamples, j + kApronSamples));
+                h[static_cast<std::size_t>(i + n * j)] = surfaceAt(in, i + kApronSamples, j + kApronSamples);
                 weird[static_cast<std::size_t>(i + n * j)] = weirdShareAt(in, i + kApronSamples, j + kApronSamples);
             }
         shade(h, weird, n, static_cast<double>(kRoot2DSpacing)).scaled(4).write(o.dir + "/root.png");
