@@ -271,8 +271,9 @@ features, which are not additive.
     terrain degrade gracefully. When generation falls behind (fast flight,
     a weak CPU, a burst of new terrain), the mosaic draws the best level
     already generated and refines it level by level, so terrain sharpens
-    in rounds, as somewhat larger blocks for a moment (the same look,
-    `Rendering` above), rather than leaving gaps. Only a Vicinity's chunks
+    in rounds, drawn for a moment as the next rung's coarser blocks, or
+    beyond 4-unit blocks as the parent's surface (`render/terrain`), so
+    giant blocks never show, rather than leaving gaps. Only a Vicinity's chunks
     need full detail, for the simulation; terrain beyond can lag visually.
   - The exact assignment of octaves to levels (with lacunarity not
     exactly 2) is to settle; levels just below the roots may hold none.
@@ -428,12 +429,14 @@ features, which are not additive.
   - **What a node stores at each distance** (to settle in v0.2.10). Column
     nodes: metadata on the CPU and a simplified mesh in VRAM, their fields
     regenerated from the root when they refine (`world/surveyor`, decided
-    2026-11-29). Cube nodes: 3D fields as well (about 1.1 MB a field on 66³ as
-    32-bit floats), the sizing still to work out; a coarse Brick at the
-    node's spacing (`world/brick`) only within cube-drawing range (about
-    800–1,600 units), probably built for meshing and dropped where the
-    terrain is unedited; chunk-sized leaves hold their Brick, which is
-    authoritative.
+    2026-11-29). Cube nodes: metadata too (decided 2026-11-29); their 3D
+    fields (about 1.1 MB a field on 66³ as 32-bit floats) and the Brick or
+    coarse Brick at 1-, 2- or 4-unit spacing they are meshed from
+    (`world/brick`, `render/terrain`'s rungs) exist only during the turn
+    that builds the mesh. Kept: the Vicinity's Bricks, which are
+    authoritative, edited chunks' blobs, and a sibling set's data while it
+    is refined. Still open: the size of a generation turn's transient
+    working set, and whether a small cache of fields pays.
   - **The kernel `Iₖ`:** linear needs a one-sample apron but leaves visible
     facets at about two samples per wavelength; an interpolating cubic,
     applied level by level on nested power-of-two grids, is the 4-point

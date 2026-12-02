@@ -374,7 +374,12 @@ single-threaded; v0.2.0's groundwork was its preparation:
   ramp above the surface and a solid crust below, `surface` reaching
   block scale (`worldgen/dimension-profiles`); column nodes keep only
   metadata and are drawn as simplified meshes (`world/surveyor`); cube
-  nodes capped at 2¹³; Terra's constants hard-coded, not per dimension.
+  nodes capped at 2¹³; Terra's constants hard-coded, not per dimension;
+  the first look, real blocks to about 250 units, 2- and 4-unit coarse
+  blocks to the handover at about 1,000, a block-shaded surface beyond,
+  with real blocks to the handover kept as the comparison
+  (`render/terrain`); outside the Vicinity cube nodes keep metadata only
+  as well.
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
@@ -390,12 +395,15 @@ single-threaded; v0.2.0's groundwork was its preparation:
 - **v0.2.12 TerrainNodes and the mosaic, for a fixed viewpoint:** sparse roots
   and strict halving to chunk leaves, column nodes switching to cube nodes, solid and air nodes left
   unsubdivided, the desired mosaic by screen-space error with 2:1 balance,
-  drawing per `render/terrain`'s first look (real blocks within the
+  drawing per `render/terrain`'s first look (real blocks to about 250
+  units, 2- and 4-unit coarse blocks from transient coarse Bricks to the
   handover, simplified surfaces with face-weighted shading beyond, with
-  skirts), full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
+  skirts; the rung radii as settings, zero giving real blocks to the
+  handover for comparison), full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
   scene's chunk as an edited leaf; measured: nodes per level and per kind,
   where nodes switch from column to cube, bytes per node on the CPU and
-  in VRAM, and column nodes' regeneration time (`world/surveyor`). *Claim: the mosaic covers the view exactly
+  in VRAM, quads and VRAM per band against the comparison, and
+  regeneration time for column nodes and for a chunk's chain of ancestors (`world/surveyor`). *Claim: the mosaic covers the view exactly
   once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
   `world/chunk`.
 - **v0.2.13 Refinement as the viewpoint moves:** refine by replacing a
@@ -536,18 +544,18 @@ single-threaded, then turns in lockstep:
   debugger.* `engine/telemetry`, `sim/vicinity`.
 - **v0.2.55 Cleanup of arc 6:** contents decided when it starts.
 
-**Arc 7 — Coarse blocks in the middle distance** (v0.2.60–v0.2.65; option
+**Arc 7 — Coarse blocks beyond the handover** (v0.2.60–v0.2.65; option
 B, `render/terrain`, owner 2026-11-29): only if the first look
-(real blocks, then a surface) looks wrong in the middle distance; may be
-skipped, or deferred until after real worldgen (v0.3), when there is
-terrain worth judging it on:
+(rungs of blocks to about 1,000 units, then a surface) looks wrong beyond
+the handover; may be skipped, or deferred until after real worldgen
+(v0.3), when there is terrain worth judging it on:
 - **v0.2.60 Preparation:** judge the first look on the reference
   machines, decide whether to build the arc, detail it.
-- **v0.2.61 Rungs of coarse blocks:** 2- and 4-unit blocks kept at about
-  1–2 px out to about 6,000 units, from column nodes' heights and cube
-  nodes' coarse Bricks (superclass blocks), with the mosaic finer than its
-  level rule in that band. *Claim: block size on screen stays within
-  about 1–2 px from the handover out to the last rung.*
+- **v0.2.61 Rungs beyond the handover:** 2- and 4-unit blocks kept at
+  about 1–2 px out to about 6,000 units, from column nodes' heights and
+  cube nodes' coarse Bricks (superclass blocks), with the mosaic finer
+  than its level rule in that band. *Claim: block size on screen stays
+  within about 1–2 px from the handover out to the last rung.*
 - **v0.2.62 Height-field ray-marching:** the rungs, and real blocks
   further out, drawn without geometry, against meshes. *Claim: the same
   image at less geometry.*

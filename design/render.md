@@ -91,12 +91,12 @@ bandwidth where it buys material richness and image quality.
   (deferred lighting, translucency, shadows) and upload bandwidth during
   fast travel; measure those.
 
-## render/terrain — Terrain is drawn from the one tree: real blocks near, a block-shaded surface beyond
+## render/terrain — Terrain is drawn from the one tree: real blocks near, coarse blocks to the handover, a block-shaded surface beyond
 
 - Decision: terrain is drawn from the one tree of terrain nodes that spans
   the view (`world/surveyor`): each node of the mosaic is a render item in
-  the mesh pool (`render/gpu-driven`), drawn as real blocks or as a block-shaded surface by its distance
-  (the handover, below). Geometry is
+  the mesh pool (`render/gpu-driven`), drawn as blocks (real or coarse) or as a block-shaded surface by its distance
+  (the rungs and the handover, below). Geometry is
   extracted per level from `world/octave-pyramid`'s partial sums (density
   is additive, meshes are not, since terrain is a threshold of density),
   not decimated from full detail; extracted geometry is preferred over
@@ -104,38 +104,67 @@ bandwidth where it buys material richness and image quality.
   collects what is drawn where; the data is `world/octave-pyramid`'s, the
   planning (which nodes exist, the mosaic, when a node is 3D)
   `world/surveyor`'s.
-- **The look: real blocks near, a block-shaded surface beyond** (owner,
-  2026-11-29). Within a handover radius terrain is drawn as its real 1-unit
-  blocks; beyond it, every node, column or cube, is drawn as a surface
+- **The look: real blocks near, coarse blocks to the handover, a
+  block-shaded surface beyond** (owner, 2026-11-29; the first version,
+  "A′"). Blocks are drawn in rungs that double in size outwards, real
+  1-unit blocks, then 2-unit, then 4-unit coarse blocks, and beyond a
+  **handover radius** every node, column or cube, is drawn as a surface
   with face-weighted shading (below), which gives the average look of many
-  blocks per pixel. A block covers about a pixel at about 1,600 times its
-  width (1,600 units for 1-unit blocks at 2560 px across 90°; 1,200 at
-  1920 px, 2,400 at 3840 px), which is the farthest the handover makes
-  sense; it is nearest where blocks are still a few pixels and a surface
-  visibly differs, about 400–800 units. **Placeholder: about 1,000 units,
-  tuned by eye.** Inside it, cells are full detail (chunk leaves, cube
-  nodes where there is 3D, column nodes at 1-unit spacing elsewhere), an
-  exception to the mosaic's level rule, which puts about 8 px between
-  samples; beyond it, the level rule holds. Haze matters only at miles.
-  - **Coarse blocks** (cubes of 2, 4 or more units, the Distant Horizons
-    look) are not drawn in this first version: blocks 8 units and wider
-    read as giant blocks. **Option B, a later arc** (`versions.md`): rungs
-    of 2- and 4-unit blocks kept at about 1–2 px, out to about 6,000 units,
-    keeping blocky silhouettes to about a mile, at the cost of cells 4–8
-    times finer than the level rule in that band and many more quads (or a
-    height-field ray-march, below). Built only if A looks wrong in the
-    middle distance; a coarse block of any size misrepresents what it
-    stands for (a 4-unit block is 64 cells), as a surface does.
+  blocks per pixel. **Placeholders, tuned by eye:** real blocks to about
+  250 units, 2-unit blocks to about 500, 4-unit blocks to about 1,000 (the
+  handover). A block of width w at distance d covers about 1,600 w / d
+  pixels at 2560 px across 90° (1,200 at 1920 px, 2,400 at 3840 px), so
+  with these radii blocks are about 6.5 px at each band's outer edge and
+  about 13 px just past each step, where block size doubles.
+  - **Why coarse blocks inside the handover:** a unit is about a foot
+    (`world/voxel-scale`), so 1,000 units is about 305 m, about twice
+    vanilla Minecraft's maximum render distance in blocks, and a 4-unit
+    block (about 1.2 m) is about a Minecraft block. Blocks 8 units and
+    wider read as giant blocks (owner), so the rungs stop at 4. Against
+    real blocks out to the handover (the comparison, "A"), the rungs cut
+    the cells drawn inside 1,000 units from about 3.1 million columns to
+    about 0.5 million (about 196,000 + 147,000 + 147,000), so roughly 6×
+    fewer quads and VRAM, and the leading edge a moving viewer exposes
+    (about 30 chunk footprints per 64 units travelled, every few seconds
+    at a sprint) costs 16× less per area in 2D and 64× less per volume in
+    3D beyond 500 units; full detail need keep up only within about 250.
+    The rungs also sit near the mosaic's level rule (about 8 px between
+    samples) instead of being an exception to it across the band.
+  - **What a coarse block costs in fidelity:** a 4-unit block stands for
+    64 cells, so one-block steps, thin walls, trees and paths vanish or
+    bloat in it, and its block is a superclass where the stage ladder
+    hasn't resolved one (`world/progressive-lod`). Refinement from 2- to
+    1-unit and 4- to 2-unit blocks happens in front of a moving viewer all
+    the time (a sprint crosses 250 units in about 12 seconds), so the
+    steps need hysteresis and TAA (below).
+  - **A is kept as the comparison:** the rung radii are settings, and
+    radii of zero give real blocks out to the handover (about 1.6 px per
+    block at 1,000 units, the farthest the handover makes sense for real
+    blocks). Both are judged on the same scene from v0.2.12.
+  - **Rungs beyond the handover** (2- and 4-unit blocks kept at about
+    1–2 px out to about 6,000 units, keeping blocky silhouettes to about a
+    mile) are option B, arc 7 (`versions.md`), built only if the surface
+    beyond the handover looks wrong.
 - **Bands, from the viewer out** (distances for Terra at about 2560 px
   across 90°; each band's limits are set by cell size on screen, not
   fixed):
 
   | Band | Node | Resident on the CPU | Drawn as |
   |---|---|---|---|
-  | Full detail (the Vicinity, and leaves at rest around it) | chunk-sized leaf | its Brick, authoritative | real blocks, packed quads (`world/chunk-meshing`) |
-  | Near, to the handover (about 1,000 units) | cube node, where there is 3D | its 3D composed fields (sizing open: `world/octave-pyramid`) | real blocks from full-detail cells |
-  | | column node elsewhere | metadata | real blocks from 1-unit heights (top faces, and side faces where a neighbour column is lower) |
-  | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field); a cube node's fields | a simplified surface with face-weighted shading (below); an isosurface for cube nodes |
+  | The Vicinity | chunk-sized leaf | its Brick, authoritative | real blocks, packed quads (`world/chunk-meshing`) |
+  | Real blocks, to about 250 units | chunk-sized leaf (cube node), where there is 3D | metadata; its Brick only while it is meshed | real blocks, packed quads |
+  | | column node elsewhere, at 1-unit spacing | metadata | real blocks from 1-unit heights (top faces, and side faces where a neighbour column is lower) |
+  | Coarse blocks, to about 500 and 1,000 units | cube node at 2- or 4-unit spacing, where there is 3D | metadata; a coarse Brick only while it is meshed | 2- or 4-unit blocks, packed quads |
+  | | column node elsewhere, at 2- or 4-unit spacing | metadata | 2- or 4-unit blocks from its heights |
+  | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field) | a simplified surface with face-weighted shading (below); an isosurface for cube nodes |
+
+  **Outside the Vicinity every node keeps metadata only** (owner,
+  2026-11-29): level, bounds and flags on the CPU and its mesh in VRAM.
+  Fields, Bricks and coarse Bricks exist during the generation turn that
+  meshes them and are then dropped (`world/surveyor`). The exceptions are
+  the Vicinity's Bricks, edited chunks (their blob is kept, and their
+  Brick rebuilt from it to remesh), and a sibling set while it is being
+  refined.
   | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
 
 - **Far: a simplified surface with face-weighted shading** (owner,
@@ -168,33 +197,41 @@ bandwidth where it buys material richness and image quality.
     no fewer bytes on flat terrain and a second drawing path; the
     alternative if level swaps show.
 - **Height-field ray-marching, an option** (it replaces a middle-distance
-  DDA experiment over cube nodes' coarse cells, which drew the coarse
-  blocks the look rules out): a column node's 1-unit height texture
+  DDA experiment over cube nodes' coarse cells): a column node's 1-unit height texture
   (about 8 KB a 64² footprint at 16 bits) is ray-marched cell by cell in
   the fragment shader from its bounding box, writing depth and the
   G-buffer like any surface (`render/deferred-pipeline`), so real blocks
-  could be drawn further out with no geometry, and option B's rungs too;
-  an experiment for when the handover wants to move out.
+  could be drawn further out with no geometry, and coarse blocks too; an
+  experiment for when the rungs' quads cost too much or the handover wants
+  to move out.
 - **Transitions:**
   - **Between levels,** the mosaic refines by replacing a parent with all
     its children in one frame, coarsens the reverse, and keeps neighbours
     within one level (2:1 balance, `world/surveyor`). **Skirts** (short
     flaps hanging from each smooth node's edges) hide the cracks between
     smooth levels, which suffices because the steps between levels are
-    sub-pixel by the level rule. Cube meshes and ray-marched nodes don't
-    crack. Transvoxel is not needed.
+    sub-pixel by the level rule. Block meshes at one spacing and
+    ray-marched nodes don't crack; where two rungs meet, each block mesh
+    emits the side faces its coarser or finer neighbour leaves open
+    (meshing against the neighbour's heights, or a skirt of side faces).
+    Transvoxel is not needed.
+  - **Between rungs,** where block size doubles (about 6.5 px to 13 px
+    at the placeholder radii), with hysteresis and TAA; the pop as a
+    viewer approaches is the risk Distant Horizons shows.
   - **Between blocks and the surface,** at the handover radius, with
     hysteresis.
   - **One lighting model:** every way of drawing feeds the same lighting,
     including sky exposure (`render/shadows`), so the transitions between
     them don't show.
 - **Open:**
-  - The handover radius, tuned by eye; whether option B is wanted.
-  - Real blocks from column nodes near the handover: block meshes don't
-    merge on slopes (about a quad per column), so their triangle count out
-    to the handover; height-field ray-marching if it is too high.
-  - The cube range's memory: cube nodes' 3D fields and coarse Bricks
-    (`world/octave-pyramid`).
+  - The rung radii and the handover, tuned by eye against A; whether
+    option B is wanted.
+  - Quads out to the handover: block meshes don't merge on slopes (about
+    a quad per column), so roughly 0.5 million columns' worth, perhaps
+    2–5 MB of VRAM (unmeasured, against about 10–25 MB for A);
+    height-field ray-marching if it is too high.
+  - Each coarse block's material: the stage ladder's coarse materials and
+    superclasses at 2- and 4-unit spacing (`world/progressive-lod`).
   - The joint between a column node and a cube node beside it (skirts, or
     a matched edge).
 

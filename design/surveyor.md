@@ -122,6 +122,20 @@ contracts, invariants and open questions.
     recent nodes' fields with a fixed budget is the fallback if back and
     forth movement makes regeneration show. Target: the far field in about
     1 MB of CPU memory.
+  - **Cube nodes keep metadata only too** (owner, 2026-11-29): outside
+    the Vicinity every node, column or cube, keeps its level, bounds and
+    flags on the CPU and its mesh in VRAM; its fields, and the Brick or
+    coarse Brick it is meshed from, exist only during the turn that builds
+    the mesh. Ancestors drop their fields as well, so nothing 3D is kept
+    outside the Vicinity (keeping near cube nodes' Bricks would be about
+    1,500 chunks at about 64 KB, roughly 100 MB; their 3D fields about
+    1.1 MB a field per 66³ node), and sparse storage near the surface isn't
+    needed for now. The exceptions: the Vicinity's chunks keep their
+    authoritative Bricks, edited chunks keep their blob (the Brick is
+    rebuilt from it to remesh), and a sibling set keeps its data while it
+    is being refined. The cost is regeneration: entering a region
+    regenerates each chunk's chain of ancestors, background work at a
+    walk, and measured on the low-spec machine from v0.2.12.
   - **A ceiling on cube nodes: 2¹³ units** (owner, 2026-11-29; about 1.6
     miles). Above it the tree is column nodes only. It is where Terra's
     coarsest 3D density octaves (about 256 units) are binned (a node holds
@@ -143,7 +157,9 @@ contracts, invariants and open questions.
     sampling heuristics in the first version): column nodes by default,
     cube nodes
     1. within a fixed radius of each viewer (a placeholder of about 1,000
-       units, the handover to a surface, `render/terrain`), where they
+       units, the handover to a surface; inside it they are drawn as real
+       blocks to about 250 units and as 2- and 4-unit coarse blocks beyond,
+       `render/terrain`), where they
        intersect the surface band (the 3D shape near the topmost solid:
        shelves, cave mouths, cliffs) or the space the viewer can see (the
        cavity a viewer underground is in), not a solid ball: deep rock no
@@ -165,7 +181,9 @@ contracts, invariants and open questions.
     one tree.
   - **Measured from v0.2.12:** nodes per level and per kind, where the
     switch to cube nodes happens, bytes per node on the CPU and in VRAM,
-    and the time to regenerate a column node's fields.
+    quads and VRAM per band out to the handover (the rungs against real
+    blocks), and the time to regenerate a column node's fields and a
+    chunk's chain of ancestors.
 - **`Terrain` is a sparse tree of terrain nodes,** owned by the World.
   Roots are world-aligned 2¹⁷ units
   boxes (the view radius); **they never move:** the Terrain is a forest of
