@@ -161,9 +161,9 @@ field guides do. Unknown values are `null` and never guessed.
   rank: group                     # species | genus | group
   stands_for: [Cantharellus pallens, Cantharellus amethysteus]
   distinct_from: []               # separate entries a player could confuse it with that aren't lookalikes, and why
-  lookalikes:                     # confusions that matter, with the danger
+  lookalikes:                     # confusions that matter; the same danger on both sides of a pair
     - id: false-chanterelle
-      danger: mild                # none | mild | serious | deadly
+      danger: mild                # none | mild | serious | deadly: the harm of the confusion, i.e. of eating the worse of the two
       tell: true gills, forked; orange to the stem base; no apricot smell
     - id: jack-o-lantern
       danger: serious
@@ -182,17 +182,17 @@ field guides do. Unknown values are `null` and never guessed.
     elevation_m: [0, 2000]
     trophic: mycorrhizal          # mycorrhizal | saprotrophic | parasitic | lichenized | endophyte | mixed
     substrate: soil, often among moss; acid to neutral
-    hosts: [scots-pine, norway-spruce, european-beech, birch, english-oak]   # tree ids where possible
+    hosts: [scots-pine, norway-spruce, european-beech, birch, english-oak]   # tree ids; a genus ("oaks") as the catalogue's ids for it within the range, the source's wording in substrate; non-trees as short strings
     niche: mossy conifer and beech woods
     strata: [floor]
-    period: null                  # prehistoric entries: {name: Devonian, age_ma: [419, 359]}
+    period: null                  # prehistoric entries: {name: Devonian, age_ma: [359, 419]}
   season:
-    fruiting: [6, 7, 8, 9, 10]    # months; hemisphere in note
+    fruiting: [6, 7, 8, 9, 10]    # months; hemisphere in note; [] when unknown or not applicable, the reason in note
     persistent: false
     note: northern hemisphere; flushes after summer rain
   form:
     habit: solitary to scattered, sometimes in troops
-    cap_cm: [3, 10]
+    cap_cm: [3, 10]               # the main body: cap, ball, bracket or truffle; [low, high], or one number meaning 'up to'
     height_cm: [3, 8]
     colour: egg-yolk to apricot yellow
     underside: blunt, forking false gills running down the stem
@@ -204,7 +204,8 @@ field guides do. Unknown values are `null` and never guessed.
     lifespan: fruiting body lasts weeks; slow to rot and rarely maggoty
     notable: null                 # fairy rings, ink, latex, record sizes
   edibility:
-    rating: choice                # choice | edible | edible-with-care | inedible | poisonous | deadly | psychoactive | unknown
+    rating: choice                # choice | edible | edible-with-care | inedible | poisonous | deadly | psychoactive | unknown;
+                                  # edible-with-care: safe only with the right preparation or dose, or known to upset some people
     preparation: cook; dries poorly, keeps in fat
     toxins: []
     effects: null                 # symptoms, onset, outcome, for poisonous or psychoactive
