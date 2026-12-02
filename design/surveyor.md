@@ -142,8 +142,11 @@ contracts, invariants and open questions.
   - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
     sampling heuristics in the first version): column nodes by default,
     cube nodes
-    1. within a fixed radius of each viewer (cube-drawing range and the
-       Vicinity's surroundings), a placeholder;
+    1. within a fixed radius of each viewer (a placeholder), where they
+       intersect the surface band (the 3D shape near the topmost solid:
+       shelves, cave mouths, cliffs) or the space the viewer can see (the
+       cavity a viewer underground is in), not a solid ball: deep rock no
+       one can see stays absent;
     2. within a larger fixed radius in weird regions (read from the
        regional fields, which are resident at every level), where shelves,
        arches and floating islands are large;
@@ -448,6 +451,18 @@ contracts, invariants and open questions.
     needn't be chunk actors, nor held at full detail, so the heuristics
     also bound memory, and the full-detail band around a viewer follows
     what may run soon, not the whole sphere. The heuristics are open.
+  - **The sphere bounds absorption, not membership:** a chunk joins a
+    Vicinity only within the simulation distance, but a member may end up
+    further away as viewers move, and stays until the Vicinity lets it go
+    by its membership rules, with their own hysteresis (`sim/vicinity`).
+  - **Below a viewer, whole levels may be absent:** in Terra the column
+    nodes hold only the surface, so everything underground is cube nodes,
+    which exist only where something asks for them (chunks chosen to run,
+    what a viewer can see, lookahead such as digging down, edits). The cost
+    of a needed deep chunk is its chain of cube ancestors from the 2¹³
+    level down, each refinement making all eight children, computed though
+    not necessarily drawn or kept (the cube nodes' storage is open,
+    `world/octave-pyramid`).
 - **Simulation effort tails off with distance, not at a cliff:** closed
   forms make a process's state correct whenever it is next checked, so
   far running chunks are checked less often rather than stopped, then
