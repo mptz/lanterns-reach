@@ -398,11 +398,13 @@ single-threaded; v0.2.0's groundwork was its preparation:
   drawing per `render/terrain`'s first look (real blocks to about 250
   units, 2- and 4-unit coarse blocks from transient coarse Bricks to the
   handover, simplified surfaces with face-weighted shading beyond, with
-  skirts; the rung radii as settings, zero giving real blocks to the
+  skirts; the rung radii as runtime settings, the real-block radius at
+  least the simulation distance, zero coarse rungs giving real blocks to the
   handover for comparison), full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
   scene's chunk as an edited leaf; measured: nodes per level and per kind,
   where nodes switch from column to cube, bytes per node on the CPU and
-  in VRAM, quads and VRAM per band against the comparison, and
+  in VRAM, quads and VRAM per band against the comparison, peak scratch
+  memory during generation, and
   regeneration time for column nodes and for a chunk's chain of ancestors (`world/surveyor`). *Claim: the mosaic covers the view exactly
   once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
   `world/chunk`.

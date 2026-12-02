@@ -435,8 +435,8 @@ features, which are not additive.
     (`world/brick`, `render/terrain`'s rungs) exist only during the turn
     that builds the mesh. Kept: the Vicinity's Bricks, which are
     authoritative, edited chunks' blobs, and a sibling set's data while it
-    is refined. Still open: the size of a generation turn's transient
-    working set, and whether a small cache of fields pays.
+    is refined. Refinable later if memory or regeneration time asks
+    (owner); v0.2.12 measures peak scratch memory during generation.
   - **The kernel `Iₖ`:** linear needs a one-sample apron but leaves visible
     facets at about two samples per wavelength; an interpolating cubic,
     applied level by level on nested power-of-two grids, is the 4-point

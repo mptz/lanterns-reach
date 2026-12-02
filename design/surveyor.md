@@ -455,6 +455,9 @@ contracts, invariants and open questions.
   a chunk is eligible to run when its box comes within that distance, so
   the setting's granularity is independent of the chunk size, and
   hysteresis bands keep a chunk at the edge from flickering in and out.
+  It is runtime-configurable, and it sets a floor on the real-block
+  radius: chunks that may run are drawn as real blocks (`render/terrain`,
+  owner 2026-11-29).
   - **Settings** (owner, 2026-11-29): about 128 blocks on low-spec
     hardware, 256 by default, 512 at most, about Minecraft's mobile, typical
     and maximum simulation distances by simulated volume. The full sphere
@@ -480,8 +483,8 @@ contracts, invariants and open questions.
     what a viewer can see, lookahead such as digging down, edits). The cost
     of a needed deep chunk is its chain of cube ancestors from the 2¹³
     level down, each refinement making all eight children, computed though
-    not necessarily drawn or kept (the cube nodes' storage is open,
-    `world/octave-pyramid`).
+    not necessarily drawn or kept (outside the Vicinity cube nodes keep
+    metadata only, above).
 - **Simulation effort tails off with distance, not at a cliff:** closed
   forms make a process's state correct whenever it is next checked, so
   far running chunks are checked less often rather than stopped, then

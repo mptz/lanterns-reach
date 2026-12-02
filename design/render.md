@@ -137,10 +137,19 @@ bandwidth where it buys material richness and image quality.
     1-unit and 4- to 2-unit blocks happens in front of a moving viewer all
     the time (a sprint crosses 250 units in about 12 seconds), so the
     steps need hysteresis and TAA (below).
-  - **A is kept as the comparison:** the rung radii are settings, and
-    radii of zero give real blocks out to the handover (about 1.6 px per
-    block at 1,000 units, the farthest the handover makes sense for real
-    blocks). Both are judged on the same scene from v0.2.12.
+  - **The rung radii are runtime settings, and the real-block radius is
+    at least the simulation distance** (owner, 2026-11-29): a chunk that
+    may run is drawn as real blocks, so what it does is visible, and a
+    running chunk beyond the radius (a Vicinity member left behind as
+    viewers move, `world/surveyor`) is drawn as real blocks too. Raising
+    the simulation distance (128, 256 or 512 blocks) raises the real-block
+    radius with it, and each coarser rung stays at least as far out as the
+    one inside it; changing a setting re-plans the mosaic, like a viewer
+    moving. The placeholders above suit the default of 256 blocks.
+  - **A is kept as the comparison:** rung radii of zero give real blocks
+    out to the handover (about 1.6 px per block at 1,000 units, the
+    farthest the handover makes sense for real blocks). Both are judged on
+    the same scene from v0.2.12.
   - **Rungs beyond the handover** (2- and 4-unit blocks kept at about
     1–2 px out to about 6,000 units, keeping blocky silhouettes to about a
     mile) are option B, arc 7 (`versions.md`), built only if the surface
