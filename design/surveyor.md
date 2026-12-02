@@ -126,11 +126,17 @@ contracts, invariants and open questions.
     the Vicinity every node, column or cube, keeps its level, bounds and
     flags on the CPU and its mesh in VRAM; its fields, and the Brick or
     coarse Brick it is meshed from, exist only during the turn that builds
-    the mesh. Ancestors drop their fields as well, so nothing 3D is kept
+    the mesh. Ancestors drop their fields as well (but keep their meshes,
+    so coarsening is instant and an ancestor is the fallback while its
+    children generate, for perhaps 15–30% more VRAM), so nothing 3D is kept
     outside the Vicinity (keeping near cube nodes' Bricks would be about
     1,500 chunks at about 64 KB, roughly 100 MB; their 3D fields about
     1.1 MB a field per 66³ node), and sparse storage near the surface isn't
-    needed for now. The exceptions: the Vicinity's chunks keep their
+    needed for now. The exceptions: **the roots keep their fields**
+    (owner, 2026-11-29; at most 9 roots, a few MB: about 64 KB per 2D
+    field on 128², about 144 KB per regional 3D field on 33³), so
+    regenerating any node is one Cartographer request from its root
+    (`worldgen/cartographer`); the Vicinity's chunks keep their
     authoritative Bricks, edited chunks keep their blob (the Brick is
     rebuilt from it to remesh), and a sibling set keeps its data while it
     is being refined. The cost is regeneration: entering a region
@@ -255,7 +261,7 @@ contracts, invariants and open questions.
   has resident descendants), and the delta is how the mosaic changes
   between planning turns; as a viewpoint moves, the mosaic refines ahead of
   it and coarsens behind it. **Refine by
-  replacing, never by carving out:** all eight children (trivial ones
+  replacing, never by carving out:** all its children (four or eight, trivial ones
   included) are generated while the parent is still drawn, then the parent's
   render item is swapped for the children's in one change, applied by the
   frame thread in one frame once all their uploads are complete
@@ -646,7 +652,7 @@ These mechanisms check the invariants below; each invariant's
   would let the mosaic skip unmeshed levels.
 - **Managing the octree:** enforcing 2:1 balance (one refinement can force
   neighbours to refine), the latency of replace-on-refine needing all
-  eight children (prefetching one level ahead), hysteresis bands per
+  its children (prefetching one level ahead), hysteresis bands per
   level, and the memory budget and eviction order for terrain nodes,
   full detail included.
 - **Fast-flight streaming:** velocity-led read-ahead for the tree as well

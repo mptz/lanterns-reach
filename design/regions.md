@@ -235,7 +235,7 @@ sample grids, and the fields provinces bias.
   spacings (on average; Poisson sites vary more than a lattice would). The
   **default preset** looks for the nearest Heartland, so the extremes
   exist in every world but lie days away. A late-game province seeker compass makes the same search an
-  in-world object (`tools/compasses`). Spawning far from the origin is already a requirement (v0.2.15
+  in-world object (`tools/compasses`). Spawning far from the origin is already a requirement (v0.2.16
   in `versions.md`).
 - **Travel is a restart.** Because provinces are settings, far apart, a
   player or group who wants a different game (harder, stranger, emptier)

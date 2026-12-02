@@ -53,15 +53,19 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
 ## Requests and keys
 - **A request is (dimension, box, level of detail, and an ancestor's node
   data, if any).** The ancestor's data is the Cartographer's own earlier
-  output, const and opaque to callers, from which refinement starts: the
-  parent for one level, a resident ancestor several levels up when one
-  request composes several levels at once, none at a root. The box is a chunk,
+  output, const and opaque to callers, from which refinement starts: a
+  root's fields, which stay resident (`world/surveyor`, owner
+  2026-11-29), when one request composes every level from the root down,
+  or a node's data produced earlier in the same turn; none at a root.
+  Nodes below the roots keep only metadata between turns, so
+  regeneration and refinement are the same request, from the root. The box is a chunk,
   or a world-aligned power-of-two volume no larger than the key region of
   its coarsest octave (`worldgen/seed-keys`). The result is the content of
   the box at that level: cells at full detail; at a coarse level, its
   composed fields on the node's sample grid, for each field with an
   octave at that level, rather than cells. **Refinement is one request for
-  a node's eight children,** given the node's data as the ancestor, and
+  a node's children** (four column nodes, eight cube nodes, or the cube
+  nodes a column node switches to), given the node's data as the ancestor, and
   returns the sibling set (`world/octave-pyramid`) (`world/octave-pyramid`, `world/chunk`). Requests for coarse nodes are first-class, not
   an optimization.
 - **`requiredKeys(request) → KeySet`** (pure, cheap): the Cartographer's

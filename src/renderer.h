@@ -189,7 +189,7 @@ private:
         WorldPos origin;
     };
     // The record list's GPU form, one fixed-size entry per drawable item
-    // (read by v0.2.16's culling; written every frame now).
+    // (read by v0.2.17's culling; written every frame now).
     struct GpuRecord {
         std::uint64_t address = 0;           // the item's range
         std::uint32_t counts[3] = {0, 0, 0};

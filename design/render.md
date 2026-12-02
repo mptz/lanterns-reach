@@ -133,10 +133,12 @@ bandwidth where it buys material richness and image quality.
   - **What a coarse block costs in fidelity:** a 4-unit block stands for
     64 cells, so one-block steps, thin walls, trees and paths vanish or
     bloat in it, and its block is a superclass where the stage ladder
-    hasn't resolved one (`world/progressive-lod`). Refinement from 2- to
-    1-unit and 4- to 2-unit blocks happens in front of a moving viewer all
-    the time (a sprint crosses 250 units in about 12 seconds), so the
-    steps need hysteresis and TAA (below).
+    hasn't resolved one (`world/progressive-lod`). **A coarse block's
+    material is that of its topmost visible cell,** not the majority, so
+    grassy hills stay green at 4 units (owner, 2026-11-29). Refinement
+    from 2- to 1-unit and 4- to 2-unit blocks happens in front of a moving
+    viewer all the time (a sprint crosses 250 units in about 12 seconds),
+    so the steps need hysteresis (below).
   - **The rung radii are runtime settings, and the real-block radius is
     at least the simulation distance** (owner, 2026-11-29): a chunk that
     may run is drawn as real blocks, so what it does is visible, and a
@@ -165,13 +167,16 @@ bandwidth where it buys material richness and image quality.
   | | column node elsewhere, at 1-unit spacing | metadata | real blocks from 1-unit heights (top faces, and side faces where a neighbour column is lower) |
   | Coarse blocks, to about 500 and 1,000 units | cube node at 2- or 4-unit spacing, where there is 3D | metadata; a coarse Brick only while it is meshed | 2- or 4-unit blocks, packed quads |
   | | column node elsewhere, at 2- or 4-unit spacing | metadata | 2- or 4-unit blocks from its heights |
-  | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field) | a simplified surface with face-weighted shading (below); an isosurface for cube nodes |
+  | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field) | a simplified surface with face-weighted shading (below), from the topmost-solid height field for cube nodes too in v0.2 (an isosurface deferred, owner 2026-11-29) |
 
   **Outside the Vicinity every node keeps metadata only** (owner,
   2026-11-29): level, bounds and flags on the CPU and its mesh in VRAM.
   Fields, Bricks and coarse Bricks exist during the generation turn that
-  meshes them and are then dropped (`world/surveyor`). The exceptions are
-  the Vicinity's Bricks, edited chunks (their blob is kept, and their
+  meshes them and are then dropped (`world/surveyor`). Every node keeps
+  its mesh while it exists, ancestors of the mosaic included, so
+  coarsening is instant and an ancestor is drawn while its children
+  generate. The exceptions are the roots, which keep their fields, the
+  Vicinity's Bricks, edited chunks (their blob is kept, and their
   Brick rebuilt from it to remesh), and a sibling set while it is being
   refined.
   | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
@@ -225,8 +230,11 @@ bandwidth where it buys material richness and image quality.
     (meshing against the neighbour's heights, or a skirt of side faces).
     Transvoxel is not needed.
   - **Between rungs,** where block size doubles (about 6.5 px to 13 px
-    at the placeholder radii), with hysteresis and TAA; the pop as a
-    viewer approaches is the risk Distant Horizons shows.
+    at the placeholder radii), with hysteresis; the pop as a viewer
+    approaches is the risk Distant Horizons shows. v0.2 has no TAA
+    (`render/anti-aliasing` is designed, not scheduled), so hysteresis
+    alone first (owner, 2026-11-29), and a dithered crossfade across a
+    step if it shows.
   - **Between blocks and the surface,** at the handover radius, with
     hysteresis.
   - **One lighting model:** every way of drawing feeds the same lighting,

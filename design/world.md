@@ -343,7 +343,8 @@ features, which are not additive.
   generated fresh, added to the parent's composed field, and dropped. A
   field with no octave in the level's bin is not copied: the node's turns
   read it from the nearest ancestor holding it, interpolating as needed
-  (for the coarse regional fields, a root, resident whenever in view).
+  (for the coarse regional fields, a root, whose fields stay resident
+  whenever it is loaded, `world/surveyor`).
   Meshing, `surface`, bounds, materials and replication all consume
   composed fields, never a single band, and a node needs only its own
   grids and those ancestors', so it can be drawn, sent or evicted on its
@@ -433,7 +434,8 @@ features, which are not additive.
     fields (about 1.1 MB a field on 66³ as 32-bit floats) and the Brick or
     coarse Brick at 1-, 2- or 4-unit spacing they are meshed from
     (`world/brick`, `render/terrain`'s rungs) exist only during the turn
-    that builds the mesh. Kept: the Vicinity's Bricks, which are
+    that builds the mesh. Kept: the roots' fields (so regeneration starts
+    at a root), the Vicinity's Bricks, which are
     authoritative, edited chunks' blobs, and a sibling set's data while it
     is refined. Refinable later if memory or regeneration time asks
     (owner); v0.2.12 measures peak scratch memory during generation.
@@ -617,7 +619,7 @@ features, which are not additive.
      camera can actually see into, by flooding outward through `core/opaque-chunk-queries`'s 6×6
      `faceConnectivity` digest (the "advanced cave culling" technique), run
      by the frame thread over its render table (`engine/frame-thread`),
-     from v0.2.16. It decides what is drawn; the visibility hints that
+     from v0.2.17. It decides what is drawn; the visibility hints that
      decide what is refined (`world/progressive-lod`) are a separate,
      World-side fill that may reuse the same connectivity data, not yet
      scheduled. GPU depth-pyramid occlusion is a later step.

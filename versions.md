@@ -191,14 +191,30 @@ display-required) · Measurements.
   orientation): until v0.2.4, when they become state hashes.
 - **The toy pyramid generator** (a few summed sinusoid octaves per field,
   standing in for FastNoise2 behind the Cartographer API, with stub
-  keys): until v0.3, real worldgen.
+  keys): until v0.3, real worldgen. It must still exercise what arc 2
+  claims (owner, 2026-11-29): Terra's bias profile (the cap with its ramp
+  above `surface`, the crust below, caves deeper,
+  `worldgen/dimension-profiles`), `surface` split into its shaped base and
+  detail octaves, a 3D term near the surface (overhangs, cave mouths) so
+  cube nodes appear, and a weird-region field for rule 2
+  (`world/surveyor`); a handful of materials (air, water below sea level,
+  grass on top, a soil crust, stone below), and **a coarse block's
+  material is that of its topmost visible cell**, not the majority, so
+  grassy hills stay green at 4 units (`render/terrain`).
+- **The Cartographer's entry guard and sampled regeneration,
+  single-threaded:** until v0.2.23 the guard accepts the frame thread's
+  inline executor in place of the Dispenser's worker marker, and sampled
+  regeneration varies only the cache and the order of requests, not the
+  thread; until the Dispenser and workers.
 - **Generation called directly by the planner** on the frame thread,
   within a per-frame budget: until v0.2.21, when the Surveyor states goals.
 - **Goals run on an inline executor** (on the frame thread, within a
   per-frame budget): until v0.2.23, the Dispenser.
-- **Every octree level is meshed and drawn,** so progressive refinement can
-  be seen: until fallback meshing (`world/surveyor`'s open question on
-  which levels are meshed) is designed.
+- **Every node keeps its mesh while it exists,** the mosaic's and its
+  ancestors' (owner, 2026-11-29: coarsening is then instant and an
+  ancestor is the fallback while children generate, for perhaps 15–30%
+  more VRAM): until fallback meshing (`world/surveyor`'s open question on
+  which levels are meshed) is designed, if VRAM asks.
 - **Edited chunks are held at full detail and never coarsened** (no
   override grids in ancestors): until override grids are designed
   (`world/surveyor`'s open question).
@@ -228,7 +244,8 @@ history use the old numbers: old v0.2.8–.11 are now .11–.14; old .12, .13
 are .21, .22; old .14 is split into .17 (terrain) and .25 (goals); old
 .15, .16 keep their numbers; old .17, .18 are .23, .24; old .19–.22 are
 .31–.34; old .23–.26 are .41–.44; old .27–.30 are .51–.54; the final
-review is .70 (arc 7, coarse blocks, added later the same day).
+review is .70 (arc 7, coarse blocks, added later the same day). Later
+still, v0.2.12 was split in two, so arc 2's .13–.18 became .14–.19.
 
 **Arc 1 — The chunk payload** (v0.2.0–v0.2.8, closed),
 single-threaded; v0.2.0's groundwork was its preparation:
@@ -362,7 +379,7 @@ single-threaded; v0.2.0's groundwork was its preparation:
   engine named **Beacon** (the `beacon` binary, `BEACON_*` identifiers,
   `[beacon]` log lines), with the game and project still Lantern's Reach.
 
-**Arc 2 — Terrain outside in** (v0.2.10–v0.2.18), single-threaded:
+**Arc 2 — Terrain outside in** (v0.2.10–v0.2.19), single-threaded:
 - **v0.2.10 Preparation for terrain** (owner, 2026-11-29: design and
   specification only, no code): review arc 2's designs (`world/octave-pyramid`,
   `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
@@ -379,58 +396,88 @@ single-threaded; v0.2.0's groundwork was its preparation:
   blocks to the handover at about 1,000, a block-shaded surface beyond,
   with real blocks to the handover kept as the comparison
   (`render/terrain`); outside the Vicinity cube nodes keep metadata only
-  as well.
+  as well, roots keep their fields, and ancestors of the mosaic keep their
+  meshes; the rung radii runtime settings, the real-block radius at least
+  the simulation distance; the toy generator's contents and the coarse
+  material rule; v0.2.12 split into blocks (.12) and far surfaces (.13);
+  far cube nodes drawn from their height field in v0.2 (isosurface
+  deferred); rung steps by hysteresis alone (no TAA in v0.2); v0.2.14
+  keeps up at walking speed single-threaded.
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
   noise library), within the one build; requests of (dimension, box, level,
-  ancestor node data); node-sized grids with their apron; refinement as
-  one request for all eight children, sharing internal aprons; the
-  recursive, cumulative composition per field; bounds and classification;
-  `requiredKeys`, stub keys and the key cache; the include-visibility
-  check; sampled regeneration. *Claim: a field composed level by level
-  through the tree is bit-identical to the recursion evaluated from the
-  root, and generation can't see the world.* `worldgen/cartographer`,
+  ancestor node data), the ancestor being a root's resident fields or a
+  node's data earlier in the same turn, so regenerating any node is one
+  request from its root; node-sized grids with their apron; refinement as
+  one request for a node's children (four column nodes, eight cube nodes,
+  or the cube nodes a column node switches to), sharing internal aprons;
+  the recursive, cumulative composition per field; bounds and
+  classification; `requiredKeys`, stub keys and the key cache; the
+  include-visibility check; the entry guard and sampled regeneration in
+  their single-threaded stand-ins (Stand-ins above); the toy generator
+  (Stand-ins above). *Claim: a field composed level by level through the
+  tree is bit-identical to the recursion evaluated from the root, and
+  generation can't see the world.* `worldgen/cartographer`,
   `world/octave-pyramid`.
-- **v0.2.12 TerrainNodes and the mosaic, for a fixed viewpoint:** sparse roots
-  and strict halving to chunk leaves, column nodes switching to cube nodes, solid and air nodes left
-  unsubdivided, the desired mosaic by screen-space error with 2:1 balance,
-  drawing per `render/terrain`'s first look (real blocks to about 250
-  units, 2- and 4-unit coarse blocks from transient coarse Bricks to the
-  handover, simplified surfaces with face-weighted shading beyond, with
-  skirts; the rung radii as runtime settings, the real-block radius at
-  least the simulation distance, zero coarse rungs giving real blocks to the
-  handover for comparison), full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
-  scene's chunk as an edited leaf; measured: nodes per level and per kind,
-  where nodes switch from column to cube, bytes per node on the CPU and
-  in VRAM, quads and VRAM per band against the comparison, peak scratch
-  memory during generation, and
-  regeneration time for column nodes and for a chunk's chain of ancestors (`world/surveyor`). *Claim: the mosaic covers the view exactly
-  once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
-  `world/chunk`.
-- **v0.2.13 Refinement as the viewpoint moves:** refine by replacing a
-  parent with all eight children, coarsening the reverse, swaps applied as
-  a group in one frame, hysteresis bands, every level meshed and drawn.
-  *Claim: refinement and coarsening never show a gap or a half-applied
-  swap.* `world/surveyor`, `engine/frame-thread`.
-- **v0.2.14 The sky and joining:** the sky tier chosen from the viewpoint and
-  one coarse sample (in Terra, black below the bias surface), haze scaled
+- **v0.2.12 TerrainNodes and the mosaic, drawn as blocks, for a fixed
+  viewpoint:** sparse roots and strict halving to chunk leaves, column
+  nodes switching to cube nodes, solid and air nodes left unsubdivided,
+  the desired mosaic by screen-space error with 2:1 balance; drawn as
+  `render/terrain`'s rungs: real blocks to about 250 units, 2- and 4-unit
+  coarse blocks from transient coarse Bricks to the handover, with the
+  toy generator's coarse material rule; the rung radii as runtime
+  settings, the real-block radius at least the simulation distance, zero
+  coarse rungs giving real blocks to the handover for comparison; beyond
+  the handover, nodes drawn as blocks at their spacing until v0.2.13;
+  full-detail leaves owning chunks' Bricks, the v0.1 scene's chunk as an
+  edited leaf; nodes keeping metadata and meshes only, roots their fields,
+  ancestors of the mosaic their meshes. Measured: nodes per level and per
+  kind, where nodes switch from column to cube, bytes per node on the CPU
+  and in VRAM, quads and VRAM per band against the comparison, peak
+  scratch memory during generation, and regeneration time for column
+  nodes and for a chunk's chain of ancestors (`world/surveyor`). *Claims:
+  the mosaic covers the view exactly once, with no gaps at seams; outside
+  the Vicinity no node but a root holds fields or a Brick between turns.*
+  `world/surveyor`, `world/octave-pyramid`, `world/chunk`.
+- **v0.2.13 Far surfaces:** beyond the handover, each node's
+  topmost-solid height field (cube nodes' too; an isosurface for them is
+  deferred, so a far floating island shows as a mesa) meshed and
+  simplified to about a pixel of error, a triangle-mesh format in the
+  mesh pool beside packed quads with its own pipeline, face-weighted
+  shading through the existing lighting pass, skirts. Measured: triangles
+  and VRAM for the far field, CPU bytes for it (target about 1 MB), mesh
+  build time per node. *Claim: no cracks between far nodes of different
+  levels, and far terrain's CPU memory is metadata only.*
+  `render/terrain`, `world/surveyor`.
+- **v0.2.14 Refinement as the viewpoint moves:** refine by replacing a
+  parent with all its children, coarsening the reverse from the kept
+  ancestor mesh, swaps applied as a group in one frame, hysteresis bands
+  between levels and at rung steps (no TAA in v0.2; a dithered crossfade
+  if steps show), generation on the frame thread within its per-frame
+  budget, lag showing as coarser rungs. *Claim: refinement and coarsening
+  never show a gap or a half-applied swap, and terrain keeps up at
+  walking speed single-threaded* (sprinting and flight are arc 4's).
+  `world/surveyor`, `engine/frame-thread`.
+- **v0.2.15 The sky and joining:** the sky tier chosen from the viewpoint and
+  one coarse sample (in Terra, black below `surface`), haze scaled
   to the view radius, the joining cascade the player waits for. *Claim:
   joining always completes outside in, and the sky is right above and
   below the surface.* `world/surveyor`, `world/octave-pyramid`.
-- **v0.2.15 Far from origin, and render residency:** 10⁸ cells out; render
+- **v0.2.16 Far from origin, and render residency:** 10⁸ cells out; render
   priority classes and `visibleUntil`. *Claim: nothing degrades at
   distance.* `coords/f64-authoritative`.
-- **v0.2.16 GPU-driven draws:** compute culling, indirect-count draws, the
+- **v0.2.17 GPU-driven draws:** compute culling, indirect-count draws, the
   connectivity flood fill on the render table. *Claim: per-frame CPU cost
   is O(changes).* `render/gpu-driven`.
-- **v0.2.17 Operations: terrain inspectors and capture curation:** a
-  mosaic overlay (node outlines coloured by level, swaps highlighted);
-  Cartographer request timings; tooling to curate scenarios and captures
-  (naming, pruning, reviewed rebaselines). *Claim: the planner's state can
-  be inspected live, and a capture rebaseline is one reviewed step.*
+- **v0.2.18 Operations: terrain inspectors and capture curation:** a
+  mosaic overlay (node outlines coloured by level and kind, rung bands,
+  swaps highlighted); memory per band (CPU and VRAM); Cartographer
+  request timings; tooling to curate scenarios and captures (naming,
+  pruning, reviewed rebaselines). *Claim: the planner's state can be
+  inspected live, and a capture rebaseline is one reviewed step.*
   `engine/telemetry`, `world/surveyor`.
-- **v0.2.18 Cleanup of arc 2:** contents decided when it starts.
+- **v0.2.19 Cleanup of arc 2:** contents decided when it starts.
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
 single-threaded, then turns in lockstep:
@@ -562,7 +609,8 @@ the handover; may be skipped, or deferred until after real worldgen
   further out, drawn without geometry, against meshes. *Claim: the same
   image at less geometry.*
 - **v0.2.63 Rung transitions:** the step where block size doubles, with
-  hysteresis and TAA. *Claim: no ring visible at a rung's edge in motion.*
+  hysteresis (TAA, if v0.2 has it by then). *Claim: no ring visible at a
+  rung's edge in motion.*
 - **v0.2.64 Operations:** quads and GPU time per band, shimmer measured.
 - **v0.2.65 Cleanup of arc 7.**
 
@@ -1696,7 +1744,7 @@ Display-required:
     drawable render item (pool buffer and range, quad counts per array,
     origin relative to the camera, flags), written into a host-visible
     buffer, one per frame in flight
-    (`invariant/concurrency/record-buffer-not-shared`). Until v0.2.16's
+    (`invariant/concurrency/record-buffer-not-shared`). Until v0.2.17's
     GPU culling it is drawn by a CPU loop, **one draw per item and array**,
     with the range's device address and the origin in push constants; the
     G-buffer, cutout, translucency and F3 passes read the same list. Only
@@ -1775,7 +1823,7 @@ only, later, if something points there.
   them already.
 - **Copy from vectors into staging:** until meshing writes straight into
   staging (v0.2.32).
-- **A CPU draw loop over the record list:** until v0.2.16's compute
+- **A CPU draw loop over the record list:** until v0.2.17's compute
   culling and indirect-count draws.
 - **The placeholders:** 64 KB blocks, a 16 MB staging cap, 64 MB pool
   buffers, a 4 MB per-frame budget, the metric's floor; the soak sets the
@@ -1786,9 +1834,9 @@ only, later, if something points there.
   compete with rendering.
 
 ### Out of scope
-GPU culling, indirect draws and the connectivity flood fill (v0.2.16);
+GPU culling, indirect draws and the connectivity flood fill (v0.2.17);
 concurrent meshing, real workers and meshing into staging (v0.2.31,
-v0.2.32); render residency and priorities (v0.2.15, v0.2.33); a transfer
+v0.2.32); render residency and priorities (v0.2.16, v0.2.33); a transfer
 queue, staging in the BAR window, paging; a compaction policy; direct
 writes on integrated GPUs; sizing from `VK_EXT_memory_budget`.
 
@@ -2058,7 +2106,7 @@ Display-required:
   (`core/worldgen-integer-domain`); replacing v0.2's toy pyramid behind the
   Cartographer API, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
-  the octree v0.2.11–v0.2.14 established.
+  the octree v0.2.11–v0.2.15 established.
 - **v0.4** — hard simulation, local first: the TLA+ model of the hard core is
   written and checked **before** the code (`sim/exact-core`); then two-phase
   outboxes, reserve-then-commit, the entity ledger with harvest minting, the

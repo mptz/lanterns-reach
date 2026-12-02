@@ -601,7 +601,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
             c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
             const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
-            // The record list, one draw per item and array (v0.2.16 makes it
+            // The record list, one draw per item and array (v0.2.17 makes it
             // one culled indirect draw): opaque faces, then cutout faces,
             // alpha-tested.
             for (const DrawRecord& r : records_) {
