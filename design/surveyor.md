@@ -113,6 +113,24 @@ contracts, invariants and open questions.
     the cube nodes of half its size that its relief passes through (the
     rest are certainly solid or air and get no data), and from there the
     tree is an octree of eight children down to chunk-sized leaves.
+  - **What a column node keeps: metadata only** (owner, 2026-11-29). Far
+    terrain changes rarely (a player crosses miles over hours, and sits
+    for hours where terrain 10 miles away doesn't change), so memory
+    counts and regeneration speed hardly does. A column node generates its
+    fields, builds its mesh, uploads it and keeps only its level, bounds
+    and flags; refining regenerates its fields from the root (cheap in 2D,
+    one node's footprint per level) as low-priority work. A small cache of
+    recent nodes' fields with a fixed budget is the fallback if back and
+    forth movement makes regeneration show. Target: the far field in about
+    1 MB of CPU memory.
+  - **How a column node is drawn: a simplified triangle mesh** in the mesh
+    pool (`render/gpu-driven`), simplified to about a pixel of error (for
+    instance by right-triangle simplification of its grid), so flat ocean
+    and plains are a handful of triangles; built once, the cost of a
+    rarely made mesh. **Considered:** a 16-bit height tile per node drawn
+    on one shared grid mesh, fixed size and easy to blend between levels
+    without a pop, but no fewer bytes on flat terrain and a second drawing
+    path; kept as the alternative if level swaps show.
   - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
     sampling heuristics in the first version): column nodes by default,
     cube nodes
@@ -134,7 +152,8 @@ contracts, invariants and open questions.
     structure split in two. Column nodes give the same far cost inside the
     one tree.
   - **Measured from v0.2.12:** nodes per level and per kind, where the
-    switch to cube nodes happens, and bytes per node.
+    switch to cube nodes happens, bytes per node on the CPU and in VRAM,
+    and the time to regenerate a column node's fields.
 - **`Terrain` is a sparse tree of terrain nodes,** owned by the World.
   Roots are world-aligned 2¹⁷ units
   boxes (the view radius); each node splits into half-size children

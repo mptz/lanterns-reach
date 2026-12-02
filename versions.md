@@ -372,7 +372,8 @@ single-threaded; v0.2.0's groundwork was its preparation:
   default and cube nodes (3D) near viewers, in weird regions and where
   players have built (`world/surveyor`); Terra's bias a cap with a
   ramp above the surface and a solid crust below, `surface` reaching
-  block scale (`worldgen/dimension-profiles`).
+  block scale (`worldgen/dimension-profiles`); column nodes keep only
+  metadata and are drawn as simplified meshes (`world/surveyor`).
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
@@ -391,7 +392,8 @@ single-threaded; v0.2.0's groundwork was its preparation:
   node meshes as cubes at the node's spacing (reusing the greedy mesher)
   with skirts, full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
   scene's chunk as an edited leaf; measured: nodes per level and per kind,
-  where nodes switch from column to cube, bytes per node (`world/surveyor`). *Claim: the mosaic covers the view exactly
+  where nodes switch from column to cube, bytes per node on the CPU and
+  in VRAM, and column nodes' regeneration time (`world/surveyor`). *Claim: the mosaic covers the view exactly
   once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
   `world/chunk`.
 - **v0.2.13 Refinement as the viewpoint moves:** refine by replacing a

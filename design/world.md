@@ -475,8 +475,9 @@ features, which are not additive.
   (`worldgen/seed-keys`, `net/replication`).
 - **Open:**
   - **What a node stores at each distance** (to settle in v0.2.10). Column
-    nodes: 2D fields (about 17 KB a field on 66²) and a surface mesh, no
-    Brick. Cube nodes: 3D fields as well (about 1.1 MB a field on 66³ as
+    nodes: metadata on the CPU and a simplified mesh in VRAM, their fields
+    regenerated from the root when they refine (`world/surveyor`, decided
+    2026-11-29). Cube nodes: 3D fields as well (about 1.1 MB a field on 66³ as
     32-bit floats), the sizing still to work out; a coarse Brick at the
     node's spacing (`world/brick`) only within cube-drawing range (about
     800–1,600 units), probably built for meshing and dropped where the
