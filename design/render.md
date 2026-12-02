@@ -123,7 +123,7 @@ bandwidth where it buys material richness and image quality.
   | | column node | metadata | blocks from its heights (top faces, and side faces where a neighbour column is lower) |
   | Middle distance (cells about 1–4 px) | cube node | as above | DDA ray-marching, an experiment (below) |
   | | column node | metadata | blocks from its heights, or the far surface (open) |
-  | Far (cells under about 1 px) | column node | metadata (about 1 MB for the whole far field) | a simplified surface mesh with face-weighted shading (below) |
+  | Far (cells under about 1 px; in Terra everything beyond about 5 miles, where cube nodes stop at 2¹³ units) | column node | metadata (about 1 MB for the whole far field) | a simplified surface mesh with face-weighted shading (below) |
   | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
 
 - **Far: a simplified surface with face-weighted shading** (owner,

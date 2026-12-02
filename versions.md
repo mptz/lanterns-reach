@@ -373,7 +373,8 @@ single-threaded; v0.2.0's groundwork was its preparation:
   players have built (`world/surveyor`); Terra's bias a cap with a
   ramp above the surface and a solid crust below, `surface` reaching
   block scale (`worldgen/dimension-profiles`); column nodes keep only
-  metadata and are drawn as simplified meshes (`world/surveyor`).
+  metadata and are drawn as simplified meshes (`world/surveyor`); cube
+  nodes capped at 2¹³ in Terra, view radius and root size per dimension.
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
