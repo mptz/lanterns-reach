@@ -218,15 +218,23 @@ target_link_libraries(beacon_telemetry PUBLIC beacon_log PRIVATE nlohmann_json::
 # WorldQuery chunk, placement rule, hands/hotbars, the intention layer and
 # the free-fly camera.
 # Shared by the engine and beacon_tests.
+# ULIDs and BLAKE3 key derivation (uid.h): their own library, since both
+# beacon_core and the Cartographer use them.
+add_library(beacon_uid STATIC src/uid.cpp)
+target_include_directories(beacon_uid PUBLIC src)
+target_compile_options(beacon_uid PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon_uid PUBLIC blake3)
+
 # The Cartographer (worldgen/cartographer, versions.md v0.2.11): its own
 # library, which may include only the headers tools/check_includes.py allows
 # (the include_boundary test), so generation can't see the world. It doesn't
 # link beacon_core; beacon_core links it.
 add_library(beacon_cartographer STATIC
-  src/cartographer/cartographer.cpp)
+  src/cartographer/cartographer.cpp
+  src/cartographer/seed_keys.cpp)
 target_include_directories(beacon_cartographer PUBLIC src)
 target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS})
-target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_log beacon_telemetry)
+target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry)
 
 add_library(beacon_core STATIC
   src/orientation.cpp
@@ -235,7 +243,6 @@ add_library(beacon_core STATIC
   src/cube.cpp
   src/chunk.cpp
   src/state_table.cpp
-  src/uid.cpp
   src/bitmask_mesh.cpp
   src/chunk_mesh.cpp
   src/chunk_world.cpp
@@ -259,7 +266,7 @@ target_include_directories(beacon_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTE
 target_compile_definitions(beacon_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
 target_compile_options(beacon_core PRIVATE ${BEACON_WARNINGS})
 target_link_libraries(beacon_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 beacon_log beacon_telemetry
-  beacon_cartographer)
+  beacon_uid beacon_cartographer)
 
 add_executable(beacon
   src/main.cpp

@@ -67,12 +67,17 @@ const char* invalidBox(const NodeBox& b) {
 
 Cartographer::Cartographer(Dimension dimension) : dimension_(dimension) {}
 
-Result Cartographer::generate(const Request& request) const {
+std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request) const {
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     FATAL_UNLESS(request.dimension == dimension_, "a request for another dimension");
     if (const char* why = invalidBox(request.box)) fatal(why);
     ZoneScopedN("cartographer.generate");
     const auto start = std::chrono::steady_clock::now();
+
+    const KeySet declared = requiredKeys(request);
+    if (std::vector<KeyId> missing = keys_.missing(declared); !missing.empty()) return NeedsKeys{std::move(missing)};
+    const KeyView keys(keys_, declared);  // generation's only access to keys (steps c to e)
+    (void)keys;
 
     Result result(request);  // content: steps d and e
 

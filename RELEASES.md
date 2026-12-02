@@ -222,4 +222,43 @@ version.
     kind only (not by kind and level), to keep the registry's metric
     count down.
   - Checks: ctest passes, Debug (30) and Release (29).
+- **Step b, stub keys and the key cache** (`cartographer/seed_keys.h`):
+  - The world seed is BLAKE3 of the seed string; non-ASCII seeds are
+    rejected until normalisation is decided. Stub keys are BLAKE3 key
+    derivation (`blake3DeriveKey256`, `uid.h`) over the world seed,
+    dimension, tier, grid and region.
+  - `uid.cpp` moved from `beacon_core` into its own `beacon_uid` library,
+    which the Cartographer links, and `uid.h` joined its allowed headers
+    (owner: better than skipping the helper).
+  - Tiers near, mid and far at spacings 2¹⁰, 2¹³ and 2¹⁷, with odd offsets
+    379, 3,011 and 48,611, so no two tiers' boundaries coincide and none
+    lies on a node boundary. Each tier's top node size equals its spacing.
+  - `blendAt`: weight 1 inside a region, a linear ramp over a band of an
+    eighth of the spacing around each boundary, a product over axes (at
+    most 4 regions for columns, 8 for cells). `fieldParams`: a field's
+    seed and rotation per region (about z for 2D fields, uniformly random
+    for 3D), by BLAKE3 keyed with the region's key.
+  - `requiredKeys`: for each tier the request's chain reaches, its columns
+    over the tier's top ancestor widened by the grid's overhang and half
+    the band; far-tier cells over the roots' regional span (z within
+    ±2¹⁶); near and mid cells for cube requests. At most 3×3 columns and
+    3×3×3 cells per tier, as `worldgen/seed-keys` says. With fixed offsets
+    and aligned ancestors the half-band widening never matters; it is
+    kept as a margin.
+  - `KeyCache` (kept until restart, under a short lock; a region given two
+    different keys is fatal) and `KeyView`: a lookup outside the declared
+    set that isn't in the cache is fatal in every build, and every
+    undeclared lookup is fatal in debug builds. `generate` returns
+    `NeedsKeys` with the missing declared keys, and the result once they
+    are given.
+  - The undeclared-key case is tested in-process through the throwing
+    fatal handler, as the other fatal checks are, not as an
+    `expect_failure` run.
+  - Checks: ctest passes, Debug (30) and Release (29). The reach test
+    fails when `requiredKeys` drops a tier at its top size (checked by
+    breaking it on purpose).
+- **Later, a naming note (owner):** a `_core` library should be one the
+  Cartographer can depend on; `beacon_core` holds world, game and meshing
+  code, and wants another name. Not a priority; a candidate for arc 2's
+  cleanup (v0.2.19).
 
