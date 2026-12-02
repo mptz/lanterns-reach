@@ -408,6 +408,11 @@ features, which are not additive.
   by distance, skirts and the one lighting model. A level's surface is
   extracted from that level's partial sum (density is additive, meshes are
   not, since terrain is a threshold of density).
+- **3D noise composes from the cube ceiling down** (v0.2.11): column nodes
+  above 2¹³ hold no 3D data, so a cube node's 3D chain starts at the 2¹³
+  cube containing it, its parent field there taken as zero; Terra's 3D
+  density octaves are all binned at or below 2¹³, so nothing is lost. The
+  cube nodes a column node switches to start the same way.
 - **Reconstruction:** trilinear for coarse levels; cubic for levels drawn
   near the player, where trilinear's creases and periodic variance banding
   would show. Each octave keeps its own lattice offset, so lattice points

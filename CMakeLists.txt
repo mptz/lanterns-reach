@@ -233,9 +233,12 @@ add_library(beacon_cartographer STATIC
   src/cartographer/cartographer.cpp
   src/cartographer/seed_keys.cpp
   src/cartographer/toy_noise.cpp
-  src/cartographer/terra_toy.cpp)
+  src/cartographer/terra_toy.cpp
+  src/cartographer/compose.cpp)
 target_include_directories(beacon_cartographer PUBLIC src)
-target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS})
+# No fused multiply-adds: composition's sums must be the same expression in
+# every grid (cartographer/compose.h), and the tests' reference recursion too.
+target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)
 target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry)
 
 add_library(beacon_core STATIC
@@ -346,7 +349,7 @@ add_executable(beacon_tests
   tests/tests_cartographer.cpp
   tests/measurements.cpp)
 target_include_directories(beacon_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
-target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS})
+target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)  # the reference recursion (tests_cartographer.cpp)
 target_link_libraries(beacon_tests PRIVATE beacon_core mesh_pool Threads::Threads)
 target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
                                                BEACON_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
@@ -355,6 +358,7 @@ target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURREN
 # runs beside the rest under `ctest -j`.
 add_test(NAME beacon_tests COMMAND beacon_tests --skip-equivalence)
 add_test(NAME beacon_equivalence COMMAND beacon_tests --only-equivalence)
+add_test(NAME cartographer_composition COMMAND beacon_tests --only-composition)
 # The mesh equivalence cases (versions.md v0.2.3 acceptance 3 and 4) one per
 # entry, so `ctest -j` spreads them. A timeout on each: a hang fails, not waits.
 set(MESH_EQUIVALENCE_CASES 1 2 3 4 5 6 7 8)
@@ -362,7 +366,7 @@ foreach(n ${MESH_EQUIVALENCE_CASES})
   add_test(NAME mesh_equivalence_${n} COMMAND beacon_tests --mesh-case=${n})
   set_tests_properties(mesh_equivalence_${n} PROPERTIES TIMEOUT 600)
 endforeach()
-set_tests_properties(beacon_tests beacon_equivalence PROPERTIES TIMEOUT 600)
+set_tests_properties(beacon_tests beacon_equivalence cartographer_composition PROPERTIES TIMEOUT 600)
 
 # Block definitions: the engine's --check-blocks is the one validator
 # (v0.1.8), checking structure only. It accepts every shipped definition and

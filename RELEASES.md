@@ -341,6 +341,68 @@ version.
     caves           6          4.0      0.0192              128  near
     ```
   - Checks: ctest passes, Debug (30) and Release (29).
+- **Step d, composition** (`cartographer/compose.h`, `cartographer/grid.h`):
+  - **Requests** name a node, or its children (four columns, eight cubes,
+    or a column's cube children over a z range the caller gives, at most
+    16 high), and carry the root's data, the only ancestor data that
+    exists between requests. Every request composes its chain from the
+    root in one call. A root's own request has no ancestor.
+  - **Grids:** below the roots, 64 samples per axis over the box, plus the
+    far edge and a two-sample apron (69 per axis); at a root, the 2D fields
+    at a spacing of 1,024 (133²) and `weirdness` at 4,096 over z within
+    ±2¹⁶ (37³). Samples lie on the world lattice of their spacing. They are
+    stored as float and composed in double.
+  - **The recursion:** the parent's field interpolated by the 4-point
+    Dubuc–Deslauriers kernel, then the level's octaves in index order.
+    Interpolation is separable (x, then y, then z, each sum from zero in
+    index order), and `beacon_cartographer` and `beacon_tests` build with
+    `-ffp-contract=off`, so every sample is the same expression whatever
+    grid it is computed in. Root to 2¹⁶ is a copy (both at spacing 1,024).
+  - **3D noise starts at the cube ceiling:** a cube node's `caves` chain
+    starts at the 2¹³ cube containing it (`world/octave-pyramid`). The
+    regional `weirdness` stays on the roots' grid; step e reads it at any
+    point by direct tricubic interpolation, one formula (the spec's open
+    question, whether regional fields use the same kernel).
+  - **Results hold every 2D field at the node's spacing:** "a field with
+    no octave in a level's bin isn't copied" is moot when node data is
+    transient. A chain computes every level anyway, and holding the field
+    is what step e's `surface` and bias need.
+  - **Children** are cut from one grid at their spacing over the parent's
+    box (or the column's z range), sharing internal aprons; 2D fields are
+    composed once per footprint.
+  - **Checks** (`cartographer_composition`, its own ctest entry, 37 s in
+    Debug): every 2D sample, and sampled 3D ones with the apron's corners,
+    of roots, single nodes from 2¹⁶ to chunks in two roots, and children
+    of every kind, match a reference that evaluates the recursion per
+    point from the root, memoized, without grids, to the bit. Each child
+    cut from a shared grid matches its own request. A cold Cartographer,
+    keys given in reverse and requests shuffled, gives the same bits.
+    Changing one kernel weight by a part in a million fails both the 2D
+    and the 3D checks. Bad requests are fatal: another root's data,
+    children of a chunk, a misaligned z range, cube children above 2¹³.
+  - **Toy noise prepared once per region and octave** (directions, phases)
+    and cached in `FieldSampler`: a cube chunk's chain went from 627 to
+    360 ms. About half of what is left is `sin` itself.
+  - `beacon_tests --time-cartographer` (Release, the HD 620 machine's
+    CPU, one thread):
+
+    ```
+    root (2D fields, regional 3D)                    84.39 ms     474.7 KiB in 1 node(s)
+    column 2^16 (chain of 1)                          0.26 ms      74.8 KiB in 1 node(s)
+    column 2^10 (chain of 7)                          3.46 ms      74.8 KiB in 1 node(s)
+    column chunk 2^6 (chain of 11)                    5.62 ms      74.8 KiB in 1 node(s)
+    cube 2^13 (3D chain of 1)                        53.67 ms    1358.1 KiB in 1 node(s)
+    cube 2^9 (3D chain of 5)                        281.82 ms    1358.1 KiB in 1 node(s)
+    cube chunk 2^6 (3D chain of 8)                  359.37 ms    1358.1 KiB in 1 node(s)
+    children: 4 columns of 2^9                        5.76 ms     299.1 KiB in 4 node(s)
+    children: 8 cube chunks                         378.72 ms   10864.7 KiB in 8 node(s)
+    children: 2^10 column to 2^9 cubes, 2 high      761.63 ms   10864.7 KiB in 8 node(s)
+    ```
+    A cube chunk costs eight full 69³ levels of 3D noise (2.6 M samples),
+    about 140 ns a sample with the toy's three sines. Eight chunks made as
+    children cost about one chunk's chain. Step e's bounds are what should
+    cut this: most samples far from the surface are decided by the bias.
+  - Checks: ctest passes, Debug (31) and Release (30).
 - **Later, a naming note (owner):** a `_core` library should be one the
   Cartographer can depend on, but `beacon_core` holds world, game and
   meshing code. `beacon_core` can keep its name if the shared, worldgen-safe

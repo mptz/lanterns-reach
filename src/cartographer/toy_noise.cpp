@@ -32,8 +32,7 @@ glm::dmat3 aboutX(double a) {
 
 }  // namespace
 
-double toyOctave(const FieldParams& region, std::uint32_t octave, double wavelength, KeyGrid grid,
-                 const glm::dvec3& p) {
+ToyOctave prepareToyOctave(const FieldParams& region, std::uint32_t octave, double wavelength, KeyGrid grid) {
     // The octave's seed, as FastNoise2's fractal node would give it: the
     // field seed plus the octave index (worldgen/seed-keys).
     const std::uint64_t seed = splitmix(std::uint64_t{region.seed + octave});
@@ -51,30 +50,41 @@ double toyOctave(const FieldParams& region, std::uint32_t octave, double wavelen
         dirs[1] = turn[1];
         dirs[2] = turn[2];
     }
-    const glm::dvec3 q = grid == KeyGrid::Column ? glm::dvec3(p.x, p.y, 0.0) : p;
-    double sum = 0.0;
+    ToyOctave o;
+    o.twoD = grid == KeyGrid::Column;
     for (int i = 0; i < 3; ++i) {
-        const double phase = kTau * unit(splitmix(seed ^ (std::uint64_t{3} + static_cast<std::uint64_t>(i))));
-        sum += std::sin(k * glm::dot(dirs[i], q) + phase);
+        o.wave[i] = dirs[i] * k;
+        o.phase[i] = kTau * unit(splitmix(seed ^ (std::uint64_t{3} + static_cast<std::uint64_t>(i))));
     }
+    return o;
+}
+
+double evaluate(const ToyOctave& o, const glm::dvec3& p) {
+    const glm::dvec3 q = o.twoD ? glm::dvec3(p.x, p.y, 0.0) : p;
+    double sum = 0.0;
+    for (int i = 0; i < 3; ++i) sum += std::sin(glm::dot(o.wave[i], q) + o.phase[i]);
     return sum / 3.0;
 }
 
 double FieldSampler::octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p) {
-    const Blend b = blendAt(tier, grid_, p);
     double v = 0.0;
-    for (int i = 0; i < b.count; ++i) {
-        const Blend::Term& t = b.terms[static_cast<std::size_t>(i)];
-        v += t.weight * toyOctave(params(t.region), octave, wavelength, grid_, p);
-    }
+    forEachBlendTerm(tier, grid_, p, [&](const KeyId& region, double weight) {
+        v += weight * evaluate(prepared(region, octave, wavelength), p);
+    });
     return v;
 }
 
-const FieldParams& FieldSampler::params(const KeyId& region) {
-    for (const Cached& c : cache_)
-        if (c.region == region) return c.params;
-    cache_.push_back({region, fieldParams(keys_.lookup(region), field_, grid_)});
-    return cache_.back().params;
+const ToyOctave& FieldSampler::prepared(const KeyId& region, std::uint32_t octave, double wavelength) {
+    if (last_ < cache_.size() && cache_[last_].region == region && cache_[last_].octave == octave) return cache_[last_].prepared;
+    for (std::size_t i = 0; i < cache_.size(); ++i)
+        if (cache_[i].region == region && cache_[i].octave == octave) {
+            last_ = i;
+            return cache_[i].prepared;
+        }
+    const FieldParams params = fieldParams(keys_.lookup(region), field_, grid_);
+    cache_.push_back({region, octave, prepareToyOctave(params, octave, wavelength, grid_)});
+    last_ = cache_.size() - 1;
+    return cache_.back().prepared;
 }
 
 }  // namespace cartographer

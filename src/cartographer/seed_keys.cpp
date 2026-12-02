@@ -27,14 +27,10 @@ void put64(std::string& s, std::int64_t v) {
 
 std::int64_t floorToInt(double v) { return static_cast<std::int64_t>(std::floor(v)); }
 
+}  // namespace
+
 // One axis of a blend: the region index and, within the transition band
 // around a boundary, the neighbour and the weights.
-struct AxisBlend {
-    std::int64_t index[2];
-    double weight[2];
-    int count;
-};
-
 AxisBlend axisBlend(Tier t, double p) {
     const double s = static_cast<double>(spacing(t));
     const double rel = p - static_cast<double>(spec(t).offset);
@@ -51,6 +47,8 @@ AxisBlend axisBlend(Tier t, double p) {
     }
     return {{i, i}, {1.0, 0.0}, 1};
 }
+
+namespace {
 
 // The region indices covering [lo, hi] on one axis of a tier's grid.
 std::pair<std::int64_t, std::int64_t> regionRange(Tier t, double lo, double hi) {
@@ -116,14 +114,8 @@ KeyId regionAt(Tier t, KeyGrid g, const glm::dvec3& p) {
 }
 
 Blend blendAt(Tier t, KeyGrid g, const glm::dvec3& p) {
-    const AxisBlend ax = axisBlend(t, p.x), ay = axisBlend(t, p.y);
-    const AxisBlend az = g == KeyGrid::Cell ? axisBlend(t, p.z) : AxisBlend{{0, 0}, {1.0, 0.0}, 1};
     Blend b;
-    for (int i = 0; i < ax.count; ++i)
-        for (int j = 0; j < ay.count; ++j)
-            for (int k = 0; k < az.count; ++k)
-                b.terms[static_cast<std::size_t>(b.count++)] = {{t, g, ax.index[i], ay.index[j], az.index[k]},
-                                                                ax.weight[i] * ay.weight[j] * az.weight[k]};
+    forEachBlendTerm(t, g, p, [&](const KeyId& r, double w) { b.terms[static_cast<std::size_t>(b.count++)] = {r, w}; });
     return b;
 }
 
@@ -158,17 +150,16 @@ FieldParams fieldParams(const Key& key, std::uint32_t field, KeyGrid g) {
 
 bool KeySet::contains(const KeyId& k) const { return std::binary_search(keys.begin(), keys.end(), k); }
 
-KeySet requiredKeys(const Request& request) {
-    const NodeBox& box = request.box;
-    KeySet set;
+namespace {
+
+void addKeys(const NodeBox& box, KeySet& set) {
     for (Tier t : {Tier::Near, Tier::Mid, Tier::Far}) {
         const int top = spec(t).topLog2;
         if (box.log2Size > top) continue;  // the chain never reaches the tier's octaves
         const std::int64_t size = std::int64_t{1} << top;
         const std::int64_t mask = ~(size - 1);
         // The ancestor at the tier's top size (aligned), widened.
-        const double margin = static_cast<double>(kGridOverhangSamples) * static_cast<double>(size) / kGridSamples +
-                              transitionWidth(t) / 2.0;
+        const double margin = gridOverhang(top) + transitionWidth(t) / 2.0;
         const double x0 = static_cast<double>(box.min.x & mask) - margin, x1 = static_cast<double>((box.min.x & mask) + size) + margin;
         const double y0 = static_cast<double>(box.min.y & mask) - margin, y1 = static_cast<double>((box.min.y & mask) + size) + margin;
         const auto [ix0, ix1] = regionRange(t, x0, x1);
@@ -189,6 +180,13 @@ KeySet requiredKeys(const Request& request) {
                     for (std::int64_t k = iz0; k <= iz1; ++k) set.keys.push_back({t, KeyGrid::Cell, i, j, k});
         }
     }
+}
+
+}  // namespace
+
+KeySet requiredKeys(const Request& request) {
+    KeySet set;
+    for (const NodeBox& b : outputBoxes(request)) addKeys(b, set);
     std::sort(set.keys.begin(), set.keys.end());
     set.keys.erase(std::unique(set.keys.begin(), set.keys.end()), set.keys.end());
     return set;

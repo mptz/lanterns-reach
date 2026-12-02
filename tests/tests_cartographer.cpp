@@ -4,7 +4,12 @@
 // stub keys, regions and blends, requiredKeys, the key cache and the audit).
 // Registered through beacon_tests.cpp.
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstring>
+#include <map>
+#include <tuple>
 #include <cstdio>
 #include <numbers>
 #include <random>
@@ -13,6 +18,7 @@
 #include <variant>
 
 #include "cartographer/cartographer.h"
+#include "cartographer/compose.h"
 #include "cartographer/terra_toy.h"
 #include "cartographer/toy_noise.h"
 #include "telemetry.h"
@@ -40,13 +46,16 @@ const cartographer::KeyDeriver& testDeriver() {
 void giveKeys(Cartographer& c, const Request& r) {
     for (const KeyId& k : cartographer::requiredKeys(r).keys) c.giveKey(k, testDeriver().derive(k));
 }
-// A request that must succeed: its keys given, then generated.
-cartographer::Result run(Cartographer& c, const Request& r) {
+// A request that must succeed: its keys given, then generated (with the
+// root's data below a root).
+cartographer::Result run(Cartographer& c, const Request& r, const cartographer::NodeData* root = nullptr) {
     giveKeys(c, r);
-    auto out = c.generate(r);
+    auto out = c.generate(r, root);
     CHECK(std::holds_alternative<cartographer::Result>(out));
     return std::get<cartographer::Result>(std::move(out));
 }
+constexpr NodeBox rootBox(std::int64_t x, std::int64_t y) { return {NodeKind::Column, {x, y, 0}, cartographer::kRootLog2}; }
+Request nodeRequest(const NodeBox& b) { return {cartographer::Dimension::Terra, b}; }
 
 template <class F>
 bool fires(F&& f) {
@@ -81,7 +90,7 @@ void testBoxes() {
 
 void testEntryGuard() {
     Cartographer c;
-    const Request chunk{cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}};
+    const Request chunk = nodeRequest(rootBox(0, 0));  // a root: needs no other data
     giveKeys(c, chunk);
     CHECK(!cartographer::inEntryScope());
     CHECK(fires([&] { (void)c.generate(chunk); }));  // outside any turn
@@ -114,9 +123,9 @@ void testMetrics() {
     if (!(cube && column && size64 && root && cubeTime)) return;
     auto total = [&](std::uint32_t i) { return r.total(telemetry::CounterId{i}); };
     const std::uint64_t cube0 = total(*cube), column0 = total(*column), size0 = total(*size64), root0 = total(*root);
-    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Cube, {64, 0, 0}, 6}});
-    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 6}});
-    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 17}});
+    const auto rootData = run(c, nodeRequest(rootBox(0, 0)));
+    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Cube, {64, 0, 0}, 6}}, &rootData.nodes()[0]);
+    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 6}}, &rootData.nodes()[0]);
     r.mergeFrame();
     CHECK(total(*cube) == cube0 + 1);
     CHECK(total(*column) == column0 + 2);
@@ -333,7 +342,7 @@ void testRequiredKeys() {
             const int alog2 = log2 + static_cast<int>(unit01(rng) * (17 - log2 + 1)) ;
             const int a = std::min(alog2, 17);
             const std::int64_t asize = std::int64_t{1} << a, amask = ~(asize - 1);
-            const double over = cartographer::kGridOverhangSamples * static_cast<double>(asize) / cartographer::kGridSamples;
+            const double over = cartographer::gridOverhang(a);
             const auto along = [&](std::int64_t lo) { return static_cast<double>(lo) - over + unit01(rng) * (static_cast<double>(asize) + 2 * over); };
             glm::dvec3 p{along(box.min.x & amask), along(box.min.y & amask), 0.0};
             for (Tier t : {Tier::Near, Tier::Mid, Tier::Far}) {
@@ -385,22 +394,37 @@ void testKeyCacheAndAudit() {
     // A request with keys missing says which, and runs once they are given.
     Cartographer cart;
     const EntryScope turn;
-    const Request req{cartographer::Dimension::Terra, {NodeKind::Cube, {-128, 64, -64}, 6}};
-    const auto need = cartographer::requiredKeys(req);
-    auto first = cart.generate(req);
+    const Request rootReq = nodeRequest(rootBox(-131072, 0));
+    const auto need0 = cartographer::requiredKeys(rootReq);
+    auto first = cart.generate(rootReq);
     CHECK(std::holds_alternative<cartographer::NeedsKeys>(first));
-    if (auto* n = std::get_if<cartographer::NeedsKeys>(&first)) CHECK(n->keys == need.keys);
-    for (std::size_t i = 0; i < need.keys.size(); i += 2) cart.giveKey(need.keys[i], d.derive(need.keys[i]));
-    auto second = cart.generate(req);
+    if (auto* n = std::get_if<cartographer::NeedsKeys>(&first)) CHECK(n->keys == need0.keys);
+    for (std::size_t i = 0; i < need0.keys.size(); i += 2) cart.giveKey(need0.keys[i], d.derive(need0.keys[i]));
+    auto second = cart.generate(rootReq);
     CHECK(std::holds_alternative<cartographer::NeedsKeys>(second));
     if (auto* n = std::get_if<cartographer::NeedsKeys>(&second)) {
-        CHECK(n->keys.size() == need.keys.size() / 2);
+        CHECK(n->keys.size() == need0.keys.size() / 2);
         for (const KeyId& k : n->keys) CHECK(!cart.keys().find(k));
     }
-    for (const KeyId& k : need.keys) cart.giveKey(k, d.derive(k));
-    auto third = cart.generate(req);
+    for (const KeyId& k : need0.keys) cart.giveKey(k, d.derive(k));
+    auto third = cart.generate(rootReq);
     CHECK(std::holds_alternative<cartographer::Result>(third));
-    if (auto* r = std::get_if<cartographer::Result>(&third)) CHECK(r->request == req);
+    if (auto* r = std::get_if<cartographer::Result>(&third)) {
+        CHECK(r->request == rootReq);
+        // Below the root: only the keys the root's request didn't need are asked for.
+        const Request req{cartographer::Dimension::Terra, {NodeKind::Cube, {-128, 64, -64}, 6}};
+        auto fourth = cart.generate(req, &r->nodes()[0]);
+        CHECK(std::holds_alternative<cartographer::NeedsKeys>(fourth));
+        if (auto* n = std::get_if<cartographer::NeedsKeys>(&fourth)) {
+            CHECK(!n->keys.empty());
+            for (const KeyId& k : n->keys) CHECK(!cart.keys().find(k) && cartographer::requiredKeys(req).contains(k));
+        }
+        for (const KeyId& k : cartographer::requiredKeys(req).keys) cart.giveKey(k, d.derive(k));
+        CHECK(std::holds_alternative<cartographer::Result>(cart.generate(req, &r->nodes()[0])));
+        // Root data is required below a root, and must be the right root's.
+        CHECK(fires([&] { (void)cart.generate(req); }));
+        CHECK(fires([&] { (void)cart.generate(rootReq, &r->nodes()[0]); }));
+    }
 }
 
 // --- step c: the toy generator ----------------------------------------------
@@ -604,7 +628,283 @@ void testMaterials() {
     CHECK(t.state(terra::kWater) == stateOf("glass_blue"));
 }
 
+// --- step d: composition -------------------------------------------------------
+
+using cartographer::Grid;
+using cartographer::NodeData;
+using cartographer::Produce;
+
+// The recursion evaluated per point from the root (world/octave-pyramid's
+// definition), memoized: an implementation independent of grids, aprons
+// and block cutting, which composition must match to the bit.
+class Reference {
+public:
+    explicit Reference(const cartographer::KeyView& keys) : keys_(keys) {}
+
+    // A 2D field at level 2^log2 (17: the root's own grid, spacing 1,024).
+    float value2(std::uint32_t f, int log2, std::int64_t x, std::int64_t y) {
+        const auto key = std::make_tuple(f, log2, x, y, std::int64_t{0});
+        if (auto it = memo_.find(key); it != memo_.end()) return it->second;
+        double v = 0.0;
+        if (log2 < cartographer::kRootLog2) {
+            const std::int64_t s = spacing(log2), ps = spacing(log2 + 1);
+            const auto tx = terms(x, s, ps), ty = terms(y, s, ps);
+            double sy = 0.0;
+            for (const auto& [py, wy] : ty) {
+                double sx = 0.0;
+                for (const auto& [px, wx] : tx) sx += wx * static_cast<double>(value2(f, log2 + 1, px, py));
+                sy += wy * sx;
+            }
+            v = 0.0;
+            v += 1.0 * sy;  // the z pass of a 2D grid: one term
+        }
+        v = addOctaves(f, log2, v, {static_cast<double>(x), static_cast<double>(y), 0.0});
+        return memo_[key] = static_cast<float>(v);
+    }
+
+    // The 3D noise at level 2^log2, from the cube ceiling down.
+    float value3(std::uint32_t f, int log2, std::int64_t x, std::int64_t y, std::int64_t z) {
+        const auto key = std::make_tuple(f, log2, x, y, z);
+        if (auto it = memo_.find(key); it != memo_.end()) return it->second;
+        double v = 0.0;
+        if (log2 < cartographer::k3DChainTopLog2) {
+            const std::int64_t s = spacing(log2), ps = spacing(log2 + 1);
+            const auto tx = terms(x, s, ps), ty = terms(y, s, ps), tz = terms(z, s, ps);
+            double sz = 0.0;
+            for (const auto& [pz, wz] : tz) {
+                double sy = 0.0;
+                for (const auto& [py, wy] : ty) {
+                    double sx = 0.0;
+                    for (const auto& [px, wx] : tx) sx += wx * static_cast<double>(value3(f, log2 + 1, px, py, pz));
+                    sy += wy * sx;
+                }
+                sz += wz * sy;
+            }
+            v = sz;
+        }
+        v = addOctaves(f, log2, v, {static_cast<double>(x), static_cast<double>(y), static_cast<double>(z)});
+        return memo_[key] = static_cast<float>(v);
+    }
+
+private:
+    static std::int64_t spacing(int log2) {
+        if (log2 == cartographer::kRootLog2) return cartographer::kRoot2DSpacing;
+        return (std::int64_t{1} << log2) / cartographer::kGridSamples;
+    }
+    // A coordinate's parent samples: itself, or the four around a midpoint.
+    static std::vector<std::pair<std::int64_t, double>> terms(std::int64_t x, std::int64_t s, std::int64_t ps) {
+        if (x % ps == 0) return {{x, 1.0}};
+        CHECK(ps == 2 * s);
+        const std::int64_t base = x - s;  // the parent sample below
+        return {{base - ps, -1.0 / 16.0}, {base, 9.0 / 16.0}, {base + ps, 9.0 / 16.0}, {base + 2 * ps, -1.0 / 16.0}};
+    }
+    double addOctaves(std::uint32_t f, int log2, double v, const glm::dvec3& p) {
+        const auto field = static_cast<Field>(f);
+        cartographer::FieldSampler s(keys_, f, terra::grid(field));
+        for (const auto& o : terra::octaves(field))
+            if (o.binLog2 == log2) v += o.amplitude * s.octave(o.tier, o.index, o.wavelength, p);
+        return v;
+    }
+
+    const cartographer::KeyView& keys_;
+    std::map<std::tuple<std::uint32_t, int, std::int64_t, std::int64_t, std::int64_t>, float> memo_;
+};
+
+bool sameBits(const Grid& a, const Grid& b) {
+    return a.origin() == b.origin() && a.spacing() == b.spacing() && a.size() == b.size() &&
+           std::memcmp(a.values().data(), b.values().data(), a.values().size() * sizeof(float)) == 0;
+}
+bool sameBits(const NodeData& a, const NodeData& b) {
+    if (!(a.box() == b.box()) || a.fields().size() != b.fields().size()) return false;
+    for (std::size_t i = 0; i < a.fields().size(); ++i)
+        if (a.fields()[i].field != b.fields()[i].field || !sameBits(a.fields()[i].grid, b.fields()[i].grid)) return false;
+    return true;
+}
+
+constexpr std::uint32_t k2D[] = {terra::fieldId(Field::Landmass), terra::fieldId(Field::Uplift),
+                                 terra::fieldId(Field::Erosion), terra::fieldId(Field::Detail)};
+constexpr std::uint32_t kCavesId = terra::fieldId(Field::Caves);
+
+// Every 2D sample of a node, and `samples3` of its 3D ones (all if negative),
+// against the reference.
+void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std::mt19937_64& rng) {
+    const int log2 = n.box().log2Size;
+    bool same2 = true;
+    int checked2 = 0;
+    for (std::uint32_t f : k2D) {
+        const Grid* g = n.field(f);
+        CHECK(g != nullptr);
+        if (!g) continue;
+        for (int j = 0; j < g->size()[1]; ++j)
+            for (int i = 0; i < g->size()[0]; ++i) {
+                const auto p = g->position(i, j);
+                const float want = ref.value2(f, log2, p[0], p[1]);
+                same2 = same2 && std::memcmp(&want, &g->values()[static_cast<std::size_t>(i + g->size()[0] * j)], sizeof(float)) == 0;
+                ++checked2;
+            }
+    }
+    CHECK(same2 && checked2 > 0);
+    const Grid* g3 = n.field(kCavesId);
+    CHECK((g3 != nullptr) == (n.box().kind == NodeKind::Cube));
+    if (!g3) return;
+    std::uniform_int_distribution<int> at(0, cartographer::kNodeGridSamples - 1);
+    bool same3 = true;
+    for (int s = 0; s < samples3; ++s) {
+        // Corners and edges of the apron first, then random samples.
+        const int last = cartographer::kNodeGridSamples - 1;
+        const int i = s < 8 ? (s & 1) * last : at(rng), j = s < 8 ? ((s >> 1) & 1) * last : at(rng),
+                  k = s < 8 ? ((s >> 2) & 1) * last : at(rng);
+        const auto p = g3->position(i, j, k);
+        const float want = ref.value3(kCavesId, log2, p[0], p[1], p[2]);
+        const float got = g3->at(i, j, k);
+        same3 = same3 && std::memcmp(&want, &got, sizeof(float)) == 0;
+    }
+    CHECK(same3);
+}
+
+void testComposition() {
+    std::mt19937_64 rng(2026112905);
+    const EntryScope turn;
+    // Every request below, its keys all given and declared for the reference.
+    const NodeBox root0 = rootBox(0, 0), rootW = rootBox(-131072, 131072);
+    const std::vector<Request> requests = {
+        nodeRequest(root0),
+        nodeRequest(rootW),
+        nodeRequest({NodeKind::Column, {65536, 0, 0}, 16}),
+        nodeRequest({NodeKind::Column, {4096, 8192, 0}, 12}),
+        nodeRequest({NodeKind::Column, {-130560, 131584, 0}, 9}),  // in the other root
+        nodeRequest({NodeKind::Column, {640, 1216, 0}, 6}),
+        nodeRequest({NodeKind::Cube, {8192, 0, -8192}, 13}),
+        nodeRequest({NodeKind::Cube, {512, 1024, -64}, 6}),
+        nodeRequest({NodeKind::Cube, {-130944, 131136, 128}, 6}),  // in the other root
+        // Children, and the same boxes one by one (below).
+        {cartographer::Dimension::Terra, root0, Produce::Children},
+        {cartographer::Dimension::Terra, {NodeKind::Column, {4096, 8192, 0}, 12}, Produce::Children},
+        {cartographer::Dimension::Terra, {NodeKind::Cube, {512, 1024, -128}, 7}, Produce::Children, NodeKind::Cube},
+        {cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -512, 512},
+    };
+    Cartographer c;
+    cartographer::KeySet all;
+    for (const Request& q : requests)
+        for (const KeyId& k : cartographer::requiredKeys(q).keys) all.keys.push_back(k);
+    std::sort(all.keys.begin(), all.keys.end());
+    all.keys.erase(std::unique(all.keys.begin(), all.keys.end()), all.keys.end());
+    for (const KeyId& k : all.keys) c.giveKey(k, testDeriver().derive(k));
+    const cartographer::KeyView view(c.keys(), all);
+    Reference ref(view);
+
+    auto generate = [&](const Cartographer& cart, const Request& q, const NodeData* root) {
+        auto out = cart.generate(q, root);
+        CHECK(std::holds_alternative<cartographer::Result>(out));
+        return std::get<cartographer::Result>(std::move(out));
+    };
+    const auto r0 = generate(c, requests[0], nullptr), rW = generate(c, requests[1], nullptr);
+    const NodeData& d0 = r0.nodes()[0];
+    const NodeData& dW = rW.nodes()[0];
+    auto rootFor = [&](const NodeBox& b) -> const NodeData& { return b.min.x < 0 ? dW : d0; };
+
+    // The roots: every 2D sample; the regional 3D field's grid shape.
+    for (const NodeData* d : {&d0, &dW}) {
+        for (std::uint32_t f : k2D) {
+            const Grid* g = d->field(f);
+            CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4);
+            bool same = true;
+            for (int j = 0; g && j < g->size()[1]; ++j)
+                for (int i = 0; i < g->size()[0]; ++i) {
+                    const auto p = g->position(i, j);
+                    const float want = ref.value2(f, cartographer::kRootLog2, p[0], p[1]);
+                    same = same && std::memcmp(&want, &g->values()[static_cast<std::size_t>(i + g->size()[0] * j)], 4) == 0;
+                }
+            CHECK(same);
+        }
+        const Grid* w = d->field(terra::fieldId(Field::Weirdness));
+        CHECK(w && w->spacing() == cartographer::kRootRegionalSpacing && w->size() == (std::array<int, 3>{37, 37, 37}));
+        CHECK(w && w->origin()[2] == -cartographer::kRegionalHalfHeight - 2 * cartographer::kRootRegionalSpacing);
+    }
+
+    // Single nodes against the reference.
+    std::vector<cartographer::Result> singles;
+    for (std::size_t i = 2; i <= 8; ++i) {
+        singles.push_back(generate(c, requests[i], &rootFor(requests[i].box)));
+        const NodeData& n = singles.back().nodes()[0];
+        CHECK(n.box() == requests[i].box);
+        checkAgainstReference(n, ref, 300, rng);
+        for (const auto& fg : n.fields())
+            CHECK(fg.grid.size()[0] == cartographer::kNodeGridSamples && fg.grid.size()[1] == cartographer::kNodeGridSamples);
+    }
+
+    // Children from one shared grid against each child alone, and the reference.
+    for (std::size_t i = 9; i < requests.size(); ++i) {
+        const Request& q = requests[i];
+        const NodeData& root = rootFor(q.box);
+        const auto kids = generate(c, q, &root);
+        const auto boxes = cartographer::outputBoxes(q);
+        CHECK(kids.nodes().size() == boxes.size());
+        CHECK(boxes.size() == (q.childKind == NodeKind::Cube ? 8u : 4u));
+        for (std::size_t k = 0; k < boxes.size() && k < kids.nodes().size(); ++k) {
+            CHECK(kids.nodes()[k].box() == boxes[k]);
+            for (const KeyId& key : cartographer::requiredKeys(nodeRequest(boxes[k])).keys) CHECK(all.contains(key));
+            const auto alone = generate(c, nodeRequest(boxes[k]), &root);
+            CHECK(sameBits(kids.nodes()[k], alone.nodes()[0]));
+            if (k % 3 == 0) checkAgainstReference(kids.nodes()[k], ref, 60, rng);
+        }
+    }
+
+    // A cold Cartographer, keys given in reverse, requests in another order:
+    // the same bits.
+    Cartographer cold;
+    for (auto it = all.keys.rbegin(); it != all.keys.rend(); ++it) cold.giveKey(*it, testDeriver().derive(*it));
+    std::vector<std::size_t> order = {8, 5, 2, 7, 3, 6, 4};
+    std::shuffle(order.begin(), order.end(), rng);
+    const auto cW = generate(cold, requests[1], nullptr), c0 = generate(cold, requests[0], nullptr);
+    CHECK(sameBits(cW.nodes()[0], dW) && sameBits(c0.nodes()[0], d0));
+    for (std::size_t i : order) {
+        const auto again = generate(cold, requests[i], requests[i].box.min.x < 0 ? &cW.nodes()[0] : &c0.nodes()[0]);
+        CHECK(sameBits(again.nodes()[0], singles[i - 2].nodes()[0]));
+    }
+
+    // Bad requests: another root's data; children of a chunk; a z range
+    // that isn't aligned or isn't a column's cubes.
+    CHECK(fires([&] { (void)c.generate(requests[2], &dW); }));
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}, Produce::Children, NodeKind::Cube}, &d0); }));
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -500, 1024}, &d0); }));
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children, NodeKind::Column, 0, 512}, &d0); }));
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 15}, Produce::Children, NodeKind::Cube, 0, 16384}, &d0); }));
+}
+
 }  // namespace
+
+void runCartographerCompositionTests() { testComposition(); }
+
+// beacon_tests --time-cartographer (Release): one request of each kind, timed
+// (versions.md v0.2.11 measurements).
+void timeCartographer() {
+    const EntryScope turn;
+    Cartographer c;
+    auto timed = [&](const char* what, const Request& q, const NodeData* root) {
+        giveKeys(c, q);
+        const auto t0 = std::chrono::steady_clock::now();
+        auto out = c.generate(q, root);
+        const std::chrono::duration<double, std::milli> ms = std::chrono::steady_clock::now() - t0;
+        auto r = std::get<cartographer::Result>(std::move(out));
+        std::size_t bytes = 0;
+        for (const auto& n : r.nodes()) bytes += n.bytes();
+        std::printf("%-44s %9.2f ms  %8.1f KiB in %zu node(s)\n", what, ms.count(), static_cast<double>(bytes) / 1024.0,
+                    r.nodes().size());
+        return r;
+    };
+    const auto root = timed("root (2D fields, regional 3D)", nodeRequest(rootBox(0, 0)), nullptr);
+    const NodeData* rd = &root.nodes()[0];
+    (void)timed("column 2^16 (chain of 1)", nodeRequest({NodeKind::Column, {0, 0, 0}, 16}), rd);
+    (void)timed("column 2^10 (chain of 7)", nodeRequest({NodeKind::Column, {0, 0, 0}, 10}), rd);
+    (void)timed("column chunk 2^6 (chain of 11)", nodeRequest({NodeKind::Column, {0, 0, 0}, 6}), rd);
+    (void)timed("cube 2^13 (3D chain of 1)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 13}), rd);
+    (void)timed("cube 2^9 (3D chain of 5)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 9}), rd);
+    (void)timed("cube chunk 2^6 (3D chain of 8)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 6}), rd);
+    (void)timed("children: 4 columns of 2^9", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children}, rd);
+    (void)timed("children: 8 cube chunks", {cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 7}, Produce::Children, NodeKind::Cube}, rd);
+    (void)timed("children: 2^10 column to 2^9 cubes, 2 high", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -512, 512}, rd);
+}
 
 void printTerrainBins() {
     std::printf("field      octave   wavelength   amplitude   bin (node size)  tier\n");

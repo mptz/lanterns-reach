@@ -5,12 +5,14 @@
 //   beacon_tests --long          the same with the longer equivalence run
 //   beacon_tests --mesh-case=N   one fixed case of the mesh equivalence test (BEACON_TEST_VERBOSE=1 for sizes)
 //   beacon_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
+//   beacon_tests --only-composition  the Cartographer's composition checks (ctest's entry; skipped by --skip-equivalence)
 //   beacon_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
 //   beacon_tests --time-states   interning, loading, the state table's size (Release)
 //   beacon_tests --time-meshers  greedy, unmerged and per-cell meshing: time, phases, sizes (Release)
 //   beacon_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
 //   beacon_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
 //   beacon_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
+//   beacon_tests --time-cartographer  time one Cartographer request of each kind (Release)
 //   beacon_tests --terrain-bins  print the toy generator's octaves and their bins (v0.2.11)
 
 #include "test_support.h"
@@ -37,6 +39,10 @@ int main(int argc, char** argv) {
         timeMeshers();
         return 0;
     }
+    if (arg == "--time-cartographer") {
+        timeCartographer();
+        return 0;
+    }
     if (arg == "--terrain-bins") {
         printTerrainBins();
         return 0;
@@ -47,6 +53,10 @@ int main(int argc, char** argv) {
     }
     if (arg.rfind("--mesh-case=", 0) == 0) {  // one fixed mesh-equivalence case, to find a slow or failing one
         runMeshEquivalenceTests(false, std::stoi(arg.substr(12)));
+        return check::failures() == 0 ? 0 : 1;
+    }
+    if (arg == "--only-composition") {  // the Cartographer's composition (v0.2.11 step d): its own ctest entry
+        runCartographerCompositionTests();
         return check::failures() == 0 ? 0 : 1;
     }
     const bool onlyEquivalence = arg == "--only-equivalence", skipEquivalence = arg == "--skip-equivalence";
@@ -74,6 +84,7 @@ int main(int argc, char** argv) {
         runToolsTests();
         runScenarioTests();
         runCartographerTests();
+        if (!skipEquivalence) runCartographerCompositionTests();  // under ctest, its own entry
     }
     if (!skipEquivalence) {
         runEquivalenceTests(arg == "--long");

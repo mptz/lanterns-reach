@@ -59,13 +59,16 @@ constexpr std::int64_t spacing(Tier t) { return std::int64_t{1} << spec(t).log2S
 // boundary: an eighth of the tier's spacing (a placeholder).
 constexpr double transitionWidth(Tier t) { return static_cast<double>(spacing(t)) / 8.0; }
 
-// Terra's regional 3D fields live on the roots, on grids spanning z within
-// ±2¹⁶ (versions.md, Stand-ins in v0.2: Terra's 3D extent).
-inline constexpr std::int64_t kRegionalHalfHeight = std::int64_t{1} << 16;
-// The samples a node's grid reaches past its box on each side: the apron (two
-// for the cubic kernel) plus the far-edge sample (world/octave-pyramid).
+// The samples a grid may reach past its box on each side, for key reach: the
+// apron (two for the cubic kernel) and one more as a margin. At a root, the
+// regional 3D grid's spacing (4,096) sets it.
 inline constexpr int kGridOverhangSamples = 3;
-inline constexpr int kGridSamples = 64;  // N per axis below the roots
+// How far past an ancestor of size 2^log2 its grids reach.
+constexpr double gridOverhang(int log2Size) {
+    const double nodeSpacing = static_cast<double>(std::int64_t{1} << log2Size) / kGridSamples;
+    const double spacing = log2Size == kRootLog2 ? static_cast<double>(kRootRegionalSpacing) : nodeSpacing;
+    return kGridOverhangSamples * spacing;
+}
 
 // A key region: its tier, grid and index on that grid (z is 0 for columns).
 struct KeyId {
@@ -119,6 +122,24 @@ struct Blend {
 };
 Blend blendAt(Tier t, KeyGrid g, const glm::dvec3& p);
 
+// The same terms, each passed to f(region, weight) in blendAt's order, with
+// no array: the per-sample path (FieldSampler).
+struct AxisBlend {
+    std::int64_t index[2];
+    double weight[2];
+    int count;
+};
+AxisBlend axisBlend(Tier t, double p);
+template <class F>
+void forEachBlendTerm(Tier t, KeyGrid g, const glm::dvec3& p, F&& f) {
+    const AxisBlend ax = axisBlend(t, p.x), ay = axisBlend(t, p.y);
+    const AxisBlend az = g == KeyGrid::Cell ? axisBlend(t, p.z) : AxisBlend{{0, 0}, {1.0, 0.0}, 1};
+    for (int i = 0; i < ax.count; ++i)
+        for (int j = 0; j < ay.count; ++j)
+            for (int k = 0; k < az.count; ++k)
+                f(KeyId{t, g, ax.index[i], ay.index[j], az.index[k]}, ax.weight[i] * ay.weight[j] * az.weight[k]);
+}
+
 // A field's seed and rotation in one key region, derived one-way from the
 // region's key (worldgen/seed-keys): for 2D fields the rotation is about z,
 // for 3D fields a uniformly random rotation.
@@ -135,6 +156,7 @@ struct KeySet {
 };
 
 // The key regions a request touches (worldgen/cartographer): pure and cheap.
+// For a Children request, the union over its children.
 // A request composes every level from its root down, so for each tier whose
 // octaves its chain reaches, it needs the tier's regions over the ancestor
 // at the tier's top size (the root for the far tier), widened by that node's

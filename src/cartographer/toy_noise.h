@@ -20,11 +20,21 @@
 
 namespace cartographer {
 
-// One octave in one key region: the region's field parameters, the octave's
-// index (its seed offset, as FastNoise2's fractal node would seed it) and
-// wavelength.
-double toyOctave(const FieldParams& region, std::uint32_t octave, double wavelength, KeyGrid grid,
-                 const glm::dvec3& p);
+// One octave in one key region, prepared once: its three directions (as wave
+// vectors), phases, and whether it ignores height.
+struct ToyOctave {
+    glm::dvec3 wave[3];
+    double phase[3];
+    bool twoD;
+};
+// From the region's field parameters, the octave's index (its seed offset, as
+// FastNoise2's fractal node would seed it) and wavelength.
+ToyOctave prepareToyOctave(const FieldParams& region, std::uint32_t octave, double wavelength, KeyGrid grid);
+double evaluate(const ToyOctave& o, const glm::dvec3& p);
+inline double toyOctave(const FieldParams& region, std::uint32_t octave, double wavelength, KeyGrid grid,
+                        const glm::dvec3& p) {
+    return evaluate(prepareToyOctave(region, octave, wavelength, grid), p);
+}
 
 // Evaluates one field's octaves for one request: blends over key regions,
 // looking keys up through the request's KeyView (so generation is held to
@@ -38,16 +48,18 @@ public:
     double octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p);
 
 private:
-    const FieldParams& params(const KeyId& region);
+    const ToyOctave& prepared(const KeyId& region, std::uint32_t octave, double wavelength);
 
     const KeyView& keys_;
     std::uint32_t field_;
     KeyGrid grid_;
     struct Cached {
         KeyId region;
-        FieldParams params;
+        std::uint32_t octave;
+        ToyOctave prepared;
     };
     std::vector<Cached> cache_;  // a request touches a few dozen regions at most
+    std::size_t last_ = 0;       // the entry the previous lookup found (most samples repeat it)
 };
 
 }  // namespace cartographer

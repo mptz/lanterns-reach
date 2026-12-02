@@ -2106,7 +2106,7 @@ Display-required:
 
 ## v0.2.11 — The Cartographer API and the toy pyramid
 - Status: **specified 2026-11-29** (v0.2.10); **in progress:** steps a
-  to c built. Depends on v0.2.8. To be built in steps a–f (below), each committed with its own
+  to d built. Depends on v0.2.8. To be built in steps a–f (below), each committed with its own
   checks. No change to what the game draws: nothing outside tests and the
   dump tool calls the Cartographer until v0.2.12.
 - **Claim:** a field composed level by level through the tree is

@@ -139,4 +139,6 @@ void runMeshPoolTests();
 void runToolsTests();
 void runScenarioTests();
 void runCartographerTests();
+void runCartographerCompositionTests();  // the long one: its own ctest entry
+void timeCartographer();  // beacon_tests --time-cartographer
 void printTerrainBins();  // beacon_tests --terrain-bins: the toy generator's octave bins

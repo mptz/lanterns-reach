@@ -4,6 +4,7 @@
 // (seed_keys.h) and the API (cartographer.h) can both use it.
 
 #include <cstdint>
+#include <vector>
 
 #include "coords.h"
 
@@ -37,10 +38,44 @@ constexpr int level(const NodeBox& b) { return kRootLog2 - b.log2Size; }
 // Null if the box is valid for Terra, else why not.
 const char* invalidBox(const NodeBox& b);
 
+// Grids (world/octave-pyramid). Below the roots every node's grid has N = 64
+// samples per axis over its box (plus the far edge and the apron), so the
+// spacing is its size / 64. The roots' grids are each field's own: the 2D
+// fields at a spacing of 1,024 (128² over a root), the regional 3D field at
+// 4,096, over z within ±2¹⁶ (Stand-ins in v0.2: Terra's 3D extent).
+inline constexpr int kGridSamples = 64;
+inline constexpr int kGridLog2 = 6;
+inline constexpr std::int64_t kRoot2DSpacing = 1024;
+inline constexpr std::int64_t kRootRegionalSpacing = 4096;
+inline constexpr std::int64_t kRegionalHalfHeight = std::int64_t{1} << 16;
+// 3D density noise composes from the cube ceiling down: column nodes above
+// it hold no 3D data, so a cube node's 3D chain starts at the 2¹³ cube
+// containing it (versions.md v0.2.11 step d).
+inline constexpr int k3DChainTopLog2 = kCubeCeilingLog2;
+
+// What a request produces: the node itself, or its children, made together
+// from one grid at their spacing (world/octave-pyramid: refinement makes a
+// node's children at once): four column nodes, eight cube nodes, or the cube
+// nodes a column node switches to, over a z range the caller gives (where
+// its relief passes; the rest are certainly solid or air).
+enum class Produce : std::uint8_t { Node, Children };
+
 struct Request {
     Dimension dimension = Dimension::Terra;
     NodeBox box;
+    Produce produce = Produce::Node;
+    NodeKind childKind = NodeKind::Column;          // Children: the children's kind
+    std::int64_t childZMin = 0, childZMax = 0;      // a column's cube children: z range, aligned to their size
     constexpr bool operator==(const Request&) const = default;
 };
+
+// The tallest stack of cube children one request may make (placeholder; it
+// bounds a request's memory).
+inline constexpr std::int64_t kMaxChildStack = 16;
+
+// Null if the request is valid, else why not.
+const char* invalidRequest(const Request& r);
+// The boxes a valid request produces, in order (x fastest, then y, then z).
+std::vector<NodeBox> outputBoxes(const Request& r);
 
 }  // namespace cartographer
