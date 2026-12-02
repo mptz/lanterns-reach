@@ -36,8 +36,8 @@ id … why). For each id, also gather:
   goes in as a short plain string. **climate** bands: temperature
   cold | cool-temperate | warm-temperate | subtropical | tropical, moisture arid | semi-arid |
   seasonally-dry | subhumid | humid | wet; ordered, listing every band the range spans.
-  **strata** as in the spec. **period** only for fossils: {name, age_ma: [low, high]},
-  e.g. {name: Devonian, age_ma: [359, 419]}.
+  **strata** as in the spec. **period** for fossils: {name, age_ma: [low, high]},
+  e.g. {name: Devonian, age_ma: [359, 419]}; optional on a living genus tagged `prehistoric`.
 - **season.fruiting** months 1–12 (hemisphere in `note`), or `[]` when unknown or not
   applicable, with the reason in `note`; `persistent: true` for brackets, lichens and moulds
   visible all year.

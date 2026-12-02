@@ -12,9 +12,9 @@
   lookalikes:
   - id: black-staining-polypore
     danger: none
-    tell: the black-staining polypore has broader, thicker fans at the base of beech and its pores bruise black
-      when handled; hen of the woods has small grey-brown spoon-shaped caps on a branched white stem and does
-      not blacken
+    tell: the black-staining polypore has broader, thicker fans at the base of beech and its pores bruise
+      black when handled; hen of the woods has small grey-brown spoon-shaped caps on a branched white
+      stem and does not blacken
   tier: 2
   status: extant
   inclusion:
@@ -35,9 +35,9 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: base of old living trees, mostly oaks, also maples; in Japan old Fagaceae (Mizunara and Konara
-      oaks, beech, chestnut, rarely shii); grows from an underground sclerotium the size of a potato and rots
-      the heartwood
+    substrate: base of old living trees, mostly oaks, also maples; in Japan old Fagaceae (Mizunara and
+      Konara oaks, beech, chestnut, rarely shii); grows from an underground sclerotium the size of a potato
+      and rots the heartwood
     hosts:
     - english-oak
     - white-oak
@@ -62,8 +62,8 @@
     note: northern hemisphere; August to October in Europe, September to October in eastern North America,
       late summer to late autumn in Japan
   form:
-    habit: a single large rosette of many overlapping, spoon- to fan-shaped caps on a branched stem, at a tree
-      base
+    habit: a single large rosette of many overlapping, spoon- to fan-shaped caps on a branched stem, at
+      a tree base
     cap_cm: 50
     height_cm: null
     colour: grey-brown caps; cream stem
@@ -74,14 +74,16 @@
     spore_print: white
     bioluminescent: false
     lifespan: null
-    notable: the whole clump is usually up to 50 cm across, rarely perhaps 150 cm; individual caps 2–10 cm
+    notable: the whole clump is usually up to 50 cm across, rarely perhaps 150 cm; individual caps 2–10
+      cm
   edibility:
     rating: choice
-    preparation: young caps, slow cooked; soft parts need thorough cooking; also pickled; some people are allergic
+    preparation: young caps, slow cooked; soft parts need thorough cooking; also pickled; some people
+      are allergic
     toxins: []
     effects: null
-    cultivated: 'yes: on sterilised logs buried in shaded soil from the 1970s in Japan, and since the 1990s
-      mostly on enriched broadleaf sawdust in climate-controlled rooms'
+    cultivated: 'yes: on sterilised logs buried in shaded soil from the 1970s in Japan, and since the
+      1990s mostly on enriched broadleaf sawdust in climate-controlled rooms'
     market: a major cultivated mushroom in Japan (about 43,000 t in 2010)
   products:
     food:
@@ -90,8 +92,8 @@
     - soba and nabemono dishes
     - pickled
     medicinal:
-    - its polysaccharides are studied for effects on the immune system, without completed high-quality trials
-      (as of 2019)
+    - its polysaccharides are studied for effects on the immune system, without completed high-quality
+      trials (as of 2019)
     psychoactive: []
     dyes: []
     fermentation: []
@@ -100,12 +102,12 @@
   lore:
     folklore:
     - maitake means 'dancing mushroom'; the Konjaku Monogatari tells of women who ate a mushroom and danced,
-      though that mushroom was probably a hallucinogenic species, and the book itself says the maitake of its
-      day does not do this
+      though that mushroom was probably a hallucinogenic species, and the book itself says the maitake
+      of its day does not do this
     - other explanations of the name are fronds like dancers, or finders dancing for joy
     cultures:
-    - in part of Iwate it was gathered at festivals for the mountain god, and pickers danced three times while
-      picking it
+    - in part of Iwate it was gathered at festivals for the mountain god, and pickers danced three times
+      while picking it
     - Japanese foragers kept their maitake trees secret, sometimes even from their families
     - eaten for centuries in China and Japan
     symbolism: []
@@ -140,16 +142,16 @@
   lookalikes:
   - id: galerina
     danger: deadly
-    tell: galerina is small and slender, in scattered groups rather than big tufts, with a rust-brown spore
-      print; honey fungus has a white spore print, a thick ring and dark scales on the cap centre
+    tell: galerina is small and slender, in scattered groups rather than big tufts, with a rust-brown
+      spore print; honey fungus has a white spore print, a thick ring and dark scales on the cap centre
   - id: sulphur-tuft
     danger: serious
     tell: sulphur tuft is sulphur-yellow with greenish to purple-black gills, no real ring and an intensely
       bitter taste; honey fungus has white to pinkish gills and a thick white ring
   - id: spectacular-rustgill
     danger: mild
-    tell: the rustgill is bigger, golden-orange and bitter, with a rust-orange spore print; honey fungus prints
-      white
+    tell: the rustgill is bigger, golden-orange and bitter, with a rust-orange spore print; honey fungus
+      prints white
   tier: 1
   status: extant
   inclusion:
@@ -160,8 +162,8 @@
   - cultural
   kind: agaric
   habitat:
-    range: northern temperate zones of Europe, North America and northern Asia, with A. luteobubalina in Australia
-      and A. novae-zelandiae in New Zealand; probably introduced to South Africa
+    range: northern temperate zones of Europe, North America and northern Asia, with A. luteobubalina
+      in Australia and A. novae-zelandiae in New Zealand; probably introduced to South Africa
     ecosystem: temperate and boreal forest, orchards, parks and gardens
     climate:
       temperature:
@@ -174,8 +176,8 @@
       note: usually in soils below about 26 °C
     elevation_m: null
     trophic: parasitic
-    substrate: roots, stumps and trunk bases of hundreds of woody species, broadleaf and conifer, living or
-      dead; white rot
+    substrate: roots, stumps and trunk bases of hundreds of woody species, broadleaf and conifer, living
+      or dead; white rot
     hosts:
     - english-oak
     - european-beech
@@ -212,8 +214,8 @@
     height_cm:
     - 5
     - 20
-    colour: honey-coloured to brown caps with a few dark hairy scales at the centre; stem whitish above, brownish-yellow
-      below, dark at the base
+    colour: honey-coloured to brown caps with a few dark hairy scales at the centre; stem whitish above,
+      brownish-yellow below, dark at the base
     underside: white gills becoming pinkish-yellow, fairly distant, attached or slightly decurrent
     flesh: whitish; stems tough
     bruising: null
@@ -222,16 +224,16 @@
     bioluminescent: true
     lifespan: fruiting bodies last only briefly
     notable: black 'bootlace' rhizomorphs under bark and through soil, growing up to 1 m a year, and white
-      fans of mycelium under the bark of infected trees; the growing mycelium glows (foxfire) though the mushrooms
-      do not
+      fans of mycelium under the bark of infected trees; the growing mycelium glows (foxfire) though the
+      mushrooms do not
   edibility:
     rating: edible-with-care
-    preparation: young caps only, cooked for at least 20 minutes, often parboiled; raw it causes nausea; some
-      people react even when it is cooked; stems are tough and discarded
+    preparation: young caps only, cooked for at least 20 minutes, often parboiled; raw it causes nausea;
+      some people react even when it is cooked; stems are tough and discarded
     toxins: []
     effects: null
-    cultivated: 'experimentally: fruiting reported in Heilongjiang in 2017; its mycelium on wood pieces is
-      used to grow the orchid Gastrodia elata'
+    cultivated: 'experimentally: fruiting reported in Heilongjiang in 2017; its mycelium on wood pieces
+      is used to grow the orchid Gastrodia elata'
     market: picked in quantity in Central and Eastern Europe
   products:
     food:
@@ -257,8 +259,8 @@
     - an Armillaria ostoyae in the Malheur National Forest, Oregon, covers about 9.1 km², and is estimated
       at up to 8,000 years old and up to 35,000 t, one of the largest organisms on Earth
     - one in northern Michigan covers 91 acres and is about 2,500 years old
-    - Europe's largest known, in the Swiss National Park, is about 500 by 800 m and kills mountain pines (WSL,
-      2004)
+    - Europe's largest known, in the Swiss National Park, is about 500 by 800 m and kills mountain pines
+      (WSL, 2004)
   game_fit:
     fields:
       savagery: 'moderate: a quiet killer that spreads root to root through a whole forest'
@@ -283,19 +285,20 @@
   lookalikes:
   - id: yellow-stainer
     danger: mild
-    tell: both bruise yellow; the yellow stainer flashes chrome-yellow in the cut stem base and smells of ink
-      or phenol, the horse mushroom smells of aniseed or almond
+    tell: both bruise yellow; the yellow stainer flashes chrome-yellow in the cut stem base and smells
+      of ink or phenol, the horse mushroom smells of aniseed or almond
   - id: destroying-angel
     danger: deadly
-    tell: the destroying angel's gills stay white and its stem rises from a sack-like volva; the horse mushroom's
-      gills turn pink-grey to chocolate brown and there is no volva
+    tell: the destroying angel's gills stay white and its stem rises from a sack-like volva; the horse
+      mushroom's gills turn pink-grey to chocolate brown and there is no volva
   tier: 2
   status: extant
   inclusion:
   - edible
   kind: agaric
   habitat:
-    range: Europe, western Asia (Iran), Russia, Japan, North America, South Africa, Australia and New Zealand
+    range: Europe, western Asia (Iran), Russia, Japan, North America, South Africa, Australia and New
+      Zealand
     ecosystem: meadows, pastures and lawns; in North America also under cypress and spruce
     climate:
       temperature:
@@ -340,8 +343,8 @@
     spore_print: dark brown
     bioluminescent: false
     lifespan: null
-    notable: a large ring, double, whose underside shows a 'cogwheel' around the stem in closed caps; one of
-      the largest white Agaricus in Britain
+    notable: a large ring, double, whose underside shows a 'cogwheel' around the stem in closed caps;
+      one of the largest white Agaricus in Britain
   edibility:
     rating: choice
     preparation: cook; avoid polluted ground, since Agaricus accumulate heavy metals
@@ -388,8 +391,8 @@
   - medicinal
   kind: lichen
   habitat:
-    range: arctic-alpine; Iceland, upland Britain and Ireland, Scandinavia, Arctic North America from Alaska
-      to Newfoundland, south in the Rockies to Colorado and to the New England Appalachians
+    range: arctic-alpine; Iceland, upland Britain and Ireland, Scandinavia, Arctic North America from
+      Alaska to Newfoundland, south in the Rockies to Colorado and to the New England Appalachians
     ecosystem: tundra, heath and mountains
     climate:
       temperature:
@@ -556,7 +559,8 @@
     - Chinese soups and stir-fries
     - dried
     medicinal:
-    - used by herbalists until at least 1860 for sore throats, eye inflammation and jaundice, and as an astringent
+    - used by herbalists until at least 1860 for sore throats, eye inflammation and jaundice, and as an
+      astringent
     psychoactive: []
     dyes: []
     fermentation: []
@@ -564,8 +568,8 @@
     other: []
   lore:
     folklore:
-    - named for Judas Iscariot, said to have hanged himself on an elder; the ears were thought to be his returning
-      spirit or a reminder of his death
+    - named for Judas Iscariot, said to have hanged himself on an elder; the ears were thought to be his
+      returning spirit or a reminder of his death
     - '''Jew''s ear'' is a mistranslation of the medieval Latin auricula Judae, in English by 1544'
     cultures:
     - in Marlowe's The Jew of Malta, and probably behind an Emily Dickinson poem
@@ -654,8 +658,8 @@
     dyes: []
     fermentation: []
     material:
-    - tinder; fully dry it takes a spark from flint and steel and smoulders like a charcoal briquette, and
-      the ember can be moved to a tinder bundle
+    - tinder; fully dry it takes a spark from flint and steel and smoulders like a charcoal briquette,
+      and the ember can be moved to a tinder bundle
     other: []
   lore:
     folklore:
@@ -692,8 +696,8 @@
   - Saccharomyces cerevisiae
   - Medusomyces gisevii (Lindau's 1913 name for the whole culture)
   distinct_from:
-  - 'kefir-grains: kefir grains are rubbery cauliflower-like curds in milk; kombucha is a flat pale disc floating
-    on sweet tea'
+  - 'kefir-grains: kefir grains are rubbery cauliflower-like curds in milk; kombucha is a flat pale disc
+    floating on sweet tea'
   - 'brettanomyces: a single wild yeast known by its smell in beer and wine'
   lookalikes: []
   tier: 2
@@ -729,8 +733,8 @@
     persistent: true
     note: not seasonal; a kept culture, brewed all year
   form:
-    habit: a rubbery, pale floating mat (the 'mother') on the surface of fermenting tea, growing a new 'daughter'
-      layer each brew
+    habit: a rubbery, pale floating mat (the 'mother') on the surface of fermenting tea, growing a new
+      'daughter' layer each brew
     cap_cm: null
     height_cm: null
     colour: pale cream to brown, the tea below cloudy pale to dark brown
@@ -745,8 +749,8 @@
   edibility:
     rating: edible-with-care
     preparation: the drink, not the mat; home brews can be contaminated, and rare cases of liver and kidney
-      damage and metabolic acidosis are recorded; not advised for the immunocompromised, the pregnant or small
-      children
+      damage and metabolic acidosis are recorded; not advised for the immunocompromised, the pregnant
+      or small children
     toxins: []
     effects: null
     cultivated: 'yes: passed from brew to brew in sweetened tea'
@@ -755,8 +759,8 @@
     food:
     - dried culture eaten as a snack
     medicinal:
-    - many health claims, none proven clinically; it was used in Chinese traditional medicine for lung and
-      stomach complaints
+    - many health claims, none proven clinically; it was used in Chinese traditional medicine for lung
+      and stomach complaints
     psychoactive: []
     dyes: []
     fermentation:
@@ -768,11 +772,12 @@
     - bioleaching of yttrium from fluorescent lamp phosphors (experimental)
   lore:
     folklore:
-    - tales of a Qin emperor's elixir and of a Korean doctor named Kombu who served the Japanese emperor Ingyō
-      are apocryphal
+    - tales of a Qin emperor's elixir and of a Korean doctor named Kombu who served the Japanese emperor
+      Ingyō are apocryphal
     cultures:
     - spread to Russia and Eastern Europe (mentioned in 1852) and Germany by the early 20th century
-    - reached Japan from Russia, and a 1974 bestseller set off a fad there; a Chinese craze in the 1980s faded
+    - reached Japan from Russia, and a 1974 bestseller set off a fad there; a Chinese craze in the 1980s
+      faded
     - bottled commercial kombucha from the late 1990s, popular in the US around 2000
     - the name is probably a misapplied Japanese word; konbu-cha is a kelp tea
     symbolism: []
@@ -803,8 +808,8 @@
   - product
   kind: yeast
   habitat:
-    range: breweries worldwide; a hybrid known only in brewing; its wild parent S. eubayanus is known from
-      northern Patagonia, Tibet, China, Mongolia and Ireland
+    range: breweries worldwide; a hybrid known only in brewing; its wild parent S. eubayanus is known
+      from northern Patagonia, Tibet, China, Mongolia and Ireland
     ecosystem: breweries
     climate:
       temperature:
@@ -820,7 +825,8 @@
     substrate: brewer's wort; the wild parent on southern beeches and their Cyttaria fungi
     hosts: []
     niche: cold cellars and the bottoms of fermenting vessels
-    strata: []
+    strata:
+    - underground
     period: null
   season:
     fruiting: []
@@ -838,8 +844,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: a hybrid of baker's yeast and S. eubayanus; Saaz strains have lost much of the S. cerevisiae genome,
-      Frohberg strains kept both
+    notable: a hybrid of baker's yeast and S. eubayanus; Saaz strains have lost much of the S. cerevisiae
+      genome, Frohberg strains kept both
   edibility:
     rating: edible
     preparation: null
@@ -864,8 +870,8 @@
     - Emil Christian Hansen isolated a pure culture at Carlsberg in 1883, matching yeast given by Munich's
       Spaten brewery in 1845; Carlsberg brewed with it from 1884
     - named by Max Reess in 1870 for Louis Pasteur
-    - its missing parent was found in 2011 in Patagonian southern-beech forests; Tibetan strains have since
-      proved closer, and a lager was brewed from the wild yeast alone in 2016
+    - its missing parent was found in 2011 in Patagonian southern-beech forests; Tibetan strains have
+      since proved closer, and a lager was brewed from the wild yeast alone in 2016
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -937,8 +943,8 @@
     spore_print: deep brown, sometimes purplish
     bioluminescent: false
     lifespan: null
-    notable: fragile hollow stem 1–3 mm thick; perhaps the commonest mushroom of fertilised lawns in the Pacific
-      Northwest
+    notable: fragile hollow stem 1–3 mm thick; perhaps the commonest mushroom of fertilised lawns in the
+      Pacific Northwest
   edibility:
     rating: inedible
     preparation: null
@@ -957,8 +963,8 @@
   lore:
     folklore: []
     cultures:
-    - listed as psychoactive in older field guides, but it holds only traces of psilocybin and has no noticeable
-      effect
+    - listed as psychoactive in older field guides, but it holds only traces of psilocybin and has no
+      noticeable effect
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -980,8 +986,8 @@
   lookalikes:
   - id: deadly-conocybe
     danger: deadly
-    tell: the deadly conocybe has a ring on the stem and grows in wood chips, flowerbeds and compost; the liberty
-      cap is ringless, nipple-topped and in grass, and bruises blue
+    tell: the deadly conocybe has a ring on the stem and grows in wood chips, flowerbeds and compost;
+      the liberty cap is ringless, nipple-topped and in grass, and bruises blue
   - id: lawnmowers-mushroom
     danger: mild
     tell: the liberty cap has a sharp nipple on a narrow cone and bruises blue at the base; the lawn mower's
@@ -1031,8 +1037,8 @@
     height_cm:
     - 4.5
     - 14
-    colour: ochre to dark chestnut when wet, often with a blue-green tinge, drying pale yellow-brown; stem
-      yellowish brown
+    colour: ochre to dark chestnut when wet, often with a blue-green tinge, drying pale yellow-brown;
+      stem yellowish brown
     underside: gills pale brown, becoming dark grey to purple-brown
     flesh: thin
     bruising: blue, especially at the stem base
@@ -1040,8 +1046,8 @@
     spore_print: deep purple-brown
     bioluminescent: false
     lifespan: null
-    notable: a pointed nipple (papilla) on the conical cap, like a Phrygian cap; sticky peelable skin when
-      wet
+    notable: a pointed nipple (papilla) on the conical cap, like a Phrygian cap; sticky peelable skin
+      when wet
   edibility:
     rating: psychoactive
     preparation: null
@@ -1049,9 +1055,9 @@
     - psilocybin
     - psilocin
     - baeocystin
-    effects: visual distortion of colour, depth and form building to hallucinations, like a milder LSD; dilated
-      pupils, a raised heart rate, sometimes an unpleasant mood; a heart attack was reported after a month
-      of frequent use
+    effects: visual distortion of colour, depth and form building to hallucinations, like a milder LSD;
+      dilated pupils, a raised heart rate, sometimes an unpleasant mood; a heart attack was reported after
+      a month of frequent use
     cultivated: false
     market: illegal in most countries under the 1971 UN convention; decriminalised in Portugal, and therapeutic
       use legalised in Oregon in 2020
@@ -1116,8 +1122,8 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: wounds on living hardwoods and dead hardwood, especially American beech and maples, also oaks,
-      ash and eucalyptus; white pocket rot
+    substrate: wounds on living hardwoods and dead hardwood, especially American beech and maples, also
+      oaks, ash and eucalyptus; white pocket rot
     hosts:
     - american-beech
     - european-beech
@@ -1139,8 +1145,8 @@
     - 10
     - 11
     persistent: false
-    note: northern hemisphere; mainly August to November in Europe; in North America October to February in
-      the west, September to February in the east
+    note: northern hemisphere; mainly August to November in Europe; in North America October to February
+      in the west, September to February in the east
   form:
     habit: a single unbranched clump of hanging spines on a trunk
     cap_cm:
@@ -1169,8 +1175,8 @@
     - studied as a meat alternative
     medicinal:
     - used in traditional Chinese medicine for centuries
-    - sold as a memory supplement without good evidence; its hericenones and erinacines are studied for nerve
-      protection in mice and cells
+    - sold as a memory supplement without good evidence; its hericenones and erinacines are studied for
+      nerve protection in mice and cells
     psychoactive: []
     dyes: []
     fermentation: []
@@ -1206,16 +1212,16 @@
   lookalikes:
   - id: miller
     danger: serious
-    tell: the miller is smaller and soft, with a chamois-like white cap and gills running down the stem; the
-      livid pinkgill is large, grey, with yellowish gills that do not run down the stem
+    tell: the miller is smaller and soft, with a chamois-like white cap and gills running down the stem;
+      the livid pinkgill is large, grey, with yellowish gills that do not run down the stem
   - id: st-georges-mushroom
     danger: serious
-    tell: St George's mushroom fruits in spring with crowded cream gills that never turn pink; the livid pinkgill
-      fruits in late summer and autumn, with yellowish gills turning pink
+    tell: St George's mushroom fruits in spring with crowded cream gills that never turn pink; the livid
+      pinkgill fruits in late summer and autumn, with yellowish gills turning pink
   - id: aborted-entoloma
     danger: serious
-    tell: the aborted entoloma grows on hardwood debris among white shapeless lumps; the livid pinkgill is
-      a large grey cap on soil, with no lumps
+    tell: the aborted entoloma grows on hardwood debris among white shapeless lumps; the livid pinkgill
+      is a large grey cap on soil, with no lumps
   tier: 2
   status: extant
   inclusion:
@@ -1276,9 +1282,9 @@
     rating: poisonous
     preparation: null
     toxins: []
-    effects: diarrhoea, vomiting and headache from 30 minutes to 2 hours after eating, lasting up to 48 hours;
-      sometimes liver damage, mood changes or delirium, and rarely depression lasting months; generally not
-      fatal. The toxin is unidentified.
+    effects: diarrhoea, vomiting and headache from 30 minutes to 2 hours after eating, lasting up to 48
+      hours; sometimes liver damage, mood changes or delirium, and rarely depression lasting months; generally
+      not fatal. The toxin is unidentified.
     cultivated: false
     market: null
   products:
@@ -1340,8 +1346,8 @@
     persistent: false
     note: season not given in the source; it appears when damp
   form:
-    habit: a bright yellow network of branching veins that creeps over its food; starved, it dries to a dormant
-      crust (sclerotium) in the dark, or forms many-headed sporangia in light
+    habit: a bright yellow network of branching veins that creeps over its food; starved, it dries to
+      a dormant crust (sclerotium) in the dark, or forms many-headed sporangia in light
     cap_cm: 30
     height_cm: null
     colour: bright yellow
@@ -1352,8 +1358,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: the veins pulse, pushing the cytoplasm back and forth at up to 1 mm a second; one cell with many
-      nuclei
+    notable: the veins pulse, pushing the cytoplasm back and forth at up to 1 mm a second; one cell with
+      many nuclei
   edibility:
     rating: unknown
     preparation: null
@@ -1375,8 +1381,8 @@
     folklore: []
     cultures:
     - in 2000 Nakagaki showed it shrinks to the shortest path through a maze between two oat flakes
-    - in 2010, given oat flakes placed as Tokyo and 36 surrounding towns, it built a network like the real
-      rail system, as efficient and fault-tolerant
+    - in 2010, given oat flakes placed as Tokyo and 36 surrounding towns, it built a network like the
+      real rail system, as efficient and fault-tolerant
     - in 2008 it learned the rhythm of repeated cold, dry spells and slowed in anticipation of the next
     symbolism: []
     notable_individuals: []
@@ -1406,8 +1412,8 @@
   kind: lichen
   habitat:
     range: cold exposed rock worldwide; the Sierra Nevada and boreal Canada, Greenland, Iceland, Fennoscandia,
-      Siberia, upland Britain, the Andes of Peru and Colombia, Patagonia, the Falklands, sub-Antarctic islands
-      and the Antarctic Peninsula
+      Siberia, upland Britain, the Andes of Peru and Colombia, Patagonia, the Falklands, sub-Antarctic
+      islands and the Antarctic Peninsula
     ecosystem: mountains, tundra and polar rock
     climate:
       temperature:
@@ -1443,8 +1449,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: one on East Baffin Island is estimated at 9,500 years
-    notable: neighbouring patches meet in black lines, like countries on a map; survived 10 days exposed in
-      space
+    notable: neighbouring patches meet in black lines, like countries on a map; survived 10 days exposed
+      in space
   edibility:
     rating: inedible
     preparation: null
@@ -1465,7 +1471,8 @@
   lore:
     folklore: []
     cultures:
-    - Linnaeus in 1753 described yellow patches divided by black lines so that the rock looked like a map
+    - Linnaeus in 1753 described yellow patches divided by black lines so that the rock looked like a
+      map
     symbolism: []
     notable_individuals:
     - a thallus on East Baffin Island estimated at 9,500 years old
@@ -1495,8 +1502,8 @@
   - striking
   kind: agaric
   habitat:
-    range: cosmopolitan; Europe, North America to Alaska, Africa, South America, Asia, Australia, New Zealand
-      and Hawaii
+    range: cosmopolitan; Europe, North America to Alaska, Africa, South America, Asia, Australia, New
+      Zealand and Hawaii
     ecosystem: woods, towns and gardens
     climate:
       temperature:
@@ -1511,7 +1518,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: stumps, logs and buried wood of broadleaf trees, also disturbed ground and rotting wood indoors
+    substrate: stumps, logs and buried wood of broadleaf trees, also disturbed ground and rotting wood
+      indoors
     hosts:
     - elm
     - american-elm
@@ -1532,8 +1540,8 @@
     - 11
     - 12
     persistent: false
-    note: northern hemisphere; April to September in North America, May to December in Europe, most in spring
-      and autumn
+    note: northern hemisphere; April to September in North America, May to December in Europe, most in
+      spring and autumn
   form:
     habit: dense clusters, fruiting again and again at the same stump
     cap_cm:
@@ -1550,8 +1558,8 @@
     spore_print: dark brown to black
     bioluminescent: false
     lifespan: fruit bodies mature in 5–7 days; gills start to dissolve about an hour after picking
-    notable: young caps glitter with mica-like white grains that wash off; one elm stump gave 17.2 kg in ten
-      crops in a season
+    notable: young caps glitter with mica-like white grains that wash off; one elm stump gave 17.2 kg
+      in ten crops in a season
   edibility:
     rating: edible
     preparation: cook at once, since it spoils fast; avoid roadsides, as it takes up lead and cadmium
@@ -1600,8 +1608,8 @@
       of fresh meal and prints pink
   - id: livid-pinkgill
     danger: serious
-    tell: the miller is smaller and soft, with a chamois-like white cap and gills running down the stem; the
-      livid pinkgill is large, grey, with yellowish gills that do not run down the stem
+    tell: the miller is smaller and soft, with a chamois-like white cap and gills running down the stem;
+      the livid pinkgill is large, grey, with yellowish gills that do not run down the stem
   - id: fibrecap
     danger: serious
     tell: fibrecaps have silky, radially splitting conical caps, a brown spore print and often a spermatic
@@ -1714,12 +1722,12 @@
   lookalikes:
   - id: false-morel
     danger: deadly
-    tell: the false morel is brain-like, rusty to chestnut brown and chambered or cottony inside; the true
-      morel has a honeycomb of pits and is hollow from cap to stem base
+    tell: the false morel is brain-like, rusty to chestnut brown and chambered or cottony inside; the
+      true morel has a honeycomb of pits and is hollow from cap to stem base
   - id: early-false-morel
     danger: mild
-    tell: the early false morel's cap hangs free from the top of the stem like a thimble and the stem is filled
-      with cotton; the true morel's cap joins the stem at its base and it is hollow throughout
+    tell: the early false morel's cap hangs free from the top of the stem like a thimble and the stem
+      is filled with cotton; the true morel's cap joins the stem at its base and it is hollow throughout
   tier: 1
   status: extant
   inclusion:
@@ -1786,13 +1794,13 @@
       live inside
   edibility:
     rating: edible-with-care
-    preparation: always cooked or dried, never raw; it may upset the stomach with alcohol; avoid old, rotting
-      ones and those from orchards treated with lead arsenate
+    preparation: always cooked or dried, never raw; it may upset the stomach with alcohol; avoid old,
+      rotting ones and those from orchards treated with lead arsenate
     toxins:
     - an unidentified gastrointestinal irritant in raw morels
     effects: null
-    cultivated: 'on a small scale: mulch beds inoculated with spores and treated with wood ash; black morels
-      indoors in Denmark from 2021'
+    cultivated: 'on a small scale: mulch beds inoculated with spores and treated with wood ash; black
+      morels indoors in Denmark from 2021'
     market: wild harvest worth millions in North America, Turkey, China, the Himalaya, India and Pakistan;
       productive spots are guarded
   products:
@@ -1811,12 +1819,12 @@
     folklore:
     - Europeans were said to set forests alight to raise morel crops
     cultures:
-    - Midwestern and Appalachian morel hunting, with folk names dryland fish, hickory chickens and molly moochers;
-      the Boyne City, Michigan festival
+    - Midwestern and Appalachian morel hunting, with folk names dryland fish, hickory chickens and molly
+      moochers; the Boyne City, Michigan festival
     - Kashmiri and Nepali gucchi
     - the Finnish huhtasieni is named for slash-and-burn clearings
-    - a 2023 outbreak at a Montana sushi restaurant serving undercooked morels made 51 people ill and killed
-      two
+    - a 2023 outbreak at a Montana sushi restaurant serving undercooked morels made 51 people ill and
+      killed two
     symbolism:
     - Minnesota's state mushroom, the first state mushroom of any state
     notable_individuals: []
@@ -1883,8 +1891,8 @@
     preparation: grown, pasteurised, filtered and bound (usually with egg white)
     toxins: []
     effects: null
-    cultivated: 'yes: continuous airlift culture in towers about 50 m tall, about 30 t of broth drawn off per
-      hour'
+    cultivated: 'yes: continuous airlift culture in towers about 50 m tall, about 30 t of broth drawn
+      off per hour'
     market: Quorn meat substitute; approved as food in the UK in 1984
   products:
     food:
@@ -1900,8 +1908,8 @@
   lore:
     folklore: []
     cultures:
-    - found by ICI during the 1960s search for new protein; developed with Rank Hovis McDougall; first misidentified
-      as F. graminearum
+    - found by ICI during the 1960s search for new protein; developed with Rank Hovis McDougall; first
+      misidentified as F. graminearum
     - some people are allergic to it
     symbolism: []
     notable_individuals: []
@@ -1983,8 +1991,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: sclerotia survive between seasons
-    notable: botrytised grapes shrivel and lose up to 60% of their mass, concentrating sugar and acid; the
-      best are picked berry by berry
+    notable: botrytised grapes shrivel and lose up to 60% of their mass, concentrating sugar and acid;
+      the best are picked berry by berry
   edibility:
     rating: inedible
     preparation: null
@@ -2007,8 +2015,8 @@
     other: []
   lore:
     folklore:
-    - German legend says a delayed courier at Schloss Johannisberg in 1775 let the grapes rot, and the sweet
-      wine made from them began Spätlese
+    - German legend says a delayed courier at Schloss Johannisberg in 1775 let the grapes rot, and the
+      sweet wine made from them began Spätlese
     cultures:
     - Hungarian legend credits Szepsi Laczkó Máté with the first aszú in 1630, though Sziksai's Nomenklatura
       (1576) already mentions botrytised wine
@@ -2044,8 +2052,8 @@
   - cultural
   kind: lichen
   habitat:
-    range: mountainous temperate forests across the Northern Hemisphere; common at low elevations west of the
-      Cascades; critically endangered in Iceland
+    range: mountainous temperate forests across the Northern Hemisphere; common at low elevations west
+      of the Cascades; critically endangered in Iceland
     ecosystem: broadleaf forest, savanna, farmland and towns
     climate:
       temperature:
@@ -2109,7 +2117,8 @@
   lore:
     folklore: []
     cultures:
-    - specimens from pine smell of turpentine; Pseudevernia furfuracea (tree moss) is its substitute in perfumery
+    - specimens from pine smell of turpentine; Pseudevernia furfuracea (tree moss) is its substitute in
+      perfumery
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -2189,8 +2198,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: pulled gently apart, a branch shows its stretchy central cord, the test for Usnea; from a few
-      millimetres where the air is dirty to over 3 m in U. longissima
+    notable: pulled gently apart, a branch shows its stretchy central cord, the test for Usnea; from a
+      few millimetres where the air is dirty to over 3 m in U. longissima
   edibility:
     rating: inedible
     preparation: null
@@ -2222,8 +2231,8 @@
   lore:
     folklore: []
     cultures:
-    - the name probably comes from Arabic ushnah, moss or lichen; Spanish moss (Tillandsia usneoides) is named
-      for it
+    - the name probably comes from Arabic ushnah, moss or lichen; Spanish moss (Tillandsia usneoides)
+      is named for it
     - nearly vanished from industrial parts of Britain
     symbolism:
     - a sign of clean air
@@ -2344,24 +2353,25 @@
   - Pleurotus opuntiae (hongo de maguey, on agave and nopal)
   - Pleurotus australis (native brown oyster of Australia and New Zealand)
   distinct_from:
-  - 'king-oyster: a thick-stemmed solitary mushroom on umbellifer roots in open ground, not shelves on wood'
+  - 'king-oyster: a thick-stemmed solitary mushroom on umbellifer roots in open ground, not shelves on
+    wood'
   lookalikes:
   - id: angel-wings
     danger: deadly
-    tell: angel wings are thin, small and pure white, on rotting conifer wood; the oyster is thicker, grey-brown
-      to whitish, on hardwood
+    tell: angel wings are thin, small and pure white, on rotting conifer wood; the oyster is thicker,
+      grey-brown to whitish, on hardwood
   - id: jack-o-lantern
     danger: serious
-    tell: the oyster mushroom is grey-brown to whitish, never orange, and shelves out from dead wood; the jack-o'-lantern
-      is orange, gilled down a central stem, and clusters at stumps
+    tell: the oyster mushroom is grey-brown to whitish, never orange, and shelves out from dead wood;
+      the jack-o'-lantern is orange, gilled down a central stem, and clusters at stumps
   - id: moonlight-mushroom
     danger: serious
     tell: the moonlight mushroom has a dark ring and a black stain where the stem meets the cap when split,
       and its gills glow white at night; the oyster has no stain and does not glow
   - id: ghost-fungus
     danger: serious
-    tell: the ghost fungus is pale with cream to brown tints on eucalypt and pine stumps, and its gills glow
-      green in the dark; the oyster does not glow
+    tell: the ghost fungus is pale with cream to brown tints on eucalypt and pine stumps, and its gills
+      glow green in the dark; the oyster does not glow
   tier: 1
   status: extant
   inclusion:
@@ -2371,8 +2381,8 @@
   kind: agaric
   habitat:
     range: temperate and subtropical forests worldwide (P. ostreatus is absent from the Pacific Northwest,
-      where P. pulmonarius and P. populinus grow); P. australis in Australia and New Zealand, P. opuntiae in
-      Mexico
+      where P. pulmonarius and P. populinus grow); P. australis in Australia and New Zealand, P. opuntiae
+      in Mexico
     ecosystem: temperate and subtropical forest
     climate:
       temperature:
@@ -2385,8 +2395,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: dead and dying hardwood, especially beech; white rot; P. populinus on aspen and poplar, P. opuntiae
-      on agave and nopal
+    substrate: dead and dying hardwood, especially beech; white rot; P. populinus on aspen and poplar,
+      P. opuntiae on agave and nopal
     hosts:
     - european-beech
     - american-beech
@@ -2530,7 +2540,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: soil stays infective for decades
-    notable: the lower pseudostem splits, the leaves wilt and hang, and the plant collapses; recovery is rare
+    notable: the lower pseudostem splits, the leaves wilt and hang, and the plant collapses; recovery
+      is rare
   edibility:
     rating: inedible
     preparation: null
@@ -2549,10 +2560,10 @@
   lore:
     folklore: []
     cultures:
-    - before 1960 the Gros Michel banana made up almost all the export trade; the disease destroyed about 30,000
-      ha in Honduras alone between 1940 and 1960, and resistant Cavendish bananas replaced it
-    - TR4 now kills the Cavendish; fungicides fail, and quarantine, clean planting stock and resistant cultivars
-      are the only defences
+    - before 1960 the Gros Michel banana made up almost all the export trade; the disease destroyed about
+      30,000 ha in Honduras alone between 1940 and 1960, and resistant Cavendish bananas replaced it
+    - TR4 now kills the Cavendish; fungicides fail, and quarantine, clean planting stock and resistant
+      cultivars are the only defences
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -2578,12 +2589,12 @@
   lookalikes:
   - id: blusher
     danger: serious
-    tell: the blusher's flesh and bruises slowly turn wine-red; the panther cap's flesh stays white, its warts
-      are pure white and its bulb has a rimmed collar
+    tell: the blusher's flesh and bruises slowly turn wine-red; the panther cap's flesh stays white, its
+      warts are pure white and its bulb has a rimmed collar
   - id: grisette
     danger: serious
-    tell: the grisette has no ring and a deep sack-like volva; the panther cap has a ring, white warts and
-      a rimmed bulb
+    tell: the grisette has no ring and a deep sack-like volva; the panther cap has a ring, white warts
+      and a rimmed bulb
   tier: 2
   status: extant
   inclusion:
@@ -2592,8 +2603,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: Europe and western Asia; also recorded in Africa (probably introduced to South Africa) and the Americas;
-      A. ibotengutake in Japan
+    range: Europe and western Asia; also recorded in Africa (probably introduced to South Africa) and
+      the Americas; A. ibotengutake in Japan
     ecosystem: broadleaf and mixed woodland
     climate:
       temperature:
@@ -2647,8 +2658,8 @@
     toxins:
     - ibotenic acid
     - muscimol
-    effects: nausea, vomiting and unconsciousness 1–3 hours after eating; hallucinations, euphoria or dysphoria
-      and amnesia; potentially fatal untreated. Darker caps hold more ibotenic acid.
+    effects: nausea, vomiting and unconsciousness 1–3 hours after eating; hallucinations, euphoria or
+      dysphoria and amnesia; potentially fatal untreated. Darker caps hold more ibotenic acid.
     cultivated: false
     market: null
   products:
@@ -2696,12 +2707,12 @@
       has white gills, a white print and a snakeskin-banded stem
   - id: shaggy-parasol
     danger: mild
-    tell: the shaggy parasol is stockier with a smooth stem and flesh that turns saffron-red when cut; the
-      parasol is tall with a snakeskin stem and unchanging flesh
+    tell: the shaggy parasol is stockier with a smooth stem and flesh that turns saffron-red when cut;
+      the parasol is tall with a snakeskin stem and unchanging flesh
   - id: deadly-dapperling
     danger: deadly
-    tell: the deadly dapperling is small, a few centimetres, with pinkish-brown scales; a parasol is tall with
-      a cap to 25 cm, so pick only big, fully grown ones
+    tell: the deadly dapperling is small, a few centimetres, with pinkish-brown scales; a parasol is tall
+      with a cap to 25 cm, so pick only big, fully grown ones
   tier: 1
   status: extant
   inclusion:
@@ -2865,8 +2876,8 @@
   lore:
     folklore: []
     cultures:
-    - Alexander Fleming found it in 1928 at St Mary's Hospital, London, killing a Staphylococcus culture it
-      had contaminated; called P. notatum until genomes in 2011 showed it was P. rubens
+    - Alexander Fleming found it in 1928 at St Mary's Hospital, London, killing a Staphylococcus culture
+      it had contaminated; called P. notatum until genomes in 2011 showed it was P. rubens
     - industrial penicillin came from NRRL 1951, a strain from a mouldy cantaloupe in Peoria, Illinois
     symbolism: []
     notable_individuals:
@@ -2899,8 +2910,8 @@
   - striking
   kind: lichen
   habitat:
-    range: widespread and common throughout Europe, one of the commonest Cladonia; also North America (NatureServe
-      'secure') and the Himalaya to about 4,100 m in Nepal
+    range: widespread and common throughout Europe, one of the commonest Cladonia; also North America
+      (NatureServe 'secure') and the Himalaya to about 4,100 m in Nepal
     ecosystem: heath, woodland banks, walls and rocky ground
     climate:
       temperature:
@@ -2929,8 +2940,8 @@
     habit: fruticose cups on a base of small leafy scales
     cap_cm: 0.8
     height_cm: 1.5
-    colour: greenish grey to greyish brown, browner in sun; dark brown pycnidia on the cup rims; rare brownish
-      fruiting discs
+    colour: greenish grey to greyish brown, browner in sun; dark brown pycnidia on the cup rims; rare
+      brownish fruiting discs
     underside: null
     flesh: null
     bruising: null
@@ -2938,8 +2949,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: tiny goblets on stalks up to 1.5 cm, the cups up to 8 mm across; C. fimbriata is the slimmer trumpet
-      cup lichen
+    notable: tiny goblets on stalks up to 1.5 cm, the cups up to 8 mm across; C. fimbriata is the slimmer
+      trumpet cup lichen
   edibility:
     rating: unknown
     preparation: null
@@ -2996,18 +3007,18 @@
   - Boletus aereus (bronze bolete)
   - Boletus reticulatus (summer cep)
   - Boletus pinophilus (pine bolete)
-  - Boletus edulis var. grandedulis, Boletus chippewaensis, Boletus variipes, Boletus barrowsii (North American
-    kings)
+  - Boletus edulis var. grandedulis, Boletus chippewaensis, Boletus variipes, Boletus barrowsii (North
+    American kings)
   - Boletus bainiugan (niuganjun, Yunnan)
   distinct_from:
   - 'bay-bolete: chestnut cap and pores that bruise blue; porcini flesh never blues'
-  - 'spring-king-bolete: a squat reddish king that fruits half-buried at snowmelt in the Sierra Nevada and
-    Cascades'
+  - 'spring-king-bolete: a squat reddish king that fruits half-buried in May and June in the Sierra Nevada
+    and Cascades'
   lookalikes:
   - id: bitter-bolete
     danger: mild
-    tell: the bitter bolete's pores age pink and its stem has a dark brown net on a paler ground; porcini has
-      white-to-olive pores and a pale net; a taste of raw flesh is bitter at once
+    tell: the bitter bolete's pores age pink and its stem has a dark brown net on a paler ground; porcini
+      has white-to-olive pores and a pale net; a taste of raw flesh is bitter at once
   - id: deadly-webcap
     danger: deadly
     tell: porcini has pores under the cap, not gills, and a fat white-netted stem
@@ -3021,8 +3032,8 @@
   kind: bolete
   habitat:
     range: the Northern Hemisphere across Eurasia and North America to Mexico, with China, Nepal, Arunachal
-      Pradesh and Iran; B. bainiugan in Henan, Sichuan and Yunnan; introduced with planted trees to New Zealand,
-      Australia, South Africa and Zimbabwe
+      Pradesh and Iran; B. bainiugan in Henan, Sichuan and Yunnan; introduced with planted trees to New
+      Zealand, Australia, South Africa and Zimbabwe
     ecosystem: temperate and boreal conifer and broadleaf forest, and plantations
     climate:
       temperature:
@@ -3038,8 +3049,8 @@
     - 0
     - 3500
     trophic: mycorrhizal
-    substrate: soil under pine, spruce, hemlock, fir, chestnut, chinquapin, beech and oak, and rockrose (Cistus)
-      in Spain; B. bainiugan under Yunnan and Khasi pines and Chinese chestnut
+    substrate: soil under pine, spruce, hemlock, fir, chestnut, chinquapin, beech and oak, and rockrose
+      (Cistus) in Spain; B. bainiugan under Yunnan and Khasi pines and Chinese chestnut
     hosts:
     - norway-spruce
     - scots-pine
@@ -3075,8 +3086,8 @@
     - 8
     - 30
     height_cm: null
-    colour: reddish-brown to brown cap, paler at the margin, sticky when wet; white to yellowish stem with
-      a white net
+    colour: reddish-brown to brown cap, paler at the margin, sticky when wet; white to yellowish stem
+      with a white net
     underside: pores white when young, then yellow and olive-brown; not bruising
     flesh: white and firm; does not blue
     bruising: none
@@ -3084,17 +3095,17 @@
     spore_print: olive-brown
     bioluminescent: false
     lifespan: null
-    notable: a swollen, club-shaped stem with a white net near the top; a 3.2 kg specimen with a 42 cm cap
-      from Skye in 1995
+    notable: a swollen, club-shaped stem with a white net near the top; a 3.2 kg specimen with a 42 cm
+      cap from Skye in 1995
   edibility:
     rating: choice
-    preparation: fresh, dried, canned or pickled; called one of the safest wild mushrooms; avoid polluted sites,
-      as it takes up mercury, cadmium and radionuclides
+    preparation: fresh, dried, canned or pickled; called one of the safest wild mushrooms; avoid polluted
+      sites, as it takes up mercury, cadmium and radionuclides
     toxins: []
     effects: null
     cultivated: no; partial success in Spain with Cistus seedlings
-    market: 20,000–100,000 t eaten a year (1998); fresh in European and Russian markets in autumn, mostly traded
-      dried; Borgotaro porcini has Italian PGI status
+    market: 20,000–100,000 t eaten a year (1998); fresh in European and Russian markets in autumn, mostly
+      traded dried; Borgotaro porcini has Italian PGI status
   products:
     food:
     - dried porcini
@@ -3115,7 +3126,8 @@
     - belyi grib, the 'white mushroom' of Russian foraging
     - popularised in Sweden by King Charles XIV John, hence Karljohanssvamp
     - much 'Italian' dried porcini is imported, some from China mixed with bitter boletes
-    - in Scotland in 2008 the novelist Nicholas Evans and three relatives ate deadly webcaps taken for ceps
+    - in Scotland in 2008 the novelist Nicholas Evans and three relatives ate deadly webcaps taken for
+      ceps
     symbolism:
     - Utah's state mushroom (2023)
     notable_individuals: []
@@ -3140,8 +3152,8 @@
   - Erysiphe alphitoides (oak)
   - Podosphaera pannosa (rose)
   distinct_from:
-  - 'grape-downy-mildew: downy mildew is oily leaf spots with white down beneath; powdery mildew is a dusty
-    coat on top'
+  - 'grape-downy-mildew: downy mildew is oily leaf spots with white down beneath; powdery mildew is a
+    dusty coat on top'
   lookalikes: []
   tier: 2
   status: extant
@@ -3165,7 +3177,8 @@
       note: likes dry leaves with humid, still air; grape mildew spores germinate at 7–31 °C
     elevation_m: null
     trophic: parasitic
-    substrate: surfaces of living leaves, shoots, flowers and fruit; about 1,000 species on over 10,000 plants
+    substrate: surfaces of living leaves, shoots, flowers and fruit; about 1,000 species on over 10,000
+      plants
     hosts:
     - english-oak
     - downy-oak
@@ -3190,8 +3203,8 @@
     - 9
     - 10
     persistent: false
-    note: northern hemisphere; through the growing season, with dark overwintering chasmothecia in late summer
-      and autumn
+    note: northern hemisphere; through the growing season, with dark overwintering chasmothecia in late
+      summer and autumn
   form:
     habit: a white, flour-like coating on leaves and shoots, which curl and stunt
     cap_cm: null
@@ -3223,8 +3236,8 @@
   lore:
     folklore: []
     cultures:
-    - grape powdery mildew from North America swept European vineyards in the 1850s, until vines were dusted
-      with lime and sulphur
+    - grape powdery mildew from North America swept European vineyards in the 1850s, until vines were
+      dusted with lime and sulphur
     - treated with sulphur, milk, potassium bicarbonate and the mildew-eating fungus Ampelomyces quisqualis
     symbolism: []
     notable_individuals: []
@@ -3259,8 +3272,8 @@
   - product
   kind: lichen
   habitat:
-    range: taiga and tundra of the Northern Hemisphere, including Canada's boreal forest; in the Himalaya at
-      3,400–4,500 m in Nepal
+    range: taiga and tundra of the Northern Hemisphere, including Canada's boreal forest; in the Himalaya
+      at 3,400–4,500 m in Nepal
     ecosystem: tundra, boreal pine forest and open low-alpine ground
     climate:
       temperature:
@@ -3299,8 +3312,8 @@
     notable: stems up to 12 cm in moist sites, 4–6 cm in dry
   edibility:
     rating: edible-with-care
-    preparation: soaked in wood ash to remove the bitterness, then added to milk or other dishes; poorly cooked
-      it upsets the stomach
+    preparation: soaked in wood ash to remove the bitterness, then added to milk or other dishes; poorly
+      cooked it upsets the stomach
     toxins: []
     effects: null
     cultivated: false
@@ -3356,8 +3369,8 @@
   - cultural
   kind: lichen
   habitat:
-    range: every continent, especially alpine, arctic, boreal and Antarctic regions; in the tropics only on
-      high mountains above the tree line
+    range: every continent, especially alpine, arctic, boreal and Antarctic regions; in the tropics only
+      on high mountains above the tree line
     ecosystem: cliffs, boulder fields and mountain rock
     climate:
       temperature:
@@ -3416,8 +3429,8 @@
     folklore: []
     cultures:
     - a fallback food of the Cree, Inuit, Chipewyan and other peoples, and later of voyageurs and explorers
-    - on Franklin's Coppermine expedition of 1819–1822 the starving party lived on tripe de roche; on 12 October
-      1821 Franklin wrote that there was none, so they drank tea and ate their shoes
+    - on Franklin's Coppermine expedition of 1819–1822 the starving party lived on tripe de roche; on
+      12 October 1821 Franklin wrote that there was none, so they drank tea and ate their shoes
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -3445,9 +3458,9 @@
   stands_for:
   - Lactarius deterrimus
   - Lactarius salmonicolor
-  - Lactarius sanguifluus (bloody milkcap)
-  - Lactarius hatsudake (hatsutake)
-  distinct_from: []
+  distinct_from:
+  - 'bloody-milkcap: bleeds wine-red to purple milk, not carrot-orange, and its gills are wine-coloured;
+    both are edible'
   lookalikes:
   - id: woolly-milkcap
     danger: mild
@@ -3462,7 +3475,7 @@
   kind: agaric
   habitat:
     range: Europe, especially the Pyrenees and Mediterranean; spread with pine plantations to Chile, Argentina,
-      Uruguay, South Africa, Australia and New Zealand; L. hatsudake in East Asia
+      Uruguay, South Africa, Australia and New Zealand
     ecosystem: pine forest and plantations
     climate:
       temperature:
@@ -3484,7 +3497,6 @@
     - black-pine
     - monterey-pine
     - norway-spruce
-    - japanese-red-pine
     niche: pine woods and plantations
     strata:
     - floor
@@ -3512,7 +3524,7 @@
     spore_print: cream
     bioluminescent: false
     lifespan: null
-    notable: bleeds unchanging carrot-orange milk; the bloody milkcap and hatsutake bleed wine-red
+    notable: bleeds unchanging carrot-orange milk
   edibility:
     rating: edible
     preparation: fried, grilled, salted or pickled; a large meal can turn the urine orange-red
@@ -3560,8 +3572,8 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'caterpillar-fungus: a thin brown stalk from a ghost-moth caterpillar in Tibetan alpine meadows, the costly
-    original'
+  - 'caterpillar-fungus: a thin brown stalk from a ghost-moth caterpillar in Tibetan alpine meadows, the
+    costly original'
   lookalikes:
   - id: poison-fire-coral
     danger: deadly

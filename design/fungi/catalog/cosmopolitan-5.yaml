@@ -1,0 +1,343 @@
+- id: bloody-milkcap
+  names:
+  - bloody milkcap
+  - gaimatás (Cyprus, "the bloody one")
+  - hatsutake (初茸, "first mushroom")
+  - aitake
+  - rokushō
+  - red milk mushroom
+  - hóng zhī rǔ gū (红汁乳菇)
+  scientific: Lactarius sanguifluus
+  rank: group
+  stands_for:
+  - Lactarius hatsudake (hatsutake)
+  - Lactarius vinosus (formerly a variety)
+  distinct_from:
+  - 'saffron-milkcap: bleeds carrot-orange milk that never turns wine-red; both are edible'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: L. sanguifluus widespread in southern Europe, rarer north to Belgium, Poland, Estonia and Sweden;
+      Morocco; Himachal Pradesh, Vietnam and China. L. hatsudake in Japan from southern Hokkaido to Okinawa
+      (on the Bonins probably with planted pines), Korea, China, Taiwan, eastern Russia, Thailand, Nepal
+      and Pakistan
+    ecosystem: pine forest and plantations
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under conifers, especially pines, on calcareous ground (L. sanguifluus; in Himachal
+      Pradesh in mixed conifer forest under the fern Onychium contiguum); young soils poor in humus in
+      young stands of Japanese red and black pine, Ryukyu, Armand, Yunnan and Khasi pines (L. hatsudake)
+    hosts:
+    - aleppo-pine
+    - black-pine
+    - maritime-pine
+    - stone-pine
+    - turkish-pine
+    - scots-pine
+    - douglas-fir
+    - japanese-red-pine
+    - japanese-black-pine
+    - korean-pine
+    - sumatran-pine
+    niche: pine woods and young pine stands
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    persistent: false
+    note: northern hemisphere; L. sanguifluus September to November in southern Europe, into December
+      in the far south; hatsutake summer to autumn, peaking from late summer, sometimes in the June rains
+  form:
+    habit: scattered or in small groups under pines
+    cap_cm:
+    - 4
+    - 17
+    height_cm:
+    - 2
+    - 7
+    colour: pinkish-buff to orange (L. sanguifluus) or pale reddish- to yellowish-brown with faint concentric
+      zones (hatsutake); grey-green patches where bruised
+    underside: crowded wine-coloured gills, attached to running down the stem
+    flesh: firm but brittle; pale, wine-red to brick near the gills and under the cap skin
+    bruising: slowly blue-green to greenish
+    smell: none, or faintly resinous (hatsutake)
+    spore_print: tan (L. sanguifluus) to very pale cream (hatsutake)
+    bioluminescent: false
+    lifespan: null
+    notable: bleeds blood-red to wine-red milk that slowly turns green; L. vinosus is redder all over
+  edibility:
+    rating: choice
+    preparation: pan-fried or grilled with oil or butter and salt; tap the sand out of the gills; avoid
+      caps from busy roadsides, which take up heavy metals
+    toxins: []
+    effects: null
+    cultivated: false
+    market: rural markets in France, Spain, Turkey and Yunnan; Chinese markets as hóng zhī rǔ gū; sold
+      in Edo in the Edo period, though not in Kyoto or Osaka
+  products:
+    food:
+    - prized in Catalan cooking
+    - gathered in Cyprus, though ranked below the saffron milkcap
+    - young caps eaten with the saffron milkcap in India
+    - hatsutake rice (hatsutake-meshi), clear soups, hot pots and grills in Japan
+    - pickled with pine needles (matsuba-zuke) or mustard (karashi-zuke)
+    medicinal:
+    - believed in China to act against tumours
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - hatsutake, the "first mushroom", is named for appearing in mid-September; aitake and rokushō ("verdigris")
+      for its blue-green stains
+    - especially prized on the Bōsō Peninsula, Chiba, which sent it as tribute in the Edo period
+    - in the Red Data Book of Ukraine; a draft Spanish red list calls it vulnerable to commercial picking
+    symbolism:
+    - an autumn season word in haiku by Bashō, Issa and Takahama Kyoshi
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a milkcap that bleeds blood: red milk where its cousin bleeds orange'
+  sources:
+  - https://en.wikipedia.org/wiki/Lactarius_sanguifluus
+  - https://en.wikipedia.org/wiki/Lactarius_hatsudake
+  - https://ja.wikipedia.org/wiki/ハツタケ
+- id: garden-shaggy-parasol
+  names:
+  - garden shaggy parasol
+  - Garten-Safranschirmling
+  - bruine knolparasolzwam
+  scientific: Chlorophyllum brunneum
+  rank: group
+  stands_for:
+  - Chlorophyllum venenatum
+  distinct_from: []
+  lookalikes:
+  - id: shaggy-parasol
+    danger: mild
+    tell: the garden shaggy parasol's stem ends in an abrupt bulb with a rimmed edge and its ring is simple;
+      the shaggy parasol's base swells gradually and its ring is double-edged; the garden form grows on
+      compost, lawns and in greenhouses, outside woods
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: western North America (common on the West Coast and around Denver, rare in the northeast);
+      Europe (rare in the Netherlands; C. venenatum mainly southern Europe, rare in Central Europe); Australia
+    ecosystem: gardens, lawns, waste places, compost heaps and greenhouses
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: often on warm, watered or glasshouse ground
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: nutrient-rich, often over-fertilised soil, compost and greenhouse beds
+    hosts: []
+    niche: 'outside woods: gardens, lawns and compost heaps'
+    strata:
+    - open
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; summer and autumn, over winter in coastal California
+  form:
+    habit: alone, scattered or in groups, sometimes in fairy rings
+    cap_cm:
+    - 7
+    - 15
+    height_cm:
+    - 8
+    - 17
+    colour: dull grey-brown button, then whitish beneath brown to grey-brown scales, the centre staying
+      smooth and brown
+    underside: crowded free whitish gills, sometimes brown-edged, ageing reddish-brown
+    flesh: whitish, staining reddish orange to reddish or brownish when cut
+    bruising: the stem discolours dull brown
+    smell: not distinctive, or faintly of raw potato
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: the stem base swells abruptly into a bulb up to 5–6 cm wide with a rimmed upper edge; a simple,
+      single-edged ring
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins: []
+    effects: severe gastric upset; no toxin identified, and some reports may be intolerance or undercooking
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described in 1929 as Lepiota brunnea by Farlow and Burt, from a Massachusetts greenhouse; moved
+      to Chlorophyllum by Vellinga in 2002
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the compost-heap twin of the shaggy parasol, told only by its bulb and ring
+  sources:
+  - https://en.wikipedia.org/wiki/Chlorophyllum_rhacodes
+  - https://www.mushroomexpert.com/chlorophyllum_brunneum.html
+  - https://nl.wikipedia.org/wiki/Chlorophyllum_brunneum
+  - https://de.wikipedia.org/wiki/Gemeiner_Safranschirmling
+  - https://de.wikipedia.org/wiki/Gift-Riesenschirmling
+- id: red-belted-conk
+  names:
+  - red-belted conk
+  - red-belted polypore
+  scientific: Fomitopsis mounceae
+  rank: group
+  stands_for:
+  - Fomitopsis schrenkii
+  - Fomitopsis pinicola (the Eurasian red-banded polypore)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: bracket
+  habitat:
+    range: F. mounceae across Canada and the northern US south to northern California; F. schrenkii at
+      higher elevations in the Rockies and Southwest to central Mexico; F. pinicola through temperate
+      Eurasia
+    ecosystem: conifer and mixed forest, especially old-growth
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dead conifers and aspen, logs and stumps, also wounds and broken tops of live trees; cubical
+      brown rot
+    hosts:
+    - douglas-fir
+    - western-hemlock
+    - mountain-hemlock
+    - sitka-spruce
+    - white-spruce
+    - lodgepole-pine
+    - aspen
+    - norway-spruce
+    - scots-pine
+    niche: dead standing trees and logs; F. schrenkii higher up than F. mounceae
+    strata:
+    - understory
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: perennial; a new pore layer is added each year
+  form:
+    habit: hoof-shaped or fan-shaped bracket, singly or in tiers
+    cap_cm:
+    - 8
+    - 30
+    height_cm: null
+    colour: bands of brown, black and red with a resinous red to orange band behind a cream or white rim;
+      resinous and sometimes sticky
+    underside: white to yellow pores, 3–6 per mm
+    flesh: yellowish or woody brown, not banded
+    bruising: null
+    smell: null
+    spore_print: whitish to cream
+    bioluminescent: false
+    lifespan: perennial, for years
+    notable: the resinous crust melts in a flame (F. ochracea chars instead); old conks become warty
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material:
+    - tinder (F. pinicola)
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - F. mounceae is named for the Canadian mycologist Irene Mounce
+    symbolism: []
+    notable_individuals:
+    - with similar stem decays, behind about a third of the defective old-growth timber volume in Southeast
+      Alaska
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'the common conk of every dead conifer: a reliable tinder and a sign of deadwood for woodpeckers
+      and cavity dwellers'
+  sources:
+  - https://en.wikipedia.org/wiki/Fomitopsis_mounceae
+  - https://en.wikipedia.org/wiki/Fomitopsis_pinicola

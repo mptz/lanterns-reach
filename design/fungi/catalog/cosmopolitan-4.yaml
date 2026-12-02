@@ -16,9 +16,9 @@
   - striking
   kind: cup
   habitat:
-    range: much of the Northern Hemisphere (Europe, Asia, North America from Canada to Jalisco), also recorded from
-      Chile, Africa, India and Australia; the near-identical S. austriaca and S. dudleyi are told apart only under
-      the microscope
+    range: much of the Northern Hemisphere (Europe, Asia, North America from Canada to Jalisco), also
+      recorded from Chile, Africa, India and Australia; the near-identical S. austriaca and S. dudleyi
+      are told apart only under the microscope
     ecosystem: damp deciduous woodland
     climate:
       temperature:
@@ -30,8 +30,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: 'buried or part-buried fallen sticks under leaf litter or moss: rose family, beech, hazel, willow,
-      elm, and oak in the Mediterranean; in Hungary mainly hornbeam twigs under 5 cm'
+    substrate: 'buried or part-buried fallen sticks under leaf litter or moss: rose family, beech, hazel,
+      willow, elm, and oak in the Mediterranean; in Hungary mainly hornbeam twigs under 5 cm'
     hosts:
     - hazel
     - european-beech
@@ -60,7 +60,8 @@
     - 2
     - 6
     height_cm: 4
-    colour: deep scarlet inside (orange when dry), whitish and felted outside; rare orange, yellow or white forms
+    colour: deep scarlet inside (orange when dry), whitish and felted outside; rare orange, yellow or
+      white forms
     underside: the outside of the cup is whitish with a dense mat of fine hairs
     flesh: thin, tough
     bruising: null
@@ -68,8 +69,9 @@
     spore_print: null
     bioluminescent: false
     lifespan: cups last several weeks in cool weather; each colony takes about 24 weeks to develop
-    notable: initially spherical, then a saucer with an inrolled rim on a short stout whitish stalk (longer when
-      the stick is deeply buried); the cups 'puff' audibly as thousands of asci fire their spores at once
+    notable: initially spherical, then a saucer with an inrolled rim on a short stout whitish stalk (longer
+      when the stick is deeply buried); the cups 'puff' audibly as thousands of asci fire their spores
+      at once
   edibility:
     rating: edible
     preparation: tough and insubstantial; in northern Russia eaten in salads or fried with smetana
@@ -98,7 +100,8 @@
     notable_individuals: []
   game_fit:
     fields:
-      liminality: 'moderate: a bright red cup that appears as winter ends, ''the harbinger of a new year of mushrooming'''
+      liminality: 'moderate: a bright red cup that appears as winter ends, ''the harbinger of a new year
+        of mushrooming'''
     dimensions:
     - terra
     hooks:
@@ -118,8 +121,9 @@
   lookalikes:
   - id: common-ink-cap
     danger: mild
-    tell: the common ink cap is grey-brown, smooth and furrowed, not white and shaggy, and grows in tufts from buried
-      wood; it contains coprine, so alcohol drunk with it or days later brings on flushing and palpitations
+    tell: the common ink cap is grey-brown, smooth and furrowed, not white and shaggy, and grows in tufts
+      from buried wood; it contains coprine, so alcohol drunk with it or days later brings on flushing
+      and palpitations
   tier: 1
   status: extant
   inclusion:
@@ -129,8 +133,8 @@
   - product
   kind: agaric
   habitat:
-    range: throughout the Northern Hemisphere (North America, Europe, Asia); apparently introduced to Australia,
-      New Zealand and Iceland
+    range: throughout the Northern Hemisphere (North America, Europe, Asia); apparently introduced to
+      Australia, New Zealand and Iceland
     ecosystem: grassland, meadows, lawns, roadsides and waste ground
     climate:
       temperature:
@@ -177,12 +181,12 @@
     spore_print: black-brown
     bioluminescent: false
     lifespan: dissolves into black ink within hours of picking or of shedding spores
-    notable: a tall white cylinder that covers most of the stem, opening to a bell; the cap autodigests into an
-      inky liquid that drips the spores away; loose ring low on the stem
+    notable: a tall white cylinder that covers most of the stem, opening to a bell; the cap autodigests
+      into an inky liquid that drips the spores away; loose ring low on the stem
   edibility:
     rating: choice
-    preparation: only young, while the gills are white; cook within hours of picking, as the blackening parts turn
-      bitter; releases much liquid in cooking
+    preparation: only young, while the gills are white; cook within hours of picking, as the blackening
+      parts turn bitter; releases much liquid in cooking
     toxins: []
     effects: null
     cultivated: grain spawn is sold for growing it
@@ -222,21 +226,25 @@
   rank: group
   stands_for:
   - Chlorophyllum olivieri
-  - Chlorophyllum brunneum
   distinct_from: []
   lookalikes:
   - id: false-parasol
     danger: serious
-    tell: the false parasol drops a green spore print and its older gills turn greenish; the shaggy parasol's print
-      is white; young specimens look identical
+    tell: the false parasol drops a green spore print and its older gills turn greenish; the shaggy parasol's
+      print is white; young specimens look identical
   - id: parasol
     danger: mild
-    tell: the parasol is larger, in open grassland, with a tall stem banded like snakeskin; the shaggy parasol has
-      a plain stem, a bulbous base and flesh that turns saffron to red when cut
+    tell: the parasol is larger, in open grassland, with a tall stem banded like snakeskin; the shaggy
+      parasol has a plain stem, a bulbous base and flesh that turns saffron to red when cut
   - id: deadly-dapperling
     danger: deadly
-    tell: the deadly dapperling is small, with a pinkish-brown scaly cap and no strong red staining; the shaggy
-      parasol is a big, stocky parasol whose cut flesh reddens
+    tell: the deadly dapperling is small, with a pinkish-brown scaly cap and no strong red staining; the
+      shaggy parasol is a big, stocky parasol whose cut flesh reddens
+  - id: garden-shaggy-parasol
+    danger: mild
+    tell: the garden shaggy parasol's stem ends in an abrupt bulb with a rimmed edge and its ring is simple;
+      the shaggy parasol's base swells gradually and its ring is double-edged; the garden form grows on
+      compost, lawns and in greenhouses, outside woods
   tier: 2
   status: extant
   inclusion:
@@ -244,7 +252,7 @@
   - lookalike
   kind: agaric
   habitat:
-    range: North America, Europe and southern Africa; C. brunneum also in Australia
+    range: North America, Europe and southern Africa
     ecosystem: gardens, parks, cemeteries, compost heaps and pastures; in woods mostly by paths
     climate:
       temperature:
@@ -288,15 +296,14 @@
     spore_print: white
     bioluminescent: false
     lifespan: null
-    notable: egg-shaped caps that flatten; a smooth, plain stem with a strongly bulbous base and a thick ring that
-      slides with age
+    notable: egg-shaped caps that flatten; a smooth, plain stem with a strongly bulbous base and a thick
+      ring that slides with age
   edibility:
     rating: edible-with-care
-    preparation: cook; not for beginners, since young caps look identical to the false parasol and need a spore
-      print
+    preparation: cook; not for beginners, since young caps look identical to the false parasol and need
+      a spore print
     toxins: []
-    effects: gastric upset in some people, and a strong allergic reaction to all Chlorophyllum in others; C. brunneum
-      is considered toxic in some European countries (severe gastric upset, toxin unknown)
+    effects: gastric upset in some people, and a strong allergic reaction to all Chlorophyllum in others
     cultivated: false
     market: null
   products:
@@ -333,12 +340,14 @@
   lookalikes:
   - id: galerina
     danger: deadly
-    tell: Galerina's stem below the ring is silky-fibrous, not shaggy-scaly; its cap dries from the edge inwards;
-      it smells and tastes mealy; the two can fruit in mixed clumps on the same stump, so each must be checked
+    tell: Galerina's stem below the ring is silky-fibrous, not shaggy-scaly; its cap dries from the edge
+      inwards; it smells and tastes mealy; the two can fruit in mixed clumps on the same stump, so each
+      must be checked
   - id: sulphur-tuft
     danger: serious
-    tell: sulphur tuft is sulphur yellow with greenish-yellow gills, a purple-brown spore print and an intensely
-      bitter taste; the woodtuft is orange-brown, two-toned and mild, with a rusty print and a scaly boot
+    tell: sulphur tuft is sulphur yellow with greenish-yellow gills, a purple-brown spore print and an
+      intensely bitter taste; the woodtuft is orange-brown, two-toned and mild, with a rusty print and
+      a scaly boot
   tier: 2
   status: extant
   inclusion:
@@ -346,8 +355,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: Europe from the south to Iceland and Scandinavia, Asia (Caucasus, Siberia, Japan), North America and
-      Australia
+    range: Europe from the south to Iceland and Scandinavia, Asia (Caucasus, Siberia, Japan), North America
+      and Australia
     ecosystem: broadleaf and mixed woods
     climate:
       temperature:
@@ -360,7 +369,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: stumps and logs of broadleaf trees, especially beech, birch and alder; conifers more in the uplands
+    substrate: stumps and logs of broadleaf trees, especially beech, birch and alder; conifers more in
+      the uplands
     hosts:
     - european-beech
     - birch
@@ -389,8 +399,8 @@
     height_cm:
     - 4
     - 9
-    colour: 'hygrophanous: deep orange-brown and greasy when wet, drying cinnamon from the centre outwards, so the
-      cap is two-toned'
+    colour: 'hygrophanous: deep orange-brown and greasy when wet, drying cinnamon from the centre outwards,
+      so the cap is two-toned'
     underside: gills pale, then rusty brown, sometimes slightly decurrent
     flesh: thin, rusty brown in the stem
     bruising: null
@@ -398,8 +408,8 @@
     spore_print: rusty brown
     bioluminescent: false
     lifespan: null
-    notable: '''booted'' stem: smooth and pale above the ring, dark brown and shaggy-scaly below; the scales can
-      be missing in old specimens'
+    notable: '''booted'' stem: smooth and pale above the ring, dark brown and shaggy-scaly below; the
+      scales can be missing in old specimens'
   edibility:
     rating: edible
     preparation: caps fried or used to flavour soups and sauces; stems too tough
@@ -486,7 +496,8 @@
     height_cm:
     - 4.5
     - 10.5
-    colour: bright scarlet to cherry-red cap, fading to pink or orange in rain and sun; white stem and gills
+    colour: bright scarlet to cherry-red cap, fading to pink or orange in rain and sun; white stem and
+      gills
     underside: close, white to cream gills
     flesh: white, brittle, red just under the peelable skin
     bruising: null
@@ -494,15 +505,16 @@
     spore_print: white to yellowish white
     bioluminescent: false
     lifespan: 4–7 days
-    notable: the cap skin peels almost to the centre; extremely peppery taste; over 100 red-capped Russula look
-      similar
+    notable: the cap skin peels almost to the centre; extremely peppery taste; over 100 red-capped Russula
+      look similar
   edibility:
     rating: poisonous
-    preparation: parboiling or pickling removes the toxins and the burning taste, but eating it is not recommended
+    preparation: parboiling or pickling removes the toxins and the burning taste, but eating it is not
+      recommended
     toxins:
     - sesquiterpenes (unconfirmed)
-    effects: nausea, vomiting, diarrhoea and colicky cramps from half an hour to three hours after eating it raw;
-      usually settles by itself once the stomach is emptied
+    effects: nausea, vomiting, diarrhoea and colicky cramps from half an hour to three hours after eating
+      it raw; usually settles by itself once the stomach is emptied
     cultivated: false
     market: null
   products:
@@ -546,8 +558,8 @@
   - ecological
   kind: bolete
   habitat:
-    range: native across Eurasia from Ireland to Korea; introduced with pine plantations to North and South America,
-      southern Africa, Australia and New Zealand
+    range: native across Eurasia from Ireland to Korea; introduced with pine plantations to North and
+      South America, southern Africa, Australia and New Zealand
     ecosystem: pine forest and plantations
     climate:
       temperature:
@@ -599,16 +611,17 @@
     spore_print: ochre to clay
     bioluminescent: false
     lifespan: null
-    notable: a membranous hanging ring, white above and dark brown to violet beneath, rare among boletes; glandular
-      dots above the ring; caps rarely to 20 cm
+    notable: a membranous hanging ring, white above and dark brown to violet beneath, rare among boletes;
+      glandular dots above the ring; caps rarely to 20 cm
   edibility:
     rating: edible-with-care
-    preparation: peel off the slimy cap skin, which can cause indigestion; cook; too wet to dry well at home
+    preparation: peel off the slimy cap skin, which can cause indigestion; cook; too wet to dry well at
+      home
     toxins: []
     effects: some people have allergic or digestive reactions, apparently to the slimy skin
     cultivated: false
-    market: exported dried from Chile to Italy and the United States; often sold dried; powdered and used to adulterate
-      porcini soup powder
+    market: exported dried from Chile to Italy and the United States; often sold dried; powdered and used
+      to adulterate porcini soup powder
   products:
     food:
     - fried, in soups and stews; dried
@@ -621,8 +634,8 @@
   lore:
     folklore: []
     cultures:
-    - 'a delicacy in Slavic cooking: maslyata (Russian), maslyuky (Ukrainian), maślaki (Polish), from words for
-      ''buttery'''
+    - 'a delicacy in Slavic cooking: maslyata (Russian), maslyuky (Ukrainian), maślaki (Polish), from
+      words for ''buttery'''
     - Polish foragers flock to Belanglo State Forest and other radiata plantations of south-eastern Australia
     - in Ecuador the harvest is the main reason some pine plantations are kept
     - sold to Europeans as cèpes in Bujumbura (Burundi)
@@ -630,8 +643,8 @@
     notable_individuals: []
   game_fit:
     fields:
-      savagery: 'low: but it lets planted pines spread into open land (in Chile the sole partner of invading lodgepole
-        pines)'
+      savagery: 'low: but it lets planted pines spread into open land (in Chile the sole partner of invading
+        lodgepole pines)'
     dimensions:
     - terra
     hooks:
@@ -652,8 +665,8 @@
   lookalikes:
   - id: honey-fungus
     danger: mild
-    tell: the rustgill is bigger, golden-orange and fibrous-scaly, with a rusty orange spore print and very bitter
-      flesh; honey fungus has a white print and black bootlace strands under the bark
+    tell: the rustgill is bigger, golden-orange and fibrous-scaly, with a rusty orange spore print and
+      very bitter flesh; honey fungus has a white print and black bootlace strands under the bark
   tier: 3
   status: extant
   inclusion:
@@ -661,8 +674,8 @@
   - psychoactive
   kind: agaric
   habitat:
-    range: Europe, Australasia and South America, and Japan (where five similar species may hide under the name);
-      North American records are other species
+    range: Europe, Australasia and South America, and Japan (where five similar species may hide under
+      the name); North American records are other species
     ecosystem: moist lowland woods, often near rivers
     climate:
       temperature:
@@ -674,7 +687,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: stumps, logs and tree bases of hardwoods and conifers; in Japan chiefly oaks, chinquapins and beech
+    substrate: stumps, logs and tree bases of hardwoods and conifers; in Japan chiefly oaks, chinquapins
+      and beech
     hosts:
     - mongolian-oak
     - japanese-beech
@@ -710,15 +724,15 @@
     notable: a frail ring dusted rust-orange with spores; stains red with KOH; stem bases often fused
   edibility:
     rating: poisonous
-    preparation: eaten in parts of Tōhoku after boiling, overnight soaking and salting, which is said to weaken
-      the poison; not recommended
+    preparation: eaten in parts of Tōhoku after boiling, overnight soaking and salting, which is said
+      to weaken the poison; not recommended
     toxins:
     - gymnopilins (oligoisoprenoids)
     - bis-noryangonin
     - hispidin
-    effects: '10–20 minutes after eating: trembling and dizziness; in worse cases hallucinations, disturbed vision,
-      confusion, laughing, singing and excitement, lasting about eight hours; psilocybin was not found in Japanese
-      or German material, and the cause is unsettled'
+    effects: '10–20 minutes after eating: trembling and dizziness; in worse cases hallucinations, disturbed
+      vision, confusion, laughing, singing and excitement, lasting about eight hours; psilocybin was not
+      found in Japanese or German material, and the cause is unsettled'
     cultivated: false
     market: null
   products:
@@ -731,11 +745,11 @@
     other: []
   lore:
     folklore:
-    - the Konjaku Monogatari tale of nuns and woodcutters who danced after eating mushrooms in the hills is sometimes
-      put down to it
+    - the Konjaku Monogatari tale of nuns and woodcutters who danced after eating mushrooms in the hills
+      is sometimes put down to it
     cultures:
-    - Japanese o-waraitake, 'big laughing mushroom', named by Kawamura after a 1922 poisoning in Gunma; dialect
-      names include odoritake, 'dancing mushroom'
+    - Japanese o-waraitake, 'big laughing mushroom', named by Kawamura after a 1922 poisoning in Gunma;
+      dialect names include odoritake, 'dancing mushroom'
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -886,11 +900,16 @@
     niche: small compact clusters on the sheltered sides of rotting logs
     strata:
     - floor
-    period: null
+    period:
+      name: mid-Cretaceous (Burmese amber)
+      age_ma:
+      - 99
+      - 100
   season:
     fruiting: []
     persistent: false
-    note: months not given in the sources used; the sporangia form after the plasmodium creeps out of the wood
+    note: months not given in the sources used; the sporangia form after the plasmodium creeps out of
+      the wood
   form:
     habit: dense tufts of upright sporangia
     cap_cm: null
@@ -926,9 +945,9 @@
     cultures: []
     symbolism: []
     notable_individuals:
-    - six sporocarps in Burmese amber about 99–100 million years old, the only definite Mesozoic slime mould, are
-      indistinguishable from living Stemonitis; the authors credit dormant stages and selection for wind dispersal
-      (Rikkinen, Grimaldi & Schmidt 2019)
+    - six sporocarps in Burmese amber about 99–100 million years old, the only definite Mesozoic slime
+      mould, are indistinguishable from living Stemonitis; the authors credit dormant stages and selection
+      for wind dispersal (Rikkinen, Grimaldi & Schmidt 2019)
   game_fit:
     fields:
       weirdness: 'moderate: an amoeba that builds forests of tiny brown bulrushes'
@@ -957,8 +976,8 @@
   lookalikes:
   - id: common-puffball
     danger: none
-    tell: 'cut through: the stinkhorn egg shows a jelly layer, an olive-green spore layer and the folded white stalk
-      inside a thick skin; a puffball is pure white and even all through'
+    tell: 'cut through: the stinkhorn egg shows a jelly layer, an olive-green spore layer and the folded
+      white stalk inside a thick skin; a puffball is pure white and even all through'
   tier: 1
   status: extant
   inclusion:
@@ -967,8 +986,8 @@
   - edible
   kind: stinkhorn
   habitat:
-    range: much of Europe and North America (most common west of the Mississippi; Ravenel's stinkhorn in the east);
-      also collected in Asia, Costa Rica, Iceland, Tanzania and south-eastern Australia
+    range: much of Europe and North America (most common west of the Mississippi; Ravenel's stinkhorn
+      in the east); also collected in Asia, Costa Rica, Iceland, Tanzania and south-eastern Australia
     ecosystem: deciduous woods, also conifer woods, parks, gardens and mulch
     climate:
       temperature:
@@ -1004,8 +1023,8 @@
     height_cm:
     - 10
     - 30
-    colour: white spongy stalk; cap coated in slimy olive-brown spore mass, later bare, yellowish and pitted; egg
-      whitish or pinkish
+    colour: white spongy stalk; cap coated in slimy olive-brown spore mass, later bare, yellowish and
+      pitted; egg whitish or pinkish
     underside: null
     flesh: the egg holds clear jelly around the folded stalk
     bruising: null
@@ -1013,10 +1032,10 @@
     spore_print: null
     bioluminescent: false
     lifespan: the egg becomes a full stinkhorn in a day or two; flies strip the slime within hours
-    notable: phallic; grows 10–15 cm an hour, pushing with up to 1.33 kPa (enough to break asphalt); egg 4–6 cm;
-      the bare cap is sometimes taken for a morel
+    notable: phallic; grows 10–15 cm an hour, pushing with up to 1.33 kPa (enough to break asphalt); egg
+      4–6 cm; the bare cap is sometimes taken for a morel
   edibility:
-    rating: edible
+    rating: edible-with-care
     preparation: 'only at the egg stage: the crisp white inner layer cut out and eaten raw or cooked'
     toxins: []
     effects: null
@@ -1034,12 +1053,12 @@
     other: []
   lore:
     folklore:
-    - a medieval love potion; in 1777 Lightfoot recorded that in Thuringia the eggs were called ghosts' or demons'
-      eggs, dried, powdered and drunk in spirits as an aphrodisiac
+    - a medieval love potion; in 1777 Lightfoot recorded that in Thuringia the eggs were called ghosts'
+      or demons' eggs, dried, powdered and drunk in spirits as an aphrodisiac
     - in northern Montenegro rubbed on bulls' necks before bullfights and fed to young bulls
     cultures:
-    - Gwen Raverat recalled her Aunt Etty (Henrietta Darwin) hunting stinkhorns by smell in cloak and gloves and
-      burning them in secret 'because of the morals of the maids'
+    - Gwen Raverat recalled her Aunt Etty (Henrietta Darwin) hunting stinkhorns by smell in cloak and
+      gloves and burning them in secret 'because of the morals of the maids'
     symbolism:
     - 'Thomas Mann''s The Magic Mountain: its form ''reminiscent of love, and its odor, of death'''
     notable_individuals: []
@@ -1065,12 +1084,12 @@
   lookalikes:
   - id: honey-fungus
     danger: serious
-    tell: sulphur tuft is sulphur yellow with greenish-yellow gills, a purple-brown spore print and an intensely
-      bitter taste; honey fungus has a white print, a ring and black bootlaces under the bark
+    tell: sulphur tuft is sulphur yellow with greenish-yellow gills, a purple-brown spore print and an
+      intensely bitter taste; honey fungus has a white print, a ring and black bootlaces under the bark
   - id: sheathed-woodtuft
     danger: serious
-    tell: sulphur tuft is sulphur yellow with greenish gills, a purple-brown print and a bitter taste; the woodtuft
-      is two-toned orange-brown and mild, with a rusty print and a scaly boot below the ring
+    tell: sulphur tuft is sulphur yellow with greenish gills, a purple-brown print and a bitter taste;
+      the woodtuft is two-toned orange-brown and mild, with a rusty print and a scaly boot below the ring
   tier: 2
   status: extant
   inclusion:
@@ -1078,7 +1097,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: widespread and abundant in northern Europe and North America; also recorded from Iran and eastern Anatolia
+    range: widespread and abundant in northern Europe and North America; also recorded from Iran and eastern
+      Anatolia
     ecosystem: woodland of all kinds
     climate:
       temperature:
@@ -1132,9 +1152,9 @@
     toxins:
     - fasciculol E
     - fasciculol F
-    effects: 'after 5–10 hours: diarrhoea, nausea, vomiting, protein in the urine and collapse; paralysis and impaired
-      vision recorded; usually resolves over a few days; one death showed liver failure like amatoxin poisoning,
-      but other mushrooms were in the dish'
+    effects: 'after 5–10 hours: diarrhoea, nausea, vomiting, protein in the urine and collapse; paralysis
+      and impaired vision recorded; usually resolves over a few days; one death showed liver failure like
+      amatoxin poisoning, but other mushrooms were in the dish'
     cultivated: false
     market: null
   products:
@@ -1180,8 +1200,8 @@
   - ecological
   kind: lichen
   habitat:
-    range: native to Europe, parts of Asia and coastal North Africa; mostly coastal in North America and Australia,
-      probably introduced, and spreading inland with nitrogen pollution and road salt
+    range: native to Europe, parts of Asia and coastal North Africa; mostly coastal in North America and
+      Australia, probably introduced, and spreading inland with nitrogen pollution and road salt
     ecosystem: coasts, farmland, towns and riverside woods
     climate:
       temperature:
@@ -1194,8 +1214,8 @@
       note: null
     elevation_m: null
     trophic: lichenized
-    substrate: walls, roofs, gravestones and seashore rocks above the tide line; bark of poplars and other broadleaves;
-      thrives where bird droppings, farm runoff or ammonia enrich it
+    substrate: walls, roofs, gravestones and seashore rocks above the tide line; bark of poplars and other
+      broadleaves; thrives where bird droppings, farm runoff or ammonia enrich it
     hosts:
     - black-poplar
     - white-poplar
@@ -1221,8 +1241,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: rosettes under 8 cm with lobes 1–4 mm; orange cup-shaped apothecia crowd the centre; grows about 2.6
-      mm a year; survives Mars-like conditions and space vacuum in experiments
+    notable: rosettes under 8 cm with lobes 1–4 mm; orange cup-shaped apothecia crowd the centre; grows
+      about 2.6 mm a year; survives Mars-like conditions and space vacuum in experiments
   edibility:
     rating: unknown
     preparation: null
@@ -1233,13 +1253,14 @@
   products:
     food: []
     medicinal:
-    - 'boiled with milk for jaundice in early modern Europe (doctrine of signatures: yellow for yellow skin)'
+    - 'boiled with milk for jaundice in early modern Europe (doctrine of signatures: yellow for yellow
+      skin)'
     - in Andalusia for menstrual complaints, kidneys, toothache and coughs (flor de piedra, rompepiedra)
     - shi huang yi ('stone yellow clothes') in traditional Chinese medicine
     psychoactive: []
     dyes:
-    - yellow to orange with alum; Assyrian texts are read as mentioning it; ammonia fermentation gives pinks and
-      purples
+    - yellow to orange with alum; Assyrian texts are read as mentioning it; ammonia fermentation gives
+      pinks and purples
     fermentation: []
     material: []
     other: []
@@ -1306,8 +1327,8 @@
     - 9
     - 10
     persistent: false
-    note: northern hemisphere; yellow spots in late spring, black tar spots by late summer and autumn; spores from
-      fallen leaves in spring
+    note: northern hemisphere; yellow spots in late spring, black tar spots by late summer and autumn;
+      spores from fallen leaves in spring
   form:
     habit: black spots on the leaves
     cap_cm: null
@@ -1340,8 +1361,8 @@
     folklore: []
     cultures:
     - recognised by Persoon in 1794
-    - once thought a sign of clean air, as it is absent where sulphur dioxide is high; later work found no link
-      with pollution, and leaf-sweeping explains its scarcity in towns
+    - once thought a sign of clean air, as it is absent where sulphur dioxide is high; later work found
+      no link with pollution, and leaf-sweeping explains its scarcity in towns
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -1387,8 +1408,8 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: 'trunks of broadleaves: birch in the north, beech further south, oak in the Mediterranean; also maple,
-      cherry, poplar, willow, alder, hornbeam, rarely conifers; white rot'
+    substrate: 'trunks of broadleaves: birch in the north, beech further south, oak in the Mediterranean;
+      also maple, cherry, poplar, willow, alder, hornbeam, rarely conifers; white rot'
     hosts:
     - birch
     - paper-birch
@@ -1414,8 +1435,8 @@
     height_cm:
     - 2
     - 25
-    colour: usually light brown to grey, from silvery white to almost black, with broad concentric ridges and a
-      whitish growing margin
+    colour: usually light brown to grey, from silvery white to almost black, with broad concentric ridges
+      and a whitish growing margin
     underside: cream pores darkening brown, 2–3 per mm
     flesh: hard, fibrous, cinnamon brown, felt-like under the crust
     bruising: null
@@ -1434,15 +1455,18 @@
   products:
     food: []
     medicinal:
-    - sold until the 19th century as a styptic wound dressing (fungus chirurgorum); described for wounds by Hippocrates
-    - folk remedy for bladder ailments and period pains; in Chinese and Japanese folk medicine for lungs and colds
+    - sold until the 19th century as a styptic wound dressing (fungus chirurgorum); described for wounds
+      by Hippocrates
+    - folk remedy for bladder ailments and period pains; in Chinese and Japanese folk medicine for lungs
+      and colds
     psychoactive: []
     dyes: []
     fermentation: []
     material:
-    - 'amadou: soaked, cut, beaten and stretched into a felt that catches a spark from flint and pyrite; nitre or
-      gunpowder makes it stronger'
-    - amadou felt for caps, hats, gloves, breeches, bags and picture frames; still made for tourists in Romania
+    - 'amadou: soaked, cut, beaten and stretched into a felt that catches a spark from flint and pyrite;
+      nitre or gunpowder makes it stronger'
+    - amadou felt for caps, hats, gloves, breeches, bags and picture frames; still made for tourists in
+      Romania
     - dries wet flies in fly fishing
     other: []
   lore:
@@ -1522,8 +1546,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: leathery lobes 1–3 cm wide in a thallus 5–15 cm across, ridged and pitted like lung tissue; a fungus
-      with both a green alga and a nitrogen-fixing cyanobacterium (Nostoc)
+    notable: leathery lobes 1–3 cm wide in a thallus 5–15 cm across, ridged and pitted like lung tissue;
+      a fungus with both a green alga and a nitrogen-fixing cyanobacterium (Nostoc)
   edibility:
     rating: unknown
     preparation: null
@@ -1536,8 +1560,8 @@
     medicinal:
     - for lung disease under the doctrine of signatures; recommended in Gerard's Herball (1597)
     - still used for asthma, incontinence and lack of appetite
-    - for haemorrhage and eczema in India; for coughing blood among the Hesquiaht of British Columbia; an antiseptic
-      rubbed on wounds in Molise, Italy
+    - for haemorrhage and eczema in India; for coughing blood among the Hesquiaht of British Columbia;
+      an antiseptic rubbed on wounds in Molise, Italy
     psychoactive: []
     dyes:
     - orange dye for wool
@@ -1575,8 +1599,8 @@
   lookalikes:
   - id: false-turkey-tail
     danger: none
-    tell: 'turn it over: turkey tail has fine white pores underneath; the false turkey tail is smooth below and
-      more orange'
+    tell: 'turn it over: turkey tail has fine white pores underneath; the false turkey tail is smooth
+      below and more orange'
   tier: 1
   status: extant
   inclusion:
@@ -1614,8 +1638,8 @@
     habit: tiled layers, rows and rosettes
     cap_cm: 10
     height_cm: null
-    colour: concentric zones of fine hairs in rust-brown, darker browns and sometimes black, the margin lightest;
-      older caps sometimes green with algae
+    colour: concentric zones of fine hairs in rust-brown, darker browns and sometimes black, the margin
+      lightest; older caps sometimes green with algae
     underside: whitish to light brown pores, 3–5 per mm
     flesh: thin (1–3 mm), tough, white
     bruising: null
@@ -1634,7 +1658,8 @@
   products:
     food: []
     medicinal:
-    - the extract PSK (krestin) is approved in Japan as an adjuvant in cancer treatment; evidence elsewhere is weak
+    - the extract PSK (krestin) is approved in Japan as an adjuvant in cancer treatment; evidence elsewhere
+      is weak
     - yun zhi in Chinese medicine, consumed for a very long time
     psychoactive: []
     dyes: []
@@ -1669,8 +1694,8 @@
   stands_for:
   - Grifola umbellata (synonym)
   distinct_from:
-  - 'hen-of-the-woods: maitake has larger, uneven, overlapping spoon-shaped caps; the umbrella polypore has hundreds
-    of small round caps, each dimpled in the centre, on a branched stalk'
+  - 'hen-of-the-woods: maitake has larger, uneven, overlapping spoon-shaped caps; the umbrella polypore
+    has hundreds of small round caps, each dimpled in the centre, on a branched stalk'
   lookalikes: []
   tier: 2
   status: extant
@@ -1680,8 +1705,8 @@
   - cultural
   kind: bracket
   habitat:
-    range: 'temperate Holarctic: eastern North America, Europe (mainly central and eastern, north to southern Fennoscandia),
-      the Caucasus, Siberia and Pakistan; dug in China'
+    range: 'temperate Holarctic: eastern North America, Europe (mainly central and eastern, north to southern
+      Fennoscandia), the Caucasus, Siberia and Pakistan; dug in China'
     ecosystem: beech and oak woods
     climate:
       temperature:
@@ -1693,8 +1718,8 @@
       note: warmth-loving in central Europe
     elevation_m: null
     trophic: mixed
-    substrate: base-rich and calcareous soils at the roots of old beeches and oaks; the buried sclerotium wraps
-      living roots and needs honey fungus to form
+    substrate: base-rich and calcareous soils at the roots of old beeches and oaks; the buried sclerotium
+      wraps living roots and needs honey fungus to form
     hosts:
     - european-beech
     - american-beech
@@ -1714,8 +1739,8 @@
     - 9
     - 10
     persistent: false
-    note: northern hemisphere; July to September, from late May after warm rain, odd ones into November; May to
-      September in eastern North America
+    note: northern hemisphere; July to September, from late May after warm rain, odd ones into November;
+      May to September in eastern North America
   form:
     habit: a single branched cluster rising from a buried sclerotium
     cap_cm:
@@ -1730,8 +1755,8 @@
     spore_print: white
     bioluminescent: false
     lifespan: soft and short-lived, collapsing in rain; the black sclerotium persists
-    notable: up to several hundred round caps 1–4 cm, each dimpled in the centre; the whole cluster up to 40–50
-      cm and several kilograms; the sclerotium is a knobbly, black-skinned tuber
+    notable: up to several hundred round caps 1–4 cm, each dimpled in the centre; the whole cluster up
+      to 40–50 cm and several kilograms; the sclerotium is a knobbly, black-skinned tuber
   edibility:
     rating: choice
     preparation: young clusters
@@ -1780,8 +1805,8 @@
   lookalikes:
   - id: galerina
     danger: deadly
-    tell: Galerina has a ringed, silvery-fibrous stem and a dry cap and a rusty brown spore print; the velvet shank
-      has a sticky orange cap, no ring, a black velvety stem and a white print
+    tell: Galerina has a ringed, silvery-fibrous stem and a dry cap and a rusty brown spore print; the
+      velvet shank has a sticky orange cap, no ring, a black velvety stem and a white print
   tier: 2
   status: extant
   inclusion:
@@ -1790,7 +1815,8 @@
   - striking
   kind: agaric
   habitat:
-    range: Europe and North America in the strict sense; the enoki, F. filiformis, wild in China, Korea and Japan
+    range: Europe and North America in the strict sense; the enoki, F. filiformis, wild in China, Korea
+      and Japan
     ecosystem: broadleaf woods, hedges and riversides
     climate:
       temperature:
@@ -1803,8 +1829,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: stumps, trunks (also living) and fallen branches of broadleaves, especially willow, poplar, ash and
-      elder, and elms killed by Dutch elm disease; also beech and oak
+    substrate: stumps, trunks (also living) and fallen branches of broadleaves, especially willow, poplar,
+      ash and elder, and elms killed by Dutch elm disease; also beech and oak
     hosts:
     - elm
     - wych-elm
@@ -1841,8 +1867,8 @@
     height_cm:
     - 3
     - 10
-    colour: honey-yellow to orange-brown, darker at the centre, sticky; stem yellowish above, dark brown to olive-black
-      and velvety below
+    colour: honey-yellow to orange-brown, darker at the centre, sticky; stem yellowish above, dark brown
+      to olive-black and velvety below
     underside: white to pale cream-yellow gills
     flesh: thin; yellow in the cap, brown in the stem
     bruising: null
@@ -1856,8 +1882,10 @@
     preparation: caps sliced and cooked, ideally peeled; or dried and ground
     toxins: []
     effects: null
-    cultivated: F. filiformis grown in the dark on sawdust or straw in bottles, in China since about 800 AD
-    market: 'major cultivated mushroom: about 1.57 million tonnes a year in China (2010) and 140,000 in Japan'
+    cultivated: F. filiformis grown in the dark on sawdust or straw in bottles, in China since about 800
+      AD
+    market: 'major cultivated mushroom: about 1.57 million tonnes a year in China (2010) and 140,000 in
+      Japan'
   products:
     food:
     - enoki in East Asian soups and salads, fresh or canned
@@ -1895,9 +1923,9 @@
   lookalikes:
   - id: galerina
     danger: deadly
-    tell: Galerina has a rusty brown spore print and does not bruise blue; the wavy cap's print is dark purple-brown,
-      its cap rim wavy, and its white stem bruises blue; they grow side by side in wood chips, and the confusion
-      has killed
+    tell: Galerina has a rusty brown spore print and does not bruise blue; the wavy cap's print is dark
+      purple-brown, its cap rim wavy, and its white stem bruises blue; they grow side by side in wood
+      chips, and the confusion has killed
   - id: deadly-conocybe
     danger: deadly
     tell: the deadly conocybe has a membranous ring, a rusty brown print and no blue bruising
@@ -1908,8 +1936,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: Pacific Northwest to the San Francisco Bay Area, Western and Central Europe, Iran and New Zealand, spreading
-      with wood-chip mulch; its wild home is unknown
+    range: Pacific Northwest to the San Francisco Bay Area, Western and Central Europe, Iran and New Zealand,
+      spreading with wood-chip mulch; its wild home is unknown
     ecosystem: urban planting beds, parks and gardens
     climate:
       temperature:
@@ -1937,7 +1965,8 @@
     - 11
     - 12
     persistent: false
-    note: northern hemisphere; autumn when temperatures fall to 10–18 °C; late October to February in the Bay Area
+    note: northern hemisphere; autumn when temperatures fall to 10–18 °C; late October to February in
+      the Bay Area
   form:
     habit: gregarious or clustered, sometimes in huge numbers
     cap_cm:
@@ -1952,8 +1981,8 @@
     spore_print: dark purple-brown
     bioluminescent: false
     lifespan: null
-    notable: wavy cap rim; cobwebby veil leaving no distinct ring; 100,000 were once found on one racetrack in southern
-      England
+    notable: wavy cap rim; cobwebby veil leaving no distinct ring; 100,000 were once found on one racetrack
+      in southern England
   edibility:
     rating: psychoactive
     preparation: null
@@ -1961,8 +1990,8 @@
     - psilocybin
     - psilocin
     - baeocystin
-    effects: strongly psychedelic; North American collections among the most potent psilocybin mushrooms; not generally
-      physically dangerous to adults
+    effects: strongly psychedelic; North American collections among the most potent psilocybin mushrooms;
+      not generally physically dangerous to adults
     cultivated: false
     market: null
   products:
@@ -2002,8 +2031,8 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'wheat-stripe-rust: stripe rust makes lines of yellow pustules along the leaves, not red-brown pustules on the
-    stems'
+  - 'wheat-stripe-rust: stripe rust makes lines of yellow pustules along the leaves, not red-brown pustules
+    on the stems'
   lookalikes: []
   tier: 1
   status: extant
@@ -2012,8 +2041,9 @@
   - cultural
   kind: mould
   habitat:
-    range: wherever wheat and barberry grow; Ug99 (from Uganda, 1999) has spread to Kenya, Ethiopia, Eritrea, Sudan,
-      Yemen, Iran, Tanzania, Mozambique, Zimbabwe, South Africa and Egypt; returned to Sicily in 2016
+    range: wherever wheat and barberry grow; Ug99 (from Uganda, 1999) has spread to Kenya, Ethiopia, Eritrea,
+      Sudan, Yemen, Iran, Tanzania, Mozambique, Zimbabwe, South Africa and Egypt; returned to Sicily in
+      2016
     ecosystem: wheat, barley and triticale fields
     climate:
       temperature:
@@ -2046,8 +2076,8 @@
     habit: pustules on cereal stems; orange cups on barberry leaves
     cap_cm: null
     height_cm: null
-    colour: brick-red, elongated, blister-like pustules that shake off as rusty dust, turning black late in the
-      season
+    colour: brick-red, elongated, blister-like pustules that shake off as rusty dust, turning black late
+      in the season
     underside: null
     flesh: null
     bruising: null
@@ -2055,8 +2085,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: can turn a healthy-looking field into a black tangle of broken stems and shrivelled grain in three
-      weeks; on barberry, sticky pycnia above and yellow-orange aecial cups below the leaves
+    notable: can turn a healthy-looking field into a black tangle of broken stems and shrivelled grain
+      in three weeks; on barberry, sticky pycnia above and yellow-orange aecial cups below the leaves
   edibility:
     rating: inedible
     preparation: null
@@ -2104,8 +2134,8 @@
   - Puccinia striiformis f. sp. tritici (the wheat form)
   - Puccinia striiformis f. sp. hordei (barley)
   distinct_from:
-  - 'wheat-stem-rust: stem rust makes brick-red, then black pustules scattered on stems; stripe rust makes lines
-    of yellow-orange pustules along the leaf veins'
+  - 'wheat-stem-rust: stem rust makes brick-red, then black pustules scattered on stems; stripe rust makes
+    lines of yellow-orange pustules along the leaf veins'
   - 'septoria-tritici-blotch: septoria makes pale brown, black-dotted blotches, not yellow stripes'
   lookalikes: []
   tier: 2
@@ -2115,8 +2145,8 @@
   - striking
   kind: mould
   habitat:
-    range: wheat regions worldwide; common in Europe and a growing problem in Australia; the Himalaya and nearby
-      regions, where it reproduces sexually on barberry, are its likely centre of origin
+    range: wheat regions worldwide; common in Europe and a growing problem in Australia; the Himalaya
+      and nearby regions, where it reproduces sexually on barberry, are its likely centre of origin
     ecosystem: wheat and barley fields
     climate:
       temperature:
@@ -2131,7 +2161,8 @@
       note: favoured by 2–15 °C (up to 23 °C), high humidity and rain
     elevation_m: null
     trophic: parasitic
-    substrate: living leaves, sheaths and ears of wheat, triticale and some barley; barberry as the alternate host
+    substrate: living leaves, sheaths and ears of wheat, triticale and some barley; barberry as the alternate
+      host
     hosts:
     - wheat
     - barley
@@ -2177,8 +2208,8 @@
     folklore: []
     cultures:
     - a stripe rust outbreak in north-west Syria raised food prices before the Syrian Civil War
-    - Gadd described it in 1777; barberry was confirmed as its alternate host only in 2009, solving a 'century-old
-      mystery'
+    - Gadd described it in 1777; barberry was confirmed as its alternate host only in 2009, solving a
+      'century-old mystery'
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -2211,8 +2242,8 @@
   - striking
   kind: mould
   habitat:
-    range: 'Asia, Europe and the Americas: B. compniacensis from Cognac, the others from the Antilles, Scotland,
-      South Korea and the Americas'
+    range: 'Asia, Europe and the Americas: B. compniacensis from Cognac, the others from the Antilles,
+      Scotland, South Korea and the Americas'
     ecosystem: around distilleries, maturation warehouses and bakeries
     climate:
       temperature:
@@ -2225,8 +2256,8 @@
       note: null
     elevation_m: null
     trophic: saprotrophic
-    substrate: 'any outdoor surface in air carrying ethanol vapour: walls, roof tiles, concrete, plastic, galvanised
-      roofing, signs, tree bark and leaves'
+    substrate: 'any outdoor surface in air carrying ethanol vapour: walls, roof tiles, concrete, plastic,
+      galvanised roofing, signs, tree bark and leaves'
     hosts: []
     niche: downwind of barrelhouses, feeding on the angels' share
     strata:
@@ -2248,8 +2279,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: blackens buildings, trees and furniture near spirit warehouses; feeds on ethanol vapour, which also
-      makes it heat-tolerant
+    notable: blackens buildings, trees and furniture near spirit warehouses; feeds on ethanol vapour,
+      which also makes it heat-tolerant
   edibility:
     rating: inedible
     preparation: null
@@ -2268,7 +2299,8 @@
   lore:
     folklore: []
     cultures:
-    - first examined in 1872 on buildings near Cognac distilleries at the urging of the pharmacist Antonin Baudoin
+    - first examined in 1872 on buildings near Cognac distilleries at the urging of the pharmacist Antonin
+      Baudoin
     - B. panamericana occurs in Scotland, possibly carried in reused American bourbon barrels
     symbolism: []
     notable_individuals: []
@@ -2353,22 +2385,23 @@
   products:
     food: []
     medicinal:
-    - 'jiang can (Bombyx batryticatus): dried silkworms killed by it, a Chinese medicine for convulsions, sore throats
-      and facial paralysis'
+    - 'jiang can (Bombyx batryticatus): dried silkworms killed by it, a Chinese medicine for convulsions,
+      sore throats and facial paralysis'
     psychoactive: []
     dyes: []
     fermentation: []
     material: []
     other:
-    - sprayed as a biological insecticide against termites, whiteflies, aphids, thrips and beetles; tested on mosquito
-      nets against malaria and on bed bugs
+    - sprayed as a biological insecticide against termites, whiteflies, aphids, thrips and beetles; tested
+      on mosquito nets against malaria and on bed bugs
   lore:
     folklore: []
     cultures: []
     symbolism: []
     notable_individuals:
-    - Agostino Bassi showed in 1835, after 25 years of work, that this fungus caused the muscardine (calcino) of
-      silkworms, the first proof that a microbe causes disease in animals; his advice saved the Italian silk industry
+    - Agostino Bassi showed in 1835, after 25 years of work, that this fungus caused the muscardine (calcino)
+      of silkworms, the first proof that a microbe causes disease in animals; his advice saved the Italian
+      silk industry
   game_fit:
     fields:
       savagery: 'moderate: dead insects wrapped in white fluff'
@@ -2411,8 +2444,8 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: trunks of living trees and dead logs, often willow, also birch, alder and other broadleaves; white
-      rot
+    substrate: trunks of living trees and dead logs, often willow, also birch, alder and other broadleaves;
+      white rot
     hosts:
     - white-willow
     - goat-willow
@@ -2518,7 +2551,8 @@
   season:
     fruiting: []
     persistent: true
-    note: brooms last for years; asci form in spring on small leaves that drop before the tree's normal leaves
+    note: brooms last for years; asci form in spring on small leaves that drop before the tree's normal
+      leaves
   form:
     habit: dense nest-like tangles of short twigs, several per tree
     cap_cm: null
@@ -2531,8 +2565,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: from a distance like a bird's nest or mistletoe; starts as packed buds that later sprout many slender
-      shoots
+    notable: from a distance like a bird's nest or mistletoe; starts as packed buds that later sprout
+      many slender shoots
   edibility:
     rating: inedible
     preparation: null
@@ -2597,8 +2631,8 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: dead attached and fallen branches, mostly of broadleaves, parasitising Peniophora crust fungi in
-      the wood
+    substrate: dead attached and fallen branches, mostly of broadleaves, parasitising Peniophora crust
+      fungi in the wood
     hosts:
     - Peniophora crust fungi
     - red-alder
@@ -2644,8 +2678,8 @@
     other: []
   lore:
     folklore:
-    - Swedish witch-trial confessions told of 'carriers', cat-shaped familiars that stole butter and milk for witches
-      and spewed some up in gardens; the yellow spew was called the butter of the witches
+    - Swedish witch-trial confessions told of 'carriers', cat-shaped familiars that stole butter and milk
+      for witches and spewed some up in gardens; the yellow spew was called the butter of the witches
     cultures: []
     symbolism: []
     notable_individuals: []
@@ -2763,7 +2797,8 @@
   - striking
   kind: lichen
   habitat:
-    range: western and continental Europe; the Pacific Northwest and northern Rocky Mountains of North America
+    range: western and continental Europe; the Pacific Northwest and northern Rocky Mountains of North
+      America
     ecosystem: dry conifer forest
     climate:
       temperature:
@@ -2811,8 +2846,8 @@
     preparation: null
     toxins:
     - vulpinic acid
-    effects: poisonous to meat-eaters; powdered into fat in reindeer carcasses it killed wolves and foxes; human
-      effects not recorded
+    effects: poisonous to meat-eaters; powdered into fat in reindeer carcasses it killed wolves and foxes;
+      human effects not recorded
     cultivated: false
     market: null
   products:
@@ -2821,8 +2856,8 @@
     - a poultice for swellings, bruises and boils, and a drink to stop bleeding, among Plateau peoples
     psychoactive: []
     dyes:
-    - the yellow of Tlingit Chilkat blankets, traded in from outside their forests; it also protects the wool from
-      pests
+    - the yellow of Tlingit Chilkat blankets, traded in from outside their forests; it also protects the
+      wool from pests
     - Klamath porcupine quills dyed yellow for basketry
     fermentation: []
     material: []
@@ -2907,8 +2942,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: warty balls that squirt pink paste when pressed before maturity, later a powder of grey spores; the
-      plasmodium is red but almost never seen
+    notable: warty balls that squirt pink paste when pressed before maturity, later a powder of grey spores;
+      the plasmodium is red but almost never seen
   edibility:
     rating: unknown
     preparation: null
@@ -2951,8 +2986,9 @@
   lookalikes:
   - id: fibrecap
     danger: serious
-    tell: fibrecaps are small, with silky, radially splitting conical caps, an earthy or spermatic smell and a brown
-      spore print; the blewit is stout and lilac all over, with a perfumed smell and a white to pale pink print
+    tell: fibrecaps are small, with silky, radially splitting conical caps, an earthy or spermatic smell
+      and a brown spore print; the blewit is stout and lilac all over, with a perfumed smell and a white
+      to pale pink print
   tier: 2
   status: extant
   inclusion:
@@ -2995,7 +3031,8 @@
     height_cm:
     - 2
     - 6
-    colour: lilac to purple-pink, browner with age; North American specimens can be tan with purple stem and gills
+    colour: lilac to purple-pink, browner with age; North American specimens can be tan with purple stem
+      and gills
     underside: lilac gills
     flesh: null
     bruising: null
@@ -3003,11 +3040,12 @@
     spore_print: white to pale pink
     bioluminescent: false
     lifespan: null
-    notable: formerly Lepista nuda, moved to Collybia in 2023; male satin bowerbirds have collected it to decorate
-      their bowers
+    notable: formerly Lepista nuda, moved to Collybia in 2023; male satin bowerbirds have collected it
+      to decorate their bowers
   edibility:
     rating: edible
-    preparation: 'cook: in cream sauce, sautéed, in omelettes or stews; dried or kept in oil or vinegar after blanching'
+    preparation: 'cook: in cream sauce, sautéed, in omelettes or stews; dried or kept in oil or vinegar
+      after blanching'
     toxins: []
     effects: null
     cultivated: grown in Britain, the Netherlands and France
@@ -3046,8 +3084,8 @@
   lookalikes:
   - id: saffron-milkcap
     danger: mild
-    tell: the saffron milkcap bleeds carrot-orange milk and bruises green; the woolly milkcap has a shaggy, inrolled
-      pink rim and white, burning milk, and grows under birch, not pine
+    tell: the saffron milkcap bleeds carrot-orange milk and bruises green; the woolly milkcap has a shaggy,
+      inrolled pink rim and white, burning milk, and grows under birch, not pine
   tier: 3
   status: extant
   inclusion:
@@ -3056,8 +3094,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: 'northern temperate and boreal zones, sometimes subarctic: North Africa, northern Asia, Europe and North
-      America from Alaska and the Yukon to Mexico'
+    range: 'northern temperate and boreal zones, sometimes subarctic: North Africa, northern Asia, Europe
+      and North America from Alaska and the Yukon to Mexico'
     ecosystem: birch and mixed forest
     climate:
       temperature:
@@ -3102,15 +3140,15 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: the cap rim is woolly, shaggy and rolled in; cut flesh oozes white, burning latex that does not change
-      colour
+    notable: the cap rim is woolly, shaggy and rolled in; cut flesh oozes white, burning latex that does
+      not change colour
   edibility:
     rating: edible-with-care
     preparation: 'never raw: parboiled, soaked in brine for days or pickled, which destroys the toxins'
     toxins:
     - velleral
-    effects: 'raw: nausea, vomiting and severe diarrhoea about an hour after eating, which can lead to dehydration,
-      cramps and collapse; usually over in a couple of days'
+    effects: 'raw: nausea, vomiting and severe diarrhoea about an hour after eating, which can lead to
+      dehydration, cramps and collapse; usually over in a couple of days'
     cultivated: false
     market: null
   products:
@@ -3146,19 +3184,19 @@
   lookalikes:
   - id: field-mushroom
     danger: mild
-    tell: 'cut or scrape the stem base: the yellow stainer flashes chrome yellow at once and smells of ink or carbolic,
-      strongest when cooked; the field mushroom does not yellow and smells pleasant'
+    tell: 'cut or scrape the stem base: the yellow stainer flashes chrome yellow at once and smells of
+      ink or carbolic, strongest when cooked; the field mushroom does not yellow and smells pleasant'
   - id: horse-mushroom
     danger: mild
-    tell: the horse mushroom yellows only slowly and smells of aniseed; the yellow stainer yellows instantly at
-      the stem base and smells of phenol
+    tell: the horse mushroom yellows only slowly and smells of aniseed; the yellow stainer yellows instantly
+      at the stem base and smells of phenol
   - id: button-mushroom
     danger: mild
     tell: the yellow stainer's bulbous stem base flashes bright yellow when cut and smells of phenol
   - id: almond-mushroom
     danger: mild
-    tell: the almond mushroom smells of almonds and has a brownish scaly cap; the yellow stainer smells of phenol
-      and yellows instantly at the stem base
+    tell: the almond mushroom smells of almonds and has a brownish scaly cap; the yellow stainer smells
+      of phenol and yellows instantly at the stem base
   tier: 2
   status: extant
   inclusion:
@@ -3166,8 +3204,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: North America, Europe, West Asia (eastern Anatolia, Iran), North Africa and southern Africa; introduced
-      to Australia
+    range: North America, Europe, West Asia (eastern Anatolia, Iran), North Africa and southern Africa;
+      introduced to Australia
     ecosystem: woods, lawns, gardens and hedgerows
     climate:
       temperature:
@@ -3205,8 +3243,10 @@
     colour: whitish, light brown towards the centre; some young caps squarish
     underside: gills pale pink, then chocolate
     flesh: white, yellow at the stem base
-    bruising: instant bright chrome yellow where the stem base is cut or the cap scraped, fading to dull brown
-    smell: '''sickeningly sweet'' phenol, like carbolic soap or ink, strongest at the stem base and when cooked'
+    bruising: instant bright chrome yellow where the stem base is cut or the cap scraped, fading to dull
+      brown
+    smell: '''sickeningly sweet'' phenol, like carbolic soap or ink, strongest at the stem base and when
+      cooked'
     spore_print: brown
     bioluminescent: false
     lifespan: null
@@ -3216,8 +3256,8 @@
     preparation: null
     toxins:
     - phenolic compounds
-    effects: sweating, flushing, severe stomach cramps, vomiting and diarrhoea within hours; some people eat it
-      without harm
+    effects: sweating, flushing, severe stomach cramps, vomiting and diarrhoea within hours; some people
+      eat it without harm
     cultivated: false
     market: null
   products:
@@ -3257,14 +3297,14 @@
   - id: deadly-webcap
     danger: deadly
     tell: the yellowfoot has a hollow yellow stem, a funnel cap and ridges, not gills
-  tier: 3
+  tier: 2
   status: extant
   inclusion:
   - edible
   kind: chanterelle
   habitat:
-    range: temperate and cold North America (near both coasts) and Europe, including Scandinavia, Finland, Russia
-      and Britain, and Siberia; also the Himalaya, India and Thailand
+    range: temperate and cold North America (near both coasts) and Europe, including Scandinavia, Finland,
+      Russia and Britain, and Siberia; also the Himalaya, India and Thailand
     ecosystem: mossy conifer woods and conifer bogs
     climate:
       temperature:
@@ -3292,8 +3332,8 @@
     - 11
     - 12
     persistent: false
-    note: northern hemisphere; September to November in Sweden, November to January in the Pacific Northwest; late
-      into the frosts
+    note: northern hemisphere; September to November in Sweden, November to January in the Pacific Northwest;
+      late into the frosts
   form:
     habit: large groups
     cap_cm:

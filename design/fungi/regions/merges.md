@@ -568,3 +568,40 @@
 ## renamed oceania:beech-sooty-mould -> oceania:sooty-mould (broadened to all honeydew sooty moulds; the New Zealand beech honeydew stays its main lore)
 
 ## moved europe-mediterranean:chanterelle and :porcini -> cosmopolitan (holarctic after absorbing the American and Asian members)
+
+# Step-3 final pass (merge, splits, move)
+
+## sub-saharan-africa:great-miombo-amanita -> merged into sub-saharan-africa:zambian-slender-caesar (Amanita loosei treated as the earlier name of A. zambiana; its names, the 30–40 cm cap, the Huíla market lore and its destroying-angel tell are in the survivor's record)
+```yaml
+- id: great-miombo-amanita
+  names:
+  - great miombo amanita
+  - ndenda
+  - ondenda
+  scientific: Amanita loosei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'zambian-slender-caesar: smaller, olive-brown egg whitening from the centre'
+  lookalikes:
+  - african-destroying-angel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: sub-saharan-africa
+  why: Huge amanita with a ringed white stem, a volva and a brown-centred cap that can be 30–40 cm across
+    fresh; sold in the markets of Angola, Zimbabwe, Burundi and DR Congo, fresh rather than dried because
+    it rots before it dries.
+```
+
+## split cosmopolitan:saffron-milkcap -> new cosmopolitan:bloody-milkcap (the wine-red-milked milkcaps: Lactarius sanguifluus, L. hatsudake, L. vinosus); each in the other's distinct_from, told by milk colour
+
+## split cosmopolitan:shaggy-parasol -> new cosmopolitan:garden-shaggy-parasol (Chlorophyllum brunneum, with C. venenatum; considered toxic in some European countries); the two linked as lookalikes, danger mild
+
+## moved north-america:red-belted-conk -> cosmopolitan (it covers the Eurasian Fomitopsis pinicola too); record moved from catalog/north-america-2.yaml to catalog/cosmopolitan-5.yaml
+
+## renamed east-asia:mongolian-mushroom scientific Collybia mongolica -> Leucocalocybe mongolica (Collybia mongolica and Tricholoma mongolicum in stands_for as former names)

@@ -1,7 +1,7 @@
 # Fungus candidates: north-america. Fields per design/fungi.md.
-# Total: 50; tiers: 1: 8, 2: 23, 3: 19
-# Inclusion: well-known 3, folklore 1, cultural 11, striking 19, edible 14, poisonous 4, psychoactive 2, medicinal 2, product 7, ecological 24, lookalike 4
-# Kinds: agaric 5, bolete 5, bracket 2, tooth 1, chanterelle 4, stinkhorn 1, cup 2, truffle 3, crust 1, mould 7, yeast 1, parasite 11, lichen 5, null 2
+# Total: 49; tiers: 1: 8, 2: 22, 3: 19
+# Inclusion: well-known 2, folklore 1, cultural 11, striking 19, edible 14, poisonous 4, psychoactive 2, medicinal 2, product 7, ecological 23, lookalike 4
+# Kinds: agaric 5, bolete 5, bracket 1, tooth 1, chanterelle 4, stinkhorn 1, cup 2, truffle 3, mould 6, yeast 1, parasite 13, lichen 5, null 2
 # Genera with 5+ entries: none
 
 - id: california-chanterelle
@@ -202,7 +202,8 @@
   - Lactarius rufulus (southern candy cap)
   - Lactarius camphoratus
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - galerina
   split_from: null
   tier: 2
   status: extant
@@ -246,8 +247,8 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'porcini: the autumn kings (cosmopolitan), which stand for Boletus edulis var. grandedulis,
-    B. chippewaensis and B. variipes'
+  - 'porcini: the autumn kings (cosmopolitan), which stand for Boletus edulis var. grandedulis, B. chippewaensis
+    and B. variipes'
   lookalikes: []
   split_from: null
   tier: 3
@@ -725,7 +726,7 @@
   status: extant
   inclusion:
   - ecological
-  kind: mould
+  kind: parasite
   region: north-america
   why: Purple-rimmed leaf blotches and twig dieback that appeared on flowering dogwood in the Northeast
     and on Pacific dogwood in the 1970s, and has since killed many dogwoods in cool, shaded eastern woods.
@@ -786,7 +787,7 @@
   status: extant
   inclusion:
   - ecological
-  kind: crust
+  kind: parasite
   region: north-america
   why: Root rot of Douglas-fir whose decayed wood peels apart in sheets along the growth rings; it spreads
     root to root, opening slowly widening gaps of wind-thrown trees in Pacific Northwest forests.
@@ -874,28 +875,6 @@
   why: Hard, black-crusted hoof conk with grey teeth beneath on true firs and hemlocks of the West, whose
     brick-red interior was ground into a pigment for paint and smeared on skin against chapping; each
     conk signals a trunk rotted hollow.
-- id: red-belted-conk
-  names:
-  - red-belted conk
-  - red-belted polypore
-  scientific: Fomitopsis mounceae
-  rank: group
-  stands_for:
-  - Fomitopsis schrenkii
-  - Fomitopsis pinicola (the Eurasian red-banded polypore)
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - ecological
-  - well-known
-  kind: bracket
-  region: north-america
-  why: Hoof-shaped conk with a resinous red band behind a cream rim, the commonest bracket of dead conifers
-    in North American forests and a main brown-rotter of logs; split in 2019 from the Eurasian F. pinicola,
-    which looks the same and is folded in here.
 - id: horsehair-lichen
   names:
   - horsehair lichen

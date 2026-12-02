@@ -109,12 +109,14 @@ fungus covering about 9 km²) are lore on their species' entry.
 **Strata (for worldgen).** Fungi use the strata of `flora/trees`
 (`emergent`, `canopy`, `understory`, `shrub`, `herbaceous`, `floor`,
 `open`), defined the same way by position relative to the local
-vegetation. Most fungi are on the `floor`. Fungi that grow on trees
-record the stratum where they appear (a canopy epiphyte lichen, a
-bracket at head height on a trunk). `habitat.substrate` records what
-they grow on, and `habitat.hosts` the plants they depend on. Hosts are
-tree catalogue ids where one exists, so worldgen can place a fungus
-from the trees already chosen.
+vegetation, plus one of their own, `underground`, for caves, mines,
+cellars and other subterranean spaces (the bat hibernacula of
+white-nose syndrome, the cellar mould of wine cellars). Most fungi are
+on the `floor`. Fungi that grow on trees record the stratum where they
+appear (a canopy epiphyte lichen, a bracket at head height on a trunk).
+`habitat.substrate` records what they grow on, and `habitat.hosts` the
+plants they depend on. Hosts are tree catalogue ids where one exists,
+so worldgen can place a fungus from the trees already chosen.
 
 **Season.** Fungi fruit in seasons. `season.fruiting` records the
 months, given for the Northern Hemisphere or flagged as Southern
@@ -184,8 +186,8 @@ field guides do. Unknown values are `null` and never guessed.
     substrate: soil, often among moss; acid to neutral
     hosts: [scots-pine, norway-spruce, european-beech, birch, english-oak]   # tree ids; a genus ("oaks") as the catalogue's ids for it within the range, the source's wording in substrate; non-trees as short strings
     niche: mossy conifer and beech woods
-    strata: [floor]
-    period: null                  # prehistoric entries: {name: Devonian, age_ma: [359, 419]}
+    strata: [floor]               # emergent | canopy | understory | shrub | herbaceous | floor | open | underground (caves, mines, cellars)
+    period: null                  # extinct prehistoric entries: {name: Devonian, age_ma: [359, 419]}; optional on a living genus tagged prehistoric (its fossil record)
   season:
     fruiting: [6, 7, 8, 9, 10]    # months; hemisphere in note; [] when unknown or not applicable, the reason in note
     persistent: false
@@ -208,7 +210,8 @@ field guides do. Unknown values are `null` and never guessed.
                                   # edible-with-care: safe only with the right preparation or dose, or known to upset some people
     preparation: cook; dries poorly, keeps in fat
     toxins: []
-    effects: null                 # symptoms, onset, outcome, for poisonous or psychoactive
+    effects: null                 # symptoms, onset, outcome, for poisonous or psychoactive; also harm by contact or inhalation
+                                  # (valley fever, histoplasma, sooty bark disease), while the rating is for eating
     cultivated: false             # or the method: logs, straw, compost, in symbiosis with seedlings
     market: major wild-harvest market species in Europe
   products:

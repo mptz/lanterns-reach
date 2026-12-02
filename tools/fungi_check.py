@@ -32,7 +32,8 @@ KIND = {"agaric", "bolete", "bracket", "tooth", "coral", "club", "chanterelle", 
 TEMPERATURE = ["cold", "cool-temperate", "warm-temperate", "subtropical", "tropical"]
 MOISTURE = ["arid", "semi-arid", "seasonally-dry", "subhumid", "humid", "wet"]
 TROPHIC = {"mycorrhizal", "saprotrophic", "parasitic", "lichenized", "endophyte", "mixed"}
-STRATA = {"emergent", "canopy", "understory", "shrub", "herbaceous", "floor", "open"}
+STRATA = {"emergent", "canopy", "understory", "shrub", "herbaceous", "floor", "open",
+          "underground"}
 DANGER = {"none", "mild", "serious", "deadly"}
 FRAGMENT = {"so", "that", "not", "and", "or", "which", "but", "then"}
 RATING = {"choice", "edible", "edible-with-care", "inedible", "poisonous", "deadly",
@@ -240,13 +241,17 @@ def check_record(rep, where, e, cands, records, trees):
             if t not in trees:
                 rep.warn(where, f"host {t!r} is not a tree id")
         p = h["period"]
-        if e["status"] == "extinct" and "prehistoric" in e["inclusion"]:
-            if not (isinstance(p, dict) and list(p) == ["name", "age_ma"]):
+        prehistoric = "prehistoric" in e["inclusion"]
+        if p is None:
+            if prehistoric and e["status"] == "extinct":
                 rep.error(where, "prehistoric entry needs period {name, age_ma}")
-            else:
-                check_range(rep, where + " age_ma", p["age_ma"])
-        elif p is not None:
-            rep.error(where, "period set on a living entry")
+        elif not prehistoric:
+            rep.error(where, "period set on an entry not tagged prehistoric")
+        elif not (isinstance(p, dict) and list(p) == ["name", "age_ma"] and p["name"]
+                  and p["age_ma"] is not None):
+            rep.error(where, "period must be {name, age_ma}")
+        else:
+            check_range(rep, where + " age_ma", p["age_ma"])
     s = e["season"]
     if check_keys(rep, where + " season", s, RECORD["season"]):
         check_list(rep, where + " fruiting", s["fruiting"], set(range(1, 13)))

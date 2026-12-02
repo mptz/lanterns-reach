@@ -26,8 +26,8 @@
       - seasonally-dry
       - subhumid
       - humid
-      note: thermotolerant, growing at 12–48 °C with an optimum near 37 °C; toxin output rises with damp, hot
-        storage
+      note: thermotolerant, growing at 12–48 °C with an optimum near 37 °C; toxin output rises with damp,
+        hot storage
     elevation_m: null
     trophic: mixed
     substrate: cereal grains, legumes and tree nuts, before or after harvest; also soil and decaying plant
@@ -66,8 +66,9 @@
     - aflatoxin B2
     - aflatoxin G1
     - aflatoxin G2
-    effects: high doses cause acute liver necrosis (bleeding, oedema, coma) and can kill; chronic low doses
-      cause liver cancer and immune suppression. Aflatoxin B1 is the most potent natural liver carcinogen known.
+    effects: high doses cause acute liver necrosis (bleeding, oedema, coma) and can kill; chronic low
+      doses cause liver cancer and immune suppression. Aflatoxin B1 is the most potent natural liver carcinogen
+      known.
     cultivated: false
     market: null
   products:
@@ -81,23 +82,23 @@
     - a non-toxic strain (AF36) is spread on cotton and maize fields to crowd out the toxic strains
   lore:
     folklore:
-    - deaths after the opening of a 15th-century royal tomb in Kraków in the 1970s, and the 'curse' of Tutankhamun's
-      tomb, have been blamed on it, the latter disputedly
+    - deaths after the opening of a 15th-century royal tomb in Kraków in the 1970s, and the 'curse' of
+      Tutankhamun's tomb, have been blamed on it, the latter disputedly
     cultures:
     - in Kenya in 2004 an outbreak of acute aflatoxicosis from contaminated maize killed 125 people
     - nixtamalization, cooking maize in alkali, greatly lowers aflatoxin
     symbolism: []
     notable_individuals:
-    - 'Turkey X disease: about 100,000 turkeys died on English farms in 1960 after eating mouldy peanut meal,
-      which led to the discovery of aflatoxin'
+    - 'Turkey X disease: about 100,000 turkeys died on English farms in 1960 after eating mouldy peanut
+      meal, which led to the discovery of aflatoxin'
   game_fit:
     fields:
       savagery: 'moderate: an invisible poison in the stores, slow and cumulative'
     dimensions:
     - terra
     hooks:
-    - 'spoiled stores as a hazard: grain kept damp and hot turns quietly poisonous, so drying and storage become
-      a skill'
+    - 'spoiled stores as a hazard: grain kept damp and hot turns quietly poisonous, so drying and storage
+      become a skill'
   sources:
   - https://en.wikipedia.org/wiki/Aspergillus_flavus
   - https://en.wikipedia.org/wiki/Aflatoxin
@@ -112,8 +113,8 @@
   lookalikes:
   - id: oyster-mushroom
     danger: deadly
-    tell: angel wings is pure white, thin and brittle, with almost no stem, and grows on rotting conifer wood;
-      the oyster mushroom is thicker and fleshier, grey-brown to cream, and grows on hardwoods
+    tell: angel wings is pure white, thin and brittle, with almost no stem, and grows on rotting conifer
+      wood; the oyster mushroom is thicker and fleshier, grey-brown to cream, and grows on hardwoods
   tier: 2
   status: extant
   inclusion:
@@ -121,7 +122,8 @@
   - lookalike
   kind: agaric
   habitat:
-    range: 'temperate forests of the northern hemisphere: Europe, northern Asia including Japan, North America'
+    range: 'temperate forests of the northern hemisphere: Europe, northern Asia including Japan, North
+      America'
     ecosystem: temperate and boreal conifer forest
     climate:
       temperature:
@@ -175,9 +177,9 @@
     toxins:
     - pleurocybellaziridine (suspected)
     - a lectin and a glycoprotein (suspected; proposed to act together with it)
-    effects: acute encephalopathy appearing up to three weeks after eating; in the 2004 Japanese outbreak deaths
-      came 13–29 days after symptoms began. Most victims were elderly and many had kidney disease; the mechanism
-      is not established.
+    effects: acute encephalopathy appearing up to three weeks after eating; in the 2004 Japanese outbreak
+      deaths came 13–29 days after symptoms began. Most victims were elderly and many had kidney disease;
+      the mechanism is not established.
     cultivated: false
     market: null
   products:
@@ -192,8 +194,8 @@
   lore:
     folklore: []
     cultures:
-    - in September and October 2004, 59 people in nine Japanese prefectures fell ill after eating it and 17
-      died; their average age was 70
+    - in September and October 2004, 59 people in nine Japanese prefectures fell ill after eating it and
+      17 died; their average age was 70
     - in 2009 a Japanese man on haemodialysis died of encephalopathy after eating it
     symbolism: []
     notable_individuals: []
@@ -283,9 +285,9 @@
     spore_print: reddish-brown
     bioluminescent: false
     lifespan: perennial, persisting for many years
-    notable: 'drawn on: a scratched line on the pore surface stays dark when dry; brackets up to 75 cm across;
-      dusts the trunk below with brown spores (a 10 cm square sheds up to 4.65 billion a day); a fly, Agathomyia
-      wankowiczii, makes galls on it'
+    notable: 'drawn on: a scratched line on the pore surface stays dark when dry; brackets up to 75 cm
+      across; dusts the trunk below with brown spores (a 10 cm square sheds up to 4.65 billion a day);
+      a fly, Agathomyia wankowiczii, makes galls on it'
   edibility:
     rating: inedible
     preparation: too tough to eat raw; used in some Asian broths for umami
@@ -328,8 +330,8 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'kefir-grains: kefir grains are rubbery cauliflower-like curds of yeasts and bacteria; baker''s yeast is
-    a powder or paste'
+  - 'kefir-grains: kefir grains are rubbery cauliflower-like curds of yeasts and bacteria; baker''s yeast
+    is a powder or paste'
   lookalikes: []
   tier: 1
   status: extant
@@ -367,8 +369,8 @@
     persistent: false
     note: a yeast with no fruiting body; wild populations peak with the fruit harvest
   form:
-    habit: single round to oval cells, 5–10 µm, budding; seen as froth, rising dough, the bloom on grapes or
-      a cream paste
+    habit: single round to oval cells, 5–10 µm, budding; seen as froth, rising dough, the bloom on grapes
+      or a cream paste
     cap_cm: null
     height_cm: null
     colour: cream to beige paste or tan granules
@@ -408,9 +410,10 @@
   lore:
     folklore: []
     cultures:
-    - the earliest known traces of wine come from near Tbilisi, Georgia, about 6000 BC; Georgian wine is still
-      made in buried clay qvevri
-    - wine jars sealed with pine resin at Hajji Firuz, Iran, about 5000 BC, are early firm evidence of winemaking
+    - the earliest known traces of wine come from near Tbilisi, Georgia, about 6000 BC; Georgian wine
+      is still made in buried clay qvevri
+    - wine jars sealed with pine resin at Hajji Firuz, Iran, about 5000 BC, are early firm evidence of
+      winemaking
     - Oregon made it the state microbe in 2013
     symbolism: []
     notable_individuals:
@@ -421,8 +424,8 @@
     dimensions:
     - terra
     hooks:
-    - 'the base of every fermenting recipe: bread, ale and wine need a captured yeast, wild from grape skins
-      or passed on as a starter'
+    - 'the base of every fermenting recipe: bread, ale and wine need a captured yeast, wild from grape
+      skins or passed on as a starter'
   sources:
   - https://en.wikipedia.org/wiki/Saccharomyces_cerevisiae
   - https://en.wikipedia.org/wiki/History_of_wine
@@ -444,8 +447,8 @@
   - Astraeus smithii, Astraeus morganii and Astraeus pteridis (North America)
   - Astraeus telleriae (Mediterranean)
   distinct_from:
-  - 'earthstar: the barometer earthstar is a bolete relative whose rays close when dry; true earthstars stay
-    open'
+  - 'earthstar: the barometer earthstar is a bolete relative whose rays close when dry; true earthstars
+    stay open'
   lookalikes: []
   tier: 2
   status: extant
@@ -455,8 +458,8 @@
   - cultural
   kind: puffball
   habitat:
-    range: temperate and tropical regions worldwide; A. hygrometricus in the strict sense is southern European,
-      the others split from it in Asia and North America
+    range: temperate and tropical regions worldwide; A. hygrometricus in the strict sense is southern
+      European, the others split from it in Asia and North America
     ecosystem: open, dry pine, oak and sal woods
     climate:
       temperature:
@@ -497,9 +500,9 @@
     - 9
     - 10
     persistent: false
-    note: northern hemisphere; usually autumn in Europe and North America; in South and Southeast Asia the
-      young balls are gathered at the start of the monsoon rains; a summer delicacy in Tōhoku, Japan; dried
-      fruit bodies persist for years
+    note: northern hemisphere; usually autumn in Europe and North America; in South and Southeast Asia
+      the young balls are gathered at the start of the monsoon rains; a summer delicacy in Tōhoku, Japan;
+      dried fruit bodies persist for years
   form:
     habit: scattered; a buried ball that splits into a star
     cap_cm:
@@ -514,8 +517,8 @@
     spore_print: reddish-brown
     bioluminescent: false
     lifespan: dried fruit bodies can persist for several years
-    notable: 4–20 thick rays open in damp air and curl shut over the spore sac when dry, again and again; dry
-      curled bodies roll in the wind
+    notable: 4–20 thick rays open in damp air and curl shut over the spore sac when dry, again and again;
+      dry curled bodies roll in the wind
   edibility:
     rating: edible
     preparation: only the young, white-fleshed balls, boiled; North American guides call it inedible because
@@ -523,8 +526,8 @@
     toxins: []
     effects: null
     cultivated: false
-    market: sold in markets in Thailand and India and eaten in Nepal and Bengal; costly because it cannot be
-      cultivated
+    market: sold in markets in Thailand and India and eaten in Nepal and Bengal; costly because it cannot
+      be cultivated
   products:
     food:
     - young balls boiled or curried in Thailand, India and Nepal
@@ -584,8 +587,8 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: living or dead oak and sweet chestnut, often from wounds low on the trunk; brown rot; on eucalyptus
-      in Australia
+    substrate: living or dead oak and sweet chestnut, often from wounds low on the trunk; brown rot; on
+      eucalyptus in Australia
     hosts:
     - english-oak
     - downy-oak
@@ -675,8 +678,8 @@
   - cultural
   kind: bolete
   habitat:
-    range: Europe, the Himalayas and across the northern hemisphere; introduced with birch to Australia and
-      New Zealand
+    range: Europe, the Himalayas and across the northern hemisphere; introduced with birch to Australia
+      and New Zealand
     ecosystem: birch woods, heaths and parks wherever birch grows
     climate:
       temperature:
@@ -926,8 +929,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: raindrops splash the eggs out up to about a metre; each trails a sticky cord that snags on stems;
-      C. striatus is grooved inside
+    notable: raindrops splash the eggs out up to about a metre; each trails a sticky cord that snags on
+      stems; C. striatus is grooved inside
   edibility:
     rating: inedible
     preparation: null
@@ -977,8 +980,8 @@
   - medicinal
   kind: agaric
   habitat:
-    range: northern temperate Europe and North America (Alaska to Costa Rica, commonest in the east), Japan,
-      China, Anatolia, Australia and New Zealand
+    range: northern temperate Europe and North America (Alaska to Costa Rica, commonest in the east),
+      Japan, China, Anatolia, Australia and New Zealand
     ecosystem: broadleaf woods
     climate:
       temperature:
@@ -1020,8 +1023,8 @@
     - 10
     - 11
     persistent: true
-    note: northern hemisphere; mainly September to November, sometimes spring; the tough fruit bodies last
-      all year
+    note: northern hemisphere; mainly September to November, sometimes spring; the tough fruit bodies
+      last all year
   form:
     habit: tight overlapping clusters of small fans on wood
     cap_cm:
@@ -1038,8 +1041,8 @@
     spore_print: white
     bioluminescent: true
     lifespan: long-lasting; dried caps revive and regain colour when wetted
-    notable: eastern North American strains glow green (about 525 nm) from the gill edges; the mycelium in
-      the wood glows too. Strains elsewhere generally do not
+    notable: eastern North American strains glow green (about 525 nm) from the gill edges; the mycelium
+      in the wood glows too. Strains elsewhere generally do not
   edibility:
     rating: inedible
     preparation: null
@@ -1155,8 +1158,8 @@
   lore:
     folklore: []
     cultures:
-    - long held to drive the pile fermentation of ripe pu'er tea (developed by the Kunming Tea Factory in 1973);
-      the organism has since been reclassified as A. luchuensis
+    - long held to drive the pile fermentation of ripe pu'er tea (developed by the Kunming Tea Factory
+      in 1973); the organism has since been reclassified as A. luchuensis
     symbolism: []
     notable_individuals:
     - spores have been found in ancient Egyptian mummies
@@ -1198,7 +1201,8 @@
       note: grows best at 25–30 °C
     elevation_m: null
     trophic: mixed
-    substrate: stale bread, soft fruit (strawberries, melon, peach) through wounds, vegetables, bulbs and seeds
+    substrate: stale bread, soft fruit (strawberries, melon, peach) through wounds, vegetables, bulbs
+      and seeds
     hosts:
     - strawberry
     - peach
@@ -1228,7 +1232,8 @@
     rating: inedible
     preparation: null
     toxins: []
-    effects: an opportunistic pathogen that can cause zygomycosis, sometimes fatal, in people with weak immunity
+    effects: an opportunistic pathogen that can cause zygomycosis, sometimes fatal, in people with weak
+      immunity
     cultivated: false
     market: null
   products:
@@ -1266,8 +1271,8 @@
   lookalikes:
   - id: false-morel
     danger: deadly
-    tell: the black morel has a cone of honeycomb pits in vertical rows and is hollow from tip to base in one
-      chamber; the false morel has a brain-like, lobed cap and is chambered or cottony inside
+    tell: the black morel has a cone of honeycomb pits in vertical rows and is hollow from tip to base
+      in one chamber; the false morel has a brain-like, lobed cap and is chambered or cottony inside
   tier: 2
   status: extant
   inclusion:
@@ -1275,8 +1280,8 @@
   - ecological
   kind: cup
   habitat:
-    range: northern hemisphere; M. elata in the strict sense is European, and the black morel clade has dozens
-      of regional species; M. importuna in western North America, Turkey and China
+    range: northern hemisphere; M. elata in the strict sense is European, and the black morel clade has
+      dozens of regional species; M. importuna in western North America, Turkey and China
     ecosystem: conifer forest, burns and disturbed ground
     climate:
       temperature:
@@ -1349,7 +1354,8 @@
     folklore:
     - in Europe people were reputed to set forests alight to raise a morel crop the next spring
     cultures:
-    - commercial pickers in North America follow the previous year's burns, and good patches are closely guarded
+    - commercial pickers in North America follow the previous year's burns, and good patches are closely
+      guarded
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -1376,8 +1382,8 @@
   - id: hen-of-the-woods
     danger: none
     tell: the black-staining polypore is larger, browner and thicker-lobed, mainly on beech, and its pores
-      bruise black within minutes; hen of the woods has smaller grey-brown spoon-shaped caps, mainly on oak,
-      that do not blacken
+      bruise black within minutes; hen of the woods has smaller grey-brown spoon-shaped caps, mainly on
+      oak, that do not blacken
   tier: 3
   status: extant
   inclusion:
@@ -1527,8 +1533,8 @@
     - 10
     - 11
     persistent: false
-    note: northern hemisphere; June to November in Europe; November to March in the Pacific Northwest; January
-      to May in Australia
+    note: northern hemisphere; June to November in Europe; November to March in the Pacific Northwest;
+      January to May in Australia
   form:
     habit: in groups, hidden in leaf litter
     cap_cm:
@@ -1565,8 +1571,8 @@
     other: []
   lore:
     folklore:
-    - called the 'trumpet of the dead' in French, Catalan and German, perhaps from trumpets played by the dead
-      underground (unsourced)
+    - called the 'trumpet of the dead' in French, Catalan and German, perhaps from trumpets played by
+      the dead underground (unsourced)
     cultures:
     - in Haitian Creole djon djon covers several dark mushrooms, this one among them
     symbolism:
@@ -1598,8 +1604,8 @@
   - striking
   kind: tooth
   habitat:
-    range: North America (especially the Pacific Northwest) and Europe (common in Scotland, declining elsewhere);
-      Iran (2008) and Korea (2010)
+    range: North America (especially the Pacific Northwest) and Europe (common in Scotland, declining
+      elsewhere); Iran (2008) and Korea (2010)
     ecosystem: mossy conifer forest, often old-growth
     climate:
       temperature:
@@ -1713,6 +1719,7 @@
     niche: cool damp caves where cheese ripens
     strata:
     - floor
+    - underground
     period: null
   season:
     fruiting: []
@@ -1754,14 +1761,15 @@
     - methyl ketones for flavours and fragrances
   lore:
     folklore:
-    - 'a shepherd left his lunch in a cave to chase a girl and came back to find it mouldy: the legend of Roquefort'
+    - 'a shepherd left his lunch in a cave to chase a girl and came back to find it mouldy: the legend
+      of Roquefort'
     cultures:
     - only cheese aged in the natural Combalou caves of Roquefort-sur-Soulzon may be called Roquefort
     - Charles VI granted Roquefort a ripening monopoly in 1411; it was France's first AOC (1925)
     symbolism: []
     notable_individuals:
-    - Roquefort strains and other cheese strains were domesticated separately; the non-Roquefort strains lost
-      the ability to make PR toxin
+    - Roquefort strains and other cheese strains were domesticated separately; the non-Roquefort strains
+      lost the ability to make PR toxin
   game_fit:
     fields:
       alignment: 'high, toward settlement: a cave tamed for food'
@@ -1784,8 +1792,8 @@
   lookalikes:
   - id: panther-cap
     danger: serious
-    tell: the blusher's flesh and bruises turn pinkish-red and its ring is grooved on top; the panther cap's
-      flesh stays white, its warts are pure white, and its ring is smooth
+    tell: the blusher's flesh and bruises turn pinkish-red and its ring is grooved on top; the panther
+      cap's flesh stays white, its warts are pure white, and its ring is smooth
   tier: 2
   status: extant
   inclusion:
@@ -1951,7 +1959,8 @@
     cultures: []
     symbolism: []
     notable_individuals:
-    - 'the name means ''British fungus'': first described by Claussen at Carlsberg in 1904 from English ale'
+    - 'the name means ''British fungus'': first described by Claussen at Carlsberg in 1904 from English
+      ale'
   game_fit:
     fields: {}
     dimensions:
@@ -1980,8 +1989,8 @@
   - ecological
   kind: agaric
   habitat:
-    range: widespread across the northern hemisphere; introduced to Australia, New Zealand, South Africa and
-      South America with European trees
+    range: widespread across the northern hemisphere; introduced to Australia, New Zealand, South Africa
+      and South America with European trees
     ecosystem: broadleaf and conifer woods, heaths and parks
     climate:
       temperature:
@@ -2039,14 +2048,15 @@
     preparation: null
     toxins:
     - an unidentified antigen that triggers immune destruction of red blood cells
-    effects: 'after a meal, sometimes after years of safe eating: vomiting, diarrhoea and abdominal pain, then
-      haemolysis, anaemia, falling urine and acute kidney injury; shock, respiratory failure and DIC can follow.
-      Fatalities reported; no antidote.'
+    effects: 'after a meal, sometimes after years of safe eating: vomiting, diarrhoea and abdominal pain,
+      then haemolysis, anaemia, falling urine and acute kidney injury; shock, respiratory failure and
+      DIC can follow. Fatalities reported; no antidote.'
     cultivated: false
     market: null
   products:
     food:
-    - pickled or salted in Poland and widely eaten in Central and Eastern Europe until the Second World War
+    - pickled or salted in Poland and widely eaten in Central and Eastern Europe until the Second World
+      War
     medicinal: []
     psychoactive: []
     dyes: []
@@ -2090,8 +2100,8 @@
       mushroom bruises pinkish and smells pleasant
   - id: destroying-angel
     danger: deadly
-    tell: the destroying angel has pure white gills that never darken, a sac-like volva at the base and a white
-      spore print; the button mushroom's gills turn pink then chocolate brown and it has no volva
+    tell: the destroying angel has pure white gills that never darken, a sac-like volva at the base and
+      a white spore print; the button mushroom's gills turn pink then chocolate brown and it has no volva
   tier: 1
   status: extant
   inclusion:
@@ -2117,6 +2127,7 @@
     niche: manured pasture and gardens, rare in the wild; avoids forest
     strata:
     - open
+    - underground
     period: null
   season:
     fruiting:
@@ -2141,8 +2152,8 @@
     spore_print: dark brown
     bioluminescent: false
     lifespan: null
-    notable: white button, brown cremini and the opened portobello are one species at different strains and
-      ages
+    notable: white button, brown cremini and the opened portobello are one species at different strains
+      and ages
   edibility:
     rating: edible
     preparation: null
@@ -2163,13 +2174,13 @@
     folklore: []
     cultures:
     - La Quintinie grew it on beds at Versailles about 1670; Tournefort described cultivation in 1707
-    - grown from 1810 in the abandoned quarries south of Paris until Métro works ended it in 1895, hence champignon
-      de Paris; the Loire valley's caves now grow most of France's crop
+    - grown from 1810 in the abandoned quarries south of Paris until Métro works ended it in 1895, hence
+      champignon de Paris; the Loire valley's caves now grow most of France's crop
     - Kennett Square, Pennsylvania, the 'Mushroom Capital of the World', grows about half of the US crop
     symbolism: []
     notable_individuals:
-    - a white mutant found in 1925 on a farm at Coatesville, Pennsylvania, is the ancestor of most white mushrooms
-      sold
+    - a white mutant found in 1925 on a farm at Coatesville, Pennsylvania, is the ancestor of most white
+      mushrooms sold
   game_fit:
     fields:
       alignment: high, toward settlement
@@ -2252,8 +2263,8 @@
     symbolism: []
     notable_individuals:
     - selected from the grey-green P. biforme around 1900; described by Charles Thom in 1906
-    - in 2024 the CNRS warned that the albino strains, propagated vegetatively for a century, barely make spores
-      any more
+    - in 2024 the CNRS warned that the albino strains, propagated vegetatively for a century, barely make
+      spores any more
   game_fit:
     fields: {}
     dimensions:
@@ -2284,8 +2295,8 @@
   - striking
   kind: coral
   habitat:
-    range: temperate Europe and the British Isles; S. radicata and S. spathulata in North America; S. latifolia
-      in East Asia
+    range: temperate Europe and the British Isles; S. radicata and S. spathulata in North America; S.
+      latifolia in East Asia
     ecosystem: conifer forest and plantations
     climate:
       temperature:
@@ -2340,8 +2351,8 @@
     notable: large specimens weigh 14 kg or more
   edibility:
     rating: choice
-    preparation: young and fresh only; hard to clean (toothbrush and running water); blanch, then cook slowly;
-      dries well
+    preparation: young and fresh only; hard to clean (toothbrush and running water); blanch, then cook
+      slowly; dries well
     toxins: []
     effects: null
     cultivated: S. latifolia is grown in Japan on conifer sawdust with bran
@@ -2386,8 +2397,8 @@
   - striking
   kind: mould
   habitat:
-    range: wine and brandy cellars of central and southern Europe, also Hungary, Poland, Great Britain and
-      Nigeria
+    range: wine and brandy cellars of central and southern Europe, also Hungary, Poland, Great Britain
+      and Nigeria
     ecosystem: old wine and spirit cellars
     climate:
       temperature:
@@ -2401,7 +2412,8 @@
     substrate: brickwork, stone and timber near barrels; feeds on alcohol vapour and other volatiles
     hosts: []
     niche: cellars where wine ages in wood
-    strata: []
+    strata:
+    - underground
     period: null
   season:
     fruiting: []
@@ -2439,7 +2451,8 @@
   lore:
     folklore: []
     cultures:
-    - first recorded in cellars in 1696; some Italian wineries feed it leftover wine, others scrub it away
+    - first recorded in cellars in 1696; some Italian wineries feed it leftover wine, others scrub it
+      away
     symbolism: []
     notable_individuals:
     - Sir John Floyer claimed in 1698 that such a cellar set off his asthma
@@ -2485,8 +2498,8 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: living birch, entering through wounds and branch stubs; white heart rot; rarely alder, beech
-      and poplar
+    substrate: living birch, entering through wounds and branch stubs; white heart rot; rarely alder,
+      beech and poplar
     hosts:
     - birch
     - paper-birch
@@ -2503,8 +2516,8 @@
   season:
     fruiting: []
     persistent: true
-    note: the canker grows on the living tree for 10–80 years; the true fruiting body forms under the bark
-      only after the tree dies, and is rarely seen
+    note: the canker grows on the living tree for 10–80 years; the true fruiting body forms under the
+      bark only after the tree dies, and is rarely seen
   form:
     habit: a black, cracked lump bursting from a birch trunk
     cap_cm:
@@ -2577,8 +2590,8 @@
   - Cantharellus pallens
   - Cantharellus amethysteus
   - Cantharellus formosus, Cantharellus cascadensis, Cantharellus roseocanus (Pacific goldens)
-  - Cantharellus flavus, Cantharellus phasmatis, Cantharellus appalachiensis, Cantharellus tenuithrix, Cantharellus
-    enelensis (eastern goldens)
+  - Cantharellus flavus, Cantharellus phasmatis, Cantharellus appalachiensis, Cantharellus tenuithrix,
+    Cantharellus enelensis (eastern goldens)
   - Cantharellus lateritius (smooth chanterelle)
   distinct_from:
   - 'california-chanterelle: far larger, under coast live oak, fruiting through the winter (north-america)'
@@ -2586,13 +2599,13 @@
   lookalikes:
   - id: false-chanterelle
     danger: mild
-    tell: the false chanterelle has true, thin, crowded forking gills and is orange right down the stem; the
-      chanterelle has blunt ridges, an apricot smell and pale flesh, and grows on soil, never on wood
+    tell: the false chanterelle has true, thin, crowded forking gills and is orange right down the stem;
+      the chanterelle has blunt ridges, an apricot smell and pale flesh, and grows on soil, never on wood
   - id: jack-o-lantern
     danger: serious
-    tell: the chanterelle grows singly on soil, has blunt forking ridges and is paler inside the stem; the
-      jack-o'-lantern grows in clusters from wood or buried roots, has sharp true gills, is orange right through,
-      and its gills glow faintly in the dark
+    tell: the chanterelle grows singly on soil, has blunt forking ridges and is paler inside the stem;
+      the jack-o'-lantern grows in clusters from wood or buried roots, has sharp true gills, is orange
+      right through, and its gills glow faintly in the dark
   - id: fools-webcap
     danger: deadly
     tell: the chanterelle has blunt forking ridges, not true gills, is egg-yolk yellow and smells of apricot;
@@ -2613,8 +2626,8 @@
   - cultural
   kind: chanterelle
   habitat:
-    range: 'Europe from Scandinavia to the Mediterranean, northern Asia and North America (the American goldens,
-      split by DNA, included): British Columbia to California, and the east'
+    range: 'Europe from Scandinavia to the Mediterranean, northern Asia and North America (the American
+      goldens, split by DNA, included): British Columbia to California, and the east'
     ecosystem: temperate and boreal forest
     climate:
       temperature:
@@ -2640,8 +2653,8 @@
     - white-oak
     - red-oak
     - american-beech
-    niche: mossy conifer and beech woods in Europe; 40- to 60-year-old Douglas-fir and hemlock second growth
-      in the Pacific Northwest; eastern oak and mixed hardwood woods
+    niche: mossy conifer and beech woods in Europe; 40- to 60-year-old Douglas-fir and hemlock second
+      growth in the Pacific Northwest; eastern oak and mixed hardwood woods
     strata:
     - floor
     period: null
@@ -2681,8 +2694,8 @@
     toxins: []
     effects: null
     cultivated: false
-    market: the most traded wild mushroom of Europe, and the main commercial chanterelle harvest of the Pacific
-      Northwest
+    market: the most traded wild mushroom of Europe, and the main commercial chanterelle harvest of the
+      Pacific Northwest
   products:
     food:
     - eaten fresh, pickled, in butter, dried or frozen
@@ -2709,8 +2722,8 @@
     dimensions:
     - terra
     hooks:
-    - 'the commonest prize and the commonest mistake: four lookalikes, one deadly with days of delay, test
-      the player''s tells'
+    - 'the commonest prize and the commonest mistake: four lookalikes, one deadly with days of delay,
+      test the player''s tells'
   sources:
   - https://en.wikipedia.org/wiki/Cantharellus_cibarius
   - https://en.wikipedia.org/wiki/Cantharellus_formosus
@@ -2732,8 +2745,8 @@
   lookalikes:
   - id: jack-o-lantern
     danger: serious
-    tell: chicken of the woods is a stalkless shelf with pores, not gills, sulphur-yellow and orange; the jack-o'-lantern
-      is a cluster of stemmed, gilled caps, orange throughout
+    tell: chicken of the woods is a stalkless shelf with pores, not gills, sulphur-yellow and orange;
+      the jack-o'-lantern is a cluster of stemmed, gilled caps, orange throughout
   tier: 1
   status: extant
   inclusion:
@@ -2889,8 +2902,8 @@
     spore_print: null
     bioluminescent: false
     lifespan: null
-    notable: infected frogs grow lethargic, shed excess skin, redden on the belly and lose the righting reflex,
-      then die of heart failure
+    notable: infected frogs grow lethargic, shed excess skin, redden on the belly and lose the righting
+      reflex, then die of heart failure
   edibility:
     rating: inedible
     preparation: null
@@ -2909,15 +2922,15 @@
   lore:
     folklore: []
     cultures:
-    - Scheele et al. (2019) linked it to declines in at least 501 amphibian species and 90 extinctions; the
-      numbers are disputed
-    - Panama's national symbol, the golden frog, has probably been extinct in the wild since 2007, after chytrid
-      reached El Valle in 2006
+    - Scheele et al. (2019) linked it to declines in at least 501 amphibian species and 90 extinctions;
+      the numbers are disputed
+    - Panama's national symbol, the golden frog, has probably been extinct in the wild since 2007, after
+      chytrid reached El Valle in 2006
     symbolism: []
     notable_individuals:
     - identified by Lee Berger in 1998 and described by Joyce Longcore in 1999
-    - an infected African clawed frog collected in 1938 long suggested an African origin, spread by the pregnancy-test
-      frog trade; 234 genomes now point to Korea
+    - an infected African clawed frog collected in 1938 long suggested an African origin, spread by the
+      pregnancy-test frog trade; 234 genomes now point to Korea
   game_fit:
     fields:
       savagery: 'high: silent streams where frogs once sang'
@@ -3001,8 +3014,8 @@
   lore:
     folklore: []
     cultures:
-    - reported around Lake Victoria in 1861 and in Ceylon in 1867; named by Berkeley and Broome in 1869 from
-      Ceylon specimens
+    - reported around Lake Victoria in 1861 and in Ceylon in 1867; named by Berkeley and Broome in 1869
+      from Ceylon specimens
     - 'it ruined Ceylon''s coffee: coffee land fell by about 80%, and the estates turned to tea'
     - it reached Brazil in 1970; the 2012 Central American epidemic cut output by 16%
     symbolism:
@@ -3029,8 +3042,8 @@
   lookalikes:
   - id: shaggy-ink-cap
     danger: mild
-    tell: the shaggy ink cap is tall, white and shaggy-scaled, with a ring on the stem; the common ink cap
-      is smooth grey-brown and furrowed, in tufts, with no ring
+    tell: the shaggy ink cap is tall, white and shaggy-scaled, with a ring on the stem; the common ink
+      cap is smooth grey-brown and furrowed, in tufts, with no ring
   tier: 2
   status: extant
   inclusion:
@@ -3091,8 +3104,8 @@
     preparation: young only, and never with alcohol for three days
     toxins:
     - coprine
-    effects: 'with alcohol taken up to three days after eating: flushing, nausea, vomiting, palpitations and
-      agitation, 5–10 minutes after drinking, lasting two or three hours; rarely an arrhythmia'
+    effects: 'with alcohol taken up to three days after eating: flushing, nausea, vomiting, palpitations
+      and agitation, 5–10 minutes after drinking, lasting two or three hours; rarely an arrhythmia'
     cultivated: false
     market: null
   products:
@@ -3137,20 +3150,20 @@
   lookalikes:
   - id: earthball
     danger: mild
-    tell: the earthball has a thick, hard, scaly yellow-brown skin and is purple-black inside even when young;
-      the puffball has soft warts and is pure white inside
+    tell: the earthball has a thick, hard, scaly yellow-brown skin and is purple-black inside even when
+      young; the puffball has soft warts and is pure white inside
   - id: death-cap
     danger: deadly
-    tell: 'cut it top to bottom: a death cap egg shows the outline of a cap, gills and stem; a puffball is
-      uniform white flesh'
+    tell: 'cut it top to bottom: a death cap egg shows the outline of a cap, gills and stem; a puffball
+      is uniform white flesh'
   - id: destroying-angel
     danger: deadly
-    tell: 'cut it top to bottom: a destroying angel egg shows the outline of a cap, gills and stem; a puffball
-      is uniform white flesh'
+    tell: 'cut it top to bottom: a destroying angel egg shows the outline of a cap, gills and stem; a
+      puffball is uniform white flesh'
   - id: stinkhorn
     danger: none
-    tell: a stinkhorn egg is soft and jelly-filled under its skin, with a white root cord at the base; the
-      puffball is firm white flesh
+    tell: a stinkhorn egg is soft and jelly-filled under its skin, with a white root cord at the base;
+      the puffball is firm white flesh
   tier: 1
   status: extant
   inclusion:
@@ -3205,12 +3218,12 @@
     spore_print: olive-brown
     bioluminescent: false
     lifespan: null
-    notable: short cone-shaped spines that rub off and leave a net of scars; a pore opens at the top and puffs
-      spores when pressed or struck by rain
+    notable: short cone-shaped spines that rub off and leave a net of scars; a pore opens at the top and
+      puffs spores when pressed or struck by rain
   edibility:
     rating: edible
-    preparation: only while pure white and firm inside; cut every one through; fried in batter or used as a
-      soup dumpling
+    preparation: only while pure white and firm inside; cut every one through; fried in batter or used
+      as a soup dumpling
     toxins: []
     effects: null
     cultivated: false
@@ -3220,8 +3233,8 @@
     - fried slices
     - in soup
     medicinal:
-    - puffball spores were widely used as a styptic, by Indigenous peoples of North America and in Asia and
-      Europe, on cuts, nosebleeds and umbilical cords
+    - puffball spores were widely used as a styptic, by Indigenous peoples of North America and in Asia
+      and Europe, on cuts, nosebleeds and umbilical cords
     psychoactive: []
     dyes: []
     fermentation: []
@@ -3406,7 +3419,8 @@
     symbolism: []
     notable_individuals:
     - Hans Peter Frey brought the Norwegian soil sample to Switzerland in 1969; Sandoz isolated cyclosporin
-      in the early 1970s; Roy Calne used it in kidney transplants from 1978 and the FDA approved it in 1983
+      in the early 1970s; Roy Calne used it in kidney transplants from 1978 and the FDA approved it in
+      1983
   game_fit:
     fields: {}
     dimensions:
@@ -3466,7 +3480,8 @@
     - 10
     - 11
     persistent: true
-    note: northern hemisphere; appears in spring with a pale dusting of asexual spores and stands for months
+    note: northern hemisphere; appears in spring with a pale dusting of asexual spores and stands for
+      months
   form:
     habit: clusters of upright clubs, like fingers rising from the ground
     cap_cm: null

@@ -65,6 +65,32 @@ These are the cross-region notes from the ten region reviewers (`design/fungi/re
 - **middle-east-central-asia `kefir-grains`:** the unverified claim that the grains were kept within Caucasian families is removed from its `why`. The lore for the record is the North Caucasian word (Karachay-Balkar gıpı, Ossetian k'æpy, Mingrelian kipuri), Circassian cuisine, the Soviet staple and okroshka (en.wikipedia "Kefir").
 - **Candidates not added (tier 3 if wanted):** amethyst deceiver (*Laccaria amethystina*; violet, accumulates arsenic), clouded funnel (*Clitocybe nebularis*), field blewit (*Lepista personata*; the English Midlands market sale is from memory) and white saddle (*Helvella crispa*).
 
+## After step 3
+
+### Host trees missing from the tree catalogue
+Trees that fungus records name only in prose or as host strings, with no tree id. A follow-up for the tree catalogue; once they exist, the records' `hosts` can switch to the ids.
+- **redbay** (*Persea borbonia*): `laurel-wilt` (its main host; the genus is in the catalogue only as avocado and vinhático).
+- **Yunnan pine** (*Pinus yunnanensis*): `ganba-fungus`, `bloody-milkcap` (hatsutake), and in prose in `chinese-black-truffle`'s niche.
+- **cedar elm** (*Ulmus crassifolia*) and ***Symplocos myrtacea***: `devils-cigar`.
+- **roble beech** (*Nothofagus obliqua*): `darwins-fungus` (prose; the main host of *Cyttaria espinosae*).
+- **māhoe** (*Melicytus ramiflorus*): `weraroa`.
+- **hutu** (*Ascarina lucida*): `white-punk`.
+- **pygmy date palm** (*Phoenix roebelenii*): `glowing-bonnet` (Hachijō and the Bonins).
+
+Checked and already covered, as members (`stands_for`) of an existing tree id; the records now use that id (the source's name kept in `substrate`): grand fir (`white-fir`), western white pine (`eastern-white-pine`), limber pine (`whitebark-pine`), Japanese larch (`dahurian-larch`), blue oak (`valley-oak`), Arizona walnut (`black-walnut`), konara (`mongolian-oak`), Armand pine (`korean-pine`), *Pinus kesiya* (`sumatran-pine`), Japanese chestnut (`chinese-chestnut`), Sakhalin fir (`veitch-fir`), Ryukyu pine (`japanese-black-pine`), *Quercus gilva* (`ring-cupped-oak`), *Kunzea* (`manuka`). Harunire elm (*Ulmus davidiana*) and Asian white birch (*Betula platyphylla*) are missing from the tree lists too, but no fungus record names them. Shrubs, palms of other genera, crops and animals given as host strings (rhododendron, viburnum, camellias, pondberry, grasses, bats, insects) are not tree-catalogue matters.
+
+### Thinnest records
+Few fields filled and a single source; candidates for a later look: `djon-djon`, `antarctic-yeast`, `british-soldiers`, `date-palm-false-smut`, `whiskey-fungus`, `wolfs-milk`, `christmas-lichen`, `coffee-berry-disease`, `glowing-bamboo-mushroom`, `port-orford-cedar-root-disease`, `rapid-ohia-death`, `sorghum-ergot`, `tar-spot`; also `poison-funnel` (two sources, few fields). The prehistoric microfossils are thin by nature.
+
+### Still open
+- **`zambian-slender-caesar`:** with *Amanita loosei* taken as the earlier name of *A. zambiana*, priority would make *A. loosei* the scientific name. The entry keeps *A. zambiana* (Wikipedia's name) with *A. loosei* in `stands_for`. The merged candidate's Burundi market claim had no source in the record and was not carried over.
+- **`bloody-milkcap`:** *L. vinosus* (formerly a variety of *L. sanguifluus*) is in `stands_for` on Wikipedia's comparison alone; its edibility isn't stated there.
+- **`garden-shaggy-parasol`:** rated `poisonous` on the European reports of severe gastric upset (no toxin known); North American sources give no edibility. *C. venenatum* is in `stands_for` because German Wikipedia says the two can't be told apart by eye.
+- **Candidates behind their records:** five records correct the candidate's `scientific` (`Tricholoma kakishimeji`, `Leucocoprinus gongylophorus`, `Hypsizygus tessulatus`, `Ganoderma orbiforme`, `Cyclocybe aegerita`) and `engleromyces` has `kind: crust` against the candidate's `null`. The candidate lists (and their header counts) could be brought into line.
+- **Unsourced claims** are marked "(unsourced)" in `south-southeast-asia-1.yaml` (eight records), `histoplasma`'s two names and `indian-paint-fungus`'s hosts. Each needs a source or a cut.
+- **`underground`:** given to `white-nose-syndrome`, `histoplasma`, `cellar-mould`, `blue-cheese-mould` (cheese caves), `dry-rot` (cellars), `lager-yeast` (cellars) and `button-mushroom` (cave and quarry beds). Not given to `radiotrophic-fungus` (damp walls and reactor ruins, not below ground), `hut-rot` (above-ground huts) or the truffles, which fruit in the soil but are found from the `floor`.
+- The open items in the sections above that this pass did not touch are still open; the saffron-milkcap question (east-asia reviewer) is settled by the split.
+
 ## Decided
 - A separate range alone doesn't make a separate entry.
 - A different host tree alone doesn't either (`hosts` lists them all).
@@ -78,3 +104,12 @@ These are the cross-region notes from the ten region reviewers (`design/fungi/re
 - Entries still at `kind: null` are cut after step 3 unless they are notable.
 - The Cyttaria are one entry, `darwins-fungus`, with `kind: cup`.
 - The smooth chanterelle stays folded into `chanterelle`, and `chanterelle` and `porcini` move to cosmopolitan (holarctic once the American and Asian members were absorbed).
+- `underground` is a fungus stratum (caves, mines, cellars and other subterranean spaces).
+- `period` may be set on a living entry tagged `prehistoric` (a living genus with a fossil record): required for extinct prehistoric entries, optional but well-formed for living ones. `stemonitis` has one (Burmese amber, about 99–100 Ma).
+- `edibility.effects` also covers harm by contact or inhalation (valley fever, histoplasma, sooty bark disease); the rating is for eating.
+- The three `kind: null` records, `valley-fever`, `histoplasma` and `hut-rot`, are kept as notable.
+- `great-miombo-amanita` is merged into `zambian-slender-caesar` (*Amanita loosei* as the earlier name of *A. zambiana*).
+- The wine-red-milked milkcaps are split from `saffron-milkcap` as `bloody-milkcap` (cosmopolitan, tier 3), linked by milk colour in `distinct_from`.
+- *Chlorophyllum brunneum* is split from `shaggy-parasol` as `garden-shaggy-parasol` (cosmopolitan, tier 3), the two lookalikes at `danger: mild`.
+- `red-belted-conk` moves to cosmopolitan (it covers the Eurasian *Fomitopsis pinicola*).
+- Stinkhorn ratings follow one rule: the rating is for the egg; where sources report the species' eggs eaten it is `edible-with-care` (only the egg, and often discouraged), and where they don't it is `unknown`. So `stinkhorn` and `white-basket-fungus` went from `edible`, and `dog-stinkhorn` and `devils-fingers` from `inedible`, to `edible-with-care`; `basket-stinkhorn` went from `inedible` to `unknown` (its edibility is undocumented; the 19th-century poisonings, from mature fruit bodies, are in `effects`). `columned-stinkhorn`, `lantern-stinkhorn` and `anemone-stinkhorn` were already `edible-with-care`, `belted-stinkhorn` `unknown`. `bamboo-fungus` stays `choice`: its mature, cultivated net is what is eaten.

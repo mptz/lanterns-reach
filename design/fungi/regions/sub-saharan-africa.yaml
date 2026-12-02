@@ -1,7 +1,7 @@
 # Fungus candidates: sub-saharan-africa. Fields per design/fungi.md.
-# Total: 25; tiers: 1: 6, 2: 11, 3: 8
-# Inclusion: well-known 5, folklore 3, cultural 9, striking 6, edible 13, poisonous 4, medicinal 4, product 2, ecological 10, lookalike 2
-# Kinds: agaric 11, bracket 1, club 1, chanterelle 2, truffle 1, mould 3, parasite 4, lichen 1, null 1
+# Total: 24; tiers: 1: 6, 2: 10, 3: 8
+# Inclusion: well-known 5, folklore 3, cultural 8, striking 6, edible 12, poisonous 4, medicinal 4, product 2, ecological 10, lookalike 2
+# Kinds: agaric 10, bracket 1, club 1, chanterelle 2, truffle 1, mould 3, parasite 4, lichen 1, null 1
 # Genera with 5+ entries: none
 
 - id: african-destroying-angel
@@ -17,7 +17,6 @@
   - 'death-cap: introduced under oaks and pines in South Africa (cosmopolitan)'
   lookalikes:
   - zambian-slender-caesar
-  - great-miombo-amanita
   - eucalyptus-amanita
   split_from: null
   tier: 2
@@ -194,29 +193,6 @@
   why: Orange to yellow-grey shrubby lichen 3–8 cm high, endemic to the Atlantic coast of Namibia and
     South Africa, where it dominates the soil-crust lichen fields of the fog-fed Namib, reviving with
     each night of fog to photosynthesise briefly after sunrise.
-- id: great-miombo-amanita
-  names:
-  - great miombo amanita
-  - ndenda
-  - ondenda
-  scientific: Amanita loosei
-  rank: species
-  stands_for: []
-  distinct_from:
-  - 'zambian-slender-caesar: smaller, olive-brown egg whitening from the centre'
-  lookalikes:
-  - african-destroying-angel
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - edible
-  - cultural
-  kind: agaric
-  region: sub-saharan-africa
-  why: Huge amanita with a ringed white stem, a volva and a brown-centred cap that can be 30–40 cm across
-    fresh; sold in the markets of Angola, Zimbabwe, Burundi and DR Congo, fresh rather than dried because
-    it rots before it dries.
 - id: kalahari-truffle
   names:
   - Kalahari truffle
@@ -561,9 +537,14 @@
   - Christmas mushroom
   - tente
   - ndelema
+  - ndenda
+  - ondenda
+  - ulelema
+  - wilelema
   scientific: Amanita zambiana
   rank: species
-  stands_for: []
+  stands_for:
+  - Amanita loosei (described from Zaire; probably the earlier name of A. zambiana)
   distinct_from:
   - 'caesars-mushroom: orange-red with yellow gills (europe-mediterranean)'
   lookalikes:
@@ -577,6 +558,8 @@
   - well-known
   kind: agaric
   region: sub-saharan-africa
-  why: Olive-brown egg that opens to a cap 10–20 cm across which whitens from the centre, with a ring
-    and a sack-like volva, along gravel roads under Brachystegia in Zambia, Zimbabwe, Malawi and southern
-    Tanzania; peaking at Christmas, its caps are sold at roadside stalls and dried for later.
+  why: Olive-brown egg that opens to a cap 10–20 cm across, said to reach 30–40 cm fresh, which whitens
+    from the centre, with a ring and a sack-like volva, under Brachystegia in the miombo from Angola and
+    DR Congo to Zambia, Zimbabwe, Malawi and Tanzania; peaking at Christmas, its caps are sold at roadside
+    stalls and markets, dried after boiling in Zambia and sold fresh in Angola. Includes Amanita loosei
+    (ndenda), probably its earlier name.

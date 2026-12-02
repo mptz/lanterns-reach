@@ -27,8 +27,9 @@
   - striking
   kind: agaric
   region: prehistoric
-  why: The first fossil gilled mushroom described (1990), a 3.5 mm cap in Dominican amber from Hispaniola (early Miocene,
-    about 20-15 Ma; first published as Eocene); stands for the other little mushrooms of the same amber.
+  why: The first fossil gilled mushroom described (1990), a 3.5 mm cap in Dominican amber from Hispaniola
+    (early Miocene, about 20-15 Ma; first published as Eocene); stands for the other little mushrooms
+    of the same amber.
 - id: death-grip-leaf-scars
   names:
   - death-grip leaf scars
@@ -47,9 +48,9 @@
   - striking
   kind: parasite
   region: prehistoric
-  why: 'Dumbbell-shaped bite scars along the veins of leaves from Messel, Germany (about 48 Ma), left by ants in the death
-    grip a zombie-ant fungus induces: probably the oldest fossil of a parasite controlling its host''s behaviour (Hughes
-    et al. 2011).'
+  why: 'Dumbbell-shaped bite scars along the veins of leaves from Messel, Germany (about 48 Ma), left
+    by ants in the death grip a zombie-ant fungus induces: probably the oldest fossil of a parasite controlling
+    its host''s behaviour (Hughes et al. 2011).'
 - id: glomites
   names:
   - Glomites
@@ -70,15 +71,17 @@
   - ecological
   kind: microfossil
   region: prehistoric
-  why: 'Arbuscular mycorrhizal fungi inside the early land plant Aglaophyton in the Rhynie chert (Early Devonian, about
-    407 Ma), the earliest known mycorrhizae: evidence that fungal partners helped plants onto land.'
+  why: 'Arbuscular mycorrhizal fungi inside the early land plant Aglaophyton in the Rhynie chert (Early
+    Devonian, about 407 Ma), the earliest known mycorrhizae: evidence that fungal partners helped plants
+    onto land.'
 - id: gondwanagaricites
   names:
   - Gondwanagaricites
   - the oldest mushroom
   scientific: Gondwanagaricites magnificus
   rank: species
-  stands_for: []
+  stands_for:
+  - Edaphagaricites conicus
   distinct_from:
   - 'palaeoagaracites: tiny mushrooms caught whole in amber'
   lookalikes: []
@@ -90,9 +93,9 @@
   - striking
   kind: agaric
   region: prehistoric
-  why: The oldest fossil mushroom, about 115-113 million years old (Early Cretaceous), a gilled mushroom turned to stone
-    in the limestone of the Crato Formation, Brazil; the only fossil mushroom not preserved in amber when described (Heads
-    et al. 2017).
+  why: The oldest fossil mushroom, about 115-113 million years old (Early Cretaceous), a gilled mushroom
+    turned to stone in the limestone of the Crato Formation, Brazil; the only fossil mushroom not preserved
+    in amber when described (Heads et al. 2017).
 - id: ourasphaira
   names:
   - Ourasphaira
@@ -110,8 +113,9 @@
   - striking
   kind: microfossil
   region: prehistoric
-  why: Microscopic branching spheres with chitin in their walls from the 1,010-890-million-year-old Grassy Bay Formation
-    of Arctic Canada (Loron et al. 2019); if fungal, the oldest fungus known, but its fungal identity is contested.
+  why: Microscopic branching spheres with chitin in their walls from the 1,010-890-million-year-old Grassy
+    Bay Formation of Arctic Canada (Loron et al. 2019); if fungal, the oldest fungus known, but its fungal
+    identity is contested.
 - id: palaeoagaracites
   names:
   - Palaeoagaracites
@@ -133,9 +137,9 @@
   - ecological
   kind: agaric
   region: prehistoric
-  why: 'Tiny gilled mushroom (cap about 2 mm) in Burmese amber, about 100 million years old, itself infected by a parasitic
-    fungus which is infected by another: the oldest fungus-on-fungus parasitism; stands for Archaeomarasmius of New Jersey
-    amber (about 90-94 Ma).'
+  why: 'Tiny gilled mushroom (cap about 2 mm) in Burmese amber, about 100 million years old, itself infected
+    by a parasitic fungus which is infected by another: the oldest fungus-on-fungus parasitism; stands
+    for Archaeomarasmius of New Jersey amber (about 90-94 Ma).'
 - id: paleoophiocordyceps
   names:
   - Paleoophiocordyceps
@@ -158,9 +162,9 @@
   - ecological
   kind: parasite
   region: prehistoric
-  why: Whip-like fruiting stalks sprouting from a scale insect's head in Burmese amber (about 99 Ma), the oldest fungal
-    parasite of animals (Sung et al. 2008), joined in 2025 by species on an ant pupa and a fly; stands for Allocordyceps
-    of Eocene Baltic amber, fruiting from a carpenter ant.
+  why: Whip-like fruiting stalks sprouting from a scale insect's head in Burmese amber (about 99 Ma),
+    the oldest fungal parasite of animals (Sung et al. 2008), joined in 2025 by species on an ant pupa
+    and a fly; stands for Allocordyceps of Eocene Baltic amber, fruiting from a carpenter ant.
 - id: paleopyrenomycites
   names:
   - Paleopyrenomycites
@@ -178,8 +182,9 @@
   - ecological
   kind: microfossil
   region: prehistoric
-  why: Flask-shaped fruiting bodies (perithecia) in the stems of the Rhynie chert plant Asteroxylon (Early Devonian, about
-    407 Ma); the oldest known ascomycete and the oldest fungal fruiting body, though its exact place in the group is uncertain.
+  why: Flask-shaped fruiting bodies (perithecia) in the stems of the Rhynie chert plant Asteroxylon (Early
+    Devonian, about 407 Ma); the oldest known ascomycete and the oldest fungal fruiting body, though its
+    exact place in the group is uncertain.
 - id: quatsinoporites
   names:
   - Quatsinoporites
@@ -195,9 +200,9 @@
   - prehistoric
   kind: bracket
   region: prehistoric
-  why: A fragment of a pored bracket fungus about 5 mm long from the Early Cretaceous (Barremian, about 130-125 Ma) of Apple
-    Bay, Vancouver Island; the oldest fossil of the mushroom-forming fungi (Agaricomycetes), tentatively a relative of the
-    living Phellinus family (Hymenochaetaceae).
+  why: A fragment of a pored bracket fungus about 5 mm long from the Early Cretaceous (Barremian, about
+    130-125 Ma) of Apple Bay, Vancouver Island; the oldest fossil of the mushroom-forming fungi (Agaricomycetes),
+    tentatively a relative of the living Phellinus family (Hymenochaetaceae).
 - id: reduviasporonites
   names:
   - Reduviasporonites
@@ -217,9 +222,9 @@
   - striking
   kind: microfossil
   region: prehistoric
-  why: 'Chains of cells that swamp rocks worldwide at the end-Permian mass extinction (about 252 Ma): the ''fungal spike'',
-    read as fungi feasting on dying forests (Visscher et al. 1996); contested, since some argue it is an alga and the spike
-    is not global, though later chemistry supports a fungus.'
+  why: 'Chains of cells that swamp rocks worldwide at the end-Permian mass extinction (about 252 Ma):
+    the ''fungal spike'', read as fungi feasting on dying forests (Visscher et al. 1996); contested, since
+    some argue it is an alga and the spike is not global, though later chemistry supports a fungus.'
 - id: spongiophyton
   names:
   - Spongiophyton
@@ -238,9 +243,10 @@
   - striking
   kind: lichen
   region: prehistoric
-  why: Forking, flattened thallus with a thick pored cuticle, widespread in Early to Middle Devonian rocks (about 419-383
-    Ma) of Brazil, Canada and elsewhere; long disputed between lichen and liverwort-like plant, it was shown in 2025 to
-    hold internal hyphae and algal cells, making it one of the earliest widespread lichens (Becker-Kerber et al. 2025).
+  why: Forking, flattened thallus with a thick pored cuticle, widespread in Early to Middle Devonian rocks
+    (about 419-383 Ma) of Brazil, Canada and elsewhere; long disputed between lichen and liverwort-like
+    plant, it was shown in 2025 to hold internal hyphae and algal cells, making it one of the earliest
+    widespread lichens (Becker-Kerber et al. 2025).
 - id: tappania
   names:
   - Tappania
@@ -257,9 +263,9 @@
   - prehistoric
   kind: microfossil
   region: prehistoric
-  why: Acritarch known from about 1,630 Ma (China, India); the Neoproterozoic forms of the Wynniatt Formation, Arctic Canada
-    (about 850-800 Ma), have hypha-like branching tubes and were argued to be probable fungi (Butterfield 2005), a contested
-    reading.
+  why: Acritarch known from about 1,630 Ma (China, India); the Neoproterozoic forms of the Wynniatt Formation,
+    Arctic Canada (about 850-800 Ma), have hypha-like branching tubes and were argued to be probable fungi
+    (Butterfield 2005), a contested reading.
 - id: tortotubus
   names:
   - Tortotubus
@@ -278,8 +284,9 @@
   - ecological
   kind: microfossil
   region: prehistoric
-  why: Braided, cord-forming mycelium about 440 Ma (earliest Silurian) from Gotland, Kerrera in Scotland and New York; probably
-    fungal, perhaps among the oldest land fungi, though whether it belongs to the higher fungi (Dikarya) is disputed.
+  why: Braided, cord-forming mycelium about 440 Ma (earliest Silurian) from Gotland, Kerrera in Scotland
+    and New York; probably fungal, perhaps among the oldest land fungi, though whether it belongs to the
+    higher fungi (Dikarya) is disputed.
 - id: winfrenatia
   names:
   - Winfrenatia
@@ -301,6 +308,6 @@
   - striking
   kind: lichen
   region: prehistoric
-  why: The oldest-known lichen, a pitted crust of fungal hyphae holding cyanobacteria in the Rhynie chert of Scotland (Early
-    Devonian, about 407 Ma); also stands for the layered lichens of about 415 Ma from the Welsh Borderland (Honegger et
-    al. 2013). Its partners were reinterpreted in 2009.
+  why: The oldest-known lichen, a pitted crust of fungal hyphae holding cyanobacteria in the Rhynie chert
+    of Scotland (Early Devonian, about 407 Ma); also stands for the layered lichens of about 415 Ma from
+    the Welsh Borderland (Honegger et al. 2013). Its partners were reinterpreted in 2009.

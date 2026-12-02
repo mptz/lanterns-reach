@@ -475,10 +475,13 @@
     notable: hollow ball of 80–120 mesh holes from an egg up to 6 cm across; C. crispus has up to about
       50 holes with grooved rims
   edibility:
-    rating: inedible
-    preparation: null
+    rating: unknown
+    preparation: edibility undocumented, and no report of its eggs being eaten; its smell deters most
+      people
     toxins: []
-    effects: null
+    effects: 'two 19th-century poisoning reports from eating the mature fruit body (Porcher 1854: pain
+      in the lower stomach after six hours, then convulsions and loss of speech; Barla 1858); listed as
+      inedible or poisonous in many British guides'
     cultivated: false
     market: null
   products:
@@ -2029,8 +2032,8 @@
     lifespan: expands from the egg within a few hours
     notable: slender, pointed and usually curved; an albino form is known from Oregon
   edibility:
-    rating: inedible
-    preparation: eggs reportedly eaten peeled and fried, but not recommended
+    rating: edible-with-care
+    preparation: 'the egg only: eggs reportedly eaten peeled and fried, but not recommended'
     toxins: []
     effects: null
     cultivated: false

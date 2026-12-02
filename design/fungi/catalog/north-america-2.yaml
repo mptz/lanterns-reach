@@ -234,7 +234,7 @@
     elevation_m: null
     trophic: parasitic
     substrate: inner bark of trunks (bleeding cankers) and leaves and twigs (ramorum blight); spores spread
-      in rain splash and streams
+      in rain splash and streams; hosts include Japanese larch
     hosts:
     - tanoak
     - coast-live-oak
@@ -246,7 +246,7 @@
     - toyon
     - coast-redwood
     - douglas-fir
-    - Japanese larch
+    - dahurian-larch
     - rhododendron
     - viburnum
     - evergreen huckleberry
@@ -814,11 +814,10 @@
     elevation_m: null
     trophic: parasitic
     substrate: inner bark of walnut branches and trunks, carried in by the walnut twig beetle (Pityophthorus
-      juglandis)
+      juglandis); hosts include Arizona walnut
     hosts:
     - black-walnut
     - walnut
-    - Arizona walnut
     niche: black walnuts, mostly planted ones in the West
     strata:
     - canopy
@@ -885,7 +884,7 @@
   status: extant
   inclusion:
   - ecological
-  kind: mould
+  kind: parasite
   habitat:
     range: eastern United States and the Pacific Northwest; introduced, first in 1978; origin unknown
     ecosystem: cool, shaded, moist woods, worst in the mountains
@@ -1159,7 +1158,7 @@
   status: extant
   inclusion:
   - ecological
-  kind: crust
+  kind: parasite
   habitat:
     range: 'Pacific Northwest: British Columbia, Washington, Oregon, and Idaho (first found on western
       redcedar in Idaho in 1914, in Douglas-fir in 1940 at Cowichan Lake, British Columbia)'
@@ -1560,7 +1559,9 @@
       note: null
     elevation_m: null
     trophic: parasitic
-    substrate: trunks of living true firs (grand fir above all) and hemlocks; heart rot
+    substrate: trunks of living true firs (grand fir above all) and hemlocks; heart rot; grand fir is
+      under the tree id white-fir, and the other hosts listed (white and subalpine fir, western and mountain
+      hemlock) are unsourced
     hosts:
     - white-fir
     - subalpine-fir
@@ -1621,111 +1622,6 @@
   sources:
   - https://en.wikipedia.org/wiki/Echinodontium_tinctorium
   - https://en.wikipedia.org/wiki/Echinodontium
-- id: red-belted-conk
-  names:
-  - red-belted conk
-  - red-belted polypore
-  scientific: Fomitopsis mounceae
-  rank: group
-  stands_for:
-  - Fomitopsis schrenkii
-  - Fomitopsis pinicola (the Eurasian red-banded polypore)
-  distinct_from: []
-  lookalikes: []
-  tier: 2
-  status: extant
-  inclusion:
-  - ecological
-  - well-known
-  kind: bracket
-  habitat:
-    range: F. mounceae across Canada and the northern US south to northern California; F. schrenkii at
-      higher elevations in the Rockies and Southwest to central Mexico; F. pinicola through temperate
-      Eurasia
-    ecosystem: conifer and mixed forest, especially old-growth
-    climate:
-      temperature:
-      - cold
-      - cool-temperate
-      - warm-temperate
-      moisture:
-      - subhumid
-      - humid
-      - wet
-      note: null
-    elevation_m: null
-    trophic: saprotrophic
-    substrate: dead conifers and aspen, logs and stumps, also wounds and broken tops of live trees; cubical
-      brown rot
-    hosts:
-    - douglas-fir
-    - western-hemlock
-    - mountain-hemlock
-    - sitka-spruce
-    - white-spruce
-    - lodgepole-pine
-    - aspen
-    - norway-spruce
-    - scots-pine
-    niche: dead standing trees and logs; F. schrenkii higher up than F. mounceae
-    strata:
-    - understory
-    - floor
-    period: null
-  season:
-    fruiting: []
-    persistent: true
-    note: perennial; a new pore layer is added each year
-  form:
-    habit: hoof-shaped or fan-shaped bracket, singly or in tiers
-    cap_cm:
-    - 8
-    - 30
-    height_cm: null
-    colour: bands of brown, black and red with a resinous red to orange band behind a cream or white rim;
-      resinous and sometimes sticky
-    underside: white to yellow pores, 3–6 per mm
-    flesh: yellowish or woody brown, not banded
-    bruising: null
-    smell: null
-    spore_print: whitish to cream
-    bioluminescent: false
-    lifespan: perennial, for years
-    notable: the resinous crust melts in a flame (F. ochracea chars instead); old conks become warty
-  edibility:
-    rating: inedible
-    preparation: null
-    toxins: []
-    effects: null
-    cultivated: false
-    market: null
-  products:
-    food: []
-    medicinal: []
-    psychoactive: []
-    dyes: []
-    fermentation: []
-    material:
-    - tinder (F. pinicola)
-    other: []
-  lore:
-    folklore: []
-    cultures:
-    - F. mounceae is named for the Canadian mycologist Irene Mounce
-    symbolism: []
-    notable_individuals:
-    - with similar stem decays, behind about a third of the defective old-growth timber volume in Southeast
-      Alaska
-  game_fit:
-    fields: {}
-    dimensions:
-    - terra
-    hooks:
-    - 'the common conk of every dead conifer: a reliable tinder and a sign of deadwood for woodpeckers
-      and cavity dwellers'
-  sources:
-  - https://en.wikipedia.org/wiki/Fomitopsis_mounceae
-  - https://en.wikipedia.org/wiki/Fomitopsis_pinicola
 - id: horsehair-lichen
   names:
   - horsehair lichen
@@ -1966,7 +1862,7 @@
       note: tied to coastal fog
     elevation_m: null
     trophic: lichenized
-    substrate: bark and twigs of trees and shrubs, cacti in Baja California
+    substrate: bark and twigs of trees and shrubs, cacti in Baja California; hosts include blue oak
     hosts:
     - coast-live-oak
     - valley-oak
@@ -1975,7 +1871,6 @@
     - red-alder
     - sitka-spruce
     - western-hemlock
-    - blue oak
     niche: oaks in the coastal fog belt and inland oak savanna
     strata:
     - canopy

@@ -861,7 +861,12 @@
   - Lactarius rufulus (southern candy cap)
   - Lactarius camphoratus
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: the candy cap bleeds thin whey-like milk, its brittle stem snaps cleanly and it smells of maple
+      syrup, above all when singed; galerina has no milk, a flexible stem, a ring or ring zone and rust-brown
+      spores
   tier: 2
   status: extant
   inclusion:
@@ -1891,7 +1896,7 @@
     hosts:
     - cedar elm (Ulmus crassifolia)
     - Symplocos myrtacea
-    - Quercus gilva
+    - ring-cupped-oak
     niche: around elm stumps, the stem rising from roots 5–10 cm underground
     strata:
     - floor
@@ -2413,7 +2418,7 @@
     - gray bat
     niche: bat hibernacula in caves and mines
     strata:
-    - floor
+    - underground
     period: null
   season:
     fruiting: []
@@ -2474,8 +2479,8 @@
 - id: histoplasma
   names:
   - histoplasma
-  - cave disease
-  - spelunker's lung
+  - cave disease (unsourced)
+  - spelunker's lung (unsourced)
   scientific: Histoplasma capsulatum
   rank: species
   stands_for: []
@@ -2510,6 +2515,7 @@
     niche: guano-rich soil, caves and old roosts
     strata:
     - floor
+    - underground
     period: null
   season:
     fruiting: []

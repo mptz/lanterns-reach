@@ -20,6 +20,11 @@
     danger: deadly
     tell: the Mexican psilocybe bruises blue and has no ring; the conocybe has a movable ring, rusty gills,
       and does not blue
+  - id: golden-cap
+    danger: deadly
+    tell: the golden cap is bigger, on dung in pasture, bruises blue and has purple-black spores; the
+      conocybe is small and fragile, on wood chips and compost, with rusty-brown gills and spores and
+      no blue
   tier: 3
   status: extant
   inclusion:
@@ -756,6 +761,7 @@
     niche: poorly ventilated damp rooms, cellars and under floors
     strata:
     - floor
+    - underground
     period: null
   season:
     fruiting: []
@@ -3064,6 +3070,15 @@
     danger: deadly
     tell: subs stain blue-green when handled; galerina in the same eucalypt and pine litter does not blue
       and drops rust-brown spores
+  - id: golden-cap
+    danger: deadly
+    tell: the golden cap grows on dung in pasture, bruises blue and drops a purple-black spore print;
+      galerina grows on wood, never blues and drops rust-brown spores
+  - id: candy-cap
+    danger: deadly
+    tell: the candy cap bleeds thin whey-like milk, its brittle stem snaps cleanly and it smells of maple
+      syrup, above all when singed; galerina has no milk, a flexible stem, a ring or ring zone and rust-brown
+      spores
   tier: 1
   status: extant
   inclusion:
@@ -3267,7 +3282,16 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: the golden cap grows on dung in pasture, bruises blue and drops a purple-black spore print;
+      galerina grows on wood, never blues and drops rust-brown spores
+  - id: deadly-conocybe
+    danger: deadly
+    tell: the golden cap is bigger, on dung in pasture, bruises blue and has purple-black spores; the
+      conocybe is small and fragile, on wood chips and compost, with rusty-brown gills and spores and
+      no blue
   tier: 1
   status: extant
   inclusion:

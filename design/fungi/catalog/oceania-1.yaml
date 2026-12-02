@@ -779,8 +779,8 @@
     lifespan: each fruiting body lasts a day or two
     notable: egg 3–4 cm; slime runs the full length of the arms
   edibility:
-    rating: inedible
-    preparation: the young eggs have been eaten but taste and smell unpleasant
+    rating: edible-with-care
+    preparation: 'the egg only: young eggs have been eaten, but taste and smell unpleasant'
     toxins: []
     effects: null
     cultivated: false
@@ -2892,7 +2892,7 @@
     lifespan: null
     notable: egg up to 7 cm; mature baskets break free and roll in the wind like tumbleweed
   edibility:
-    rating: edible
+    rating: edible-with-care
     preparation: the egg only, roasted over a fire or steamed in a hāngī
     toxins: []
     effects: null

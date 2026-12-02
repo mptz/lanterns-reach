@@ -708,7 +708,7 @@
     hosts:
     - chinese-chestnut
     - downy-oak
-    - Armand pine (Pinus armandii)
+    - korean-pine
     niche: Yunnan pine and oak woods
     strata:
     - floor
@@ -1568,11 +1568,11 @@
     - 800
     - 2200
     trophic: mycorrhizal
-    substrate: soil under pines
+    substrate: soil under pines (Yunnan pine, Masson pine and Khasi pine, Pinus kesiya var. langbianensis)
     hosts:
     - Yunnan pine (Pinus yunnanensis)
     - masson-pine
-    - Khasi pine (Pinus kesiya var. langbianensis)
+    - sumatran-pine
     niche: Yunnan pine woods
     strata:
     - floor

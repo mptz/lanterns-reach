@@ -1,7 +1,7 @@
 # Fungus candidates: cosmopolitan. Fields per design/fungi.md.
-# Total: 135; tiers: 1: 35, 2: 73, 3: 27
-# Inclusion: well-known 28, folklore 14, cultural 31, striking 52, edible 45, poisonous 26, psychoactive 7, medicinal 16, product 29, ecological 30, lookalike 28, prehistoric 1
-# Kinds: agaric 45, bolete 3, bracket 15, tooth 3, coral 1, club 1, chanterelle 3, puffball 7, stinkhorn 1, jelly 2, cup 7, truffle 1, crust 2, mould 17, yeast 4, parasite 8, lichen 11, slime-mould 4
+# Total: 138; tiers: 1: 35, 2: 75, 3: 28
+# Inclusion: well-known 29, folklore 14, cultural 32, striking 52, edible 46, poisonous 27, psychoactive 7, medicinal 16, product 29, ecological 31, lookalike 29, prehistoric 1
+# Kinds: agaric 47, bolete 3, bracket 16, tooth 3, coral 1, club 1, chanterelle 3, puffball 7, stinkhorn 1, jelly 2, cup 7, truffle 1, crust 2, mould 17, yeast 4, parasite 8, lichen 11, slime-mould 4
 # Genera with 5+ entries: Amanita 7
 
 - id: aflatoxin-mould
@@ -336,6 +336,33 @@
   region: cosmopolitan
   why: Young white caps weep blood-red droplets; a tough, bitter tooth fungus of mossy conifer woods in
     Europe, North America and parts of Asia.
+- id: bloody-milkcap
+  names:
+  - bloody milkcap
+  - gaimatás (Cyprus)
+  - hatsutake
+  - red milk mushroom
+  - hong zhi ru gu
+  scientific: Lactarius sanguifluus
+  rank: group
+  stands_for:
+  - Lactarius hatsudake (hatsutake)
+  - Lactarius vinosus (formerly a variety)
+  distinct_from:
+  - 'saffron-milkcap: bleeds carrot-orange milk that never turns wine-red; both are edible'
+  lookalikes: []
+  split_from: saffron-milkcap
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  region: cosmopolitan
+  why: Pinkish-buff to reddish-brown pine milkcap that bleeds blood-red to wine-red milk and stains green,
+    split from the saffron milkcap by its milk; the bloody milkcap of the Mediterranean is prized in Catalonia
+    and sold in French, Spanish, Turkish and Yunnan markets, and its twin, hatsutake, the "first mushroom"
+    of Japanese autumn, is a haiku season word.
 - id: blue-cheese-mould
   names:
   - blue cheese mould
@@ -745,6 +772,7 @@
   - liberty-cap
   - wavy-cap
   - mexican-psilocybe
+  - golden-cap
   split_from: null
   tier: 3
   status: extant
@@ -1385,6 +1413,8 @@
   - zapotec-psilocybe
   - flying-saucer-mushroom
   - subs
+  - golden-cap
+  - candy-cap
   split_from: null
   tier: 1
   status: extant
@@ -1396,6 +1426,29 @@
   why: Small brown ringed mushroom of rotting wood carrying the death cap's amatoxins; it grows beside,
     and is picked with, velvet shank, sheathed woodtuft and wood-chip Psilocybe. Its rust-brown spore
     print is the tell.
+- id: garden-shaggy-parasol
+  names:
+  - garden shaggy parasol
+  - Garten-Safranschirmling
+  - bruine knolparasolzwam
+  scientific: Chlorophyllum brunneum
+  rank: group
+  stands_for:
+  - Chlorophyllum venenatum
+  distinct_from: []
+  lookalikes:
+  - shaggy-parasol
+  split_from: shaggy-parasol
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  region: cosmopolitan
+  why: Brown-scaled parasol of gardens, compost heaps and greenhouses with an abruptly rimmed bulb and
+    a simple ring; a dead ringer for the shaggy parasol, but considered toxic in some European countries
+    for the severe gastric upset it causes.
 - id: giant-puffball
   names:
   - giant puffball
@@ -1426,7 +1479,9 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - galerina
+  - deadly-conocybe
   split_from: null
   tier: 1
   status: extant
@@ -2192,6 +2247,28 @@
   region: cosmopolitan
   why: White flour-like coating on oak, rose, grape and many crops; grape powdery mildew reached Europe
     from North America in the 1840s and ruined vintages until vines were dusted with sulphur.
+- id: red-belted-conk
+  names:
+  - red-belted conk
+  - red-belted polypore
+  scientific: Fomitopsis mounceae
+  rank: group
+  stands_for:
+  - Fomitopsis schrenkii
+  - Fomitopsis pinicola (the Eurasian red-banded polypore)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: bracket
+  region: cosmopolitan
+  why: Hoof-shaped conk with a resinous red band behind a cream rim, the commonest bracket of dead conifers
+    in North American and Eurasian forests and a main brown-rotter of logs; split in 2019 from the Eurasian
+    F. pinicola, which looks the same and is folded in here.
 - id: reindeer-lichen
   names:
   - reindeer lichen
@@ -2248,9 +2325,9 @@
   stands_for:
   - Lactarius deterrimus
   - Lactarius salmonicolor
-  - Lactarius sanguifluus (bloody milkcap)
-  - Lactarius hatsudake (hatsutake)
-  distinct_from: []
+  distinct_from:
+  - 'bloody-milkcap: bleeds wine-red to purple milk, not carrot-orange, and its gills are wine-coloured;
+    both are edible'
   lookalikes:
   - woolly-milkcap
   split_from: null
@@ -2335,12 +2412,12 @@
   rank: group
   stands_for:
   - Chlorophyllum olivieri
-  - Chlorophyllum brunneum
   distinct_from: []
   lookalikes:
   - false-parasol
   - parasol
   - deadly-dapperling
+  - garden-shaggy-parasol
   split_from: null
   tier: 2
   status: extant
@@ -2979,7 +3056,7 @@
   lookalikes:
   - deadly-webcap
   split_from: null
-  tier: 3
+  tier: 2
   status: extant
   inclusion:
   - edible

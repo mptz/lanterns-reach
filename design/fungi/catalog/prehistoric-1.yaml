@@ -302,7 +302,8 @@
   - the oldest mushroom
   scientific: Gondwanagaricites magnificus
   rank: species
-  stands_for: []
+  stands_for:
+  - Edaphagaricites conicus
   distinct_from:
   - 'palaeoagaracites: tiny mushrooms caught whole in amber'
   lookalikes: []

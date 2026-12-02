@@ -14,11 +14,8 @@
     danger: deadly
     tell: the slender Caesar opens from an olive-brown egg, its cap whitening from the centre with a grooved
       margin and a broad sac volva; the destroying angels are white to pale beige from the start, with
-      a smooth, unstriate margin and a bulb
-  - id: great-miombo-amanita
-    danger: deadly
-    tell: the edible ndenda is a big cap with a brown centre and a grooved margin; the destroying angels
-      are smaller (to about 7 cm), all white or pale beige, with a smooth margin and a bulbous base
+      a smooth, unstriate margin and a bulb; even the big ndenda form has a brown-centred cap with a grooved
+      margin, while the destroying angels stay small (to about 7 cm)
   - id: eucalyptus-amanita
     danger: deadly
     tell: 'habitat: the eucalyptus amanita grows only under planted eucalypts, with a round bulb and a
@@ -865,106 +862,6 @@
   - https://en.wikipedia.org/wiki/Lichens_of_Namibia
   - https://doi.org/10.1016/j.flora.2005.08.003
   - https://doi.org/10.1016/j.jaridenv.2012.02.003
-- id: great-miombo-amanita
-  names:
-  - great miombo amanita
-  - ndenda
-  - ondenda
-  - ulelema
-  - wilelema
-  scientific: Amanita loosei
-  rank: species
-  stands_for: []
-  distinct_from:
-  - 'zambian-slender-caesar: smaller, olive-brown egg whitening from the centre'
-  lookalikes:
-  - id: african-destroying-angel
-    danger: deadly
-    tell: the edible ndenda is a big cap with a brown centre and a grooved margin; the destroying angels
-      are smaller (to about 7 cm), all white or pale beige, with a smooth margin and a bulbous base
-  tier: 2
-  status: extant
-  inclusion:
-  - edible
-  - cultural
-  kind: agaric
-  habitat:
-    range: miombo of Angola (Huíla), Zimbabwe, Tanzania and DR Congo (described from Zaire); probably
-      the same species as the Zambian slender Caesar
-    ecosystem: miombo woodland
-    climate: *id001
-    elevation_m: null
-    trophic: mycorrhizal
-    substrate: soil, often rocky, in closed to open miombo with Julbernardia, Brachystegia and Uapaca
-    hosts:
-    - msasa
-    - wild-loquat
-    niche: under the miombo canopy
-    strata:
-    - floor
-    period: null
-  season:
-    fruiting:
-    - 12
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    persistent: false
-    note: southern tropics; mainly December to May in Huíla
-  form:
-    habit: solitary or in groups
-    cap_cm:
-    - 10
-    - 40
-    height_cm:
-    - 5
-    - 10
-    colour: cap brownish at the centre, paler towards the margin; stem white
-    underside: null
-    flesh: null
-    bruising: null
-    smell: null
-    spore_print: null
-    bioluminescent: false
-    lifespan: null
-    notable: cap 10-25 cm dried and said to reach 30-40 cm fresh; a ring and a volva
-  edibility:
-    rating: edible
-    preparation: sold fresh; it rots before it dries
-    toxins: []
-    effects: null
-    cultivated: false
-    market: sold fresh in the markets of Huíla, Angola; also eaten in Zimbabwe and Tanzania
-  products:
-    food:
-    - eaten fresh
-    medicinal: []
-    psychoactive: []
-    dyes: []
-    fermentation: []
-    material: []
-    other: []
-  lore:
-    folklore: []
-    cultures:
-    - Umbundu ndenda and Nyaneka ondenda (Angola); Hehe ulelema and wilelema, Bena wilelemi (Tanzania)
-    - Huíla vendors say it, like the chanterelles and milkcaps, cannot be dried for keeping, so it is
-      sold fresh
-    symbolism: []
-    notable_individuals: []
-  game_fit:
-    fields: {}
-    dimensions:
-    - terra
-    hooks:
-    - a market amanita as big as a plate, eaten fresh in the rains
-  sources:
-  - https://doi.org/10.3390/foods11203240
-  - https://doi.org/10.1186/1746-4269-9-49
-  - https://en.wikipedia.org/wiki/Amanita_zambiana
-  - https://doi.org/10.1007/s10661-015-4974-8
 - id: kalahari-truffle
   names:
   - Kalahari truffle
@@ -2317,9 +2214,14 @@
   - Christmas mushroom
   - tente
   - ndelema
+  - ndenda
+  - ondenda
+  - ulelema
+  - wilelema
   scientific: Amanita zambiana
   rank: species
-  stands_for: []
+  stands_for:
+  - Amanita loosei (described from Zaire; probably the earlier name of A. zambiana)
   distinct_from:
   - 'caesars-mushroom: orange-red with yellow gills (europe-mediterranean)'
   lookalikes:
@@ -2327,7 +2229,8 @@
     danger: deadly
     tell: the slender Caesar opens from an olive-brown egg, its cap whitening from the centre with a grooved
       margin and a broad sac volva; the destroying angels are white to pale beige from the start, with
-      a smooth, unstriate margin and a bulb
+      a smooth, unstriate margin and a bulb; even the big ndenda form has a brown-centred cap with a grooved
+      margin, while the destroying angels stay small (to about 7 cm)
   tier: 1
   status: extant
   inclusion:
@@ -2336,16 +2239,18 @@
   - well-known
   kind: agaric
   habitat:
-    range: Zambia, Zimbabwe, Malawi and southern Tanzania; probably also Angola and DR Congo as Amanita
-      loosii
+    range: Zambia, Zimbabwe, Malawi and Tanzania; Angola (Huíla) and DR Congo as Amanita loosei, described
+      from Zaire and probably the earlier name of the same species
     ecosystem: miombo woodland
     climate: *id001
     elevation_m: null
     trophic: mycorrhizal
-    substrate: soil under Brachystegia
+    substrate: soil, often rocky, under Brachystegia, also Julbernardia and Uapaca, in closed to open
+      miombo
     hosts:
     - msasa
-    niche: small groups at the side of gravel roads
+    - wild-loquat
+    niche: small groups at the side of gravel roads and under the miombo canopy
     strata:
     - floor
     period: null
@@ -2353,15 +2258,20 @@
     fruiting:
     - 12
     - 1
+    - 2
+    - 3
+    - 4
+    - 5
     persistent: false
-    note: southern hemisphere; most abundant around December and early January
+    note: southern tropics; most abundant around December and early January in Zambia; December to May
+      in Huíla, Angola
   form:
-    habit: small groups
+    habit: solitary or in small groups
     cap_cm:
     - 10
-    - 20
+    - 40
     height_cm:
-    - 10
+    - 5
     - 15
     colour: olivaceous brown egg; cap flattens and turns white from the centre; sticky, smooth and shiny
     underside: free, white, crowded gills with woolly edges
@@ -2372,15 +2282,16 @@
     bioluminescent: false
     lifespan: null
     notable: grooved cap margin; a grooved membranous ring; a broad sac volva 5-10 cm, black-brown outside,
-      breaking into large warts
+      breaking into large warts; caps 10–25 cm, said to reach 30–40 cm fresh (as A. loosei in Angola)
   edibility:
     rating: edible
-    preparation: dried for storage only after boiling and draining
+    preparation: dried for storage only after boiling and draining (Zambia); in Huíla sold fresh, since
+      it rots before it dries
     toxins: []
     effects: null
     cultivated: false
     market: sold at roadside stalls and markets, caps only; about 3 US dollars a kilo to Zambian harvesters
-      in 2002
+      in 2002; sold fresh in the markets of Huíla, Angola, and eaten in Zimbabwe and Tanzania
   products:
     food:
     - eaten fresh
@@ -2397,6 +2308,9 @@
     - Bemba tente; Kaonde, Tumbuka and Nyanja ndelema
     - the Christmas mushroom, important to Zimbabwean household food security in season
     - the type specimen was bought at the roadside between Kitwe and Ndola in January 1975
+    - Umbundu ndenda and Nyaneka ondenda (Angola); Hehe ulelema and wilelema, Bena wilelemi (Tanzania)
+    - Huíla vendors say it, like the chanterelles and milkcaps, cannot be dried for keeping, so it is
+      sold fresh
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -2405,7 +2319,10 @@
     - terra
     hooks:
     - a roadside market mushroom of the Christmas rains
+    - a market amanita as big as a plate, eaten fresh in the rains
   sources:
   - https://en.wikipedia.org/wiki/Amanita_zambiana
   - https://www.fao.org/4/y5489e/y5489e00.htm
   - https://doi.org/10.3390/foods11203240
+  - https://doi.org/10.1186/1746-4269-9-49
+  - https://doi.org/10.1007/s10661-015-4974-8
