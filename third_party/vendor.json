@@ -76,6 +76,14 @@
       "tag": "v0.14.0",
       "license": "BSD-3-Clause",
       "keep": ["public", "LICENSE"]
+    },
+    {
+      "name": "utf8proc",
+      "repo": "https://github.com/JuliaStrings/utf8proc.git",
+      "commit": "79cdd5ab40c79afa559f689ffc13b76812dee1ac",
+      "tag": "v2.12.0",
+      "license": "MIT (data tables: Unicode License v3)",
+      "keep": ["utf8proc.c", "utf8proc.h", "utf8proc_data.c", "LICENSE.md"]
     }
   ]
 }
