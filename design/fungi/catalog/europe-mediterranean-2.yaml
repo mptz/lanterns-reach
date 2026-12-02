@@ -1737,7 +1737,9 @@
     cap_cm:
     - 5
     - 15
-    height_cm: null
+    height_cm:
+    - 4
+    - 10
     colour: white to creamy all over
     underside: crowded, white, sinuate gills
     flesh: dense, soft, white
@@ -1786,6 +1788,7 @@
       are the tells
   sources:
   - https://en.wikipedia.org/wiki/Calocybe_gambosa
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: stone-fungus
   names:
   - stone fungus
@@ -1956,7 +1959,7 @@
     flesh: firm
     bruising: null
     smell: hazelnut; milder than the Burgundy form and much milder than the Périgord truffle
-    spore_print: null
+    spore_print: blackish-brown
     bioluminescent: false
     lifespan: null
     notable: summer and Burgundy truffles were shown in 2004 to be one species; the Chinese sister is
@@ -1994,6 +1997,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Tuber_aestivum
   - https://fr.wikipedia.org/wiki/Tuber_aestivum
+  - http://www.wikidata.org/entity/Q74692
 - id: tawny-funnel
   names:
   - tawny funnel

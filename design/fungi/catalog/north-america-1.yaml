@@ -158,7 +158,7 @@
     flesh: null
     bruising: null
     smell: null
-    spore_print: null
+    spore_print: white
     bioluminescent: false
     lifespan: null
     notable: smaller and more slender than other chanterelles; the forked false gills tell it from the
@@ -192,6 +192,7 @@
     - a red pigment source by its canthaxanthin colour
   sources:
   - https://en.wikipedia.org/wiki/Cantharellus_cinnabarinus
+  - http://www.wikidata.org/entity/Q5033735
 - id: blue-chanterelle
   names:
   - blue chanterelle
@@ -917,7 +918,7 @@
     bruising: null
     smell: maple syrup, burnt sugar, curry or fenugreek; faint when fresh, very strong when dried, and
       brought out by singeing
-    spore_print: null
+    spore_print: cream
     bioluminescent: false
     lifespan: null
     notable: thin, watery, whey-like milk that does not change colour; the smell comes from quabalactone
@@ -958,6 +959,7 @@
     - a flavouring ingredient whose power grows when dried, a drying-rack crafting hook
   sources:
   - https://en.wikipedia.org/wiki/Candy_cap
+  - http://www.wikidata.org/entity/Q3283832
 - id: aborted-entoloma
   names:
   - aborted entoloma
@@ -1122,7 +1124,7 @@
     flesh: null
     bruising: null
     smell: null
-    spore_print: null
+    spore_print: olive brown
     bioluminescent: false
     lifespan: null
     notable: stem often large and swollen
@@ -1157,6 +1159,7 @@
     - a seasonal porcini that only shows in late spring, buried in the needles
   sources:
   - https://en.wikipedia.org/wiki/Boletus_rex-veris
+  - http://www.wikidata.org/entity/Q2909370
 - id: frosts-bolete
   names:
   - Frost's bolete
@@ -1530,7 +1533,7 @@
     flesh: yellow
     bruising: all parts turn brownish soon after bruising
     smell: slightly fruity
-    spore_print: null
+    spore_print: olive brown
     bioluminescent: false
     lifespan: null
     notable: a greyish cottony ring from the partial veil; stem with wine-red scales below the ring
@@ -1567,6 +1570,7 @@
     - 'a marker species for white pine stands: where it fruits, white pine grows'
   sources:
   - https://en.wikipedia.org/wiki/Suillus_spraguei
+  - http://www.wikidata.org/entity/Q64681784
 - id: douglas-fir-truffle
   names:
   - Douglas-fir false truffle
@@ -1731,7 +1735,7 @@
     flesh: solid, marbled
     bruising: null
     smell: mild when young, soon strong, pungent and complex
-    spore_print: null
+    spore_print: blackish-brown
     bioluminescent: false
     lifespan: null
     notable: like small potatoes, smaller ones round, larger ones lobed and furrowed; up to 7.5 cm recorded
@@ -1771,6 +1775,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Tuber_oregonense
   - https://en.wikipedia.org/wiki/Tuber_gibbosum
+  - http://www.wikidata.org/entity/Q7850818
 - id: oregon-black-truffle
   names:
   - Oregon black truffle
@@ -2131,7 +2136,7 @@
     flesh: spongy
     bruising: null
     smell: fetid
-    spore_print: null
+    spore_print: olive brown
     bioluminescent: false
     lifespan: null
     notable: a thick, loose, whitish sack-like volva at the base; flies and other insects spread the spore
@@ -2171,6 +2176,7 @@
     - a fly lure, and a garden-bed omen
   sources:
   - https://en.wikipedia.org/wiki/Clathrus_columnatus
+  - http://www.wikidata.org/entity/Q2505804
 - id: flying-saucer-mushroom
   names:
   - flying saucer mushroom

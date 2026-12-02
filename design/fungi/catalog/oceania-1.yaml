@@ -774,7 +774,7 @@
     flesh: null
     bruising: null
     smell: rotting meat, drawing blowflies and flesh flies
-    spore_print: null
+    spore_print: olive brown
     bioluminescent: false
     lifespan: each fruiting body lasts a day or two
     notable: egg 3–4 cm; slime runs the full length of the arms
@@ -810,6 +810,7 @@
     - an invader that hatches from eggs in the mulch, so a sign that foreign soil has come in
   sources:
   - https://en.wikipedia.org/wiki/Clathrus_archeri
+  - http://www.wikidata.org/entity/Q1757951
 - id: emperor-cortinar
   names:
   - emperor cortinar
@@ -2006,7 +2007,7 @@
     flesh: tough
     bruising: null
     smell: null
-    spore_print: null
+    spore_print: white
     bioluminescent: false
     lifespan: persistent
     notable: 'P. sanguineus is 1–5 mm thick, P. cinnabarinus 5–15 mm: the only field tell'
@@ -2047,6 +2048,7 @@
   - https://en.wikipedia.org/wiki/Pycnoporus
   - https://www.anbg.gov.au/fungi/aboriginal.html
   - https://pmc.ncbi.nlm.nih.gov/articles/PMC13505159/
+  - http://www.wikidata.org/entity/Q1316813
 - id: sky-blue-mushroom
   names:
   - sky-blue mushroom

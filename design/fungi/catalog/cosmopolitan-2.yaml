@@ -143,7 +143,7 @@
       - humid
       note: null
     elevation_m: null
-    trophic: mycorrhizal
+    trophic: saprotrophic
     substrate: soil in grassy places
     hosts: []
     niche: lawns, parks, field edges and roadsides
@@ -206,6 +206,7 @@
       and reddening flesh are the tells to learn
   sources:
   - https://en.wikipedia.org/wiki/Lepiota_brunneoincarnata
+  - http://www.wikidata.org/entity/Q2375450
 - id: death-cap
   names:
   - death cap
@@ -1406,7 +1407,7 @@
     flesh: firm; darkens early
     bruising: null
     smell: null
-    spore_print: null
+    spore_print: purple-black
     bioluminescent: false
     lifespan: the skin breaks up to release the spores
     notable: may carry the parasitic bolete Pseudoboletus parasiticus
@@ -1439,6 +1440,7 @@
     - the dark-inside ball that teaches cutting every puffball in half
   sources:
   - https://en.wikipedia.org/wiki/Scleroderma_citrinum
+  - http://www.wikidata.org/entity/Q1210127
 - id: earthstar
   names:
   - earthstar
@@ -2673,7 +2675,9 @@
     cap_cm:
     - 5
     - 30
-    height_cm: null
+    height_cm:
+    - 15
+    - 20
     colour: bright red with white warts; yellow to orange in var. guessowii, yellow-warted in subsp. flavivolvata,
       peach-orange in A. persicina
     underside: white, free gills
@@ -2733,6 +2737,7 @@
     - 'a fly poison: crumbled into milk as a trap'
   sources:
   - https://en.wikipedia.org/wiki/Amanita_muscaria
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: fly-death-fungus
   names:
   - fly death fungus

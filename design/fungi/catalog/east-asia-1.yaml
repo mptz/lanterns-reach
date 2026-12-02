@@ -1053,7 +1053,7 @@
       minutes
     bruising: slowly reddish; never black
     smell: null
-    spore_print: null
+    spore_print: white
     bioluminescent: false
     lifespan: null
     notable: gills stay cream in age
@@ -1097,6 +1097,7 @@
   - https://en.wikipedia.org/wiki/Russula_subnigricans
   - https://ja.wikipedia.org/wiki/ニセクロハツ
   - https://zh.wikipedia.org/wiki/亚稀褶黑菇
+  - http://www.wikidata.org/entity/Q7382388
 - id: dokusasako
   names:
   - dokusasako

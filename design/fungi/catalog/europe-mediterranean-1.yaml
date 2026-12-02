@@ -469,7 +469,7 @@
     flesh: spongy, hollow arms up to 1.5 cm thick
     bruising: null
     smell: rotting meat, 'the vilest of any stinkhorn' (Arora)
-    spore_print: null
+    spore_print: brown
     bioluminescent: false
     lifespan: hatches in a few hours and collapses about a day later
     notable: hollow ball of 80–120 mesh holes from an egg up to 6 cm across; C. crispus has up to about
@@ -519,6 +519,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Clathrus_ruber
   - https://en.wikipedia.org/wiki/Clathrus_crispus
+  - http://www.wikidata.org/entity/Q579190
 - id: bay-bolete
   names:
   - bay bolete
@@ -1023,8 +1024,9 @@
     notable: old fruit bodies are often parasitised by the piggyback toadstools Asterophora (Nyctalis)
       parasitica and A. lycoperdoides (Japanese yaguratake)
   edibility:
-    rating: poisonous
-    preparation: elsewhere in Europe pickled only after parboiling
+    rating: edible-with-care
+    preparation: eaten in Europe, though poor, and pickled after parboiling; regarded as poisonous in
+      Japan, where it is easily confused with the deadly blackening russula
     toxins: []
     effects: gastric upset (stomach pain, diarrhoea), especially eaten raw; toxin unknown
     cultivated: false
@@ -1056,6 +1058,8 @@
   sources:
   - https://ja.wikipedia.org/wiki/クロハツ
   - https://en.wikipedia.org/wiki/Russula_adusta
+  - http://www.wikidata.org/entity/Q639524
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: blood-red-webcap
   names:
   - blood-red webcap
@@ -2027,7 +2031,7 @@
     flesh: fragile, pitted, hollow column about 1 cm thick
     bruising: null
     smell: fainter than the common stinkhorn, said to be like cat faeces
-    spore_print: null
+    spore_print: olive brown
     bioluminescent: false
     lifespan: expands from the egg within a few hours
     notable: slender, pointed and usually curved; an albino form is known from Oregon
@@ -2062,6 +2066,7 @@
     - a fly lure, and comic relief on the woodland floor
   sources:
   - https://en.wikipedia.org/wiki/Mutinus_caninus
+  - http://www.wikidata.org/entity/Q1500672
 - id: fools-webcap
   names:
   - fool's webcap

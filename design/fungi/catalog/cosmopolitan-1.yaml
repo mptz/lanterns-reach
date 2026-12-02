@@ -824,7 +824,7 @@
     flesh: rubbery when young, corky with age; white
     bruising: null
     smell: decayed wood and cultures smell of green apples
-    spore_print: null
+    spore_print: white
     bioluminescent: false
     lifespan: annual, but lasting more than a year
     notable: the cut surface is velvety, so it was used to hone razors
@@ -864,6 +864,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Fomitopsis_betulina
   - https://de.wikipedia.org/wiki/Birkenporling
+  - http://www.wikidata.org/entity/Q96894257
 - id: birds-nest-fungus
   names:
   - bird's nest fungus
@@ -1441,7 +1442,7 @@
     flesh: coarse, mildly acidic in taste
     bruising: pore surface and handled flesh quickly turn black
     smell: null
-    spore_print: null
+    spore_print: white
     bioluminescent: false
     lifespan: null
     notable: clusters up to 2.5 m across and 10–50 kg; individual caps 10–50 cm
@@ -1476,6 +1477,7 @@
     - 'a warning sign: a rosette at a tree''s foot means it will soon fall'
   sources:
   - https://en.wikipedia.org/wiki/Meripilus_giganteus
+  - http://www.wikidata.org/entity/Q2030825
 - id: black-trumpet
   names:
   - black trumpet
@@ -1843,7 +1845,9 @@
     cap_cm:
     - 5
     - 15
-    height_cm: null
+    height_cm:
+    - 7
+    - 15
     colour: reddish-brown cap with small white to mahogany warts
     underside: white free gills, spotting red when damaged
     flesh: white, turning pink
@@ -1883,6 +1887,7 @@
     - 'a lesson in tells: the blush of the cut flesh is all that separates it from a poison'
   sources:
   - https://en.wikipedia.org/wiki/Amanita_rubescens
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: brettanomyces
   names:
   - brett
@@ -2143,7 +2148,9 @@
     cap_cm:
     - 5
     - 10
-    height_cm: null
+    height_cm:
+    - 3
+    - 6
     colour: wild form pale grey-brown; white and brown cultivated strains
     underside: free gills, pink at first, then dark chocolate brown
     flesh: white, firm
@@ -2192,6 +2199,7 @@
   - https://en.wikipedia.org/wiki/Agaricus_bisporus
   - https://fr.wikipedia.org/wiki/Champignon_de_Paris
   - https://en.wikipedia.org/wiki/Kennett_Square,_Pennsylvania
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: camembert-mould
   names:
   - Camembert mould
@@ -2345,7 +2353,7 @@
     flesh: crisp, waxy, like farfalle pasta or a brain
     bruising: null
     smell: pleasant; of rain on dry earth after rain
-    spore_print: null
+    spore_print: white
     bioluminescent: false
     lifespan: null
     notable: large specimens weigh 14 kg or more
@@ -2382,6 +2390,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Sparassis_crispa
   - https://ja.wikipedia.org/wiki/ハナビラタケ
+  - http://www.wikidata.org/entity/Q36992
 - id: cellar-mould
   names:
   - cellar mould

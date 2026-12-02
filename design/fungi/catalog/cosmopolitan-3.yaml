@@ -2434,7 +2434,9 @@
     cap_cm:
     - 2
     - 30
-    height_cm: null
+    height_cm:
+    - 2
+    - 3
     colour: white to grey or brown caps; whitish gills
     underside: whitish gills running down to the short, off-centre stem
     flesh: white, firm, toughening with age
@@ -2482,6 +2484,7 @@
     - a carnivorous mushroom that eats worms, and a cleaner of oil-spoiled soil
   sources:
   - https://en.wikipedia.org/wiki/Pleurotus_ostreatus
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: panama-disease
   names:
   - Panama disease
@@ -3085,7 +3088,9 @@
     cap_cm:
     - 8
     - 30
-    height_cm: null
+    height_cm:
+    - 8
+    - 25
     colour: reddish-brown to brown cap, paler at the margin, sticky when wet; white to yellowish stem
       with a white net
     underside: pores white when young, then yellow and olive-brown; not bruising
@@ -3141,6 +3146,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Boletus_edulis
   - https://en.wikipedia.org/wiki/Boletus_bainiugan
+  - https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset
 - id: powdery-mildew
   names:
   - powdery mildew

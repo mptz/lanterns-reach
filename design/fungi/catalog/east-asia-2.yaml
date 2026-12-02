@@ -59,7 +59,7 @@
       ribs; a volva cup at the base
     bruising: null
     smell: fetid when mature, likened to fresh dog faeces, rotting flesh or sewage
-    spore_print: null
+    spore_print: olive brown
     bioluminescent: false
     lifespan: the column rises fast from the egg once it ruptures
     notable: 'a lantern of a mushroom: from the top of the angular, fluted column 4–6 red arms rise and
@@ -111,6 +111,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Lysurus_mokusin
   - https://zh.wikipedia.org/wiki/五棱散尾鬼笔
+  - http://www.wikidata.org/entity/Q3003975
 - id: little-people-bolete
   names:
   - jian shou qing
