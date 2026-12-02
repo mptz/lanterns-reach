@@ -430,9 +430,24 @@ contracts, invariants and open questions.
   priorities. Vertical anisotropy (a flattened range, since players mostly
   look and move horizontally) is a later adjustment if measurement asks.
 - **The simulation distance is a setting in blocks** (cells), not chunks:
-  a chunk is wanted running when its box comes within that distance, so
+  a chunk is eligible to run when its box comes within that distance, so
   the setting's granularity is independent of the chunk size, and
   hysteresis bands keep a chunk at the edge from flickering in and out.
+  - **Settings** (owner, 2026-11-29): about 128 blocks on low-spec
+    hardware, 256 by default, 512 at most, about Minecraft's mobile, typical
+    and maximum simulation distances by simulated volume. The full sphere
+    at 4 bits a cell is about 5, 35 and 280 MB of Bricks (somewhat more for
+    64-block chunk granularity), but that is the bound, not the usual load.
+  - **The sphere is where chunks may run, not where they all do** (owner,
+    2026-11-29; still being refined): the distance stays isotropic, and
+    within it the Surveyor decides which chunks actually run, by interest
+    (what is moving, built, near a viewer, or visible), so much of the
+    sphere, deep rock with caves nobody is near for instance, may stay
+    frozen. Closed forms make that safe: a frozen chunk catches up exactly
+    when it next runs (`sim/residency-levels`). Chunks that don't run
+    needn't be chunk actors, nor held at full detail, so the heuristics
+    also bound memory, and the full-detail band around a viewer follows
+    what may run soon, not the whole sphere. The heuristics are open.
 - **Simulation effort tails off with distance, not at a cliff:** closed
   forms make a process's state correct whenever it is next checked, so
   far running chunks are checked less often rather than stopped, then
