@@ -155,3 +155,44 @@ The detailed notes (every choice, check and measurement) are in
 - **Closed without a rebuild** (owner): the commit that sets the version
   to 0.2.8 changes nothing else, and the checks above ran on the code it
   tags.
+
+## v0.2.10: preparation for terrain (closed 2026-11-29)
+Design and specification only; no code changed but two comments and the
+version.
+- **Words:** "seam" means a visible joint only (`net/client-server-seam`
+  became `net/client-server-boundary`); "cut" is not used, the term is
+  mosaic.
+- **One tree spans the view** (`world/surveyor`): fixed, world-aligned
+  2¹⁷ roots, at most 3×3 loaded; column nodes (2D, four children) by
+  default; cube nodes (3D, eight children) at most 2¹³, near viewers, in
+  weird regions, where players have built and where content places them.
+  Terra's constants are hard-coded for now.
+- **What nodes keep:** below the roots, metadata and a mesh only, ancestors
+  of the mosaic included; fields and Bricks exist only while a mesh is
+  built; roots keep their fields, so regenerating any node is one
+  Cartographer request from its root. Exceptions: the Vicinity's Bricks,
+  edited chunks' blobs, a sibling set being refined.
+- **Terra's bias** (`worldgen/dimension-profiles`): a piecewise-linear
+  profile in depth below `surface`: a cap with a ramp above, a solid crust
+  just below, falling towards zero deeper; `surface` is a shaped base plus
+  detail octaves down to block scale.
+- **Simulation distance** 128, 256 or 512 blocks: an isotropic sphere that
+  bounds absorption, not membership, with heuristics choosing what runs.
+- **The look** (`render/terrain`, "A′"): real blocks to about 256 units,
+  2- and 4-unit coarse blocks to a handover at about 1,024, a block-shaded
+  surface with face-weighted shading beyond; the radii are runtime
+  settings, the real-block radius at least the simulation distance, and
+  real blocks to the handover ("A") are kept as the comparison. A coarse
+  block takes its topmost visible cell's material. Coarse blocks beyond
+  the handover are arc 7 (v0.2.60–.65), if wanted; the final review moved
+  to v0.2.70.
+- **Arc 2 is v0.2.10–.19:** v0.2.12 split into blocks (.12) and far
+  surfaces (.13); far cube nodes drawn from their height field in v0.2;
+  rung steps by hysteresis alone (no TAA in v0.2); v0.2.14 keeps up at
+  walking speed single-threaded.
+- **Worldgen palettes** (`worldgen/cartographer`): the Cartographer's Bricks
+  hold its own worldgen materials, translated to interned state ids
+  outside it. Water is blue glass until fluids; BLAKE3 is the crypto hash
+  for seeds and keys.
+- **v0.2.11 and v0.2.12 detailed** in `versions.md`, with their build
+  choices confirmed by the owner.

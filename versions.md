@@ -397,10 +397,10 @@ single-threaded; v0.2.0's groundwork was its preparation:
 
 **Arc 2 — Terrain outside in** (v0.2.10–v0.2.19), single-threaded:
 - **v0.2.10 Preparation for terrain** (owner, 2026-11-29: design and
-  specification only, no code): review arc 2's designs (`world/octave-pyramid`,
+  specification only, no code; **CLOSED 2026-11-29**): review arc 2's designs (`world/octave-pyramid`,
   `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
   against the code arc 1 built), settle what a terrain node stores at each
-  distance, and detail v0.2.11 and v0.2.12. Done so far: "seam" kept for
+  distance, and detail v0.2.11 and v0.2.12. Done: "seam" kept for
   visible joints only; one tree spans the view, column nodes (2D) by
   default and cube nodes (3D) near viewers, in weird regions and where
   players have built (`world/surveyor`); Terra's bias a cap with a
@@ -418,7 +418,8 @@ single-threaded; v0.2.0's groundwork was its preparation:
   material rule; v0.2.12 split into blocks (.12) and far surfaces (.13);
   far cube nodes drawn from their height field in v0.2 (isosurface
   deferred); rung steps by hysteresis alone (no TAA in v0.2); v0.2.14
-  keeps up at walking speed single-threaded.
+  keeps up at walking speed single-threaded; worldgen palettes, water as
+  blue glass, BLAKE3 for keys; v0.2.11 and v0.2.12 detailed (below).
 - **v0.2.11 The Cartographer API and the toy pyramid** (detailed below):
   generation behind
   its API in its own library, whose sources may include only an allowed
