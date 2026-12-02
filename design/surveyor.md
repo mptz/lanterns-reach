@@ -122,17 +122,21 @@ contracts, invariants and open questions.
     recent nodes' fields with a fixed budget is the fallback if back and
     forth movement makes regeneration show. Target: the far field in about
     1 MB of CPU memory.
-  - **A ceiling on cube nodes** (owner, 2026-11-29): no cube node is
-    larger than the level a dimension's coarsest 3D octave is binned to;
-    above it the tree is column nodes only. A larger cube node would hold
-    no 3D octave of its own (a node holds octaves down to about 1/32 of its
-    size), so the ceiling costs no detail. **Terra: 2¹³ units** (about 1.6
-    miles; its coarsest 3D density octaves are about 256 units = 2¹³ / 32),
-    so at most eight cube levels (2⁶ to 2¹³) and 3D at most about 5 miles
-    out. Beyond that only what is visible from above is drawn: overhangs
+  - **A ceiling on cube nodes: 2¹³ units** (owner, 2026-11-29; about 1.6
+    miles). Above it the tree is column nodes only. It is where Terra's
+    coarsest 3D density octaves (about 256 units) are binned (a node holds
+    octaves down to about 1/32 of its size, and 2¹³ / 32 = 256), so a
+    larger cube node would hold no 3D octave of its own and the ceiling
+    costs no detail. At most eight cube levels (2⁶ to 2¹³), and 3D at most
+    about 5 miles out. Beyond that only what is visible from above is drawn: overhangs
     and arches are sub-pixel there, and a large floating island shows as a
     mesa down to the ground, wrong only side-on from miles away, accepted
-    for Terra's naturalistic terrain and probably engine-wide (owner). If it
+    for Terra's naturalistic terrain and probably engine-wide (owner).
+  - **Constants for now, not per dimension** (owner, 2026-11-29): the view
+    radius and root size (2¹⁷), the cube-node ceiling (2¹³) and vertical
+    columns are Terra's and are hard-coded until another dimension needs
+    otherwise (Enigma is Terra tilted; what Aether can see from afar is
+    unknown). If it
     ever matters, a column node could hold a second height (the bottom of
     a gap) in the regions that need it.
   - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
@@ -145,8 +149,8 @@ contracts, invariants and open questions.
        arches and floating islands are large;
     3. wherever terrain is player-modified (edited chunks and their
        ancestors' footprints), and later structures with 3D form;
-    4. in dimensions without a surface (an underdark, cave worlds), from
-       the root.
+    (Dimensions without a surface, an underdark or cave worlds, would be
+    cube nodes from the root, when one is designed.)
     Bounding each node's hidden structure (the ramp's width, the size of
     cave mouths) could later replace the fixed radii.
   - **Why not a separate far height field** (a quadtree or clipmap beyond
@@ -277,16 +281,10 @@ contracts, invariants and open questions.
   the Cartographer's dimension profiles are: Terra has a sky and a far
   horizon; an underdark has no sky and a short view, so its terrain nodes
   end close in; Enigma's endless cliff wants a long view along one axis.
-  - **A profile sets its view radius, and with it its root size and number
-    of levels** (owner, 2026-11-29): 2¹⁷ units is the ceiling, reached by
-    a dimension with a sky. A dimension without a surface sees no further
-    than its largest open space, so even caverns of a few miles need roots
-    of about 2¹⁴–2¹⁵ units, and its cube nodes (from the root) stay small.
-  - **Open: columns along the bias axis.** A column node is a column along
-    the dimension's bias axis, vertical in Terra; Enigma's endless cliff
-    biases along a horizontal axis, so its terrain is a height field along
-    that axis, and column nodes oriented that way would give it the same
-    cheap long view along the cliff.
+  - **Later, when a dimension needs it:** a profile setting its own view
+    radius and root size (a dimension without a surface sees only as far
+    as its largest open space, so smaller roots), and column nodes along a
+    dimension's bias axis rather than vertical (a tilted Terra).
   Viewpoints span dimensions through portals, so one viewpoint's plan can
   involve several profiles.
 - **Bands, not cut-offs:** every threshold (load, level, render, simulate,
