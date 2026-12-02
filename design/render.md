@@ -91,12 +91,12 @@ bandwidth where it buys material richness and image quality.
   (deferred lighting, translucency, shadows) and upload bandwidth during
   fast travel; measure those.
 
-## render/terrain — Terrain is drawn band by band from the one tree, blocks about a pixel or two across at every distance
+## render/terrain — Terrain is drawn from the one tree: real blocks near, a block-shaded surface beyond
 
 - Decision: terrain is drawn from the one tree of terrain nodes that spans
   the view (`world/surveyor`): each node of the mosaic is a render item in
-  the mesh pool (`render/gpu-driven`), drawn by a method chosen by its kind
-  (column or cube node) and the size of its cells on screen. Geometry is
+  the mesh pool (`render/gpu-driven`), drawn as real blocks or as a block-shaded surface by its distance
+  (the handover, below). Geometry is
   extracted per level from `world/octave-pyramid`'s partial sums (density
   is additive, meshes are not, since terrain is a threshold of density),
   not decimated from full detail; extracted geometry is preferred over
@@ -104,26 +104,38 @@ bandwidth where it buys material richness and image quality.
   collects what is drawn where; the data is `world/octave-pyramid`'s, the
   planning (which nodes exist, the mosaic, when a node is 3D)
   `world/surveyor`'s.
-- **The target look is blocks about 1–2 px across at every distance**: near
-  terrain is drawn as its real 1-unit blocks; further out the
-  cube size grows by powers of two with distance, so blocks stay about a
-  pixel or two on screen and distant terrain reads as continuous with near
-  terrain. A 1-unit block covers one pixel at about 1,200 units (1920 px across
-  90°), 1,600 units (2560 px) and 2,400 units (3840 px); within about 800 units it
-  is clearly visible as a block. Haze matters only at miles, so it hides
-  coarse levels, not the 1-unit cells.
+- **The look: real blocks near, a block-shaded surface beyond** (owner,
+  2026-11-29). Within a handover radius terrain is drawn as its real 1-unit
+  blocks; beyond it, every node, column or cube, is drawn as a surface
+  with face-weighted shading (below), which gives the average look of many
+  blocks per pixel. A block covers about a pixel at about 1,600 times its
+  width (1,600 units for 1-unit blocks at 2560 px across 90°; 1,200 at
+  1920 px, 2,400 at 3840 px), which is the farthest the handover makes
+  sense; it is nearest where blocks are still a few pixels and a surface
+  visibly differs, about 400–800 units. **Placeholder: about 1,000 units,
+  tuned by eye.** Inside it, cells are full detail (chunk leaves, cube
+  nodes where there is 3D, column nodes at 1-unit spacing elsewhere), an
+  exception to the mosaic's level rule, which puts about 8 px between
+  samples; beyond it, the level rule holds. Haze matters only at miles.
+  - **Coarse blocks** (cubes of 2, 4 or more units, the Distant Horizons
+    look) are not drawn in this first version: blocks 8 units and wider
+    read as giant blocks. **Option B, a later arc** (`versions.md`): rungs
+    of 2- and 4-unit blocks kept at about 1–2 px, out to about 6,000 units,
+    keeping blocky silhouettes to about a mile, at the cost of cells 4–8
+    times finer than the level rule in that band and many more quads (or a
+    height-field ray-march, below). Built only if A looks wrong in the
+    middle distance; a coarse block of any size misrepresents what it
+    stands for (a 4-unit block is 64 cells), as a surface does.
 - **Bands, from the viewer out** (distances for Terra at about 2560 px
   across 90°; each band's limits are set by cell size on screen, not
   fixed):
 
   | Band | Node | Resident on the CPU | Drawn as |
   |---|---|---|---|
-  | Full detail (the Vicinity, and leaves at rest around it) | chunk-sized leaf | its Brick, authoritative | cube meshes, packed quads (`world/chunk-meshing`) |
-  | Cube range (cells over about 2 px: roughly the first 800–1,600 units at 1-unit cells, further for coarser cells) | cube node | its 3D composed fields (sizing open: `world/octave-pyramid`) | cube meshes at the node's spacing, from a coarse Brick built for meshing |
-  | | column node | metadata | blocks from its heights (top faces, and side faces where a neighbour column is lower) |
-  | Middle distance (cells about 1–4 px) | cube node | as above | DDA ray-marching, an experiment (below) |
-  | | column node | metadata | blocks from its heights, or the far surface (open) |
-  | Far (cells under about 1 px; in Terra everything beyond about 5 miles, where cube nodes stop at 2¹³ units) | column node | metadata (about 1 MB for the whole far field) | a simplified surface mesh with face-weighted shading (below) |
+  | Full detail (the Vicinity, and leaves at rest around it) | chunk-sized leaf | its Brick, authoritative | real blocks, packed quads (`world/chunk-meshing`) |
+  | Near, to the handover (about 1,000 units) | cube node, where there is 3D | its 3D composed fields (sizing open: `world/octave-pyramid`) | real blocks from full-detail cells |
+  | | column node elsewhere | metadata | real blocks from 1-unit heights (top faces, and side faces where a neighbour column is lower) |
+  | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field); a cube node's fields | a simplified surface with face-weighted shading (below); an isosurface for cube nodes |
   | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
 
 - **Far: a simplified surface with face-weighted shading** (owner,
@@ -155,16 +167,14 @@ bandwidth where it buys material richness and image quality.
     mesh: fixed size and easy to blend between levels without a pop, but
     no fewer bytes on flat terrain and a second drawing path; the
     alternative if level swaps show.
-- **Middle distance: DDA ray-marching of cube nodes (an experiment).**
-  Each node's partial sum is baked into a small 3D texture
-  by a GPU compute pass whenever the node changes level; its bounding proxy
-  is drawn, and the fragment shader steps through it cube by cube until
-  the density crosses the threshold, writing depth and the G-buffer like
-  any surface (`render/deferred-pipeline`). Real cubes with correct
-  occlusion and silhouettes, no geometry beyond the proxy, and no cracks,
-  since neighbouring nodes sample one continuous field. A per-cell
-  minimum and maximum (the pyramid's own bounds) skip empty space; a fixed
-  step budget per pixel falls back to the smooth surface when exhausted.
+- **Height-field ray-marching, an option** (it replaces a middle-distance
+  DDA experiment over cube nodes' coarse cells, which drew the coarse
+  blocks the look rules out): a column node's 1-unit height texture
+  (about 8 KB a 64² footprint at 16 bits) is ray-marched cell by cell in
+  the fragment shader from its bounding box, writing depth and the
+  G-buffer like any surface (`render/deferred-pipeline`), so real blocks
+  could be drawn further out with no geometry, and option B's rungs too;
+  an experiment for when the handover wants to move out.
 - **Transitions:**
   - **Between levels,** the mosaic refines by replacing a parent with all
     its children in one frame, coarsens the reverse, and keeps neighbours
@@ -173,18 +183,16 @@ bandwidth where it buys material richness and image quality.
     smooth levels, which suffices because the steps between levels are
     sub-pixel by the level rule. Cube meshes and ray-marched nodes don't
     crack. Transvoxel is not needed.
-  - **Between ways of drawing,** each hands over by cell size on screen,
-    with hysteresis.
+  - **Between blocks and the surface,** at the handover radius, with
+    hysteresis.
   - **One lighting model:** every way of drawing feeds the same lighting,
     including sky exposure (`render/shadows`), so the transitions between
     them don't show.
 - **Open:**
-  - Whether DDA ray-marching earns its place in the middle distance, and its
-    cost in fragment time (marched pixels write depth, which gives up early
-    depth rejection for them); shadows for marched nodes (marched too, or
-    from the smooth surface).
-  - How column nodes look in the middle distance (blocks from heights, or
-    the far surface), and where exactly each way of drawing hands over.
+  - The handover radius, tuned by eye; whether option B is wanted.
+  - Real blocks from column nodes near the handover: block meshes don't
+    merge on slopes (about a quad per column), so their triangle count out
+    to the handover; height-field ray-marching if it is too high.
   - The cube range's memory: cube nodes' 3D fields and coarse Bricks
     (`world/octave-pyramid`).
   - The joint between a column node and a cube node beside it (skirts, or

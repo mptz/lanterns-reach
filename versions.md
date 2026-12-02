@@ -228,7 +228,7 @@ history use the old numbers: old v0.2.8–.11 are now .11–.14; old .12, .13
 are .21, .22; old .14 is split into .17 (terrain) and .25 (goals); old
 .15, .16 keep their numbers; old .17, .18 are .23, .24; old .19–.22 are
 .31–.34; old .23–.26 are .41–.44; old .27–.30 are .51–.54; the final
-review is .60.
+review is .70 (arc 7, coarse blocks, added later the same day).
 
 **Arc 1 — The chunk payload** (v0.2.0–v0.2.8, closed),
 single-threaded; v0.2.0's groundwork was its preparation:
@@ -390,8 +390,9 @@ single-threaded; v0.2.0's groundwork was its preparation:
 - **v0.2.12 TerrainNodes and the mosaic, for a fixed viewpoint:** sparse roots
   and strict halving to chunk leaves, column nodes switching to cube nodes, solid and air nodes left
   unsubdivided, the desired mosaic by screen-space error with 2:1 balance,
-  node meshes as cubes at the node's spacing (reusing the greedy mesher)
-  with skirts, full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
+  drawing per `render/terrain`'s first look (real blocks within the
+  handover, simplified surfaces with face-weighted shading beyond, with
+  skirts), full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
   scene's chunk as an edited leaf; measured: nodes per level and per kind,
   where nodes switch from column to cube, bytes per node on the CPU and
   in VRAM, and column nodes' regeneration time (`world/surveyor`). *Claim: the mosaic covers the view exactly
@@ -535,16 +536,35 @@ single-threaded, then turns in lockstep:
   debugger.* `engine/telemetry`, `sim/vicinity`.
 - **v0.2.55 Cleanup of arc 6:** contents decided when it starts.
 
+**Arc 7 — Coarse blocks in the middle distance** (v0.2.60–v0.2.65; option
+B, `render/terrain`, owner 2026-11-29): only if the first look
+(real blocks, then a surface) looks wrong in the middle distance; may be
+skipped, or deferred until after real worldgen (v0.3), when there is
+terrain worth judging it on:
+- **v0.2.60 Preparation:** judge the first look on the reference
+  machines, decide whether to build the arc, detail it.
+- **v0.2.61 Rungs of coarse blocks:** 2- and 4-unit blocks kept at about
+  1–2 px out to about 6,000 units, from column nodes' heights and cube
+  nodes' coarse Bricks (superclass blocks), with the mosaic finer than its
+  level rule in that band. *Claim: block size on screen stays within
+  about 1–2 px from the handover out to the last rung.*
+- **v0.2.62 Height-field ray-marching:** the rungs, and real blocks
+  further out, drawn without geometry, against meshes. *Claim: the same
+  image at less geometry.*
+- **v0.2.63 Rung transitions:** the step where block size doubles, with
+  hysteresis and TAA. *Claim: no ring visible at a rung's edge in motion.*
+- **v0.2.64 Operations:** quads and GPU time per band, shimmer measured.
+- **v0.2.65 Cleanup of arc 7.**
+
 Close:
-- **v0.2.60 Final: review and refinement,** closing v0.2 as v0.1.9 closed v0.1.
+- **v0.2.70 Final: review and refinement,** closing v0.2 as v0.1.9 closed v0.1.
 
 ### Out of scope (all of v0.2)
 Real worldgen and the stage ladder's materials and features (v0.3); hard
 simulation, conserved objects, scarce resources, harvesting and the real
 inventory (v0.4); persistence; the player's body (`sim/concurrency-model`); fluids;
-mobs; multiple dimensions; multiplayer; DDA ray-marching and smooth far
-surfaces with microsurface shading (`render/terrain`'s ways of drawing
-beyond cubes); override grids for edited chunks.
+mobs; multiple dimensions; multiplayer; height-field ray-marching
+(`render/terrain`'s option); override grids for edited chunks.
 
 ---
 

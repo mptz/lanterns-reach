@@ -142,7 +142,8 @@ contracts, invariants and open questions.
   - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
     sampling heuristics in the first version): column nodes by default,
     cube nodes
-    1. within a fixed radius of each viewer (a placeholder), where they
+    1. within a fixed radius of each viewer (a placeholder of about 1,000
+       units, the handover to a surface, `render/terrain`), where they
        intersect the surface band (the 3D shape near the topmost solid:
        shelves, cave mouths, cliffs) or the space the viewer can see (the
        cavity a viewer underground is in), not a solid ball: deep rock no
