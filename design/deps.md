@@ -452,6 +452,15 @@ the authoritative coordinate type.
   key-derivation mode; the in-process mixes (`mix64`, `hash.h`) stay for
   digests' weights and lookups, which are not identities.
 
+### deps/unicode — normalisation and character properties (COMMITTED, added 2026-12-02)
+- **utf8proc** (MIT; its data tables under the Unicode License v3), vendored and
+  pinned to a release commit (v2.12.0, Unicode 18). Used for seed strings'
+  canonical form (`worldgen/seed-keys`): UTF-8 validation, NFC, general
+  categories, Default_Ignorable_Code_Point. Chosen over ICU, which is far
+  larger than one normalisation needs. **Its Unicode version is part of the
+  seed format:** a bump only accepts more seed strings (unassigned code points
+  are rejected), but it is still a deliberate change, noted in RELEASES.md.
+
 ### deps/testing — deliberately minimal (COMMITTED for v0.1.x)
 - **No test framework.** A single test executable with a tiny in-house
   `CHECK(expr)` macro, registered with **CTest**, plus Python tool checks

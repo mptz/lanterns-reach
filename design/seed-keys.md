@@ -8,9 +8,29 @@ only the keys for what it may generate.
 - **Seeds are strings**: the user-visible seed is a UTF-8 string.
   A cryptographic hash of it (BLAKE3, owner 2026-11-29; SHA-256 was a
   placeholder) gives a 256-bit binary world seed, which is **never used
-  directly as RNG state.** Note (proposed): normalize the string to Unicode
-  NFC before hashing (the same text can be encoded two ways), and decide on
-  trimming whitespace.
+  directly as RNG state.** What is hashed is the string's **canonical form**
+  (owner, 2026-12-02), so that the same text always gives the same world.
+  It follows RFC 8265's OpaqueString (the PRECIS profile for passwords),
+  with trimming added, at one pinned Unicode version (utf8proc's, Unicode
+  18):
+  - invalid UTF-8 is rejected, and so are unassigned code points (including
+    noncharacters) and private-use ones: a later Unicode version may assign
+    an unassigned code point and change how it normalises, which would
+    change the world;
+  - default-ignorable code points (Default_Ignorable_Code_Point: zero-width
+    space, BOM, joiners, variation selectors, soft hyphen, tag characters)
+    are removed, as UTS #46 does for domain names, and other control
+    characters are rejected;
+  - the string is normalised to NFC, not NFKC, so intentional distinctions
+    (fullwidth forms, ligatures, superscripts) are kept;
+  - space separators (Zs, e.g. NBSP) become U+0020, as in OpaqueString;
+  - White_Space is trimmed from both ends; any whitespace left inside other
+    than U+0020 (tab, line breaks) is rejected, and so is an empty result.
+    Runs of spaces are kept.
+
+  Upgrading Unicode only accepts more strings; seeds that were already
+  accepted keep their canonical form, since NFC doesn't change for assigned
+  characters. The steps are listed in `cartographer/seed_keys.cpp`.
 - **Sub-seeds by one-way derivation**: the server derives sub-seeds
   (keys) for regions of space with BLAKE3's key derivation (one-way),
   so a client can generate chunks near the player (at a server-confirmed

@@ -9,6 +9,7 @@
 #include <string>
 
 #include <blake3.h>
+#include <utf8proc.h>
 
 #include "fatal.h"
 #include "uid.h"
@@ -83,12 +84,102 @@ std::size_t KeyIdHash::operator()(const KeyId& k) const {
     return static_cast<std::size_t>(h ^ (h >> 29));
 }
 
+namespace {
+
+// Unicode's White_Space property (PropList.txt), unchanged since Unicode 6.3,
+// which utf8proc doesn't carry: the 25 code points.
+bool isWhiteSpace(utf8proc_int32_t c) {
+    return (c >= 0x09 && c <= 0x0D) || c == 0x20 || c == 0x85 || c == 0xA0 || c == 0x1680 ||
+           (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F ||
+           c == 0x3000;
+}
+
+void appendUtf8(std::string& out, utf8proc_int32_t c) {
+    utf8proc_uint8_t buf[4];
+    const utf8proc_ssize_t n = utf8proc_encode_char(c, buf);
+    out.append(reinterpret_cast<const char*>(buf), static_cast<std::size_t>(n));
+}
+
+// The code points of valid UTF-8, or no value.
+std::optional<std::vector<utf8proc_int32_t>> decode(std::string_view s) {
+    std::vector<utf8proc_int32_t> out;
+    auto p = reinterpret_cast<const utf8proc_uint8_t*>(s.data());
+    utf8proc_ssize_t left = static_cast<utf8proc_ssize_t>(s.size());
+    while (left > 0) {
+        utf8proc_int32_t c;
+        const utf8proc_ssize_t n = utf8proc_iterate(p, left, &c);
+        if (n <= 0 || c < 0) return std::nullopt;
+        out.push_back(c);
+        p += n;
+        left -= n;
+    }
+    return out;
+}
+
+}  // namespace
+
+// The steps, in order (the decisions are worldgen/seed-keys'):
+//  1. Valid UTF-8 only.
+//  2. Per code point: unassigned (Cn, which includes the noncharacters) and
+//     private use (Co) are rejected, so a later Unicode version, which may
+//     assign them and change their normalisation, can't change a seed;
+//     default-ignorable code points (Default_Ignorable_Code_Point: ZWSP, the
+//     BOM, joiners, variation selectors, soft hyphen, tags, ...) are removed,
+//     as UTS #46 does; controls (Cc) other than White_Space are rejected.
+//  3. NFC.
+//  4. Space separators (Zs) mapped to U+0020, as OpaqueString does.
+//  5. White_Space trimmed from both ends (OpaqueString doesn't trim).
+//  6. Whitespace left inside other than U+0020 (tab, line breaks) is
+//     rejected, as is an empty result. Runs of spaces are kept.
+// Bumping utf8proc's Unicode version only accepts more strings: NFC is stable
+// for assigned characters. (Default_Ignorable_Code_Point and White_Space are
+// not formally stable, but haven't changed for assigned characters since 6.3.)
+std::optional<std::string> canonicalSeedString(std::string_view seed) {
+    const auto in = decode(seed);
+    if (!in) return std::nullopt;
+    std::string filtered;
+    for (utf8proc_int32_t c : *in) {
+        const utf8proc_property_t* prop = utf8proc_get_property(c);
+        if (prop->category == UTF8PROC_CATEGORY_CN || prop->category == UTF8PROC_CATEGORY_CO ||
+            prop->category == UTF8PROC_CATEGORY_CS)
+            return std::nullopt;
+        if (prop->ignorable) continue;
+        if (prop->category == UTF8PROC_CATEGORY_CC && !isWhiteSpace(c)) return std::nullopt;
+        appendUtf8(filtered, c);
+    }
+
+    utf8proc_uint8_t* nfc = nullptr;
+    const utf8proc_ssize_t n =
+        utf8proc_map(reinterpret_cast<const utf8proc_uint8_t*>(filtered.data()),
+                     static_cast<utf8proc_ssize_t>(filtered.size()), &nfc,
+                     UTF8PROC_STABLE | UTF8PROC_COMPOSE | UTF8PROC_REJECTNA);
+    if (n < 0) return std::nullopt;
+    const auto composed = decode(std::string_view(reinterpret_cast<const char*>(nfc), static_cast<std::size_t>(n)));
+    utf8proc_free(nfc);
+    if (!composed) return std::nullopt;
+
+    std::vector<utf8proc_int32_t> cps = *composed;
+    for (utf8proc_int32_t& c : cps)
+        if (utf8proc_category(c) == UTF8PROC_CATEGORY_ZS) c = 0x20;
+    std::size_t first = 0, last = cps.size();
+    while (first < last && isWhiteSpace(cps[first])) ++first;
+    while (last > first && isWhiteSpace(cps[last - 1])) --last;
+    if (first == last) return std::nullopt;
+
+    std::string out;
+    for (std::size_t i = first; i < last; ++i) {
+        if (cps[i] != 0x20 && isWhiteSpace(cps[i])) return std::nullopt;
+        appendUtf8(out, cps[i]);
+    }
+    return out;
+}
+
 std::optional<WorldSeed> WorldSeed::fromString(std::string_view seed) {
-    for (char c : seed)
-        if (static_cast<unsigned char>(c) >= 0x80) return std::nullopt;
+    const auto canonical = canonicalSeedString(seed);
+    if (!canonical) return std::nullopt;
     blake3_hasher h;
     blake3_hasher_init(&h);
-    blake3_hasher_update(&h, seed.data(), seed.size());
+    blake3_hasher_update(&h, canonical->data(), canonical->size());
     WorldSeed w;
     blake3_hasher_finalize(&h, w.bytes.data(), w.bytes.size());
     return w;

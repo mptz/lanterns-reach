@@ -16,6 +16,7 @@
 #include <mutex>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -86,8 +87,19 @@ struct Key {
     constexpr bool operator==(const Key&) const = default;
 };
 
-// The world seed: BLAKE3 of the seed string's bytes. Only ASCII strings are
-// accepted until Unicode normalisation is decided (worldgen/seed-keys).
+// A seed string's canonical form (worldgen/seed-keys), modelled on RFC 8265's
+// OpaqueString with trimming, at utf8proc's Unicode version (18): default-
+// ignorable code points removed, NFC, every space separator (Zs) mapped to
+// U+0020, White_Space trimmed from both ends. No value for invalid UTF-8, an
+// unassigned, private-use or noncharacter code point, a control character
+// other than leading or trailing whitespace, any whitespace inside other
+// than U+0020, or nothing left. Idempotent; seeds that are the same text
+// (canonically equivalent, or differing only in invisibles or surrounding
+// whitespace) have the same form.
+std::optional<std::string> canonicalSeedString(std::string_view seed);
+
+// The world seed: BLAKE3 of the seed string's canonical form, so no value
+// where canonicalSeedString has none.
 struct WorldSeed {
     std::array<std::uint8_t, 32> bytes{};
     static std::optional<WorldSeed> fromString(std::string_view seed);

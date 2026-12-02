@@ -43,6 +43,7 @@ find_program(GLSLC glslc HINTS "$ENV{VULKAN_SDK}/bin" REQUIRED)
 #   nlohmann/json v3.12.0  (v0.1.3 block definitions; temporary until the grammar)
 #   BLAKE3        1.8.8    (state hashes, deps/hashing; portable C, no assembly)
 #   Tracy         v0.14.0  (the profiler's client, deps/profiling; v0.2.7)
+#   utf8proc      v2.12.0  (Unicode 18: seed-string normalisation, worldgen/seed-keys)
 # Only GLFW's own CMake runs (its platform detection and Wayland protocol
 # generation); the others get the targets their upstream CMake would define,
 # made here from the kept sources.
@@ -75,6 +76,7 @@ target_include_directories(nlohmann_json SYSTEM INTERFACE ${THIRD_PARTY_DIR}/jso
 set(stb_SOURCE_DIR ${THIRD_PARTY_DIR}/stb)
 set(imgui_SOURCE_DIR ${THIRD_PARTY_DIR}/imgui)
 set(blake3_SOURCE_DIR ${THIRD_PARTY_DIR}/blake3)
+set(utf8proc_SOURCE_DIR ${THIRD_PARTY_DIR}/utf8proc)
 
 # ---------------------------------------------------------------------------
 # Shaders: GLSL -> SPIR-V offline, emitted as C initializer lists
@@ -135,6 +137,14 @@ add_library(blake3 STATIC
   ${blake3_SOURCE_DIR}/c/blake3_portable.c)
 target_include_directories(blake3 SYSTEM PUBLIC ${blake3_SOURCE_DIR}/c)
 target_compile_definitions(blake3 PRIVATE BLAKE3_NO_SSE2 BLAKE3_NO_SSE41 BLAKE3_NO_AVX2 BLAKE3_NO_AVX512 BLAKE3_USE_NEON=0)
+
+# utf8proc (worldgen/seed-keys): NFC and the character properties for seed
+# strings. Its Unicode version is the seed format's, so bumping it is a
+# deliberate change (see the notes in cartographer/seed_keys.cpp).
+# utf8proc.c includes utf8proc_data.c itself.
+add_library(utf8proc STATIC ${utf8proc_SOURCE_DIR}/utf8proc.c)
+target_include_directories(utf8proc SYSTEM PUBLIC ${utf8proc_SOURCE_DIR})
+target_compile_definitions(utf8proc PUBLIC UTF8PROC_STATIC)
 
 # Dear ImGui (developer UI, render/dev-ui): core + GLFW/Vulkan backends.
 add_library(imgui STATIC
@@ -240,7 +250,8 @@ target_include_directories(beacon_cartographer PUBLIC src)
 # No fused multiply-adds: composition's sums must be the same expression in
 # every grid (cartographer/compose.h), and the tests' reference recursion too.
 target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)
-target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry)
+target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry
+  PRIVATE utf8proc)
 
 add_library(beacon_core STATIC
   src/orientation.cpp

@@ -2,7 +2,7 @@
 boundary, deps/tooling; versions.md v0.2.11 step a, acceptance 2).
 
 Every source under SOURCE_DIR may reach, through #include, only:
-  - the standard library and glm, BLAKE3 and Tracy (angle includes);
+  - the standard library and glm, BLAKE3, utf8proc and Tracy (angle includes);
   - the Cartographer's own headers (src/cartographer/);
   - the project headers in ALLOWED below, and whatever they include, which
     must itself be allowed (the check follows quoted includes transitively).
@@ -24,7 +24,7 @@ ALLOWED = {
 }
 OWN_DIR = "cartographer"
 ANGLE_PREFIXES = ("glm/", "tracy/")
-ANGLE_FILES = {"blake3.h"}
+ANGLE_FILES = {"blake3.h", "utf8proc.h"}
 
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]')
 

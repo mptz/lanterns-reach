@@ -209,13 +209,44 @@ void testTranslation() {
 
 void testSeedsAndKeys() {
     using cartographer::WorldSeed;
-    // BLAKE3 of the empty string (the reference test vector).
-    const WorldSeed empty = *WorldSeed::fromString("");
-    static constexpr std::uint8_t kEmpty[4] = {0xaf, 0x13, 0x49, 0xb9};
-    CHECK(std::equal(kEmpty, kEmpty + 4, empty.bytes.begin()));
+    // BLAKE3 of "abc" (the published value): an ASCII seed is hashed as is.
+    static constexpr std::uint8_t kAbc[4] = {0x64, 0x37, 0xb3, 0xac};
+    CHECK(std::equal(kAbc, kAbc + 4, WorldSeed::fromString("abc")->bytes.begin()));
     CHECK(WorldSeed::fromString("lantern")->bytes == WorldSeed::fromString("lantern")->bytes);
     CHECK(WorldSeed::fromString("lantern")->bytes != WorldSeed::fromString("Lantern")->bytes);
-    CHECK(!WorldSeed::fromString("caf\xc3\xa9"));  // not ASCII: rejected until normalisation is decided
+    // The same text gives the same seed: composed and decomposed é.
+    CHECK(WorldSeed::fromString("caf\xc3\xa9")->bytes == WorldSeed::fromString("cafe\xcc\x81")->bytes);
+
+    using cartographer::canonicalSeedString;
+    const auto canon = [](std::string_view s) { return canonicalSeedString(s).value_or("<none>"); };
+    CHECK(canon("caf\xc3\xa9") == "caf\xc3\xa9");
+    CHECK(canon("cafe\xcc\x81") == "caf\xc3\xa9");               // NFC
+    CHECK(canon("\xef\xbc\xac") == "\xef\xbc\xac");              // fullwidth L kept (NFC, not NFKC)
+    CHECK(canon("  lantern\t\r\n") == "lantern");                 // trimmed
+    CHECK(canon("\xe3\x80\x80lantern\xc2\xa0") == "lantern");     // ideographic space, NBSP
+    CHECK(canon("my  world") == "my  world");                     // runs of spaces kept
+    CHECK(canon("my\xc2\xa0world") == "my world");                // Zs mapped to U+0020
+    CHECK(canon("\xef\xbb\xbflantern") == "lantern");              // BOM removed
+    CHECK(canon("lan\xe2\x80\x8btern") == "lantern");              // ZWSP removed
+    CHECK(canon("lan\xc2\xadtern") == "lantern");                 // soft hyphen removed
+    CHECK(canon("\xe2\x9d\xa4\xef\xb8\x8f") == "\xe2\x9d\xa4");      // variation selector removed
+    CHECK(canon(" \xe2\x80\x8b ") == "<none>");                    // nothing left
+    CHECK(canon("") == "<none>");
+    CHECK(canon("my\tworld") == "<none>");                        // whitespace inside other than U+0020
+    CHECK(canon("my\nworld") == "<none>");
+    CHECK(canon("my\xe2\x80\xa8world") == "<none>");               // line separator
+    CHECK(canon(std::string_view("a\0b", 3)) == "<none>");         // control
+    CHECK(canon("a\x7f") == "<none>");
+    CHECK(canon("\xee\x80\x80") == "<none>");                      // private use U+E000
+    CHECK(canon("\xef\xb7\x90") == "<none>");                      // noncharacter U+FDD0
+    CHECK(canon("\xf3\xb0\x80\x80") == "<none>");                  // plane 15 private use
+    CHECK(canon("\xf0\xaf\xbf\xbe") == "<none>");                  // noncharacter U+2FFFE
+    CHECK(canon("\xf3\xa0\x87\xb0") == "<none>");                  // unassigned U+E01F0
+    CHECK(canon("\xc3") == "<none>");                              // invalid UTF-8: truncated
+    CHECK(canon("\xc0\xaf") == "<none>");                          // overlong
+    CHECK(canon("\xed\xa0\x80") == "<none>");                      // surrogate
+    for (std::string_view s : {"caf\xc3\xa9", "cafe\xcc\x81", " a \xc2\xa0" "b\xe2\x80\x8b ", "\xe1\x84\x80\xe1\x85\xa1"})
+        CHECK(canonicalSeedString(*canonicalSeedString(s)) == canonicalSeedString(s));  // idempotent
 
     const cartographer::KeyDeriver a(*WorldSeed::fromString("a"), cartographer::Dimension::Terra);
     const cartographer::KeyDeriver b(*WorldSeed::fromString("b"), cartographer::Dimension::Terra);
