@@ -186,10 +186,18 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     tends to be*, while the uniform 3D noise supplies the actual terrain. 2D by
     nature. Not used in bias-free (no-sky) dimensions. It is not called
     `elevation` because it parameterizes a bias; the elevation itself is
-    emergent. **Derived, not sampled:**
-    `surface = S(landmass, uplift, erosion)`, shaped by curves rather than
-    being one self-similar fBm, which would give the same kind of hills
-    everywhere.
+    emergent. **Two parts** (owner, 2026-11-29):
+    - **The large scale is derived, not sampled:**
+      `S(landmass, uplift, erosion)`, shaped by curves rather than being one
+      self-similar fBm, which would give the same kind of hills everywhere.
+      Its inputs are coarse (continents, mountain masses, ruggedness), so
+      recomputing `S` at a node from its inputs' composed fields is cheap.
+    - **The detail is conventional fractal terrain:** `surface`'s own
+      octaves, added to `S`, from the scale where the shaping curves stop
+      down to a few units, with amplitudes modulated by the large fields
+      (`erosion` for smooth or rugged, `uplift` for mountain detail).
+    So `surface = S(landmass, uplift, erosion) + detail`, and only the
+    detail is a sum of octaves that composes level by level.
     - **Scale** (preliminary, to be tuned by feel): mountains up to about
       10,000 ft above sea level (rarely reached) and oceans of
       corresponding depth. **Landmasses about 6–12 miles across**
@@ -431,7 +439,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     overhangs possible almost anywhere.)
   - **Floating / sky-island ("upside-down") dimension:** a **one-sided downward
     dissolve** — terrain up top that frays into islands and then into nothing as
-    z descends (bias strongly positive/open at low z, solid band up high, with
+    z descends (biased towards open air at low z, solid band up high, with
     the noise breaking the underside into islands). World above, void below. This
     is the chosen flavor for the floating dimension.
   - **Endless cliff:** bias depends on a HORIZONTAL axis (solid where x<0, open
