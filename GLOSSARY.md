@@ -271,8 +271,9 @@ instance, keyed by its ULID. `data/entity-ledger`
 **seed key** — A key derived one way from the world's seed that unlocks
 generation of one key region in one release tier. `worldgen/seed-keys`
 
-**sibling set** (`SiblingSet`) — The eight children of a terrain node, made
-by shape refinement and released together as one goal actor; later stages
+**sibling set** (`SiblingSet`) — The children of a terrain node (eight cube
+nodes, four column nodes, or a column's cube nodes at the switch), made by
+shape refinement and released together as one goal actor; later stages
 are per node. `world/surveyor`
 
 **soft simulation** — Everything outside the hard simulation: simulation
@@ -321,6 +322,13 @@ Vicinity, from 2¹⁷-unit roots down to chunk-sized leaves. `world/surveyor`
 **terrain node** (`TerrainNode`) — One node of the terrain: a region held
 at its level of detail, with no actor of its own; at full detail it owns
 one chunk's Brick and last-materialized time at rest. `world/surveyor`
+
+**column node** and **cube node** — The two kinds of terrain node. A column
+node covers its footprint at every height, holds 2D fields only and has
+four children; it is used where a dimension's terrain is a height field
+and its 3D detail can't yet be seen. A cube node holds 3D fields too and
+has eight children, down to chunk-sized leaves. Names provisional.
+`world/surveyor`
 
 **time block** — A span of world time in `sim/random-ticks`'s hierarchy,
 with its own key derived from its parent's; clients hold only current and

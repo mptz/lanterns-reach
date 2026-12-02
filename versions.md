@@ -368,8 +368,9 @@ single-threaded; v0.2.0's groundwork was its preparation:
   `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
   against the code arc 1 built), settle what a terrain node stores at each
   distance, and detail v0.2.11 and v0.2.12. Done so far: "seam" kept for
-  visible joints only; one octree spans the view, a far height-field skirt
-  deferred (`world/surveyor`).
+  visible joints only; one tree spans the view, column nodes (2D) switching
+  per node to cube nodes (3D) once 3D detail would be visible
+  (`world/surveyor`).
 - **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
@@ -383,13 +384,12 @@ single-threaded; v0.2.0's groundwork was its preparation:
   root, and generation can't see the world.* `worldgen/cartographer`,
   `world/octave-pyramid`.
 - **v0.2.12 TerrainNodes and the mosaic, for a fixed viewpoint:** sparse roots
-  and strict halving to chunk leaves, solid and air nodes left
+  and strict halving to chunk leaves, column nodes switching to cube nodes, solid and air nodes left
   unsubdivided, the desired mosaic by screen-space error with 2:1 balance,
   node meshes as cubes at the node's spacing (reusing the greedy mesher)
   with skirts, full-detail leaves owning chunks' Bricks, and chunk meshes, the v0.1
-  scene's chunk as an edited leaf; measured: nodes per level, columns with
-  more than one real node, bytes per node (whether a far height-field
-  skirt is ever needed, `world/surveyor`). *Claim: the mosaic covers the view exactly
+  scene's chunk as an edited leaf; measured: nodes per level and per kind,
+  where nodes switch from column to cube, bytes per node (`world/surveyor`). *Claim: the mosaic covers the view exactly
   once, with no gaps at seams.* `world/surveyor`, `world/octave-pyramid`,
   `world/chunk`.
 - **v0.2.13 Refinement as the viewpoint moves:** refine by replacing a

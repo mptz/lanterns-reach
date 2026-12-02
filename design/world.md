@@ -248,6 +248,13 @@ features, which are not additive.
   together. The tree holds sample grids only: lattices live inside the
   noise calls and are never stored, so lattice spacings can be irregular
   while every node, sample grid and box is a power of two.
+- **Two kinds of node** (`world/surveyor`): where a dimension's terrain is
+  a height field at a level, a **column node** holds only its 2D fields,
+  on N² over its footprint, and has four children; once its 3D detail
+  would be visible it refines into **cube nodes**, which hold 3D fields as
+  well and have eight. So far terrain in Terra costs 2D grids only, and 3D
+  octaves are evaluated only within the distance their features can be
+  seen.
 - **The ends of the tree:** nodes halve strictly from the roots to the
   chunks, one bin per level.
   - **The chunk** (64 units, full detail) holds only its own, finest bin
@@ -281,7 +288,9 @@ features, which are not additive.
   ancestors, at no more latency than folding them would give; when
   behind, the planner generates one level at a time and the mosaic draws
   whatever is ready.
-- **Refinement makes all eight children at once:** the unit of
+- **Refinement makes all of a node's children at once** (eight cube
+  nodes, four column nodes, or a column's cube nodes at the switch); for
+  cube nodes, the unit of
   refinement is a node's eight children, since the mosaic only ever swaps a
   parent for all of them. One operation evaluates one contiguous grid at
   the children's spacing over the parent's box (2N per axis plus one far
@@ -465,13 +474,14 @@ features, which are not additive.
   themselves (edited areas, or clients without the keys)
   (`worldgen/seed-keys`, `net/replication`).
 - **Open:**
-  - **What a node stores at each distance** (to settle in v0.2.10): its
-    composed fields (3D fields on a 66³ grid are about 1.1 MB each; 2D
-    fields on 66² about 17 KB), its cells as a coarse Brick at its spacing
-    (`world/brick`), and its mesh. Where Terra's terrain is a height field
-    at a node's level, 3D grids and a Brick are mostly wasted; drawing as
-    cubes is planned only out to about 800–1,600 units, so a Brick may be
-    needed only within that range.
+  - **What a node stores at each distance** (to settle in v0.2.10). Column
+    nodes: 2D fields (about 17 KB a field on 66²) and a surface mesh, no
+    Brick. Cube nodes: 3D fields as well (about 1.1 MB a field on 66³ as
+    32-bit floats), the sizing still to work out; a coarse Brick at the
+    node's spacing (`world/brick`) only within cube-drawing range (about
+    800–1,600 units), probably built for meshing and dropped where the
+    terrain is unedited; chunk-sized leaves hold their Brick, which is
+    authoritative.
   - Whether DDA ray-marching earns its place in the middle distance, and its
     cost in fragment time (marched pixels write depth, which gives up early
     depth rejection for them); shadows for marched boxes (marched too, or
