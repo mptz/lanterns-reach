@@ -1145,7 +1145,7 @@ from replication, and doesn't need to.
 ### Meshing and the simulation border
 - **Meshing runs in the chunk's own turn** (chunks in a Vicinity.
   Full-detail terrain nodes the World holds are meshed by mesh goal actors, and
-  distant terrain is drawn per `world/octave-pyramid`): at most one turn per chunk
+  distant terrain is drawn per `render/terrain`): at most one turn per chunk
   already means meshing and simulation never run on one chunk at once; the
   data is warm in cache. Meshing reads the chunk's own storage, which no
   other writer touches: **it runs without locks, validation or retries,

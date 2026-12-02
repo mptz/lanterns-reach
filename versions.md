@@ -542,8 +542,8 @@ Real worldgen and the stage ladder's materials and features (v0.3); hard
 simulation, conserved objects, scarce resources, harvesting and the real
 inventory (v0.4); persistence; the player's body (`sim/concurrency-model`); fluids;
 mobs; multiple dimensions; multiplayer; DDA ray-marching and smooth far
-surfaces with microsurface shading (`world/octave-pyramid`'s ways of
-drawing beyond cubes); override grids for edited chunks.
+surfaces with microsurface shading (`render/terrain`'s ways of drawing
+beyond cubes); override grids for edited chunks.
 
 ---
 

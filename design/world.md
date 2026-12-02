@@ -141,11 +141,8 @@ chunk voxel data.
   the camera moves. Each use picks its bias: **refinement may best-guess**
   (a wrong "closed" only leaves a chunk coarse a little longer); **drawing
   leans open** (a wrong "closed" would show a hole).
-- **Geometric LoD for distant terrain is `world/octave-pyramid`'s:** the
-  mesh at a level is extracted from that level's partial sum, not by
-  decimating a fully generated chunk's mesh. Extracted geometry is
-  preferred over impostors, which need a horizon far enough to be
-  convincing.
+- **Geometric LoD for distant terrain is `render/terrain`'s,** extracted
+  per level from `world/octave-pyramid`'s partial sums.
 - Rationale: finer noise is seeded deterministically from
   (seed, chunk, subcell, LOD level), refining *within* the coarse cell's
   already-decided category — enabled by `core/worldgen-integer-domain` at
@@ -386,8 +383,10 @@ features, which are not additive.
      rock or soil from coarse fields, `world/progressive-lod`);
   7. **output:** the composed fields, the `surface` grid, bounds and
      materials, meshed by a mesh goal actor as a smooth, face-weighted surface
-     with skirts; refining later starts from these composed fields and adds
-     the next level's octaves.
+     with skirts (`render/terrain`). This far node is a column node
+     (`world/surveyor`), so once its mesh is uploaded it keeps only
+     metadata; refining later regenerates these composed fields from the
+     root and adds the next level's octaves.
   At 20 miles the box spans about 0.3 rad, about 500 px, so 64 samples
   across is about 8 px per sample, enough because the next octave down
   (512 units, drawn only within about 12 miles) moves the surface by about a
@@ -403,58 +402,10 @@ features, which are not additive.
   cell is certainly solid or certainly air at full detail and the finer
   octaves are never evaluated there (`world/progressive-lod`'s bound
   classification, `render/shadows`'s intervals).
-- **Rendering:** the surface at level k comes from the partial sum on
-  `Gₖ`. Density is additive; meshes are not, because terrain is a threshold
-  of density, so each level's surface is extracted again rather than
-  combined.
-- **The target look is blocks about 1–2 px across at every distance**: near
-  terrain is drawn as its real 1-unit blocks; further out the
-  cube size grows by powers of two with distance, so blocks stay about a
-  pixel or two on screen and distant terrain reads as continuous with near
-  terrain. A 1-unit block covers one pixel at about 1,200 units (1920 px across
-  90°), 1,600 units (2560 px) and 2,400 units (3840 px); within about 800 units it
-  is clearly visible as a block. Haze matters only at miles, so it hides
-  coarse levels, not the 1-unit cells.
-- **Three ways of drawing it, by cube size on screen**:
-  - **Above about 2 px** (near terrain, roughly the first 800–1,600 units):
-    real cube meshes (`world/chunk-meshing`).
-  - **About 1–4 px (middle distance): DDA ray-marching of the pyramid**
-    (an experiment). Each box's partial sum is baked into a small 3D texture
-    by a GPU compute pass whenever the box changes level; its bounding proxy
-    is drawn, and the fragment shader steps through it cube by cube until
-    the density crosses the threshold, writing depth and the G-buffer like
-    any surface (`render/deferred-pipeline`). Real cubes with correct
-    occlusion and silhouettes, no geometry beyond the proxy, and no cracks,
-    since neighbouring boxes sample one continuous field. A per-cell
-    minimum and maximum (the pyramid's own bounds) skip empty space; a fixed
-    step budget per pixel falls back to the smooth surface when exhausted.
-  - **Under about 1 px (far distance): smooth isosurfaces with face-weighted
-    shading.** The surface is shaded as the staircase of blocks it stands
-    for would look on average, treating that staircase as a microsurface
-    whose facets point only along the six axis directions (the idea
-    microfacet shading models are built on). A staircase approximating a
-    surface of normal n has facet areas in proportion to |nₓ|, |n_y| and
-    |n_z|; each facet direction's contribution is weighted by its area,
-    times its projected area towards the viewer, times a masking term for
-    facets hidden behind neighbouring steps, and it is lit with the same
-    terms towards the sun (shadowing, risers shading treads at low sun).
-    So the mix is view- and light-dependent, as real distant blocks are:
-    mostly risers (side colour) from a low eye-line, mostly treads (top
-    colour) from above. The block textures are mapped triplanar by the same
-    weights. This gives the average appearance a well-antialiased block
-    world shows, including the shift with eye-line and sun, without the
-    sub-pixel sparkle that is aliasing in real block renders; a little
-    sparkle can be added on top as controlled noise if wanted, an art
-    choice. A smooth mesh needs perhaps a tenth of the triangles of
-    pixel-sized cubes (which greedy meshing can't merge on slopes, leaving
-    about one quad per 1–4 px).
-- **Seams**: **skirts** (short flaps hanging from each smooth
-  box's edges) hide the cracks between smooth levels, which suffices because
-  the steps between levels are sub-pixel by the level rule. Cube meshes and
-  ray-marched boxes don't crack. Transvoxel is not needed.
-- **One lighting model:** every way of drawing feeds the same lighting,
-  including sky exposure (`render/shadows`), so the transitions between
-  them don't show.
+- **Drawing is `render/terrain`'s:** the target look, the ways of drawing
+  by distance, skirts and the one lighting model. A level's surface is
+  extracted from that level's partial sum (density is additive, meshes are
+  not, since terrain is a threshold of density).
 - **Reconstruction:** trilinear for coarse levels; cubic for levels drawn
   near the player, where trilinear's creases and periodic variance banding
   would show. Each octave keeps its own lattice offset, so lattice points
@@ -483,11 +434,6 @@ features, which are not additive.
     800–1,600 units), probably built for meshing and dropped where the
     terrain is unedited; chunk-sized leaves hold their Brick, which is
     authoritative.
-  - Whether DDA ray-marching earns its place in the middle distance, and its
-    cost in fragment time (marched pixels write depth, which gives up early
-    depth rejection for them); shadows for marched boxes (marched too, or
-    from the smooth surface).
-  - Where exactly each way of drawing hands over, with hysteresis.
   - **The kernel `Iₖ`:** linear needs a one-sample apron but leaves visible
     facets at about two samples per wavelength; an interpolating cubic,
     applied level by level on nested power-of-two grids, is the 4-point
@@ -656,7 +602,7 @@ features, which are not additive.
 
 - **Scope:** chunks at full detail (actors in a Vicinity, and full-detail
   terrain nodes the World holds). Distant terrain is drawn per
-  `world/octave-pyramid`, from boxes, not chunk meshes.
+  `render/terrain`, from boxes, not chunk meshes.
 - **Three layers, kept separate:**
   1. **Cell visibility classes** — camera-independent, per cell: opaque,
      transparent (air), cutout (leaves: solid but see-through), translucent with

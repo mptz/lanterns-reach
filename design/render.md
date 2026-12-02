@@ -63,8 +63,8 @@ bandwidth where it buys material richness and image quality.
 
 ## render/gpu-driven — Resident pooled meshes, GPU culling, indirect draws; the CPU's per-frame cost is O(changes)
 
-- Decision: every terrain mesh (chunk meshes near the player, distant
-  boxes' surfaces and ray-march proxies further out, `world/octave-pyramid`)
+- Decision: every terrain mesh (chunk meshes near the player, terrain
+  nodes' meshes and ray-march proxies further out, `render/terrain`)
   stays resident in a few large pooled device-local buffers. Each frame a compute shader culls them (frustum,
   distance and LoD, later occlusion) and writes an indirect draw list, and
   one indirect-count draw per pass draws everything. The CPU's per-frame cost
@@ -90,6 +90,105 @@ bandwidth where it buys material richness and image quality.
 - The likely limits at higher frame rates are GPU fill and shading
   (deferred lighting, translucency, shadows) and upload bandwidth during
   fast travel; measure those.
+
+## render/terrain — Terrain is drawn band by band from the one tree, blocks about a pixel or two across at every distance
+
+- Decision: terrain is drawn from the one tree of terrain nodes that spans
+  the view (`world/surveyor`): each node of the mosaic is a render item in
+  the mesh pool (`render/gpu-driven`), drawn by a method chosen by its kind
+  (column or cube node) and the size of its cells on screen. Geometry is
+  extracted per level from `world/octave-pyramid`'s partial sums (density
+  is additive, meshes are not, since terrain is a threshold of density),
+  not decimated from full detail; extracted geometry is preferred over
+  impostors, which need a horizon far enough to be convincing. This entry
+  collects what is drawn where; the data is `world/octave-pyramid`'s, the
+  planning (which nodes exist, the mosaic, when a node is 3D)
+  `world/surveyor`'s.
+- **The target look is blocks about 1–2 px across at every distance**: near
+  terrain is drawn as its real 1-unit blocks; further out the
+  cube size grows by powers of two with distance, so blocks stay about a
+  pixel or two on screen and distant terrain reads as continuous with near
+  terrain. A 1-unit block covers one pixel at about 1,200 units (1920 px across
+  90°), 1,600 units (2560 px) and 2,400 units (3840 px); within about 800 units it
+  is clearly visible as a block. Haze matters only at miles, so it hides
+  coarse levels, not the 1-unit cells.
+- **Bands, from the viewer out** (distances for Terra at about 2560 px
+  across 90°; each band's limits are set by cell size on screen, not
+  fixed):
+
+  | Band | Node | Resident on the CPU | Drawn as |
+  |---|---|---|---|
+  | Full detail (the Vicinity, and leaves at rest around it) | chunk-sized leaf | its Brick, authoritative | cube meshes, packed quads (`world/chunk-meshing`) |
+  | Cube range (cells over about 2 px: roughly the first 800–1,600 units at 1-unit cells, further for coarser cells) | cube node | its 3D composed fields (sizing open: `world/octave-pyramid`) | cube meshes at the node's spacing, from a coarse Brick built for meshing |
+  | | column node | metadata | blocks from its heights (top faces, and side faces where a neighbour column is lower) |
+  | Middle distance (cells about 1–4 px) | cube node | as above | DDA ray-marching, an experiment (below) |
+  | | column node | metadata | blocks from its heights, or the far surface (open) |
+  | Far (cells under about 1 px) | column node | metadata (about 1 MB for the whole far field) | a simplified surface mesh with face-weighted shading (below) |
+  | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
+
+- **Far: a simplified surface with face-weighted shading** (owner,
+  2026-11-29). A column node's topmost-solid height field is meshed and
+  simplified to about a pixel of error (for instance by right-triangle
+  simplification of its grid), so flat ocean and plains are a handful of
+  triangles; it is built once, rarely remade (far terrain changes over
+  hours), uploaded to the mesh pool, and the CPU keeps nothing of it.
+  The surface is shaded as the staircase of blocks it stands
+  for would look on average, treating that staircase as a microsurface
+  whose facets point only along the six axis directions (the idea
+  microfacet shading models are built on). A staircase approximating a
+  surface of normal n has facet areas in proportion to |nₓ|, |n_y| and
+  |n_z|; each facet direction's contribution is weighted by its area,
+  times its projected area towards the viewer, times a masking term for
+  facets hidden behind neighbouring steps, and it is lit with the same
+  terms towards the sun (shadowing, risers shading treads at low sun).
+  So the mix is view- and light-dependent, as real distant blocks are:
+  mostly risers (side colour) from a low eye-line, mostly treads (top
+  colour) from above. The block textures are mapped triplanar by the same
+  weights. This gives the average appearance a well-antialiased block
+  world shows, including the shift with eye-line and sun, without the
+  sub-pixel sparkle that is aliasing in real block renders; a little
+  sparkle can be added on top as controlled noise if wanted, an art
+  choice. A smooth mesh needs perhaps a tenth of the triangles of
+  pixel-sized cubes (which greedy meshing can't merge on slopes, leaving
+  about one quad per 1–4 px).
+  - **Considered:** a 16-bit height tile per node drawn on one shared grid
+    mesh: fixed size and easy to blend between levels without a pop, but
+    no fewer bytes on flat terrain and a second drawing path; the
+    alternative if level swaps show.
+- **Middle distance: DDA ray-marching of cube nodes (an experiment).**
+  Each node's partial sum is baked into a small 3D texture
+  by a GPU compute pass whenever the node changes level; its bounding proxy
+  is drawn, and the fragment shader steps through it cube by cube until
+  the density crosses the threshold, writing depth and the G-buffer like
+  any surface (`render/deferred-pipeline`). Real cubes with correct
+  occlusion and silhouettes, no geometry beyond the proxy, and no cracks,
+  since neighbouring nodes sample one continuous field. A per-cell
+  minimum and maximum (the pyramid's own bounds) skip empty space; a fixed
+  step budget per pixel falls back to the smooth surface when exhausted.
+- **Transitions:**
+  - **Between levels,** the mosaic refines by replacing a parent with all
+    its children in one frame, coarsens the reverse, and keeps neighbours
+    within one level (2:1 balance, `world/surveyor`). **Skirts** (short
+    flaps hanging from each smooth node's edges) hide the cracks between
+    smooth levels, which suffices because the steps between levels are
+    sub-pixel by the level rule. Cube meshes and ray-marched nodes don't
+    crack. Transvoxel is not needed.
+  - **Between ways of drawing,** each hands over by cell size on screen,
+    with hysteresis.
+  - **One lighting model:** every way of drawing feeds the same lighting,
+    including sky exposure (`render/shadows`), so the transitions between
+    them don't show.
+- **Open:**
+  - Whether DDA ray-marching earns its place in the middle distance, and its
+    cost in fragment time (marched pixels write depth, which gives up early
+    depth rejection for them); shadows for marched nodes (marched too, or
+    from the smooth surface).
+  - How column nodes look in the middle distance (blocks from heights, or
+    the far surface), and where exactly each way of drawing hands over.
+  - The cube range's memory: cube nodes' 3D fields and coarse Bricks
+    (`world/octave-pyramid`).
+  - The joint between a column node and a cube node beside it (skirts, or
+    a matched edge).
 
 ## render/gbuffer-layout — Thin per-pixel G-buffer + per-material table
 - **Open:** exact formats, to tune.

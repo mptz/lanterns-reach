@@ -103,10 +103,9 @@ contracts, invariants and open questions.
     footprint at every height and holds 2D data only: its 2D fields and
     the **topmost-solid height field**, the height of the highest solid
     block in each column (always one height, whatever lies below it, so
-    pits and cave mouths are depressions in it), with its materials. It is
-    drawn as a surface far away and as blocks within cube-drawing range
-    (top faces, and side faces where a neighbour column is lower), and it
-    refines into four column nodes (a quadtree). What it can't show is what
+    pits and cave mouths are depressions in it), with its materials
+    (drawn per `render/terrain`), and it refines into four column nodes
+    (a quadtree). What it can't show is what
     is hidden from above: the undersides of shelves, arches and floating
     islands, and the walls of openings under their rims. A **cube node**
     holds 3D fields as well; once a column node needs 3D, it refines into
@@ -123,14 +122,6 @@ contracts, invariants and open questions.
     recent nodes' fields with a fixed budget is the fallback if back and
     forth movement makes regeneration show. Target: the far field in about
     1 MB of CPU memory.
-  - **How a column node is drawn: a simplified triangle mesh** in the mesh
-    pool (`render/gpu-driven`), simplified to about a pixel of error (for
-    instance by right-triangle simplification of its grid), so flat ocean
-    and plains are a handful of triangles; built once, the cost of a
-    rarely made mesh. **Considered:** a 16-bit height tile per node drawn
-    on one shared grid mesh, fixed size and easy to blend between levels
-    without a pop, but no fewer bytes on flat terrain and a second drawing
-    path; kept as the alternative if level swaps show.
   - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
     sampling heuristics in the first version): column nodes by default,
     cube nodes
@@ -160,11 +151,12 @@ contracts, invariants and open questions.
   (four column nodes, or eight cube nodes, above), strictly, down to
   chunk-sized leaves at full detail
   (`world/octave-pyramid`: one bin of scale per level, the roots folding
-  in the coarsest octaves). A node stores its **composed field**: its
-  parent's composed field interpolated onto its own grid, plus the octaves
-  of its own bin, so meshing and refinement start from the parent rather
-  than walking from the root, and refining adds children without touching
-  the parent (`world/octave-pyramid`). **A node is never evicted while it
+  in the coarsest octaves). A node's content is its **composed field**:
+  its parent's composed field interpolated onto its own grid, plus the
+  octaves of its own bin, and refining adds children without touching the
+  parent (`world/octave-pyramid`). Cube nodes keep it, so meshing and
+  refinement start from the parent; column nodes keep only metadata and
+  regenerate it from the root (above). **A node is never evicted while it
   has resident descendants:** coarsening evicts children before parents,
   so the resident tree stays connected to its roots and needs plain
   pointers only, and refining again always starts from a resident parent.
@@ -358,8 +350,8 @@ contracts, invariants and open questions.
   raises visible through `visibleUntil`), and when an item leaves the plan
   it pushes a retire descriptor to the frame thread ("Meshes and the GPU" in
   `design/concurrency.md`). Render items are chunk meshes near the player,
-  terrain nodes further out, each drawn at its level
-  (`world/octave-pyramid`), and the sky.
+  terrain nodes further out, each drawn at its level, and the sky; what
+  each is drawn as, band by band, is `render/terrain`.
 
 ## Generation and loading work
 - **The desired level** of each wanted chunk or box comes from its distance
