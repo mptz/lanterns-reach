@@ -147,7 +147,19 @@ contracts, invariants and open questions.
     and the time to regenerate a column node's fields.
 - **`Terrain` is a sparse tree of terrain nodes,** owned by the World.
   Roots are world-aligned 2¹⁷ units
-  boxes (the view radius); each node splits into half-size children
+  boxes (the view radius); **they never move:** the Terrain is a forest of
+  roots on a fixed grid at multiples of 2¹⁷ in world coordinates, and every
+  node below them has a fixed, aligned place, so a node's content depends
+  only on its position and the keys, never on where a viewer is. The roots
+  loaded are those a viewer's view sphere touches (the view radius is one
+  root, so at most 3×3 horizontally); as a viewer moves, roots coming
+  within range are generated, coarse levels first since they start at the
+  horizon, and roots the view leaves are evicted once none of their nodes
+  are needed, with hysteresis, so a root changes only after miles of
+  travel. In Terra the roots are column nodes, covering every height, so
+  where the surface falls between root layers never matters; in dimensions
+  of cube nodes the roots stack vertically and those the view sphere
+  touches are loaded; each node splits into half-size children
   (four column nodes, or eight cube nodes, above), strictly, down to
   chunk-sized leaves at full detail
   (`world/octave-pyramid`: one bin of scale per level, the roots folding
