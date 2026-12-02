@@ -50,6 +50,7 @@ const char* channelName(Channel c) {
         case Channel::Input: return "input";
         case Channel::Scenario: return "scenario";
         case Channel::Assets: return "assets";
+        case Channel::Worldgen: return "worldgen";
     }
     return "?";
 }

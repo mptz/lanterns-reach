@@ -233,6 +233,18 @@ public:
     std::size_t indexBytes() const override { return words_.size() * sizeof(std::uint64_t); }
     std::unique_ptr<Brick<E>> clone() const override { return std::make_unique<PaletteBrickAt>(*this); }
 
+    // The same cells over a palette of another entry type, each entry mapped
+    // by f, consuming this Brick: the index words move, so it costs the
+    // palette, not the cells (a worldgen palette's translation,
+    // worldgen/cartographer).
+    template <class F, class Fn>
+    std::unique_ptr<PaletteBrick<F>> mappedTo(Fn&& f) && {
+        auto g = std::make_unique<PaletteBrickAt<F, B>>(this->capacity());
+        g->words_ = std::move(words_);
+        for (std::uint32_t i = 0; i < this->entries(); ++i) g->append(f(this->entry(i)));
+        return g;
+    }
+
 private:
     template <class, unsigned>
     friend class PaletteBrickAt;
@@ -245,6 +257,23 @@ private:
 
     std::vector<std::uint64_t> words_;
 };
+
+// A Brick's cells over entries of another type, each entry mapped by f,
+// consuming the Brick (PaletteBrickAt::mappedTo). f must map distinct entries
+// to distinct ones, or the palette would hold duplicates.
+template <class F, class E, class Fn>
+std::unique_ptr<Brick<F>> mapBrickEntries(std::unique_ptr<Brick<E>> b, Fn&& f) {
+    if (const auto* u = dynamic_cast<const UniformBrick<E>*>(b.get())) return std::make_unique<UniformBrick<F>>(f(u->state()));
+    switch (b->width()) {
+        case 1: return std::move(dynamic_cast<PaletteBrickAt<E, 1>&>(*b)).template mappedTo<F>(f);
+        case 2: return std::move(dynamic_cast<PaletteBrickAt<E, 2>&>(*b)).template mappedTo<F>(f);
+        case 4: return std::move(dynamic_cast<PaletteBrickAt<E, 4>&>(*b)).template mappedTo<F>(f);
+        case 8: return std::move(dynamic_cast<PaletteBrickAt<E, 8>&>(*b)).template mappedTo<F>(f);
+        case 16: return std::move(dynamic_cast<PaletteBrickAt<E, 16>&>(*b)).template mappedTo<F>(f);
+        case 32: return std::move(dynamic_cast<PaletteBrickAt<E, 32>&>(*b)).template mappedTo<F>(f);
+        default: fatal("mapBrickEntries: not an aligned width");
+    }
+}
 
 // A palette Brick at width w (one of kBrickWidths), every index 0, an empty
 // palette and room for `capacity` entries (at most what the width can name).

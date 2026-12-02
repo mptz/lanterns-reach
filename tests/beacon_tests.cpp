@@ -68,6 +68,7 @@ int main(int argc, char** argv) {
         runMeshPoolTests();
         runToolsTests();
         runScenarioTests();
+        runCartographerTests();
     }
     if (!skipEquivalence) {
         runEquivalenceTests(arg == "--long");

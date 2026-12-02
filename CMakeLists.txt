@@ -218,8 +218,19 @@ target_link_libraries(beacon_telemetry PUBLIC beacon_log PRIVATE nlohmann_json::
 # WorldQuery chunk, placement rule, hands/hotbars, the intention layer and
 # the free-fly camera.
 # Shared by the engine and beacon_tests.
+# The Cartographer (worldgen/cartographer, versions.md v0.2.11): its own
+# library, which may include only the headers tools/check_includes.py allows
+# (the include_boundary test), so generation can't see the world. It doesn't
+# link beacon_core; beacon_core links it.
+add_library(beacon_cartographer STATIC
+  src/cartographer/cartographer.cpp)
+target_include_directories(beacon_cartographer PUBLIC src)
+target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS})
+target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_log beacon_telemetry)
+
 add_library(beacon_core STATIC
   src/orientation.cpp
+  src/worldgen_translation.cpp
   src/blocks.cpp
   src/cube.cpp
   src/chunk.cpp
@@ -247,7 +258,8 @@ target_include_directories(beacon_core PRIVATE shaders)
 target_include_directories(beacon_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
 target_compile_definitions(beacon_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
 target_compile_options(beacon_core PRIVATE ${BEACON_WARNINGS})
-target_link_libraries(beacon_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 beacon_log beacon_telemetry)
+target_link_libraries(beacon_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 beacon_log beacon_telemetry
+  beacon_cartographer)
 
 add_executable(beacon
   src/main.cpp
@@ -322,6 +334,7 @@ add_executable(beacon_tests
   tests/tests_mesh_pool.cpp
   tests/tests_tools.cpp
   tests/tests_scenario.cpp
+  tests/tests_cartographer.cpp
   tests/measurements.cpp)
 target_include_directories(beacon_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
 target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS})
@@ -376,6 +389,15 @@ add_test(NAME imgdiff_visible
 # Nothing in the engine prints except through the logger (v0.2.7 acceptance 7).
 add_test(NAME no_direct_output
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_no_direct_output.py ${CMAKE_CURRENT_SOURCE_DIR}/src)
+# The Cartographer's include boundary (versions.md v0.2.11 step a): its sources
+# reach only the allowed headers, and a fixture that includes a world header fails.
+add_test(NAME include_boundary
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_includes.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/src/cartographer)
+add_test(NAME include_boundary_rejects_fixture
+  COMMAND ${EXPECT_FAIL} "chunk_world.h"
+          ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_includes.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests/include_fixture)
 # The ULID minting tool: well formed, distinct, monotonic; --add only inserts.
 add_test(NAME mint_ulid
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_mint_ulid.py

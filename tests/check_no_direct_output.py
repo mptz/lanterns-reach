@@ -1,6 +1,6 @@
 """CTest check (versions.md v0.2.7, acceptance 7): nothing in the engine's
 sources prints except through the logger. Fails on any direct write to
-stderr or stdout in src/ outside src/log.cpp.
+stderr or stdout in src/ (and its subdirectories) outside src/log.cpp.
 
 usage: check_no_direct_output.py SRC_DIR
 """
@@ -17,7 +17,9 @@ ALLOWED = {"log.cpp"}  # the logger's own sinks
 
 def main(src):
     found = []
-    for name in sorted(os.listdir(src)):
+    names = sorted(os.path.relpath(os.path.join(root, f), src)
+                   for root, _, files in os.walk(src) for f in files)  # src/ and its subdirectories
+    for name in names:
         if name in ALLOWED or not name.endswith((".cpp", ".h")):
             continue
         with open(os.path.join(src, name), encoding="utf-8") as f:

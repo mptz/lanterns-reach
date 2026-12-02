@@ -28,8 +28,8 @@
 namespace logging {
 
 enum class Level : std::uint8_t { Trace, Debug, Info, Warn, Error };
-enum class Channel : std::uint8_t { Engine, Render, Vulkan, Mesh, World, Input, Scenario, Assets };
-constexpr std::size_t kChannelCount = 8;
+enum class Channel : std::uint8_t { Engine, Render, Vulkan, Mesh, World, Input, Scenario, Assets, Worldgen };
+constexpr std::size_t kChannelCount = 9;
 
 const char* levelName(Level l);
 const char* channelName(Channel c);

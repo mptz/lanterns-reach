@@ -196,3 +196,30 @@ version.
   for seeds and keys.
 - **v0.2.11 and v0.2.12 detailed** in `versions.md`, with their build
   choices confirmed by the owner.
+
+## v0.2.11: the Cartographer API and the toy pyramid (in progress)
+- **Step a, the library and its boundary:**
+  - `beacon_cartographer` (`src/cartographer/`) holds the API: node boxes
+    (column or cube, aligned, 2⁶ to 2¹⁷, cubes at most 2¹³), requests,
+    owned move-only results (empty until steps d and e), and the entry
+    guard's single-threaded stand-in, `EntryScope`. `beacon_core` links
+    it; it doesn't link `beacon_core`.
+  - `tools/check_includes.py` (the `include_boundary` test) follows quoted
+    includes transitively from `src/cartographer/` and allows only the
+    standard library, glm, BLAKE3, Tracy and its listed project headers;
+    `include_boundary_rejects_fixture` checks that a source including
+    `chunk_world.h` fails. `no_direct_output` now covers `src/`'s
+    subdirectories.
+  - Worldgen materials and palettes (`cartographer/worldgen_material.h`);
+    `WorldgenTranslation` in `beacon_core` interns a palette's blocks once
+    and remaps a Brick's palette, moving its index words
+    (`mapBrickEntries` in `brick.h`). It is fatal for a palette that names
+    air, an unknown block, a material twice, or two materials as one state.
+  - A `worldgen` log channel; `worldgen.request.column` and `.cube`
+    (counts and `_us` timings) and `worldgen.request.size64` to
+    `.size131072` in the registry.
+  - Request metrics are counted by kind and by node size, and timed by
+    kind only (not by kind and level), to keep the registry's metric
+    count down.
+  - Checks: ctest passes, Debug (30) and Release (29).
+

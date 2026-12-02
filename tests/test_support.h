@@ -138,3 +138,4 @@ void runStagingTests();
 void runMeshPoolTests();
 void runToolsTests();
 void runScenarioTests();
+void runCartographerTests();
