@@ -248,7 +248,9 @@ commutative so the untouched world stays order-independent.
   the Cartographer composes the node's field from it
   (`world/octave-pyramid`: the recursion), then its bounds and its
   classification, so coarse detail is never regenerated for each
-  descendant and no cache of composed fields is needed. Purity holds
+  descendant within a request, and no cache of composed fields is
+  needed: below the roots nodes keep only metadata, so a later request
+  regenerates the chain from the root's resident fields (`world/surveyor`). Purity holds
   (`invariant/cartographer/pure-function`): the ancestor's data is itself a
   function of keys and specification, and sampled regeneration regenerates
   from the root with a cold cache.

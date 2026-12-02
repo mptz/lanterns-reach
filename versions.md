@@ -197,8 +197,9 @@ display-required) · Measurements.
   `worldgen/dimension-profiles`), `surface` split into its shaped base and
   detail octaves, a 3D term near the surface (overhangs, cave mouths) so
   cube nodes appear, and a weird-region field for rule 2
-  (`world/surveyor`); a handful of materials (air, water below sea level,
-  grass on top, a soil crust, stone below), and **a coarse block's
+  (`world/surveyor`); a handful of materials (air, grass on top, a soil
+  crust, stone below; no water, since fluids are out of scope, so ocean
+  basins are bare), and **a coarse block's
   material is that of its topmost visible cell**, not the majority, so
   grassy hills stay green at 4 units (`render/terrain`).
 - **The Cartographer's entry guard and sampled regeneration,
@@ -206,6 +207,9 @@ display-required) · Measurements.
   inline executor in place of the Dispenser's worker marker, and sampled
   regeneration varies only the cache and the order of requests, not the
   thread; until the Dispenser and workers.
+- **Terra's 3D extent:** a root is a column node covering every height,
+  but its regional 3D grid needs a span, z within ±2¹⁶ (v0.2.11), and
+  terrain outside it isn't generated: until a dimension needs more.
 - **Generation called directly by the planner** on the frame thread,
   within a per-frame budget: until v0.2.21, when the Surveyor states goals.
 - **Goals run on an inline executor** (on the frame thread, within a
@@ -403,7 +407,8 @@ single-threaded; v0.2.0's groundwork was its preparation:
   far cube nodes drawn from their height field in v0.2 (isosurface
   deferred); rung steps by hysteresis alone (no TAA in v0.2); v0.2.14
   keeps up at walking speed single-threaded.
-- **v0.2.11 The Cartographer API and the toy pyramid:** generation behind
+- **v0.2.11 The Cartographer API and the toy pyramid** (detailed below):
+  generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
   noise library), within the one build; requests of (dimension, box, level,
@@ -2081,6 +2086,226 @@ Display-required:
 - Frame time with `SANDBOX_PROFILING` on against off (`perf-1080p`, the HD
   620): Tracy's overhead.
 - The registry's memory: per histogram, per thread, in all.
+
+## v0.2.11 — The Cartographer API and the toy pyramid
+- Status: **specified 2026-11-29** (v0.2.10), not started. Depends on
+  v0.2.8. To be built in steps a–f (below), each committed with its own
+  checks. No change to what the game draws: nothing outside tests and the
+  dump tool calls the Cartographer until v0.2.12.
+- **Claim:** a field composed level by level through the tree is
+  bit-identical to the recursion evaluated from the root, and generation
+  can't see the world. **Falsifying tests:** any sample of any field, at
+  any node, that differs by one bit between refining from the parent,
+  composing a chain from the root in one request, and a sibling set's
+  shared grid against each child computed alone; a Cartographer source
+  that includes a header outside the allowed set; a key used outside
+  `requiredKeys(request)`.
+- **Builds on:** v0.2.8; `worldgen/cartographer` (the API, requests and
+  keys, checks, invariants), `world/octave-pyramid` (the recursion, grids
+  and aprons, the ends of the tree, bins, bounds), `worldgen/seed-keys`
+  (tiers, key regions, cells and columns), `worldgen/dimension-profiles`
+  (Terra's bias profile), `worldgen/noise-fields` (`surface` and its
+  inputs), `world/surveyor` (column and cube nodes, what a node keeps),
+  `world/brick`, `data/content-digest`, `deps/tooling` (the visibility
+  check). The toy generator and the single-threaded checks are stand-ins
+  (Stand-ins in v0.2).
+
+### Scope
+- **a. The library and its boundary.**
+  - **A target of its own,** `beacon_cartographer`, its sources under
+    `src/cartographer/`, linked into `beacon_core`'s users but not
+    linking `beacon_core`. Its public header is the API: requests,
+    results, `requiredKeys`, the key cache; nothing else is exported.
+  - **The allowed headers:** the standard library, glm, its own headers,
+    and an explicit list from `src/`: coordinates (`coords.h`,
+    `chunk_coord.h`), the Brick and what it needs (`brick.h`, `digest.h`,
+    `hash.h`, `fatal.h`), the block-state id (`StateId` and `kAirState`
+    move from `state_table.h` into a new `state_id.h`, which
+    `state_table.h` includes), logging, telemetry and profiling
+    (`log.h`, `telemetry.h`, `profiling.h`; side effects outside the API
+    are allowed, `invariant/cartographer/pure-function`), BLAKE3. Any
+    other header is a build failure.
+  - **The visibility check:** `tools/check_includes.py`, a CTest test over
+    `src/cartographer/`: every `#include` resolves to the allowed list
+    (the list lives in the script, one place). It also runs against a
+    fixture source that includes `chunk_world.h`, which must fail.
+  - **Blocks by `StateId`, given in:** the generator specification is a
+    value the caller builds (Terra's, hard-coded) holding the `StateId`s
+    of the toy's materials, resolved by the caller from block ULIDs at
+    startup, so the library never sees the state table.
+  - **The entry guard, single-threaded** (Stand-ins in v0.2): a
+    thread-local marker set by a scope the caller opens (tests, the dump
+    tool, from v0.2.12 the planner's inline executor); a call outside it
+    is fatal.
+  - A `worldgen` log channel; request counts and timings in the registry
+    (`worldgen.request.*`, by node kind and level).
+- **b. Stub keys and the key cache.**
+  - **The seed** is a UTF-8 string, NFC normalisation and trimming
+    deferred (ASCII scenario seeds only); the world seed is its BLAKE3
+    hash. **Stub keys** are BLAKE3 in key-derivation mode over (world
+    seed, dimension, tier, cell or column coordinates): one-way, as
+    `worldgen/seed-keys` asks, though the real derivation (and SHA-256 if
+    kept) is v0.3's.
+  - **Tiers and regions** as `worldgen/seed-keys`'s placeholder table
+    (near, mid, far; key spacings 2¹⁰, 2¹³, 2¹⁷; cells for 3D fields and
+    columns for 2D; each tier's grid offset from the others').
+  - **A field's seed and rotation per key region,** derived from the
+    region's tier key, **blended linearly across a transition band**
+    (a placeholder width per tier, an eighth of its key spacing) between
+    neighbouring regions; no boundary warp in the toy.
+  - **`requiredKeys(request)`:** the box widened by the transition width,
+    per tier the request's level uses.
+  - **The key cache:** keys given are kept until restart; a missing
+    declared key returns "needs keys X"; a key needed outside the
+    declared set is fatal in every build, and debug builds check every
+    lookup against `requiredKeys`. Only the server's kind of key exists
+    in v0.2 (no client), so the capability types are one type for now.
+- **c. The toy generator.** Its contents are in Stand-ins in v0.2; the
+  build choices:
+  - **Toy noise:** an octave is a sum of three sinusoids of its
+    wavelength at rotated directions (2D) or orientations (3D), with
+    phases and rotation from the region's field seed, normalised to
+    amplitude 1; evaluated directly at grid points, never cached.
+  - **Fields:** 2D `landmass`, `uplift`, `erosion` and `surface` detail;
+    3D `weirdness` (regional, slow, a weak vertical gradient) and `caves`
+    (the 3D density noise, octaves of about 4 to 256 units). Octave
+    wavelengths step by a lacunarity of about 1.9 (a placeholder), so
+    some bins hold none and some two, as real noise will.
+  - **`surface` = S(`landmass`, `uplift`, `erosion`) + detail octaves**
+    down to about 2–4 units, S a piecewise-linear coast profile and a
+    ridged uplift (placeholders); amplitudes in the `surface`-like ratio
+    A ≈ λ/8.
+  - **The bias**, piecewise linear in depth below `surface`: a cap above
+    over a ramp of width w (a few units normally, tens in weird
+    regions), a crust just below (strongly positive over a few units,
+    weaker where weird), falling towards zero deeper. All constants
+    named and marked placeholders, Terra's, hard-coded.
+  - **Materials:** grass at the topmost solid, a soil crust of dirt a few
+    units deep, stone below; **no water** (fluids are out of scope for
+    v0.2), so ocean basins are bare, gravel below a sea level (a
+    placeholder height). A material depends only on depth below the local
+    topmost solid and on `surface`, so it is defined at any spacing.
+  - **Octave binning** by `world/octave-pyramid`'s rule (coarsest level
+    refined by the time the octave is drawn, at least two samples per
+    wavelength); the resulting table (field, octave, λ, A, level) is
+    printed by the dump tool and recorded in `RELEASES.md`.
+- **d. Composition.**
+  - **Grids:** below the roots N = 64 per axis plus one far-edge sample;
+    roots fold every octave drawn across the whole view onto each field's
+    own grid (about 128² for the 2D terrain fields, 33³ for `weirdness`);
+    a root's 3D grid spans z within ±2¹⁶ (Stand-ins).
+  - **The kernel `Iₖ`:** the 4-point Dubuc–Deslauriers interpolating
+    cubic, level by level, with a two-sample apron, for every field,
+    `world/octave-pyramid`'s leaning; linear is the fallback if it costs
+    too much, with the apron at one.
+  - **The recursion** per field, `Pₖ = Iₖ(Pₖ₋₁) + Σ Sⱼ(Gₖ)` in order of
+    index; a field with no octave in a level's bin isn't copied, and is
+    read from the nearest ancestor holding it.
+  - **Requests:** (dimension, box, level, ancestor data), the ancestor
+    being a root's resident fields or a node's data from earlier in the
+    same call; **a chain request** composes every level from the root down
+    to the box; **refinement** returns a sibling set: four column nodes,
+    eight cube nodes, or the cube nodes a column node switches to, from
+    one contiguous grid at the children's spacing (2N + 1 plus the apron
+    around the whole) with internal aprons shared, and each 2D field
+    evaluated once per footprint for upper and lower children.
+  - **Results are owned, const values,** move-only; node grids are const
+    in the type system (`world/octave-pyramid`).
+- **e. Bounds, heights and Bricks.**
+  - **Bounds:** per field, the amplitude of the octaves not yet added;
+    for density, below `surface − A` certainly solid and above
+    `surface + A` (widened by the ramp) certainly air; a sibling set's
+    certainly solid or air children carry a flag and no data.
+  - **A column node's topmost-solid height field** on its N² grid, from
+    the 2D fields and the bias alone, the 3D noise taken as zero (column
+    nodes hold no 3D data; recommended, to confirm): density down each
+    column from `surface + w` at the node's spacing. So a column node
+    shows the 2D terrain, and when a cube node takes over the surface
+    moves by at most the ramp and the crust's reach. Plus the materials
+    at the tops.
+  - **Coarse Bricks:** a cube node of size 64·s yields a Brick at cell
+    size s (s = 2 and 4 for the rungs; `world/brick`) by thresholding
+    its composed density on its grid, **each cell's material that at
+    the cell's topmost solid point** (`render/terrain`).
+  - **Full detail:** a chunk-sized leaf yields a Brick of `StateId`s,
+    uniform where classification says so, palette otherwise, and its
+    content digest.
+- **f. Checks and the dump tool.**
+  - **Sampled regeneration, single-threaded** (Stand-ins in v0.2): a
+    sampled fraction of results regenerated with a cold key cache and in
+    a shuffled request order, compared by digest at full detail and by the
+    data itself above; on by default in debug builds and in tests.
+  - **`beacon --dump-terrain DIR`** (no window, no GPU): for a scenario's
+    seed and a viewpoint, writes PNGs of one root's `surface` at each
+    level, a vertical slice of density and materials through the viewpoint
+    at chosen levels, and the bin table, so the toy's shape can be
+    judged by eye; registered with CTest as a smoke test.
+
+### Stand-ins
+(Also listed in Stand-ins in v0.2.)
+- **The toy generator** and **stub keys:** until v0.3.
+- **The entry guard and sampled regeneration, single-threaded:** until the
+  Dispenser (v0.2.23) and workers (v0.2.31).
+- **One key type** (no client): until replication of keys
+  (`net/replication`).
+- **Terra's 3D extent** (z within ±2¹⁶) and its constants hard-coded:
+  until a dimension needs otherwise.
+- **No water:** until fluids.
+
+### Out of scope
+The tree, the mosaic, meshing and drawing (v0.2.12, .13); the planner
+calling the Cartographer; threads; FastNoise2 and real worldgen (v0.3);
+features, structures and the stage ladder beyond the toy's materials;
+boundary warp; client keys; the Cartographer's cache of shared work
+(nothing to share yet); edited content (never the Cartographer's).
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings; every capture pixel-checks against v0.2.8's (nothing drawn
+   changes).
+2. The visibility check passes on `src/cartographer/` and fails on its
+   fixture.
+3. **Bit-identity:** for seeded random boxes at every level from the root
+   to chunks, column and cube, every sample of every field is identical
+   between parent-by-parent refinement, one chain request from the root,
+   and a sibling set's shared grid against each child alone; and between
+   two runs in shuffled order with a cold key cache.
+4. **Keys:** a request touches only keys in `requiredKeys` (the debug
+   audit over the seeded boxes above); a missing declared key returns
+   "needs keys" and the reissued request succeeds with an identical
+   result; a fixture that uses an undeclared key is fatal (an
+   `expect_failure` test); a call outside the entry guard is fatal.
+5. **Bounds:** at seeded points, every cell a level classifies as
+   certainly solid or air is so at full detail.
+6. **Shape:** across seeded columns, the topmost solid at full detail
+   lies within the ramp and crust's reach of `surface`; a column node's
+   height is within the same reach of full detail's; the crust leaves no
+   hole in the surface outside weird regions (cave mouths only where
+   weird).
+7. **Bricks:** a full-detail Brick's digest is the same however it was
+   reached; a coarse Brick's cell at the top of a column holds the
+   material of the topmost solid point; Bricks round-trip
+   (`invariant/cartographer/exact-representation`).
+8. The dump tool runs headlessly and writes its files.
+
+Display-required:
+9. The owner looks at the dump's PNGs: the toy's shape (coasts, ridges,
+   ramps and crust, weird regions) is enough to judge v0.2.12's tree and
+   look against.
+
+### Measurements
+On the low-spec reference machine (`engine/reference-hardware`), single
+thread:
+- Time per request by kind and level (root, column node, cube sibling
+  set, chunk leaf), and samples evaluated per request.
+- A chain request from the root to one chunk: the cost of regenerating a
+  chunk's ancestors, the number `world/surveyor` asks for.
+- Bytes per result by kind, and a root's resident fields (the "few MB"
+  estimate).
+- The fraction of cube children classified solid or air without data, and
+  of chunk cells decided by bounds.
+- The cubic kernel's cost against linear, on one chain.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
