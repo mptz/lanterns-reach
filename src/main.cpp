@@ -36,6 +36,10 @@
 //   --blocks DIR         block definitions directory (default: assets/blocks)
 //   --check-blocks       load the definitions, report, and exit (no window;
 //                        non-zero if any definition is rejected)
+//   --dump-terrain DIR   write the toy terrain as images to DIR and exit (no
+//                        window, no GPU; terrain_dump.h), with
+//   --seed TEXT          its seed (ASCII; default "lantern") and
+//   --at X,Y             the viewpoint's column (default 0,0)
 // Every other setting is a scenario field; the old flags are rejected with
 // the field that replaced them. Exit status is non-zero if the validation
 // layers reported any error, or (Debug builds) if the validation layer is
@@ -60,6 +64,7 @@
 #include "log.h"
 #include "telemetry.h"
 #include "scenario.h"
+#include "terrain_dump.h"
 #include "vk_context.h"
 
 namespace {
@@ -70,6 +75,7 @@ struct CommandLine {
     std::string blocksDir = BEACON_ASSET_DIR "/blocks";
     std::string logFile;
     bool checkBlocks = false;
+    TerrainDumpOptions dump;  // dump.dir set: --dump-terrain
 };
 
 // Flags v0.2.0 replaced with scenario fields (scenarios/README.md).
@@ -127,6 +133,15 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--log") c.logFile = value();
         else if (a == "--dump-telemetry") c.run.dumpTelemetry = value();
         else if (a == "--check-blocks") c.checkBlocks = true;
+        else if (a == "--dump-terrain") c.dump.dir = value();
+        else if (a == "--seed") c.dump.seed = value();
+        else if (a == "--at") {
+            const std::string v = value();
+            long long x = 0, y = 0;
+            if (std::sscanf(v.c_str(), "%lld,%lld", &x, &y) != 2) usage("--at wants X,Y");
+            c.dump.x = x;
+            c.dump.y = y;
+        }
         else {
             for (const auto& [flag, field] : kRemovedFlags)
                 if (a == flag)
@@ -156,6 +171,7 @@ int runMain(const CommandLine& cl) {
     LOG_INFO(Assets, "%zu block type(s), %zu texture layer(s) from %s", registry.defs().size(), registry.layers().size(),
              cl.blocksDir.c_str());
     if (cl.checkBlocks) return registry.errors().empty() ? 0 : 1;
+    if (!cl.dump.dir.empty()) return runTerrainDump(cl.dump);
 #ifdef BEACON_VALIDATION
     if (!registry.errors().empty()) {
         LOG_ERROR(Assets, "Debug builds refuse to run with rejected block definitions");

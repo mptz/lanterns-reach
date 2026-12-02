@@ -1135,11 +1135,64 @@ void testTerrain() {
     }
 }
 
+// --- step f: sampled regeneration ------------------------------------------------
+
+void testSampledRegeneration() {
+    const EntryScope turn;
+    telemetry::Registry& reg = telemetry::registry();
+    const auto checks = reg.find("worldgen.regeneration.checks"), mismatches = reg.find("worldgen.regeneration.mismatches");
+    CHECK(checks && mismatches);
+    if (!checks || !mismatches) return;
+    auto total = [&](std::uint32_t i) {
+        reg.mergeFrame();
+        return reg.total(telemetry::CounterId{i});
+    };
+    Cartographer c;
+#ifdef NDEBUG
+    CHECK(c.regenerationInterval() == 0);  // off in release by default
+#else
+    CHECK(c.regenerationInterval() == cartographer::kDebugRegenerationInterval);
+#endif
+    c.setRegenerationInterval(1);  // every request
+    const std::uint64_t checks0 = total(*checks), mismatches0 = total(*mismatches);
+    const auto root = run(c, nodeRequest(rootBox(0, 0)));
+    const NodeData* rd = &root.nodes()[0];
+    const std::vector<Request> requests = {
+        nodeRequest({NodeKind::Column, {8192, 4096, 0}, 12}),
+        nodeRequest({NodeKind::Column, {640, 1216, 0}, 6}),
+        nodeRequest({NodeKind::Cube, {512, 1024, -64}, 6}),
+        nodeRequest({NodeKind::Cube, {4096, 4096, 0}, 8}),
+        {cartographer::Dimension::Terra, {NodeKind::Column, {4096, 8192, 0}, 12}, Produce::Children},
+        {cartographer::Dimension::Terra, {NodeKind::Cube, {512, 1024, -128}, 7}, Produce::Children, NodeKind::Cube},
+        {cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 9}, Produce::Children, NodeKind::Cube, -256, 256},
+    };
+    for (const Request& q : requests) (void)run(c, q, rd);
+    // Eight requests: one batch ran by itself, nothing left.
+    CHECK(cartographer::CartographerTestAccess::pending(c) == 0);
+    CHECK(total(*checks) == checks0 + 8);
+    CHECK(total(*mismatches) == mismatches0);
+    // A wrong fingerprint is found.
+    (void)run(c, requests[1], rd);
+    CHECK(cartographer::CartographerTestAccess::pending(c) == 1);
+    cartographer::CartographerTestAccess::corruptPending(c);
+#ifdef NDEBUG
+    CHECK(c.checkPending() == 1);
+    CHECK(total(*mismatches) == mismatches0 + 1);  // counted and logged in release
+#else
+    CHECK(fires([&] { (void)c.checkPending(); }));  // fatal in debug builds
+#endif
+    // Off: nothing recorded.
+    c.setRegenerationInterval(0);
+    (void)run(c, requests[0], rd);
+    CHECK(cartographer::CartographerTestAccess::pending(c) == 0 && c.checkPending() == 0);
+}
+
 }  // namespace
 
 void runCartographerCompositionTests() {
     testComposition();
     testTerrain();
+    testSampledRegeneration();
 }
 
 // beacon_tests --time-cartographer (Release): one request of each kind, timed

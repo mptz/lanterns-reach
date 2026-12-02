@@ -497,6 +497,60 @@ version.
   - `cartographer_composition` takes about 58 s in Debug, beside the 42 s
     equivalence entry.
   - Checks: ctest passes, Debug (31) and Release (30).
+- **Step f, checks and the dump tool:**
+  - **Sampled regeneration** (`Cartographer::setRegenerationInterval`,
+    `checkPending`): every Nth successful request records a fingerprint,
+    BLAKE3 over everything its result holds (grids, tops, the Brick's
+    digest, bounds, certainty). Pending checks run in batches of eight in
+    a shuffled order. Each regenerates the request and its root from
+    scratch with a cold key cache holding only the declared keys, given
+    in reverse. A mismatch is counted (`worldgen.regeneration.checks`,
+    `.mismatches`), logged, and fatal in debug builds. Debug builds check
+    every 16th request, release none, by default. Test-only:
+    `CartographerTestAccess` (pending count, corrupting a fingerprint).
+    Tests: every request of a mixed set checked with no mismatch; a
+    corrupted fingerprint found (fatal in Debug, counted in Release).
+  - **`beacon --dump-terrain DIR [--seed TEXT] [--at X,Y]`** (no window, no
+    GPU; `terrain_dump.h`) writes:
+    - `bins.txt` and `summary.txt`;
+    - `root.png`;
+    - two overviews around the viewpoint, at 64 and 16 units a pixel;
+    - `level-<size>.png` for every column level at the viewpoint;
+    - x–z slices of Bricks at 1, 4 and 16 units a cell, with the full
+      detail density;
+    - the same slices at the weirdest land column of the root.
+
+    A spec deviation: the seed and viewpoint are flags, not a scenario's
+    (scenarios gain `world.seed` in v0.2.12). The `dump_terrain` ctest
+    entry runs it and checks every file (about 10 s in Release, 50 s in
+    Debug).
+  - **First look** (seed "lantern", viewpoint (5000, −3000), 238 requests,
+    5.3 s in Release):
+    - **Land is mountainous almost everywhere.** Ridges form where
+      `uplift` is near zero, and `uplift`'s spread is about ±0.24, so
+      most land is near a ridge. Green lowlands are rare.
+    - **Weird regions are nearly absent.** The weirdest land column in
+      the root is 0.24 weird, against a threshold of 0.35.
+    - **The detail octaves show a fine regular speckle.** That is three
+      sinusoids per octave; FastNoise2 replaces them in v0.3.
+    - Sea floors, materials, water and caves look as specified.
+  - **Measurements** (Release, the HD 620 machine, one thread; requests
+    in `--time-cartographer` above):
+    - Bytes per result: a root 648 KiB (its fields, about the "few MB"
+      for 9 roots), a column node 122 KiB, a cube node 1.36 MiB, of which
+      the Brick is up to 128 KiB. All transient but the roots'.
+    - Chain to one chunk from the root: 22 ms as a cube, 1.6 ms as a
+      column.
+    - Certain children: in the bounds test, 28 air and 4 water of 80
+      children over land and sea; none solid, the crust being thinner
+      than any child tested.
+    - Cubic against linear: interpolation is about 3% of a chain's time
+      (perf), so linear would save at most about half of that; the
+      cubic kernel stays.
+    - "Chunk cells decided by bounds" is moot as built: a chunk's level
+      holds no caves octave, so its cells come from interpolation and the
+      bias, exactly.
+  - Checks: ctest passes, Debug (32) and Release (31).
 - **Later, a naming note (owner):** a `_core` library should be one the
   Cartographer can depend on, but `beacon_core` holds world, game and
   meshing code. `beacon_core` can keep its name if the shared, worldgen-safe

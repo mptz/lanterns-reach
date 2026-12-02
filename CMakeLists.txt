@@ -260,6 +260,7 @@ add_library(beacon_core STATIC
   src/translucency.cpp
   src/staging.cpp
   src/png_write.cpp
+  src/terrain_dump.cpp
   src/block_mesh.cpp
   src/camera.cpp
   src/scenario.cpp
@@ -412,6 +413,12 @@ add_test(NAME include_boundary_rejects_fixture
   COMMAND ${EXPECT_FAIL} "chunk_world.h"
           ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_includes.py
           ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests/include_fixture)
+# The terrain dump (versions.md v0.2.11 step f, acceptance 8): runs headlessly
+# and writes every file it lists.
+add_test(NAME dump_terrain
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_dump_terrain.py
+          $<TARGET_FILE:beacon> ${CMAKE_CURRENT_BINARY_DIR}/test_out/dump_terrain)
+set_tests_properties(dump_terrain PROPERTIES TIMEOUT 600)
 # The ULID minting tool: well formed, distinct, monotonic; --add only inserts.
 add_test(NAME mint_ulid
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_mint_ulid.py

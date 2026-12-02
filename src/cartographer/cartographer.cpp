@@ -6,10 +6,14 @@
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <cstring>
 #include <string>
+
+#include <blake3.h>
 
 #include "fatal.h"
 #include "log.h"
@@ -47,6 +51,46 @@ struct Metrics {
 const Metrics& metrics() {
     static const Metrics m;
     return m;
+}
+
+struct RegenerationMetrics {
+    telemetry::CounterId checks, mismatches;
+    RegenerationMetrics() {
+        telemetry::Registry& r = telemetry::registry();
+        checks = r.counter("worldgen.regeneration.checks", "count");
+        mismatches = r.counter("worldgen.regeneration.mismatches", "count");
+    }
+};
+const RegenerationMetrics& regenerationMetrics() {
+    static const RegenerationMetrics m;
+    return m;
+}
+
+#ifdef NDEBUG
+constexpr bool kMismatchFatal = false;
+constexpr std::uint32_t kDefaultInterval = 0;
+#else
+constexpr bool kMismatchFatal = true;
+constexpr std::uint32_t kDefaultInterval = kDebugRegenerationInterval;
+#endif
+
+std::uint64_t splitmix(std::uint64_t x) {
+    x += 0x9E3779B97F4A7C15ull;
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+    return x ^ (x >> 31);
+}
+
+void hashBytes(blake3_hasher& h, const void* p, std::size_t n) { blake3_hasher_update(&h, p, n); }
+template <class T>
+void hashValue(blake3_hasher& h, const T& v) {
+    hashBytes(h, &v, sizeof v);
+}
+void hashGrid(blake3_hasher& h, const Grid& g) {
+    hashValue(h, g.origin());
+    hashValue(h, g.spacing());
+    hashValue(h, g.size());
+    hashBytes(h, g.values().data(), g.values().size() * sizeof(float));
 }
 
 }  // namespace
@@ -244,7 +288,105 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
 
 }  // namespace
 
-Cartographer::Cartographer(Dimension dimension) : dimension_(dimension) {}
+Cartographer::Cartographer(Dimension dimension) : dimension_(dimension), regenerateEvery_(kDefaultInterval) {}
+
+Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
+    blake3_hasher h;
+    blake3_hasher_init(&h);
+    for (const NodeData& n : nodes) {
+        hashValue(h, n.box().kind);
+        hashValue(h, n.box().min.x);
+        hashValue(h, n.box().min.y);
+        hashValue(h, n.box().min.z);
+        hashValue(h, n.box().log2Size);
+        hashValue(h, n.certainty());
+        hashValue(h, n.surface().low);
+        hashValue(h, n.surface().high);
+        hashValue(h, n.surface().ramp);
+        for (const FieldGrid& f : n.fields()) {
+            hashValue(h, f.field);
+            hashGrid(h, f.grid);
+        }
+        if (const ColumnTop* t = n.top()) {
+            hashGrid(h, t->top);
+            hashGrid(h, t->water);
+            for (const WorldgenMaterial m : t->material) hashValue(h, m.value);
+        }
+        if (const auto* b = n.brick()) hashValue(h, b->fullDigest(worldgenDigestTerm));
+        if (n.digest()) hashValue(h, *n.digest());
+    }
+    Cartographer::Fingerprint out{};
+    blake3_hasher_finalize(&h, out.data(), out.size());
+    return out;
+}
+
+std::vector<NodeData> Cartographer::compose(const Request& request, const NodeData* root, const KeyView& keys) const {
+    std::vector<NodeData> nodes;
+    if (root == nullptr) {
+        nodes.push_back(composeRoot(request.box, keys));
+    } else {
+        nodes = composeChain(request, *root, keys);
+    }
+    return nodes;
+}
+
+std::size_t Cartographer::checkPending() const {
+    std::vector<Pending> batch;
+    {
+        const std::lock_guard lock(checkMutex_);
+        batch.swap(pending_);
+    }
+    if (batch.empty()) return 0;
+    FATAL_UNLESS(inEntryScope(), "sampled regeneration outside a goal or function actor's turn");
+    ZoneScopedN("cartographer.regenerate");
+    // A shuffled order, a different one each batch.
+    std::uint64_t seed = splitmix(checksRun_ + 0x5eed);
+    for (std::size_t i = batch.size(); i > 1; --i) {
+        seed = splitmix(seed);
+        std::swap(batch[i - 1], batch[static_cast<std::size_t>(seed % i)]);
+    }
+    const RegenerationMetrics& m = regenerationMetrics();
+    telemetry::Registry& reg = telemetry::registry();
+    for (const Pending& p : batch) {
+        // A cold key cache: only the keys this request and its root declare,
+        // given in reverse order.
+        const NodeBox rootBox = rootOf(p.request.box);
+        const Request rootRequest{p.request.dimension, rootBox};
+        KeySet declared = requiredKeys(p.request);
+        const KeySet rootDeclared = requiredKeys(rootRequest);
+        KeyCache cold;
+        for (auto it = declared.keys.rbegin(); it != declared.keys.rend(); ++it) cold.give(*it, *keys_.find(*it));
+        for (auto it = rootDeclared.keys.rbegin(); it != rootDeclared.keys.rend(); ++it)
+            if (const auto k = keys_.find(*it)) cold.give(*it, *k);
+        const bool isRoot = p.request.produce == Produce::Node && p.request.box.log2Size == kRootLog2;
+        std::vector<NodeData> again;
+        if (isRoot) {
+            again = compose(p.request, nullptr, KeyView(cold, declared));
+        } else {
+            const std::vector<NodeData> root = compose(rootRequest, nullptr, KeyView(cold, rootDeclared));
+            again = compose(p.request, &root[0], KeyView(cold, declared));
+        }
+        reg.add(m.checks);
+        ++checksRun_;
+        if (fingerprint(again) != p.fingerprint) {
+            reg.add(m.mismatches);
+            LOG_ERROR(Worldgen, "sampled regeneration: a %s request of size 2^%d at (%lld, %lld, %lld) gave different data",
+                      kindName(p.request.box.kind), p.request.box.log2Size, static_cast<long long>(p.request.box.min.x),
+                      static_cast<long long>(p.request.box.min.y), static_cast<long long>(p.request.box.min.z));
+            if (kMismatchFatal) fatal("sampled regeneration: generation is not a pure function of keys and specification");
+        }
+    }
+    return batch.size();
+}
+
+void CartographerTestAccess::corruptPending(const Cartographer& c) {
+    const std::lock_guard lock(c.checkMutex_);
+    for (auto& p : c.pending_) p.fingerprint[0] ^= 1;
+}
+std::size_t CartographerTestAccess::pending(const Cartographer& c) {
+    const std::lock_guard lock(c.checkMutex_);
+    return c.pending_.size();
+}
 
 std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, const NodeData* root) const {
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
@@ -264,11 +406,14 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, c
     if (std::vector<KeyId> missing = keys_.missing(declared); !missing.empty()) return NeedsKeys{std::move(missing)};
     const KeyView keys(keys_, declared);  // generation's only access to keys
 
-    std::vector<NodeData> nodes;
-    if (isRoot) {
-        nodes.push_back(composeRoot(request.box, keys));
-    } else {
-        nodes = composeChain(request, *root, keys);
+    std::vector<NodeData> nodes = compose(request, isRoot ? nullptr : root, keys);
+    bool batchFull = false;
+    if (regenerateEvery_ != 0) {
+        const std::lock_guard lock(checkMutex_);
+        if (++requests_ % regenerateEvery_ == 0) {
+            pending_.push_back({request, fingerprint(nodes)});
+            batchFull = pending_.size() >= kRegenerationBatch;
+        }
     }
     Result result(request, std::move(nodes));
 
@@ -279,12 +424,14 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, c
     r.add(m.bySize[static_cast<std::size_t>(request.box.log2Size - kChunkLog2)]);
     const std::chrono::duration<double> took = std::chrono::steady_clock::now() - start;
     r.record(m.timeByKind[k], telemetry::microseconds(took.count()));
+    if (batchFull) (void)checkPending();  // after timing: checks are their own cost
     return result;
 }
 
 EntryScope::EntryScope() {
     telemetry::registry().attachThread();
     (void)metrics();  // registered before the first request records
+    (void)regenerationMetrics();
     ++tEntryDepth;
 }
 EntryScope::~EntryScope() { --tEntryDepth; }

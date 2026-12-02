@@ -17,6 +17,9 @@
 // composes its chain from the root down in one call, and regenerating a node
 // and refining one are the same request.
 
+#include <array>
+#include <cstdint>
+#include <mutex>
 #include <variant>
 #include <vector>
 
@@ -66,9 +69,50 @@ public:
     // root.
     std::variant<Result, NeedsKeys> generate(const Request& request, const NodeData* root = nullptr) const;
 
+    // Sampled regeneration (worldgen/cartographer's checks; versions.md
+    // v0.2.11 step f), single-threaded (Stand-ins in v0.2): every Nth
+    // successful request (0: none) records a fingerprint of its result,
+    // BLAKE3 over all it holds. Pending checks run in batches, in a shuffled
+    // order: each request is regenerated from scratch, its root too, with a
+    // cold key cache holding only the declared keys, given in reverse. A
+    // mismatch is counted (worldgen.regeneration.mismatches) and logged, and
+    // is fatal in debug builds. On by default in debug builds, off in release.
+    void setRegenerationInterval(std::uint32_t every) { regenerateEvery_ = every; }
+    std::uint32_t regenerationInterval() const { return regenerateEvery_; }
+    // Runs the pending checks now (they also run when a batch fills);
+    // returns how many ran.
+    std::size_t checkPending() const;
+
+    using Fingerprint = std::array<std::uint8_t, 32>;
+
 private:
+    friend struct CartographerTestAccess;
+    struct Pending {
+        Request request;
+        Fingerprint fingerprint;
+    };
+    std::vector<NodeData> compose(const Request& request, const NodeData* root, const KeyView& keys) const;
+
     Dimension dimension_;
     KeyCache keys_;
+    std::uint32_t regenerateEvery_;
+    mutable std::mutex checkMutex_;
+    mutable std::uint64_t requests_ = 0, checksRun_ = 0;
+    mutable std::vector<Pending> pending_;
+};
+
+// Placeholders: checks run in batches of this many; debug builds check every
+// this-many-th request.
+inline constexpr std::size_t kRegenerationBatch = 8;
+inline constexpr std::uint32_t kDebugRegenerationInterval = 16;
+
+// A fingerprint of everything a node holds (sampled regeneration).
+Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes);
+
+// Test-only access (versions.md: test-only APIs are called out in RELEASES.md).
+struct CartographerTestAccess {
+    static void corruptPending(const Cartographer& c);  // flips a bit of every pending fingerprint
+    static std::size_t pending(const Cartographer& c);
 };
 
 // The entry guard (invariant/cartographer/worker-turns-only), single-threaded
