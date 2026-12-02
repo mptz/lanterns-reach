@@ -1,0 +1,2679 @@
+- id: almond-mushroom
+  names:
+  - almond mushroom
+  - cogumelo do sol
+  - himematsutake
+  - royal sun agaricus
+  - Agaricus blazei
+  scientific: Agaricus subrufescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'horse-mushroom: no almond smell or brownish cap fibres'
+  lookalikes:
+  - id: yellow-stainer
+    danger: mild
+    tell: the almond mushroom smells of almonds and has a brownish scaly cap; the yellow stainer smells
+      of phenol and yellows instantly at the stem base
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: described from the north-eastern United States; also California, Hawaii, Brazil, Uruguay, Britain,
+      the Netherlands, Iran, Taiwan, Japan, the Philippines and Australia
+    ecosystem: rich soil and leaf litter, often in gardens and other domestic settings
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: leaf litter in rich soil
+    hosts: []
+    niche: gardens, litter heaps and woodland edges
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: fruiting season not recorded in the sources; grown year-round on compost
+  form:
+    habit: singly or in clusters
+    cap_cm:
+    - 5
+    - 25
+    height_cm:
+    - 6
+    - 15
+    colour: white to greyish or dull reddish-brown cap, silky-fibrous when young, breaking into small
+      scales; margin splits with age
+    underside: free, crowded gills, white, then pinkish, then blackish-brown; a large double ring, smooth
+      above and cottony-scaly below
+    flesh: white
+    bruising: null
+    smell: almonds (benzaldehyde and related compounds); taste of green nuts
+    spore_print: brown
+    bioluminescent: false
+    lifespan: null
+    notable: stem 1–4 cm thick, sometimes bulbous, solid then hollow
+  edibility:
+    rating: edible-with-care
+    preparation: cooked; dried or as extracts for supplements
+    toxins: []
+    effects: null
+    cultivated: on compost, first in the eastern United States (late 19th century), then from Brazilian
+      strains in Japan from the late 1970s
+    market: a Japanese health-food boom from the mid-1990s, estimated at over 30 billion yen
+  products:
+    food:
+    - eaten cooked, with an almond flavour
+    medicinal:
+    - dried mushroom and extracts sold for immune, anticancer and blood-sugar claims; Japan's National
+      Institute of Health and Nutrition found no reliable human evidence of efficacy or safety (2018)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - rediscovered in Brazil in the 1970s, misidentified as Agaricus blazei (a Florida species), and sold
+      as cogumelo do sol; strains went to Japan, where it was first sold as himematsutake
+    - in 2006 Japan's health ministry reported that one agaricus product promoted tumours in rats; Kirin
+      recalled all its agaricus products and the boom collapsed
+    - a few liver-injury and allergy case reports, causality unclear
+    symbolism: []
+    notable_individuals:
+    - Kerrigan (2005) showed the Brazilian mushroom and the North American A. subrufescens (Peck 1893)
+      are one interfertile species
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a garden mushroom with a phenol-smelling poisonous twin, told apart by the nose: almond against
+      ink'
+    - 'a medicine-trade hook: a cure sold far beyond its evidence'
+  sources:
+  - https://en.wikipedia.org/wiki/Agaricus_subrufescens
+  - https://pt.wikipedia.org/wiki/Agaricus_blazei
+  - https://ja.wikipedia.org/wiki/%E3%83%92%E3%83%A1%E3%83%9E%E3%83%84%E3%82%BF%E3%82%B1
+- id: aztec-psilocybe
+  names:
+  - Aztec psilocybe
+  - niños
+  - niñitos
+  - apipiltzin
+  scientific: Psilocybe aztecorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: the Aztec psilocybe stains faintly blue-green at the cap edge and drops blackish-violet spores;
+      galerina does not blue and its spores are rust-brown
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - folklore
+  kind: agaric
+  habitat:
+    range: 'high volcanoes of central Mexico: Popocatépetl, Nevado de Toluca, the Sierra Nevada and La
+      Malinche'
+    ecosystem: high-mountain pine and fir forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: tropical high mountains; mostly at 3,200–4,000 m
+    elevation_m:
+    - 2000
+    - 4000
+    trophic: saprotrophic
+    substrate: decaying wood, leaves and sticks, in groups of 5 to 20
+    hosts:
+    - hartweg-pine
+    - sacred-fir
+    niche: woody debris under Hartweg's pine; var. bonetii with Montezuma pine and sacred fir at 2,000–3,300
+      m
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: August to October in the Mexican rainy season (var. bonetii to November)
+  form:
+    habit: in groups of 5 to 20
+    cap_cm:
+    - 1.5
+    - 2
+    height_cm:
+    - 5.5
+    - 7.5
+    colour: 'strongly hygrophanous cap: yellowish-brown to golden when young, brownish-grey with age,
+      drying straw-coloured to pale'
+    underside: adnate gills, light violet-grey to dark violet-brown
+    flesh: null
+    bruising: 'weak: only the cap margin stains slightly green-blue, unlike most psilocybin mushrooms'
+    smell: slightly floury, stronger when dried
+    spore_print: blackish-violet
+    bioluminescent: false
+    lifespan: null
+    notable: silky whitish stem with dense white rhizomorphs at the base
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    effects: psilocybin visions and altered perception; rated moderately to highly active, though Hofmann
+      measured only about 0.02% psilocybin in two-year-old specimens
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - ceremonial use by Nahua people near Popocatépetl and by peoples of Oaxaca, now declining
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - Wasson read the circular carvings on the 16th-century Xochipilli statue as stylised caps of this
+      mushroom
+    cultures:
+    - possibly one of the teonanácatl described by Sahagún in the 16th century
+    - Spanish niños, 'children'; Nahuatl apipiltzin, 'children of the water', for its ravine habitat
+    symbolism: []
+    notable_individuals:
+    - first mentioned by Roger Heim in 1956 from material collected by Wasson, named in 1957
+  game_fit:
+    fields:
+      liminality: 'high: the children of the water on the high volcanoes'
+    dimensions:
+    - aether
+    hooks:
+    - a high-altitude psychoactive that only grows near the treeline of sacred volcanoes
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_aztecorum
+- id: belted-stinkhorn
+  names:
+  - belted stinkhorn
+  - waisted stinkhorn
+  - strangled stinkhorn
+  scientific: Staheliomyces cinctus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinkhorn: the gleba sits on top of its stalk, not in a band'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: stinkhorn
+  habitat:
+    range: southern Mexico to southern Brazil (type from Suriname)
+    ecosystem: lowland tropical forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: rainy season
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soil rich in decomposing plant remains; the egg is attached to rhizomorphs
+    hosts: []
+    niche: forest floor litter
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: appears in the rainy season; months not recorded
+  form:
+    habit: solitary, from a partly buried egg 1.5–2 cm
+    cap_cm: null
+    height_cm:
+    - 12
+    - 16
+    colour: spongy, hollow white stalk with a greenish-brown band of spore slime
+    underside: 'no gills: a collar of gleba 1–2 cm thick constricts the stalk above its middle; the conical,
+      chambered tip above it is free of gleba'
+    flesh: spongy
+    bruising: null
+    smell: unpleasant (the gleba)
+    spore_print: olive-brown
+    bioluminescent: false
+    lifespan: null
+    notable: the spore slime forms a belt around the waist of the stalk rather than a cap
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described by Eduard Fischer in 1920–21 from Gerold Stahel's collection in Suriname; thought one
+      species for over 100 years until a 2022 study found four cryptic species
+  game_fit:
+    fields:
+      weirdness: 'moderate: a stinkhorn wearing its slime as a belt'
+    dimensions:
+    - terra
+    hooks:
+    - a rainy-season flies-and-stench marker on the tropical forest floor
+  sources:
+  - https://en.wikipedia.org/wiki/Staheliomyces
+- id: black-sigatoka
+  names:
+  - black sigatoka
+  - black leaf streak
+  scientific: Pseudocercospora fijiensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'panama-disease: wilts the whole plant from the roots rather than streaking the leaves'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: 'throughout the banana-growing tropics: the Americas from central Mexico to Brazil and the
+      Caribbean, Florida, East and West Africa, Asia and the Pacific islands'
+    ecosystem: banana plantations and gardens
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: hot, humid and rainy; spores germinate within three hours in high humidity or a water film,
+        best at 27 °C
+    elevation_m: null
+    trophic: parasitic
+    substrate: living banana leaves
+    hosts:
+    - banana
+    niche: plantations, where it is the dominant banana disease worldwide
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: not a fruiting fungus; streaks are on the leaves all year where bananas grow
+  form:
+    habit: streaks on banana leaves
+    cap_cm: null
+    height_cm: null
+    colour: faint rusty-brown specks, clearest on the leaf underside, lengthen into streaks about 20 ×
+      2 mm parallel to the side veins, then darken to black and sink, ringed with yellow
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: streaks merge until the leaf dies; infected fruit ripens unevenly and cannot be exported
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - export plantations may spray up to 50 times a year; about 90% of bananas are eaten by farmers and
+      local communities, and small farmers often cannot afford control
+    - can cut fruit yield by up to half
+    symbolism: []
+    notable_individuals:
+    - named in 1963 after its discovery in Fiji; reported in Honduras in 1972 and spread to central Mexico,
+      Brazil and the Caribbean by 1991; in Zambia by 1973, then across Africa's banana lands; Florida
+      1999
+  game_fit:
+    fields:
+      savagery: 'low to moderate: blackened, dying leaves through a banana grove'
+    dimensions:
+    - terra
+    hooks:
+    - a blight that marks a neglected or abandoned plantation, with black-streaked leaves
+  sources:
+  - https://en.wikipedia.org/wiki/Black_sigatoka
+- id: cacao-witches-broom
+  names:
+  - witches' broom of cacao
+  - vassoura-de-bruxa
+  - escoba de bruja
+  scientific: Moniliophthora perniciosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'witches-broom: the birch broom, on another host'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: parasite
+  habitat:
+    range: native to the Amazon basin; South America, Panama and the Caribbean; in Bahia since 1989
+    ecosystem: cacao plantations and Amazonian forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: living shoots, flower cushions and pods of cacao and its relatives (Theobroma and Herrania);
+      other biotypes on Solanaceae
+    hosts:
+    - cacao
+    - cupuacu
+    niche: shaded cacao groves
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: mushrooms appear on dead brooms and pods after a dry spell; brooms are visible all year
+  form:
+    habit: brooms of crowded, swollen shoots on the cacao tree
+    cap_cm: null
+    height_cm: null
+    colour: brooms green at first, then dead brown; mushrooms small and pink
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: dead brooms hang on the tree and fruit repeatedly
+    notable: infected flowers give small, deformed, seedless pods (morangos, 'strawberries') that mummify;
+      repeated attacks can kill the tree
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - after it reached the Ilhéus–Itabuna cacao region of Bahia in 1989, the state's harvest fell from
+      about 380,000 to 90,000 tonnes a year by the late 1990s, and Brazil went from exporter to importer;
+      Brazil's share of the world market fell from 14.8% (1991) to 4% (2000)
+    - some Brazilian commentators claim it was brought to Bahia deliberately by political militants; the
+      claim rests on opinion columns and is unproven
+    symbolism: []
+    notable_individuals:
+    - the Bahian population has only two genotypes, so resistant clones may fail against new strains from
+      the Amazon
+  game_fit:
+    fields:
+      savagery: 'moderate: a grove of brooms and mummified pods'
+    dimensions:
+    - terra
+    hooks:
+    - a ruined cacao estate whose brooms mark the blight
+    - a sabotage legend to investigate in a plantation town
+  sources:
+  - https://en.wikipedia.org/wiki/Moniliophthora_perniciosa
+  - https://pt.wikipedia.org/wiki/Vassoura-de-bruxa
+- id: cookeina
+  names:
+  - tropical goblet cups
+  - Cookeina
+  - chak ach
+  scientific: Cookeina
+  rank: genus
+  stands_for:
+  - Cookeina speciosa
+  - Cookeina tricholoma
+  - Cookeina sulcipes
+  - Cookeina venezuelae
+  distinct_from:
+  - 'scarlet-elf-cup: a shallow temperate cup on mossy sticks in late winter, not a stalked tropical goblet'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  kind: cup
+  habitat:
+    range: tropics and subtropics worldwide; most species neotropical; C. tricholoma from Mexico and the
+      Caribbean to South America, Africa, Asia, Australia and the South Pacific
+    ecosystem: tropical rain forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m:
+    - 0
+    - 1500
+    trophic: saprotrophic
+    substrate: fallen angiosperm branches and trunks, sometimes fruit, usually in early decay
+    hosts: []
+    niche: twigs and rotten limbs on the forest floor; C. tricholoma usually below 1,000 m, C. venezuelae
+      at 800–1,500 m
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not recorded in the sources
+  form:
+    habit: solitary or in small groups on fallen wood
+    cap_cm:
+    - 1
+    - 5
+    height_cm:
+    - 1
+    - 6
+    colour: bright yellow to red, pink, buff or orange inside; colour fades on drying
+    underside: 'outer surface often hairy: C. tricholoma has stiff bristles 2–3 mm long, C. speciosa fine
+      short hairs'
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: deep goblets on slender stalks; as the water-filled cup dries, the asci burst and puff out
+      spores
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten by the Temuan of Peninsular Malaysia
+    - three species recorded as wild edibles in Brazil
+    medicinal:
+    - C. speciosa is an otitis remedy in Tshopo, DR Congo
+    - two Cookeina species are used as medicine in Côte d'Ivoire
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - the Temuan rub it on fish hooks as bait
+  lore:
+    folklore: []
+    cultures:
+    - the Lacandon Maya of Lacanjá-Chansayab, Chiapas, call C. sulcipes and C. tricholoma chak ach; they
+      blow into the cup and hold it to the ear to hear sounds
+    - in Tshopo, DR Congo, children throw C. speciosa cups at each other as a game, known to almost 40%
+      of informants
+    symbolism: []
+    notable_individuals:
+    - named after the English mycologist Mordecai Cubitt Cooke
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bright goblet of the rain forest used as a toy, an ear-trumpet and a fish bait
+  sources:
+  - https://en.wikipedia.org/wiki/Cookeina
+  - https://europepmc.org/article/PMC/PMC5011354
+  - https://europepmc.org/article/PMC/PMC5809825
+  - https://europepmc.org/article/PMC/PMC6339280
+  - https://europepmc.org/article/PMC/PMC11639120
+- id: cora-lichen
+  names:
+  - Cora
+  - páramo shell lichen
+  scientific: Cora pavonia
+  rank: group
+  stands_for:
+  - Cora glabrata
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  habitat:
+    range: Mexico (and formerly Florida) to southern Chile, richest in the northern Andes; a few species
+      in tropical Africa, tropical Asia and South Atlantic islands
+    ecosystem: páramo and other tropical mountain grassland and open habitats
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: mostly tropical mountains
+    elevation_m: null
+    trophic: lichenized
+    substrate: ground among mosses and grasses; a basidiolichen with the cyanobacterium Rhizonema
+    hosts: []
+    niche: open páramo, where it carpets the ground
+    strata:
+    - floor
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a lichen, visible all year
+  form:
+    habit: 'foliose: overlapping shell-like lobes, in carpets of dozens to hundreds per square metre'
+    cap_cm: null
+    height_cm: null
+    colour: green to white
+    underside: a crust-like spore layer built into the underside of the lobes
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a lichen whose fungus belongs with the waxcaps; long treated as one species, it was split
+      into 189 in 2016, with about 450 estimated
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - Fries founded the genus in 1825 for one species; a 2016 'turbo-taxonomy' study described 70 new
+      species at once
+  game_fit:
+    fields:
+      weirdness: 'moderate: a mushroom-family lichen that hid 189 species behind one name'
+    dimensions:
+    - terra
+    hooks:
+    - ground cover for high cold grassland biomes, to set páramo apart from lowland forest
+  sources:
+  - https://en.wikipedia.org/wiki/Cora_(fungus)
+  - https://en.wikipedia.org/wiki/Basidiolichen
+- id: darwins-fungus
+  names:
+  - Darwin's fungus
+  - Fuegian bread
+  - pan de indio
+  - llao llao
+  - llaullao
+  - digüeñe
+  - dihueñe
+  - lihueñe
+  - quireñe
+  - pinatra
+  - myrtle orange
+  - beech orange
+  - beech strawberry
+  scientific: Cyttaria darwinii
+  rank: group
+  stands_for:
+  - Cyttaria hariotii (llao llao, Andean-Patagonian beeches)
+  - Cyttaria espinosae (digüeñe, central-southern Chile, Valparaíso to Los Lagos)
+  - Cyttaria gunnii (myrtle orange, myrtle beech in Tasmania and Victoria)
+  - Cyttaria septentrionalis (Antarctic beech, New South Wales and Queensland)
+  - the New Zealand Cyttaria on silver beech (a distinct species from C. gunnii)
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  - edible
+  - ecological
+  kind: cup
+  habitat:
+    range: southern Chile and Argentina to Tierra del Fuego; Tasmania, southern Victoria, New South Wales
+      and Queensland; New Zealand. One Cyttaria to each group of southern beeches
+    ecosystem: southern beech (Nothofagus) forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m:
+    - 0
+    - 1700
+    trophic: parasitic
+    substrate: living branches and trunks of southern beeches, from swollen woody galls ('nudos'); digüeñe
+      mainly on roble (Nothofagus obliqua), the myrtle orange on myrtle beech, the New Zealand species
+      on silver beech, C. septentrionalis on Antarctic beech
+    hosts:
+    - coihue
+    - lenga
+    - rauli
+    - myrtle-beech
+    niche: beech branches within reach of a long pole; digüeñe in shaded ravines
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting:
+    - 10
+    - 11
+    - 12
+    - 1
+    persistent: false
+    note: southern hemisphere spring to early summer (myrtle orange November to January); the galls are
+      perennial and fruit every year
+  form:
+    habit: clusters, like bunches of grapes, bursting from knobbly galls on beech branches
+    cap_cm:
+    - 0.5
+    - 5
+    height_cm: null
+    colour: 'C. darwinii pale yellow (Darwin: bright yellow); llao llao yellow-orange; digüeñe whitish
+      with orange pits; myrtle orange orange-white'
+    underside: a thin membrane bursts to show a honeycomb of round pits (the spore cups)
+    flesh: jelly-like, slightly viscous inside; elastic when young, shrunken and tough when mature
+    bruising: null
+    smell: faint, like a mushroom (Darwin)
+    spore_print: black (C. gunnii)
+    bioluminescent: false
+    lifespan: galls persist for years; fruit bodies are very perishable once picked
+    notable: globular or pear-shaped; digüeñe 0.5–2 cm, C. darwinii 2–5 cm
+  edibility:
+    rating: edible
+    preparation: eaten raw (the Fuegians ate it mature and uncooked); digüeñe in salads, fried with egg
+      and in empanadas; llao llao in sweets, desserts and ice cream; dried or frozen to keep
+    toxins: []
+    effects: null
+    cultivated: false
+    market: Chilean wild-mushroom trade; Cunco holds a digüeñe gastronomic week
+  products:
+    food:
+    - raw
+    - salads
+    - empanadas
+    - egg scramble
+    - sweets and ice cream (llao llao)
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - the sugar-rich llao llao stromata carry wild yeasts, including Saccharomyces eubayanus, a parent
+      of lager yeast, and Hanseniaspora gamundiae
+    - a rare Indigenous alcoholic drink of Andean Patagonia is fermented from the sugars of Cyttaria stromata
+    material:
+    - the knotty beech galls it causes are used in crafts
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Darwin (Tierra del Fuego, 1832): collected in quantity by women and children and eaten uncooked;
+      mucilaginous and slightly sweet; apart from a few berries the natives ate no other plant food, so
+      Tierra del Fuego was the only country where a cryptogam was a staple'
+    - a Mapuche food; digüeñe is Chile's most eaten Cyttaria
+    - Aboriginal Australians ate the myrtle orange (recorded in 1889 in The Useful Native Plants of Australia)
+    symbolism: []
+    notable_individuals:
+    - named for Darwin by Berkeley in 1842; Darwin noted a second species on another beech in Chile and
+      a third in Van Diemen's Land and remarked on how each fungus follows its tree
+    - 'the genus evolved with Nothofagus: the Australian and South American or New Zealand lines split
+      28–44 million years ago'
+  game_fit:
+    fields:
+      liminality: 'moderate: a fruit of the trees in the coldest forest of the world'
+    dimensions:
+    - terra
+    hooks:
+    - a pole-gathered tree food of the far south, fresh only in spring
+    - llao llao as a source of a cold-brewing yeast, a progression hook from wild fungus to lager
+  sources:
+  - https://en.wikipedia.org/wiki/Cyttaria
+  - https://es.wikipedia.org/wiki/Cyttaria_darwinii
+  - https://en.wikipedia.org/wiki/Cyttaria_hariotii
+  - https://es.wikipedia.org/wiki/Cyttaria_espinosae
+  - https://en.wikipedia.org/wiki/Cyttaria_gunnii
+  - https://en.wikisource.org/wiki/Journal_of_researches_into_the_natural_history_and_geology_of_the_countries_visited_during_the_voyage_of_H.M.S._Beagle_round_the_world/Chapter_11
+  - https://europepmc.org/article/PMC/PMC6353571
+- id: djon-djon
+  names:
+  - djon djon
+  - djondjon
+  - Haitian black mushroom
+  scientific: Psathyrella cf. hymenocephala
+  rank: group
+  stands_for:
+  - Psathyrella cf. hymenocephala (the main species)
+  - Cantharellus and Inocybe species, identified in market products
+  - other small dark agarics dried into the market product (not identified)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: Haiti; sold dried abroad wherever Haitians live
+    ecosystem: null
+    climate:
+      temperature:
+      - tropical
+      moisture: []
+      note: habitat of the wild mushrooms not recorded in the sources
+    elevation_m: null
+    trophic: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not recorded; sold dried all year
+  form:
+    habit: small dark mushrooms, sold dried
+    cap_cm: null
+    height_cm: null
+    colour: dark; boiling releases a greyish-black colour
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: stems removed; dried caps boiled and the black liquor used to colour and flavour rice
+      (diri djon djon), served over rice with pork or fish
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold dried in Haitian markets and in Haitian neighbourhoods abroad (a few dollars per quarter
+      ounce in New York, 2001); a Maggi djon djon stock cube is a substitute
+  products:
+    food:
+    - diri djon djon, black mushroom rice
+    medicinal: []
+    psychoactive: []
+    dyes:
+    - the boiled liquor colours rice grey-black
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - diri djon djon is a dish for birthdays, weddings and Christmas in Haiti
+    - the market product mixes several species; Inocybe, a genus with many poisonous members, has been
+      identified in it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a dried market fungus whose contents are uncertain, a reason to check the bag
+  sources:
+  - https://en.wikipedia.org/wiki/Djondjon
+- id: eternal-light-mycena
+  names:
+  - eternal light mycena
+  - eternal light mushroom
+  - Mycena luxaeterna
+  scientific: Mycena luxaeterna
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  habitat:
+    range: known only from a small area of Atlantic rain forest in São Paulo state, Brazil
+    ecosystem: Atlantic rain forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: decomposing twigs, rarely dead leaves
+    hosts: []
+    niche: forest-floor debris
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not recorded
+  form:
+    habit: clusters of 2 to 20
+    cap_cm: 2
+    height_cm: null
+    colour: parachute-shaped cap, dark greyish-brown, becoming greyish-yellow or pale greyish-brown with
+      a pale rim
+    underside: attached gills
+    flesh: null
+    bruising: null
+    smell: slightly of radish
+    spore_print: null
+    bioluminescent: true
+    lifespan: null
+    notable: the thin, hollow stem (up to 8 mm thick) is coated in thick gel and glows yellow-green constantly;
+      the cap does not glow
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - discovered by Dennis Desjardin
+  game_fit:
+    fields:
+      weirdness: 'high: dark caps on glowing stems'
+    dimensions:
+    - enigma
+    hooks:
+    - 'a living light source of rain-forest floors: lit stems under dark caps'
+  sources:
+  - https://en.wikipedia.org/wiki/Mycena_luxaeterna
+- id: flor-de-coco
+  names:
+  - flor de coco
+  - coconut flower
+  - Gardner's glowing mushroom
+  scientific: Neonothopanus gardneri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nambi: flor de coco clusters at the base of palms and glows brighter (south-southeast-asia)'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  kind: agaric
+  habitat:
+    range: 'central and north-eastern Brazil: Goiás, Piauí and Tocantins'
+    ecosystem: palm groves in the Brazilian interior
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: 'the base of palms and decaying palm leaves: pindoba (Attalea humilis), piaçava and babaçu'
+    hosts:
+    - babassu
+    - piassava
+    niche: palm bases
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: rediscovered in February 2005; season not otherwise recorded
+  form:
+    habit: clusters at the base of palms
+    cap_cm:
+    - 1
+    - 9
+    height_cm:
+    - 3
+    - 5
+    colour: fleshy yellow cap, darker at the centre, paler yellow to cream at the edge; convex with an
+      umbo, then flat or funnel-shaped
+    underside: decurrent, widely spaced gills, the colour of the cap
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: true
+    lifespan: null
+    notable: cap and gills glow green at night, more strongly than most luminous fungi
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - local children played with the glowing mushrooms in the streets
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - George Gardner found it in 1839 at Villa de Natividade, Goiás, when he saw boys playing with something
+      glowing that he took for a firefly; Berkeley named it Agaricus gardneri
+    - lost to science until February 2005
+  game_fit:
+    fields:
+      weirdness: 'high: the brightest of glowing mushrooms'
+    dimensions:
+    - enigma
+    hooks:
+    - a toy of village children that lights the palm groves at night
+  sources:
+  - https://en.wikipedia.org/wiki/Neonothopanus_gardneri
+- id: frosty-pod-rot
+  names:
+  - frosty pod rot
+  - moniliasis
+  - monilia
+  scientific: Moniliophthora roreri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cacao-witches-broom: brooms on the shoots, not white powder on the pods'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  habitat:
+    range: Ecuador, Colombia and western Venezuela, spreading to Peru (1988) and through Central America
+      (Costa Rica 1978 to Mexico 2005), El Salvador (2009) and Bolivia (2012)
+    ecosystem: cacao plantations
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: spreads most in heavy rain
+    elevation_m: null
+    trophic: parasitic
+    substrate: cacao pods, and pods of other Theobroma and of Herrania
+    hosts:
+    - cacao
+    - cupuacu
+    niche: cacao groves
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not a mushroom; spores are made on infected pods, most in the rainy season
+  form:
+    habit: infected pods on the tree
+    cap_cm: null
+    height_cm: null
+    colour: pods look healthy for 40–80 days, then show dark spots, and a week later wear a white powder
+      of spores
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: up to 44 million spores per square centimetre, over seven billion per pod
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the 1918 outbreak at Quevedo, Ecuador, led to the abandonment of most plantations within three years;
+      exports fell from 46,000 to 37,700 tonnes
+    - around 16,500 ha of cacao were abandoned in Peru, which went from exporter to importer; it reached
+      every cacao area of Tabasco, Mexico, by 2007
+    symbolism: []
+    notable_individuals:
+    - first verified in Ecuador in 1895; a disease matching it was reported in Santander, Colombia, in
+      1817
+  game_fit:
+    fields:
+      savagery: 'moderate: frosted, rotting pods in an abandoned grove'
+    dimensions:
+    - terra
+    hooks:
+    - white frost on a cacao pod as a sign a plantation is lost
+  sources:
+  - https://en.wikipedia.org/wiki/Moniliophthora_roreri
+- id: golden-coral
+  names:
+  - golden coral
+  - changle
+  - chandi
+  - manecillas
+  - escobeta
+  scientific: Ramaria flava
+  rank: group
+  stands_for:
+  - Ramaria spp. of Mexican markets
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: coral
+  habitat:
+    range: central-southern and southern Chile (Maule to Los Lagos), southern Brazil (Rio Grande do Sul)
+      and Europe; other Ramaria are sold as escobetas in central Mexico
+    ecosystem: humid temperate forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: null
+    substrate: ground in damp, dark forest interiors
+    hosts: []
+    niche: humid native forest
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: southern hemisphere autumn, after rain; months not recorded
+  form:
+    habit: single coral-like clumps
+    cap_cm:
+    - 10
+    - 15
+    height_cm:
+    - 6
+    - 20
+    colour: sulphur-yellow branches whitening towards the base
+    underside: branches end in double tips forked in a U or V
+    flesh: fragile but firm
+    bruising: null
+    smell: mild
+    spore_print: ochre-brown
+    bioluminescent: false
+    lifespan: null
+    notable: thick stem base 5–8 cm tall and 4–7 cm across
+  edibility:
+    rating: edible
+    preparation: eaten raw or cooked
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - Mapuche dishes, raw or cooked
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a sought-after Mapuche food
+    - the Fiesta del Changle is held in Cañete every autumn
+    - in Tlaxcala, Mexico, several Ramaria are called escobeta or xelhuāz, 'broom', and other corals there
+      escobeta venenosa, 'poison broom'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a festival forage of the southern forest: yellow corals gathered after autumn rain'
+  sources:
+  - https://es.wikipedia.org/wiki/Ramaria_flava
+  - https://en.wikipedia.org/wiki/Ramaria_flava
+  - https://europepmc.org/article/PMC/PMC7488656
+- id: huaorani-lichen
+  names:
+  - nɇnɇndapɇ
+  - Huaorani lichen
+  scientific: Dictyonema huaorani
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - striking
+  kind: lichen
+  habitat:
+    range: Amazonian eastern Ecuador
+    ecosystem: Amazon rain forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: lichenized
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a lichen, visible all year
+  form:
+    habit: null
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a basidiolichen, its fungus in the waxcap family
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin (reported, not confirmed)
+    - 5-MeO-DMT (reported, not confirmed)
+    effects: 'not documented: the use is recorded only as occasional entheogenic use, and the presence
+      of psilocybin and 5-MeO-DMT rests on tentative analyses that remain insufficiently confirmed'
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - used sporadically as an entheogen by the Waorani
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - reportedly used by Waorani shamans to call on evil spirits and curse people
+    symbolism: []
+    notable_individuals:
+    - first collected in 1981 and described in 2014; if confirmed, the only lichen known to make psilocybin
+      or 5-MeO-DMT
+  game_fit:
+    fields:
+      liminality: 'high: a shaman''s cursing lichen'
+      weirdness: 'high: a psychedelic lichen, still unconfirmed'
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - a rumoured visionary lichen whose power is uncertain until tested
+  sources:
+  - https://en.wikipedia.org/wiki/Dictyonema_huaorani
+  - https://en.wikipedia.org/wiki/Basidiolichen
+- id: huitlacoche
+  names:
+  - huitlacoche
+  - cuitlacoche
+  - corn smut
+  - maize mushroom
+  - Mexican truffle
+  scientific: Mycosarcoma maydis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - striking
+  kind: parasite
+  habitat:
+    range: wherever maize is grown; prized as food in Mexico
+    ecosystem: maize fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: favoured by hot, dry weather at pollination followed by heavy rain, and by excess nitrogen
+    elevation_m: null
+    trophic: parasitic
+    substrate: all above-ground parts of maize and teosinte, mostly the kernels
+    hosts:
+    - maize
+    - teosinte
+    niche: cornfields, especially wounded plants
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: follows the maize crop; galls are picked 2–3 weeks after infection; spores overwinter in soil
+      and debris
+  form:
+    habit: tumour-like galls replacing kernels on the ear
+    cap_cm:
+    - 10
+    - 13
+    height_cm: null
+    colour: swollen grey-white galls that fill with blue-black spores, giving the ear a burnt look
+    underside: null
+    flesh: mushroom-like when young; dry and full of spores when mature
+    bruising: null
+    smell: null
+    spore_print: blue-black spores
+    bioluminescent: false
+    lifespan: null
+    notable: Ustilago, the old genus, is from Latin 'to burn', for the charred look
+  edibility:
+    rating: choice
+    preparation: harvest immature, still-moist galls; cooked in quesadillas, other tortilla dishes and
+      soups
+    toxins: []
+    effects: null
+    cultivated: maize deliberately infected (allowed by the USDA on farms in Pennsylvania and Florida
+      in the mid-1990s)
+    market: sold in Mexico for more than clean maize
+  products:
+    food:
+    - quesadillas
+    - soups
+    - Mexican-style succotash
+    medicinal:
+    - used by the Zuni and other Southwestern peoples to induce labour; ustilagine has ergot-like but
+      weaker effects
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - eaten since Aztec times
+    - eaten by the Hidatsa of North Dakota (Buffalo Bird Woman's Garden)
+    - long fought as a blight by US farmers; a 1989 James Beard Foundation dinner by Josefina Howard of
+      Rosa Mexicano tried to sell it as the Mexican truffle
+    symbolism: []
+    notable_individuals:
+    - moved from Ustilago to Mycosarcoma in 2016; a model organism of fungal biology
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a crop blight that is also a delicacy, so a farmer's loss is a cook's prize
+  sources:
+  - https://en.wikipedia.org/wiki/Corn_smut
+- id: indigo-milkcap
+  names:
+  - indigo milkcap
+  - blue milk mushroom
+  - indigo milky
+  - hongo azul
+  - añil
+  - quexque
+  - zuine
+  scientific: Lactarius indigo
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: southern and eastern North America, commonest along the Gulf Coast, through Mexico, Guatemala
+      and Costa Rica to the oak cloud forests of Colombia; also southern France, China and India
+    ecosystem: deciduous and coniferous forest, especially pine and oak
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: ground, scattered or in groups; also recently flooded floodplains; with pines and oaks,
+      and in Mexico with Mexican alder, hornbeam, hop-hornbeam and Liquidambar macrophylla
+    hosts:
+    - loblolly-pine
+    - ponderosa-pine
+    - ocote-pine
+    - ayacahuite
+    - live-oak
+    - red-oak
+    - white-oak
+    - encino
+    - cloud-forest-oak
+    niche: pine and oak woods; with ponderosa pine in Arizona
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: 'rainy season: peak June to September at Xalapa; in Mexican markets June to November, Guatemalan
+      May to October'
+  form:
+    habit: scattered or in groups
+    cap_cm:
+    - 4
+    - 15
+    height_cm:
+    - 2
+    - 8
+    colour: indigo-blue when fresh, fading to greyish or silvery blue, often in concentric zones, sometimes
+      with green blotches
+    underside: crowded indigo gills, paling with age and staining green
+    flesh: pallid to bluish, slowly turning green; brittle
+    bruising: green where cut or bruised
+    smell: null
+    spore_print: cream to yellow
+    bioluminescent: false
+    lifespan: null
+    notable: bleeds indigo-blue latex, though less than most milkcaps; the blue is an azulene pigment
+      unique to it
+  edibility:
+    rating: edible
+    preparation: cut thin; the blue disappears on cooking; too grainy to dry well
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold at markets in Mexico and Guatemala as a second-class species, and at rural markets in
+      Yunnan
+  products:
+    food:
+    - cooked in thin slices
+    - milky specimens colour marinades
+    medicinal: []
+    psychoactive: []
+    dyes:
+    - the latex colours marinades blue
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a market mushroom of Mexico and Guatemala
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: a wholly blue mushroom that bleeds blue'
+    dimensions:
+    - terra
+    hooks:
+    - a blue-latex reagent or dye source
+    - 'an easy, safe first find for a new forager: nothing else looks like it'
+  sources:
+  - https://en.wikipedia.org/wiki/Lactarius_indigo
+- id: landslide-mushroom
+  names:
+  - landslide mushroom
+  - derrumbe
+  scientific: Psilocybe caerulescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mexican-psilocybe: smaller, single and conical, among grass and moss'
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: the landslide mushroom grows on bare mud and bruises blue; galerina grows on wood and does not
+      blue
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  kind: agaric
+  habitat:
+    range: Mexico (Oaxaca, Puebla, Veracruz) and the south-eastern United States (Alabama, Georgia, South
+      Carolina)
+    ecosystem: disturbed ground in forest and farmland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: muddy orange-brown soils with much woody debris; first found on sugarcane mulch
+    hosts: []
+    niche: sunny, bare, disturbed ground such as landslips
+    strata:
+    - open
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: June to October
+  form:
+    habit: in groups or clusters, rarely single
+    cap_cm:
+    - 3
+    - 7
+    height_cm:
+    - 5
+    - 9
+    colour: hygrophanous, yellowish- to reddish-brown with a silvery-blue metallic sheen, paler at the
+      edge, drying beige or straw; sticky when wet
+    underside: adnate to sinuate gills, whitish to yellowish-grey, then dark violet-brown with whitish
+      edges
+    flesh: null
+    bruising: bruises blue readily when handled; young caps bluish olive to blackish
+    smell: strongly floury, like cucumber
+    spore_print: dark violet-brown
+    bioluminescent: false
+    lifespan: null
+    notable: veil well developed but leaves no ring
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    effects: psilocybin visions; described as quite potent
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - sacred mushroom of the Mazatec; also the Nahua of Necaxa, Puebla; the Totonac of Veracruz used it
+      in the past
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the main mushroom of María Sabina's veladas in Huautla de Jiménez
+    - Wasson ate it in Mexico, as told in his Life magazine article of 1957
+    symbolism: []
+    notable_individuals:
+    - first reported by Murrill in 1923 from near Montgomery, Alabama, on sugarcane mulch
+  game_fit:
+    fields:
+      liminality: 'high: a sacred mushroom that rises from fresh landslides'
+    dimensions:
+    - aether
+    hooks:
+    - grows where the ground has just given way, a hook for spawning on landslips and fresh scars
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_caerulescens
+  - https://en.wikipedia.org/wiki/Mar%C3%ADa_Sabina
+- id: latin-american-death-cap
+  names:
+  - Latin American death cap
+  - Amanita arocheae
+  scientific: Amanita arocheae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'death-cap: the introduced European species, greener-capped'
+  lookalikes:
+  - id: grisette
+    danger: deadly
+    tell: the Latin American death cap has a white ring; the grisettes have none
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Mexico, Costa Rica and Colombia
+    ecosystem: oak forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: tropical mountains
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil, with oaks
+    hosts:
+    - encino
+    - cloud-forest-oak
+    - giant-acorn-oak
+    - big-leaf-oak
+    niche: oak woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not recorded
+  form:
+    habit: null
+    cap_cm:
+    - 3
+    - 11
+    height_cm:
+    - 8
+    - 20
+    colour: sticky cap, grey to brown at the centre with a grey edge; stem white to pale grey
+    underside: crowded free white gills that weep clear drops when young
+    flesh: null
+    bruising: null
+    smell: mild to unpleasant
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: a white ring, a bulbous base and a white to grey membranous volva
+  edibility:
+    rating: deadly
+    preparation: null
+    toxins:
+    - amatoxins (presumed from its section; not measured in the sources)
+    effects: not documented for this species; it is in the death cap's section and treated as deadly,
+      so the death cap's delayed liver-failure syndrome is expected
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described in 1992 and named after the mycologist Regla María Aroche; Mexican mycologists had called
+      it A. phalloides
+  game_fit:
+    fields:
+      savagery: 'high: the death cap of the American oak woods'
+    dimensions:
+    - terra
+    hooks:
+    - a ring-and-volva check that separates it from the edible grisettes
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_arocheae
+- id: leafcutter-ant-fungus
+  names:
+  - leafcutter ant fungus
+  - ant garden fungus
+  scientific: Leucocoprinus gongylophorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  habitat:
+    range: wherever Atta and Acromyrmex leafcutter ants live in the American tropics and subtropics (recorded
+      from Brazil, French Guiana, Panama and Cuba)
+    ecosystem: tropical forest and savanna with leafcutter nests
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: cut leaves carried into underground nest chambers by the ants
+    hosts:
+    - Atta leafcutter ants
+    - Acromyrmex leafcutter ants
+    niche: inside leafcutter ant nests
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: the garden grows all year in the nest; mushrooms appear only once the ants abandon a nest
+  form:
+    habit: a spongy fungus garden filling chambers in the nest
+    cap_cm: 16
+    height_cm: 24
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: ochre (Møller, 1893; perhaps discoloured)
+    bioluminescent: false
+    lifespan: null
+    notable: the ants eat its swollen hyphal tips (gongylidia); Møller's mushroom from an abandoned nest
+      had a cap up to 16 cm on a stem up to 24 cm
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - farmed by the ants for over 23 million years; it can no longer make sexual spores, and new queens
+      carry a piece in a pouch in the mouth to found a colony
+    - antibiotic-making Pseudonocardia bacteria on the ants protect it from the parasitic mould Escovopsis
+    - leafcutters cut 10–15% of the leaves in their foraging range; nest openings can give off 100,000
+      times more CO2 than the soil around them
+    - first described by Alfred Møller in 1893 from a Brazilian nest
+  game_fit:
+    fields:
+      weirdness: 'high: a fungus that only exists as an ant crop'
+    dimensions:
+    - terra
+    hooks:
+    - an underground farm to discover by following a leaf-carrying trail
+    - a living partnership of ants, fungus and bacteria, as a model for a cultivated-fungus mechanic
+  sources:
+  - https://en.wikipedia.org/wiki/Leucocoprinus_gongylophorus
+- id: loyo
+  names:
+  - loyo
+  scientific: Butyriboletus loyo
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  kind: bolete
+  habitat:
+    range: native forest of southern Chile; first collected in Argentina
+    ecosystem: southern beech forest
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil at the base of southern beeches (Nothofagus)
+    hosts:
+    - coihue
+    - lenga
+    - rauli
+    niche: native beech forest
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 2
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: southern hemisphere, late summer to autumn
+  form:
+    habit: solitary or in small groups
+    cap_cm:
+    - 6
+    - 35
+    height_cm:
+    - 8
+    - 15
+    colour: dark red cap, smooth and dry, glutinous when wet
+    underside: yellow tubes with pores up to 1 mm
+    flesh: null
+    bruising: pores bruise blue
+    smell: null
+    spore_print: yellowish
+    bioluminescent: false
+    lifespan: null
+    notable: stem 4–7 cm thick, yellow with a reddish base
+  edibility:
+    rating: choice
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - a fleshy, much-prized edible
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - now scarce
+    symbolism: []
+    notable_individuals:
+    - listed Endangered by the IUCN
+    - described by Spegazzini in 1912 as Boletus loyo; moved to Butyriboletus in 2015
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a rare, huge prize bolete of old beech forest whose taking has a cost
+  sources:
+  - https://es.wikipedia.org/wiki/Butyriboletus_loyo
+  - https://en.wikipedia.org/wiki/Butyriboletus_loyo
+  - https://www.gbif.org/species/7919198
+- id: mexican-psilocybe
+  names:
+  - Mexican psilocybe
+  - teonanácatl
+  - pajaritos
+  - little birds
+  scientific: Psilocybe mexicana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'landslide-mushroom: larger, browner caps in clusters on bare disturbed ground'
+  lookalikes:
+  - id: deadly-conocybe
+    danger: deadly
+    tell: the Mexican psilocybe bruises blue and has no ring; the conocybe has a movable ring, rusty gills,
+      and does not blue
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - folklore
+  - well-known
+  kind: agaric
+  habitat:
+    range: Mexico, Guatemala, El Salvador and Costa Rica
+    ecosystem: grassy edges of deciduous forest and farmland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: the elevation range given in the source (300–550 m) looks garbled, so it is left out
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: among moss and grass
+    hosts: []
+    niche: roadsides, trails, humid meadows and cornfields
+    strata:
+    - open
+    - herbaceous
+    period: null
+  season:
+    fruiting:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: May to October
+  form:
+    habit: alone or in small groups
+    cap_cm:
+    - 1
+    - 2
+    height_cm:
+    - 4
+    - 10
+    colour: conical to bell-shaped cap, often with a small nipple; ochre to brown or beige, straw in age,
+      sometimes bluish or greenish
+    underside: adnate gills, grey to purple-brown with whitish edges
+    flesh: null
+    bruising: turns blue where injured
+    smell: floury
+    spore_print: dark purple-brown
+    bioluminescent: false
+    lifespan: null
+    notable: no ring; forms underground sclerotia that survive fire
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    effects: Hofmann, who ate 32 cultivated specimens, saw Mexican motifs and colours peak at about 1.5
+      hours; the effects ended after about six hours
+    cultivated: sclerotia grown in the West for entheogenic use, weaker than the mushrooms
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - entheogen of Mesoamerican peoples for over 2,000 years
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - teonanácatl, from Nahuatl teotl 'god' and nanácatl 'mushroom'
+    - Wasson took part in a Mazatec velada with María Sabina in Huautla in 1955; the spores he collected
+      were identified as P. mexicana
+    symbolism: []
+    notable_individuals:
+    - grown in Paris from Wasson's spores; from it Albert Hofmann isolated and named psilocybin and psilocin
+      in 1958
+  game_fit:
+    fields:
+      liminality: 'high: the ''flesh of the gods'' of the Aztec name'
+    dimensions:
+    - aether
+    hooks:
+    - a small grassland mushroom with a deadly conocybe twin, so the ring check matters
+    - sclerotia as a buried, fire-proof form to dig for
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_mexicana
+  - https://en.wikipedia.org/wiki/Mar%C3%ADa_Sabina
+- id: myrtle-rust
+  names:
+  - myrtle rust
+  - guava rust
+  - ʻōhiʻa rust
+  scientific: Austropuccinia psidii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coffee-rust: the orange rust of coffee leaves, on another host'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  habitat:
+    range: native to South America (first on guava in Brazil); spread to Florida, California and Hawaii,
+      then eastern Australia from 2010 (Tasmania and the Northern Territory by 2015) and New Zealand from
+      2017
+    ecosystem: forests, heaths, wetlands and gardens with myrtle-family plants
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: infects best at 15–25 °C with leaves wet for over six hours
+    elevation_m: null
+    trophic: parasitic
+    substrate: new shoots, leaves, flower buds and fruit of the myrtle family (over 480 species)
+    hosts:
+    - guava
+    - ohia-lehua
+    - pohutukawa
+    - northern-rata
+    - paperbark
+    - lilly-pilly
+    niche: young growth after rain
+    strata:
+    - canopy
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not a fruiting fungus; pustules form on new growth whenever it flushes in warm, wet weather;
+      a cycle can take 10–14 days
+  form:
+    habit: powdery pustules on new growth
+    cap_cm: null
+    height_cm: null
+    colour: small purple or red-brown flecks, then bright egg-yolk-yellow spore pustules, sometimes ringed
+      purple, fading to grey-brown
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: yellow to orange spores
+    bioluminescent: false
+    lifespan: null
+    notable: leaves twist and die; highly susceptible species can be killed
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - New South Wales spent $5 million trying to eradicate it after its detection at Gosford in April
+      2010; by December 2010 eradication was declared impossible
+    - in New Zealand it was found on Raoul Island in April 2017 and at Kerikeri a month later; it infects
+      pōhutukawa, northern and southern rātā and ramarama
+    - it has caused the rapid decline of scrub turpentine (Rhodamnia rubescens) and native guava (Rhodomyrtus
+      psidioides), and functional extinction of some east-coast Australian species
+    - in Hawaii, where it is called ʻōhiʻa rust, it is badly damaging the endangered Eugenia koolauensis
+    - considered in Florida as a biocontrol for the invasive paperbark
+    symbolism: []
+    notable_individuals:
+    - described as Puccinia psidii in 1884; renamed Austropuccinia psidii in 2017
+  game_fit:
+    fields:
+      savagery: 'moderate: yellow-dusted, dying shoots across a myrtle forest'
+    dimensions:
+    - terra
+    hooks:
+    - a spreading blight that threatens a region's signature trees, carried on boots and birds
+  sources:
+  - https://en.wikipedia.org/wiki/Austropuccinia
+  - https://europepmc.org/article/PMC/PMC5697815
+  - https://europepmc.org/article/PMC/PMC12329637
+  - https://europepmc.org/article/PMC/PMC12874498
+- id: rubber-leaf-blight
+  names:
+  - South American leaf blight
+  - rubber leaf blight
+  - SALB
+  - mal-das-folhas
+  scientific: Pseudocercospora ulei
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: endemic to the Amazon basin; throughout the American range of rubber planting, still absent
+      from Asia and Africa
+    ecosystem: Amazon forest and rubber plantations
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: areas with a marked dry season are 'escape zones' where rubber can be grown
+    elevation_m: null
+    trophic: parasitic
+    substrate: leaves, stems, petioles and young fruit of Hevea
+    hosts:
+    - rubber-tree
+    niche: close-planted rubber
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not a fruiting fungus; infects young leaves as they flush
+  form:
+    habit: spots and black crusts on rubber leaves
+    cap_cm: null
+    height_cm: null
+    colour: coffee-grey spots of spores on the underside of young leaves, spreading over the leaf; on
+      mature leaves clustered brown-black, carbonaceous stromata, sometimes in rings round holes in the
+      leaf
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: repeated leaf fall, less latex, and in severe cases death of the tree
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Ford planted over 4,000 ha of rubber at Fordlândia near Santarém by 1928; a 1934 epidemic forced
+      abandonment, and a second planting of 6,478 ha in 1942 failed too
+    - the reason the world's rubber is grown in South and Southeast Asia; Brazil went from the main producer
+      to an importer
+    - most Southeast Asian rubber is clones highly susceptible to it, and its arrival there is feared
+      as a threat to the world economy
+    symbolism: []
+    notable_individuals:
+    - rubber trees grow far apart in the wild, which keeps the blight in check
+  game_fit:
+    fields:
+      savagery: 'moderate: bare crowns in a planted grove'
+    dimensions:
+    - terra
+    hooks:
+    - 'a fungus that decides where an industry can live: plant the tree close and it fails'
+  sources:
+  - https://en.wikipedia.org/wiki/Pseudocercospora_ulei
+  - https://en.wikipedia.org/wiki/Hevea_brasiliensis
+  - https://pt.wikipedia.org/wiki/Microcyclus_ulei
+  - https://europepmc.org/article/PMC/PMC10610127
+- id: sea-fan-mould
+  names:
+  - sea fan aspergillosis
+  - sea fan mould
+  scientific: Aspergillus sydowii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: parasite
+  habitat:
+    range: soils and food worldwide; in Caribbean sea water since the 1990s
+    ecosystem: shallow Caribbean coral reefs
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - wet
+      note: 'marine: the moisture band stands for sea water'
+    elevation_m: null
+    trophic: parasitic
+    substrate: living sea fans; on land, soil and stored food
+    hosts:
+    - common sea fan (Gorgonia ventalina)
+    niche: reef sea fans, the largest worst hit
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: lesions persist on infected sea fans
+  form:
+    habit: lesions on sea fans
+    cap_cm: null
+    height_cm: null
+    colour: rings of purple pigment around patches of bare skeleton; in culture blue-green colonies with
+      reddish-brown shades
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the sea fan walls off the fungus with melanin, giving the purple ring
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - strain F5 from Chinese wheat yields an alpha-galactosidase used in enzyme replacement therapy
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - the predominant fungus of wheat qu, the starter for Chinese rice wine
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - a 1990s Caribbean epizootic killed or injured many sea fans
+    - 'it does not reproduce in the sea, and its source is unclear: run-off from land is possible, African
+      dust unlikely, and the flamingo tongue snail, which eats sea fans, carries it in its faeces'
+    - a 2023 St Kitts study found mixed micro-organisms in such lesions, and hyphae absent from some,
+      questioning its role
+  game_fit:
+    fields:
+      weirdness: 'moderate: a land mould killing corals'
+    dimensions:
+    - terra
+    hooks:
+    - purple-ringed sea fans as a sign of a sick reef
+  sources:
+  - https://en.wikipedia.org/wiki/Aspergillus_sydowii
+  - https://europepmc.org/article/MED/37218467
+- id: yanomami-mushroom
+  names:
+  - naönaö amo
+  - Yanomami mushroom
+  scientific: Lentinula raphanica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'shiitake: the cultivated East Asian Lentinula, in east-asia'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: the American subtropics and tropics, from the Gulf Coast to Brazil and Colombia
+    ecosystem: subtropical and tropical forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: hardwood logs
+    hosts: []
+    niche: fallen hardwood
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not recorded
+  form:
+    habit: null
+    cap_cm: 7.5
+    height_cm: 8
+    colour: convex cap, pale with yellowish blotches
+    underside: gills
+    flesh: null
+    bruising: null
+    smell: of radish or garlic, especially as it dries
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: looks like shiitake; told by the smell
+  edibility:
+    rating: edible
+    preparation: boiled, served with broth and beiju (cassava cakes)
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - boiled with broth and cassava cakes
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - eaten by the Yanomami in Brazil, who call it naönaö amo in Sanumá
+    - eaten by the Witoto and Andoque in Colombia
+    symbolism: []
+    notable_individuals:
+    - described by Murrill in 1943 as two species, united in Lentinula by Petersen and Mata in 2001
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a wild shiitake of the Amazon, found by its radish smell
+  sources:
+  - https://en.wikipedia.org/wiki/Lentinula_raphanica
+- id: zapotec-psilocybe
+  names:
+  - Zapotec psilocybe
+  - badao zoo
+  - hongo borracho
+  - drunken mushroom
+  scientific: Psilocybe zapotecorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: the Zapotec psilocybe bruises cyan then black and drops dark spores; galerina's spores are rust-brown
+      and it does not blue
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  kind: agaric
+  habitat:
+    range: Mexico through Central America (Guatemala, El Salvador, Nicaragua) to Venezuela, Colombia,
+      Ecuador, Peru, Brazil, Chile and Argentina
+    ecosystem: mesophytic, pine-oak and cloud forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: humid and shady
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: wet soil and moss near water
+    hosts: []
+    niche: rivers, creeks and ravines, sometimes on steep mossy ravine walls, in forest with alder, magnolia,
+      ash, oak, pine and blackberry
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not recorded (the holotype was collected in August)
+  form:
+    habit: solitary or gregarious, sometimes in clusters of about 50
+    cap_cm:
+    - 2
+    - 13
+    height_cm:
+    - 3
+    - 26
+    colour: yellowish-brown to tan, fading to cream-yellow, then brown and finally black; wavy, scalloped
+      margin
+    underside: sinuate to adnate gills, cream when young, violet-brown in age
+    flesh: white, soon cyan blue, then quickly black
+    bruising: strongly blue, then black, where damaged
+    smell: floury and of radish
+    spore_print: dark violet-brown
+    bioluminescent: false
+    lifespan: null
+    notable: scaly white stem with a long rooting base; white cobweb veil that vanishes
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    effects: psilocybin visions
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - used by the Zapotec of the Oaxaca sierra
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - badao zoo, 'drunken mushroom'; Schultes translated its Zapotec name as 'crown of thorns mushroom'
+    symbolism: []
+    notable_individuals:
+    - holotype collected on 4 August 1956 at Santiago Yaitepec by Heim and Wasson
+    - its cultivation, chemistry and genome were published in 2024
+  game_fit:
+    fields:
+      liminality: 'moderate: a drunkard''s mushroom of the ravines'
+    dimensions:
+    - aether
+    hooks:
+    - big clusters on mossy ravine walls, where the blue-black bruise gives it away
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_zapotecorum
+- id: zombie-ant-fungus
+  names:
+  - zombie-ant fungus
+  - zombie fungus
+  scientific: Ophiocordyceps unilateralis
+  rank: group
+  stands_for:
+  - Ophiocordyceps camponoti-balzani
+  - Ophiocordyceps camponoti-rufipedis
+  - Ophiocordyceps camponoti-melanotici
+  - Ophiocordyceps camponoti-novogranadensis
+  distinct_from:
+  - 'scarlet-caterpillarclub: an orange club from a buried pupa, not a stalk from a clinging ant'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - well-known
+  - folklore
+  kind: parasite
+  habitat:
+    range: pantropical (Brazil, Thailand, Australia) with warm-temperate outliers in South Carolina, Florida
+      and Japan
+    ecosystem: tropical rain forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: the death grip is made where humidity is 94–95% and temperature 20–30 °C
+    elevation_m: null
+    trophic: parasitic
+    substrate: living carpenter ants (tribe Camponotini), each fungus species to its own host
+    hosts:
+    - carpenter ants (Camponotus)
+    niche: understory leaves about 25 cm above the forest floor, below the ants' canopy trails; on twigs
+      in temperate forests
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: dead ants are densest in the rainy season; from infection to spores takes 4–10 days
+  form:
+    habit: a dead ant clamped by its jaws to a leaf vein on the underside of a leaf, with a stalk growing
+      from the back of its neck
+    cap_cm: null
+    height_cm: null
+    colour: dark brown, wiry but pliant stalk; dark brown spore bodies just below its tip
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the bite leaves dumbbell-shaped scars on the vein; 'graveyards' 20–30 m across can hold over
+      25 dead ants per square metre
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - naphthoquinones from it are antimalarial, anticancer and antibacterial in lab tests
+    psychoactive: []
+    dyes:
+    - its red naphthoquinone pigments (red in acid, purple in alkali) have been studied as food and cosmetic
+      dyes
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - the model for the fungus of The Last of Us (game and 2023 HBO series)
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - discovered by Alfred Russel Wallace in 1859
+    - death-grip scars on a 48-million-year-old leaf from the Messel pit (see the prehistoric entries
+      death-grip-leaf-scars and paleoophiocordyceps)
+    - its own hyperparasites, the 'antizombie fungi', leave only about 6.5% of its fruit bodies able to
+      spread spores
+    - in Thailand the death grips happen together around solar noon
+  game_fit:
+    fields:
+      weirdness: 'high: a fungus that steers its host'
+      savagery: 'high: graveyards of clinging dead ants'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - ant graveyards on the undersides of leaves as a mark of a deep, humid forest
+    - a mind-control parasite for creature behaviour or a curse mechanic
+  sources:
+  - https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis

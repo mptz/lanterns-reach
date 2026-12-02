@@ -1,0 +1,1138 @@
+- id: terfez
+  names:
+  - terfez
+  - desert truffle
+  - kamaa
+  - kima
+  - chima
+  - faq'a
+  - fagga
+  - khalasi
+  - terfas
+  - kmehin
+  - donbalan
+  - domalan
+  - terfass
+  - turma
+  - criadilla de tierra
+  - thunder truffle
+  scientific: Terfezia boudieri
+  rank: group
+  stands_for:
+  - Terfezia claveryi
+  - Terfezia arenaria
+  - Terfezia transcaucasica
+  distinct_from:
+  - 'zubaidi: zubaidi has a smooth white to cream peel; terfez is reddish-brown to blackish'
+  - 'picoa: picoa is small, black and warty'
+  - 'kalahari-truffle: the Kalahari truffle of southern Africa''s deep sands, a different genus (sub-saharan-africa)'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - edible
+  - folklore
+  - medicinal
+  kind: truffle
+  habitat:
+    range: 'arid and semi-arid country of the Mediterranean basin, North Africa and the Middle East: Spain
+      (Extremadura, Andalusia), Morocco, Algeria, Tunisia, Libya, Greece, Cyprus, Turkey, Syria, Israel''s
+      Negev, Iraq, Kuwait, Saudi Arabia, Qatar, Iran and Azerbaijan'
+    ecosystem: desert margins, steppe and Mediterranean scrub on sand
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: fruits only after good winter rains
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: sandy soil, 5–15 cm down, beside the roots of rockroses (Helianthemum); also with Cistus
+    hosts:
+    - Helianthemum (sunrose, rockrose)
+    - Cistus (rockrose)
+    niche: open sandy ground around low rockrose shrubs
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 2
+    - 3
+    - 4
+    persistent: false
+    note: northern hemisphere; a spring crop after winter rain and thunderstorms; the Syrian hunting season
+      and its killings fall from February to April
+  form:
+    habit: underground in colonies of about 10 to 20; found by the cracks it raises in the surface, or
+      by insects flying over the spot
+    cap_cm: null
+    height_cm: null
+    colour: 'potato-like; peel reddish-brown to blackish (khalasi: oval, black-skinned, pinkish-ivory
+      inside); flesh pale, tinged with rose'
+    underside: null
+    flesh: soft, fleshy, marbled with veins
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: if not gathered it crumbles back into soil
+    notable: a few centimetres across, from hazelnut to orange size, weighing 30–300 g
+  edibility:
+    rating: edible-with-care
+    preparation: cleaned of the sand in its cracks and cooked; Arabic sources warn against eating it raw,
+      which causes indigestion
+    toxins: []
+    effects: null
+    cultivated: not yet; Israeli scientists are trying to domesticate T. boudieri with its host Helianthemum
+      sessiliflorum
+    market: sold in Riyadh in 2002 for $200–305 per kg, and in recent years up to about $570; cheaper
+      than forest truffles (Tuber), and in Saudi markets the darker khalasi ranks below the pale zubaidi
+  products:
+    food:
+    - kamaa stewed with onion, tomato, turmeric, ginger and lemon
+    - in Roman cooking a flavour carrier that soaks up spices, imported from Lesbos, Carthage and Libya
+    medicinal:
+    - its juice put in the eyes as a remedy, after the hadith; ground with kohl (ithmid) to strengthen
+      the sight
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - 'the ''thunder truffle'': in Arab belief rain and lightning bring it; Plutarch thought truffles
+      came from lightning, warmth and water in the soil, and Juvenal from thunder and rain'
+    - 'a hadith in Sahih Muslim: truffles are part of the manna God sent to the Israelites through Moses,
+      and their juice is a medicine for the eye'
+    - Cynomorium (Maltese mushroom, Arabic tarthuth), a red parasitic flowering plant eaten by Bedouin,
+      is the false fungus of the same deserts
+    cultures:
+    - neo-Sumerian texts of the Third Dynasty of Ur mock their Amorite enemies as truffle-eaters, the
+      first written mention of truffles
+    - hunted at dawn and dusk, when low sun shows the slightest bulge in the sand
+    - the Bedouin of the Western Desert call it terfas; Kuwaitis fagga; Iraqis kamaa, kima or chima; Iranians
+      donbalan; Spaniards turmas or criadillas
+    - 'a gatherers'' couplet: ''daughter of the wilderness, and the wilderness holds her; rich with fat,
+      and no bones in her'''
+    symbolism:
+    - a free food of nomads, the one 'fruit' nobody plants
+    notable_individuals:
+    - 'the truffle war in Syria: on 17 February 2023 Islamic State killed at least 68 people gathering
+      truffles near al-Sukhnah, and on 16 March 2024 a landmine killed at least 16 truffle hunters, nine
+      of them women, in northern Raqqa'
+  game_fit:
+    fields:
+      savagery: 'high: a spring harvest gathered in mined and raided desert'
+      liminality: 'moderate: a manna that thunder brings'
+    dimensions:
+    - terra
+    hooks:
+    - 'a seasonal treasure hunt after storms: cracks in the sand and hovering flies mark the dig'
+    - an eye-salve ingredient from its juice
+  sources:
+  - https://en.wikipedia.org/wiki/Terfeziaceae
+  - https://en.wikipedia.org/wiki/Terfezia
+  - https://fr.wikipedia.org/wiki/Terfesse
+  - https://ar.wikipedia.org/wiki/%D9%83%D9%85%D8%A6%D9%8A%D8%A7%D8%AA
+  - https://en.wikipedia.org/wiki/Truffle
+  - https://en.wikipedia.org/wiki/Manna
+  - https://en.wikipedia.org/wiki/Timeline_of_the_Syrian_civil_war_(2023)
+  - https://en.wikipedia.org/wiki/2024_in_Syria
+  - https://en.wikipedia.org/wiki/Cynomorium
+- id: zubaidi
+  names:
+  - zubaidi
+  - white desert truffle
+  - kamaa
+  - white truffle of the Tafilalet
+  scientific: Tirmania nivea
+  rank: group
+  stands_for:
+  - Tirmania pinoyi
+  - Tirmania honrubiae
+  - Tirmania sahariensis
+  distinct_from:
+  - 'terfez: terfez has a darker reddish-brown peel and is cheaper'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - product
+  kind: truffle
+  habitat:
+    range: deserts of North Africa (the Sahara; Morocco's Tafilalet), Israel's Negev and Arabia; one record
+      from Spain, the first in Europe
+    ecosystem: desert and desert steppe
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: fruits after winter rain
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: always calcareous soil, with sunroses (Helianthemum lippii; in the Negev H. sessiliflorum)
+    hosts:
+    - Helianthemum (sunrose)
+    niche: bare calcareous desert flats around sunrose shrubs
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: after winter rains, in the same Negev habitat as terfez; no month range found
+  form:
+    habit: underground; betrays itself by cracking the soil above it
+    cap_cm: null
+    height_cm: null
+    colour: smooth cream to whitish peel
+    underside: null
+    flesh: pale
+    bruising: null
+    smell: like a black truffle but weaker; 1-octen-3-ol and hexanal, with methional and dimethyl disulfide
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: can be large, up to the size of a big orange
+  edibility:
+    rating: edible-with-care
+    preparation: cooked, never raw; in Morocco traditionally boiled and served with fat, or fried in olive
+      oil with onions, herbs and spices
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold dried and fresh at roadsides and in the souk of Rissani; late in the 2010s 100–150 dirham
+      a kilo, about twice the price of mutton; in Saudi markets generally dearer than the darker khalasi
+      (terfez)
+  products:
+    food:
+    - boiled with fat in Moroccan cooking
+    - fried with onions and spices
+    - dried for sale
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - dug by the Tuareg, who spot it by the cracks in the ground and sell it by the road
+    - 'Arabic sorts of kamaa: zubaidi (whitish, the largest), khalasi (red, smaller), jibi (reddish-black,
+      tiny), and hober (black outside, white inside), the poorest, whose appearance means the true truffles
+      are coming'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the top-grade desert truffle, worth more than meat in the market
+  sources:
+  - https://fr.wikipedia.org/wiki/Tirmania_nivea
+  - https://en.wikipedia.org/wiki/Terfeziaceae
+  - https://ar.wikipedia.org/wiki/%D9%83%D9%85%D8%A6%D9%8A%D8%A7%D8%AA
+  - https://doi.org/10.1021/acs.jafc.6b04063
+  - https://doi.org/10.1017/s0953756299001227
+- id: picoa
+  names:
+  - picoa
+  scientific: Picoa lefebvrei
+  rank: group
+  stands_for:
+  - Picoa juniperi
+  distinct_from:
+  - 'terfez: terfez is larger, smoother and reddish-brown'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  kind: truffle
+  habitat:
+    range: Mediterranean Europe (Spain, Italy), the Canary Islands, North Africa (Tunisia, Algeria, Egypt),
+      western Anatolia, the Levant (the Negev) and the Middle East
+    ecosystem: desert, steppe and Mediterranean scrub
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: arid sandy to calcareous soil, under sunroses and other Cistaceae (Helianthemum, Cistus,
+      Fumana, Tuberaria); the juniperi group under oaks and juniper
+    hosts:
+    - Helianthemum (sunrose)
+    - Cistus (rockrose)
+    - downy-oak
+    niche: around sunroses, often in the same ground as terfez and zubaidi
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 2
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: northern hemisphere; the sunrose species fruit in late winter and spring; the juniperi group
+      of Mediterranean Europe in summer to winter
+  form:
+    habit: underground, globose or slightly lobed
+    cap_cm: 3
+    height_cm: null
+    colour: dark reddish-brown to black, covered in pyramidal warts and hairs; flesh (gleba) white
+    underside: null
+    flesh: white, with veins
+    bruising: null
+    smell: the least aromatic of the Negev desert truffles; P. juniperi was described as nauseating
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: P. juniperi is no bigger than a hazelnut
+  edibility:
+    rating: edible
+    preparation: cooked
+    toxins: []
+    effects: null
+    cultivated: false
+    market: eaten and of economic interest in western Anatolia and Tunisia
+  products:
+    food:
+    - eaten as a desert truffle
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - a 2026 revision split the genus into 19 taxa, 17 of them new to science
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a small black consolation find beside the prized desert truffles
+  sources:
+  - https://doi.org/10.3390/jof12020084
+  - https://doi.org/10.1016/j.steroids.2025.109651
+  - https://doi.org/10.1021/acs.jafc.6b04063
+  - https://doi.org/10.1007/s10482-010-9456-y
+- id: manna-lichen
+  names:
+  - manna lichen
+  - desert manna
+  - wandering lichen
+  - heavenly bread
+  - Lecanora esculenta
+  scientific: Circinaria esculenta
+  rank: group
+  stands_for:
+  - Circinaria fruticulosa
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - cultural
+  - striking
+  - edible
+  kind: lichen
+  habitat:
+    range: arid steppe and desert from the Algerian Sahara and Libya through Anatolia, Palestine, Persia
+      and the Crimea to the Kazakh steppes and western China
+    ecosystem: desert, steppe and gypsum hills
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m: null
+    trophic: lichenized
+    substrate: loose on sand, stony and calcareous or gypsum ground, unattached
+    hosts: []
+    niche: open desert flats; a continuous cover 70 km by 30 km in Libya's Wadi al Masus
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a perennial lichen; the recorded 'manna falls' after storms were in spring (April, May)
+  form:
+    habit: 'a vagrant crustose lichen: loose lumps that the wind rolls and heaps into drifts'
+    cap_cm: null
+    height_cm: null
+    colour: grey to grey-brown
+    underside: null
+    flesh: thick, cartilaginous scales
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: like grains of chickpea; in places drifted into beds 15–20 cm deep
+  edibility:
+    rating: edible-with-care
+    preparation: ground and kneaded with flour (a third of its weight in flour at Diyarbakır); pure lichen
+      bread crumbles
+    toxins: []
+    effects: 'reports conflict: bread called ''very passable'' in Persia and soldier-like with 10% flour
+      in Algeria, but ''detestable'' to another army doctor; Algerian locals thought it poisonous to sheep'
+    cultivated: false
+    market: null
+  products:
+    food:
+    - '''heavenly bread'', the lichen baked with flour'
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - drought grazing for sheep (Libya)
+  lore:
+    folklore:
+    - a candidate for the biblical manna, though probably not it; the tamarisk scale insect's honeydew
+      is the leading candidate
+    - 'said to fall from the sky: in 1828 ''grains that fell from the sky in Persia'' near Mount Ararat
+      covered the ground six inches deep; in May 1890 a storm left beds of it around Diyarbakır, eaten
+      by the Kurds as heavenly bread'
+    cultures:
+    - al-Idrisi (12th century) described it as gawz gundum, greyish grains like chickpeas, the best from
+      Khorasan; Arabic writers called it 'dandruff of the stone'
+    - Libyan shepherds build cairns to find their way back to lichen pasture
+    - in Algeria called ousseck el trab, 'excrement of the earth'
+    symbolism: []
+    notable_individuals:
+    - falls of manna lichen were reported from 1824 to 1890, mostly near the headwaters of the Tigris
+      and Euphrates, from Belarus to Herat
+  game_fit:
+    fields:
+      liminality: 'high: a food that falls from the sky after storms'
+      weirdness: 'moderate: a lichen that wanders with the wind'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a famine bread found in drifts after a storm, edible only when mixed with flour
+  sources:
+  - https://en.wikipedia.org/wiki/Manna
+  - https://de.wikipedia.org/wiki/Lecanora_esculenta
+  - https://en.wikipedia.org/wiki/Circinaria
+  - https://web.archive.org/web/20170806050505/http://www.anbg.gov.au/lichen/case-studies/diyarbakir-manna.html
+- id: kefir-grains
+  names:
+  - kefir grains
+  - kefir
+  - gıpı
+  - milk kefir
+  scientific: Kefir grain consortium (lactic acid bacteria and yeasts)
+  rank: group
+  stands_for:
+  - Lactobacillus kefiranofaciens (the bacterium that makes the kefiran gel)
+  - Lentilactobacillus kefiri
+  - Kluyveromyces marxianus
+  - Kluyveromyces lactis
+  - Monosporozyma unispora (syn. Kazachstania unispora, Saccharomyces unisporus)
+  - Maudiozyma turicensis (syn. Kazachstania turicensis)
+  - Torulaspora delbrueckii
+  distinct_from:
+  - 'bakers-yeast: baker''s yeast is a powder or paste; kefir grains are rubbery cauliflower-like curds'
+  - 'kombucha: kombucha is a flat pale disc floating on sweet tea; kefir grains are curds in milk'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - striking
+  kind: yeast
+  habitat:
+    range: a kept culture from the North Caucasus, now kept in West Asia, Central and Eastern Europe and
+      worldwide; the oldest kefir-like residues are 3,600 years old, from the Xiaohe cemetery in the Tarim
+      Basin
+    ecosystem: kitchens and dairies
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: a domestic culture, not a wild one; ferments overnight at room temperature, ideally 20–25
+        °C; the bands are those of its North Caucasus home
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: milk of cows, goats or sheep; also soy milk
+    hosts: []
+    niche: jars and goatskin bags of milk
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: not seasonal; a kept culture, used all year
+  form:
+    habit: small rubbery grains like cauliflower florets, sitting in the milk
+    cap_cm: null
+    height_cm: null
+    colour: white to creamy yellow
+    underside: null
+    flesh: rubbery gel of kefiran, a glucose-galactose polysaccharide
+    bruising: null
+    smell: sour
+    spore_print: null
+    bioluminescent: false
+    lifespan: kept indefinitely; the grains enlarge and split into new grains as they are used
+    notable: turns milk into a sour, fizzy, slightly alcoholic drink in 12–24 hours
+  edibility:
+    rating: edible
+    preparation: strained out of the fermented milk and reused
+    toxins: []
+    effects: null
+    cultivated: kept and passed on; 2–5% grains to milk
+    market: kefir is sold worldwide; commercial kefir is often made from freeze-dried cultures, which
+      do not form grains
+  products:
+    food:
+    - okroshka, the kefir-based cold soup of the former Soviet Union
+    - Lithuanian cold borscht (šaltibarščiai)
+    - mixed with kama in Estonia
+    - a sourdough starter and buttermilk substitute
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - 'kefir: fermented milk, 1–2% alcohol in early 20th-century Russia, near zero in modern controlled
+      kefir'
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'the word is North Caucasian: Karachay-Balkar gıpı, Ossetian k''æpy, Mingrelian kipuri'
+    - made in goatskin bags hung by the door, knocked by everyone passing to keep milk and grains mixed
+    - Karachay kefir was sold as 'wineskin' (gıpıt) in the late 19th and early 20th centuries
+    - part of Circassian cuisine; a staple across the former Soviet Union, spreading to Europe, Canada,
+      Japan and the United States by the early 21st century
+    symbolism: []
+    notable_individuals:
+    - kefir residues in Bronze Age graves at Xiaohe, about 3,600 years old
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a living starter that multiplies with use, a tradeable heirloom culture
+  sources:
+  - https://en.wikipedia.org/wiki/Kefir
+- id: apple-scab
+  names:
+  - apple scab
+  scientific: Venturia inaequalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: mould
+  habitat:
+    range: emerged in Central Asia, where it infects wild apples in Kazakhstan and Kyrgyzstan; spread
+      with the apple, by the end of the 19th century to North America and Oceania; now nearly everywhere
+      apples grow
+    ecosystem: orchards and wild apple forests
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: worst where springs are cool and moist
+    elevation_m: null
+    trophic: parasitic
+    substrate: living leaves, blossoms, young shoots and fruit; overwinters on fallen leaves
+    hosts:
+    - apple
+    - wild-apple
+    - crab-apple
+    - flowering-crabapple
+    - pear
+    - rowan
+    - loquat
+    - firethorn
+    - cotoneaster
+    niche: apple orchards and wild Malus
+    strata:
+    - canopy
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    persistent: false
+    note: northern hemisphere; spores shoot from last year's fallen leaves in early spring after rain;
+      spots spread through the growing season
+  form:
+    habit: 'spots on leaves and fruit: light green at first, then olive-brown and velvety, puckering the
+      leaf'
+    cap_cm: null
+    height_cm: null
+    colour: olive-brown to black
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: rarely kills the tree, but brings early leaf and fruit drop
+    notable: fruit lesions are black or brown and turn dry and corky, splitting and deforming the apple;
+      crop losses up to 70%
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first formally reported by Elias Fries in Sweden in 1819
+    - growers time sprays by the Mills Table (1944) of temperature and hours of leaf wetness
+    - 'resistance breeding from wild Malus: the PRI programme bred ''Prima'', ''Jonafree'' and ''Goldrush'';
+      the Vf gene came from Malus floribunda'
+    symbolism: []
+    notable_individuals:
+    - a 2025 survey found it on 16% of samples from 30 wild and cultivated apple populations in Kazakhstan
+      and Kyrgyzstan
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - scabbed apples as a low-grade harvest; resistant wild apples of the Tian Shan as a breeding find
+  sources:
+  - https://en.wikipedia.org/wiki/Apple_scab
+  - https://en.wikipedia.org/wiki/Venturia_inaequalis
+  - https://doi.org/10.3390/cimb47121011
+  - https://doi.org/10.1111/nph.13658
+- id: bayoud
+  names:
+  - bayoud
+  - fusarium wilt of date palm
+  scientific: Fusarium oxysporum f. sp. albedinis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'date-palm-false-smut: false smut makes tiny black spots on fronds; bayoud whitens and kills whole
+    fronds and then the palm'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: Saharan oases of Morocco and Algeria; first reported in the Draa valley of Morocco in 1870
+    ecosystem: date-palm oases
+    climate:
+      temperature:
+      - subtropical
+      moisture:
+      - arid
+      note: irrigated oases in the desert
+    elevation_m: null
+    trophic: parasitic
+    substrate: soil-borne; enters by the roots and grows up the xylem to the bud
+    hosts:
+    - date-palm
+    niche: oasis palm groves
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a wilt with no visible fruiting; whitened and dead fronds show all year
+  form:
+    habit: 'shows on the palm: fronds turn white one after another and wither; the dead palm stands in
+      the grove'
+    cap_cm: null
+    height_cm: null
+    colour: whitish fronds
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: blocks the sap and kills the palm
+    notable: the name is from Arabic abiadh, 'white'
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - controlled mainly by planting resistant date cultivars
+    symbolism: []
+    notable_individuals:
+    - 'the most devastating disease of North African oasis farming: about 13 million palms lost in Morocco
+      and Algeria, 75% of Morocco''s date palms'
+  game_fit:
+    fields:
+      savagery: 'moderate: a blight that empties oases'
+    dimensions:
+    - terra
+    hooks:
+    - a dying oasis whose white fronds warn travellers; resistant palms as a quest reward
+  sources:
+  - https://en.wikipedia.org/wiki/Bayoud_disease
+  - https://en.wikipedia.org/wiki/Fusarium_oxysporum_f.sp._albedinis
+  - https://fr.wikipedia.org/wiki/Bayoud_du_palmier_dattier
+  - https://doi.org/10.3389/fmicb.2023.1268051
+  - https://doi.org/10.3390/plants14111721
+- id: date-palm-false-smut
+  names:
+  - false smut
+  - graphiola leaf spot
+  scientific: Graphiola phoenicis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bayoud: bayoud whitens and kills whole fronds; false smut is a peppering of tiny black spots'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: wherever date and Canary palms grow, and on many other palms
+    ecosystem: palm groves, oases, streets and gardens
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: living palm fronds, both sides of the leaflets
+    hosts:
+    - date-palm
+    - canary-date-palm
+    - cretan-date-palm
+    - indian-date-palm
+    - dwarf-fan-palm
+    - chinese-fan-palm
+    - coconut
+    - royal-palm
+    - queen-palm
+    - mexican-fan-palm
+    - cabbage-palmetto
+    - dwarf-palmetto
+    - sugar-palm
+    - butia
+    - silver-thatch-palm
+    niche: older fronds
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no season found; the spots stay on old fronds
+  form:
+    habit: tiny spots under 1 mm on both sides of the leaflets; black fruiting bodies under 2 mm break
+      through and push out short pale filaments and yellow spores, then sink into black cups
+    cap_cm: null
+    height_cm: null
+    colour: yellow, brown or black spots; yellow spores
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: commonly mistaken for potassium deficiency
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a sign of an old, neglected palm grove
+  sources:
+  - https://en.wikipedia.org/wiki/Graphiola_phoenicis
+- id: charcoal-canker
+  names:
+  - charcoal canker
+  - charcoal disease
+  scientific: Biscogniauxia mediterranea
+  rank: group
+  stands_for:
+  - Obolarina persica
+  distinct_from:
+  - 'king-alfreds-cakes: King Alfred''s cakes are separate black balls; charcoal canker is a flat black
+    crust that splits the bark in long strips'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: crust
+  habitat:
+    range: the Mediterranean basin (cork and holm oak decline in Iberia, Sardinia and North Africa) and
+      Iran's Zagros forests, where with Obolarina persica it drives the country's largest recorded oak
+      decline
+    ecosystem: oak woodland and cork-oak forest
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: an opportunist of drought- and heat-stressed trees
+    elevation_m: null
+    trophic: parasitic
+    substrate: bark and wood of living oaks (native oaks of the Zagros; cork and holm oak), also olive
+      and juniper
+    hosts:
+    - persian-oak
+    - gall-oak
+    - cork-oak
+    - holm-oak
+    - olive
+    - archa-juniper
+    niche: drought-stressed oaks
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: the black crust stays on dead and dying trunks
+  form:
+    habit: strip cankers on trunks and branches; bark splits and falls away to show the fungus
+    cap_cm: null
+    height_cm: null
+    colour: charcoal-black, as if the trunk were burnt
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: trees decline and dry out
+    notable: null
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - spread in cork-oak forests by the oak pinhole borer (Platypus cylindrus)
+    symbolism: []
+    notable_individuals:
+    - the Zagros outbreak, studied from 2013 in eight provinces, is the largest ever recorded in Iran
+  game_fit:
+    fields:
+      savagery: 'moderate: charred-looking oaks in a drying land'
+    dimensions:
+    - terra
+    hooks:
+    - a scorched-looking dead oak that marks drought country
+  sources:
+  - https://en.wikipedia.org/wiki/Quercus_suber
+  - https://en.wikipedia.org/wiki/Biscogniauxia
+  - https://doi.org/10.1038/s41598-024-57298-2
+  - https://doi.org/10.1038/s41598-026-42677-8
+- id: box-blight
+  names:
+  - box blight
+  - boxwood blight
+  - boxwood leaf drop
+  scientific: Calonectria pseudonaviculata
+  rank: group
+  stands_for:
+  - Calonectria henricotiae
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: first described in England in the mid-1990s; now throughout Europe, western Asia (the native
+      Hyrcanian box forests of Iran), New Zealand and North America; origin unknown
+    ecosystem: box woodland, hedges and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: spreads in warm, humid weather; needs free water or high humidity
+    elevation_m: null
+    trophic: parasitic
+    substrate: leaves and stems of box (Buxus sempervirens most susceptible; Buxus hyrcana in Iran); also
+      Pachysandra and Sarcococca
+    hosts:
+    - box
+    - pachysandra
+    - sarcococca
+    niche: box hedges and the understorey of box forests
+    strata:
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no months found; outbreaks follow warm, wet spells
+  form:
+    habit: dark or light brown leaf spots; leaves turn brown or straw-coloured and drop; dark brown to
+      black streaks on the stems
+    cap_cm: null
+    height_cm: null
+    colour: brown spots, straw-coloured leaves, black stem streaks
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: often kills young plants; spores survive five years in fallen leaves
+    notable: strips box bare
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - infected nursery box must be destroyed; no cure is known
+    symbolism: []
+    notable_individuals:
+    - native Buxus forests of western Asia have declined under it, and the outbreaks in Iran's Hyrcanian
+      forests set off research into eco-friendly fungicides
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hedge-maze that browns and falls bare
+  sources:
+  - https://en.wikipedia.org/wiki/Boxwood_blight
+  - https://doi.org/10.1111/efp.12442
+  - https://doi.org/10.1007/s00253-018-8936-2
+- id: septoria-tritici-blotch
+  names:
+  - septoria tritici blotch
+  - septoria leaf blotch
+  scientific: Zymoseptoria tritici
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wheat-stem-rust: stem rust makes brick-red pustules on stems; septoria makes pale brown blotches
+    peppered with black dots on leaves'
+  - 'wheat-stripe-rust: stripe rust makes lines of yellow-orange pustules along the veins; septoria makes
+    pale brown, black-dotted blotches'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: began in the Fertile Crescent when wheat was domesticated 10,000–12,000 years ago; its wild-grass
+      relatives still live in the Middle East (Z. pseudotritici in Iran); now wherever wheat grows, a
+      big problem in Iran, Tunisia and Morocco
+    ecosystem: wheat fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: infection needs wet weather at 10–20 °C
+    elevation_m: null
+    trophic: parasitic
+    substrate: living wheat leaves; overwinters on crop stubble
+    hosts:
+    - wheat
+    niche: wheat fields
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: spores released from stubble in early spring; in Europe ascospore flights in September infect
+      winter wheat
+  form:
+    habit: blotches on wheat leaves
+    cap_cm: null
+    height_cm: null
+    colour: pale brown dead blotches peppered with small dark dots (the fruiting bodies)
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: symptoms appear 12–20 days after infection
+    notable: in wet weather the dots ooze milky white tendrils of spores
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the main leaf disease of winter wheat in most of western Europe; losses over $400 million a year
+      in Europe and about $275 million in the US
+    symbolism: []
+    notable_individuals:
+    - severe epidemics cut wheat yields by 35–50%
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a blight on grain fields that cuts the harvest in wet years
+  sources:
+  - https://en.wikipedia.org/wiki/Zymoseptoria_tritici

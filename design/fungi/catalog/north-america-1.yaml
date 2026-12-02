@@ -1,0 +1,2568 @@
+- id: california-chanterelle
+  names:
+  - California golden chanterelle
+  - mud puppy
+  - oak chanterelle
+  scientific: Cantharellus californicus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chanterelle: the golden chanterelles (the Pacific and eastern goldens included) are smaller and fruit
+    in summer and autumn with conifers or hardwoods, not through the winter under live oak'
+  lookalikes:
+  - id: jack-o-lantern
+    danger: serious
+    tell: the western jack-o'-lantern grows in clusters on wood, has true sharp gills and often olive
+      tones; the California chanterelle grows on soil under coast live oak and has blunt forking ridges
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  kind: chanterelle
+  habitat:
+    range: coastal California, most common in the San Francisco Bay Area
+    ecosystem: coastal oak woodland
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: Mediterranean climate; fruits in the wet winter months
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil and leaf litter under oaks, particularly coast live oak; also with interior live oak,
+      California black oak, canyon live oak and tanoak, and possibly Pacific madrone and manzanita
+    hosts:
+    - coast-live-oak
+    - california-black-oak
+    - tanoak
+    - pacific-madrone
+    niche: under live oaks in coastal woodland
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    persistent: false
+    note: northern hemisphere; most common from November to April
+  form:
+    habit: solitary to scattered
+    cap_cm:
+    - 5
+    - 30
+    height_cm:
+    - 2
+    - 10
+    colour: yellow-orange, often mottled by adhering leaf litter, browning with age
+    underside: decurrent forking ridges (false gills) and cross-veins, paler than the cap, deepening with
+      age
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: creamy yellow
+    bioluminescent: false
+    lifespan: 'indeterminate growth: fruit bodies keep growing far longer than most mushrooms'
+    notable: 'the largest known chanterelle: caps exceptionally 50 cm and single fruit bodies up to 2
+      kg'
+  edibility:
+    rating: choice
+    preparation: cooked
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten cooked, like other golden chanterelles
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a popular wild edible in the San Francisco Bay Area
+    symbolism:
+    - California's official state mushroom since 2024
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a chanterelle that keeps growing for weeks if left, so a patch revisited later yields a bigger prize
+    - a winter forage when other chanterelles are over
+  sources:
+  - https://en.wikipedia.org/wiki/Cantharellus_californicus
+- id: cinnabar-chanterelle
+  names:
+  - cinnabar chanterelle
+  - red chanterelle
+  scientific: Cantharellus cinnabarinus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chanterelle: yellow-orange, not flamingo red'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: chanterelle
+  habitat:
+    range: eastern North America
+    ecosystem: broadleaf and mixed broadleaf-conifer forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground with hardwood trees, preferring acidic soils
+    hosts: []
+    niche: scattered or in small groups on acid forest floors
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; June to October
+  form:
+    habit: scattered or in small groups
+    cap_cm: 7
+    height_cm: null
+    colour: flamingo-pink to bright orange and cinnabar red, from the carotenoid canthaxanthin
+    underside: forked false gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: smaller and more slender than other chanterelles; the forked false gills tell it from the
+      red waxcaps (Hygrocybe)
+  edibility:
+    rating: edible
+    preparation: cooked
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten cooked; considered good
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a red pigment source by its canthaxanthin colour
+  sources:
+  - https://en.wikipedia.org/wiki/Cantharellus_cinnabarinus
+- id: blue-chanterelle
+  names:
+  - blue chanterelle
+  - black chanterelle
+  - purple chanterelle
+  - clustered blue chanterelle
+  scientific: Polyozellus multiplex
+  rank: group
+  stands_for:
+  - Polyozellus atrolazulinus
+  - Polyozellus purpureoniger
+  - Polyozellus marymargaretae
+  - Polyozellus mariae
+  distinct_from:
+  - 'black-trumpet: single hollow ash-black trumpets, not fused violet-black clumps'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: chanterelle
+  habitat:
+    range: 'northern and alpine: USA (Maine, Oregon, Colorado, New Mexico, Alaska), Canada (Quebec, British
+      Columbia, Haida Gwaii), China, Japan and Korea; rarely encountered'
+    ecosystem: coniferous forest, more often at higher elevations
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: northern and alpine
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground in coniferous woods, under spruce and fir
+    hosts:
+    - white-spruce
+    - black-spruce
+    - engelmann-spruce
+    - sitka-spruce
+    - red-spruce
+    - balsam-fir
+    - subalpine-fir
+    - noble-fir
+    - ezo-spruce
+    - korean-fir
+    - veitch-fir
+    niche: spruce-fir forest, often at elevation
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; summer and autumn
+  form:
+    habit: fused clusters of fan- or spoon-shaped caps on stems joined at the base; clusters typically
+      15 cm tall and 30 cm wide, exceptionally 1 m across
+    cap_cm:
+    - 3
+    - 8
+    height_cm: 15
+    colour: violet-black to dusky blue caps with whitish edges and a white powdery bloom; jet-black in
+      Alaska; stems dark purplish-black
+    underside: shallow crowded wrinkles and veins running down the stem, the colour of the cap or paler
+    flesh: dark violet, soft, breaking easily
+    bruising: null
+    smell: mild or aromatic
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: stems often fused at the base; cap surface stains olive-green with KOH
+  edibility:
+    rating: edible
+    preparation: cooked, or dried to keep; mild taste, which Arora rates below the black trumpets
+    toxins: []
+    effects: null
+    cultivated: false
+    market: collected for sale in Korea, Japan and China; harvested commercially on Haida Gwaii (Queen
+      Charlotte Islands)
+  products:
+    food:
+    - cooked
+    - dried
+    medicinal:
+    - polyozellin, a prolyl endopeptidase inhibitor studied in the laboratory; extracts studied against
+      stomach cancer (laboratory only)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - long thought the only species of its genus, then split into five species by DNA in 2017
+  game_fit:
+    fields:
+      weirdness: 'moderate: a fused violet-black clump that looks like no other edible'
+    dimensions:
+    - terra
+    hooks:
+    - a blue-black dye or ink colour from the only common blue mushroom of spruce woods
+  sources:
+  - https://en.wikipedia.org/wiki/Polyozellus_multiplex
+- id: woolly-chanterelle
+  names:
+  - woolly chanterelle
+  - scaly vase chanterelle
+  - scaly chanterelle
+  scientific: Turbinellus floccosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: chanterelle
+    danger: mild
+    tell: the woolly chanterelle is a tall orange vase with a scaly, often hollow cup and pale cream ridges;
+      the chanterelle has a smooth egg-yolk cap, a solid stem, false gills the colour of the cap and an
+      apricot smell
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - lookalike
+  kind: chanterelle
+  habitat:
+    range: western North America, most abundant in the rainy Pacific Northwest, northern California and
+      the Sierra Nevada, less often in the east; Mexico; Asia from Japan, North Korea and China through
+      Tibet to India, Nepal and Pakistan; occasionally in conifer plantations in Australia
+    ecosystem: coniferous forest, more abundant in older stands
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground with conifers, including Douglas-fir, firs (Abies), pines and western hemlock;
+      most abundant where much decomposed wood lies on the floor
+    hosts:
+    - douglas-fir
+    - western-hemlock
+    - white-fir
+    - noble-fir
+    - subalpine-fir
+    - sacred-fir
+    - japanese-red-pine
+    niche: old conifer stands with rotting wood on the ground
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; late summer and autumn
+  form:
+    habit: solitary to scattered; at high elevation two or three may rise from one stem
+    cap_cm: 30
+    height_cm: 30
+    colour: reddish- to yellowish-orange cap broken into scales, more yellow between them; paler with
+      age
+    underside: pale buff, yellowish or whitish forked ridges and wrinkles running down the stem
+    flesh: white, thick and fibrous; may turn brown when cut
+    bruising: flesh sometimes browns when cut or bruised
+    smell: indistinct or 'earthy and sweet'
+    spore_print: brownish
+    bioluminescent: false
+    lifespan: grows slowly over a month; older stems are often hollowed by insect larvae
+    notable: trumpet or vase up to 30 cm high and wide; iron salts turn the surface green (pistillarin)
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - alpha-tetradecylcitric acid (suspected)
+    effects: nausea, vomiting and diarrhoea, sometimes delayed 8–14 hours; some people eat it without
+      incident
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten locally in Meghalaya (northeast India), by Sherpas in Nepal and in Mexico
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - one of the ten wild mushrooms most eaten by tribes in Meghalaya
+    - Sherpa names diyo chyau and khumbhe chyau, 'oil-lamp mushroom', for its shape
+    - in Mexico corneta or trompeta, and Nahuatl oyamelnanácatl ('fir mushroom') and tlapitzal ('trumpet')
+    symbolism: []
+    notable_individuals:
+    - first described by Schweinitz in 1834 from beech woods on Mount Pocono, Pennsylvania; moved from
+      Gomphus to Turbinellus in 2011
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a showy orange vase that sickens some eaters and not others, so whether it is safe depends on who
+      eats it
+  sources:
+  - https://en.wikipedia.org/wiki/Turbinellus_floccosus
+- id: white-matsutake
+  names:
+  - western matsutake
+  - American matsutake
+  - white matsutake
+  - pine mushroom
+  - tanoak mushroom
+  scientific: Tricholoma murrillianum
+  rank: group
+  stands_for:
+  - Tricholoma magnivelare (eastern North America)
+  - Tricholoma mesoamericanum (Mexican matsutake, exported to Japan)
+  distinct_from:
+  - 'matsutake: the Asian T. matsutake (east-asia), brown-scaled under red pine'
+  lookalikes:
+  - id: smiths-amanita
+    danger: serious
+    tell: Smith's amanita has a shaggy, scaly white stem with a ring and a rooting base, and no spicy
+      smell; the matsutake is firm, stains cinnamon to reddish-brown, has a cottony veil ring and smells
+      spicy of methyl cinnamate
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  kind: agaric
+  habitat:
+    range: western North America (T. murrillianum, especially the West Coast); eastern North America east
+      of the Rocky Mountains (T. magnivelare); southern North America (T. mesoamericanum)
+    ecosystem: coniferous and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: sandy soil with pines, Douglas-fir, tanoak, madrone and manzanita in the west; with pines,
+      commonly jack pine, in the east
+    hosts:
+    - ponderosa-pine
+    - lodgepole-pine
+    - jack-pine
+    - douglas-fir
+    - tanoak
+    - pacific-madrone
+    niche: sandy ground under pine and Douglas-fir
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 10
+    - 11
+    - 12
+    - 1
+    persistent: false
+    note: northern hemisphere; the western matsutake fruits October to January
+  form:
+    habit: solitary to scattered
+    cap_cm:
+    - 5
+    - 20
+    height_cm:
+    - 4
+    - 15
+    colour: white with tan to reddish-yellow or brown spots; stains reddish-brown when handled; the eastern
+      and Mexican species darker-capped
+    underside: very close white gills
+    flesh: firm, tough and meaty
+    bruising: stains reddish-brown with handling when mature
+    smell: spicy and distinctive, chiefly methyl cinnamate
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: partial veil remnants form a ring on the stem; its methyl cinnamate and 1-octen-3-ol repel
+      banana slugs
+  edibility:
+    rating: choice
+    preparation: raw or cooked; prized in Asian cuisine; button stages most valued
+    toxins: []
+    effects: null
+    cultivated: false
+    market: picked by local hunters, sold daily to depots and flown fresh to Asia; western matsutake reached
+      up to $600 a pound at the 1990s peak
+  products:
+    food:
+    - eaten raw or cooked, especially in Japanese and other Asian cuisine
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - as the pine-wilt nematode cut Japan's own matsutake harvest, exports from western North America
+      grew over four decades into an economy for rural Pacific Northwest towns
+    - raking for buttons damages the patches, and Pacific Northwest harvests have declined
+    symbolism: []
+    notable_individuals:
+    - the western matsutake was split from T. magnivelare by DNA in 2017
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a premium trade good shipped to distant markets, its price swinging with the harvest
+    - a twin of a kidney-destroying amanita, so smell and stem are the test
+  sources:
+  - https://en.wikipedia.org/wiki/Tricholoma_murrillianum
+  - https://en.wikipedia.org/wiki/Tricholoma_magnivelare
+- id: smiths-amanita
+  names:
+  - Smith's amanita
+  - Smith's lepidella
+  scientific: Amanita smithiana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'amanita-proxima: a similar reversible kidney poisoning in Mediterranean maquis, with an ochre-orange
+    volva (europe-mediterranean)'
+  lookalikes:
+  - id: white-matsutake
+    danger: serious
+    tell: Smith's amanita has a shaggy, scaly white stem with a ring and a rooting base, and no spicy
+      smell; the matsutake is firm, stains cinnamon to reddish-brown, has a cottony veil ring and smells
+      spicy of methyl cinnamate
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Pacific Northwest of North America
+    ecosystem: coniferous and broadleaf woodland
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil in coniferous (Abies, Tsuga, Pseudotsuga) and broadleaved (Alnus, Quercus) woodland
+    hosts:
+    - noble-fir
+    - subalpine-fir
+    - western-hemlock
+    - mountain-hemlock
+    - douglas-fir
+    - red-alder
+    - oregon-white-oak
+    niche: Pacific Northwest conifer woods, alongside matsutake
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 8
+    - 9
+    persistent: false
+    note: northern hemisphere; August and September
+  form:
+    habit: solitary to scattered
+    cap_cm:
+    - 5
+    - 17
+    height_cm:
+    - 6
+    - 18
+    colour: white; cap and stem scaly with remnants of the universal veil
+    underside: white gills
+    flesh: white
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: stem with a ring; subgenus Lepidella
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - chlorocrotylglycine
+    - allenic norleucine
+    effects: gastrointestinal symptoms 1–12 hours after eating, then acute kidney injury (nephritis) 2–6
+      days later; haemodialysis appears effective, and most patients recover normal kidney function within
+      several weeks
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - poisonings in the Pacific Northwest come from mistaking it for the western matsutake
+    symbolism: []
+    notable_individuals:
+    - described by Cornelis Bas in 1969 and named for Alexander H. Smith, who collected the type in Washington
+      in 1941
+  game_fit:
+    fields:
+      savagery: 'moderate: a quiet, delayed kidney poison in the matsutake grounds'
+    dimensions:
+    - terra
+    hooks:
+    - 'a delayed poison: no harm shows for days, so the cause is hard to trace'
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_smithiana
+- id: coccora
+  names:
+  - coccora
+  - coccoli
+  - coccora amanita
+  - Pacific amanita
+  scientific: Amanita calyptroderma
+  rank: group
+  stands_for:
+  - Amanita vernicoccora (spring coccora)
+  distinct_from: []
+  lookalikes:
+  - id: death-cap
+    danger: deadly
+    tell: the coccora wears a thick white felt patch on an orange-brown to yellow cap and sits in a deep
+      thick sack; yellowish Californian death caps lack the felt patch
+  - id: fly-agaric
+    danger: serious
+    tell: the coccora carries one thick white felt patch on its cap and stands in a deep white sac; the
+      fly agaric has many small warts and only rings of scales at its bulb
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  habitat:
+    range: 'western United States and southern Canada: the Sierra Nevada and coastal forests from central
+      California to Washington and southern British Columbia'
+    ecosystem: conifer and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil; with madrone in the south of its range and Douglas-fir in the north; the spring coccora
+      in hilly and mountain country
+    hosts:
+    - pacific-madrone
+    - douglas-fir
+    niche: madrone and Douglas-fir woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: northern hemisphere; autumn to spring; A. vernicoccora late winter to spring
+  form:
+    habit: solitary to scattered, from a large egg
+    cap_cm:
+    - 10
+    - 25
+    height_cm:
+    - 10
+    - 20
+    colour: orange-brown, sometimes white, cap partly covered by a thick white patch of veil; yellow in
+      the spring coccora; cream stem
+    underside: white, close gills
+    flesh: stem partly hollow, filled with a stringy white pith
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: a skirt-like ring and a large sack-like volva at the stem base, with no bulb; section Caesareae,
+      the group of the edible Caesar's mushroom
+  edibility:
+    rating: edible
+    preparation: cooked; experienced hunters only, since it can be confused with deadly amanitas
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten cooked by experienced foragers
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - an edible amanita that only an expert's eye can trust, a test of knowledge for foragers
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_calyptroderma
+- id: lobster-mushroom
+  names:
+  - lobster mushroom
+  - lobster
+  scientific: Hypomyces lactifluorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  kind: mould
+  habitat:
+    range: widely distributed in North America through Canada, the United States and Mexico; first described
+      from North Carolina
+    ecosystem: conifer and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: on brittlegills and milkcaps (Russula, Lactarius and Lactifluus), especially Russula brevipes
+      and the Lactarius piperatus group; often under ponderosa pine in the Southwest and the Pacific Northwest
+    hosts:
+    - short-stemmed brittlegill (Russula brevipes)
+    - peppery milkcap group (Lactarius piperatus)
+    - Lactarius deceptivus
+    niche: where its host mushrooms fruit, often in conifer woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; summer and autumn, or over winter in warm climates
+  form:
+    habit: 'solitary, scattered or gregarious: a hard, pimply orange crust that covers a host mushroom
+      and twists it into odd shapes'
+    cap_cm: null
+    height_cm: null
+    colour: bright reddish-orange like cooked lobster shell, darkening to purplish red with age; perithecia
+      reddish-brown to nearly black
+    underside: the host's gills covered and reduced to wavy ridges
+    flesh: firm, dense and white, the host's flesh
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: a drop of KOH turns the surface dark purple; by maturity little of the host's DNA remains
+  edibility:
+    rating: choice
+    preparation: cooked; seafood-like flavour and firm, dense texture; field guides advise avoiding specimens
+      whose host is unknown, though no poisoning has been recorded
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold commercially in markets in Oregon and sometimes in grocery stores
+  products:
+    food:
+    - cooked as a seafood-flavoured mushroom
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - a 2018 Quebec study found the parasite replaces the host's DNA and changes its chemistry, taming
+      the hot taste of the peppery milkcap
+  game_fit:
+    fields:
+      weirdness: 'moderate: a mould that turns a dull white mushroom into a red-shelled edible'
+    dimensions:
+    - terra
+    hooks:
+    - 'transformation: a parasite that turns a poor mushroom into a prized one, a model for alchemical
+      upgrades'
+  sources:
+  - https://en.wikipedia.org/wiki/Hypomyces_lactifluorum
+  - https://www.mushroomexpert.com/hypomyces_lactifluorum.html
+- id: candy-cap
+  names:
+  - candy cap
+  - curry milkcap
+  scientific: Lactarius rubidus
+  rank: group
+  stands_for:
+  - Lactarius rufulus (southern candy cap)
+  - Lactarius camphoratus
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - product
+  kind: agaric
+  habitat:
+    range: L. rubidus near the West Coast of North America; L. camphoratus in Europe and Asia; L. rufulus
+      is the southern candy cap
+    ecosystem: coniferous and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground with a range of trees; L. rubidus also commonly grows directly on decaying
+      conifer wood
+    hosts: []
+    niche: conifer litter and rotting conifer wood
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 12
+    - 1
+    - 2
+    - 3
+    persistent: false
+    note: northern hemisphere; December to March near the West Coast
+  form:
+    habit: scattered to gregarious
+    cap_cm:
+    - 2
+    - 7
+    height_cm:
+    - 3
+    - 6
+    colour: orange-brown to reddish-brown; never zoned or sticky
+    underside: attached to slightly decurrent gills
+    flesh: brittle; stem snaps cleanly
+    bruising: null
+    smell: maple syrup, burnt sugar, curry or fenugreek; faint when fresh, very strong when dried, and
+      brought out by singeing
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: thin, watery, whey-like milk that does not change colour; the smell comes from quabalactone
+      III, which drying turns into sotolon, a key compound of maple syrup and curry
+  edibility:
+    rating: choice
+    preparation: dried and powdered, or steeped in hot milk like vanilla; used as a flavouring rather
+      than eaten as a vegetable
+    toxins: []
+    effects: null
+    cultivated: false
+    market: L. rubidus is gathered and sold commercially in California; L. camphoratus in the United Kingdom
+      and Yunnan
+  products:
+    food:
+    - cookies, ice cream and other desserts
+    - pork and other savoury dishes with sweet accompaniments
+    - in place of curry seasoning
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - L. camphoratus added to pipe tobacco
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - the source of the smell was found in 2012 by William Wood of Humboldt State University, after 27
+      years of searching
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a flavouring ingredient whose power grows when dried, a drying-rack crafting hook
+  sources:
+  - https://en.wikipedia.org/wiki/Candy_cap
+- id: aborted-entoloma
+  names:
+  - aborted entoloma
+  - shrimp of the woods
+  - totlcoxcatl
+  scientific: Entoloma abortivum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'honey-fungus: the host; the lumps are honey mushrooms deformed by the entoloma'
+  lookalikes:
+  - id: livid-pinkgill
+    danger: serious
+    tell: the aborted entoloma grows on hardwood debris among white shapeless lumps; the livid pinkgill
+      is a large grey cap on soil, with no lumps
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: parasite
+  habitat:
+    range: east of the Rocky Mountains in North America, south to Mexico
+    ecosystem: hardwood forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: parasitic on honey fungus (Armillaria) and probably saprotrophic on woody debris and leaf
+      litter, near decaying wood in hardwood forests
+    hosts:
+    - honey fungus (Armillaria)
+    niche: near rotting wood where honey fungus fruits
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; late summer and autumn
+  form:
+    habit: scattered or gregarious grey mushrooms, often with irregular white lumps 2–10 cm high beside
+      them
+    cap_cm:
+    - 2
+    - 8
+    height_cm:
+    - 2
+    - 9
+    colour: steel-grey to greyish-brown cap; the lumps whitish, discolouring brownish, white and pinkish
+      inside
+    underside: gills pale grey, turning pink, usually running down the stem
+    flesh: thick, white, unchanging
+    bruising: null
+    smell: strongly mealy
+    spore_print: pink
+    bioluminescent: false
+    lifespan: null
+    notable: 'the lumps are honey mushrooms malformed by the entoloma: once thought aborted entolomas,
+      then entolomas attacked by honey fungus, shown the other way round in 2001'
+  edibility:
+    rating: edible
+    preparation: cooked; the lumps are the part eaten; care is needed since poisonous pinkgills look like
+      the normal caps
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - the lumps eaten as 'shrimp of the woods'
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - called totlcoxcatl, 'turkey wattle', in Mexico for its irregular shape
+    symbolism: []
+    notable_individuals:
+    - Peck noted in 1893 that aborted honey mushrooms could not be told from aborted entolomas; Watling
+      (1974) took honey fungus for the parasite; Czederpiltz, Volk and Burdsall (2001) showed the reverse
+  game_fit:
+    fields:
+      weirdness: 'moderate: a mushroom that eats another mushroom and leaves it as shapeless lumps'
+    dimensions:
+    - terra
+    hooks:
+    - 'a parasite of a parasite: where honey fungus kills trees, the entoloma feeds on it'
+  sources:
+  - https://en.wikipedia.org/wiki/Entoloma_abortivum
+  - https://www.mushroomexpert.com/entoloma_abortivum.html
+- id: spring-king-bolete
+  names:
+  - spring king
+  - spring king bolete
+  scientific: Boletus rex-veris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'porcini: the autumn kings (cosmopolitan), which stand for Boletus edulis var. grandedulis, B. chippewaensis
+    and B. variipes'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: bolete
+  habitat:
+    range: 'western North America: the Sierra Nevada of California, Oregon, Washington, Idaho and British
+      Columbia'
+    ecosystem: montane pine and fir forest
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: null
+    elevation_m:
+    - 910
+    - 2130
+    trophic: mycorrhizal
+    substrate: under pines (ponderosa and Sierra lodgepole pine) and firs (white fir and other Abies),
+      often buried under needle duff
+    hosts:
+    - ponderosa-pine
+    - lodgepole-pine
+    - white-fir
+    - noble-fir
+    - subalpine-fir
+    niche: half-buried in the duff of montane pine and fir forest; at lower elevations in Oregon
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 5
+    - 6
+    persistent: false
+    note: northern hemisphere; May to June in California
+  form:
+    habit: scattered
+    cap_cm: null
+    height_cm: null
+    colour: pinkish to brownish cap, often with an orange-red tinge
+    underside: pores (no further detail in the source)
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: stem often large and swollen
+  edibility:
+    rating: choice
+    preparation: cooked, or preserved
+    toxins: []
+    effects: null
+    cultivated: false
+    market: commercially valuable where it fruits prolifically
+  products:
+    food:
+    - cooked
+    - preserved
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - long treated as a form of porcini, it was described as a species in 2008
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a seasonal porcini that only shows in late spring, buried in the needles
+  sources:
+  - https://en.wikipedia.org/wiki/Boletus_rex-veris
+- id: frosts-bolete
+  names:
+  - Frost's bolete
+  - apple bolete
+  - panza agria
+  scientific: Exsudoporus frostii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: bolete
+  habitat:
+    range: eastern United States from Maine to Georgia, west to Tennessee and Michigan; southern Arizona;
+      Mexico; Costa Rica
+    ecosystem: hardwood forest, especially open oak woods
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground under hardwoods, especially oak; 'thin oak woods' with grass, 'thin, sandy
+      soil under scrub oak'; madrone in Mexico; oaks in Costa Rica
+    hosts:
+    - white-oak
+    - red-oak
+    - chestnut-oak
+    - bur-oak
+    - emory-oak
+    - cloud-forest-oak
+    niche: thin oak woods and scrub oak on sandy soil
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    persistent: false
+    note: northern hemisphere; June to September in eastern North America
+  form:
+    habit: solitary, scattered or in groups
+    cap_cm:
+    - 5
+    - 15
+    height_cm:
+    - 4
+    - 12
+    colour: candy-apple red, sticky cap fading with age; red stem, yellowish at the base, deeply netted
+    underside: deep red pores, beaded with amber droplets when young; yellow tubes
+    flesh: pale to lemon yellow
+    bruising: blues on injury, some specimens deep blue at once, others weakly and slowly
+    smell: pleasant, sweet, somewhat citrus
+    spore_print: olive-brown
+    bioluminescent: false
+    lifespan: null
+    notable: the amber droplets on the pores and the coarse red net on the stem
+  edibility:
+    rating: edible-with-care
+    preparation: only when thoroughly cooked; it upsets some people, and guides advise against it because
+      poisonous red-pored, blue-bruising boletes look alike
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold in rural markets in Mexico
+  products:
+    food:
+    - cooked; eaten in rural Querétaro, Mexico
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - called panza agria, 'sour belly', in Mexico
+    symbolism: []
+    notable_individuals:
+    - named for Charles Christopher Frost, who described it in 1874 from Brattleboro, Vermont; Dodge joked
+      in 1950 of Russell naming a bolete for Frost and Frost one for Russell
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a striking red bolete that teaches the red-pore rule, and the exception to it
+  sources:
+  - https://en.wikipedia.org/wiki/Exsudoporus_frostii
+- id: two-coloured-bolete
+  names:
+  - two-coloured bolete
+  - bicolor bolete
+  - red and yellow bolete
+  scientific: Baorangia bicolor
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: sensitive-bolete
+    danger: mild
+    tell: the two-coloured bolete's yellow pores bruise deep blue over several minutes and its rosy stem
+      hardly changes; the sensitive bolete turns blue almost the instant it is touched, all over
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: bolete
+  habitat:
+    range: eastern North America from southeastern Canada and the Great Lakes, mainly east of the Rocky
+      Mountains, south to the Florida peninsula and west to Wisconsin; also China and Nepal
+    ecosystem: deciduous woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: a Grayan disjunction between eastern North America and eastern Asia
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground under or near broad-leaved trees, especially oak
+    hosts:
+    - white-oak
+    - red-oak
+    - chestnut-oak
+    - bur-oak
+    - live-oak
+    niche: oak woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; June to October
+  form:
+    habit: alone or in groups or clusters
+    cap_cm:
+    - 4
+    - 15
+    height_cm:
+    - 5
+    - 10
+    colour: cap light red when young, brick red at maturity; stem yellow at the top, rose-red on the lower
+      two-thirds
+    underside: yellow pores that bruise dark blue to indigo, more slowly than in other bluing boletes
+    flesh: null
+    bruising: pores bruise dark blue over minutes; flesh blues less; the stem very slowly or hardly at
+      all
+    smell: null
+    spore_print: olive-brown
+    bioluminescent: false
+    lifespan: young light-red caps are often maggoty and soft
+    notable: no ring
+  edibility:
+    rating: edible
+    preparation: cooked; mild to no taste; dries well; take dark brick-red mature caps; some people get
+      an allergic stomach upset
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - cooked in regional recipes
+    - dried for storage
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - one of the most used of the more than 200 wild edible mushrooms of Nepal
+    symbolism: []
+    notable_individuals:
+    - named Boletus bicolor by Peck from Sandlake, New York, in 1870; moved to Baorangia in 2015
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'the bruising clock: a forager counts how long the blue takes to tell it from its poisonous twin'
+  sources:
+  - https://en.wikipedia.org/wiki/Baorangia_bicolor
+- id: sensitive-bolete
+  names:
+  - sensitive bolete
+  scientific: Boletus sensibilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: two-coloured-bolete
+    danger: mild
+    tell: the two-coloured bolete's yellow pores bruise deep blue over several minutes and its rosy stem
+      hardly changes; the sensitive bolete turns blue almost the instant it is touched, all over
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: bolete
+  habitat:
+    range: eastern North America, east of the Rocky Mountains
+    ecosystem: hardwood forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground with hardwoods, often near oaks or beech
+    hosts:
+    - white-oak
+    - red-oak
+    - chestnut-oak
+    - bur-oak
+    - american-beech
+    niche: oak and beech woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; summer and autumn
+  form:
+    habit: solitary to scattered
+    cap_cm:
+    - 5
+    - 12
+    height_cm:
+    - 5
+    - 13
+    colour: dirty pinkish red cap fading to reddish cinnamon; club-shaped stem
+    underside: yellow pores
+    flesh: null
+    bruising: turns blue almost instantly wherever it is handled
+    smell: sometimes described as curry-like, though two-coloured boletes can smell the same
+    spore_print: greyish olive
+    bioluminescent: false
+    lifespan: null
+    notable: named sensibilis, 'sensitive', for its instant bluing
+  edibility:
+    rating: edible-with-care
+    preparation: only after boiling for at least 15 minutes at 95 °C or more; commonly labelled poisonous,
+      though Quebec sources rate it a very good edible
+    toxins: []
+    effects: stomach upset, and in some cases a severe allergic reaction; one of the less well tolerated
+      mushrooms
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described by Charles Horton Peck in 1879
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a near-twin of an edible that needs long boiling, so preparation and identification both matter
+  sources:
+  - https://en.wikipedia.org/wiki/Boletus_sensibilis
+  - https://en.wikipedia.org/wiki/Baorangia_bicolor
+- id: painted-suillus
+  names:
+  - painted suillus
+  - painted slipperycap
+  - red-and-yellow suillus
+  scientific: Suillus spraguei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'slippery-jack: slimy brown cap, not dry red felted scales'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - ecological
+  kind: bolete
+  habitat:
+    range: northeastern North America from Nova Scotia south to the Carolinas and west to Minnesota; Mexico
+      (Coahuila and Durango); China, Japan, Korea and Taiwan; introduced to Germany and the Netherlands
+    ecosystem: pine and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: on the ground with five-needled white pines (Pinus subgenus Strobus), particularly eastern
+      white pine; Korean pine, Chinese white pine, Siberian dwarf pine and Japanese white pine in Asia
+    hosts:
+    - eastern-white-pine
+    - korean-pine
+    - japanese-white-pine
+    - siberian-dwarf-pine
+    niche: under white pine, often along forest roads and where little litter lies
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; June to October in North America, earlier than most boletes; mostly August
+      to November in Japan
+  form:
+    habit: scattered, often in clumps
+    cap_cm:
+    - 3
+    - 12
+    height_cm:
+    - 4
+    - 12
+    colour: dry cap of pink to brownish-red matted scales over yellow, fading to pale brown-grey or dull
+      yellow
+    underside: yellow, angular pores, becoming brownish, slightly decurrent
+    flesh: yellow
+    bruising: all parts turn brownish soon after bruising
+    smell: slightly fruity
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a greyish cottony ring from the partial veil; stem with wine-red scales below the ring
+  edibility:
+    rating: edible
+    preparation: cooked; turns blackish; Kuo suggests frying thin slices until crisp; opinions range from
+      choice to mediocre
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - fried in thin slices
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - first collected in New England by Charles James Sprague in 1856
+    - in a 21-year-old Korean pine stand in Japan it made up over 90% of the dry weight of all mushrooms
+      collected
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a marker species for white pine stands: where it fruits, white pine grows'
+  sources:
+  - https://en.wikipedia.org/wiki/Suillus_spraguei
+- id: douglas-fir-truffle
+  names:
+  - Douglas-fir false truffle
+  - rhizopogon
+  - false truffle
+  scientific: Rhizopogon vinicolor
+  rank: group
+  stands_for:
+  - Rhizopogon vesiculosus
+  - Rhizopogon parksii
+  distinct_from:
+  - 'deer-truffle: warty and yellow-rinded; these are smooth brown potatoes'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: truffle
+  habitat:
+    range: western North America, with Douglas-fir
+    ecosystem: Douglas-fir and other conifer forest
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: underground, on the roots of Douglas-fir; some authorities also report ponderosa and other
+      pines and firs
+    hosts:
+    - douglas-fir
+    - ponderosa-pine
+    niche: Douglas-fir forest with dead wood left on the ground
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not given in the source
+  form:
+    habit: underground false truffles, attached to the soil by thick mycelial cords
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the genus name means 'root beard', for the cords
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - western red-backed voles eat the truffles and spread the viable spores through their burrows; when
+      a forest is clear-cut and the dead wood removed, the fungus stops fruiting, the voles die out and
+      new trees fail to thrive
+    - truffles are a major food of the northern flying squirrel, which finds them by smell, and the squirrel
+      is a primary prey of the endangered northern spotted owl
+  game_fit:
+    fields:
+      savagery: 'low: a hidden partner that keeps a forest and its animals alive'
+    dimensions:
+    - terra
+    hooks:
+    - 'a food web hook: dig these up and a forest loses its voles, squirrels and owls'
+  sources:
+  - https://en.wikipedia.org/wiki/Rhizopogon_vinicolor
+  - https://en.wikipedia.org/wiki/Rhizopogon
+  - https://en.wikipedia.org/wiki/Northern_flying_squirrel
+- id: oregon-white-truffle
+  names:
+  - Oregon white truffle
+  - Oregon winter white truffle
+  - Oregon spring white truffle
+  scientific: Tuber oregonense
+  rank: group
+  stands_for:
+  - Tuber gibbosum
+  distinct_from:
+  - 'oregon-black-truffle: black-brown, with a fruity smell'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: truffle
+  habitat:
+    range: west of the Cascades from the southern Puget Sound in Washington to southwestern Oregon (T.
+      oregonense, also given from northern California to southern British Columbia); T. gibbosum in the
+      same Pacific Northwest habitats
+    ecosystem: young Douglas-fir forest and Christmas tree plantations
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m:
+    - 0
+    - 425
+    trophic: mycorrhizal
+    substrate: underground in pure Douglas-fir stands up to 100 years old, or Douglas-fir with western
+      hemlock, Sitka spruce or alder; Christmas tree plantations as young as five years
+    hosts:
+    - douglas-fir
+    - western-hemlock
+    - sitka-spruce
+    - red-alder
+    niche: under young Douglas-fir
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    persistent: false
+    note: northern hemisphere; T. oregonense September to mid-March, ripening in late January; T. gibbosum
+      January to June
+  form:
+    habit: underground, near host roots
+    cap_cm:
+    - 0.5
+    - 5
+    height_cm: null
+    colour: white skin developing red to reddish-brown patches, then orange- to reddish-brown all over,
+      often cracked; flesh white, then light brown marbled with white veins
+    underside: null
+    flesh: solid, marbled
+    bruising: null
+    smell: mild when young, soon strong, pungent and complex
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: like small potatoes, smaller ones round, larger ones lobed and furrowed; up to 7.5 cm recorded
+  edibility:
+    rating: choice
+    preparation: prepared like European truffles, chiefly to flavour dishes
+    toxins: []
+    effects: null
+    cultivated: false
+    market: commercially harvested in the Pacific Northwest since the 1980s
+  products:
+    food:
+    - flavouring dishes like European truffles
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the Oregon Truffle Festival, held in Eugene since 2006 in late January, with cultivation seminars
+      and truffle hunts
+    - some growers claim success with slurries of ground truffles under young Douglas-fir in Christmas
+      tree farms, unproven
+    symbolism: []
+    notable_individuals:
+    - T. gibbosum was described by Harkness in 1899; T. oregonense in 2010 by Trappe and Bonito
+    - a large part of the diet of northern flying squirrels at times
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hidden prize under young firs, found by digging where squirrels have been
+  sources:
+  - https://en.wikipedia.org/wiki/Tuber_oregonense
+  - https://en.wikipedia.org/wiki/Tuber_gibbosum
+- id: oregon-black-truffle
+  names:
+  - Oregon black truffle
+  scientific: Leucangium carthusianum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oregon-white-truffle: pale rind, garlic smell'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: truffle
+  habitat:
+    range: Pacific Northwest of North America
+    ecosystem: Douglas-fir forest
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: underground with Douglas-fir
+    hosts:
+    - douglas-fir
+    niche: under Douglas-fir
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    persistent: false
+    note: northern hemisphere; mostly winter, September to April
+  form:
+    habit: underground
+    cap_cm: 5
+    height_cm: null
+    colour: dark brown, rough to smooth skin; grey to brownish flesh divided into pockets by veins
+    underside: null
+    flesh: null
+    bruising: null
+    smell: pungent and fruity, usually like pineapple
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: sometimes mistaken for lumps of coal
+  edibility:
+    rating: edible
+    preparation: shaved raw over a dish for its complex musky aroma
+    toxins: []
+    effects: null
+    cultivated: false
+    market: commercially collected, usually with a trained truffle dog
+  products:
+    food:
+    - shaved raw over dishes
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - hunted with specially trained truffle dogs
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a truffle that looks like coal and smells of pineapple: a find for a hunting dog companion'
+  sources:
+  - https://en.wikipedia.org/wiki/Leucangium_carthusianum
+- id: devils-cigar
+  names:
+  - devil's cigar
+  - Texas star
+  - kirinomitake
+  scientific: Chorioactis geaster
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'earthstar: a puffball with a spore sac, not a leathery cup'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  kind: cup
+  habitat:
+    range: Texas (Collin, Hays, Travis, Dallas, Denton, Guadalupe, Tarrant and Hunt counties), Oklahoma
+      (Choctaw County, 2017), Japan (Kyushu, Nara) and Taiwan (2023)
+    ecosystem: woodland; in Texas on ground that floods periodically; humid forest in Japan
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: the Texan and Japanese populations, at about the same latitude 11,000 km apart, have been
+        separate for at least 19 million years
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: stumps and dead roots of cedar elm (Ulmus crassifolia) or Symplocos myrtacea in Texas;
+      fallen trunks of Symplocos myrtacea and Quercus gilva in Japan
+    hosts:
+    - cedar elm (Ulmus crassifolia)
+    - Symplocos myrtacea
+    - Quercus gilva
+    niche: around elm stumps, the stem rising from roots 5–10 cm underground
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    persistent: false
+    note: northern hemisphere; October to April in Texas
+  form:
+    habit: singly or in groups at stump bases or from roots
+    cap_cm:
+    - 1.2
+    - 3.5
+    height_cm:
+    - 4
+    - 12
+    colour: dark brown, velvety cigar; inner face of the rays whitish to saffron, salmon, butterscotch
+      or chestnut
+    underside: null
+    flesh: white stem flesh and walls; leathery rays up to 3.5 mm thick
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the closed cigar splits into four to seven star-like rays with an audible hiss and a smoky
+      puff of spores
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - called kirinomitake in Japan, for the likeness of the unopened fruit body to the seed pods of the
+      empress tree (Paulownia)
+    - threatened in Japan as its forests are replaced with Japanese cedar
+    symbolism:
+    - the State Mushroom of Texas since 2021, after a 1997 bill passed the Texas Senate but failed in
+      the House
+    notable_individuals:
+    - first collected at Austin in 1893 and named Urnula geaster by Peck; its own genus Chorioactis, proposed
+      by Elsie Kupfer in 1902, was accepted in 1968
+  game_fit:
+    fields:
+      weirdness: 'high: a cigar that hisses and smokes as it opens into a star'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a rare find in only two far-apart places, with a hiss-and-smoke opening as a set-piece
+  sources:
+  - https://en.wikipedia.org/wiki/Chorioactis
+- id: devils-urn
+  names:
+  - devil's urn
+  - black tulip
+  scientific: Urnula craterium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: cup
+  habitat:
+    range: eastern North America, Europe (including the Czech Republic, Finland and Spain), Japan and
+      China
+    ecosystem: deciduous forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mixed
+    substrate: sticks and branches, especially oak, partly buried in the ground; the asexual stage (Conoplea
+      globosa) causes Strumella canker on oaks, hickories, basswood and beech
+    hosts:
+    - white-oak
+    - red-oak
+    - chestnut-oak
+    - bur-oak
+    - shagbark-hickory
+    - american-basswood
+    - american-beech
+    - english-oak
+    - european-beech
+    niche: buried oak sticks under leaf litter
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: northern hemisphere; March to May, one of the first fleshy fungi of spring; sometimes under
+      melting snow
+  form:
+    habit: singly or clustered
+    cap_cm:
+    - 3
+    - 4
+    height_cm:
+    - 7
+    - 10
+    colour: brownish-black to black, velvety outside; brownish-black inside
+    underside: null
+    flesh: tough, gelatinous at first, then leathery
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: starts as small rolls of tissue that expand slowly over winter and grow fast in spring
+    notable: a deep goblet 4–6 cm deep on a 3–4 cm stalk, closed at first, opening with a ragged inrolled
+      rim
+  edibility:
+    rating: inedible
+    preparation: tough; Kuo rated it mediocre
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - produces antifungal compounds in culture that inhibit aspen blue-stain fungi
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - a 'harbinger of spring'
+    notable_individuals:
+    - red-listed as critically endangered in the Czech Republic
+  game_fit:
+    fields:
+      liminality: 'moderate: a black urn that appears at the turn from winter to spring'
+    dimensions:
+    - terra
+    hooks:
+    - 'a season marker: the first fungus of the year in eastern woods'
+  sources:
+  - https://en.wikipedia.org/wiki/Urnula_craterium
+- id: columned-stinkhorn
+  names:
+  - columned stinkhorn
+  - column stinkhorn
+  scientific: Clathrus columnatus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinkhorn: a single stalk, not arched columns'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: stinkhorn
+  habitat:
+    range: Africa, Oceania (New Zealand, New Guinea), China (Jiangsu, Fujian, Guangdong) and the Americas;
+      in North America from New York south to Mexico and Costa Rica, and Hawaii; probably introduced to
+      North America with exotic plants
+    ecosystem: gardens, lawns, landscaped ground and woodland edges
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: sandy soil near woody debris, mulch and wood chips; mycelial cords run to buried roots
+      and stumps
+    hosts: []
+    niche: mulched beds and lawns, especially after wet weather
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    persistent: false
+    note: northern hemisphere; summer, autumn and early winter, especially after wet weather
+  form:
+    habit: singly or scattered, hatching from a grey egg 3–5 cm across
+    cap_cm: null
+    height_cm:
+    - 5
+    - 8
+    colour: two to five (usually four) spongy columns, reddish-orange above and yellowish-pink below,
+      joined in an arch at the top; olive-brown slime inside
+    underside: null
+    flesh: spongy
+    bruising: null
+    smell: fetid
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a thick, loose, whitish sack-like volva at the base; flies and other insects spread the spore
+      slime
+  edibility:
+    rating: edible-with-care
+    preparation: the egg only, which Miller found mild-tasting and listed as edible; an old report of
+      poisoning stands against it
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - known in Florida as 'Dead Men's Fingers' (Lloyd, 1906)
+    cultures:
+    - Farlow (1890) reported a girl who ate a small piece and suffered convulsions, loss of speech and
+      a 52-hour sleep, and hogs that died 12–15 hours after eating it
+    symbolism: []
+    notable_individuals:
+    - the stinkhorn beetle Psilopyga fasciata feeds on its slime in Mexico
+  game_fit:
+    fields:
+      weirdness: 'high: stinking orange columns that hatch from an egg in a garden bed'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a fly lure, and a garden-bed omen
+  sources:
+  - https://en.wikipedia.org/wiki/Clathrus_columnatus
+- id: flying-saucer-mushroom
+  names:
+  - flying saucer mushroom
+  - blue angel
+  - azure psilocybin mushroom
+  scientific: Psilocybe azurescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wavy-cap: smaller, inland, wavy rim; this one has a pointed caramel cap'
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: the flying saucer mushroom bruises deep blue and has a sharp nipple; galerina has no blue bruising
+      and a rust-brown spore print
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  kind: agaric
+  habitat:
+    range: a small area of the US West Coast around the Columbia River delta, from Depoe Bay, Oregon,
+      to Grays Harbor County, Washington; occasional in the Willamette Valley; feral finds in Stuttgart,
+      Germany
+    ecosystem: coastal dunes
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: deciduous wood chips and sandy soils rich in woody debris, with an affinity for coastal
+      dune grasses; whitens the wood
+    hosts:
+    - coastal dune grasses
+    niche: woody debris among dune grass near the sea
+    strata:
+    - herbaceous
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    persistent: false
+    note: northern hemisphere; late September to 'late December and early January' (Stamets)
+  form:
+    habit: clustered to gregarious
+    cap_cm:
+    - 3
+    - 10
+    height_cm:
+    - 9
+    - 20
+    colour: chestnut to ochre-brown or caramel cap with a pronounced broad nipple, often pitted with dark
+      blue zones; fades to straw colour as it dries; silky white stem, dingy brown with age
+    underside: close brown gills with whitish edges, staining black when injured
+    flesh: twisted and cartilaginous in the hollow stem
+    bruising: strongly blue when damaged
+    smell: none to starchy; taste extremely bitter
+    spore_print: dark purplish-brown to purplish-black
+    bioluminescent: false
+    lifespan: null
+    notable: a sticky, separable skin on the cap; dense white mycelial mats, often with azure tones, bind
+      the wood chips together
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    - baeocystin
+    - norbaeocystin
+    effects: 'strongly psychedelic: up to 1.8% psilocybin and 0.5% psilocin by dry weight (on average
+      about 1.1% and 0.15%), among the most potent psilocybin mushrooms; temporary paralysis or weakness
+      (''wood lover''s paralysis'') reported anecdotally'
+    cultivated: grown on wood chips in many countries, though cultivation is illegal in many
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - psilocybin and psilocin
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the type collections were made at Hammond, Oregon, near Astoria
+    - harvesting it at Ilwaco, Washington, is a potential misdemeanour enforced by local police
+    - illegal under US federal law; Oregon decriminalised psilocybin in 2020
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: a potent visionary mushroom of the edge between dune and sea'
+    dimensions:
+    - aether
+    hooks:
+    - a strong vision ingredient that must be told from deadly galerina by its blue bruising
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_azurescens
+- id: cicada-fungus
+  names:
+  - cicada fungus
+  - salt shakers of death
+  scientific: Massospora cicadina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fly-death-fungus: kills its host; Massospora replaces the abdomen of a living cicada'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - psychoactive
+  - ecological
+  kind: parasite
+  habitat:
+    range: eastern North America, wherever 13- and 17-year periodical cicadas emerge
+    ecosystem: deciduous woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: periodical cicadas (Magicicada); resting spores wait in the soil for the next emergence
+    hosts:
+    - periodical cicadas (Magicicada)
+    niche: the trees and soil of cicada emergence grounds
+    strata:
+    - canopy
+    - understory
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: appears only in periodical cicada emergence years, every 13 or 17 years; the adult cicadas live
+      4–6 weeks; months not given in the source
+  form:
+    habit: a chalky white plug of spores where the hind segments of a living cicada's abdomen have fallen
+      off
+    cap_cm: null
+    height_cm: null
+    colour: chalky white
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: resting spores can lie dormant in the soil for 13 or 17 years, the longest life cycle of
+      any known fungus
+    notable: infected cicadas keep flying and calling, scattering spores as 'flying salt shakers of death';
+      the spore plugs contain cathinone, an amphetamine-like alkaloid; infected males flick their wings
+      like females and attract healthy males
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Benjamin Banneker noted in April 1800 that the cicadas' 'hindermost part rots off' while they keep
+      singing
+    symbolism: []
+    notable_individuals:
+    - illustrated by Joseph Leidy in 1851 and named by Charles Horton Peck in 1879
+    - in one study cicada density over a 17-year emergence halved through infection
+  game_fit:
+    fields:
+      weirdness: 'high: a fungus that drugs its host and flies it about as a living spore shaker'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - 'a long-cycle event: an outbreak that returns only after 13 or 17 years'
+  sources:
+  - https://en.wikipedia.org/wiki/Massospora_cicadina
+- id: white-nose-syndrome
+  names:
+  - white-nose syndrome
+  - white-nose fungus
+  scientific: Pseudogymnoascus destructans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: mould
+  habitat:
+    range: native to Europe, where bats tolerate it (Austria to the United Kingdom, Turkey and Ukraine),
+      and found on bats in Asia; introduced to North America, first in New York in 2006, now in 38 US
+      states and at least 7 Canadian provinces, reaching Washington in 2016
+    ecosystem: caves and mines used by hibernating bats
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: 'cold-loving: grows at about 4–20 °C, the temperature of winter hibernacula, and not above
+        20 °C'
+    elevation_m: null
+    trophic: parasitic
+    substrate: the skin of hibernating bats, and the walls of the caves they use
+    hosts:
+    - little brown bat
+    - Indiana bat
+    - northern long-eared bat
+    - tri-colored bat
+    - big brown bat
+    - gray bat
+    niche: bat hibernacula in caves and mines
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no fruiting body; the white growth shows on hibernating bats in winter
+  form:
+    habit: a white fuzz on the muzzles and wing membranes of hibernating bats
+    cap_cm: null
+    height_cm: null
+    colour: white
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: it wakes bats from torpor too often, so they burn their fat and starve; some leave the caves
+      in winter and die of cold; some species declined by more than 90% within five years of its arrival
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first photographed in a cave in Schoharie County, New York, in February 2006
+    - by 2012 it had killed an estimated 5.7 to 6.7 million bats in North America; the little brown bat
+      collapsed in the northeastern US
+    - the US Fish and Wildlife Service asked for a moratorium on caving in affected areas and the decontamination
+      of gear
+    symbolism:
+    - called 'the gravest threat to bats ever seen' and compared with chytridiomycosis in amphibians
+    notable_individuals:
+    - probably carried from Europe by people; the bats it kills would have eaten an estimated 1,100 tonnes
+      of insects a year in New England
+  game_fit:
+    fields:
+      savagery: 'high: a plague that empties caves of bats'
+    dimensions:
+    - terra
+    hooks:
+    - 'a cave blight: silent, emptied roosts and cleaning gear between caves as a mechanic'
+  sources:
+  - https://en.wikipedia.org/wiki/White-nose_syndrome
+  - https://en.wikipedia.org/wiki/Pseudogymnoascus_destructans
+- id: histoplasma
+  names:
+  - histoplasma
+  - cave disease
+  - spelunker's lung
+  scientific: Histoplasma capsulatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: null
+  habitat:
+    range: worldwide except Antarctica, most often in river valleys; chiefly the central and eastern United
+      States, above all the Ohio, Mississippi and Potomac valleys, then Central and South America; in
+      Canada the St. Lawrence Valley and southern Ontario
+    ecosystem: river valleys; soil and enclosed spaces rich in bird or bat droppings
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mixed
+    substrate: soil enriched with bird or bat droppings; poultry-house litter, caves, bat roosts, bird
+      roosts (especially of starlings), buildings and hollow trees
+    hosts:
+    - humans and other warm-blooded animals (inhaled)
+    niche: guano-rich soil, caves and old roosts
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no fruiting body; a soil mould all year
+  form:
+    habit: no visible fruiting body; a brownish mould in guano-rich soil whose spores rise when the soil
+      is disturbed
+    cap_cm: null
+    height_cm: null
+    colour: brownish mycelium (in culture)
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: 'breathed in, it turns into a yeast at body temperature and causes histoplasmosis: symptoms,
+      if any, 3–17 days after exposure (typically 12–14), mostly silent or flu-like; chronic cases resemble
+      tuberculosis, and disseminated disease is fatal unless treated'
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 105 outbreaks were reported in the US from 1938 to 2013; about 100,000 people were exposed in the
+      1978–79 Indianapolis outbreak
+    - in Kansas City 80–90% of residents test positive for past exposure; seven residents of St. Thomas,
+      Ontario, died of it in 1957
+    symbolism: []
+    notable_individuals:
+    - discovered by Samuel Taylor Darling in 1906
+  game_fit:
+    fields:
+      savagery: 'low but hidden: an invisible danger in old caves and roosts'
+    dimensions:
+    - terra
+    hooks:
+    - a hazard of disturbing guano in caves and old buildings, a reason to wear a mask
+  sources:
+  - https://en.wikipedia.org/wiki/Histoplasma_capsulatum
+  - https://en.wikipedia.org/wiki/Histoplasmosis

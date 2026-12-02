@@ -1,0 +1,2411 @@
+- id: african-destroying-angel
+  names:
+  - African destroying angel
+  - African death cap
+  scientific: Amanita harkoneniana
+  rank: group
+  stands_for:
+  - Amanita albolimbata
+  distinct_from:
+  - 'destroying-angel: the European and American white amanitas (cosmopolitan)'
+  - 'death-cap: introduced under oaks and pines in South Africa (cosmopolitan)'
+  lookalikes:
+  - id: zambian-slender-caesar
+    danger: deadly
+    tell: the slender Caesar opens from an olive-brown egg, its cap whitening from the centre with a grooved
+      margin and a broad sac volva; the destroying angels are white to pale beige from the start, with
+      a smooth, unstriate margin and a bulb
+  - id: great-miombo-amanita
+    danger: deadly
+    tell: the edible ndenda is a big cap with a brown centre and a grooved margin; the destroying angels
+      are smaller (to about 7 cm), all white or pale beige, with a smooth margin and a bulbous base
+  - id: eucalyptus-amanita
+    danger: deadly
+    tell: 'habitat: the eucalyptus amanita grows only under planted eucalypts, with a round bulb and a
+      sweet smell; A. harkoneniana grows in miombo, with a turnip-shaped rooting bulb and a raw-potato
+      or shellfish smell'
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: 'tropical Africa and Madagascar: A. harkoneniana in Tanzanian miombo and coastal Madagascar;
+      A. albolimbata in the woodlands and gallery forests of Benin'
+    ecosystem: miombo and Sudanian woodland, gallery forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: fruits in the rainy season
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil; in Benin under Uapaca guineensis, U. togoensis and Isoberlinia doka; in Madagascar
+      once in a garden by coconut, citrus and guava
+    hosts: []
+    niche: miombo and Sudanian woodland floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    persistent: false
+    note: 'A. albolimbata: Benin rainy season, June to September (northern tropics); A. harkoneniana is
+      reported in the middle of the rainy season, month not given'
+  form:
+    habit: solitary, or in twos and threes
+    cap_cm:
+    - 3.5
+    - 7
+    height_cm:
+    - 5.5
+    - 13
+    colour: white, or whitish to pale yellowish-beige becoming all white; smooth, slightly viscid, usually
+      bare of veil patches
+    underside: free white gills, yellowing a little with age
+    flesh: white, soft, thin at the margin
+    bruising: null
+    smell: A. harkoneniana weak, like raw potato or shellfish, nauseous when old
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a white hanging ring and a white membranous volva around the bulb; A. harkoneniana's bulb
+      is turnip-shaped and rooting, A. albolimbata's globose with a limbate (rimmed) volva
+  edibility:
+    rating: deadly
+    preparation: null
+    toxins:
+    - alpha-amanitin
+    - beta-amanitin
+    - phallacidin (all found in A. albolimbata)
+    - phallacidin gene (A. harkoneniana)
+    effects: 'treat as death-cap poisoning: after a symptom-free delay of hours, vomiting and diarrhoea,
+      then liver and kidney failure that can kill; no African case report was found, and the rating rests
+      on the toxin analyses'
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - A. albolimbata (2020) was the first lethal amanita recorded from Benin, where the similar white
+      A. subviscosa is gathered for food
+    - A. harkoneniana (2019) is named for the Finnish mycologist Marja Härkönen, who worked on Tanzanian
+      mushrooms
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: a quiet killer among the woodland mushrooms people sell
+    dimensions:
+    - terra
+    hooks:
+    - a white amanita beside the market amanitas, so a forager's tells (egg colour, grooved margin, bulb)
+      decide life or death
+  sources:
+  - https://doi.org/10.3897/mycokeys.53.34560
+  - https://doi.org/10.3389/fmicb.2020.599047
+- id: broad-gilled-chanterelle
+  names:
+  - broad-gilled chanterelle
+  - tapia chanterelle
+  scientific: Cantharellus platyphyllus
+  rank: group
+  stands_for:
+  - Cantharellus symoensii
+  - Cantharellus splendens
+  - Cantharellus platyphyllus subsp. bojeriensis
+  distinct_from:
+  - 'miombo-chanterelle: blunt low ridges rather than broad gill-like plates'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: chanterelle
+  habitat:
+    range: 'tropical Africa: Tanzania, Zambia, Burundi and DR Congo (C. splendens); Madagascar (subsp.
+      bojeriensis, not confirmed in the sources read)'
+    ecosystem: miombo woodland
+    climate: &id001
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: 'miombo: one long rainy season (about November to April), then a long dry season'
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil in miombo woodland
+    hosts:
+    - msasa
+    - wild-loquat
+    niche: miombo woodland floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    persistent: false
+    note: 'southern tropics; the rainy season (Tanzania: long rains March to May and short rains October
+      to December)'
+  form:
+    habit: scattered
+    cap_cm: null
+    height_cm: null
+    colour: yellow to orange
+    underside: deep, broad plates that look like true gills, the mark of subgenus Afrocantharellus
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: sold fresh or dried in Tanzanian markets
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold in Tanzanian markets with the other miombo chanterelles
+  products:
+    food:
+    - eaten fresh
+    - sun-dried or smoked for storage
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Tanzanian names: Bena wifindi, bunyamalagata and wisogoro; Nyamwezi mkukwe (C. symoensii); Nyambo
+      binyantuku (C. splendens)'
+    - raised to its own genus Afrocantharellus by Donatha Tibuhwa in 2012, later returned to a subgenus
+      of Cantharellus
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a chanterelle that looks gilled, a trap for a player who learned the European rule of false gills
+  sources:
+  - https://en.wikipedia.org/wiki/Cantharellus_platyphyllus
+  - https://en.wikipedia.org/wiki/Cantharellus_subg._Afrocantharellus
+  - https://doi.org/10.1186/1746-4269-9-49
+- id: cocoa-black-pod
+  names:
+  - cocoa black pod
+  - black pod disease
+  scientific: Phytophthora megakarya
+  rank: group
+  stands_for:
+  - Phytophthora palmivora
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: 'P. megakarya: cocoa farms of West and Central Africa only; P. palmivora: wherever cocoa grows'
+    ecosystem: cocoa plantations in cleared tropical forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: needs free water; spread by rain splash
+    elevation_m: null
+    trophic: parasitic
+    substrate: living cocoa pods, flowers, bark and roots; survives in soil and mummified pods
+    hosts:
+    - cacao
+    niche: cocoa farms in the forest zone, worst near the ground
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: 'West Africa: first infections about June, peak August to October in the rains; the mummified
+      pods stay on the trunk'
+  form:
+    habit: spots on pods spreading to the whole fruit; cankers on bark
+    cap_cm: null
+    height_cm: null
+    colour: small translucent or yellow spots turning brown, then the whole pod black; white mycelium
+      on the lesion
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: infected pods dry into black mummies on the tree, which carry the spores for years; bark
+      cankers can bleed a reddish gum
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - P. megakarya is the most virulent cocoa Phytophthora and is known only from West and Central Africa
+    - black pod can cost up to a third of the crop each year, and P. megakarya losses easily reach 20-25%
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a plantation blight of the wet season'
+    dimensions:
+    - terra
+    hooks:
+    - a farm blight that turns fruit to black mummies hanging on the trunk
+  sources:
+  - https://en.wikipedia.org/wiki/Phytophthora_megakarya
+  - https://en.wikipedia.org/wiki/Black_pod_disease
+  - https://en.wikipedia.org/wiki/Phytophthora_palmivora
+- id: coffee-berry-disease
+  names:
+  - coffee berry disease
+  - CBD
+  scientific: Colletotrichum kahawae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coffee-rust: orange powder on the leaves, not black sunken spots on green berries'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: 'highland Africa: first found in western Kenya in 1922, then Angola, DR Congo, Cameroon, Tanzania,
+      Ethiopia, Malawi and Zimbabwe; since 2018 also reported from Colombia, Cuba and Hainan'
+    ecosystem: arabica coffee farms of the highlands
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: worst at high altitude with high humidity and rain
+    elevation_m: null
+    trophic: parasitic
+    substrate: green coffee berries; also flowers and twig bark
+    hosts:
+    - coffee
+    niche: highland arabica plantations
+    strata:
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: infection follows the long rains that bring the main flowering; berries are most susceptible
+      4-14 weeks after flowering
+  form:
+    habit: spots on green berries
+    cap_cm: null
+    height_cm: null
+    colour: dark brown, slightly sunken spots that spread until the berry is black; pink spore masses
+      turning white in wet weather; corky pale tan scab lesions
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: infected berries drop early or mummify on the branch
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - in 1922 it led to the destruction and abandonment of arabica plantations in parts of western Kenya
+    - recorded to cause up to 80% yield loss
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a highland crop blight that blackens the berries before they ripen
+  sources:
+  - https://en.wikipedia.org/wiki/Colletotrichum_kahawae
+- id: coffee-wilt
+  names:
+  - coffee wilt disease
+  - tracheomycosis
+  scientific: Fusarium xylarioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coffee-berry-disease: rots berries, not whole bushes'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: 'Central and East Africa: first seen in the Central African Republic in 1927; epidemics in
+      West and East Africa in the 1940s and 1950s'
+    ecosystem: coffee farms
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: soil, entering coffee stems through wounds near the base; blocks the xylem; also on robusta,
+      Liberian and Excelsa coffees
+    hosts:
+    - coffee
+    niche: coffee farms
+    strata:
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not seasonal in the sources; young trees die within days, older ones within about 8 months
+  form:
+    habit: whole bushes wilting and dying standing
+    cap_cm: null
+    height_cm: null
+    colour: leaves wilt and fall; scraped bark shows a blue-black stain; small blackish-brown or purple
+      perithecia on the bark
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: berries look as if ripening early and stay on the bare bush after the leaves fall
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - in 1945 it destroyed most of the Central African Republic's Excelsa coffee, collapsing the crop
+    - infected bushes are cut at ground level and burned
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a wilt that kills a bush standing, told by the blue-black stain under scraped bark
+  sources:
+  - https://en.wikipedia.org/wiki/Coffee_wilt_disease
+  - https://en.wikipedia.org/wiki/Gibberella_xylarioides
+- id: engleromyces
+  names:
+  - engleromyces
+  scientific: Engleromyces goetzei
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  kind: crust
+  habitat:
+    range: the Kenya highlands (Mount Kenya), on African alpine bamboo; Asian records, from Nepal, are
+      probably E. sinensis
+    ecosystem: montane bamboo forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: tropical mountains; E. sinensis in Yunnan grows at 2000-3500 m
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: culms of African alpine bamboo (Yushania alpina), which it partly envelops; only on this
+      bamboo
+    hosts:
+    - african-alpine-bamboo
+    niche: bamboo thickets of the mountains
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not given in the sources
+  form:
+    habit: a large, hard, rounded stroma wrapped around a bamboo culm
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: firm, becoming woody (described for E. sinensis)
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: grows to the size of a football and weighs up to 4 kg; the Yunnan relative E. sinensis forms
+      two buff-pink lobes, then grey-brown, up to 50 cm across in markets
+  edibility:
+    rating: unknown
+    preparation: drunk as an aqueous herbal tea in Kenya
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - Kenyan traditional medicine for pneumonia, colds, fever, malaria-related headache, liver disease
+      and abdominal pain
+    - source of engleromycin, a cytochalasin with antibiotic and cytotoxic activity
+    - E. sinensis is sold in Yunnan markets as a folk remedy for cancer and infection (Tibet, Yunnan,
+      Sichuan)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named in 1900 by Paul Hennings for the botanist Adolf Engler
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: a woody ball that swallows a bamboo stem
+    dimensions:
+    - terra
+    hooks:
+    - a mountain-bamboo growth gathered for a healing tea
+  sources:
+  - https://en.wikipedia.org/wiki/Engleromyces
+  - https://en.wikipedia.org/wiki/Engleromyces_sinensis
+  - https://doi.org/10.3390/molecules24010166
+  - https://doi.org/10.1002/fsn3.3335
+- id: eucalyptus-amanita
+  names:
+  - eucalyptus amanita
+  scientific: Amanita bweyeyensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: african-destroying-angel
+    danger: deadly
+    tell: 'habitat: the eucalyptus amanita grows only under planted eucalypts, with a round bulb and a
+      sweet smell; A. harkoneniana grows in miombo, with a turnip-shaped rooting bulb and a raw-potato
+      or shellfish smell'
+  - id: marbled-death-cap
+    danger: deadly
+    tell: the marbled death cap's whitish cap is marbled with grey-brown radial streaks; the eucalyptus
+      amanita's is plain, pale brownish-grey turning whitish; both grow in the same eucalyptus plantations
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Rwanda, Burundi and Tanzania (South Pare Mountains); probably South Africa (Sabie); likely
+      in eucalyptus plantations across tropical Africa
+    ecosystem: old eucalyptus plantations
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: highland plantations, 1600-2050 m in the records
+    elevation_m:
+    - 1600
+    - 2050
+    trophic: mycorrhizal
+    substrate: soil and leaf litter under planted Eucalyptus (species not given; E. cloeziana at Sabie);
+      probably introduced with the trees
+    hosts:
+    - blue-gum
+    - river-red-gum
+    niche: eucalyptus plantation floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 10
+    - 12
+    - 1
+    - 3
+    - 4
+    persistent: false
+    note: collections in October, December, January and April; at Sabie in early December and March
+  form:
+    habit: solitary to scattered
+    cap_cm:
+    - 4
+    - 12
+    height_cm:
+    - 6.5
+    - 15
+    colour: pale brownish-grey at first, then whitish or faintly yellowish-beige; smooth, somewhat viscid,
+      no veil patches
+    underside: free white gills, yellowing slightly with age
+    flesh: white, soft
+    bruising: null
+    smell: sweetish, conspicuous
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a white, thin, striate hanging ring; a round bulb up to 4.5 cm wide in a white membranous
+      volva
+  edibility:
+    rating: edible-with-care
+    preparation: eaten after removing the cap skin
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - gathered in huge quantities in old Rwandan eucalyptus plantations and eaten peeled
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the Abasangwabutaka of Rwanda pick and eat it without trouble; it is not known to be eaten in Burundi
+      or Tanzania
+    - a death-cap-section amanita with no amatoxins or phallotoxins, though it carries the gene for phallacidin
+      (Fraiture et al. 2019)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: a safe twin of the death caps, so edible and deadly meet in one plantation
+    dimensions:
+    - terra
+    hooks:
+    - a plantation mushroom that is food only for those who know its deadly neighbour
+  sources:
+  - https://doi.org/10.3897/mycokeys.53.34560
+  - https://en.wikipedia.org/wiki/Amanita_bweyeyensis
+- id: giant-termite-mushroom
+  names:
+  - giant termite mushroom
+  - chi-ngulu-ngulu
+  - lyugu
+  - ormambuli
+  scientific: Termitomyces titanicus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'termite-mushroom: the same rooted termite-mound form, at many times the size'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - well-known
+  kind: agaric
+  habitat:
+    range: Zambia, Katanga (DR Congo) and West Africa; also on market lists from Tanzania
+    ecosystem: woodland and savanna with termite mounds
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: null
+    elevation_m: null
+    trophic: mixed
+    substrate: 'termite nests: grown on the fungus combs of Macrotermes termites'
+    hosts:
+    - Macrotermes termites
+    niche: termite mounds
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: rainy season; months not given in the sources
+  form:
+    habit: single, from a termite nest
+    cap_cm: 100
+    height_cm: 57
+    colour: null
+    underside: free gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: cream
+    bioluminescent: false
+    lifespan: null
+    notable: 'the largest edible mushroom in the world: cap up to about 1 m across on a stem up to 57
+      cm; umbonate cap, ringed stem'
+  edibility:
+    rating: choice
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: commonly eaten and sold
+  products:
+    food:
+    - eaten by local people, said to taste savoury and smoky
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - described only in 1980 by Pegler and Piearce, who found it 'incredible' that so large and popular
+      a Zambian fungus had gone undescribed
+    - Tanzanian names include Kurya lyugu, Ha bhoba and Maasai ormambuli
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: a mushroom a metre across
+    dimensions:
+    - terra
+    hooks:
+    - a landmark mushroom that can feed a household from one termite mound
+  sources:
+  - https://en.wikipedia.org/wiki/Termitomyces_titanicus
+  - https://doi.org/10.1186/1746-4269-9-49
+  - https://doi.org/10.3390/jof9010112
+- id: golden-fog-lichen
+  names:
+  - golden fog lichen
+  - Namib orange lichen
+  - Cape hair lichen
+  scientific: Teloschistes capensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sunburst-lichen: flat orange rosettes on bark and rock, not upright bushy tufts'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  habitat:
+    range: endemic to the Atlantic coast of Namibia and South Africa (central Namib; the coastal Succulent
+      Karoo)
+    ecosystem: coastal fog desert
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      note: almost no rain; lives on fog, dew and humid air from the cold Benguela coast
+    elevation_m: null
+    trophic: lichenized
+    substrate: soil crusts and gravel plains
+    hosts: []
+    niche: the lichen fields of the fog belt
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: 'not applicable: lichen, visible all year'
+  form:
+    habit: 'fruticose: upright, densely branched tufts'
+    cap_cm: null
+    height_cm:
+    - 3
+    - 8
+    colour: orange to yellow or greyish; orange-red discs
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: branches end in fine fibrils; frequent stalkless orange-red apothecia 1-2 mm across, fringed
+      with yellow to orange fibrils; dominates large areas of soil crust
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first described by Linnaeus the Younger in 1781
+    - fog or dew wakes it at night, and it photosynthesises for a short spell after sunrise until it dries
+      out; it can revive on humid air alone
+    - Namib lichen fields are damaged by off-road driving and mining; part of the Wlotzkasbaken field
+      near Swakopmund was fenced off
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: orange fields that live on fog
+    dimensions:
+    - terra
+    hooks:
+    - a desert ground cover that springs to colour when the fog rolls in
+  sources:
+  - https://en.wikipedia.org/wiki/Teloschistes_capensis
+  - https://en.wikipedia.org/wiki/Lichens_of_Namibia
+  - https://doi.org/10.1016/j.flora.2005.08.003
+  - https://doi.org/10.1016/j.jaridenv.2012.02.003
+- id: great-miombo-amanita
+  names:
+  - great miombo amanita
+  - ndenda
+  - ondenda
+  - ulelema
+  - wilelema
+  scientific: Amanita loosei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'zambian-slender-caesar: smaller, olive-brown egg whitening from the centre'
+  lookalikes:
+  - id: african-destroying-angel
+    danger: deadly
+    tell: the edible ndenda is a big cap with a brown centre and a grooved margin; the destroying angels
+      are smaller (to about 7 cm), all white or pale beige, with a smooth margin and a bulbous base
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: miombo of Angola (Huíla), Zimbabwe, Tanzania and DR Congo (described from Zaire); probably
+      the same species as the Zambian slender Caesar
+    ecosystem: miombo woodland
+    climate: *id001
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil, often rocky, in closed to open miombo with Julbernardia, Brachystegia and Uapaca
+    hosts:
+    - msasa
+    - wild-loquat
+    niche: under the miombo canopy
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: southern tropics; mainly December to May in Huíla
+  form:
+    habit: solitary or in groups
+    cap_cm:
+    - 10
+    - 40
+    height_cm:
+    - 5
+    - 10
+    colour: cap brownish at the centre, paler towards the margin; stem white
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: cap 10-25 cm dried and said to reach 30-40 cm fresh; a ring and a volva
+  edibility:
+    rating: edible
+    preparation: sold fresh; it rots before it dries
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold fresh in the markets of Huíla, Angola; also eaten in Zimbabwe and Tanzania
+  products:
+    food:
+    - eaten fresh
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Umbundu ndenda and Nyaneka ondenda (Angola); Hehe ulelema and wilelema, Bena wilelemi (Tanzania)
+    - Huíla vendors say it, like the chanterelles and milkcaps, cannot be dried for keeping, so it is
+      sold fresh
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a market amanita as big as a plate, eaten fresh in the rains
+  sources:
+  - https://doi.org/10.3390/foods11203240
+  - https://doi.org/10.1186/1746-4269-9-49
+  - https://en.wikipedia.org/wiki/Amanita_zambiana
+  - https://doi.org/10.1007/s10661-015-4974-8
+- id: kalahari-truffle
+  names:
+  - Kalahari truffle
+  - desert truffle
+  - ǁhabas
+  - nabbas
+  scientific: Kalaharituber pfeilii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'terfez: the brown Terfezia truffles of the Sahara and Middle East, under sunroses (middle-east-central-asia)'
+  - 'zubaidi: the white Tirmania desert truffles of the Sahara and Arabia (middle-east-central-asia)'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  kind: truffle
+  habitat:
+    range: 'Kalahari: most of Botswana, eastern Namibia and the Northern Cape; also arid southern Angola'
+    ecosystem: Kalahari sand savanna
+    climate:
+      temperature:
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: fruits only after good rains; yields swing hugely between years
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: deep sand (94-97% sand, pH 5.5-6.5); with wild watermelon (Citrullus lanatus), and suspected
+      with grasses, Grewia flava and several acacias
+    hosts:
+    - camel-thorn
+    - umbrella-thorn
+    - wild watermelon (Citrullus lanatus)
+    - grasses (Eragrostis, Cynodon dactylon, Sorghum bicolor)
+    niche: open sand near its host plants
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: after rains; months not given in the sources
+  form:
+    habit: underground, close to the surface; cracks the ground above after rain
+    cap_cm: 12
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: potato-like, about 200 g, twice that after big rains; can lie 40 cm from the main mycelium
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: some commercial trade; 14 tonnes were once bought from one small Botswana community in a single
+      season
+  products:
+    food:
+    - dug and eaten by the San and other Kalahari peoples
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Khoekhoe names ǁhabas and nabbas
+    - eaten by meerkats, hyenas, baboons and bat-eared foxes
+    - the year after the 14-tonne harvest in Botswana only four truffles were found over a much larger
+      area
+    - described in 1895 as Terfezia pfeilii, from a specimen brought by the explorer Joachim von Pfeil
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a desert food found by the cracks it makes in the sand after rain
+    - a boom-and-bust harvest that fails completely in dry years
+  sources:
+  - https://en.wikipedia.org/wiki/Kalaharituber
+  - https://www.fao.org/4/y5489e/y5489e00.htm
+- id: king-tuber-mushroom
+  names:
+  - king tuber mushroom
+  scientific: Pleurotus tuber-regium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: no tuber; grows in shelving tiers on logs'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  - striking
+  - product
+  kind: agaric
+  habitat:
+    range: the tropics of Africa, Asia and Australasia; recorded new to Vietnam in 2026
+    ecosystem: tropical forest and woodland
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: grows best around 35 °C
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dead wood, including Daniellia in Africa; the sclerotium forms in the rotting wood or the
+      soil below
+    hosts:
+    - african-copaiba
+    niche: logs and the ground beneath them
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: not given in the sources
+  form:
+    habit: funnel-shaped mushrooms rising from a buried tuber (sclerotium)
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the sclerotium is round, dark brown outside and white within, up to 30 cm across; the fungus
+      also traps and paralyses nematodes
+  edibility:
+    rating: edible
+    preparation: both the mushroom and the sclerotium are eaten
+    toxins: []
+    effects: null
+    cultivated: experimentally, on maize waste, sawdust and cardboard
+    market: null
+  products:
+    food:
+    - mushroom and sclerotium eaten
+    medicinal:
+    - used in Tshopo (DR Congo) against bronchitis, to stimulate breast milk and against bed-wetting
+    - used in Nigeria for headache, stomach pain, fever, colds and constipation
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - sclerotium powder used to scare birds from rice fields (DR Congo)
+    - children cut the sclerotium into tyres for toy cars (DR Congo)
+    - can degrade polyethylene film
+  lore:
+    folklore:
+    - to the Yoruba of Nigeria it is a crop of the gods, used to overpower evil spirits
+    - in Madagascar it is used against strong wind, and by women to enter a funeral room without fear
+      of death
+    cultures:
+    - the most culturally important fungus of Tshopo, DR Congo, used for food, medicine, belief and play
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: a crop of the gods and a ward against death in its lore
+    dimensions:
+    - terra
+    hooks:
+    - a buried tuber that a player can dig and store, then sprout as mushrooms
+    - 'a crafting material: toy wheels and a bird-scaring powder'
+  sources:
+  - https://en.wikipedia.org/wiki/Pleurotus_tuber-regium
+  - https://doi.org/10.1186/s13002-017-0203-6
+  - https://doi.org/10.4314/ajtcam.v8i3.65289
+- id: little-termite-mushroom
+  names:
+  - little termite mushroom
+  - guwande
+  scientific: Termitomyces microcarpus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'termite-mushroom: tiny caps in swarms, with no long rooting stem'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  kind: agaric
+  habitat:
+    range: Africa and Asia (Tanzania, Rwanda, Burundi, DR Congo, Nigeria, Cameroon, Namibia; India and
+      Yunnan)
+    ecosystem: forest, woodland and savanna with termite nests
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mixed
+    substrate: fragments of fungus comb carried out of the nest by worker termites; in Asia reported by
+      bamboo stumps
+    hosts:
+    - termites (Macrotermitinae)
+    niche: the surface of termite nests
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: rainy season; months not given in the sources
+  form:
+    habit: in groups or clusters, often in large numbers
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: caps only a few centimetres across, with no long rooting stem, rising from comb fragments
+      on the nest surface
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold in Rwandan markets in the rainy season
+  products:
+    food:
+    - eaten widely in Africa and Asia
+    medicinal:
+    - used by the Yoruba of Nigeria against gonorrhoea
+    - used in Cameroon for children's bones and fever
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Tanzanian names include Hehe unyakigulu, Nyamwezi kansolele and Sukuma bumegere
+    - in a 2017 study of 13 wild Yunnan mushrooms it had the most amino acids
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a swarm of tiny caps that marks where termites dumped their old garden
+  sources:
+  - https://en.wikipedia.org/wiki/Termitomyces_microcarpus
+  - https://en.wikipedia.org/wiki/Termitomyces
+  - https://doi.org/10.3390/jof9010112
+  - https://doi.org/10.1186/1746-4269-9-49
+- id: locust-fungus
+  names:
+  - locust fungus
+  - Green Muscle
+  scientific: Metarhizium acridum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'white-muscardine: chalk-white mummies of many insects; this one kills locusts and grasshoppers'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  kind: parasite
+  habitat:
+    range: Africa (the Green Muscle strain from Niger), the Sahel and the desert-locust range; Australian
+      strains too
+    ecosystem: savanna, Sahel and desert-locust breeding grounds
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: oil formulations let the spores work in dry air
+    elevation_m: null
+    trophic: parasitic
+    substrate: living locusts and grasshoppers (Acrididea)
+    hosts:
+    - desert locust
+    - grasshoppers
+    niche: grassland and crops with locust swarms
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: follows the insects; not seasonal itself
+  form:
+    habit: infected locusts and grasshoppers
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: almost only infects grasshoppers and locusts; it recognises substances in their waxy coat
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - Green Muscle biopesticide (strain IMI 330189 from Niger), sprayed as spores in oil
+    - Green Guard (Australia) and NOVACRID are other products of the species
+  lore:
+    folklore: []
+    cultures:
+    - the LUBILOSA programme (1989-2002, Lutte Biologique contre les Locustes et les Sauteriaux) developed
+      Green Muscle as an alternative to chemical locust control
+    - in field trials it harmed no non-target species except the domestic silkworm
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a living spray against locust swarms, a crafting product from a fungus
+  sources:
+  - https://en.wikipedia.org/wiki/Metarhizium_acridum
+  - https://en.wikipedia.org/wiki/LUBILOSA
+  - https://en.wikipedia.org/wiki/Metarhizium
+- id: madura-foot
+  names:
+  - Madura foot
+  - mycetoma fungus
+  scientific: Madurella mycetomatis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  kind: parasite
+  habitat:
+    range: central Africa and the Sahel, commonest in Sudan; also West Africa, India and South America
+    ecosystem: semi-desert and dry savanna farmland
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: grows best at 37 °C
+    elevation_m: null
+    trophic: parasitic
+    substrate: soil and anthills; enters people through thorn pricks, splinters and other wounds
+    hosts:
+    - people
+    niche: thorny scrub where people go barefoot
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: 'not applicable: a slow infection that takes years'
+  form:
+    habit: a slowly swelling infected limb, mostly the foot
+    cap_cm: null
+    height_cm: null
+    colour: black grains in the discharge
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a painless firm lump that grows over years into a swollen, hardened foot with weeping sinuses;
+      it can reach the bone
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Madura foot was first described from Madurai, South India, in 1842
+    - causes most fungal mycetoma, about 70% of cases in central Africa; mycetoma is a WHO neglected disease,
+      studied at the Mycetoma Research Centre in Khartoum
+    - shoes and cleaning wounds reduce the risk; late cases may need amputation
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: a thorn-prick curse that takes years to show
+    dimensions:
+    - terra
+    hooks:
+    - a reason to wear boots in the thornveld
+  sources:
+  - https://en.wikipedia.org/wiki/Madurella_mycetomatis
+  - https://en.wikipedia.org/wiki/Mycetoma
+- id: maize-ear-rot
+  names:
+  - maize ear rot
+  - pink ear rot
+  - fumonisin mould
+  scientific: Fusarium verticillioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'aflatoxin-mould: olive-green, not pinkish-white'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - ecological
+  kind: mould
+  habitat:
+    range: worldwide in maize; its toxins were characterised in South Africa
+    ecosystem: maize fields and stores
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: maize kernels and cobs; seed-borne
+    hosts:
+    - maize
+    niche: maize fields and stored grain
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: on the ripening and stored crop
+  form:
+    habit: mould on maize kernels
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the most commonly reported fungus of maize; makes fumonisins and fusarin C in the kernels
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - fumonisins (fumonisin B1)
+    - fusarin C
+    effects: in horses leukoencephalomalacia, a brain softening; in pigs fatal lung oedema within 4-7
+      days of heavy exposure; in people linked to oesophageal cancer and neural-tube defects where mouldy
+      home-grown maize is the staple
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a 1970 outbreak of leukoencephalomalacia in South African horses was traced to maize contaminated
+      with the fungus
+    - South African studies of oesophageal cancer in a region living on home-grown maize led to the toxins,
+      whose chemistry was unravelled in 1988
+    - an outbreak of neural-tube defects on the Texas-Mexico border in 1990-91 has been linked to fumonisin
+      in maize
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hidden poison in stored grain, a reason to sort the harvest
+  sources:
+  - https://en.wikipedia.org/wiki/Fusarium_verticillioides
+  - https://en.wikipedia.org/wiki/Fumonisin_B1
+- id: miombo-brittlegill
+  names:
+  - miombo brittlegill
+  - chelene
+  - ombando
+  scientific: Russula cellulata
+  rank: group
+  stands_for:
+  - Russula congoana
+  - Russula compressa
+  - Russula sesemoindu
+  - Russula madagassensis
+  distinct_from:
+  - 'miombo-milkcap: bleeds milk when cut'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  kind: agaric
+  habitat:
+    range: miombo of Angola (Huíla) and Tanzania; R. sesemoindu in the rainforest of Tshopo, DR Congo;
+      R. madagassensis in Madagascar
+    ecosystem: miombo woodland; Congo rainforest
+    climate: *id001
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil, sometimes mossy, in closed to open miombo with Julbernardia, Brachystegia and Uapaca
+    hosts:
+    - msasa
+    - wild-loquat
+    niche: under the miombo canopy and on open rocky slopes
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: southern tropics; mainly March to May in Huíla
+  form:
+    habit: solitary or in groups
+    cap_cm:
+    - 3
+    - 10
+    height_cm:
+    - 3
+    - 5
+    colour: red, yellow, brownish-cream or dark purple with green tones, by species; R. aff. cellulata
+      brown-cream and often cracked
+    underside: gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: no milk when cut
+  edibility:
+    rating: edible
+    preparation: air-dried until brittle for keeping
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold dried in mixtures all year in Huíla markets (about 11 t a year in four markets); also
+      in Tanzanian markets
+  products:
+    food:
+    - eaten fresh or dried; sold in dried mixtures
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - in Tshopo, DR Congo, Russula sesemoindu is used to sow discord between friends and lovers
+    cultures:
+    - 'sold by colour in Huíla: yellow, red and black chelene (Umbundu and Nyaneka); R. aff. cellulata
+      is ombando'
+    - the Kumu of DR Congo refuse Russula, calling it sengwa, inedible
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: a mushroom used to sow discord
+    dimensions:
+    - terra
+    hooks:
+    - a market mushroom sold by colour name, so colour is the identification tell
+    - an ingredient for a discord charm
+  sources:
+  - https://doi.org/10.3390/foods11203240
+  - https://doi.org/10.1186/s13002-017-0203-6
+  - https://doi.org/10.1186/1746-4269-9-49
+- id: miombo-chanterelle
+  names:
+  - miombo chanterelle
+  - wisogoro
+  - mkukwe
+  scientific: Cantharellus congolensis
+  rank: group
+  stands_for:
+  - Cantharellus afrocibarius
+  - Cantharellus densifolius
+  - Cantharellus pseudocibarius
+  - Cantharellus longisporus
+  - Cantharellus miniatescens
+  - Cantharellus isabellinus
+  distinct_from:
+  - 'broad-gilled-chanterelle: thick, widely spaced gill-like plates'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  kind: chanterelle
+  habitat:
+    range: 'miombo and other woodland of tropical Africa: Tanzania, Zambia, Malawi, Zimbabwe, Angola,
+      DR Congo'
+    ecosystem: miombo woodland
+    climate: *id001
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil in miombo woodland (Brachystegia, Julbernardia)
+    hosts:
+    - msasa
+    - wild-loquat
+    niche: miombo woodland floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: southern tropics; the rains (Tanzania's long rains March to May and short rains October to December)
+  form:
+    habit: scattered to gregarious
+    cap_cm: null
+    height_cm: null
+    colour: yellow, orange or red by species
+    underside: blunt ridges (false gills)
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: choice
+    preparation: eaten fresh, sun-dried (keeps over a year) or smoked over the hearth (keeps up to three
+      years)
+    toxins: []
+    effects: null
+    cultivated: false
+    market: highly priced in Tanzanian markets; Cantharellaceae (19 kinds) were the commonest family among
+      75 species sold
+  products:
+    food:
+    - eaten fresh
+    - sun-dried
+    - smoked on shelves above the cooking fire
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - in Tshopo, DR Congo, C. densifolius is used to bring luck
+    cultures:
+    - the Hehe and Bena call almost any miombo chanterelle wisogoro
+    - a picker can fill a 20-litre bucket in two hours, worth 10-15 US dollars
+    - pickers in Tanzania are about 76% women, the knowledge passing in families
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the staple woodland mushroom of the rains, preserved by smoke for years
+    - a luck charm in Congo lore
+  sources:
+  - https://doi.org/10.1186/1746-4269-9-49
+  - https://doi.org/10.1186/s13002-017-0203-6
+  - https://www.fao.org/4/y5489e/y5489e00.htm
+- id: miombo-milkcap
+  names:
+  - miombo milkcap
+  - chimsuku
+  - kamsuku
+  scientific: Lactifluus gymnocarpus
+  rank: group
+  stands_for:
+  - Lactifluus gymnocarpoides
+  - Lactifluus edulis
+  - Lactifluus phlebophyllus
+  - Lactarius kabansus
+  distinct_from:
+  - 'miombo-brittlegill: no milk when cut'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: 'tropical African woodland: Tanzania, Burundi (L. edulis), Malawi, Zambia and Zimbabwe'
+    ecosystem: miombo woodland
+    climate: *id001
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under miombo trees; in southern Africa under masuku (Uapaca kirkiana)
+    hosts:
+    - wild-loquat
+    - msasa
+    niche: miombo woodland floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    persistent: false
+    note: southern tropics; the rainy season
+  form:
+    habit: scattered
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: bleeds milk-white latex when broken
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold in Tanzanian markets (Lactarius kabansus, L. phlebophyllus and others)
+  products:
+    food:
+    - eaten fresh
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - chimsuku and kamsuku, southern African names, mean the milkcaps that grow under masuku trees
+    - Swahili uyoga maziwa tamu, 'sweet milk mushroom' (Lactarius densifolius)
+    - Lactifluus has 71 recorded species in tropical Africa, and the Russulaceae are the commonest ectomycorrhizal
+      family of its woodlands
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a mushroom named after its tree, so finding the tree finds the mushroom
+  sources:
+  - https://www.fao.org/4/y5489e/y5489e00.htm
+  - https://doi.org/10.1186/1746-4269-9-49
+  - https://en.wikipedia.org/wiki/Lactifluus_edulis
+  - https://doi.org/10.1007/s00572-026-01301-3
+  - https://doi.org/10.3897/imafungus.16.147055
+- id: omajowa
+  names:
+  - omajowa
+  - ejova
+  - Termitenpilz
+  - frying-pan termite mushroom
+  scientific: Termitomyces schimperi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'termite-mushroom: clusters of thick white caps at the mound base rather than single rooted caps'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - folklore
+  kind: agaric
+  habitat:
+    range: northern Namibia to DR Congo, east to Malawi and Mozambique, west to Ivory Coast; also Zambia
+      and Cameroon
+    ecosystem: savanna and woodland with large termite mounds
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: in Namibia only where rainfall averages over 350 mm
+    elevation_m: null
+    trophic: mixed
+    substrate: termite mounds of Macrotermes michaelseni (and Odontotermes patruus in Zambia)
+    hosts:
+    - Macrotermes michaelseni
+    niche: around the lower slopes of large termite mounds
+    strata:
+    - open
+    period: null
+  season:
+    fruiting:
+    - 1
+    - 2
+    - 3
+    persistent: false
+    note: southern hemisphere; after soaking rains of 12 mm or more, the main crop January to March
+  form:
+    habit: clusters of 5-10 around the foot of a mound, up to 50 on one mound
+    cap_cm:
+    - 15
+    - 40
+    height_cm: 50
+    colour: white top; thick soft scales may stain yellowish to red-brown from the mound soil
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: buttons the size of a fist open to caps of 15-28 cm, sometimes 40 cm, the size of a large
+      frying pan; a pseudorhiza up to 90 cm long runs down into the nest
+  edibility:
+    rating: choice
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold at roadsides in Namibia; valued in Ivory Coast; a Mozambique estimate put household use
+      at 30-35 kg a year
+  products:
+    food:
+    - eaten fresh
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Herero ejova (singular), omajowa (plural); German Namibians call it Termitenpilz
+    - it can come up on the same mound for many years if the mycelium is left in place
+    - the termites eat the veil once the mushroom matures
+    symbolism:
+    - a symbol of growth and prosperity in Namibia, shown on postage stamps
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: a prosperity sign
+    dimensions:
+    - terra
+    hooks:
+    - a mound that crops every rainy season if harvested with care
+  sources:
+  - https://en.wikipedia.org/wiki/Termitomyces_schimperi
+  - https://doi.org/10.3390/jof9010112
+  - https://www.fao.org/4/y5489e/y5489e00.htm
+- id: sacred-polypore
+  names:
+  - sacred polypore
+  scientific: Lignosus sacer
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'king-tuber-mushroom: gilled, not pored'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  kind: bracket
+  habitat:
+    range: tropical Africa from Sierra Leone to Kenya and south to South Africa; also Indochina
+    ecosystem: tropical forest and gallery forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: on the ground, from a buried sclerotium
+    hosts: []
+    niche: gallery forest floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 8
+    persistent: false
+    note: a Benin collection in August (rainy season); otherwise not given
+  form:
+    habit: a stalked polypore rising from a buried sclerotium
+    cap_cm: null
+    height_cm: null
+    colour: cap white to brown
+    underside: pores, small to large in the genus
+    flesh: tough (trimitic)
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the type species of Lignosus, the tiger milk mushroom genus
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a buried tuber with a mushroom on a stalk, kin of Asia's tiger milk
+  sources:
+  - https://en.wikipedia.org/wiki/Lignosus
+  - https://doi.org/10.3114/fuse.2023.11.02
+- id: sorghum-ergot
+  names:
+  - sorghum ergot
+  - sugary disease
+  scientific: Claviceps africana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ergot: black horns on rye and grasses; sorghum ergot oozes sticky honeydew'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  kind: parasite
+  habitat:
+    range: Africa and Asia for centuries (eastern and southern Africa, especially Zimbabwe and South Africa);
+      spread to Brazil, Australia and the Americas in the 1990s, reaching Texas by 1997
+    ecosystem: sorghum fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: infection follows nights below 12 °C two or three weeks before flowering
+    elevation_m: null
+    trophic: parasitic
+    substrate: unfertilised sorghum flowers; male-sterile lines most at risk
+    hosts:
+    - sorghum
+    niche: sorghum fields
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: at flowering
+  form:
+    habit: honeydew oozing from the flower heads
+    cap_cm: null
+    height_cm: null
+    colour: whitish sticky honeydew on heads, leaves and the ground
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the sugary honeydew is full of spores and draws flies, beetles and wasps
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - it caused a famine in northern Cameroon in 1903-1906
+    - it became a problem as farmers adopted hybrid sorghum
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a crop disease that drips sugar, drawing insects and spreading with them
+  sources:
+  - https://en.wikipedia.org/wiki/Ergot
+- id: termite-mushroom
+  names:
+  - termite mushroom
+  - termite fungus
+  - mkufu
+  - ormambuli
+  - lyugu
+  - cendawan busut
+  - kabuting punso
+  - o-ong
+  scientific: Termitomyces
+  rank: group
+  stands_for:
+  - Termitomyces le-testui
+  - Termitomyces robustus
+  - Termitomyces clypeatus
+  - Termitomyces eurrhizus
+  - Termitomyces striatus
+  - Termitomyces aurantiacus
+  - Termitomyces umkowaan
+  - Termitomyces mammiformis
+  distinct_from:
+  - 'giant-termite-mushroom: caps up to a metre across'
+  - 'omajowa: fat white clustered caps at the foot of the mound, not single rooted caps'
+  - 'little-termite-mushroom: caps of a few cm in swarms on the mound surface'
+  lookalikes:
+  - id: false-parasol
+    danger: serious
+    tell: the termite mushroom rises on a long rooting stem from a termite mound, with a sharp nipple
+      on its cap; the false parasol grows in lawns, has a double ring and green spores
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - ecological
+  - folklore
+  kind: agaric
+  habitat:
+    range: 'tropical Africa and Asia: across sub-Saharan Africa, India, Sri Lanka, Southeast Asia, the
+      Philippines and southern China (Yunnan) and Taiwan'
+    ecosystem: woodland, savanna and forest with fungus-growing termites
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mixed
+    substrate: 'fungus combs built from the faeces of fungus-growing termites (Macrotermitinae: Macrotermes,
+      Odontotermes, Microtermes)'
+    hosts:
+    - termites (Macrotermitinae)
+    niche: termite mounds and the ground above nests
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: after rains in the rainy season (in Taiwan spring to summer); months vary by region
+  form:
+    habit: solitary or a few together, each on a rooting stem from the nest
+    cap_cm:
+    - 6
+    - 15
+    height_cm: 20
+    colour: grey-brown fading to whitish at the margin (T. eurrhizus)
+    underside: crowded white free gills
+    flesh: white, firm, fibrous like chicken meat
+    bruising: null
+    smell: null
+    spore_print: pink
+    bioluminescent: false
+    lifespan: null
+    notable: a long rooting stem (pseudorhiza) running down into the nest; the cap has a hard central
+      point
+  edibility:
+    rating: choice
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold at roadsides and in markets across Africa and Asia; in West Bengal tribal pickers earn
+      0.5-2.5 US dollars a kilo
+  products:
+    food:
+    - eaten fresh across Africa and Asia
+    medicinal:
+    - T. robustus is used in Nigeria for anaemia and high blood pressure
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - in Tshopo, DR Congo, children may not eat T. robustus, for fear of becoming orphans
+    cultures:
+    - Tanzanian pickers mark termite mounds in the early rains to book the coming flush, and the marks
+      are respected
+    - women are about 76% of Tanzanian mushroom gatherers, and the best are called mama uyoga, 'mushroom
+      mother'
+    - Swahili mkufu (T. le-testui), Kurya lyugu and Maasai ormambuli
+    - Philippine kabuting punso ('termite mound mushroom'), ohong and o-ong; Malay cendawan busut ('mound
+      mushroom')
+    - in China jizong (T. eurrhizus), a prized wild delicacy once given as a high-status gift
+    - Arthur French learned of the termite-fungus partnership in Uganda (1955-69) from the elderly Baganda
+      women who gathered the mushrooms
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: a gift of the termite mound, claimed by a picker's mark
+    dimensions:
+    - terra
+    hooks:
+    - termite mounds as a farmed food source that the player can claim and return to each rainy season
+    - a lookalike pair with the false parasol, told by the rooting stem and the mound
+  sources:
+  - https://en.wikipedia.org/wiki/Termitomyces
+  - https://en.wikipedia.org/wiki/Termitomyces_eurrhizus
+  - https://doi.org/10.3390/jof9010112
+  - https://doi.org/10.1186/1746-4269-9-49
+  - https://doi.org/10.1186/s13002-017-0203-6
+  - https://zh.wikipedia.org/wiki/雞肉絲菇
+- id: termite-nest-xylaria
+  names:
+  - termite-nest xylaria
+  - termite weed fungus
+  scientific: Xylaria (Pseudoxylaria group)
+  rank: group
+  stands_for: []
+  distinct_from:
+  - 'dead-mans-fingers: grows from dead wood, not from termite combs'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: club
+  habitat:
+    range: wherever fungus-growing termites live in tropical Africa and Asia
+    ecosystem: termite nests in savanna, woodland and forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: fungus combs of fungus-growing termites (Macrotermes, Odontotermes)
+    hosts:
+    - termites (Macrotermitinae)
+    niche: failing or abandoned termite nests
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: appears when a colony declines, not by season
+  form:
+    habit: upright fingers or clubs from a termite comb or nest
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: suppressed by the termites, it takes over the combs when the colony weakens or dies; dug-out
+      nests sprout it fast
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the termites' weeding keeps their gardens a monoculture of Termitomyces; Pseudoxylaria is a stowaway
+      waiting for them to fail
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: fingers rising from a dead nest
+    dimensions:
+    - terra
+    hooks:
+    - a visible sign that a termite mound has died and will give no more mushrooms
+  sources:
+  - https://en.wikipedia.org/wiki/Termitomyces
+  - https://doi.org/10.1111/1462-2920.70049
+  - https://doi.org/10.1038/s42003-024-06708-2
+  - https://zh.wikipedia.org/wiki/雞肉絲菇
+- id: zambian-slender-caesar
+  names:
+  - Zambian slender Caesar
+  - Christmas mushroom
+  - tente
+  - ndelema
+  scientific: Amanita zambiana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'caesars-mushroom: orange-red with yellow gills (europe-mediterranean)'
+  lookalikes:
+  - id: african-destroying-angel
+    danger: deadly
+    tell: the slender Caesar opens from an olive-brown egg, its cap whitening from the centre with a grooved
+      margin and a broad sac volva; the destroying angels are white to pale beige from the start, with
+      a smooth, unstriate margin and a bulb
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  kind: agaric
+  habitat:
+    range: Zambia, Zimbabwe, Malawi and southern Tanzania; probably also Angola and DR Congo as Amanita
+      loosii
+    ecosystem: miombo woodland
+    climate: *id001
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under Brachystegia
+    hosts:
+    - msasa
+    niche: small groups at the side of gravel roads
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 12
+    - 1
+    persistent: false
+    note: southern hemisphere; most abundant around December and early January
+  form:
+    habit: small groups
+    cap_cm:
+    - 10
+    - 20
+    height_cm:
+    - 10
+    - 15
+    colour: olivaceous brown egg; cap flattens and turns white from the centre; sticky, smooth and shiny
+    underside: free, white, crowded gills with woolly edges
+    flesh: white, soft, unchanging
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: grooved cap margin; a grooved membranous ring; a broad sac volva 5-10 cm, black-brown outside,
+      breaking into large warts
+  edibility:
+    rating: edible
+    preparation: dried for storage only after boiling and draining
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold at roadside stalls and markets, caps only; about 3 US dollars a kilo to Zambian harvesters
+      in 2002
+  products:
+    food:
+    - eaten fresh
+    - boiled and dried for storage
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Bemba tente; Kaonde, Tumbuka and Nyanja ndelema
+    - the Christmas mushroom, important to Zimbabwean household food security in season
+    - the type specimen was bought at the roadside between Kitwe and Ndola in January 1975
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a roadside market mushroom of the Christmas rains
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_zambiana
+  - https://www.fao.org/4/y5489e/y5489e00.htm
+  - https://doi.org/10.3390/foods11203240

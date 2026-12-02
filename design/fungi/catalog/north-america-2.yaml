@@ -1,0 +1,2415 @@
+- id: valley-fever
+  names:
+  - valley fever fungus
+  - coccidioides
+  - San Joaquin valley fever
+  scientific: Coccidioides immitis
+  rank: group
+  stands_for:
+  - Coccidioides posadasii
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: null
+  habitat:
+    range: US Southwest (California, especially the southern San Joaquin Valley, Arizona, Nevada, New
+      Mexico, Texas, Utah) and northern Mexico, with pockets in Central and South America; C. immitis
+      mostly California and Baja California, C. posadasii Arizona, Texas and southward; locally acquired
+      cases in south-central Washington since the early 2010s
+    ecosystem: semi-desert scrub and dry valleys
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: hot summers, mild winters, 10–50 cm of rain a year
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: alkaline sandy soil, 10–30 cm below the surface
+    hosts: []
+    niche: undisturbed desert soil; released when the ground is dug, ploughed, shaken or blown
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: 'no fruiting body; "grow and blow": it grows in soil after rain and its spores blow in the dry,
+      windy weather that follows'
+  form:
+    habit: 'no visible form: a mould inside the soil whose hyphae break into light, barrel-shaped spores
+      (arthroconidia) that ride on dust'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: known only through dust and illness; outbreaks follow earthquakes, windstorms, construction,
+      farming and military exercises
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: not eaten; inhaled spores cause valley fever (coccidioidomycosis). About 60% of infections
+      give few or no symptoms; the rest give a flu- or pneumonia-like illness one to four weeks after
+      exposure, with deep tiredness, fever, cough, rash and joint pain that can last months. 3–5% become
+      chronic or spread to skin, bone and the brain lining, which can kill. Not contagious; dogs are highly
+      susceptible.
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - also called desert fever and San Joaquin Valley fever; California prisons in the western San Joaquin
+      Valley have been hit hard since 1919
+    symbolism: []
+    notable_individuals:
+    - after the 1994 Northridge earthquake cases in the shaken area rose more than tenfold
+    - a December 1977 windstorm near Arvin, California carried spores hundreds of miles and caused several
+      hundred cases, some fatal, outside the endemic area
+    - 21,037 US cases reported to the CDC in 2023, up from 2,000–3,000 a year in the late 1990s
+    - in 2001 eight archaeologists and two park workers caught it digging at Dinosaur National Monument,
+      Colorado
+  game_fit:
+    fields:
+      savagery: 'moderate: harmless-looking desert ground that sickens whoever digs or quakes it'
+    dimensions:
+    - terra
+    hooks:
+    - 'a curse of disturbed earth: digging, mining or an earthquake in dry valleys raises a sickening
+      dust'
+  sources:
+  - https://en.wikipedia.org/wiki/Coccidioidomycosis
+  - https://en.wikipedia.org/wiki/Coccidioides_immitis
+- id: white-pine-blister-rust
+  names:
+  - white pine blister rust
+  scientific: Cronartium ribicola
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: native to China (Asia); introduced to North America about 1900 on white pine seedlings from
+      European nurseries (first seen on currants at Geneva, New York in 1906 and on imported seedlings
+      in 1909); now across the white pines of North America
+    ecosystem: montane and subalpine conifer forest, eastern white pine woods and plantations
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: needs cool, moist late summer and autumn; worst in low, damp spots
+    elevation_m: null
+    trophic: parasitic
+    substrate: bark of branches and trunks of five-needle (white) pines; the alternate host is currants
+      and gooseberries (Ribes)
+    hosts:
+    - eastern-white-pine
+    - sugar-pine
+    - whitebark-pine
+    - currants and gooseberries (Ribes)
+    niche: young pines and low branches in cool, damp hollows near Ribes
+    strata:
+    - canopy
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting:
+    - 4
+    - 5
+    - 6
+    persistent: true
+    note: northern hemisphere; blisters burst on the pine in spring, orange pustules on the undersides
+      of Ribes leaves in summer; cankers and dead tops show all year
+  form:
+    habit: cankers on branches and trunks, appearing within two years of infection, from which white blisters
+      break open to orange spore powder; dead branches ("flags") and tops that turn bright red
+    cap_cm: null
+    height_cm: null
+    colour: white blisters releasing orange or yellow spores; red-brown dead needles
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a tree dies once a trunk canker rings it; on Ribes it shows only as yellow leaf spots and
+      orange pustules
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the US banned growing currants in the 1920s and uprooted Ribes near white pines; the federal ban
+      was lifted in 1966, and some state bans remain
+    - Ribes regrows from root fragments and bird-spread seed, so the eradication rarely worked
+    - resistance breeding since about 1950 from surviving trees, at the Dorena centre in Oregon and at
+      Moscow, Idaho; resistant western white pine is now planted
+    symbolism: []
+    notable_individuals:
+    - heaviest losses in western white pine, sugar pine, limber pine and whitebark pine; Swiss, Macedonian
+      and blue pines, which evolved with it, mostly resist
+  game_fit:
+    fields:
+      savagery: 'moderate: red-topped dead pines across high forest'
+    dimensions:
+    - terra
+    hooks:
+    - a disease that needs two plants, so clearing the currant bushes around a pine wood protects it
+  sources:
+  - https://en.wikipedia.org/wiki/Cronartium_ribicola
+- id: sudden-oak-death
+  names:
+  - sudden oak death
+  - ramorum blight
+  - sudden larch death
+  scientific: Phytophthora ramorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: coastal California from Big Sur to Del Norte County and Curry County, Oregon (2001); nurseries
+      elsewhere in the US; Europe (nurseries from the early 1990s, Japanese larch in Britain from 2009,
+      Ireland from 2010); native to subtropical laurel forests on the Vietnam–Yunnan border and in southwestern
+      Japan (found 2021)
+    ecosystem: coastal fog forest of tanoak, oaks, bay and redwood; larch plantations; gardens and nurseries
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: spreads in rain and fog; coastal California has a dry summer
+    elevation_m: null
+    trophic: parasitic
+    substrate: inner bark of trunks (bleeding cankers) and leaves and twigs (ramorum blight); spores spread
+      in rain splash and streams
+    hosts:
+    - tanoak
+    - coast-live-oak
+    - california-black-oak
+    - california-bay
+    - pacific-madrone
+    - california-buckeye
+    - bigleaf-maple
+    - toyon
+    - coast-redwood
+    - douglas-fir
+    - Japanese larch
+    - rhododendron
+    - viburnum
+    - evergreen huckleberry
+    niche: mixed tanoak, oak and bay woods in the coastal fog belt; bay laurel carries it without dying
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a water mould with no fruiting body; spores form on bay leaves in the wet season; cankers and
+      dead crowns show all year
+  form:
+    habit: whole hillsides of dead tanoaks whose brown leaves cling to the branches; bleeding cankers
+      on oak and tanoak trunks; leaf spots and shoot dieback on bay, rhododendron and other hosts
+    cap_cm: null
+    height_cm: null
+    colour: burgundy-red to tar-black sap bleeding from the bark; leaves pale green then brown
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: dying tanoaks soon show piles of fine white dust from ambrosia beetles, red dust from bark
+      beetles and small black domes of Hypoxylon on the bark; on larch, crown dieback and a ginger colour
+      under the bark
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first noticed in 1995 when large numbers of tanoaks died in California; described as a new species
+      in 2000
+    - the loss of tanoak acorns, a traditional and ceremonial food, falls on the Yurok, Hupa, Miwok and
+      Karuk
+    - Britain's Forestry Commission began felling about 40 km² of larch in south-west England in 2011
+      to slow it
+    - detected early by hanging pear or rhododendron leaves in streams as bait
+    symbolism: []
+    notable_individuals:
+    - Sonoma County has the most new mortality in California
+  game_fit:
+    fields:
+      savagery: 'high: forests of brown-leaved dead trees bleeding black sap'
+    dimensions:
+    - terra
+    hooks:
+    - a plague carried by one tree (the bay) that doesn't die of it; cutting the bays near an oak saves
+      the oak
+  sources:
+  - https://en.wikipedia.org/wiki/Phytophthora_ramorum
+- id: cedar-apple-rust
+  names:
+  - cedar-apple rust
+  scientific: Gymnosporangium juniperi-virginianae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: mould
+  habitat:
+    range: eastern North America, wherever apples or crabapples grow near eastern redcedar
+    ecosystem: old fields, roadsides, orchards and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: horns swell only after warm spring rain
+    elevation_m: null
+    trophic: parasitic
+    substrate: twigs of juniper (galls) and leaves, fruit and young twigs of apple and crabapple; other
+      junipers, quince and hawthorn can stand in
+    hosts:
+    - eastern-redcedar
+    - apple
+    - crabapples
+    - hawthorn
+    - quince
+    niche: orchards within a few miles of redcedars; redcedar is a common first tree on eastern roadsides
+    strata:
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    persistent: true
+    note: northern hemisphere; jelly horns on cedar galls after spring rains (they swell and dry eight
+      to ten times a spring), leaf spots on apple April–June, aecia under apple leaves July–August; galls
+      on cedar all year
+  form:
+    habit: woody galls on cedar twigs that sprout gelatinous horns after rain; yellow-orange spots on
+      apple leaves and fruit
+    cap_cm:
+    - 0.6
+    - 5
+    height_cm: null
+    colour: reddish-brown galls; bright orange jelly horns 10–20 mm long; yellow-orange to red leaf spots
+      on apple, sometimes in rings, later with black dots and tube-like growths beneath
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: galls take two springs to produce spores; dry horns shrink to dark brown threads and swell
+      again with the next rain
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the two-host life cycle was first worked out by Anders Sandøe Ørsted
+    - orchardists remove redcedars near orchards; removing all junipers within 6.5–8 km gives complete
+      control
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: brown balls that turn into orange jelly anemones in the rain'
+    dimensions:
+    - terra
+    hooks:
+    - a gall that blooms only in rain, as a weather sign or a wet-season ingredient
+  sources:
+  - https://en.wikipedia.org/wiki/Gymnosporangium_juniperi-virginianae
+- id: oak-wilt
+  names:
+  - oak wilt
+  scientific: Bretziella fagacearum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: eastern half of the United States (especially Illinois, Iowa, Michigan, Minnesota, Wisconsin),
+      Central Texas and southern Ontario; first described in Wisconsin in 1942; origin unknown, perhaps
+      Mexico or Central America
+    ecosystem: oak and oak-hickory forest, oak savanna, live oak mottes, towns
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: water vessels (xylem) of oaks; spore mats under the bark of dead red oaks
+    hosts:
+    - red-oak
+    - white-oak
+    - bur-oak
+    - chestnut-oak
+    - live-oak
+    niche: stands of red oaks and live oak mottes joined by root grafts
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting:
+    - 4
+    - 5
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; spore mats form for 2–3 weeks in spring or autumn; beetles spread it in
+      spring to early summer in the Midwest, late winter in Texas; leaves drop in midsummer
+  form:
+    habit: crown wilt and dieback from the top down; leaves yellowing or bronzing from tip and edges,
+      curling and falling in midsummer; on live oaks, yellow veins against green
+    cap_cm:
+    - 10
+    - 20
+    height_cm: null
+    colour: spore mats grey with white margins, darkening with age
+    underside: null
+    flesh: null
+    bruising: null
+    smell: spore mats smell fruity, which draws sap beetles and squirrels
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: spore mats push the bark up until it cracks (pressure pads); red oaks often die within six
+      weeks of the first symptoms, white oaks rarely die
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - managers dig trenches about 1.2 m deep around infected groups to cut the root grafts, and avoid
+      pruning oaks in spring and summer
+    - moving firewood is the main way people spread it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: rings of dead oaks widening 10–20 m a year (40 m in Texas) through joined roots'
+    dimensions:
+    - terra
+    hooks:
+    - a blight that walks through the roots, stopped only by cutting a trench around the stand
+  sources:
+  - https://en.wikipedia.org/wiki/Oak_wilt
+- id: beech-bark-disease
+  names:
+  - beech bark disease
+  scientific: Neonectria faginata
+  rank: group
+  stands_for:
+  - Neonectria ditissima
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: 'eastern North America: from Nova Scotia about 1920, Massachusetts by 1929, west to Michigan
+      and south to western North Carolina by 2004; a similar disease in Europe (first recorded 1849) is
+      caused mainly by Neonectria coccinea'
+    ecosystem: northern hardwood and beech forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: bark of beech trunks and limbs, entering through wounds made by the introduced beech scale
+      insect (Cryptococcus fagisuga)
+    hosts:
+    - american-beech
+    niche: beech stands, where it leaves snapped trunks and thickets of root sprouts
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    persistent: true
+    note: northern hemisphere; the red fruiting bodies ripen in autumn; scale wool and cankers show all
+      year
+  form:
+    habit: woolly white wax tufts and strips of scale insects on the bark, then reddish-brown bleeding
+      spots, cracked and cankered bark, and clusters of tiny red lemon-shaped fruiting bodies around dead
+      patches
+    cap_cm: null
+    height_cm: null
+    colour: white wool, red-brown ooze, red fruiting bodies
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: '''beech snap'': weakened trunks break off above head height in wind; crowns become thin
+      and yellowed'
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - managers keep large beeches that show no scale, cankers or fungus, since 1–5% or more of trees resist
+    - the scale was first seen in North America in 1890; the fungus was linked to the disease only in
+      1914
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: snapped grey trunks over a thicket of beech sprouts'
+    dimensions:
+    - terra
+    hooks:
+    - a disease that needs an insect first, so a wood without the white wool stays healthy
+  sources:
+  - https://en.wikipedia.org/wiki/Beech_bark_disease
+- id: laurel-wilt
+  names:
+  - laurel wilt
+  scientific: Harringtonia lauricola
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: south-eastern United States (Georgia, South Carolina, North Carolina, Alabama, Mississippi
+      and Florida south to Miami-Dade); the beetle arrived at Port Wentworth, Savannah, probably in wood
+      packing, and was trapped in 2002
+    ecosystem: coastal maritime forest, swamps and avocado groves
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: sapwood of trees of the laurel family, carried in by the redbay ambrosia beetle (Xyleborus
+      glabratus), which farms it
+    hosts:
+    - redbay
+    - sassafras
+    - avocado
+    - pondberry
+    - pondspice
+    niche: redbay-rich maritime forest of the Georgia, South Carolina and Florida coasts
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no visible fruiting body; wilted, dead redbays keep their brown leaves
+  form:
+    habit: wilted shoots and leaves across the crown, then death; dark streaks in the sapwood
+    cap_cm: null
+    height_cm: null
+    colour: brown wilted foliage; dark streaking in the wood
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - spread by people moving redbay for firewood and grilling
+    - reached an avocado tree near Jacksonville in 2007 and Miami-Dade, near the commercial groves, in
+      2011; Florida avocados earned about $65 million a year
+    symbolism: []
+    notable_individuals:
+    - redbay is dying out across its coastal range, though foresters expect it to persist through regrowth
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a fungus a beetle grows as its crop, so stopping the beetle saves the grove
+  sources:
+  - https://en.wikipedia.org/wiki/Laurel_wilt
+  - https://en.wikipedia.org/wiki/Persea_borbonia
+- id: butternut-canker
+  names:
+  - butternut canker
+  scientific: Ophiognomonia clavigignenti-juglandacearum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: throughout the butternut range in central and eastern North America, New Brunswick to North
+      Carolina; identified in Wisconsin in 1967; origin unknown, possibly Asia
+    ecosystem: mixed hardwood forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: bark of stems, branches, twigs and exposed roots, entering through wounds; also seed-borne
+    hosts:
+    - butternut
+    - black-walnut
+    niche: scattered butternuts in hardwood woods
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: spores are released in rainy periods; cankers show all year
+  form:
+    habit: broad sunken cankers on trunk, branches and roots, covered with bark cracks; later the bark
+      over them shreds
+    cap_cm: null
+    height_cm: null
+    colour: dark, sooty mats of fungus under the bark
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: pegs of fungus under the bark lift and split it
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - butternut became an endangered species in Ontario; foresters now keep infected survivors as possible
+      resistant stock rather than felling them
+    symbolism: []
+    notable_individuals:
+    - on up to 91% of butternuts surveyed in Wisconsin; in Virginia and North Carolina butternut fell
+      from 7.5 million to 2.5 million trees
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a last healthy butternut as a quest object: a seed source for resistance'
+  sources:
+  - https://en.wikipedia.org/wiki/Ophiognomonia_clavigignenti-juglandacearum
+- id: thousand-cankers-disease
+  names:
+  - thousand cankers disease
+  scientific: Geosmithia morbida
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: western United States (Utah in the mid-1990s, New Mexico, Colorado, Oregon, Idaho, Washington,
+      California), in planted black walnut; Knoxville, Tennessee from 2010, within the native black walnut
+      range; Veneto, Italy from 2013; probably from Arizona walnut in the Southwest, where it does little
+      harm
+    ecosystem: walnut plantings, towns and eastern hardwood forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: the fungus grows best warm
+    elevation_m: null
+    trophic: parasitic
+    substrate: inner bark of walnut branches and trunks, carried in by the walnut twig beetle (Pityophthorus
+      juglandis)
+    hosts:
+    - black-walnut
+    - walnut
+    - Arizona walnut
+    niche: black walnuts, mostly planted ones in the West
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no fruiting bodies seen; cankers build up over years
+  form:
+    habit: 'crown dieback: leaves yellow on outer branches, then sudden wilting of large limbs; under
+      the bark, countless small black cankers around beetle tunnels'
+    cap_cm: null
+    height_cm: null
+    colour: black, inky, oval cankers over 3 cm long; late on, a dark amber stain on the bark
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the cankers stay hidden under tight bark until shaved; susceptible trees die within 2–3 years
+      of the first yellowing
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Boulder, Colorado removed 700 walnuts in 2008, first thought to be in decline
+    - spread in walnut wood with bark, which stays infectious for 2–3 years; states have quarantines on
+      walnut wood
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a death that comes from a thousand pinpricks, so a walnut looks healthy until the bark is shaved
+  sources:
+  - https://en.wikipedia.org/wiki/Thousand_cankers_disease
+- id: dogwood-anthracnose
+  names:
+  - dogwood anthracnose
+  scientific: Discula destructiva
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: eastern United States and the Pacific Northwest; introduced, first in 1978; origin unknown
+    ecosystem: cool, shaded, moist woods, worst in the mountains
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: favoured by cool, wet springs and autumns
+    elevation_m: null
+    trophic: parasitic
+    substrate: leaves, shoots and twigs of dogwoods
+    hosts:
+    - flowering-dogwood
+    - pacific-dogwood
+    niche: understory dogwoods in shady, moist forest
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: symptoms in cool, wet spring and autumn weather; twig dieback shows all year
+  form:
+    habit: leaf blotches and twig dieback, working down from the lower crown until the tree dies
+    cap_cm: null
+    height_cm: null
+    colour: leaf blotches with purple rims
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - growers breed and sell resistant dogwoods such as 'Appalachian Spring', and advise against moving
+      wild dogwoods from mountain forests
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a blight of shade: dogwoods in open sun or watered in drought hold out'
+  sources:
+  - https://en.wikipedia.org/wiki/Discula_destructiva
+  - https://en.wikipedia.org/wiki/Cornus_florida
+- id: black-knot
+  names:
+  - black knot
+  scientific: Apiosporina morbosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cedar-apple-rust: brown galls with orange jelly horns, on juniper'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: parasite
+  habitat:
+    range: North America; first described in Pennsylvania in 1821
+    ecosystem: hedgerows, woodland edges, orchards and town gardens
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: spores spread in warm (16–27 °C), wet spring weather
+    elevation_m: null
+    trophic: parasitic
+    substrate: twigs and branches of Prunus, sometimes limbs and trunk
+    hosts:
+    - black-cherry
+    - chokecherry
+    - plum
+    - sour-cherry
+    - peach
+    niche: wild cherries and plums along edges, and neglected orchards
+    strata:
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting:
+    - 3
+    - 4
+    - 5
+    persistent: true
+    note: northern hemisphere; spores released in wet spring weather from two-year-old knots; the knots
+      show all year, best in winter with the leaves off
+  form:
+    habit: hard, rough black swellings that ring and kill twigs and branches; they grow year after year
+    cap_cm:
+    - 1.3
+    - 30
+    height_cm: null
+    colour: light brown swellings, then velvety olive-green in early summer, then coal-black by autumn
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: knots 1.3–30 cm long and up to 5 cm wide; old knots harbour insects
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - one of the most destructive diseases of plum and cherry in the late 19th century; many North American
+      towns run black knot control programs, pruning knots in winter
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - black knots on a cherry hedge as a sign of a neglected, abandoned orchard
+  sources:
+  - https://en.wikipedia.org/wiki/Apiosporina_morbosa
+- id: blue-stain-fungus
+  names:
+  - blue stain fungus
+  - mountain pine beetle fungus
+  scientific: Grosmannia clavigera
+  rank: group
+  stands_for:
+  - Ophiostoma montium
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  kind: mould
+  habitat:
+    range: western North America, with the mountain pine beetle along the Rocky Mountains from Mexico
+      into Canada
+    ecosystem: lodgepole and ponderosa pine forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: beetle outbreaks grow with mild winters; a few days near −40 ° kill the beetles
+    elevation_m: null
+    trophic: parasitic
+    substrate: sapwood of pines, carried in special pockets on the mountain pine beetle (Dendroctonus
+      ponderosae)
+    hosts:
+    - lodgepole-pine
+    - ponderosa-pine
+    - whitebark-pine
+    - douglas-fir
+    niche: mature pine stands during beetle outbreaks
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no visible fruiting body; stained wood stays blue
+  form:
+    habit: shows in the wood as wedge-shaped blue-grey stains in the sapwood; on the tree, popcorn masses
+      of resin (pitch tubes) where beetles entered, then whole red-needled crowns
+    cap_cm: null
+    height_cm: null
+    colour: blue to grey or black stain in the sapwood
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: it blocks the resin flow the tree would use to pitch out the beetles, and the conducting
+      vessels; beetle and fungus kill a pine within weeks of a mass attack
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material:
+    - stained wood is as strong as clean wood; the stain is mostly an aesthetic loss, sometimes prized
+      in fine woodwork
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - the beetle outbreak in British Columbia had killed about half the province's lodgepole pine (about
+      135,000 km²) by 2008, an order of magnitude larger than any recorded before
+  game_fit:
+    fields:
+      savagery: 'high: whole valleys of red then grey dead pines'
+    dimensions:
+    - terra
+    hooks:
+    - blue-stained timber from beetle-killed forest as a cheap, distinctive building wood
+  sources:
+  - https://en.wikipedia.org/wiki/Grosmannia_clavigera
+  - https://en.wikipedia.org/wiki/Blue_stain_fungi
+  - https://en.wikipedia.org/wiki/Mountain_pine_beetle
+- id: laminated-root-rot
+  names:
+  - laminated root rot
+  - yellow ring rot
+  scientific: Coniferiporia sulphurascens
+  rank: group
+  stands_for:
+  - Coniferiporia weirii (cedar form)
+  distinct_from:
+  - 'honey-fungus: has mushrooms and bootlaces; this one shows only crusts and rot that separates in sheets'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: crust
+  habitat:
+    range: 'Pacific Northwest: British Columbia, Washington, Oregon, and Idaho (first found on western
+      redcedar in Idaho in 1914, in Douglas-fir in 1940 at Cowichan Lake, British Columbia)'
+    ecosystem: Douglas-fir and mixed conifer forest
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: roots and butts of conifers; spreads only by root contact, not by soil or wind; survives
+      up to 50 years in stumps
+    hosts:
+    - douglas-fir
+    - white-fir
+    - noble-fir
+    - subalpine-fir
+    - western-hemlock
+    - mountain-hemlock
+    - western-redcedar
+    niche: disease centres in Douglas-fir stands, opened as slowly widening gaps of dead and wind-thrown
+      trees
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: perennial infection; symptoms show all year
+  form:
+    habit: patches of yellowing, thinning crowns and wind-thrown trees whose rotten roots snap off as
+      "root balls"; the decayed wood separates in sheets along the annual rings
+    cap_cm: null
+    height_cm: null
+    colour: red-brown stained outer heartwood; buff mycelium on roots; tiny hairlike hyphae between the
+      sheets of rotten wood
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: sick trees often bear a distress crop of cones; only hardwoods are immune, ponderosa pine
+      resists
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - estimated to cost about 4.4 million m³ of timber a year in the north-western US and British Columbia
+  game_fit:
+    fields:
+      savagery: 'moderate: a circle of toppled firs growing outward each decade'
+    dimensions:
+    - terra
+    hooks:
+    - rot that peels wood into sheets, as a sign that a stand is about to fall
+  sources:
+  - https://en.wikipedia.org/wiki/Laminated_root_rot
+  - https://en.wikipedia.org/wiki/Coniferiporia_weirii
+  - https://en.wikipedia.org/wiki/Phellinus_sulphurascens
+- id: port-orford-cedar-root-disease
+  names:
+  - Port Orford cedar root disease
+  scientific: Phytophthora lateralis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: the native range of Port Orford cedar in south-western Oregon and north-western California,
+      and Washington; first seen on nursery stock near Seattle about 1920; found in natural hinoki forest
+      soil in Taiwan in 2009, a possible Asian origin; outbreaks on planted Lawson cypress in France,
+      Scotland, Northern Ireland and the Netherlands
+    ecosystem: conifer forest along streams and roads; gardens and nurseries in Europe
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: roots and root collar; spores swim in soil water and streams and travel in mud
+    hosts:
+    - port-orford-cedar
+    - pacific-yew
+    - hinoki
+    niche: streamsides, ditches and roadsides below where infested mud has been carried
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a water mould with no fruiting body; dying trees show all year
+  form:
+    habit: the whole crown fades from slightly pale to yellow and then light brown as the tree dies; lesions
+      on the root collar
+    cap_cm: null
+    height_cm: null
+    colour: cinnamon-brown dead inner bark with a sharp edge against healthy tissue
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: follows water and roads downhill, so dead cedars line streams and logging roads
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - on the EPPO quarantine lists since 2006
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a blight carried on boots and wheels, so cleaning mud from a cart protects a cedar grove
+  sources:
+  - https://en.wikipedia.org/wiki/Phytophthora_lateralis
+- id: southern-corn-leaf-blight
+  names:
+  - southern corn leaf blight
+  scientific: Bipolaris maydis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: worldwide wherever maize grows; worst in warm, humid regions; race T where Texas male-sterile
+      maize is planted, race C only in China
+    ecosystem: maize fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: warm (20–32 °C), humid weather; dry, sunny seasons check it
+    elevation_m: null
+    trophic: parasitic
+    substrate: leaves, sheaths, husks, ears and stalks of maize; overwinters in crop debris
+    hosts:
+    - maize
+    - sorghum
+    - teosinte
+    niche: dense fields of one maize variety
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    persistent: false
+    note: northern hemisphere; through the warm, wet part of the growing season
+  form:
+    habit: leaf lesions; with race T, wilting seedlings and rotted ears
+    cap_cm: null
+    height_cm: null
+    colour: tan lesions with buff to brown borders (race O, 2–6 by 3–22 mm), or tan with yellow-green
+      halos and red to dark brown borders (race T); infected kernels in felty black mould
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a new generation of spores every 51 hours in good weather
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - seed companies used Texas male-sterile cytoplasm from the early 1960s to avoid hand detasseling,
+      until about 90% of US hybrid maize carried it
+    symbolism: []
+    notable_individuals:
+    - the 1970 epidemic destroyed about 15% of the US corn belt crop, the standard lesson in the risk
+      of uniform crops
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a blight that punishes planting one variety everywhere
+  sources:
+  - https://en.wikipedia.org/wiki/Southern_corn_leaf_blight
+- id: agarikon
+  names:
+  - agarikon
+  - quinine conk
+  - eburiko
+  - larch bracket
+  - agaricum
+  scientific: Laricifomes officinalis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'red-belted-conk: woody and red-banded, not chalky white'
+  - 'tinder-fungus: the tinder fungus is grey, hoof-shaped and on broadleaves'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - product
+  - folklore
+  kind: bracket
+  habitat:
+    range: old-growth conifer forest of the Pacific Northwest and northern North America, Europe (the
+      Alps; now rare, protected in Germany, Lithuania, Poland and Slovenia), Siberia and northern Asia,
+      and Morocco on Atlas cedar
+    ecosystem: old-growth conifer forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: trunks of old living and dead conifers, mainly larches, also pines, Douglas-fir and cedars;
+      brown heart rot
+    hosts:
+    - western-larch
+    - larch
+    - dahurian-larch
+    - douglas-fir
+    - atlas-cedar
+    niche: ancient trees in old-growth forest; one conk usually means the whole tree is rotten
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: perennial conk; spores are released from below in the warmer months
+  form:
+    habit: hoof-shaped to columnar conk on the trunk or hanging from branches, up to 20 m up
+    cap_cm: 65
+    height_cm: null
+    colour: yellow-white and soft when young, chalky white throughout later, with red, brown or grey tints
+      and cubical cracks with thick white felt in old conks
+    underside: pore surface below
+    flesh: chalky, crumbling
+    bruising: null
+    smell: mild to mealy; very bitter taste
+    spore_print: white
+    bioluminescent: false
+    lifespan: perennial, growing for decades
+    notable: up to 65 cm long, nearly 40 cm round and 9 kg
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - prescribed by Dioscorides (65 CE) for consumption (tuberculosis); sold for centuries by European
+      apothecaries as 'agaricum'
+    - used by some Indigenous peoples against smallpox
+    - collected widely as a 'quinine' for its bitterness, though it has no antimalarial action
+    - studied for antiviral activity and chlorinated coumarins active against tuberculosis bacteria in
+      the lab
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material:
+    - carved into masks and spirit figures by the Tlingit, Haida and Tsimshian
+    - the mycelium felt in rotted wood was worked into a leather-like textile
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - called 'bread of the ghosts' in Pacific Northwest Coast languages; carved agarikon figures marked
+      the graves of shamans
+    symbolism:
+    - a spirit object of Northwest Coast shamans
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'high: ''bread of the ghosts'' set on shamans'' graves'
+      alignment: 'low: found only in untouched old-growth'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a rare, slow-growing medicine conk high on ancient larches, carved into grave guardians
+  sources:
+  - https://en.wikipedia.org/wiki/Laricifomes_officinalis
+- id: indian-paint-fungus
+  names:
+  - Indian paint fungus
+  - paint fungus
+  - rust-red stringy rot
+  scientific: Echinodontium tinctorium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - ecological
+  kind: tooth
+  habitat:
+    range: western North America
+    ecosystem: montane conifer forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: trunks of living true firs (grand fir above all) and hemlocks; heart rot
+    hosts:
+    - white-fir
+    - subalpine-fir
+    - western-hemlock
+    - mountain-hemlock
+    niche: old firs; a conk marks a rotten core
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: perennial woody conk
+  form:
+    habit: hard hoof-shaped conk on the trunk
+    cap_cm:
+    - 8
+    - 20
+    height_cm: null
+    colour: dark, cracked upper surface; grey teeth below; brick-red to reddish-brown inside
+    underside: greyish spines (teeth), not pores
+    flesh: reddish-brown and woody
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the only North American conk with teeth beneath; the red interior gives it its name
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - some Plateau peoples smeared it on skin to keep it from chapping
+    psychoactive: []
+    dyes:
+    - the red interior was ground as a pigment for paint and body paint
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a red pigment mined from a conk, and a sign that the tree it grows on is hollow
+  sources:
+  - https://en.wikipedia.org/wiki/Echinodontium_tinctorium
+  - https://en.wikipedia.org/wiki/Echinodontium
+- id: red-belted-conk
+  names:
+  - red-belted conk
+  - red-belted polypore
+  scientific: Fomitopsis mounceae
+  rank: group
+  stands_for:
+  - Fomitopsis schrenkii
+  - Fomitopsis pinicola (the Eurasian red-banded polypore)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  kind: bracket
+  habitat:
+    range: F. mounceae across Canada and the northern US south to northern California; F. schrenkii at
+      higher elevations in the Rockies and Southwest to central Mexico; F. pinicola through temperate
+      Eurasia
+    ecosystem: conifer and mixed forest, especially old-growth
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dead conifers and aspen, logs and stumps, also wounds and broken tops of live trees; cubical
+      brown rot
+    hosts:
+    - douglas-fir
+    - western-hemlock
+    - mountain-hemlock
+    - sitka-spruce
+    - white-spruce
+    - lodgepole-pine
+    - aspen
+    - norway-spruce
+    - scots-pine
+    niche: dead standing trees and logs; F. schrenkii higher up than F. mounceae
+    strata:
+    - understory
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: perennial; a new pore layer is added each year
+  form:
+    habit: hoof-shaped or fan-shaped bracket, singly or in tiers
+    cap_cm:
+    - 8
+    - 30
+    height_cm: null
+    colour: bands of brown, black and red with a resinous red to orange band behind a cream or white rim;
+      resinous and sometimes sticky
+    underside: white to yellow pores, 3–6 per mm
+    flesh: yellowish or woody brown, not banded
+    bruising: null
+    smell: null
+    spore_print: whitish to cream
+    bioluminescent: false
+    lifespan: perennial, for years
+    notable: the resinous crust melts in a flame (F. ochracea chars instead); old conks become warty
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material:
+    - tinder (F. pinicola)
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - F. mounceae is named for the Canadian mycologist Irene Mounce
+    symbolism: []
+    notable_individuals:
+    - with similar stem decays, behind about a third of the defective old-growth timber volume in Southeast
+      Alaska
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'the common conk of every dead conifer: a reliable tinder and a sign of deadwood for woodpeckers
+      and cavity dwellers'
+  sources:
+  - https://en.wikipedia.org/wiki/Fomitopsis_mounceae
+  - https://en.wikipedia.org/wiki/Fomitopsis_pinicola
+- id: horsehair-lichen
+  names:
+  - horsehair lichen
+  - black tree lichen
+  - wila
+  - hóopop
+  scientific: Bryoria fremontii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'old-mans-beard: pale grey-green with an elastic white core; Bryoria is dark brown and brittle'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  kind: lichen
+  habitat:
+    range: interior British Columbia, the Alberta Rockies, Montana, Idaho, Wyoming, Washington, Oregon
+      and California; also Europe and Russia
+    ecosystem: dry, open interior conifer forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: prefers drier, more open forest than other hair lichens
+    elevation_m:
+    - 700
+    - 2300
+    trophic: lichenized
+    substrate: branches of conifers, mostly, and almost any tree in its range; most on dead and dying
+      trees and old bare branches
+    hosts:
+    - ponderosa-pine
+    - douglas-fir
+    - lodgepole-pine
+    - western-larch
+    - subalpine-fir
+    - engelmann-spruce
+    niche: upper, sunlit branches in open forest; mid to upper canopy of old growth
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: lichen, visible all year; harvested in July by the Flathead
+  form:
+    habit: fruticose; long hanging hair-like tufts of thick, twisted, flattened strands, regularly over
+      20 cm and up to 90 cm long
+    cap_cm: null
+    height_cm: null
+    colour: reddish-brown to dark brown; poisonous tufts yellowish-brown to bright yellow
+    underside: null
+    flesh: brittle strands over 0.4 mm thick
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: rarely, bright yellow soredia and fruiting bodies; poisonous forms carry long yellow twisted
+      streaks (pseudocyphellae) visible with a hand lens
+  edibility:
+    rating: edible-with-care
+    preparation: cleaned and soaked for hours in running water, then pit-cooked with root vegetables overnight
+      to several days into a black jelly-like dough; discard yellowish or bitter tufts
+    toxins:
+    - vulpinic acid
+    effects: yellowish, vulpinic-acid-rich specimens are poisonous (vulpinic acid is one of the most potent
+      lichen poisons); other Bryoria look the same and are bitter and mildly toxic
+    cultivated: false
+    market: null
+  products:
+    food:
+    - pit-cooked cakes, eaten fresh with sugar, berries or fish eggs, or dried and stored for years
+    - baked into bread like raisins by the Dakelh
+    - boiled or roasted on a stick
+    medicinal:
+    - baby medicine (Okanagan)
+    - wart removal (Nlaka'pamux)
+    - poultice for swellings (Atsugewi)
+    - bandages and for broken bones (Secwepemc)
+    - digestive remedy (Nez Perce)
+    - arthritis treatment (Plateau peoples)
+    psychoactive: []
+    dyes:
+    - a green dye when boiled
+    fermentation: []
+    material:
+    - woven into vests, ponchos, shoes and leggings
+    - mixed with mud to chink houses
+    - moccasin liners and diapers
+    other: []
+  lore:
+    folklore:
+    - Secwepemc and Okanagan stories tell that it was made from Coyote's hair, caught in a tree, so that
+      people would gather it for food
+    cultures:
+    - called wila (Secwepemc), hóopop (Nez Perce) and k'ʷɨnč (Sahaptin); names in at least 20 Indigenous
+      languages
+    - gathered by twisting it onto a long stick (txipmn in Okanagan)
+    - some Okanagan say men and menstruating women must keep away from the cooking pit; Nlaka'pamux widows
+      and widowers did not eat lichen cake for a year
+    symbolism: []
+    notable_individuals:
+    - winter food of mountain caribou and northern flying squirrels, which also nest in it; up to 3,291
+      kg of hair lichen per hectare in interior British Columbia
+  game_fit:
+    fields:
+      liminality: 'moderate: Coyote''s hair, made into food by a long ritual'
+    dimensions:
+    - terra
+    hooks:
+    - a famine food that keeps for years but must be told from its yellow poisonous twin and cooked for
+      days
+  sources:
+  - https://en.wikipedia.org/wiki/Bryoria_fremontii
+- id: british-soldiers
+  names:
+  - British soldiers
+  - British soldier lichen
+  scientific: Cladonia cristatella
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pixie-cups: grey goblets, no red caps'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  kind: lichen
+  habitat:
+    range: eastern North America
+    ecosystem: woods, clearings and sandy open ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: lichenized
+    substrate: rotting logs, stumps, tree bases and sandy soil
+    hosts: []
+    niche: rotting wood and sandy ground in the East
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: lichen, visible all year
+  form:
+    habit: fruticose; tiny upright grey-green stalks topped with bright red caps
+    cap_cm: null
+    height_cm: null
+    colour: grey-green stalks, scarlet tips
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the red caps are fruiting bodies; named after the red-coated British soldiers
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'low: a tiny red-capped army on a log'
+    dimensions:
+    - terra
+    hooks:
+    - a red-capped lichen as a marker of old rotting logs in eastern woods
+  sources:
+  - https://en.wikipedia.org/wiki/Cladonia_cristatella
+- id: lace-lichen
+  names:
+  - lace lichen
+  - Spanish moss lichen
+  - Menzies' cartilage lichen
+  scientific: Ramalina menziesii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'old-mans-beard: strands, not a net'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  kind: lichen
+  habitat:
+    range: Pacific coast from Baja California to the temperate rainforests of Alaska, in six ecoregions;
+      thins out quickly inland in the north
+    ecosystem: coastal fog desert, chaparral, oak savanna and woodland, coastal conifer forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: tied to coastal fog
+    elevation_m: null
+    trophic: lichenized
+    substrate: bark and twigs of trees and shrubs, cacti in Baja California
+    hosts:
+    - coast-live-oak
+    - valley-oak
+    - tanoak
+    - california-bay
+    - red-alder
+    - sitka-spruce
+    - western-hemlock
+    - blue oak
+    niche: oaks in the coastal fog belt and inland oak savanna
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: lichen, visible all year
+  form:
+    habit: fruticose; hanging, perforated net-like curtains up to a metre long, unlike any other North
+      American lichen
+    cap_cm: null
+    height_cm: null
+    colour: pale yellowish-green to greyish-green, deeper green when wet
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: thick nets in sun, thin strands in fog; looks like Spanish moss
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - used by the Kashaya Pomo as a sanitary material
+  lore:
+    folklore:
+    - the Kawaiisu put it in water to bring rain, or in fire to keep off thunder and lightning
+    cultures: []
+    symbolism:
+    - California state lichen, the first state lichen in the US
+    notable_individuals:
+    - deer food in the California Coast Range and nest material for birds; about 706 kg/ha in central
+      coastal blue oak woodland
+    - archived specimens record California lead pollution, peaking at 880 µg/g in 1976; it also concentrates
+      fog-borne methylmercury, passed on to deer and pumas
+  game_fit:
+    fields:
+      liminality: 'moderate: lace veils in coastal fog'
+    dimensions:
+    - terra
+    hooks:
+    - a rain charm that also records the air it has grown in
+  sources:
+  - https://en.wikipedia.org/wiki/Ramalina_menziesii
+- id: tumbleweed-shield-lichen
+  names:
+  - tumbleweed shield lichen
+  - vagrant lichen
+  scientific: Xanthoparmelia chlorochroa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  - medicinal
+  kind: lichen
+  habitat:
+    range: intermountain western North America and Mexico; abundant on the High Plains of Wyoming
+    ecosystem: dry grassland and sagebrush steppe
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      note: null
+    elevation_m: null
+    trophic: lichenized
+    substrate: loose on the ground, not attached to anything
+    hosts: []
+    niche: open high plains, drifting with the wind
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: lichen, visible all year; active whenever it is wet
+  form:
+    habit: foliose; loose, unattached curled lobes that blow across the ground
+    cap_cm: null
+    height_cm: null
+    colour: yellow-green
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a vagrant lichen that never attaches to soil or rock
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins: []
+    effects: 'in elk: staggering and weakness (paresis), then lying down alert but unable to rise, dehydration
+      and death, with degeneration of the skeletal muscles; captive elk fed it fell ill after 7–10 days.
+      The toxin is not established, and nothing is recorded of its effect on people.'
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - a Navajo remedy for impetigo
+    psychoactive: []
+    dyes:
+    - dye for Navajo rug weavers
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - implicated in poisoning domestic sheep and cattle in Wyoming in the 1930s
+    - from February to April 2004 an estimated 400–500 elk became paralysed and died or were euthanized
+      in the Red Rim Wildlife Habitat Management Area, Wyoming; the lichen was in their rumens, and feeding
+      it to captive elk reproduced the illness
+  game_fit:
+    fields:
+      weirdness: 'moderate: a lichen that wanders the plains like tumbleweed'
+    dimensions:
+    - terra
+    hooks:
+    - a drifting yellow lichen that lames grazing herds in hard winters, and a weavers' dye
+  sources:
+  - https://en.wikipedia.org/wiki/Xanthoparmelia_chlorochroa
+  - https://europepmc.org/article/MED/17699088
+- id: christmas-lichen
+  names:
+  - Christmas lichen
+  - Christmas wreath lichen
+  scientific: Cryptothecia rubrocincta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: lichen
+  habitat:
+    range: south-eastern United States north to North Carolina (Smith Island), the West Indies, Central
+      America and South America north of Chile and Argentina; rare in Africa (São Tomé and Príncipe, Tanzania,
+      DR Congo)
+    ecosystem: moist subtropical forest, hammocks, swamps, oak and oak-pine scrub
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m:
+    - 0
+    - 2600
+    trophic: lichenized
+    substrate: rough bark in shaded, sheltered places, also dead wood; rarely rock or leaves
+    hosts:
+    - live-oak
+    - cabbage-palmetto
+    niche: shaded trunks in hammocks and swamps with standing water part of the year
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: lichen, visible all year
+  form:
+    habit: crustose; continuous round patches on bark
+    cap_cm: null
+    height_cm: null
+    colour: red granules at the centre, then zones of grey-green and white, and a bright red cottony rim,
+      like a Christmas wreath
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the red is chiodectonic acid; the white zone is calcium oxalate crystals; it has no sexual
+      structures
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: red-and-green wreaths painted on swamp trees'
+    dimensions:
+    - terra
+    hooks:
+    - a red pigment scraped from swamp bark
+  sources:
+  - https://en.wikipedia.org/wiki/Cryptothecia_rubrocincta
+- id: sourdough-yeast
+  names:
+  - sourdough yeast
+  - sourdough starter
+  - San Francisco sourdough yeast
+  scientific: Kazachstania humilis
+  rank: group
+  stands_for:
+  - Fructilactobacillus sanfranciscensis (the lactic bacterium)
+  distinct_from:
+  - 'bakers-yeast: the commercial yeast; this one tolerates the sour starter'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: yeast
+  habitat:
+    range: with bakers worldwide; famous in San Francisco and Alaska and the Yukon
+    ecosystem: kitchens and bakeries
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: lives in starters kept by people, so climate hardly matters; freezing does not kill a starter,
+        heat does
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: flour-and-water starter
+    hosts: []
+    niche: a crock of starter, refreshed with flour and water
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: a yeast culture with no fruiting body; kept going by regular feeding
+  form:
+    habit: a bubbling, sour-smelling starter dough; yeast and lactic bacteria at about 1:100
+    cap_cm: null
+    height_cm: null
+    colour: cream to beige paste
+    underside: null
+    flesh: null
+    bruising: null
+    smell: sour, yeasty
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: 'the yeast and the bacterium do not compete: the bacterium eats maltose, which the yeast
+      cannot use, and the yeast takes the other sugars; the yeast stands 8% salt, the bacterium only 4%'
+  edibility:
+    rating: edible
+    preparation: baked into bread
+    toxins: []
+    effects: null
+    cultivated: kept as a living starter; the bacterium is also freeze-dried and sold to bakeries
+    market: San Francisco sourdough bread
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - leavening and souring for sourdough bread, including San Francisco sourdough
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - French bakers brought sourdough to California in the Gold Rush; the 49ers mascot is Sourdough Sam
+    - Klondike prospectors (1898) carried a pouch of starter around the neck or on a belt to keep it from
+      freezing, and Alaskan and Klondike old-timers are still called 'sourdoughs' (Robert Service's Songs
+      of a Sourdough)
+    - the yeast was long called Candida milleri; the bacterium was named for San Francisco but is not
+      confined to it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'high, toward settlement: a culture carried by hand from camp to camp'
+    dimensions:
+    - terra
+    hooks:
+    - a starter passed down or carried on the body, which must be fed and kept from heat
+  sources:
+  - https://en.wikipedia.org/wiki/Sourdough
+  - https://en.wikipedia.org/wiki/Fructilactobacillus_sanfranciscensis
+- id: chestnut-blight
+  names:
+  - chestnut blight
+  scientific: Cryphonectria parasitica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: native to East Asia, where Chinese and Japanese chestnuts tolerate it; found in New York in
+      1904 and through the American chestnut range within decades; in Europe from Genoa (1938) to France
+      (1946), Switzerland (1951), Greece (1963), Georgia and Azerbaijan, and lately the UK
+    ecosystem: eastern deciduous forest, especially the Appalachians; chestnut orchards and woods in Europe
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: inner bark and cambium, entering through wounds; roots are resistant, so stumps keep sprouting
+    hosts:
+    - american-chestnut
+    - sweet-chestnut
+    - chinese-chestnut
+    - red-oak
+    - white-oak
+    - red-maple
+    - shagbark-hickory
+    - staghorn-sumac
+    niche: American chestnut root sprouts in the understory, girdled again before they flower
+    strata:
+    - canopy
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: cankers show all year; the spore tendrils ooze in wet weather, mostly in spring
+  form:
+    habit: sunken cankers that girdle twigs, branches and trunks and kill everything above; American chestnuts
+      survive mostly as shrubby sprouts from old roots
+    cap_cm: null
+    height_cm: null
+    colour: orange-brown patches on the bark; orange to yellow tendrils of spores in wet weather
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: it lowers the pH of the bark from about 5.5 to 2.8 with oxalic acid; in Europe a virus (CHV1)
+      weakens it to shallow, healing cankers
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first found by Herman Merkel at the Bronx Zoo; William Murrill described the fungus in 1905
+    - Appalachian communities lost their chestnut timber, tannin, nuts and pig fodder; barns and homes
+      built of chestnut are now reclaimed lumber
+    - the American Chestnut Foundation breeds backcross hybrids with Chinese chestnut, and SUNY ESF made
+      transgenic trees carrying a wheat oxalate oxidase gene
+    symbolism: []
+    notable_individuals:
+    - killed an estimated 3.5 to 4 billion American chestnuts, a quarter of the trees in parts of the
+      Appalachians, across 3.6 million ha in under fifty years
+    - the largest remaining stand of mature American chestnuts, about 2,500 trees near West Salem, Wisconsin,
+      planted outside the natural range, was reached by the blight in 1987
+    - the chestnut loss is linked to the extinction of seven native moths
+  game_fit:
+    fields:
+      savagery: 'high: the tree that made up a quarter of the forest, now only sprouts'
+    dimensions:
+    - terra
+    hooks:
+    - a lost tree that lives on as stump sprouts; a mature survivor is a rare find and a seed source
+    - a weakening virus as a cure that spreads from canker to canker
+  sources:
+  - https://en.wikipedia.org/wiki/Chestnut_blight

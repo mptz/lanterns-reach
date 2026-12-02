@@ -1,0 +1,2637 @@
+- id: agarwood-fungi
+  names:
+  - agarwood fungi
+  - gaharu infection
+  - oud fungi
+  scientific: agarwood-inducing fungi (Phaeoacremonium, Fusarium, Lasiodiplodia and others)
+  rank: group
+  stands_for:
+  - Phaeoacremonium parasiticum
+  - Fusarium solani species complex
+  - Lasiodiplodia theobromae
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - cultural
+  kind: parasite
+  habitat:
+    range: 'South and Southeast Asia wherever Aquilaria and Gyrinops grow: India (Assam), Bangladesh,
+      Bhutan, Indochina, Malaysia, Indonesia, the Philippines, New Guinea, southern China; Gyrinops walla
+      in Sri Lanka'
+    ecosystem: tropical evergreen forest and agarwood plantations
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: follows its host trees, large evergreens of the Asian wet tropics
+    elevation_m: null
+    trophic: parasitic
+    substrate: heartwood of wounded Aquilaria (and Gyrinops) trunks and roots, entered through beetle
+      borings, broken branches or bark scraped by poachers; plantations drill and inoculate the trees
+    hosts:
+    - agarwood
+    niche: wounded host trunks; only about 7 in 100 wild Aquilaria are infected
+    strata:
+    - understory
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no fruiting body; the infection and the resin build up inside the living trunk over years
+  form:
+    habit: 'shows only in the host: patches of heartwood turned dense, dark and resin-soaked'
+    cap_cm: null
+    height_cm: null
+    colour: infected wood changes from pale beige to yellow, orange, red, dark brown or black
+    underside: null
+    flesh: null
+    bruising: null
+    smell: the resinous wood is fragrant (oriental-woody, soft fruity-floral; its smoke sweet-balsamic
+      with vanilla, musk and amber); uninfected heartwood is almost scentless
+    spore_print: null
+    bioluminescent: false
+    lifespan: the resin keeps accumulating as long as the tree lives
+    notable: the resin is the tree's defence against the fungus and makes the wood so dense it sinks (Chinese
+      chénxiāng, "sinking fragrance"); more than 150 compounds, mostly sesquiterpenes and chromones
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: plantation Aquilaria in India, Bangladesh, Bhutan, Malaysia and Sri Lanka are inoculated
+      with fungal cultures; the result is sold as lower-grade "inoculated" agarwood
+    market: first-grade agarwood is among the costliest natural raw materials in the world; prices for
+      pure material reach hundreds of thousands of US dollars a kilogram, inoculated and plantation grades
+      as little as about US$100/kg
+  products:
+    food: []
+    medicinal:
+    - chénxiāng in traditional Chinese medicine
+    - described by Dioscorides (1st century) for stomach complaints and dysentery, chewed to freshen the
+      breath; in the Susruta Samhita and Sahih Muslim
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - incense chips burned in temples and mosques
+    - oud oil, steam-distilled (no more than about 20 ml from 70 kg of wood), a base note paired with
+      rose in perfume
+    - small hand carvings
+    - bark writing material (xasipat) in Assam
+  lore:
+    folklore:
+    - in the Hebrew Bible "lign aloes"; in the Gospel of John Jesus's body is bound with aloes and myrrh
+    cultures:
+    - revered in Hinduism, Buddhism, Islam and Chinese folk religion; Egyptian funeral incense over 3,000
+      years ago
+    - 'names: oud (Arabic ''rod''), gaharu, aguru, agar, jinkō, chénxiāng, trầm hương, kyara for the highest
+      Japanese grade'
+    - 'the Nguyễn lords of Vietnam held a royal monopoly on the best grade (kỳ nam, calambac) from the
+      1580s: 15 taels in Hội An, 600 in Nagasaki'
+    - wild Aquilaria were felled to find the infected few; A. malaccensis on CITES Appendix II since 1995,
+      all Aquilaria since 2004
+    symbolism: []
+    notable_individuals:
+    - a large piece of fragrant wood recorded in the Nihon Shoki in the 6th century, identified as agarwood
+      and by its smell probably from Pursat in Cambodia; it is still kept in Japan and shown at the Nara
+      National Museum fewer than ten times a century
+  game_fit:
+    fields:
+      alignment: 'a wound that turns to treasure: an infection the tree fights produces the costliest
+        wood'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - 'a hidden-value tree: only a few wounded trunks in a stand hold dark resin, found by smell or by
+      cutting'
+    - 'inoculate and wait: drill a living tree, seed it with the fungus and return years later for incense
+      wood'
+  sources:
+  - https://en.wikipedia.org/wiki/Agarwood
+- id: basal-stem-rot
+  names:
+  - basal stem rot
+  - oil palm ganoderma
+  scientific: Ganoderma orbiforme
+  rank: species
+  stands_for:
+  - Ganoderma boninense (the name used in oil-palm pathology; treated by Wikipedia as G. orbiforme)
+  distinct_from:
+  - 'artists-conk: basal stem rot brackets are lacquered and sit at the foot of oil palms'
+  - 'reishi: belongs to east-asia; basal stem rot is a palm killer, not a medicine'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  kind: bracket
+  habitat:
+    range: widespread across Southeast Asia, the disease worst in the oil-palm estates of Malaysia and
+      Indonesia; the species was described from Guinea and also collected in the Bonin Islands, Venezuela
+      and Puerto Rico
+    ecosystem: oil-palm plantations
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: trunk bases and roots of African oil palm; survives in dead, buried palm trunk material
+      (notably where rhinoceros beetle-infested material is buried), but does not grow through soil
+    hosts:
+    - oil-palm
+    niche: old and replanted oil-palm estates, spreading from buried palm debris
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: large, perennial, woody brackets persist on infected palms
+  form:
+    habit: large, perennial, woody brackets at the foot of oil palms
+    cap_cm: null
+    height_cm: null
+    colour: lacquered brown
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the trunk rots from within until the palm topples; there is no effective cure, and most control
+      work is on biological agents such as Trichoderma
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the worst disease of oil palm, with devastating economic effects in Indonesia and Malaysia
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: topples plantation palms from the base
+    dimensions:
+    - terra
+    hooks:
+    - a sign at the foot of a palm that the trunk is rotten inside and will fall
+    - a plantation hazard that lingers in buried trunks, so replanting on old ground is risky
+  sources:
+  - https://en.wikipedia.org/wiki/Ganoderma_orbiforme
+  - https://doi.org/10.1007/s10658-022-02546-2
+- id: blue-meanie
+  names:
+  - blue meanie
+  - blue-staining panaeolus
+  - Copelandia
+  - jamur
+  scientific: Panaeolus cyanescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'golden-cap: blue meanie is small, grey-white and on dung; golden cap is larger, golden, with a ring'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  kind: agaric
+  habitat:
+    range: 'pantropical: South and Southeast Asia (India, Sri Lanka, Thailand, Cambodia, Vietnam, Malaysia,
+      Indonesia, the Philippines), Japan and South Korea, Australia, Fiji and Samoa, Africa and Madagascar,
+      the Caribbean, Central and South America, and the south-eastern United States and Hawaii'
+    ecosystem: tropical and subtropical pasture
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dung of cattle and water buffalo, and dunged pasture
+    hosts: []
+    niche: cow and buffalo pats in grazed fields
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: fruits after rain in warm weather; months not recorded in the source
+  form:
+    habit: scattered to clustered on dung
+    cap_cm:
+    - 1.5
+    - 4
+    height_cm:
+    - 6
+    - 12
+    colour: light brown when young, fading to off-white or light grey, sometimes yellowish; often cracked
+      in dry weather
+    underside: grey gills turning black as the spores ripen, with a mottled face and white edges
+    flesh: thin
+    bruising: cap and stem turn greenish to blue where damaged
+    smell: farinaceous
+    spore_print: black
+    bioluminescent: false
+    lifespan: null
+    notable: slender stem only 2–4 mm thick
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    - baeocystin
+    effects: psilocybin hallucinations; seized German samples held about 2.5% psilocybin and 1.2% psilocin,
+      making cultivated strains the most potent psilocybin mushrooms described in the literature
+    cultivated: cultivated strains are grown indoors (the seized German samples)
+    market: psilocybin is illegal in most countries
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - eaten for its psilocybin and psilocin
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - names include faleaitu, pulouaitu and taepovi (Samoan), jamur and jambur, Hawaiian copelandia, and
+      tenkech (Chol)
+    - the mainstay of the magic-mushroom omelettes offered to tourists in Bali
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: a dung mushroom that turns blue at a touch and carries visions, in grazed fields at
+        the edge of the village
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a vision ingredient found only in buffalo pastures, recognised by the blue bruise and black gills
+  sources:
+  - https://en.wikipedia.org/wiki/Panaeolus_cyanescens
+- id: giant-milky-mushroom
+  names:
+  - giant milky mushroom
+  - boro dudh chhatu
+  scientific: Macrocybe gigantea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'milky-mushroom: caps two or three times larger, in clumps'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  habitat:
+    range: India (West Bengal, Tripura; also Kerala), Nepal and Pakistan; Pakistani and Chinese collections
+      are closer to each other than to Indian ones
+    ecosystem: shady grassland, village edges and broadleaf woodland
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: monsoon South Asia
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soil in shady or grassy places, sometimes near broadleaf trees; once on elephant dung in
+      Kerala
+    hosts: []
+    niche: groups or fairy rings in shady grass
+    strata:
+    - floor
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: months not recorded in the source
+  form:
+    habit: in groups, sometimes fairy rings
+    cap_cm: 35
+    height_cm:
+    - 15
+    - 18
+    colour: white when young, ageing to light grey, paler at the margin
+    underside: crowded sinuate yellow gills
+    flesh: firm, white, up to 3 cm thick
+    bruising: null
+    smell: said to smell of milk when dried
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: one of the largest gilled mushrooms; stem about 6 cm thick
+  edibility:
+    rating: edible
+    preparation: cooked in mustard oil and spices
+    toxins: []
+    effects: null
+    cultivated: experimental; pearl millet is a promising substrate
+    market: sold at roadside markets in central and coastal West Bengal
+  products:
+    food:
+    - cooked in mustard oil and spices in West Bengal
+    - gathered and eaten by the Tripuri of Tripura
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Bengali boro dhoodh chhatu, roughly 'smells like milk when dried'
+    symbolism: []
+    notable_individuals:
+    - described by George Massee in 1912 as Tricholoma giganteum from Shyamnagar, West Bengal, collected
+      by Ethel Maud Burkill in 1911
+  game_fit:
+    fields:
+      savagery: low; a huge, calm, pale mushroom of village grass
+    dimensions:
+    - terra
+    hooks:
+    - a giant food mushroom in rings on monsoon grass, a feast from a single cap
+  sources:
+  - https://en.wikipedia.org/wiki/Macrocybe_gigantea
+- id: glowing-bamboo-mushroom
+  names:
+  - glowing bamboo mushroom
+  scientific: Roridomyces phyllostachydis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  habitat:
+    range: 'India: Meghalaya, in the north-east (the first Roridomyces found in India)'
+    ecosystem: subtropical bamboo forest
+    climate:
+      temperature:
+      - subtropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: rotting bamboo
+    hosts:
+    - muli-bamboo
+    niche: dead bamboo culms in wet forest
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: months not recorded in the sources
+  form:
+    habit: small, pale
+    cap_cm: null
+    height_cm: null
+    colour: pale
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: true
+    lifespan: null
+    notable: the stem glows green at night while the cap stays dark; the stem is slimy and glutinous in
+      wet weather, as in all Roridomyces
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described as a new species in 2020 from Meghalaya
+  game_fit:
+    fields:
+      weirdness: glowing stems standing in dark bamboo groves
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - 'a night-only bamboo find: points of green light on rotting culms'
+  sources:
+  - https://en.wikipedia.org/wiki/Roridomyces
+- id: glowing-bonnet
+  names:
+  - glowing bonnets
+  - luminous Mycena
+  - yakōtake
+  - green pepe
+  scientific: Mycena illuminans
+  rank: group
+  stands_for:
+  - Mycena cahaya
+  - Mycena sinar
+  - Mycena silvaelucens
+  - Mycena noctilucens
+  - Mycena deeptha
+  - Mycena chlorophos
+  distinct_from:
+  - 'shii-torch-mushroom: the shii torch mushroom has a dry purple-brown bell cap and glowing gills and
+    stem, on shii trunks; the glowing bonnets are pale grey and slimy and glow in cap and gills'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  habitat:
+    range: 'tropical and subtropical Asia and the Pacific: Java (M. illuminans, first found on a rattan
+      trunk), peninsular Malaysia, India and Sri Lanka, Taiwan, southern Japan (Hachijō-jima and the Bonin
+      Islands; on the Pacific side from Sendai southwards), Polynesia, northern Australia; M. chlorophos
+      also recorded in Brazil'
+    ecosystem: tropical and subtropical forest, and palm and bamboo groves
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: fruits only when the air is very humid (about 88% on Hachijō), usually the day after rain
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: fallen twigs, branches, bark and leaf litter, rattan, and rotting palm leaf stalks; on
+      Hachijō and the Bonins mainly the petioles of pygmy date palm (Phoenix roebelenii), elsewhere in
+      Japan Chinese fan palm (Livistona), bamboo and dead trunks of beech and oak
+    hosts:
+    - pygmy date palm
+    - Livistona palms
+    - bamboo
+    - japanese-beech
+    - mongolian-oak
+    - rattan
+    niche: damp woody debris on the forest floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 9
+    - 10
+    persistent: false
+    note: 'Hachijō-jima (northern hemisphere): only in the rainy spells of June–July and September–October;
+      in the Malesian tropics in wet weather'
+  form:
+    habit: groups of tiny bonnets
+    cap_cm:
+    - 1
+    - 3
+    height_cm:
+    - 0.6
+    - 3
+    colour: pale brownish grey to grey-white, fading as it expands; stem white and translucent
+    underside: thin, crowded white to greyish gills, free or on a small collar
+    flesh: very thin; cap covered by a delicate gelatinous membrane, sticky
+    bruising: null
+    smell: strong ammonia (M. chlorophos)
+    spore_print: white
+    bioluminescent: true
+    lifespan: a cap glows for about three days, brightest when fully expanded about a day after it forms
+    notable: cap and gills glow pale green, the stem and mycelium hardly at all; a disc-shaped base to
+      the hair-thin stem; often called Japan's brightest mushroom, ten caps giving enough light to read
+      small print
+  edibility:
+    rating: inedible
+    preparation: not toxic, but watery and musty, so not eaten
+    toxins: []
+    effects: null
+    cultivated: first fruited in cultivation at Hiroshima Botanical Garden in 2009; laboratory culture
+      (mycelium best at 27 °C, primordia at 21 °C) and home growing kits
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - yakōtake (夜光茸, "night-light mushroom") in Japan; green pepe, the Ogasawara (Bonin) name used in
+      tourism
+    - a draw for glowing-mushroom night walks on Hachijō-jima
+    - becoming scarcer in Japan as its habitat shrinks
+    symbolism:
+    - M. chlorophos was on a Samoan postage stamp in 1985
+    notable_individuals:
+    - the type of M. chlorophos was collected by Charles Wright in the Bonin Islands in October 1854 on
+      the North Pacific Exploring and Surveying Expedition, and described by Berkeley and Curtis in 1860;
+      Agaricus cyanophos, from nearby a few weeks later, is the same species
+    - Japanese work at Nagoya University identified hispidin as the starting point of its glow; trans-p-hydroxycinnamic
+      acid in the cap activates the reaction
+  game_fit:
+    fields:
+      weirdness: green light from tiny caps on the night floor
+      liminality: fruits only on the night after rain
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - 'a living lamp: a handful of caps lights a path and fades in three days'
+    - 'glow walks: a night-only find that needs rain the day before'
+  sources:
+  - https://en.wikipedia.org/wiki/Mycena_chlorophos
+  - https://en.wikipedia.org/wiki/Mycena_illuminans
+  - https://ja.wikipedia.org/wiki/ヤコウタケ
+- id: koleroga
+  names:
+  - koleroga
+  - fruit rot of areca nut
+  - mahali
+  scientific: Phytophthora meadii
+  rank: species
+  stands_for:
+  - Phytophthora palmivora (P. arecae in Coleman's day)
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  habitat:
+    range: 'areca-growing southern India: Karnataka (the old Mysore State) and Kerala'
+    ecosystem: areca-nut gardens in the monsoon belt
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: breaks out with the monsoon rains
+    elevation_m: null
+    trophic: parasitic
+    substrate: green nut bunches and the crown of areca palms; spread by oospores in the monsoon
+    hosts:
+    - areca-palm
+    niche: palm crowns in wet gardens
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: breaks out in the monsoon rains; months not given in the sources
+  form:
+    habit: 'shows in the host: green nut bunches rot and fall in the rains; the crown can be infected
+      and the palm die'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a water mould (oomycete), not a true fungus
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Kannada koleroga, 'rot disease'
+    - farmers once climbed each palm to tie kotte, rain covers made from the bases of palm fronds, over
+      the bunches; it was laborious and the nuts still rotted
+    - today fought with Bordeaux-mixture sprays and plastic sleeves over the bunches
+    symbolism: []
+    notable_individuals:
+    - Leslie Coleman, first director of agriculture in Mysore, found Bordeaux mixture an inexpensive control,
+      trained farmers to make it with careful pH and to spray the crowns just before the monsoon, and
+      arranged subsidies for imported sprayers
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a monsoon blight of palm crowns, prevented by spraying before the rains rather than after
+  sources:
+  - https://en.wikipedia.org/wiki/Leslie_Coleman
+  - https://en.wikipedia.org/wiki/Phytophthora
+- id: luminous-pored-mushroom
+  names:
+  - luminous pored mushroom
+  - glowing Favolaschia
+  scientific: Filoboletus manipularis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'glowing-bonnet: pored, not gilled, and in denser clusters'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: bolete
+  habitat:
+    range: 'tropical Asia, Australasia and the Pacific islands: Malaysia, Vietnam, Indonesia, Okinawa
+      and southern Japan (Chiba, Miyazaki), Australia'
+    ecosystem: tropical and subtropical forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: rotted or rotting wood
+    hosts: []
+    niche: clusters on fallen logs and stumps in forest
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: months not recorded in the source
+  form:
+    habit: dense clusters of similar caps; shapes differ between clusters
+    cap_cm:
+    - 0.5
+    - 6
+    height_cm:
+    - 2
+    - 7
+    colour: white or beige when mature; brown or pink while developing
+    underside: pores rather than gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: true
+    lifespan: null
+    notable: 'glows green bright enough to see by eye, but unevenly: in some the whole fruit body, in
+      others only the cap, the pores or the stem; weakly or non-luminous strains are known from Okinawa
+      and Vietnam'
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: gathered by local people in Indonesia and sold at market as kalut gadong putih
+  products:
+    food:
+    - sold in Indonesian markets as kalut gadong putih
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - in Japan, ami-hikari-take ("reticulated luminous mushroom"); after the Edo period fungal glow was
+      thought eerie and blamed on yōkai, and the light on rotting wood and straw raincoats was called
+      mino-bi, "raincoat fire"
+    cultures:
+    - endangered in Chiba Prefecture and near threatened in Miyazaki Prefecture
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: glowing white clusters on dead logs, some lit and some dark
+      liminality: yōkai light in Japanese lore
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - 'a log lantern: whole clusters glow, unpredictably which part, so a player learns which strains
+      light up'
+  sources:
+  - https://en.wikipedia.org/wiki/Filoboletus_manipularis
+- id: milky-mushroom
+  names:
+  - milky mushroom
+  - milky white mushroom
+  scientific: Calocybe indica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'paddy-straw-mushroom: no volva; firm all-white cap on a thick stem'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: agaric
+  habitat:
+    range: 'India: West Bengal, Tamil Nadu and Rajasthan; cultivated in southern India and spreading to
+      China, Malaysia and Singapore'
+    ecosystem: grassland, fields and road verges
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: fruits in hot weather, 25–35 °C
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soil rich in organic matter; also reported to form ectomycorrhizas with coconut, palmyra
+      palm, tamarind and yellow poinciana
+    hosts:
+    - coconut
+    - palmyra-palm
+    - tamarind
+    - copper-pod
+    niche: grassy fields and verges after summer rain
+    strata:
+    - open
+    period: null
+  season:
+    fruiting:
+    - 5
+    - 6
+    - 7
+    - 8
+    persistent: false
+    note: northern hemisphere; May to August after spells of rain; cultivated year-round
+  form:
+    habit: solitary to a few together
+    cap_cm:
+    - 10
+    - 14
+    height_cm: 10
+    colour: all white; old dried specimens buff
+    underside: crowded white gills browning with age
+    flesh: firm, white; the cap skin peels off easily; flavour mild, described as oily
+    bruising: does not change colour when cut or bruised
+    smell: faint, of radishes
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: stout stem without ring or volva, thickest in the middle (about 3.5 cm)
+  edibility:
+    rating: edible
+    preparation: cooked
+    toxins: []
+    effects: null
+    cultivated: grown commercially on substrate in southern India (production improved after A. S. Krishnamoorthy
+      found it in Tamil Nadu in the mid-1990s); needs 25–35 °C and 60–70% humidity, where button mushrooms
+      fail
+    market: popular in West Bengal markets; a commercial crop in several Indian states
+  products:
+    food:
+    - traditionally eaten in West Bengal
+    - grown commercially in southern India
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described in 1974 from Kolkata by R. P. Purkayastha and Aindrila Chandra, who noted it was already
+      popular in West Bengal markets
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hot-season crop mushroom for tropical farms where temperate mushrooms will not fruit
+  sources:
+  - https://en.wikipedia.org/wiki/Calocybe_indica
+- id: nambi
+  names:
+  - nambi
+  - glowing funnel
+  scientific: Neonothopanus nambi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jack-o-lantern: a relative in the same family that also glows'
+  - 'flor-de-coco: flor de coco clusters at the base of palms and glows brighter (central-south-america)'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - product
+  kind: agaric
+  habitat:
+    range: tropical South and Central America (type from Guarapí, Paraguay, 1879), Australia and Malaysia
+    ecosystem: tropical forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: wood
+    hosts: []
+    niche: decaying wood in forest
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: months not recorded in the sources (the type was collected in December)
+  form:
+    habit: funnel-shaped caps
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: true
+    lifespan: null
+    notable: glows green
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins: []
+    effects: recorded as poisonous; symptoms are not described in the sources
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - 'its luciferin cycle was the first fungal bioluminescence pathway decoded (Kotlobay et al., PNAS,
+      December 2018): a luciferase and three enzymes that turn caffeic acid, a common plant metabolite,
+      into the fungal luciferin through hispidin; yeast given the genes glowed by itself'
+    - in 2020 the genes were put into tobacco, making plants that glow by themselves visibly to the naked
+      eye (Mitiouchkina et al., Nature Biotechnology)
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described by Carlo Luigi Spegazzini in 1883 as Agaricus nambí from material collected near Guarapí,
+      Paraguay, in December 1879; placed in Neonothopanus by Petersen and Krisai in 1999
+  game_fit:
+    fields:
+      weirdness: its light can be moved into other living things
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - 'a glow you can transplant: the source of a light that makes plants shine by themselves, a late-game
+      crafting hook'
+    - 'a poisonous lamp mushroom: useful for light, not for food'
+  sources:
+  - https://en.wikipedia.org/wiki/Neonothopanus_nambi
+  - https://en.wikipedia.org/wiki/List_of_bioluminescent_fungi
+  - https://en.wikipedia.org/wiki/Hispidin
+  - https://doi.org/10.1073/pnas.1803615115
+  - https://doi.org/10.1038/s41587-020-0500-9
+- id: oncom-mould
+  names:
+  - red oncom mould
+  - oncom merah
+  scientific: Neurospora intermedia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tempeh-mould: black oncom is made by the tempeh mould; red oncom is bright orange'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - striking
+  kind: mould
+  habitat:
+    range: West Java, Indonesia (Sundanese cuisine)
+    ecosystem: kitchens and small producers
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: a food culture of humid West Java
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: 'food by-products: soy pulp from tofu making, peanut press cake, cassava tailings from
+      starch making, coconut press cake'
+    hosts: []
+    niche: fermenting cakes of press residue
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: not seasonal
+  form:
+    habit: a mould that binds press residues into cakes
+    cap_cm: null
+    height_cm: null
+    colour: bright orange-red (var. oncomensis); black oncom, made with Rhizopus, is dark
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: Neurospora intermedia var. oncomensis is the only Neurospora used to make a traditional human
+      food
+  edibility:
+    rating: edible-with-care
+    preparation: 'eaten cooked: deep-fried, in banana-leaf pepes, roasted and mashed with rice as nasi
+      tutug oncom, or as a filling'
+    toxins: []
+    effects: null
+    cultivated: inoculated onto the press residues; hygiene matters, because peanut cake often carries
+      aflatoxin-producing Aspergillus and coconut cake can carry Burkholderia gladioli (bongkrek acid
+      and toxoflavin)
+    market: a staple of Sundanese cooking
+  products:
+    food:
+    - red oncom
+    - comro ("oncom inside"), a Sundanese snack
+    - fillings for lontong and arem-arem rice dumplings
+    - nasi tutug oncom
+    - pepes oncom
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - the starter for red oncom
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - oncom turns food-industry leftovers into food, making production more efficient
+    symbolism: []
+    notable_individuals:
+    - its genus Neurospora was used by Beadle and Tatum for the experiments behind the one gene, one enzyme
+      hypothesis (Nobel Prize 1958)
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a waste-to-food mould: press cake and pulp become bright orange cakes, if kept clean of deadly
+      contaminants'
+  sources:
+  - https://en.wikipedia.org/wiki/Oncom
+  - https://en.wikipedia.org/wiki/Neurospora
+- id: paddy-straw-mushroom
+  names:
+  - paddy-straw mushroom
+  - straw mushroom
+  - nấm rơm
+  - jamur merang
+  - hed fang
+  - kabuteng saging
+  scientific: Volvariella volvacea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: death-cap
+    danger: deadly
+    tell: the paddy-straw mushroom has a pink spore print and no ring; the death cap's spores and gills
+      are white, with a skirt-like ring; in the egg the two look alike
+  - id: destroying-angel
+    danger: deadly
+    tell: the paddy-straw mushroom drops a pink spore print and is grey-brown when open; the angel's spores
+      are white
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  habitat:
+    range: cultivated throughout East and Southeast Asia, mainly from southern China to Southeast Asia;
+      also wild and grown elsewhere in the tropics
+    ecosystem: farms and paddy country
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: grows best in warm climates with high rainfall
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: rice straw beds
+    hosts:
+    - rice
+    niche: straw stacks and beds
+    strata:
+    - floor
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: cultivated year-round; matures in four to five days
+  form:
+    habit: clusters, picked as eggs still inside their volva
+    cap_cm: null
+    height_cm: null
+    colour: the egg wrapped in a thick sac; the open cap with radiating brown fibres
+    underside: free gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: salmon pink
+    bioluminescent: false
+    lifespan: four to five days from button to open cap
+    notable: a deep cup-like volva at the stem base; sliced lengthwise, the egg looks like a smiling mouth,
+      so it is a lucky food in Japan
+  edibility:
+    rating: choice
+    preparation: eaten young, in the egg (sold "unpeeled"); fresh where grown, otherwise canned or dried
+    toxins: []
+    effects: null
+    cultivated: on beds of rice straw; no record of cultivation before the 19th century
+    market: the third most consumed mushroom in the world
+  products:
+    food:
+    - stir-fries and soups across Asia; essential in Thai tom yum and tom kha gai
+    - straw-mushroom broth aged with dark soy sauce in the sun makes mushroom dark soy sauce (cǎogū lǎochōu)
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'names: nấm rơm (Vietnamese), jamur merang (Indonesian), hed fang (Thai), kabuteng saging (Filipino)'
+    - immigrants from Southeast Asia to California and Australia have been poisoned taking death caps
+      for it, though the two rarely grow in the same place; seven Hmong residents of Minnesota were poisoned
+      in 2006 by a destroying angel taken for it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: a beloved food whose egg is the twin of the deadliest mushroom
+    dimensions:
+    - terra
+    hooks:
+    - a straw-bed crop for rice farms, quick to harvest in days
+    - 'an identification lesson: the spore print, pink or white, decides life or death'
+  sources:
+  - https://en.wikipedia.org/wiki/Volvariella_volvacea
+  - https://ja.wikipedia.org/wiki/フクロタケ
+- id: pink-disease
+  names:
+  - pink disease
+  scientific: Erythricium salmonicolor
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: crust
+  habitat:
+    range: 'the wet tropics worldwide: India, Thailand, Malaysia, Borneo, Vietnam, China, New Guinea,
+      Samoa, Ghana, Colombia and Brazil'
+    ecosystem: plantations and orchards in tropical rainforest climates
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: worst where rainfall is high
+    elevation_m: null
+    trophic: parasitic
+    substrate: bark of living branches and stems
+    hosts:
+    - rubber-tree
+    - assam-tea
+    - coffee
+    - cacao
+    - orange
+    - mango
+    - nutmeg
+    - kola
+    - coca
+    - black pepper
+    - pigeon pea
+    - Gliricidia
+    - Leucaena
+    - Acacia
+    niche: crowns of plantation trees, young trees worst
+    strata:
+    - understory
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: shows on infected branches year-round, spreading in the rains; in India fungicide is applied
+      before and after the monsoon
+  form:
+    habit: first a silky white cobweb of mycelium on the bark (with drops of latex on rubber), then a
+      smooth pink crust; small pink to white pustules on young stems
+    cap_cm: null
+    height_cm: null
+    colour: salmon-pink crust on the bark; white cobweb stage first
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: kills branches above the canker; usually spares mature trees but can kill young ones
+    notable: girdling cankers with oozing gum and lengthwise-split bark, then leaf fall and dieback of
+      the outer branches
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - cocoa losses of 80% or more reported in Western Samoa; up to 10% of citrus production lost in Brazil
+    - controlled by pruning and burning infected branches, sulphur-lime slurry on tea in Kalimantan, validamycin
+      A on rubber in Vietnam
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: a slow pink rot that girdles plantation crowns
+    dimensions:
+    - terra
+    hooks:
+    - a visible blight that spreads between unlike crops, so a mixed plantation can lose rubber, cacao
+      and citrus to one pink crust
+  sources:
+  - https://en.wikipedia.org/wiki/Erythricium_salmonicolor
+- id: pink-oyster-mushroom
+  names:
+  - pink oyster mushroom
+  - flamingo oyster
+  scientific: Pleurotus djamor
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: oyster is grey-brown and grows in cool weather; pink oyster is salmon-pink and tropical'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  kind: agaric
+  habitat:
+    range: tropics and subtropics worldwide, north to Japan and south to New Zealand; Southeast Asia,
+      Hawaii, Africa and central Mexico
+    ecosystem: tropical and subtropical forest and palm groves
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: 'dead wood: fallen branches, fallen coconuts and palm frond stalks'
+    hosts:
+    - coconut
+    - ohia-lehua
+    niche: fallen wood and palm debris
+    strata:
+    - floor
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: harvested from spring to autumn where seasons exist; months not recorded in the source
+  form:
+    habit: overlapping clusters of fan-shaped caps
+    cap_cm:
+    - 2
+    - 5
+    height_cm: null
+    colour: pink, with white forms
+    underside: light pink to cream gills running to a very short or absent stem
+    flesh: meaty and chewy; sour when raw
+    bruising: null
+    smell: develops an unpleasant amine or urine-like smell after about a day
+    spore_print: pink
+    bioluminescent: false
+    lifespan: keeps only about a day after picking
+    notable: caps 3–7 cm long with an inrolled margin
+  edibility:
+    rating: edible
+    preparation: needs thorough cooking; fried crisp it is likened to bacon
+    toxins: []
+    effects: null
+    cultivated: widely, on barley or wheat straw, sawdust and tea leaves, at 25–30 °C; the pink fades
+      in cooking
+    market: rarely in supermarkets because it spoils in a day; sold at markets and door to door in central
+      Mexico
+  products:
+    food:
+    - sautéed, fried, roasted, in soups and stews
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the best-known mushroom in Tlayacapan, Morelos (seta, cazahuate, orejón, hongo de pino)
+    symbolism: []
+    notable_individuals:
+    - first named Boletus secundus arboreus by Georg Eberhard Rumphius in 1750; sanctioned as Agaricus
+      djamor by Fries in 1821
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a quick pink crop for hot farms that must be eaten within a day
+  sources:
+  - https://en.wikipedia.org/wiki/Pleurotus_djamor
+- id: ragi
+  names:
+  - ragi
+  - ragi tapai
+  - bubod
+  - look-pang
+  - men
+  - marcha
+  - hamei
+  scientific: Saccharomycopsis fibuligera
+  rank: group
+  stands_for:
+  - Saccharomycopsis fibuligera
+  - Amylomyces rouxii
+  - Mucor circinelloides
+  - Rhizopus arrhizus
+  distinct_from:
+  - 'bakers-yeast: ragi is a dry rice-flour cake of moulds and starch-eating yeasts, not a single yeast'
+  - 'qu: the Chinese and Korean starters (east-asia), mostly wheat or barley bricks; ragi is small rice-flour
+    cakes or balls'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: yeast
+  habitat:
+    range: Southeast Asia (Indonesia, Malaysia, Brunei, Singapore, the Philippines, Thailand, Cambodia,
+      Vietnam) and the Himalaya; related starters in China and Korea
+    ecosystem: 'households and villages: kept and passed on as dried starter cakes'
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: a kitchen culture; incubated warm, then dried and stored
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: rice flour dough, then cooked rice, glutinous rice, cassava or sweet potato
+    hosts: []
+    niche: starter cakes on banana-leaf trays; fermenting jars (tapayan)
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: not seasonal; dried cakes keep until the next brew
+  form:
+    habit: small dry round cakes or balls of rice flour, about 3 cm across and 1 cm thick (Thai look pang
+      semicircular, 3–4 cm), with herbs and spices mixed in
+    cap_cm: null
+    height_cm: null
+    colour: white to off-white
+    underside: null
+    flesh: null
+    bruising: null
+    smell: a sweet, mildly alcoholic smell in the ferment
+    spore_print: null
+    bioluminescent: false
+    lifespan: dried cakes are stored and reused
+    notable: 'a community, not one organism: moulds (Amylomyces rouxii, Rhizopus, Mucor, Aspergillus)
+      turn starch to sugar and yeasts (Saccharomycopsis fibuliger, Saccharomyces cerevisiae and others)
+      turn sugar to alcohol, with bacteria'
+  edibility:
+    rating: edible
+    preparation: crumbled onto cooked rice or cassava cooled to about 30 °C and left covered one to two
+      days; the cake itself is not eaten
+    toxins: []
+    effects: null
+    cultivated: made by mixing rice flour with ground spices (garlic, pepper, chilli, cinnamon), sugar
+      or coconut water, ginger and water, pressing into cakes and incubating two to three days between
+      banana leaves; new cakes can be seeded from old ones or captured from the wild
+    market: sold in markets across Southeast Asia
+  products:
+    food:
+    - 'tapai or tape: sweet, mildly alcoholic fermented rice or cassava, eaten as a snack or in desserts
+      (peuyeum, colenak, tapai goreng, es campur)'
+    - Thai khao mak, a sweet fermented rice dessert of just over 1% alcohol, made with look pang
+    - Filipino galapong rice dough for puto and bibingka; buro and balao-balao fermented with fish or
+      shrimp
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - tapai rice wine of the Kadazan-Dusun, Murut and Rungus of Sabah (10–20% alcohol), and lihing
+    - Philippine tapuy of Banaue and Mountain Province, and basi of Ilocos
+    - dried brem cakes in Indonesia
+    - 'tongba of eastern Nepal, Sikkim and Darjeeling: fermented finger millet steeped in hot water in
+      a vessel and sipped through a bamboo straw'
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Proto-Malayo-Polynesian *tapay, "fermented food", gives tapai, the jar tapayan and Tagalog tinapay
+      (now "bread")
+    - 'starter names: ragi tapai (Indonesia, Malaysia), bubod (Philippines), look-paeng (Thailand), peh-chu
+      or jiuyao (China), nuruk (Korea)'
+    - in Sabah tapai is drunk at communal gatherings and the Kaamatan harvest festival
+    - tapuy is used in Ifugao harvest rituals by the mumbaki (shaman)
+    - in the eastern Himalaya the starter is marchā (Limbu khesung, Lepcha thamik, Bhutia phab), used
+      to ferment finger millet for tongba
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a household culture item: one starter cake turns any cooked starch into food and drink, and each
+      village keeps its own'
+    - 'a fermentation hub: rice, cassava or sweet potato become sweet paste and then wine over days'
+  sources:
+  - https://en.wikipedia.org/wiki/Tapai
+  - https://en.wikipedia.org/wiki/Tongba
+- id: rice-brown-spot
+  names:
+  - brown spot of rice
+  - Helminthosporium blight
+  scientific: Bipolaris oryzae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rice-blast: brown spot lesions are oval and brown with grey centres, scattered over leaves and grain'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  habitat:
+    range: rice-growing regions worldwide; severe losses in India, Bangladesh (Bengal), the Philippines,
+      Nigeria, Suriname and Sumatra
+    ecosystem: rice fields, worst on poor soils and in drought
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: favoured by low rainfall with dew, long leaf wetness or humidity above 89%, 20–30 °C; drier
+        fields worse than well-flooded ones
+    elevation_m: null
+    trophic: parasitic
+    substrate: leaves, glumes, sheaths, stems and grain of rice; seed-borne
+    hosts:
+    - rice
+    - cutgrass (Leersia)
+    - wild rice (Zizania)
+    - junglerice
+    - maize
+    niche: rice on nutrient-poor soil short of potassium, silicon or manganese
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no mushroom; spots appear through the growing season on seedlings, leaves and ripening grain
+  form:
+    habit: 'shows in the host: scattered oval brown spots with grey centres on leaves; dark coffee-coloured
+      spots on the panicle and grain'
+    cap_cm: null
+    height_cm: null
+    colour: brown spots with grey centres
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: seedlings can die; grain is spotted and yields fall
+    notable: the fungus makes ophiobolin, a toxin that stunts roots and leaves
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'a major cause of the Bengal famine of 1943: rice yields fell by 40–90% and about two million people
+      died'
+    - controlled with clean seed, resistant varieties, a hot-water seed soak (53–54 °C for 10–12 minutes)
+      and potassium and calcium for poor soils
+    symbolism: []
+    notable_individuals:
+    - considered by the United States as a biological weapon against Japanese rice in the Second World
+      War
+  game_fit:
+    fields:
+      savagery: a famine fungus on starved soil
+    dimensions:
+    - terra
+    hooks:
+    - a crop blight that spreads on poor, dry paddies, so feeding the soil is the defence
+  sources:
+  - https://en.wikipedia.org/wiki/Cochliobolus_miyabeanus
+- id: rice-false-smut
+  names:
+  - rice false smut
+  - green smut
+  scientific: Ustilaginoidea virens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ergot: false smut balls are velvety orange to olive-green, not black horns'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - poisonous
+  kind: mould
+  habitat:
+    range: more than 40 countries, especially the rice-growing countries of Asia; also the United States
+    ecosystem: rice fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: flowers and grains of rice, entered through the spikelet tip before heading; survives as
+      chlamydospores and sclerotia in soil
+    hosts:
+    - rice
+    - maize
+    niche: heavily fertilised paddies; late-planted rice worse
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: smut balls form at heading and grain fill; sclerotia appear late in the season and overwinter
+  form:
+    habit: single grains in the ear replaced by velvety spore balls bursting through the husk, scattered
+      among healthy grains
+    cap_cm: null
+    height_cm: null
+    colour: white hyphae first, then balls of chlamydospores turning yellow, orange and finally dark olive-green;
+      one to ten per ear
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: chlamydospores live up to four months in soil, sclerotia almost a year
+    notable: not a true smut but an ascomycete (sexual stage Villosiclava virens); it does not make ergot
+      alkaloids
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - ustiloxins
+    effects: the smut balls hold ustiloxins, mycotoxins toxic to people and livestock (they are monitored
+      in rice silage fed to cattle); symptoms in people are not described in the sources
+    cultivated: false
+    market: infected grain is destroyed and the balls must be removed for the crop to sell
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - worse with heavy nitrogen fertiliser and with cool, rainy weather from booting to heading; no fully
+      resistant rice variety was known as of 2019
+    - Japanese inakōji, Chinese dàoqū ("rice koji"), though it has nothing to do with koji mould; brewing
+      from the smut balls is a dangerous folk practice that really relies on stray Aspergillus
+    - recorded in the Ming-dynasty Bencao Gangmu
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: velvet green balls in place of grain
+    dimensions:
+    - terra
+    hooks:
+    - 'a visible field poison: spore balls among the grain that must be picked out before the harvest
+      is safe'
+  sources:
+  - https://en.wikipedia.org/wiki/Ustilaginoidea_virens
+  - https://ja.wikipedia.org/wiki/稲こうじ病
+- id: slender-caesar
+  names:
+  - head man slender Caesar
+  - hed ra-ngok khao
+  scientific: Amanita princeps
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: death-cap
+    danger: deadly
+    tell: the slender Caesar has a striate cap margin like a grisette; the death cap has a smooth greenish
+      to olive cap and a skirt-like ring, and a white death cap under planted oaks looks the same to an
+      immigrant forager, so any white amanita egg is suspect
+  - id: destroying-angel
+    danger: deadly
+    tell: both are white amanitas from eggs; the Guangzhou destroying angel grows in the same South Chinese
+      and Indochinese woods, so a white egg is never safe on looks alone
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  habitat:
+    range: tropical China (Yunnan), continental Southeast Asia (Thailand, Laos) and the Malay Peninsula
+      south to Singapore
+    ecosystem: tropical forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: monsoon climates; fruits in the rains
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: forest soil
+    hosts: []
+    niche: tropical forest floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    persistent: false
+    note: northern hemisphere; the rainy season, June to August
+  form:
+    habit: solitary to scattered, born from a white egg
+    cap_cm: null
+    height_cm: null
+    colour: cap white, beige, ochre, olive or brown, "a light biscuit colour", sometimes red- or brown-tinged
+      and umbonate at the centre
+    underside: gills
+    flesh: null
+    bruising: null
+    smell: similar to the death cap
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: striations along the cap margin, as in the grisettes, are the one feature that somewhat sets
+      it apart from the deadly species
+  edibility:
+    rating: edible
+    preparation: gathered at the egg stage; not recommended because it is so easily confused with deadly
+      amanitas
+    toxins: []
+    effects: null
+    cultivated: false
+    market: collected wild and sold in local markets, including Northeast Thailand; very commonly eaten
+      in Yunnan
+  products:
+    food:
+    - eaten by the Hmong, Yi and Lao; considered choice by many
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - many poisonings among Laotian and Hmong immigrants to North America, who took death caps for it
+      by look and smell
+    symbolism: []
+    notable_individuals:
+    - described from Bukit Timah, Singapore, from E. J. H. Corner's 1930 collection; known to the Hmong
+      and Yi long before
+  game_fit:
+    fields:
+      liminality: an edible that lives beside death in the same egg shape
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - 'a high-stakes forage: only the striate margin tells it from the deadly eggs, and immigrants abroad
+      have died on that tell'
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_princeps
+- id: stone-flower
+  names:
+  - stone flower
+  - black stone flower
+  - kalpasi
+  - dagad phool
+  - charila
+  - jhyau
+  scientific: Parmotrema perlatum
+  rank: group
+  stands_for:
+  - Parmotrema tinctorum
+  - Everniastrum nepalense
+  distinct_from:
+  - 'oakmoss: leafy grey rosettes on rock and bark, not shrubby'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - medicinal
+  - edible
+  kind: lichen
+  habitat:
+    range: worldwide in temperate and tropical regions except Antarctica, mostly oceanic in Europe; in
+      Asia India, Japan, Taiwan and South Korea (Nepal and Sri Lanka records tentative); the Indian trade
+      (kalpasi, charila) also gathers P. tinctorum and Everniastrum, largely from the Himalaya
+    ecosystem: well-lit humid woodland, montane forest and mossy rocks
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: needs moisture; photosynthesis falls in arid sites
+    elevation_m:
+    - 0
+    - 3100
+    trophic: lichenized
+    substrate: bark of neutral to slightly acid broad-leaved trees, siliceous rocks and walls, mossy coastal
+      rocks; in East Africa 1,400–3,100 m in misty montane forest
+    hosts: []
+    niche: sunny trunks, branches and rocks in humid places
+    strata:
+    - understory
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a lichen, visible all year
+  form:
+    habit: spreading leafy rosettes that merge into broad colonies, loosely to tightly attached
+    cap_cm:
+    - 10
+    - 15
+    height_cm: null
+    colour: upper side whitish to greenish- or blue-grey; underside brown to black with hair-like cilia;
+      white powdery soredia along the curled lobe edges
+    underside: black, with rhizines and marginal cilia up to 2.5 mm
+    flesh: null
+    bruising: null
+    smell: no smell raw; releases an earthy, smoky aroma when fried in oil or ghee
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: wavy, ruffled lobes 1.5–10 mm wide with pearl-like powdery margins (perlatum, "pearled");
+      sensitive to sulphur dioxide
+  edibility:
+    rating: edible
+    preparation: 'used in small amounts as a spice: fried in hot oil or ghee in the tempering step to
+      release its flavour'
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold across India as black stone flower, kalpasi or dagad phool, and in bazaars as the drug
+      charila
+  products:
+    food:
+    - spice in Tamil Chettinad cooking, in biryani and meat and vegetable dishes
+    - a key ingredient of Maharashtrian kala and goda masala, Anglo-Indian bottle masala, Hyderabadi bhojwar
+      masala and Lucknow potli masala
+    medicinal:
+    - part of charila, a lichen mixture in Ayurveda first mentioned in the Atharvaveda, used for digestive,
+      respiratory, skin and reproductive complaints; powder in pork suet on chronic ulcers
+    psychoactive: []
+    dyes:
+    - a purple dye by ammonia fermentation, tried on silk
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - names include black stone flower, stone lichen, kalpasi, kalpash; in North America powdered ruffle
+      lichen and queen ruffle
+    symbolism:
+    - 'an air-quality indicator: on the Hawksworth and Rose scale it grows only where winter sulphur dioxide
+      is below 35 µg/m³'
+    notable_individuals:
+    - named by William Hudson in 1762, who proposed "pearl lichen" for its pearly lobe margins
+  game_fit:
+    fields:
+      alignment: clean-air lichen; vanishes from polluted places
+    dimensions:
+    - terra
+    hooks:
+    - 'a spice from a rock: tasteless raw, smoky when fried, a hook for heat-activated ingredients'
+    - 'a pollution gauge: present only where the air is clean'
+  sources:
+  - https://en.wikipedia.org/wiki/Parmotrema_perlatum
+- id: sugarcane-red-rot
+  names:
+  - red rot of sugarcane
+  scientific: Colletotrichum falcatum
+  rank: species
+  stands_for:
+  - Glomerella tucumanensis (the sexual-stage name Wikipedia uses)
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: South and Southeast Asia above all; reported from 69 countries
+    ecosystem: sugarcane fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: stalks of sugarcane
+    hosts:
+    - sugarcane
+    niche: cane fields of susceptible varieties
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no fruiting body; shows in the growing cane
+  form:
+    habit: 'shows inside the host: split an infected cane and the pith is red'
+    cap_cm: null
+    height_cm: null
+    colour: blood-red inside with white cross-bands
+    underside: null
+    flesh: null
+    bruising: null
+    smell: sour and alcoholic
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: has eliminated many commercial sugarcane varieties
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the most feared sugarcane disease in South Asia
+    symbolism: []
+    notable_individuals:
+    - described by Frits Went as Colletotrichum falcatum; moved to Glomerella by von Arx and Müller in
+      1954
+  game_fit:
+    fields:
+      savagery: a red rot hidden inside the cane
+    dimensions:
+    - terra
+    hooks:
+    - 'a hidden blight: a cane must be split to see it, so a field can look healthy and be lost'
+  sources:
+  - https://en.wikipedia.org/wiki/Glomerella_tucumanensis
+- id: tea-blister-blight
+  names:
+  - tea blister blight
+  scientific: Exobasidium vexans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: mould
+  habitat:
+    range: almost all the tea-growing regions of Asia
+    ecosystem: highland tea gardens
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: needs 11 hours or more of wet leaf a day; spores killed by more than about 4 hours of direct
+        sun; worst in the June–December wet season
+    elevation_m: null
+    trophic: parasitic
+    substrate: young leaves of tea; an obligate parasite
+    hosts:
+    - assam-tea
+    - tea-plant
+    niche: humid tea estates above 700 m
+    strata:
+    - shrub
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    persistent: false
+    note: 'tea regions of Asia: infection through the wet season (June–December); spores fewest January–May'
+  form:
+    habit: 'shows in the host: small yellow translucent spots on young leaves that swell into blisters'
+    cap_cm: null
+    height_cm: null
+    colour: pale translucent spots; blisters white-felted with spores on the underside
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: the full life cycle can take as little as 11 days
+    notable: lowers the caffeine in infected leaves
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the most economically important tea disease in many countries, up to 50% of the crop lost where
+      uncontrolled; no fully resistant tea cultivar is known
+    - sprayed weekly in the wet season with fungicides or copper; rows spaced to let sun reach the young
+      leaves
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a weather-driven blight of hill tea gardens, beaten by sunlight and spacing rather than cures
+  sources:
+  - https://en.wikipedia.org/wiki/Exobasidium_vexans
+- id: tempeh-mould
+  names:
+  - tempeh mould
+  - tempeh mold
+  - ragi tempe
+  - usar
+  scientific: Rhizopus microsporus
+  rank: group
+  stands_for:
+  - Rhizopus arrhizus
+  distinct_from:
+  - 'black-bread-mould: same genus, but a spoilage mould on bread, not a starter'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - edible
+  - poisonous
+  kind: mould
+  habitat:
+    range: Java and the rest of Indonesia, where tempeh began; used worldwide as tempeh starter; the species
+      are cosmopolitan in soil and plant debris
+    ecosystem: kitchens and small factories; wild on leaves, soil, plant debris and stored food
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: ferments at about 30 °C; R. microsporus grows from 25 to 55 °C, best at 28 °C
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: boiled, dehulled soybeans; also coconut press cake, peanut and other beans; in the wild
+      on the hairy undersides of sea hibiscus leaves and on teak leaves, and in soil and plant debris
+    hosts:
+    - waru
+    - teak
+    - rice
+    - maize
+    - sunflower
+    niche: soybean cakes wrapped in leaves; also a pathogen of rice seedlings, maize ears and sunflower
+      heads
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: not seasonal; a ferment takes 24–36 hours
+  form:
+    habit: dense white mycelium that knits beans into a firm cake; in the wild, a woolly mould with black
+      spore heads
+    cap_cm: null
+    height_cm: null
+    colour: white; black sporangia when it sporulates
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: fresh tempeh keeps one to three days at room temperature in the tropics
+    notable: traditional leaf starters also carry R. arrhizus and R. delemar, giving whiter, woollier
+      tempeh; R. microsporus carries a bacterium (Paraburkholderia rhizoxinica) inside its hyphae that
+      makes rhizoxin and without which it cannot sporulate
+  edibility:
+    rating: edible
+    preparation: 'eaten only as cooked tempeh: fried, braised in palm sugar (bacem), battered (mendoan),
+      in satay or as chips'
+    toxins: []
+    effects: null
+    cultivated: soybeans are soaked, dehulled, boiled, cooled and mixed with starter (ragi tempe), then
+      spread thin and incubated 24–36 hours at about 30 °C; traditionally started with usar, a mycelium-coated
+      leaf of sea hibiscus or teak, and wrapped in banana, waru or teak leaves
+    market: a staple across Indonesia, with growing markets abroad
+  products:
+    food:
+    - tempeh, a staple Javanese protein
+    - tempe gembus from tofu dregs, tempe menjes from peanut press cake
+    - tempe goreng, bacem, mendoan, orek, penyet and kripik tempe
+    medicinal:
+    - rhizoxin, an antitumour compound, is made by its bacterial partner
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - tempeh starter (ragi tempe) and the traditional usar leaf starter
+    - black oncom is also made with Rhizopus
+    - used in sufu fermentation
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - said to have begun when the mould on teak and sea hibiscus leaves, used as food wrappers in Java,
+      got into stored soybeans; tempe dhele of native black soybeans appears in old Javanese texts, and
+      the Serat Centhini shows tempeh cookery mastered
+    - a food of ordinary people rather than of Javanese royal cuisine
+    symbolism: []
+    notable_individuals:
+    - tempe bongkrèk, made from coconut press cake, can be spoiled by the bacterium Burkholderia gladioli
+      (cocovenenans), whose bongkrek acid kills the Rhizopus and about 60% of those poisoned; Mertens
+      and van Veen of the Eijkman Institute traced it in the 1930s, and its production has been banned
+      since 1988
+    - its relative R. arrhizus (R. oryzae), also found in traditional tempeh, causes most fatal cases
+      of mucormycosis; India's 2021 "black fungus" wave struck COVID-19 patients on steroids, with more
+      than 11,700 in care by 25 May 2021
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a leaf starter: a hibiscus or teak leaf carries the mould that turns beans into a keeping protein'
+    - 'a fermentation risk: the wrong substrate lets a deadly bacterium take over'
+  sources:
+  - https://en.wikipedia.org/wiki/Tempeh
+  - https://en.wikipedia.org/wiki/Rhizopus_microsporus
+  - https://en.wikipedia.org/wiki/Mucormycosis
+- id: tiger-milk-mushroom
+  names:
+  - tiger milk mushroom
+  - tiger's milk
+  - cendawan susu rimau
+  - lac tygridis
+  scientific: Lignosus rhinocerotis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - cultural
+  - product
+  kind: bracket
+  habitat:
+    range: tropical rainforest of South China, Thailand, Malaysia, Indonesia, the Philippines and Papua
+      New Guinea
+    ecosystem: tropical rainforest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: forest soil; the fruit body rises from a buried tuber-like sclerotium
+    hosts: []
+    niche: rainforest floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: months not recorded in the sources
+  form:
+    habit: 'solitary: usually only one fruit body at a time, a central stem bearing a pored cap, rising
+      from a buried sclerotium'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: pores
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the sclerotium, the part used, holds polysaccharides, polysaccharide-protein complexes and
+      β-glucan
+  edibility:
+    rating: edible-with-care
+    preparation: the sclerotium is boiled as a tonic; not eaten as a mushroom
+    toxins: []
+    effects: null
+    cultivated: grown by solid-state fermentation; Henry Ridley tried and failed in 1890
+    market: now sold as a supplement
+  products:
+    food: []
+    medicinal:
+    - the sclerotium is boiled with tongkat ali as a general tonic by Orang Asli; used by Malay healers
+      and for respiratory complaints such as asthma
+    - a 2018 review found few validation studies or clinical trials
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - said to grow where a tigress's milk fell to the ground; the name lac tygridis, "tiger's milk"
+    cultures:
+    - Malay cendawan susu rimau
+    symbolism: []
+    notable_individuals:
+    - 'first reported to the West in John Evelyn''s diary on 22 June 1664: a European agent given it in
+      Southeast Asia, where it cured diseases European doctors could not'
+    - Henry Nicholas Ridley, father of Malaya's rubber industry, recorded it as an important local medicine
+      in 1890; that year Mordecai Cubitt Cooke named it Fomes rhinocerotis from a Penang specimen
+  game_fit:
+    fields:
+      liminality: a tiger-legend medicine dug from under the forest floor
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - 'a buried treasure: the stalk above ground marks a sclerotium to dig up for a potion'
+    - a single fruit body at a time makes it scarce
+  sources:
+  - https://en.wikipedia.org/wiki/Lignosus_rhinocerus
+  - https://doi.org/10.1186/s12890-026-04190-6
+- id: tropical-sawgill
+  names:
+  - tropical sawgill
+  - hed khon khao
+  - hed lom
+  - sajor-caju
+  scientific: Lentinus squarrosulus
+  rank: group
+  stands_for:
+  - Lentinus polychrous
+  - Lentinus sajor-caju
+  distinct_from:
+  - 'oyster-mushroom: sawgills are tough, scaly, funnel-shaped and have serrated gills'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  kind: agaric
+  habitat:
+    range: 'the Old World tropics: Thailand and the rest of South and Southeast Asia; Africa from Benin
+      and Nigeria to Mozambique; L. sajor-caju in India, China, Thailand, Malaysia and Tanzania'
+    ecosystem: tropical forest and farmland with dead wood
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dead hardwood logs and rotten wood
+    hosts: []
+    niche: fallen logs and stumps
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: months not recorded in the sources
+  form:
+    habit: tough funnel-shaped caps, often clustered
+    cap_cm:
+    - 4
+    - 8
+    height_cm: null
+    colour: white to tan (L. sajor-caju white to yellowish brown)
+    underside: saw-edged gills running down the stem
+    flesh: tough
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: L. sajor-caju has a ring on its short stem; cultivators' "Pleurotus sajor-caju" is usually
+      the oyster Pleurotus pulmonarius, which has none
+  edibility:
+    rating: edible
+    preparation: cooked
+    toxins: []
+    effects: null
+    cultivated: grown in Thailand, and in Nigeria on agro-waste and sawdust substrates
+    market: sold in Thai markets as hed khon khao and hed lom
+  products:
+    food:
+    - among the most important edible mushrooms of Nigeria
+    - gathered and cultivated in Thailand
+    medicinal:
+    - among the principal medicinal mushrooms in Nigeria, used for skin problems, blood pressure, fever
+      and as a blood tonic
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - eaten from Benin to Mozambique and a luck charm in DR Congo
+    - in Nigeria women and children gather most wild mushrooms
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a tough, keeping log mushroom of tropical farms, edible and medicinal
+  sources:
+  - https://en.wikipedia.org/wiki/Lentinus_sajor-caju
+  - https://doi.org/10.1615/intjmedmushrooms.2023049043
+- id: tub-tao-bolete
+  names:
+  - tropical black bolete
+  - hed tub tao
+  - hed har
+  - salmon gum mushroom
+  - bushveld bolete
+  - Sudan bolete
+  - giant bolete
+  scientific: Phlebopus portentosus
+  rank: group
+  stands_for:
+  - Phlebopus marginatus (Australia; often treated as the senior name)
+  - Phlebopus sudanicus (African woodland)
+  - Phlebopus colossus
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  kind: bolete
+  habitat:
+    range: 'pantropical and Gondwanan: Sri Lanka, Indonesia (common in Java and Sumatra), Malaysia, northern
+      Thailand, Laos, Myanmar and southern China (Yunnan, Guangxi, Hainan); Australia from Western Australia
+      and south-east South Australia to New South Wales and Queensland; New Zealand (Rotorua, Auckland);
+      Réunion; African woodland from Senegal to the South African bushveld (P. sudanicus)'
+    ecosystem: tropical and subtropical forest, orchards, eucalypt forest and savanna woodland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: fruits any time after rain
+    elevation_m: null
+    trophic: mixed
+    substrate: soil; saprobic, and can fruit without a host plant, but in China grows with poinciana,
+      mango, coffee, pomelo, jackfruit and oaks, in Australia in eucalypt forest, and in New Zealand perhaps
+      with hard beech (Nothofagus truncata); links with root mealybugs are studied
+    hosts:
+    - flamboyant
+    - mango
+    - coffee
+    - pomelo
+    - jackfruit
+    - salmon-gum
+    - jarrah
+    - marri
+    - karri
+    - river-red-gum
+    niche: orchards, gardens and open forest, singly, in groups or fairy rings
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: any time after rain; months not recorded in the sources
+  form:
+    habit: isolated, in groups or in fairy rings; massive
+    cap_cm:
+    - 25
+    - 80
+    height_cm: null
+    colour: cap brown to olive, finely hairy
+    underside: short yellow-olive tubes
+    flesh: thick and firm
+    bruising: 'varies: none in Western Australia; bluish at the stem top in New Zealand and Indonesian
+      collections'
+    smell: null
+    spore_print: olive-brown
+    bioluminescent: false
+    lifespan: mature caps are soon riddled with insects and maggots
+    notable: 'possibly Australia''s largest terrestrial mushroom: a western Victorian specimen weighed
+      about 29–30 kg, and John Burton Cleland reported caps 80 cm across weighing over 36 kg (reports
+      of caps over 150 cm also exist); the stem is never hollow'
+  edibility:
+    rating: edible
+    preparation: cooked; bland and mild in Australia, where it is rarely eaten
+    toxins: []
+    effects: null
+    cultivated: one of the very few boletes grown in culture, because it can fruit without a host plant;
+      cultivation trials since 2003, and the "black niuganjun" is grown in Yunnan
+    market: sold in markets in Laos, northern Thailand, Myanmar and Yunnan (desired in Xishuangbanna for
+      its size and flavour); overpicking has depleted wild populations in Yunnan
+  products:
+    food:
+    - eaten in northern Thailand (hed har, hed tub tao dum), Laos, Myanmar, southern China and Réunion
+    - P. sudanicus eaten in Senegal and the Republic of the Congo
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - salmon gum mushroom in Western Australia; tropical black bolete in Asia; bushveld bolete in South
+      Africa
+    - one Kenyan record lists the Sudan bolete, doubtfully, as hallucinogenic
+    symbolism: []
+    notable_individuals:
+    - Boletus marginatus was described by Berkeley in 1845 from James Drummond's Swan River material;
+      Boletus portentosus by Berkeley and Broome in 1873 from a Ceylon cap 25 cm across collected in 1869;
+      Roy Watling united them under the older name in 2001, and Yunnan's Boletus brevitubus was sunk into
+      it in 2009
+    - despite its looks it is closer to the earthballs (Sclerodermatineae) than to true boletes
+  game_fit:
+    fields:
+      savagery: a giant of open country, a 30 kg mushroom after rain
+    dimensions:
+    - terra
+    hooks:
+    - 'a record-size find: a single cap can feed a camp, if the maggots have not found it first'
+    - a cultivable bolete that needs no tree, so it can be farmed
+  sources:
+  - https://en.wikipedia.org/wiki/Phlebopus_marginatus
+  - https://en.wikipedia.org/wiki/Phlebopus
+- id: white-root-rot
+  names:
+  - white root rot
+  - white root disease of rubber
+  scientific: Rigidoporus microporus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: bracket
+  habitat:
+    range: 'the rubber-growing tropics of Asia and Africa: Sri Lanka, Malaysia, Singapore, Indonesia (over
+      80,000 ha affected), Thailand, Côte d''Ivoire, Nigeria and Gabon; also on other tropical crops'
+    ecosystem: rubber plantations, especially on cleared forest land
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: roots of living trees, and dead root debris and stumps left in the soil; a white rot that
+      degrades lignin
+    hosts:
+    - rubber-tree
+    - cacao
+    - assam-tea
+    - cassava
+    niche: plantations planted straight after forest clearance, and old stumps between rows
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: brackets form mainly in the rainy season at the base of dying trees and shed spores even in
+      the dry season; the mycelium works all year
+  form:
+    habit: brackets, sometimes flat crusts, at the base of heavily attacked trees; white cords on the
+      roots
+    cap_cm: null
+    height_cm: null
+    colour: orange-yellow brackets; flat white root cords 1–2 mm thick; freshly rotted root wood brownish
+      red, fading
+    underside: very fine pores
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: trees usually die once the crown shows symptoms
+    notable: the white cords cling to the root bark and run several metres through the soil from stump
+      to stump, infecting healthy roots; 5–10% of planted land lies in bare patches
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the most destructive root disease of rubber in Sri Lanka and many other countries; a threat to the
+      Asian and African plantations that supply 98% of the world's natural rubber
+    symbolism: []
+    notable_individuals:
+    - first reported on rubber in 1904 at the Botanic Gardens, Singapore
+  game_fit:
+    fields:
+      savagery: kills whole plantation rows from below
+    dimensions:
+    - terra
+    hooks:
+    - 'an underground spreader: cords run between stumps and roots, so clearing old stumps protects a
+      plantation'
+  sources:
+  - https://en.wikipedia.org/wiki/Rigidoporus_microporus

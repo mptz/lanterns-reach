@@ -1,0 +1,2561 @@
+- id: bakanae
+  names:
+  - bakanae
+  - foolish seedling disease
+  scientific: Fusarium fujikuroi
+  rank: species
+  stands_for:
+  - Gibberella fujikuroi (former sexual-stage name)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - striking
+  kind: parasite
+  habitat:
+    range: wherever rice is grown; first described and studied in Japan and Taiwan; losses highest in
+      India, Thailand and Japan, especially in basmati rice
+    ecosystem: rice paddies and seedbeds
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: 'follows irrigated rice: warm, wet growing seasons and flooded fields; spreads in water'
+    elevation_m: null
+    trophic: parasitic
+    substrate: rice seed and seedlings, also barley, millet, sugarcane and maize; carried on infected
+      seed and in straw and husks used in nurseries
+    hosts:
+    - rice
+    - barley
+    - millet
+    - sugarcane
+    - maize
+    niche: seedbeds and nursery boxes, then paddies
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no mushroom; shows in seedlings and in the growing crop through the rice season; overwinters
+      as perithecia and in infected seed
+  form:
+    habit: 'shows in the host: infected seedlings shoot up to about twice normal height, pale and spindly
+      with long internodes and few tillers, then fall over and die; white fungal masses form low on the
+      plant'
+    cap_cm: null
+    height_cm: null
+    colour: pale, chlorotic seedlings standing above the healthy crop; white mould near the base
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: infected plants usually die; the fungus spreads again at heading
+    notable: the overgrowth is caused by gibberellins, growth hormones the fungus secretes; in epidemic
+      years growers have lost up to half the crop
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: mass-cultured in fermenters after the Second World War to make gibberellin
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - 'gibberellic acid (GA3), first identified from this fungus: sprayed on Thompson seedless grapes
+      for bigger bunches and berries, on clementines to set seedless fruit, and on malting barley for
+      even germination'
+    - gibberellin used to speed the growth of flowers and vegetables and to make seedless grapes in Japan
+  lore:
+    folklore: []
+    cultures:
+    - the Japanese name bakanae means foolish seedling
+    - controlled by sorting seed in salt water (infected seed is light), seed disinfection or a 10-minute
+      bath at 60 °C; diseased plants are pulled before heading
+    symbolism: []
+    notable_individuals:
+    - in 1926 Eiichi Kurosawa, at the Taiwan Government-General agricultural station, showed that culture
+      fluid filtered free of the fungus still made rice seedlings overgrow
+    - in 1938 Teijiro Yabuta and Yusuke Sumiki isolated and crystallised the active substance and named
+      it gibberellin after the fungus
+  game_fit:
+    fields:
+      weirdness: 'low to moderate: a few seedlings towering pale over a paddy'
+    dimensions:
+    - terra
+    hooks:
+    - a paddy where some seedlings shoot up and topple, the source of a growth hormone a player could
+      extract to force crops
+  sources:
+  - https://en.wikipedia.org/wiki/Fusarium_fujikuroi
+  - https://ja.wikipedia.org/wiki/馬鹿苗病
+  - https://en.wikipedia.org/wiki/Gibberellic_acid
+- id: bamboo-fungus
+  names:
+  - bamboo fungus
+  - bridal veil stinkhorn
+  - veiled lady
+  - basket stinkhorn
+  - long net stinkhorn
+  - zhusun
+  - kinugasatake
+  scientific: Phallus indusiatus
+  rank: group
+  stands_for:
+  - Phallus echinovolvatus
+  - Phallus rubrovolvatus (red-volva bamboo fungus of Guizhou)
+  distinct_from:
+  - 'stinkhorn: the bamboo fungus hangs a lace skirt from cap to ground; the common stinkhorn has none'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - cultural
+  - medicinal
+  kind: stinkhorn
+  habitat:
+    range: 'the tropics of every continent: southern China, Japan (north to Hokkaido), Taiwan, India,
+      Nepal, Malaysia and Indonesia; Congo, Nigeria and Uganda; Mexico, Costa Rica, Brazil, Guyana and
+      Venezuela; Australia'
+    ecosystem: tropical and warm-temperate woodland, bamboo groves and gardens
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: fruits after heavy rain
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: rich soil and well-rotted woody material, wood chips and disturbed ground; in Asia among
+      bamboo
+    hosts:
+    - bamboo
+    - madake
+    - black-bamboo
+    - thorny-bamboo
+    niche: bamboo groves after heavy rain
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 9
+    - 10
+    persistent: false
+    note: 'Japan: the rainy season (June–July) and autumn; in the tropics after heavy rain'
+  form:
+    habit: 'rises from a buried egg overnight: a white hollow stalk under a pitted bell-shaped cap, with
+      a lacy white skirt (indusium) hanging nearly to the ground'
+    cap_cm:
+    - 1.5
+    - 4
+    height_cm: 25
+    colour: white stalk and skirt; cap covered in greenish-brown slime; the egg whitish to reddish-brown
+    underside: null
+    flesh: spongy, hollow white stalk
+    bruising: null
+    smell: sickly-sweet carrion stench, noticeable from a distance
+    spore_print: olive
+    bioluminescent: false
+    lifespan: expands fully in 10–15 hours and lasts a few days at most
+    notable: can grow 12.5 cm in an hour; the egg is up to 6 cm across with a thick cord at the base;
+      flies and stingless bees eat the slime and spread the spores
+  edibility:
+    rating: choice
+    preparation: sold dried; soaked or simmered until tender, then used in chicken soups and stir-fries
+      or stuffed
+    toxins: []
+    effects: null
+    cultivated: on bamboo-waste sawdust under a thin layer of soil, also on bamboo leaves, soybean stems
+      and corn stalks; commercial in China since 1979 (Fuan, Jianou and Ningde counties, Fujian); about
+      1,100 t in 1998
+    market: dried, in Hong Kong about US$770/kg in 1982, US$100–200 by 1988 and US$10–20 by 2000
+  products:
+    food:
+    - Chinese banquet soups and stir-fries
+    - Thai tom yuea phai soup
+    medicinal:
+    - in a Tang dynasty pharmacopoeia; still used by the Miao of southern China; prescribed in Chinese
+      medicine for laryngitis, fever, cough and diarrhoea (unproven)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - the Yoruba call it and other stinkhorns akufodewa, roughly hunters search for the dead, because
+      its stench draws hunters looking for a carcass, and used it in a charm to make hunters less visible
+    - used in harmful charms by the Urhobo and Ibibio of Nigeria
+    - R. Gordon Wasson reported it eaten in Mexican divinatory ceremonies; New Guinea peoples hold it
+      sacred
+    cultures:
+    - gathered in Yunnan for the Qing palace for Empress Dowager Cixi; one of the eight ingredients of
+      the Bird's Nest Eight Immortals Soup at her 60th birthday banquet
+    - served at a Chinese state banquet for Henry Kissinger in the early 1970s
+    - Japanese kinugasatake, after the veiled kinugasa hat; called the queen of mushrooms
+    symbolism:
+    - an aphrodisiac in eastern Asia
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: a veiled stalk that rises overnight and stinks of carrion'
+    dimensions:
+    - terra
+    hooks:
+    - a lace-veiled stinkhorn that rises overnight after rain in bamboo groves and is gone in days, a
+      time-limited harvest
+    - a carrion smell that draws hunters to empty ground, a lure or decoy
+  sources:
+  - https://en.wikipedia.org/wiki/Phallus_indusiatus
+  - https://ja.wikipedia.org/wiki/キヌガサタケ
+- id: bamboo-red-ball
+  names:
+  - bamboo red ball
+  - zhu huang
+  scientific: Shiraia bambusicola
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  - product
+  kind: mould
+  habitat:
+    range: southern China (many provinces) and Japan
+    ecosystem: bamboo groves
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: twigs of several bamboo genera
+    hosts:
+    - bamboo
+    - madake
+    - black-bamboo
+    niche: bamboo twigs
+    strata:
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not found in the sources
+  form:
+    habit: relatively large stromata on the twigs of bamboo
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the stromata hold hypocrellins and shiraiachromes, perylenequinone pigments that become active
+      in light
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: mycelium grown in liquid culture to produce hypocrellin
+    market: null
+  products:
+    food: []
+    medicinal:
+    - stromata used in traditional Chinese medicine (zhu huang)
+    - hypocrellins studied as light-activated photodynamic agents against tumours and microbes
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - the genus was set up by Paul Hennings in 1900 and named after Mitsutaro Shirai
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a pigment that only works in light, a photo-activated poison or cure for crafting
+  sources:
+  - https://en.wikipedia.org/wiki/Shiraia_bambusicola
+  - https://europepmc.org/article/MED/32373091
+  - https://europepmc.org/article/MED/34356942
+- id: beech-mushroom
+  names:
+  - beech mushroom
+  - buna-shimeji
+  - brown beech
+  - white beech
+  - bunapi
+  - zhen gu
+  scientific: Hypsizygus tessulatus
+  rank: species
+  stands_for:
+  - Hypsizygus marmoreus (the name long used for it and its cultivated strains, now a synonym)
+  distinct_from:
+  - 'hon-shimeji: hon-shimeji grows from soil under pine with fat stems; the beech mushroom grows in tufts
+    on dead beech, its cap marbled'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  kind: agaric
+  habitat:
+    range: 'north temperate zone: Japan from Hokkaido to Kyushu, commonest in the north; East Asia; northern
+      North America'
+    ecosystem: temperate broadleaf forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: standing dead trees, logs, buried wood and stumps of broadleaf trees, especially beech;
+      also horse chestnut, linden and maple; often high above the ground
+    hosts:
+    - japanese-beech
+    - japanese-horse-chestnut
+    - amur-linden
+    - painted-maple
+    - american-beech
+    niche: dead beech in northern forests
+    strata:
+    - understory
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; summer to autumn, mainly autumn; the cultivated mushroom is sold all year
+  form:
+    habit: tight tufts of 15–50 fruit bodies on fused stems, sometimes single with a larger cap
+    cap_cm:
+    - 5
+    - 15
+    height_cm:
+    - 3
+    - 11
+    colour: whitish to pale yellow-brown cap with darker marbling spreading from the centre (absent in
+      shade); the white strain all white
+    underside: white, fairly crowded, adnate to sinuate gills
+    flesh: white, thick and firm
+    bruising: null
+    smell: weakly floury
+    spore_print: white to buff
+    bioluminescent: false
+    lifespan: null
+    notable: the marbled cap; wild fruit bodies are much bigger and firmer than cultivated ones, and can
+      be bitter
+  edibility:
+    rating: edible
+    preparation: 'cook: tough and bitter raw, nutty and slightly crunchy cooked'
+    toxins: []
+    effects: null
+    cultivated: grown commercially in Japan and in Europe, North America and Australia; the white strain
+      (bunapi) was bred by Hokto in 2000 from UV-irradiated strains and sold from 2002
+    market: a main cultivated mushroom of Japan; sold fresh in supermarkets worldwide
+  products:
+    food:
+    - stir-fries with game and seafood
+    - soups, nabe and takikomi gohan
+    - Korean bokkeum
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - sold in Japan as hon-shimeji or shimeji until a 1991 Forestry Agency directive required its true
+      name, buna-shimeji
+    - Hokto's white bunapi has a mascot character and a Bunapi Day on 10 July
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a farm staple grown in brown and white strains, a cultivation-and-breeding hook
+  sources:
+  - https://en.wikipedia.org/wiki/Hypsizygus_marmoreus
+  - https://ja.wikipedia.org/wiki/ブナシメジ
+  - https://ja.wikipedia.org/wiki/ブナピー
+- id: black-koji
+  names:
+  - black koji
+  - awamori koji
+  - white koji (its kawachi mutant)
+  scientific: Aspergillus luchuensis
+  rank: species
+  stands_for:
+  - Aspergillus luchuensis mut. kawachii (white koji)
+  - Aspergillus awamori (Nakazawa's 1911 name for the awamori fungus; an ambiguous name)
+  distinct_from:
+  - 'koji: black koji grows sooty black, yellow koji yellow-green'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: mould
+  habitat:
+    range: Okinawa, where it is native to awamori koji, and the shochu distilleries of Kyushu; used for
+      makgeolli and soju in Korea since the 1940s
+    ecosystem: koji rooms of distilleries
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: a kept culture, grown in warm, humid koji rooms; its citric acid keeps the mash from spoiling
+        in a hot climate, where yellow koji fails
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: steamed rice (for awamori mostly Thai indica rice), barley or sweet potato
+    hosts: []
+    niche: koji rooms and distilleries
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a kept culture, grown all year
+  form:
+    habit: a mould grown through steamed grains
+    cap_cm: null
+    height_cm: null
+    colour: sooty black spores; the white koji mutant pale
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: its spores spread easily and blacken distillery walls and workers' clothes
+  edibility:
+    rating: edible
+    preparation: used as koji in brewing, not eaten alone
+    toxins: []
+    effects: null
+    cultivated: propagated on steamed rice in koji rooms
+    market: the koji of all awamori and much honkaku shochu
+  products:
+    food:
+    - moromi-su, a citric-acid-rich vinegar drink made from awamori lees
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - awamori (Okinawa)
+    - shochu (black and white koji)
+    - makgeolli and soju in Korea
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - distilling reached Ryukyu from Siam in the late 14th or 15th century; adopting the local black koji
+      is thought to have made awamori
+    - the Battle of Okinawa destroyed the distilleries' koji; Sakumoto Masayoshi of Sakimoto Shuzo revived
+      black koji from a scorched straw mat and supplied the other distilleries, and is called the father
+      of awamori's revival
+    - shochu makers were urged to use black koji from the 1940s and white koji from the 1950s; black koji
+      fell out of favour for its mess until new strains in the mid-1980s
+    - named a national fungus (kokkin) by the Brewing Society of Japan, with A. oryzae, A. sojae and A.
+      kawachii
+    symbolism: []
+    notable_individuals:
+    - first isolated and described in 1901 by Tamaki Inui of Tokyo Imperial University
+    - Genichiro Kawachi isolated its albino mutant, white koji, in 1918
+    - confused with Aspergillus awamori and A. niger for over a century, until a 2013 study showed the
+      awamori strains were this species
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a black mould whose acid keeps a brew from spoiling in the heat, a preservative culture for warm
+      regions
+    - a culture lost in war and revived from one charred mat, a quest item
+  sources:
+  - https://en.wikipedia.org/wiki/Aspergillus_luchuensis
+  - https://ja.wikipedia.org/wiki/アワモリコウジカビ
+  - https://ja.wikipedia.org/wiki/泡盛
+- id: caterpillar-fungus
+  names:
+  - caterpillar fungus
+  - yartsa gunbu
+  - yarsagumba
+  - dongchong xiacao
+  - winter worm, summer grass
+  - tochukaso
+  scientific: Ophiocordyceps sinensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'scarlet-caterpillarclub: the caterpillar fungus is a dark brown stalk from a ghost-moth larva in
+    alpine turf; the caterpillarclub is orange and lowland'
+  - 'cicada-flower: the cicada flower sprouts pale tufts from cicada nymphs'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - striking
+  - well-known
+  - product
+  kind: parasite
+  habitat:
+    range: 'Tibetan Plateau and the Himalaya: Tibet, Qinghai, western Sichuan, northern Yunnan and south-western
+      Gansu; Nepal, Bhutan and northern India'
+    ecosystem: alpine grassland and shrubland
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: grows only below about 21 °C; climate change is suspected to be harming it
+    elevation_m:
+    - 3000
+    - 5000
+    trophic: parasitic
+    substrate: larvae of ghost moths (Thitarodes and other Hepialidae) living about 15 cm underground
+      and feeding on roots
+    hosts:
+    - ghost moth caterpillars (Thitarodes)
+    niche: alpine meadows
+    strata:
+    - open
+    period: null
+  season:
+    fruiting:
+    - 5
+    - 6
+    - 7
+    persistent: false
+    note: northern hemisphere; the stalk emerges from the turf in spring after the caterpillar has overwintered;
+      Nepal's harvest season is June–July; spores in late summer
+  form:
+    habit: a single thin stalk from the head of a mummified caterpillar that stands head-up in the soil;
+      only the stalk shows above the turf
+    cap_cm: null
+    height_cm:
+    - 4
+    - 10
+    colour: dark brown to black stalk, yellowish when fresh
+    underside: null
+    flesh: tough to pliant
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the fungus fills the caterpillar and hardens it over winter; the stalk is often longer than
+      the caterpillar
+  edibility:
+    rating: edible-with-care
+    preparation: the whole fungus-and-caterpillar is dried and taken as medicine
+    toxins:
+    - arsenic and other heavy metals (accumulated in wild material)
+    effects: wild material often holds much arsenic (4.4–9.9 mg/kg in Chinese tests in 2016), so its sale
+      has been regulated in China since 2016
+    cultivated: mycelium grown in liquid culture or on grain; caterpillars artificially infected and matured
+      indoors, commercial in China since 2016
+    market: US$3,000–18,000/kg in 2008, after a rise of about 900% from 1998; the Tibetan Plateau yielded
+      an estimated 80–175 t in 2009
+  products:
+    food: []
+    medicinal:
+    - an aphrodisiac in Tibetan medicine since the 15th century
+    - a tonic in Chinese medicine, thought to balance yin and yang as both animal and plant; first in
+      Wang Ang's Ben Cao Bei Yao (1694)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - a costly gift and status symbol
+  lore:
+    folklore:
+    - 'named summer grass, winter worm (Tibetan yartsa gunbu; Chinese dong chong xia cao is a translation):
+      a caterpillar in winter, a grass-like stalk in summer'
+    cultures:
+    - by 2004 the main cash income of rural Tibet; a much-repeated figure of 40% of household cash income
+      is uncited in Wikipedia
+    - Nepal legalised collecting in 2001; in the civil war Maoists and government forces fought over the
+      June–July harvest trade
+    - seven harvesters were killed in Manang, Nepal, in June 2009, and 19 villagers were convicted in
+      2011
+    - in north Indian villages one fungus was worth more than a labourer's daily wage (BBC, 2012)
+    - collectors' fuelwood cutting near the treeline is depleting Himalayan birch in India
+    symbolism:
+    - wealth and status
+    notable_individuals:
+    - first written of by the Tibetan doctor Zurkhar Nyamnyi Dorje (1439–1475) in his Instructions on
+      a Myriad of Medicines
+    - described by Miles Berkeley in 1843 as Sphaeria sinensis
+    - rated Vulnerable by the IUCN
+  game_fit:
+    fields:
+      liminality: 'moderate: a worm in winter and a grass in summer'
+    dimensions:
+    - terra
+    hooks:
+    - a fortune hidden in alpine turf that villages fight over each harvest, a contested resource
+    - an animal-and-plant ingredient for tonics that only the high cold meadows yield
+  sources:
+  - https://en.wikipedia.org/wiki/Ophiocordyceps_sinensis
+  - https://zh.wikipedia.org/wiki/冬虫夏草
+- id: chinese-black-truffle
+  names:
+  - Chinese black truffle
+  - Asian black truffle
+  - Himalayan truffle
+  - zhugongjun
+  scientific: Tuber indicum
+  rank: group
+  stands_for:
+  - Tuber himalayense
+  - Tuber sinense
+  distinct_from: []
+  lookalikes:
+  - id: black-truffle
+    danger: none
+    tell: Chinese truffle skin is smoother and dark red or dark brown; its smell is far weaker
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - lookalike
+  kind: truffle
+  habitat:
+    range: Himalayan India and south-west China, mainly Yunnan and Sichuan (the Yunnan export truffle
+      is T. sinense); introduced and spreading in Italy and the United States on trees inoculated for
+      the Périgord truffle
+    ecosystem: pine, oak and chestnut woodland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil, underground; ectomycorrhizal with pines, oaks and chestnuts (Pinus armandii, Quercus
+      pubescens, Castanea mollissima) and many other hosts
+    hosts:
+    - chinese-chestnut
+    - downy-oak
+    - Armand pine (Pinus armandii)
+    niche: Yunnan pine and oak woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    persistent: false
+    note: 'Yunnan: ripens November to February, best harvested November to January'
+  form:
+    habit: dark brown lumpy or round truffle underground
+    cap_cm: null
+    height_cm: null
+    colour: dark brown skin with angular warts; flesh reddish to purplish black with white veins
+    underside: null
+    flesh: null
+    bruising: null
+    smell: far weaker than the Périgord truffle
+    spore_print: black
+    bioluminescent: false
+    lifespan: null
+    notable: nearly identical to the Périgord truffle to the eye
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: made China the world's largest truffle exporter by mass and value; sold fraudulently as, or
+      mixed with, Périgord truffle; increasingly eaten in China
+  products:
+    food:
+    - sold fresh and exported as black truffle
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - before the export trade Yunnan villagers fed it to pigs, calling it zhugongjun (pig-rooted fungus),
+      and preferred matsutake, ganba fungus and boletes
+    symbolism: []
+    notable_individuals:
+    - described from the Himalaya by Cooke and Massee in 1892
+    - provisionally assessed Near Threatened (2013) from over-harvesting and raking up immature truffles
+    - it invades Périgord truffle orchards in Italy, threatening that species
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a cheap double of a prized truffle, so appraisal by smell is the skill
+  sources:
+  - https://en.wikipedia.org/wiki/Tuber_indicum
+- id: cicada-flower
+  names:
+  - cicada flower
+  - chan hua
+  - jin chan hua
+  scientific: Cordyceps chanhua
+  rank: species
+  stands_for:
+  - Isaria cicadae (a name long misapplied to it; its Brazilian type is a different fungus)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  kind: parasite
+  habitat:
+    range: 'southern China: Zhejiang, Fujian, Anhui, Jiangsu, Yunnan and Sichuan; also Taiwan'
+    ecosystem: bamboo groves and broadleaf or mixed woods on gentle hills
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: nymphs are infected in warm, wet spells (18–24 °C, humidity above 80%)
+    elevation_m:
+    - 80
+    - 2500
+    trophic: parasitic
+    substrate: cicada nymphs in the soil, chiefly the bamboo cicada Platylomia pieli; seven cicada hosts
+      are known
+    hosts:
+    - bamboo cicada nymphs (Platylomia pieli)
+    - other cicada nymphs
+    - bamboo
+    niche: loose soil under thick leaf litter in shady moso bamboo groves; absent from pure conifer woods
+      and from steep, bare slopes
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    persistent: false
+    note: northern hemisphere; the tufts push through the soil in June–July of the year after infection
+  form:
+    habit: pale yellow to egg-yolk yellow, powdery spore-bearing tufts (synnemata) sprouting from the
+      front of a buried cicada nymph
+    cap_cm: null
+    height_cm: null
+    colour: pale yellow to egg-yolk yellow
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the nymph turns into a hard sclerotium
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: grown artificially; cultures match or exceed the wild drug in active compounds
+    market: null
+  products:
+    food: []
+    medicinal:
+    - 'a costly traditional Chinese medicine: for wind-heat, convulsions and the eyes; for children''s
+      convulsions, palpitations and night crying (Bencao Gangmu)'
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - recorded in 1925 as a children's medicine in China
+    symbolism: []
+    notable_individuals:
+    - Miquel named Isaria cicadae in 1838 from Brazil; in 2021 Li Zengzhi and colleagues found its sexual
+      stage and named the Chinese fungus a new species, Cordyceps chanhua
+    - Japanese mycologists wrongly took it for the asexual stage of semitake (Ophiocordyceps sobolifera),
+      an error still in Korean and Taiwanese sources
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a yellow flower sprouting from a buried insect, a sign that leads diggers to a medicine
+  sources:
+  - https://zh.wikipedia.org/wiki/蝉花
+  - https://ja.wikipedia.org/wiki/セミタケ
+- id: cloud-ear
+  names:
+  - cloud ear
+  - hairy wood ear
+  - black wood ear
+  - mao mu er
+  - arage-kikurage
+  - hakeke
+  - Taranaki wool
+  - pepeiao
+  - taingang daga
+  scientific: Auricularia cornea
+  rank: species
+  stands_for:
+  - Auricularia polytricha (a name long misapplied to it, still in Japan; the true A. polytricha is an
+    Indian species)
+  distinct_from:
+  - 'jelly-ear: jelly ear is thin and nearly smooth; cloud ear is thicker with a felted grey-white back'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  kind: jelly
+  habitat:
+    range: southern and eastern Asia (Japan north to Hokkaido, China, Taiwan, Korea, the Philippines,
+      Thailand, Malaysia), Africa, Australasia including New Zealand, the Pacific Islands (described from
+      Oʻahu) and the Americas
+    ecosystem: warm-temperate evergreen woods, coppice, and subtropical and tropical forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: commoner in warm regions
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: 'dead fallen or standing wood of broadleaf trees: logs, stumps and dead branches on living
+      trees'
+    hosts:
+    - sawtooth-oak
+    - white-mulberry
+    - persimmon
+    - shii
+    - ring-cupped-oak
+    niche: logs and stumps in chinquapin and evergreen oak woods; in New Zealand bush logs
+    strata:
+    - floor
+    - understory
+    period: null
+  season:
+    fruiting:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: 'Japan: spring to late autumn, and in winter in warm areas after rain; shrivels dry between
+      rains and swells again'
+  form:
+    habit: ear- or cup-shaped, attached at the side, often crowded and distorted, solitary or clustered
+    cap_cm:
+    - 3
+    - 13
+    height_cm: null
+    colour: pale purplish-brown to reddish-brown and glossy when fresh, rarely white; blackish when dry
+    underside: the spore surface, smooth to irregularly wrinkled
+    flesh: thin, elastic, firm gelatinous; cartilaginous when dry
+    bruising: null
+    smell: almost none
+    spore_print: null
+    bioluminescent: false
+    lifespan: revives after drying
+    notable: the back is densely covered in grey-brown hairs up to 0.5 mm long, velvety to the touch
+  edibility:
+    rating: edible
+    preparation: sold dried and soaked before use; prized for a crunch that survives cooking; coarser
+      than the jelly ear, so more often in soups than stir-fries
+    toxins: []
+    effects: null
+    cultivated: commercially in China and Taiwan, including a white unpigmented form
+    market: a major dried mushroom of Chinese cooking
+  products:
+    food:
+    - Chinese soups
+    - Cantonese desserts
+    - steamed by Māori in an earth oven and eaten with sow thistle and potatoes
+    medicinal:
+    - said in Chinese tradition to help with high blood pressure and heart disease (not evidence-based)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - from the 1870s to the 1950s New Zealanders gathered it from bush logs for export to China as Taranaki
+      wool, a trade begun by the merchant Chew Chong, who paid 6 shillings a sack
+    - Hawaiian pepeiao (ear), Māori hakeke, Filipino taingang daga (rat's ear); Japanese local names (Okinawan
+      mimigui, Amami minguri) all mean ear
+    symbolism: []
+    notable_individuals:
+    - Chew Chong (c. 1827–1920) came to Otago in the 1867 gold rush, was credited with finding that the
+      fungus was a marketable product, and later pioneered the New Zealand dairy factory; he had a cat
+      named Fungus
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - an ear that shrivels dry and swells back after rain, a trade good bought by the sack
+  sources:
+  - https://en.wikipedia.org/wiki/Auricularia_cornea
+  - https://en.wikipedia.org/wiki/Chew_Chong
+  - https://ja.wikipedia.org/wiki/アラゲキクラゲ
+- id: deadly-blackening-russula
+  names:
+  - deadly blackening russula
+  - nisekurohatsu
+  scientific: Russula subnigricans
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: blackening-brittlegill
+    danger: deadly
+    tell: the deadly blackening russula's cut flesh reddens slowly and stays red; kurohatsu reddens and
+      then turns black. The speed and strength of the change vary with age and conditions, so the tell
+      is unreliable
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Japan west of Kantō (described from Kyoto and Shiga); poisonings also recorded in Taiwan and
+      China, and it is said to occur in Korea; American records proved a different species, Russula cantharellicola
+    ecosystem: evergreen chinquapin (shii) woods
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under Castanopsis; the type woods were of tsuburajii (Castanopsis cuspidata), and
+      the truly toxic form may be tied to it
+    hosts:
+    - shii
+    niche: chinquapin woods around temples and shrines
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 7
+    - 8
+    - 9
+    persistent: false
+    note: northern hemisphere; mainly midsummer; the type specimens were collected in early September
+  form:
+    habit: a typical brittlegill with a short stem and a cap sunken at the centre, becoming a shallow
+      funnel
+    cap_cm:
+    - 5
+    - 12
+    height_cm: null
+    colour: grey-brown to blackish-brown, even, without zones; rough, velvety cap
+    underside: widely spaced, brittle, yellowish-white gills
+    flesh: dirty white; cut, it slowly turns pale reddish-brown and does not blacken even after tens of
+      minutes
+    bruising: slowly reddish; never black
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: gills stay cream in age
+  edibility:
+    rating: deadly
+    preparation: null
+    toxins:
+    - 2-cyclopropene carboxylic acid
+    effects: vomiting and diarrhoea from tens of minutes to a few hours after eating, then pain in the
+      back and upper body; it breaks down skeletal muscle (rhabdomyolysis); severe cases bring numb limbs,
+      bloody urine, muscle stiffness, slurred speech and heart weakness, and death from multi-organ failure
+      centred on the kidneys. In Japan from 1989 to 2010, 4 of 9 confirmed patients died, a higher fatality
+      rate than the destroying angel
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - called huotan jun (charcoal mushroom) in Chinese
+    symbolism: []
+    notable_individuals:
+    - named in Japanese and Latin by Tsuguo Hongo (1955) for its likeness to kurohatsu, Russula nigricans
+    - its toxin was identified in 2008 from Kyoto specimens; the russuphelins once blamed come from a
+      lookalike and are not toxic to mice
+    - rhabdomyolysis was shown in patients by a Taiwanese team in 2001
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a deadly twin whose one tell is whether a cut turns black, and that tell sometimes fails
+  sources:
+  - https://en.wikipedia.org/wiki/Russula_subnigricans
+  - https://ja.wikipedia.org/wiki/ニセクロハツ
+  - https://zh.wikipedia.org/wiki/亚稀褶黑菇
+- id: dokusasako
+  names:
+  - dokusasako
+  - burning-foot mushroom
+  - yabu-shimeji
+  - yakedokin
+  scientific: Paralepistopsis acromelalga
+  rank: species
+  stands_for:
+  - Clitocybe acromelalga (former name)
+  distinct_from: []
+  lookalikes:
+  - id: tawny-funnel
+    danger: serious
+    tell: 'dokusasako has smooth spores, the tawny funnel finely warted ones; in the field the tell is
+      weak: dokusasako grows in bamboo thickets with an orange-brown to reddish cap, the tawny funnel
+      mostly under conifers'
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Japan, in Honshu (mainly Tohoku and the Sea of Japan side, from Yamagata to Shimane) and Shikoku
+      (Ehime), not in Kantō, Hokkaido or Kyushu; South Korea; also reported from Mexico
+    ecosystem: bamboo groves and bamboo-grass thickets; rarely oak woods or sugi plantations
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: leaf litter, where it forms a white cottony mat of mycelium
+    hosts:
+    - bamboo
+    - madake
+    niche: bamboo and bamboo-grass thickets
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; autumn
+  form:
+    habit: scattered or in groups; a funnel cap on a fibrous stem
+    cap_cm:
+    - 5
+    - 10
+    height_cm:
+    - 4
+    - 8
+    colour: orange-brown to reddish yellow-brown, smooth and slightly sticky
+    underside: very crowded gills running down the stem, pale cream turning yellow-brown
+    flesh: thin, whitish to cream, tough and fibrous, unchanging
+    bruising: null
+    smell: mild mushroom smell; mild taste
+    spore_print: pure white
+    bioluminescent: false
+    lifespan: null
+    notable: cap margin inrolled and often split; the stem base sits in a thick white mycelial mat
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - acromelic acids
+    - clitidine
+    effects: from about 6 hours to a week after eating (usually 1–7 days; the more eaten, the sooner and
+      worse) the fingers, toes, nose and penis redden and swell with burning pain, like a red-hot iron
+      pressed on them (acromelalgia), day and night for a month or more; no stomach upset or fever. Rarely
+      fatal in adults; deaths in the old and young come mostly from infection after soaking the limbs
+      in water for relief, and from exhaustion or suicide
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - outbreaks were long taken for an endemic disease; in 1899 Niigata patients were told by a village
+      diviner that it was the curse of the god Konjin for building a new house
+    cultures:
+    - names yakedokin and yakedotake (burn fungus) and jigoku-motashi (hell mushroom)
+    - looks edible and tastes mild; it has also been mistaken for akahatsu (Lactarius akahatsu) and honey
+      fungus
+    symbolism: []
+    notable_individuals:
+    - described in 1918 by Tsutsumi Ichimura from a bamboo grove at Tsurugiji, Noto; the type specimen
+      is lost
+    - a 68-year-old woman in Ishikawa died about two weeks after eating it in 1989
+    - its sister species Paralepistopsis amoenolens causes the same poisoning in France
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a poison that strikes days after the meal, when no one remembers what they ate, a delayed curse
+  sources:
+  - https://en.wikipedia.org/wiki/Paralepistopsis_acromelalga
+  - https://ja.wikipedia.org/wiki/ドクササコ
+- id: east-asian-death-cap
+  names:
+  - East Asian brown death cap
+  - grey death cap
+  - kurotamagotengutake
+  scientific: Amanita fuliginea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'death-cap: the east Asian death cap is smaller and sooty grey-black'
+  lookalikes:
+  - id: grisette
+    danger: deadly
+    tell: the East Asian death cap is sooty grey with a white ring; the grisette is grey with no ring
+      and a grooved rim
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Japan (described from Mii-dera, Ōtsu) and China, where it is common, especially in the south
+    ecosystem: evergreen chinquapin and oak woods, and mixed broadleaf and pine woods
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil
+    hosts:
+    - shii
+    - ring-cupped-oak
+    - japanese-red-pine
+    niche: chinquapin woods of temples
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; summer to autumn; the type was collected in late July
+  form:
+    habit: a small amanita emerging from an egg
+    cap_cm:
+    - 3
+    - 6
+    height_cm: null
+    colour: dark grey to blackish-brown fibrous cap, darkest at the centre, often streaked; stem white
+      with grey fibrous scales banded below the ring
+    underside: white, crowded, free gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: a membranous ring (described as grey or white) and a firm white sac-like volva at the base;
+      no lines on the cap rim
+  edibility:
+    rating: deadly
+    preparation: null
+    toxins:
+    - alpha-amanitin
+    - beta-amanitin
+    - phallotoxins
+    effects: abdominal pain, vomiting and cholera-like watery diarrhoea 6–24 hours after eating, then
+      liver failure, as with the death cap. In southern China from 1994 to 2012 it poisoned 352 of 852
+      people in recorded cases and caused 79 of 183 deaths
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Chinese hui hua wen e gao, grey-patterned amanita, for the streaked cap
+    symbolism: []
+    notable_individuals:
+    - described by Tsuguo Hongo in 1953
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a small, plain grey mushroom that is the deadliest in its region, so knowledge saves the forager
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_fuliginea
+  - https://ja.wikipedia.org/wiki/クロタマゴテングタケ
+- id: fly-killing-tricholoma
+  names:
+  - fly-killing tricholoma
+  - haetori-shimeji
+  - haetoritake
+  scientific: Tricholoma muscarium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - poisonous
+  kind: agaric
+  habitat:
+    range: Japan (endemic)
+    ecosystem: deciduous oak woods, sometimes mixed with red pine
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil in woods of konara, mizunara and kunugi oaks
+    hosts:
+    - mongolian-oak
+    - sawtooth-oak
+    - japanese-red-pine
+    niche: oak coppice
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; early to mid autumn
+  form:
+    habit: in groups or scattered
+    cap_cm: 5
+    height_cm:
+    - 6
+    - 10
+    colour: pale yellow cap densely covered in brown to brownish-olive radiating fibres, darker at the
+      centre; dry
+    underside: white to pale yellow, rather distant gills
+    flesh: white and brittle, with a taste between bitter and sweet
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: conical when young, then flat with a raised centre; told from the soap-scented knight (minesimeji)
+      by its lack of smell and its raised centre
+  edibility:
+    rating: edible-with-care
+    preparation: 'eaten in small amounts: griddled, fried in butter, or in kenchin-jiru and mushroom soups'
+    toxins:
+    - tricholomic acid
+    - ibotenic acid
+    effects: eaten in quantity it makes people drunk; reported poisoning brings, 30 minutes to 3 hours
+      after eating, excitement or depression, confusion, hallucinations, tremors and convulsions, usually
+      ending in a stupor and recovery within 10–15 hours, often with no memory of it
+    cultivated: false
+    market: null
+  products:
+    food:
+    - griddled or butter-fried
+    - mushroom soups
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - 'roasted and soaked in water, it attracts and kills flies: an old fly bait'
+  lore:
+    folklore: []
+    cultures:
+    - named haetori (fly-catching) for its use against flies
+    symbolism: []
+    notable_individuals:
+    - tricholomic acid, a savoury (umami) amino acid related to ibotenic acid, was isolated from it in
+      1964 by Tsunematsu Takemoto and named after the genus
+  game_fit:
+    fields:
+      liminality: 'low to moderate: a fly poison that intoxicates in quantity'
+    dimensions:
+    - terra
+    hooks:
+    - a fly poison that is also a strong seasoning, where the dose decides
+  sources:
+  - https://en.wikipedia.org/wiki/Tricholoma_muscarium
+  - https://ja.wikipedia.org/wiki/ハエトリシメジ
+- id: fu-ling
+  names:
+  - fu ling
+  - hoelen
+  - poria
+  - China root
+  - matsuhodo
+  - tuckahoe
+  - Indian bread
+  scientific: Wolfiporia hoelen
+  rank: group
+  stands_for:
+  - Pachyma hoelen (basionym of the Asian fu ling)
+  - Wolfiporia cocos (tuckahoe of the south-eastern US, a separate species; basionym Sclerotium cocos;
+    Poria cocos and W. cocos were long misapplied to fu ling)
+  - Wolfiporia extensa (an older American name that Ginns treated as the same as W. cocos; GBIF lists
+    both)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - product
+  - cultural
+  kind: truffle
+  habitat:
+    range: 'East Asia: China (Yunnan''s yunling is the best known), Japan and Korea (Wolfiporia hoelen);
+      the south-eastern United States (the tuckahoe, W. cocos)'
+    ecosystem: pine forest and cut-over pine woods
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: roots of pines two to three years after felling, 15–30 cm underground; a wood-decay fungus
+      that grows underground
+    hosts:
+    - japanese-red-pine
+    - japanese-black-pine
+    - masson-pine
+    - longleaf-pine
+    - loblolly-pine
+    niche: old pine stumps
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: the buried sclerotium lasts for years; dug in winter in Japan; the crust-like fruiting body
+      seldom forms
+  form:
+    habit: a buried sclerotium like a small coconut or sweet potato on pine roots; rarely a white pored
+      crust above ground
+    cap_cm: null
+    height_cm: null
+    colour: pale brown to blackish-brown bark-like skin; white or pinkish inside
+    underside: null
+    flesh: white and starchy
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: large finds total over ten kilograms per stump; the part grown around a pine root (fushen)
+      is valued apart
+  edibility:
+    rating: edible
+    preparation: peeled, dried, sliced or powdered
+    toxins: []
+    effects: null
+    cultivated: on felled pine logs inoculated with sawdust spawn, established in China from about the
+      1980s; now mass-grown in greenhouses
+    market: a staple of Chinese medicine; Japan exported it to China in the Taishō and early Shōwa periods
+  products:
+    food:
+    - fuling jiabing, the poria pancakes of Beijing
+    - fuling gao, steamed poria and rice-flour cakes of southern Fujian and Taiwan
+    - Lingnan slow-cooked soups, often with turtle
+    - eaten as Indian bread by some Native American peoples
+    medicinal:
+    - 'one of the most used ingredients of Chinese medicine: a diuretic, for the spleen and to calm the
+      mind; first of the wood class in the Shennong Bencao Jing'
+    - its skin, red layer, white core and root-pierced fushen are separate drugs
+    - pachymic acid and other triterpenoids and polysaccharides are under study
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - the Bencao Gangmu says it was first called fu ling 伏靈, hidden spirit, the spirit of the pine lying
+      bound underground
+    cultures:
+    - 'in Japan bukuryō-tsuki: finders judged rotting pine stumps and probed the ground with a pointed
+      iron rod; a winter side job for farmers until cheap Korean imports in the 1970s'
+    - not to be confused with tu fuling, the root of the vine Smilax glabra
+    symbolism: []
+    notable_individuals:
+    - Fries kept the Chinese and American fungi apart in 1822; the Chinese W. hoelen and the American
+      tuckahoe split about 48.5 million years ago (Xie et al. 2025)
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - an underground loaf found by probing around old pine stumps
+    - a long-keeping starchy food and medicine, a travel ration
+  sources:
+  - https://en.wikipedia.org/wiki/Wolfiporia_extensa
+  - https://zh.wikipedia.org/wiki/茯苓
+  - https://ja.wikipedia.org/wiki/マツホド
+  - https://europepmc.org/article/MED/35938080
+  - https://europepmc.org/article/MED/40543148
+- id: ganba-fungus
+  names:
+  - ganba fungus
+  - ganbajun
+  - dry stuff fungus
+  scientific: Thelephora ganbajun
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  kind: coral
+  habitat:
+    range: south-west China, mainly Yunnan, with scattered records in western Guizhou and southern Sichuan
+      (endemic)
+    ecosystem: pine forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: fruits at 14–24 °C with relative humidity 80–90%
+    elevation_m:
+    - 800
+    - 2200
+    trophic: mycorrhizal
+    substrate: soil under pines
+    hosts:
+    - Yunnan pine (Pinus yunnanensis)
+    - masson-pine
+    - Khasi pine (Pinus kesiya var. langbianensis)
+    niche: Yunnan pine woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    persistent: false
+    note: northern hemisphere; June to October
+  form:
+    habit: a clustered coral-like clump branching repeatedly from a thick ringed base into narrow fan-
+      or broom-shaped tips
+    cap_cm:
+    - 4
+    - 14
+    height_cm:
+    - 5
+    - 14
+    colour: greyish white to greyish black
+    underside: null
+    flesh: thick and fibrous; soft when young, dry and tough with age
+    bruising: null
+    smell: pleasant
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: not yet achieved; the supply is wholly wild-harvested
+    market: null
+  products:
+    food:
+    - a prized Yunnan wild mushroom
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Yunnan villagers preferred it, with matsutake and boletes, to the truffles they fed to pigs
+    symbolism: []
+    notable_individuals:
+    - described in 1987 by Zang Mu from Yunnan; four close relatives were later named from the same region
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a dirty grey-black clump that is the best find in the pine woods, where looks deceive
+  sources:
+  - https://en.wikipedia.org/wiki/Thelephora_ganbajun
+  - https://en.wikipedia.org/wiki/Tuber_indicum
+- id: golden-ear
+  names:
+  - golden ear
+  - jin er
+  - yellow brain (Yunnan)
+  scientific: Naematelia aurantialba
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'witches-butter: golden ear is a firm orange-gold brain with a white core, on oak in high Yunnan;
+    witches'' butter is thinner and paler'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  kind: jelly
+  habitat:
+    range: 'China: Yunnan, Sichuan, Tibet, Fujian, Jiangxi, Shanxi, Jilin and Heilongjiang (endemic)'
+    ecosystem: broadleaf and mixed forest in sunny, sheltered mountain valleys
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: rotting wood of oaks, ring-cupped oaks and stone oaks (Quercus, Cyclobalanopsis, Lithocarpus),
+      on the fruit bodies of the hairy curtain crust (Stereum hirsutum)
+    hosts:
+    - mongolian-oak
+    - sawtooth-oak
+    - chinese-cork-oak
+    - daimyo-oak
+    - ring-cupped-oak
+    - hairy curtain crust (Stereum hirsutum)
+    niche: dead oak branches carrying curtain crust
+    strata:
+    - understory
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not found in the sources
+  form:
+    habit: a brain-like or knobbly jelly on a narrow base, single or in groups
+    cap_cm:
+    - 3
+    - 12
+    height_cm:
+    - 2
+    - 8
+    colour: golden yellow to orange-yellow, often frosted with spores when mature
+    underside: null
+    flesh: gelatinous; shrinks to cartilage when dry but keeps its shape and colour
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: simmered with rock sugar into a thick sweet soup (jin'er geng)
+    toxins: []
+    effects: null
+    cultivated: now cultivated
+    market: null
+  products:
+    food:
+    - jin'er geng, a sweet soup with rock sugar
+    medicinal:
+    - a tonic food in China, eaten for high blood pressure, weakness and stomach ulcers (traditional)
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - long sold under the names Tremella mesenterica, T. encephala or T. aurantia; Bandoni and Zang Mu
+      described it as Tremella aurantialba in 1990
+    - the Chinese golden ear is now a complex of several species (Tang and Yang, 2024)
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a golden jelly that lives on another fungus, so the two must be grown together
+  sources:
+  - https://en.wikipedia.org/wiki/Naematelia_aurantialba
+  - https://zh.wikipedia.org/wiki/金耳
+- id: golden-flower-fungus
+  names:
+  - golden flower fungus
+  - jin hua
+  - golden flowers
+  scientific: Aspergillus cristatus
+  rank: species
+  stands_for:
+  - Eurotium cristatum (former name)
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - striking
+  kind: mould
+  habitat:
+    range: Fu brick tea works of Hunan (Anhua), Shaanxi (Jingyang) and Sichuan; the mould also grows on
+      soil, stored herbs, cordyceps and sawdust, and is recorded from China, South Africa, Israel, Switzerland,
+      Britain and the United States
+    ecosystem: tea-pressing works
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: 'a kept culture: grows inside pressed bricks of dark tea during a humid flowering stage; dark
+        teas are aged in humid stores to bring it on'
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: pressed dark tea leaves
+    hosts:
+    - tea-plant
+    niche: tea bricks in humid stores
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a kept culture, grown all year
+  form:
+    habit: tiny bright yellow fruiting bodies (cleistothecia) speckling the inside of a tea brick
+    cap_cm: null
+    height_cm: null
+    colour: bright yellow
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: its sexual stage was named Eurotium cristatum
+  edibility:
+    rating: edible
+    preparation: drunk in the tea
+    toxins: []
+    effects: null
+    cultivated: inoculated into dark tea; now also used on white tea and loose tea
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - Fu brick tea (fu zhuan cha) of Hunan and Shaanxi
+    - golden flower loose tea
+    - golden flower white tea
+    - golden flower Tibetan tea
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the golden flowers (jin hua) are held to make a Fu brick's quality; studies credit them with its
+      sweet, floral aroma
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - yellow flowers inside a pressed brick that mark a good tea, an ageing craft
+  sources:
+  - https://en.wikipedia.org/wiki/Dark_tea
+  - https://zh.wikipedia.org/wiki/冠突散囊菌
+  - https://europepmc.org/article/MED/42480482
+  - https://europepmc.org/article/MED/38688098
+- id: golden-oyster
+  names:
+  - golden oyster
+  - tamogitake
+  - yu huang mo
+  - elm oyster (Manchuria)
+  scientific: Pleurotus citrinopileatus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oyster-mushroom: the golden oyster is bright lemon-yellow and grows in bouquets; the oyster mushroom
+    is grey-brown shelves'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - ecological
+  kind: agaric
+  habitat:
+    range: native to the Russian Far East, north-eastern China and Japan (northern Honshu and Hokkaido);
+      naturalised and spreading in the eastern and midwestern United States since about 2012, and in Switzerland;
+      also wild in Cameroon, Tanzania, Kenya, Burundi, Nigeria, Yemen, Korea and India
+    ecosystem: temperate broadleaf forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: bases, stumps, logs and standing dead trunks of hardwoods, especially elm and Manchurian
+      ash; in the US on oak, elm and beech
+    hosts:
+    - siberian-elm
+    - ohyo-elm
+    - manchurian-ash
+    - mongolian-oak
+    - american-elm
+    - american-beech
+    - red-oak
+    niche: fallen and dead elms
+    strata:
+    - floor
+    - understory
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    persistent: false
+    note: northern hemisphere; early summer to early autumn
+  form:
+    habit: bouquets of funnel caps on fused, branching stems, a cluster about 15 cm across and 10 cm high
+    cap_cm:
+    - 2
+    - 10
+    height_cm:
+    - 2
+    - 5
+    colour: bright lemon-yellow to golden caps; white stems
+    underside: white, rather distant gills running far down the stem
+    flesh: thin and white
+    bruising: null
+    smell: floury
+    spore_print: white to pale pink
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: widely grown, including from home grow kits
+    market: null
+  products:
+    food:
+    - eaten fresh, cultivated
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named tamogitake for tamo, a local name for elm and Manchurian ash, whose logs it grows on
+    symbolism: []
+    notable_individuals:
+    - first recorded wild in the US on Mushroom Observer in 2012, about a decade after cultivation began
+      there; a 2018 genomic study matched wild US strains to commercial ones, released many times over
+    - a 2025 study found it displacing native wood fungi in its new US range
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bright crop that escapes the farm into the woods, an invasive to manage
+  sources:
+  - https://en.wikipedia.org/wiki/Pleurotus_citrinopileatus
+  - https://ja.wikipedia.org/wiki/タモギタケ
+- id: hon-shimeji
+  names:
+  - hon-shimeji
+  - true shimeji
+  - daikoku-shimeji
+  - hatake-shimeji
+  - fried chicken mushroom
+  - clustered domecap
+  scientific: Lyophyllum shimeji
+  rank: group
+  stands_for:
+  - Lyophyllum decastes (hatake-shimeji, fried chicken mushroom)
+  distinct_from: []
+  lookalikes:
+  - id: wood-pinkgill
+    danger: serious
+    tell: pinkgills' gills turn pink and their spore print is pinkish; hon-shimeji's gills stay white
+      to pale yellow and its stem is swollen at the base
+  - id: kakishimeji
+    danger: serious
+    tell: kakishimeji has a chestnut-brown cap, sticky when wet, and white gills that spot reddish-brown;
+      hon-shimeji's cap is grey and dry
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  kind: agaric
+  habitat:
+    range: 'Lyophyllum shimeji: Japan (endemic); L. decastes, folded in: Europe, North America and temperate
+      Asia'
+    ecosystem: dry coppice of konara oak mixed with red pine; L. decastes on disturbed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: nutrient-poor soil with little litter, often around charcoal-burners' huts; L. decastes
+      (saprotrophic or mycorrhizal) on roadbeds, gravel and paths
+    hosts:
+    - japanese-red-pine
+    - mongolian-oak
+    - sawtooth-oak
+    niche: the same spot every year, sometimes in rings, in managed coppice
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; early to late autumn
+  form:
+    habit: single or in large dense clumps
+    cap_cm:
+    - 3
+    - 10
+    height_cm:
+    - 3
+    - 13
+    colour: dark grey-brown (mouse grey) to pale grey-brown, darker at the centre, finely mottled white
+    underside: fairly crowded white to pale yellow gills
+    flesh: white and dense
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: white stem swollen at the base like a sake flask (the daikoku shape)
+  edibility:
+    rating: choice
+    preparation: parboiled, then in clear or miso soup, dobin-mushi, tempura, simmered with chicken or
+      in mixed rice; light seasoning shows its flavour
+    toxins: []
+    effects: null
+    cultivated: on beds of akadama soil and barley grain in bottles (Takara Bio and others, 1999), on
+      sale since 2004; L. decastes grown as hatake-shimeji in Japan and luronggu in China
+    market: wild hon-shimeji is rare and costly
+  products:
+    food:
+    - clear and miso soups
+    - tempura
+    - mixed rice (takikomi gohan)
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'the saying kaori matsutake, aji shimeji: matsutake for scent, shimeji for taste'
+    - until 1991 cultivated beech mushrooms were sold under its name
+    - fruits less as village coppices go unmanaged
+    symbolism: []
+    notable_individuals:
+    - one of the few mycorrhizal mushrooms grown commercially, because some strains can digest starch
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a ring that comes back to the same spot each autumn, a mapped harvest worth guarding
+  sources:
+  - https://en.wikipedia.org/wiki/Lyophyllum_shimeji
+  - https://ja.wikipedia.org/wiki/ホンシメジ
+  - https://en.wikipedia.org/wiki/Lyophyllum_decastes
+- id: japanese-oak-wilt
+  names:
+  - Japanese oak wilt
+  - nara-gare
+  scientific: Raffaelea quercivora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  kind: parasite
+  habitat:
+    range: Japan, conspicuous since the 1980s; related Raffaelea carried by Platypus beetles kill oaks
+      in Korea and Europe
+    ecosystem: oak coppice and old fuelwood forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: sapwood of living Fagaceae, chiefly oaks (konara and mizunara); carried into the trunk
+      in the mycangia of the oak ambrosia beetle (Platypus quercivorus)
+    hosts:
+    - mongolian-oak
+    - sawtooth-oak
+    - chinese-cork-oak
+    - daimyo-oak
+    - ring-cupped-oak
+    niche: large old oaks in abandoned coppice
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no visible fruiting body; leaves wilt in midsummer to late summer and the crown turns red-brown
+      within one to two weeks (July–September); beetles emerge June–August
+  form:
+    habit: whole crowns wilt and turn red-brown in high summer; fine frass of wood dust and droppings
+      piles at the trunk base; many small holes in the trunk; cut sapwood stained brown
+    cap_cm: null
+    height_cm: null
+    colour: red-brown dead crowns among green woods
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: kills the tree within weeks of wilting
+    notable: the tree plugs its own vessels with tyloses against the fungus and dies of thirst, as in
+      Dutch elm disease; mizunara is most susceptible, beech resistant
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'blamed on oak coppice left uncut since household fuel switched to oil and gas: large old oaks suit
+      the beetle'
+    - beetles are lured into trap logs and burned (since the 1930s); dead trees are felled, bagged and
+      fumigated; in Korea hundreds of thousands of trunks are wrapped in sticky sheets each year
+    - spread through Kyoto's Higashiyama hills, including Daimonji-yama of the Gozan bonfire, from 2005
+      to 2010
+    - where oak wilt spreads, the poison fire coral is reported to spread too, though the beetle does
+      not carry it
+    symbolism: []
+    notable_individuals:
+    - identified as the cause in 1998 by the Forestry and Forest Products Research Institute, and described
+      by Kubono and Ito in 2002
+  game_fit:
+    fields:
+      savagery: 'moderate: red-brown patches of dead oaks spreading over summer hillsides'
+    dimensions:
+    - terra
+    hooks:
+    - a beetle and its fungus killing the old oaks one hillside at a time, a blight to trace and stop
+  sources:
+  - https://en.wikipedia.org/wiki/Raffaelea_quercivora
+  - https://ja.wikipedia.org/wiki/ナラ枯れ
+  - https://ja.wikipedia.org/wiki/カシノナガキクイムシ
+  - https://ja.wikipedia.org/wiki/カエンタケ
+- id: jiaobai-smut
+  names:
+  - jiaobai smut
+  - water bamboo smut
+  - makomotake
+  - gau sun
+  scientific: Ustilago esculenta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  - striking
+  kind: parasite
+  habitat:
+    range: Asia, wherever Manchurian wild rice is grown for jiaobai (China, Taiwan, Japan and elsewhere);
+      a smutted plot found near Modesto, California, in 1991 was destroyed
+    ecosystem: wetlands, ponds and paddies
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      - wet
+      note: 'aquatic: its host grows in standing water'
+    elevation_m: null
+    trophic: parasitic
+    substrate: stems of Manchurian wild rice (Zizania latifolia), its only known host
+    hosts:
+    - Manchurian wild rice (Zizania latifolia)
+    niche: water-bamboo paddies
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: harvest season September to November; stems left too long, or infected by the other strain,
+      fill with spores
+  form:
+    habit: swells the base of the grass stem into a white gall 3–4 cm wide and up to 20 cm long; in over-ripe
+      stems or the spore-forming strain the gall fills with dark, sandy spores
+    cap_cm: null
+    height_cm: null
+    colour: white gall; dark spores
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: infected plants never flower or set seed
+  edibility:
+    rating: edible
+    preparation: eaten raw or cooked; stays crisp when stir-fried; tastes like fresh bamboo shoot
+    toxins: []
+    effects: null
+    cultivated: the crop is propagated from infected plants by rhizome, so the smut is kept in the stock;
+      new shoots are also infected from spores in the paddy
+    market: a common vegetable in Asian markets, valued in typhoon season when other vegetables are scarce
+  products:
+    food:
+    - jiaobai (water bamboo), stir-fried or raw
+    medicinal:
+    - the swollen stems used for high blood pressure and heart disease (traditional)
+    psychoactive: []
+    dyes:
+    - the spores are a brownish pigment in Japanese lacquerware, giving a rusty tone
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - grown in China for at least 400 years; the plant was once a grain of ancient China, now grown only
+      for its smutted stems
+    - Japanese makomotake, Taiwanese kha-pe̍h-sún
+    symbolism: []
+    notable_individuals:
+    - a lacquer artist developed hypersensitivity pneumonitis after blowing the excess spore dust off
+      her work
+    - importing infected stems into the US is banned to protect North American wild rice
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a disease that is the crop, kept on purpose by farmers
+    - black spores of spoiled stems as a pigment for lacquer
+  sources:
+  - https://en.wikipedia.org/wiki/Ustilago_esculenta
+  - https://en.wikipedia.org/wiki/Zizania_latifolia
+- id: kakishimeji
+  names:
+  - kakishimeji
+  - burnt knight
+  scientific: Tricholoma kakishimeji
+  rank: group
+  stands_for:
+  - Tricholoma ustale (burnt knight of Europe and North America; the name used for the Japanese fungus
+    until 2021)
+  distinct_from: []
+  lookalikes:
+  - id: hon-shimeji
+    danger: serious
+    tell: kakishimeji has a chestnut-brown cap, sticky when wet, and white gills that spot reddish-brown;
+      hon-shimeji's cap is grey and dry
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: Japan (Tricholoma kakishimeji); the burnt knight T. ustale in Europe and North America (the
+      North American populations may be other species)
+    ecosystem: broadleaf, conifer and mixed woods
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under kunugi, konara, shirakashi, beech and mizunara, and under pines
+    hosts:
+    - sawtooth-oak
+    - mongolian-oak
+    - japanese-beech
+    - japanese-red-pine
+    - european-beech
+    niche: oak and mixed woods
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: northern hemisphere; early to late autumn
+  form:
+    habit: often in troops or lines
+    cap_cm:
+    - 3
+    - 10
+    height_cm:
+    - 3
+    - 9
+    colour: chestnut-brown to pale yellow-brown or reddish-brown, sticky when wet and young, fibrous later
+    underside: crowded white gills, adnexed, developing reddish-brown spots when damaged or old
+    flesh: white, weakly reddening when cut
+    bruising: flesh and gills slowly reddish-brown
+    smell: unpleasant
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: margin inrolled when young; no ring or volva
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - ustalic acid
+    effects: headache, abdominal pain, vomiting, diarrhoea and chills 30 minutes to 3 hours after eating;
+      recovery in 1–3 days with treatment; no deaths reported
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'with the moon night mushroom and the wood pinkgill, one of the three mushrooms behind most poisonings
+      in Japan: it looks edible, smells and tastes normal, and so defeats the belief that poisonous mushrooms
+      look poisonous'
+    - local names oshōmotashi (Tohoku), kakimotase (Niigata) and konoha-shimeji (Aomori, Akita)
+    symbolism: []
+    notable_individuals:
+    - ustalic acid, which blocks the sodium-potassium pump, was found in 2002; 10 mg kills a mouse
+    - DNA work in 2021 split Japan's kakishimeji into four species; only T. kakishimeji in the strict
+      sense holds ustalic acid
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the one toxic member of a set of near-identical siblings, where knowing which is which is the skill
+  sources:
+  - https://en.wikipedia.org/wiki/Tricholoma_ustale
+  - https://ja.wikipedia.org/wiki/カキシメジ
+- id: katsuobushi-mould
+  names:
+  - katsuobushi mould
+  - karebushi mould
+  scientific: Aspergillus glaucus
+  rank: group
+  stands_for:
+  - Aspergillus pseudoglaucus (Eurotium repens)
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  kind: mould
+  habitat:
+    range: the katsuobushi works of Japan; the mould method was devised in Tosa (Kōchi) in the Edo period;
+      A. glaucus itself is worldwide, even in the Arctic
+    ecosystem: mould rooms of katsuobushi works
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - humid
+      note: 'a kept culture: fillets are boxed in mould rooms at 80–90% humidity and 27–30 °C; the wild
+        mould tolerates dry and sugary conditions and grows from 4 to 37 °C'
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: smoked, dried skipjack fillets
+    hosts: []
+    niche: mould rooms
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a kept culture, grown all year
+  form:
+    habit: a coating grown on smoked fillets and brushed off, again and again
+    cap_cm: null
+    height_cm: null
+    colour: yellow or green patches
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the finished fillet is wood-hard and rings almost metallic when tapped, at 16–18% of its
+      first weight
+  edibility:
+    rating: edible
+    preparation: the finished fillet is shaved
+    toxins:
+    - beta-nitropropionic acid
+    effects: some strains make the mycotoxin beta-nitropropionic acid, a health concern raised for katsuobushi
+    cultivated: pure cultures sprayed on the fillets since the Shōwa era; earlier the mould came naturally
+    market: null
+  products:
+    food:
+    - katsuobushi shavings
+    - dashi stock
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - karebushi (moulded and sun-dried at least twice)
+    - honkarebushi (three times or more, usually to the fourth mould)
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Tosa makers, far from the markets of Osaka and Edo, fought mould on their fish and turned it into
+      a drying method; the improved Tosa-bushi survived the long journey and kept well
+    - the mould draws out water and fat, adds flavour, clears the dashi and keeps out bad moulds
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a mould that turns fish into wood-hard keeping food, a preservation craft
+  sources:
+  - https://en.wikipedia.org/wiki/Katsuobushi
+  - https://ja.wikipedia.org/wiki/鰹節
+  - https://en.wikipedia.org/wiki/Aspergillus_glaucus
+- id: koji
+  names:
+  - koji
+  - koji mould
+  - kokkin
+  - qu mei
+  - yellow koji
+  scientific: Aspergillus oryzae
+  rank: species
+  stands_for:
+  - Aspergillus sojae (soy sauce koji)
+  distinct_from:
+  - 'aflatoxin-mould: koji is the domesticated, toxin-free form of the aflatoxin mould'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - well-known
+  kind: mould
+  habitat:
+    range: kept across East Asia, above all in Japan; domesticated from Aspergillus flavus
+    ecosystem: koji rooms of breweries and food works
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: a kept culture, grown in warm, humid koji rooms; yellow koji mash sours easily in hot regions
+        such as Kyushu
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: steamed rice, barley, soybeans, wheat bran or sweet potato
+    hosts: []
+    niche: koji rooms
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: a kept culture, grown all year
+  form:
+    habit: a fuzzy mould grown through steamed grains
+    cap_cm: null
+    height_cm: null
+    colour: yellow-green
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: chosen strains grow fast, smell pleasant and make little colour
+  edibility:
+    rating: edible
+    preparation: eaten in the foods it ferments
+    toxins: []
+    effects: null
+    cultivated: grown from seed spores on steamed grains in koji rooms
+    market: the basis of sake, miso and soy sauce
+  products:
+    food: []
+    medicinal:
+    - Taka-diastase, a starch-digesting enzyme extracted from it by Jōkichi Takamine, still in digestive
+      medicines
+    psychoactive: []
+    dyes: []
+    fermentation:
+    - sake
+    - shochu (yellow koji)
+    - mirin
+    - rice vinegar
+    - miso
+    - soy sauce
+    material: []
+    other:
+    - industrial enzymes such as Flavourzyme for hydrolysed vegetable protein
+  lore:
+    folklore: []
+    cultures:
+    - proposed as Japan's national fungus (kokkin) by Eiji Ichishima and approved by the Brewing Society
+      of Japan in 2006
+    - koji in the broad sense came from China, but China and Korea traditionally brewed with Rhizopus
+      and Mucor on kneaded grain cakes; Japan's rice brewing came to rely on A. oryzae alone
+    symbolism: []
+    notable_individuals:
+    - genomics suggests it was domesticated from an A. flavus that had stopped making aflatoxin; the gene
+      cluster is present but silent
+    - its genome (strain RIB40) was released by a Japanese consortium in 2005
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a tamed form of a poisonous mould, a crafting chain from wild toxin to staple culture
+    - the starter for brewing and seasoning, a key progression ingredient
+  sources:
+  - https://en.wikipedia.org/wiki/Aspergillus_oryzae
+  - https://ja.wikipedia.org/wiki/ニホンコウジカビ

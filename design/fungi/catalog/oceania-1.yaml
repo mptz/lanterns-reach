@@ -1,0 +1,3028 @@
+- id: anemone-stinkhorn
+  names:
+  - anemone stinkhorn
+  - starfish fungus
+  - sea anemone fungus
+  - puapua-a-Autahi
+  scientific: Aseroe rubra
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'devils-fingers: arms spring from the egg without a stalk'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - cultural
+  kind: stinkhorn
+  habitat:
+    range: southeastern Queensland, New South Wales, eastern Victoria and Tasmania; New Zealand and Pacific
+      islands; also South Africa, Kenya and India, and once in soil carried to Kew (1829) and in California
+    ecosystem: eucalypt woodland, alpine grassland, gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: decomposing plant matter, garden mulch and wood chips
+    hosts: []
+    niche: garden beds, lawns and woodland litter
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: southern hemisphere; months not given in the sources. Its Māori name ties it to the rising of
+      Canopus
+  form:
+    habit: solitary or scattered, from a buried white egg
+    cap_cm: null
+    height_cm: 10
+    colour: 6–10 forked red arms in a star on a whitish stalk; dark olive-brown slime on the central disc
+    underside: null
+    flesh: null
+    bruising: null
+    smell: rotting meat, drawing flies that carry the spores
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: egg about 3 cm across; arms to about 4 cm long
+  edibility:
+    rating: edible-with-care
+    preparation: young specimens only, cooked for a long time (reported as Māori practice; thinly sourced)
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young specimens eaten after long cooking in Māori tradition (thinly sourced)
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'collected in southern Tasmania in 1792 and named by Labillardière: the first native Australian
+      fungus formally described'
+    symbolism:
+    - Māori puapua-a-Autahi, 'blossom of Canopus', because it appears after Canopus rises
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'high: a red starfish on a stalk that smells of carrion and draws flies'
+    dimensions:
+    - terra
+    hooks:
+    - a seasonal sign that appears when a certain star rises, so a sky-and-ground calendar
+  sources:
+  - https://en.wikipedia.org/wiki/Aseroe_rubra
+- id: antarctic-beard-lichen
+  names:
+  - Antarctic beard lichen
+  - golden-black beard lichen
+  scientific: Usnea aurantiacoatra
+  rank: group
+  stands_for:
+  - Usnea antarctica
+  - Usnea sphacelata
+  distinct_from:
+  - 'old-mans-beard: hangs from tree branches; this stands upright on rock'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: lichen
+  habitat:
+    range: Antarctic Peninsula and its islands (U. aurantiacoatra and U. antarctica); U. sphacelata in
+      continental Antarctica
+    ecosystem: ice-free Antarctic rock, fellfield
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - arid
+      - semi-arid
+      note: polar desert inland; the maritime Antarctic is less dry
+    elevation_m: null
+    trophic: lichenized
+    substrate: bare rock on wind-exposed ridges and convex ground
+    hosts: []
+    niche: wind-scoured terrain with little winter snow
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: visible all year; no fruiting season
+  form:
+    habit: stiff upright shrubby tufts forming low lichen stands
+    cap_cm: null
+    height_cm: null
+    colour: yellow-green to greyish, with black-banded or blackened branch tips
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: very slow-growing and long-lived
+    notable: null
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - the cold-region neuropogonoid Usneas are hard to tell apart by eye; a genome-scale study supports
+      them as one lineage
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - black-tipped tufts mark ridges the wind keeps clear of snow, a sign of where to shelter or cross
+  sources:
+  - https://en.wikipedia.org/wiki/Neuropogon
+  - https://en.wikipedia.org/wiki/Usnea
+  - https://www.gbif.org/species/search?q=Usnea%20aurantiacoatra
+- id: antarctic-button-lichen
+  names:
+  - Antarctic button lichen
+  scientific: Buellia frigida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'map-lichen: yellow-green with black borders'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  habitat:
+    range: endemic to maritime and continental Antarctica; most widespread in East Antarctica, rare in
+      Marie Byrd Land
+    ecosystem: ice-free Antarctic rock
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m:
+    - 0
+    - 2015
+    trophic: lichenized
+    substrate: exposed rock, favouring crevices, meltwater channels and lee sides; often the only colonist
+      of ice-polished rock
+    hosts: []
+    niche: sheltered cracks in bare rock
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: visible all year
+  form:
+    habit: crustose rosettes of polygonal areoles, up to about 7 cm; neighbouring thalli merge into patches
+      up to 50 cm
+    cap_cm: null
+    height_cm: null
+    colour: grey to black, brain-like areoles on a black rim; shiny black apothecia up to 1 mm
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: grows under 1 mm per century; some thalli may be at least 6,500 years old
+    notable: dark pigment shields it from UV; can partner up to 13 photobionts
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - a model organism in astrobiology
+  lore:
+    folklore: []
+    cultures:
+    - described in 1910 from material of the British National Antarctic Expedition
+    symbolism: []
+    notable_individuals:
+    - 'flown on the International Space Station (BIOMEX): it kept its structure but both partners lost
+      much viability'
+  game_fit:
+    fields:
+      weirdness: 'moderate: a black rosette older than most civilisations'
+    dimensions:
+    - terra
+    hooks:
+    - a living clock on bare rock whose size tells how long the ice has been gone
+  sources:
+  - https://en.wikipedia.org/wiki/Buellia_frigida
+- id: antarctic-yeast
+  names:
+  - Antarctic yeast
+  - Candida antarctica
+  scientific: Moesziomyces antarcticus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  kind: yeast
+  habitat:
+    range: first isolated from Antarctic lake sediment (Victoria Land expeditions); now grown industrially
+    ecosystem: Antarctic lake sediment
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - arid
+      note: known from the wild only as an isolate
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: lake sediment
+    hosts: []
+    niche: null
+    strata: []
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a yeast with no fruiting body'
+  form:
+    habit: microscopic yeast; shows only as cultures
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: a basidiomycete yeast in the smut order Ustilaginales; a rare cause of human fungaemia
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: fermentation tanks, for its lipases
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - lipase B (sold immobilised as Novozym 435) catalyses ester-making and acylation of flavonoids and
+      phenolic acids
+    - its lipase cleaves the ester bonds of PET plastic, with Humicola insolens cutinase hydrolysing it
+      to terephthalic acid
+  lore:
+    folklore: []
+    cultures:
+    - isolated in 1969 from Antarctic lake sediment after Japanese expeditions to Victoria Land; named
+      by Goto, Sugiyama and Iizuka
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - an enzyme from the ice that can unmake plastic, so a late-game recycling or alchemy reagent
+  sources:
+  - https://en.wikipedia.org/wiki/Moesziomyces_antarcticus
+- id: central-desert-truffle
+  names:
+  - desert truffle
+  - Aboriginal desert truffle
+  scientific: Choiromyces aboriginum
+  rank: group
+  stands_for:
+  - Mycoclelandia bulundari
+  distinct_from:
+  - 'deer-truffle: a hard-skinned, warty, inedible false truffle of temperate woods'
+  - 'mesophellia: a hard rind round an oily core, in eucalypt forest'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - medicinal
+  kind: truffle
+  habitat:
+    range: dry country of South Australia, Western Australia and the Northern Territory (Mycoclelandia
+      in the Northern Territory and Western Australia)
+    ecosystem: arid inland Australia
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m: null
+    trophic: null
+    substrate: desert soil
+    hosts: []
+    niche: found by the cracks it raises in the ground
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: southern hemisphere; season not given in the sources
+  form:
+    habit: buried truffle that cracks the soil above it
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: soft, cheese-like when cooked (like soft camembert)
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: eaten raw, or cooked in hot sand and ashes for over an hour
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten raw or baked in hot sand and ashes; mild fresh, like baked cheese when kept a day and reheated
+    - used as a source of water
+    medicinal:
+    - Mycoclelandia fluid put on sores and sore eyes, and rubbed into armpits and into hair
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - an Aboriginal desert food, described by Arpad Kalotas
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - cracks in desert ground betray a buried meal that is also water
+  sources:
+  - https://en.wikipedia.org/wiki/Choiromyces_aboriginum
+  - https://www.anbg.gov.au/fungi/aboriginal.html
+- id: cinnamon-fungus
+  names:
+  - cinnamon fungus
+  - jarrah dieback
+  - phytophthora dieback
+  scientific: Phytophthora cinnamomi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kauri-dieback: a related water mould of kauri'
+  - 'potato-blight: the Phytophthora of the potato famine'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  habitat:
+    range: over 70 countries; in Australia worst in Western Australia, Victoria, Tasmania and South Australia;
+      also the USA, Mexico, and the Cape
+    ecosystem: heath, woodland, forest, orchards and nurseries
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: favoured by warm temperatures and wet soil
+    elevation_m: null
+    trophic: parasitic
+    substrate: living roots in moist soil; a water mould (oomycete), not a true fungus
+    hosts:
+    - jarrah
+    - banksia
+    - grass-tree
+    - avocado
+    - american-chestnut
+    - silver-tree
+    niche: infected ground spreading along tracks, roads and drainage lines
+    strata:
+    - shrub
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no fruiting body; the dieback shows all year
+  form:
+    habit: 'shows as dieback: roots rot, plants wilt and die, leaving dead grey heath and bare patches'
+    cap_cm: null
+    height_cm: null
+    colour: dead grey and brown plants among the living
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: avocados usually die or stop bearing within three to five years
+    notable: on the IUCN list of the world's 100 worst invasive alien species; no treatment eradicates
+      it
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - fought with hygiene, closed tracks, raised beds and phosphite sprays
+    - 'in the USA: littleleaf disease of shortleaf pine, Christmas tree disease of Fraser fir and sudden
+      death of American chestnut'
+    - the leading cause of avocado tree damage
+    symbolism: []
+    notable_individuals:
+    - one Perth-area study found fewer nectar-feeding bird species where it struck
+    - Phytophthora root rot, with hot berg winds, is blamed for sudden die-offs of the Cape silver tree
+  game_fit:
+    fields:
+      savagery: 'high: a mud-borne death that empties heath of its plants and nectar birds'
+    dimensions:
+    - terra
+    hooks:
+    - a blight carried in mud on boots and wheels, so cleaning stations and closed tracks are the defence
+  sources:
+  - https://en.wikipedia.org/wiki/Phytophthora_cinnamomi
+  - https://en.wikipedia.org/wiki/Leucadendron_argenteum
+- id: coral-lichen
+  names:
+  - coral lichen
+  - lace lichen
+  scientific: Pulchrocladia retipora
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'reindeer-lichen: grey cushions of solid branches without the lace holes'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: lichen
+  habitat:
+    range: the Australian Capital Territory, New South Wales, Queensland, Victoria and Tasmania; New Zealand's
+      North and South Islands and subantarctic and offshore islands; New Caledonia
+    ecosystem: subalpine bog and heath, margins of southern beech forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      - wet
+      note: large growths only in subalpine zones
+    elevation_m: null
+    trophic: lichenized
+    substrate: peaty soil; rarely rock, logs or dunes
+    hosts: []
+    niche: subalpine peat bogs and heaths
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: visible all year
+  form:
+    habit: cushions 10–100 cm across of branching lace-like stems; the largest about a square metre
+    cap_cm: null
+    height_cm: 5
+    colour: white to pale grey, sometimes pinkish or yellowish; browner in Australia
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: hollow branches riddled with 5–11 holes per cm; rigid when dry, spongy when wet; called perhaps
+      the most complex vegetative structure in the fungal kingdom
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - a bioindicator of nitrogen and sulphur air pollution (University of Tasmania)
+    - its usnic acid extracts are antimicrobial, antiviral and cytotoxic in vitro
+    - its lace has inspired floral and architectural design
+  lore:
+    folklore: []
+    cultures:
+    - 'collected by Labillardière in 1792 and described in 1806 as an alga: the first lichen documented
+      in Australia'
+    - drawn by Ernst Haeckel in 1904
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: a cushion of white lace that looks made, not grown'
+    dimensions:
+    - terra
+    hooks:
+    - 'a pollution gauge on the moors: lace that thins when the air turns foul'
+  sources:
+  - https://en.wikipedia.org/wiki/Pulchrocladia_retipora
+- id: desert-shaggy-mane
+  names:
+  - desert shaggy mane
+  - desert inkcap
+  scientific: Podaxis pistillaris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'shaggy-ink-cap: dissolves into ink; this dries to powder'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - striking
+  kind: puffball
+  habitat:
+    range: deserts and semi-deserts of North America, Australia and South Africa; also Hawaii and India
+    ecosystem: desert, semi-desert and dry disturbed ground
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soil, often termite mounds in South Africa; roadsides
+    hosts: []
+    niche: termite mounds, roadsides and dry disturbed ground
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: appears in large numbers after heavy rain; no fixed months
+  form:
+    habit: a shaggy pod on a hard woody stalk that never opens, often in numbers
+    cap_cm: 11
+    height_cm: null
+    colour: white, shaggy; spore mass yellow then reddish-brown to black
+    underside: null
+    flesh: fills with dry powdery spores
+    bruising: null
+    smell: null
+    spore_print: dark brown to black
+    bioluminescent: false
+    lifespan: dries and persists as a woody stalk
+    notable: a secotioid agaric closer to the shaggy ink cap than to true puffballs
+  edibility:
+    rating: edible
+    preparation: only when young and white inside; rarely eaten
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - said to be edible young, though rarely eaten
+    medicinal: []
+    psychoactive: []
+    dyes:
+    - darkened old men's white whiskers and used for body paint by Australian desert peoples
+    - dyes textiles tan or reddish with an alkaline mordant such as ammonia
+    fermentation: []
+    material: []
+    other:
+    - reported as a fly repellent
+  lore:
+    folklore: []
+    cultures:
+    - used by many Australian desert peoples
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a desert dye and body paint that rises only after storms
+  sources:
+  - https://en.wikipedia.org/wiki/Podaxis_pistillaris
+  - https://www.anbg.gov.au/fungi/aboriginal.html
+- id: devils-fingers
+  names:
+  - devil's fingers
+  - octopus stinkhorn
+  - cuttlefish stinkhorn
+  scientific: Clathrus archeri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'anemone-stinkhorn: its arms crown a white stalk instead of rising straight from the egg'
+  - 'white-basket-fungus: a white lattice ball, not free red arms'
+  - 'basket-stinkhorn: a closed red lattice ball, not free arms (europe-mediterranean)'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: stinkhorn
+  habitat:
+    range: native to Australia and New Zealand (Africa also proposed); in Europe since 1914 (Britain and
+      France) and now across much of it; also North and South America and Madagascar
+    ecosystem: forest litter, gardens and parks
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: acid, humid soils; absent from calcareous ground
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: mulch and forest litter
+    hosts: []
+    niche: acid woodland litter and garden mulch
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    persistent: false
+    note: southern hemisphere (New Zealand peak, October to June); summer to autumn in Europe
+  form:
+    habit: solitary or scattered, from white eggs
+    cap_cm: null
+    height_cm: 10
+    colour: 4–8 pinkish-red arms with dark greenish-brown slime that blackens as it dries; white egg
+    underside: null
+    flesh: null
+    bruising: null
+    smell: rotting meat, drawing blowflies and flesh flies
+    spore_print: null
+    bioluminescent: false
+    lifespan: each fruiting body lasts a day or two
+    notable: egg 3–4 cm; slime runs the full length of the arms
+  edibility:
+    rating: inedible
+    preparation: the young eggs have been eaten but taste and smell unpleasant
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - probably reached Europe with Australian wool or First World War supplies
+    symbolism: []
+    notable_individuals:
+    - described by Berkeley in 1859 from Tasmania and named after the architect William Archer
+    - Cooper (2020) recommends moving it to Anthurus
+  game_fit:
+    fields:
+      weirdness: 'high: a red octopus that hatches from an egg and stinks of carrion'
+    dimensions:
+    - terra
+    hooks:
+    - an invader that hatches from eggs in the mulch, so a sign that foreign soil has come in
+  sources:
+  - https://en.wikipedia.org/wiki/Clathrus_archeri
+- id: emperor-cortinar
+  names:
+  - emperor cortinar
+  - purple emperor
+  scientific: Cortinarius archeri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wood-blewit: also violet, but pink-spored; this has rusty spores and a cobweb veil'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  habitat:
+    range: southern Australia, from Queensland to South Australia and Western Australia, including Victoria,
+      Tasmania and Sydney
+    ecosystem: eucalypt and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil among bark and leaf litter; also suburban lawns
+    hosts:
+    - blue-gum
+    - mountain-ash
+    - river-red-gum
+    - snow-gum
+    - stringybark
+    - ironbark
+    - spotted-gum
+    - scribbly-gum
+    - jarrah
+    - karri
+    - marri
+    - tingle-tree
+    - salmon-gum
+    niche: eucalypt forest, often recently burnt
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 3
+    - 4
+    - 5
+    persistent: false
+    note: southern hemisphere; autumn
+  form:
+    habit: in twos and threes through the litter
+    cap_cm: 10
+    height_cm:
+    - 6
+    - 8
+    colour: deep violet cap fading to violet-brown; stem pale lilac above, deep violet below
+    underside: brown gills tinted lilac-violet
+    flesh: thick, lavender-tinted
+    bruising: null
+    smell: none
+    spore_print: brown
+    bioluminescent: false
+    lifespan: null
+    notable: the cap glistens with slime; a flimsy cobweb veil when young
+  edibility:
+    rating: unknown
+    preparation: 'not eaten: the genus has dangerously poisonous members'
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a violet flush that follows fire through the eucalypts, a sign of recently burnt ground
+  sources:
+  - https://en.wikipedia.org/wiki/Cortinarius_archeri
+- id: ghost-fungus
+  names:
+  - ghost fungus
+  - Australian glow fungus
+  scientific: Omphalotus nidiformis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jack-o-lantern: the orange Omphalotus of the north (europe-mediterranean, north-america)'
+  lookalikes:
+  - id: oyster-mushroom
+    danger: serious
+    tell: the ghost fungus is pale with cream to brown tints on eucalypt and pine stumps, and its gills
+      glow green in the dark; the oyster does not glow
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - folklore
+  - lookalike
+  kind: agaric
+  habitat:
+    range: southwestern Western Australia, southeastern South Australia, southeastern Queensland, Tasmania
+      and Norfolk Island; reported from Kerala, India, in 2012
+    ecosystem: eucalypt forest, pine plantations and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mixed
+    substrate: dead or dying wood, especially eucalypts; a saprobe or parasite causing white heartwood
+      rot
+    hosts:
+    - banksia
+    - monterey-pine
+    - blue-gum
+    - mountain-ash
+    - river-red-gum
+    - snow-gum
+    - stringybark
+    - ironbark
+    - spotted-gum
+    - scribbly-gum
+    - jarrah
+    - karri
+    - marri
+    - tingle-tree
+    - salmon-gum
+    niche: stumps and tree bases
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: southern hemisphere; months not given in the sources
+  form:
+    habit: overlapping clusters of fans and funnels
+    cap_cm:
+    - 5
+    - 30
+    height_cm: 8
+    colour: cream, often tinted orange, brown, grey, purple or bluish-black; paler at the margin
+    underside: cream-white, deep, decurrent gills, often wet-looking
+    flesh: thin, creamy white, sometimes reddish at the stem base
+    bruising: null
+    smell: indistinct
+    spore_print: white
+    bioluminescent: true
+    lifespan: the glow fades with age
+    notable: gills glow green, bright enough to read a watch or newspaper by; cream forms glow all over
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins:
+    - illudin S
+    - illudin M
+    - illudosin
+    effects: vomiting 30 minutes to two hours after eating, lasting several hours, without diarrhoea;
+      not lethal, and recovery is complete
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - irofulven, made from illudin S, is in clinical trials as a cancer drug
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - Aboriginal people of the Swan River feared it and called it chinga, 'spirit' (Drummond)
+    - the Kombumerri of the Springbrook Plateau took its lights for ancestors and avoided the place
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - James Drummond found it on banksia wood by the Swan River in 1841; it glowed for several nights
+  game_fit:
+    fields:
+      liminality: 'high: lights in the bush taken for spirits and ancestors'
+      weirdness: 'moderate: fans of cold green light'
+    dimensions:
+    - terra
+    hooks:
+    - a glowing lookalike of a choice edible, so the forager checks by night what looked safe by day
+  sources:
+  - https://en.wikipedia.org/wiki/Omphalotus_nidiformis
+- id: hut-rot
+  names:
+  - Antarctic hut rot
+  scientific: Cadophora
+  rank: genus
+  stands_for:
+  - Cadophora malorum
+  - Cadophora luteo-olivacea
+  - Cadophora fastigiata
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: null
+  habitat:
+    range: the historic expedition huts on Ross Island (Discovery Hut, 1902; Cape Royds, 1908; Cape Evans,
+      1911); the genus is cosmopolitan
+    ecosystem: Antarctic coast, in imported timber
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - arid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soft rot of structural timbers and wooden food boxes, mainly where wood touches the ground
+    hosts: []
+    niche: the base of hut walls and stacked provision boxes
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no fruiting body; the rot shows all year
+  form:
+    habit: no visible fungus; shows as darkened, softened wood surfaces
+    cap_cm: null
+    height_cm: null
+    colour: darkened wood
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: among the few wood-decaying fungi known in Antarctica
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - slowly decaying the huts of Scott's and Shackleton's expeditions, which are conserved as heritage
+      sites
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'kept as a minor detail (a pruning candidate): rot that eats explorers'' huts and their stores'
+  sources:
+  - https://doi.org/10.1128/AEM.70.3.1328-1335.2004
+  - https://en.wikipedia.org/wiki/Cadophora
+- id: kauri-dieback
+  names:
+  - kauri dieback
+  scientific: Phytophthora agathidicida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cinnamon-fungus: the dieback of Australian heath and jarrah'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  habitat:
+    range: 'northern New Zealand: Waitākere and Hunua Ranges, North Shore reserves, Waipoua Forest and
+      Great Barrier Island'
+    ecosystem: kauri forest
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: roots and trunk base of kauri; a soil-borne water mould (oomycete)
+    hosts:
+    - kauri
+    niche: kauri stands along tracks
+    strata:
+    - canopy
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no fruiting body; the dieback shows all year
+  form:
+    habit: shows as resin-bleeding lesions at the trunk base, yellowing, leaf loss, crown thinning and
+      death
+    cap_cm: null
+    height_cm: null
+    colour: pale resin streaks on grey bark; yellowing crowns
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: kills kauri of all ages
+    notable: first isolated on Great Barrier Island in 1972, misidentified; formally named in 2015
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Te Kawerau ā Maki laid a rāhui over the Waitākere Ranges kauri forest on 2 December 2017
+    - Auckland Council voted on 20 February 2018 to close the forested Waitākere Ranges
+    - footwear cleaning stations guard kauri tracks, though a 2016 report found 83% of walkers skipped
+      them
+    - phosphite injected into trunks can halt bleeding but does not clear the soil
+    symbolism:
+    - kauri listed as a threatened species in June 2018
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a slow death of giant trees spread by walkers'' feet'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a forest closed by a tapu to stop a disease, with boot-wash stations at its edge
+  sources:
+  - https://en.wikipedia.org/wiki/Phytophthora_agathidicida
+- id: madness-bolete
+  names:
+  - mushroom-madness boletes
+  - gegwantsyi ngimbl
+  scientific: Boletus manicus
+  rank: group
+  stands_for:
+  - Russula species of the Wahgi
+  distinct_from:
+  - 'devils-bolete: the European bolete it resembles (europe-mediterranean)'
+  - 'little-people-bolete: the Yunnan bolete of tiny-people visions, which blues at a touch (east-asia)'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - folklore
+  kind: bolete
+  habitat:
+    range: the Wahgi Valley, Papua New Guinea highlands
+    ecosystem: highland forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: tropical highlands, cooler than the lowlands
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil
+    hosts: []
+    niche: null
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: a pored bolete with a convex cap
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: pores
+    flesh: intensely bitter
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: resembles the devil's bolete, which drew Heim to it
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins:
+    - three unidentified indole alkaloids in trace amounts (Hofmann)
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - reported to cause 'mushroom madness' in the Wahgi Valley; the claim is controversial
+    cultures:
+    - Wahgi name gegwantsyi ngimbl, from ngimbl, 'pain', for its bitterness
+    symbolism: []
+    notable_individuals:
+    - described by Roger Heim in 1963; Albert Hofmann found only traces of indoles, which would need LSD-like
+      potency to explain the reports; Jonathan Ott discounted it
+  game_fit:
+    fields:
+      liminality: 'moderate: a madness that may live in the eater''s culture, not the mushroom'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a mushroom whose effect no chemist can find, so its power is a question the player can test
+  sources:
+  - https://en.wikipedia.org/wiki/Boletus_manicus
+- id: marbled-death-cap
+  names:
+  - marbled death cap
+  scientific: Amanita marmorata
+  rank: species
+  stands_for:
+  - Amanita marmorata subsp. myrtacearum (Hawaii)
+  - Amanita reidii (synonym, South Africa)
+  distinct_from: []
+  lookalikes:
+  - id: death-cap
+    danger: deadly
+    tell: the marbled death cap is whitish streaked with grey-brown and grows under eucalypts and other
+      myrtles; both are deadly-section amanitas, so neither is eaten
+  - id: field-mushroom
+    danger: deadly
+    tell: the marbled death cap has white gills, a volva and grey-brown streaks and grows under eucalypts;
+      the field mushroom is in open grass with pink to brown gills
+  - id: eucalyptus-amanita
+    danger: deadly
+    tell: the marbled death cap has a whitish cap marbled with grey-brown radial streaks and a globose
+      bulb in a sac-like volva; both grow in the same eucalyptus plantations
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  kind: agaric
+  habitat:
+    range: native to Australia; with eucalypts and other myrtles in Hawaii (subsp. myrtacearum), South
+      Africa, and the eucalyptus plantations of Rwanda, Burundi and Tanzania
+    ecosystem: eucalypt forest and plantations
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under eucalypts; in Hawaii also under Casuarina equisetifolia
+    hosts:
+    - blue-gum
+    - mountain-ash
+    - river-red-gum
+    - snow-gum
+    - stringybark
+    - ironbark
+    - spotted-gum
+    - scribbly-gum
+    - she-oak
+    niche: eucalypt stands, native and planted
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: solitary or scattered
+    cap_cm:
+    - 4.5
+    - 6
+    height_cm: null
+    colour: whitish to grey or brown cap marbled with grey-brown radial streaks
+    underside: white gills
+    flesh: null
+    bruising: null
+    smell: mild to pungent, strengthening with time
+    spore_print: white to cream
+    bioluminescent: false
+    lifespan: null
+    notable: skirt-like ring; bulbous stem base in a sac-like volva
+  edibility:
+    rating: deadly
+    preparation: null
+    toxins:
+    - phallotoxins (confirmed)
+    - amatoxins (reported by Hallen et al. 2002 as A. reidii; not found by Davison et al. 2017)
+    effects: 'treat as death-cap poisoning: if amatoxins are present, delayed vomiting and diarrhoea,
+      then liver and kidney failure; no case report was found for this record'
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Fraiture et al. (2019) warn Rwandan foragers not to confuse it with the edible eucalyptus amanita
+      growing beside it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a death cap that travels with planted eucalypts, so a new plantation brings a new danger
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_marmorata
+  - https://doi.org/10.3897/mycokeys.53.34560
+- id: mesophellia
+  names:
+  - Mesophellia
+  - woylie truffle
+  scientific: Mesophellia
+  rank: genus
+  stands_for: []
+  distinct_from:
+  - 'central-desert-truffle: soft, pale, of arid sand country'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  kind: truffle
+  habitat:
+    range: Australia (about 15 species)
+    ecosystem: eucalypt forest and woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil under eucalypts
+    hosts:
+    - jarrah
+    - karri
+    - marri
+    - tingle-tree
+    - salmon-gum
+    - blue-gum
+    - mountain-ash
+    - river-red-gum
+    - snow-gum
+    - stringybark
+    - ironbark
+    - spotted-gum
+    - scribbly-gum
+    niche: underground in eucalypt forest, dug by small marsupials
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: southern hemisphere; the main summer food of the woylie
+  form:
+    habit: buried truffles
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: a hard outer rind round a soft oily core
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - the staple food of truffle-eating marsupials
+  lore:
+    folklore: []
+    cultures:
+    - the woylie eats the core and leaves the hard rind; digging for it, a woylie moves about six tonnes
+      of soil a year
+    - long-footed potoroos live on up to 91% underground fungi, of up to 58 species, and spread their
+      spores in faeces
+    symbolism: []
+    notable_individuals:
+    - type species M. arenaria, described by Berkeley in 1857
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - follow the diggings of small marsupials to find buried truffles, and protect them to keep the forest
+      healthy
+  sources:
+  - https://en.wikipedia.org/wiki/Mesophellia
+  - https://en.wikipedia.org/wiki/Woylie
+  - https://en.wikipedia.org/wiki/Long-footed_potoroo
+- id: native-bread
+  names:
+  - native bread
+  - blackfellow's bread
+  scientific: Laccocephalum mylittae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  kind: truffle
+  habitat:
+    range: around Perth and in the southeastern states of Australia
+    ecosystem: karri and other eucalypt forest, and rainforest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: null
+    substrate: underground, in forest soil
+    hosts:
+    - karri
+    - jarrah
+    - mountain-ash
+    - blue-gum
+    niche: comes up in quantity after fire
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: southern hemisphere; most plentiful after fire
+  form:
+    habit: an underground sclerotium like a buried loaf, sending up a bumpy whitish cap on a stalk
+    cap_cm: 60
+    height_cm: null
+    colour: whitish cap with wavy margin
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the sclerotium reaches about 60 cm and 18 kg
+  edibility:
+    rating: edible
+    preparation: eaten raw or roasted; not particularly tasty
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten raw or roasted; an Aboriginal delicacy
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the Nyungar ate it commonly when it came up after fire in karri forest
+    - found by smell, sniffing a stick pushed into the ground
+    symbolism: []
+    notable_individuals:
+    - described by Cooke and Massee in 1892–93 as Polyporus mylittae; a specimen from the Otways was cooked
+      several ways in 2008
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a buried loaf that fire brings within reach, so burnt ground is where to dig
+  sources:
+  - https://en.wikipedia.org/wiki/Laccocephalum_mylittae
+  - https://www.anbg.gov.au/fungi/aboriginal.html
+- id: pekepeke-kiore
+  names:
+  - pekepeke-kiore
+  - New Zealand coral tooth
+  scientific: Hericium novae-zealandiae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lions-mane: a single shaggy pompom, not a branching coral'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  kind: tooth
+  habitat:
+    range: endemic to New Zealand
+    ecosystem: native forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dead, decaying wood and trunks
+    hosts: []
+    niche: dead trunks in native forest
+    strata:
+    - floor
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: a white, irregularly branched mass with no cap or stem
+    cap_cm: 10
+    height_cm: null
+    colour: white; the tips turn reddish when the spores mature
+    underside: fine teeth on the branch tips
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: once filed as the near-identical H. coralloides
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - eaten by Māori
+    medicinal:
+    - extracts slowed three prostate cancer cell lines in the laboratory
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Māori name pekepekekiore
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a white coral on dead trunks, a safe edible find for those who know the native forest
+  sources:
+  - https://en.wikipedia.org/wiki/Hericium_novae-zealandiae
+- id: pixies-parasol
+  names:
+  - pixie's parasol
+  scientific: Mycena interrupta
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sky-blue-mushroom: blue gills and stem, on soil'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  kind: agaric
+  habitat:
+    range: Australia (Victoria, Tasmania, New South Wales, South Australia; in Queensland only Lamington
+      National Park), New Zealand, New Caledonia and Chile
+    ecosystem: rainforest, southern beech and eucalypt forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      - wet
+      note: a Gondwanan distribution
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: rotting, moist wood
+    hosts: []
+    niche: small colonies on wet logs
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: small colonies
+    cap_cm:
+    - 0.8
+    - 2
+    height_cm:
+    - 1
+    - 2
+    colour: brilliant cyan cap; white stem
+    underside: white gills with blue edges
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: slimy when wet; a flat white disc at the stem base
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the fictional mushroom of the animated series Common Side Effects is modelled on it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: tiny cyan jewels on rotten logs'
+    dimensions:
+    - terra
+    hooks:
+    - a Gondwanan marker found on both sides of an ocean, a clue to old land links
+  sources:
+  - https://en.wikipedia.org/wiki/Mycena_interrupta
+- id: rapid-ohia-death
+  names:
+  - rapid ʻōhiʻa death
+  - ROD
+  scientific: Ceratocystis lukuohia
+  rank: group
+  stands_for:
+  - Ceratocystis huliohia
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: parasite
+  habitat:
+    range: Hawaiʻi Island since 2010 (first noticed in Puna); C. huliohia confirmed on Kauaʻi, Maui and
+      Oʻahu
+    ecosystem: native ʻōhiʻa forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: sapwood of living ʻōhiʻa
+    hosts:
+    - ohia-lehua
+    niche: ʻōhiʻa forest
+    strata:
+    - canopy
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: no visible fruiting; the dying crowns show all year
+  form:
+    habit: shows as whole crowns browning within days to weeks
+    cap_cm: null
+    height_cm: null
+    colour: brown crowns among green forest
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: C. lukuohia, the 'destroyer of ʻōhiʻa', causes a systemic wilt; C. huliohia a bark canker;
+      hundreds of thousands of trees dead
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Hawaiians were consulted before C. huliohia was named
+    - spread likely on footwear, tools and animals, and perhaps wind; beetle frass is being studied
+    - 'no cure: prevention by cleaning shoes and gear; heat and steam sanitation of infected wood'
+    - 'the 2019 documentary Saving ʻŌhiʻa: Hawaii''s Sacred Tree'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'high: a sacred forest turned brown in weeks'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a sacred tree dying crown by crown, with cleaning of boots and gear at every trailhead
+  sources:
+  - https://en.wikipedia.org/wiki/Ceratocystis_lukuohia
+- id: rock-interior-lichen
+  names:
+  - cryptoendolithic lichen
+  - rock-interior lichen
+  scientific: Antarctic cryptoendolithic lichen community
+  rank: group
+  stands_for:
+  - Buellia
+  - Lecidea cancriformis
+  - Acarospora
+  - Friedmanniomyces endolithicus
+  - Cryomyces antarcticus
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: lichen
+  habitat:
+    range: McMurdo Dry Valleys and Victoria Land, Antarctica
+    ecosystem: polar desert
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - arid
+      note: too cold and dry for lichens on the rock surface
+    elevation_m: null
+    trophic: lichenized
+    substrate: inside porous sandstone, a few millimetres below the surface
+    hosts: []
+    niche: sun-facing and shaded faces of sandstone boulders
+    strata:
+    - open
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: hidden inside rock all year
+  form:
+    habit: invisible until the rock flakes, showing coloured bands just under the surface
+    cap_cm: null
+    height_cm: null
+    colour: black, white and green bands in the rock
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: the black yeast Cryomyces has thick melanised walls and has survived space exposure on the
+      International Space Station
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - Cryomyces antarcticus is tested as a model for life on Mars
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - Imre Friedmann described the Antarctic cryptoendolithic communities in 1982
+    - Friedmanniomyces endolithicus, endemic to Victoria Land, marks the harshest shaded rocks
+  game_fit:
+    fields:
+      weirdness: 'high: life that lives inside stone'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - split a stone to find a living green band inside, the last life in a dead land
+  sources:
+  - https://en.wikipedia.org/wiki/Cryptoendolith
+  - https://en.wikipedia.org/wiki/Cryomyces_antarcticus
+  - https://doi.org/10.1126/science.215.4536.1045
+  - https://pmc.ncbi.nlm.nih.gov/articles/PMC6033990/
+- id: scarlet-bracket
+  names:
+  - scarlet bracket
+  - orange polypore
+  - scarlet polypore
+  - cinnabar bracket
+  - Pycnoporus
+  scientific: Fabisporus sanguineus
+  rank: group
+  stands_for:
+  - Pycnoporus sanguineus (synonym; pantropical)
+  - Trametes coccinea (Pycnoporus coccineus; Australia, New Zealand, East Asia)
+  - Trametes punicea (Pycnoporus puniceus; Southeast Asia)
+  - Trametes cinnabarina (Pycnoporus cinnabarinus; temperate Europe and North America)
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  kind: bracket
+  habitat:
+    range: throughout the tropics and subtropics (first found on Guana Island, Virgin Islands); relatives
+      in temperate Australasia, East Asia, Europe and North America
+    ecosystem: open sunny ground with dead wood
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: dead hardwood, in the open; also recorded on living plane and mango
+    hosts:
+    - mango
+    niche: logs and branches in clearings
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: visible all year
+  form:
+    habit: thin, dry brackets attached at the side
+    cap_cm: null
+    height_cm: null
+    colour: orange-red to orange, fading to salmon or buff; concentric zones
+    underside: round pores, 5–6 per mm
+    flesh: tough
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: persistent
+    notable: 'P. sanguineus is 1–5 mm thick, P. cinnabarinus 5–15 mm: the only field tell'
+  edibility:
+    rating: inedible
+    preparation: too tough to eat
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - sucked by Australian desert Aboriginal people for sore mouths, rubbed in babies' mouths for thrush
+      and on sore lips, and used as a teething ring
+    - taken by the Guajajara of Maranhão, Brazil, mainly for stomach complaints
+    - its red pigment cinnabarin is antibacterial
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - cinnabarin is used to decolourise textile dyes
+    - a source of enzymes for wood breakdown and bioremediation
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bright orange bracket that marks open, sunny dead wood, and a mouth medicine
+  sources:
+  - https://en.wikipedia.org/wiki/Pycnoporus_sanguineus
+  - https://en.wikipedia.org/wiki/Pycnoporus
+  - https://www.anbg.gov.au/fungi/aboriginal.html
+  - https://pmc.ncbi.nlm.nih.gov/articles/PMC13505159/
+- id: sky-blue-mushroom
+  names:
+  - sky-blue mushroom
+  - blue pinkgill
+  - werewere-kōkako
+  scientific: Entoloma hochstetteri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pixies-parasol: a slimy cyan cap on white gills, on wood; this is blue throughout, on soil'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - folklore
+  - well-known
+  kind: agaric
+  habitat:
+    range: New Zealand; reports from India (1989) and Australia uncertain
+    ecosystem: podocarp and broadleaf forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soil among litter
+    hosts: []
+    niche: forest floor litter
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    persistent: false
+    note: southern hemisphere
+  form:
+    habit: solitary or scattered
+    cap_cm: 4
+    height_cm: 5
+    colour: indigo-blue with a green tint throughout
+    underside: blue gills, sometimes tinted yellow
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: reddish-pink
+    bioluminescent: false
+    lifespan: null
+    notable: the blue is from azulene pigments; it has not been cultivated
+  edibility:
+    rating: unknown
+    preparation: 'not eaten: its toxicity is unknown and many pinkgills are poisonous'
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - its blue-pigment gene cluster is studied as a natural food dye
+  lore:
+    folklore:
+    - Ngāi Tūhoe say the kōkako got its blue wattles by rubbing against it, hence werewere-kōkako
+    cultures: []
+    symbolism:
+    - on the New Zealand $50 note and a 2002 stamp; first in a 2018 poll for a national fungus
+    notable_individuals:
+    - described in 1866 and named after Ferdinand von Hochstetter
+  game_fit:
+    fields:
+      liminality: 'moderate: the mushroom that coloured a bird'
+    dimensions:
+    - terra
+    hooks:
+    - a pure blue pigment from the forest floor, for dye-making
+  sources:
+  - https://en.wikipedia.org/wiki/Entoloma_hochstetteri
+- id: sooty-mould
+  names:
+  - sooty mould
+  - sooty mold
+  - beech sooty mould
+  - honeydew sooty mould
+  scientific: honeydew sooty moulds (Capnodiales and others)
+  rank: group
+  stands_for:
+  - Capnodium (C. citri on citrus, and others)
+  - Scorias spongiosa (the sponge-like mould under beech aphids in North America)
+  - Leptoxyphium fumago
+  - Trichomerium
+  - 'the New Zealand beech sooty-mould families: Capnodiaceae, Metacapnodiaceae, Euantennariaceae, Antennulariellaceae
+    and Chaetothyriaceae'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - product
+  kind: mould
+  habitat:
+    range: worldwide, wherever sap-sucking insects drip honeydew; its great show is New Zealand's beech
+      forests
+    ecosystem: gardens, orchards and forests
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: honeydew from aphids, scale insects and whiteflies on leaves, twigs, trunks, and objects
+      below
+    hosts:
+    - black-beech
+    - mango
+    - pecan
+    - orange
+    - lemon
+    - lime
+    - camellias
+    - azaleas
+    niche: under insect-infested trees; whole trunks in South Island black beech forest
+    strata:
+    - canopy
+    - understory
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: visible all year
+  form:
+    habit: a black felt or soot-like coating on leaves, twigs, trunks, and on cars, fences and stones
+      beneath
+    cap_cm: null
+    height_cm: null
+    colour: black
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: regrows unless the insects go
+    notable: mostly cosmetic, blocking light; on New Zealand black beech it coats trunks around the fine
+      threads through which scale insects drip honeydew
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - the beech honeydew it grows on is a high-energy food for kākā and other birds and insects
+    - bees make dark honeydew honey, prized in New Zealand
+  lore:
+    folklore: []
+    cultures:
+    - black beech is named for the sooty mould on its trunks
+    - introduced common wasps reach their highest densities in South Island beech forest, competing for
+      the honeydew
+    symbolism: []
+    notable_individuals:
+    - New Zealand's beech sooty-mould community supports endemic invertebrates, including the beetle family
+      Cyclaxyridae
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - black-trunked trees that drip sugar, a feeding ground for birds and a wasp hazard
+  sources:
+  - https://en.wikipedia.org/wiki/Sooty_mold
+  - https://en.wikipedia.org/wiki/Fuscospora_solandri
+  - https://en.wikipedia.org/wiki/Honeydew_(secretion)
+  - https://en.wikipedia.org/wiki/Vespula_vulgaris
+  - https://doi.org/10.1098/rspb.2019.2176
+- id: subs
+  names:
+  - subs
+  - Australian blue-staining psilocybe
+  scientific: Psilocybe subaeruginosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wavy-cap: a caramel cap with a wavy rim, in northern wood chips; a close relative'
+  lookalikes:
+  - id: galerina
+    danger: deadly
+    tell: subs stain blue-green when handled and drop purple-brown spores; galerina in the same eucalypt
+      and pine litter does not blue and drops rust-brown spores
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - lookalike
+  kind: agaric
+  habitat:
+    range: southern Australia; New Zealand, mostly in wood chip
+    ecosystem: eucalypt forest and pine plantations
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: wood debris; occasionally dung
+    hosts:
+    - blue-gum
+    - mountain-ash
+    - river-red-gum
+    - snow-gum
+    - stringybark
+    - ironbark
+    - spotted-gum
+    - scribbly-gum
+    - monterey-pine
+    niche: woody litter and wood chips
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    persistent: false
+    note: southern hemisphere
+  form:
+    habit: scattered to clustered
+    cap_cm:
+    - 1.2
+    - 5
+    height_cm:
+    - 2.5
+    - 7
+    colour: yellow-brown to orange-brown cap fading paler; whitish stem
+    underside: smoky brown gills turning violet-brown
+    flesh: null
+    bruising: cap and stem stain greenish blue with handling or age
+    smell: null
+    spore_print: purple-brown
+    bioluminescent: false
+    lifespan: null
+    notable: a faint ring zone from the veil that soon vanishes
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    effects: 'psilocybin effects: altered perception and visions starting within about an hour and lasting
+      several hours; reported psilocybin content 0.06–1.93%'
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - Australia's chief wild psilocybin mushroom
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described by Cleland in 1927; P. australiana and P. eucalypta are synonyms
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a vision mushroom growing in the same litter as a deadly twin, so the blue stain is life or death
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_subaeruginosa
+  - https://en.wikipedia.org/wiki/Psilocybin
+- id: taro-leaf-blight
+  names:
+  - taro leaf blight
+  scientific: Phytophthora colocasiae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'potato-blight: the same genus on potatoes'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  kind: mould
+  habitat:
+    range: probably native to Southeast Asia; now across Asia, the Pacific and Hawaii
+    ecosystem: taro gardens and fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: warm, wet weather; optimum about 28 °C
+    elevation_m: null
+    trophic: parasitic
+    substrate: living taro leaves, stalks and corms; a water mould (oomycete)
+    hosts:
+    - taro
+    - giant taro
+    niche: wet-season taro plots
+    strata:
+    - herbaceous
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: no fruiting body; epidemics in warm wet weather
+  form:
+    habit: brown leaf spots with halos that spread into lesions, wiping out a whole leaf within days
+    cap_cm: null
+    height_cm: null
+    colour: brown lesions oozing bright orange droplets that dry to crusts; a white powdery ring of sporangia
+    underside: null
+    flesh: corms turn soft, rubbery, brown then purplish
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: lesions grow by night and dry by day
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - in Samoa in 1993–94 it wiped out the clonal taro crop; exports fell from about $3.5 million to $60,000
+    - Samoa recovered by 2010 with resistant Southeast Asian varieties crossed in
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'high: a famine-maker for a crop grown from clones'
+    dimensions:
+    - terra
+    hooks:
+    - a blight that wipes out a crop of clones, so planting many varieties is the defence
+  sources:
+  - https://en.wikipedia.org/wiki/Phytophthora_colocasiae
+- id: tea-tree-fingers
+  names:
+  - tea-tree fingers
+  scientific: Hypocreopsis amplectens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  kind: club
+  habitat:
+    range: a few sites in Victoria (Nyora, the Yarra Valley, once the Mornington Peninsula), New England
+      National Park in New South Wales, and New Zealand's South Island (Arthur's Pass, Hanmer)
+    ecosystem: long-unburnt coastal tea-tree scrub
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: on a brown paint fungus (Hymenochaete) on dead and living branches of prickly and silky
+      tea-tree, silver banksia, Yarra burgan and scented paperbark
+    hosts:
+    - manuka
+    - banksia
+    - paperbark
+    niche: long-unburnt tea-tree thickets
+    strata:
+    - shrub
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: a firm brown mass of finger-like lobes clasping a branch
+    cap_cm: 6
+    height_cm: null
+    colour: brown, with paler yellowish-brown tips; white powdery patches when old
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: lobes about 1 cm wide
+  edibility:
+    rating: inedible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - listed vulnerable in Victoria; the Adams Creek reserve was set up partly to protect it
+    symbolism: []
+    notable_individuals:
+    - found at Arthur's Pass in 1983 and Nyora in 1992; described in 2007
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a rare hand of brown fingers that only old unburnt scrub keeps, so a sign of an undisturbed stand
+  sources:
+  - https://en.wikipedia.org/wiki/Hypocreopsis_amplectens
+- id: vegetable-caterpillar
+  names:
+  - vegetable caterpillar
+  - āwheto
+  - āwhato
+  scientific: Ophiocordyceps robertsii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'caterpillar-fungus: the Himalayan Ophiocordyceps sinensis (east-asia or south-southeast-asia)'
+  - 'scarlet-caterpillarclub: an orange club from a buried pupa'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - product
+  - edible
+  kind: parasite
+  habitat:
+    range: New Zealand
+    ecosystem: native forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: caterpillars of leaf-litter moths, mummified in the soil
+    hosts:
+    - moth caterpillars
+    niche: forest floor litter
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: a slender brown stalk rising through the litter from the head of a buried, mummified caterpillar
+    cap_cm: null
+    height_cm: null
+    colour: brown stalk; pale mummified caterpillar below
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: null
+  edibility:
+    rating: edible
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - the caterpillars were eaten by Māori
+    medicinal: []
+    psychoactive: []
+    dyes:
+    - charred and mixed with tree sap to make ngārahu, the near-black pigment of tā moko
+    fermentation: []
+    material: []
+    other:
+    - sold to tourists as curios in the early 20th century
+  lore:
+    folklore:
+    - early Europeans thought it a worm that burrowed from the treetop to the roots and grew a plant from
+      its head
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - 'the first New Zealand fungus given a binomial: Sphaeria robertsii, Hooker, 1837'
+  game_fit:
+    fields:
+      weirdness: 'high: a caterpillar turned into a plant'
+    dimensions:
+    - terra
+    hooks:
+    - a tattoo ink made from a mummified caterpillar
+  sources:
+  - https://en.wikipedia.org/wiki/Ophiocordyceps_robertsii
+- id: vermilion-grisette
+  names:
+  - vermilion grisette
+  - vermilion amanita
+  scientific: Amanita xanthocephala
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fly-agaric: larger, scarlet, with white warts, under pine and birch'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  kind: agaric
+  habitat:
+    range: southwestern Western Australia, and southeastern Australia from around Adelaide to southeastern
+      Queensland
+    ecosystem: eucalypt forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: soil
+    hosts:
+    - blue-gum
+    - mountain-ash
+    - river-red-gum
+    - snow-gum
+    - stringybark
+    - ironbark
+    - spotted-gum
+    - scribbly-gum
+    - jarrah
+    - karri
+    - marri
+    - tingle-tree
+    - salmon-gum
+    niche: eucalypt forest floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting: []
+    persistent: false
+    note: season not given in the sources
+  form:
+    habit: solitary or scattered
+    cap_cm:
+    - 3
+    - 5
+    height_cm: null
+    colour: yellowish- to reddish-orange cap, darker at the centre, with paler warts; pale yellow or white
+      stem
+    underside: free, pale yellow or white gills
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: white
+    bioluminescent: false
+    lifespan: null
+    notable: no ring; a white volva with a neat outturned lip, often edged orange or yellow
+  edibility:
+    rating: poisonous
+    preparation: null
+    toxins: []
+    effects: one 1997 report of someone becoming quite ill after tasting a small piece; the toxins are
+      unknown
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a small native cousin of the fly agaric, so a red amanita in the eucalypts is not proof of pines
+      nearby
+  sources:
+  - https://en.wikipedia.org/wiki/Amanita_xanthocephala
+- id: weraroa
+  names:
+  - weraroa
+  - New Zealand pouch psilocybe
+  scientific: Psilocybe weraroa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  - striking
+  kind: puffball
+  habitat:
+    range: endemic to New Zealand, especially near Wellington and Auckland
+    ecosystem: lowland mixed rainforest
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: buried rotting wood, often māhoe branches; also cabbage trees and tree-fern fronds
+    hosts:
+    - māhoe
+    - cabbage-tree
+    - tree-fern
+    niche: litter over buried wood
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 6
+    - 9
+    - 10
+    - 11
+    persistent: false
+    note: southern hemisphere; fairly abundant in early winter and spring
+  form:
+    habit: a pouch on a short stalk that never opens
+    cap_cm:
+    - 3
+    - 5
+    height_cm: 4
+    colour: light brown when young, then grey or pale blue-grey, drying yellow to dingy brown
+    underside: an enclosed sepia to chocolate-brown spore mass
+    flesh: null
+    bruising: slowly bruises blue or greenish
+    smell: null
+    spore_print: purple-brown
+    bioluminescent: false
+    lifespan: null
+    notable: Clavogaster virescens looks like it but does not blue
+  edibility:
+    rating: psychoactive
+    preparation: null
+    toxins:
+    - psilocybin
+    - psilocin
+    effects: 'psilocybin effects: altered perception and visions lasting several hours'
+    cultivated: grown commercially for research
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - contains psilocybin and psilocin
+    dyes: []
+    fermentation: []
+    material: []
+    other:
+    - cultivated by Rua Bioscience for medical research linked to Rongoā Māori
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - described in 1924 as Secotium novae-zelandiae; moved to Psilocybe in 2011
+  game_fit:
+    fields:
+      liminality: 'moderate: a mushroom perhaps shaped to be eaten by extinct moa'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a closed pouch thought to have evolved for moa to eat, a clue to a vanished giant
+  sources:
+  - https://en.wikipedia.org/wiki/Psilocybe_weraroa
+  - https://en.wikipedia.org/wiki/Psilocybin
+- id: white-basket-fungus
+  names:
+  - white basket fungus
+  - basket fungus
+  - tūtae kēhua
+  - whareatua
+  - mata kupenga
+  scientific: Ileodictyon cibarium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'devils-fingers: free red arms, not a white cage'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - folklore
+  - cultural
+  kind: stinkhorn
+  habitat:
+    range: native to New Zealand, Australia, Chile and Argentina; introduced to East Africa and southern
+      England
+    ecosystem: forest, meadow, dunes and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: soil
+    hosts: []
+    niche: garden beds, dunes, meadows and forest floor
+    strata:
+    - floor
+    period: null
+  season:
+    fruiting:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    persistent: false
+    note: southern hemisphere (New Zealand)
+  form:
+    habit: a white lattice ball hatching from an egg
+    cap_cm: null
+    height_cm:
+    - 10
+    - 25
+    colour: white; olive-brown slime inside the lattice
+    underside: null
+    flesh: soft, jelly-like outer layer to the egg
+    bruising: null
+    smell: strong, like faeces, drawing flies
+    spore_print: olive-brown
+    bioluminescent: false
+    lifespan: null
+    notable: egg up to 7 cm; mature baskets break free and roll in the wind like tumbleweed
+  edibility:
+    rating: edible
+    preparation: the egg only, roasted over a fire or steamed in a hāngī
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - the egg roasted or steamed in a hāngī by Māori
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore:
+    - some Māori names tie it to thunder, perhaps because it fruits after storms
+    - seen as marks left by ancestral beings, and linked to the fishing nets of a star-associated god
+    cultures:
+    - about 35 Māori names, including tūtae kēhua, 'ghost droppings'
+    - the town Waipukurau may be named after it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: ghost droppings that appear after thunder'
+    dimensions:
+    - terra
+    hooks:
+    - a basket that rolls away in the wind after a storm, so the egg must be caught before it hatches
+  sources:
+  - https://en.wikipedia.org/wiki/Ileodictyon_cibarium
+- id: white-punk
+  names:
+  - white punk
+  - pūtawa
+  - pangu
+  - beech whiskers
+  - morepork bread
+  scientific: Laetiporus portentosus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chicken-of-the-woods: sulphur-yellow and orange, not white'
+  - 'tinder-fungus: a hoof-shaped grey conk of the north'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  kind: bracket
+  habitat:
+    range: Australia, New Zealand's North Island and northern South Island, and South America
+    ecosystem: southern beech and other forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    trophic: parasitic
+    substrate: heartwood of living trees, often several metres up; southern beech (Nothofagus) in New
+      Zealand, and hutu in Māori tradition
+    hosts:
+    - myrtle-beech
+    - red-beech
+    - black-beech
+    - hutu
+    niche: high on beech trunks
+    strata:
+    - canopy
+    - understory
+    period: null
+  season:
+    fruiting: []
+    persistent: true
+    note: visible all year
+  form:
+    habit: a flattened, bulbous soft mass on the trunk
+    cap_cm:
+    - 10
+    - 30
+    height_cm: null
+    colour: light brown on top, paler beneath
+    underside: null
+    flesh: soft, drying to a slow-smouldering punk
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: false
+    lifespan: null
+    notable: up to 6 cm thick; white-throated treecreepers feed on it
+  edibility:
+    rating: unknown
+    preparation: possibly eaten in Tasmania as emergency food
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - strips used by Māori as wound dressings, and possibly to ease difficult labour
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material:
+    - tinder that smoulders slowly all day, used by Aboriginal people and Māori to carry fire
+    - carried by settlers in cigarette tins as a fire starter, and sent to New Zealand troops in both
+      World Wars
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - settlers called it beech whiskers, beech beard and morepork bread
+    symbolism: []
+    notable_individuals:
+    - described by Berkeley in 1844
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a slow-burning fire-carrier, so a party can travel with fire
+  sources:
+  - https://en.wikipedia.org/wiki/Laetiporus_portentosus
+  - https://www.anbg.gov.au/fungi/aboriginal.html

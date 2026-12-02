@@ -108,6 +108,9 @@ def check_list(rep, where, value, allowed=None, ordered=None, nonempty=False):
     if not isinstance(value, list):
         rep.error(where, "not a list")
         return
+    for v in value:
+        if isinstance(v, str) and v.count("(") != v.count(")"):
+            rep.error(where, f"unbalanced parentheses, perhaps split at a comma: {v!r}")
     if nonempty and not value:
         rep.error(where, "empty")
     if len(set(map(str, value))) != len(value):

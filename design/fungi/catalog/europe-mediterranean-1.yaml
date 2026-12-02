@@ -85,8 +85,7 @@
   lore:
     folklore: []
     cultures:
-    - first kidney poisonings described in 1994
-    - by people who took it for the edible ovoid amanita
+    - first kidney poisonings described in 1994, by people who took it for the edible ovoid amanita
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -290,8 +289,7 @@
     dimensions:
     - terra
     hooks:
-    - resistant ash as a rare
-    - valuable seed stock to find and propagate
+    - resistant ash as a rare, valuable seed stock to find and propagate
   sources:
   - https://en.wikipedia.org/wiki/Hymenoscyphus_fraxineus
 - id: aspen-bolete
@@ -380,8 +378,7 @@
     market: harvested in quantity in Finland, the Baltic states, Belarus and Russia
   products:
     food:
-    - fried
-    - dried and pickled like other boletes
+    - fried, dried and pickled like other boletes
     medicinal: []
     psychoactive: []
     dyes: []
@@ -391,8 +388,8 @@
   lore:
     folklore: []
     cultures:
-    - Russian podosinovik means 'under-aspen'
-    - a name also linked to its cap the colour of autumn aspen leaves; krasnogolovik means 'red-head'
+    - Russian podosinovik means 'under-aspen', a name also linked to its cap the colour of autumn aspen
+      leaves; krasnogolovik means 'red-head'
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -400,8 +397,7 @@
     dimensions:
     - terra
     hooks:
-    - a forager's staple whose cap colour changes with the tree it grows under
-    - a clue to the stand
+    - a forager's staple whose cap colour changes with the tree it grows under, a clue to the stand
   sources:
   - https://en.wikipedia.org/wiki/Leccinum_aurantiacum
   - https://en.wikipedia.org/wiki/Leccinum_versipelle
@@ -506,9 +502,8 @@
     - German Mycological Society Mushroom of the Year 2011, 'like an alien from a science fiction horror
       film'
     notable_individuals:
-    - Gesner illustrated it in 1560
-    - taking it for a sea creature; Cooke tells of a botanist driven by the stench to throw his specimen
-      out of the window at night
+    - Gesner illustrated it in 1560, taking it for a sea creature; Cooke tells of a botanist driven by
+      the stench to throw his specimen out of the window at night
   game_fit:
     fields:
       weirdness: 'high: a carrion-scented red cage that hatches from an egg overnight'
@@ -604,10 +599,7 @@
     medicinal: []
     psychoactive: []
     dyes:
-    - yellow
-    - orange
-    - gold and green-brown
-    - depending on the mordant
+    - yellow, orange, gold and green-brown, depending on the mordant
     fermentation: []
     material: []
     other: []
@@ -718,8 +710,7 @@
   lore:
     folklore: []
     cultures:
-    - named by Vittadini for von der Borch
-    - who wrote on the truffles of Piedmont in 1780
+    - named by Vittadini for von der Borch, who wrote on the truffles of Piedmont in 1780
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -813,9 +804,7 @@
     market: sold in Mexican tianguis markets
   products:
     food:
-    - stewed in skimmed milk and eaten or powdered as a flavouring (France
-    - Romania
-    - East Germany)
+    - stewed in skimmed milk and eaten or powdered as a flavouring (France, Romania, East Germany)
     medicinal: []
     psychoactive: []
     dyes: []
@@ -834,8 +823,7 @@
     dimensions:
     - terra
     hooks:
-    - a harmless trap that spoils a whole pot
-    - the first lesson of bolete hunting
+    - a harmless trap that spoils a whole pot, the first lesson of bolete hunting
   sources:
   - https://en.wikipedia.org/wiki/Tylopilus_felleus
 - id: black-truffle
@@ -931,9 +919,7 @@
       markets are Richerenches (Vaucluse) and Lalbenque (Quercy)
   products:
     food:
-    - shaved over eggs
-    - risotto
-    - meat and fish
+    - shaved over eggs, risotto, meat and fish
     - truffle oil and butter
     medicinal: []
     psychoactive: []
@@ -1042,8 +1028,7 @@
     market: null
   products:
     food:
-    - traditionally eaten cooked in Japan
-    - said to make a good stock
+    - traditionally eaten cooked in Japan, said to make a good stock
     medicinal: []
     psychoactive: []
     dyes: []
@@ -1144,8 +1129,7 @@
     medicinal: []
     psychoactive: []
     dyes:
-    - dyes wool and silk pink
-    - red and purple
+    - dyes wool and silk pink, red and purple
     fermentation: []
     material: []
     other: []
@@ -1183,12 +1167,9 @@
   scientific: Amanita caesarea
   rank: group
   stands_for:
-  - Amanita caesareoides (tamagotake
-  - East Asia)
+  - Amanita caesareoides (tamagotake, East Asia)
   - Amanita jacksonii (American Caesar's, Quebec to Mexico)
-  - Amanita basii (yema
-  - Mexico
-  - under pine and oak)
+  - Amanita basii (yema, Mexico, under pine and oak)
   - Amanita laurae (Mexico)
   - Amanita yema (Mexico)
   distinct_from: []
@@ -1282,20 +1263,18 @@
     other: []
   lore:
     folklore:
-    - thought to have been carried north of the Alps by Roman armies
-    - since it is often found along old Roman roads
+    - thought to have been carried north of the Alps by Roman armies, since it is often found along old
+      Roman roads
     cultures:
     - the Romans called it boletus, after Galen's βωλίτης; a favourite of the emperors, and of Claudius
       above all
     - legally protected in Germany, the Czech Republic, Croatia and Slovenia, and in the Red Data Book
       of Ukraine
     symbolism:
-    - the 'mushroom of the Caesars' (impériale
-    - cesarski
-    - Kaiserling)
+    - the 'mushroom of the Caesars' (impériale, cesarski, Kaiserling)
     notable_individuals:
-    - Claudius died in AD 54 after a mushroom dish; Tacitus and Suetonius say it was poisoned
-    - and later writers blamed death caps served in place of Caesar's mushrooms
+    - Claudius died in AD 54 after a mushroom dish; Tacitus and Suetonius say it was poisoned, and later
+      writers blamed death caps served in place of Caesar's mushrooms
   game_fit:
     fields:
       alignment: 'a prize of emperors and an assassin''s tool: the edible that hides a poisoner''s swap'
@@ -1497,8 +1476,7 @@
     dimensions:
     - terra
     hooks:
-    - a dull bracket that turns violet with lye
-    - a dye reagent and a warning that a polypore can poison
+    - a dull bracket that turns violet with lye, a dye reagent and a warning that a polypore can poison
   sources:
   - https://en.wikipedia.org/wiki/Hapalopilus_rutilans
 - id: cudbear
@@ -1582,9 +1560,8 @@
       sworn to secrecy
     symbolism: []
     notable_individuals:
-    - demand soon reached 250 tons of lichen a year
-    - imported from Norway and Sweden once Scottish crags were stripped; the lichen has largely vanished
-      near the old dye centres
+    - demand soon reached 250 tons of lichen a year, imported from Norway and Sweden once Scottish crags
+      were stripped; the lichen has largely vanished near the old dye centres
   game_fit:
     fields: {}
     dimensions:
@@ -1668,15 +1645,13 @@
     - Italian breeders selected canker-resistant cypress clones in long field trials
     symbolism: []
     notable_individuals:
-    - has destroyed millions of cypresses
-    - especially in central Italy
+    - has destroyed millions of cypresses, especially in central Italy
   game_fit:
     fields: {}
     dimensions:
     - terra
     hooks:
-    - browned
-    - resin-streaked cypress avenues as a sign of a blighted Mediterranean landscape
+    - browned, resin-streaked cypress avenues as a sign of a blighted Mediterranean landscape
   sources:
   - https://en.wikipedia.org/wiki/Seiridium_cardinale
   - https://doi.org/10.1016/j.foreco.2018.05.008
@@ -1969,10 +1944,8 @@
   products:
     food: []
     medicinal:
-    - a historical remedy for rabies (dog bite)
-    - as were other Peltigera for wounds
-    - urinary disorders
-    - thrush and tuberculosis
+    - a historical remedy for rabies (dog bite), as were other Peltigera for wounds, urinary disorders,
+      thrush and tuberculosis
     psychoactive: []
     dyes: []
     fermentation: []
@@ -1991,8 +1964,7 @@
     dimensions:
     - terra
     hooks:
-    - a folk cure for bites from rabid animals
-    - to collect for a potion
+    - a folk cure for bites from rabid animals, to collect for a potion
   sources:
   - https://en.wikipedia.org/wiki/Peltigera_canina
   - https://en.wikipedia.org/wiki/Peltigera
@@ -2076,8 +2048,7 @@
     cultures:
     - the French names phallus de chien and satyre des chiens, and German Hundsrute, all say 'dog's penis'
     symbolism:
-    - Mutinus was a Roman phallic god
-    - placated by brides
+    - Mutinus was a Roman phallic god, placated by brides
     notable_individuals: []
   game_fit:
     fields:
@@ -2190,8 +2161,7 @@
     dimensions:
     - terra
     hooks:
-    - a delayed-effect poison mistaken for the chanterelle
-    - the commonest forager's prize
+    - a delayed-effect poison mistaken for the chanterelle, the commonest forager's prize
   sources:
   - https://en.wikipedia.org/wiki/Cortinarius_orellanus
   - https://en.wikipedia.org/wiki/Orellanine
@@ -2290,8 +2260,7 @@
     dimensions:
     - terra
     hooks:
-    - the vineyard blight that teaches the first fungicide
-    - blue copper-and-lime spray
+    - the vineyard blight that teaches the first fungicide, blue copper-and-lime spray
   sources:
   - https://en.wikipedia.org/wiki/Plasmopara_viticola
   - https://en.wikipedia.org/wiki/Bordeaux_mixture
@@ -2493,10 +2462,8 @@
   lore:
     folklore: []
     cultures:
-    - a 2014 study found muscle-damaging toxins like those of the man on horseback; later work (2016
-    - 2018
-    - 2024) found them negligible
-    - with about 200 g a meal safe
+    - a 2014 study found muscle-damaging toxins like those of the man on horseback; later work (2016,
+      2018, 2024) found them negligible, with about 200 g a meal safe
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -2583,8 +2550,7 @@
     market: null
   products:
     food:
-    - salted in barrels (salted gruzdi turn bluish)
-    - often with saffron milkcaps and woolly milkcaps
+    - salted in barrels (salted gruzdi turn bluish), often with saffron milkcaps and woolly milkcaps
     medicinal: []
     psychoactive: []
     dyes: []
@@ -2607,8 +2573,7 @@
     dimensions:
     - terra
     hooks:
-    - an acrid mushroom that becomes a staple only after soaking and barrel-salting
-    - a preservation recipe
+    - an acrid mushroom that becomes a staple only after soaking and barrel-salting, a preservation recipe
   sources:
   - https://en.wikipedia.org/wiki/Lactarius_resimus
   - https://ru.wikipedia.org/wiki/Груздь_настоящий
@@ -2716,8 +2681,7 @@
     dimensions:
     - terra
     hooks:
-    - a white amanita that is the prize of one region and the poison of the next
-    - told by a scratch test
+    - a white amanita that is the prize of one region and the poison of the next, told by a scratch test
   sources:
   - https://es.wikipedia.org/wiki/Amanita_ponderosa
   - https://fr.wikipedia.org/wiki/Amanita_ponderosa
@@ -2800,8 +2764,7 @@
     market: sold commercially in Finland
   products:
     food:
-    - dried for soups and stews
-    - mixed with chanterelles and boletes
+    - dried for soups and stews, mixed with chanterelles and boletes
     medicinal: []
     psychoactive: []
     dyes: []
@@ -2821,9 +2784,7 @@
     dimensions:
     - terra
     hooks:
-    - the one webcap safe to eat
-    - told by its ring
-    - in a genus of kidney poisons
+    - the one webcap safe to eat, told by its ring, in a genus of kidney poisons
   sources:
   - https://en.wikipedia.org/wiki/Cortinarius_caperatus
 - id: hair-ice-fungus
@@ -2910,7 +2871,7 @@
     - terra
     - enigma
     hooks:
-    - 'a frost-night forage: ice wool that melts away by day'
+    - a frost-night forage, 'ice wool', that melts away by day
   sources:
   - https://en.wikipedia.org/wiki/Hair_ice
   - https://en.wikipedia.org/wiki/Exidiopsis_effusa
@@ -3015,8 +2976,7 @@
     toxins:
     - illudin S
     - illudin M
-    - muscarine (implicated
-    - unconfirmed)
+    - muscarine (implicated, unconfirmed)
     effects: severe cramps, vomiting and diarrhoea, raw or cooked, starting within hours; rarely if ever
       lethal
     cultivated: false

@@ -1,0 +1,1339 @@
+- id: coprinites
+  names:
+  - Coprinites
+  - Dominican amber mushroom
+  scientific: Coprinites dominicana
+  rank: group
+  stands_for:
+  - Protomycena electra
+  - Aureofungus yaniguaensis
+  distinct_from:
+  - 'palaeoagaracites: older, Cretaceous amber mushrooms'
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  kind: agaric
+  habitat:
+    range: 'Hispaniola: Dominican amber of the Cordillera Septentrional (La Toca mine, northeast of Santiago
+      de los Caballeros) and the Yanigua mine, El Valle (Aureofungus)'
+    ecosystem: tropical forest of the extinct amber tree Hymenaea protera
+    climate:
+      temperature:
+      - tropical
+      moisture: []
+      note: the amber forest is reconstructed as tropical forest; no moisture band given
+    elevation_m: null
+    trophic: null
+    substrate: not preserved; single fruit bodies caught in resin
+    hosts: []
+    niche: small mushrooms of the amber forest floor and debris
+    strata:
+    - floor
+    period:
+      name: early Miocene (Burdigalian)
+      age_ma:
+      - 15
+      - 20
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: a single small mushroom sealed in clear yellow amber; the other Dominican amber mushrooms are
+      also single fruit bodies
+    cap_cm:
+    - 0.3
+    - 0.5
+    height_cm: 1
+    colour: 'Coprinites: brownish-pink, scaly-pectinate cap; Aureofungus yellow-brown; Protomycena pale,
+      yellowish through the amber'
+    underside: 'Coprinites: 15 free-reaching gills and 13 short ones (lamellulae); Protomycena: distant,
+      anastomosing gills'
+    flesh: thin
+    bruising: null
+    smell: null
+    spore_print: light brown spores on the Coprinites gills (6-7 µm, smooth, with a germ pore)
+    bioluminescent: null
+    lifespan: preserved for about 15-20 million years
+    notable: Coprinites cap 3.5 mm, convex with a small central dent and a striate, flared margin; Protomycena
+      5 mm on a curved 10 mm stem, like a living Mycena; Aureofungus 3 mm cap on a 7 mm stem, with spores
+      shed after it was trapped
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: Dominican amber with inclusions is collected and sold; the Aureofungus and Protomycena holotypes
+      are in private collections
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Coprinites dominicana (Poinar and Singer 1990, Science) was the first fossil gilled mushroom described
+    - first published as Eocene; an early-1990s study dated Dominican amber up to 40 Ma, marine microfossils
+      give about 20-15 Ma
+    symbolism: []
+    notable_individuals:
+    - Coprinites holotype AF-9-11, a 0.5 g piece of amber in the Poinar collection, UC Berkeley
+    - Protomycena holotype (Hibbett et al. 1997) holds a small liquid and gas bubble, perhaps from the
+      mushroom itself
+  game_fit:
+    fields:
+      weirdness: 'moderate: a whole mushroom frozen in golden resin'
+    dimensions:
+    - terra
+    hooks:
+    - amber blocks from dominican-amber-tree that occasionally hold a tiny mushroom inclusion as a collectible
+    - 'a 3 mm mushroom that survived 20 million years: a relic item for a museum or archive quest'
+  sources:
+  - https://en.wikipedia.org/wiki/Coprinites
+  - https://en.wikipedia.org/wiki/Protomycena
+  - https://en.wikipedia.org/wiki/Aureofungus
+  - https://en.wikipedia.org/wiki/Dominican_amber
+- id: death-grip-leaf-scars
+  names:
+  - death-grip leaf scars
+  - zombie-ant bite marks
+  scientific: Ophiocordyceps (trace fossil)
+  rank: group
+  stands_for: []
+  distinct_from:
+  - 'paleoophiocordyceps: the fungus itself, in amber'
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  kind: parasite
+  habitat:
+    range: Messel Pit, Hesse, Germany (then about 10° further south)
+    ecosystem: subtropical forest around maar lakes, near the Early Eocene Climatic Optimum
+    climate:
+      temperature:
+      - subtropical
+      moisture:
+      - humid
+      note: 'Messel: mean annual temperature about 22 °C, lush subtropical forest'
+    elevation_m: null
+    trophic: parasitic
+    substrate: 'trace on a fossil leaf: the bite scars of an infected ant along a vein'
+    hosts:
+    - 'ants (living analogues: carpenter ants, Camponotini)'
+    niche: leaf undersides of the forest understory, where living zombie ants bite down about 25 cm above
+      the ground
+    strata:
+    - understory
+    period:
+      name: middle Eocene
+      age_ma:
+      - 47
+      - 48
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'a trace fossil: pairs of dumbbell-shaped scars along the major veins of a fossil leaf; the
+      fungus itself is not preserved'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: 'the scars match those left today by ants in the death grip of Ophiocordyceps unilateralis:
+      an infected ant locks its mandibles on a vein and dies hanging there while the fungus fruits from
+      its body'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Hughes, Wappler and Labandeira 2011: probably the first fossil of a parasite manipulating its host''s
+      behaviour'
+    - the zombie-ant habit is at least 48 million years old; the find supports a biogeographical parallel
+      between mid-Eocene northern Europe and modern southeast Asia
+    symbolism: []
+    notable_individuals:
+    - found by searching fossil-leaf databases for the living death-grip marks
+  game_fit:
+    fields:
+      savagery: 'high: the mark of a parasite that steers its host to its death'
+      liminality: 'moderate: a sign of something that is no longer there'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - scarred leaves as a warning sign that a zombie-ant fungus is active in the area
+    - a fossil-leaf clue in a deep-time quest that points to paleoophiocordyceps
+  sources:
+  - https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis
+  - https://en.wikipedia.org/wiki/Messel_Pit
+  - https://europepmc.org/article/MED/20719770
+- id: glomites
+  names:
+  - Glomites
+  - Rhynie mycorrhiza
+  - first mycorrhiza
+  scientific: Glomites rhyniensis
+  rank: group
+  stands_for:
+  - Glomites sporocarpoides
+  - Palaeoglomus boullardii
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  kind: microfossil
+  habitat:
+    range: Rhynie chert, Aberdeenshire, Scotland
+    ecosystem: early land-plant community around silica-rich hot springs (sinter aprons)
+    climate:
+      temperature: []
+      moisture: []
+      note: a hot-spring wetland; the sources give no climate band
+    elevation_m: null
+    trophic: mycorrhizal
+    substrate: 'inside the stems of rootless early land plants: arbuscules in a specialised zone of the
+      cortex'
+    hosts:
+    - Aglaophyton major
+    - Horneophyton lignieri (Palaeoglomus)
+    - other Rhynie land plants
+    niche: within plant tissue; the plants grew on sand and sinter around the springs
+    strata:
+    - herbaceous
+    period:
+      name: Early Devonian (Pragian)
+      age_ma:
+      - 405
+      - 410
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'microscopic: non-septate hyphae, spores and arbuscules (tree-like tufts inside plant cells)
+      in petrified plant stems, seen only in thin section'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: the arbuscules are identical in form to those of living arbuscular mycorrhizae, a basal trunk
+      and a bushy tuft inside the cell; Aglaophyton grew to about 15-50 cm and had no roots
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Remy et al. 1994: unequivocal mycorrhizae more than 400 Ma, so the nutrient-trading partnership
+      may already have existed when plants moved onto land'
+    - the Rhynie chert was petrified in place almost instantly by hot-spring silica; it is a Site of Special
+      Scientific Interest, under a metre of overburden near Rhynie village
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'cooperative: the partnership that let plants leave the water'
+    dimensions:
+    - terra
+    hooks:
+    - 'in a deep-time biome a hidden mycelial network that makes the first plants spread: clear it and
+      the land stays bare'
+    - 'a lore link for every mycorrhizal fungus in the catalogue: the oldest example of the deal'
+  sources:
+  - https://en.wikipedia.org/wiki/Rhynie_chert
+  - https://en.wikipedia.org/wiki/Aglaophyton
+  - https://europepmc.org/article/MED/11607500
+- id: gondwanagaricites
+  names:
+  - Gondwanagaricites
+  - the oldest mushroom
+  scientific: Gondwanagaricites magnificus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'palaeoagaracites: tiny mushrooms caught whole in amber'
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  kind: agaric
+  habitat:
+    range: Nova Olinda Member, Crato Formation, Ceará, northeast Brazil (Gondwana)
+    ecosystem: semi-arid lake and wetland
+    climate:
+      temperature: []
+      moisture:
+      - semi-arid
+      note: the Crato Formation is thought to have been laid down in a semi-arid lacustrine wetland
+    elevation_m: null
+    trophic: null
+    substrate: not preserved; probably washed into the lake and buried in laminated limestone
+    hosts: []
+    niche: null
+    strata:
+    - floor
+    period:
+      name: Early Cretaceous (late Aptian)
+      age_ma:
+      - 113
+      - 115
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: a gilled mushroom flattened in pale laminated limestone, mineralised rather than in amber;
+      slab about 5 x 6 cm
+    cap_cm: 1
+    height_cm: 3.4
+    colour: null
+    underside: gills 4.5 mm wide, broadly attached at a single apex
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: stem 34 mm, cap 10 mm; the only fossil mushroom preserved in rock rather than amber when
+      described
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Heads et al. 2017: the oldest fossil mushroom, extending the record of mushrooms by about 14-21
+      million years and confirming them in Gondwana'
+    - the first PLOS One description was retracted on nomenclatural grounds and the name published again
+      in Mycological Progress
+    - a second Crato Formation mushroom, Edaphagaricites conicus, was described in 2025
+    symbolism: []
+    notable_individuals:
+    - holotype URM-88000, sent to the Illinois Natural History Survey and repatriated to the URM Herbarium,
+      Universidade Federal de Pernambuco, Recife
+  game_fit:
+    fields:
+      weirdness: 'moderate: a stone mushroom in a quarried slab'
+    dimensions:
+    - terra
+    hooks:
+    - a rare mushroom-shaped fossil in limestone strata, mined as a trophy or a museum piece
+    - the oldest mushroom as a progression milestone for a fossil-collecting line
+  sources:
+  - https://en.wikipedia.org/wiki/Gondwanagaricites
+  - https://en.wikipedia.org/wiki/Crato_Formation
+  - https://europepmc.org/article/MED/28591180
+- id: ourasphaira
+  names:
+  - Ourasphaira
+  scientific: Ourasphaira giraldae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tappania: younger, with a lobed body and a radiating web of tubes'
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  kind: microfossil
+  habitat:
+    range: Grassy Bay Formation (Shaler Supergroup), Amundsen Basin, Arctic Canada
+    ecosystem: preserved in shale; the original setting is unclear and it may have lived on land before
+      plants
+    climate:
+      temperature: []
+      moisture: []
+      note: no palaeoenvironment band given
+    elevation_m: null
+    trophic: null
+    substrate: organic-walled microfossils in shale
+    hosts: []
+    niche: null
+    strata: []
+    period:
+      name: late Mesoproterozoic to early Neoproterozoic
+      age_ma:
+      - 890
+      - 1010
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'microscopic, multicellular: spheres bearing branching outgrowths (processes), studied by microscopy
+      and spectroscopy'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: 'contested: Loron et al. 2019 read the walls as chitin-bearing and the fossils as fungi more
+      than half a billion years older than any other unambiguous fungus; if so the oldest fungus known'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - described by Corentin Loron and colleagues in Nature, 2019, from morphology, ultrastructure and
+      spectroscopy
+    - the date agrees with molecular-clock estimates for the origin of fungi, and would push back the
+      minimum age of the Opisthokonta (animals, fungi and their protist kin)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'high: life a billion years old, maybe a fungus'
+    dimensions:
+    - enigma
+    hooks:
+    - a microscopic relic from before animals or plants as a deep-progression research item whose nature
+      is never settled
+  sources:
+  - https://en.wikipedia.org/wiki/Ourasphaira_giraldae
+  - https://europepmc.org/article/MED/31118507
+- id: palaeoagaracites
+  names:
+  - Palaeoagaracites
+  - Cretaceous amber mushroom
+  scientific: Palaeoagaracites antiquus
+  rank: group
+  stands_for:
+  - Archaeomarasmius leggetti
+  distinct_from:
+  - 'coprinites: Miocene amber mushrooms of the Caribbean'
+  - 'gondwanagaricites: a larger mushroom turned to stone'
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  - ecological
+  kind: agaric
+  habitat:
+    range: Burmese (Kachin) amber, Hukawng Valley, Kachin State, Myanmar; Archaeomarasmius in New Jersey
+      amber, East Brunswick, USA
+    ecosystem: coastal tropical rainforest, perhaps fire-prone like modern peat-swamp forest (Burmese
+      amber); for Archaeomarasmius, rotting wood near fresh water
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      note: the Burmese amber forest is reconstructed as tropical rainforest; no band is given for New
+        Jersey
+    elevation_m: null
+    trophic: null
+    substrate: Archaeomarasmius was probably saprobic on litter or rotting wood, likely of a cypress-family
+      tree (from the beetles, termite and pseudoscorpion in the same amber)
+    hosts: []
+    niche: small mushrooms of the forest floor and debris
+    strata:
+    - floor
+    period:
+      name: mid-Cretaceous (late Albian to Turonian)
+      age_ma:
+      - 90
+      - 100
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: a single small, partly decayed mushroom cap in yellow amber (stem not preserved); Archaeomarasmius
+      a near-complete cap and a fragment
+    cap_cm:
+    - 0.2
+    - 0.6
+    height_cm: null
+    colour: Palaeoagaracites bluish-grey, hairy, with 16 radial furrows; Archaeomarasmius medium-dark
+      brown with an umbo
+    underside: Palaeoagaracites gills slightly decomposed; Archaeomarasmius 12 distant gills and no short
+      ones
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: light and dark spores on the Palaeoagaracites gills (3-4.5 µm, smooth, oval)
+    bioluminescent: null
+    lifespan: null
+    notable: 'cap 2.2 mm (Palaeoagaracites), 3.2-6 mm (Archaeomarasmius); the Palaeoagaracites cap is
+      overgrown by the mycoparasite Mycetophagites atrebora, itself parasitised by Entropezites patricii:
+      the only fossil fungus-on-fungus parasitism'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: Burmese amber with inclusions is traded; the holotype passed from a private collection in
+      Kentucky to one in Istanbul
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Poinar and Buckley 2007: a fungus on a fungus on a fungus, three fungal genera in one 100-million-year-old
+      cap'
+    - its size, spores and cap suggest kin of Mycena, Marasmius and Collybia; placed only as Agaricales
+      incertae sedis
+    - Archaeomarasmius (Hibbett et al. 1997) resembles Marasmius, whose tough, drying caps would favour
+      capture in resin; DNA extraction was attempted and failed
+    - Burmese amber of about 99 Ma also holds four mushroom forms alongside oxyporine rove beetles with
+      mushroom-feeding mouthparts (Cai et al. 2017)
+    symbolism: []
+    notable_individuals:
+    - holotype AB-368 (Palaeoagaracites), in a 3.25 cm piece of amber
+    - Archaeomarasmius holotypes AMNH NJ-90Y and NJ-90Z, from a 6 cm amber nodule collected in 1994 with
+      about forty insects
+  game_fit:
+    fields:
+      weirdness: 'high: a mushroom eaten by a fungus that is eaten by another'
+      savagery: 'moderate: parasites all the way down'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - 'a nested-parasite motif: a relic mushroom that spawns a parasite which spawns another, each a separate
+      drop'
+    - Burmese amber inclusions as collectibles, a mushroom piece being the rarest
+  sources:
+  - https://en.wikipedia.org/wiki/Palaeoagaracites
+  - https://en.wikipedia.org/wiki/Archaeomarasmius
+  - https://en.wikipedia.org/wiki/Burmese_amber
+  - https://europepmc.org/article/MED/28300055
+- id: paleoophiocordyceps
+  names:
+  - Paleoophiocordyceps
+  - amber cordyceps
+  - ancient zombie fungus
+  scientific: Paleoophiocordyceps
+  rank: group
+  stands_for:
+  - Paleoophiocordyceps coccophagus
+  - Paleoophiocordyceps gerontoformicae
+  - Paleoophiocordyceps ironomyiae
+  - Allocordyceps baltica
+  distinct_from:
+  - 'death-grip-leaf-scars: the trace on a leaf, not the fungus'
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  - ecological
+  kind: parasite
+  habitat:
+    range: Burmese (Kachin) amber, Myanmar; Allocordyceps in Baltic amber, northern Europe
+    ecosystem: coastal tropical rainforest (Burmese amber); the Baltic amber forest for Allocordyceps
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      note: for the Burmese amber forest, reconstructed as tropical rainforest; no band is given here
+        for the Baltic amber forest
+    elevation_m: null
+    trophic: parasitic
+    substrate: on insect bodies
+    hosts:
+    - male scale insect (close to Albicoccus dimai)
+    - ant pupa
+    - fly
+    - carpenter ant (Camponotus; Allocordyceps)
+    niche: insect hosts in the amber forests
+    strata: []
+    period:
+      name: mid-Cretaceous to Eocene
+      age_ma:
+      - 35
+      - 99
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: insects in amber with fungal stalks growing out of them
+    cap_cm: null
+    height_cm: null
+    colour: 'Allocordyceps: an orange, stalked, cup-shaped fruiting body'
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: 'P. coccophagus: two whip-like fruiting stalks from the head of a male scale insect, like
+      the asexual states (Hirsutella, Hymenostilbe) of living Ophiocordyceps; Allocordyceps: the fruiting
+      body emerges from the ant''s rectum, with separate stromata from neck and abdomen'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Sung, Poinar and Spatafora 2008: the oldest fossil evidence of animal parasitism by fungi, about
+      99-100 Ma'
+    - 'Zhuang et al. 2025: P. gerontoformicae on an ant pupa and P. ironomyiae on a fly, also from 99
+      Ma Kachin amber; Ophiocordyceps probably arose in the Early Cretaceous'
+    - Allocordyceps baltica (Poinar and Maltier 2021, placed in Clavicipitaceae) is the oldest fossil
+      fungus of an ant, about 35-55 Ma, and may have altered its host's behaviour like the living zombie-ant
+      fungus
+    symbolism: []
+    notable_individuals:
+    - 'the single P. coccophagus specimen: two stalks from one insect''s head'
+  game_fit:
+    fields:
+      savagery: 'high: a body-snatching parasite'
+      weirdness: 'high: stalks sprouting from a trapped insect''s head'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - amber with a fungus-infested insect as a rare drop that seeds an infection mechanic for mobs
+    - an ancestral zombie fungus for a deep-time biome where insects are stalked and steered
+  sources:
+  - https://en.wikipedia.org/wiki/Paleoophiocordyceps
+  - https://en.wikipedia.org/wiki/Allocordyceps
+  - https://europepmc.org/article/MED/18817884
+  - https://europepmc.org/article/MED/40495814
+  - https://europepmc.org/article/MED/34649675
+- id: paleopyrenomycites
+  names:
+  - Paleopyrenomycites
+  - Rhynie flask fungus
+  scientific: Paleopyrenomycites devonicus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  kind: microfossil
+  habitat:
+    range: Rhynie chert, Aberdeenshire, Scotland
+    ecosystem: early land-plant community around silica-rich hot springs
+    climate:
+      temperature: []
+      moisture: []
+      note: a hot-spring wetland; the sources give no climate band
+    elevation_m: null
+    trophic: saprotrophic
+    substrate: in the tissues of the early land plant Asteroxylon
+    hosts:
+    - Asteroxylon mackiei
+    niche: within the tissues of plants of the hot-spring margins
+    strata:
+    - herbaceous
+    period:
+      name: Early Devonian (Pragian)
+      age_ma:
+      - 405
+      - 410
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'microscopic: flask-shaped fruiting bodies (perithecia) sunk in petrified plant tissue, seen
+      in thin section'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: the oldest known ascomycete and oldest fungal fruiting body; placed in the Pezizomycotina
+      total group, its exact position uncertain
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Taylor et al. 2005, "Perithecial ascomycetes from the 400 million year old Rhynie chert: an example
+      of ancestral polymorphism"'
+    - evidence of early fungal diversification and of decomposers in the first land ecosystems
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a rot speck on dead early plants in a deep-time biome: the first recycler of the land'
+  sources:
+  - https://en.wikipedia.org/wiki/Paleopyrenomycites
+  - https://en.wikipedia.org/wiki/Rhynie_chert
+- id: quatsinoporites
+  names:
+  - Quatsinoporites
+  scientific: Quatsinoporites cranhamii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extinct
+  inclusion:
+  - prehistoric
+  kind: bracket
+  habitat:
+    range: Apple Bay, near Quatsino Sound, northwestern Vancouver Island, British Columbia
+    ecosystem: preserved in a shallow marine calcareous nodule with abundant plant material, carried there
+      by water
+    climate:
+      temperature: []
+      moisture: []
+      note: no palaeoenvironment band given
+    elevation_m: null
+    trophic: null
+    substrate: not preserved; a water-worn fragment
+    hosts: []
+    niche: null
+    strata: []
+    period:
+      name: Early Cretaceous (Barremian)
+      age_ma:
+      - 125
+      - 130
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: a water-abraded fragment of a bracket (conk) in a calcareous nodule, 5 x 2 x 3 mm
+    cap_cm: 0.5
+    height_cm: null
+    colour: null
+    underside: 'pores: about three tubes per mm, 130-540 µm across'
+    flesh: monomitic hyphae without clamp connections; setae present
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: tentatively in the Hymenochaetaceae (Phellinus family) from its pores, setae and hyphae;
+      spores and basidia unknown
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Smith, Currah and Stockey 2004 (Mycologia): the first fossil fungus from Vancouver Island, named
+      for Quatsino Sound and for Gerald Cranham, a fossil collector'
+    - studied by sawing the nodule and making cellulose acetate peels
+    symbolism: []
+    notable_individuals:
+    - holotype P13021 E, University of Alberta paleobotanical collection
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'a fossil conk fragment in coastal nodules: a minor collectible linking to living brackets of the
+      Phellinus family'
+  sources:
+  - https://en.wikipedia.org/wiki/Quatsinoporites
+  - https://en.wikipedia.org/wiki/Archaeomarasmius
+- id: reduviasporonites
+  names:
+  - Reduviasporonites
+  - the fungal spike
+  - Tympanicysta
+  scientific: Reduviasporonites
+  rank: genus
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  - striking
+  kind: microfossil
+  habitat:
+    range: worldwide in latest Permian sediments (marine, lake and river deposits); first described from
+      the Flowerpot Formation
+    ecosystem: collapsing end-Permian forests
+    climate:
+      temperature: []
+      moisture: []
+      note: found across climatic zones and floral provinces
+    elevation_m: null
+    trophic: null
+    substrate: interpreted as decomposers of dead wood and vegetation (Visscher et al. 1996); contested
+    hosts: []
+    niche: null
+    strata: []
+    period:
+      name: end-Permian (Permian-Triassic boundary)
+      age_ma:
+      - 251
+      - 253
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'microscopic palynomorphs: chains of cells with ladder-like walls (phragmospores), swamping
+      organic residues of boundary rocks'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: 'contested: first thought a Penicillium-like fungus (Wilson 1962), argued to be an alga,
+      and the spike said to be neither global nor always at the boundary; newer chemistry favours a fungus'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'the "fungal spike": unparalleled abundances of fungal remains in latest Permian deposits, read
+      as the dieback of tree vegetation and collapse of land ecosystems (Visscher et al. 1996), perhaps
+      triggered by the Siberian Traps eruptions'
+    - used by some palaeontologists to locate the Permian-Triassic boundary in rocks that cannot be dated
+      otherwise
+    - even its proposers noted spikes may have recurred in the earliest Triassic; some read it as a shift
+      to a lake-dominated world
+    symbolism:
+    - fungi briefly inheriting a dead world
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'extreme: a world where the forests have died and only rot thrives'
+      alignment: decay
+      weirdness: 'high: a planet-wide layer of spores'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - 'a blighted dimension modelled on the end-Permian: dead standing forest, spore-choked air and fungi
+      as the only living thing'
+    - a spore-layer stratum in worldgen that marks a past catastrophe and yields a decay reagent
+    - 'progression: surviving the blight dimension requires filters or resistance against the spore haze'
+  sources:
+  - https://en.wikipedia.org/wiki/Reduviasporonites
+  - https://en.wikipedia.org/wiki/Permian%E2%80%93Triassic_extinction_event
+  - https://europepmc.org/article/MED/11607638
+- id: spongiophyton
+  names:
+  - Spongiophyton
+  scientific: Spongiophyton
+  rank: genus
+  stands_for:
+  - Spongiophyton lenticulare
+  distinct_from:
+  - 'winfrenatia: a small pitted crust known from thin sections of the Rhynie chert'
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  kind: lichen
+  habitat:
+    range: Early to Middle Devonian rocks worldwide, notably Brazil and Canada
+    ecosystem: river banks of the late stages of land colonisation, just before the first forests
+    climate:
+      temperature: []
+      moisture: []
+      note: no palaeoenvironment band given
+    elevation_m: null
+    trophic: lichenized
+    substrate: probably river-bank ground
+    hosts: []
+    niche: bank-side crusts and mats
+    strata:
+    - floor
+    period:
+      name: Early to Middle Devonian
+      age_ma:
+      - 383
+      - 419
+  season:
+    fruiting: []
+    persistent: true
+    note: a lichen, visible all year; no season from the fossil
+  form:
+    habit: a flattened, forking (dichotomous) ribbon-like thallus, preserved as a thick cuticle
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: upper cuticle 20-80 µm thick, perforated by pores like a liverwort's; the 2025 Brazilian
+      material holds internal hyphae, algal cells, possible reproductive structures and calcium oxalate
+      pseudomorphs
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - mistaken for tree resin and for lycopod cuticle, then read as a thalloid plant, then as a lichen
+      on morphology and carbon isotopes (Jahren et al. 2003), a reading critics showed the isotopes could
+      not prove
+    - 'Becker-Kerber et al. 2025: hyphae, algae, nitrogenous compounds and fossil lipids confirm a lichen,
+      abundant and widespread in Devonian successions'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - 'the ground cover of a Devonian riverside biome: grey-green forking lichen ribbons before trees'
+    - a long-disputed identity (plant or lichen) as a research quest with a 2025 answer
+  sources:
+  - https://en.wikipedia.org/wiki/Spongiophyton
+  - https://europepmc.org/article/MED/41160691
+- id: tappania
+  names:
+  - Tappania
+  scientific: Tappania
+  rank: genus
+  stands_for: []
+  distinct_from:
+  - 'ourasphaira: smaller spheres with simple branching outgrowths'
+  lookalikes: []
+  tier: 3
+  status: extinct
+  inclusion:
+  - prehistoric
+  kind: microfossil
+  habitat:
+    range: 'T. plana: Paleoproterozoic of India (Deonar) and northern China; Neoproterozoic forms in Arctic
+      Canada (Wynniatt Formation), northern Australia, northwestern USA and central Siberia'
+    ecosystem: preserved in marine sedimentary rocks; the original habitat is uncertain
+    climate:
+      temperature: []
+      moisture: []
+      note: no palaeoenvironment band given
+    elevation_m: null
+    trophic: null
+    substrate: organic-walled microfossils (acritarchs) in shale
+    hosts: []
+    niche: null
+    strata: []
+    period:
+      name: late Paleoproterozoic to Neoproterozoic
+      age_ma:
+      - 800
+      - 1630
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'microscopic: a spiny (acanthomorph) acritarch; T. plana a sphere 30-60 µm with one or two
+      necks and small branched tubes, the Neoproterozoic forms up to 300 µm with a lobed body and a radiating
+      3-D web of hypha-like tubes'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: 'contested: Butterfield 2005 argued the Wynniatt forms were probable fungi, perhaps stem-group;
+      others treat Tappania only as an early eukaryote'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the 1,630-Ma examples are among the oldest evidence of eukaryotes
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'high: a spined sphere throwing out a net of threads, older than animals'
+    dimensions:
+    - enigma
+    hooks:
+    - a deep-time microfossil for the far end of a fossil-research line, its identity never resolved
+  sources:
+  - https://en.wikipedia.org/wiki/Tappania
+  - https://en.wikipedia.org/wiki/Tortotubus
+  - https://doi.org/10.1666/0094-8373(2005)031%3C0165:PPF%3E2.0.CO;2
+- id: tortotubus
+  names:
+  - Tortotubus
+  - Ornatifilum (early stages)
+  scientific: Tortotubus protuberans
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'prototaxites: the tree catalogue entry; a trunk-sized organism, not a mat of threads'
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  kind: microfossil
+  habitat:
+    range: Gotland (Sweden), Kerrera (Inner Hebrides, Scotland) and New York; related filaments widely
+      from the Ordovician to the Devonian
+    ecosystem: early land surfaces with sparse first plants; found only in settings with strong terrestrial
+      influence
+    climate:
+      temperature: []
+      moisture: []
+      note: no palaeoenvironment band given
+    elevation_m: null
+    trophic: null
+    substrate: 'soil and organic debris: foraging hyphae that formed cords on reaching food'
+    hosts: []
+    niche: mycelial mats and cords on and in early soils
+    strata:
+    - floor
+    period:
+      name: earliest Silurian to Early Devonian
+      age_ma:
+      - 400
+      - 440
+  season:
+    fruiting: []
+    persistent: false
+    note: 'not applicable: a fossil; no season can be read from it'
+  form:
+    habit: 'microscopic, from acid macerations: slender ornamented foraging hyphae about 10 µm wide (Ornatifilum
+      lornensis), maturing into braided cords with a pustular outer envelope'
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: 'retrograde growth: when a hypha hit food, side branches grew back along it and sheathed
+      it into a nutrient pipe, a pattern seen today in mushroom-forming fungi; punctate spores and a fungus-like
+      wall'
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - 'Smith 2016: about 440 Ma, among the oldest land-dwelling organisms known, argued to be higher fungi
+      (Dikarya)'
+    - 'Auxier et al. 2016: probably a fungus but not shown to be Dikarya'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: a living rope network across bare early land'
+    dimensions:
+    - terra
+    hooks:
+    - braided fungal cords as the first terrain cover of a pre-plant Silurian biome, harvested as a primitive
+      fibre
+  sources:
+  - https://en.wikipedia.org/wiki/Tortotubus
+  - https://doi.org/10.1111/boj.12389
+  - https://doi.org/10.1111/boj.12479
+- id: winfrenatia
+  names:
+  - Winfrenatia
+  - Rhynie lichen
+  - earliest lichen
+  scientific: Winfrenatia reticulata
+  rank: group
+  stands_for:
+  - Cyanolichenomycites devonicus
+  - Chlorolichenomycites salopensis
+  distinct_from:
+  - 'spongiophyton: a forking ribbon-like thallus, not a pitted crust'
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  kind: lichen
+  habitat:
+    range: Rhynie chert, Aberdeenshire, Scotland; the stratified lichens from the Welsh Borderland
+    ecosystem: hot-spring wetland of the Early Devonian; intermittent drought and temperature swings are
+      inferred
+    climate:
+      temperature: []
+      moisture: []
+      note: a hot-spring setting; the sources give no climate band
+    elevation_m: null
+    trophic: lichenized
+    substrate: null
+    hosts: []
+    niche: pioneer crust on early soils
+    strata:
+    - floor
+    period:
+      name: Early Devonian
+      age_ma:
+      - 405
+      - 415
+  season:
+    fruiting: []
+    persistent: true
+    note: a lichen, visible all year; no season from the fossil
+  form:
+    habit: a small crust (thallus) of layered non-septate hyphae with a pitted, net-like (reticulate)
+      upper surface, seen in thin section
+    cap_cm: null
+    height_cm: null
+    colour: null
+    underside: null
+    flesh: null
+    bruising: null
+    smell: null
+    spore_print: null
+    bioluminescent: null
+    lifespan: null
+    notable: each pit holds a net of hyphae around coccoid cyanobacteria; re-examination found the ridges
+      built of empty sheaths of a filamentous cyanobacterium, a three-way symbiosis unlike any living
+      lichen; the Welsh fossils (Cyanolichenomycites, Chlorolichenomycites, about 415 Ma) are charred
+      fragments with internal layering, one with a cyanobacterium and one with a green alga
+  edibility:
+    rating: unknown
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    dyes: []
+    fermentation: []
+    material: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Taylor et al. 1995 (Nature), "The oldest fossil lichen"; named Winfrenatia reticulata in 1997
+    - Karatygin et al. 2009 gave a new find and a new interpretation of its partners; it is still not
+      doubted to be a lichen
+    - 'Honegger, Edwards and Axe 2013: the oldest lichens with the partners and anatomy of advanced living
+      lichens'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'cooperative: three partners in one body'
+    dimensions:
+    - terra
+    hooks:
+    - a pioneer crust that turns bare hot-spring rock into soil in a deep-time biome, a slow terraforming
+      mechanic
+  sources:
+  - https://en.wikipedia.org/wiki/Winfrenatia
+  - https://en.wikipedia.org/wiki/Rhynie_chert
+  - https://europepmc.org/article/MED/23110612
