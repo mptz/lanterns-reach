@@ -495,7 +495,11 @@ single-threaded; v0.2.0's groundwork was its preparation:
   pruning, reviewed rebaselines). *Claim: the planner's state can be
   inspected live, and a capture rebaseline is one reviewed step.*
   `engine/telemetry`, `world/surveyor`.
-- **v0.2.19 Cleanup of arc 2:** contents decided when it starts.
+- **v0.2.19 Cleanup of arc 2:** contents decided when it starts. Noted
+  so far: a `beacon_util` library for the shared, worldgen-safe pieces
+  (`beacon_uid` and the headers the Cartographer may include), leaving
+  `beacon_core` its name (owner, 2026-11-29; pulled earlier if the
+  boundary keeps needing exceptions).
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
 single-threaded, then turns in lockstep:

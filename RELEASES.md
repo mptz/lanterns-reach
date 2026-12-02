@@ -258,7 +258,9 @@ version.
     fails when `requiredKeys` drops a tier at its top size (checked by
     breaking it on purpose).
 - **Later, a naming note (owner):** a `_core` library should be one the
-  Cartographer can depend on; `beacon_core` holds world, game and meshing
-  code, and wants another name. Not a priority; a candidate for arc 2's
-  cleanup (v0.2.19).
+  Cartographer can depend on, but `beacon_core` holds world, game and
+  meshing code. `beacon_core` can keep its name if the shared, worldgen-safe
+  pieces (`beacon_uid`, and the headers the Cartographer is allowed today)
+  gather in a `beacon_util` (owner, 2026-11-29). For v0.2.19, or earlier if
+  similar issues keep coming up.
 
