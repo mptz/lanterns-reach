@@ -11,6 +11,7 @@
 //   beacon_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
 //   beacon_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
 //   beacon_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
+//   beacon_tests --terrain-bins  print the toy generator's octaves and their bins (v0.2.11)
 
 #include "test_support.h"
 
@@ -34,6 +35,10 @@ int main(int argc, char** argv) {
     }
     if (arg == "--time-meshers") {
         timeMeshers();
+        return 0;
+    }
+    if (arg == "--terrain-bins") {
+        printTerrainBins();
         return 0;
     }
     if (arg == "--time-chunk") {

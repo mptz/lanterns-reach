@@ -257,6 +257,92 @@ version.
   - Checks: ctest passes, Debug (30) and Release (29). The reach test
     fails when `requiredKeys` drops a tier at its top size (checked by
     breaking it on purpose).
+- **Step c, the toy generator** (`cartographer/toy_noise.h`,
+  `cartographer/terra_toy.h`):
+  - **Toy noise:** an octave is the mean of three sinusoids of its
+    wavelength (120° apart about z for 2D fields, three orthogonal axes
+    for 3D), turned by the key region's rotation and a per-octave one,
+    phases from the field seed plus the octave index. It stays within ±1
+    and changes by at most 2π·δ/λ over δ. `FieldSampler` blends it over
+    key regions through the request's `KeyView`, caching each region's
+    field parameters.
+  - **Fields:** 2D `landmass`, `uplift`, `erosion` (normalised to a total
+    amplitude of 1) and `detail` (A = λ/8, about 144 units in all, down
+    to 2.6 units); 3D `weirdness` (regional, folded into the roots, rising
+    weakly with height) and `caves` (256 down to 4.2 units).
+  - **Lacunarity 1.8,** not the spec's "about 1.9": at 1.9 each field's
+    octaves fell one per bin, and no bin held two of a field's octaves.
+    At 1.8, `detail` and `caves` each have a bin with two, and the levels
+    just below the roots hold none.
+  - **Binning:** the largest node size at most 32λ (two samples per
+    wavelength on a 64-sample grid), or the roots for 2¹⁶ and up. The
+    design's other condition (refined by the time the octave is drawn,
+    about 125λ) is approximated: by the level rule a level at 32λ is
+    refined within about 128λ. A bin's tier is near up to 2¹⁰, mid up to
+    2¹³ and far above, matching `requiredKeys`.
+  - **`surface`** = a coast profile on `landmass` (−600 to +120 units, sea
+    level at 0), plus ridged mountains up to 1,600 units where `uplift` is
+    near zero, damped by `erosion`, plus `detail`. The slopes used for
+    bounds are 6,100, 3,600 and 600 units per unit of each field, and a
+    test samples that they hold.
+  - **The bias**, piecewise linear in depth d below `surface`. It is 0 at
+    the surface. Above, it ramps to a cap of −1.5 over 4 units (48 where
+    fully weird). Below, it rises to a crust of 1.5 within one unit (0.6
+    where weird), holds to 8 units, and falls to a floor of 0.25 by 40.
+    The caves' total amplitude is 1, so no hole reaches through the crust
+    outside weird regions, cave mouths can open where weird, and nothing
+    is solid above the ramp.
+  - **Materials:** grass on the topmost solid above sea level, dirt to 4
+    units, stone below; gravel instead of grass and dirt under the sea;
+    water (blue glass) in open air below sea level, never in caves.
+    Terra's worldgen palette translates against the shipped blocks.
+  - `beacon_tests --terrain-bins` prints the table:
+
+    ```
+    field      octave   wavelength   amplitude   bin (node size)  tier
+    landmass        0      65536.0      0.5079           131072  far
+    landmass        1      36408.9      0.2540           131072  far
+    landmass        2      20227.2      0.1270           131072  far
+    landmass        3      11237.3      0.0635           131072  far
+    landmass        4       6243.0      0.0317           131072  far
+    landmass        5       3468.3      0.0159           131072  far
+    uplift          0      32768.0      0.5079           131072  far
+    uplift          1      18204.4      0.2540           131072  far
+    uplift          2      10113.6      0.1270           131072  far
+    uplift          3       5618.7      0.0635           131072  far
+    uplift          4       3121.5      0.0317           131072  far
+    uplift          5       1734.2      0.0159            32768  far
+    erosion         0      16384.0      0.5079           131072  far
+    erosion         1       9102.2      0.2540           131072  far
+    erosion         2       5056.8      0.1270           131072  far
+    erosion         3       2809.3      0.0635           131072  far
+    erosion         4       1560.7      0.0317            32768  far
+    erosion         5        867.1      0.0159            16384  far
+    detail          0        512.0     64.0000            16384  far
+    detail          1        284.4     35.5556             8192  mid
+    detail          2        158.0     19.7531             4096  mid
+    detail          3         87.8     10.9739             2048  mid
+    detail          4         48.8      6.0966             1024  near
+    detail          5         27.1      3.3870              512  near
+    detail          6         15.1      1.8817              256  near
+    detail          7          8.4      1.0454              256  near
+    detail          8          4.6      0.5808              128  near
+    detail          9          2.6      0.3226               64  near
+    weirdness       0     131072.0      0.5161           131072  far
+    weirdness       1      72817.8      0.2581           131072  far
+    weirdness       2      40454.3      0.1290           131072  far
+    weirdness       3      22474.6      0.0645           131072  far
+    weirdness       4      12485.9      0.0323           131072  far
+    caves           0        256.0      0.4068             8192  mid
+    caves           1        142.2      0.2441             4096  mid
+    caves           2         79.0      0.1465             2048  mid
+    caves           3         43.9      0.0879             1024  near
+    caves           4         24.4      0.0527              512  near
+    caves           5         13.5      0.0316              256  near
+    caves           6          7.5      0.0190              128  near
+    caves           7          4.2      0.0114              128  near
+    ```
+  - Checks: ctest passes, Debug (30) and Release (29).
 - **Later, a naming note (owner):** a `_core` library should be one the
   Cartographer can depend on, but `beacon_core` holds world, game and
   meshing code. `beacon_core` can keep its name if the shared, worldgen-safe

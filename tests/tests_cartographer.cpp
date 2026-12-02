@@ -4,12 +4,17 @@
 // stub keys, regions and blends, requiredKeys, the key cache and the audit).
 // Registered through beacon_tests.cpp.
 
+#include <cmath>
+#include <cstdio>
+#include <numbers>
 #include <random>
 #include <set>
 #include <type_traits>
 #include <variant>
 
 #include "cartographer/cartographer.h"
+#include "cartographer/terra_toy.h"
+#include "cartographer/toy_noise.h"
 #include "telemetry.h"
 #include "test_support.h"
 #include "worldgen_translation.h"
@@ -398,7 +403,216 @@ void testKeyCacheAndAudit() {
     if (auto* r = std::get_if<cartographer::Result>(&third)) CHECK(r->request == req);
 }
 
+// --- step c: the toy generator ----------------------------------------------
+
+namespace terra = cartographer::terra;
+using terra::Field;
+
+constexpr Field kFields[] = {Field::Landmass, Field::Uplift, Field::Erosion, Field::Detail, Field::Weirdness, Field::Caves};
+
+void testToyNoise() {
+    const auto key = testDeriver().derive({Tier::Far, KeyGrid::Column, 0, 0, 0});
+    std::mt19937_64 rng(2026112903);
+    std::uniform_real_distribution<double> coord(-1e6, 1e6), small(-1.0, 1.0);
+    for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell}) {
+        const auto params = cartographer::fieldParams(key, 7, g);
+        double sum = 0.0, sumSq = 0.0;
+        bool bounded = true, lipschitz = true;
+        constexpr int kN = 20000;
+        for (int i = 0; i < kN; ++i) {
+            const double lambda = 4.0 * std::pow(2.0, static_cast<double>(i % 12));
+            const glm::dvec3 p{coord(rng), coord(rng), coord(rng)};
+            const double v = cartographer::toyOctave(params, static_cast<std::uint32_t>(i % 5), lambda, g, p);
+            bounded = bounded && std::abs(v) <= 1.0 + 1e-12;
+            sum += v;
+            sumSq += v * v;
+            // Changes no faster than its wavelength allows.
+            const glm::dvec3 step{small(rng), small(rng), g == KeyGrid::Cell ? small(rng) : 0.0};
+            const double d = glm::length(step) * lambda / 50.0;
+            const glm::dvec3 q = p + step * (lambda / 50.0);
+            const double w = cartographer::toyOctave(params, static_cast<std::uint32_t>(i % 5), lambda, g, q);
+            lipschitz = lipschitz && std::abs(w - v) <= 2.0 * std::numbers::pi * d / lambda + 1e-9;
+        }
+        CHECK(bounded && lipschitz);
+        CHECK(std::abs(sum / kN) < 0.03);                // about zero mean
+        CHECK(sumSq / kN > 0.1 && sumSq / kN < 0.25);  // variance 1/6 for three independent sinusoids
+        // Deterministic; another octave or seed differs.
+        const glm::dvec3 p{1234.5, -987.25, 42.0};
+        CHECK(cartographer::toyOctave(params, 2, 64.0, g, p) == cartographer::toyOctave(params, 2, 64.0, g, p));
+        CHECK(cartographer::toyOctave(params, 2, 64.0, g, p) != cartographer::toyOctave(params, 3, 64.0, g, p));
+    }
+    // A 2D octave ignores height.
+    const auto p2 = cartographer::fieldParams(key, 1, KeyGrid::Column);
+    CHECK(cartographer::toyOctave(p2, 0, 100.0, KeyGrid::Column, {5, 6, 7}) ==
+          cartographer::toyOctave(p2, 0, 100.0, KeyGrid::Column, {5, 6, -7000}));
+}
+
+// Across key regions the sampled octave stays continuous and bounded, and it
+// looks keys up only through the request's view.
+void testFieldSampler() {
+    const Request req{cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}};
+    cartographer::KeyCache cache;
+    const auto declared = cartographer::requiredKeys(req);
+    for (const KeyId& k : declared.keys) cache.give(k, testDeriver().derive(k));
+    const cartographer::KeyView view(cache, declared);
+    for (Tier tier : {Tier::Near, Tier::Mid, Tier::Far}) {
+        const KeyGrid g = KeyGrid::Column;
+        cartographer::FieldSampler s(view, 3, g);
+        // Walk across the tier's first boundary inside the chunk's top ancestor.
+        const double o = static_cast<double>(cartographer::spec(tier).offset);
+        const double lambda = std::max(8.0, transitionWidth(tier) / 4.0);
+        double prev = s.octave(tier, 0, lambda, {o - transitionWidth(tier), 10.0, 0.0});
+        bool continuous = true, bounded = true;
+        const double stepLen = transitionWidth(tier) / 400.0;
+        for (int i = 1; i <= 800; ++i) {
+            const double x = o - transitionWidth(tier) + stepLen * i;
+            const double v = s.octave(tier, 0, lambda, {x, 10.0, 0.0});
+            bounded = bounded && std::abs(v) <= 1.0 + 1e-12;
+            // A blend of two octaves, each Lipschitz, with weights changing at
+            // 1/band per unit: at most (2π/λ + 2/band) per unit.
+            continuous = continuous && std::abs(v - prev) <= stepLen * (2.0 * std::numbers::pi / lambda + 2.0 / transitionWidth(tier)) + 1e-9;
+            prev = v;
+        }
+        CHECK(bounded && continuous);
+    }
+}
+
+void testBinning() {
+    // Lacunarity below 2: some bins hold two of a field's octaves; some
+    // levels (just below the roots) hold none of any field's.
+    for (Field f : {Field::Detail, Field::Caves}) {
+        bool someDouble = false;
+        for (int b = cartographer::kChunkLog2; b < terra::kRootFoldLog2; ++b) {
+            int n = 0;
+            for (const auto& o : terra::octaves(f)) n += o.binLog2 == b ? 1 : 0;
+            someDouble = someDouble || n >= 2;
+        }
+        CHECK(someDouble);
+    }
+    bool someEmpty = false;
+    for (int b = cartographer::kChunkLog2; b < cartographer::kRootLog2; ++b) {
+        int n = 0;
+        for (Field f : kFields)
+            for (const auto& o : terra::octaves(f)) n += o.binLog2 == b ? 1 : 0;
+        someEmpty = someEmpty || n == 0;
+    }
+    CHECK(someEmpty);
+    for (Field f : kFields) {
+        const auto oct = terra::octaves(f);
+        CHECK(!oct.empty());
+        double prev = 1e300;
+        for (const auto& o : oct) {
+            CHECK(o.wavelength < prev);
+            prev = o.wavelength;
+            if (o.binLog2 == cartographer::kRootLog2) {
+                CHECK(o.wavelength * 32.0 >= std::pow(2.0, terra::kRootFoldLog2));  // folded into the roots
+            } else {
+                const double spacing = std::pow(2.0, o.binLog2) / cartographer::kGridSamples;
+                CHECK(spacing <= o.wavelength / 2.0);            // at least two samples per wavelength
+                CHECK(2.0 * spacing > o.wavelength / 2.0);       // and the coarsest node that does
+                CHECK(o.binLog2 >= cartographer::kChunkLog2);
+            }
+            // Its tier's keys are the ones requiredKeys gives a chain through its bin.
+            CHECK(o.tier == terra::tierFor(o.binLog2));
+            CHECK(o.binLog2 <= cartographer::spec(o.tier).topLog2);
+            if (o.tier != Tier::Near) CHECK(o.binLog2 > cartographer::spec(static_cast<Tier>(static_cast<int>(o.tier) - 1)).topLog2);
+        }
+        // Remaining amplitude: the total above every bin, zero below full detail.
+        CHECK(near(terra::remainingAmplitude(f, cartographer::kRootLog2 + 1), terra::totalAmplitude(f)));
+        CHECK(terra::remainingAmplitude(f, cartographer::kChunkLog2) == 0.0);
+        for (int b = cartographer::kChunkLog2; b <= cartographer::kRootLog2; ++b)
+            CHECK(terra::remainingAmplitude(f, b) <= terra::remainingAmplitude(f, b + 1));
+        if (f != Field::Detail) CHECK(near(terra::totalAmplitude(f), 1.0));
+    }
+    // 3D noise ends below the cube ceiling; the regional field folds into the roots.
+    for (const auto& o : terra::octaves(Field::Caves)) CHECK(o.binLog2 <= cartographer::kCubeCeilingLog2);
+    for (const auto& o : terra::octaves(Field::Weirdness)) CHECK(o.binLog2 == cartographer::kRootLog2);
+    // `surface` reaches block scale: its finest octave is binned to chunks.
+    CHECK(terra::octaves(Field::Detail).back().binLog2 == cartographer::kChunkLog2);
+    CHECK(terra::octaves(Field::Detail).back().wavelength < 4.0);
+    // Amplitudes are surface-like for the detail octaves (A = λ/8).
+    for (const auto& o : terra::octaves(Field::Detail)) CHECK(near(o.amplitude, o.wavelength / 8.0));
+}
+
+void testSurfaceAndBias() {
+    // The coast: sea level near landmass 0, rising with landmass.
+    CHECK(std::abs(terra::surfaceBase(0.0, 1.0, 0.0)) < 5.0);
+    double prev = -1e9;
+    bool rising = true;
+    for (double l = -1.0; l <= 1.0; l += 0.01) {
+        const double h = terra::surfaceBase(l, 1.0, 0.0);  // no mountains (|uplift| = 1)
+        rising = rising && h >= prev;
+        prev = h;
+    }
+    CHECK(rising);
+    CHECK(terra::surfaceBase(-0.8, 0.0, -1.0) < -300.0);                       // no mountains at sea
+    CHECK(terra::surfaceBase(0.6, 0.0, -1.0) > 1500.0);                        // a full ridge
+    CHECK(terra::surfaceBase(0.6, 0.0, 1.0) < terra::surfaceBase(0.6, 0.0, -1.0));  // erosion damps it
+    // The slope bounds hold (sampled).
+    std::mt19937_64 rng(2026112904);
+    std::uniform_real_distribution<double> u(-1.2, 1.2);
+    bool slopes = true;
+    for (int i = 0; i < 20000; ++i) {
+        const double l = u(rng), up = u(rng), e = u(rng), dl = u(rng) * 1e-3, du = u(rng) * 1e-3, de = u(rng) * 1e-3;
+        const double change = std::abs(terra::surfaceBase(l + dl, up + du, e + de) - terra::surfaceBase(l, up, e));
+        slopes = slopes && change <= terra::kBaseSlopeLandmass * std::abs(dl) + terra::kBaseSlopeUplift * std::abs(du) +
+                                          terra::kBaseSlopeErosion * std::abs(de) + 1e-9;
+    }
+    CHECK(slopes);
+
+    // The bias: zero at the surface, the cap above the ramp, the crust below.
+    const double caves = terra::totalAmplitude(Field::Caves);
+    for (double s : {0.0, 0.5, 1.0}) {
+        const auto p = terra::biasProfile(s);
+        CHECK(terra::bias(0.0, p) == 0.0);
+        CHECK(terra::bias(-p.ramp - 0.01, p) == p.cap);
+        CHECK(terra::bias(1.0, p) == p.crust && terra::bias(p.crustDepth - 0.01, p) == p.crust);
+        CHECK(terra::bias(p.fallDepth + 1.0, p) == p.deepFloor);
+        CHECK(p.cap < -caves);  // no solid above the ramp, anywhere
+        // Continuous: no jump anywhere (the kink is a change of slope).
+        bool continuous = true;
+        for (double d = -p.ramp - 2.0; d < p.fallDepth + 2.0; d += 0.01)
+            continuous = continuous && std::abs(terra::bias(d + 0.01, p) - terra::bias(d, p)) <= 0.01 * std::max(p.crust, -p.cap / p.ramp) + 1e-9;
+        CHECK(continuous);
+    }
+    // No holes through the crust outside weird regions; cave mouths possible
+    // where fully weird.
+    CHECK(terra::biasProfile(0.0).crust > caves);
+    CHECK(terra::biasProfile(1.0).crust < caves);
+    CHECK(terra::biasProfile(1.0).ramp > 10.0 * terra::biasProfile(0.0).ramp);
+    CHECK(terra::weirdShare(0.0, 0.0) == 0.0 && terra::weirdShare(1.0, 0.0) == 1.0);
+    CHECK(terra::weirdShare(0.4, 60000.0) > terra::weirdShare(0.4, 0.0));  // rises with height
+}
+
+void testMaterials() {
+    using terra::material;
+    // Above sea level: grass, dirt, stone down from the top face.
+    CHECK(material(99.5, true, 100.0) == terra::kGrass);
+    CHECK(material(97.5, true, 100.0) == terra::kDirt);
+    CHECK(material(90.5, true, 100.0) == terra::kStone);
+    // Under the sea: gravel, then stone; water above the sea floor.
+    CHECK(material(-20.5, true, -20.0) == terra::kGravel);
+    CHECK(material(-30.5, true, -20.0) == terra::kStone);
+    CHECK(material(-10.5, false, -20.0) == terra::kWater);
+    CHECK(material(0.5, false, -20.0) == cartographer::kWorldgenAir);    // above sea level
+    CHECK(material(-25.5, false, -20.0) == cartographer::kWorldgenAir);  // a cave under the sea floor
+    CHECK(material(150.5, false, 100.0) == cartographer::kWorldgenAir);
+    // The palette translates against the shipped blocks.
+    const WorldgenTranslation t(terra::palette(), testStates());
+    CHECK(t.state(terra::kGrass) == stateOf("grass"));
+    CHECK(t.state(terra::kGravel) == stateOf("gravel"));
+    CHECK(t.state(terra::kWater) == stateOf("glass_blue"));
+}
+
 }  // namespace
+
+void printTerrainBins() {
+    std::printf("field      octave   wavelength   amplitude   bin (node size)  tier\n");
+    for (Field f : kFields)
+        for (const auto& o : terra::octaves(f))
+            std::printf("%-10s %6u %12.1f %11.4f %16lld  %s\n", terra::fieldName(f), o.index, o.wavelength, o.amplitude,
+                        static_cast<long long>(std::int64_t{1} << o.binLog2), cartographer::tierName(o.tier));
+}
 
 void runCartographerTests() {
     testBoxes();
@@ -409,4 +623,9 @@ void runCartographerTests() {
     testRegionsAndBlends();
     testRequiredKeys();
     testKeyCacheAndAudit();
+    testToyNoise();
+    testFieldSampler();
+    testBinning();
+    testSurfaceAndBias();
+    testMaterials();
 }

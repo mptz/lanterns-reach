@@ -1,0 +1,117 @@
+#pragma once
+// Terra's toy generator (versions.md v0.2.11 step c; Stand-ins in v0.2: the
+// toy pyramid generator, until v0.3): the generator specification the
+// Cartographer composes in steps d and e. It holds:
+//   - the fields and their octaves (wavelength, amplitude, tier), binned to
+//     tree levels (world/octave-pyramid);
+//   - `surface` from the composed 2D fields (worldgen/noise-fields' shape:
+//     a coast profile on `landmass`, ridged uplift damped by `erosion`, then
+//     the detail octaves);
+//   - the bias, a piecewise-linear profile in depth below `surface`
+//     (worldgen/dimension-profiles: a cap with a ramp above, a crust just
+//     below, falling towards a small floor deeper), weaker in weird regions;
+//   - the materials, and Terra's worldgen palette.
+// Every number is Terra's, hard-coded, and a placeholder unless it says
+// otherwise (world/surveyor: constants for now, not per dimension).
+
+#include <cstdint>
+#include <span>
+#include <string_view>
+
+#include "cartographer/seed_keys.h"
+#include "cartographer/worldgen_material.h"
+
+namespace cartographer::terra {
+
+enum class Field : std::uint8_t { Landmass, Uplift, Erosion, Detail, Weirdness, Caves };
+inline constexpr int kFieldCount = 6;
+const char* fieldName(Field f);
+constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
+constexpr bool is3D(Field f) { return f == Field::Weirdness || f == Field::Caves; }
+constexpr KeyGrid grid(Field f) { return is3D(f) ? KeyGrid::Cell : KeyGrid::Column; }
+
+// The roots fold every octave whose bin would be 2¹⁶ or coarser (wavelengths
+// of about 2,048 units and up, drawn across the whole view): with two samples
+// per wavelength their finest needs a 128² grid over a root for 2D fields
+// (world/octave-pyramid, "the ends of the tree").
+inline constexpr int kRootFoldLog2 = 16;
+
+struct Octave {
+    std::uint32_t index;  // within its field (its seed offset)
+    double wavelength;    // units
+    double amplitude;     // the octave's contribution is amplitude × noise (|noise| ≤ 1)
+    int binLog2;          // the node size whose level adds it (kRootLog2 for the roots)
+    Tier tier;            // whose keys it uses
+};
+
+// The bin of an octave of wavelength λ: the coarsest node whose grid (N = 64
+// per axis) samples it at least twice per wavelength, so its spacing is at
+// most λ/2: the largest power of two at most 32λ, or the roots for
+// 2¹⁶ and up. The design's other condition (the level is refined by the time
+// the octave is drawn, about 125 λ) is approximated: a level at 32λ is
+// refined within about 4 × 32λ = 128λ of the viewer by the level rule.
+int binLog2For(double wavelength);
+// The tier of a bin: near up to 2¹⁰, mid up to 2¹³, far above (matching
+// seed_keys.h's tops, so requiredKeys covers every octave's keys).
+Tier tierFor(int binLog2);
+
+// A field's octaves, coarsest first.
+std::span<const Octave> octaves(Field f);
+// The amplitude still to come below a node of size 2^log2: the sum of the
+// field's octaves binned finer (bounds, world/octave-pyramid).
+double remainingAmplitude(Field f, int log2Size);
+// The sum of all the field's amplitudes (the composed field's bound).
+double totalAmplitude(Field f);
+
+// --- surface ---------------------------------------------------------------
+inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)
+// The shaped base from the composed coarse fields (each within about ±1):
+// the coast profile of `landmass` plus ridged mountains where `uplift` is
+// near zero, damped where `erosion` is high and absent at sea.
+double surfaceBase(double landmass, double uplift, double erosion);
+// `surface` = the base + the composed detail field (in units).
+inline double surface(double landmass, double uplift, double erosion, double detail) {
+    return surfaceBase(landmass, uplift, erosion) + detail;
+}
+// At most how far the base moves per unit change of each input, for bounds
+// (terra_toy.cpp: the coast's steepest segment, about 693, plus 1,600 over
+// the 0.3 of landmass where mountains fade in; 1,600 over the 0.45 of the
+// ridge; 1,600 × 0.7 over erosion's span of 2), rounded up.
+inline constexpr double kBaseSlopeLandmass = 6100.0, kBaseSlopeUplift = 3600.0, kBaseSlopeErosion = 600.0;
+
+// --- the bias --------------------------------------------------------------
+// The weird share of a point, 0 to 1, from the composed `weirdness` and the
+// height (weirdness rises weakly with height).
+double weirdShare(double weirdness, double z);
+
+struct BiasProfile {
+    double ramp;         // the width above `surface` over which the cap is reached (units)
+    double cap;          // the bias above the ramp (negative: air)
+    double crust;        // the bias in the crust (positive: solid)
+    double crustDepth;   // where the crust starts to weaken, below `surface` (units)
+    double fallDepth;    // where it reaches the deep floor (units)
+    double deepFloor;    // the bias below that (caves decide)
+};
+BiasProfile biasProfile(double weirdShare);
+// The bias at depth d below `surface` (d = surface − z; negative above).
+// Zero at the surface, a kink there: a ramp down to the cap above it, a
+// rise to the crust within one unit below it.
+double bias(double d, const BiasProfile& p);
+
+// Solid where bias + caves > 0 (world: the density threshold).
+inline constexpr double kDensityThreshold = 0.0;
+
+// --- materials -------------------------------------------------------------
+inline constexpr WorldgenMaterial kGrass{1}, kDirt{2}, kStone{3}, kGravel{4}, kWater{5};
+inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this deep below the top
+
+// A cell's material at height z: `solid` from the density; `top` the height
+// of its column's topmost solid cell's top face (so the topmost solid cell
+// spans [top − 1, top)). Grass on the topmost solid above sea level, dirt to
+// kSoilDepth, stone below; gravel instead of grass and dirt under the sea;
+// water in open air below sea level above the top; air elsewhere.
+WorldgenMaterial material(double z, bool solid, double top);
+// Terra's worldgen palette (water is blue glass until fluids).
+const WorldgenPalette& palette();
+
+}  // namespace cartographer::terra

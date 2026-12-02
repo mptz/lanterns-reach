@@ -139,3 +139,4 @@ void runMeshPoolTests();
 void runToolsTests();
 void runScenarioTests();
 void runCartographerTests();
+void printTerrainBins();  // beacon_tests --terrain-bins: the toy generator's octave bins

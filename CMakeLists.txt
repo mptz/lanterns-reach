@@ -231,7 +231,9 @@ target_link_libraries(beacon_uid PUBLIC blake3)
 # link beacon_core; beacon_core links it.
 add_library(beacon_cartographer STATIC
   src/cartographer/cartographer.cpp
-  src/cartographer/seed_keys.cpp)
+  src/cartographer/seed_keys.cpp
+  src/cartographer/toy_noise.cpp
+  src/cartographer/terra_toy.cpp)
 target_include_directories(beacon_cartographer PUBLIC src)
 target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS})
 target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry)
