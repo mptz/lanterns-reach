@@ -234,7 +234,8 @@ add_library(beacon_cartographer STATIC
   src/cartographer/seed_keys.cpp
   src/cartographer/toy_noise.cpp
   src/cartographer/terra_toy.cpp
-  src/cartographer/compose.cpp)
+  src/cartographer/compose.cpp
+  src/cartographer/terrain.cpp)
 target_include_directories(beacon_cartographer PUBLIC src)
 # No fused multiply-adds: composition's sums must be the same expression in
 # every grid (cartographer/compose.h), and the tests' reference recursion too.

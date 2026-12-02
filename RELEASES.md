@@ -427,6 +427,76 @@ version.
     terrain stays cheap because the Surveyor doesn't ask for nodes nobody
     can see, `world/surveyor`, not because of bounds.)
   - Checks: ctest passes, Debug (31) and Release (30).
+- **Step e, bounds, heights and Bricks** (`cartographer/terrain.h`):
+  - **Density** = bias(`surface` − z, profile(weird share)) + caves. The
+    weird share is per column, read from the roots' `weirdness` at the
+    surface by direct tricubic (Catmull–Rom) interpolation: the design's
+    ramp width w(x, y), and one formula at any point. Column nodes take
+    the caves as zero (owner).
+  - **A cell of a Brick at spacing s takes the sample at its minimum
+    corner,** so cells at every spacing share positions.
+  - **Certainty** of a cube node: `Mixed`, `Air`, `Water` or `Solid`.
+    `Water` was added: a certainly-air box below sea level and above the
+    surface everywhere is open sea, and a child flagged only as air would
+    have lost its water. Per sample, the bias's range over the surface's
+    remaining movement (the detail octaves to come, plus the coarse
+    fields' through their slopes) is added to the caves' value, widened
+    by the caves still to come. Between samples, the cubic kernel can
+    overshoot, so both margins add an eighth of the samples' spread. That
+    margin is a placeholder, checked, not proven. A certain child of a
+    sibling set holds its flag and nothing else.
+  - **Surface bounds** per node (low, high, widest ramp): what a planner
+    uses to choose the z range of a column's cube children.
+  - **A column node's top** per sample of its 2D grids: s · round(surface
+    / s), its material (grass above sea level, else gravel), and the
+    water's level.
+  - **Bricks** for every non-certain cube node at its spacing. Materials
+    follow the top rule: each column's top is its highest solid sample
+    under air near the surface, else the surface itself. Each cell's
+    material is that at its topmost point, so a coarse cell at the top is
+    grass, not dirt. Chunk-sized leaves carry the Brick's content digest
+    over worldgen materials.
+  - **Checks** (in `cartographer_composition`):
+    - 600 seeded columns over stacked full-detail chunks: the topmost
+      solid lies within [height − 2, height + ramp + 1] of the column
+      node's height. Outside weird regions the crust from 2 to 7 units
+      down has no hole. Top materials are right; water lies over sea
+      floors. The run's columns were 300 land, 300 sea, 100 weird.
+    - Each Brick's cells are its density's sign (sampled), and its digest
+      is its own.
+    - The tops of coarse Bricks at 2 and 4 units hold their top material.
+    - Children of cubes over land and sea, above, at and below the
+      surface band: 28 air and 4 water children, each checked against a
+      chunk-sized leaf inside it at full detail. The cube ceiling high
+      above is all air. No child came out certainly solid (the crust is
+      thinner than any child here).
+    - A chunk's translated Brick has the same digest made alone or as a
+      child.
+    - Making `classify` call air too eagerly fails 148 checks against full
+      detail.
+  - Timings with content (Release, plugged in; the step d numbers were
+    within a few percent):
+
+    ```
+    root (2D fields, regional 3D)                    63.85 ms     647.7 KiB in 1 node(s)
+    column 2^16 (chain of 1)                          1.27 ms     121.5 KiB in 1 node(s)
+    column 2^10 (chain of 7)                          2.96 ms     121.5 KiB in 1 node(s)
+    column chunk 2^6 (chain of 11)                    1.59 ms     121.5 KiB in 1 node(s)
+    cube 2^13 (3D chain of 1)                        64.30 ms    1422.3 KiB in 1 node(s)
+    cube 2^9 (3D chain of 5)                         91.41 ms    1390.3 KiB in 1 node(s)
+    cube chunk 2^6 (3D chain of 8)                   22.05 ms    1358.3 KiB in 1 node(s)
+    children: 4 columns of 2^9                        5.58 ms     485.9 KiB in 4 node(s)
+    children: 8 cube chunks                         155.44 ms    6952.4 KiB in 8 node(s)
+    children: 2^10 column to 2^9 cubes, 2 high      518.44 ms   11122.5 KiB in 8 node(s)
+    ```
+    Content (bounds, classification, the Brick) costs a cube chunk about
+    13 ms over its 9 ms chain. That is the per-column surface and
+    tricubic weirdness, computed three times (bounds, classification,
+    Brick), and the per-sample density; sharing the columns is an easy
+    later saving.
+  - `cartographer_composition` takes about 58 s in Debug, beside the 42 s
+    equivalence entry.
+  - Checks: ctest passes, Debug (31) and Release (30).
 - **Later, a naming note (owner):** a `_core` library should be one the
   Cartographer can depend on, but `beacon_core` holds world, game and
   meshing code. `beacon_core` can keep its name if the shared, worldgen-safe

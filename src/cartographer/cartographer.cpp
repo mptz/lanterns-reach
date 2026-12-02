@@ -3,6 +3,7 @@
 #include "cartographer/cartographer.h"
 
 #include "cartographer/compose.h"
+#include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
 
 #include <array>
@@ -154,7 +155,11 @@ NodeData composeRoot(const NodeBox& root, const KeyView& keys) {
     r3.min[2] = -kRegionalHalfHeight;
     r3.size[2] = 2 * kRegionalHalfHeight;
     grids.push_back({kWeirdness, composeLevel(kWeirdness, kRootLog2, r3, kRootRegionalSpacing, true, nullptr, keys)});
-    return NodeData(root, std::move(grids));
+    const TerrainInputs in{root, grids, grids.back().grid};
+    NodeContent content;
+    content.surface = surfaceBounds(in);
+    content.top = columnTop(in);
+    return NodeData(root, std::move(grids), std::move(content));
 }
 
 // The chain from the root down to the request's output level, then the
@@ -198,7 +203,9 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
         }
     }
 
-    // Cut each output box's grids from the shared ones.
+    // Cut each output box's grids from the shared ones, then its content.
+    const Grid* weirdness = root.field(kWeirdness);
+    FATAL_UNLESS(weirdness != nullptr, "root data without its regional field");
     std::vector<NodeData> out;
     const std::int64_t s = nodeSpacing(outLog2);
     for (const NodeBox& b : boxes) {
@@ -216,7 +223,21 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
                                         static_cast<int>((b.min.z - kApronSamples * s - g.origin()[2]) / s)};
             grids.push_back({kCaves, g.block(at, {kNodeGridSamples, kNodeGridSamples, kNodeGridSamples})});
         }
-        out.emplace_back(b, std::move(grids));
+        const TerrainInputs in{b, grids, *weirdness};
+        NodeContent content;
+        content.surface = surfaceBounds(in);
+        if (!cubes) {
+            content.top = columnTop(in);
+        } else {
+            content.certainty = classify(in);
+            if (request.produce == Produce::Children && content.certainty != Certainty::Mixed) {
+                out.emplace_back(b, std::vector<FieldGrid>{}, std::move(content));  // the flag is its data
+                continue;
+            }
+            content.brick = buildBrick(in);
+            if (b.log2Size == kChunkLog2) content.digest = content.brick->fullDigest(worldgenDigestTerm);
+        }
+        out.emplace_back(b, std::move(grids), std::move(content));
     }
     return out;
 }

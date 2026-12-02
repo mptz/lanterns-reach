@@ -19,6 +19,7 @@
 
 #include "cartographer/cartographer.h"
 #include "cartographer/compose.h"
+#include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
 #include "cartographer/toy_noise.h"
 #include "telemetry.h"
@@ -714,10 +715,22 @@ bool sameBits(const Grid& a, const Grid& b) {
     return a.origin() == b.origin() && a.spacing() == b.spacing() && a.size() == b.size() &&
            std::memcmp(a.values().data(), b.values().data(), a.values().size() * sizeof(float)) == 0;
 }
+// The same node: grids to the bit, content alike. A certain child of a
+// sibling set holds only its flag, so against a node made alone only the
+// flags compare.
 bool sameBits(const NodeData& a, const NodeData& b) {
-    if (!(a.box() == b.box()) || a.fields().size() != b.fields().size()) return false;
+    if (!(a.box() == b.box()) || a.certainty() != b.certainty()) return false;
+    if (a.fields().empty() || b.fields().empty()) return a.certainty() != cartographer::Certainty::Mixed;
+    if (a.fields().size() != b.fields().size()) return false;
     for (std::size_t i = 0; i < a.fields().size(); ++i)
         if (a.fields()[i].field != b.fields()[i].field || !sameBits(a.fields()[i].grid, b.fields()[i].grid)) return false;
+    if (a.digest() != b.digest() || (a.brick() == nullptr) != (b.brick() == nullptr) || (a.top() == nullptr) != (b.top() == nullptr))
+        return false;
+    if (a.brick()) {
+        const auto term = [](const WorldgenMaterial& m) { return cartographer::worldgenDigestTerm(m); };
+        if (a.brick()->fullDigest(term) != b.brick()->fullDigest(term)) return false;
+    }
+    if (a.top() && !(sameBits(a.top()->top, b.top()->top) && a.top()->material == b.top()->material)) return false;
     return true;
 }
 
@@ -846,7 +859,7 @@ void testComposition() {
             for (const KeyId& key : cartographer::requiredKeys(nodeRequest(boxes[k])).keys) CHECK(all.contains(key));
             const auto alone = generate(c, nodeRequest(boxes[k]), &root);
             CHECK(sameBits(kids.nodes()[k], alone.nodes()[0]));
-            if (k % 3 == 0) checkAgainstReference(kids.nodes()[k], ref, 60, rng);
+            if (k % 3 == 0 && !kids.nodes()[k].fields().empty()) checkAgainstReference(kids.nodes()[k], ref, 60, rng);
         }
     }
 
@@ -872,9 +885,262 @@ void testComposition() {
     CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 15}, Produce::Children, NodeKind::Cube, 0, 16384}, &d0); }));
 }
 
+// --- step e: bounds, heights and Bricks ----------------------------------------
+
+using cartographer::Certainty;
+
+struct TerrainFixture {
+    Cartographer c;
+    cartographer::Result root;
+    const NodeData& rootData() const { return root.nodes()[0]; }
+    const Grid& weirdness() const { return *rootData().field(terra::fieldId(Field::Weirdness)); }
+    cartographer::Result get(const Request& q) {
+        giveKeys(c, q);
+        auto out = c.generate(q, &rootData());
+        CHECK(std::holds_alternative<cartographer::Result>(out));
+        return std::get<cartographer::Result>(std::move(out));
+    }
+};
+void initFixture(TerrainFixture& f) {
+    giveKeys(f.c, nodeRequest(rootBox(0, 0)));
+    f.root = std::get<cartographer::Result>(f.c.generate(nodeRequest(rootBox(0, 0))));
+}
+
+bool isAirOrWater(WorldgenMaterial m) { return m == cartographer::kWorldgenAir || m == terra::kWater; }
+std::uint32_t cell(int i, int j, int k) { return static_cast<std::uint32_t>(brickCellIndex(i, j, k)); }
+
+// Acceptance 6 and 7 on stacked chunks under seeded columns: the topmost
+// solid at full detail lies within the ramp and crust's reach of the column
+// node's height; the crust has no hole outside weird regions; each Brick's
+// cells are its density's sign and its materials follow the top rule.
+void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
+    std::uniform_int_distribution<std::int64_t> chunk(0, (std::int64_t{1} << 11) - 1);
+    int columnsChecked = 0, weirdColumns = 0, landColumns = 0, seaColumns = 0;
+    for (int n = 0; n < 6; ++n) {
+        const std::int64_t x = chunk(rng) * 64, y = chunk(rng) * 64;
+        const auto col = f.get(nodeRequest({NodeKind::Column, {x, y, 0}, 6}));
+        const NodeData& cn = col.nodes()[0];
+        CHECK(cn.top() != nullptr && cn.brick() == nullptr);
+        if (!cn.top()) continue;
+        const Grid& heights = cn.top()->top;
+        double lo = 1e300, hi = -1e300;
+        for (float h : heights.values()) {
+            lo = std::min(lo, static_cast<double>(h));
+            hi = std::max(hi, static_cast<double>(h));
+        }
+        const double ramp = cn.surface().ramp;
+        CHECK(cn.surface().low <= lo + 0.5 && cn.surface().high >= hi - 0.5);
+        const std::int64_t z0 = static_cast<std::int64_t>(std::floor((lo - 24.0) / 64.0)) * 64;
+        const std::int64_t z1 = static_cast<std::int64_t>(std::ceil((hi + ramp + 2.0) / 64.0)) * 64;
+        CHECK((z1 - z0) / 64 <= 40);  // the toy's relief inside one chunk footprint stays modest
+        std::vector<cartographer::Result> stack;
+        for (std::int64_t z = z0; z < z1; z += 64) stack.push_back(f.get(nodeRequest({NodeKind::Cube, {x, y, z}, 6})));
+        // Every chunk: the Brick is the density's sign, translated digests agree.
+        for (const auto& r : stack) {
+            const NodeData& d = r.nodes()[0];
+            CHECK(d.brick() != nullptr && d.digest().has_value());
+            if (!d.brick()) continue;
+            const cartographer::TerrainInputs in{d.box(), d.fields(), f.weirdness()};
+            bool roundTrip = true;
+            for (int k = 0; k < 64; k += 3)
+                for (int j = 0; j < 64; j += 5)
+                    for (int i = 0; i < 64; ++i) {
+                        const bool solid = cartographer::densityAt(in, i + 2, j + 2, k + 2) > 0.0;
+                        roundTrip = roundTrip && solid == !isAirOrWater(d.brick()->at(cell(i, j, k)));
+                    }
+            CHECK(roundTrip);
+            CHECK(*d.digest() == d.brick()->fullDigest([](const WorldgenMaterial& m) { return cartographer::worldgenDigestTerm(m); }));
+        }
+        // Columns: top, crust, materials.
+        for (int j = 0; j < 64; j += 7)
+            for (int i = 0; i < 64; i += 7) {
+                const double h = static_cast<double>(heights.at(i + 2, j + 2));
+                const cartographer::TerrainInputs in{cn.box(), cn.fields(), f.weirdness()};
+                const bool weird = cartographer::weirdShareAt(in, i + 2, j + 2) > 0.0;
+                weirdColumns += weird ? 1 : 0;
+                // The full-detail column, top down.
+                std::optional<double> top;
+                WorldgenMaterial topMaterial{}, above{};
+                bool crustWhole = true;
+                for (std::size_t s = stack.size(); s-- > 0 && !top;) {
+                    const NodeData& d = stack[s].nodes()[0];
+                    for (int k = 63; k >= 0; --k) {
+                        const WorldgenMaterial m = d.brick()->at(cell(i, j, k));
+                        if (!isAirOrWater(m)) {
+                            top = static_cast<double>(d.box().min.z + k + 1);
+                            topMaterial = m;
+                            break;
+                        }
+                        above = m;
+                    }
+                }
+                for (const auto& r : stack) {
+                    const NodeData& d = r.nodes()[0];
+                    for (int k = 0; k < 64; ++k) {
+                        const double z = static_cast<double>(d.box().min.z + k);
+                        if (z >= h - 7.0 && z <= h - 2.0 && isAirOrWater(d.brick()->at(cell(i, j, k))))
+                            crustWhole = false;
+                    }
+                }
+                CHECK(top.has_value());
+                if (!top) continue;
+                ++columnsChecked;
+                CHECK(*top >= h - 2.0 && *top <= h + ramp + 1.0);
+                if (!weird) CHECK(crustWhole);  // no hole outside weird regions
+                const bool land = *top > terra::kSeaLevel;
+                (land ? landColumns : seaColumns)++;
+                CHECK(topMaterial == (land ? terra::kGrass : terra::kGravel));
+                if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);
+                CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] ==
+                      (h > terra::kSeaLevel ? terra::kGrass : terra::kGravel));
+            }
+    }
+    CHECK(columnsChecked >= 500);
+    std::printf("  shape: %d columns checked (%d land, %d sea, %d weird)\n", columnsChecked, landColumns, seaColumns,
+                weirdColumns);
+}
+
+// Coarse Bricks: the top of each column holds its top material.
+void testCoarseBricks(TerrainFixture& f) {
+    for (int log2 : {7, 8}) {
+        const std::int64_t size = std::int64_t{1} << log2;
+        const auto col = f.get(nodeRequest({NodeKind::Column, {4096, 4096, 0}, log2}));
+        const double h = static_cast<double>(col.nodes()[0].top()->top.at(34, 34));
+        const std::int64_t z = static_cast<std::int64_t>(std::floor(h / static_cast<double>(size))) * size;
+        const auto cube = f.get(nodeRequest({NodeKind::Cube, {4096, 4096, z}, log2}));
+        const NodeData& d = cube.nodes()[0];
+        CHECK(d.brick() != nullptr && !d.digest().has_value());  // digests are for chunk-sized leaves
+        if (!d.brick()) continue;
+        int tops = 0;
+        bool ok = true;
+        for (int j = 0; j < 64; ++j)
+            for (int i = 0; i < 64; ++i)
+                for (int k = 62; k >= 0; --k) {
+                    const WorldgenMaterial m = d.brick()->at(cell(i, j, k));
+                    if (isAirOrWater(m)) continue;
+                    if (isAirOrWater(d.brick()->at(cell(i, j, k + 1)))) {
+                        const double topZ = static_cast<double>(d.box().min.z) + static_cast<double>((k + 1) * (size / 64));
+                        ok = ok && m == (topZ > terra::kSeaLevel ? terra::kGrass : terra::kGravel);
+                        ++tops;
+                    }
+                    break;
+                }
+        CHECK(ok && tops > 1000);
+    }
+}
+
+// Acceptance 5: what a level calls certain is so at full detail.
+void testBounds(TerrainFixture& f) {
+    int certain[4] = {0, 0, 0, 0};
+    auto checkChild = [&](const NodeData& child) {
+        ++certain[static_cast<int>(child.certainty())];
+        if (child.certainty() == Certainty::Mixed) return;
+        CHECK(child.fields().empty() && child.brick() == nullptr);
+        // One of its chunk-sized leaves, at alternating corners.
+        const std::int64_t size = std::int64_t{1} << child.box().log2Size;
+        const int seen = certain[1] + certain[2] + certain[3];
+        for (const std::int64_t off : {seen % 2 ? size - 64 : std::int64_t{0}}) {
+            const auto leaf = f.get(nodeRequest({NodeKind::Cube, {child.box().min.x + off, child.box().min.y + off, child.box().min.z + off}, 6}));
+            const NodeData& d = leaf.nodes()[0];
+            bool agrees = true;
+            for (std::uint32_t c = 0; c < kBrickCells; c += 7) {
+                const WorldgenMaterial m = d.brick()->at(c);
+                switch (child.certainty()) {
+                    case Certainty::Air: agrees = agrees && m == cartographer::kWorldgenAir; break;
+                    case Certainty::Water: agrees = agrees && m == terra::kWater; break;
+                    case Certainty::Solid: agrees = agrees && !isAirOrWater(m); break;
+                    case Certainty::Mixed: break;
+                }
+            }
+            CHECK(agrees);
+            CHECK(d.certainty() == child.certainty() || d.certainty() == Certainty::Mixed);
+        }
+    };
+    // Over land and over sea: children of cubes from far above the surface to
+    // well below it.
+    struct Spot {
+        std::int64_t x, y;
+    };
+    std::vector<Spot> spots;
+    std::optional<Spot> sea;
+    std::mt19937_64 rng(2026112906);
+    std::uniform_int_distribution<std::int64_t> pick(0, 127);
+    bool haveSea = false, haveLand = false;
+    for (int tries = 0; tries < 400 && !(haveSea && haveLand && spots.size() >= 3); ++tries) {
+        const Spot s{pick(rng) * 1024, pick(rng) * 1024};
+        const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
+        const double h = static_cast<double>(col.nodes()[0].top()->top.at(34, 34));
+        if (h < -200.0 && !haveSea) {
+            haveSea = true;
+            sea = s;
+            spots.push_back(s);
+        } else if (h > 50.0 && (!haveLand || spots.size() < 2)) {
+            haveLand = true;
+            spots.push_back(s);
+        }
+    }
+    CHECK(haveSea && haveLand);
+    for (const Spot& s : spots) {
+        const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
+        const auto& b = col.nodes()[0].surface();
+        for (const std::int64_t z : {std::int64_t{1024}, std::int64_t{0}, std::int64_t{-2048}}) {
+            const std::int64_t zc = (static_cast<std::int64_t>(std::floor(b.high / 1024.0)) * 1024) + z;
+            const std::int64_t za = zc & ~std::int64_t{1023};
+            const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {s.x, s.y, za}, 10}, Produce::Children, NodeKind::Cube});
+            for (const NodeData& k : kids.nodes()) checkChild(k);
+        }
+    }
+    // Over the sea floor: the water's lowest 256 units hold open water.
+    if (sea) {
+        const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {sea->x, sea->y, -256}, 8}, Produce::Children, NodeKind::Cube});
+        for (const NodeData& k : kids.nodes()) {
+            checkChild(k);
+            if (k.box().min.z == -128) CHECK(k.certainty() == Certainty::Water);
+        }
+    }
+    // Far above everything: the cube ceiling's children are all air.
+    const auto sky = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 16384}, 13}, Produce::Children, NodeKind::Cube});
+    for (const NodeData& k : sky.nodes()) CHECK(k.certainty() == Certainty::Air);
+    CHECK(certain[static_cast<int>(Certainty::Air)] > 0 && certain[static_cast<int>(Certainty::Water)] > 0);
+    std::printf("  bounds: %d mixed, %d air, %d water, %d solid children\n", certain[0], certain[1], certain[2], certain[3]);
+}
+
+void testTerrain() {
+    const EntryScope turn;
+    std::mt19937_64 rng(2026112907);
+    TerrainFixture f;
+    initFixture(f);
+    // The root and column nodes carry a top; cube nodes a Brick.
+    CHECK(f.rootData().top() != nullptr && f.rootData().top()->top.spacing() == cartographer::kRoot2DSpacing);
+    testShapeAndBricks(f, rng);
+    testCoarseBricks(f);
+    testBounds(f);
+    // A chunk's translated Brick has the same digest however it was reached
+    // (at the surface, so the chunk is mixed and has a Brick).
+    const auto col = f.get(nodeRequest({NodeKind::Column, {4096, 4096, 0}, 7}));
+    const std::int64_t zs = static_cast<std::int64_t>(std::floor(static_cast<double>(col.nodes()[0].top()->top.at(2, 2)) / 128.0)) * 128;
+    const auto alone = f.get(nodeRequest({NodeKind::Cube, {4096, 4096, zs + 64}, 6}));
+    const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {4096, 4096, zs}, 7}, Produce::Children, NodeKind::Cube});
+    const NodeData* sameBox = nullptr;
+    for (const NodeData& k : kids.nodes())
+        if (k.box() == alone.nodes()[0].box()) sameBox = &k;
+    CHECK(sameBox && sameBox->brick());
+    if (sameBox && sameBox->brick() && alone.nodes()[0].brick()) {
+        const WorldgenTranslation tr(terra::palette(), testStates());
+        auto a = tr.translate(alone.nodes()[0].brick()->clone());
+        auto b = tr.translate(sameBox->brick()->clone());
+        const auto term = [](const StateId& s) { return testStates().digestTerm(s); };
+        CHECK(a->fullDigest(term) == b->fullDigest(term));
+        CHECK(*sameBox->digest() == *alone.nodes()[0].digest());
+    }
+}
+
 }  // namespace
 
-void runCartographerCompositionTests() { testComposition(); }
+void runCartographerCompositionTests() {
+    testComposition();
+    testTerrain();
+}
 
 // beacon_tests --time-cartographer (Release): one request of each kind, timed
 // (versions.md v0.2.11 measurements).

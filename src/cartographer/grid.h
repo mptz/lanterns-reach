@@ -10,8 +10,13 @@
 #include <cstdint>
 #include <vector>
 
+#include <memory>
+#include <optional>
+
+#include "brick.h"
 #include "cartographer/request.h"
 #include "cartographer/seed_keys.h"
+#include "cartographer/worldgen_material.h"
 
 namespace cartographer {
 
@@ -57,13 +62,46 @@ struct FieldGrid {
     Grid grid;
 };
 
-// A node's composed fields. A root holds its own grids (the 2D fields at a
-// spacing of 1,024, the regional 3D field at 4,096); a node below holds every
-// 2D field at its spacing on its footprint, and a cube node the 3D noise on
-// its box too.
+// What bounds say of a cube node's box (terrain.h): nothing, or the same at
+// every cell at full detail.
+enum class Certainty : std::uint8_t { Mixed, Air, Water, Solid };
+const char* certaintyName(Certainty c);
+
+// The surface's bounds over a node's footprint at full detail: the lowest and
+// highest it can be, and the widest ramp above it. A planner asks for cube
+// nodes over [low − the crust's reach, high + ramp] (world/surveyor).
+struct SurfaceBounds {
+    double low = 0.0, high = 0.0, ramp = 0.0;
+};
+
+// A column node's topmost solid, per sample of its 2D grids: the top face's
+// height (at the node's spacing s: s · round(surface / s)), the top's
+// material, and where water stands (the sea's level over a sea floor, else
+// the top itself).
+struct ColumnTop {
+    Grid top;
+    Grid water;
+    std::vector<WorldgenMaterial> material;  // per sample, as the grids
+};
+
+// What a node holds besides its composed fields (step e).
+struct NodeContent {
+    Certainty certainty = Certainty::Mixed;
+    SurfaceBounds surface;
+    std::optional<ColumnTop> top;                     // column nodes and roots
+    std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
+    std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
+};
+
+// A node's composed fields and content. A root holds its own grids (the 2D
+// fields at a spacing of 1,024, the regional 3D field at 4,096); a node below
+// holds every 2D field at its spacing on its footprint, and a cube node the
+// 3D noise on its box too. A certainly air, water or solid child of a
+// sibling set holds no grids and no Brick: its flag is its data.
 class NodeData {
 public:
-    NodeData(NodeBox box, std::vector<FieldGrid> fields) : box_(box), fields_(std::move(fields)) {}
+    NodeData(NodeBox box, std::vector<FieldGrid> fields, NodeContent content = {})
+        : box_(box), fields_(std::move(fields)), content_(std::move(content)) {}
     NodeData(NodeData&&) = default;
     NodeData& operator=(NodeData&&) = default;
     NodeData(const NodeData&) = delete;
@@ -76,11 +114,17 @@ public:
             if (f.field == id) return &f.grid;
         return nullptr;
     }
+    Certainty certainty() const { return content_.certainty; }
+    const SurfaceBounds& surface() const { return content_.surface; }
+    const ColumnTop* top() const { return content_.top ? &*content_.top : nullptr; }
+    const Brick<WorldgenMaterial>* brick() const { return content_.brick.get(); }
+    std::optional<std::uint64_t> digest() const { return content_.digest; }
     std::size_t bytes() const;
 
 private:
     NodeBox box_;
     std::vector<FieldGrid> fields_;
+    NodeContent content_;
 };
 
 }  // namespace cartographer
