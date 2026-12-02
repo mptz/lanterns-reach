@@ -602,7 +602,7 @@ features, which are not additive.
 
 - **Scope:** chunks at full detail (actors in a Vicinity, and full-detail
   terrain nodes the World holds). Distant terrain is drawn per
-  `render/terrain`, from boxes, not chunk meshes.
+  `render/terrain`, from terrain nodes, not chunk meshes.
 - **Three layers, kept separate:**
   1. **Cell visibility classes** — camera-independent, per cell: opaque,
      transparent (air), cutout (leaves: solid but see-through), translucent with
