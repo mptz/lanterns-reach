@@ -6,12 +6,13 @@ only the keys for what it may generate.
 ## worldgen/seed-keys — The seed is a key hierarchy: clients get only the keys for what they may generate
 
 - **Seeds are strings**: the user-visible seed is a UTF-8 string.
-  SHA-256 of it gives a 256-bit binary world seed, which is **never used
+  A cryptographic hash of it (BLAKE3, owner 2026-11-29; SHA-256 was a
+  placeholder) gives a 256-bit binary world seed, which is **never used
   directly as RNG state.** Note (proposed): normalize the string to Unicode
   NFC before hashing (the same text can be encoded two ways), and decide on
   trimming whitespace.
 - **Sub-seeds by one-way derivation**: the server derives sub-seeds
-  (keys) for regions of space with SHA-256 or another irreversible process,
+  (keys) for regions of space with BLAKE3's key derivation (one-way),
   so a client can generate chunks near the player (at a server-confirmed
   position) **without ever learning the world seed.** A client can then write
   a local ore finder or x-ray, but can't search the seed for distant

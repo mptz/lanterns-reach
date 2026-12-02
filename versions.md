@@ -198,8 +198,8 @@ display-required) · Measurements.
   detail octaves, a 3D term near the surface (overhangs, cave mouths) so
   cube nodes appear, and a weird-region field for rule 2
   (`world/surveyor`); a handful of materials (air, grass on top, a soil
-  crust, stone below; no water, since fluids are out of scope, so ocean
-  basins are bare), and **a coarse block's
+  crust, stone below, and water below sea level as blue glass, the
+  existing stand-in for water), and **a coarse block's
   material is that of its topmost visible cell**, not the majority, so
   grassy hills stay green at 4 units (`render/terrain`).
 - **The Cartographer's entry guard and sampled regeneration,
@@ -2119,9 +2119,7 @@ Display-required:
   - **The allowed headers:** the standard library, glm, its own headers,
     and an explicit list from `src/`: coordinates (`coords.h`,
     `chunk_coord.h`), the Brick and what it needs (`brick.h`, `digest.h`,
-    `hash.h`, `fatal.h`), the block-state id (`StateId` and `kAirState`
-    move from `state_table.h` into a new `state_id.h`, which
-    `state_table.h` includes), logging, telemetry and profiling
+    `hash.h`, `fatal.h`), logging, telemetry and profiling
     (`log.h`, `telemetry.h`, `profiling.h`; side effects outside the API
     are allowed, `invariant/cartographer/pure-function`), BLAKE3. Any
     other header is a build failure.
@@ -2129,10 +2127,17 @@ Display-required:
     `src/cartographer/`: every `#include` resolves to the allowed list
     (the list lives in the script, one place). It also runs against a
     fixture source that includes `chunk_world.h`, which must fail.
-  - **Blocks by `StateId`, given in:** the generator specification is a
-    value the caller builds (Terra's, hard-coded) holding the `StateId`s
-    of the toy's materials, resolved by the caller from block ULIDs at
-    startup, so the library never sees the state table.
+  - **A worldgen palette, translated outside** (owner, 2026-11-29): the
+    Cartographer's Bricks hold its own small, stable **worldgen material**
+    ids (`Brick<WorldgenMaterial>`; the toy's grass, dirt, stone, gravel,
+    water), never `StateId`s, so it never sees the state table. Each
+    generator's **worldgen palette** maps its materials to block ULIDs
+    (water to blue glass for now), and a translation step outside the
+    library, in `beacon_core`, interns those once at startup and remaps a
+    Brick's palette entries to `StateId`s (the indices are untouched, so
+    it costs a palette, not a Brick). The Cartographer's digest is over
+    its worldgen materials, which is what sampled regeneration compares;
+    a chunk's digest is the chunk's own, after translation.
   - **The entry guard, single-threaded** (Stand-ins in v0.2): a
     thread-local marker set by a scope the caller opens (tests, the dump
     tool, from v0.2.12 the planner's inline executor); a call outside it
@@ -2144,8 +2149,8 @@ Display-required:
     deferred (ASCII scenario seeds only); the world seed is its BLAKE3
     hash. **Stub keys** are BLAKE3 in key-derivation mode over (world
     seed, dimension, tier, cell or column coordinates): one-way, as
-    `worldgen/seed-keys` asks, though the real derivation (and SHA-256 if
-    kept) is v0.3's.
+    `worldgen/seed-keys` asks (BLAKE3 is the crypto hash, owner
+    2026-11-29), though the real derivation is v0.3's.
   - **Tiers and regions** as `worldgen/seed-keys`'s placeholder table
     (near, mid, far; key spacings 2¹⁰, 2¹³, 2¹⁷; cells for 3D fields and
     columns for 2D; each tier's grid offset from the others').
@@ -2181,10 +2186,10 @@ Display-required:
     weaker where weird), falling towards zero deeper. All constants
     named and marked placeholders, Terra's, hard-coded.
   - **Materials:** grass at the topmost solid, a soil crust of dirt a few
-    units deep, stone below; **no water** (fluids are out of scope for
-    v0.2), so ocean basins are bare, gravel below a sea level (a
-    placeholder height). A material depends only on depth below the local
-    topmost solid and on `surface`, so it is defined at any spacing.
+    units deep, stone below; below a sea level (a placeholder height)
+    the air is water, as blue glass (Stand-ins in v0.2), over gravel
+    sea floors. A material depends only on depth below the local topmost
+    solid, height and `surface`, so it is defined at any spacing.
   - **Octave binning** by `world/octave-pyramid`'s rule (coarsest level
     refined by the time the octave is drawn, at least two samples per
     wavelength); the resulting table (field, octave, λ, A, level) is
@@ -2227,9 +2232,12 @@ Display-required:
     size s (s = 2 and 4 for the rungs; `world/brick`) by thresholding
     its composed density on its grid, **each cell's material that at
     the cell's topmost solid point** (`render/terrain`).
-  - **Full detail:** a chunk-sized leaf yields a Brick of `StateId`s,
-    uniform where classification says so, palette otherwise, and its
-    content digest.
+  - **Full detail:** a chunk-sized leaf yields a Brick of worldgen
+    materials, uniform where classification says so, palette otherwise,
+    and its content digest.
+  - **Translation** (outside the library, above): worldgen palette to
+    `StateId`s for full-detail and coarse Bricks, tested here, first used
+    by v0.2.12.
 - **f. Checks and the dump tool.**
   - **Sampled regeneration, single-threaded** (Stand-ins in v0.2): a
     sampled fraction of results regenerated with a cold key cache and in
@@ -2250,7 +2258,7 @@ Display-required:
   (`net/replication`).
 - **Terra's 3D extent** (z within ±2¹⁶) and its constants hard-coded:
   until a dimension needs otherwise.
-- **No water:** until fluids.
+- **Water as blue glass:** until fluids.
 
 ### Out of scope
 The tree, the mosaic, meshing and drawing (v0.2.12, .13); the planner
@@ -2286,7 +2294,9 @@ Headless:
 7. **Bricks:** a full-detail Brick's digest is the same however it was
    reached; a coarse Brick's cell at the top of a column holds the
    material of the topmost solid point; Bricks round-trip
-   (`invariant/cartographer/exact-representation`).
+   (`invariant/cartographer/exact-representation`); translation maps every
+   worldgen material to its block's state, leaves indices unchanged, and a
+   translated chunk's digest is the same however its Brick was reached.
 8. The dump tool runs headlessly and writes its files.
 
 Display-required:

@@ -370,7 +370,20 @@ through its Surveyor. `engine/world`
 **work item** — One unit of work a pull source hands out, run as one actor's
 turn. `engine/dispenser`
 
+**worldgen material** — One of a generator's own small, stable set of
+materials (grass, dirt, stone, water…), which the Cartographer's Bricks
+hold in place of block states. `worldgen/cartographer`
+
+**worldgen palette** — A generator's mapping from its worldgen materials to
+block definitions, through which a translation step outside the
+Cartographer turns its Bricks' entries into interned state ids.
+`worldgen/cartographer`
+
 ## Collisions
+
+- **palette:** a Brick's palette (its table of distinct entries), versus a
+  generator's worldgen palette (materials to blocks). Say "worldgen palette"
+  for the second.
 
 - **cascade:** GoalSource's abandonment cascade, versus the Surveyor's joining
   cascade (the fixed order of generation a player waits for on joining).
