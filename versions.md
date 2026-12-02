@@ -2330,7 +2330,10 @@ thread:
 - The cubic kernel's cost against linear, on one chain.
 
 ## v0.2.12 — TerrainNodes and the mosaic, drawn as blocks
-- Status: **specified 2026-11-29** (v0.2.10), not started. Depends on
+- Status: **specified 2026-11-29** (v0.2.10; its build choices, reverse-Z,
+  the 256/512/1,024 radii, the stand-in Vicinity, the scenarios, rule 1 at
+  the handover and rule 2 deferred, stretched coarse textures, far slabs
+  and kept ancestor meshes, confirmed by the owner), not started. Depends on
   v0.2.11. To be built in steps a–f (below), each committed with its own
   checks.
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
