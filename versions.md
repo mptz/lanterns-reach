@@ -420,7 +420,8 @@ single-threaded; v0.2.0's groundwork was its preparation:
   deferred); rung steps by hysteresis alone (no TAA in v0.2); v0.2.14
   keeps up at walking speed single-threaded; worldgen palettes, water as
   blue glass, BLAKE3 for keys; v0.2.11 and v0.2.12 detailed (below).
-- **v0.2.11 The Cartographer API and the toy pyramid** (detailed below):
+- **v0.2.11 The Cartographer API and the toy pyramid** (**CLOSED
+  2026-11-29**; detailed below):
   generation behind
   its API in its own library, whose sources may include only an allowed
   set of headers (seed keys, the generator specification, Brick types, the
@@ -2105,8 +2106,9 @@ Display-required:
 - The registry's memory: per histogram, per thread, in all.
 
 ## v0.2.11 — The Cartographer API and the toy pyramid
-- Status: **specified 2026-11-29** (v0.2.10); **in progress:** steps a
-  to f built; acceptance 9 (the owner's look at the dump) open. Depends on v0.2.8. To be built in steps a–f (below), each committed with its own
+- Status: **CLOSED 2026-11-29.** Criteria 1–9 pass; 9 confirmed by the
+  owner (the dumps; weird terrain "rare and patchy" as wanted). Built in
+  steps a–f. Depends on v0.2.8. To be built in steps a–f (below), each committed with its own
   checks. No change to what the game draws: nothing outside tests and the
   dump tool calls the Cartographer until v0.2.12.
 - **Claim:** a field composed level by level through the tree is

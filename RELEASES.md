@@ -197,7 +197,7 @@ version.
 - **v0.2.11 and v0.2.12 detailed** in `versions.md`, with their build
   choices confirmed by the owner.
 
-## v0.2.11: the Cartographer API and the toy pyramid (in progress)
+## v0.2.11: the Cartographer API and the toy pyramid (closed 2026-11-29)
 - **Step a, the library and its boundary:**
   - `beacon_cartographer` (`src/cartographer/`) holds the API: node boxes
     (column or cube, aligned, 2⁶ to 2¹⁷, cubes at most 2¹³), requests,
@@ -562,6 +562,13 @@ version.
       holds no caves octave, so its cells come from interpolation and the
       bias, exactly.
   - Checks: ctest passes, Debug (32) and Release (31).
+- **Closing** (owner, 2026-11-29):
+  - The owner judged the dumps good (acceptance 9).
+  - Weird terrain stays rare and patchy, as wanted, so the weird
+    thresholds (0.35 and 0.6) stay.
+  - `tools/headless_check.sh` passes all 78 runs, and the 58 captures are
+    identical to v0.2.8's (`cap-028`): nothing drawn changed.
+  - ctest passes, Debug (32) and Release (31).
 - **Later, a naming note (owner):** a `_core` library should be one the
   Cartographer can depend on, but `beacon_core` holds world, game and
   meshing code. `beacon_core` can keep its name if the shared, worldgen-safe
