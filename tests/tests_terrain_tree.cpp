@@ -1,12 +1,16 @@
-// Tests: the terrain tree (terrain_tree.h; versions.md v0.2.12 step a):
-// roots around a viewpoint, refinement by the 3D rules, certain nodes, what
-// is kept, coarsening and determinism. Its own ctest entry (terrain_tree):
-// refining to chunks is slow in Debug. Registered through beacon_tests.cpp.
+// Tests: the terrain tree (terrain_tree.h) and the Surveyor (surveyor.h)
+// (versions.md v0.2.12): the tree as a store (roots, splits, merges, certain
+// nodes, what is kept), and the Surveyor's 2D far field (coverage, detail by
+// distance, 2:1 balance, 3D only where needed). Its own ctest entry
+// (terrain_tree). Registered through beacon_tests.cpp.
 
+#include <chrono>
 #include <map>
 #include <set>
-#include <tuple>
 
+#include "cartographer/terra_toy.h"
+#include "cartographer/terrain.h"
+#include "surveyor.h"
 #include "terrain_tree.h"
 #include "test_support.h"
 
@@ -15,6 +19,8 @@ namespace {
 using cartographer::Certainty;
 using cartographer::NodeBox;
 using cartographer::NodeKind;
+
+constexpr std::int64_t kRoot = std::int64_t{1} << cartographer::kRootLog2;
 
 template <class F>
 bool fires(F&& f) {
@@ -30,195 +36,283 @@ bool fires(F&& f) {
     return fired;
 }
 
-bool contains(const NodeBox& b, const WorldPos& p) {
-    const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
-    const bool xy = p.x >= static_cast<double>(b.min.x) && p.x < static_cast<double>(b.min.x) + s &&
-                    p.y >= static_cast<double>(b.min.y) && p.y < static_cast<double>(b.min.y) + s;
-    if (b.kind == NodeKind::Column) return xy;
-    return xy && p.z >= static_cast<double>(b.min.z) && p.z < static_cast<double>(b.min.z) + s;
-}
+double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1} << n.box.log2Size); }
 
-// The child of `id` containing p, or none (a column's cube stack may not
-// reach p).
-TerrainNodeId childAt(const Terrain& t, TerrainNodeId id, const WorldPos& p) {
-    for (TerrainNodeId c : t.siblings(t.node(id).children).nodes)
-        if (contains(t.node(c).box, p)) return c;
-    return kNoTerrainNode;
-}
-
-// Refines from the root containing p down through the nodes containing it,
-// as far as the tree goes; returns the chain, root first.
-std::vector<TerrainNodeId> refineTo(Terrain& t, const WorldPos& p, int downToLog2) {
-    std::vector<TerrainNodeId> chain;
-    for (TerrainNodeId r : t.roots())
-        if (contains(t.node(r).box, p)) chain.push_back(r);
-    CHECK(chain.size() == 1);
-    while (!chain.empty()) {
-        const TerrainNodeId n = chain.back();
-        if (!t.node(n).refinable() || t.node(n).box.log2Size <= downToLog2) break;
-        if (t.node(n).isLeaf()) t.refine(n);
-        const TerrainNodeId c = childAt(t, n, p);
-        if (c == kNoTerrainNode) break;
-        chain.push_back(c);
+// The surface height near (x, y), from the root's grid.
+double groundAt(const Terrain& t, double x, double y) {
+    for (TerrainNodeId r : t.roots()) {
+        const auto& b = t.node(r).box;
+        if (x < static_cast<double>(b.min.x) || x >= static_cast<double>(b.min.x + kRoot) || y < static_cast<double>(b.min.y) ||
+            y >= static_cast<double>(b.min.y + kRoot))
+            continue;
+        const auto& top = t.rootData(r).top()->top;
+        const int i = static_cast<int>((x - static_cast<double>(top.origin()[0])) / static_cast<double>(top.spacing()));
+        const int j = static_cast<int>((y - static_cast<double>(top.origin()[1])) / static_cast<double>(top.spacing()));
+        return static_cast<double>(top.at(i, j));
     }
-    return chain;
+    return 0.0;
 }
 
-// A land column of the root at the origin, and its surface height.
+// A land column of the root at the origin.
 WorldPos landViewpoint(Terrain& t) {
-    const TerrainNodeId r = t.roots().front();
+    const TerrainNodeId r = t.loadRoot(0, 0);
     const auto& top = t.rootData(r).top()->top;
     for (int j = 40; j < 120; ++j)
         for (int i = 40; i < 120; ++i)
             if (top.at(i, j) > 100.0f) {
                 const auto p = top.position(i, j);
-                return {static_cast<double>(p[0]) + 0.5, static_cast<double>(p[1]) + 0.5, 0.0};
+                return {static_cast<double>(p[0]) + 0.5, static_cast<double>(p[1]) + 0.5, static_cast<double>(top.at(i, j)) + 2.0};
             }
     CHECK(false);
     return {};
 }
 
-void testRoots() {
+void testTree() {
     Terrain t("tree test");
-    // Inside a root: it and its eight neighbours, in order.
-    const auto nine = t.loadRoots({65536.0, 65536.0, 100.0});
-    CHECK(nine.size() == 9);
-    for (std::size_t i = 0; i < nine.size(); ++i) {
-        const NodeBox& b = t.node(nine[i]).box;
-        CHECK(b.kind == NodeKind::Column && b.log2Size == cartographer::kRootLog2 && t.node(nine[i]).isRoot());
-        CHECK(b.min.x == (static_cast<std::int64_t>(i % 3) - 1) * 131072 && b.min.y == (static_cast<std::int64_t>(i / 3) - 1) * 131072);
-        CHECK(t.rootData(nine[i]).box() == b);
+    const TerrainNodeId r = t.loadRoot(0, 0);
+    CHECK(t.loadRoot(0, 0) == r && t.roots().size() == 1);  // loaded once
+    CHECK(fires([&] { (void)t.loadRoot(5, 0); }));          // off the grid
+    CHECK(t.node(r).isRoot() && t.node(r).box.log2Size == cartographer::kRootLog2);
+    std::map<TerrainNodeId, std::size_t> visited;
+    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) { visited[id] = d.fields().size(); });
+    // Columns: four at a time, down to 2¹¹.
+    TerrainNodeId n = r;
+    const WorldPos vp = landViewpoint(t);
+    while (t.node(n).box.log2Size > 11) {
+        const SiblingSetId s = t.split(n);
+        CHECK(t.siblings(s).nodes.size() == 4 && t.siblings(s).parent == n);
+        TerrainNodeId next = kNoTerrainNode;
+        for (TerrainNodeId c : t.siblings(s).nodes) {
+            CHECK(t.node(c).box.kind == NodeKind::Column && t.node(c).parent == n && visited.count(c));
+            const auto& b = t.node(c).box;
+            if (vp.x >= static_cast<double>(b.min.x) && vp.x < static_cast<double>(b.min.x) + sizeOf(t.node(c)) &&
+                vp.y >= static_cast<double>(b.min.y) && vp.y < static_cast<double>(b.min.y) + sizeOf(t.node(c)))
+                next = c;
+        }
+        n = next;
     }
-    // At a corner: the four roots meeting there.
-    Terrain corner("tree test");
-    CHECK(corner.loadRoots({0.0, 0.0, 0.0}).size() == 4);
-    // Moving by a root: the shared six stay (same ids, same boxes), three go,
-    // three come (freed ids may be reused for them).
-    std::map<TerrainNodeId, NodeBox> before;
-    for (TerrainNodeId r : nine) before[r] = t.node(r).box;
-    const auto moved = t.loadRoots({65536.0 + 131072.0, 65536.0, 100.0});
-    CHECK(moved.size() == 9 && t.liveNodes() == 9);
-    int shared = 0;
-    for (TerrainNodeId r : moved) shared += before.count(r) && before[r] == t.node(r).box ? 1 : 0;
-    CHECK(shared == 6);
-    CHECK(TerrainTestAccess::nodesHoldingData(t).size() == 9);
-}
-
-// The surface height at a column: a tree whose viewpoint is far away stays
-// in column nodes down to a chunk-sized column.
-double surfaceHeight(const WorldPos& p) {
-    Terrain far("tree test");
-    far.loadRoots(p);
-    far.setViewpoint({p.x, p.y, 1e7});
-    const auto c = refineTo(far, p, cartographer::kChunkLog2);
-    const auto& s = far.node(c.back()).surface;
-    return (s.low + s.high) / 2.0;
-}
-
-void testRefinement() {
-    WorldPos vp;
-    {
-        Terrain t("tree test");
-        t.loadRoots({1000.0, 1000.0, 0.0});
-        vp = landViewpoint(t);
-    }
-    vp.z = surfaceHeight(vp) + 2.0;
-    Terrain g("tree test");
-    g.loadRoots(vp);
-    std::map<TerrainNodeId, std::size_t> visited;  // node -> its data's field count
-    g.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) { visited[id] = d.fields().size(); });
-    const auto path = refineTo(g, vp, cartographer::kChunkLog2);
-    CHECK(!path.empty());
-    if (path.empty()) return;
-    const TerrainNode& leaf = g.node(path.back());
-    // Down to a chunk: column nodes above the cube ceiling, cube nodes below.
-    CHECK(leaf.box.log2Size == cartographer::kChunkLog2 && leaf.box.kind == NodeKind::Cube);
-    for (TerrainNodeId n : path) {
-        const TerrainNode& node = g.node(n);
-        CHECK((node.box.kind == NodeKind::Cube) == (node.box.log2Size <= cartographer::kCubeCeilingLog2));
-        // Ancestors present, linked.
-        if (!node.isRoot()) {
-            const TerrainNode& parent = g.node(node.parent);
-            CHECK(parent.live && !parent.isLeaf());
-            const auto& sibs = g.siblings(parent.children).nodes;
-            CHECK(std::find(sibs.begin(), sibs.end(), n) != sibs.end());
-            CHECK(node.box.log2Size == parent.box.log2Size - 1);
+    CHECK(fires([&] { (void)t.split(t.node(n).parent); }));  // already split
+    // A column converted to cubes of its own size over its surface band;
+    // cubes split into eight.
+    const auto& sb = t.node(n).surface;
+    const std::int64_t cs = 2048;
+    const std::int64_t z0 = static_cast<std::int64_t>(std::floor((sb.low - 64) / cs)) * cs;
+    const std::int64_t z1 = static_cast<std::int64_t>(std::ceil((sb.high + sb.ramp) / cs)) * cs;
+    CHECK(fires([&] { (void)t.convert(t.roots().front(), 0, 131072); }));  // above the cube ceiling
+    const SiblingSetId cubes = t.convert(n, z0, z1);
+    CHECK(fires([&] { (void)t.convert(n, z0, z1); }));  // already converted
+    int certain = 0, mixed = 0;
+    TerrainNodeId cube = kNoTerrainNode;
+    for (TerrainNodeId c : t.siblings(cubes).nodes) {
+        const TerrainNode& cn = t.node(c);
+        CHECK(cn.box.kind == NodeKind::Cube && cn.box.log2Size == 11 && cn.parent == n);
+        CHECK(cn.box.min.x == t.node(n).box.min.x && cn.box.min.y == t.node(n).box.min.y);
+        CHECK(cn.box.min.z >= z0 && cn.box.min.z < z1);
+        if (cn.certainty != Certainty::Mixed) {
+            ++certain;
+            CHECK(visited[c] == 0 && !cn.splittable());
+            CHECK(fires([&] { (void)t.split(c); }));
+        } else {
+            ++mixed;
+            cube = c;
         }
     }
-    // Every child was visited with its data once; certain ones had none and
-    // can't be refined.
-    int certain = 0, cubes = 0, columnSets = 0, cubeSets = 0;
-    for (TerrainNodeId n : path) {
-        if (g.node(n).isLeaf()) continue;
-        const SiblingSet& s = g.siblings(g.node(n).children);
-        const NodeKind kind = g.node(s.nodes.front()).box.kind;
-        (kind == NodeKind::Cube ? cubeSets : columnSets)++;
-        if (g.node(n).box.kind == NodeKind::Column) CHECK(s.nodes.size() == 4 || kind == NodeKind::Cube);
-        if (g.node(n).box.kind == NodeKind::Cube) CHECK(s.nodes.size() == 8);
-        for (TerrainNodeId c : s.nodes) {
-            CHECK(visited.count(c) == 1);
-            const TerrainNode& cn = g.node(c);
-            cubes += cn.box.kind == NodeKind::Cube ? 1 : 0;
-            if (cn.certainty != Certainty::Mixed) {
-                ++certain;
-                CHECK(visited[c] == 0 && !cn.refinable() && cn.isLeaf());
-                CHECK(fires([&] { (void)g.refine(c); }));
+    CHECK(mixed > 0);
+    if (cube != kNoTerrainNode) {
+        CHECK(fires([&] { (void)t.convert(cube, z0, z1); }));  // already 3D
+        const SiblingSetId eight = t.split(cube);
+        CHECK(t.siblings(eight).nodes.size() == 8);
+        for (TerrainNodeId c : t.siblings(eight).nodes) CHECK(t.node(c).box.log2Size == 10 && t.node(c).box.kind == NodeKind::Cube);
+    }
+    // One chunk-sized 3D node among 2D ones: split a sibling column down to
+    // chunk size and convert just one of its four chunk columns.
+    {
+        TerrainNodeId c = kNoTerrainNode;
+        for (TerrainNodeId s : t.siblings(t.node(t.node(n).parent).children).nodes)
+            if (s != n) c = s;
+        while (t.node(c).box.log2Size > cartographer::kChunkLog2) c = t.siblings(t.split(c)).nodes.front();
+        const TerrainNodeId parent = t.node(c).parent;
+        const auto& csb = t.node(c).surface;
+        const SiblingSetId one = t.convert(c, static_cast<std::int64_t>(std::floor((csb.low - 64) / 64)) * 64,
+                                           static_cast<std::int64_t>(std::ceil((csb.high + csb.ramp) / 64)) * 64);
+        int columns = 0, converted = 0;
+        for (TerrainNodeId s : t.siblings(t.node(parent).children).nodes) {
+            const TerrainNode& sn = t.node(s);
+            CHECK(sn.box.kind == NodeKind::Column && sn.box.log2Size == cartographer::kChunkLog2);
+            if (sn.isLeaf()) ++columns;
+            else ++converted;
+        }
+        CHECK(columns == 3 && converted == 1);
+        for (TerrainNodeId k : t.siblings(one).nodes) CHECK(t.node(k).box.kind == NodeKind::Cube && t.node(k).box.log2Size == cartographer::kChunkLog2);
+    }
+    // Only the root holds data; merging frees everything below it.
+    CHECK(TerrainTestAccess::nodesHoldingData(t) == std::vector<TerrainNodeId>{r});
+    CHECK(t.liveNodes() > 20);
+    t.merge(r);
+    CHECK(t.liveNodes() == 1 && t.liveSets() == 0 && t.node(r).isLeaf());
+    // Rule 3's flag: nodes over the edited chunk.
+    const NodeBox chunk{NodeKind::Cube, {640, 1216, 0}, 6};
+    t.setEditedLeaf(chunk);
+    CHECK(t.node(r).edited);
+    const SiblingSetId s = t.split(r);
+    int flagged = 0;
+    for (TerrainNodeId c : t.siblings(s).nodes) flagged += t.node(c).edited ? 1 : 0;
+    CHECK(flagged == 1);
+    // Evicting a root takes its tree.
+    t.evictRoot(r);
+    CHECK(t.roots().empty() && t.liveNodes() == 0 && t.liveSets() == 0);
+    std::printf("  tree: %d certain and %d mixed cube children\n", certain, mixed);
+}
+
+// The 2D far field: every root covered exactly once by column leaves, each
+// within its allowed spacing (or stopped where 3D would start, or certain),
+// neighbours within one level, and no cube nodes.
+void checkFarField(const Terrain& t, const Surveyor& s, const PlanStats& st) {
+    CHECK(st.cubeNodes == 0);
+    std::vector<TerrainNodeId> leaves, stack(t.roots().begin(), t.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        CHECK(n.box.kind == NodeKind::Column);
+        if (!n.isRoot()) CHECK(t.node(n.parent).live && n.box.log2Size == t.node(n.parent).box.log2Size - 1);
+        if (n.isLeaf()) leaves.push_back(id);
+        else
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+    }
+    // Coverage: leaves don't overlap (distinct aligned squares nested in a
+    // quadtree can't partly overlap) and their areas sum to the roots'.
+    double area = 0;
+    std::set<std::tuple<std::int64_t, std::int64_t, int>> seen;
+    for (TerrainNodeId id : leaves) {
+        const TerrainNode& n = t.node(id);
+        area += sizeOf(n) * sizeOf(n);
+        CHECK(seen.insert({n.box.min.x, n.box.min.y, n.box.log2Size}).second);
+    }
+    CHECK(area == static_cast<double>(t.roots().size()) * static_cast<double>(kRoot) * static_cast<double>(kRoot));
+    int coarse = 0, stopped = 0;
+    for (TerrainNodeId id : leaves) {
+        const TerrainNode& n = t.node(id);
+        CHECK(!s.unbalanced(n));
+        if (s.wantsSplit(n)) {
+            // Only a node that would go 3D is left coarser than its distance asks.
+            const bool would3D = s.wantsConvert(n);
+            CHECK(would3D);
+            if (would3D) {
+                ++stopped;
+                CHECK(sizeOf(n) <= static_cast<double>(s.rules().max3DNode) && s.distanceTo(n) <= s.rules().handover);
+            } else {
+                ++coarse;
             }
         }
     }
-    // Column children for 2¹⁷ to 2¹⁴; cube children from 2¹⁴'s (2¹³) down.
-    CHECK(columnSets == 3 && cubeSets == 8 && certain > 0);
-    CHECK(fires([&] { (void)g.refine(path[1]); }));  // already refined
-    // Only the roots hold data between requests.
-    CHECK(TerrainTestAccess::nodesHoldingData(g).size() == g.roots().size());
-    std::printf("  tree: %zu nodes, %zu sibling sets, %d cubes, %d certain\n", g.liveNodes(), g.liveSets(), cubes, certain);
-
-    // Determinism: the same seed and refinements give the same tree.
-    Terrain again("tree test");
-    again.loadRoots(vp);
-    const auto path2 = refineTo(again, vp, cartographer::kChunkLog2);
-    CHECK(path2.size() == path.size());
-    for (std::size_t i = 0; i < path.size() && i < path2.size(); ++i) {
-        CHECK(again.node(path2[i]).box == g.node(path[i]).box);
-        CHECK(again.node(path2[i]).certainty == g.node(path[i]).certainty);
-    }
-
-    // Far from the viewpoint (rule 1 doesn't hold): columns all the way down.
-    WorldPos far = vp;
-    far.x += 40000.0;
-    const auto farPath = refineTo(g, far, cartographer::kChunkLog2);
-    for (TerrainNodeId n : farPath) CHECK(g.node(n).box.kind == NodeKind::Column);
-    CHECK(g.node(farPath.back()).box.log2Size == cartographer::kChunkLog2);
-    // Coarsening frees everything below the roots, and ids are reused.
-    const std::size_t nodesBefore = g.liveNodes();
-    CHECK(nodesBefore > g.roots().size());
-    for (TerrainNodeId r : g.roots()) g.coarsen(r);
-    CHECK(g.liveNodes() == g.roots().size() && g.liveSets() == 0);
-    const SiblingSetId reused = g.refine(g.roots().front());
-    CHECK(reused < 64);  // from the free list, not a new slot far out
+    CHECK(coarse == 0 && stopped == st.would3D && st.conversions == 0);
 }
 
-// Rule 3: the edited leaf's ancestors are 3D down to it, however far.
-void testEditedLeaf() {
-    Terrain t("tree test");
-    t.loadRoots({1000.0, 1000.0, 0.0});
-    const WorldPos vp = landViewpoint(t);
-    t.setViewpoint({vp.x + 60000.0, vp.y, 0.0});  // far away
-    const NodeBox chunk{NodeKind::Cube, {static_cast<std::int64_t>(vp.x) & ~std::int64_t{63}, static_cast<std::int64_t>(vp.y) & ~std::int64_t{63}, 0}, 6};
-    t.setEditedLeaf(chunk);
-    const WorldPos at{static_cast<double>(chunk.min.x) + 1, static_cast<double>(chunk.min.y) + 1, 1.0};
-    const auto path = refineTo(t, at, cartographer::kChunkLog2);
-    CHECK(!path.empty() && t.node(path.back()).box == chunk);
-    for (TerrainNodeId n : path) {
-        CHECK(t.node(n).edited);
-        CHECK((t.node(n).box.kind == NodeKind::Cube) == (t.node(n).box.log2Size <= cartographer::kCubeCeilingLog2));
+void testFarField() {
+    SurveyorRules rules;
+    rules.threeD = false;
+    rules.stopWhere3D = true;  // the far field alone
+    {
+        Terrain t("far field test");
+        WorldPos vp = landViewpoint(t);
+        Surveyor s(t, rules);
+        s.setViewpoint(vp);
+        const PlanStats st = s.plan();
+        CHECK(t.roots().size() == 9);
+        checkFarField(t, s, st);
+        CHECK(st.would3D > 0 && st.would3D <= 16);  // 3D only for a few small nodes by the viewpoint
+        std::printf("  far field: %d splits (%d for balance), %d nodes, %d would go 3D, %.0f ms\n", st.splits, st.balanceSplits,
+                    st.columnNodes, st.would3D, st.milliseconds);
+        // Planning again changes nothing.
+        const PlanStats again = s.plan();
+        CHECK(again.splits == 0 && again.columnNodes == st.columnNodes);
+        // Moving by a root keeps the six shared roots and refits the rest.
+        vp.x += static_cast<double>(kRoot);
+        vp.z = groundAt(t, vp.x, vp.y) + 2.0;
+        s.setViewpoint(vp);
+        const PlanStats moved = s.plan();
+        CHECK(t.roots().size() == 9);
+        checkFarField(t, s, moved);
+    }
+    // At a root corner: the roots meeting there.
+    {
+        Terrain t("far field test");
+        Surveyor s(t, rules);
+        s.setViewpoint({0.5, 0.5, groundAt(t, 0.5, 0.5)});
+        const PlanStats st = s.plan();
+        checkFarField(t, s, st);
+        CHECK(t.roots().size() == 8);  // the diagonal root beyond the far corner is just past 2¹⁷
+    }
+    // 5,000 units up: the far field is coarser near the viewpoint, and
+    // nothing goes 3D.
+    {
+        Terrain t("far field test");
+        WorldPos vp = landViewpoint(t);
+        vp.z += 5000.0;
+        Surveyor s(t, rules);
+        s.setViewpoint(vp);
+        const PlanStats st = s.plan();
+        checkFarField(t, s, st);
+        CHECK(st.would3D == 0);
     }
 }
 
 }  // namespace
 
 void runTerrainTreeTests() {
-    testRoots();
-    testRefinement();
-    testEditedLeaf();
+    testTree();
+    testFarField();
+}
+
+// beacon_tests --time-far-field (Release): the 2D far field out to the view
+// radius for a few viewpoints, nothing 3D (versions.md v0.2.12; owner,
+// 2026-11-29: measure the 2D layer alone first).
+void timeFarField() {
+    SurveyorRules rules;
+    rules.threeD = false;
+    rules.stopWhere3D = true;
+    struct Spot {
+        const char* name;
+        WorldPos at;
+    };
+    Terrain probe("lantern");
+    const WorldPos land = landViewpoint(probe);
+    // A coast: a root sample on land next to one at sea.
+    // (By `surface`: the root's block tops are rounded to 1,024 units.)
+    WorldPos coast = land;
+    {
+        const cartographer::NodeData& rd = probe.rootData(probe.roots().front());
+        const cartographer::TerrainInputs in{rd.box(), rd.fields(), *rd.field(cartographer::terra::fieldId(cartographer::terra::Field::Weirdness))};
+        const auto& top = rd.top()->top;
+        bool found = false;
+        for (int j = 20; j < 110 && !found; ++j)
+            for (int i = 20; i < 110 && !found; ++i)
+                if (cartographer::surfaceAt(in, i, j) > 5.0 && cartographer::surfaceAt(in, i + 1, j) < -5.0) {
+                    const auto p = top.position(i, j);
+                    coast = {static_cast<double>(p[0]) + 512.0, static_cast<double>(p[1]) + 0.5, 2.0};
+                    found = true;
+                }
+        CHECK(found);
+    }
+    const Spot spots[] = {{"land, inside a root", land},
+                          {"a coast", coast},
+                          {"a root corner", {0.5, 0.5, groundAt(probe, 0.5, 0.5) + 2.0}},
+                          {"5,000 units up", {land.x, land.y, land.z + 5000.0}}};
+    for (const Spot& sp : spots) {
+        Terrain t("lantern");
+        Surveyor s(t, rules);
+        s.setViewpoint(sp.at);
+        const PlanStats st = s.plan();
+        std::printf("%s, at (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
+        std::printf("  %zu roots, %d splits (%d for balance), %d nodes; %d nodes would convert to 3D\n", t.roots().size(), st.splits,
+                    st.balanceSplits, st.columnNodes, st.would3D);
+        std::printf("  %.0f ms in all, %.0f ms in splits (roots: %.0f ms); tree memory %.1f KiB (%zu B a node)\n", st.milliseconds,
+                    st.splitMilliseconds, st.milliseconds - st.splitMilliseconds, static_cast<double>(st.treeBytes) / 1024.0,
+                    sizeof(TerrainNode));
+        std::printf("  node size  splits  ms/split  leaves\n");
+        for (auto it = st.bySize.rbegin(); it != st.bySize.rend(); ++it)
+            std::printf("  %9lld  %6d  %8.2f  %6d\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.splits,
+                        it->second.splits ? it->second.milliseconds / it->second.splits : 0.0, it->second.leaves);
+    }
 }

@@ -894,6 +894,28 @@ void testComposition() {
         }
     }
 
+    // A column converted to cubes of its own size: each the same as the cube
+    // requested alone.
+    {
+        const Request conv{cartographer::Dimension::Terra, {NodeKind::Column, {512, 1024, 0}, 9}, Produce::Convert, NodeKind::Cube, -512, 512};
+        CHECK(cartographer::invalidRequest(conv) == nullptr);
+        for (const KeyId& k : cartographer::requiredKeys(conv).keys)
+            if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
+        const auto stack = generate(c, conv, &d0);
+        CHECK(stack.nodes().size() == 2);
+        for (const NodeData& n : stack.nodes()) {
+            CHECK(n.box().kind == NodeKind::Cube && n.box().log2Size == 9 && n.box().min.x == 512 && n.box().min.y == 1024);
+            for (const KeyId& k : cartographer::requiredKeys(nodeRequest(n.box())).keys)
+                if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
+            const auto alone = generate(c, nodeRequest(n.box()), &d0);
+            CHECK(sameBits(n, alone.nodes()[0]));
+        }
+        // Not a column, above the ceiling, misaligned: invalid.
+        CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 9}, Produce::Convert, NodeKind::Cube, 0, 512}) != nullptr);
+        CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 14}, Produce::Convert, NodeKind::Cube, 0, 16384}) != nullptr);
+        CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 9}, Produce::Convert, NodeKind::Cube, 0, 256}) != nullptr);
+    }
+
     // A cold Cartographer, keys given in reverse, requests in another order:
     // the same bits.
     Cartographer cold;

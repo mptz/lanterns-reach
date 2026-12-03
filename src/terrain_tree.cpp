@@ -3,33 +3,14 @@
 #include "terrain_tree.h"
 
 #include <algorithm>
-#include <cmath>
 #include <variant>
 
 #include "fatal.h"
-#include "log.h"
 #include "profiling.h"
 
 using namespace cartographer;
 
 namespace {
-
-constexpr std::int64_t kRootSize = std::int64_t{1} << kRootLog2;
-
-std::int64_t floorTo(double v, std::int64_t step) {
-    return static_cast<std::int64_t>(std::floor(v / static_cast<double>(step))) * step;
-}
-std::int64_t ceilTo(double v, std::int64_t step) {
-    return static_cast<std::int64_t>(std::ceil(v / static_cast<double>(step))) * step;
-}
-
-// The distance from p to the box [lo, hi] (0 inside).
-double distanceTo(const WorldPos& p, const glm::dvec3& lo, const glm::dvec3& hi) {
-    const double dx = std::max({lo.x - p.x, 0.0, p.x - hi.x});
-    const double dy = std::max({lo.y - p.y, 0.0, p.y - hi.y});
-    const double dz = std::max({lo.z - p.z, 0.0, p.z - hi.z});
-    return std::sqrt(dx * dx + dy * dy + dz * dz);
-}
 
 bool footprintContains(const NodeBox& outer, const NodeBox& inner) {
     const std::int64_t s = std::int64_t{1} << outer.log2Size;
@@ -37,16 +18,17 @@ bool footprintContains(const NodeBox& outer, const NodeBox& inner) {
            inner.min.y < outer.min.y + s;
 }
 
+WorldSeed seedOf(const std::string& seed) {
+    const auto s = WorldSeed::fromString(seed);
+    FATAL_UNLESS(s.has_value(), "a world seed that isn't ASCII (normalisation is undecided)");
+    return *s;
+}
+
 }  // namespace
 
-Terrain::Terrain(const std::string& seed, TerrainRules rules)
-    : deriver_(*[&] {
-          const auto s = WorldSeed::fromString(seed);
-          FATAL_UNLESS(s.has_value(), "a world seed that isn't ASCII (normalisation is undecided)");
-          return s;
-      }(),
-               Dimension::Terra),
-      rules_(rules) {}
+Terrain::Terrain(const std::string& seed) : deriver_(seedOf(seed), Dimension::Terra) {
+    cart_.setRegenerationInterval(0);  // the tree's own checks are its tests; timings stay clean
+}
 
 bool Terrain::over(const NodeBox& b) const {
     if (!editedLeaf_) return false;
@@ -106,60 +88,38 @@ SiblingSetId Terrain::allocSet() {
 }
 
 void Terrain::freeNode(TerrainNodeId id) {
-    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has descendants");
+    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
 }
 
-std::vector<TerrainNodeId> Terrain::loadRoots(const WorldPos& viewpoint) {
-    ZoneScopedN("terrain.loadRoots");
-    viewpoint_ = viewpoint;
-    // Roots whose footprint lies within the view radius of the viewpoint.
-    std::vector<std::pair<std::int64_t, std::int64_t>> want;
-    const std::int64_t cx = floorTo(viewpoint.x, kRootSize), cy = floorTo(viewpoint.y, kRootSize);
-    for (std::int64_t y = cy - kRootSize; y <= cy + kRootSize; y += kRootSize)
-        for (std::int64_t x = cx - kRootSize; x <= cx + kRootSize; x += kRootSize) {
-            const WorldPos flat{viewpoint.x, viewpoint.y, 0.0};
-            const double d = distanceTo(flat, {static_cast<double>(x), static_cast<double>(y), 0.0},
-                                        {static_cast<double>(x + kRootSize), static_cast<double>(y + kRootSize), 0.0});
-            if (d < static_cast<double>(kRootSize)) want.emplace_back(x, y);
-        }
-    // Evict roots no longer wanted, their trees first.
-    std::vector<TerrainNodeId> kept;
-    for (TerrainNodeId r : roots_) {
-        const auto& b = nodes_[r].box;
-        if (std::find(want.begin(), want.end(), std::make_pair(b.min.x, b.min.y)) != want.end()) {
-            kept.push_back(r);
-            continue;
-        }
-        coarsen(r);
-        rootData_.erase(std::remove_if(rootData_.begin(), rootData_.end(), [&](const auto& e) { return e.first == r; }),
-                        rootData_.end());
-        freeNode(r);
-    }
-    // Load the new ones.
-    for (const auto& [x, y] : want) {
-        if (std::any_of(kept.begin(), kept.end(), [&](TerrainNodeId r) { return nodes_[r].box.min.x == x && nodes_[r].box.min.y == y; }))
-            continue;
-        const NodeBox box{NodeKind::Column, {x, y, 0}, kRootLog2};
-        Result data = generate({Dimension::Terra, box}, nullptr);
-        const TerrainNodeId id = allocNode();
-        TerrainNode& n = nodes_[id];
-        n.box = box;
-        n.surface = data.nodes()[0].surface();
-        n.edited = over(box);
-        if (visitor_) visitor_(id, data.nodes()[0]);
-        rootData_.emplace_back(id, std::move(data));
-        kept.push_back(id);
-    }
-    // In order: y, then x.
-    std::sort(kept.begin(), kept.end(), [&](TerrainNodeId a, TerrainNodeId b) {
-        const auto &ba = nodes_[a].box.min, &bb = nodes_[b].box.min;
-        return ba.y != bb.y ? ba.y < bb.y : ba.x < bb.x;
-    });
-    roots_ = kept;
-    return roots_;
+TerrainNodeId Terrain::loadRoot(std::int64_t x, std::int64_t y) {
+    const std::int64_t mask = (std::int64_t{1} << kRootLog2) - 1;
+    FATAL_UNLESS((x & mask) == 0 && (y & mask) == 0, "a root off the 2^17 grid");
+    for (TerrainNodeId r : roots_)
+        if (nodes_[r].box.min.x == x && nodes_[r].box.min.y == y) return r;
+    ZoneScopedN("terrain.loadRoot");
+    const NodeBox box{NodeKind::Column, {x, y, 0}, kRootLog2};
+    Result data = generate({Dimension::Terra, box}, nullptr);
+    const TerrainNodeId id = allocNode();
+    TerrainNode& n = nodes_[id];
+    n.box = box;
+    n.surface = data.nodes()[0].surface();
+    n.edited = over(box);
+    if (visitor_) visitor_(id, data.nodes()[0]);
+    rootData_.emplace_back(id, std::move(data));
+    roots_.push_back(id);
+    return id;
+}
+
+void Terrain::evictRoot(TerrainNodeId root) {
+    FATAL_UNLESS(nodes_[root].live && nodes_[root].isRoot(), "evicting a node that isn't a loaded root");
+    merge(root);
+    rootData_.erase(std::remove_if(rootData_.begin(), rootData_.end(), [&](const auto& e) { return e.first == root; }),
+                    rootData_.end());
+    roots_.erase(std::remove(roots_.begin(), roots_.end(), root), roots_.end());
+    freeNode(root);
 }
 
 const NodeData& Terrain::rootData(TerrainNodeId root) const {
@@ -168,43 +128,25 @@ const NodeData& Terrain::rootData(TerrainNodeId root) const {
     fatal("rootData: not a loaded root");
 }
 
-Terrain::ChildPlan Terrain::planChildren(TerrainNodeId id) const {
-    const TerrainNode& n = nodes_[id];
-    if (n.box.kind == NodeKind::Cube) return {NodeKind::Cube};
-    const int childLog2 = n.box.log2Size - 1;
-    if (childLog2 > kCubeCeilingLog2) return {NodeKind::Column};
-    const std::int64_t s = std::int64_t{1} << n.box.log2Size, cs = std::int64_t{1} << childLog2;
-    // The relief band: from the crust's reach below the surface's lowest
-    // point to the ramp above its highest.
-    const double lo = n.surface.low - rules_.crustReach, hi = n.surface.high + n.surface.ramp;
-    const glm::dvec3 bandLo{static_cast<double>(n.box.min.x), static_cast<double>(n.box.min.y), lo};
-    const glm::dvec3 bandHi{static_cast<double>(n.box.min.x + s), static_cast<double>(n.box.min.y + s), hi};
-    const bool near = distanceTo(viewpoint_, bandLo, bandHi) <= rules_.cubeRadius;  // rule 1
-    const bool edited = editedLeaf_ && footprintContains(n.box, *editedLeaf_);      // rule 3
-    if (!near && !edited) return {NodeKind::Column};
-    ChildPlan p{NodeKind::Cube, floorTo(lo, cs), ceilTo(hi, cs)};
-    if (edited) {
-        p.zMin = std::min(p.zMin, floorTo(static_cast<double>(editedLeaf_->min.z), cs));
-        p.zMax = std::max(p.zMax, ceilTo(static_cast<double>(editedLeaf_->min.z + 64), cs));
-    }
-    // A request makes at most kMaxChildStack layers; keep the stack about the
-    // surface (relief taller than that at a node's size doesn't occur in Terra).
-    if ((p.zMax - p.zMin) / cs > kMaxChildStack) {
-        LOG_WARN(World, "terrain: relief of %lld units over a %lld-unit node clipped to %lld layers",
-                 static_cast<long long>(p.zMax - p.zMin), static_cast<long long>(s), static_cast<long long>(kMaxChildStack));
-        p.zMax = p.zMin + kMaxChildStack * cs;
-    }
-    return p;
+SiblingSetId Terrain::split(TerrainNodeId id) {
+    ZoneScopedN("terrain.split");
+    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "splitting a node that already has children");
+    FATAL_UNLESS(nodes_[id].splittable(), "splitting a certain node or a chunk-sized leaf");
+    const NodeBox box = nodes_[id].box;
+    return make(id, {Dimension::Terra, box, Produce::Children, box.kind});
 }
 
-SiblingSetId Terrain::refine(TerrainNodeId id) {
-    ZoneScopedN("terrain.refine");
-    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "refining a node that already has children");
-    FATAL_UNLESS(nodes_[id].refinable(), "refining a certain node or a chunk-sized leaf");
+SiblingSetId Terrain::convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax) {
+    ZoneScopedN("terrain.convert");
+    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "converting a node that already has children");
+    FATAL_UNLESS(nodes_[id].box.kind == NodeKind::Column, "converting a node that is already 3D");
+    FATAL_UNLESS(nodes_[id].box.log2Size <= kCubeCeilingLog2, "converting a column above the 2^13 cube ceiling");
+    return make(id, {Dimension::Terra, nodes_[id].box, Produce::Convert, NodeKind::Cube, zMin, zMax});
+}
+
+SiblingSetId Terrain::make(TerrainNodeId id, const Request& q) {
     TerrainNodeId root = id;
     while (!nodes_[root].isRoot()) root = nodes_[root].parent;
-    const ChildPlan plan = planChildren(id);
-    const Request q{Dimension::Terra, nodes_[id].box, Produce::Children, plan.kind, plan.zMin, plan.zMax};
     const Result data = generate(q, &rootData(root));
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
@@ -223,11 +165,11 @@ SiblingSetId Terrain::refine(TerrainNodeId id) {
     return set;  // `data` (fields and Bricks) is dropped here
 }
 
-void Terrain::coarsen(TerrainNodeId id) {
+void Terrain::merge(TerrainNodeId id) {
     const SiblingSetId set = nodes_[id].children;
     if (set == kNoSiblingSet) return;
     for (TerrainNodeId c : sets_[set].nodes) {
-        coarsen(c);
+        merge(c);
         freeNode(c);
     }
     sets_[set].live = false;
@@ -235,6 +177,13 @@ void Terrain::coarsen(TerrainNodeId id) {
     freeSets_.push_back(set);
     --liveSets_;
     nodes_[id].children = kNoSiblingSet;
+}
+
+std::size_t Terrain::bytes() const {
+    std::size_t b = nodes_.capacity() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
+    for (const SiblingSet& s : sets_) b += s.nodes.capacity() * sizeof(TerrainNodeId);
+    for (const auto& [id, r] : rootData_) b += r.nodes()[0].bytes();
+    return b;
 }
 
 std::vector<TerrainNodeId> TerrainTestAccess::nodesHoldingData(const Terrain& t) {

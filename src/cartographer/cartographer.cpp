@@ -119,6 +119,15 @@ const char* invalidRequest(const Request& r) {
         if (r.childKind != NodeKind::Column || r.childZMin != 0 || r.childZMax != 0) return "a Node request with child fields set";
         return nullptr;
     }
+    if (r.produce == Produce::Convert) {
+        if (r.box.kind != NodeKind::Column || r.childKind != NodeKind::Cube) return "converting a node that isn't a column, or not to cubes";
+        if (r.box.log2Size > kCubeCeilingLog2) return "converting a column above the 2^13 ceiling";
+        const std::int64_t size = std::int64_t{1} << r.box.log2Size;
+        if (r.childZMin >= r.childZMax) return "a conversion with no z range";
+        if ((r.childZMin & (size - 1)) != 0 || (r.childZMax & (size - 1)) != 0) return "a conversion's z range not aligned to the node's size";
+        if ((r.childZMax - r.childZMin) / size > kMaxChildStack) return "a conversion stacked more than kMaxChildStack high";
+        return nullptr;
+    }
     if (r.box.log2Size <= kChunkLog2) return "children of a chunk-sized leaf";
     const int childLog2 = r.box.log2Size - 1;
     if (r.box.kind == NodeKind::Cube && r.childKind != NodeKind::Cube) return "a cube node's children are cubes";
@@ -136,6 +145,13 @@ const char* invalidRequest(const Request& r) {
 
 std::vector<NodeBox> outputBoxes(const Request& r) {
     if (r.produce == Produce::Node) return {r.box};
+    if (r.produce == Produce::Convert) {
+        const std::int64_t s = std::int64_t{1} << r.box.log2Size;
+        std::vector<NodeBox> out;
+        for (std::int64_t z = r.childZMin; z < r.childZMax; z += s)
+            out.push_back({NodeKind::Cube, {r.box.min.x, r.box.min.y, z}, r.box.log2Size});
+        return out;
+    }
     const int c = r.box.log2Size - 1;
     const std::int64_t s = std::int64_t{1} << c;
     std::vector<NodeBox> out;
@@ -274,7 +290,7 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
             content.top = columnTop(in);
         } else {
             content.certainty = classify(in);
-            if (request.produce == Produce::Children && content.certainty != Certainty::Mixed) {
+            if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
                 out.emplace_back(b, std::vector<FieldGrid>{}, std::move(content));  // the flag is its data
                 continue;
             }

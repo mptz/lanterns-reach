@@ -53,12 +53,15 @@ inline constexpr std::int64_t kRegionalHalfHeight = std::int64_t{1} << 16;
 // containing it (versions.md v0.2.11 step d).
 inline constexpr int k3DChainTopLog2 = kCubeCeilingLog2;
 
-// What a request produces: the node itself, or its children, made together
+// What a request produces: the node itself; its children, made together
 // from one grid at their spacing (world/octave-pyramid: refinement makes a
 // node's children at once): four column nodes, eight cube nodes, or the cube
-// nodes a column node switches to, over a z range the caller gives (where
-// its relief passes; the rest are certainly solid or air).
-enum class Produce : std::uint8_t { Node, Children };
+// nodes of half its size a column node splits into over a z range; or a
+// column node's conversion to 3D: cube nodes of its own size over a z range
+// the caller gives (where its relief passes; the rest are certainly solid or
+// air), so any column node, at any size, can become 3D by itself (owner,
+// 2026-11-29). Both z ranges are in childZMin/childZMax, with childKind Cube.
+enum class Produce : std::uint8_t { Node, Children, Convert };
 
 struct Request {
     Dimension dimension = Dimension::Terra;

@@ -577,44 +577,107 @@ version.
   similar issues keep coming up.
 
 ## v0.2.12: TerrainNodes and the mosaic, drawn as blocks (in progress)
-- **Step a, the tree** (`terrain_tree.h`, in `beacon_core`):
-  - **`Terrain`** loads the roots the view sphere touches. That is the
-    root containing the viewpoint and its eight neighbours (four exactly
-    at a corner, since a root two away is exactly 2¹⁷ off), and the rest
-    are evicted with their trees. Each root keeps its `Result`, the only
-    data kept.
-  - **`TerrainNode`** is metadata only: box, certainty, surface bounds,
-    the edited flag, and parent and children links. **`SiblingSet`** is
-    a parent and its children. Both live in slabs with free lists.
-  - **Refinement** is one Cartographer children request, regenerating the
-    chain from the root. Each child's data goes to an optional visitor
-    (step c's mesher), then is dropped. Certain children can't be
-    refined; refining twice or below a chunk is fatal. Coarsening evicts
-    descendants first.
-  - **The 3D rules:** above 2¹³, column children. Below, cube children
-    when the node's relief band (footprint × [surface low − 64, high +
-    ramp]) is within `cubeRadius` (1,024, the handover) of the viewpoint
-    (rule 1), or its footprint holds the edited leaf (rule 3). The cube
-    stack spans that band, plus the edited chunk. Rule 2 is deferred, as
-    specified.
-  - `Terrain` opens the Cartographer's entry scope (the planner as inline
-    executor) and answers "needs keys" by deriving them, as the server
-    would.
+- **Step a, the tree** (`terrain_tree.h`) **and the Surveyor**
+  (`surveyor.h`), restructured after review (owner, 2026-11-29):
+  - **The tree is a store:** it loads and evicts roots, and makes and
+    merges nodes, and it decides nothing. Nodes are metadata only, in
+    slabs. Only roots keep their data. A node's data goes to a visitor
+    (step c's mesher), then is dropped.
+  - **Two operations, kept apart** (owner: coupling splitting with going
+    3D ruled out configurations such as one chunk-sized 3D node among 2D
+    ones):
+    - **split:** a column into four half-size columns, a cube into eight
+      half-size cubes;
+    - **convert:** a column into cubes of its own size, stacked over its
+      surface band. The Cartographer gains `Produce::Convert` for it,
+      the same chain as children ending one level sooner. It is tested to
+      the bit against each cube requested alone.
+
+    So 2D and 3D mix freely at every level. A test converts one
+    chunk-sized column among three that stay 2D.
+  - **The Surveyor decides:** roots within 2¹⁷ of the viewpoint, detail by
+    distance (the rungs within the handover, the level rule d / 125
+    beyond), 2:1 balance across column nodes, and conversion to 3D. A
+    node converts only if it is at most 1,024 across and its own terrain
+    comes within the handover, or it holds the edited chunk; larger nodes
+    near the viewpoint keep splitting in 2D. Which way the viewpoint looks
+    will order parallel generation later, never change detail (owner).
+  - **The first, coupled version** (columns splitting into half-size cubes
+    near the viewpoint) would have made the 16 km node holding the
+    viewpoint 3D, about 30 km of cubes for a 2 km need. Counting the far
+    field showed it.
+  - **The 2D far field alone** (owner: one layer at a time), `beacon_tests
+    --time-far-field`, Release, one thread, the HD 620 machine. It
+    generates every column node the rules ask for out to the view radius,
+    leaving 2D the nodes that would convert:
+
+    ```
+    land, inside a root, at (77824, 38912, 1026):
+      9 roots, 144 splits (0 for balance), 585 nodes; 5 nodes would convert to 3D
+      1793 ms in all, 1068 ms in splits (roots: 726 ms); tree memory 5929.3 KiB (88 B a node)
+      node size  splits  ms/split  leaves
+         131072       9      3.98       0
+          65536      22      6.93      14
+          32768      22      7.16      66
+          16384      22      8.62      66
+           8192      22      7.92      66
+           4096      20      7.29      68
+           2048      16      7.73      64
+           1024      11      8.04      53
+            512       0      0.00      44
+    a coast, at (34304, 18432, 2):
+      8 roots, 142 splits (0 for balance), 576 nodes; 7 nodes would convert to 3D
+      1726 ms in all, 1058 ms in splits (roots: 668 ms); tree memory 5281.6 KiB (88 B a node)
+      node size  splits  ms/split  leaves
+         131072       8      4.35       0
+          65536      21      6.53      11
+          32768      20      7.64      64
+          16384      20      7.59      60
+           8192      21      7.89      59
+           4096      21      7.65      63
+           2048      18      8.23      66
+           1024      13      8.20      59
+            512       0      0.00      52
+    a root corner, at (0, 0, 2):
+      8 roots, 112 splits (0 for balance), 456 nodes; 8 nodes would convert to 3D
+      1460 ms in all, 804 ms in splits (roots: 656 ms); tree memory 5232.2 KiB (88 B a node)
+      node size  splits  ms/split  leaves
+         131072       8      4.17       0
+          65536      16      6.44      16
+          32768      16      7.65      48
+          16384      16      7.47      48
+           8192      16      7.64      48
+           4096      16      7.29      48
+           2048      16      7.75      48
+           1024       8      7.81      56
+            512       0      0.00      32
+    5,000 units up, at (77824, 38912, 6026):
+      9 roots, 107 splits (0 for balance), 437 nodes; 0 nodes would convert to 3D
+      1545 ms in all, 803 ms in splits (roots: 742 ms); tree memory 5879.8 KiB (88 B a node)
+      node size  splits  ms/split  leaves
+         131072       9      3.27       0
+          65536      22      6.92      14
+          32768      22      7.70      66
+          16384      22      8.09      66
+           8192      20      8.51      68
+           4096      12      8.66      68
+           2048       0      0.00      48
+    ```
+    - **About 1.5–2 s in all:** 0.7–0.9 s for 8 or 9 roots, about 85 ms
+      each, and about 1 s for 107–144 splits at 6–9 ms each, nearly the
+      same at every size. About 20 splits per size, a ring around the
+      viewpoint, so cost grows with the number of sizes, not the area.
+    - 437–585 nodes. 2:1 balance never had to split anything: the level
+      rule is already balanced.
+    - 5–8 nodes by the viewpoint would convert to 3D; none 5,000 units up.
+    - **Memory:** 5.2–5.9 MiB, almost all the roots' fields (9 × about
+      650 KiB). The nodes are 88 B each, about 50 KiB in all.
   - Test-only: `TerrainTestAccess::nodesHoldingData`.
-  - **Checks** (`terrain_tree`, its own ctest entry; 16 s Release, 59 s
-    Debug):
-    - roots, their order and eviction;
-    - a chain from a root to a chunk at a viewpoint on the ground: column
-      nodes to 2¹⁴, cube nodes below, every ancestor present and linked,
-      each child visited once, 18 certain children with no data and not
-      refinable;
-    - only roots hold data, coarsening and slab reuse, determinism;
-    - columns all the way down far from the viewpoint;
-    - rule 3 for an edited chunk far away.
-  - **Cost, a warning for step b:** a cube sibling set at the surface
-    costs about 0.15–0.5 s in Release (eight children, a 133³ grid at
-    their spacing with noise, plus content), and a chain from a root to
-    one surface chunk about 4 s. A mosaic out to the handover needs some
-    tens of such sets: perhaps 10–20 s of single-threaded planning in
-    Release at startup, minutes in Debug.
+  - Checks (`terrain_tree`, its own ctest entry):
+    - the tree's operations and their fatal misuses, certain children,
+      merging, eviction, rule 3's flags, one 3D chunk among 2D ones;
+    - the far field at four viewpoints: every root covered exactly once by
+      leaves, every leaf within its allowed spacing or one that would
+      convert, 2:1 balance, no cube nodes, replanning changes nothing,
+      moving by a root refits.
   - Checks: ctest passes, Debug (33) and Release (32).
