@@ -197,7 +197,8 @@ display-required) · Measurements.
   `worldgen/dimension-profiles`), `surface` split into its shaped base and
   detail octaves, a 3D term near the surface (overhangs, cave mouths) so
   cube nodes appear, and a weird-region field for rule 2
-  (`world/surveyor`); a handful of materials (air, grass on top, a soil
+  (`world/surveyor`; v0.2.12: the ramp and crust follow a 2D `overhang`
+  field instead, owner 2026-11-29); a handful of materials (air, grass on top, a soil
   crust, stone below, and water below sea level as blue glass, the
   existing stand-in for water), and **a coarse block's
   material is that of its topmost visible cell**, not the majority, so

@@ -9,7 +9,9 @@
 //     the detail octaves);
 //   - the bias, a piecewise-linear profile in depth below `surface`
 //     (worldgen/dimension-profiles: a cap with a ramp above, a crust just
-//     below, falling towards a small floor deeper), weaker in weird regions;
+//     below, falling towards a small floor deeper), its ramp wider and its
+//     crust weaker where the 2D field `overhang` is high (owner, 2026-11-29:
+//     surface shape, decoupled from the gameplay field `weirdness`);
 //   - the materials, and Terra's worldgen palette.
 // Every number is Terra's, hard-coded, and a placeholder unless it says
 // otherwise (world/surveyor: constants for now, not per dimension).
@@ -23,8 +25,9 @@
 
 namespace cartographer::terra {
 
-enum class Field : std::uint8_t { Landmass, Uplift, Erosion, Detail, Weirdness, Caves };
-inline constexpr int kFieldCount = 6;
+// (Appended in order of addition: a field's id seeds its noise.)
+enum class Field : std::uint8_t { Landmass, Uplift, Erosion, Detail, Weirdness, Caves, Overhang };
+inline constexpr int kFieldCount = 7;
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Weirdness || f == Field::Caves; }
@@ -80,9 +83,10 @@ inline double surface(double landmass, double uplift, double erosion, double det
 inline constexpr double kBaseSlopeLandmass = 6100.0, kBaseSlopeUplift = 3600.0, kBaseSlopeErosion = 600.0;
 
 // --- the bias --------------------------------------------------------------
-// The weird share of a point, 0 to 1, from the composed `weirdness` and the
-// height (weirdness rises weakly with height).
-double weirdShare(double weirdness, double z);
+// How strongly the surface overhangs at a point, 0 to 1, from the composed
+// 2D field `overhang` (its octaves fold into the roots, so below them it is
+// exact by interpolation): the ramp's width and the crust's weakness.
+double overhangShare(double overhang);
 
 struct BiasProfile {
     double ramp;         // the width above `surface` over which the cap is reached (units)
@@ -92,7 +96,7 @@ struct BiasProfile {
     double fallDepth;    // where it reaches the deep floor (units)
     double deepFloor;    // the bias below that (caves decide)
 };
-BiasProfile biasProfile(double weirdShare);
+BiasProfile biasProfile(double overhangShare);
 // The bias at depth d below `surface` (d = surface − z; negative above).
 // Zero at the surface, a kink there: a ramp down to the cap above it, a
 // rise to the crust within one unit below it.

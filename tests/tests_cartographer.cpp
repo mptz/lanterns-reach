@@ -464,7 +464,7 @@ void testKeyCacheAndAudit() {
 namespace terra = cartographer::terra;
 using terra::Field;
 
-constexpr Field kFields[] = {Field::Landmass, Field::Uplift, Field::Erosion, Field::Detail, Field::Weirdness, Field::Caves};
+constexpr Field kFields[] = {Field::Landmass, Field::Uplift, Field::Erosion, Field::Detail, Field::Weirdness, Field::Caves, Field::Overhang};
 
 void testToyNoise() {
     const auto key = testDeriver().derive({Tier::Far, KeyGrid::Column, 0, 0, 0});
@@ -582,6 +582,10 @@ void testBinning() {
     // 3D noise ends below the cube ceiling; the regional field folds into the roots.
     for (const auto& o : terra::octaves(Field::Caves)) CHECK(o.binLog2 <= cartographer::kCubeCeilingLog2);
     for (const auto& o : terra::octaves(Field::Weirdness)) CHECK(o.binLog2 == cartographer::kRootLog2);
+    // `overhang` folds into the roots too: exact below them by interpolation.
+    for (const auto& o : terra::octaves(Field::Overhang)) CHECK(o.binLog2 == cartographer::kRootLog2);
+    CHECK(terra::octaves(Field::Overhang).back().wavelength == 2048.0);
+    CHECK(terra::remainingAmplitude(Field::Overhang, cartographer::kRootLog2 - 1) == 0.0);
     // `surface` reaches block scale: its finest octave is binned to chunks.
     CHECK(terra::octaves(Field::Detail).back().binLog2 == cartographer::kChunkLog2);
     CHECK(terra::octaves(Field::Detail).back().wavelength == 2.0);
@@ -631,13 +635,12 @@ void testSurfaceAndBias() {
             continuous = continuous && std::abs(terra::bias(d + 0.01, p) - terra::bias(d, p)) <= 0.01 * std::max(p.crust, -p.cap / p.ramp) + 1e-9;
         CHECK(continuous);
     }
-    // No holes through the crust outside weird regions; cave mouths possible
-    // where fully weird.
+    // No holes through the crust where the surface doesn't overhang; cave
+    // mouths possible where it fully does.
     CHECK(terra::biasProfile(0.0).crust > caves);
     CHECK(terra::biasProfile(1.0).crust < caves);
     CHECK(terra::biasProfile(1.0).ramp > 10.0 * terra::biasProfile(0.0).ramp);
-    CHECK(terra::weirdShare(0.0, 0.0) == 0.0 && terra::weirdShare(1.0, 0.0) == 1.0);
-    CHECK(terra::weirdShare(0.4, 60000.0) > terra::weirdShare(0.4, 0.0));  // rises with height
+    CHECK(terra::overhangShare(0.0) == 0.0 && terra::overhangShare(1.0) == 1.0 && terra::overhangShare(0.5) > 0.0);
 }
 
 void testMaterials() {
@@ -766,7 +769,8 @@ bool sameBits(const NodeData& a, const NodeData& b) {
 }
 
 constexpr std::uint32_t k2D[] = {terra::fieldId(Field::Landmass), terra::fieldId(Field::Uplift),
-                                 terra::fieldId(Field::Erosion), terra::fieldId(Field::Detail)};
+                                 terra::fieldId(Field::Erosion), terra::fieldId(Field::Detail),
+                                 terra::fieldId(Field::Overhang)};
 constexpr std::uint32_t kCavesId = terra::fieldId(Field::Caves);
 
 // Every 2D sample of a node, and `samples3` of its 3D ones (all if negative),
@@ -965,7 +969,6 @@ struct TerrainFixture {
     Cartographer c;
     cartographer::Result root;
     const NodeData& rootData() const { return root.nodes()[0]; }
-    const Grid& weirdness() const { return *rootData().field(terra::fieldId(Field::Weirdness)); }
     cartographer::Result get(const Request& q) {
         giveKeys(c, q);
         auto out = c.generate(q, &rootData());
@@ -983,11 +986,11 @@ std::uint32_t cell(int i, int j, int k) { return static_cast<std::uint32_t>(bric
 
 // Acceptance 6 and 7 on stacked chunks under seeded columns: the topmost
 // solid at full detail lies within the ramp and crust's reach of the column
-// node's height; the crust has no hole outside weird regions; each Brick's
+// node's height; the crust has no hole where the surface doesn't overhang; each Brick's
 // cells are its density's sign and its materials follow the top rule.
 void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
     std::uniform_int_distribution<std::int64_t> chunk(0, (std::int64_t{1} << 11) - 1);
-    int columnsChecked = 0, weirdColumns = 0, landColumns = 0, seaColumns = 0;
+    int columnsChecked = 0, overhangColumns = 0, landColumns = 0, seaColumns = 0;
     for (int n = 0; n < 6; ++n) {
         const std::int64_t x = chunk(rng) * 64, y = chunk(rng) * 64;
         const auto col = f.get(nodeRequest({NodeKind::Column, {x, y, 0}, 6}));
@@ -1012,7 +1015,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
             const NodeData& d = r.nodes()[0];
             CHECK(d.brick() != nullptr && d.digest().has_value());
             if (!d.brick()) continue;
-            const cartographer::TerrainInputs in{d.box(), d.fields(), f.weirdness()};
+            const cartographer::TerrainInputs in{d.box(), d.fields()};
             bool roundTrip = true;
             for (int k = 0; k < 64; k += 3)
                 for (int j = 0; j < 64; j += 5)
@@ -1027,9 +1030,9 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
         for (int j = 0; j < 64; j += 7)
             for (int i = 0; i < 64; i += 7) {
                 const double h = static_cast<double>(heights.at(i + 2, j + 2));
-                const cartographer::TerrainInputs in{cn.box(), cn.fields(), f.weirdness()};
-                const bool weird = cartographer::weirdShareAt(in, i + 2, j + 2) > 0.0;
-                weirdColumns += weird ? 1 : 0;
+                const cartographer::TerrainInputs in{cn.box(), cn.fields()};
+                const bool overhangs = cartographer::overhangShareAt(in, i + 2, j + 2) > 0.0;
+                overhangColumns += overhangs ? 1 : 0;
                 // The full-detail column, top down.
                 std::optional<double> top;
                 WorldgenMaterial topMaterial{}, above{};
@@ -1058,7 +1061,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 if (!top) continue;
                 ++columnsChecked;
                 CHECK(*top >= h - 2.0 && *top <= h + ramp + 1.0);
-                if (!weird) CHECK(crustWhole);  // no hole outside weird regions
+                if (!overhangs) CHECK(crustWhole);  // no hole where the surface doesn't overhang
                 const bool land = *top > terra::kSeaLevel;
                 (land ? landColumns : seaColumns)++;
                 CHECK(topMaterial == (land ? terra::kGrass : terra::kGravel));
@@ -1069,8 +1072,8 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
             }
     }
     CHECK(columnsChecked >= 500);
-    std::printf("  shape: %d columns checked (%d land, %d sea, %d weird)\n", columnsChecked, landColumns, seaColumns,
-                weirdColumns);
+    std::printf("  shape: %d columns checked (%d land, %d sea, %d overhanging)\n", columnsChecked, landColumns, seaColumns,
+                overhangColumns);
 }
 
 // Coarse Bricks: the top of each column holds its top material.
@@ -1190,7 +1193,7 @@ void testTerrain() {
     // the root is land (landmass above the coast's 0.025).
     {
         const NodeData& r = f.rootData();
-        const cartographer::TerrainInputs in{r.box(), r.fields(), f.weirdness()};
+        const cartographer::TerrainInputs in{r.box(), r.fields()};
         int land = 0, grass = 0, lowLand = 0;
         for (int j = 2; j < 130; ++j)
             for (int i = 2; i < 130; ++i) {

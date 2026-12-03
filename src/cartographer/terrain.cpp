@@ -20,7 +20,7 @@ using terra::Field;
 
 constexpr std::uint32_t kLandmass = terra::fieldId(Field::Landmass), kUplift = terra::fieldId(Field::Uplift),
                         kErosion = terra::fieldId(Field::Erosion), kDetail = terra::fieldId(Field::Detail),
-                        kCaves = terra::fieldId(Field::Caves);
+                        kCaves = terra::fieldId(Field::Caves), kOverhang = terra::fieldId(Field::Overhang);
 
 // Bounds between samples: the cubic kernel can overshoot its samples, so
 // certainty adds this share of the samples' spread (a placeholder margin,
@@ -81,7 +81,7 @@ Columns columns(const TerrainInputs& in) {
         for (int i = 0; i < c.n0; ++i) {
             const auto s = static_cast<std::size_t>(i + c.n0 * j);
             c.surface[s] = surfaceAt(in, i, j);
-            c.profile[s] = terra::biasProfile(weirdShareAt(in, i, j));
+            c.profile[s] = terra::biasProfile(overhangShareAt(in, i, j));
         }
     return c;
 }
@@ -140,18 +140,15 @@ double surfaceAt(const TerrainInputs& in, int i, int j) {
                           required(in, kErosion).at(i, j), required(in, kDetail).at(i, j));
 }
 
-double weirdShareAt(const TerrainInputs& in, int i, int j) {
-    const auto p = required(in, kLandmass).position(i, j);
-    const double s = surfaceAt(in, i, j);
-    return terra::weirdShare(
-        weirdnessAt(in.rootWeirdness, {static_cast<double>(p[0]), static_cast<double>(p[1]), s}), s);
+double overhangShareAt(const TerrainInputs& in, int i, int j) {
+    return terra::overhangShare(static_cast<double>(required(in, kOverhang).at(i, j)));
 }
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
     const double z = static_cast<double>(caves.position(i, j, k)[2]);
     const double s = surfaceAt(in, i, j);
-    return terra::bias(s - z, terra::biasProfile(weirdShareAt(in, i, j))) + static_cast<double>(caves.at(i, j, k));
+    return terra::bias(s - z, terra::biasProfile(overhangShareAt(in, i, j))) + static_cast<double>(caves.at(i, j, k));
 }
 
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {

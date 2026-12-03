@@ -757,6 +757,79 @@ version.
       keeping only planned children's data.
     - 5,000 units up, 2D detail stops at 2,048-unit nodes, so there are no
       3D candidates.
+  - **`overhang`, a 2D terrain field, sets the bias's ramp and crust**
+    (owner, 2026-11-29). It replaces `weirdness`, which is overloaded: a
+    gameplay field of strangeness (`regions.md`), 3D, and read by a
+    64-point lookup at every sample's surface height.
+    - It covers where the surface tends to cliffs, shelves, arches and
+      cave mouths (karst, sea cliffs, canyons), in patches of about 2 to
+      16 km.
+    - Its octaves are 16,384 down to 2,048 units, so all of it folds into
+      the roots and is exact below them by interpolation, with nothing to
+      evaluate and nothing remaining in bounds.
+    - It is appended after the existing fields, so their ids, seeds and
+      terrain are unchanged.
+    - Its thresholds are the ones weird regions had (0.35 and 0.6).
+    - It is independent of `weirdness`. Whether weird regions should
+      overhang more is to revisit (owner).
+    - `weirdness` stays on the roots for gameplay, unused by terrain.
+  - With it, splits cost about 5 ms, down from 6.5–7, and roots about 0.1
+    s more in all (they compose `overhang`). A first dump shows patches of
+    about 1–5 km over land and sea, and a grassy shelf over air at the
+    most overhanging land column.
+
+    ```
+    land, inside a root, at (77824, 38912, 1026):
+      9 roots, 143 splits, 581 nodes; 8 3D candidates, 5 of them would convert
+      1138 ms in all, 491 ms in splits (roots: 647 ms); tree memory 6551.9 KiB (88 B a node); data kept within the pass at most 1962.3 KiB
+      node size  splits  ms/split  leaves
+         131072       9      1.38       0
+          65536      22      3.68      14
+          32768      22      3.28      66
+          16384      22      3.67      66
+           8192      21      3.48      67
+           4096      20      3.45      64
+           2048      16      3.97      64
+           1024      11      3.56      53
+            512       0      0.00      44
+    a coast, at (34304, 18432, 2):
+      8 roots, 142 splits, 576 nodes; 7 3D candidates, 7 of them would convert
+      1207 ms in all, 600 ms in splits (roots: 607 ms); tree memory 5835.0 KiB (88 B a node); data kept within the pass at most 2382.8 KiB
+      node size  splits  ms/split  leaves
+         131072       8      1.74       0
+          65536      21      4.22      11
+          32768      20      4.20      64
+          16384      20      4.38      60
+           8192      21      4.89      59
+           4096      21      4.17      63
+           2048      18      4.63      66
+           1024      13      3.98      59
+            512       0      0.00      52
+    a root corner, at (0, 0, 2):
+      8 roots, 112 splits, 456 nodes; 8 3D candidates, 8 of them would convert
+      938 ms in all, 382 ms in splits (roots: 556 ms); tree memory 5785.6 KiB (88 B a node); data kept within the pass at most 2663.1 KiB
+      node size  splits  ms/split  leaves
+         131072       8      1.41       0
+          65536      16      3.91      16
+          32768      16      3.35      48
+          16384      16      3.62      48
+           8192      16      3.48      48
+           4096      16      3.57      48
+           2048      16      3.62      48
+           1024       8      3.29      56
+            512       0      0.00      32
+    5,000 units up, at (77824, 38912, 6026):
+      9 roots, 106 splits, 433 nodes; 0 3D candidates, 0 of them would convert
+      983 ms in all, 353 ms in splits (roots: 630 ms); tree memory 6502.3 KiB (88 B a node); data kept within the pass at most 1681.9 KiB
+      node size  splits  ms/split  leaves
+         131072       9      1.50       0
+          65536      22      3.51      14
+          32768      22      3.40      66
+          16384      22      3.60      66
+           8192      19      3.58      69
+           4096      12      3.33      64
+           2048       0      0.00      48
+    ```
   - Test-only: `TerrainTestAccess::nodesHoldingData`.
   - Checks (`terrain_tree`, its own ctest entry; also: the planned pass
     with data kept gives the same nodes, bounds to the bit, as splitting

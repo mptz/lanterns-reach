@@ -316,7 +316,7 @@ void timeFarField() {
     WorldPos coast = land;
     {
         const cartographer::NodeData& rd = probe.rootData(probe.roots().front());
-        const cartographer::TerrainInputs in{rd.box(), rd.fields(), *rd.field(cartographer::terra::fieldId(cartographer::terra::Field::Weirdness))};
+        const cartographer::TerrainInputs in{rd.box(), rd.fields()};
         const auto& top = rd.top()->top;
         bool found = false;
         for (int j = 20; j < 110 && !found; ++j)

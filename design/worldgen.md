@@ -413,16 +413,23 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     2026-11-29). Signs: a positive bias pushes towards solid, a negative one
     towards air, and zero leaves the 3D noise alone to decide. With
     `d = surface(x,y) − z` the depth below the 2D height field, the bias is
-    a function of `d` and of slow regional 2D fields:
+    a function of `d` and of slow regional 2D fields, in Terra the 2D
+    terrain field **`overhang`** (owner, 2026-11-29): how strongly the
+    surface tends to cliffs, shelves, arches and cave mouths, as in karst,
+    sea cliffs and canyons. It varies in patches of a few to tens of
+    kilometres, and is deliberately not `weirdness`, the gameplay field of
+    strangeness (`regions.md`), so natural overhangs can appear anywhere.
+    Whether `weirdness` should raise `overhang` is to revisit later, for
+    instance once provinces bias both:
     1. **Above the surface** (`d < 0`): strongly negative, so air, reached
        over a **ramp** of width `w(x,y)` above `surface`. Inside the ramp
        the noise can still reach above the cap: shelves, arches and, where
        the ramp is wide, floating islands. Narrow in most of Terra, wide
-       in weird regions.
+       where `overhang` is high.
     2. **Just below it, a kink to positive:** a solid **crust**, strongly
        positive, so the surface is intact rather than riddled with holes.
        Cave mouths break through only where the noise beats the crust;
-       weaker crusts in weird regions give more of them.
+       weaker crusts where `overhang` is high give more of them.
     3. **Deeper, falling back towards zero,** so the 3D noise dominates and
        the deep world is caves and masses, possibly about half solid far
        down; how the profile varies with depth is open and doesn't affect

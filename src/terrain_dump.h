@@ -12,10 +12,10 @@
 //   slice-<s>.png          a vertical (x–z) slice through the viewpoint of cube
 //                          nodes' Bricks at s = 1, 4 and 16 units a cell
 //   density-1.png          the full-detail slice's density (warm solid, cool air)
-//   weird-slice-<s>.png    the same at the weirdest land column of the root
+//   overhang-slice-<s>.png the same at the most overhanging land column of the root
 // Maps show `surface` itself (not block tops, rounded to each node's
 // spacing), coloured by elevation with hill shading, water by depth;
-// weird regions are tinted magenta.
+// overhanging regions (the 2D field `overhang`) are tinted magenta.
 
 #include <cstdint>
 #include <string>

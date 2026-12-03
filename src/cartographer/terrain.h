@@ -3,11 +3,11 @@
 // density at a sample, bounds and classification, a column node's
 // topmost-solid height field, and Bricks at a cube node's spacing.
 //
-//   density = bias(surface − z, profile(weird share)) + caves
+//   density = bias(surface − z, profile(overhang share)) + caves
 //
 // `surface` comes from the node's composed 2D fields at the sample's column;
-// the weird share is per column, from the roots' `weirdness` read at the
-// surface (the design's ramp width w(x, y)); `caves` is the node's composed
+// the overhang share is per column, from the node's composed 2D `overhang`
+// (the design's ramp width w(x, y)); `caves` is the node's composed
 // 3D noise, zero for column nodes (owner, 2026-11-29: column nodes see the 2D
 // fields and the bias alone). A cell of a Brick at spacing s takes the
 // sample at its minimum corner, so cells at every spacing share positions.
@@ -39,13 +39,12 @@ std::uint64_t worldgenDigestTerm(const WorldgenMaterial& m);
 struct TerrainInputs {
     const NodeBox& box;
     const std::vector<FieldGrid>& fields;  // its 2D fields, and 3D noise for a cube node
-    const Grid& rootWeirdness;
     const Grid* field(std::uint32_t id) const;
 };
 // `surface` at a sample of the node's 2D grids.
 double surfaceAt(const TerrainInputs& in, int i, int j);
-// The weird share of a column (at its surface).
-double weirdShareAt(const TerrainInputs& in, int i, int j);
+// The overhang share of a column.
+double overhangShareAt(const TerrainInputs& in, int i, int j);
 // The density at a sample of a cube node's 3D grid.
 double densityAt(const TerrainInputs& in, int i, int j, int k);
 SurfaceBounds surfaceBounds(const TerrainInputs& in);

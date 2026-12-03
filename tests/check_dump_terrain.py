@@ -11,7 +11,7 @@ import sys
 
 PNGS = (["root.png", "overview-32768.png", "overview-8192.png", "density-1.png"]
         + [f"level-{1 << s}.png" for s in range(6, 17)]
-        + [f"{p}slice-{c}.png" for p in ("", "weird-") for c in (1, 4, 16)])
+        + [f"{p}slice-{c}.png" for p in ("", "overhang-") for c in (1, 4, 16)])
 TEXTS = ["bins.txt", "summary.txt"]
 
 

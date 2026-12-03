@@ -36,6 +36,10 @@ constexpr FieldShape kShapes[kFieldCount] = {
     {512.0, 1.5, 0.0, true},         // detail: `surface`'s own octaves, down to 2 units (chunks)
     {131072.0, 8192.0, 0.5, false},  // weirdness: regional, slow
     {256.0, 3.0, 0.6, false},        // caves: the 3D density noise, 256 down to 4 units
+    // overhang: where the surface tends to cliffs, shelves, arches and cave
+    // mouths (karst, sea cliffs, canyons), in patches of about 2 to 16 km,
+    // all folded into the roots (owner, 2026-11-29)
+    {16384.0, 1500.0, 0.5, false},
 };
 
 struct Table {
@@ -93,13 +97,12 @@ constexpr double kRidgeStart = 0.55;        // ridged uplift (1 − |uplift|) ab
 constexpr double kLandStart = 0.02, kLandFull = 0.32;  // mountains fade in from the coast
 constexpr double kErosionDamping = 0.7;     // full erosion takes this share off a mountain
 
-// Weird regions: `weirdness` above about 0.35, fully weird by 0.6, rising
-// weakly with height (placeholders).
-constexpr double kWeirdStart = 0.35, kWeirdFull = 0.6;
-constexpr double kWeirdPerUnitHeight = 0.3 / 65536.0;
+// Overhanging terrain: `overhang` above about 0.35, fully by 0.6
+// (placeholders, the thresholds weird regions had: rare and patchy).
+constexpr double kOverhangStart = 0.35, kOverhangFull = 0.6;
 
 constexpr BiasProfile kNormal{4.0, -1.5, 1.5, 8.0, 40.0, 0.25};
-constexpr BiasProfile kWeird{48.0, -1.5, 0.6, 6.0, 30.0, 0.1};
+constexpr BiasProfile kOverhanging{48.0, -1.5, 0.6, 6.0, 30.0, 0.1};
 
 }  // namespace
 
@@ -111,6 +114,7 @@ const char* fieldName(Field f) {
         case Field::Detail: return "detail";
         case Field::Weirdness: return "weirdness";
         case Field::Caves: return "caves";
+        case Field::Overhang: return "overhang";
     }
     return "?";
 }
@@ -147,14 +151,12 @@ double surfaceBase(double landmass, double uplift, double erosion) {
     return coast + kMountainHeight * m * land * damp;
 }
 
-double weirdShare(double weirdness, double z) {
-    return clamp01((weirdness + kWeirdPerUnitHeight * z - kWeirdStart) / (kWeirdFull - kWeirdStart));
-}
+double overhangShare(double overhang) { return clamp01((overhang - kOverhangStart) / (kOverhangFull - kOverhangStart)); }
 
 BiasProfile biasProfile(double s) {
-    return {lerp(kNormal.ramp, kWeird.ramp, s),           lerp(kNormal.cap, kWeird.cap, s),
-            lerp(kNormal.crust, kWeird.crust, s),         lerp(kNormal.crustDepth, kWeird.crustDepth, s),
-            lerp(kNormal.fallDepth, kWeird.fallDepth, s), lerp(kNormal.deepFloor, kWeird.deepFloor, s)};
+    return {lerp(kNormal.ramp, kOverhanging.ramp, s),           lerp(kNormal.cap, kOverhanging.cap, s),
+            lerp(kNormal.crust, kOverhanging.crust, s),         lerp(kNormal.crustDepth, kOverhanging.crustDepth, s),
+            lerp(kNormal.fallDepth, kOverhanging.fallDepth, s), lerp(kNormal.deepFloor, kOverhanging.deepFloor, s)};
 }
 
 double bias(double d, const BiasProfile& p) {

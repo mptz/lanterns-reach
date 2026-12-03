@@ -177,7 +177,8 @@ std::vector<NodeBox> outputBoxes(const Request& r) {
 namespace {
 
 constexpr std::uint32_t kField2D[] = {terra::fieldId(terra::Field::Landmass), terra::fieldId(terra::Field::Uplift),
-                                       terra::fieldId(terra::Field::Erosion), terra::fieldId(terra::Field::Detail)};
+                                       terra::fieldId(terra::Field::Erosion), terra::fieldId(terra::Field::Detail),
+                                       terra::fieldId(terra::Field::Overhang)};
 constexpr std::uint32_t kCaves = terra::fieldId(terra::Field::Caves);
 constexpr std::uint32_t kWeirdness = terra::fieldId(terra::Field::Weirdness);
 
@@ -215,7 +216,7 @@ NodeData composeRoot(const NodeBox& root, const KeyView& keys) {
     r3.min[2] = -kRegionalHalfHeight;
     r3.size[2] = 2 * kRegionalHalfHeight;
     grids.push_back({kWeirdness, composeLevel(kWeirdness, kRootLog2, r3, kRootRegionalSpacing, true, nullptr, keys)});
-    const TerrainInputs in{root, grids, grids.back().grid};
+    const TerrainInputs in{root, grids};
     NodeContent content;
     content.surface = surfaceBounds(in);
     content.top = columnTop(in);
@@ -269,8 +270,6 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
     }
 
     // Cut each output box's grids from the shared ones, then its content.
-    const Grid* weirdness = root.field(kWeirdness);
-    FATAL_UNLESS(weirdness != nullptr, "root data without its regional field");
     std::vector<NodeData> out;
     const std::int64_t s = nodeSpacing(outLog2);
     for (const NodeBox& b : boxes) {
@@ -288,7 +287,7 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
                                         static_cast<int>((b.min.z - kApronSamples * s - g.origin()[2]) / s)};
             grids.push_back({kCaves, g.block(at, {kNodeGridSamples, kNodeGridSamples, kNodeGridSamples})});
         }
-        const TerrainInputs in{b, grids, *weirdness};
+        const TerrainInputs in{b, grids};
         NodeContent content;
         content.surface = surfaceBounds(in);
         if (!cubes) {
