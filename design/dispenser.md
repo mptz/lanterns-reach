@@ -27,7 +27,7 @@ that `deps/parallelism` chose over TBB and Taskflow.
 
 ## Requirements
 - **Runs work with dependencies natively,** such as the Surveyor's
-  (`world/surveyor`: an octree level depends on the level above it, a
+  (`world/surveyor`: a terrain-tree level depends on the level above it, a
   render swap on its children's meshes), with dedicated support for:
   - **replanning:** new work added and old work abandoned cheaply, as the
     client's wants change;
@@ -56,7 +56,7 @@ that `deps/parallelism` chose over TBB and Taskflow.
 - **Goal actor:** an actor with one scheduled turn that computes its own
   data from its dependencies', owned and registered by a client, sequenced
   by `GoalSource`, and immutable once completed (`engine/goal-source`).
-- **TerrainNode:** a node of `Terrain`, the World's octree outside every
+- **TerrainNode:** a node of `Terrain`, the World's terrain tree outside every
   Vicinity, held in a sibling set, a goal actor owned by the World, holding const grids
   (`world/surveyor`, `world/octave-pyramid`). The halt hierarchy's nodes
   (below) are a different tree.

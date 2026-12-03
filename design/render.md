@@ -267,7 +267,7 @@ bandwidth where it buys material richness and image quality.
 
   | Target | Format | Contents |
   |---|---|---|
-  | Depth | D32F | depth; world position reconstructed from it (never stored) |
+  | Depth | D32F | depth, reverse-Z with an infinite far plane; world position reconstructed from it (never stored) |
   | GB0 | RGBA8 sRGB | base color RGB + material AO |
   | GB1 | RG16 unorm | normal, octahedral-encoded (16 bits/axis keeps normal-map detail) |
   | GB2 | RGBA8 | roughness, metallic, reflectance/specular, shading-model ID bits |
@@ -277,6 +277,12 @@ bandwidth where it buys material richness and image quality.
 
   ≈ 18 bytes/pixel of G-buffer (≈ 66 MB at 1440p, ≈ 150 MB at 4K) — comfortable
   on desktop GPUs.
+
+- **Depth is reverse-Z with an infinite far plane** (what v0.2.12 uses,
+  likely durable): depth = near / view-space depth, cleared to 0 and tested
+  GREATER, so float depth keeps its relative precision far from the camera,
+  where terrain out to 2¹⁷ units needs it, and nothing is clipped at a far
+  plane.
 - **Emission is computed, not stored** (v0.1.9 `attic/REVIEW-v0.1.md` D2):
   the lighting pass adds the material's emissive factor
   × the pixel's albedo, looked up by material ID, and writes HDR in one go.

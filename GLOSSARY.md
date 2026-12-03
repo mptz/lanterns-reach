@@ -174,7 +174,7 @@ actors move. The inverse of a cleave. `sim/vicinity`
 
 **mosaic** — The set of terrain nodes currently drawn, covering the view
 exactly once, fine near the viewer and coarse far away; refinement replaces
-a node in the mosaic with its eight children. Desired residency is a mosaic
+a node in the mosaic with its children (four or eight). Desired residency is a mosaic
 plus its nodes' ancestors. `world/surveyor`
 
 **mover** — An object in motion, owned and simulated by its Vicinity until it
@@ -241,8 +241,9 @@ as the end of a turn or frame; grace periods are counted in them.
 **quiet** — A halted subtree with no work in flight, which is when its
 parent's continuation may run. `engine/dispenser`
 
-**refinement** — Replacing a terrain-tree node with its eight children at the
-next level of detail, generated from the parent. `world/surveyor`
+**refinement** — Replacing a terrain-tree node with its children (four column
+nodes or eight cube nodes) at the next level of detail, generated from the
+parent; see also split and convert. `world/surveyor`
 
 **Registrar** — The World's persistence actor and its single committer to
 the save. `engine/world`
@@ -278,8 +279,8 @@ instance, keyed by its ULID. `data/entity-ledger`
 generation of one key region in one release tier. `worldgen/seed-keys`
 
 **sibling set** (`SiblingSet`) — The children of a terrain node (eight cube
-nodes, four column nodes, or a column's cube nodes at the switch), made by
-shape refinement and released together as one goal actor; later stages
+nodes or four column nodes, made by a split) or the cube nodes a column
+node converts to, made and released together as one goal actor; later stages
 are per node. `world/surveyor`
 
 **soft simulation** — Everything outside the hard simulation: simulation
@@ -322,7 +323,13 @@ there. `world/surveyor`
 from outside, worlds are loaded, paused and shut down through it.
 `engine/dispenser`
 
-**Terrain** — The World's sparse octree of everything outside every
+**split** and **convert** — The terrain tree's two refinement operations,
+kept apart: a split makes a node's half-size children (four columns from a
+column, eight cubes from a cube); a convert turns a column node into cube
+nodes of its own size, over its surface band. `world/surveyor`
+
+**Terrain** — The World's sparse tree of column and cube nodes (a quadtree
+above an octree) of everything outside every
 Vicinity, from 2¹⁷-unit roots down to chunk-sized leaves. `world/surveyor`
 
 **terrain node** (`TerrainNode`) — One node of the terrain: a region held
@@ -332,10 +339,10 @@ one chunk's Brick and last-materialized time at rest. `world/surveyor`
 **column node** and **cube node** — The two kinds of terrain node. A column
 node covers its footprint at every height, holds 2D data only (its 2D
 fields and the height of the topmost solid block in each column) and has
-four children; it is the default. A cube node holds 3D fields too and has
-eight children, down to chunk-sized leaves; it is used near viewers, in
-weird regions, where players have built, and in dimensions without a
-surface. Names provisional.
+four children; it is the default, and every root is one. A cube node holds
+3D fields too and has eight children, down to chunk-sized leaves; a column
+node converts to cube nodes near viewers, where players have built and
+(deferred) where `overhang` is high. Names provisional.
 `world/surveyor`
 
 **time block** — A span of world time in `sim/random-ticks`'s hierarchy,
@@ -387,6 +394,9 @@ Cartographer turns its Bricks' entries into interned state ids.
 
 ## Collisions
 
+- **split:** a terrain-tree split (a node into its half-size children),
+  versus the former name of a Vicinity cleave. "Split" is the tree's only;
+  Vicinities cleave.
 - **palette:** a Brick's palette (its table of distinct entries), versus a
   generator's worldgen palette (materials to blocks). Say "worldgen palette"
   for the second.

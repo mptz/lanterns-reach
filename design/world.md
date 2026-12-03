@@ -248,12 +248,13 @@ features, which are not additive.
 - **Two kinds of node** (`world/surveyor`): a **column node** holds only
   2D data on N² over its footprint (its 2D fields and the topmost-solid
   height field, found by evaluating density down each column from the
-  surface, usually a sample or two) and has four children; where 3D is
-  needed it refines into **cube nodes**, which hold 3D fields as well and
-  have eight. So most of Terra costs 2D grids only, and 3D grids are kept
-  only near viewers, in weird regions and where players have built.
+  surface, usually a sample or two) and splits into four; where 3D is
+  needed it converts into **cube nodes** of its own size, which hold 3D
+  fields as well and split into eight. So far terrain costs 2D grids only,
+  and 3D grids are kept near viewers, where players have built and
+  (deferred) where `overhang` is high.
 - **The ends of the tree:** nodes halve strictly from the roots to the
-  chunks, one bin per level.
+  chunks (a convert keeps the size), one bin per level.
   - **The chunk** (64 units, full detail) holds only its own, finest bin
     (octaves of about 2 units, sampled per voxel) plus the non-octave
     per-voxel work: hash noise for speckle and material variation, and the
@@ -287,7 +288,8 @@ features, which are not additive.
   behind, the planner generates one level at a time and the mosaic draws
   whatever is ready.
 - **Refinement makes all of a node's children at once** (eight cube
-  nodes, four column nodes, or a column's cube nodes at the switch); for
+  nodes or four column nodes by a split, or a column's cube nodes by a
+  convert); for
   cube nodes, the unit of
   refinement is a node's eight children, since the mosaic only ever swaps a
   parent for all of them. One operation evaluates one contiguous grid at
@@ -353,12 +355,12 @@ features, which are not additive.
   object is created const, its buffers propagate const (vectors, never
   plain pointers), and it has no `mutable` members or lazily filled fields;
   anything learnt about a node later lives in the planner's state. A node
-  is an `TerrainNode`, held in a sibling set, a goal actor the World owns
+  is a `TerrainNode`, held in a sibling set, a goal actor the World owns
   (`world/surveyor`, `engine/goal-source`). Below full
   detail these are sample grids, not voxels: voxels exist only when a
   chunk-sized box reaches full detail. Across the tree the sizes
-  shrink geometrically, about 1 + 1/8 + 1/64 + … ≈ 1.14 times the finest
-  level stored. Coarse volumes are world-aligned power-of-two boxes
+  shrink geometrically, about 1 + 1/4 + 1/16 + … ≈ 1.33 times the finest
+  level stored for column nodes, 1 + 1/8 + 1/64 + … ≈ 1.14 for cube nodes. Coarse volumes are world-aligned power-of-two boxes
   (`worldgen/seed-keys`).
 - **Worked example: a far terrain node** (Terra; a 2¹⁵-unit box, about 6
   miles, about 20 miles away, at a level whose finest octave is about
@@ -413,7 +415,7 @@ features, which are not additive.
   above 2¹³ hold no 3D data, so a cube node's 3D chain starts at the 2¹³
   cube containing it, its parent field there taken as zero; Terra's 3D
   density octaves are all binned at or below 2¹³, so nothing is lost. The
-  cube nodes a column node switches to start the same way.
+  cube nodes a column node converts to start the same way.
 - **Reconstruction:** trilinear for coarse levels; cubic for levels drawn
   near the player, where trilinear's creases and periodic variance banding
   would show. Each octave keeps its own lattice offset, so lattice points
@@ -501,7 +503,7 @@ features, which are not additive.
   array would. Others may be added behind the same interface if
   measurement asks; run-length encoding and a sparse octree inside a chunk
   are not planned (uniform and narrow palettes cover the first, and
-  sparsity above the chunk is the terrain octree's, `world/surveyor`).
+  sparsity above the chunk is the terrain tree's, `world/surveyor`).
 - Rationale: The escape valve for `world/voxel-scale`'s ~27× density cost:
   a representation fitted to each chunk's content, compact where it is
   uniform or uses few states.

@@ -20,9 +20,9 @@ contracts, invariants and open questions.
 
 ## Requirements
 - **The Surveyor's work is parallelisable across threads.** Its work has
-  dependencies (an octree level depends on the level above it, a render
+  dependencies (a tree level depends on the level above it, a render
   swap on its children's meshes), and that work,
-  octree maintenance included, runs on many workers at once rather than
+  tree maintenance included, runs on many workers at once rather than
   serialised through one actor's turns. The single component in the
   World's turn described below is the starting point this requirement
   revises.
@@ -187,8 +187,6 @@ contracts, invariants and open questions.
        islands are large;
     3. wherever terrain is player-modified (edited chunks and their
        ancestors' footprints), and later structures with 3D form;
-    (Dimensions without a surface, an underdark or cave worlds, would be
-    cube nodes from the root, when one is designed.)
     Bounding each node's hidden structure (the ramp's width, the size of
     cave mouths) could later replace the fixed radii.
   - **Why not a separate far height field** (a quadtree or clipmap beyond
@@ -198,7 +196,7 @@ contracts, invariants and open questions.
     structure split in two. Column nodes give the same far cost inside the
     one tree.
   - **Measured from v0.2.12:** nodes per level and per kind, where the
-    switch to cube nodes happens, bytes per node on the CPU and in VRAM,
+    conversion to cube nodes happens, bytes per node on the CPU and in VRAM,
     quads and VRAM per band out to the handover (the rungs against real
     blocks), and the time to regenerate a column node's fields and a
     chunk's chain of ancestors.
@@ -213,12 +211,10 @@ contracts, invariants and open questions.
   within range are generated, coarse levels first since they start at the
   horizon, and roots the view leaves are evicted once none of their nodes
   are needed, with hysteresis, so a root changes only after miles of
-  travel. In Terra the roots are column nodes, covering every height, so
-  where the surface falls between root layers never matters; in dimensions
-  of cube nodes the roots stack vertically and those the view sphere
-  touches are loaded; each node splits into half-size children
-  (four column nodes, or eight cube nodes, above), strictly, down to
-  chunk-sized leaves at full detail
+  travel. The roots are column nodes, covering every height, so where the
+  surface falls never matters; each node splits into half-size children
+  (four column nodes, or eight cube nodes, above), strictly (a convert
+  keeps the size), down to chunk-sized leaves at full detail
   (`world/octave-pyramid`: one bin of scale per level, the roots folding
   in the coarsest octaves). A node's content is its **composed field**:
   its parent's composed field interpolated onto its own grid, plus the
@@ -229,9 +225,9 @@ contracts, invariants and open questions.
   has resident descendants:** coarsening evicts children before parents,
   so the resident tree stays connected to its roots and needs plain
   pointers only, and refining again always starts from a resident parent.
-  The cost is bounded: with eight children per node, the ancestors of any
-  set of resident nodes add at most about a seventh more nodes
-  (1/8 + 1/64 + …). **A node is a
+  The cost is bounded: the ancestors of any set of resident nodes add at
+  most about a third more nodes with four children per node
+  (1/4 + 1/16 + …), and about a seventh with eight (1/8 + 1/64 + …). **A node is a
   `TerrainNode`, held in a `SiblingSet`, a goal actor owned by the World**
   (`engine/goal-source`), long-lived and held in a slab: the Surveyor
   allocates each sibling set in the World's turn, links it into the tree
@@ -241,7 +237,7 @@ contracts, invariants and open questions.
   readers use a node only once its sibling set has completed. **Shape
   refinement makes all of a node's children at once** (four or eight), by one sibling set per parent
   (`world/octave-pyramid`), since siblings share internal aprons and
-  evaluate 2D fields once per footprint; the mosaic needs all eight whenever
+  evaluate 2D fields once per footprint; the mosaic needs all of them whenever
   a parent is refined for drawing, and where only a chain is needed (a
   server's Vicinities and their halo) the unused siblings cost about
   1.3–1.7× at the leaf level, counted by telemetry (siblings computed but
@@ -263,10 +259,10 @@ contracts, invariants and open questions.
   turn withdraws everything it evicts in one call and frees it with one
   cleanup. Nodes classified as certainly solid or
   certainly air have no children and no data, so most of the world's
-  vertical extent is never subdivided; the same octree serves Terra
-  (mostly flat around the height field) and cave worlds (genuinely 3D).
+  vertical extent is never subdivided; the same tree serves Terra and
+  cave worlds.
 - **Residency centres on the mosaic.** The **mosaic** is the set of tree
-  nodes currently drawn: a boundary across the octree such that every
+  nodes currently drawn: a boundary across the tree such that every
   point in view is covered by exactly one node, fine near the viewer and
   coarse far away, each node drawn at its own level. Desired residency is a
   mosaic plus the ancestors of its nodes (a node is never evicted while it
@@ -291,9 +287,7 @@ contracts, invariants and open questions.
   cascade, with no priority question: first the sky, from the viewpoint and
   a single coarse sample of the fields (in Terra, the `surface` value at the
   player's column, for the night-sky or black-sky choice); then the roots
-  the view sphere touches (up to 3×3 horizontally; vertically, roots above
-  or below the surface band are classified all air or all stone without
-  generation, so only one layer, occasionally two, is real); then far, mid
+  the view sphere touches (up to 3×3, columns covering every height); then far, mid
   and near nodes inwards, coarse detail reused down the tree; then the
   full-detail chunks the viewpoint's Vicinity needs, after which the player
   joins. The player waits for the whole cascade, about 1–3 seconds on a
@@ -473,8 +467,11 @@ contracts, invariants and open questions.
     distant nodes' extents. So the 2D tree depends on the viewpoints
     alone: the Surveyor plans every 2D split before anything is made, and
     then makes them depth first, each node's data kept until its children
-    are made from it, so each level is computed once. The 3D rules measure
-    to the node's terrain (its footprint over its surface band), which
+    are made from it, so each level is computed once. **Which nodes are
+    candidates for 3D depends only on their place in the grid and the
+    viewpoints, never on generated terrain**, so candidates can be
+    scheduled ahead like the 2D plan. The 3D rules then decide among them
+    by the node's terrain (its footprint over its surface band), which
     exists by then, as 2D.
   - **Which way a viewpoint looks** orders generation once it runs in
     parallel (what is visible first), never how detailed terrain is
@@ -532,7 +529,7 @@ contracts, invariants and open questions.
     (7/8 of it). Total work then grows with the logarithm of the
     simulation distance, not its cube (a 128-block core and a 1,024-block
     distance cost about 3.6 times the core, against 512 times at a
-    constant rate), the same economics as the terrain octree. This
+    constant rate), the same economics as the terrain tree. This
     assumes activity spread evenly; a busy distant place costs what its
     processes cost at that distance's rate. Rates are rounded to divisors
     of the base tick (`sim/multi-rate`);
@@ -673,7 +670,7 @@ These mechanisms check the invariants below; each invariant's
   measured throughput is the alternative. Multi-level swaps (a node replaced by a complete
   covering of its descendants several levels down, under 2:1 balance)
   would let the mosaic skip unmeshed levels.
-- **Managing the octree:** enforcing 2:1 balance (one refinement can force
+- **Managing the tree:** enforcing 2:1 balance (one refinement can force
   neighbours to refine), the latency of replace-on-refine needing all
   its children (prefetching one level ahead), hysteresis bands per
   level, and the memory budget and eviction order for terrain nodes,

@@ -6,7 +6,7 @@ save committed) as **goal actors** it allocates, links into its own
 structures and registers, each naming the goal actors it depends on, and
 GoalSource runs each one's turn only once its dependencies have completed,
 so the expensive work runs in parallel and the client never sequences it.
-Nothing in it is client-specific: the octree is one client among several.
+Nothing in it is client-specific: the terrain tree is one client among several.
 
 **GoalSource sequences; it doesn't own.** Allocating an object and hooking
 it into a data structure is cheap, so the client does both in its own turn
@@ -36,7 +36,7 @@ the small ones.
   (`invariant/concurrency/immutable-once-published`). It derives from
   `GoalActor`, which holds its scheduling record.
 - **Client:** the actor that allocates a goal actor, links it into its own
-  structures (the World's octree), registers it, withdraws it and frees it.
+  structures (the World's terrain tree), registers it, withdraws it and frees it.
 - **Registration (`registerGoal`):** creating a goal actor's scheduling
   record with its dependencies and priority. Ownership stays with the
   client.
@@ -66,7 +66,7 @@ the small ones.
 
 ## Requirements
 - **The dependent is indifferent to its dependency's history:** it can't
-  tell a dependency linked into the octree long ago from one completed by
+  tell a dependency linked into the terrain tree long ago from one completed by
   a recent turn, so nothing in a dependent's turn depends on a
   dependency's ownership.
 - **No ownership changes in a dependent's turn:** it reads its
@@ -122,7 +122,7 @@ the small ones.
   or Abandoned): it then leaves its dependencies' lists. Being claimed by
   a worker removes nothing, so a dependency's list always holds every
   dependent not yet terminal, and the cascade sees all of them.
-- **The client's own index** (the octree's parent and child links) is a
+- **The client's own index** (the terrain tree's parent and child links) is a
   third structure; GoalSource never reads it.
 
 ## States and transitions
@@ -307,9 +307,9 @@ periods. It rests on three parts.
   critical section won't contend; it can be sharded later without
   changing the API.
 - **The record is intrusive,** in `GoalActor`, so registration allocates
-  nothing for the record; a dependents list is small (a parent's eight
-  children plus its mesh) and lives inline with spill.
-- **No keys:** the client deduplicates through its own index (the octree
+  nothing for the record; a dependents list is small (a parent's four or
+  eight children plus its mesh) and lives inline with spill.
+- **No keys:** the client deduplicates through its own index (the terrain tree
   by position), and identity is the goal actor itself. A virtual
   `describe()` names a goal actor for logs, telemetry and replay;
   GoalSource never parses it.
@@ -376,7 +376,7 @@ private:
 | Client | Goal actor | Its dependencies |
 |---|---|---|
 | terrain | a mesh per node of the desired mosaic | the sibling set holding the node |
-| refinement | a node's eight children at once, as a sibling set (`world/octave-pyramid`) | the sibling set holding the parent |
+| refinement | a node's children at once (four or eight), as a sibling set (`world/octave-pyramid`) | the sibling set holding the parent |
 | seed keys | a key region, made once and shared, owned by the World | none, or coarser regions |
 | joining | chunk C as an actor in Vicinity V | its full-detail data, from its chunk blob or its leaf |
 | saves | a chunk-blob write per changed chunk, owning that chunk's captured data, built by the halted Vicinity's turn and sent to the Registrar, which registers, withdraws and frees them; then the commit | the commit depends on every chunk-blob write |

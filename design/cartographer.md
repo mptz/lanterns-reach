@@ -2,7 +2,7 @@
 
 The Cartographer provides a stateless, parallel, asynchronous,
 player-independent world generation service. A requester names a terrain node's box
-(a chunk-sized leaf, or any larger node of the one octree that spans the
+(a chunk-sized leaf, or any larger node of the one terrain tree that spans the
 view, `world/surveyor`) and a level of detail, and
 is returned ownership of its content in *generated baseline* form:
 the world as it would be if nobody had touched it. It encapsulates the
@@ -72,7 +72,7 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   composed fields on the node's sample grid, for each field with an
   octave at that level, rather than cells. **Refinement is one request for
   a node's children** (four column nodes, eight cube nodes, or the cube
-  nodes a column node switches to), given the node's data as the ancestor, and
+  nodes a column node converts to), given the node's data as the ancestor, and
   returns the sibling set (`world/octave-pyramid`) (`world/octave-pyramid`, `world/chunk`). Requests for coarse nodes are first-class, not
   an optimization.
 - **`requiredKeys(request) → KeySet`** (pure, cheap): the Cartographer's
@@ -248,7 +248,7 @@ commutative so the untouched world stays order-independent.
   ancestor's node data in the request (below), so neighbouring requests
   share them through the tree; the Dispenser bundles cheap requests into
   batches.
-- **Refinement is hierarchical:** terrain nodes form a sparse octree
+- **Refinement is hierarchical:** terrain nodes form a sparse tree of column and cube nodes
   (`world/surveyor`), and a node's request generates only the octaves of
   that node's own bin; the coarser octaves come from its parent's composed
   field, generated once. The request carries the ancestor's node data and

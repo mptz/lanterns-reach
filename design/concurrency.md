@@ -559,7 +559,7 @@ one of two roles: **owner** or **borrower**.
   - **Why:** rules out double frees.
 - **`invariant/concurrency/immutable-once-published`** — An object other
   actors can reach is `const` from the moment it is published into a
-  shared index (the octree's index) or completed as a goal actor
+  shared index (the terrain tree's index) or completed as a goal actor
   (`engine/goal-source`); publishing is a release store, finding an
   acquire load.
   - **Enforced:** type: shared types are exposed only as `const T` once
@@ -1633,7 +1633,7 @@ only, independent of rendering.
 - **Measurements:** per-chunk meshing time, retry rates, halt duration,
   and the numeric budgets (block size, pool cap, upload budget, quad
   format, rate caps).
-- **v0.2's point releases are ordered against this model:** octree terrain
+- **v0.2's point releases are ordered against this model:** the terrain tree
   first, then goals and concurrency, then chunk actors (`versions.md`).
   The model is refined as releases implement it and their results come
   in.

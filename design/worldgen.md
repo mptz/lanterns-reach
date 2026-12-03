@@ -122,6 +122,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   | `uplift` | ~32k ft | ~1k ft | ~5 | where mountains rise; finer shape is `surface`'s |
   | `surface` | ~32k ft | ~2–4 ft | ~13–14 | relief larger than the ramp is all `surface`'s (`worldgen/dimension-profiles`) |
   | `erosion` | ~16k ft | ~256 ft | ~6 | smooth versus rugged at mid scales |
+  | `overhang` | ~16k ft | ~2k ft | ~4 | patches of a few to tens of kilometres; the ramp's width needs no finer detail |
   | regional fields | ~64k ft | ~4–8k ft | 2–4 | climate varies over miles |
   | cave fields | ~256 ft | ~2–4 ft | ~6–7 | down to voxel scale |
 
@@ -180,7 +181,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     (terrain, materials, features) — one evaluation serves both. No
     gameplay-only noise fields if avoidable.
 
-- **Primary fields (9 sampled + the per-dimension bias), with default sample-grid spacing intent:**
+- **Primary fields (sampled, plus the per-dimension bias), with default sample-grid spacing intent:**
   - `surface` — a 2D height field `surface(x,y)`. Its only job is to parameterize
     the Earth-like dimension's bias by depth below it (the model in the
     header; details in `worldgen/dimension-profiles`): it sets *where the ground
@@ -244,6 +245,12 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     ground-cover response curves (`worldgen/field-driven-features`). Coarse 3D.
   - `erosion` — fine-ish horizontal; flatness vs. ruggedness independent of the
     `surface` bias (so terrain isn't boringly height-correlated).
+  - `overhang` — 2D, regional: how strongly the surface tends to cliffs,
+    shelves, arches and cave mouths (karst, sea cliffs, canyons); it sets
+    Terra's bias's ramp and crust (`worldgen/dimension-profiles`), so
+    overhanging and floating terrain follows it. Deliberately not
+    `weirdness`, so natural overhangs can appear anywhere. Coarse levels
+    only.
   - The regional gameplay fields (`weirdness`, `alignment`, `yield`,
     `liminality`, `savagery`, `habitation`, `antiquity`) are
     `worldgen/regional-fields` (`design/regions.md`).
@@ -398,8 +405,8 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   gate for discrete decisions (`core/worldgen-integer-domain`), the local-
   interface structure-placement primitive. What's per-dimension is the *content
   plugged into it*: which fields, their sample grids, the bias, the feature
-  response curves. The
-  Terra's 7-field set is "Terra's fields," not "the fields." A new
+  response curves.
+  Terra's field set is "Terra's fields," not "the fields." A new
   dimension defining its own generator is expected, not an exception — and
   `core/earned-vastness` says this is exactly where a dimension earns its vastness
   (a distinct generator, not a reskin). (This supersedes an earlier "noise is
