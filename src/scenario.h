@@ -60,6 +60,9 @@ struct AbsorbanceCase {
 struct Scenario {
     // world
     std::string generator = "empty";  // fills the chunk with air; the scene is applied on top
+    // "toy": Terra's toy terrain around the camera (v0.2.12; 2D everywhere,
+    // drawn as blocks at each tile's spacing), from this seed (ASCII)
+    std::string seed = "lantern";
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

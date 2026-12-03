@@ -27,6 +27,7 @@
 #include "profiling.h"
 #include "renderer.h"
 #include "scene.h"
+#include "terrain_view.h"
 #include "telemetry.h"
 #include "texture.h"
 #include "tools.h"
@@ -184,6 +185,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         camera.position = sc.camera;
         camera.lookAt(sc.look);
 
+        // Terra's toy terrain (world.generator "toy", v0.2.12): planned once
+        // around the camera, every node meshed, uploaded within the staging
+        // budget a frame at a time; leaves drawn, ancestors resident.
+        std::optional<TerrainView> terrainView;
+        std::vector<TerrainView::Item> terrainQueue;
+        std::size_t terrainNext = 0;
+        if (sc.generator == "toy") {
+            terrainView.emplace(sc.seed, registry.states(), 1);  // render item 0 is the chunk world's
+            terrainQueue = terrainView->plan(camera.position);
+            for (const TerrainView::Item& it : terrainQueue) renderer.setDrawn(it.item, it.drawn);
+        }
+
         double last = glfwGetTime();
         try {
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
@@ -330,6 +343,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (pendingMesh) {
                     ZoneScopedN("staging");
                     if (renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
+                }
+                // The terrain's meshes: as many as staging takes this frame.
+                while (terrainNext < terrainQueue.size()) {
+                    ZoneScopedN("staging terrain");
+                    const TerrainView::Item& it = terrainQueue[terrainNext];
+                    if (!renderer.submitMesh(it.mesh, 1, it.item)) break;
+                    if (++terrainNext == terrainQueue.size()) {
+                        LOG_INFO(World, "terrain: every mesh staged by frame %ld", frame);
+                        terrainQueue.clear();
+                        terrainQueue.shrink_to_fit();
+                        terrainNext = 0;
+                    }
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 

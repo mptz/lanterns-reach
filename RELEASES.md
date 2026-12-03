@@ -873,4 +873,27 @@ version.
       so giant blocks show dirt or stone below a grass top.
     - Tested on a made-up tile with a sea, rolling land and a cliff
       taller than a slab.
+  - **Drawn** (`terrain_view.h`, `world.generator: "toy"`, `world.seed`;
+    `scenarios/terrain/far-field.json`):
+    - The app plans the terrain once around the camera (2D everywhere, the
+      Surveyor with the 3D rules off), meshes every tile as it is made
+      (the tree's visitor), and uploads the meshes within the staging
+      budget, a frame at a time. Leaves are drawn; ancestors stay resident,
+      undrawn.
+    - Roots aren't meshed: their grids are 128² at 1,024 units, and within
+      the view radius every root splits, so none is ever drawn.
+    - **First run** (seed "lantern", 585 units up at (77824, 38912),
+      Release; lavapipe for the capture):
+      - 665 nodes, 501 of them leaves; 1,094 meshes (64-cell slabs),
+        825 drawn;
+      - 1.68 M quads, 1.34 M drawn: 10.2 MiB of mesh memory drawn, 12.8
+        MiB with ancestors;
+      - planning, generating and meshing 1.4 s, meshing 0.21 s of it;
+      - every mesh staged by frame 15.
+
+      The capture shows rolling grass in blocks near the camera, a
+      mountainous band with stone sides, and the horizon, with no gaps
+      seen between tiles.
+    - `headless_check.sh`: the 58 captures are identical to the
+      reverse-Z-only run; the same one ghost-order pixel fails.
 

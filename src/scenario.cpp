@@ -240,10 +240,15 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     if (j.contains("world")) {
         if (j["world"].is_object() && j["world"].contains("grid"))
             fail("world.grid", "removed in v0.2.1 (the world is a 64³ chunk); use world.generator");
-        onlyFields(j["world"], "world", {"generator"});
+        onlyFields(j["world"], "world", {"generator", "seed"});
         if (j["world"].contains("generator")) {
             s.generator = string(j["world"]["generator"], "world.generator");
-            if (s.generator != "empty") fail("world.generator", "must be \"empty\"");
+            if (s.generator != "empty" && s.generator != "toy") fail("world.generator", "must be \"empty\" or \"toy\"");
+        }
+        if (j["world"].contains("seed")) {
+            s.seed = string(j["world"]["seed"], "world.seed");
+            for (char c : s.seed)
+                if (static_cast<unsigned char>(c) >= 0x80) fail("world.seed", "must be ASCII (normalisation is undecided)");
         }
     }
     if (j.contains("scene")) parseScene(j["scene"], s);

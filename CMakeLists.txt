@@ -259,6 +259,7 @@ add_library(beacon_core STATIC
   src/terrain_tree.cpp
   src/surveyor.cpp
   src/terrain_mesh.cpp
+  src/terrain_view.cpp
   src/blocks.cpp
   src/cube.cpp
   src/chunk.cpp
