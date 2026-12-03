@@ -6,7 +6,7 @@
 //   GB1   R16G16_UNORM         octahedral-encoded world-space normal
 //   GB2   R8G8B8A8_UNORM       roughness, metallic, reflectance, shading-model bits
 //   GB3   R16_UINT             material id (0 = none) → material table
-//   Depth D32_SFLOAT           depth (cleared to 1.0 = background)
+//   Depth D32_SFLOAT           reverse-Z depth (cleared to 0.0 = background, infinitely far)
 //   HDR   R16G16B16A16_SFLOAT  emission + lighting, written by the lighting pass
 //                              (emission from the material id × albedo);
 //                              alpha = point lights covering the pixel (the heatmap feature)
