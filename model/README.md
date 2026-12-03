@@ -2,13 +2,14 @@
 
 TLA+ models of engine protocols, checked with TLC. Each model has a spec
 (`<Name>.tla`), configurations (`<Name>.cfg`, `<Name>_<Variant>.cfg`), a run
-script and a results file. The design docs are authoritative; a model checks
-them and records what it found.
+script and a results file, and may have a brief (`GOALSOURCE-BRIEF.md`: the
+scenarios and property catalogue the model was built from). The design docs
+are authoritative; a model checks them and records what it found.
 
 | Model | What it checks | Results |
 |---|---|---|
 | `QSBR.tla` | Global quiescent-state-based reclamation as specified in `design/dispenser.md` (Reclamation; `invariant/dispenser/grace-period`), with `design/concurrency.md`'s pointer rules other than `invariant/concurrency/dependency-pointers`, and `invariant/frame-thread/nothing-outlives-frame`. Workers and the frame thread are participants, each with one counter word (offline or a copy of the grace-period counter G) updated at its quiescent point; `Dispenser::nextBatch()` makes the opportunistic attempt (CAS on G, then a scan), `DispenserSource::pullBatch(Budget)` hands out runnable cleanups, the ticker source's turn or ordinary work, and `retire(CleanupActor&)` tags a cleanup t = G+1 after the unlink. Checks: no participant holds a freed object; every registered cleanup eventually runs; no permanent stall when every worker sleeps; variants that should fail do. | `QSBR-RESULTS.md` |
-| `GoalSource.tla` | GoalSource as specified in `design/goal-source.md` and `proposals/goal-source-scenarios.md`: goal-actor states and transitions under one mutex, the withdrawn flag, the cascade, no batching (claim and turn start are separate steps), edges kept until terminal, `withdraw(span)` then cleanup, `done()` fired after the mutex, reclamation abstracted (a cleanup waits for the turns in progress at its registration). Checks A1-A7, B1-B5, C1-C6 on chain, siblings, diamond and cross-client shapes with 2 workers, F1-F4 on small shapes; variants that should fail do (no cascade for a Completed actor, no withdrawn check at registration, edges removed at claim with a returned batch, no withdrawn check at claim, publishing despite withdrawn, cleanup before withdrawal), and probes show the interesting states are reachable. | `GOALSOURCE-RESULTS.md` |
+| `GoalSource.tla` | GoalSource as specified in `design/goal-source.md` and `GOALSOURCE-BRIEF.md`: goal-actor states and transitions under one mutex, the withdrawn flag, the cascade, no batching (claim and turn start are separate steps), edges kept until terminal, `withdraw(span)` then cleanup, `done()` fired after the mutex, reclamation abstracted (a cleanup waits for the turns in progress at its registration). Checks A1-A7, B1-B5, C1-C6 on chain, siblings, diamond and cross-client shapes with 2 workers, F1-F4 on every shape; variants that should fail do (no cascade for a Completed actor, no withdrawn check at registration, edges removed at claim with a returned batch, no withdrawn check at claim, publishing despite withdrawn, cleanup before withdrawal), and probes show the interesting states are reachable. | `GOALSOURCE-RESULTS.md` |
 
 ## Running
 

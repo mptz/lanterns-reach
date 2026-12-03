@@ -3,7 +3,7 @@
 (* GoalSource: the Dispenser source that sequences goal actors by their    *)
 (* dependencies, as specified in `design/goal-source.md` (states and        *)
 (* transitions, the cascade, "Dependency pointers and withdrawing", the     *)
-(* invariants) and `proposals/goal-source-scenarios.md` (scenarios S1-S10,  *)
+(* invariants) and `model/GOALSOURCE-BRIEF.md` (scenarios S1-S10,           *)
 (* the invariant catalogue A-H, decided questions Q1-Q11, model scope).     *)
 (*                                                                         *)
 (* One atomic step is one critical section under GoalSource's mutex, or one *)

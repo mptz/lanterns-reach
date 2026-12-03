@@ -1,16 +1,17 @@
-# GoalSource: scenarios, invariant catalogue and open questions (proposal)
+# GoalSource model brief: scenarios and invariant catalogue
 
-Working notes for `engine/goal-source` (`design/goal-source.md` on this
-branch). The scenarios walk the participants through the transition table
-step by step to find gaps; the invariant catalogue states every property
-precisely enough to check, and marks where each is checked; the open
-questions are what the walkthroughs turned up, each with a proposed
-answer. Once the questions are ruled on, the catalogue becomes the model
-brief.
+The brief `GoalSource.tla` was built from, for `engine/goal-source`
+(`design/goal-source.md`, the authority). The scenarios walk the
+participants through the transition table step by step; the invariant
+catalogue states every property precisely enough to check and marks where
+each is checked, and its labels (A1, B3, …) are the ones the spec's
+Enforced lines and `GOALSOURCE-RESULTS.md` cite. The questions the
+walkthroughs turned up are decided and stated in the spec (Decisions,
+below).
 
 Notation: **[M]** a step under GoalSource's mutex; **[T:x]** a step in
 actor x's turn; **[W:k]** a step on worker k outside any turn's body.
-S_P is a sibling set (eight OctreeNodes, one goal actor), M_n a mesh goal
+S_P is a sibling set (a terrain node's children, one goal actor), M_n a mesh goal
 actor for node n, C a cleanup actor.
 
 ## Scenarios
@@ -29,7 +30,7 @@ S_0 at level L.
    not withdrawn); Running; S_1 stays in S_0's dependents list until it is
    terminal. Outside the mutex, S_1's turn starts at once.
 3. [T:S_1] Reads its parent node's grids through `DepPtr<SiblingSet>`
-   (plus the parent's index within S_0), computes its eight nodes'
+   (plus the parent's index within S_0), computes its child nodes'
    composed fields, writes them as its own data.
 4. [W:1] Turn end [M]: not withdrawn, so Completed (release store); S_1
    leaves S_0's dependents list; S_2's n drops to 0; runnable; advertise.
@@ -257,7 +258,8 @@ These are assumptions in the model and conventions or asserts in C++.
   after publication); C++.
 
 ### F. Liveness
-Under weak fairness of `pullBatch` and of turns ending.
+Under weak fairness of `pullBatch`, turn steps, firing `done()`, cleanup
+runs and client turns ending, as `invariant/goal-source/liveness` states.
 - **F1.** A Pending x that is never withdrawn, and whose dependencies all
   become Completed without being withdrawn, eventually runs. TLA.
 - **F2.** A Running x eventually reaches a terminal state. TLA (turns end).
@@ -279,68 +281,34 @@ Under weak fairness of `pullBatch` and of turns ending.
 - **H2.** No other lock is taken, and no condition is fired, while
   GoalSource's mutex is held. C++ (debug lock-order check).
 
-## Open questions, with proposed answers
-- **Q1. Withdrawing an Abandoned goal actor.** **Decided:** the row
-  Abandoned | `withdraw` | withdrawn; still Abandoned, with no cascade (its
-  Pending dependents were abandoned when it was). Every goal actor is
-  withdrawn exactly once, whatever its state; withdrawing one allocated but
-  never registered just frees it.
-- **Q2. `returnRemainder` racing with the cascade** (S5). **Decided:**
-  GoalSource has no batching, so nothing is returned unstarted, and
-  dependents stay in their dependencies' lists until they are terminal,
-  so the cascade sees Running ones too. A goal actor withdrawn between
-  another's claim and its turn's start is safe (reclamation covers the
-  turn); the cost is at most redundant work. Whether batching suits the
-  Dispenser's actor API at all is a separate question (a Vicinity's many
-  small chunk turns are the main case for it).
-- **Q3. Firing `done()` under the mutex.** **Decided:** no nested
-  locking: each critical section collects the conditions to fire, and
-  GoalSource fires them after releasing the mutex (H2). The state is
-  already terminal and visible before `done()` fires, which A7 allows.
-- **Q4. The withdrawn flag outside the mutex** (S9). **Decided:** it is an
-  atomic, written only under the mutex (release) and read by the turn at
-  yield points (relaxed is enough: missing it only costs work).
-- **Q5. Who owns and registers a save's goal actors** (S6). **Decided:**
-  the Vicinity's halted turn builds them with the captured data moved in
-  and sends them to the Registrar in a message; the Registrar registers,
-  withdraws and frees them. The Registrar is the single committer, so it
-  should own everything that commits.
-- **Q6. Owners of shared dependencies.** **Decided:** the World owns
-  every terrain-side goal actor, seed-key regions and stronghold plans
-  included, so terrain has one client and no cross-client edges; the only
-  cross-client edges are joining (a Vicinity's join depending on the
-  World's leaf or the Registrar's blob read), which S4 covers.
-- **Q7. Bulk withdrawals** (S7). **Decided:** withdrawing and freeing are
-  two operations coupled only by order. `withdraw(span)` is GoalSource's
-  counterpart of an unlink (no dependent that hasn't started ever starts;
-  it frees nothing), and may release the mutex between chunks of the
-  span. Freeing is the ordinary cleanup: one cleanup actor for everything
-  withdrawn in a turn, one `retire`, registered after
-  `withdraw` returns. Adding a goal actor to a cleanup asserts it is
-  withdrawn; the cleanup asserts no references remain when it runs.
-- **Q8. The octree's index when a parent is evicted before its
-  children.** **Decided (an octree policy, not GoalSource's):** a node is
-  never evicted while it has resident descendants; coarsening evicts
-  children first, so the resident tree stays connected and plain pointers
-  suffice. Ancestors of resident nodes add at most about a seventh more
-  nodes. Recorded in `world/surveyor`.
-- **Q9. Learning of outcomes.** **Decided:** GoalSource keeps no lists for
-  clients; its only outputs are each goal actor's `state()` and `done()`.
-  The client tracks what it registered in its own structures, reads
-  states in its turns, and prunes and withdraws as it sees fit; `when()` on
-  a `done()` gives a prompt nudge where one is needed (a join, the World
-  once a sibling set's meshes are done).
-- **Q10. Registration before or after linking.** **Decided:** not
-  GoalSource's concern; the client chooses for its own readers.
-  `state()` reads Unregistered as not Completed, so tree readers never
-  use an unregistered goal actor's data.
-- **Q11. Mesh goal actors as goal actors at all.** **Decided:** they stay
-  goal actors. A mesh's data leaves as
-  a message, so its goal actor only carries its turn. That is fine under
-  "all compute is in a turn", and Q9 makes its withdraw cheap; noted so the
-  cost is visible.
+## Decisions
+What the walkthroughs raised, each now stated in the spec:
+- **Q1. Withdrawing an Abandoned goal actor:** withdrawn, still Abandoned,
+  no cascade; every registered goal actor is withdrawn exactly once, and
+  one allocated but never registered needs no withdrawal (the transition
+  table, `design/goal-source.md`).
+- **Q2. `returnRemainder` racing with the cascade:** no batching, and
+  edges kept until a dependent is terminal ("A `DispenserSource` without
+  batching").
+- **Q3. Firing `done()` under the mutex:** conditions fire after the mutex
+  is released ("Conditions fire after the mutex is released").
+- **Q4. The withdrawn flag outside the mutex:** an atomic written under the
+  mutex, read relaxed at yield points.
+- **Q5. A save's goal actors:** built by the halted Vicinity's turn, owned
+  and registered by the Registrar (the clients table; `engine/world`).
+- **Q6. Owners of shared dependencies:** the World owns every terrain-side
+  goal actor; joining is the only cross-client edge.
+- **Q7. Bulk withdrawals:** `withdraw(span)` then one cleanup, coupled only
+  by order.
+- **Q8. Evicting a parent before its children:** never; a tree policy, in
+  `world/surveyor`.
+- **Q9. Learning of outcomes:** the client's to track ("Outcomes are the
+  client's to track").
+- **Q10. Registration before or after linking:** the client's choice;
+  Unregistered reads as not Completed.
+- **Q11. Mesh goal actors:** they stay goal actors (the clients table).
 
-## Model scope (for the brief)
+## Model scope
 - **Shapes:** a chain of three; a parent with two child sets and a mesh; a
   diamond (two dependencies with a common one), with K goal actors at most
   about six, and two workers.

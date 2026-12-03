@@ -1,7 +1,7 @@
 # Model-checking results: GoalSource
 
 Status: checked model; safety is checked on every shape, and liveness
-(F1-F4) on every shape too (see "Liveness"). `design/goal-source.md` and `proposals/goal-source-scenarios.md`
+(F1-F4) on every shape too (see "Liveness"). `design/goal-source.md` and `GOALSOURCE-BRIEF.md`
 (scenarios S1-S10, invariant catalogue A-H, decided questions Q1-Q11, "Model
 scope") are the authoritative specs. This file records what the model checks
 against them, what it found, and every place the model chose an
