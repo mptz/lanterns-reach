@@ -880,7 +880,7 @@ mechanic, opposite ethics, decided entirely by framing and numbers
 - **Recorded exception by choice: torches and the early
   hearth tiers burn down on world time, even while a multiplayer player is
   offline,** to keep the urgency of a Minecraft-like first day; many players
-  (Michael included) enjoy that time pressure. It stays inside this tenet
+  enjoy that time pressure. It stays inside this tenet
   only while the release valve, the lantern (a short-range, non-consumable
   stabilizer, `pressure/hearth`), is a reasonable first-session stopping
   point. The check, in playtests: a first session reaches the lantern

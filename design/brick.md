@@ -6,8 +6,8 @@ a side, in a palettized form whose palette entries are block states
 full-detail (1-unit) Brick; distant terrain may hold its cells as coarser
 Bricks.
 
-**The Brick is storage; its owner is the abstraction boundary** (owner,
-2026-11-27). A Brick's owner is a chunk, for simulated terrain up close
+**The Brick is storage; its owner is the abstraction boundary**. A Brick's
+owner is a chunk, for simulated terrain up close
 (`world/chunk`), or a terrain node, for distant terrain (`world/surveyor`),
 which may also store its cells some other way. The owner's code works with
 the Brick directly, indices, widths and palette included, and nothing

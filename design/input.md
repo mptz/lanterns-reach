@@ -179,8 +179,7 @@ differently. The decisions below remove the overload structurally instead.
 
 ## input/debug-keys — Developer views: F-keys select screens, Right Alt + a mnemonic toggles features
 
-- Decision (owner, 2026-11-27, replacing v0.1's one concern per key and the
-  draft "fixed roles plus favourites"): **two tiers.**
+- Decision: **two tiers.**
   - **Function keys show, hide or select screens:** dashboards and dev-UI
     panels, and full-screen modes such as the buffer view. A few keys have
     fixed roles; the rest are favourites.

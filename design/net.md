@@ -60,8 +60,8 @@ assumes rather than restates.
     is continuously exercising the netcode path, which is also its test.
 
 - **The client is NOT a pure view — it runs a BOUNDED PROVISIONAL sim over
-  RESIDENT state.** (Corrects an over-thin "client is only a derived view"
-  framing.) Observed in Minecraft: during a network stall you can still move, and
+  RESIDENT state.** Observed in Minecraft: during a network stall you can
+  still move, and
   entity physics keep running, but you cannot load new chunks or open a
   container. That behavior is the defining line:
   - **Client simulates locally + provisionally, from state it ALREADY HOLDS:**

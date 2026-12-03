@@ -5,8 +5,8 @@ is in a Vicinity it is an idle actor: it changes only in its own turns, and
 everyone else reads it through semantic queries or signals it. Outside
 every Vicinity it is not an object at all, only World state (Tenure,
 below). The actor is the C++ class `Chunk`; the cells it owns are a Brick
-(`world/brick`), and there is no separate chunk-data type between them
-(owner, 2026-11-27). This file specifies **only the chunk's interface**: what callers
+(`world/brick`), and there is no separate chunk-data type between them. This
+file specifies **only the chunk's interface**: what callers
 can ask of it, under which contract, and what it publishes. How any of this is implemented (cell representations, version
 counters, hidden simulation state and ticking structures, meshing kernels, where each piece
 of state is stored) is deliberately left out, to be settled once the
@@ -80,7 +80,7 @@ format, not concurrency:
   a summary whose recomputation is material (on the order of a millisecond
   per chunk or more) is handed off rather than rebuilt, and only trivially
   cheap ones are left for the new owner to recompute. This is a judgement
-  per summary, not a cutoff (owner, 2026-11-27). Reads both owners need (meshing, the full digest,
+  per summary, not a cutoff. Reads both owners need (meshing, the full digest,
   an emitter scan, a raycast within a Brick) are functions of a Brick, so
   there is no second form of the content to drift. Simulation state
   (event schedules, per-turn indexes) belongs to the actor alone and never

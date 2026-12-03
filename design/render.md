@@ -105,7 +105,7 @@ bandwidth where it buys material richness and image quality.
   planning (which nodes exist, the mosaic, when a node is 3D)
   `world/surveyor`'s.
 - **The look: real blocks near, coarse blocks to the handover, a
-  block-shaded surface beyond** (owner, 2026-11-29; the first version,
+  block-shaded surface beyond** (the first version,
   "A′"). Blocks are drawn in rungs that double in size outwards, real
   1-unit blocks, then 2-unit, then 4-unit coarse blocks, and beyond a
   **handover radius** every node, column or cube, is drawn as a surface
@@ -120,7 +120,7 @@ bandwidth where it buys material richness and image quality.
     (`world/voxel-scale`), so 1,000 units is about 305 m, about twice
     vanilla Minecraft's maximum render distance in blocks, and a 4-unit
     block (about 1.2 m) is about a Minecraft block. Blocks 8 units and
-    wider read as giant blocks (owner), so the rungs stop at 4. Against
+    wider read as giant blocks, so the rungs stop at 4. Against
     real blocks out to the handover (the comparison, "A"), the rungs cut
     the cells drawn inside 1,000 units from about 3.1 million columns to
     about 0.5 million (about 196,000 + 147,000 + 147,000), so roughly 6×
@@ -135,12 +135,12 @@ bandwidth where it buys material richness and image quality.
     bloat in it, and its block is a superclass where the stage ladder
     hasn't resolved one (`world/progressive-lod`). **A coarse block's
     material is that of its topmost visible cell,** not the majority, so
-    grassy hills stay green at 4 units (owner, 2026-11-29). Refinement
+    grassy hills stay green at 4 units. Refinement
     from 2- to 1-unit and 4- to 2-unit blocks happens in front of a moving
     viewer all the time (a sprint crosses 250 units in about 12 seconds),
     so the steps need hysteresis (below).
   - **The rung radii are runtime settings, and the real-block radius is
-    at least the simulation distance** (owner, 2026-11-29): a chunk that
+    at least the simulation distance**: a chunk that
     may run is drawn as real blocks, so what it does is visible, and a
     running chunk beyond the radius (a Vicinity member left behind as
     viewers move, `world/surveyor`) is drawn as real blocks too. Raising
@@ -169,8 +169,8 @@ bandwidth where it buys material richness and image quality.
   | | column node elsewhere, at 2- or 4-unit spacing | metadata | 2- or 4-unit blocks from its heights |
   | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field) | a simplified surface with face-weighted shading (below), from the topmost-solid height field for cube nodes too in v0.2 (an isosurface deferred, owner 2026-11-29) |
 
-  **Outside the Vicinity every node keeps metadata only** (owner,
-  2026-11-29): level, bounds and flags on the CPU and its mesh in VRAM.
+  **Outside the Vicinity every node keeps metadata only**: level, bounds and
+  flags on the CPU and its mesh in VRAM.
   Fields, Bricks and coarse Bricks exist during the generation turn that
   meshes them and are then dropped (`world/surveyor`). Every node keeps
   its mesh while it exists, ancestors of the mosaic included, so
@@ -181,8 +181,8 @@ bandwidth where it buys material richness and image quality.
   refined.
   | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
 
-- **Far: a simplified surface with face-weighted shading** (owner,
-  2026-11-29). A column node's topmost-solid height field is meshed and
+- **Far: a simplified surface with face-weighted shading**. A column node's
+  topmost-solid height field is meshed and
   simplified to about a pixel of error (for instance by right-triangle
   simplification of its grid), so flat ocean and plains are a handful of
   triangles; it is built once, rarely remade (far terrain changes over
@@ -233,7 +233,7 @@ bandwidth where it buys material richness and image quality.
     at the placeholder radii), with hysteresis; the pop as a viewer
     approaches is the risk Distant Horizons shows. v0.2 has no TAA
     (`render/anti-aliasing` is designed, not scheduled), so hysteresis
-    alone first (owner, 2026-11-29), and a dithered crossfade across a
+    alone first, and a dithered crossfade across a
     step if it shows.
   - **Between blocks and the surface,** at the handover radius, with
     hysteresis.
@@ -325,7 +325,7 @@ bandwidth where it buys material richness and image quality.
   1. **Cutout first.** Leaves, grates, fences, grass are alpha-tested, written
      into the G-buffer, and are opaque for all purposes — most voxel-game
      "transparency" lives here. Near-opaque layers are also treated as cutout.
-     **Open, until foliage (owner, 2026-11-27):** v0.2.5's cutout is
+     **Open, until foliage:** v0.2.5's cutout is
      single-sided (back faces culled, so a lone grate seen at an angle
      doesn't show its far bars through its holes) and untinted. Leaves will
      probably want two-sided cutout (no culling, the normal flipped for back
@@ -422,7 +422,7 @@ bandwidth where it buys material richness and image quality.
     orders). 5e-4 gives identical captures; the image cost is ≤ 5/255 in
     under 1% of pixels. Tunable.
   - **Glass needs a surface, not only a volume.** Volume + point-light
-    specular alone reads as "vague solidified smoke" (owner, v0.1.6). Glass
+    specular alone reads as "vague solidified smoke". Glass
     is recognized by its surface: frames, edges, Fresnel reflection. v0.1.6
     adds **connected-glass frames**: absorbing faces carry a neutral,
     untinted procedural band along a same-type region's outline and creases
@@ -794,7 +794,7 @@ bandwidth where it buys material richness and image quality.
     corner's square from the fully framed tile. Frames are not part of the
     appearance payload (they depend on neighbours), which is what keeps
     appearance ids per state.
-  - **Inner corners** (owner, 2026-11-27): at a concave corner of a region
+  - **Inner corners**: at a concave corner of a region
     the corner cell's two edges both continue, so neither has a band, but
     its diagonal neighbour doesn't continue, and the two bands meeting
     there would stop a band's width short. The corner bit closes it, so the

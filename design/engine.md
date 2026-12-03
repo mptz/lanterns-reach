@@ -33,11 +33,11 @@ Language, rendering backend, and target platform.
     2017; ~1.7–1.9 TFLOPS, ~112 GB/s dedicated GDDR5, 2 or 4 GB). About 4×
     the compute, 3× the bandwidth and 5× the fill rate (approximate, from
     published specs, unmeasured).
-  - Assistant's notes: today's integrated graphics (Intel Iris Xe, AMD
+  - Today's integrated graphics (Intel Iris Xe, AMD
     Radeon 680M/780M) fall near or above the 1050M, so the range covers
     current thin-and-light laptops too. The Steam Deck (RDNA2, ~1.6 TFLOPS,
     Linux and Vulkan) would be an easy optional fixed-spec check.
-- **Where development and measurement run** (owner, 2026-11-27):
+- **Where development and measurement run**:
   - **Main development machines:** a Dell Latitude 7480 (Intel Core
     i7-7600U, 2 cores and 4 threads at 2.8–3.9 GHz, 4 MiB L3, 16 GB;
     Intel HD 620, Kaby Lake GT2, the HD 530's class; Debian 13), and at
@@ -226,7 +226,7 @@ Language, rendering backend, and target platform.
 
 ## engine/scenarios — A run is a scenario file
 
-- Decision (v0.2.0; owner, 2026-11-29): every run of the engine,
+- Decision (v0.2.0): every run of the engine,
   interactive play, a headless capture, a measurement or a check, is a
   **scenario**: a JSON file holding the world and its scene, the camera,
   the window, the developer views open (`input/debug-keys`), render and
@@ -254,7 +254,7 @@ Language, rendering backend, and target platform.
   in-memory ring of fixed-size records, which the frame thread writes to
   the log file (`--log FILE`) between frames, so a turn or a frame never
   waits on a disk; in profiling builds, warnings and errors also reach
-  Tracy. Not shown in the developer UI (owner, 2026-11-29: a screen is a
+  Tracy. Not shown in the developer UI (a screen is a
   poor place to read a log). Logging never allocates and never blocks for
   long (`engine/dispenser`'s compute items).
 - **A counter registry:** named counters, gauges and histograms that every

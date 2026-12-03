@@ -98,7 +98,7 @@ wall), and as much of its compute as possible runs off the frame thread.
   may never need its propagation.
 
 ## Open
-- The output latency target (I'd aim for 10–20 ms) and the block size.
+- The output latency target (10–20 ms is a reasonable aim) and the block size.
 - The voice budget and how voices are culled.
 - How often the reverb environment updates, and how it is smoothed so
   walking into a cave sounds like a transition, not a switch.

@@ -1224,8 +1224,8 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     shortage of staging space or queue capacity simply stops it being
     advertised (no waiting). An in-turn mesh that finds no staging space
     falls back to marking the mesh stale and advertising it.
-- **Working state is `thread_local` and reused** (built in v0.2.3, code
-  wins over the earlier sketch, owner 2026-11-29): binary greedy meshing
+- **Working state is `thread_local` and reused** (built in v0.2.3): binary
+  greedy meshing
   works on 64-bit row bitmasks and per-palette-entry tables (each entry's
   class and six appearance ids, and a mask per translucent or cutout
   group). The masks are sized by the chunk's dimensions; the tables grow
@@ -1373,7 +1373,7 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   target and tool preview. It reads no chunk storage at
   all: targeting moved into the body's step.
 - **Invariants:** the mesh path's checks are fatal checks in every build,
-  not debug-only (owner, 2026-11-29: a broken invariant must stop the run,
+  not debug-only (a broken invariant must stop the run,
   so it can't go unaddressed); `--inject-fault` makes each guarded mistake
   on purpose, and the headless checks run them. Checks that walk a whole
   structure run at most once a second.
@@ -1460,7 +1460,7 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     the worst buffer's reported. What fragmentation actually costs is
     counted directly: allocations refused although the free space was
     there, just not in one range (they fall to another buffer, or wait).
-  - **Measured (v0.2.6's soak, owner 2026-11-29: code wins):** worst-buffer
+  - **Measured (v0.2.6's soak):** worst-buffer
     contiguity falls to about 0.05 at 59% occupancy, yet one allocation in
     80,000 was refused for fragmentation, and round-robin compaction didn't
     improve it. So **compaction is a primitive with no policy**: a range

@@ -428,6 +428,7 @@ Cartographer turns its Bricks' entries into interned state ids.
 - the exact core: now hard simulation.
 - `elevation` (worldgen field): now `surface`.
 - the periphery: now soft simulation.
+- pickaxe (the one-block breaking tool): now pick. blade: now knife.
 - client prediction (of bodies and movers): now local physics; edits are still
   shown provisionally and confirmed or rolled back.
 - chunk mailbox, inbox: now the Vicinity's hard-message queue for that chunk.

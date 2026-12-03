@@ -95,8 +95,8 @@ contracts, invariants and open questions.
      (`sim/vicinity`).
   So a chunk's life is a terrain node that gets an actor when it joins a
   Vicinity and becomes a terrain node again when it leaves.
-- **One tree spans the whole view, its shape following the data** (owner,
-  2026-11-29): there is no separate structure for far terrain; every node
+- **One tree spans the whole view, its shape following the data**: there is
+  no separate structure for far terrain; every node
   from the 2¹⁷-unit roots (the view radius) down to chunk-sized leaves is
   part of it, and refinement always goes from a parent to its children.
   - **Column nodes, then cube nodes.** A **column node** covers its
@@ -109,20 +109,17 @@ contracts, invariants and open questions.
     is hidden from above: the undersides of shelves, arches and floating
     islands, and the walls of openings under their rims. A **cube node**
     holds 3D fields as well, and splits into eight.
-  - **Two operations, kept apart** (owner, 2026-11-29; v0.2.12): **split**
+  - **Two operations, kept apart** (v0.2.12): **split**
     (a column into four half-size columns, a cube into eight half-size
     cubes) and **convert** (a column into cube nodes of its own size,
     stacked over its surface band; the rest of its height is certainly
     solid or air and gets none). So any column node, at any size, becomes
     3D by itself, and 2D and 3D mix freely at every level, down to a single
-    chunk-sized 3D node among 2D ones. (The first version coupled them: a
-    column became 3D only by splitting into half-size cubes, so 3D came a
-    parent's square at a time, and the 16 km node holding the viewpoint
-    went 3D.)
+    chunk-sized 3D node among 2D ones.
   - **The tree is a store; the Surveyor decides** (v0.2.12): the tree
     loads and evicts roots and splits, converts and merges nodes when
     told; the Surveyor, which alone knows the viewpoints, decides which.
-  - **What a column node keeps: metadata only** (owner, 2026-11-29). Far
+  - **What a column node keeps: metadata only**. Far
     terrain changes rarely (a player crosses miles over hours, and sits
     for hours where terrain 10 miles away doesn't change), so memory
     counts and regeneration speed hardly does. A column node generates its
@@ -132,7 +129,7 @@ contracts, invariants and open questions.
     recent nodes' fields with a fixed budget is the fallback if back and
     forth movement makes regeneration show. Target: the far field in about
     1 MB of CPU memory.
-  - **Cube nodes keep metadata only too** (owner, 2026-11-29): outside
+  - **Cube nodes keep metadata only too**: outside
     the Vicinity every node, column or cube, keeps its level, bounds and
     flags on the CPU and its mesh in VRAM; its fields, and the Brick or
     coarse Brick it is meshed from, exist only during the turn that builds
@@ -143,7 +140,7 @@ contracts, invariants and open questions.
     1,500 chunks at about 64 KB, roughly 100 MB; their 3D fields about
     1.1 MB a field per 66³ node), and sparse storage near the surface isn't
     needed for now. The exceptions: **the roots keep their fields**
-    (owner, 2026-11-29; at most 9 roots, a few MB: about 64 KB per 2D
+    (at most 9 roots, a few MB: about 64 KB per 2D
     field on 128², about 144 KB per regional 3D field on 33³), so
     regenerating any node is one Cartographer request from its root
     (`worldgen/cartographer`); the Vicinity's chunks keep their
@@ -152,7 +149,7 @@ contracts, invariants and open questions.
     is being refined. The cost is regeneration: entering a region
     regenerates each chunk's chain of ancestors, background work at a
     walk, and measured on the low-spec machine from v0.2.12.
-  - **A ceiling on cube nodes: 2¹³ units** (owner, 2026-11-29; about 1.6
+  - **A ceiling on cube nodes: 2¹³ units** (about 1.6
     miles). Above it the tree is column nodes only. It is where Terra's
     coarsest 3D density octaves (about 256 units) are binned (a node holds
     octaves down to about 1/32 of its size, and 2¹³ / 32 = 256), so a
@@ -161,15 +158,15 @@ contracts, invariants and open questions.
     about 5 miles out. Beyond that only what is visible from above is drawn: overhangs
     and arches are sub-pixel there, and a large floating island shows as a
     mesa down to the ground, wrong only side-on from miles away, accepted
-    for Terra's naturalistic terrain and probably engine-wide (owner).
-  - **Constants for now, not per dimension** (owner, 2026-11-29): the view
+    for Terra's naturalistic terrain and probably engine-wide.
+  - **Constants for now, not per dimension**: the view
     radius and root size (2¹⁷), the cube-node ceiling (2¹³) and vertical
     columns are Terra's and are hard-coded until another dimension needs
     otherwise (Enigma is Terra tilted; what Aether can see from afar is
     unknown). If it
     ever matters, a column node could hold a second height (the bottom of
     a gap) in the regions that need it.
-  - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
+  - **When a node is 3D: simple rules first** (no
     sampling heuristics in the first version): column nodes by default; a
     column node is converted only if it is small (at most 1,024 units
     across, a placeholder) and
@@ -462,8 +459,8 @@ contracts, invariants and open questions.
   selection (`world/octave-pyramid`), simulation membership and rates, and
   priorities. Vertical anisotropy (a flattened range, since players mostly
   look and move horizontally) is a later adjustment if measurement asks.
-  - **A column node's distance is to its square at z = 0** (owner,
-    2026-11-29): terrain is at most a couple of miles high, far less than
+  - **A column node's distance is to its square at z = 0**: terrain is at
+    most a couple of miles high, far less than
     distant nodes' extents. So the 2D tree depends on the viewpoints
     alone: the Surveyor plans every 2D split before anything is made, and
     then makes them depth first, each node's data kept until its children
@@ -474,8 +471,8 @@ contracts, invariants and open questions.
     by the node's terrain (its footprint over its surface band), which
     exists by then, as 2D.
   - **Which way a viewpoint looks** orders generation once it runs in
-    parallel (what is visible first), never how detailed terrain is
-    (owner). The aim for 2D is to be fast enough that its order doesn't
+    parallel (what is visible first), never how detailed terrain is. The aim
+    for 2D is to be fast enough that its order doesn't
     matter; progressive, outside-in generation is the 3D layer's concern.
 - **The simulation distance is a setting in blocks** (cells), not chunks:
   a chunk is eligible to run when its box comes within that distance, so
@@ -484,13 +481,13 @@ contracts, invariants and open questions.
   It is runtime-configurable, and it sets a floor on the real-block
   radius: chunks that may run are drawn as real blocks (`render/terrain`,
   owner 2026-11-29).
-  - **Settings** (owner, 2026-11-29): about 128 blocks on low-spec
+  - **Settings**: about 128 blocks on low-spec
     hardware, 256 by default, 512 at most, about Minecraft's mobile, typical
     and maximum simulation distances by simulated volume. The full sphere
     at 4 bits a cell is about 5, 35 and 280 MB of Bricks (somewhat more for
     64-block chunk granularity), but that is the bound, not the usual load.
-  - **The sphere is where chunks may run, not where they all do** (owner,
-    2026-11-29; still being refined): the distance stays isotropic, and
+  - **The sphere is where chunks may run, not where they all do** (still
+    being refined): the distance stays isotropic, and
     within it the Surveyor decides which chunks actually run, by interest
     (what is moving, built, near a viewer, or visible), so much of the
     sphere, deep rock with caves nobody is near for instance, may stay

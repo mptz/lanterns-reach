@@ -32,11 +32,10 @@ inventory (`inventory/slots-and-pack`).
 | **Axe** | woody and fibrous material mainly | slow swing, but much more effective per swing on woody/fibrous material, so it comes out well ahead on a whole tree; a slow grass cutter | **heavier** than the knife: an encumbrance trade-off (`inventory/encumbrance`), so it earns its weight when cutting lumber in volume |
 | **Wrench** | any placed block | rotates 90° about the clicked face's axis; secondary = the other way (`world/block-orientation`) | shaping, not breaking |
 
-- **No generic leveler**: the leveler once
-  specified for v0.1.7 (a 5×5 level-to-height edit that both removes and
-  fills) is the shovel's action, so v0.1.7 builds the shovel instead,
-  restricted to soft materials.
-- **Shovel footprint and reach** (v0.1.7 build choice; reasonable, but
+- **No generic leveler**: levelling (a 5×5 level-to-height edit that
+  both removes and fills) is the shovel's action, restricted to soft
+  materials.
+- **Shovel footprint and reach** (as built in v0.1.7; reasonable, but
   **needs UX testing**, probably once the player is
   embodied):
   - The level is the targeted cell's z, over 5×5 columns centred on the
@@ -88,7 +87,7 @@ inventory (`inventory/slots-and-pack`).
   hotbars stay independent, even for heavy tools like the sledge and the axe.
   Weight shows up as encumbrance and swing rate instead
   (`inventory/encumbrance`).
-- **Named "pick", modelled on a geologist's pick** (first called "pickaxe").
+- **Named "pick", modelled on a geologist's pick**.
   The point is simply that it is **the
   one-block breaking tool**:
   - **Scaled to our voxels:** a light pick suits 1-ft blocks better than a
@@ -98,7 +97,7 @@ inventory (`inventory/slots-and-pack`).
 
   Bulk rock breaking stays the sledge's job. The first pick is still the
   antler or knapped pick (step 4 of the first-session tool chain).
-- **Named "knife"** (first called "blade"). The
+- **Named "knife"**. The
   plain, everyday word suits `core/low-fantasy`; the first one is a knapped
   flint knife, and bigger tiers can still be knives (a woodsman's knife, a
   heavy chopping knife).
@@ -256,9 +255,10 @@ inventory (`inventory/slots-and-pack`).
 
 ## tools/candidates (draft) — Tools under consideration
 
-- Assistant's proposals. Each either earns a slot by owning a distinct verb,
-  or folds into an existing tool.
-  - ~~Separate small knife~~: merged into the knife (`tools/catalog`), which also absorbs
+- Candidates, each either earning a slot by owning a distinct verb or
+  folding into an existing tool:
+  - **Separate small knife** (no): merged into the knife (`tools/catalog`),
+    which also absorbs
     shears.
   - **Bucket** (lean: add, once fluids exist). Moves fluids; really a
     container tool (`inventory/slots-and-pack`).
@@ -266,7 +266,7 @@ inventory (`inventory/slots-and-pack`).
     and stone, plastering) and fine digging. Bulk placement went to block
     stacks; a trowel comes back only if mortar becomes a mechanic (e.g. lime
     mortar from limestone making masonry resist decay longer).
-  - ~~Hoe~~: folded into the shovel (`tools/catalog`).
+  - **Hoe** (no): folded into the shovel (`tools/catalog`).
   - **Chisel** (lean: no). Dressing stone into polished or brick variants
     fits a workstation better than an in-world tool, and avoids a secondary
     action on the pick.

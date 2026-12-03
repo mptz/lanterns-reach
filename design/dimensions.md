@@ -245,7 +245,7 @@ rejected: impermanence is a region flavor, not something needing a whole vast wo
   - **Open idea (Michael, 2026-11-02): extradimensional storage doesn't work
     in the Aether.** The Aether *is* the extra dimension, so a pouch there has
     nowhere to fold into. This matches no-nesting. Michael wants to think about
-    the gameplay implications. Notes (assistant):
+    the gameplay implications. Notes:
     - **It matches a rule already decided:** traversable pockets
       hold no containers (`inventory/slots-and-pack`). If those are Aether
       pockets, this is the same rule.
@@ -288,7 +288,7 @@ rejected: impermanence is a region flavor, not something needing a whole vast wo
 **Enigma — endgame dungeon-delve domain, and a place of mysteries.**
 **Broadened with the name**: not just treasure and
 lore but **mysteries**, including **specimens: creatures preserved in
-stasis, some of which have escaped**. Assistant's notes: the escaped
+stasis, some of which have escaped**. The escaped
 specimens can be Enigma's own creatures; the collection fits the archive
 and past-world replica rooms below, as a collection whose keepers are long
 gone; and it stays low fantasy (`core/low-fantasy`) because nothing in it
@@ -325,9 +325,8 @@ scale as Terra, but the surface is an endless ~70° cliff.
   one uniform grind. Enigma **requires and rewards movement/traversal
   capabilities beyond Terra's** (climbing, clinging, ledge-work; the
   vines are the floor, not decoration). This is intended: the endgame skill
-  gate. The 70° mean is a tunable gradient steepness, not forced. (This
-  supersedes an earlier "barely-standable everywhere" reading — the variation
-  is the point.)
+  gate. The 70° mean is a tunable gradient steepness, not forced, and
+  not barely standable everywhere: the variation is the point.
 - **Surface structures.** The face carries built structures too — **balconies,
   broken bridges reaching out into the sky** — placed via the local-interface
   structure primitive, dressing the cliff with ruined grandeur (pairs with the

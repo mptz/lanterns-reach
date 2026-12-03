@@ -253,8 +253,8 @@ slowly in heavy armor, or stay light for exploring.
 - **Draft chain:**
   1. **First pouch (day one):** rawhide from small game (cut with the knife,
      sewn with sinew or plant fibre; snares from fibre). Animals are deadly,
-     so the first hide is small game, not a bear. **No-kill alternative**
-     (Michael likes it): a woven bark or fibre pouch, slightly worse. Patterns
+     so the first hide is small game, not a bear. **No-kill alternative:**
+     a woven bark or fibre pouch, slightly worse. Patterns
      painted in **ochre** (iron-oxide pigment, ubiquitous, already in
      `geology/essential-minerals`), or burned in with a stone heated in the
      campfire.
@@ -352,8 +352,8 @@ slowly in heavy armor, or stay light for exploring.
     and it needs no support.
   - **It does the job of Minecraft's item frame:** a visible, placed, single
     item.
-  - Motivation: partly an alternative to ground storage, which Michael is iffy
-    about (`inventory/ground-storage`).
+  - Motivation: partly an alternative to ground storage, which is in doubt
+    (`inventory/ground-storage`).
 - **The same rule as body slots** (proposed): mundane storage holds one of
   anything and only pockets stack (`inventory/hand-pointers`,
   `inventory/stack-size`). A box is a body slot fixed in the world.
@@ -449,10 +449,9 @@ slowly in heavy armor, or stay light for exploring.
   - **Body slots have capacity 1**
     (`inventory/hand-pointers`); small body capacities such as 6 were
     considered and rejected.
-- The original rule, stated per item before slot capacity was added:
-
 - **Basic blocks (voxels) and every item of that size class or smaller stack
-  to 360** (now: in a container of full capacity), in particular world-placeable items that fit within
+  to 360** in a container of full capacity, in particular world-placeable
+  items that fit within
   one voxel. Larger items stack less (or not at all); tools are mostly single
   anyway.
 - Rationale:

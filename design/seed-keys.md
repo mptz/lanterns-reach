@@ -6,10 +6,10 @@ only the keys for what it may generate.
 ## worldgen/seed-keys — The seed is a key hierarchy: clients get only the keys for what they may generate
 
 - **Seeds are strings**: the user-visible seed is a UTF-8 string.
-  A cryptographic hash of it (BLAKE3, owner 2026-11-29; SHA-256 was a
-  placeholder) gives a 256-bit binary world seed, which is **never used
-  directly as RNG state.** What is hashed is the string's **canonical form**
-  (owner, 2026-12-02), so that the same text always gives the same world.
+  A cryptographic hash of it (BLAKE3) gives a 256-bit binary world seed,
+  which is **never used
+  directly as RNG state.** What is hashed is the string's **canonical
+  form**, so that the same text always gives the same world.
   It follows RFC 8265's OpaqueString (the PRECIS profile for passwords),
   with trimming added, at one pinned Unicode version (utf8proc's, Unicode
   18):

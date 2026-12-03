@@ -43,8 +43,8 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   one level of detail: at a coarse level const node grids, from which the
   next level's refinement starts; at full detail a move-only Brick
   (`world/chunk`, `world/brick`).
-- **Bricks hold worldgen materials, not block states** (owner,
-  2026-11-29): each generator has a **worldgen palette**, a small, stable
+- **Bricks hold worldgen materials, not block states**: each generator has a
+  **worldgen palette**, a small, stable
   set of worldgen materials mapped to block definitions, and the
   Cartographer's Bricks index those. A translation step outside the
   Cartographer interns the mapped blocks once and remaps a Brick's palette

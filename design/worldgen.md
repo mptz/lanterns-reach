@@ -188,7 +188,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     tends to be*, while the uniform 3D noise supplies the actual terrain. 2D by
     nature. Not used in bias-free (no-sky) dimensions. It is not called
     `elevation` because it parameterizes a bias; the elevation itself is
-    emergent. **Two parts** (owner, 2026-11-29):
+    emergent. **Two parts**:
     - **The large scale is derived, not sampled:**
       `S(landmass, uplift, erosion)`, shaped by curves rather than being one
       self-similar fBm, which would give the same kind of hills everywhere.
@@ -224,7 +224,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
       where it rises, a ridged term scaled up to about 10,000 ft raises
       peaks, and the same below sea level gives rare trenches. `erosion`
       still sets smooth versus rugged at mid scales.
-    - **Reaches nearly to block scale** (owner, 2026-11-29): Terra's bias
+    - **Reaches nearly to block scale**: Terra's bias
       is a cap with a narrow ramp (`worldgen/dimension-profiles`), so the 3D
       noise moves the ground only within the ramp and every hill and slope
       larger than it comes from `surface`. Its octaves therefore run down to
@@ -409,20 +409,19 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   Terra's field set is "Terra's fields," not "the fields." A new
   dimension defining its own generator is expected, not an exception — and
   `core/earned-vastness` says this is exactly where a dimension earns its vastness
-  (a distinct generator, not a reskin). (This supersedes an earlier "noise is
-  uniform across dimensions; only the bias changes" framing, which over-claimed:
-  it tied the parallelism win to field-uniformity it doesn't actually need, and
-  was wrong for dimensions with different worldgen objectives.)
+  (a distinct generator, not a reskin). Noise is not uniform across
+  dimensions with only the bias changing: the parallelism win doesn't need
+  field uniformity, and dimensions have different worldgen objectives.
 - Cost discipline (consistent with `worldgen/noise-fields`): the `bias`/gradient
   must be **analytic or coarse-sampled low-frequency** — never another fine noise
   — so the composition stays in the established per-field sample-grid cost model.
 - **The gradient/bias is the dimension parameter.** Example profiles:
-  - **Earth-like (Terra): a profile in depth below `surface`** (owner,
-    2026-11-29). Signs: a positive bias pushes towards solid, a negative one
+  - **Earth-like (Terra): a profile in depth below `surface`**. Signs: a
+    positive bias pushes towards solid, a negative one
     towards air, and zero leaves the 3D noise alone to decide. With
     `d = surface(x,y) − z` the depth below the 2D height field, the bias is
     a function of `d` and of slow regional 2D fields, in Terra the 2D
-    terrain field **`overhang`** (owner, 2026-11-29): how strongly the
+    terrain field **`overhang`**: how strongly the
     surface tends to cliffs, shelves, arches and cave mouths, as in karst,
     sea cliffs and canyons. It varies in patches of a few to tens of
     kilometres, and is deliberately not `weirdness`, the gameplay field of
@@ -448,10 +447,10 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     noise adds shelves, mouths and texture at the surface, and the caves
     below it. The realized surface is still the threshold crossing of
     `bias + noise`, NOT `surface(x,y)` read back: the 2D field sets where
-    the ground is, the combined field is the truth. (Replaces
-    `bias = z − surface`, whose linear growth made the deep world solid
-    and left all relief below about 64–256 units to the 3D noise, with
-    overhangs possible almost anywhere.)
+    the ground is, the combined field is the truth. (A linear
+    `bias = z − surface` would make the deep world solid and leave all
+    relief below about 64–256 units to the 3D noise, with overhangs
+    possible almost anywhere.)
   - **Floating / sky-island ("upside-down") dimension:** a **one-sided downward
     dissolve** — terrain up top that frays into islands and then into nothing as
     z descends (biased towards open air at low z, solid band up high, with

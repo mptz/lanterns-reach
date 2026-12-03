@@ -240,104 +240,82 @@ they're the four edges to code to from day one.
 ### deps/windowing-input — window + input + HAL
 - **Open:** gamepad support.
 
-The "hardware abstraction layer for input" you named is really the
-**windowing + input-events + Vulkan-surface** layer. Two real contenders:
+The input hardware abstraction is the **windowing + input-events +
+Vulkan-surface** layer. Two real contenders:
 
-- **GLFW** — the conventional winner for a Vulkan renderer: tiny, does exactly
+- **GLFW** — the conventional choice for a Vulkan renderer: tiny, does exactly
   windowing + keyboard/mouse + Vulkan surface creation (`glfwCreateWindowSurface`)
-  + monitor/gamma, Zlib license, rock-solid on Linux (X11 **and** Wayland).
+  + monitor/gamma, Zlib license, solid on Linux (X11 **and** Wayland).
   Deliberately *not* a framework — no audio, no image loading, no main-loop
-  ownership. Fits principle 3 exactly.
+  ownership, as `deps/selection-principles`' thin-layer rule asks.
 - **SDL3** — broader: windowing + input + **gamepad/controller DB** + audio +
-  more. Heavier and more opinionated, but the gamepad handling (hot-plug,
-  button-mapping database) is genuinely better than rolling your own.
+  more. Heavier and more opinionated, but its gamepad handling (hot-plug,
+  button-mapping database) is genuinely better than rolling our own.
 
-**Winner: GLFW.** It's the Vulkan-ecosystem default and the
-minimal, replaceable choice for window/keyboard/mouse/surface. The gamepad
-question is **resolved in GLFW's favor**: keyboard+mouse is the primary input for
-a Linux/desktop-native target, so **weak/no controller support is acceptable for
-v1** and does not justify the heavier, more opinionated SDL3 or a second input
-library. GLFW *does* expose a basic joystick/gamepad API (with an SDL-derived
-mapping DB) if we want minimal controller support later — enough for "a gamepad
-mostly works" without taking on SDL. If first-class controller support (rich
-hot-plug, rumble, full mapping UX) ever becomes a goal, that is a *future*
-decision to add a standalone gamepad lib behind the `Input` abstraction — **not** a reason to
-switch windowing libraries now. Either way the input layer sits behind the
-engine's own `Input` abstraction, so gameplay never sees GLFW types (same boundary
-discipline as Vulkan) and the backend stays swappable.
+**Decision: GLFW.** It's the Vulkan-ecosystem default and the minimal,
+replaceable choice for window/keyboard/mouse/surface. Keyboard+mouse is the
+primary input for a Linux/desktop-native target, so **weak/no controller
+support is acceptable for v1** and doesn't justify SDL3 or a second input
+library. GLFW exposes a basic joystick/gamepad API (with an SDL-derived
+mapping DB), enough for "a gamepad mostly works". If first-class controller
+support (rich hot-plug, rumble, full mapping UX) becomes a goal, a standalone
+gamepad library goes behind the `Input` abstraction; it is not a reason to
+switch windowing libraries. The input layer sits behind the engine's own
+`Input` abstraction either way, so gameplay never sees GLFW types (the same
+boundary discipline as Vulkan) and the backend stays swappable.
 
 ### deps/save-store — persistent local save (KV + atomic SQL)
 
-You named two things, and they are genuinely two slots, matching the two shapes
-of save data in `persist/diegetic-persistence` + `data.md`:
+Two slots, matching the two shapes of save data in
+`persist/diegetic-persistence` and `data.md`:
 
-- **Bulk chunk/voxel blobs** (big, write-heavy, keyed by chunk coord, no queries) →
-  a bulk store. **First, what Minecraft actually uses, since it's the obvious
-  prior art**:
-  - **Minecraft Java** uses the **Anvil region-file format** — *not a database at
-    all*. Groups of 32×32 chunks are packed into one `.mca` region file with a
-    header table of sector offsets; a chunk is a compressed NBT blob at an offset.
-    It's a hand-rolled, append/rewrite-in-place file format.
-  - **Minecraft Bedrock** uses **LevelDB** (Google's LSM-tree KV store).
-  - **Neither uses LMDB.** LMDB (Symas, memory-mapped B+tree) and LevelDB
-    (Google, LSM-tree) are *different, unrelated libraries* — I conflated them.
-    So "is LMDB the one Minecraft uses?" — no, Bedrock uses **LevelDB**.
-  - **Your crash-resistance unease is well-founded, and it's about the right
-    library.** LevelDB (and Bedrock saves built on it) has a real reputation for
-    corruption on unclean shutdown — Bedrock world corruption is a known, common
-    complaint. LevelDB's recovery story (log replay + manifest) is weaker than a
-    B+tree with a durable commit, and it was not built as a crash-hardened store.
-    So if the memory you're matching is "LevelDB/Bedrock felt fragile," that's an
-    argument *against* the LevelDB family, not against LMDB.
-  - **The candidates, ranked for THIS project's priorities (crash-safety first,
-    one authoritative writer, read-heavy near-player working set):**
+- **Bulk chunk/voxel blobs** (big, write-heavy, keyed by chunk coord, no
+  queries) → a bulk store. Prior art:
+  - **Minecraft Java** uses the **Anvil region-file format**, not a
+    database: groups of 32×32 chunks packed into one `.mca` region file with
+    a header table of sector offsets, each chunk a compressed NBT blob at an
+    offset; a hand-rolled, append/rewrite-in-place format.
+  - **Minecraft Bedrock** uses **LevelDB** (Google's LSM-tree KV store),
+    which has a real reputation for corruption on unclean shutdown (Bedrock
+    world corruption is a common complaint); its recovery (log replay +
+    manifest) is weaker than a B+tree with a durable commit. LMDB (Symas,
+    memory-mapped B+tree) is an unrelated library.
+  - **The candidates, for this project's priorities (crash-safety first, one
+    authoritative writer, a read-heavy near-player working set):**
     - **LMDB** — memory-mapped B+tree, fully ACID with a real durable commit,
       single-writer/many-reader, *copy-on-write so a crash leaves the last
-      committed transaction intact by design* (no log replay needed). This is
-      exactly the crash story LevelDB lacks, and the single-writer model fits one
-      authoritative sim writing commits. The usual LMDB caveat (the whole DB is
-      memory-mapped into the address space) is a non-issue on 64-bit. OpenLDAP
-      license.
+      committed transaction intact by design* (no log replay). The
+      single-writer model fits one authoritative sim writing commits; the
+      whole DB being memory-mapped is a non-issue on 64-bit. OpenLDAP license.
     - **RocksDB** — Facebook's hardened LSM fork of LevelDB; much better crash
-      behavior than stock LevelDB, excellent write throughput and compression,
-      but a *heavy* dependency (large build, many tuning knobs). The pick only if
-      write/compaction volume is the bottleneck.
-    - **Our own region-file format** (the Minecraft-Java path) — no DB dependency
-      at all, full control over the on-disk layout and the durability protocol
-      (write-new-then-atomic-rename, fsync discipline). More code, but it's the
-      approach `persist/diegetic-persistence`'s "storage cost scales with
-      investment" model may want anyway, and it sidesteps the "someone else's
-      crash semantics" problem entirely.
-  - **Lean: LMDB** for a KV approach (it's the crash-safe answer to the exact
-    concern you raised), with **a hand-rolled region format as the serious
-    alternative** if we'd rather own the durability protocol than depend on one.
-    **Explicitly NOT LevelDB** — it's the one with the crash-resistance
-    reputation you remembered.
+      behaviour than stock LevelDB, excellent write throughput and
+      compression, but a *heavy* dependency (large build, many tuning knobs).
+      The pick only if write/compaction volume is the bottleneck.
+    - **Our own region-file format** (the Minecraft-Java path) — no DB
+      dependency, full control over the on-disk layout and the durability
+      protocol (write-new-then-atomic-rename, fsync discipline). More code,
+      but it may suit `persist/diegetic-persistence`'s "storage cost scales
+      with investment" model, and it avoids depending on someone else's crash
+      semantics.
+  - **Lean: LMDB** for a KV approach, with **a hand-rolled region format as
+    the serious alternative** if we'd rather own the durability protocol.
+    **Not LevelDB**, for its crash-resistance record.
 - **Structured, queryable, transactional state** (the world store: the
   chunk manifest, the scarce table of conserved instances,
   `data/entity-ledger`, the portal table, dimension records, world metadata
-  and player data) → **SQLite**. This is the
-  unambiguous winner and needs no deliberation: it *is* "a robust atomic local
-  SQL store" — the most-deployed database on earth, serializable transactions,
-  single-file, crash-safe (WAL mode), public domain. Nothing else is close for an
-  embedded transactional SQL store.
+  and player data) → **SQLite**, the clear winner for an embedded
+  transactional SQL store: the most-deployed database, serializable
+  transactions, single-file, crash-safe (WAL mode), public domain.
 
-**So: SQLite is a clear, uncontested winner for the SQL slot; for the bulk-blob
-slot the lean is LMDB (crash-safe by design, unlike the LevelDB family Bedrock
-uses) or a hand-rolled region format (own the durability protocol), with RocksDB
-only if write-bound — and NOT LevelDB.** They coexist — SQLite for anything you
-query/transact, a KV store (or region files) for the voxel bulk you only get/put
-by key. One subtlety worth recording: SQLite alone *can* hold chunk blobs
-too, and
-SQLite is itself genuinely crash-safe (WAL + atomic commit), so a simpler v1
-could be **SQLite-only** (chunk blobs in a table) and add a dedicated bulk
-store only
-if chunk blob throughput demands it — fewer dependencies to start, and it
-inherits
-SQLite's durability rather than introducing a second crash-semantics surface.
-Decide at implementation, on performance alone: cross-store atomicity is
-resolved (next), so what remains open is which chunk-blob store, and the
-autosave interval.
+They coexist: SQLite for anything queried or transacted, a KV store (or
+region files) for the voxel bulk read and written only by key. SQLite alone
+*can* hold chunk blobs too, and is itself crash-safe (WAL + atomic commit),
+so a simpler v1 could be **SQLite-only** (chunk blobs in a table), adding a
+dedicated bulk store only if chunk-blob throughput demands it: fewer
+dependencies, and no second crash-semantics surface. Decide at
+implementation, on performance alone: cross-store atomicity is resolved
+(next), so what remains open is which chunk-blob store, and the autosave
+interval.
 
 - **Cross-store atomicity, resolved:**
   SQLite is the only commit point. Chunk blobs are immutable and
@@ -346,11 +324,10 @@ autosave interval.
   manifest (current version and digest per chunk), the scarce table (one
   row per ULID, versioned, applied only if newer) and the world records
   (portal rows included). The chunk-blob store needs no transactions, so
-  LMDB, region
-  files or plain files are equally correct, and the choice is purely
-  performance; chunk blobs in SQLite remains an option. Unreferenced chunk
-  blobs are
-  removed by an offline collector at first (`sim/concurrency-model`).
+  LMDB, region files or plain files are equally correct, and the choice is
+  purely performance; chunk blobs in SQLite remains an option.
+  Unreferenced chunk blobs are removed by an offline collector at first
+  (`sim/concurrency-model`).
 
 ### deps/parallelism — job scheduler (decided: in-house)
 - **Specified in `design/dispenser.md`** (`engine/dispenser`).
@@ -390,9 +367,6 @@ needs.
   compared across builds), since values differ between standard libraries;
   digests and other persisted values use their own defined functions
   (`data/content-digest`).
-- **Switching** is part of v0.2.1: `-ffp-contract=off` first, still on GCC,
-  with captures unchanged; then Clang, with captures compared within a
-  tolerance, inspected, and taken as the new reference (`versions.md`).
 
 ### deps/tooling — static checks and sanitizers (the Cartographer's include check COMMITTED in v0.2.11; the rest PLANNED)
 - **ThreadSanitizer** (compiler-provided) for the concurrency stress
@@ -421,7 +395,7 @@ needs.
 - **The client listens on the loopback interface only**
   (`TRACY_ONLY_LOCALHOST`): a profiling build exposes the process's
   internals, its zones, messages and log lines, to whoever connects, so it
-  accepts connections from the same machine only (owner, 2026-11-29).
+  accepts connections from the same machine only.
   Profiling another machine goes through an SSH tunnel, not an open port.
 
 ### deps/math — linear algebra / vectors / matrices

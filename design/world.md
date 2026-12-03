@@ -66,9 +66,10 @@ chunk voxel data.
   "chunk render distance" there are **many refinement thresholds**, and a
   chunk is revisited and refined as it is approached. For terrain shape,
   levels of detail are `world/octave-pyramid`'s: about one octave per level,
-  each level on its node's sample grid, so coarse levels are not on the unit grid and the
-  former "no geometric cracks between stages" no longer holds (seams are
-  that entry's open question). Materials and features refine in place, as
+  each level on its node's sample grid, so coarse levels are not on the unit
+  grid and
+  stages can crack geometrically at their seams (`render/terrain`).
+  Materials and features refine in place, as
   below. The notes and the ladder below are proposals.
 - **There is no "surface"**: the world is fully 3D, and the camera
   may be deep underground in a cavern of mushroom trees. Nothing in the ladder
@@ -91,7 +92,7 @@ chunk voxel data.
   (stamped from their root blocks, `worldgen/tree-generation`), then small vegetation and
   decoration, with ore sites (`geology/ore-sites`) last. Stage boundaries are
   to tune.
-- **Superclasses are blocks** (owner, 2026-11-27): "stone", a soil or a
+- **Superclasses are blocks**: "stone", a soil or a
   canopy placeholder is a block definition with a ULID, held in Brick
   palettes like any block state (`world/block-states`), and its members are the
   blocks it may resolve into.
@@ -445,8 +446,8 @@ features, which are not additive.
     that builds the mesh. Kept: the roots' fields (so regeneration starts
     at a root), the Vicinity's Bricks, which are
     authoritative, edited chunks' blobs, and a sibling set's data while it
-    is refined. Refinable later if memory or regeneration time asks
-    (owner); v0.2.12 measures peak scratch memory during generation.
+    is refined. Refinable later if memory or regeneration time asks; v0.2.12
+    measures peak scratch memory during generation.
   - **The kernel `Iₖ`:** linear needs a one-sample apron but leaves visible
     facets at about two samples per wavelength; an interpolating cubic,
     applied level by level on nested power-of-two grids, is the 4-point
@@ -548,7 +549,7 @@ features, which are not additive.
     widens in its own turn; correct, only slower. Telemetry counts those
     fallbacks, which tune the mark. The swap happens in the owner's own
     turn, outside any write window, which holds only the pointer store.
-  - **Compaction is never automatic** (owner, 2026-11-27): neither the
+  - **Compaction is never automatic**: neither the
     Brick nor its owner has the context to schedule it, so it runs only
     when a caller that does asks: **at a save**, when the save asks
     (encoding a chunk blob visits every cell anyway, and the owner swaps
@@ -696,7 +697,7 @@ features, which are not additive.
       slightly in the vertex shader, a cheap and reversible remedy.
       Translucent quads are never enlarged, which would blend twice and
       break exact absorbance. Measured in v0.2.3: isolated pixels on
-      lavapipe, nothing visible on GPU hardware, so deferred (owner).
+      lavapipe, nothing visible on GPU hardware, so deferred.
     - **Translucent faces merge too** (v0.2.5), with one constraint: a
       quad grows only while each of its sides stays uniformly framed or
       unframed (`render/block-textures`), so four side bits and four
@@ -710,7 +711,7 @@ features, which are not additive.
     must match, over any representation: every mesher covers the same unit
     faces; opaque quads may differ in order and shape, and the unmerged
     translucent output is byte-identical to the per-cell rule's.
-- **The mesh's form** (v0.2.5; owner, 2026-11-29: code wins):
+- **The mesh's form** (v0.2.5):
   - **A quad is one 64-bit word** (`src/packed_quad.h`, mirrored in
     `shaders/quad.glsl`): its minimum cell in the chunk (6 bits per axis),
     its extents along the face's two axes (1–64, 6 bits each), the face
@@ -721,8 +722,8 @@ features, which are not additive.
   - **A mesh is three arrays,** opaque, translucent and cutout quads, kept
     apart because each class is drawn by its own pass: opaque and cutout
     in the G-buffer (`render/deferred-pipeline`), translucent by MBOIT.
-- **Whole-chunk remesh, no sub-blocks** (supersedes the sub-chunk mesh
-  blocks once proposed under `world/cubic-chunks`): bitmask meshing is
+- **Whole-chunk remesh, no sub-blocks** (rather than sub-chunk mesh
+  blocks): bitmask meshing is
   expected to remesh a 64³ chunk well under a millisecond (published claims,
   unverified here). v0.2 records remesh time per chunk; sub-blocks or
   incremental face patching come back only if measurement asks. If
@@ -861,8 +862,6 @@ features, which are not additive.
     assertions are pixel-exact, since 90°/180° rotation of a square raster
     is exact. `tileable` had no exact pixel test, only a seam statistic
     (since removed, below).
-  - Supersedes the earlier always-on rule that every face texture must be
-    invariant under its stabilizer.
   - **`invariant` is dropped**, to simplify code
     and testing. Rotational invariance comes from **canonical orientations**,
     not from properties of the textures. A rotationally invariant texture is

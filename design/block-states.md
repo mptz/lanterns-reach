@@ -27,20 +27,20 @@ the per-process **state table** that every Brick's palette indexes.
   Minecraft's block states, where each block enumerates its own states, and
   holds up for player-defined blocks, since a new block or property needs
   no global layout, and blocks without a property pay nothing for it.
-- **The hash is cryptographic** (owner, 2026-11-27): BLAKE3 in its
+- **The hash is cryptographic**: BLAKE3 in its
   `derive_key` mode, with a versioned context string, truncated to 128
   bits (`deps/hashing`). States are interned often but not on a hot path,
   and a cryptographic hash removes accidental collisions and makes
   deliberate ones (about 2⁶⁴ work) impractical, even for player-defined
   blocks. A new encoding gets a new context string, so old and new hashes
   never collide.
-- **What is hashed is a canonical text form** (owner, 2026-11-27), also the
+- **What is hashed is a canonical text form**, also the
   state's reconstruction and its form in logs:
   `<definition ULID>[name=value,...]`, the ULID upper case, properties
   sorted by name, the brackets left out when no property is written. Names
   and values are `[a-z0-9_]+`, and values are written by name, never by
   index, so reordering a domain changes no hash.
-- **No value is a designated default** (owner, 2026-11-27); a property is
+- **No value is a designated default**; a property is
   one of two kinds:
   - **Optional** (the common case): its domain is *absent* plus its named
     values, and absence is written as nothing. A flag is an optional
@@ -86,7 +86,7 @@ resource pack rather than part of the state's identity.
   meshed or queried, not per cell.
 - **Interning** (state hash to id) is the one hash, used only when a state
   is first seen, never per cell or per edit.
-- **Retrieved ahead of time** (owner, 2026-11-27): code resolves the ids it
+- **Retrieved ahead of time**: code resolves the ids it
   will need before the loop that uses them (a tool its states when an
   action is planned, a generator its palette when it starts, a mesher one
   table row per palette entry), and anything per cell, per face or per
@@ -104,7 +104,7 @@ resource pack rather than part of the state's identity.
 
 ## Keeping states few
 - **Each definition caps the states its domains multiply out to at 2¹⁰**
-  (owner, 2026-11-27; checked when definitions load, and a definition over
+  (checked when definitions load, and a definition over
   it is rejected). That bounds the product of orientations and every other
   property; unique objects (a written book) take another path. A value
   that is open-ended or timestamped is not part of a state: timing comes
@@ -116,7 +116,7 @@ resource pack rather than part of the state's identity.
   and the state table small.
 
 ## At every level of detail
-- **A block state, at every level** (owner, 2026-11-27): a coarse Brick's
+- **A block state, at every level**: a coarse Brick's
   palette holds block states interned like a full-detail Brick's. What a
   coarse cell shows is a **superclass** block where the stage ladder hasn't
   specialised it yet (generic stone, a soil, a canopy,
