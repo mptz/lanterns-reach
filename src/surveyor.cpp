@@ -292,13 +292,13 @@ PlanStats Surveyor::plan() {
         }
         for (TerrainNodeId c : s.nodes) stack.push_back(c);
     }
-    // Make it depth first, nearest child first: the plan is complete, so the
-    // order is free, and depth first keeps least data waiting (owner,
-    // 2026-11-29). A tile's data is kept only until its children are made
-    // from it, so at most the unvisited siblings along the current path wait,
-    // three a size. (Showing terrain as it arrives would want outside in, or
-    // what the viewpoint sees first; that is the order's job once generation
-    // runs in parallel.)
+    // Make it depth first, children in their fixed order: the plan is
+    // complete, so the order is free, and depth first keeps least data
+    // waiting (owner, 2026-11-29). A tile's data is kept only until its
+    // children are made from it, so at most the unvisited siblings along the
+    // current path wait, three a size. The aim is 2D fast enough that its
+    // order doesn't matter; progressive outside-in generation is the 3D
+    // layer's concern (owner).
     std::vector<TerrainNodeId> dfs;
     for (TerrainNodeId r : t_.roots()) dfs.push_back(r);
     while (!dfs.empty()) {
@@ -319,10 +319,9 @@ PlanStats Surveyor::plan() {
             stats.splitMilliseconds += ms;
             ++stats.splits;
         }
-        // Children, farthest pushed first so the nearest is made next.
-        std::vector<TerrainNodeId> kids = t_.siblings(t_.node(id).children).nodes;
-        std::sort(kids.begin(), kids.end(), [&](TerrainNodeId a, TerrainNodeId b) { return distanceTo(t_.node(a)) > distanceTo(t_.node(b)); });
-        for (TerrainNodeId c : kids) dfs.push_back(c);
+        // Children in their fixed order (pushed in reverse, so the first is made next).
+        const std::vector<TerrainNodeId>& kids = t_.siblings(t_.node(id).children).nodes;
+        for (auto it = kids.rbegin(); it != kids.rend(); ++it) dfs.push_back(*it);
     }
     stats.peakTransientBytes = t_.peakTransientBytes();
     t_.dropTransient();

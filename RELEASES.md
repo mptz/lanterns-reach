@@ -687,8 +687,8 @@ version.
       children are made from it (`Cartographer::generate`'s `self`, the
       node's own data, reused instead of the chain from the root, to the
       bit; sampled regeneration still recomputes from the root).
-    - **Depth first, nearest child first** (owner: the plan is complete, so
-      the order is free). Only planned children's data is kept; keeping
+    - **Depth first, children in their fixed order** (owner: the plan is
+      complete, so the order is free; a fixed child order is simplest). Only planned children's data is kept; keeping
       all four children's held leaves' data to the end of the pass.
     - **Direction** (owner): make 2D generation fast enough that its order
       doesn't matter. Progressive, outside-in generation is the 3D
