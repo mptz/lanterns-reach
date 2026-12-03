@@ -76,19 +76,11 @@ deliberately excluded or parked, not overlooked:
 - **Reality stabilization scale/potency** — bigger / longer / permanent
   anchored area. Hook: `persist/diegetic-persistence`. **This is the hub axis** —
   most other axes are denominated in "how much reality can you hold" (see
-  Findings). **First rungs, decided (`pressure/hearth`):**
-  campfire (no precursor; small area, limited time, burns on world time) →
-  hearthstone (a stone heated in the campfire; fuelable, a bit stronger,
-  still burns) → lantern (quartz mined underground, heated in the hearth into
-  resonant quartz; stabilizes a small area indefinitely — the non-consumable
-  short-range stabilizer at roughly Minecraft smelted-iron depth, a
-  first-session goal). Offline burn-down of the first two is deliberate
-  (first-day urgency); the lantern is the release valve
-  (`ethics/no-appointment-mechanics`). **Mid-game rungs:** a
-  bonfire (larger time-limited stabilization + repellence, optionally
-  banishing mobs that can't flee) clears the safe range a **grand lantern**
-  (permanent, stabilization only) needs to activate — the same "clear, then
-  anchor" verb at a larger scale (`pressure/hearth`).
+  Findings). **Rungs, decided in `pressure/hearth`:** campfire →
+  hearthstone → lantern in the first session (the lantern, a non-consumable
+  short-range stabilizer, is the release valve for the first two's offline
+  burn-down, `ethics/no-appointment-mechanics`), then bonfire → grand lantern
+  mid game, the same "clear, then anchor" verb at a larger scale.
 - **Mob repelling + consumable fuel** — suppression strength and its fuel
   economy. Hook: `mobs/spawning`, `mobs/suppression-systems`. Coupling: a potent
   stabilizer PROVOKES proportional mobs (`mobs/spawning` immune-response), so

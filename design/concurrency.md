@@ -741,28 +741,14 @@ lost one is a nuisance, not a duplication route.
   needs correctness by construction: conservation and "in exactly one place"
   hold whatever the thread timing. Whether it needs determinism is
   its own question (`sim/exact-core`).
-- **Lockstep mode, the reference for tests and reproducing bugs**: one worker in strict alternation with the frame thread (in
-  headless tests, a test-driver thread), so the two never run at once:
-  - **a baton, not just a mutex:** the frame thread runs its part of the
-    frame, hands over and waits; the worker runs its share and hands back
-    (two binary semaphores, or a condition variable with a turn flag). A
-    mutex alone gives exclusion but lets the OS pick the order;
-  - **the worker's share is counted, not timed:** a fixed number of turns
-    per handoff, or until the ready set is empty, chosen by the
-    Dispenser's seeded draw. Intentions are tagged with base ticks and
-    viewpoints are published at the handoff, so inputs land at
-    reproducible points;
-  - **every check stays unconditional:** the frame thread never runs a
-    turn and turn code never runs on it, in every mode; the threads are
-    real, so ThreadSanitizer still sees two threads and the handoff's
-    happens-before edges;
-  - **the frame thread's waiting rule is relaxed by declaration** in this
-    mode: it waits behind the worker on purpose, and its blocked-time
-    statistic is not counted. For tests and debugging, never play.
-  - **Lockstep versus N workers:** generation, edits and later conserved
-    state must match exactly; soft simulation must converge. N-worker tests
-    check invariants, convergence and the absence of persistent glitches
-    rather than digest equality.
+- **Lockstep mode, the reference for tests and reproducing bugs**: one
+  worker in strict alternation with the frame thread (in headless tests, a
+  test-driver thread), specified in `engine/dispenser` ("Lockstep mode"),
+  with the frame thread's side in `engine/frame-thread`. What verification
+  relies on:
+  - **Lockstep versus N workers:** exact (digest) equality for generation,
+    edits and conserved state; convergence, invariants and the absence of
+    persistent glitches for soft simulation (`data/content-digest`).
   - Not to be confused with lockstep networking (`net/lockstep`, out of
     scope): this is two threads in one process.
 - **Generation stays pure,** so lockstep versus N-worker equivalence holds
