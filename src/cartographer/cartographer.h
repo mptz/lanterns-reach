@@ -42,6 +42,8 @@ public:
 
     Request request;
     const std::vector<NodeData>& nodes() const { return nodes_; }
+    // The nodes, taken out (the result is left empty).
+    std::vector<NodeData> release() && { return std::move(nodes_); }
 
 private:
     std::vector<NodeData> nodes_;
@@ -66,8 +68,12 @@ public:
     // the root containing the request's box (its own Node request's result),
     // and none for a root's own Node request. Fatal outside an EntryScope
     // (the entry guard), on an invalid request, and on a missing or wrong
-    // root.
-    std::variant<Result, NeedsKeys> generate(const Request& request, const NodeData* root = nullptr) const;
+    // root. `self`, optionally, is the request's own node's data (a Children
+    // or Convert request), from earlier in the same pass: its 2D grids are
+    // reused instead of recomputing the chain from the root, with the same
+    // values (sampled regeneration always recomputes from the root).
+    std::variant<Result, NeedsKeys> generate(const Request& request, const NodeData* root = nullptr,
+                                             const NodeData* self = nullptr) const;
 
     // Sampled regeneration (worldgen/cartographer's checks; versions.md
     // v0.2.11 step f), single-threaded (Stand-ins in v0.2): every Nth
@@ -91,7 +97,8 @@ private:
         Request request;
         Fingerprint fingerprint;
     };
-    std::vector<NodeData> compose(const Request& request, const NodeData* root, const KeyView& keys) const;
+    std::vector<NodeData> compose(const Request& request, const NodeData* root, const NodeData* self,
+                                  const KeyView& keys) const;
 
     Dimension dimension_;
     KeyCache keys_;

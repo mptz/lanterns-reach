@@ -894,6 +894,25 @@ void testComposition() {
         }
     }
 
+    // Children made from the node's own data (reused, not recomputed from
+    // the root): the same bits.
+    {
+        const NodeBox parent{NodeKind::Column, {4096, 8192, 0}, 12};
+        const auto self = generate(c, nodeRequest(parent), &d0);
+        const Request kidsReq{cartographer::Dimension::Terra, parent, Produce::Children};
+        const auto fromRoot = generate(c, kidsReq, &d0);
+        auto out = c.generate(kidsReq, &d0, &self.nodes()[0]);
+        CHECK(std::holds_alternative<cartographer::Result>(out));
+        if (auto* fromSelf = std::get_if<cartographer::Result>(&out)) {
+            CHECK(fromSelf->nodes().size() == fromRoot.nodes().size());
+            for (std::size_t k = 0; k < fromRoot.nodes().size() && k < fromSelf->nodes().size(); ++k)
+                CHECK(sameBits(fromSelf->nodes()[k], fromRoot.nodes()[k]));
+        }
+        // Another node's data, or a Node request with it, is fatal.
+        CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 8192, 0}, 12}, Produce::Children}, &d0, &self.nodes()[0]); }));
+        CHECK(fires([&] { (void)c.generate(nodeRequest(parent), &d0, &self.nodes()[0]); }));
+    }
+
     // A column converted to cubes of its own size: each the same as the cube
     // requested alone.
     {

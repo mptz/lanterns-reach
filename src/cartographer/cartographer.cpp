@@ -224,21 +224,26 @@ NodeData composeRoot(const NodeBox& root, const KeyView& keys) {
 
 // The chain from the root down to the request's output level, then the
 // output boxes cut from the last level's grids.
-std::vector<NodeData> composeChain(const Request& request, const NodeData& root, const KeyView& keys) {
+std::vector<NodeData> composeChain(const Request& request, const NodeData& root, const NodeData* self,
+                                   const KeyView& keys) {
     const std::vector<NodeBox> boxes = outputBoxes(request);
     const int outLog2 = boxes.front().log2Size;
     const bool cubes = boxes.front().kind == NodeKind::Cube;
     const Region r2 = footprint(request.box);
 
-    // 2D: from the root's grids down, every level's ancestor footprint.
+    // 2D: from the root's grids down, every level's ancestor footprint; or,
+    // given the request's own node's data, from its grids (the same values:
+    // its grid is what the chain computes at its level, reused).
+    const NodeData& start = self ? *self : root;
+    const int startLog2 = self ? self->box().log2Size : kRootLog2;
     std::vector<Grid> grids2;
     for (std::uint32_t f : kField2D) {
-        const Grid* g = root.field(f);
-        FATAL_UNLESS(g != nullptr, "root data without a 2D field");
+        const Grid* g = start.field(f);
+        FATAL_UNLESS(g != nullptr, "ancestor data without a 2D field");
         grids2.push_back(*g);
     }
-    const std::vector<Region> regions2 = chainRegions(r2, outLog2, kRootLog2 - 1, false);
-    for (int l = kRootLog2 - 1; l >= outLog2; --l) {
+    const std::vector<Region> regions2 = chainRegions(r2, outLog2, startLog2 - 1, false);
+    for (int l = startLog2 - 1; l >= outLog2; --l) {
         const Region& region = regions2[static_cast<std::size_t>(l - outLog2)];
         for (std::size_t i = 0; i < grids2.size(); ++i)
             grids2[i] = composeLevel(kField2D[i], l, region, nodeSpacing(l), false, &grids2[i], keys);
@@ -336,12 +341,13 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
     return out;
 }
 
-std::vector<NodeData> Cartographer::compose(const Request& request, const NodeData* root, const KeyView& keys) const {
+std::vector<NodeData> Cartographer::compose(const Request& request, const NodeData* root, const NodeData* self,
+                                            const KeyView& keys) const {
     std::vector<NodeData> nodes;
     if (root == nullptr) {
         nodes.push_back(composeRoot(request.box, keys));
     } else {
-        nodes = composeChain(request, *root, keys);
+        nodes = composeChain(request, *root, self, keys);
     }
     return nodes;
 }
@@ -377,10 +383,12 @@ std::size_t Cartographer::checkPending() const {
         const bool isRoot = p.request.produce == Produce::Node && p.request.box.log2Size == kRootLog2;
         std::vector<NodeData> again;
         if (isRoot) {
-            again = compose(p.request, nullptr, KeyView(cold, declared));
+            again = compose(p.request, nullptr, nullptr, KeyView(cold, declared));
         } else {
-            const std::vector<NodeData> root = compose(rootRequest, nullptr, KeyView(cold, rootDeclared));
-            again = compose(p.request, &root[0], KeyView(cold, declared));
+            // From the root, never from a node's data: the check compares
+            // reuse against the full chain.
+            const std::vector<NodeData> root = compose(rootRequest, nullptr, nullptr, KeyView(cold, rootDeclared));
+            again = compose(p.request, &root[0], nullptr, KeyView(cold, declared));
         }
         reg.add(m.checks);
         ++checksRun_;
@@ -404,7 +412,8 @@ std::size_t CartographerTestAccess::pending(const Cartographer& c) {
     return c.pending_.size();
 }
 
-std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, const NodeData* root) const {
+std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, const NodeData* root,
+                                                       const NodeData* self) const {
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     FATAL_UNLESS(request.dimension == dimension_, "a request for another dimension");
     if (const char* why = invalidRequest(request)) fatal(why);
@@ -415,6 +424,11 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, c
         FATAL_UNLESS(root != nullptr, "a request below a root without the root's data");
         FATAL_UNLESS(root->box() == rootOf(request.box), "a request given another root's data");
     }
+    if (self) {
+        FATAL_UNLESS(request.produce != Produce::Node && self->box() == request.box,
+                     "a node's own data given to a request that isn't for its children or conversion");
+        FATAL_UNLESS(!self->fields().empty(), "a node's own data without its grids");
+    }
     ZoneScopedN("cartographer.generate");
     const auto start = std::chrono::steady_clock::now();
 
@@ -422,7 +436,7 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, c
     if (std::vector<KeyId> missing = keys_.missing(declared); !missing.empty()) return NeedsKeys{std::move(missing)};
     const KeyView keys(keys_, declared);  // generation's only access to keys
 
-    std::vector<NodeData> nodes = compose(request, isRoot ? nullptr : root, keys);
+    std::vector<NodeData> nodes = compose(request, isRoot ? nullptr : root, self, keys);
     bool batchFull = false;
     if (regenerateEvery_ != 0) {
         const std::lock_guard lock(checkMutex_);

@@ -43,12 +43,12 @@ void Terrain::setEditedLeaf(std::optional<NodeBox> chunk) {
         if (n.live) n.edited = over(n.box);
 }
 
-Result Terrain::generate(const Request& q, const NodeData* root) {
+Result Terrain::generate(const Request& q, const NodeData* root, const NodeData* self) {
     // The planner's inline executor stands in for a goal actor's turn until
     // the Dispenser (versions.md, Stand-ins in v0.2).
     const EntryScope turn;
     for (int attempt = 0; attempt < 2; ++attempt) {
-        auto out = cart_.generate(q, root);
+        auto out = cart_.generate(q, root, self);
         if (auto* r = std::get_if<Result>(&out)) return std::move(*r);
         // A missing key is a fact, not a wait: derive it, as the server does,
         // and reissue the request unchanged.
@@ -89,6 +89,10 @@ SiblingSetId Terrain::allocSet() {
 
 void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
+    if (auto it = transient_.find(id); it != transient_.end()) {
+        transientBytes_ -= it->second.bytes();
+        transient_.erase(it);
+    }
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
@@ -128,29 +132,42 @@ const NodeData& Terrain::rootData(TerrainNodeId root) const {
     fatal("rootData: not a loaded root");
 }
 
-SiblingSetId Terrain::split(TerrainNodeId id) {
+SiblingSetId Terrain::split(TerrainNodeId id, const Keep& keep) {
     ZoneScopedN("terrain.split");
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "splitting a node that already has children");
     FATAL_UNLESS(nodes_[id].splittable(), "splitting a certain node or a chunk-sized leaf");
     const NodeBox box = nodes_[id].box;
-    return make(id, {Dimension::Terra, box, Produce::Children, box.kind});
+    return make(id, {Dimension::Terra, box, Produce::Children, box.kind}, keep);
 }
 
-SiblingSetId Terrain::convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax) {
+SiblingSetId Terrain::convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax, const Keep& keep) {
     ZoneScopedN("terrain.convert");
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "converting a node that already has children");
     FATAL_UNLESS(nodes_[id].box.kind == NodeKind::Column, "converting a node that is already 3D");
     FATAL_UNLESS(nodes_[id].box.log2Size <= kCubeCeilingLog2, "converting a column above the 2^13 cube ceiling");
-    return make(id, {Dimension::Terra, nodes_[id].box, Produce::Convert, NodeKind::Cube, zMin, zMax});
+    return make(id, {Dimension::Terra, nodes_[id].box, Produce::Convert, NodeKind::Cube, zMin, zMax}, keep);
 }
 
-SiblingSetId Terrain::make(TerrainNodeId id, const Request& q) {
+void Terrain::dropTransient() {
+    transient_.clear();
+    transientBytes_ = 0;
+}
+
+SiblingSetId Terrain::make(TerrainNodeId id, const Request& q, const Keep& keep) {
     TerrainNodeId root = id;
     while (!nodes_[root].isRoot()) root = nodes_[root].parent;
-    const Result data = generate(q, &rootData(root));
+    // The node's own data, if this pass kept it, as the starting point.
+    std::optional<NodeData> self;
+    if (auto it = transient_.find(id); it != transient_.end()) {
+        transientBytes_ -= it->second.bytes();
+        self.emplace(std::move(it->second));
+        transient_.erase(it);
+    }
+    std::vector<NodeData> data = generate(q, &rootData(root), self ? &*self : nullptr).release();
+    self.reset();
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
-    for (const NodeData& d : data.nodes()) {
+    for (NodeData& d : data) {
         const TerrainNodeId c = allocNode();
         TerrainNode& n = nodes_[c];
         n.box = d.box();
@@ -160,9 +177,14 @@ SiblingSetId Terrain::make(TerrainNodeId id, const Request& q) {
         n.edited = over(d.box());
         sets_[set].nodes.push_back(c);
         if (visitor_) visitor_(c, d);
+        if (keep && keep(d.box()) && !d.fields().empty()) {
+            transientBytes_ += d.bytes();
+            transient_.emplace(c, std::move(d));
+        }
     }
+    peakTransientBytes_ = std::max(peakTransientBytes_, transientBytes_);
     nodes_[id].children = set;
-    return set;  // `data` (fields and Bricks) is dropped here
+    return set;  // the rest of the data (fields and Bricks) is dropped here
 }
 
 void Terrain::merge(TerrainNodeId id) {

@@ -28,6 +28,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "cartographer/cartographer.h"
@@ -80,11 +81,22 @@ public:
 
     // Makes the node's children of half its size (four columns or eight
     // cubes) with one request; fatal if it has children or can't be split.
-    SiblingSetId split(TerrainNodeId id);
+    // The children whose data `keep` accepts is kept until each is split or
+    // converted in turn (or dropTransient), so the next level starts from it
+    // instead of the root: a pass that plans its splits computes every level
+    // once. A node's kept data is used, then dropped, when it is split or
+    // converted.
+    using Keep = std::function<bool(const cartographer::NodeBox&)>;
+    SiblingSetId split(TerrainNodeId id, const Keep& keep = {});
     // Replaces a column node's 2D with cube nodes of its own size over
     // [zMin, zMax) (aligned to its size), as its children, with one request.
     // Fatal for a cube node, one with children, or one above 2¹³.
-    SiblingSetId convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax);
+    SiblingSetId convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax, const Keep& keep = {});
+    // Drops all kept data (the end of a pass).
+    void dropTransient();
+    std::size_t transientBytes() const { return transientBytes_; }
+    std::size_t peakTransientBytes() const { return peakTransientBytes_; }
+    void resetPeakTransient() { peakTransientBytes_ = transientBytes_; }
     // Evicts the node's descendants, deepest first.
     void merge(TerrainNodeId id);
 
@@ -110,8 +122,9 @@ private:
     SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
     bool over(const cartographer::NodeBox& b) const;  // the box holds the edited leaf
-    cartographer::Result generate(const cartographer::Request& q, const cartographer::NodeData* root);
-    SiblingSetId make(TerrainNodeId id, const cartographer::Request& q);
+    cartographer::Result generate(const cartographer::Request& q, const cartographer::NodeData* root,
+                                  const cartographer::NodeData* self = nullptr);
+    SiblingSetId make(TerrainNodeId id, const cartographer::Request& q, const Keep& keep);
 
     cartographer::Cartographer cart_;
     cartographer::KeyDeriver deriver_;
@@ -124,8 +137,12 @@ private:
     std::vector<SiblingSetId> freeSets_;
     std::size_t liveNodes_ = 0, liveSets_ = 0;
     std::vector<TerrainNodeId> roots_;
-    // Each loaded root's data, by root node id (the only data kept).
+    // Each loaded root's data, by root node id (the only data kept between
+    // passes).
     std::vector<std::pair<TerrainNodeId, cartographer::Result>> rootData_;
+    // Data kept within a pass, until its node is split or converted.
+    std::unordered_map<TerrainNodeId, cartographer::NodeData> transient_;
+    std::size_t transientBytes_ = 0, peakTransientBytes_ = 0;
 };
 
 // Test-only access (versions.md: called out in RELEASES.md).

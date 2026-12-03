@@ -195,18 +195,16 @@ void checkFarField(const Terrain& t, const Surveyor& s, const PlanStats& st) {
         const TerrainNode& n = t.node(id);
         CHECK(!s.unbalanced(n));
         if (s.wantsSplit(n)) {
-            // Only a node that would go 3D is left coarser than its distance asks.
-            const bool would3D = s.wantsConvert(n);
-            CHECK(would3D);
-            if (would3D) {
+            // Only a 3D candidate is left coarser than its distance asks.
+            if (s.candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size)) {
                 ++stopped;
-                CHECK(sizeOf(n) <= static_cast<double>(s.rules().max3DNode) && s.distanceTo(n) <= s.rules().handover);
+                CHECK(sizeOf(n) <= static_cast<double>(s.rules().max3DNode));
             } else {
                 ++coarse;
             }
         }
     }
-    CHECK(coarse == 0 && stopped == st.would3D && st.conversions == 0);
+    CHECK(coarse == 0 && stopped <= st.candidates3D && st.would3D <= st.candidates3D && st.conversions == 0);
 }
 
 void testFarField() {
@@ -222,8 +220,43 @@ void testFarField() {
         CHECK(t.roots().size() == 9);
         checkFarField(t, s, st);
         CHECK(st.would3D > 0 && st.would3D <= 16);  // 3D only for a few small nodes by the viewpoint
-        std::printf("  far field: %d splits (%d for balance), %d nodes, %d would go 3D, %.0f ms\n", st.splits, st.balanceSplits,
-                    st.columnNodes, st.would3D, st.milliseconds);
+        CHECK(st.peakTransientBytes > 0 && t.transientBytes() == 0);  // data kept within the pass only
+        // The same tiles split one by one, each from the root, without reuse:
+        // the same tree, node for node.
+        {
+            Terrain fresh("far field test");
+            Surveyor plain(fresh, rules);
+            plain.setViewpoint(vp);
+            for (TerrainNodeId root : t.roots()) (void)fresh.loadRoot(t.node(root).box.min.x, t.node(root).box.min.y);
+            std::map<std::tuple<std::int64_t, std::int64_t, int>, TerrainNodeId> made;
+            for (TerrainNodeId root : fresh.roots()) made[{fresh.node(root).box.min.x, fresh.node(root).box.min.y, cartographer::kRootLog2}] = root;
+            for (const auto& tile : s.plan2D()) {
+                const TerrainNodeId id = made.at({tile.x, tile.y, tile.log2});
+                for (TerrainNodeId c : fresh.siblings(fresh.split(id)).nodes)
+                    made[{fresh.node(c).box.min.x, fresh.node(c).box.min.y, fresh.node(c).box.log2Size}] = c;
+            }
+            // Every planned tile exists in the planned pass's tree, the same
+            // (tiles the 3D phase split further aren't in the plan).
+            std::size_t compared = 0;
+            bool same = true;
+            for (const auto& [key, fid] : made) {
+                const auto& [x, y, log2] = key;
+                const TerrainNodeId id = s.columnLeafAt(static_cast<double>(x), static_cast<double>(y));
+                // Walk up from the leaf over (x, y) to the tile of this size.
+                TerrainNodeId n = id;
+                while (n != kNoTerrainNode && t.node(n).box.log2Size < log2) n = t.node(n).parent;
+                same = same && n != kNoTerrainNode && t.node(n).box.log2Size == log2 && t.node(n).box.min.x == x &&
+                       t.node(n).box.min.y == y;
+                if (n == kNoTerrainNode) continue;
+                const TerrainNode& a = t.node(n);
+                const TerrainNode& b = fresh.node(fid);
+                same = same && a.surface.low == b.surface.low && a.surface.high == b.surface.high && a.surface.ramp == b.surface.ramp;
+                ++compared;
+            }
+            CHECK(same && compared == made.size());
+        }
+        std::printf("  far field: %d splits, %d nodes, %d 3D candidates (%d would convert), %.0f ms\n", st.splits, st.columnNodes,
+                    st.candidates3D, st.would3D, st.milliseconds);
         // Planning again changes nothing.
         const PlanStats again = s.plan();
         CHECK(again.splits == 0 && again.columnNodes == st.columnNodes);
@@ -300,16 +333,26 @@ void timeFarField() {
                           {"a root corner", {0.5, 0.5, groundAt(probe, 0.5, 0.5) + 2.0}},
                           {"5,000 units up", {land.x, land.y, land.z + 5000.0}}};
     for (const Spot& sp : spots) {
+        {
+            // The same, every split from the root (no reuse): what reuse saves.
+            SurveyorRules plain = rules;
+            plain.reuseParentData = false;
+            Terrain t("lantern");
+            Surveyor s(t, plain);
+            s.setViewpoint(sp.at);
+            const PlanStats st = s.plan();
+            std::printf("%s, without reuse: %.0f ms in all, %.0f ms in splits\n", sp.name, st.milliseconds, st.splitMilliseconds);
+        }
         Terrain t("lantern");
         Surveyor s(t, rules);
         s.setViewpoint(sp.at);
         const PlanStats st = s.plan();
         std::printf("%s, at (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
-        std::printf("  %zu roots, %d splits (%d for balance), %d nodes; %d nodes would convert to 3D\n", t.roots().size(), st.splits,
-                    st.balanceSplits, st.columnNodes, st.would3D);
-        std::printf("  %.0f ms in all, %.0f ms in splits (roots: %.0f ms); tree memory %.1f KiB (%zu B a node)\n", st.milliseconds,
-                    st.splitMilliseconds, st.milliseconds - st.splitMilliseconds, static_cast<double>(st.treeBytes) / 1024.0,
-                    sizeof(TerrainNode));
+        std::printf("  %zu roots, %d splits, %d nodes; %d 3D candidates, %d of them would convert\n", t.roots().size(), st.splits,
+                    st.columnNodes, st.candidates3D, st.would3D);
+        std::printf("  %.0f ms in all, %.0f ms in splits (roots: %.0f ms); tree memory %.1f KiB (%zu B a node); data kept within the pass at most %.1f KiB\n",
+                    st.milliseconds, st.splitMilliseconds, st.milliseconds - st.splitMilliseconds,
+                    static_cast<double>(st.treeBytes) / 1024.0, sizeof(TerrainNode), static_cast<double>(st.peakTransientBytes) / 1024.0);
         std::printf("  node size  splits  ms/split  leaves\n");
         for (auto it = st.bySize.rbegin(); it != st.bySize.rend(); ++it)
             std::printf("  %9lld  %6d  %8.2f  %6d\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.splits,

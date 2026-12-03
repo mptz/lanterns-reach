@@ -672,8 +672,95 @@ version.
     - 5–8 nodes by the viewpoint would convert to 3D; none 5,000 units up.
     - **Memory:** 5.2–5.9 MiB, almost all the roots' fields (9 × about
       650 KiB). The nodes are 88 B each, about 50 KiB in all.
+  - **Detail by distance to z = 0, the 2D tree planned in full** (owner,
+    2026-11-29). A column node's distance is from the viewpoint to its
+    square at z = 0. Terrain is at most a couple of miles high, far less
+    than distant nodes' extents, so the 2D tree depends on the viewpoint
+    alone. The Surveyor plans every 2D split first (`plan2D`: detail by
+    distance, then 2:1 balance), with no generated data, then makes them.
+    - **3D candidates** (nodes at most 1,024 across within the handover,
+      horizontally) stay leaves of the plan. The 3D rules decide them with
+      their own heights. Candidacy is horizontal-only so a viewpoint on
+      high ground still has candidates (measured to z = 0, a player on a
+      1,000-unit plateau had none).
+    - **Each level computed once:** a node's data is kept until its
+      children are made from it (`Cartographer::generate`'s `self`, the
+      node's own data, reused instead of the chain from the root, to the
+      bit; sampled regeneration still recomputes from the root).
+    - **Depth first, nearest child first** (owner: the plan is complete, so
+      the order is free). Only planned children's data is kept; keeping
+      all four children's held leaves' data to the end of the pass.
+    - **Direction** (owner): make 2D generation fast enough that its order
+      doesn't matter. Progressive, outside-in generation is the 3D
+      layer's concern.
+  - **The far field again** (`--time-far-field`, Release):
+
+    ```
+    land, inside a root, without reuse: 1810 ms in all, 1075 ms in splits
+    land, inside a root, at (77824, 38912, 1026):
+      9 roots, 143 splits, 581 nodes; 8 3D candidates, 5 of them would convert
+      1722 ms in all, 949 ms in splits (roots: 773 ms); tree memory 5929.3 KiB (88 B a node); data kept within the pass at most 2308.2 KiB
+      node size  splits  ms/split  leaves
+         131072       9      3.60       0
+          65536      22      6.78      14
+          32768      22      6.48      66
+          16384      22      6.78      66
+           8192      21      6.93      67
+           4096      20      6.58      64
+           2048      16      7.05      64
+           1024      11      7.77      53
+            512       0      0.00      44
+    a coast, without reuse: 1812 ms in all, 1076 ms in splits
+    a coast, at (34304, 18432, 2):
+      8 roots, 142 splits, 576 nodes; 7 3D candidates, 7 of them would convert
+      1540 ms in all, 902 ms in splits (roots: 638 ms); tree memory 5281.6 KiB (88 B a node); data kept within the pass at most 2308.2 KiB
+      node size  splits  ms/split  leaves
+         131072       8      3.21       0
+          65536      21      6.63      11
+          32768      20      5.96      64
+          16384      20      6.72      60
+           8192      21      6.47      59
+           4096      21      6.56      63
+           2048      18      6.79      66
+           1024      13      6.71      59
+            512       0      0.00      52
+    a root corner, without reuse: 1414 ms in all, 808 ms in splits
+    a root corner, at (0, 0, 2):
+      8 roots, 112 splits, 456 nodes; 8 3D candidates, 8 of them would convert
+      1306 ms in all, 663 ms in splits (roots: 643 ms); tree memory 5232.2 KiB (88 B a node); data kept within the pass at most 2551.2 KiB
+      node size  splits  ms/split  leaves
+         131072       8      3.54       0
+          65536      16      5.84      16
+          32768      16      5.59      48
+          16384      16      6.27      48
+           8192      16      5.99      48
+           4096      16      6.63      48
+           2048      16      5.97      48
+           1024       8      6.71      56
+            512       0      0.00      32
+    5,000 units up, without reuse: 1487 ms in all, 749 ms in splits
+    5,000 units up, at (77824, 38912, 6026):
+      9 roots, 106 splits, 433 nodes; 0 3D candidates, 0 of them would convert
+      1390 ms in all, 699 ms in splits (roots: 691 ms); tree memory 5879.8 KiB (88 B a node); data kept within the pass at most 1943.8 KiB
+      node size  splits  ms/split  leaves
+         131072       9      4.02       0
+          65536      22      7.00      14
+          32768      22      6.80      66
+          16384      22      6.80      66
+           8192      19      6.81      69
+           4096      12      6.67      64
+           2048       0      0.00      48
+    ```
+    - Reuse saves 4–15%: a split's ~7 ms is mostly the new nodes' own
+      grids and content, not the chain above.
+    - Data kept within a pass peaks at 1.9–2.6 MiB. It was 3–13 MiB before
+      keeping only planned children's data.
+    - 5,000 units up, 2D detail stops at 2,048-unit nodes, so there are no
+      3D candidates.
   - Test-only: `TerrainTestAccess::nodesHoldingData`.
-  - Checks (`terrain_tree`, its own ctest entry):
+  - Checks (`terrain_tree`, its own ctest entry; also: the planned pass
+    with data kept gives the same nodes, bounds to the bit, as splitting
+    each planned tile from the root):
     - the tree's operations and their fatal misuses, certain children,
       merging, eviction, rule 3's flags, one 3D chunk among 2D ones;
     - the far field at four viewpoints: every root covered exactly once by

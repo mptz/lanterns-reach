@@ -11,11 +11,22 @@
 //   - Detail by distance: a node splits while its spacing (its size / 64)
 //     is more than the spacing allowed at its nearest point. Within the
 //     rungs (render/terrain): 1 unit within realBlocks, 2 within rung2, 4
-//     within the handover; beyond it, the level rule d / K. Distance is
+//     within the handover; beyond it, the level rule d / K. For a column
+//     node, d is the distance from the viewpoint to its square at z = 0
+//     (owner, 2026-11-29): terrain is at most a couple of miles high, far
+//     less than distant nodes' extents, and the 2D tree then depends on the
+//     viewpoint alone, so it is planned in full before anything is made,
+//     then made depth first (owner: the plan is complete, so the order is
+//     free, and depth first keeps least data waiting), each level computed
+//     once (each node's data is kept until its children start from it). Distance is
 //     the same in every direction; which way the viewpoint looks will
 //     decide what is made first once generation runs in parallel, never
-//     how detailed it is (owner, 2026-11-29).
+//     how detailed it is (owner).
 //   - Neighbouring nodes differ by at most one level (2:1 balance).
+//   - 3D candidates: column nodes at most max3DNode across whose footprint
+//     comes within the handover horizontally stay leaves of the 2D plan;
+//     the 3D rules decide them once they exist, with their heights (a
+//     candidate they turn down, a viewpoint flying high, splits on in 2D).
 //   - 3D only where it is needed: a column node is converted to cube nodes
 //     of its own size (over its surface band, terrain_tree.h's convert) only
 //     if it is at most max3DNode across and its own terrain (its footprint
@@ -44,6 +55,7 @@ struct SurveyorRules {
     bool stopWhere3D = false;             // with threeD false: leave as 2D leaves the nodes that would convert (the far field alone)
     std::int64_t max3DNode = 1024;        // the largest column node that may convert to 3D (placeholder)
     double crustReach = 64.0;             // how far below the surface's low point cube nodes reach
+    bool reuseParentData = true;          // keep each node's data for its children (off: every split from the root, to measure)
 };
 
 // What a plan did and what it left.
@@ -57,6 +69,9 @@ struct PlanStats {
     int splits = 0, balanceSplits = 0;
     int conversions = 0;
     int would3D = 0;               // nodes left 2D that would convert (stopWhere3D)
+    int candidates3D = 0;          // 2D plan leaves left for the 3D rules
+    int merges = 0;
+    std::size_t peakTransientBytes = 0;  // data kept for the next level, at most
     int cubeNodes = 0, columnNodes = 0;
     double milliseconds = 0;       // the whole plan
     double splitMilliseconds = 0;  // inside the tree's split calls
@@ -76,7 +91,18 @@ public:
     PlanStats plan();
 
     // The rules, for tests and tools.
-    double distanceTo(const TerrainNode& n) const;
+    double distanceTo(const TerrainNode& n) const;  // cube nodes: to the box; column nodes: to the square at z = 0
+    double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;
+    double distanceToTerrain(const TerrainNode& n) const;  // to its footprint over its surface band (the 3D rules)
+    // The 2D plan: every column node to split, by (x, y, log2), from the
+    // loaded roots, by distance alone, 2:1 balanced.
+    struct Tile {
+        std::int64_t x, y;
+        int log2;
+        auto operator<=>(const Tile&) const = default;
+    };
+    std::vector<Tile> plan2D() const;
+    bool candidate3D(std::int64_t x, std::int64_t y, int log2) const;
     double allowedSpacing(double distance) const;
     bool wantsSplit(const TerrainNode& n) const;
     // Whether a column node should become 3D, and over which heights.
