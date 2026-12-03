@@ -243,6 +243,15 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
     ImGui::SetNextWindowBgAlpha(0.75f);
     if (ImGui::Begin(info(Screen::Stats).title, nullptr, kPanelFlags)) {
         ImGui::Text("Beacon %s  |  GPU %s  |  validation %s", BEACON_VERSION, ctx.gpuName.c_str(), ctx.validation ? "on" : "off");
+        // The frame rate over the last second: 1 / the mean frame time, and
+        // the rate at the p99 frame time (the "1% low").
+        const telemetry::Registry& reg = telemetry::registry();
+        if (const auto id = reg.find("engine.frame_us")) {
+            const telemetry::Histogram& s = reg.window(telemetry::HistogramId{*id}, telemetry::Window::Second);
+            if (s.count() > 0 && s.mean() > 0.0)
+                ImGui::Text("%.0f fps  (1%% low %.0f)", 1e6 / s.mean(),
+                            1e6 / std::max(1.0, static_cast<double>(s.valueAt(0.99))));
+        }
         ImGui::TextDisabled("now: this frame; p50, p90, p99: the last second");
         if (ImGui::BeginTabBar("stats tabs")) {
             if (ImGui::BeginTabItem("frame & GPU")) {
