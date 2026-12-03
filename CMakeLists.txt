@@ -256,6 +256,7 @@ target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beac
 add_library(beacon_core STATIC
   src/orientation.cpp
   src/worldgen_translation.cpp
+  src/terrain_tree.cpp
   src/blocks.cpp
   src/cube.cpp
   src/chunk.cpp
@@ -360,6 +361,7 @@ add_executable(beacon_tests
   tests/tests_tools.cpp
   tests/tests_scenario.cpp
   tests/tests_cartographer.cpp
+  tests/tests_terrain_tree.cpp
   tests/measurements.cpp)
 target_include_directories(beacon_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
 target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)  # the reference recursion (tests_cartographer.cpp)
@@ -372,6 +374,7 @@ target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURREN
 add_test(NAME beacon_tests COMMAND beacon_tests --skip-equivalence)
 add_test(NAME beacon_equivalence COMMAND beacon_tests --only-equivalence)
 add_test(NAME cartographer_composition COMMAND beacon_tests --only-composition)
+add_test(NAME terrain_tree COMMAND beacon_tests --only-terrain-tree)
 # The mesh equivalence cases (versions.md v0.2.3 acceptance 3 and 4) one per
 # entry, so `ctest -j` spreads them. A timeout on each: a hang fails, not waits.
 set(MESH_EQUIVALENCE_CASES 1 2 3 4 5 6 7 8)
@@ -379,7 +382,7 @@ foreach(n ${MESH_EQUIVALENCE_CASES})
   add_test(NAME mesh_equivalence_${n} COMMAND beacon_tests --mesh-case=${n})
   set_tests_properties(mesh_equivalence_${n} PROPERTIES TIMEOUT 600)
 endforeach()
-set_tests_properties(beacon_tests beacon_equivalence cartographer_composition PROPERTIES TIMEOUT 600)
+set_tests_properties(beacon_tests beacon_equivalence cartographer_composition terrain_tree PROPERTIES TIMEOUT 600)
 
 # Block definitions: the engine's --check-blocks is the one validator
 # (v0.1.8), checking structure only. It accepts every shipped definition and

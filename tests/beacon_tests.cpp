@@ -6,6 +6,7 @@
 //   beacon_tests --mesh-case=N   one fixed case of the mesh equivalence test (BEACON_TEST_VERBOSE=1 for sizes)
 //   beacon_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
 //   beacon_tests --only-composition  the Cartographer's composition checks (ctest's entry; skipped by --skip-equivalence)
+//   beacon_tests --only-terrain-tree  the terrain tree's checks (likewise)
 //   beacon_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
 //   beacon_tests --time-states   interning, loading, the state table's size (Release)
 //   beacon_tests --time-meshers  greedy, unmerged and per-cell meshing: time, phases, sizes (Release)
@@ -55,6 +56,10 @@ int main(int argc, char** argv) {
         runMeshEquivalenceTests(false, std::stoi(arg.substr(12)));
         return check::failures() == 0 ? 0 : 1;
     }
+    if (arg == "--only-terrain-tree") {  // the terrain tree (v0.2.12 step a): its own ctest entry
+        runTerrainTreeTests();
+        return check::failures() == 0 ? 0 : 1;
+    }
     if (arg == "--only-composition") {  // the Cartographer's composition (v0.2.11 step d): its own ctest entry
         runCartographerCompositionTests();
         return check::failures() == 0 ? 0 : 1;
@@ -85,6 +90,7 @@ int main(int argc, char** argv) {
         runScenarioTests();
         runCartographerTests();
         if (!skipEquivalence) runCartographerCompositionTests();  // under ctest, its own entry
+        if (!skipEquivalence) runTerrainTreeTests();              // likewise
     }
     if (!skipEquivalence) {
         runEquivalenceTests(arg == "--long");

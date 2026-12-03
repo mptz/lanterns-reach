@@ -576,3 +576,45 @@ version.
   gather in a `beacon_util` (owner, 2026-11-29). For v0.2.19, or earlier if
   similar issues keep coming up.
 
+## v0.2.12: TerrainNodes and the mosaic, drawn as blocks (in progress)
+- **Step a, the tree** (`terrain_tree.h`, in `beacon_core`):
+  - **`Terrain`** loads the roots the view sphere touches. That is the
+    root containing the viewpoint and its eight neighbours (four exactly
+    at a corner, since a root two away is exactly 2¹⁷ off), and the rest
+    are evicted with their trees. Each root keeps its `Result`, the only
+    data kept.
+  - **`TerrainNode`** is metadata only: box, certainty, surface bounds,
+    the edited flag, and parent and children links. **`SiblingSet`** is
+    a parent and its children. Both live in slabs with free lists.
+  - **Refinement** is one Cartographer children request, regenerating the
+    chain from the root. Each child's data goes to an optional visitor
+    (step c's mesher), then is dropped. Certain children can't be
+    refined; refining twice or below a chunk is fatal. Coarsening evicts
+    descendants first.
+  - **The 3D rules:** above 2¹³, column children. Below, cube children
+    when the node's relief band (footprint × [surface low − 64, high +
+    ramp]) is within `cubeRadius` (1,024, the handover) of the viewpoint
+    (rule 1), or its footprint holds the edited leaf (rule 3). The cube
+    stack spans that band, plus the edited chunk. Rule 2 is deferred, as
+    specified.
+  - `Terrain` opens the Cartographer's entry scope (the planner as inline
+    executor) and answers "needs keys" by deriving them, as the server
+    would.
+  - Test-only: `TerrainTestAccess::nodesHoldingData`.
+  - **Checks** (`terrain_tree`, its own ctest entry; 16 s Release, 59 s
+    Debug):
+    - roots, their order and eviction;
+    - a chain from a root to a chunk at a viewpoint on the ground: column
+      nodes to 2¹⁴, cube nodes below, every ancestor present and linked,
+      each child visited once, 18 certain children with no data and not
+      refinable;
+    - only roots hold data, coarsening and slab reuse, determinism;
+    - columns all the way down far from the viewpoint;
+    - rule 3 for an edited chunk far away.
+  - **Cost, a warning for step b:** a cube sibling set at the surface
+    costs about 0.15–0.5 s in Release (eight children, a 133³ grid at
+    their spacing with noise, plus content), and a chain from a root to
+    one surface chunk about 4 s. A mosaic out to the handover needs some
+    tens of such sets: perhaps 10–20 s of single-threaded planning in
+    Release at startup, minutes in Debug.
+  - Checks: ctest passes, Debug (33) and Release (32).

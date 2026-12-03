@@ -2343,8 +2343,9 @@ thread:
 - Status: **specified 2026-11-29** (v0.2.10; its build choices, reverse-Z,
   the 256/512/1,024 radii, the stand-in Vicinity, the scenarios, rule 1 at
   the handover and rule 2 deferred, stretched coarse textures, far slabs
-  and kept ancestor meshes, confirmed by the owner), not started. Depends on
-  v0.2.11. To be built in steps a–f (below), each committed with its own
+  and kept ancestor meshes, confirmed by the owner); **in progress:** step
+  a built (owner: one step at a time, subdividing the release if it proves
+  too big). Depends on v0.2.11. To be built in steps a–f (below), each committed with its own
   checks.
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
