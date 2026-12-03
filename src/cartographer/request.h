@@ -55,12 +55,12 @@ inline constexpr int k3DChainTopLog2 = kCubeCeilingLog2;
 
 // What a request produces: the node itself; its children, made together
 // from one grid at their spacing (world/octave-pyramid: refinement makes a
-// node's children at once): four column nodes, eight cube nodes, or the cube
-// nodes of half its size a column node splits into over a z range; or a
-// column node's conversion to 3D: cube nodes of its own size over a z range
-// the caller gives (where its relief passes; the rest are certainly solid or
-// air), so any column node, at any size, can become 3D by itself (owner,
-// 2026-11-29). Both z ranges are in childZMin/childZMax, with childKind Cube.
+// node's children at once): a column's four columns, a cube's eight cubes;
+// or a column node's conversion to 3D: cube nodes of its own size over a z
+// range the caller gives (where its relief passes; the rest are certainly
+// solid or air), so any column node, at any size, can become 3D by itself
+// (owner, 2026-11-29). The z range is in childZMin/childZMax, with childKind
+// Cube; a column never splits into cubes.
 enum class Produce : std::uint8_t { Node, Children, Convert };
 
 struct Request {

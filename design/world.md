@@ -335,7 +335,8 @@ features, which are not additive.
   than about 1,000 units are drawn everywhere in view. Level selection follows
   this screen-space error, with hysteresis bands (`world/chunk-scheduling`),
   measured at the Euclidean distance from the viewer to the nearest point of
-  each node's box, the same in every direction (`world/surveyor`).
+  each node's box, the same in every direction (for a column node, its
+  square at z = 0, `world/surveyor`).
 - **Storage is cumulative, per field:** a box at level k holds the
   composed field `Pₖ` of each field whose octaves reach its level, on its
   node-sized grid with its apron; a terrain node's content at level k is exactly that

@@ -108,10 +108,20 @@ contracts, invariants and open questions.
     (a quadtree). What it can't show is what
     is hidden from above: the undersides of shelves, arches and floating
     islands, and the walls of openings under their rims. A **cube node**
-    holds 3D fields as well; once a column node needs 3D, it refines into
-    the cube nodes of half its size that its relief passes through (the
-    rest are certainly solid or air and get no data), and from there the
-    tree is an octree of eight children down to chunk-sized leaves.
+    holds 3D fields as well, and splits into eight.
+  - **Two operations, kept apart** (owner, 2026-11-29; v0.2.12): **split**
+    (a column into four half-size columns, a cube into eight half-size
+    cubes) and **convert** (a column into cube nodes of its own size,
+    stacked over its surface band; the rest of its height is certainly
+    solid or air and gets none). So any column node, at any size, becomes
+    3D by itself, and 2D and 3D mix freely at every level, down to a single
+    chunk-sized 3D node among 2D ones. (The first version coupled them: a
+    column became 3D only by splitting into half-size cubes, so 3D came a
+    parent's square at a time, and the 16 km node holding the viewpoint
+    went 3D.)
+  - **The tree is a store; the Surveyor decides** (v0.2.12): the tree
+    loads and evicts roots and splits, converts and merges nodes when
+    told; the Surveyor, which alone knows the viewpoints, decides which.
   - **What a column node keeps: metadata only** (owner, 2026-11-29). Far
     terrain changes rarely (a player crosses miles over hours, and sits
     for hours where terrain 10 miles away doesn't change), so memory
@@ -160,19 +170,21 @@ contracts, invariants and open questions.
     ever matters, a column node could hold a second height (the bottom of
     a gap) in the regions that need it.
   - **When a node is 3D: simple rules first** (owner, 2026-11-29; no
-    sampling heuristics in the first version): column nodes by default,
-    cube nodes
-    1. within a fixed radius of each viewer (a placeholder of about 1,000
-       units, the handover to a surface; inside it they are drawn as real
-       blocks to about 250 units and as 2- and 4-unit coarse blocks beyond,
-       `render/terrain`), where they
-       intersect the surface band (the 3D shape near the topmost solid:
-       shelves, cave mouths, cliffs) or the space the viewer can see (the
-       cavity a viewer underground is in), not a solid ball: deep rock no
-       one can see stays absent;
-    2. within a larger fixed radius in weird regions (read from the
-       regional fields, which are resident at every level), where shelves,
-       arches and floating islands are large;
+    sampling heuristics in the first version): column nodes by default; a
+    column node is converted only if it is small (at most 1,024 units
+    across, a placeholder) and
+    1. its own terrain (its footprint over its surface band) comes within
+       a fixed radius of each viewer (a placeholder of about 1,000 units,
+       the handover to a surface; inside it they are drawn as real blocks
+       to about 250 units and as 2- and 4-unit coarse blocks beyond,
+       `render/terrain`). Larger nodes near a viewer keep splitting in 2D,
+       so 3D covers only the nodes that need it. Later, also the space a
+       viewer can see (the cavity a viewer underground is in), not a solid
+       ball: deep rock no one can see stays absent;
+    2. (deferred) within a larger fixed radius where the surface
+       overhangs widely (the 2D field `overhang`,
+       `worldgen/dimension-profiles`), where shelves, arches and floating
+       islands are large;
     3. wherever terrain is player-modified (edited chunks and their
        ancestors' footprints), and later structures with 3D form;
     (Dimensions without a surface, an underdark or cave worlds, would be
@@ -227,7 +239,7 @@ contracts, invariants and open questions.
   set holding the parent as its dependency; its turn computes its nodes'
   grids by a chain request from the root (`worldgen/cartographer`), and tree
   readers use a node only once its sibling set has completed. **Shape
-  refinement makes children eight at a time,** by one sibling set per parent
+  refinement makes all of a node's children at once** (four or eight), by one sibling set per parent
   (`world/octave-pyramid`), since siblings share internal aprons and
   evaluate 2D fields once per footprint; the mosaic needs all eight whenever
   a parent is refined for drawing, and where only a chain is needed (a
@@ -450,13 +462,24 @@ contracts, invariants and open questions.
   across worlds on one server (a head-to-head race, `loop/speedrunning`),
   is part of this allocation.
 - **Distance is Euclidean and isotropic, to the nearest point of a box:**
-  a chunk's or terrain node's distance from a viewpoint is the distance
-  from the viewpoint to the nearest point of its box (zero inside it),
-  equal in every direction, since the world has no assumed surface. Every
-  distance rule uses it: rendering's level selection
-  (`world/octave-pyramid`), simulation membership and rates, and
+  a chunk's or cube node's distance from a viewpoint is the distance from
+  the viewpoint to the nearest point of its box (zero inside it), equal in
+  every direction. Every distance rule uses it: rendering's level
+  selection (`world/octave-pyramid`), simulation membership and rates, and
   priorities. Vertical anisotropy (a flattened range, since players mostly
   look and move horizontally) is a later adjustment if measurement asks.
+  - **A column node's distance is to its square at z = 0** (owner,
+    2026-11-29): terrain is at most a couple of miles high, far less than
+    distant nodes' extents. So the 2D tree depends on the viewpoints
+    alone: the Surveyor plans every 2D split before anything is made, and
+    then makes them depth first, each node's data kept until its children
+    are made from it, so each level is computed once. The 3D rules measure
+    to the node's terrain (its footprint over its surface band), which
+    exists by then, as 2D.
+  - **Which way a viewpoint looks** orders generation once it runs in
+    parallel (what is visible first), never how detailed terrain is
+    (owner). The aim for 2D is to be fast enough that its order doesn't
+    matter; progressive, outside-in generation is the 3D layer's concern.
 - **The simulation distance is a setting in blocks** (cells), not chunks:
   a chunk is eligible to run when its box comes within that distance, so
   the setting's granularity is independent of the chunk size, and

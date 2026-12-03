@@ -225,46 +225,6 @@ bool Surveyor::advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std:
     return true;
 }
 
-TerrainNodeId Surveyor::columnLeafAt(double x, double y) const {
-    for (TerrainNodeId r : t_.roots()) {
-        const auto& b = t_.node(r).box;
-        if (x < static_cast<double>(b.min.x) || x >= static_cast<double>(b.min.x + kRootSize) || y < static_cast<double>(b.min.y) ||
-            y >= static_cast<double>(b.min.y + kRootSize))
-            continue;
-        TerrainNodeId n = r;
-        while (!t_.node(n).isLeaf()) {
-            const SiblingSet& s = t_.siblings(t_.node(n).children);
-            if (t_.node(s.nodes.front()).box.kind == NodeKind::Cube) break;  // 2D ends here
-            TerrainNodeId next = kNoTerrainNode;
-            for (TerrainNodeId c : s.nodes) {
-                const auto& cb = t_.node(c).box;
-                const double cs = static_cast<double>(std::int64_t{1} << cb.log2Size);
-                if (x >= static_cast<double>(cb.min.x) && x < static_cast<double>(cb.min.x) + cs && y >= static_cast<double>(cb.min.y) &&
-                    y < static_cast<double>(cb.min.y) + cs)
-                    next = c;
-            }
-            FATAL_UNLESS(next != kNoTerrainNode, "a column node's children don't cover it");
-            n = next;
-        }
-        return n;
-    }
-    return kNoTerrainNode;  // outside the loaded roots
-}
-
-bool Surveyor::unbalanced(const TerrainNode& leaf) const {
-    // A neighbour two or more levels finer: sample just outside each edge, at
-    // the centres of the quarter-size cells along it, corners included.
-    const double s = nodeSize(leaf), q = s / 4.0;
-    const double x0 = static_cast<double>(leaf.box.min.x), y0 = static_cast<double>(leaf.box.min.y);
-    for (int i = -1; i <= 4; ++i)
-        for (int j = -1; j <= 4; ++j) {
-            if (i >= 0 && i <= 3 && j >= 0 && j <= 3) continue;  // inside
-            const TerrainNodeId n = columnLeafAt(x0 + (i + 0.5) * q, y0 + (j + 0.5) * q);
-            if (n != kNoTerrainNode && nodeSize(t_.node(n)) <= q) return true;
-        }
-    return false;
-}
-
 PlanStats Surveyor::plan() {
     ZoneScopedN("surveyor.plan");
     const auto start = std::chrono::steady_clock::now();

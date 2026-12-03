@@ -129,17 +129,10 @@ const char* invalidRequest(const Request& r) {
         return nullptr;
     }
     if (r.box.log2Size <= kChunkLog2) return "children of a chunk-sized leaf";
-    const int childLog2 = r.box.log2Size - 1;
-    if (r.box.kind == NodeKind::Cube && r.childKind != NodeKind::Cube) return "a cube node's children are cubes";
-    if (r.childKind == NodeKind::Cube && childLog2 > kCubeCeilingLog2) return "cube children above the 2^13 ceiling";
-    if (r.box.kind == NodeKind::Column && r.childKind == NodeKind::Cube) {
-        const std::int64_t size = std::int64_t{1} << childLog2;
-        if (r.childZMin >= r.childZMax) return "a column's cube children with no z range";
-        if ((r.childZMin & (size - 1)) != 0 || (r.childZMax & (size - 1)) != 0) return "cube children's z range not aligned to their size";
-        if ((r.childZMax - r.childZMin) / size > kMaxChildStack) return "cube children stacked more than kMaxChildStack high";
-    } else if (r.childZMin != 0 || r.childZMax != 0) {
-        return "a z range for children that aren't a column's cubes";
-    }
+    if (r.childKind != r.box.kind)
+        return r.box.kind == NodeKind::Cube ? "a cube node's children are cubes"
+                                            : "a column becomes 3D by conversion (Produce::Convert), not by splitting";
+    if (r.childZMin != 0 || r.childZMax != 0) return "a z range for children (only a conversion has one)";
     return nullptr;
 }
 
@@ -157,14 +150,8 @@ std::vector<NodeBox> outputBoxes(const Request& r) {
     std::vector<NodeBox> out;
     std::int64_t z0 = r.box.min.z, z1 = r.box.min.z + 1;  // a column's column children: z is 0
     std::int64_t dz = 1;
-    if (r.childKind == NodeKind::Cube) {
-        if (r.box.kind == NodeKind::Cube) {
-            z0 = r.box.min.z;
-            z1 = r.box.min.z + 2 * s;
-        } else {
-            z0 = r.childZMin;
-            z1 = r.childZMax;
-        }
+    if (r.childKind == NodeKind::Cube) {  // a cube's eight
+        z1 = r.box.min.z + 2 * s;
         dz = s;
     }
     for (std::int64_t z = z0; z < z1; z += dz)

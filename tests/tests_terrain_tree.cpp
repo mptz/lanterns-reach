@@ -38,6 +38,50 @@ bool fires(F&& f) {
 
 double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1} << n.box.log2Size); }
 
+// The column leaf over (x, y) in the tree (a converted column counts as the
+// leaf: 2D ends there), or none outside the loaded roots.
+TerrainNodeId columnLeafAt(const Terrain& t, double x, double y) {
+    for (TerrainNodeId r : t.roots()) {
+        const auto& b = t.node(r).box;
+        if (x < static_cast<double>(b.min.x) || x >= static_cast<double>(b.min.x + kRoot) || y < static_cast<double>(b.min.y) ||
+            y >= static_cast<double>(b.min.y + kRoot))
+            continue;
+        TerrainNodeId n = r;
+        while (!t.node(n).isLeaf()) {
+            const SiblingSet& s = t.siblings(t.node(n).children);
+            if (t.node(s.nodes.front()).box.kind == NodeKind::Cube) break;
+            TerrainNodeId next = kNoTerrainNode;
+            for (TerrainNodeId c : s.nodes) {
+                const auto& cb = t.node(c).box;
+                const double cs = sizeOf(t.node(c));
+                if (x >= static_cast<double>(cb.min.x) && x < static_cast<double>(cb.min.x) + cs && y >= static_cast<double>(cb.min.y) &&
+                    y < static_cast<double>(cb.min.y) + cs)
+                    next = c;
+            }
+            CHECK(next != kNoTerrainNode);
+            if (next == kNoTerrainNode) return n;
+            n = next;
+        }
+        return n;
+    }
+    return kNoTerrainNode;
+}
+
+// 2:1 balance in the tree as made (the Surveyor balances its plan): no
+// column leaf has a neighbour two or more sizes finer. Samples just outside
+// each edge, at the centres of the quarter-size cells along it.
+bool unbalanced(const Terrain& t, const TerrainNode& leaf) {
+    const double s = sizeOf(leaf), q = s / 4.0;
+    const double x0 = static_cast<double>(leaf.box.min.x), y0 = static_cast<double>(leaf.box.min.y);
+    for (int i = -1; i <= 4; ++i)
+        for (int j = -1; j <= 4; ++j) {
+            if (i >= 0 && i <= 3 && j >= 0 && j <= 3) continue;
+            const TerrainNodeId n = columnLeafAt(t, x0 + (i + 0.5) * q, y0 + (j + 0.5) * q);
+            if (n != kNoTerrainNode && sizeOf(t.node(n)) <= q) return true;
+        }
+    return false;
+}
+
 // The surface height near (x, y), from the root's grid.
 double groundAt(const Terrain& t, double x, double y) {
     for (TerrainNodeId r : t.roots()) {
@@ -193,7 +237,7 @@ void checkFarField(const Terrain& t, const Surveyor& s, const PlanStats& st) {
     int coarse = 0, stopped = 0;
     for (TerrainNodeId id : leaves) {
         const TerrainNode& n = t.node(id);
-        CHECK(!s.unbalanced(n));
+        CHECK(!unbalanced(t, n));
         if (s.wantsSplit(n)) {
             // Only a 3D candidate is left coarser than its distance asks.
             if (s.candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size)) {
@@ -241,7 +285,7 @@ void testFarField() {
             bool same = true;
             for (const auto& [key, fid] : made) {
                 const auto& [x, y, log2] = key;
-                const TerrainNodeId id = s.columnLeafAt(static_cast<double>(x), static_cast<double>(y));
+                const TerrainNodeId id = columnLeafAt(t, static_cast<double>(x), static_cast<double>(y));
                 // Walk up from the leaf over (x, y) to the tile of this size.
                 TerrainNodeId n = id;
                 while (n != kNoTerrainNode && t.node(n).box.log2Size < log2) n = t.node(n).parent;

@@ -2344,9 +2344,10 @@ thread:
 - Status: **specified 2026-11-29** (v0.2.10; its build choices, reverse-Z,
   the 256/512/1,024 radii, the stand-in Vicinity, the scenarios, rule 1 at
   the handover and rule 2 deferred, stretched coarse textures, far slabs
-  and kept ancestor meshes, confirmed by the owner); **in progress:** step
-  a built (owner: one step at a time, subdividing the release if it proves
-  too big). Depends on v0.2.11. To be built in steps a–f (below), each committed with its own
+  and kept ancestor meshes, confirmed by the owner); **in progress:** steps
+  a and b built, restructured after review; next, drawing the 2D far field
+  (owner: one layer at a time, subdividing the release if it proves too
+  big). Depends on v0.2.11. To be built in steps a–f (below), each committed with its own
   checks.
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
@@ -2365,35 +2366,45 @@ thread:
   `world/brick`, `world/chunk-meshing`.
 
 ### Scope
-- **a. The tree.**
-  - **`Terrain`**, owned by the world: a forest of roots on the fixed 2¹⁷
-    grid, those the view sphere touches loaded (at most 3×3), each root a
-    column node keeping its fields (`world/surveyor`).
-  - **`TerrainNode` and `SiblingSet`** as plain structs in a slab, linked
-    into the tree when made: a node's box, level, kind (column or cube),
-    flags (certainly solid, certainly air, edited, kept Brick), bounds,
-    its mesh's pool handle, and nothing else. Sibling sets are not yet
-    goal actors (Stand-ins in v0.2: generation called directly by the
-    planner).
-  - **Refinement** is one Cartographer chain request from the root to the
-    children (`worldgen/cartographer`): four column nodes, eight cube
-    nodes, or the cube nodes a column node switches to; certainly solid
-    or air children get a flag and no data, and are never subdivided.
-  - **When a node is 3D,** `world/surveyor`'s rules, with placeholders:
-    rule 1's radius equal to the handover, so every node drawn as blocks
-    near the surface band is a cube node; rule 2 (weird regions, a larger
-    radius) not applied in v0.2, since beyond the handover cube nodes are
-    drawn from their height field anyway until an isosurface exists;
-    rule 3, the edited leaf's ancestors' footprints. Below 2¹³ only.
-- **b. The mosaic, for a fixed viewpoint.**
-  - **The allowed spacing at a node's nearest point** (the Euclidean
-    distance from the viewpoint to its box): at most 1 unit within the
-    real-block radius, 2 within the 2-unit rung, 4 within the handover,
-    and beyond it the level rule, spacing at most d / K with K = 125 (a
-    placeholder, from `world/octave-pyramid`'s 125 λ). A node is refined
-    while its spacing exceeds what is allowed; then **2:1 balance**
-    refines neighbours until no two adjacent mosaic nodes differ by more
-    than one level; the edited leaf is forced to full detail.
+- **a. The tree and the Surveyor** (built; restructured after review,
+  owner 2026-11-29).
+  - **`Terrain` is a store** (`terrain_tree.h`): roots on the fixed 2¹⁷
+    grid, each keeping its fields; nodes and their children as plain
+    structs in slabs (box, kind, certainty, surface bounds, the edited
+    flag, links); data handed to a visitor and dropped. It decides
+    nothing. Children are not yet goal actors (Stand-ins in v0.2).
+  - **Two operations, kept apart:** split (a column into four columns, a
+    cube into eight cubes) and convert (a column into cube nodes of its
+    own size over its surface band, `Produce::Convert`). So any column,
+    at any size, becomes 3D by itself. A column never splits into cubes.
+  - **The Surveyor decides** (`surveyor.h`): roots within 2¹⁷ of the
+    viewpoint, detail by distance, 2:1 balance, conversion.
+  - **When a node is 3D** (`world/surveyor`'s rules, placeholders): a
+    column node converts only if it is at most 1,024 across and its own
+    terrain comes within the handover (rule 1), or it holds the edited
+    leaf (rule 3). Below 2¹³ only. Rule 2 (wide overhangs, a larger
+    radius) is deferred.
+- **b. The 2D plan, for a fixed viewpoint** (built).
+  - **The allowed spacing at a node's nearest point:** at most 1 unit
+    within the real-block radius, 2 within the 2-unit rung, 4 within the
+    handover, and beyond it the level rule, d / K with K = 125 (a
+    placeholder, from `world/octave-pyramid`'s 125 λ). For a column node,
+    d is the distance from the viewpoint to its square at z = 0 (owner).
+  - **Planned in full before anything is made** (`plan2D`): splits by
+    distance, then 2:1 balance. Column nodes at most 1,024 across within
+    the handover, horizontally, are left as leaves, for the 3D rules to
+    decide with their heights.
+  - **Made depth first, in the children's fixed order** (owner). Each
+    node's data is kept until its children are made from it, so each
+    level is computed once, and data kept within a pass peaks at about 2
+    MiB.
+  - Measured (`--time-far-field`): the whole 2D far field out to 2¹⁷ in
+    1.3–1.6 s on one thread (Release), in about 6 MiB, almost all the
+    roots' fields (`RELEASES.md`).
+  - **The order of what follows** (owner, 2026-11-29): one layer at a
+    time. First draw the 2D far field (meshing, uploading, drawing, VRAM)
+    to see it whole; then the 3D layer, measured on its own, where cost
+    needs the most care.
   - **Placeholders:** the real-block radius 256 units, the 2-unit rung to
     512, the handover at 1,024 (`render/terrain`'s "about 250, 500,
     1,000", as powers of two, the first equal to the default simulation

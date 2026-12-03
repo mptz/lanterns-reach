@@ -108,11 +108,6 @@ public:
     // Whether a column node should become 3D, and over which heights.
     bool wantsConvert(const TerrainNode& n) const;
     std::pair<std::int64_t, std::int64_t> convertRange(const TerrainNode& n) const;
-    // The column leaf over (x, y) (a column node whose children are cubes
-    // counts as the leaf: it is where 2D ends).
-    TerrainNodeId columnLeafAt(double x, double y) const;
-    // Whether a column leaf must split for 2:1 balance.
-    bool unbalanced(const TerrainNode& leaf) const;
 
 private:
     void loadRoots();

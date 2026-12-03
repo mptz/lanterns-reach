@@ -829,7 +829,7 @@ void testComposition() {
         {cartographer::Dimension::Terra, root0, Produce::Children},
         {cartographer::Dimension::Terra, {NodeKind::Column, {4096, 8192, 0}, 12}, Produce::Children},
         {cartographer::Dimension::Terra, {NodeKind::Cube, {512, 1024, -128}, 7}, Produce::Children, NodeKind::Cube},
-        {cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -512, 512},
+        {cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Convert, NodeKind::Cube, -1024, 1024},
     };
     Cartographer c;
     cartographer::KeySet all;
@@ -888,7 +888,7 @@ void testComposition() {
         const auto kids = generate(c, q, &root);
         const auto boxes = cartographer::outputBoxes(q);
         CHECK(kids.nodes().size() == boxes.size());
-        CHECK(boxes.size() == (q.childKind == NodeKind::Cube ? 8u : 4u));
+        CHECK(boxes.size() == (q.produce == Produce::Convert ? 2u : q.childKind == NodeKind::Cube ? 8u : 4u));
         for (std::size_t k = 0; k < boxes.size() && k < kids.nodes().size(); ++k) {
             CHECK(kids.nodes()[k].box() == boxes[k]);
             for (const KeyId& key : cartographer::requiredKeys(nodeRequest(boxes[k])).keys) CHECK(all.contains(key));
@@ -956,7 +956,9 @@ void testComposition() {
     // that isn't aligned or isn't a column's cubes.
     CHECK(fires([&] { (void)c.generate(requests[2], &dW); }));
     CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}, Produce::Children, NodeKind::Cube}, &d0); }));
-    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -500, 1024}, &d0); }));
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Convert, NodeKind::Cube, -500, 1024}, &d0); }));
+    // A column becomes 3D by conversion, never by splitting into cubes.
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -512, 512}, &d0); }));
     CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children, NodeKind::Column, 0, 512}, &d0); }));
     CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 15}, Produce::Children, NodeKind::Cube, 0, 16384}, &d0); }));
 }
@@ -1259,7 +1261,7 @@ void testSampledRegeneration() {
         nodeRequest({NodeKind::Cube, {4096, 4096, 0}, 8}),
         {cartographer::Dimension::Terra, {NodeKind::Column, {4096, 8192, 0}, 12}, Produce::Children},
         {cartographer::Dimension::Terra, {NodeKind::Cube, {512, 1024, -128}, 7}, Produce::Children, NodeKind::Cube},
-        {cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 9}, Produce::Children, NodeKind::Cube, -256, 256},
+        {cartographer::Dimension::Terra, {NodeKind::Column, {1024, 0, 0}, 9}, Produce::Convert, NodeKind::Cube, -512, 512},
     };
     for (const Request& q : requests) (void)run(c, q, rd);
     // Eight requests: one batch ran by itself, nothing left.
@@ -1317,7 +1319,7 @@ void timeCartographer() {
     (void)timed("cube chunk 2^6 (3D chain of 8)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 6}), rd);
     (void)timed("children: 4 columns of 2^9", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children}, rd);
     (void)timed("children: 8 cube chunks", {cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 7}, Produce::Children, NodeKind::Cube}, rd);
-    (void)timed("children: 2^10 column to 2^9 cubes, 2 high", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children, NodeKind::Cube, -512, 512}, rd);
+    (void)timed("convert: a 2^10 column to 2^10 cubes, 2 high", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Convert, NodeKind::Cube, -1024, 1024}, rd);
 }
 
 void printTerrainBins() {
