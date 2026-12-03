@@ -184,9 +184,12 @@ soul kinds. Every soul senses a derived view, never authoritative state
 - **Sound is timestamped level state, culled when there are no listeners
   (draft; no detailed sound design is accepted yet).** A sound is a decaying
   trace (`sim/process-kernels`) at a position with an intensity, published
-  in the marker map (`sim/block-metadata`) and read by listeners' checks
-  (`core/level-triggered`, `core/soft-state`), so it propagates within the
-  speed of information and needs no separate perception bus. A listener
+  as soft state of its own (a TTL, expiring lazily, `core/soft-state`) in
+  the chunk where it occurs, not in the marker map, which holds face-layer
+  markers only (`sim/block-metadata`). Listeners' checks read it
+  (`core/level-triggered`), so it propagates within the speed of
+  information and needs no separate perception bus. Open: its record
+  layout and how listeners read neighbouring chunks' sounds. A listener
   hears it when intensity − distance-falloff clears that body's hearing
   threshold (`core/soft-thresholds` soft edge), and hearing yields a
   *position estimate*, not an identity.
@@ -194,7 +197,8 @@ soul kinds. Every soul senses a derived view, never authoritative state
     invariant, not a special optimization.** Sound matters only to *mob*
     listeners (the player hears through their own presentation channel,
     `light/visibility-only`, not this system), and mobs exist only in
-    loaded, player-adjacent space (`mobs/spawning`, `core/chunk-locality`).
+    simulated space held by a player or an Observer (`mobs/spawning`,
+    `core/chunk-locality`).
     So where there are no mob listeners, a sound-making action can skip
     publishing entirely: no listener sensor is within max plausible range.
 - **Pathing geometry access is a deliberate perception boundary: the pather
@@ -227,8 +231,8 @@ soul kinds. Every soul senses a derived view, never authoritative state
     local-geometry access feeds the pather, and they are not reconciled into
     one render.
 - **No persistent world-belief — the model is short-horizon.** Because mobs
-  threaten only the *present* player and are not simulated in absence
-  (`mobs/spawning` invariant), a mob needs no cross-absence or cross-session
+  threaten only the *present* player and are not simulated without a player
+  or an Observer (`mobs/spawning` invariant), a mob needs no cross-absence or cross-session
   memory: percepts, a decaying last-known estimate and a confidence scalar,
   scoped to the current encounter. The belief *indirection* is required for
   believability, but long-term memory is not. This is why the model is
@@ -299,8 +303,9 @@ soul kinds. Every soul senses a derived view, never authoritative state
   position it could oscillate; keeping it on the authoritative actuation
   half means mobs avoid each other against *present* state while their
   coarse intentions stay cheap and stale.
-- **Fits the present-player invariant.** Because mobs exist only in loaded,
-  player-adjacent space (`mobs/spawning`, `core/chunk-locality`), planning
+- **Fits the present-player invariant.** Because mobs exist only in simulated
+  space held by a player or an Observer (`mobs/spawning`,
+  `core/chunk-locality`), planning
   is always *local* to resident space — there is no global cross-world path
   to solve, which is why the heuristic planner is sufficient and the
   expensive optimal solver is unnecessary as well as unwanted.

@@ -1096,7 +1096,7 @@ features, which are not additive.
 - **Season = a global per-dimension clock** (position in a virtual year), a pure
   function of world-time (reproducible, shared in multiplayer, no per-player
   state). Having seasons / the seasonal model is a `worldgen/dimension-profiles`
-  parameter (Terra yes; a cave or pocket dimension may not).
+  parameter (Terra yes; a cave dimension or the Aether may not).
 - **Temperature** = the static baseline `temperature` field (`worldgen/noise-fields`)
   + a seasonal/latitudinal offset computed **at read time** (a closed form of
   world time, `core/closed-form-first`). Not re-baked into the

@@ -25,7 +25,7 @@ load), and on the threading of `sim/concurrency-model`.
 - **Player bodies** (open; Michael wants to dig further before accepting a
   20 Hz authoritative body): in Minecraft, movement input applies once per
   20 Hz tick, so presses round to 50 ms; players feel it (tick-timed
-  parkour, PvP hits and knockback on tick boundaries). Client prediction at
+  parkour, PvP hits and knockback on tick boundaries). Client physics at
   frame rate and a 20 Hz authority must give the same trajectory or every
   correction snaps, which movement physics rarely guarantees; players are
   few, so stepping player bodies at the base tick in the authority costs
@@ -70,7 +70,8 @@ load), and on the threading of `sim/concurrency-model`.
   - **a step's result is available only at the end of its window,** so a
     20 Hz entity is drawn interpolated between steps k−2 and k−1 while step
     k computes, up to about 100 ms behind (Minecraft is about one tick
-    behind); the player's own body is predicted, so it isn't delayed;
+    behind); the player's own body runs in the client's local physics, so it isn't
+    delayed;
   - **across tiers, interactions are asymmetric:** a faster process at time
     t sees a slower one's state at its last check, extrapolated by
     closed-form motion (exact in free flight; the only error is an event the
@@ -135,9 +136,9 @@ load), and on the threading of `sim/concurrency-model`.
   delay for 20 Hz entities (interpolation versus extrapolation); cross-tier
   interaction rules per effect; wake-on-predicted-event.
 
-## sim/motion-segments (draft) — Bodies keep committed motion and limited control, so prediction stays close to physics; rubberbanding is the measure
+## sim/motion-segments (draft) — Bodies keep committed motion and limited control, so local physics stays close to the authority's; rubberbanding is the measure
 
-Physics and prediction converge because the physics makes the near future
+Local and authoritative physics converge because the physics makes the near future
 mostly decided already, not because it is charted out ahead. A client that
 has the authority's last state can stay close to what the authority will
 compute, because most of a body's motion over the next latency was
@@ -224,7 +225,7 @@ tenet; the mechanisms are proposals.
 - **Inputs act through inertia:** a body responds to a new intention by
   accelerating, not by jumping to a new velocity, as real bodies do
   (`core/realistic-in-kind`); this is limited control authority, above,
-  seen as a design lever. Your own body is predicted locally, so it costs
+  seen as a design lever. Your own body runs in the client's local physics, so it costs
   nothing in feel; for anyone watching a remote player the correction stays
   small. The control acceleration is the knob between responsiveness and
   correction.
@@ -298,8 +299,8 @@ tenet; the mechanisms are proposals.
   one-way trip to the authority, plus up to a step there, plus the
   authority's one-way trip to the watcher, roughly half the sum of the two
   round-trip times plus a step (two 60 ms pings at 20 Hz: about 110 ms).
-- **Your own body feels none of it:** it is predicted locally, so the
-  deceleration is felt as physics, not lag.
+- **Your own body feels none of it:** it runs in the client's local
+  physics, so the deceleration is felt as physics, not lag.
 - **Rendering remote bodies slightly in the past is a second, smaller
   lever:** a delay `D ≥ L` would remove corrections altogether, but makes
   every remote player look late, which costs aiming; so `D` is a small,
@@ -411,10 +412,10 @@ named for a GPU solver that was cut.
   (`core/diegetic-authoring`) — player-authored *behavior*, not just static
   content.
 - **A machine bundled as a soul is a mechanical soul** (`design/souls.md`).
-  The machine lives in a **pocket dimension** (`world/dimensions`) — the
-  soul's "brain" is a dimension you can enter and rewire. Bundling produces
-  a **soul item that owns that dimension** (an ownership edge,
-  `data/dimension-gc` — a weak reference would let the brain be collected);
+  The machine lives in a space of its own — the soul's "brain" is a place
+  you can enter and rewire. Bundling produces a **soul item that owns that
+  space** (an ownership edge, `data/dimension-gc` — a weak reference would
+  let the brain be collected);
   the soul is a `data/entity-ledger` entity (minted from the resources spent
   building and bundling; animating consumes or binds it — no faucet).
 - **Turing-completeness is intended and fine.** A circuit with gates,
@@ -443,7 +444,7 @@ named for a GPU solver that was cut.
   property (isomorphic, not a lossy recompile) while skipping per-voxel
   redstone cost.
 - **Compile vs. interpret is resolved by a diegetic action: "sealing"
-  (`core/diegetic-cost`).** Sealing a machine's pocket dimension is an
+  (`core/diegetic-cost`).** Sealing a machine (its brain, `sim/soul-brain-containers`) is an
   in-world act (not permanent) that declares the machine final-for-now and
   so PERMITS the engine to compile the topology into a cheaper cached form —
   because sealing is exactly the stability guarantee compilation needs.
@@ -501,4 +502,8 @@ named for a GPU solver that was cut.
 - Open (see `open-questions`): the declining-budget scheduler's specifics;
   the canned I/O module (capability) catalog; whether evaluation is live
   per tick or further compiled; how to characterize unsealed jitter per hop,
-  and how a sealed machine's achievable clock is surfaced to the player.
+  and how a sealed machine's achievable clock is surfaced to the player;
+  what a mechanical soul's brain is (`sim/soul-brain-containers`): a pocket
+  of the Aether like a container interior is attractive, but a dimension of
+  its own can itself be sealed, making the dimension's seal the diegetic
+  sign of compilation.

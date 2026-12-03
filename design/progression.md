@@ -62,8 +62,8 @@ deliberately excluded or parked, not overlooked:
 - **Cooking / food processing** — raw → prepared → preserved → specialized
   dishes (buffs, spoilage resistance). Distinct from food *security* (having food)
   and food *abundance* (surplus): this is food *transformation/quality*. Hook:
-  `sim/seasons` (preservation beats winter scarcity; spoilage is a wall-clock
-  process, kin to decay), `data/entity-ledger` (cooked items are entities).
+  `sim/seasons` (preservation beats winter scarcity; spoilage is a `WorldTime`
+  process, kin to decay, `coords/typed-time`), `data/entity-ledger` (cooked items are entities).
   Gap: the recipe chain (dependency graph).
 - **Medicine / herbalism** — treat injury/illness; gather/cultivate reagents →
   remedies. Fills the *recovery* half of the health/injury gap above. Hook:
@@ -141,7 +141,7 @@ deliberately excluded or parked, not overlooked:
   to what, and its cost).
 - **Item / resource transportation** — carry → container → bulk haul →
   networked logistics → cross-dimension transfer. Hook: `data/entity-ledger`
-  (moves are accounted transfers), `world/dimensions` (pocket-dimension storage).
+  (moves are accounted transfers), `dimensions/aether-pockets` (storage in pockets of the Aether).
   Gap: logistics-network mechanics.
 - **Information / perception range** — map knowledge, scouting, dream-scry.
   Hook: `sim/dreaming-designation` + `sim/dream-leash` (dream the reality you
@@ -153,15 +153,15 @@ deliberately excluded or parked, not overlooked:
   (3×3 pouch early → 5×5 / 7×7 / 9×9, weightless contents). A classic
   inventory-pressure axis that generates logistics goals (it is WHY transport
   matters). Hook: `data/entity-ledger` (what you carry is ledger entities in a
-  container), `world/dimensions` (a bag interior is a pocket dimension — bigger
-  bags = bigger pocket dimensions, so capacity progression IS dimension-size
+  container), `dimensions/aether-pockets` (a bag interior is a pocket of the Aether —
+  bigger bags = bigger pockets, so capacity progression IS pocket-size
   progression). Encumbrance model: soft sigmoid slowdown on body slots, with the
   extradimensional pack not encumbering (`inventory/encumbrance`,
   `inventory/slots-and-pack`). **Concrete chain:** folk-craft
   pouches from rawhide or woven fibre with ochre patterns, then tanned
   leather, then larger bags needing stronger mineral pigments, and a sled for
-  bulk hauling (`inventory/pouch-progression`); blocks live only in
-  extradimensional storage (`inventory/hand-pointers`).
+  bulk hauling (`inventory/pouch-progression`); blocks stack only in
+  extradimensional storage, one to a body slot (`inventory/hand-pointers`).
 
 ## Material & extraction — the resource tree
 
@@ -242,7 +242,7 @@ deliberately excluded or parked, not overlooked:
   solver class as fluids, so it is a near-free extension of the existing sim, and
   temperature already exists as an authoritative field (`worldgen/noise-fields`
   temperature + `sim/seasons` offset). Relevant mainly in sealed/underground/
-  pocket-dimension spaces where air is not free. Hook: the fluid solver
+  pockets of the Aether where air is not free. Hook: the fluid solver
   (`sim/fluids`, CPU only)
   (gas as a fluid), `worldgen/noise-fields` (temperature), `world/dimensions`
   (sealed spaces). Gap: whether gas is modeled at all or abstracted — a scope
@@ -270,12 +270,13 @@ deliberately excluded or parked, not overlooked:
   Hook: `data/content-bundles`, `data/authored-content`. MULTIPLAYER-ONLY social
   axis. Gap: `data/content-moderation` (reputation model).
 - **Dimension authoring / ownership** — not just REACHING dimensions (see
-  dimensional access, below) but MAKING and owning them: pocket dimensions as
-  containers, mechanical-soul brains, private spaces, eventually larger authored
-  realms. "How much dimension can you create and hold" is a creation axis distinct
-  from authoring objects. Hook: `world/dimensions` (first-class, pocket
-  dimensions), `data/dimension-gc` (ownership DAG), `sim/logic-machines` (a soul's
-  brain IS an owned dimension). Gap: the authoring/ownership tiers; how a created
+  dimensional access, below) but MAKING and owning places: pockets of the
+  Aether as containers and private spaces, mechanical-soul brains, eventually
+  larger authored realms. "How much space can you create and hold" is a creation
+  axis distinct from authoring objects. Hook: `dimensions/aether-pockets`
+  (held by their containers), `world/dimensions`, `data/dimension-gc` (ownership
+  DAG), `sim/logic-machines` (a soul's brain is an owned space, its form
+  open). Gap: the authoring/ownership tiers; how a created
   dimension's worldgen bias is chosen (`worldgen/dimension-profiles`).
 - **Reality manipulation (the substrate meta-axis)** — the player's growing
   power over the SUBSTRATE itself: stabilize, seal, reality-bomb (prompt

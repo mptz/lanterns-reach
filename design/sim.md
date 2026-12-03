@@ -670,7 +670,7 @@ growth produces a cross-owner effect when a cell is exactly its block state.
     trees growing after worldgen cross chunks as boundary states.
   - **Weathering and phase changes:** rust/patina, ice melt and freeze, snow
     accumulation and melt, mud drying, concrete curing — closed forms of
-    season, temperature and light inputs. Only phenomena chosen to be "real"
+    season, temperature and sky access inputs. Only phenomena chosen to be "real"
     are materialized by checks; **cosmetic snow cover stays the read-time
     seasonal specialization** of `sim/seasons` and is never materialized.
     Which is which is the per-phenomenon reality-level question
@@ -721,7 +721,9 @@ growth produces a cross-owner effect when a cell is exactly its block state.
 - **Candidate kernels** (from the `sim/random-ticks` catalog):
   - **counter process:** stages advanced by a hashed event count on
     absolute time (crops, saplings, weathering), with declared inputs and
-    thresholds (light, moisture, season) and a cap;
+    thresholds (sky access, moisture, season) and a cap; sky access is
+    whether open sky is above, read from blocks, never light
+    (`light/visibility-only`);
   - **hazard process:** an event whose rate depends on neighbours' published
     state (fire ignition, spread of grass or moss);
   - **relaxation field:** a value relaxing toward a neighbour-derived target
@@ -740,7 +742,7 @@ growth produces a cross-owner effect when a cell is exactly its block state.
   construction (`core/soft-state`) and no author can set an unsafe TTL. The
   same goes for anything else an invariant depends on.
 - **Illustration** (syntax not decided): wheat = counter process (8 stages,
-  native rate r, needs light ≥ 9 and moisture); sugarcane = counter process
+  native rate r, needs sky access and moisture); sugarcane = counter process
   + extension (upward, max height 3); fire = hazard process (ignites from
   burning neighbours at rate k) + decay to air.
 - Open: the exact kernel set and their parameters; the grammar syntax for
@@ -773,8 +775,8 @@ growth produces a cross-owner effect when a cell is exactly its block state.
   explosion-propelled contraptions.
 - **U9 Physics island** spanning chunks: a stacked contraption or vehicle
   that must be solved as one body.
-- **U10 Propagation at seams:** light or another field updating after a
-  block is broken on a chunk boundary.
+- **U10 Propagation at seams:** the stabilization field or another
+  gameplay field updating after a block is broken on a chunk boundary.
 - **U11 Local overload:** one chunk with a giant machine or fluid body;
   fair-share degradation and its visibility.
 - **U12 Idle world:** far from players, cost should be near zero.

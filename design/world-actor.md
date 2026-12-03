@@ -25,12 +25,13 @@ questions. Its residency and membership planning is specified in
 - **Created by System** in the turn that handles a load intention; it then
   asks its Registrar for the world's records and manifest, and its
   Surveyor begins planning from the viewpoints that arrive.
-- **A Dispenser source** for its own turns and for work outside every
-  Vicinity: generation and refinement, loading, and meshing of chunks with
-  no actor, which are World state, not objects (`world/chunk`).
-  Generation, refinement and meshing are goal actors it owns and registers
-  with its `GoalSource` (`engine/goal-source`), so any number run at once;
-  TerrainNodes' sibling sets are among them. Chunks in a Vicinity have their turns offered by it
+- **Initiates the work outside every Vicinity:** generation and
+  refinement, loading, and meshing of chunks with no actor, which are World
+  state, not objects (`world/chunk`). The World owns this work as goal
+  actors and registers them with its `GoalSource` (`engine/goal-source`),
+  the Dispenser source that schedules them, so any number run at once;
+  TerrainNodes' sibling sets are among them. The World itself is a
+  Dispenser source only for its own turns. Chunks in a Vicinity have their turns offered by it
   (`sim/vicinity`).
 - **The parent of its Vicinities and its Registrar:** it halts them, with
   continuations, and they never call or message it about halting.

@@ -27,7 +27,7 @@ slowly in heavy armor, or stay light for exploring.
   - **three generic slots** — usable for anything; their intended use is
     holding inventory items (pouches) once the player has them.
 - **Extradimensional inventory items** (pouch, later larger bags): an item whose
-  storage is a pocket dimension (`world/dimensions`). The **item itself has a
+  storage is a pocket of the Aether (`dimensions/aether-pockets`). The **item itself has a
   (small) weight** and encumbers wherever it sits on the body; **its
   extradimensional contents never do.** The rule is "items on the body weigh;
   things in another dimension don't."
@@ -114,11 +114,11 @@ slowly in heavy armor, or stay light for exploring.
 - **Progression:** mid/late game adds **lighter items with more slots** (5×5,
   7×7, 9×9) and **encumbrance-reducing items** (negative weight).
 - **Late game: portal items.** Any body slot (wearable, hotbar or generic) may
-  hold a **portal item** that opens not an inventory but a **traversable pocket
-  dimension** (`world/dimensions`' "private extradimensional space"). Portal
+  hold a **portal item** that opens not an inventory but a **traversable
+  pocket** (`world/dimensions`' "private extradimensional space"). Portal
   items obey the same rules: no nesting, not placeable in containers — which
   naturally limits how many a player can carry.
-  - **Traversable pocket dimensions hold no containers and no portals**
+  - **Traversable pockets hold no containers and no portals**
     (deliberately constrained starting point): only workstations and
     other placed blocks. No chests, pouches or portal items may be placed inside
     one. Possibly too limiting; revisit once the mechanic is playable.
@@ -153,15 +153,15 @@ slowly in heavy armor, or stay light for exploring.
   chests are only access points to it.)
 - **Inventory belongs to the body**, not the soul. A soul
   that leaves a body leaves its items on it. Soul-linked storage (e.g. an
-  Ender-Chest-like block reaching a per-soul persistent dimension) is a
+  Ender-Chest-like block reaching a per-soul, permanently stabilized pocket) is a
   world-block question, not an inventory one: it must be placed to be used.
 - Rationale:
   - Two mechanics with different costs create choices; one slot-count mechanic
     only creates chores. Here the costs are: encumbrance for what's on the body,
     and "only hands can use it" for what's stored.
-  - "Extradimensional" is literal: under `world/dimensions` a bag interior *is* a
-    pocket dimension, so weightless contents and bigger-bag = bigger-dimension
-    both fall out of the existing model.
+  - "Extradimensional" is literal: a bag interior *is* a pocket of the Aether
+    (`dimensions/aether-pockets`), so weightless contents and bigger bag =
+    bigger pocket both fall out of the existing model.
   - Quick loadout switching stays bounded without extra rules: a loadout is a
     pouch, it must be in a body slot to use, and body slots are few and weigh
     something.
@@ -244,7 +244,7 @@ slowly in heavy armor, or stay light for exploring.
 
 - **Pouches open onto small pockets of Aether** (`worldgen/dimension-cosmology`).
 - **Extradimensional pouches are folk craft, not arcane power**
-  (`core/low-fantasy`): ordinary, local, costly magic that villagers use too,
+  (`core/low-fantasy`): ordinary, local, costly magic that the peoples use too (`peoples/peoples`),
   so the pouch is part of how the world works rather than the player's
   destiny.
 - **Folk patterns, not runes**: pouches carry stitched or painted
@@ -355,7 +355,7 @@ slowly in heavy armor, or stay light for exploring.
   - Motivation: partly an alternative to ground storage, which Michael is iffy
     about (`inventory/ground-storage`).
 - **The same rule as body slots** (proposed): mundane storage holds one of
-  anything and only pocket dimensions stack (`inventory/hand-pointers`,
+  anything and only pockets stack (`inventory/hand-pointers`,
   `inventory/stack-size`). A box is a body slot fixed in the world.
 - **Low-sided**: the box is shallow, so its sides don't
   hide the model of the item it holds. It occupies one cell and is oriented
@@ -411,9 +411,9 @@ slowly in heavy armor, or stay light for exploring.
     `v_min > 0`: **you can always move**, however encumbered, just slowly. There
     is no hard carry cap.
   - Negative-weight items subtract from load (late-game progression).
-  - **A slot's weight scales with its stack size**: a stack
-    of 40 weighs 40× one item. Per-item weights for building blocks are set low
-    enough that a partial hotbar of stacks stays light (below).
+  - **Load is the sum of the items' weights**, one item per body slot
+    (`inventory/hand-pointers`). Per-item weights for building blocks are set
+    low enough that a partial hotbar of blocks stays light (below).
 - **Weights are abstract and gamified, not physical.** Real density is unusable
   at 1-ft voxels (a stone block is ~75 kg). Each item/material carries an
   authored carry weight, tuned so that **at least a partial hotbar of building

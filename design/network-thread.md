@@ -38,8 +38,11 @@ and `net/source-blind-client`.
   packets a second in a handful of syscalls per pass.
 - **It wakes on inbound packets** through the readiness API, and on outbound
   work through an `eventfd` (or equivalent) or its own send timers.
-- **The end of each loop pass is its quiescent point** for reclamation, as
-  the end of a frame is the frame thread's.
+- **It takes part in reclamation as the frame thread does**
+  (`engine/dispenser`'s Reclamation), since it reads published state and
+  the encode-once caches: the end of each loop pass is its quiescent
+  point, and it goes offline before blocking in its event wait, so an idle
+  server's network thread never holds back a cleanup.
 - **Sharding later means more loops,** each owning a subset of clients, not
   per-client threads or actors.
 
@@ -117,6 +120,14 @@ and client-side generation avoid.
   caches through the same short critical sections the frame thread uses,
   and writes only input slots, viewpoints and intentions.
 - **It runs no simulation rules and writes no chunk.**
+- **`invariant/network-thread/nothing-outlives-pass`** — Pointers the
+  network thread reads from shared structures are not kept past the end of
+  its loop pass, where it copies the grace-period counter as every worker
+  does at the end of a turn. It goes offline before every wait that may
+  block (its event wait), and comes back online, copying G, before reading
+  anything shared.
+  - **Enforced:** none specified yet (the frame thread's checks,
+    `invariant/frame-thread/nothing-outlives-frame`, are the model).
 - **Everything it reads is published:** versions, encoded payloads, the
   perception index, transient event buffers.
 
@@ -125,6 +136,8 @@ and client-side generation avoid.
   fragmentation and encryption over UDP: GameNetworkingSockets (BSD-3),
   ENet (MIT, no encryption), yojimbo (BSD) or a QUIC library such as msquic
   (MIT); to choose when multiplayer is planned (`deps/selection-principles`).
+  UDP, as Minecraft Bedrock uses; firewall and NAT permeability to check
+  then.
 - **Whether the local client and remote Clients share one abstraction**
   (input slot writer, viewpoint publisher, interest, an output sink that is
   a renderer locally and an encoder remotely).

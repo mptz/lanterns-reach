@@ -50,7 +50,7 @@ role, loop, invariants and open questions.
 1. **Poll input** and turn it into intentions, each tagged with the base
    tick it applies to; write both into the player's input slot (below).
 2. **Apply look, evaluate trajectories:** apply the mouse delta straight to
-   the look offset (below); evaluate the player's predicted trajectory at
+   the look offset (below); evaluate the player's published trajectory at
    render time for the body's position and view frame; the camera is the
    view frame composed with the offset.
 3. **Publish viewpoints** from the camera.
@@ -119,6 +119,11 @@ role, loop, invariants and open questions.
   (`engine/audio`'s per-sense ranges, and render effects), not on look.
 
 ## Input reaches the body directly; local physics, not prediction
+- **The direction, not a worked-out design:** lean on physics rather than
+  prediction. A falling body keeps falling because physics steps gravity
+  on it, not because a trajectory was predicted for it. What this section
+  describes is that intent and a first sketch of it; the client latency
+  model as a whole is open (Open, below).
 - **The input slot:** one per player (per soul), owned by the player's
   session and outliving any one body. It holds the latest continuous
   intentions (held keys, movement direction, the composed look direction,
@@ -139,7 +144,7 @@ role, loop, invariants and open questions.
   load are the whole path, and the frame thread evaluates the authoritative
   body's published trajectory directly. There is no separate client
   physics, since the authority is in-process.
-- **Multiplayer: the client runs local physics.** Running a player's own
+- **Multiplayer: the client runs local physics** (sketch). Running a player's own
   inputs locally isn't a separate "prediction" layer; it is the client's own
   physics, in the client's implementation of the Vicinity (`sim/vicinity`),
   stepping the local player's body with the same pure `stepBody` as the
@@ -400,9 +405,14 @@ These mechanisms check the invariants below; each invariant's
     distortion effects; presentation only, applied by the frame thread.
   Whether a comfort setting can ever be an advantage (in a race, say) is
   worth a look once there are competitive categories (`loop/speedrunning`).
-- **The client's local physics, its scope:** the player's own body is
-  stepped locally in multiplayer; whether edits or nearby movers are too
-  is open (`sim/concurrency-model`, the body).
+- **The client latency model, not yet worked out:** the direction is
+  local physics rather than prediction (above). Open within it: the scope
+  of the client's physics (the player's own body; nearby movers or not);
+  how provisional edits are shown and confirmed (`net/client-server-boundary`);
+  how local and authoritative state merge (re-stepping inputs since tick n
+  is the sketch), and the shared base-tick numbering for bodies that
+  sketch assumes between client and server; the jump path in
+  `design/concurrency.md` is a worked example, not a specification.
 - **The input slot:** which intentions are continuous state and which are
   discrete events; whether the look direction is sampled per base tick or
   carried as its own curve; the event ring's size, what happens when it's

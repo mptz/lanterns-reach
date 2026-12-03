@@ -176,8 +176,9 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
      seeds, territory). Reproducible by construction.
   - **Tier discipline:** a new field is derived or discrete UNLESS it demonstrably
     needs independent noise.
-  - **Dual-purpose mandate:** gameplay fields must also perturb terrain — one
-    evaluation serves both. No gameplay-only noise fields if avoidable.
+  - **Dual-purpose mandate:** gameplay fields must also influence worldgen
+    (terrain, materials, features) — one evaluation serves both. No
+    gameplay-only noise fields if avoidable.
 
 - **Primary fields (9 sampled + the per-dimension bias), with default sample-grid spacing intent:**
   - `surface` — a 2D height field `surface(x,y)`. Its only job is to parameterize

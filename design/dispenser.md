@@ -298,9 +298,11 @@ client owns. One per World.
   helper threads and blocking `synchronize_rcu` don't fit the Dispenser),
   but its memory ordering is followed deliberately.
   - **One global grace-period counter G** (64-bit, monotonic), and one
-    counter per participating thread: the workers and the frame thread.
+    counter per participating thread: the workers, the frame thread and
+    the network thread (`engine/network-thread`).
   - **Quiescent points:** a worker's is the end of every turn, before it
-    asks for its next batch; the frame thread's is the end of every frame.
+    asks for its next batch; the frame thread's is the end of every frame;
+    the network thread's is the end of every loop pass.
     At a quiescent point a thread holds no borrowed pointer
     (`invariant/concurrency/borrow-one-turn`), and it
     copies G into its counter, with a full fence before the store (its
@@ -308,11 +310,13 @@ client owns. One per World.
   - **Offline:** a worker about to sleep on the eventcount, or the frame
     thread before any wait that may block (its pacing wait each frame:
     present, vsync, a throttled unfocused frame; or a long block such as a
-    minimised window), stores 0 into its word with a full fence, after a
+    minimised window), or the network thread before blocking in its event
+    wait, stores 0 into its word with a full fence, after a
     quiescent point, so it holds nothing; going back online copies G with
     a full fence before any shared read, so a thread asking for work is
     online before anything a source resolves for it (a goal's
-    dependencies, `engine/goal-source`). A server has no frame thread.
+    dependencies, `engine/goal-source`). A server has no frame thread; a
+    single-player process has no network thread.
   - **One word per thread:** a thread's counter and its offline state are
     one atomic 64-bit word, with 0 reserved for offline and G starting at
     1 (as in liburcu), so a scan never sees a counter and an offline flag
@@ -379,8 +383,7 @@ client owns. One per World.
   thread that stops ending frames, holds back every cleanup in the
   process, so grace-period age is watched (the release counters, "Checks").
 - **Other threads** take part on the same terms only if they read
-  reclaimable data (the network thread, perhaps); the audio callback never
-  does.
+  reclaimable data; the audio callback never does.
 - **Open:** the remaining races are `GoalSource`'s pending issues.
 
 ## Conditions and chaining (draft)
@@ -761,8 +764,8 @@ These mechanisms check the invariants below; each invariant's
 - **`invariant/dispenser/grace-period`** — A cleanup actor registered with
   `retire` runs only after every online thread has passed a quiescent
   point since it was registered: a worker at the end of each turn, the
-  frame thread at the end of each frame, and a thread going offline at
-  that moment. The callers' side (borrows within a turn, unlinking before
+  frame thread at the end of each frame, the network thread at the end of
+  each loop pass, and a thread going offline at that moment. The callers' side (borrows within a turn, unlinking before
   `retire`) is the pointer rules of `sim/concurrency-model`.
   - **Enforced:** model: TLA+ `QSBR` `NoUseAfterFree`; telemetry or
     watchdog: the grace-period-age watchdog of the release counters.

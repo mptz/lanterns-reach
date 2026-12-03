@@ -274,8 +274,9 @@ file once decided.
   the SAME resource as reality stabilization or an adjacent tier (stabilization =
   hold SHAPE, this = keep TICKING — sibling axes); how a group pools it
   (cooperative scale); interaction with the present-player mob invariant (does
-  paid-live space spawn mobs with nobody there? lean: no combat sim without a
-  player, production only). (`progression`, `sim/logic-machines`,
+  paid-live space spawn mobs with nobody there? yes: an Observer counts as
+  presence, so its place spawns mobs and can be besieged, a risk the player
+  chooses; `mobs/spawning`). (`progression`, `sim/logic-machines`,
   `core/diegetic-cost`, `persist/diegetic-persistence`)
   **Rescoped 2026-10-30 (Michael):** crop and tree growth is closed-form in
   ALL farms, everywhere, including unloaded chunks (Vintage-Story-like;
@@ -331,9 +332,11 @@ file once decided.
   placed (big chests, large machines, furniture): how they're addressed,
   oriented (`world/block-orientation`), broken and carried. Multi-block
   containers are deferred here. (`inventory/slots-and-pack`)
-- **sim/soul-brain-containers** — a mechanical soul's brain is a traversable
-  pocket dimension, and traversable pocket dimensions currently allow no
-  containers. Logic machines may want memory/storage blocks inside: exception,
+- **sim/soul-brain-containers** — what a mechanical soul's brain is: a
+  traversable pocket of the Aether, like a container interior, or a
+  dimension of its own whose sealing diegetically communicates compilation
+  (`sim/logic-machines`). Either way it is a traversable space, and
+  traversable pockets currently allow no containers. Logic machines may want memory/storage blocks inside: exception,
   or a non-container mechanism? (`sim/logic-machines`, `inventory/slots-and-pack`)
 - **world/streaming-vs-bounded** — `coords/f64-authoritative` already bounds
   position at ±10⁹; open question is whether generation streams outward to that

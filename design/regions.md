@@ -11,10 +11,11 @@ Regional fields from the primary set of `worldgen/noise-fields`: coarse
 sample grids, and the fields provinces bias.
 
 - `weirdness` — how far from baseline Earth-normal. Regional (coarse sample grid,
-  varies slowly in all 3 axes). Perturbs terrain AND gates strange gameplay.
-  It no longer sets the surface's shape: the bias's ramp and crust follow the
-  2D terrain field `overhang` (`worldgen/dimension-profiles`, owner,
-  2026-11-29). Whether weird regions should overhang more is to revisit.
+  varies slowly in all 3 axes). Influences worldgen AND gates strange
+  gameplay. Overhanging and floating terrain (the bias's ramp and crust)
+  follows the 2D terrain field `overhang` instead
+  (`worldgen/dimension-profiles`). Open: whether weird regions should
+  overhang more.
 - `alignment` — good↔evil. REGIONAL — explicitly does not need 1-foot scale;
   coarse sample grid, interpolated. Tints terrain AND drives `mobs/spawning`.
 - `yield` — generic extractable value (minerals, flora, fauna, fertility — not

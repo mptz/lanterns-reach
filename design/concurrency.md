@@ -257,9 +257,10 @@ on:
   Dispenser handle and makes work only by sending mail or nudges.
 - **All work comes from pull sources** through a non-blocking `pullBatch`; it
   has no ready queue and stores no work. Each Vicinity is the source for
-  its own and its members' turns, the World for generation,
-  loading and meshing of chunks outside every Vicinity, and the World and
-  client actors for themselves.
+  its own and its members' turns; the World's `GoalSource` for the work
+  the World initiates outside every Vicinity (generation, refinement,
+  loading and meshing of chunks, as goal actors); the World and client
+  actors for their own turns.
 - **Workers block only at their acquisition point,** never on another
   actor; a reply is mail that makes the actor runnable again. Returning to
   `nextBatch()` is a worker's quiescent point for reclamation.
@@ -282,8 +283,8 @@ on:
 work, workers reporting completion, granularity, partial completion by
 giving back, and work entering only through sources. What stays here:
 - **Meshing follows generation while the data is warm:** outside every
-  Vicinity it is a mesh step waiting on its TerrainNode's `done()`
-  (`world/surveyor`); which levels are meshed is open there.
+  Vicinity it is a mesh goal actor depending on its node's sibling set
+  (`engine/goal-source`, `world/surveyor`).
 
 ## How actors interact
 
@@ -529,7 +530,7 @@ ultralightweight shared-memory concurrency model behind the virtualized API.
   atomic loads (plain loads on x86, no cost). This shapes the storage types.
 - **No history:** there are no past states and no tick-addressed reads. A thought experiment
   (consistent current reads only) showed nothing essential needs history:
-  rendering, prediction, soft simulation, edits (compare-and-set) and chunks
+  rendering, local physics, soft simulation, edits (compare-and-set) and chunks
   at different rates all work; atomic multi-chunk decisions are
   Vicinity transactions; soft saves need no consistent snapshot; entity interpolation keeps its
   two states in the entity scope. Short rewinds exist only on the client
@@ -826,7 +827,7 @@ questions. What the rest of this model relies on:
      queue;
   7. **shape-rewriting processes** (decay, reality bombs, pocket decay)
      **touching owned entities:** open;
-  8. **a derived copy promoted to authority** (client prediction, caches,
+  8. **a derived copy promoted to authority** (the client's local physics, caches,
      level of detail): the World's terrain nodes are never authoritative
      (`world/chunk`), and a client's edits
      are tentative until the authority replies;
@@ -1054,9 +1055,9 @@ invariants and open questions. What the rest of this model relies on:
   registers with the World's `GoalSource`, whose outcomes it reads in its
   turns or waits on through conditions (`world/surveyor`, `engine/dispenser`).
 - **It is a component of the World, not an actor**: the World
-  is the Dispenser source for work outside every Vicinity (generation,
-  loading and meshing of chunks with no actor), and Vicinities offer their
-  members.
+  initiates the work outside every Vicinity (generation, loading and
+  meshing of chunks with no actor), which its `GoalSource` schedules, and
+  Vicinities offer their members.
 - **It decides Vicinity membership:** joins while idle, Vicinities
   shrinking by cleaves, merge and cleave through halts with continuations.
 
@@ -1101,7 +1102,7 @@ from replication, and doesn't need to.
   seqlock-validated read API; in multiplayer it reads **replica chunks**,
   the same type, written by the client's replication turns from server
   deltas. Readers (meshing, raycasts, collision sweeps, visibility, the
-  body's prediction) never know which. **No duplicated world in
+  client's local physics) never know which. **No duplicated world in
   single-player.** Considered and set aside: Minecraft's integrated-server
   duplication (the client keeping its own copy fed over the in-process
   connection), at the cost of chunk storage for the overlap and
@@ -1512,38 +1513,28 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   thread gets exclusive access to the current chunk, but **how the
   player's own actions show up without perceptible delay before the
   authoritative physics catches up.**
-- **Latency is managed by prediction, not ownership** (from
-  `net/client-server-boundary`, open in detail):
-  - **the client predicts its own body:** a small provisional simulation of
-    the player's body against resident chunk versions, so a move or jump is
-    visible on the next frame. The authoritative simulation steps the body
-    like any other entity at its own rate; the client reconciles by taking
-    the authoritative state and replaying unconfirmed inputs. Disagreement is
-    rare for one's own body in static terrain;
-  - **edits are predicted the same way:** shown at once with a sequence
-    number, confirmed or rolled back (the "no ghost blocks" rule). This fits
-    edit messages: the prediction shows immediately, the chunk's turn
-    validates, its reply confirms;
-  - **other entities are interpolated,** between authoritative states,
-    slightly in the past;
-  - **the same seam in single-player,** in memory rather than over a socket.
+- **Latency: lean on physics, not prediction** (the direction, not a
+  worked-out design; `engine/frame-thread`, whose Open holds the client
+  latency model):
+  - **single-player:** the frame thread evaluates the authoritative body's
+    published trajectory; there is no client-side simulation;
+  - **multiplayer:** the client runs local physics for the player's body
+    in its own Vicinity implementation, and the authority wins where they
+    disagree;
+  - **edits** are shown provisionally, then confirmed or rolled back
+    (`net/client-server-boundary`).
 - **So the frame thread's job is input and presentation;** it never owns or
-  blocks on world state, and it doesn't predict either:
-  in single-player it evaluates the authoritative body's trajectory, and in
-  multiplayer the client runs local physics in its own Vicinity
-  implementation, merged continuously with the authority's
-  (`engine/frame-thread`). Prediction runs against complete Vicinities,
-  and the body waits at their edge.
-- To settle: the prediction scope (own movement, own edits, tool previews;
-  anything touching conserved items or other entities shown provisionally
-  or waiting for the authority); the authoritative simulation's fixed rate
-  versus the render frame rate (interpolation or extrapolation between
-  steps); and where the body lives in the authoritative simulation (the
-  entity scope above chunks: collision reads chunk versions through a
-  Vicinity, chunk effects on it arrive as deltas).
+  blocks on world state and runs no simulation rules.
+- To settle (with the client latency model): the scope of the client's
+  physics; the authoritative simulation's fixed rate versus the render
+  frame rate (interpolation or extrapolation between steps); and where the
+  body lives in the authoritative simulation (the entity scope above
+  chunks: collision reads chunk versions through a Vicinity, chunk effects
+  on it arrive as deltas).
 
 ### The lowest-latency path: standing on the ground, pressing jump
-Simulation only, independent of rendering.
+A worked example of the direction above, not a specification. Simulation
+only, independent of rendering.
 - **One pure stepping function, run on both sides** (the v0.1.7 `planEdit`
   pattern): `stepBody(BodyState, BodyInput, Vicinity, BaseTick) →
   BodyState`, with no hidden inputs and the fixed base tick as its step,
@@ -1556,9 +1547,9 @@ Simulation only, independent of rendering.
      or the client's Vicinity in multiplayer): on that base tick its turn calls
      `stepBody` against its complete Vicinity: the ground check finds
      support, the jump impulse is applied, the body leaves the ground.
-     Microseconds. It publishes the predicted trajectory, which is what the
+     Microseconds. It publishes the local trajectory, which is what the
      rest of the client sees, and keeps a short ring buffer (about a
-     second) of tick, input and predicted state.
+     second) of tick, input and local state.
   3. **To the authority:** "input for player P, tick n, sequence s", as a
      message (in memory in single-player, the same boundary over a socket in
      multiplayer).
@@ -1567,12 +1558,12 @@ Simulation only, independent of rendering.
      tick n. An input that arrives late is applied at the next tick and the
      client reconciles; it is never silently different.
   5. **Reconciliation:** when the authoritative state for tick n arrives, the
-     client compares it with its predicted state for tick n. **Within a
+     client compares it with its local state for tick n. **Within a
      tolerance:** nothing to do; discard history up to n. **Beyond it:** take
      the authoritative state and **replay** the stored inputs n+1…now through
      `stepBody` (a few dozen microsecond calls), then **smooth** any visible
      correction over a frame or two.
-- **Latency:** the jump exists in the prediction within one base tick of the
+- **Latency:** the jump exists in the local physics within one base tick of the
   poll that saw it (at most one frame waiting for the poll, overlapping the
   rounding to the base tick). The authority's latency affects feel only when
   the two disagree.
@@ -1583,7 +1574,7 @@ Simulation only, independent of rendering.
   pure `stepBody`, tick-tagged inputs and states, and the ring buffer the
   tolerance check needs anyway. Delta correction (add the error at tick n,
   smoothed) is a middle option, fine for small continuous errors but wrong for
-  discrete ones. Plan on replay; nothing outside the client's prediction code
+  discrete ones. Plan on replay; nothing outside the client's local physics
   depends on the choice.
 - **Client-side precision: f32 in a local frame; no f64 on the client**:
   - precision near the player is no issue: relative to a local origin a chunk

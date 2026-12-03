@@ -8,15 +8,16 @@ dimensions (Discordia, Machina, Somnium, base extrapolation) are at the
 bottom, with their open questions; travel between dimensions is
 `world/dimensional-travel` in `design/open-questions.md`.
 
-## world/dimensions — Many dimensions, pocket dimensions as first-class spaces
+## world/dimensions — Many dimensions, as first-class spaces
 
 - Decision: Support many dimensions (not a fixed small set).
 - **Container interiors are pockets of the Aether**
   (`dimensions/aether-pockets`). A pouch or chest interior is a real
   region of the Aether, a 3D array of boxes, held by its container. It is not
   a separate keyed dimension.
-- Rationale: Unifies "alternate worlds," "the Nether," and "inside a container"
-  under one mechanism. Chunk addressing becomes (dimension_id, chunk_coord);
+- Rationale: Unifies "alternate worlds" and "the Nether" under one
+  mechanism, and "inside a container" with them: an interior is a place in
+  one of them, the Aether. Chunk addressing becomes (dimension_id, chunk_coord);
   dimensions are first-class records in the DB.
 - Consequences: Need a dimension registry and lifecycle subsystem; reclamation
   and the ownership graph are specified in `data/dimension-gc`. Worldgen differs
@@ -26,8 +27,8 @@ bottom, with their open questions; travel between dimensions is
   `worldgen/field-driven-features`) — is what gives it character (Earth-like
   heightmap, floating/sky-island downward dissolve, endless cliff, bias-free cave
   medium, bottomless cosmic ocean); see `worldgen/dimension-profiles`.
-- **Pockets are a spectrum, not just containers.** The same first-class
-  keyed-space mechanism spans from a chest/bag interior (small, maybe
+- **Pockets are a spectrum, not just containers.** The same Aether-pocket
+  mechanism spans from a chest/bag interior (small, maybe
   single-chunk) up through **portable workshops** to **private extradimensional
   spaces** a player owns and inhabits. They differ only in size, ownership, and
   access (a portal/container mouth), not in kind — so "a bag's inside" and "my
@@ -205,8 +206,7 @@ rejected: impermanence is a region flavor, not something needing a whole vast wo
 - **Open:** the consequences marked as proposals.
 
 - Decision:
-  - **The "pocket dimension" a container uses is a real place in the
-    Aether:** a 3D array of boxes (`inventory/box`). This is part of why
+  - **The pocket a container uses is a real place in the Aether:** a 3D array of boxes (`inventory/box`). This is part of why
     mundane boxes exist.
   - **Pockets are in random locations,** so you're vanishingly unlikely to
     come across one by chance. **Enigma technology may create
@@ -246,7 +246,7 @@ rejected: impermanence is a region flavor, not something needing a whole vast wo
     in the Aether.** The Aether *is* the extra dimension, so a pouch there has
     nowhere to fold into. This matches no-nesting. Michael wants to think about
     the gameplay implications. Notes (assistant):
-    - **It matches a rule already decided:** traversable pocket dimensions
+    - **It matches a rule already decided:** traversable pockets
       hold no containers (`inventory/slots-and-pack`). If those are Aether
       pockets, this is the same rule.
     - **Aether trips become expeditions on body slots.** You carry what your
@@ -266,7 +266,7 @@ rejected: impermanence is a region flavor, not something needing a whole vast wo
       avoid it. That is tolerable if crossings are short (space dilation,
       `world/dimensional-travel`). It hurts if players are meant to spend
       long stretches there.
-  - **Traversable pocket dimensions** (portal items, `inventory/slots-and-pack`)
+  - **Traversable pockets** (portal items, `inventory/slots-and-pack`)
     would naturally be larger Aether pockets of voxel space, held by the
     portal item the same way.
   - **The no-nesting rule needs a new rationale.** It was justified by the

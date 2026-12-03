@@ -278,7 +278,9 @@ inventory (`inventory/slots-and-pack`).
 ## tools/compasses (draft) — Compasses read the world's fields and places; they are how players navigate a world with no coordinates
 
 - **Key gameplay, not a convenience.** With no player-facing coordinates
-  (`input/no-player-coordinates`), no fast travel and a world whose mix
+  (`input/no-player-coordinates`), no non-diegetic fast travel (faster
+  travel is diegetic: Aether dilation, portals, `progression`'s mobility
+  axis) and a world whose mix
   changes at province scale (`worldgen/provinces`), instruments are how a
   player finds their way, and a diegetic way to meter information
   (`worldgen/metered-information`).

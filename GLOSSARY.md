@@ -159,6 +159,12 @@ tier. `worldgen/seed-keys`
 minted and sunk explicitly and is in exactly one location at a time, limbo
 holding any that loading can't reconcile. `data/entity-ledger`
 
+**local physics** — The client's own stepping of the player's body (and
+perhaps nearby movers) on resident state in multiplayer, merged with the
+authority's, which wins: the direction for client latency, leaning on
+physics rather than prediction; the model is still open. Single-player has
+none. `engine/frame-thread`
+
 **lockstep mode** — A configuration in which one worker alternates strictly
 with the frame thread, for reproducible runs. `engine/dispenser`
 
@@ -412,6 +418,8 @@ Cartographer turns its Bricks' entries into interned state ids.
 - the exact core: now hard simulation.
 - `elevation` (worldgen field): now `surface`.
 - the periphery: now soft simulation.
+- client prediction (of bodies and movers): now local physics; edits are still
+  shown provisionally and confirmed or rolled back.
 - chunk mailbox, inbox: now the Vicinity's hard-message queue for that chunk.
 - per-pair outboxes (two-phase step/reconcile): now Vicinity-owned movers and
   hard messages.

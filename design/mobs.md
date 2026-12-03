@@ -52,11 +52,12 @@ decoupling from lighting.
     mechanic a diegetic motive — stabilizing reality is a transgressive act, and
     both the decay pressure and the mobs are the world pushing back.
 - **INVARIANT: mobs threaten the PRESENT player; they are never simulated in the
-  player's absence.** The purpose of mobs is to threaten the player (and
-  secondarily to damage the base *while the player is there* to defend/witness),
-  NOT to overrun territory while the player is away. Mob pressure is a property of
-  *loaded, player-present* space only — an unloaded region is not ticking, so
-  nothing spawns or paths there (`core/chunk-locality`; same lazy/on-load posture
+  absence of a player or an Observer.** The purpose of mobs is to threaten the
+  player (and secondarily to damage the base *while the player is there* to
+  defend/witness), NOT to overrun territory the player has left. Mob
+  pressure is a property of *simulated* space only, held by a player or an
+  Observer (`sim/residency-levels`), which is what makes mob farms work;
+  an unloaded region is not ticking, so nothing spawns or paths there (`core/chunk-locality`; same lazy/on-load posture
   as decay, which is closed-form evaluation on load, `core/closed-form-first`).
   A Vicinity's frozen chunks initiate nothing either
   (`sim/residency-levels`), so spawning and mob AI run only in simulated
@@ -67,30 +68,37 @@ decoupling from lighting.
     its Vicinity (a frozen chunk materializes no checks), consistent with
     "never simulated in absence". Open with the demotion path (U13) and
     entities at seams (U5) in `sim/execution-use-cases`.
-  - The intrusion the immune response reacts to is the player's **presence inside
-    stabilized reality** — holding reality open by being there — not the
-    stabilizer existing in the abstract. A potent base provokes potent mobs *when
+  - **An Observer counts as presence.** A place it holds is simulated like a
+    player's: mobs spawn, path and fight there, and the immune response
+    below can besiege it with its player away. Deploying an Observer is the
+    player's choice, and that risk is its price: keeping a place running
+    keeps its dangers running too. Open: whether an Observer is equivalent
+    to a player in every respect of spawning and mob AI (likely yes).
+  - The intrusion the immune response reacts to is **presence inside
+    stabilized reality** (a player's, or an Observer's) — holding reality open
+    by being there — not the stabilizer existing in the abstract. A potent base provokes potent mobs *when
     you are home*, which is exactly when a fight is wanted and you are there to
     have it.
   - **The peoples' lanterns provoke it too** (`peoples/sojourners`): they
     are more local sources in the same field, and the response is local
     everywhere (each place's potency sets its tier, whichever player or
-    people holds it). It still acts only while a player is present
-    (nothing is simulated in absence), so a camp is besieged only when
-    someone is there to see it.
+    people holds it). It still acts only in simulated space, so a camp is
+    besieged only while a player or an Observer holds it.
   - **Monsters attack sapients, not wildlife:** players and the animal
     peoples, never non-sapient animals (`mobs/wildlife`).
   - **Consequence this locks in:** this places the immune-response coupling on the
     *challenge* side of `persist/presence-not-absence` by CONSTRUCTION, not by
-    tuning. There is no code path where provoked mobs erode a base during absence,
-    because there is no mob simulation during absence. The appointment-mechanic
-    failure mode is structurally unrepresentable, not merely avoided by numbers.
+    tuning. There is no code path where provoked mobs erode an unattended base,
+    because there is no mob simulation without a player or an Observer. The
+    appointment-mechanic failure mode is structurally unrepresentable, not
+    merely avoided by numbers: an Observer-held base is attended by the
+    player's choice, a risk taken on, not a punishment for absence.
   - **Absence consequences collapse to decay only.** While present there are two
     antagonists (decay-pressure + mobs); while absent there is exactly one (decay,
     which stabilization holds off and pause freezes). Returning to a decayed-if-
     unstabilized base is the only absence consequence; returning to an *overrun*
-    base is not a thing. Future "should mobs damage unattended bases?" is already
-    answered: **no.**
+    base happens only where the player left an Observer. Future "should mobs
+    damage unattended bases?" is already answered: **no.**
 - Open (see `open-questions`): the spawn model itself (rates, conditions, which
   mobs, how stabilization strength maps to spawn pressure, the exact distance
   window shape), the fortification system, and the repellent-resource system.

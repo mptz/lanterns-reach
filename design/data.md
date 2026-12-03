@@ -158,7 +158,7 @@ entity ledger, and dimension garbage collection.
   rule that allowed it, so the books show not just how much was minted but
   under what authority.
 
-## data/dimension-gc — Pocket-dimension reclamation: async, conservation-safe; ownership graph is a DAG
+## data/dimension-gc — Reclamation: pockets decay; any other dimension is collected async and conservation-safe; ownership graph is a DAG
 - **Open:** the collector choice (leaning reference counting;
   `design/open-questions.md`).
 
@@ -177,12 +177,11 @@ entity ledger, and dimension garbage collection.
     over it is no longer needed to free memory.
   - **Shared (Ender-Chest-style) pockets** are permanently stabilized Aether
     regions, the analogue of the old GC roots.
-- What follows was decided for collected pocket dimensions and still applies
-  to any dimension that is not part of the Aether. It may become moot if no
+- What follows applies to any dimension that is not part of the Aether. It may become moot if no
   such dimension remains (`data/dimension-collector`).
 
 - Decided:
-  - **Reclamation is asynchronous.** Dimensions (including pocket dimensions)
+  - **Reclamation is asynchronous.** Dimensions
     are reclaimed by a deferred background sweep, NOT by synchronous teardown on
     the tick that drops the last reference. Tearing down a dimension full of
     chunks/entities inline would be a tick-latency spike.
@@ -222,7 +221,7 @@ entity ledger, and dimension garbage collection.
     A container broken by a player is picked up *with* its contents
     (`inventory/slots-and-pack`), so nothing spills.
   - **Depth is now bounded.** No nesting of extradimensional items, and no
-    containers or portals inside traversable pocket dimensions
+    containers or portals inside traversable pockets
     (`inventory/slots-and-pack`), make the ownership graph one level deep under
     the roots and bodies. Pure reference counting is therefore valid under the
     current rules.

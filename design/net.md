@@ -28,7 +28,7 @@ assumes rather than restates.
   architecture the design does not need. Matches the `Minecraft-flavored
   single-player + small multiplayer` genre target in `progression.md`.
 
-## net/client-server-boundary — Client-server is ALWAYS the architecture (a boundary, not a deployment); one authoritative sim + a provisional client prediction over resident state
+## net/client-server-boundary — Client-server is ALWAYS the architecture (a boundary, not a deployment); one authoritative sim + the client's provisional local physics over resident state
 
 - Decision: **every** game — single-player included — runs through the
   client-server boundary. It is a **boundary** (a stable message interface), not a
@@ -66,9 +66,11 @@ assumes rather than restates.
   container. That behavior is the defining line:
   - **Client simulates locally + provisionally, from state it ALREADY HOLDS:**
     own-body movement, collision, gravity, entity physics/interpolation for
-    entities in already-loaded chunks, visual/physical continuity. This is
-    *prediction* — run the sim rules forward on resident state so motion is smooth
-    and input is responsive — so a network hiccup looks like "the world keeps
+    entities in already-loaded chunks, visual/physical continuity. This is the
+    client's **local physics** — the sim rules run on resident state, so motion is
+    smooth and input is responsive. The direction is to lean on physics, not
+    prediction; the scope (including whether it steps other entities) is open
+    with the client latency model (`engine/frame-thread`). So a network hiccup looks like "the world keeps
     physically behaving, nothing new or authoritative happens," not a freeze.
   - **Client DEFERS to the server for authoritative mutation or NEW data:** loading
     new chunks (server must send them), container contents (authoritative state the
@@ -86,11 +88,11 @@ assumes rather than restates.
     anchor once and the client evaluates it locally for free, instead of
     replicating each change.
 
-- **This is the predict/reconcile pattern again.** Mob planning on a stale
+- **This is the local/authoritative pattern again.** Mob planning on a stale
   snapshot (`sim/mob-navigation`), an arrow's outcome decided at the sender
-  and re-swept by the receiver (`sim/concurrency-model`), and now client
-  prediction over resident state are all *predict locally against a snapshot /
-  authoritative source reconciles*. It is idiomatic to the engine, not a new
+  and re-swept by the receiver (`sim/concurrency-model`), and now the client's
+  local physics over resident state are all *compute locally against a
+  snapshot / authoritative source reconciles*. It is idiomatic to the engine, not a new
   paradigm — the client's provisional sim is bounded to resident-neighborhood
   physics, never a full world tick, and the server's deltas continuously correct
   it so it cannot diverge permanently.
@@ -105,7 +107,7 @@ assumes rather than restates.
     including single-player (where the client is just co-located with the server).
     f32 is a property of *rendering*, which is the client's job, not of "being
     remote."
-  - **A predicting client uses f32 in a local frame, not f64**
+  - **The client's local physics uses f32 in a local frame, not f64**
     (`sim/concurrency-model`, the jump path). It needn't hold f64 to match
     the server's numeric rules: near the player, f32 relative to a local origin
     has ample precision, client and server need not be bit-identical, and
@@ -122,7 +124,7 @@ assumes rather than restates.
     quantized local offset; the exact quantization is open
     (`net/transport-and-replication`).
   - Net: **f64 = the server component (always); f32 = the client, for its
-    per-camera render rebase and its local-frame prediction; the wire =
+    per-camera render rebase and its local-frame physics; the wire =
     integer chunk coordinates plus quantized local offsets.** This
     is just `core/authority-derived-split` with "derived side = *rendering*," not
     "derived side = *the client machine*."
@@ -136,8 +138,8 @@ assumes rather than restates.
 
 - Open (see `open-questions`, `net/transport-and-replication`): client-server vs.
   relay topology and host migration; what is replicated and at what rate (full
-  state vs. deltas, per-entity cadence, delta compression); client-side
-  prediction/interpolation detail for *remote* entities and the rollback/
+  state vs. deltas, per-entity cadence, delta compression); how *remote*
+  entities are shown (interpolation, motion segments) and the rollback/
   reconciliation window; join/sync of a live world; and the concrete
   resident-vs-authoritative **interaction catalog** (which interactions are
   client-predictable vs. server-deferred, applying the network-interruption test).
@@ -156,11 +158,11 @@ assumes rather than restates.
 
 - **Desync detection is sampled digest comparison**: the
   server sends content digests and step counters for a randomly chosen,
-  relevance-weighted subset of the client's resident and predicted state; a
+  relevance-weighted subset of the client's resident and local state; a
   mismatch triggers a linear-hash drill-down and a repair of only the differing
   subregion. Mechanism and rationale in `data/content-digest`.
 
-## net/replication (proposal) — Chunks replicate as deltas between states at ticks, anchors not results, digests for drift
+## net/replication (proposal) — Chunks replicate as deltas between content versions, anchors not results, digests for drift
 
 - **Prior art** (from memory, approximate):
   - **Minecraft Java:** a whole chunk compressed on first send; edits as
@@ -192,9 +194,10 @@ assumes rather than restates.
   - **Send anchors, not results:** closed-form soft simulation is evaluated by
     the client from anchors on world time; stepped, conserved processes (future
     fluids) are the expensive case.
-  - **Deltas between states at ticks:** chunk state at tick t
-    (`sim/concurrency-model`) gives every delta an identity, "chunk C, from t₁
-    to t₂", encoded against the client's last acknowledged state (Quake 3).
+  - **Deltas between content versions:** each chunk's content version
+    gives every delta an identity, "chunk C, from version v₁ to v₂", encoded
+    against the client's last acknowledged version (Quake 3). Versions are
+    per chunk and need no shared tick.
   - **Drift detection with digests** (`data/content-digest`, already planned):
     sampled, relevance-weighted; the digest is linear, so sub-block digests
     sum to the chunk's, which gives Merkle-like drill-down without a tree: on a
@@ -202,7 +205,7 @@ assumes rather than restates.
     content can differ across machines (the SIMD exception), and corrections
     cover it.
   - **The bandwidth test:** a mechanism whose changes can't be expressed as a
-    small delta between two states at ticks, or as an anchor, is too
+    small delta between two versions, or as an anchor, is too
     expensive for the wire.
 - **Movers replicate as segments** (`sim/motion-segments`):
   short timestamped segments a client evaluates between updates. A passive
