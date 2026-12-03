@@ -21,7 +21,6 @@ TLA2TOOLS=/path/to/tla2tools.jar model/run_qsbr.sh QSBR_TagG  # one config
 TLA2TOOLS=/path/to/tla2tools.jar TLC_HEAP=4g model/run_qsbr.sh QSBR_K2  # a large config
 ```
 
-For example, `TLA2TOOLS=$HOME/.kiro/crew/scratch/runtime-ab95d884/tla/tla2tools.jar`.
 Runs are one at a time with two TLC workers. The heap defaults to `-Xmx2g`
 (`TLC_HEAP`) and direct memory is left at the JVM default unless
 `TLC_DIRECT` is set (for example `TLC_DIRECT=1g`). TLC output goes to `$OUT`
