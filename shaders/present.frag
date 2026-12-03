@@ -73,13 +73,13 @@ void main() {
     if (pc.view == 2 || pc.view == 7) {
         c = texelFetch(gb0, px, 0).rgb;
     } else if (pc.view == 3) {
-        c = d >= 1.0 ? vec3(0.0) : asDisplayValue(octDecode(texelFetch(gb1, px, 0).rg) * 0.5 + 0.5);
+        c = d <= 0.0 ? vec3(0.0) : asDisplayValue(octDecode(texelFetch(gb1, px, 0).rg) * 0.5 + 0.5);
     } else if (pc.view == 4) {
-        // Inverse of the projection's depth: z = n·f / (f − d·(f − n)).
-        float z = pc.zNear * pc.zFar / (pc.zFar - d * (pc.zFar - pc.zNear));
-        c = asDisplayValue(vec3(d >= 1.0 ? 1.0 : z / pc.depthVisRange));
+        // Inverse of the projection's depth (reverse-Z, infinite): z = n / d.
+        float z = pc.zNear / d;
+        c = asDisplayValue(vec3(d <= 0.0 ? 1.0 : min(z / pc.depthVisRange, 1.0)));
     } else if (pc.view == 5) {
-        c = d >= 1.0 ? vec3(0.0) : asDisplayValue(vec3(texelFetch(gb2, px, 0).rg, 0.0));
+        c = d <= 0.0 ? vec3(0.0) : asDisplayValue(vec3(texelFetch(gb2, px, 0).rg, 0.0));
     } else if (pc.view == 6) {
         uint id = texelFetch(gb3, px, 0).r;
         c = id == 0u ? vec3(0.0) : asDisplayValue(idColor(id));

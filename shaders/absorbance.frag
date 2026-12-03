@@ -36,7 +36,7 @@ void main() {
     // The opaque surface on this pixel's ray, at the same eye-distance scale:
     // both points lie on one ray, so distances scale with linear view depth.
     float dOpaque = texelFetch(gbDepth, ivec2(gl_FragCoord.xy), 0).r;
-    float rOpaque = dOpaque >= 1.0 ? kOitFar : r * linearDepth(dOpaque) / linearDepth(gl_FragCoord.z);
+    float rOpaque = dOpaque <= 0.0 ? kOitFar : r * linearDepth(dOpaque) / linearDepth(gl_FragCoord.z);
     Material mat = materials[inMaterial];
     bool ghost = mat.pbr.w > 0.5;  // preview ghosts: no surface layer
     vec3 sigma = mat.absorption.rgb;

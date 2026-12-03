@@ -83,6 +83,9 @@ struct ColumnTop {
     Grid top;
     Grid water;
     std::vector<WorldgenMaterial> material;  // per sample, as the grids
+    // The material of the cell under the top one, at the node's spacing (a
+    // block's sides below its top: dirt or stone), per sample.
+    std::vector<WorldgenMaterial> beneath;
 };
 
 // What a node holds besides its composed fields (step e).

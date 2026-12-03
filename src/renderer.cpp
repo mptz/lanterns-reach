@@ -24,7 +24,7 @@ using namespace renderer_detail;
 glm::mat4 Renderer::viewProjection(const Camera& camera) const {
     const vk::Extent2D extent = ctx_.swapchain.extent;
     const float aspect = static_cast<float>(extent.width) / static_cast<float>(extent.height);
-    return Camera::projection(Camera::kFovY, aspect, Camera::kNear, Camera::kFar) * camera.view();
+    return Camera::projection(Camera::kFovY, aspect, Camera::kNear) * camera.view();
 }
 
 bool Renderer::submitMesh(const WorldMesh& mesh, std::uint64_t version, std::uint32_t item) {
@@ -113,8 +113,8 @@ void Renderer::installMeshes() {
         // Every submission so far may read the item's old range: it is freed
         // once the last of them completes.
         if (item.range.valid()) rangeRelease_.retire(submitted_, item.range);
-        item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin, .version = d.version,
-                          .uploadValue = submitted_ + 1};
+        item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin,
+                          .cellLog2 = d.cellLog2, .version = d.version, .uploadValue = submitted_ + 1};
         for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
         staging_->inFlight(d.chain);
         if (range) {
@@ -229,14 +229,15 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck) {
     records_.clear();
     std::vector<GpuRecord>& gpu = gpuRecords_;
     gpu.clear();
-    for (const RenderItem& it : items_) {
-        if (!it.range.valid()) continue;
+    for (std::size_t id = 0; id < items_.size(); ++id) {
+        const RenderItem& it = items_[id];
+        if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) continue;
         if (spotCheck)  // at most once a second (built-in checks)
             FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
                          "record list: a record naming a dead range, or one not yet uploaded (spot check)");
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
-        DrawRecord r{.counts = it.counts, .origin = it.origin};
+        DrawRecord r{.counts = it.counts, .origin = it.origin, .cellLog2 = it.cellLog2};
         r.address = {base, base + std::uint64_t{it.counts[0]} * 8, base + (std::uint64_t{it.counts[0]} + it.counts[1]) * 8};
         records_.push_back(r);
         const CellPos cell = cellContaining(it.origin);
@@ -450,8 +451,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         return glm::ivec4(static_cast<int>(c.x), static_cast<int>(c.y), static_cast<int>(c.z), w);
     };
     auto gbufferPush = [&](const DrawRecord& r, std::size_t array) {
-        return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)), originCellOf(r, viewFlags), r.address[array],
-                           payloadsAddress};
+        // A mesh's cells are 2^cellLog2 units (WorldMesh): scaled after the
+        // translation, so texture coordinates (mesh-relative cells) show a
+        // block's face once per cell, stretched over a coarse cell.
+        const float s = std::ldexp(1.0f, r.cellLog2);
+        return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)) * glm::scale(glm::mat4(1.0f), glm::vec3(s)),
+                           originCellOf(r, viewFlags), r.address[array], payloadsAddress};
     };
     bool anyOpaque = false, anyTranslucent = false, anyCutout = false;
     for (const DrawRecord& r : records_) {
@@ -514,7 +519,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  static_cast<std::uint32_t>(gpuLights.size())};
     const PresentPush presentPush{static_cast<std::int32_t>(options.view),
                                   Camera::kNear,
-                                  Camera::kFar,
+                                  0.0f,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,
                                   std::exp2(ls.exposureEv),
                                   options.heatmap ? 1 : 0,
@@ -522,11 +527,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                   options.oit.view};
     const OitSettings& oit = options.oit;
     auto translucentPush = [&](const DrawRecord& r) {  // the vertex shader adds meshRel itself
-        return TranslucentPush{viewProj, glm::vec4(meshRelOf(r), ls.ambient), originCellOf(r, 0), r.address[1], payloadsAddress};
+        // originCell.w: the mesh's cell size, log2 (translucent.vert scales by it).
+        return TranslucentPush{viewProj, glm::vec4(meshRelOf(r), ls.ambient), originCellOf(r, r.cellLog2), r.address[1], payloadsAddress};
     };
     const TranslucentFrame translucentFrame{glm::vec4(-kLightDir, oit.momentBias),
                                             glm::vec4(glm::vec3(kPi * ls.sun), oit.overestimation),
-                                            glm::vec4(Camera::kNear, Camera::kFar, static_cast<float>(gpuLights.size()),
+                                            glm::vec4(Camera::kNear, 0.0f, static_cast<float>(gpuLights.size()),
                                                       oit.glassFrames ? 1.0f : 0.0f)};
     frame.translucentFrame->write(&translucentFrame, sizeof translucentFrame);
     // Preview ghosts: one group (a ghost cell next to another shares no
@@ -592,7 +598,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                    {.id = gb1, .clear = vk::ClearColorValue{0.5f, 0.5f, 0.0f, 0.0f}},
                    {.id = gb2, .clear = vk::ClearColorValue{0.0f, 0.0f, 0.0f, 0.0f}},
                    {.id = gb3, .clear = vk::ClearColorValue{std::array<std::uint32_t, 4>{0, 0, 0, 0}}}},
-        .depth = DepthAttachment{.id = depth, .clearDepth = 1.0f},
+        .depth = DepthAttachment{.id = depth, .clearDepth = 0.0f},  // reverse-Z: 0 is infinitely far
         .renderArea = extent,
         .sampled = {textures},
         .record = [&](vk::CommandBuffer c) {

@@ -196,7 +196,7 @@ ColumnTop columnTop(const TerrainInputs& in) {
     const Grid& g = required(in, kLandmass);
     const double s = static_cast<double>(g.spacing());
     std::vector<float> top, water;
-    std::vector<WorldgenMaterial> material;
+    std::vector<WorldgenMaterial> material, beneath;
     for (int j = 0; j < g.size()[1]; ++j)
         for (int i = 0; i < g.size()[0]; ++i) {
             // The top face at the node's block size; land or sea floor, and
@@ -207,9 +207,10 @@ ColumnTop columnTop(const TerrainInputs& in) {
             top.push_back(static_cast<float>(t));
             water.push_back(static_cast<float>(surface < terra::kSeaLevel ? std::max(t, terra::kSeaLevel) : t));
             material.push_back(terra::material(surface - 0.5, true, surface));
+            beneath.push_back(terra::material(t - s - 0.5, true, t));  // the cell under the top cell's top point
         }
     return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), Grid(g.origin(), g.spacing(), g.size(), std::move(water)),
-            std::move(material)};
+            std::move(material), std::move(beneath)};
 }
 
 std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {

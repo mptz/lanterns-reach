@@ -10,7 +10,10 @@
 
 #include "cartographer/terra_toy.h"
 #include "cartographer/terrain.h"
+#include "packed_quad.h"
 #include "surveyor.h"
+#include "terrain_mesh.h"
+#include "worldgen_translation.h"
 #include "terrain_tree.h"
 #include "test_support.h"
 
@@ -335,11 +338,103 @@ void testFarField() {
     }
 }
 
+// A column node's block mesh (terrain_mesh.h) on a made-up tile: heights in
+// cells of 8 units, a step, a cliff taller than a slab, and a sea.
+void testColumnMesh() {
+    using cartographer::Grid;
+    namespace terra = cartographer::terra;
+    constexpr int n = 69, a = cartographer::kApronSamples;
+    constexpr std::int64_t s = 8;
+    const NodeBox box{NodeKind::Column, {1024, 2048, 0}, 9};
+    auto heightCells = [](int i, int j) -> std::int64_t {
+        if (i < 20) return -3;               // sea floor, 3 cells under sea level
+        if (i < 40) return 5 + (j % 3);      // rolling land
+        return 90;                           // a cliff top, more than a slab above the land
+    };
+    std::vector<float> top, water;
+    std::vector<cartographer::WorldgenMaterial> mat, beneath;
+    for (int j = 0; j < n; ++j)
+        for (int i = 0; i < n; ++i) {
+            const std::int64_t hc = heightCells(i - a, j - a);
+            top.push_back(static_cast<float>(hc * s));
+            water.push_back(static_cast<float>(hc < 0 ? 0 : hc * s));
+            mat.push_back(hc < 0 ? terra::kGravel : terra::kGrass);
+            beneath.push_back(hc < 0 ? terra::kStone : terra::kDirt);
+        }
+    const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
+    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, top), Grid(origin, s, {n, n, 1}, water), mat, beneath};
+    const WorldgenTranslation tr(terra::palette(), testStates());
+    ColumnMeshStats st;
+    const std::vector<WorldMesh> meshes = meshColumnNode(box, ct, tr, testStates(), {}, &st);
+    // Faces as absolute unit faces (cell, face).
+    std::set<std::tuple<int, int, std::int64_t, int>> tops, sides, waterFaces;
+    bool inRange = true;
+    for (const WorldMesh& m : meshes) {
+        CHECK(m.cellLog2 == 3 && m.origin.x == 1024.0 && m.origin.y == 2048.0);
+        const std::int64_t z0 = static_cast<std::int64_t>(m.origin.z) / s;
+        CHECK(static_cast<std::int64_t>(m.origin.z) % (64 * s) == 0);
+        for (int t2 = 0; t2 < 2; ++t2)
+            for (std::uint64_t raw : t2 ? m.translucentQuads : m.quads) {
+                const quad::Quad q = quad::unpack(raw);
+                inRange = inRange && q.cell.x >= 0 && q.cell.x < 64 && q.cell.y >= 0 && q.cell.y < 64 && q.cell.z >= 0 && q.cell.z < 64;
+                for (int u = 0; u < q.w; ++u)
+                    for (int v = 0; v < q.h; ++v) {
+                        glm::ivec3 c = q.cell;
+                        c[quad::kBitAxis[q.face]] += u;
+                        c[quad::kRowAxis[q.face]] += v;
+                        const auto key = std::make_tuple(c.x, c.y, z0 + c.z, static_cast<int>(q.face));
+                        if (t2) waterFaces.insert(key);
+                        else if (q.face == orient::PosZ) CHECK(tops.insert(key).second);  // once each
+                        else sides.insert(key);
+                    }
+            }
+    }
+    CHECK(inRange && meshes.size() >= 2);  // the cliff needs a second slab
+    // Every column's top, at its height; water over the sea floor, at sea level.
+    for (int j = 0; j < 64; ++j)
+        for (int i = 0; i < 64; ++i) {
+            const std::int64_t hc = heightCells(i, j);
+            CHECK(tops.count({i, j, hc - 1, static_cast<int>(orient::PosZ)}) == 1);
+            CHECK(waterFaces.count({i, j, -1, static_cast<int>(orient::PosZ)}) == (hc < 0 ? 1u : 0u));
+        }
+    CHECK(tops.size() == 64 * 64);
+    // The cliff's face down to the land at x = 40, every cell; the land's
+    // face down to the sea floor at x = 20.
+    for (int j = 0; j < 64; ++j) {
+        for (std::int64_t z = heightCells(39, j); z < 90; ++z) CHECK(sides.count({40, j, z, static_cast<int>(orient::NegX)}) == 1);
+        for (std::int64_t z = -3; z < heightCells(20, j); ++z) CHECK(sides.count({20, j, z, static_cast<int>(orient::NegX)}) == 1);
+    }
+    // Skirts: at the tile's edge, sides reach two cells below the neighbour's
+    // top (the apron, the same heights here), and not without them.
+    CHECK(sides.count({63, 10, 90 - 3, static_cast<int>(orient::PosX)}) == 0);  // the neighbour is as high: no side
+    std::vector<float> lower = top;
+    for (int j = 0; j < n; ++j) lower[static_cast<std::size_t>((n - 1) + n * j)] = lower[static_cast<std::size_t>((n - 2) + n * j)] =
+                                    lower[static_cast<std::size_t>((n - 3) + n * j)] = 80.0f * s;
+    const cartographer::ColumnTop stepped{Grid(origin, s, {n, n, 1}, lower), Grid(origin, s, {n, n, 1}, water), mat, beneath};
+    auto edgeSides = [&](bool skirts) {
+        std::set<std::int64_t> zs;
+        for (const WorldMesh& m : meshColumnNode(box, stepped, tr, testStates(), {skirts}, nullptr)) {
+            const std::int64_t z0 = static_cast<std::int64_t>(m.origin.z) / s;
+            for (std::uint64_t raw : m.quads) {
+                const quad::Quad q = quad::unpack(raw);
+                if (q.face != orient::PosX || q.cell.x != 63 || q.cell.y != 10) continue;
+                for (int v = 0; v < q.h; ++v) zs.insert(z0 + q.cell.z + v);
+            }
+        }
+        return zs;
+    };
+    const auto withSkirt = edgeSides(true), without = edgeSides(false);
+    CHECK(!without.empty() && *without.begin() == 80 && withSkirt.size() == without.size() + 2 && *withSkirt.begin() == 78);
+    std::printf("  column mesh: %zu top, %zu side, %zu skirt, %zu water quads in %zu slabs\n", st.topQuads, st.sideQuads, st.skirtQuads,
+                st.waterQuads, st.slabs);
+}
+
 }  // namespace
 
 void runTerrainTreeTests() {
     testTree();
     testFarField();
+    testColumnMesh();
 }
 
 // beacon_tests --time-far-field (Release): the 2D far field out to the view

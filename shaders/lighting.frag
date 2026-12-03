@@ -39,7 +39,7 @@ layout(location = 0) out vec4 outHDR;
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     float d = texelFetch(gbDepth, px, 0).r;
-    if (d >= 1.0) {
+    if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
         outHDR = vec4(pc.background.rgb, 0.0);
         return;
     }

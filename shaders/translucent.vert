@@ -24,7 +24,7 @@ void main() {
     Quad q = unpackQuad(raw);
     uvec4 p = pc.payloads.payloads[q.appearance];
     vec3 pos = quadCorner(q, uint(gl_VertexIndex % 4));
-    outRel = pos + pc.meshRel.xyz;
+    outRel = pos * exp2(float(pc.originCell.w)) + pc.meshRel.xyz;  // cells of 2^w units (v0.2.12)
     outNormal = vec3(quadNormal(q.face));
     outMaterial = p.y;
     outMeshPos = pos;

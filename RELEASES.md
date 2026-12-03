@@ -841,3 +841,36 @@ version.
       convert, 2:1 balance, no cube nodes, replanning changes nothing,
       moving by a root refits.
   - Checks: ctest passes, Debug (33) and Release (32).
+- **Drawing the 2D far field, in progress** (owner: blocks at each tile's
+  spacing, option 1, the fast path):
+  - **Reverse-Z with an infinite far plane** (camera.h): depth = near / z,
+    GREATER tests, cleared to 0. Changed with it: lighting's and
+    presentation's sky test (depth 0), lines' and translucency's depth
+    discards, and the translucency passes' linear depth (near / d).
+    - `headless_check.sh` passes 77 of 78 runs. All 58 captures pass the
+      visible-difference check against v0.2.11's: 9 identical, 49
+      invisibly different, the largest 2 single pixels in
+      `container_sequence`.
+    - **The one failure** is "ghost order forward vs reverse", held at
+      1/255. One pixel (730, 417), nearly black (7, 20, 9 against 11, 22,
+      12), differs by 4/255; the other 8 differ by 1/255, as in v0.2.11.
+      It is most likely where moment-based translucency is
+      ill-conditioned, and summation order shows. It is invisible.
+      Disposition: the owner's.
+  - **The renderer:** a mesh's cells are 2^cellLog2 units
+    (`WorldMesh::cellLog2`, carried by the staging descriptor into the
+    render item). The G-buffer matrix scales by it, and the translucent
+    vertex shader scales by it (push `originCell.w`). Texture coordinates
+    stay in cells, so a coarse face shows its block's texture once,
+    stretched. `Renderer::setDrawn` keeps an item resident but undrawn.
+  - **The tile mesher** (`terrain_mesh.h`): a column node as blocks at its
+    spacing.
+    - Top faces and water faces merge greedily where level and alike.
+    - Sides go down to each lower neighbour, and two cells further at
+      the tile's edge (skirts).
+    - Meshes are cut into slabs of 64 cells (6-bit quad positions).
+    - The block under the top uses a new `ColumnTop::beneath` material,
+      so giant blocks show dirt or stone below a grass top.
+    - Tested on a made-up tile with a sea, rolling land and a cliff
+      taller than a slab.
+

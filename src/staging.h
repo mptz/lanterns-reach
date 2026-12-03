@@ -111,6 +111,7 @@ struct MeshDescriptor {
     std::vector<std::uint32_t> chain;
     std::array<std::uint32_t, 3> counts{};  // opaque, translucent, cutout quads
     WorldPos origin;
+    int cellLog2 = 0;         // WorldMesh::cellLog2
     std::uint64_t taken = 0;  // the frame (timeline value) that took it from the queue (upload latency)
     bool deferred = false;    // held back a frame by the budget or a full pool
     std::uint64_t quads() const { return std::uint64_t{counts[0]} + counts[1] + counts[2]; }

@@ -134,7 +134,8 @@ bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, st
                      .version = version,
                      .counts = {static_cast<std::uint32_t>(mesh.quads.size()), static_cast<std::uint32_t>(mesh.translucentQuads.size()),
                                 static_cast<std::uint32_t>(mesh.cutoutQuads.size())},
-                     .origin = mesh.origin};
+                     .origin = mesh.origin,
+                     .cellLog2 = mesh.cellLog2};
     d.chain = pool.spareChain();
     const std::uint64_t quads = d.quads();
     const std::size_t blocks = static_cast<std::size_t>((quads + StagingPool::kQuadsPerBlock - 1) / StagingPool::kQuadsPerBlock);

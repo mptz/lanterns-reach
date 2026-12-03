@@ -55,6 +55,9 @@ struct ApplyResult {
 // their own and the opaque draw keeps early depth testing.
 struct WorldMesh {
     WorldPos origin;
+    // Its cells are 2^cellLog2 units (v0.2.12: terrain nodes meshed at their
+    // spacing); quads' positions and extents are in its cells. 0 for chunks.
+    int cellLog2 = 0;
     std::vector<std::uint64_t> quads;
     std::vector<std::uint64_t> translucentQuads;
     std::vector<std::uint64_t> cutoutQuads;

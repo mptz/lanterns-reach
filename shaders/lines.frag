@@ -8,6 +8,6 @@ layout(location = 0) in vec3 inColor;
 layout(location = 0) out vec4 outColor;
 
 void main() {
-    if (gl_FragCoord.z > texelFetch(gbDepth, ivec2(gl_FragCoord.xy), 0).r) discard;
+    if (gl_FragCoord.z < texelFetch(gbDepth, ivec2(gl_FragCoord.xy), 0).r) discard;  // reverse-Z: smaller is farther
     outColor = vec4(inColor, 1.0);
 }

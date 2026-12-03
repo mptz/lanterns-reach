@@ -123,6 +123,13 @@ public:
     // frame, within the upload budget (the mechanism; nothing calls it
     // automatically: tests and the soak do).
     void requestMove(std::uint32_t item) { moveRequests_.push_back(item); }
+    // Whether a render item is drawn (v0.2.12: terrain nodes' ancestors stay
+    // resident, undrawn). Items are drawn by default; this may be set before
+    // the item's mesh is installed.
+    void setDrawn(std::uint32_t item, bool drawn) {
+        if (item >= hidden_.size()) hidden_.resize(item + 1, 0);
+        hidden_[item] = drawn ? 0 : 1;
+    }
     // The pool's health (walks the allocator's statistics: call rarely).
     MeshPool::Health poolHealth() const { return pool_->health(); }
     std::uint64_t poolFragmentationMisses() const { return pool_->fragmentationMisses(); }
@@ -179,6 +186,7 @@ private:
         PoolRange range;
         std::array<std::uint32_t, 3> counts{};
         WorldPos origin;
+        int cellLog2 = 0;               // its cells are 2^cellLog2 units
         std::uint64_t version = 0;      // content version installed
         std::uint64_t uploadValue = 0;  // the timeline value whose submission recorded its upload (or move)
     };
@@ -187,6 +195,7 @@ private:
         std::array<std::uint64_t, 3> address{};
         std::array<std::uint32_t, 3> counts{};
         WorldPos origin;
+        int cellLog2 = 0;
     };
     // The record list's GPU form, one fixed-size entry per drawable item
     // (read by v0.2.17's culling; written every frame now).
@@ -263,6 +272,7 @@ private:
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items
+    std::vector<char> hidden_;               // by render item: resident but not drawn
     std::vector<std::uint32_t> moveRequests_;
     struct MoveCopy {
         std::uint32_t srcBuffer, dstBuffer;

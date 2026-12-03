@@ -60,15 +60,18 @@ glm::mat4 Camera::view() const {
     return m;
 }
 
-glm::mat4 Camera::projection(float fovY, float aspect, float zNear, float zFar) {
+glm::mat4 Camera::projection(float fovY, float aspect, float zNear) {
     // View space x right, y down, z forward -> Vulkan clip (x right, y down,
-    // depth 0 at near .. 1 at far, w = view z).
+    // w = view z), reverse-Z with an infinite far plane (versions.md v0.2.12):
+    // depth = zNear / z, 1 at the near plane and 0 at infinity, so float
+    // depth keeps roughly the same relative precision at every distance
+    // (terrain reaches 2¹⁷ units). Depth tests are GREATER, cleared to 0.
     const float fy = 1.0f / std::tan(fovY * 0.5f);
     glm::mat4 p(0.0f);
     p[0][0] = fy / aspect;
     p[1][1] = fy;
-    p[2][2] = zFar / (zFar - zNear);
-    p[3][2] = -zFar * zNear / (zFar - zNear);
+    p[2][2] = 0.0f;
+    p[3][2] = zNear;
     p[2][3] = 1.0f;
     return p;
 }

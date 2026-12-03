@@ -193,7 +193,7 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
     const vk::PipelineDepthStencilStateCreateInfo depth{
         .depthTestEnable = hasDepth,
         .depthWriteEnable = hasDepth,
-        .depthCompareOp = vk::CompareOp::eLess,
+        .depthCompareOp = vk::CompareOp::eGreater,  // reverse-Z (camera.h)
     };
     using B = vk::BlendFactor;
     const std::vector<vk::PipelineColorBlendAttachmentState> blend(

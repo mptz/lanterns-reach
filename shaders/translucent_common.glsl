@@ -7,7 +7,7 @@
 layout(push_constant) uniform Push {
     mat4 viewProj;      // camera-relative
     vec4 meshRel;       // xyz: camera-relative mesh origin; w: ambient
-    ivec4 originCell;   // xyz: the mesh origin's cell (variant hashing)
+    ivec4 originCell;   // xyz: the mesh origin's cell (variant hashing); w: the mesh's cell size, log2 (0 for ghosts)
     Quads quads;        // the world mesh's translucent quads (unused by ghosts)
     Payloads payloads;  // the appearance table
 } pc;
@@ -20,5 +20,6 @@ layout(set = 1, binding = 1, std140) uniform TranslucentFrame {
 
 #include "material.glsl"
 
-// Linear view depth from a [0, 1] depth value (the projection's inverse).
-float linearDepth(float d) { return frame.params.x * frame.params.y / (frame.params.y - d * (frame.params.y - frame.params.x)); }
+// Linear view depth from a depth value (the projection's inverse; reverse-Z
+// with an infinite far plane: d = near / z).
+float linearDepth(float d) { return frame.params.x / d; }

@@ -50,7 +50,7 @@ void main() {
     Material m = materials[inMaterial];
     bool ghost = m.pbr.w > 0.5;
     vec4 surface = translucentSurface(inMeshPos, inNormal, inLayer, inTexInfo, inQuad, ghost);
-    if (gl_FragCoord.z > texelFetch(gbDepth, px, 0).r) discard;  // behind opaque geometry
+    if (gl_FragCoord.z < texelFetch(gbDepth, px, 0).r) discard;  // behind opaque geometry (reverse-Z: smaller is farther)
 
     float r = length(inRel);
     vec4 b0 = texelFetch(oitB0, px, 0);

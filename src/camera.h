@@ -33,13 +33,11 @@ public:
     // is also right-handed, so this is a proper rotation (no axis flip) and
     // triangle winding is preserved — see attic/build-notes-v0.1.md (frontFace).
     glm::mat4 view() const;
-    static glm::mat4 projection(float fovY, float aspect, float zNear, float zFar);
+    static glm::mat4 projection(float fovY, float aspect, float zNear);  // reverse-Z, infinite far plane
 
     // Near plane: 0.05 units (0.6" at `world/voxel-scale`'s foot), close enough that a face the
-    // player stands against isn't clipped (v0.1 build choice). Far: past
-    // anything one 64³ chunk holds (arbitrary until v0.2 streams terrain; the
-    // reverse-Z question goes with it).
+    // player stands against isn't clipped (v0.1 build choice). No far plane:
+    // reverse-Z with an infinite far plane (v0.2.12, terrain reaching 2¹⁷).
     static constexpr float kNear = 0.05f;
-    static constexpr float kFar = 1000.0f;
     static constexpr float kFovY = 1.2f;  // vertical FOV, ~69°: a common desktop default; chosen by eye
 };

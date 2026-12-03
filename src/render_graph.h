@@ -52,7 +52,7 @@ struct ColorAttachment {
 
 struct DepthAttachment {
     ResourceId id;
-    float clearDepth = 1.0f;
+    float clearDepth = 0.0f;  // reverse-Z (camera.h): 0 is infinitely far
 };
 
 struct PassDesc {
