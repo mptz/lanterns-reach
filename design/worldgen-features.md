@@ -199,7 +199,7 @@ chunks generated independently agree on them. Features read the fields of
   step (deterministic rings), cached. So the layout is not regenerated per
   chunk; only the cheap intersection test repeats.
 - **Relation to the noise-first stance** (`dimensions/enigma`
-  and `worldgen/dungeon-connectivity`):
+  and its Open):
   that stance rejects *structure-spreading* (growing corridors across chunks,
   which needs chunk B to agree with A without seeing A) as a **core**
   generation step. Seed-derived plans don't have that problem: every chunk

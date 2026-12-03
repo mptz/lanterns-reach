@@ -84,8 +84,8 @@ source → I need fuel → I need to gather/produce it").
   - it is a **heat source** (answers `pressure/basic-survival` cold),
   - it is an early **light source** (answers `pressure/light`),
   - feeding it is an instance of `core/diegetic-cost` (upkeep is a visible in-world
-    act, and plausibly feeds the stabilization that anchors reality — a fed hearth
-    = a held base).
+    act, and feeds the stabilization that anchors reality — a fed hearth
+    = a held base, `pressure/hearth`'s chain).
 - Because it must be fed, it spawns a **fuel dependency chain** (gather/produce
   fuel → keep the hearth alive → keep warmth/light/anchor), one of the first loops
   the player enters.

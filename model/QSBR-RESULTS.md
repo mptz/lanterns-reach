@@ -12,7 +12,7 @@ deadlock). Reproduce with
 
 ## What is modelled
 Spec: `design/dispenser.md` (Reclamation (draft);
-`invariant/dispenser/ownership-and-borrowing`), `design/concurrency.md`
+`invariant/dispenser/grace-period`), `design/concurrency.md`
 (Ownership and borrowing: the pointer rules other than
 `invariant/concurrency/dependency-pointers`), `design/frame-thread.md`
 (`invariant/frame-thread/nothing-outlives-frame`), `design/goal-source.md`

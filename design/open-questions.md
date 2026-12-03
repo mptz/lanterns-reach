@@ -5,108 +5,13 @@ file once decided.
 
 ## Open
 
-- **persist/edit-atomicity** — DEEP DIVE REQUIRED before implementing storage.
-  **Mostly dissolved 2026-11-05** by the committed direction in
-  `sim/concurrency-model`. **Resolved:** per-Vicinity saves, immutable
-  chunk blobs of plentiful content, and one short SQLite transaction per
-  save committing the chunk manifest, the ULID-keyed scarce table
-  (versioned rows, applied only if newer) and the world records (portal
-  rows included), so SQLite is the only commit point
-  (`sim/concurrency-model`).
-  What remains is performance: which chunk-blob store, and the autosave
-  interval. (The original
-  problem, kept for history: the ledger in SQLite and chunk blobs in a bulk
-  store were separate stores, so a place/break that wrote both could crash
-  half-done, duplicating or losing the item.)
-  - **Earlier lean, superseded 2026-11-05: an edit journal** (chunk blobs as
-    checkpoints carrying the journal sequence they include; replay newer rows;
-    group-commit per tick). Rejected in favour of snapshot epochs: no durable
-    write per transfer (Michael).
-  - **Alternative: one engine for both.** Worth measuring first: SQLite's own
-    benchmarks report small blobs (roughly ≤100 KB) reading faster from the DB
-    than from separate files, so storing chunk blobs in SQLite may be
-    competitive at our chunk sizes — which would make atomicity free.
-  - **Accounting stays sink/mint** (decided 2026-10-29): placing a block is a
-    sink, breaking one a mint. A placed block (even diamond) is shape, so decay
-    erasing it is an intended sink — stabilize what you value.
-  - **Block metadata — where it lives (lean, to settle in the deep dive):**
-    - *Small state* (orientation, enums): in the palette block
-      state, inside the chunk (`world/block-orientation`). (Growth
-      stage is the block state, and its timing a closed form of the state,
-      the coordinates and world time, with no per-block metadata,
-      `sim/block-metadata`.)
-    - *Local, non-conserved data* (sign text — by content hash per
-      `data/authored-content` — machine config): a per-chunk block-data section
-      in the chunk blob, journaled with the edit; it goes with the block.
-    - *Anything that references a dimension or ledger entities* (placed
-      containers, soul-bearing blocks): relational, in the global store (the
-      portal table, `data/dimension-gc`), because GC and conservation must
-      query it.
-    - On **break**, each block type says which metadata travels into the minted
-      item (a chest keeps its dimension; a sign might keep its text). On **decay**,
-      local metadata vanishes with the block; relational metadata is removed in
-      the same transaction (a container's dimension then becomes unreachable and
-      is collected, contents sunk).
-    - Open: **worldgen-placed containers** (dungeon loot). Generation is pure, so
-      a generated chest can't pre-own a dimension; likely its dimension and loot
-      are minted lazily on first access (an extraction mint).
-  (`data/entity-ledger`, `data/dimension-gc`, `deps/save-store`,
-  `persist/diegetic-persistence`)
-
+- **data/worldgen-containers** — worldgen-placed containers (dungeon loot).
+  Generation is pure, so a generated chest can't pre-own a pocket; likely
+  its pocket and loot are minted lazily on first access (an extraction mint).
+  (`data/entity-ledger`, `dimensions/aether-pockets`)
 - **data/immutability-granularity** — confirm object/entity-level immutability
   with mutable/COW voxel storage; define exactly where the boundary sits.
   (`data/immutability`)
-- **sim/concurrency-model** — (opened 2026-10-29; **v0.2 draft 2026-11-05 in
-  `design/concurrency.md`, under review**) how SIMULATION runs on many
-  threads, so v0.2's parallel generation isn't followed by a single-threaded
-  sim. Chunk-local cellular work (fluids flowing up to a face before it must
-  synchronize) is the natural parallel case; entity physics, players and other
-  non-chunk-local elements are not, and distributed simulation is not a solved
-  problem.
-  - **Direction (2026-11-05): `sim/concurrency-model`** — chunks as idle
-    actors; Vicinities as merge-and-split transaction domains; conserved
-    movers owned by the Vicinity, conserved messages and assemblies for
-    cross-chunk conserved work; published
-    state for soft cross-chunk effects; snapshot epochs. The 2026-10-30
-    step/reconcile plan was removed (`attic/sim-execution-alternatives.md`). Still open:
-    validating the direction against the use cases
-    (`sim/execution-use-cases`).
-  - **Working framing, not yet a tenet — spill.** Coupling belongs to each
-    EFFECT, not each subsystem: fluids and physics are mostly chunk-local with
-    occasional spill (fluid crossing a face; most blocks drop as entities
-    within their own chunk). An effect has a **home scope** (where it normally
-    runs) and a **maximum spill** (how far it can reach); it runs at home and
-    escalates only when it actually spills. For a radius-1 effect ~6/64 ≈ 9% of
-    a 64³ chunk's cells lie in the boundary layer (less in practice).
-  - **Scopes certain to exist:** **per chunk**, **neighbour** (radius-1 spill)
-    and **global** (serial or transactional, kept small: dimension GC, the
-    portal table, world and player records). (Revised 2026-11-05: the ledger
-    is no longer global — chunks own entities and Vicinities are the
-    cross-chunk scope, `sim/concurrency-model`; inventories travel with their
-    body.) Anything between neighbour and global is `sim/regions`.
-  - **Colouring (superseded 2026-10-30).** The colouring facts and the
-    hierarchical-colouring candidate are recorded in
-    `attic/sim-execution-alternatives.md`.
-  - **Speed of information: at most one chunk per tick — DECIDED
-    (2026-10-29), now `sim/speed-of-information`.** Bounded effects — fluid, falling at terminal velocity, most
-    projectiles, field and effect propagation — reach at most 64 cells past
-    their home per tick, so every effect targets one of the 26 neighbours;
-    only true exceptions (bullet-speed objects, instant effects) go beyond. In world units the limit is 64 cells × tick
-    rate: at 20 Hz, 1,280 units/s ≈ 390 m/s, just above the speed of sound
-    (terminal velocity ≈ 9
-    cells/tick, arrows 8–16, sound ≈ 56, a rifle bullet ≈ 150). It limits how
-    far an effect reaches in a tick, not a requirement to sub-step it 64
-    times: an effect moves as far as its physics says in one computation
-    inside its owner's step. **Open: the tick rate** (`sim/tick-rate`).
-  - **Speed limits make locality (design lever).** In cellular sims
-    information moves ≤ 1 cell per step (the CFL condition), so radius-1 spill
-    always suffices; the hierarchy is only needed for effects with NO speed
-    limit (instant explosions, instant signals, whole contraptions or
-    structures moving at once). Giving such effects a finite propagation speed
-    — a shockwave expanding over ticks, signals with delay — is a game-design
-    choice that buys locality, in the spirit of `core/diegetic-cost`.
-  - Relates to `core/cross-chunk-mechanism`, `sim/parallelism-model`,
-    `core/parallel-by-default`, `core/fair-share`.
 - **sim/valuable-blocks** — (opened 2026-10-30, Michael; **direction 2026-10-31,
   `geology/ore-sites`:** (1) placement — soft generation places sites, and the
   authority resolves and mints a valuable ore in place on reveal; (2) decay —
@@ -126,17 +31,6 @@ file once decided.
   regrowth, or accept it as costly enough to self-limit. Also: are they
   individually identified (ledger rows) while still in place, or only at the
   mint?
-- **world/inhabitants** — (opened 2026-11-02; **post-v1.0**, Michael 2026-11-03:
-  not to be decided for a long time) whether the world has
-  "villagers" or other ordinary people. Low fantasy wants ordinary people
-  (`core/low-fantasy`; folk magic "that villagers use too",
-  `inventory/pouch-progression`), but sapient AI won't be realistic, so the
-  choice may be forced between **lonely** (no people) and **goofy**
-  (unconvincing people) (Michael). Related: `worldgen/territory`.
-  **Resolved (direction):** animal peoples after Dwarf Fortress, in tribes
-  and camps, as traders and a threat with faction reputation
-  (`design/peoples.md`); stylized behaviour suits them where it wouldn't
-  suit humans, which avoids the goofy horn.
 - **magic/unification** — (opened 2026-11-02; deep dive later; refined
   incrementally, kept open as a reminder, Michael 2026-11-03) how
   folk magic, Aether, resonance, the `liminality` field, the stabilization
@@ -144,10 +38,6 @@ file once decided.
   opposite of liminality, and does a lantern work better or worse in a
   liminal place? (`worldgen/dimension-cosmology`,
   `persist/diegetic-persistence`)
-- **first-session/open** — (opened 2026-11-01) sleep details (duration, a
-  first-night bedroll), drink and water containers, the lantern housing, and
-  how much food a first session includes (`design/first-session.md`).
-  Resolved the same day: the tool is the knife; the axe is not needed.
 - **input/no-player-coordinates** — (opened 2026-10-30) player-facing UI shows
   no world coordinates (dev overlays only), to keep soft-simulation seams out
   of the ordinary-player meta (`core/soft-over-hard`). Open: what replaces
@@ -164,21 +54,6 @@ file once decided.
   (`net/client-server-boundary`). **Narrowed 2026-11-05 (Michael):** several
   rates, divisors of one base tick aligned with the frame rate
   (`sim/multi-rate`); the exact rates remain open.
-- **sim/regions** — (opened 2026-10-29) the scope between neighbour and
-  global: how a group of chunks that interact more than radius-1 is run as one
-  unit. Many possible implementations: PaperMC Folia's regionized ticking
-  (nearby loaded chunks grouped into regions, each ticked on its own thread,
-  merging and splitting with activity); physics-engine islands (connected
-  groups of interacting bodies solved independently; PhysX, Box2D, Jolt); the
-  coarse levels of hierarchical colouring (now a fallback only,
-  `attic/sim-execution-alternatives.md`); ad-hoc regions sized to one large effect.
-  Open: whether regions are static levels or dynamic groupings, how they
-  merge and split, and how `core/fair-share` schedules them; global/region
-  interleaving is part of `sim/exact-core`. **Exploration 2026-11-05
-  (Michael):** disjoint, merge-only (never hand off), split-with-hysteresis
-  **Vicinities** sized like simulation distance, each an in-memory
-  transaction domain for cross-chunk conserved work, freezing at their edge
-  (`sim/vicinity`).
 - **world/chunk-scheduling-tuning** — the priority weighting (distance vs. frustum
   vs. predicted motion), the soft eviction hysteresis band
   (`core/soft-thresholds`), and an efficient representation of the (box × level)
@@ -270,7 +145,8 @@ file once decided.
   TICKING, and that is bought with an **in-game resource** — no absent-world
   simulation and no catch-up replay. `core/diegetic-cost` projecting the real
   engine cost of a live chunk into the fiction, as `persist/diegetic-persistence`
-  does for storage. Still open: the resource's form and cost curve; whether it is
+  does for storage. Its carrier is the Observer (`sim/residency-levels`).
+  Still open: its cost curve; whether it is
   the SAME resource as reality stabilization or an adjacent tier (stabilization =
   hold SHAPE, this = keep TICKING — sibling axes); how a group pools it
   (cooperative scale); interaction with the present-player mob invariant (does
@@ -288,18 +164,6 @@ file once decided.
   who care about a farm stabilize it. What residency/ticking buys is only
   STEPPED production: harvest actuators, item transfers, mob/entity farms,
   sealed machines (`sim/residency-levels`).
-- **worldgen/distance-ratio-field** — make Terra⟷dimension travel-distance
-  ratio a LOCAL noise field (a regional `distance-ratio`/`compression` scalar)
-  rather than a fixed per-dimension constant (cf. Minecraft 8:1 Nether), so some
-  regions/corridors compress travel more than others — a discoverable transport
-  resource. Fits `worldgen/noise-fields` (coarse regional field) and
-  `core/soft-thresholds` (no ratio cliffs). Hard part: a position-dependent ratio
-  makes the cross-dimension coordinate MAP position-dependent — it must stay
-  coherent and reversible (a round trip lands you where you started), unlike a
-  clean linear fixed-ratio map. (`world/dimensions`, `worldgen/noise-fields`,
-  `progression`) **Mechanism resolved 2026-11-08:** `worldgen/dimension-warp`
-  (symmetric coupling layers with smoothed zigzags: local, fold-free,
-  exactly invertible, modes around 12:1 and 1:12, 3D, through the Aether as hub).
 - **net/adversarial-content** — (opened 2026-11-05, Michael; not urgent) players
   deliberately building content that exploits storage or processing limits to
   crash a server or kick other players, as on Minecraft's 2b2t ("chunk bans":
@@ -343,11 +207,6 @@ file once decided.
   bound or the playable world is bounded tighter. Note `persist/diegetic-persistence`
   makes storage cost scale with investment rather than extent, which relaxes the
   pressure behind this question.
-- **world/aether-storage** — (opened 2026-11-02, Michael) whether
-  extradimensional storage is inert in the Aether, since the Aether *is* the
-  extra dimension; matches no-nesting. Michael is weighing the gameplay
-  implications; notes in `dimensions/aether-pockets`. Depends on how long
-  players stay in the Aether (`world/dimensional-travel`).
 - **world/dimensional-travel** — (resolved incrementally; kept open as a
   reminder, Michael 2026-11-03) the inter-dimensional travel / topology model the
   Aether nexus requires (`dimensions/aether`). This is
@@ -368,23 +227,6 @@ file once decided.
   `world/discordia`), `dimensions/machina` (formerly `world/machine-dimension`),
   `dimensions/somnium` and `dimensions/base-extrapolation` (formerly
   `world/authored-dimensions`).
-- **worldgen/dungeon-connectivity** — Enigma's dungeons are generated from
-  NOISE (quantized-domain cellular → rectilinear cells), NOT structure-spreading,
-  to keep small areas independently generable (`core/chunk-locality`,
-  `core/parallel-by-default`). Pure noise gives independence but not guaranteed
-  traversable connectivity, so rules are needed — **but the principle is rules
-  that LOCALLY CORRECT the noise (bounded to a cell + immediate neighbors / shared
-  faces), never large multi-chunk structures core to generation.** Open: the
-  **local per-face door rule** — doorway between two adjacent cells as a
-  deterministic hash of their shared face (both chunks agree without
-  communicating, like `core/cross-chunk-mechanism`), plus local repair rules
-  (guarantee a cell has ≥1 exit, heal isolated pockets) tuned so dungeons are
-  reliably traversable without any global layout pass. Also: the **depth axis is
-  orthogonal to the cliff surface** (into the face along the inward normal, with
-  a ~20° descent bias — mostly horizontal), so difficulty/loot and
-  per-section style gradients run along *that* axis, not world-z; how they couple
-  to cell generation; how guaranteed-reachable loot/objectives are placed locally.
-  (`dimensions/enigma`, `core/cross-chunk-mechanism`)
 - **persist/decay-curve** — the decay rate (on `WorldTime`,
   `coords/typed-time`) and granularity for
   unstabilized chunks (per-chunk? per-edit? is reversion gradual or stepwise?),
@@ -424,8 +266,7 @@ file once decided.
   how impairment/damage scales, and the dependency chains each need bottoms out in
   (clothing/shelter/food/water production) — the deferred resource-graph content.
   (`pressure/basic-survival`)
-- **pressure/hearth-mechanics** — whether the hearth sources the stabilization
-  field or just sits at its center; fuel types + their dependency chain; how upkeep
+- **pressure/hearth-mechanics** — fuel types + their dependency chain; how upkeep
   scales with anchored area. **Hard constraint:** the hearth / first stabilization
   tier must be a day-1 affordance (early, basic resources), so unstabilized
   building is an opt-in unsafe choice and never a forced one
@@ -457,12 +298,6 @@ file once decided.
   bet against the worst case: a genuinely heterogeneous, heavily-edited 64³ chunk
   under active sim. This bet carries the whole storage-and-scale story and is
   currently unprofiled.
-- **worldgen/territory** — civilization influence / territory as a discrete,
-  process-driven subsystem (seeded capitals, spreading influence, neighbor-
-  dependent borders), likely sharing spread/falloff machinery with the
-  stabilization field — NOT a noise field. (`worldgen/noise-fields`,
-  `persist/diegetic-persistence`) Now the territory of the animal peoples:
-  `peoples/territory` (`design/peoples.md`).
 - **(future, out of scope) net/lockstep** — if peer-to-peer lockstep networking
   is ever pursued, revisit fixed-point/integer physics (separate from
   `coords/f64-authoritative`). We currently assume consensus/arbitration for
@@ -495,6 +330,20 @@ file once decided.
 
 ## Resolved
 
+- **persist/edit-atomicity** — RESOLVED — per-Vicinity saves, immutable
+  chunk blobs of plentiful content and one short SQLite transaction per save
+  (the chunk manifest, the scarce table and the world records), so SQLite is
+  the only commit point (`sim/concurrency-model`). What remains is
+  performance, in `deps/save-store`.
+- **sim/concurrency-model** — RESOLVED — now the entry of that name in
+  `design/concurrency.md`; validating it against the use cases is
+  `sim/execution-use-cases`, and the spill framing is in
+  `sim/speed-of-information`.
+- **sim/regions** — RESOLVED — the scope between neighbour and whole world
+  is the Vicinity (`sim/vicinity`).
+- **world/inhabitants** — RESOLVED — the animal peoples (`peoples/peoples`).
+- **worldgen/territory** — RESOLVED — `peoples/territory`.
+- **worldgen/distance-ratio-field** — RESOLVED — `worldgen/dimension-warp`.
 - **core/cross-chunk-mechanism** — RESOLVED (2026-10-30) — design the controlled exchange from
   `core/chunk-locality`: read-only halo/ghost borders + an explicit queued
   cross-chunk event model and its schedule — covering fluids, falling blocks,
@@ -525,17 +374,6 @@ file once decided.
   actors on the shared pool (`sim/concurrency-model`), and lockstep is not
   wanted (`coords/f64-authoritative`). (Revised 2026-11-05: the 2026-10-30
   resolution by dependency counts was removed.) (`sim/cpu-parallelism`)
-- **sim/fluid-cadence** — RESOLVED (2026-10-30) — (supersedes the obsolete `sim/gpu-reconciliation-cadence`,
-  which assumed the now-cut GPU/CPU dual solver) for the single async CPU fluid
-  solver: how often the double-buffer swaps relative to the main tick, the max
-  staleness consumers must tolerate, and how fluid's cadence degrades under tick-
-  budget pressure (fewer active regions / coarser steps — ties `sim/tick-model`).
-  **Degradation answered 2026-10-30 by `sim/subsystem-rate-degradation`: skip
-  steps, don't take coarser ones.** The 2026-10-30 resolution of the swap
-  cadence (an A/B slot flip in reconcile) was removed with
-  the step/reconcile plan; the fluid solver's cadence under the actor model is
-  to be revisited (`sim/fluids`).
-  (`sim/fluids`, `sim/cpu-parallelism`)
 - **world/dimension-gravity** — RESOLVED (2026-10-28) — there is no per-dimension
   gravity axis. Gravity is always lattice −z and blocks are always axis-aligned to
   it, in every dimension. Enigma's tilt is purely a **worldgen phenomenon**: its

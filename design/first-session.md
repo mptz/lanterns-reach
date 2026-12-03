@@ -217,10 +217,6 @@ bloating: anything added here must earn its place against the budget below.
   container. Open: whether fresh water is reliably within reach of
   a spawn by day two, or the first session should include a container (a
   hide water skin, a clay pot, a gourd) for dry settings.
-- **Lantern housing:** wood frame with horn panes (a historical "lanthorn")
-  avoids needing glass; alternatives are a pierced clay or stone housing.
-  Which, and from what materials?
-
 - **Food:** not a gate (days without food are survivable,
   `pressure/basic-survival`); how much foraging and cooking a first session
   naturally includes.

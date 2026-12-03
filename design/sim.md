@@ -132,12 +132,13 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
   information at most 1,280 units/s), skipped steps
   (`sim/subsystem-rate-degradation`), and whether a chunk is simulated at
   all (`sim/residency-levels`).
-- **Cellular and field effects are clamped; entities may exceed the limit by
-  spilling to global.** Fluid, fields and other propagation travel at most
-  at the limit. An **entity** may move faster than the speed of
-  information, sparingly: it simply runs in the global scope (or a region,
-  `sim/regions`) for as long as it does. Correct, just not parallel — so
-  the risk is scale, not correctness.
+- **Cellular and field effects are clamped; movers may exceed the limit.**
+  Fluid, fields and other propagation travel at most at the limit. A
+  **mover** (a body, mob or projectile) is owned by its Vicinity and
+  simulated serially by it (`sim/vicinity`), so it may move faster than the
+  speed of information, sparingly: its Vicinity steps it however far it
+  goes. Correct, just not parallel — so the risk is scale, not correctness,
+  and whether Vicinities merge earlier for fast movers is open there.
   - **Hitscan and bullet-speed projectiles are swept rays**
     (`sim/swept-collision`), resolved without propagating cell by cell;
     they aren't the concern.
@@ -147,8 +148,8 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
     voxel games already have to police), and any item whose normal use
     crosses it. Every such feature is a design-time question: does it stay
     rare?
-  - **Watched, cheaply:** the number of entities in the global spill scope
-    and the share of the tick budget they take are health metrics
+  - **Watched, cheaply:** the number of movers over the limit and the share
+    of their Vicinities' budget they take are health metrics
     (`data/cheap-invariants` style counters, F1 overlay), so growth is
     noticed rather than discovered as lag.
   - Genuinely instant effects should preferably be redesigned with a finite
@@ -156,6 +157,17 @@ Read with: `core/chunk-locality`, `core/opaque-chunk-queries`,
 - **A limit on reach, not a sub-step count:** an effect moves as far as its
   physics says in one computation inside its chunk's step; it is not stepped
   64 times.
+- **Speed limits make locality (a design lever).** In cellular simulations
+  information moves at most one cell per step (the CFL condition), so
+  radius-1 spill always suffices. Coupling belongs to each effect, not each
+  subsystem: an effect has a **home scope** (where it normally runs) and a
+  **maximum spill** (how far it can reach), runs at home and escalates only
+  when it actually spills. Only effects with no speed limit (instant
+  explosions, instant signals, whole contraptions moving at once) need
+  more, and giving them a finite propagation speed (a shockwave expanding
+  over ticks, signals with delay) is a game-design choice that buys
+  locality, in the spirit of `core/diegetic-cost`. Working framing, not a
+  tenet.
 
 ## sim/residency-levels — Chunks are unloaded, held by the World, or frozen or running in a Vicinity
 

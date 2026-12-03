@@ -154,14 +154,10 @@ questions. Its residency and membership planning is specified in
   Registrar.
 
 ## Open
-- **Persistence, revisited:** per-Vicinity saves into a ULID-keyed scarce
-  table with versioned rows (`sim/concurrency-model`) removed the need for
-  halted snapshots; still to settle there: scarce stacks, limbo, the deadline.
-  The halt ordering above remains for pause and shutdown.
 - **Per-dimension work:** whether a Dimension actor is needed (pocket decay),
   and as a child of the World if so.
 - **Logged-out players:** where a logged-out player's body and inventory
   live (`data/entity-ledger`), likely the World's player records.
 - **How the World's records and the Registrar's transactions are batched**
   when several Vicinities save at once.
-- **Its invariants,** to draft with the Surveyor's (`world/surveyor`).
+- **Its further invariants,** to draft with the Surveyor's (`world/surveyor`).

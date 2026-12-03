@@ -382,15 +382,17 @@ entity ledger, and dimension garbage collection.
   - `W(c)`: a fixed pseudo-random weight per cell, a function of the cell's
     local coordinates (z up):
     `W(x, y, z) = 1 + (mix64(x | y << 6 | z << 12) mod (p − 1))`, with
-    `mix64` a defined 64-bit mix (SplitMix64's finaliser, say). It is
+    `mix64` SplitMix64's finaliser. It is
     defined on coordinates, not on the Brick's storage layout, so the layout
     may change without invalidating stored digests; today the packing
     inside W equals the layout index (`world/brick`), so W costs nothing
     extra in the edit path. **W is nonzero for every cell by construction**
     (a zero weight would make a cell invisible to the digest); a test
     checks all 2¹⁸ cells.
-  - `H(s)`: a hash of the canonical state (canonical `BlockState`s,
-    `data/cheap-invariants`), so equal content always means equal digest.
+  - `H(s)`: the canonical state's state hash (canonical `BlockState`s,
+    `data/cheap-invariants`, `world/brick`), its first 8 bytes
+    little-endian reduced mod p, so equal content always means equal
+    digest.
   - Arithmetic modulo the Mersenne prime 2⁶¹ − 1, not 2⁶⁴: modulo 2⁶⁴ an even
     weight discards low bits of what it multiplies. Two different contents
     collide with probability ≈ 2⁻⁶¹. This is for **accidental** divergence;
@@ -460,8 +462,7 @@ entity ledger, and dimension garbage collection.
   transient ones heal on their own. Known prior art: checksum exchange in
   lockstep games (RTS engines, Factorio), priority-accumulator refresh in
   state-sync netcode, Merkle-tree anti-entropy in distributed databases.
-- Open: the exact `W`/`H` functions (fast, well-mixed, stable across
-  platforms and versions — the digest is a persisted value); which subsystem
+- Open: which subsystem
   states get digests (block states certainly; fluid levels, entity sets);
   the sampling rate and weighting; whether entities use the same linear form
   over (entity id, state).

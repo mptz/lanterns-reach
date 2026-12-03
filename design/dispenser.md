@@ -384,7 +384,6 @@ client owns. One per World.
   process, so grace-period age is watched (the release counters, "Checks").
 - **Other threads** take part on the same terms only if they read
   reclaimable data; the audio callback never does.
-- **Open:** the remaining races are `GoalSource`'s pending issues.
 
 ## Conditions and chaining (draft)
 - **A condition is one-shot, enforced by its type:** its public surface
@@ -398,8 +397,8 @@ client owns. One per World.
   source of truth for "K has finished".
 - **Used by function actors and continuations of stateful actors;**
   `GoalSource` keeps its own dependency bookkeeping in its goal actors'
-  records under its mutex; whether its readiness should reuse conditions
-  is open (`engine/goal-source`).
+  records under its mutex, not as conditions (`engine/goal-source`); only
+  a goal actor's `done()` is one.
 - **Waiting never blocks:** `when(conditions…, actor)` makes an actor
   runnable once every condition has fired: a function actor's one turn,
   or a nudge for a stateful actor (the World wanting a follow-up turn).

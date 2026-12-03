@@ -122,7 +122,7 @@ so worldgen can place a fungus from the trees already chosen.
 months, given for the Northern Hemisphere or flagged as Southern
 Hemisphere, or the wet or dry season in the tropics, and `persistent`
 those visible all year (brackets, lichens). This feeds
-`world/seasons` (`design/world.md`).
+`sim/seasons` (`design/world.md`).
 
 **Tiers, for culling.** As for trees: 1, core (iconic, or strong on
 several criteria); 2, good (clearly meets one criterion and is

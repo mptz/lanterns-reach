@@ -96,8 +96,9 @@ and persistence; then the components built on the model.
   deactivated when idle, one message at a time.
 
 ### Who runs on worker threads: actors
-- **Every work item is a turn of exactly one actor, or of a claimed set of
-  chunk actors, or a Dispenser-internal item** (exit items). Actor kinds:
+- **Every work item is a turn of exactly one actor, or a Dispenser-internal
+  item** (exit items); cheap turns are batched (`engine/dispenser`), and
+  atomic work across chunks is a Vicinity transaction. Actor kinds:
   - **Chunk:** generation, refinement, loading from storage, consuming
     its queued messages, its own simulation checks, meshing, handing over
     its content and scarce list for a save.
@@ -213,9 +214,9 @@ and persistence; then the components built on the model.
                                                                 // nudge, find, publishViewpoints
       void         runTurn(WorldTurn&);                         // own turn only
   private:
-      PullResult pullBatch(/*…*/) override;                          // Dispenser only; its own turns
-      void       returnRemainder(/*…*/) override;
-      GoalSource work_;        // pulls the steps the Surveyor's goals need
+      std::optional<Batch> pullBatch(Budget) override;   // Dispenser only; its own turns
+      void returnRemainder(Batch remainder) override;
+      GoalSource goals_;       // schedules the goal actors the World registers
       Surveyor   surveyor_;   // turn-only planning state as ActorOwned<…, WorldTurn>,
                               // plus the sharded map
       ActorOwned<WorldRecords, WorldTurn> records_;
@@ -225,9 +226,9 @@ and persistence; then the components built on the model.
     (`ActorOwned`) or shared (`Guarded`, atomics, the sharded map). That is
     the point, more than the compile error. For example, `pullBatch` runs on any
     worker, possibly while the World's own turn runs, so it may not read
-    the Surveyor's working state; the goal source's `pullBatch` reads only the
-    goals and priorities the World's turn set and the any-thread store, so
-    scheduling compute stays out from under the lock.
+    the Surveyor's working state; it reads only what the World's turn
+    published for it. (`GoalSource` is its own source and reads only its
+    own records, under its mutex: `engine/goal-source`.)
   - **The same pattern for every actor:** a Vicinity's queues are any-thread
     and its objects and indexes `ActorOwned<…, VicinityTurn>`; a chunk's
     nudge mask and read APIs are any-thread and its writable state is
@@ -250,7 +251,7 @@ and persistence; then the components built on the model.
 ### The Dispenser: the worker pool
 **Specified in `design/dispenser.md`** (`engine/dispenser`):
 its role, acquisition, waking, work items, holds, lockstep mode, worker
-count, 18 invariants and open questions. What the rest of this model relies
+count, invariants and open questions. What the rest of this model relies
 on:
 - **One per process,** started and destroyed explicitly, reachable only
   through two gated headers; turn code can't see either, so it has no
@@ -997,7 +998,7 @@ questions. What the rest of this model relies on:
   dissolved the same way, so the split path is exercised constantly.
 - **When saves happen:** when a Vicinity is cleaved off or loses its last
   viewpoint; on pause (the World halts and every Vicinity saves while frozen;
-  single-player only); optimistically, at quiet moments; at the deadline;
+  in multiplayer, the consensus pause); optimistically, at quiet moments; at the deadline;
   and at shutdown.
 - **The SQLite world store** holds:
   - the **chunk manifest:** chunk key → current chunk-blob version, its content
@@ -1063,7 +1064,7 @@ invariants and open questions. What the rest of this model relies on:
 
 ### The Cartographer: chunk generation
 **Moved to `design/cartographer.md`** (`worldgen/cartographer`):
-its role, 13 invariants, batching and open questions. What the rest of this
+its role, invariants, batching and open questions. What the rest of this
 model relies on:
 - **A library called only from goal actors' and function actors' turns**
   (`invariant/cartographer/worker-turns-only`): not a Dispenser
@@ -1139,9 +1140,6 @@ from replication, and doesn't need to.
 - **Reclamation still covers every reader:** client and server run in one
   process in single-player, so the quiescent-state scheme applies across
   both.
-- **Open:** render residency (which chunks are render-resident, decided
-  where, signalled how); what triggers meshing is settled (render priority
-  classes, "Meshes and the GPU", below).
 
 ### Meshing and the simulation border
 - **Meshing runs in the chunk's own turn** (chunks in a Vicinity.

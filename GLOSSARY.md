@@ -219,8 +219,8 @@ plate, a pickup). Opt-in per object kind. `sim/vicinity`
 difference (`tools/compare_captures.sh`, `imgdiff.py --tolerant 1 --cluster
 4`): it passes when every differing pixel's colour is within 1/255 of a
 pixel of the other image at most one pixel away, or the pixels that aren't
-form no 8-connected cluster of 4 or more; the live text of the F1 and F7
-panels is masked. Exact identity is still reported, and small differences
+form no 8-connected cluster of 4 or more; nothing is masked, since compared
+captures show no text panels. Exact identity is still reported, and small differences
 are listed rather than investigated (`versions.md`, shared rules).
 
 **plentiful** — Everything the simulation holds that isn't scarce: terrain

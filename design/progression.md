@@ -111,7 +111,10 @@ deliberately excluded or parked, not overlooked:
   into the fiction, exactly as stabilization does for storage. This is what makes
   away-from-keyboard farms possible without violating the present-player/
   loaded-only invariant: you don't simulate absence, you pay to make the chunk
-  non-absent. Gap: the resource's form, cost curve, and how it composes with
+  non-absent. Its carrier is the **Observer** (`sim/residency-levels`): an
+  in-world artifact, crafted in limited numbers at a diegetic cost, that
+  keeps a place running and counts as presence, mobs included
+  (`mobs/spawning`). Gap: its cost curve, and how it composes with
   stabilization (same resource? adjacent tier?). Crop and tree growth is
   closed-form in all farms, everywhere,
   including unloaded chunks (`core/closed-form-first`, `sim/random-ticks`) —
@@ -326,20 +329,25 @@ deliberately excluded or parked, not overlooked:
   `data/grammar` + `data/authored-content` (lore as content-addressed objects),
   `worldgen` (ruins/structures via `worldgen/surface-free-placement`). Gap: the
   discovery mechanic; whether lore is authored content or generated.
-- **Alignment / faction / diplomacy / territory standing** — good↔evil,
-  civilization influence, and DIPLOMATIC standing with NPC groups/civs (reputation
-  unlocking trade/access/alliance — the social face of territory, vs. its spatial
-  face). Hook: `worldgen` `alignment` field, parked `worldgen/territory`. Partly
-  multiplayer/social. Gap: the whole territory subsystem is parked, and the
-  diplomacy/reputation model with it.
+- **Standing with the peoples** — reputation with the animal peoples,
+  computed from remembered deeds and spread between them by faction
+  affinity; it sets the terms of trade and how a people receives you (the
+  social face of territory, whose spatial face is where they live). Hook:
+  `peoples/reputation`, `peoples/factions`, `peoples/trade`,
+  `peoples/territory`. Single-player as much as multiplayer. Separate from
+  good↔evil: `alignment` is a regional field, the monsters' axis, and does
+  not bear on the peoples (`peoples/peoples`). Gap: how standing grows as a
+  progression (what a player does to earn it, and what it opens).
 
-## Social & economy — multiplayer only
+## Social & economy — mostly multiplayer
 
 - **Trade / economy / specialization** — barter → markets → division of labor;
   players specialize and exchange rather than each doing everything. Emerges once
   content sharing + logistics exist. Hook: `data/entity-ledger` (conservation
   makes a real economy possible — no dupe faucet), `data/content-bundles` (traded
-  authored content). MULTIPLAYER-ONLY. Gap: no economy entry; whether the engine
+  authored content). Between players, multiplayer only; barter with the
+  peoples exists in single-player too (`peoples/trade`). Gap: no player-economy
+  entry; whether the engine
   provides market *mechanism* or just the conservation substrate and lets players
   build economies (lean: substrate only, per the mechanism-not-enforcement
   stance).
@@ -393,19 +401,12 @@ most survival-RPGs lean on heavily and this design is currently thin on.)
   cross-dimension travel into fast Terra travel. So dimensional access and
   personal transportation are the same progression lever viewed two ways —
   unlocking a dimension can BE a transport upgrade.
-  - **Design idea (open, `worldgen/distance-ratio-field`):** rather than (or in
-    addition to) a FIXED per-dimension ratio like Minecraft's 8:1, make the
-    Terra⟷dimension distance ratio a **noise field** so the ratio is LOCAL —
-    some regions compress travel more than others. Fits `worldgen/noise-fields`
-    cleanly (a regional scalar field, coarse sample grid, interpolated — a
-    `distance-ratio`/`compression` field), and `core/soft-thresholds` (smooth
-    spatial variation, no hard ratio cliffs). Turns "which dimension" AND "where
-    in it" into a navigation puzzle and a discoverable transport resource (find
-    the high-compression corridors), rather than a flat constant. Hard questions
-    it raises: how a continuously-varying ratio maps coordinates between
-    dimensions coherently (a fixed ratio is a clean linear map; a field is a
-    position-dependent one — round trips must land you back where you started),
-    and whether the mapping stays reversible/conservative.
+  - **The ratio is local** (`worldgen/dimension-warp`): rather than a fixed
+    per-dimension ratio like Minecraft's 8:1, space between dimensions warps
+    locally (smooth, fold-free and exactly invertible, so a round trip lands
+    you where you started), so "which dimension" AND "where in it" become a
+    navigation puzzle and a discoverable transport resource (find the
+    high-compression corridors).
 - **Continuous simulation ⟷ auto-farming** — a farm's stepped production
   (actuators, transfers, mob/entity farms) runs only where reality is
   kept TICKING, which is bought as a diegetic resource
@@ -430,14 +431,15 @@ most survival-RPGs lean on heavily and this design is currently thin on.)
    "define the body-state these act on," not "invent recovery"; combat/offense (a
    real hole, since the stabilization⟷suppression provocation coupling ASSUMES you
    can fight back); knowledge-vs-having gating. New threads this enumeration
-   created: the continuous-sim resource (direction set), the distance-ratio field,
-   dimension-authoring tiers.
+   created: the continuous-sim resource (now the Observer), local travel ratios
+   (now `worldgen/dimension-warp`), dimension-authoring tiers.
 3. **Deliberate deferrals (inside `loop/dependency-graph`):** extraction-capability
    tiers, material refinement, the survival dependency chains, the power economy.
    These are *content*, correctly not-yet-designed — the catalog confirms they are
    deferred, not forgotten.
-4. **Multiplayer-only axes:** content sharing/reputation, trade/economy,
-   cooperative scale, most of territory standing. They do not exist single-player
+4. **Multiplayer-only axes:** content sharing and its reputation, a player
+   economy, cooperative scale (standing and barter with the peoples exist in
+   single-player too). They do not exist single-player
    and must not be assumed universal — worth knowing when scoping a single-player
    milestone.
 5. **The creation family is the differentiator.** Most survival-sims stop at

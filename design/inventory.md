@@ -262,7 +262,7 @@ slowly in heavy armor, or stay light for exploring.
      tannin, smoke, or brain tanning. Different hides differ in look and small
      trade-offs (weight vs durability), never in a single best hide
      (`core/no-meta`).
-  3. **Bigger bags** (5×5 → 9×9) need **stronger pattern pigments**, real
+  3. **Better bags** need **stronger pattern pigments**, real
      historical mineral pigments, so geology feeds the craft: ochre (red,
      yellow), charcoal and soot (black), malachite (green), azurite and lapis
      lazuli (blue; ultramarine), cinnabar (vermilion, toxic), orpiment
@@ -279,8 +279,8 @@ slowly in heavy armor, or stay light for exploring.
      bulk pouch vs specimen bag);
   3. **container placement mode** (in order, random slot, random weighted by
      count, match target; `inventory/hand-pointers`).
-  Which crafting input sets which axis is open (the earlier draft mapped
-  material to grid and pattern to capacity).
+  How the crafting inputs (material, pattern, pigment) map to these axes is
+  open.
 - **Container placement modes and their variants are minor, early secrets**:
   learned in Terra as new magical **patterns**. They are quality
   of life, not essential to progression, and need not be rare. Note
@@ -445,9 +445,7 @@ slowly in heavy armor, or stay light for exploring.
     slot for an item is full, routing moves on to the **next container**
     rather than opening a second slot of the same item in the same container,
     so a specimen bag holds "12 of each" instead of filling with flint.
-  - **Crafting mapping** (proposed, open): the sheet material and
-    the bag's size set the slot grid; the folk pattern and its pigment set the
-    slot capacity (`inventory/pouch-progression`).
+  - **Crafting mapping:** open (`inventory/pouch-progression`).
   - **Body slots have capacity 1**
     (`inventory/hand-pointers`); small body capacities such as 6 were
     considered and rejected.

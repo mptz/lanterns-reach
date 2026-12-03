@@ -335,8 +335,9 @@ store only
 if chunk blob throughput demands it — fewer dependencies to start, and it
 inherits
 SQLite's durability rather than introducing a second crash-semantics surface.
-Decide at implementation (`persist/diegetic-persistence`, `persist/edit-atomicity`
-— the open deep dive on storage and cross-store atomicity).
+Decide at implementation, on performance alone: cross-store atomicity is
+resolved (next), so what remains open is which chunk-blob store, and the
+autosave interval.
 
 - **Cross-store atomicity, resolved:**
   SQLite is the only commit point. Chunk blobs are immutable and
@@ -393,18 +394,21 @@ needs.
   with captures unchanged; then Clang, with captures compared within a
   tolerance, inspected, and taken as the new reference (`versions.md`).
 
-### deps/tooling — static checks and sanitizers (PLANNED, out of build)
+### deps/tooling — static checks and sanitizers (the Cartographer's include check COMMITTED in v0.2.11; the rest PLANNED)
 - **ThreadSanitizer** (compiler-provided) for the concurrency stress
   scenarios.
 - **Khronos synchronization validation** (part of
   `VK_LAYER_KHRONOS_validation`, from the Vulkan SDK) in debug runs, for
   missing barriers and write-after-read hazards in the upload and
   deferred-release paths (`sim/concurrency-model`, "Meshes and the GPU").
-- **Include and build-target visibility checks** (clang-tidy or a small
-  script over the include graph) to enforce the header gates in
-  `sim/concurrency-model`: the Cartographer's build target can't see world
-  headers (`invariant/cartographer/never-reads-world`), and turn code can't
-  see the Dispenser's lifecycle or source headers.
+- **Include and build-target visibility checks** to enforce the header
+  gates in `sim/concurrency-model`:
+  - **the Cartographer's** (committed): its library may include only the
+    headers `tools/check_includes.py` allows, so it can't see world headers
+    (`invariant/cartographer/never-reads-world`); CTest's
+    `include_boundary`, with a fixture it must reject;
+  - **the Dispenser's** (planned): turn code can't see its lifecycle or
+    source headers, by the same script or clang-tidy.
 
 ### deps/profiling — Tracy (COMMITTED, adopted in v0.2.7)
 - **Tracy** (BSD-3-Clause): a real-time, nanosecond-resolution frame
@@ -440,7 +444,8 @@ the authoritative coordinate type.
 - **nlohmann/json**, vendored (pinned to a commit SHA, see `deps/acquisition`), to read the v0.1.3 JSON
   block definitions. **Temporary:** JSON is replaced by grammar text files
   (`data/grammar`) — more checkable and expressive — once the grammar exists.
-  Validation tooling is Python standard library only (`tools/validate_blocks.py`).
+  Definitions are validated by the loader itself, in C++ (bad-definition
+  fixtures in `tests/blocks_bad`).
 
 ### deps/hashing — cryptographic content hashes (COMMITTED, added in v0.2.4)
 - **BLAKE3** (the official C implementation, CC0-1.0 or Apache-2.0), via
@@ -515,8 +520,7 @@ Clear winner; the de facto standard for in-engine tool UI.
   (`<tag>^{}`), not the tag object.
 - **Pruned to what the build uses:** sources, headers, the license, and for
   GLFW its CMake. Tests, docs, examples and other backends are left out
-  (14 MB for all nine libraries; the eight engine libraries alone are
-  about 75 MB whole). The pruning is
+  (a small fraction of the libraries' whole size). The pruning is
   the manifest's keep list, so a re-import applies it again and an upgrade
   has nothing to merge by hand.
 - **Only GLFW's own CMake runs** (its platform detection and Wayland
@@ -556,6 +560,8 @@ Clear winner; the de facto standard for in-engine tool UI.
 | Math (f32/render) | **Yes** | GLM | derived-side only |
 | Developer UI | **Yes** | Dear ImGui | dev/debug only, permanent; never player UI |
 | Image decode | **Yes** | stb_image | PNG-only, header-only |
+| Content hashes | **Yes** | BLAKE3 | `derive_key` mode; state hashes, later authored objects |
+| Unicode | **Yes** | utf8proc | seed strings' canonical form; far smaller than ICU |
 | Block definitions (temporary) | — | nlohmann/json | until the grammar replaces JSON |
 | Testing | — | none (CTest + in-house `CHECK`) | deliberately light for v0.1.x |
 | SQL store | **Yes** | SQLite | uncontested for embedded transactional SQL |
@@ -565,7 +571,7 @@ Clear winner; the de facto standard for in-engine tool UI.
 | Job scheduler | **Yes** | in-house (the Dispenser) | `sim/concurrency-model`; TBB / Taskflow set aside |
 | Compiler | **Yes** | Clang (`clang-cl` on Windows) | analyses fit the actor convention; one compiler on every platform |
 | Profiler | **Yes** | Tracy | the common choice in games; CPU and Vulkan GPU zones, locks; compiled out when off |
-| Static checks | **Planned** | ThreadSanitizer; include-visibility checks | `deps/tooling` |
+| Static checks | **Partly built** | include-boundary check (Cartographer); ThreadSanitizer and the Dispenser gate planned | `deps/tooling` |
 
 The non-obvious result: the slots you'd expect to "just pick the popular library"
 mostly *do* resolve to the popular library — including **noise**, where

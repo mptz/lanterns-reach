@@ -368,7 +368,10 @@ These mechanisms check the invariants below; each invariant's
   item for its children's) is applied as a group: its records enter, and
   the retired one leaves, in one frame, once every upload in the group is
   complete.
-  - **Enforced:** debug audit: synchronization validation.
+  - **Enforced:** fatal check, in every build: at most once a second,
+    every record names a live range whose upload is recorded
+    (`--inject-fault dead-record`; `invariant/concurrency/record-buffer-not-shared`);
+    debug audit: synchronization validation.
 - **`invariant/frame-thread/source-blind-view`** — Everything the frame
   thread reads is published state (trajectories, targets, meshes, UI draw
   lists), the same in single-player and multiplayer; it reads no chunk

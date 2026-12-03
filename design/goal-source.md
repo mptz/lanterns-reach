@@ -22,8 +22,7 @@ actor convention and the pointer rules ("Ownership and borrowing") every
 client follows. This file holds GoalSource's role, transition table,
 contracts, invariants and open questions. The design is a draft. `model/GoalSource.tla` checks it
 in TLA+ (results, modelling choices and the readings it took in
-`model/GOALSOURCE-RESULTS.md`): safety on four graph shapes, liveness on
-the small ones.
+`model/GOALSOURCE-RESULTS.md`): safety and liveness on four graph shapes.
 
 **GoalSource** is the C++ class name.
 

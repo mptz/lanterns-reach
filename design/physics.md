@@ -58,12 +58,14 @@ load), and on the threading of `sim/concurrency-model`.
     C₆₀ + C₂₀/3 + C₅/12 + background, which must fit in that capacity with
     headroom;
   - **the Dispenser deals in coarse turns**: individual physics calculations
-    would be swamped by dispatch overhead, so a turn is a whole chunk's step
-    for one tier (every entity, collision and scheduled update homed in that
-    chunk, as loops inside the turn), and cheap or idle chunk-steps are
-    batched (`engine/dispenser`). The fast tier's O(players) work may be one
+    would be swamped by dispatch overhead, so a turn is one owner's whole
+    step for one tier, as loops inside the turn. Physics runs at both
+    levels: a **chunk's step** covers what is homed in it (cell processes,
+    scheduled updates, objects that stay inside it), and a **Vicinity's
+    step** covers its movers, which cross chunks (`sim/vicinity`). Cheap or
+    idle chunk-steps are batched (`engine/dispenser`). The fast tier's O(players) work may be one
     turn, or not go through the Dispenser at all;
-  - chunk-step turns carry deadlines (a 60 Hz turn within one base tick,
+  - step turns carry deadlines (a 60 Hz turn within one base tick,
     20 Hz within 3, 5 Hz within 12), and the Dispenser favours the earliest
     deadline within each class's share (`core/fair-share`); this spreads the
     work without staggering logical time;
@@ -98,8 +100,8 @@ load), and on the threading of `sim/concurrency-model`.
     contact (crowds, a cart pushing several entities), forces varying in
     space (currents, wind). Those step at their tier's rate. There is no
     inter-entity gravity, so no chaotic many-body sensitivity to rate.
-  - **Rate is a property of the entity, not the chunk** (bodies live in the
-    scope above chunks), set from proximity to players and interactions;
+  - **Rate is a property of the entity, not the chunk** (a body crossing chunks is its
+    Vicinity's mover, not a chunk's), set from proximity to players and interactions;
     crossing a rate border causes no speed discontinuity.
 - **What stays rate-dependent, and the rules for it**:
   - detection and reaction latency (a trigger, a mob noticing a ledge), the
@@ -398,7 +400,7 @@ named for a GPU solver that was cut.
   there. An operator wanting GPU-accelerated heavy simulation is the
   deferred `net/distributed-sim` topology.
 - **Open:** the level representation and flow rules; the infinite-source
-  rule; cadence under the actor model (`sim/fluid-cadence`); how gases
+  rule; the check rate under the actor model (`sim/subsystem-rate-degradation`); how gases
   differ; how hydraulics (`progression.md`) and mechanisms read fluid
   state.
 
@@ -426,7 +428,7 @@ named for a GPU solver that was cut.
   or syscall access; its ONLY aperture is the canned sensor/actuator
   modules, which touch only the game world (an air-gapped VM). The
   confinement boundary must be real — the module set is the only I/O and
-  must not leak host access (`builder-security`).
+  must not leak host access.
 - **Fairness via a declining CPU budget (not a fixed per-tick cap).** By
   analogy with interactive-vs-batch OS scheduling: a bursty machine that
   thinks then rests runs at full speed; one that continuously pegs the CPU

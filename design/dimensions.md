@@ -278,6 +278,12 @@ rejected: impermanence is a region flavor, not something needing a whole vast wo
     still record a reference edge to their pocket.
 
 ## dimensions/enigma — Enigma: mystery; the endgame delve, archive and cabinet of curiosities
+- **Open:** the dungeons' connectivity: the local per-face door rule and
+  repair rules (at least one exit per cell, healing isolated pockets),
+  tuned so dungeons are reliably traversable without a global layout
+  pass; how the depth axis's difficulty, loot and style gradients couple
+  to cell generation; how guaranteed-reachable loot and objectives are
+  placed locally.
 
 **Enigma — endgame dungeon-delve domain, and a place of mysteries.**
 **Broadened with the name**: not just treasure and
@@ -337,7 +343,7 @@ scale as Terra, but the surface is an endless ~70° cliff.
   state (dimension/region record in the entity ledger).
   - **Player chooses the arena (emergent from terrain variation).** Because the
     face is varied — shallow ledges, balconies, sky-bridges, not a uniform
-    slope ([2]/[3]) — the player can **pick where to fight the boss**: lure it
+    slope — the player can **pick where to fight the boss**: lure it
     to a spot where the traversal obstacles aren't too punishing (a wide
     balcony, a shallow rest) rather than fighting on a sheer stretch. This
     falls out of the design for free (variation + a mobile boss) and is good
@@ -393,7 +399,7 @@ scale as Terra, but the surface is an endless ~70° cliff.
   ~20° downward." This continuous depth field drives **both rising danger and
   rising loot tier** — deeper is more dangerous and better rewarded; feeds mob
   danger (`mobs/spawning`) and loot tables. It's Enigma's reward curve.
-- **Noise-based generation, not structure-spreading (deliberate, note [8]).**
+- **Noise-based generation, not structure-spreading (deliberate).**
   Even though the content is rectilinear (rooms/halls/platforms), generate it
   from **noise so small areas generate independently** — every voxel a pure
   function of its own coords, preserving `core/chunk-locality` /
@@ -412,7 +418,7 @@ scale as Terra, but the surface is an endless ~70° cliff.
   global connectivity/traversability — the local per-face door rule is what
   buys a connected layout while staying independent, and getting it to
   reliably produce traversable (not dead-locked) dungeons is the open design
-  work — see `worldgen/dungeon-connectivity`.
+  work (Open, above).
 - **Principle — rules CORRECT the noise, they don't replace it.** Rules are
   unavoidable (pure noise won't make navigable structure), but the design
   stance is: noise generates first, and rules are **local corrections to the

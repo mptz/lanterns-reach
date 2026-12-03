@@ -292,9 +292,11 @@ something V4 can violate.
 
 ## Ambiguities and spec gaps
 Each is a place where the model chose a reading. None changes a result as far
-as the runs show; none was fixed in `design/` or `proposals/`.
+as the runs show. Those marked folded are now stated in `design/goal-source.md`;
+those marked a modelling choice are readings consistent with the spec that
+need no spec text.
 
-1. **Turn end for a withdrawn Running actor and the cascade.** The table says
+1. **Turn end for a withdrawn Running actor and the cascade.** (folded) The table says
    the turn "completes, withdrawn" goes to Abandoned; the cascade text says
    becoming Abandoned abandons every Pending dependent. The model applies the
    cascade at that point too (`FinishTurn`), although `withdraw` already
@@ -302,18 +304,18 @@ as the runs show; none was fixed in `design/` or `proposals/`.
    actors, except those registered after the withdrawal, and those are
    abandoned at registration, so the second cascade is a no-op in the model.
    Chosen: literal (cascade on every transition into Abandoned).
-2. **Self-abandonment and failure.** The spec has "the turn abandons"
+2. **Self-abandonment and failure.** (folded) The spec has "the turn abandons"
    (Running to Abandoned) and "cooperative abandonment" (reading the flag at
    a yield point). The model does not distinguish them: `TurnAbandon` is
    enabled whenever the body is running, whether or not the actor is
    withdrawn. Chosen: the most permissive reading. A cooperative abandonment
    that fires only when withdrawn is a subset of these behaviours.
-3. **Dependency pointer reads before and after `TurnStart`.** Reads start
+3. **Dependency pointer reads before and after `TurnStart`.** (a modelling choice) Reads start
    after the turn starts (`body`); the spec says a claimed but not started turn
    reads its inputs safely. Chosen: a claimed actor cannot read until its
    turn starts, and C3's "a claimed turn's unread dependency is not freed" is
    checked from the claim, so the window between claim and start is covered.
-4. **`withdraw(span)` call shape.** The span is a set of the client's own
+4. **`withdraw(span)` call shape.** (folded) The span is a set of the client's own
    registered, unlinked actors chosen in `BeginWithdraw`; its `WithdrawOne`
    steps are in any order. The client's turn cannot end while a call is open.
    The spec says the client "unlinks, then calls `withdraw`", and "every
@@ -322,7 +324,7 @@ as the runs show; none was fixed in `design/` or `proposals/`.
    (`alloc`) may be withdrawn without a prior unlink (`Elig` includes
    `alloc`), since an actor allocated, registered and not linked has nothing
    to unlink. The spec's text on this combination is silent.
-5. **Which actors count as "found".** D2 says a client registers only with
+5. **Which actors count as "found".** (folded) D2 says a client registers only with
    dependencies "found in an index during the same turn, or registered
    itself". The model reads "registered itself" as the client's own actors
    that it has not yet begun to withdraw (`ph` before `wcalled`). A lookup
@@ -332,7 +334,7 @@ as the runs show; none was fixed in `design/` or `proposals/`.
    within one client; the model allows it (a superset of behaviours), so
    the withdrawn check at registration also guards the single-client case in
    the model (V2 fails there too). The base runs show the check holds.
-6. **A found actor, a long turn and reclamation (S4 item 5).** A client turn
+6. **A found actor, a long turn and reclamation (S4 item 5).** (folded) A client turn
    that finds an actor is in progress from its begin, so a cleanup registered
    meanwhile waits for it (the brief's reading). The spec says the borrow
    "is valid through step 3 because its turn is still running
@@ -343,45 +345,45 @@ as the runs show; none was fixed in `design/` or `proposals/`.
    cleanup registered while the finding turn is running waits for that turn,
    which holds only if the worker running the turn was online before the
    registration, as the spec argues for dependents (c).
-7. **`done()` for a cascade-abandoned actor.** Fired once per actor, by the
+7. **`done()` for a cascade-abandoned actor.** (folded) Fired once per actor, by the
    critical section that made it terminal, after the mutex, and before the
    client call or worker turn that made it terminal returns. The spec says
    only "after the mutex is released" and "exactly once"; where the firing
    thread runs is not stated. Chosen: the thread that ran the critical
    section, all conditions of one critical section fired together.
-8. **A goal turn as a reclamation reader.** A goal turn counts as in
+8. **A goal turn as a reclamation reader.** (folded) A goal turn counts as in
    progress from its claim (not its start) until it has fired its conditions
    (`TurnOver`). The spec's argument for a claimed but unstarted turn (S5)
    is that the worker was online before the pull; the model matches that by
    starting the wait at the claim.
 9. **Clients are asynchronous with each other and with the workers; only
-   the client's own steps are program-ordered.** The client's turn may be
+   the client's own steps are program-ordered.** (a modelling choice) The client's turn may be
    open for any number of steps, and a client may end a turn with duties
    outstanding unless `Diligent` (the spec's D3 is an assumption, not a
    rule on turn length).
-10. **Unregistered actors are not modelled as shared state.** The spec
+10. **Unregistered actors are not modelled as shared state.** (a modelling choice) The spec
     reads "Unregistered" as not Completed, and registration before or after
     linking is the client's choice (Q10); both orders are possible (`Link`
     and `Register` are independent). An unregistered actor has no record in
     GoalSource, so withdrawing one (Q1: "frees it") is not a GoalSource step
     and is not modelled.
-11. **A shape's meshes and `when()`.** Mesh actors are ordinary goal actors
+11. **A shape's meshes and `when()`.** (a modelling choice) Mesh actors are ordinary goal actors
     (Q11); the client's follow-up withdraw (Q9) is its free choice, not
     triggered by `done()` (F5 is out of scope).
-12. **Withdrawing a Completed actor and `done()`.** Fires nothing (spec); the
+12. **Withdrawing a Completed actor and `done()`.** (a modelling choice) Fires nothing (spec); the
     model has no step that fires it again, and A7 checks that.
-13. **Cooperative claim and the withdraw flag order on a Pending actor.**
+13. **Cooperative claim and the withdraw flag order on a Pending actor.** (a modelling choice)
     `withdraw` of a Pending actor sets the flag and abandons it in one
     step (the table's row: "withdrawn; Abandoned"); the model has no
     state with a withdrawn Pending actor, so B4's "withdrawn dependency"
     case only arises for Running and Completed dependencies.
 14. **The spec's `invariant/goal-source/no-dead-dependency` and a
-    withdrawn-Running dependency.** B4 requires
+    withdrawn-Running dependency.** (a modelling choice) B4 requires
     no Pending actor to have a withdrawn dependency "once a critical section
     ends". For a withdrawn Running dependency, the cascade abandons Pending
     dependents at the withdrawal and `registerGoal` refuses later ones, so it
     holds; the model checks it in every state and it does.
-15. **Fairness.** The spec states liveness "under weak fairness of pulls and
+15. **Fairness.** (folded) The spec states liveness "under weak fairness of pulls and
     turn steps". The model also assumes weak fairness for `done()` firing and
     for cleanup runs, and, for client turns, that a turn that can end
     eventually does (`ClientEnd`). Without the last assumption a client

@@ -572,8 +572,8 @@ them, the world sheds it on its own.
     schedule of next events), never persisted (`sim/block-metadata`).
   - **Not soft, but stored as nothing more than a state:** closed-form
     processes over block states (a cut reed regrowing, a sapling growing),
-    whose timing is a function of the state, the coordinates and the chunk
-    epoch, so they end on schedule, never by being dropped.
+    whose timing is a function of the state, the coordinates and world
+    time, so they end on schedule, never by being dropped.
   - **Never soft:** blocks, ledger state and conserved quantities,
     inventories, player-authored content, and anchors themselves, which *are*
     the state.
