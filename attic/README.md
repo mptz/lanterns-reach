@@ -2,9 +2,9 @@
 
 Material kept for reference after it stopped being current: the v0.1
 release specifications and build notes, v0.2 arc 1's specifications and
-roadmap entries (`versions-v0.2-arc1.md`), its release summaries
-(`releases-v0.2-arc1.md`) and detailed release notes for v0.2.0 to v0.2.7
-(`releases-v0.2.0-v0.2.7.md`), v0.2.12's specification as it evolved and
+roadmap entries (`versions-v0.2-arc1.md`), its release notes, summaries
+and the detailed notes for v0.2.0 to v0.2.7 (`releases-v0.2-arc1.md`),
+v0.2.12's specification as it evolved and
 its build log (`v0.2.12-history.md`), the v0.1 code review, retired
 concurrency ideas worth revisiting (`concurrency-history.md`), the
 step/reconcile plan with the approaches weighed for cross-chunk execution

@@ -83,7 +83,7 @@ shot variant_run variant_run_b
 compare "variant runs a vs b" "$OUT/variant_run_a.png" "$OUT/variant_run_b.png" 0
 # The quad_* pairs run the same view under the per-cell rule and under the
 # greedy mesher: merging is invisible. Isolated pinhole cracks at
-# T-junctions (attic/releases-v0.2.0-v0.2.7.md, v0.2.3) and texel seams moved by a pixel
+# T-junctions (attic/releases-v0.2-arc1.md, v0.2.3) and texel seams moved by a pixel
 # (v0.2.5) are not perceptible, so the gate is visible difference: no
 # cluster of 4 or more pixels whose colours aren't within a pixel in the
 # other image (imgdiff.py --tolerant).

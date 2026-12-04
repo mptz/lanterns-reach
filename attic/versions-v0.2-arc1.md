@@ -115,7 +115,7 @@ single-threaded; v0.2.0's groundwork was its preparation:
   helps the packed quad or the shader; appearance ids are derived and
   never persisted, so nothing constrains their layout but this format.
   Also (from v0.2.4's dispositions): the `log_columns` tile flips at cell
-  edges in merged quads (`attic/releases-v0.2.0-v0.2.7.md`, v0.2.3). The pinhole cracks at
+  edges in merged quads (`attic/releases-v0.2-arc1.md`, v0.2.3). The pinhole cracks at
   T-junctions stay deferred until they show on GPU hardware (owner,
   2026-11-27).
 - **v0.2.6 The mesh pool:** device-local meshes, VMA virtual ranges, staging
@@ -503,7 +503,7 @@ Display-required:
 ## v0.2.3 — Greedy meshing per representation
 - Status: **CLOSED 2026-11-27.** Criteria 1–11 pass; 10 and 11 confirmed by
   the owner. Cracks at T-junctions deferred by the owner and dispositioned
-  in v0.2.4 (`attic/releases-v0.2.0-v0.2.7.md`). Measured on one reference machine only.
+  in v0.2.4 (`attic/releases-v0.2-arc1.md`). Measured on one reference machine only.
   Depends on v0.2.2.
 - **Claim:** each representation meshes a chunk its own way, and the result
   covers exactly the faces the per-cell rule emits, each with the appearance

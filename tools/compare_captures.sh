@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compares a directory of captures (tools/headless_check.sh output) with a
-# reference directory, capture by capture (attic/releases-v0.2.0-v0.2.7.md, v0.2.5).
+# reference directory, capture by capture (attic/releases-v0.2-arc1.md, v0.2.5).
 #
 # usage: tools/compare_captures.sh REF_DIR NEW_DIR
 #

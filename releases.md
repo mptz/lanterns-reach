@@ -20,9 +20,9 @@ The build notes for v0.1 through v0.1.9 are history in
 `attic/build-notes-v0.1.md`.
 
 ## v0.2.0 to v0.2.8: arc 1, the chunk payload (closed 2026-11-29)
-The per-release summaries and v0.2.8's notes are in
-`attic/releases-v0.2-arc1.md`; the detailed notes for v0.2.0–v0.2.7 in
-`attic/releases-v0.2.0-v0.2.7.md`. What still holds from them:
+The per-release summaries, v0.2.8's notes and the detailed notes for
+v0.2.0–v0.2.7 are in `attic/releases-v0.2-arc1.md`. What still holds from
+them:
 - Clang only, `-Werror`, `-Wthread-safety`, `-ffp-contract=off`; frame
   pointers in every build.
 - Mesh-path invariants are fatal checks in every build; captures are
