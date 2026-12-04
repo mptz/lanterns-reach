@@ -1153,3 +1153,10 @@ version.
     - At `far-field.json`'s camera: 601 column nodes (was 737), the 2D
       built in 1.1 s (was 1.5–1.6 s); the view test's walk retires 252
       items (was 2,459). Captures whole by frame 50.
+  - **No filling-in** (owner, 2026-12-04: holes are later releases' work,
+    found by visibility while drawing). Each chunk column gets its top
+    chunk only; nothing asks for the chunk below, and air or water cube
+    nodes no longer lower the estimates inside them. At `far-field.json`'s
+    camera: 64 chunks (was 111), 3D built in 2.2 s (was 2.8 s); 88 of 122
+    chunks have a cell column open at the bottom. The holes show as sky
+    (e.g. across the lake in `ground-3d.json`).

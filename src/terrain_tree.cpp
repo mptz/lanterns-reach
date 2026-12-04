@@ -56,20 +56,6 @@ WorldSeed seedOf(const std::string& seed) {
     return *s;
 }
 
-// Whether some cell column of a chunk's Brick has nothing but air or water
-// in it: the surface there is lower, in the chunk below (or a hole).
-bool openBottom(const Brick<WorldgenMaterial>& b) {
-    auto see = [](WorldgenMaterial m) { return m == kWorldgenAir || m == terra::kWater; };
-    if (b.width() == 0) return see(b.at(0));
-    for (int j = 0; j < kChunkSize; ++j)
-        for (int i = 0; i < kChunkSize; ++i) {
-            bool any = false;
-            for (int k = kChunkSize - 1; k >= 0 && !any; --k)
-                any = !see(b.at(static_cast<std::uint32_t>(brickCellIndex(i, j, k))));
-            if (!any) return true;
-        }
-    return false;
-}
 
 }  // namespace
 
@@ -187,10 +173,6 @@ void Terrain::removeRoot(TerrainNodeId root) {
         }
     } else {
         cubeRoots_.erase(std::remove(cubeRoots_.begin(), cubeRoots_.end(), root), cubeRoots_.end());
-        for (auto it = fill_.begin(); it != fill_.end();) {
-            const NodeBox c{NodeKind::Cube, {std::get<0>(*it), std::get<1>(*it), std::get<2>(*it)}, kChunkLog2};
-            it = cubeContains(box, c) ? fill_.erase(it) : std::next(it);
-        }
     }
     freeNode(root);
 }
@@ -299,33 +281,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
                 if (!fresh) it->second = {std::min(it->second.chunk, t), std::min(it->second.log2, n.box.log2Size)};
             }
     }
-    if (n.box.kind == NodeKind::Cube) {
-        const bool seeThrough = n.certainty == Certainty::Air || n.certainty == Certainty::Water;
-        auto askBelow = [&](std::int64_t x, std::int64_t y) {
-            if (fill_.insert({x, y, n.box.min.z - kChunk}).second) ++stats.fillIns;
-        };
-        if (n.box.log2Size == kChunkLog2) {
-            // Filling in: a chunk open at its bottom asks for the one below.
-            if (d.brick()) ++stats.chunksMade;
-            if (seeThrough || (d.brick() && openBottom(*d.brick()))) askBelow(n.box.min.x, n.box.min.y);
-        } else if (seeThrough) {
-            // Nothing to see in it: a top chunk estimated inside it is lower,
-            // and a chunk asked for inside it asks for the one under it.
-            const std::int64_t s = sizeOf(n.box), z0 = n.box.min.z;
-            for (std::int64_t y = n.box.min.y; y < n.box.min.y + s; y += kChunk)
-                for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += kChunk) {
-                    if (auto it = tops_.find({x, y}); it != tops_.end()) {
-                        const std::int64_t tz = static_cast<std::int64_t>(it->second.chunk) * kChunk;
-                        if (tz >= z0 && tz < z0 + s) it->second.chunk = static_cast<std::int32_t>(z0 / kChunk - 1);
-                    }
-                    for (std::int64_t z = z0; z < z0 + s; z += kChunk)
-                        if (fill_.count({x, y, z})) {
-                            askBelow(x, y);
-                            break;
-                        }
-                }
-        }
-    }
+    if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
     if (visitor_) visitor_(c, d);
     // Kept for its children, if it has some to make.
     if (!n.isLeaf() && !n.certain() && !d.fields().empty() && transientBytes_ + d.bytes() <= kTransientCap) {
@@ -372,8 +328,9 @@ bool Terrain::step2D(BuildStats& stats) {
 }
 
 bool Terrain::step3D(BuildStats& stats) {
-    // The chunks wanted: unmade chunk leaves at their column's top chunk or
-    // asked for from above, not under a certain node.
+    // The chunks wanted: unmade chunk leaves at their column's top chunk,
+    // not under a certain node. Nothing fills in below (owner, 2026-12-04:
+    // holes are later releases' work, by visibility).
     std::vector<TerrainNodeId> wanted;
     std::vector<TerrainNodeId> stack;
     for (TerrainNodeId r : cubeRoots_) {
@@ -392,7 +349,7 @@ bool Terrain::step3D(BuildStats& stats) {
         }
         if (n.made || n.box.log2Size != kChunkLog2) continue;
         const auto top = topChunk(n.box.min.x, n.box.min.y);
-        if ((top && static_cast<std::int64_t>(*top) * kChunk == n.box.min.z) || fill_.count(key(n.box))) wanted.push_back(id);
+        if (top && static_cast<std::int64_t>(*top) * kChunk == n.box.min.z) wanted.push_back(id);
     }
     if (wanted.empty()) return false;
     TerrainNodeId best = wanted.front();
@@ -458,7 +415,7 @@ std::size_t Terrain::bytes() const {
     std::size_t b = nodes_.capacity() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
     for (const SiblingSet& s : sets_) b += s.nodes.capacity() * sizeof(TerrainNodeId);
     for (const auto& [id, r] : rootData_) b += r.nodes()[0].bytes();
-    b += tops_.size() * (sizeof(Top) + 48) + fill_.size() * (sizeof(Key) + 32);  // about, with the maps' nodes
+    b += tops_.size() * (sizeof(Top) + 48);  // about, with the map's nodes
     return b;
 }
 

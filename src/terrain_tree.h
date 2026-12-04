@@ -16,9 +16,8 @@
 //       - 3D: only what may show the surface. Each chunk column's top chunk
 //         (the finest estimate made so far, from any made node over it,
 //         column or cube: cartographer::chunkTops, an upper bound, so all
-//         above is air), then filling in: a made chunk with a cell column
-//         ending in air or water at its bottom asks for the chunk below.
-//         A wanted chunk's unmade ancestors are made first, each sibling
+//         above is air). Nothing fills in below it (owner, 2026-12-04:
+//         holes are for later releases, found by visibility). A wanted chunk's unmade ancestors are made first, each sibling
 //         set's request masked to the children leading to wanted chunks.
 //         The rest of the octree stays boxes.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
@@ -82,7 +81,6 @@ struct BuildStats {
     std::map<int, BySize> bySize;  // requests by log2 of the (parent) node's size
     int requests = 0, columnRequests = 0, cubeRequests = 0;
     int nodesMade = 0, chunksMade = 0;
-    int fillIns = 0;            // chunks asked for by the chunk above
     double milliseconds = 0;    // in requests
     bool idle = false;          // nothing marked out is left to make
 };
@@ -126,8 +124,6 @@ public:
     // A chunk column's top chunk (in chunks: z / 64), the finest estimate
     // made so far, if any.
     std::optional<std::int32_t> topChunk(std::int64_t x, std::int64_t y) const;
-    // Whether a chunk was asked for by the one above it (filling in).
-    bool fillWanted(const cartographer::NodeBox& chunk) const { return fill_.count(key(chunk)) > 0; }
 
     // ---- Visitors.
     using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
@@ -189,13 +185,12 @@ private:
     std::unordered_map<TerrainNodeId, cartographer::NodeData> transient_;
     std::size_t transientBytes_ = 0, peakTransientBytes_ = 0;
     // The finest top-chunk estimate per chunk column, and the size of the
-    // node it came from; and the chunks asked for by the chunk above.
+    // node it came from.
     struct Top {
         std::int32_t chunk;
         int log2;
     };
     std::map<std::pair<std::int64_t, std::int64_t>, Top> tops_;
-    std::set<Key> fill_;
 };
 
 // Test-only access (versions.md: called out in RELEASES.md).

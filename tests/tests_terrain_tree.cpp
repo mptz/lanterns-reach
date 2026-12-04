@@ -2,7 +2,7 @@
 // (versions.md v0.2.12, "Two trees"): the store (roots, children as boxes,
 // building, merges, what is kept), the Surveyor's quadtree (coverage, detail
 // by distance and the cap, 2:1 balance), the octree (only what may show
-// the surface is made; filling in), and the view (the mosaic, the 2D hidden
+// the surface is made: each column's top chunk), and the view (the mosaic, the 2D hidden
 // under 3D). Its own ctest entry (terrain_tree). Registered through
 // beacon_tests.cpp.
 
@@ -156,26 +156,22 @@ std::vector<std::pair<TerrainNodeId, bool>> chunkLeaves(const Terrain& t) {
 }
 
 // The octree when the tree is idle: every chunk leaf at its column's top
-// chunk, or asked for from above, is made, unless a certain node is over
-// it; and every chunk made was one of those.
+// chunk is made, unless a certain node is over it; and every chunk made was
+// a top chunk (the estimate may have been lowered since).
 void checkOctree(const Terrain& t, int* madeOut = nullptr) {
     int made = 0;
-    bool topsMade = true, fillsMade = true, onlyWanted = true;
+    bool topsMade = true, onlyWanted = true;
     for (const auto& [id, under] : chunkLeaves(t)) {
         const TerrainNode& n = t.node(id);
         const auto top = t.topChunk(n.box.min.x, n.box.min.y);
         const bool atTop = top && static_cast<std::int64_t>(*top) * kChunk == n.box.min.z;
-        const bool fill = t.fillWanted(n.box);
         if (!under && atTop) topsMade = topsMade && n.made;
-        if (!under && fill) fillsMade = fillsMade && n.made;
         if (n.made) {
             ++made;
-            // Made as a top chunk or a fill-in (a top estimate may have been
-            // lowered since).
-            onlyWanted = onlyWanted && (fill || (top && static_cast<std::int64_t>(*top) * kChunk <= n.box.min.z));
+            onlyWanted = onlyWanted && top && static_cast<std::int64_t>(*top) * kChunk <= n.box.min.z;
         }
     }
-    CHECK(topsMade && fillsMade && onlyWanted);
+    CHECK(topsMade && onlyWanted);
     if (madeOut) *madeOut = made;
 }
 
@@ -413,33 +409,13 @@ WorldPos groundViewpoint(const std::string& seed) {
 }
 
 // The octree (owner, 2026-12-04): around a viewpoint on the ground, the
-// chunks made are the top chunks and those filled in below them; every
-// chunk made with a cell column open at its bottom (air or water all the
-// way, by its own Brick, read here) has the chunk below made, unless that
-// is outside the octree or under a certain node; building again makes
+// chunks made are the top chunks (checkOctree); building again makes
 // nothing; far above the ground nothing 3D is made; and moving a root away
 // removes the octree.
 void testOctree() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;  // a small sphere: the test's cost
     Terrain t("3d test");
-    std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t>> open;
-    t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
-        const auto* b = d.brick();
-        if (d.box().kind != NodeKind::Cube || d.box().log2Size != cartographer::kChunkLog2 || !b) return;
-        for (int j = 0; j < 64; ++j)
-            for (int i = 0; i < 64; ++i) {
-                bool solid = false;
-                for (int k = 0; k < 64 && !solid; ++k) {
-                    const auto m = b->at(static_cast<std::uint32_t>(brickCellIndex(i, j, k)));
-                    solid = m != cartographer::kWorldgenAir && m != cartographer::terra::kWater;
-                }
-                if (!solid) {
-                    open.insert({d.box().min.x, d.box().min.y, d.box().min.z});
-                    return;
-                }
-            }
-    });
     const WorldPos vp = groundViewpoint("3d test");
     Surveyor s(t, rules);
     s.setViewpoint(vp);
@@ -449,26 +425,11 @@ void testOctree() {
     int made = 0;
     checkOctree(t, &made);
     CHECK(made > 0 && b.chunksMade > 0);
-    // Below every open chunk: made, or outside the octree, or under a
-    // certain node.
-    std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t>, std::pair<TerrainNodeId, bool>> leaves;
-    for (const auto& [id, under] : chunkLeaves(t)) leaves[{t.node(id).box.min.x, t.node(id).box.min.y, t.node(id).box.min.z}] = {id, under};
-    bool filled = true;
-    int openCount = 0;
-    for (const auto& [x, y, z] : open) {
-        const auto self = leaves.find({x, y, z});
-        if (self == leaves.end() || !t.node(self->second.first).made) continue;  // (not a live chunk now)
-        ++openCount;
-        const auto below = leaves.find({x, y, z - kChunk});
-        if (below == leaves.end() || below->second.second) continue;
-        filled = filled && t.node(below->second.first).made;
-    }
-    CHECK(filled);
     // Building again makes nothing; marking out again changes nothing.
     const PlanStats again = s.plan();
     CHECK(again.childrenAdded == 0 && again.merges == 0 && t.build().requests == 0);
-    std::printf("  octree: %d cube nodes, %d chunks made (%d open at the bottom, %d filled in), %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube),
-                made, openCount, b.fillIns, b.cubeRequests, b.milliseconds);
+    std::printf("  octree: %d cube nodes, %d chunks made, %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube), made, b.cubeRequests,
+                b.milliseconds);
     // 2,000 units up: the octree is there, but nothing in it is made (no
     // chunk's top reaches it).
     {
@@ -777,7 +738,7 @@ void seamReport(const Terrain& t) {
 
 // beacon_tests --time-3d (Release): the view's trees at far-field.json's
 // spot, marked out and built in full, nothing meshed: requests by size,
-// chunks made and filled in, and the data kept while building at most.
+// chunks made, and the data kept while building at most.
 void time3D() {
     struct Spot {
         const char* name;
@@ -798,8 +759,8 @@ void time3D() {
         std::printf("%s (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
         std::printf("  marked out in %.2f ms: %d column nodes, %d cube nodes in %zu cube roots\n", st.milliseconds,
                     nodeCount(t, NodeKind::Column), nodeCount(t, NodeKind::Cube), t.cubeRoots().size());
-        std::printf("  2D: %.0f ms in %d requests; 3D: %.0f ms in %d requests, %d chunks made (%d asked for from above)\n",
-                    b2.milliseconds, b2.requests, b3.milliseconds, b3.requests, made, b3.fillIns);
+        std::printf("  2D: %.0f ms in %d requests; 3D: %.0f ms in %d requests, %d chunks made\n", b2.milliseconds, b2.requests,
+                    b3.milliseconds, b3.requests, made);
         std::printf("  data kept while building at most %.1f MiB; tree %.1f KiB\n",
                     static_cast<double>(t.peakTransientBytes()) / (1024.0 * 1024.0), static_cast<double>(t.bytes()) / 1024.0);
         std::printf("  node size  requests  ms/request\n");
@@ -849,7 +810,7 @@ void diag3D() {
         s.setViewpoint(vp);
         BuildStats b;
         (void)planAndBuild(t, s, &b);
-        std::printf("camera (%.0f, %.0f, %.0f): %zu chunks made, %d asked for from above\n", vp.x, vp.y, vp.z, chunks.size(), b.fillIns);
+        std::printf("camera (%.0f, %.0f, %.0f): %zu chunks made\n", vp.x, vp.y, vp.z, chunks.size());
         // Per chunk column: cell columns with no surface in any made chunk of it.
         std::map<std::pair<std::int64_t, std::int64_t>, std::vector<const Chunk3*>> byColumn;
         for (const auto& [id, c] : chunks)

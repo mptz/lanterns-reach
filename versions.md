@@ -2416,8 +2416,8 @@ thread:
     the visible surface: the 2D's bounds settle air above the surface
     (and buried rock below it) without a request; a made cube node's own
     estimate picks its chunk columns' top chunks, made first, depth
-    first; a made chunk whose cell columns end in air or water at its
-    bottom asks for the chunk below (filling in, top to bottom).
+    first. Nothing fills in below them (owner, 2026-12-04: holes are later
+    releases' work, found by the visibility test while drawing).
   - **Whether the 2D shows is the view's,** per column node (owner,
     2026-12-04: no 2D-3D transition at chunk granularity): a node is
     hidden whole while any 3D chunk over its footprint is drawn. That
