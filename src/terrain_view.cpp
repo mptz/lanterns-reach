@@ -12,12 +12,17 @@
 #include "log.h"
 #include "profiling.h"
 
-SurveyorRules TerrainView::defaultRules() {
-    SurveyorRules r;
-    r.threeD = true;
-    r.full3D = true;  // one chunk per column within the real-block radius (owner, 2026-12-03)
-    return r;
+namespace {
+
+constexpr std::int64_t kChunk = std::int64_t{1} << cartographer::kChunkLog2;
+
+std::int64_t floorTo(double v, std::int64_t step) {
+    return static_cast<std::int64_t>(std::floor(v / static_cast<double>(step))) * step;
 }
+
+}  // namespace
+
+SurveyorRules TerrainView::defaultRules() { return SurveyorRules{}; }
 
 TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
                          std::optional<SurveyorRules> rules)
@@ -30,15 +35,19 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
     terrain_.setVisitor([this](TerrainNodeId id, const cartographer::NodeData& d) {
         if (const cartographer::ColumnTop* top = d.top()) {
             // Roots aren't meshed: their grids are the roots' own (128² at
-            // 1,024 units), and within the view radius every root splits
-            // (its spacing, 2,048, is coarser than any distance under 2¹⁷
-            // allows), so none is ever drawn.
+            // 1,024 units), and within the view radius every root splits,
+            // so none is ever drawn.
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
-            // No skirts (owner, 2026-12-03: see how the seams look first).
-            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_, ColumnMeshOptions{.skirts = false});
+            // At the 2D's cap, in pieces of a chunk column, each hidden alone
+            // under 3D. No skirts (owner, 2026-12-03: see how the seams look
+            // first).
+            const double spacing = static_cast<double>(std::int64_t{1} << d.box().log2Size) / cartographer::kGridSamples;
+            const bool pieces = surveyor_.capSpacing() > 0 && spacing <= surveyor_.capSpacing();
+            const ColumnMeshOptions options{.skirts = false, .cutCells = pieces ? static_cast<int>(kChunk / static_cast<std::int64_t>(spacing)) : 0};
+            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_, options);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-            addItems(id, slabs);
+            addItems(id, slabs, pieces);
             return;
         }
         // A 3D chunk: its Brick translated and meshed as a chunk is.
@@ -60,36 +69,34 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
         std::vector<WorldMesh> one;
         one.push_back(std::move(m));
-        addItems(id, one);
-    });
-    terrain_.setUnmadeVisitor([this](TerrainNodeId id) {  // its mesh goes; the node stays (its box)
-        const auto it = items_.find(id);
-        if (it == items_.end()) return;
-        for (std::uint32_t item : it->second.items) retire(item);
-        items_.erase(it);
+        addItems(id, one, false);
+        chunks_[{d.box().min.x, d.box().min.y}].insert(id);
     });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
-        // A converted column's cube children going: it is 2D again.
         const TerrainNode& n = terrain_.node(id);
-        if (n.box.kind == cartographer::NodeKind::Cube && !n.isRoot() &&
-            terrain_.node(n.parent).box.kind == cartographer::NodeKind::Column) {
-            pending_.erase(n.parent);
-            swapped_.erase(n.parent);
+        if (n.box.kind == cartographer::NodeKind::Cube) {
+            const auto c = chunks_.find({n.box.min.x, n.box.min.y});
+            if (c != chunks_.end()) {
+                c->second.erase(id);
+                if (c->second.empty()) chunks_.erase(c);
+            }
         }
-        pending_.erase(id);
-        swapped_.erase(id);
         const auto it = items_.find(id);
         if (it == items_.end()) return;
-        for (std::uint32_t item : it->second.items) retire(item);
+        for (std::uint32_t item : it->second.items) {
+            pieceColumn_.erase(item);
+            retire(item);
+        }
         items_.erase(it);
     });
 }
 
-void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
+void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes, bool pieces) {
     NodeItems& ni = items_[id];
     for (WorldMesh& m : meshes) {
         const std::uint32_t item = takeItem();
         ni.items.push_back(item);
+        if (pieces) pieceColumn_[item] = {floorTo(m.origin.x, kChunk), floorTo(m.origin.y, kChunk)};
         const std::size_t q = m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
         ni.quads += q;
         stats_.quads += q;
@@ -98,12 +105,6 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
         ++stats_.items;
         made_.push_back({item, ++versions_[item], std::move(m)});
     }
-}
-
-bool TerrainView::converted(TerrainNodeId id) const {
-    const TerrainNode& n = terrain_.node(id);
-    return n.box.kind == cartographer::NodeKind::Column && !n.isLeaf() &&
-           terrain_.node(terrain_.siblings(n.children).nodes.front()).box.kind == cartographer::NodeKind::Cube;
 }
 
 void TerrainView::retire(std::uint32_t item) {
@@ -122,38 +123,32 @@ std::uint32_t TerrainView::takeItem() {
 }
 
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs, bool force) {
-    if (!force && complete_ && plannedAt_) {
-        const glm::dvec3 d = viewpoint - *plannedAt_;
-        if (std::sqrt(glm::dot(d, d)) < kReplanDistance) return {};
-    }
     ZoneScopedN("terrain.view.update");
     made_.clear();
     stats_ = {};
-    ++passes_;
-    surveyor_.setViewpoint(viewpoint);
-    stats_.plan = surveyor_.plan(budgetMs, budget3DMs);
-    complete_ = stats_.plan.complete;
-    if (complete_) {
+    bool moved = !plannedAt_;
+    if (plannedAt_) {
+        const glm::dvec3 d = viewpoint - *plannedAt_;
+        moved = std::sqrt(glm::dot(d, d)) >= kReplanDistance;
+    }
+    if (moved || force) {
+        surveyor_.setViewpoint(viewpoint);
+        stats_.plan = surveyor_.plan();
+        stats_.planned = true;
         plannedAt_ = viewpoint;
-        // Converted columns not yet drawing 3D may swap once installed.
-        std::vector<TerrainNodeId> stack(terrain_.roots().begin(), terrain_.roots().end());
-        while (!stack.empty()) {
-            const TerrainNodeId id = stack.back();
-            stack.pop_back();
-            const TerrainNode& n = terrain_.node(id);
-            if (n.isLeaf() || n.box.kind != cartographer::NodeKind::Column) continue;
-            if (converted(id)) {
-                if (!swapped_.count(id)) pending_.insert(id);
-                continue;
-            }
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
-        }
+        ++passes_;
+    }
+    if (stats_.planned || !terrain_.idle()) {
+        terrain_.setFocus(viewpoint);
+        stats_.build = terrain_.build(budgetMs, budget3DMs);
+    } else {
+        stats_.build.idle = true;
     }
     for (const auto& [id, ni] : items_) stats_.residentQuads += ni.quads;
-    if (stats_.plan.splits + stats_.plan.merges + stats_.plan.conversions > 0 || !complete_)
-        LOG_DEBUG(World, "terrain: %d splits, %d conversions, %d merges, %zu meshes made (%zu 3D chunks), %zu retired, %.1f ms%s",
-                  stats_.plan.splits, stats_.plan.conversions, stats_.plan.merges, stats_.items, stats_.chunks, stats_.retired,
-                  stats_.plan.milliseconds, complete_ ? "" : " (unfinished)");
+    if (stats_.build.requests > 0 || stats_.plan.merges > 0)
+        LOG_DEBUG(World, "terrain: %d requests (%d nodes, %d chunks), %d merges, %zu meshes made, %zu retired, %.1f ms%s",
+                  stats_.build.requests, stats_.build.nodesMade, stats_.build.chunksMade, stats_.plan.merges, stats_.items,
+                  stats_.retired, stats_.build.milliseconds, stats_.build.idle ? "" : " (more to build)");
     return std::move(made_);
 }
 
@@ -164,14 +159,8 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
         const auto it = items_.find(id);
         return it == items_.end() ? nullptr : &it->second.items;
     };
-    // Sets a node's own items drawn or not.
-    auto set = [&](TerrainNodeId id, bool on) {
-        if (drawnNodes) nodeOn[id] = on;
-        if (const auto* items = itemsOf(id))
-            for (std::uint32_t item : *items) out.emplace_back(item, on);
-    };
     // A node is ready when its items are all installed at their latest
-    // version (a node with none, a root, never is).
+    // version (a node with none never is).
     auto ready = [&](TerrainNodeId id) {
         const auto* items = itemsOf(id);
         if (!items || items->empty()) return false;
@@ -179,55 +168,37 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             if (installed(item) < versions_.at(item)) return false;
         return true;
     };
+    // The 3D: each chunk drawn once installed; a chunk column is covered
+    // while one of its chunks is.
+    std::set<Column> covered;
+    for (const auto& [col, ids] : chunks_)
+        for (TerrainNodeId id : ids) {
+            const bool r = ready(id);
+            if (drawnNodes) nodeOn[id] = r;
+            for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, r);
+            if (r) covered.insert(col);
+        }
+    // Sets a column node's items drawn or not (a piece under a covered
+    // chunk column stays hidden).
+    auto set = [&](TerrainNodeId id, bool on) {
+        if (drawnNodes) nodeOn[id] = on;
+        if (const auto* items = itemsOf(id))
+            for (std::uint32_t item : *items) {
+                const auto p = pieceColumn_.find(item);
+                out.emplace_back(item, on && (p == pieceColumn_.end() || !covered.count(p->second)));
+            }
+    };
     auto hideAll = [&](TerrainNodeId id, auto&& self) -> void {
         set(id, false);
         const TerrainNode& n = terrain_.node(id);
         if (!n.isLeaf())
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) self(c, self);
     };
-    // A swapped column's 3D: each cube leaf drawn once installed, the rest
-    // nothing (a hole, filling in). Returns whether all is installed.
-    auto draw3D = [&](TerrainNodeId id, auto&& self) -> bool {
-        const TerrainNode& n = terrain_.node(id);
-        if (n.isLeaf()) {
-            const auto* items = itemsOf(id);
-            if (!items) return true;  // nothing to draw
-            const bool r = ready(id);
-            set(id, r);
-            return r;
-        }
-        set(id, false);
-        bool all = true;
-        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, self) && all;
-        return all;
-    };
-    // Whether a node's area is covered by drawn meshes: its children's, if
-    // they all are; else its own, if ready (its descendants then undrawn, so
-    // nothing overlaps); else not.
+    // Whether a column node's area is covered by drawn meshes: its
+    // children's, if they all are; else its own, if ready (its descendants
+    // then undrawn, so nothing overlaps); else not.
     auto cover = [&](TerrainNodeId id, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
-        if (converted(id)) {
-            // 2D until a complete pass's chunks are all installed, then 3D.
-            if (pending_.count(id)) {
-                std::vector<std::pair<std::uint32_t, bool>> trial;
-                trial.swap(out);
-                const bool all = draw3D(id, draw3D);
-                trial.swap(out);
-                if (all) {
-                    pending_.erase(id);
-                    swapped_.insert(id);
-                }
-            }
-            if (swapped_.count(id)) {
-                set(id, false);
-                (void)draw3D(id, draw3D);
-                return true;
-            }
-            hideAll(id, hideAll);
-            const bool r = ready(id);
-            set(id, r);
-            return r;
-        }
         if (!n.isLeaf()) {
             bool all = true;
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, self) && all;

@@ -1082,3 +1082,36 @@ version.
       beside it is not drawn. Which neighbour is missing there (one left
       unmade below a higher top chunk, or one the estimate wrongly called
       air) is not yet pinned down. Left as is for the owner's assessment.
+  - **Two trees** (owner, 2026-12-04; `versions.md` v0.2.12 "Two trees"):
+    the Surveyor only marks out structure and `Terrain::build` makes it.
+    - The Surveyor adds and merges unmade boxes and touches no noise:
+      marking out takes about 2 ms at each test spot. Every Cartographer
+      request is made by the tree, coarse to fine and nearest first.
+    - The quadtree splits by horizontal distance (was distance at z = 0),
+      down to the spacing allowed at `realBlocks` (2-unit blocks). Without
+      the horizontal distance, the 2D under high ground stayed coarse.
+    - The octree has 1,024-unit cube roots wherever they meet the sphere
+      of `realBlocks` (256) around the camera, and nodes split while they
+      meet it, down to chunks. A node found all air, water or solid gets
+      no children. Coarser spheres come later.
+    - In 3D the tree makes each column's top chunk first, then for any
+      chunk with a cell column open at the bottom (air or water all the
+      way down) it makes the chunk below. Only the ancestors on the way to
+      a wanted chunk are made; the rest stay boxes.
+    - The 2D at the cap is meshed in pieces of one chunk column each
+      (`ColumnMeshOptions::cutCells`). The view hides a piece while any
+      chunk of its column is drawn. No renderer change.
+    - **Measured** (`--time-3d`, `--diag-3d`; Release, lavapipe): at
+      `far-field.json` and `ground-3d.json`, 111 chunks in 64 chunk
+      columns (1.7 a column, 47 asked for from above), 3.7 and 4.1 s of 3D
+      in 51 requests, 1.5–1.6 s of 2D in 191. At most 39 MiB kept while
+      building. At 1,500 up nothing 3D is made. Every chunk column ends in
+      a chunk with no open cell column (before: 46 of 63 chunks had
+      holes, 45% of cell columns empty). 8 chunks came out all air, where
+      the top estimate overshot; the chunk below fills them.
+    - **What it shows**: whole by frame 50 with 108 chunks, 248k quads,
+      about 75 ms of meshing. No holes and no 2D through the 3D at
+      `ground-3d.json` and `far-field.json`; the wireframe shows boxes
+      getting larger with distance.
+    - Checks: ctest passes in Debug (33) and Release (32); the headless
+      check passes all 78 runs, every capture identical to `cap-0212o`.

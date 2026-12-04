@@ -1,10 +1,13 @@
-// The terrain tree (terrain_tree.h).
+// The terrain trees (terrain_tree.h).
 
 #include "terrain_tree.h"
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <variant>
 
+#include "cartographer/terra_toy.h"
 #include "fatal.h"
 #include "profiling.h"
 
@@ -12,10 +15,29 @@ using namespace cartographer;
 
 namespace {
 
+constexpr std::int64_t kChunk = std::int64_t{1} << kChunkLog2;
+
+std::int64_t sizeOf(const NodeBox& b) { return std::int64_t{1} << b.log2Size; }
+
 bool footprintContains(const NodeBox& outer, const NodeBox& inner) {
-    const std::int64_t s = std::int64_t{1} << outer.log2Size;
+    const std::int64_t s = sizeOf(outer);
     return inner.min.x >= outer.min.x && inner.min.x < outer.min.x + s && inner.min.y >= outer.min.y &&
            inner.min.y < outer.min.y + s;
+}
+
+// A cube inside another (by its minimum corner: both aligned, the inner no larger).
+bool cubeContains(const NodeBox& outer, const NodeBox& inner) {
+    const std::int64_t s = sizeOf(outer);
+    return footprintContains(outer, inner) && inner.min.z >= outer.min.z && inner.min.z < outer.min.z + s;
+}
+
+double boxDistance(const WorldPos& p, const NodeBox& b, bool flat) {
+    const double s = static_cast<double>(sizeOf(b));
+    const double x0 = static_cast<double>(b.min.x), y0 = static_cast<double>(b.min.y), z0 = static_cast<double>(b.min.z);
+    const double dx = std::max({x0 - p.x, 0.0, p.x - x0 - s});
+    const double dy = std::max({y0 - p.y, 0.0, p.y - y0 - s});
+    const double dz = flat ? 0.0 : std::max({z0 - p.z, 0.0, p.z - z0 - s});
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 WorldSeed seedOf(const std::string& seed) {
@@ -24,27 +46,29 @@ WorldSeed seedOf(const std::string& seed) {
     return *s;
 }
 
+// Whether some cell column of a chunk's Brick has nothing but air or water
+// in it: the surface there is lower, in the chunk below (or a hole).
+bool openBottom(const Brick<WorldgenMaterial>& b) {
+    auto see = [](WorldgenMaterial m) { return m == kWorldgenAir || m == terra::kWater; };
+    if (b.width() == 0) return see(b.at(0));
+    for (int j = 0; j < kChunkSize; ++j)
+        for (int i = 0; i < kChunkSize; ++i) {
+            bool any = false;
+            for (int k = kChunkSize - 1; k >= 0 && !any; --k)
+                any = !see(b.at(static_cast<std::uint32_t>(brickCellIndex(i, j, k))));
+            if (!any) return true;
+        }
+    return false;
+}
+
 }  // namespace
 
 Terrain::Terrain(const std::string& seed) : deriver_(seedOf(seed), Dimension::Terra) {
     cart_.setRegenerationInterval(0);  // the tree's own checks are its tests; timings stay clean
 }
 
-bool Terrain::over(const NodeBox& b) const {
-    if (!editedLeaf_) return false;
-    if (b.kind == NodeKind::Column) return footprintContains(b, *editedLeaf_);
-    const std::int64_t s = std::int64_t{1} << b.log2Size;
-    return footprintContains(b, *editedLeaf_) && editedLeaf_->min.z >= b.min.z && editedLeaf_->min.z < b.min.z + s;
-}
-
-void Terrain::setEditedLeaf(std::optional<NodeBox> chunk) {
-    editedLeaf_ = chunk;
-    for (TerrainNode& n : nodes_)
-        if (n.live) n.edited = over(n.box);
-}
-
 Result Terrain::generate(const Request& q, const NodeData* root, const NodeData* self) {
-    // The planner's inline executor stands in for a goal actor's turn until
+    // The tree's inline executor stands in for a goal actor's turn until
     // the Dispenser (versions.md, Stand-ins in v0.2).
     const EntryScope turn;
     for (int attempt = 0; attempt < 2; ++attempt) {
@@ -90,145 +114,99 @@ SiblingSetId Terrain::allocSet() {
 void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     if (evicted_) evicted_(id);
-    chunkTops_.erase(id);
-    if (auto it = transient_.find(id); it != transient_.end()) {
-        transientBytes_ -= it->second.bytes();
-        transient_.erase(it);
-    }
+    dropKept(id);
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
 }
 
-TerrainNodeId Terrain::loadRoot(std::int64_t x, std::int64_t y) {
+void Terrain::dropKept(TerrainNodeId id) {
+    if (auto it = transient_.find(id); it != transient_.end()) {
+        transientBytes_ -= it->second.bytes();
+        transient_.erase(it);
+    }
+}
+
+TerrainNodeId Terrain::addColumnRoot(std::int64_t x, std::int64_t y) {
     const std::int64_t mask = (std::int64_t{1} << kRootLog2) - 1;
     FATAL_UNLESS((x & mask) == 0 && (y & mask) == 0, "a root off the 2^17 grid");
     for (TerrainNodeId r : roots_)
         if (nodes_[r].box.min.x == x && nodes_[r].box.min.y == y) return r;
-    ZoneScopedN("terrain.loadRoot");
-    const NodeBox box{NodeKind::Column, {x, y, 0}, kRootLog2};
-    Result data = generate({Dimension::Terra, box}, nullptr);
     const TerrainNodeId id = allocNode();
-    TerrainNode& n = nodes_[id];
-    n.box = box;
-    n.surface = data.nodes()[0].surface();
-    n.edited = over(box);
-    if (visitor_) visitor_(id, data.nodes()[0]);
-    rootData_.emplace_back(id, std::move(data));
+    nodes_[id].box = {NodeKind::Column, {x, y, 0}, kRootLog2};
     roots_.push_back(id);
+    idle_ = false;
     return id;
 }
 
-void Terrain::evictRoot(TerrainNodeId root) {
-    FATAL_UNLESS(nodes_[root].live && nodes_[root].isRoot(), "evicting a node that isn't a loaded root");
+TerrainNodeId Terrain::addCubeRoot(const NodeBox& cube) {
+    const std::int64_t mask = sizeOf(cube) - 1;
+    FATAL_UNLESS(cube.kind == NodeKind::Cube && cube.log2Size <= kCubeCeilingLog2 && cube.log2Size > kChunkLog2 &&
+                     (cube.min.x & mask) == 0 && (cube.min.y & mask) == 0 && (cube.min.z & mask) == 0,
+                 "a cube root off its grid, or too large or small");
+    FATAL_UNLESS(columnRootOver(cube) != kNoTerrainNode, "a cube root with no column root under it");
+    for (TerrainNodeId r : cubeRoots_)
+        if (nodes_[r].box == cube) return r;
+    const TerrainNodeId id = allocNode();
+    nodes_[id].box = cube;
+    cubeRoots_.push_back(id);
+    idle_ = false;
+    return id;
+}
+
+TerrainNodeId Terrain::columnRootOver(const NodeBox& b) const {
+    for (TerrainNodeId r : roots_)
+        if (footprintContains(nodes_[r].box, b)) return r;
+    return kNoTerrainNode;
+}
+
+void Terrain::removeRoot(TerrainNodeId root) {
+    TerrainNode& n = nodes_[root];
+    FATAL_UNLESS(n.live && n.isRoot(), "removing a node that isn't a root");
+    const NodeBox box = n.box;
     merge(root);
-    rootData_.erase(std::remove_if(rootData_.begin(), rootData_.end(), [&](const auto& e) { return e.first == root; }),
-                    rootData_.end());
-    roots_.erase(std::remove(roots_.begin(), roots_.end(), root), roots_.end());
+    if (box.kind == NodeKind::Column) {
+        for (TerrainNodeId c : cubeRoots_) FATAL_UNLESS(!footprintContains(box, nodes_[c].box), "removing a column root under a cube root");
+        rootData_.erase(std::remove_if(rootData_.begin(), rootData_.end(), [&](const auto& e) { return e.first == root; }),
+                        rootData_.end());
+        roots_.erase(std::remove(roots_.begin(), roots_.end(), root), roots_.end());
+        // Its chunk columns' estimates go with it.
+        for (auto it = tops_.begin(); it != tops_.end();) {
+            const NodeBox col{NodeKind::Column, {it->first.first, it->first.second, 0}, kChunkLog2};
+            it = footprintContains(box, col) ? tops_.erase(it) : std::next(it);
+        }
+    } else {
+        cubeRoots_.erase(std::remove(cubeRoots_.begin(), cubeRoots_.end(), root), cubeRoots_.end());
+        for (auto it = fill_.begin(); it != fill_.end();) {
+            const NodeBox c{NodeKind::Cube, {std::get<0>(*it), std::get<1>(*it), std::get<2>(*it)}, kChunkLog2};
+            it = cubeContains(box, c) ? fill_.erase(it) : std::next(it);
+        }
+    }
     freeNode(root);
 }
 
 const NodeData& Terrain::rootData(TerrainNodeId root) const {
     for (const auto& [id, r] : rootData_)
         if (id == root) return r.nodes()[0];
-    fatal("rootData: not a loaded root");
+    fatal("rootData: not a made column root");
 }
 
-SiblingSetId Terrain::split(TerrainNodeId id, const Keep& keep, std::uint32_t mask) {
-    ZoneScopedN("terrain.split");
-    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "splitting a node that already has children");
-    FATAL_UNLESS(nodes_[id].splittable(), "splitting a certain node or a chunk-sized leaf");
-    const NodeBox box = nodes_[id].box;
-    Request q{Dimension::Terra, box, Produce::Children, box.kind};
-    q.childMask = mask;
-    return make(id, q, keep);
-}
-
-SiblingSetId Terrain::convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax, const Keep& keep, std::uint32_t mask) {
-    ZoneScopedN("terrain.convert");
-    FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "converting a node that already has children");
-    FATAL_UNLESS(nodes_[id].box.kind == NodeKind::Column, "converting a node that is already 3D");
-    FATAL_UNLESS(nodes_[id].box.log2Size <= kCubeCeilingLog2, "converting a column above the 2^13 cube ceiling");
-    Request q{Dimension::Terra, nodes_[id].box, Produce::Convert, NodeKind::Cube, zMin, zMax};
-    q.childMask = mask;
-    return make(id, q, keep);
-}
-
-void Terrain::dropTransient() {
-    transient_.clear();
-    transientBytes_ = 0;
-}
-
-SiblingSetId Terrain::make(TerrainNodeId id, const Request& q, const Keep& keep) {
-    TerrainNodeId root = id;
-    while (!nodes_[root].isRoot()) root = nodes_[root].parent;
-    // The node's own data, if this pass kept it, as the starting point.
-    std::optional<NodeData> self;
-    if (auto it = transient_.find(id); it != transient_.end()) {
-        transientBytes_ -= it->second.bytes();
-        self.emplace(std::move(it->second));
-        transient_.erase(it);
-    }
-    std::vector<NodeData> data = generate(q, &rootData(root), self ? &*self : nullptr).release();
-    self.reset();
+SiblingSetId Terrain::addChildren(TerrainNodeId id) {
+    const TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(n.live && n.isLeaf(), "adding children to a node that has them");
+    FATAL_UNLESS(n.box.log2Size > kChunkLog2 && !n.certain(), "adding children to a certain node or a chunk-sized leaf");
+    const NodeBox box = n.box;
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
-    // Every box of the request is a child; those the mask left out unmade.
-    std::size_t next = 0;  // the made boxes' data, in the same order
-    for (const NodeBox& b : outputBoxes(q)) {
+    for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children, box.kind})) {
         const TerrainNodeId c = allocNode();
         nodes_[c].box = b;
         nodes_[c].parent = id;
-        nodes_[c].edited = over(b);
         sets_[set].nodes.push_back(c);
-        if (next < data.size() && data[next].box() == b) {
-            install(c, data[next], keep);
-            ++next;
-        } else {
-            nodes_[c].made = false;
-        }
     }
-    FATAL_UNLESS(next == data.size(), "a request's data not in its boxes' order");
-    peakTransientBytes_ = std::max(peakTransientBytes_, transientBytes_);
     nodes_[id].children = set;
-    return set;  // the rest of the data (fields and Bricks) is dropped here
-}
-
-void Terrain::install(TerrainNodeId c, NodeData& d, const Keep& keep) {
-    TerrainNode& n = nodes_[c];
-    n.made = true;
-    n.certainty = d.certainty();
-    n.surface = d.surface();
-    if (!d.chunkTops().empty()) chunkTops_[c] = d.chunkTops();
-    if (visitor_) visitor_(c, d);
-    if (keep && d.certainty() == cartographer::Certainty::Mixed && keep(d.box()) && !d.fields().empty()) {
-        transientBytes_ += d.bytes();
-        transient_.emplace(c, std::move(d));
-    }
-}
-
-void Terrain::makeNode(TerrainNodeId id) {
-    ZoneScopedN("terrain.makeNode");
-    FATAL_UNLESS(nodes_[id].live && !nodes_[id].made, "making a node that is already made");
-    TerrainNodeId root = id;
-    while (!nodes_[root].isRoot()) root = nodes_[root].parent;
-    std::vector<NodeData> data = generate({Dimension::Terra, nodes_[id].box}, &rootData(root)).release();
-    install(id, data[0], {});
-    peakTransientBytes_ = std::max(peakTransientBytes_, transientBytes_);
-}
-
-void Terrain::unmake(TerrainNodeId id) {
-    TerrainNode& n = nodes_[id];
-    FATAL_UNLESS(n.live && n.made && n.isLeaf() && !n.isRoot(), "unmaking a node that isn't a made leaf below a root");
-    if (unmadeVisitor_) unmadeVisitor_(id);
-    if (auto it = transient_.find(id); it != transient_.end()) {
-        transientBytes_ -= it->second.bytes();
-        transient_.erase(it);
-    }
-    chunkTops_.erase(id);
-    n.made = false;
-    n.certainty = cartographer::Certainty::Mixed;
-    n.surface = {};
+    idle_ = false;
+    return set;
 }
 
 void Terrain::merge(TerrainNodeId id) {
@@ -243,17 +221,251 @@ void Terrain::merge(TerrainNodeId id) {
     freeSets_.push_back(set);
     --liveSets_;
     nodes_[id].children = kNoSiblingSet;
+    dropKept(id);
+}
+
+std::optional<std::int32_t> Terrain::topChunk(std::int64_t x, std::int64_t y) const {
+    const auto it = tops_.find({x, y});
+    if (it == tops_.end()) return std::nullopt;
+    return it->second.chunk;
+}
+
+void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
+    ZoneScopedN("terrain.makeRoot");
+    const auto t0 = std::chrono::steady_clock::now();
+    const NodeBox box = nodes_[id].box;
+    if (box.kind == NodeKind::Column) {
+        Result data = generate({Dimension::Terra, box}, nullptr);
+        TerrainNode& n = nodes_[id];
+        n.made = true;
+        n.surface = data.nodes()[0].surface();
+        if (visitor_) visitor_(id, data.nodes()[0]);
+        rootData_.emplace_back(id, std::move(data));
+        ++stats.columnRequests;
+    } else {
+        std::vector<NodeData> data = generate({Dimension::Terra, box}, &rootData(columnRootOver(box))).release();
+        install(id, data[0], stats);
+        ++stats.cubeRequests;
+    }
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    stats.milliseconds += ms;
+    stats.bySize[box.log2Size].requests++;
+    stats.bySize[box.log2Size].milliseconds += ms;
+    ++stats.requests;
+}
+
+void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats) {
+    ZoneScopedN("terrain.makeChildren");
+    const auto t0 = std::chrono::steady_clock::now();
+    const NodeBox box = nodes_[id].box;
+    FATAL_UNLESS(nodes_[id].made && !nodes_[id].certain() && !nodes_[id].isLeaf(), "making the children of a node not made, certain or without them");
+    Request q{Dimension::Terra, box, Produce::Children, box.kind};
+    q.childMask = mask;
+    const auto kept = transient_.find(id);
+    std::vector<NodeData> data =
+        generate(q, &rootData(columnRootOver(box)), kept == transient_.end() ? nullptr : &kept->second).release();
+    const std::vector<TerrainNodeId> kids = sets_[nodes_[id].children].nodes;  // install may move the slab
+    std::size_t next = 0;
+    for (std::size_t k = 0; k < kids.size(); ++k) {
+        if (mask && !(mask & (1u << k))) continue;
+        FATAL_UNLESS(!nodes_[kids[k]].made && next < data.size() && data[next].box() == nodes_[kids[k]].box,
+                     "a request's data not in its children's order, or a child made twice");
+        install(kids[k], data[next++], stats);
+    }
+    bool all = true;
+    for (TerrainNodeId c : kids) all = all && nodes_[c].made;
+    if (all) dropKept(id);  // its children start from their own data now
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    stats.milliseconds += ms;
+    stats.bySize[box.log2Size].requests++;
+    stats.bySize[box.log2Size].milliseconds += ms;
+    ++stats.requests;
+    (box.kind == NodeKind::Column ? stats.columnRequests : stats.cubeRequests)++;
+}
+
+void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
+    TerrainNode& n = nodes_[c];
+    n.made = true;
+    n.certainty = d.certainty();
+    n.surface = d.surface();
+    ++stats.nodesMade;
+    // Its chunk columns' top chunks: the lowest upper bound so far.
+    if (!d.chunkTops().empty()) {
+        const int k = 1 << (n.box.log2Size - kChunkLog2);
+        for (int b = 0; b < k; ++b)
+            for (int a = 0; a < k; ++a) {
+                const std::int32_t t = d.chunkTops()[static_cast<std::size_t>(a + k * b)];
+                const auto at = std::make_pair(n.box.min.x + a * kChunk, n.box.min.y + b * kChunk);
+                auto [it, fresh] = tops_.try_emplace(at, Top{t, n.box.log2Size});
+                if (!fresh) it->second = {std::min(it->second.chunk, t), std::min(it->second.log2, n.box.log2Size)};
+            }
+    }
+    if (n.box.kind == NodeKind::Cube) {
+        const bool seeThrough = n.certainty == Certainty::Air || n.certainty == Certainty::Water;
+        auto askBelow = [&](std::int64_t x, std::int64_t y) {
+            if (fill_.insert({x, y, n.box.min.z - kChunk}).second) ++stats.fillIns;
+        };
+        if (n.box.log2Size == kChunkLog2) {
+            // Filling in: a chunk open at its bottom asks for the one below.
+            if (d.brick()) ++stats.chunksMade;
+            if (seeThrough || (d.brick() && openBottom(*d.brick()))) askBelow(n.box.min.x, n.box.min.y);
+        } else if (seeThrough) {
+            // Nothing to see in it: a top chunk estimated inside it is lower,
+            // and a chunk asked for inside it asks for the one under it.
+            const std::int64_t s = sizeOf(n.box), z0 = n.box.min.z;
+            for (std::int64_t y = n.box.min.y; y < n.box.min.y + s; y += kChunk)
+                for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += kChunk) {
+                    if (auto it = tops_.find({x, y}); it != tops_.end()) {
+                        const std::int64_t tz = static_cast<std::int64_t>(it->second.chunk) * kChunk;
+                        if (tz >= z0 && tz < z0 + s) it->second.chunk = static_cast<std::int32_t>(z0 / kChunk - 1);
+                    }
+                    for (std::int64_t z = z0; z < z0 + s; z += kChunk)
+                        if (fill_.count({x, y, z})) {
+                            askBelow(x, y);
+                            break;
+                        }
+                }
+        }
+    }
+    if (visitor_) visitor_(c, d);
+    // Kept for its children, if it has some to make.
+    if (!n.isLeaf() && !n.certain() && !d.fields().empty() && transientBytes_ + d.bytes() <= kTransientCap) {
+        transientBytes_ += d.bytes();
+        transient_.emplace(c, std::move(d));
+        peakTransientBytes_ = std::max(peakTransientBytes_, transientBytes_);
+    }
+}
+
+bool Terrain::step2D(BuildStats& stats) {
+    // A column root first (nearest), then the nearest made node with
+    // children left to make.
+    TerrainNodeId best = kNoTerrainNode;
+    double bestD = std::numeric_limits<double>::infinity();
+    for (TerrainNodeId r : roots_)
+        if (!nodes_[r].made) {
+            const double d = boxDistance(focus_, nodes_[r].box, true);
+            if (d < bestD) best = r, bestD = d;
+        }
+    if (best != kNoTerrainNode) {
+        makeRoot(best, stats);
+        return true;
+    }
+    std::uint32_t bestMask = 0;
+    std::vector<TerrainNodeId> stack(roots_.begin(), roots_.end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = nodes_[id];
+        if (!n.made || n.isLeaf() || n.certain()) continue;
+        const std::vector<TerrainNodeId>& kids = sets_[n.children].nodes;
+        std::uint32_t mask = 0;
+        for (std::size_t k = 0; k < kids.size(); ++k)
+            if (!nodes_[kids[k]].made) mask |= 1u << k;
+            else stack.push_back(kids[k]);
+        if (!mask) continue;
+        const double d = boxDistance(focus_, n.box, true);
+        if (d < bestD) best = id, bestD = d, bestMask = mask;
+    }
+    if (best == kNoTerrainNode) return false;
+    const std::uint32_t all = (1u << sets_[nodes_[best].children].nodes.size()) - 1;
+    makeChildren(best, bestMask == all ? 0 : bestMask, stats);
+    return true;
+}
+
+bool Terrain::step3D(BuildStats& stats) {
+    // The chunks wanted: unmade chunk leaves at their column's top chunk or
+    // asked for from above, not under a certain node.
+    std::vector<TerrainNodeId> wanted;
+    std::vector<TerrainNodeId> stack;
+    for (TerrainNodeId r : cubeRoots_) {
+        const TerrainNodeId col = columnRootOver(nodes_[r].box);
+        if (col == kNoTerrainNode || !nodes_[col].made) continue;  // its column root first (the 2D's)
+        stack.push_back(r);
+    }
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = nodes_[id];
+        if (n.certain()) continue;
+        if (!n.isLeaf()) {
+            for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back(c);
+            continue;
+        }
+        if (n.made || n.box.log2Size != kChunkLog2) continue;
+        const auto top = topChunk(n.box.min.x, n.box.min.y);
+        if ((top && static_cast<std::int64_t>(*top) * kChunk == n.box.min.z) || fill_.count(key(n.box))) wanted.push_back(id);
+    }
+    if (wanted.empty()) return false;
+    TerrainNodeId best = wanted.front();
+    double bestD = std::numeric_limits<double>::infinity();
+    for (TerrainNodeId id : wanted) {
+        const double d = boxDistance(focus_, nodes_[id].box, false);
+        if (d < bestD) best = id, bestD = d;
+    }
+    // Its topmost unmade ancestor (coarse to fine), made with the siblings
+    // that lead to wanted chunks too.
+    TerrainNodeId a = best;
+    while (!nodes_[a].isRoot() && !nodes_[nodes_[a].parent].made) a = nodes_[a].parent;
+    if (nodes_[a].isRoot()) {
+        makeRoot(a, stats);
+        return true;
+    }
+    const TerrainNodeId p = nodes_[a].parent;
+    const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
+    std::uint32_t mask = 0;
+    for (std::size_t k = 0; k < kids.size(); ++k) {
+        if (nodes_[kids[k]].made) continue;
+        for (TerrainNodeId w : wanted)
+            if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {
+                mask |= 1u << k;
+                break;
+            }
+    }
+    makeChildren(p, mask, stats);
+    return true;
+}
+
+BuildStats Terrain::build(double budgetMs, double budget3DMs) {
+    ZoneScopedN("terrain.build");
+    BuildStats stats;
+    bool more2D = true, more3D = true;
+    for (;;) {
+        if (stats.milliseconds >= budgetMs) break;
+        if (!step2D(stats)) {
+            more2D = false;
+            break;
+        }
+    }
+    if (!more2D) {
+        const double start3D = stats.milliseconds;
+        for (;;) {
+            if (stats.milliseconds >= budgetMs || stats.milliseconds - start3D >= budget3DMs) break;
+            if (!step3D(stats)) {
+                more3D = false;
+                break;
+            }
+        }
+    }
+    idle_ = !more2D && !more3D;
+    if (idle_) {
+        transient_.clear();  // nothing left to make from it
+        transientBytes_ = 0;
+    }
+    stats.idle = idle_;
+    return stats;
 }
 
 std::size_t Terrain::bytes() const {
     std::size_t b = nodes_.capacity() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
     for (const SiblingSet& s : sets_) b += s.nodes.capacity() * sizeof(TerrainNodeId);
     for (const auto& [id, r] : rootData_) b += r.nodes()[0].bytes();
+    b += tops_.size() * (sizeof(Top) + 48) + fill_.size() * (sizeof(Key) + 32);  // about, with the maps' nodes
     return b;
 }
 
 std::vector<TerrainNodeId> TerrainTestAccess::nodesHoldingData(const Terrain& t) {
     std::vector<TerrainNodeId> out;
     for (const auto& [id, r] : t.rootData_) out.push_back(id);
+    for (const auto& [id, d] : t.transient_) out.push_back(id);
     return out;
 }

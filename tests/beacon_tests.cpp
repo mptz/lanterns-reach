@@ -47,6 +47,10 @@ int main(int argc, char** argv) {
         timeFarField();
         return 0;
     }
+    if (arg == "--diag-3d") {
+        diag3D();
+        return 0;
+    }
     if (arg == "--time-3d") {
         time3D();
         return 0;

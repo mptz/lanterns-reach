@@ -186,12 +186,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         camera.position = sc.camera;
         camera.lookAt(sc.look);
 
-        // Terra's toy terrain (world.generator "toy", v0.2.12): its 2D planned
-        // in full around the camera before the first frame, its 3D filled in
-        // within kTerrainBudgetMs a frame from then on; replanned as
-        // the camera moves within kTerrainBudgetMs of splitting a frame;
-        // every node meshed, uploaded within the staging budget a frame at a
-        // time; what is drawn follows what is installed (terrain_view.h).
+        // Terra's toy terrain (world.generator "toy", v0.2.12): marked out
+        // around the camera, its 2D built in full before the first frame and
+        // its 3D within kTerrainBudgetMs a frame from then on; marked out
+        // again as the camera moves and built within kTerrainBudgetMs a
+        // frame; every node meshed, uploaded within the staging budget a
+        // frame at a time; what is drawn follows what is installed
+        // (terrain_view.h).
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
         std::deque<TerrainView::Upload> terrainQueue;
@@ -212,11 +213,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
                 logging::logger().setFrame(frame);
                 logging::logger().pump();  // between frames: the file sink, and sites whose drops are over
-                // A capture of the terrain waits for it to be whole: planned,
-                // staged and swapped to 3D (its 3D fills in over frames), up to
+                // A capture of the terrain waits for it to be whole: built and
+                // staged (its 3D fills in over frames), up to
                 // kTerrainWaitFrames past the scenario's frames.
                 constexpr long kTerrainWaitFrames = 3000;
-                const bool terrainWhole = !terrainView || (terrainView->settled() && terrainQueue.empty() && !terrainView->swapsPending());
+                const bool terrainWhole = !terrainView || (terrainView->settled() && terrainQueue.empty());
                 if (runFrames && frame >= *runFrames && !opt.capture.empty() && !terrainWhole && frame < *runFrames + kTerrainWaitFrames) {
                     // drawing on
                 } else if (runFrames && frame >= *runFrames) {

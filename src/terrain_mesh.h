@@ -26,13 +26,17 @@
 
 struct ColumnMeshOptions {
     bool skirts = true;  // tests can turn them off
+    // Cut the tile into square pieces of this many cells a side as well
+    // (0: none), each its own mesh with its own origin, faces never crossing
+    // a piece: so a piece can be hidden alone (the 2D under 3D chunks).
+    int cutCells = 0;
 };
 
 struct ColumnMeshStats {
     std::size_t topQuads = 0, sideQuads = 0, skirtQuads = 0, waterQuads = 0, slabs = 0;
 };
 
-// The node's meshes, one per non-empty slab, lowest first.
+// The node's meshes, one per non-empty slab (and piece), by piece, then lowest first.
 std::vector<WorldMesh> meshColumnNode(const cartographer::NodeBox& box, const cartographer::ColumnTop& top,
                                       const WorldgenTranslation& translation, const StateTable& states,
                                       ColumnMeshOptions options = {}, ColumnMeshStats* stats = nullptr);

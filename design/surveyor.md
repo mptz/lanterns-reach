@@ -95,6 +95,14 @@ contracts, invariants and open questions.
      (`sim/vicinity`).
   So a chunk's life is a terrain node that gets an actor when it joins a
   Vicinity and becomes a terrain node again when it leaves.
+- **Superseded in part (owner, 2026-12-04; versions.md v0.2.12, "Two
+  trees"):** the quadtree of column nodes covers the whole view in 2D,
+  capped at the 3D region's detail; a separate octree of cube nodes is
+  laid out geometrically around the viewpoint; the Surveyor marks out
+  structure only and the tree builds it, deciding with the data what to
+  make and whether the 2D shows. Convert is no longer used. The bullets
+  below on one tree, convert and "the tree is a store" describe the
+  earlier design until this document is revised.
 - **One tree spans the whole view, its shape following the data**: there is
   no separate structure for far terrain; every node
   from the 2¹⁷-unit roots (the view radius) down to chunk-sized leaves is

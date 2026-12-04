@@ -1,30 +1,26 @@
 #pragma once
-// The terrain as the game shows it (versions.md v0.2.12): the tree and the
-// Surveyor for one viewpoint, every node meshed as it is made (the tree's
-// visitor), and the meshes as render items for the app to upload. The
-// renderer isn't seen here: the app moves the items into it.
-//   - Replanned as the viewpoint moves (more than kReplanDistance since the
-//     last complete plan), within a time budget a frame; an unfinished pass
-//     carries on next frame.
+// The terrain as the game shows it (versions.md v0.2.12, "Two trees"): the
+// trees and the Surveyor for one viewpoint, every node meshed as it is made
+// (the tree's visitor), and the meshes as render items for the app to
+// upload. The renderer isn't seen here: the app moves the items into it.
+//   - The Surveyor marks out again as the viewpoint moves (more than
+//     kReplanDistance since it last did); the tree builds within a time
+//     budget a frame.
 //   - Evicted nodes' items are retired (an empty mesh, a newer version) and
 //     their ids reused.
-//   - What is drawn follows what is on the GPU: a leaf is drawn once its
-//     meshes are installed; a parent stays drawn until all its children's
-//     are, then the swap happens in one frame, so splitting never shows a
-//     gap. Merging is immediate: the parent kept its mesh (world/surveyor:
-//     every node keeps its mesh).
-//
-//   - 3D (owner, 2026-12-03): the Surveyor's full3D pass, one chunk per
-//     column within the real-block radius; each chunk's Brick meshed by the
-//     chunk mesher (cells outside it read as air). A converted column keeps
-//     drawing its 2D until a complete pass has made its chunks and all of
-//     them are installed, then swaps to 3D in one frame and stays 3D:
-//     chunks made later show as they install (filling in), cube nodes with
-//     nothing to draw (air, certain, unmade, beyond the radius) leave holes.
+//   - The quadtree's mosaic follows what is on the GPU: a leaf is drawn once
+//     its meshes are installed; a parent stays drawn until all its
+//     children's are, then the swap happens in one frame. Merging is
+//     immediate: the parent kept its mesh (world/surveyor).
+//   - 3D: each made chunk's Brick meshed by the chunk mesher (cells outside
+//     it read as air), drawn once installed.
+//   - The 2D under the 3D (owner, 2026-12-04): column nodes at the 2D's cap
+//     are meshed in pieces of one chunk column each, and a piece is hidden
+//     while a chunk of its column is drawn. So the 2D shows wherever no 3D
+//     covers the ground (a viewpoint high above it), per chunk column.
 //
 // Stand-ins (versions.md): column nodes drawn as blocks at their spacing
-// (until v0.2.13); nothing drawn in a converted column beyond the
-// real-block radius; no hysteresis between levels yet (v0.2.14).
+// (until v0.2.13); no hysteresis between levels yet (v0.2.14).
 
 #include <cstdint>
 #include <functional>
@@ -46,12 +42,12 @@
 
 class TerrainView {
 public:
-    // Replan when the viewpoint has moved this far since the last complete
+    // Mark out again when the viewpoint has moved this far since the last
     // plan (a placeholder).
     static constexpr double kReplanDistance = 16.0;
 
     // Render items from `firstItem` up (the chunk world's are below it).
-    // `rules` replaces the view's (tests: a smaller 3D patch).
+    // `rules` replaces the view's (tests: a smaller 3D sphere).
     TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
                 std::optional<SurveyorRules> rules = std::nullopt);
     static SurveyorRules defaultRules();
@@ -63,53 +59,59 @@ public:
         WorldMesh mesh;
     };
     struct Stats {
+        bool planned = false;  // the Surveyor marked out this call
         PlanStats plan;
+        BuildStats build;
         double meshMs = 0;
-        std::size_t nodes = 0, leaves = 0, items = 0, retired = 0;
-        std::size_t quads = 0, translucentQuads = 0, meshBytes = 0;  // made this pass (8 bytes a quad)
+        std::size_t items = 0, retired = 0;
+        std::size_t quads = 0, translucentQuads = 0, meshBytes = 0;  // made this call (8 bytes a quad)
         std::size_t residentQuads = 0;                                // every live item's
-        std::size_t chunks = 0, chunkQuads = 0;                       // 3D chunks meshed this pass, and their quads
+        std::size_t chunks = 0, chunkQuads = 0;                       // 3D chunks meshed this call, and their quads
         double chunkMeshMs = 0;
     };
 
-    // Plans (or carries on planning) for the viewpoint if it moved, or the
-    // last pass was unfinished; returns the uploads this made. `budget3DMs`
-    // caps the 3D layer's share (Surveyor::plan); `force` plans whatever the
-    // distance.
+    // Marks out again if the viewpoint moved (or `force`), then builds
+    // within `budgetMs` (the 3D within `budget3DMs` of it too); returns the
+    // uploads this made.
     std::vector<Upload> update(const WorldPos& viewpoint, double budgetMs = std::numeric_limits<double>::infinity(),
                                double budget3DMs = std::numeric_limits<double>::infinity(), bool force = false);
     // Whether each live item is drawn now, given what is installed; and,
-    // if asked, the nodes drawn (the mosaic as shown).
+    // if asked, the nodes drawn.
     using Installed = std::function<std::uint64_t(std::uint32_t item)>;
     std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed,
                                                           std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
     const Terrain& terrain() const { return terrain_; }
-    bool settled() const { return complete_; }
-    bool swapsPending() const { return !pending_.empty(); }  // converted columns still drawing 2D
-    std::uint64_t passes() const { return passes_; }  // planning passes so far
-    // For tests: a live node's render items, and each item's latest version.
+    const Surveyor& surveyor() const { return surveyor_; }
+    // Nothing left to build for the last plan.
+    bool settled() const { return terrain_.idle(); }
+    std::uint64_t passes() const { return passes_; }  // plans so far
+    // For tests: a live node's render items, and each item's latest version;
+    // the chunk column a 2D piece shows (none for an uncut mesh).
     std::vector<std::uint32_t> itemsOf(TerrainNodeId id) const {
         const auto it = items_.find(id);
         return it == items_.end() ? std::vector<std::uint32_t>{} : it->second.items;
     }
-    // Whether a converted column has swapped to drawing its 3D.
-    bool swapped(TerrainNodeId column) const { return swapped_.count(column) > 0; }
+    std::optional<std::pair<std::int64_t, std::int64_t>> pieceColumn(std::uint32_t item) const {
+        const auto it = pieceColumn_.find(item);
+        if (it == pieceColumn_.end()) return std::nullopt;
+        return it->second;
+    }
     std::uint64_t latestVersion(std::uint32_t item) const {
         const auto it = versions_.find(item);
         return it == versions_.end() ? 0 : it->second;
     }
 
 private:
+    using Column = std::pair<std::int64_t, std::int64_t>;
     struct NodeItems {
         std::vector<std::uint32_t> items;
         std::size_t quads = 0;
     };
     std::uint32_t takeItem();
     void retire(std::uint32_t item);
-    void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes);
-    bool converted(TerrainNodeId id) const;  // a column node with cube children
+    void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes, bool pieces);
 
     const BlockRegistry& registry_;
     StateTable& states_;
@@ -119,14 +121,11 @@ private:
     std::uint32_t nextItem_;
     std::vector<std::uint32_t> freeItems_;
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
-    std::map<TerrainNodeId, NodeItems> items_;          // a live node's render items (its slabs)
-    // Converted columns waiting to swap to 3D (a complete pass made their
-    // chunks), and those swapped. drawFlags moves a column across once
-    // everything its 3D draws is installed.
-    mutable std::set<TerrainNodeId> pending_, swapped_;
+    std::map<TerrainNodeId, NodeItems> items_;          // a live node's render items
+    std::map<std::uint32_t, Column> pieceColumn_;       // a 2D piece's chunk column
+    std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
-    bool complete_ = false;
     std::uint64_t passes_ = 0;
 };

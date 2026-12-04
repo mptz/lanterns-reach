@@ -2389,6 +2389,35 @@ thread:
   - **The first plan** makes the 2D in full before the first frame and
     leaves the 3D to fill in within the frame budget (owner, 2026-12-03:
     filling-in rather than a planning freeze).
+- **Two trees, the Surveyor marking out and the tree building** (owner,
+  2026-12-04; replaces convert, the swap rule and strictly one chunk per
+  column above, and `world/surveyor`'s one-tree rule):
+  - **The Surveyor marks out; the tree builds.** The Surveyor changes the
+    trees' structure only (children added as boxes, nodes merged away),
+    from the viewpoint and the tree's metadata alone: no noise, fast
+    enough for the frame thread. The tree makes what is marked out, coarse
+    to fine, within a time budget a frame (later on workers): every
+    Cartographer request, height estimate and Brick is the tree's work.
+  - **The quadtree: 2D everywhere, capped.** Column nodes split by
+    horizontal distance as before, but never finer than the detail at the
+    3D region's edge (for now the real-block radius, 256: 2-unit blocks).
+    Under the 3D region the 2D is seen only where no 3D covers it (a
+    viewpoint high above the ground), and never closer than the region's
+    edge. No column converts.
+  - **The octree: geometric, around the viewpoint.** Cube roots of 1,024
+    on a fixed grid where they meet the sphere of the real-block radius;
+    cube nodes split while they meet it, down to chunks. Spheres of
+    coarser detail (the 2- and 4-unit rungs) come later.
+  - **What the tree makes in the octree:** a cube node only if it may hold
+    the visible surface: the 2D's bounds settle air above the surface
+    (and buried rock below it) without a request; a made cube node's own
+    estimate picks its chunk columns' top chunks, made first, depth
+    first; a made chunk whose cell columns end in air or water at its
+    bottom asks for the chunk below (filling in, top to bottom).
+  - **Whether the 2D shows is the tree's and the view's,** per chunk
+    column: hidden where a 3D chunk of that column is drawn, shown
+    elsewhere. The 2D at the capped detail is meshed per chunk column so
+    each can be hidden alone (no renderer change).
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
   between turns. **Falsifying tests:** a point of a loaded root covered by
