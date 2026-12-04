@@ -284,6 +284,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.stagingInUse = reg.histogram("mesh.staging.in_use_blocks", "blocks", 1u << 16, 16);
     metrics_.waitUs = reg.histogram("render.wait_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
+    metrics_.recordsDrawn = reg.gauge("render.records_drawn", "items");
+    metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes

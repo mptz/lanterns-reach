@@ -109,6 +109,7 @@ bool sameMesh(const WorldMesh& a, const WorldMesh& b);
 ChunkWorld worldWith(std::initializer_list<CellPos> solid);
 
 void runCoordsTests();
+void runFrustumTests();
 void runIdentityTests();
 void runStateTests();
 void runChunkTests();

@@ -81,6 +81,7 @@ struct Scenario {
     // render
     std::optional<float> anisotropy;  // cap on the block sampler's (1 = off)
     bool variants = true;
+    bool cull = true;  // render.cull: false turns view-frustum culling off (A/B)
     bool glassFrames = true;
     float momentBias = 5e-4f;  // as OitSettings
     FaceOrder faceOrder;

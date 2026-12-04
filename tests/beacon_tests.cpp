@@ -82,6 +82,7 @@ int main(int argc, char** argv) {
     const bool onlyEquivalence = arg == "--only-equivalence", skipEquivalence = arg == "--skip-equivalence";
     if (!onlyEquivalence) {
         runCoordsTests();
+        runFrustumTests();
         runIdentityTests();
         runStateTests();
         runChunkTests();

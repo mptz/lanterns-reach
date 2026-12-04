@@ -512,3 +512,17 @@ holds at the close:
   until the signals arrive (`far-field.json` shows one in the foreground).
   `ground-3d.json` makes 16 chunks with mesh, `far-field.json` 9; at
   1,500 up none are made. ctest passes in Debug (33) and Release (32).
+- **a. View-frustum culling** (`frustum.h`, `Renderer::buildRecords`): the
+  frustum's planes from the view-projection (the infinite far plane
+  dropped, leaving 5), each item's box 64 cells a side from its origin at
+  its cell size; items wholly outside aren't put in the record list.
+  Generic: every mesh, terrain or not. `render.cull: false` (scenario)
+  turns it off; `render.records_drawn` and `render.records_culled` are
+  gauges. Under lavapipe (Release), with and without culling:
+  `far-field.json` 232 of 688 items drawn, G-buffer pass median 129 ms
+  against 233 ms; `ground-3d.json` 244 of 695, 233 ms against 287 ms.
+  Both captures are identical with and without (0 pixels differ). The
+  renderer has no shadow pass, so the main pass is the only one culled.
+  Unit tests: inside, outside, straddling each plane, the near plane, no
+  far plane. ctest passes in Debug (33) and Release (32). The frame time
+  on the HD 620 is the owner's to judge.

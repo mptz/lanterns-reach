@@ -302,7 +302,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         const json& r = j["render"];
         if (r.is_object() && r.contains("mergedQuad"))
             fail("render.mergedQuad", "removed in v0.2.3 (the mesher merges quads itself); use render.mesher");
-        onlyFields(r, "render", {"anisotropy", "variants", "glassFrames", "momentBias", "faceOrder", "oitView",
+        onlyFields(r, "render", {"anisotropy", "variants", "cull", "glassFrames", "momentBias", "faceOrder", "oitView",
                                  "mesher", "moveEvery", "soak", "poolMemory"});
         if (r.contains("soak")) {
             const json& k = r["soak"];
@@ -326,6 +326,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (r.contains("moveEvery")) s.moveEvery = static_cast<int>(integer(r["moveEvery"], "render.moveEvery", 1, 1000));
         if (r.contains("anisotropy")) s.anisotropy = static_cast<float>(number(r["anisotropy"], "render.anisotropy"));
         if (r.contains("variants")) s.variants = boolean(r["variants"], "render.variants");
+        if (r.contains("cull")) s.cull = boolean(r["cull"], "render.cull");
         if (r.contains("glassFrames")) s.glassFrames = boolean(r["glassFrames"], "render.glassFrames");
         if (r.contains("momentBias")) s.momentBias = static_cast<float>(number(r["momentBias"], "render.momentBias"));
         if (r.contains("faceOrder")) {

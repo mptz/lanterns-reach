@@ -112,6 +112,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     // at the start; the keys and the launcher toggle them after.
     DevViews views{.screens = sc.screens, .features = sc.features};
     frameOpts.variants = sc.variants;
+    frameOpts.cull = sc.cull;
     frameOpts.oit.glassFrames = sc.glassFrames;
     frameOpts.oit.momentBias = sc.momentBias;
     frameOpts.oit.view = sc.oitView;

@@ -62,6 +62,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `view.preview` | preview mode (Q) | false |
 | `render.anisotropy` | cap on the block sampler's anisotropy (1 = off) | the device's, ≤ 16 |
 | `render.variants` | random/matched tiles (false: tile 0, for timing) | true |
+| `render.cull` | view-frustum culling (false: every resident item drawn, for A/B) | true |
 | `render.glassFrames` | connected-glass frames | true |
 | `render.momentBias` | MBOIT moment bias | 5e-4 |
 | `render.faceOrder` | translucent face order: `forward`, `reverse`, `shuffle:<seed>` | as built |

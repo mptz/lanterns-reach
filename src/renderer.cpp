@@ -14,6 +14,7 @@
 #include <GLFW/glfw3.h>
 
 #include "alloc_count.h"
+#include "frustum.h"
 #include "block_mesh.h"
 #include "profiling.h"
 #include "render_graph.h"
@@ -224,9 +225,11 @@ void Renderer::recordCopies(vk::CommandBuffer cmd) {
     cmd.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &barrier});
 }
 
-void Renderer::buildRecords(Frame& frame, bool spotCheck) {
+void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, bool cull) {
     const alloc_count::Scope meshPath;  // invariant/concurrency/mesh-path-no-allocation
     records_.clear();
+    const Frustum frustum = frustumOf(viewProjection(camera));
+    std::size_t culled = 0;
     std::vector<GpuRecord>& gpu = gpuRecords_;
     gpu.clear();
     for (std::size_t id = 0; id < items_.size(); ++id) {
@@ -235,6 +238,14 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck) {
         if (spotCheck)  // at most once a second (built-in checks)
             FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
                          "record list: a record naming a dead range, or one not yet uploaded (spot check)");
+        if (cull) {
+            const glm::vec3 lo = rebase(it.origin, camera.position).v;
+            const float size = std::ldexp(64.0f, it.cellLog2);
+            if (outsideFrustum(frustum, lo, lo + glm::vec3(size))) {
+                ++culled;
+                continue;
+            }
+        }
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
         DrawRecord r{.counts = it.counts, .origin = it.origin, .cellLog2 = it.cellLog2};
@@ -245,6 +256,8 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck) {
                        .originCell = {static_cast<std::int32_t>(cell.x), static_cast<std::int32_t>(cell.y), static_cast<std::int32_t>(cell.z)}});
     }
     FATAL_UNLESS(gpu.size() <= kMaxRecords, "record list: more drawable items than its buffer holds");
+    telemetry::registry().set(metrics_.recordsDrawn, static_cast<double>(records_.size()));
+    telemetry::registry().set(metrics_.recordsCulled, static_cast<double>(culled));
     // This frame's buffer: no submission still reading it (its slot's last
     // value has completed; invariant/concurrency/record-buffer-not-shared).
     FATAL_UNLESS(frame.value == 0 || timeline_.getCounterValue() >= frame.value, "record list: written while the GPU may read it");
@@ -361,7 +374,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     }
     {
         ZoneScopedN("record list");
-        buildRecords(f, spot);
+        buildRecords(f, spot, camera, options.cull);
     }
     telemetry::registry().record(metrics_.installUs, telemetry::microseconds(glfwGetTime() - installStart));
     f.pool.reset();

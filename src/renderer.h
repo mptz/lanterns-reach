@@ -73,6 +73,7 @@ struct FrameOptions {
     bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
+    bool cull = true;      // false: no view-frustum culling (the A/B and the capture comparison, v0.2.13 step a)
 };
 
 // A preview ghost (input/preview-mode): a cell the main hand's planned edit
@@ -263,6 +264,7 @@ private:
         telemetry::HistogramId latency, latencyFit;  // frames from a descriptor's arrival to its upload (fit: never held back)
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
+        telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;
@@ -311,7 +313,11 @@ private:
     double lastSpotCheck_ = -1.0;  // seconds (steady clock); the spot checks run at most once a second
     void reportMemory() const;     // the device's heaps and memory types, at startup
     void installMeshes();          // between acquire and recording: takes descriptors, allocates ranges, moves
-    void buildRecords(Frame& frame, bool spotCheck);  // the record list, from the render table
+    // The record list, from the render table: every resident, shown item,
+    // less (with `cull`) those whose mesh box is wholly outside the view
+    // frustum (frustum.h). A mesh's box is its 64 cells a side from its
+    // origin, at its cell size: packed quads can't reach past it.
+    void buildRecords(Frame& frame, bool spotCheck, const Camera& camera, bool cull);
     void recordCopies(vk::CommandBuffer cmd);
     static constexpr std::uint64_t kWaitTimeoutNs = 2'000'000'000;  // a wait past it is fatal (a placeholder)
     void waitTimeline(std::uint64_t value);

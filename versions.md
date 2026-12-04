@@ -867,56 +867,57 @@ chunks meshed (120k quads) in about 30 ms.
   GPU and report what is seen to be missing.
 
 ### Scope
-1. **View-frustum culling on the CPU** (owner, 2026-12-04: v0.2.12 runs in
-   the mid-50s fps on the HD 620, GPU-bound). Each drawn mesh has a
-   conservative box: its node's box (a 64-unit chunk, or a column node's
-   square spanning its surface bounds). The draw list skips boxes wholly
-   outside the view frustum. Culling decides only what is drawn; the
-   tree, guesses and signals don't read it. There is no shadow pass yet.
-   GPU culling stays with GPU-driven draws (arc 4).
-2. **Hole test, counter and debug view.** A hole is a pixel whose depth is
-   still the clear value with its view ray below the horizon (owner,
-   2026-12-04: below the horizon only, for now), and whose ray meets an
-   unmade chunk within the real-block sphere (256). Holes beyond 256 are
-   expected until v0.2.14 and aren't counted. The GPU counts holes each
-   frame; the count goes to telemetry. A Right Alt feature `holes` shows
-   holes and unmasked boundary faces (step 4) in magenta; in the normal
-   view boundary faces stay drawn as they are. Made meshes are never
-   edited for any of this.
-   **No 2D below the surface's lowest point:** when the viewpoint is
-   below the lowest height the generator's surface can reach anywhere,
-   no 2D is drawn. It is a global test only (owner, 2026-12-04: no local
-   test of the terrain at the viewpoint, which could be a cave looking
-   out at distant terrain).
-3. **Pick and readback.** The screen is split into tiles of about 40×40
-   pixels (32×18 at 1280×720). For each tile the GPU keeps one random
-   pick among its hole pixels and boundary-face pixels (atomic max over
-   a random key). The CPU reads the picks 2 frames later, without
-   waiting on the GPU.
-4. **Signals, and the wanted set.**
-   - **Hole signal:** the CPU walks the picked ray to the first unmade
-     chunk inside 256 that isn't under a certain node, and wants it. A
-     ray that leaves the sphere first does nothing (until v0.2.14).
-   - **Boundary-face signal:** a quad at cell 0 or 63 of a 3D chunk facing
-     outward, found in the shader (a per-draw flag marks 3D chunks). It
-     counts only if its bit in a per-draw 6-bit mask is clear; a bit is
-     set when the neighbour on that side is made or lies in a certain
-     node (owner, 2026-12-04), so a face looking into known air doesn't
-     keep firing. It wants that neighbour.
-   - **The wanted set:** chunks named by signals, duplicates and chunks
-     already made dropped, each with the time a signal last named it. A
-     chunk drops out after 3 s unnamed. The tree's 3D step wants unmade
-     chunks the guesses want or the set holds, nearest first, at most
-     one Cartographer request a frame (owner, 2026-12-04), so frames
-     stall while terrain fills in until the Dispenser's workers.
-5. **The growth guess.** From made chunks, outward: a neighbour at the
-   same height where solid cells reach a side wall, the chunk above or
-   below where the surface reaches the top or bottom, biased to the view
-   frustum, one ring beyond what is drawn, with a smaller share of the
-   requests than the signals. Built after the signals so the hole count
-   and time to settle show what it adds; its share and limits are set
-   then.
-6. **The claim check and measurements** (below).
+- **a. View-frustum culling on the CPU** (owner, 2026-12-04: v0.2.12 runs in
+  the mid-50s fps on the HD 620, GPU-bound). Each drawn mesh has a
+  conservative box: 64 cells a side from its origin at its cell size,
+  which packed quads can't reach past (a chunk's box; a column node's
+  slab). The draw list skips boxes wholly outside the view frustum
+  (`frustum.h`); `render.cull: false` turns it off for comparisons. Culling decides only what is drawn; the
+  tree, guesses and signals don't read it. There is no shadow pass yet.
+  GPU culling stays with GPU-driven draws (arc 4).
+- **b. Hole test, counter and debug view.** A hole is a pixel whose depth is
+  still the clear value with its view ray below the horizon (owner,
+  2026-12-04: below the horizon only, for now), and whose ray meets an
+  unmade chunk within the real-block sphere (256). Holes beyond 256 are
+  expected until v0.2.14 and aren't counted. The GPU counts holes each
+  frame; the count goes to telemetry. A Right Alt feature `holes` shows
+  holes and unmasked boundary faces (step d) in magenta; in the normal
+  view boundary faces stay drawn as they are. Made meshes are never
+  edited for any of this.
+  **No 2D below the surface's lowest point:** when the viewpoint is
+  below the lowest height the generator's surface can reach anywhere,
+  no 2D is drawn. It is a global test only (owner, 2026-12-04: no local
+  test of the terrain at the viewpoint, which could be a cave looking
+  out at distant terrain).
+- **c. Pick and readback.** The screen is split into tiles of about 40×40
+  pixels (32×18 at 1280×720). For each tile the GPU keeps one random
+  pick among its hole pixels and boundary-face pixels (atomic max over
+  a random key). The CPU reads the picks 2 frames later, without
+  waiting on the GPU.
+- **d. Signals, and the wanted set.**
+  - **Hole signal:** the CPU walks the picked ray to the first unmade
+    chunk inside 256 that isn't under a certain node, and wants it. A
+    ray that leaves the sphere first does nothing (until v0.2.14).
+  - **Boundary-face signal:** a quad at cell 0 or 63 of a 3D chunk facing
+    outward, found in the shader (a per-draw flag marks 3D chunks). It
+    counts only if its bit in a per-draw 6-bit mask is clear; a bit is
+    set when the neighbour on that side is made or lies in a certain
+    node (owner, 2026-12-04), so a face looking into known air doesn't
+    keep firing. It wants that neighbour.
+  - **The wanted set:** chunks named by signals, duplicates and chunks
+    already made dropped, each with the time a signal last named it. A
+    chunk drops out after 3 s unnamed. The tree's 3D step wants unmade
+    chunks the guesses want or the set holds, nearest first, at most
+    one Cartographer request a frame (owner, 2026-12-04), so frames
+    stall while terrain fills in until the Dispenser's workers.
+- **e. The growth guess.** From made chunks, outward: a neighbour at the
+  same height where solid cells reach a side wall, the chunk above or
+  below where the surface reaches the top or bottom, biased to the view
+  frustum, one ring beyond what is drawn, with a smaller share of the
+  requests than the signals. Built after the signals so the hole count
+  and time to settle show what it adds; its share and limits are set
+  then.
+- **f. The claim check and measurements** (below).
 
 Already built (`releases.md`): the Cartographer at -O2 in Debug; the
 guess set, `Terrain::Guesses`, with the seed on (the 3×3×3 chunks around

@@ -344,6 +344,7 @@ add_executable(beacon_tests
   tests/beacon_tests.cpp
   tests/test_support.cpp
   tests/tests_coords.cpp
+  tests/tests_frustum.cpp
   tests/tests_identity.cpp
   tests/tests_states.cpp
   tests/tests_chunk.cpp
