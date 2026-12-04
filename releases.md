@@ -449,7 +449,7 @@ version.
   gather in a `beacon_util` (owner, 2026-11-29). For v0.2.19, or earlier if
   similar issues keep coming up.
 
-## v0.2.12: two trees (closing)
+## v0.2.12: two trees (closed 2026-12-04)
 The build log, step by step through the designs it passed (one tree with
 conversion, placeholders, one chunk per column, the 2D in pieces), is in
 `attic/v0.2.12-history.md` with the specification as it evolved. What
@@ -483,5 +483,7 @@ holds at the close:
   open at the bottom (holes, accepted until v0.2.13). At 1,500 up nothing 3D is made. Earlier, the
   2D far field alone drew in-game at 46–55 fps on the HD 620.
 - **Checks:** ctest passes in Debug (33) and Release (32); acceptance
-  criteria 1–5 (`versions.md`) pass; 6, the look and frame time on the
-  HD 620, is the owner's.
+  criteria 1–5 (`versions.md`) pass; 6: the owner judged the look and
+  frame time on the HD 620 (mid-50s fps, GPU-bound; view-frustum culling
+  moved into v0.2.13 for it). The full headless check was not run (by
+  agreement, `BUILD.md`).

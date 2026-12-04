@@ -321,7 +321,7 @@ docs.
   tree is bit-identical to the recursion evaluated from the root, and
   generation can't see the world.* `worldgen/cartographer`,
   `world/octave-pyramid`.
-- **v0.2.12 Two trees** (**closing**, awaiting the owner's look; detailed below): the
+- **v0.2.12 Two trees** (**CLOSED** 2026-12-04; detailed below): the
   Surveyor marks out structure only and the terrain tree builds it; a
   quadtree of column nodes (2D, coarse, cheap and far) over the view and
   an octree of cube nodes in the real-block sphere around the viewpoint,
@@ -339,8 +339,13 @@ docs.
   undrawn zones drop out) and makes a few a frame from that short queue;
   made meshes aren't edited for it; a hole count in telemetry and a
   magenta debug view. Whether the top chunk per column stays as the seed
-  is decided here. *Claim: holes seen are filled within a bounded number
-  of frames, and only chunks some ray reaches are made.* `render/terrain`,
+  is decided here. Also **view-frustum culling on the CPU** (owner,
+  2026-12-04: v0.2.12 runs in the mid-50s fps on the HD 620, GPU-bound):
+  each draw record's box tested against the frustum before the record
+  list is built, so meshes out of view cost no vertex work; GPU culling
+  stays with GPU-driven draws. *Claim: holes seen are filled within a bounded number
+  of frames, and only chunks some ray reaches are made; a mesh wholly outside the
+  frustum is never drawn.* `render/terrain`,
   `world/surveyor`.
 - **v0.2.14 Coarse 3D to the handover:** the 2- and 4-unit spheres
   (`render/terrain`'s rungs, cube nodes with coarse Bricks at their cell
@@ -767,7 +772,8 @@ thread:
 - The cubic kernel's cost against linear, on one chain.
 
 ## v0.2.12 — Two trees
-- Status: **closing** (criteria 1–5 pass; 6, the owner's look, pending). Specified 2026-11-29 (v0.2.10) as one
+- Status: **CLOSED 2026-12-04** (criteria 1–5 pass; 6 judged by the owner
+  on the HD 620, frame rate in the mid-50s, GPU-bound). Specified 2026-11-29 (v0.2.10) as one
   tree with columns converting to cubes and coarse rungs; rebuilt as two
   trees after review (owner, 2026-12-04). The specification as it
   evolved and the build log are history in `attic/v0.2.12-history.md`;
