@@ -13,7 +13,7 @@ struct CameraInput {
     double up = 0.0;       // +C / -V (camera up; input/vertical-movement)
     double yawDelta = 0.0;    // radians
     double pitchDelta = 0.0;  // radians
-    bool fast = false;        // Ctrl
+    bool fast = false;        // Caps Lock (physical key) or Right Ctrl
 };
 
 class Camera {

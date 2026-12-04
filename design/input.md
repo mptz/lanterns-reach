@@ -246,7 +246,7 @@ differently. The decisions below remove the overload structurally instead.
   | C / V | Ascend / descend (flight: along the camera's up; swimming, fluids, ropes per medium) | hold | `input/vertical-movement` |
   | Space | Jump; kick while swimming | press | `input/vertical-movement` |
   | Shift | Crouch; modifier: off-hand hotbar, Shift+F2 cycles backward | hold | `input/hotbars` |
-  | Ctrl | Sprint | hold | — |
+  | Caps Lock (the physical key), Right Ctrl | Sprint | hold | — |
   | LMB / RMB | Use left / right hand's item; Shift+click = secondary action | press/hold | `input/per-hand-use` |
   | MMB | Pick block (creative: fill main hand with the targeted block) | press | — |
   | Wheel, 1–9 | Main-hand hotbar (max 9 slots; wheel wraps) | — | `input/hotbars` |
@@ -275,7 +275,7 @@ differently. The decisions below remove the overload structurally instead.
   - **No reload key:** not a shooter; nothing currently needs one.
   - **X sits next to C/V**, so rotating a ghost while ascending is awkward.
     Accepted: you rotate while hovering.
-- Harness note: the v0.x free camera has no body. Ctrl = fast-fly; Shift exists
+- Harness note: the v0.x free camera has no body. Caps Lock or Right Ctrl = fast-fly; Shift exists
   only as the hotbar/F2 modifier; Space does nothing until a body exists.
 
 ## input/preview-mode — A toggleable, polymorphic preview mode instead of a build mode

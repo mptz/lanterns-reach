@@ -22,7 +22,10 @@ constexpr Binding kBindings[] = {
     {D::Key, GLFW_KEY_A, S::Any, K::Move, H::None, 3},  // right −
     {D::Key, GLFW_KEY_C, S::Any, K::Ascend},
     {D::Key, GLFW_KEY_V, S::Any, K::Descend},
-    {D::Key, GLFW_KEY_LEFT_CONTROL, S::Any, K::Fast},
+    // Fast: the physical Caps Lock key (GLFW reports keys by position, so
+    // with Caps Lock and Ctrl swapped it is still the key beside A) and
+    // Right Ctrl; not Left Ctrl (owner, 2026-12-04).
+    {D::Key, GLFW_KEY_CAPS_LOCK, S::Any, K::Fast},
     {D::Key, GLFW_KEY_RIGHT_CONTROL, S::Any, K::Fast},
 
     // Per-hand use: LMB = left hand, RMB = right hand; Shift+click = secondary.

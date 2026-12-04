@@ -123,7 +123,7 @@ void testIntentions() {
     press(Device::Key, GLFW_KEY_W, true);
     press(Device::Key, GLFW_KEY_A);
     press(Device::Key, GLFW_KEY_C);
-    press(Device::Key, GLFW_KEY_LEFT_CONTROL);
+    press(Device::Key, GLFW_KEY_CAPS_LOCK);
     f = layer.process({});
     CHECK(f.fired.empty() && f.forward == 1.0 && f.right == -1.0 && f.up == 1.0 && f.fast);
 
