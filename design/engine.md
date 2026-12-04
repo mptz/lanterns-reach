@@ -46,7 +46,7 @@ Language, rendering backend, and target platform.
   - **The GTX 1050 Mobile** stays in play for validation now and then, not
     every release.
   - **The HD 530** may see occasional use, with no guarantee.
-  - **Measurements name the machine they ran on** (in `RELEASES.md`), and
+  - **Measurements name the machine they ran on** (in `releases.md`), and
     no release is gated on running on several machines. The target range
     above decides what must scale, not where each number is measured.
 - **Don't optimize for either card; make expensive work scale.** Shadow
@@ -262,7 +262,7 @@ Language, rendering backend, and target platform.
   simulation and concurrency docs, `data/cheap-invariants`'s totals,
   `engine/goal-source`'s counts of goal actors abandoned by cascade), accumulated per
   thread and merged once a frame, readable by the developer UI and dumped
-  by headless runs. Measurements recorded in `RELEASES.md` come from it.
+  by headless runs. Measurements recorded in `releases.md` come from it.
 - **Histograms are log-linear and fixed-size** (the HdrHistogram scheme),
   so percentiles (p50, p90, p99 and beyond) come without keeping samples:
   - **Buckets:** each power of two is split into S linear sub-buckets, so

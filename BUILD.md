@@ -2,7 +2,7 @@
 
 How to build, test, run, measure and profile Beacon, the Lantern's Reach
 engine (the `beacon` binary). What each release is for is in `versions.md`;
-what was built, chosen and measured is in `RELEASES.md`.
+what was built, chosen and measured is in `releases.md`.
 
 ## Requirements
 

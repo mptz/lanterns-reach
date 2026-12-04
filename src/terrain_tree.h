@@ -193,7 +193,7 @@ private:
     std::map<std::pair<std::int64_t, std::int64_t>, Top> tops_;
 };
 
-// Test-only access (versions.md: called out in RELEASES.md).
+// Test-only access (versions.md: called out in releases.md).
 struct TerrainTestAccess {
     // Nodes holding composed fields or a Brick between builds: made column
     // roots, and nodes whose data is kept while building.

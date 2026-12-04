@@ -116,7 +116,7 @@ inline constexpr std::uint32_t kDebugRegenerationInterval = 16;
 // A fingerprint of everything a node holds (sampled regeneration).
 Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes);
 
-// Test-only access (versions.md: test-only APIs are called out in RELEASES.md).
+// Test-only access (versions.md: test-only APIs are called out in releases.md).
 struct CartographerTestAccess {
     static void corruptPending(const Cartographer& c);  // flips a bit of every pending fingerprint
     static std::size_t pending(const Cartographer& c);

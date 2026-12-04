@@ -120,7 +120,7 @@ private:
     std::set<CellPos, ZyxLess> emitters_;  // the emitting cells, world coordinates
 };
 
-// Test-only access to the representation (called out in RELEASES.md).
+// Test-only access to the representation (called out in releases.md).
 struct ChunkTestAccess {
     static bool isUniform(const Chunk& c) { return c.brick_->width() == 0; }
     static unsigned width(const Chunk& c) { return c.brick_->width(); }  // 0 = uniform

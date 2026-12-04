@@ -1,0 +1,143 @@
+# Release notes — v0.2 arc 1, summaries (history)
+
+Moved from `RELEASES.md` (now `releases.md`) on 2026-12-04: the short
+summary of each arc 1 release and v0.2.8's notes. The detailed notes for
+v0.2.0–v0.2.7 are in `releases-v0.2.0-v0.2.7.md`. Not authoritative: see
+`README.md`.
+
+## v0.2.0 to v0.2.7: the chunk payload (closed 2026-11-29)
+The detailed notes (every choice, check and measurement) are in
+`attic/releases-v0.2.0-v0.2.7.md`.
+
+### v0.2.0: groundwork (2026-11-05)
+- A run is a scenario file (`scenarios/README.md`): unknown fields are
+  errors naming their path; `include` makes another file the defaults.
+  Most command-line flags were removed, each rejected with the field that
+  replaced it.
+- The v0.1 world became data, `scenarios/v0.1-scene.json`.
+- `main.cpp` and the renderer were split into files of under 500 lines.
+- Shift+click falls back to an item's primary action; only the wrench has a
+  secondary one.
+
+### v0.2.1: one chunk (2026-11-26)
+- Clang is the only supported compiler, with `-Werror`, `-Wthread-safety`
+  and `-ffp-contract=off`.
+- The world is one 64³ chunk held as a palette Brick (`brick.h`, `chunk.h`)
+  behind `WorldQuery`; meshes are per chunk, relative to its corner.
+
+### v0.2.2: uniform, palette widths and the digest (2026-11-26)
+- A chunk is a uniform Brick or a palette Brick with 1- to 32-bit indices.
+  A Brick is never resized: a change builds a new one and swaps the
+  pointer. Growth happens only when an edit needs it; compaction only at a
+  bulk fill or on request (low-water rule: live entries at most 7/8).
+- The reverse lookup is a scalar scan up to 8 entries, then a hash table.
+- The chunk digest (`data/content-digest`) is maintained per edit and
+  unchanged by any representation change.
+- A randomized equivalence test against a plain-array oracle runs in
+  `ctest`.
+- Cleanup after it: the emitter set is kept per edit, `chunk_coord.h` split
+  out, one `mix64`.
+
+### v0.2.3: greedy meshing per representation (2026-11-27)
+- The bitmask mesher (`bitmask_mesh.cpp`) reads a Brick's packed words
+  directly, one instantiation per index width, and merges coplanar faces
+  of equal appearance id. Uniform Bricks have their own cases. Its working
+  state is one `thread_local` struct; re-entry is fatal.
+- `render.mesher` chooses `greedy` (default), `unmerged` or `per-cell`, the
+  reference.
+- Greedy meshes cover the same unit faces as per-cell ones; isolated
+  pinhole cracks at T-junctions on lavapipe were accepted (owner).
+- The v0.1 scene meshes in 0.63 ms against 2.55 ms per-cell.
+
+### v0.2.4: block definitions with ULIDs, and state hashes (2026-11-27)
+- Every block definition has a ULID; state hashes are BLAKE3 `derive_key`
+  over the definition ULID and canonical property values (`world/block-states`).
+- Properties are optional or mandatory, never defaulted; reordering a
+  domain or adding an optional property keeps every hash.
+- The state table (append-only, interned at load) gives 32-bit state ids,
+  each with six appearance ids; palettes hold state ids. `BlockState` is
+  gone; `ChunkData` became `Chunk`.
+- Every build has frame pointers, so `perf` call graphs work.
+- The open items from v0.2.1 to v0.2.3 each got a disposition.
+
+### v0.2.5: packed quads, translucent merging and a cutout block (2026-11-27)
+- A quad is one 64-bit word (`packed_quad.h`, `shaders/quad.glsl`): cell,
+  extents, direction, side and corner bits, a 23-bit appearance id.
+  Meshes are 1/33 of their old size. Shaders pull quads and appearances
+  through buffer device addresses (now required).
+- Translucent faces merge; frames and inner corners are chosen per
+  fragment from the quad's side and corner bits.
+- The cutout class: only opaque cells hide faces; cutout quads are a third
+  array, drawn by an alpha-tested second G-buffer pass. The grate is the
+  first cutout block.
+- Captures are pixel-checked: `imgdiff.py --tolerant 1 --cluster 4` and
+  `tools/compare_captures.sh` judge visible difference.
+- `--check-quads` checks the shaders' unpacking against the C++.
+
+### v0.2.6: the mesh pool (2026-11-27)
+- One timeline semaphore; replaced resources are freed through release
+  queues when the frame that last read them completes.
+- Meshes go through 64 KB staging blocks into device-local pool buffers
+  (64 MB, up to 8, VMA virtual blocks, generation-checked handles), within
+  a 4 MB per-frame copy budget (a larger mesh goes alone).
+- The record list is rebuilt every frame and drawn by a CPU loop.
+- The mesh path checks itself with fatal checks in every build;
+  `--inject-fault` makes each mistake on purpose.
+- The soak: no steady-state allocation on the mesh path, one fragmentation
+  refusal in 80,000 allocations, compaction not needed. Meshes in
+  host-visible memory cost nothing measurable (HD 620; GTX 1050 in v0.2.7).
+
+### v0.2.7: operations (2026-11-29)
+- Third-party sources are vendored in `third_party/`, pinned in
+  `vendor.json`; the build needs no network.
+- One logger (levels, channels, a ring, stderr and `--log FILE`, per-site
+  rate limits); every print goes through it. Fatal checks report the
+  check, location, frame and thread; a device loss adds
+  `VK_EXT_device_fault`'s description where the driver has it.
+- The telemetry registry: counters, gauges and log-linear histograms,
+  merged once a frame into frame, second, minute and run windows. F1,
+  `--gpu-report` and the soak read it; `--dump-telemetry` writes it as JSON.
+- Tracy behind `SANDBOX_PROFILING` (on demand, localhost only): CPU and GPU
+  zones, locks, plots. Free with no viewer connected; about 13% of GPU time
+  with one.
+- The Vulkan device: a discrete GPU first; `SANDBOX_GPU` picks by name.
+- Developer views in two tiers: F-keys open screens (stats, tuning,
+  inspector, launcher), Right Alt + a letter toggles features; scenarios
+  name them. Compared captures show no text panels, and no script holds
+  mask coordinates.
+
+## v0.2.8: cleanup of arc 1 (closed 2026-11-29)
+- **The roadmap in arcs** (`versions.md`): each later arc starts at a
+  multiple of ten, with preparation, operations and cleanup releases.
+- **Release notes:** v0.2.0–v0.2.7 summarized here; the detailed notes
+  moved verbatim to `attic/releases-v0.2.0-v0.2.7.md`.
+- **Design docs reconciled with the code** (owner: code wins):
+  - the mesh path's invariants are fatal checks in every build;
+  - the mesher's working state grows with the palette;
+  - appearance ids are 23 bits;
+  - fragmentation is judged per buffer, and compaction is a primitive with
+    no policy;
+  - logging goes to stderr and the log file, not a UI screen;
+  - new or extended entries for the packed quad and the mesh's three
+    arrays, buffer device addresses, the cutout draw, `engine/scenarios`,
+    device selection and Tracy's localhost-only client, with smaller fixes.
+- **The engine is Beacon** (owner, 2026-11-29); the game and the project
+  stay Lantern's Reach.
+  - The engine itself: the binaries are `beacon` and `beacon_tests`, the
+    CMake project and libraries `beacon_*`, the log prefix `[beacon]`, and
+    the window title and Vulkan application name "Beacon".
+  - Identifiers and docs: macros, `-DBEACON_PROFILING` and the environment
+    variables are `BEACON_*`. `DESIGN.md` is titled "Lantern's Reach —
+    Design". "Sandbox" as the game's genre, and history, are unchanged.
+  - Safeguards: a build directory with `SANDBOX_PROFILING=ON` cached stops
+    at configure and says how to carry it over (one with it off drops it
+    quietly); a `SANDBOX_GPU` or `SANDBOX_GLFW_PLATFORM` still set is
+    ignored with a warning naming its replacement.
+  - Checks: ctest passes in all four builds (28 Debug, 27 Release,
+    profiling off and on, Tracy still compiled into both profiling builds
+    after their reconfigure); `headless_check.sh` passes all 78 runs; the 58
+    captures are identical to `cap-027d`.
+- **Closed without a rebuild** (owner): the commit that sets the version
+  to 0.2.8 changes nothing else, and the checks above ran on the code it
+  tags.
+

@@ -438,7 +438,7 @@ the authoritative coordinate type.
   categories, Default_Ignorable_Code_Point. Chosen over ICU, which is far
   larger than one normalisation needs. **Its Unicode version is part of the
   seed format:** a bump only accepts more seed strings (unassigned code points
-  are rejected), but it is still a deliberate change, noted in RELEASES.md.
+  are rejected), but it is still a deliberate change, noted in releases.md.
 
 ### deps/testing — deliberately minimal (COMMITTED for v0.1.x)
 - **No test framework.** A single test executable with a tiny in-house

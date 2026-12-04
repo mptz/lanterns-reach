@@ -33,7 +33,7 @@ find_program(GLSLC glslc HINTS "$ENV{VULKAN_SDK}/bin" REQUIRED)
 # Third-party sources, vendored under third_party/ (deps/acquisition): the build needs
 # no network. third_party/vendor.json records each library's upstream repository, full
 # commit SHA, tag and the files kept; tools/vendor.py imports and verifies them.
-# Bump deliberately; record breakage in RELEASES.md.
+# Bump deliberately; record breakage in releases.md.
 #   GLFW          3.5.1
 #   GLM           1.0.3
 #   VMA           v3.5.0
