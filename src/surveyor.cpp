@@ -225,7 +225,7 @@ bool Surveyor::advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std:
     return true;
 }
 
-PlanStats Surveyor::plan() {
+PlanStats Surveyor::plan(double budgetMs) {
     ZoneScopedN("surveyor.plan");
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
@@ -262,6 +262,10 @@ PlanStats Surveyor::plan() {
     std::vector<TerrainNodeId> dfs;
     for (TerrainNodeId r : t_.roots()) dfs.push_back(r);
     while (!dfs.empty()) {
+        if (stats.splitMilliseconds >= budgetMs) {
+            stats.complete = false;  // carried on by the next plan
+            break;
+        }
         const TerrainNodeId id = dfs.back();
         dfs.pop_back();
         const TerrainNode& n = t_.node(id);
@@ -286,7 +290,8 @@ PlanStats Surveyor::plan() {
     stats.peakTransientBytes = t_.peakTransientBytes();
     t_.dropTransient();
 
-    // The 3D candidates the plan left as leaves: the 3D rules, with heights.
+    // The 3D candidates the plan left as leaves: the 3D rules, with heights
+    // (after the 2D pass is complete).
     std::vector<TerrainNodeId> work;
     stack.assign(t_.roots().begin(), t_.roots().end());
     while (!stack.empty()) {
@@ -302,7 +307,7 @@ PlanStats Surveyor::plan() {
             work.push_back(id);
         }
     }
-    while (!work.empty()) {
+    while (stats.complete && !work.empty()) {
         const TerrainNodeId id = work.back();
         work.pop_back();
         (void)advance(id, false, stats, work);

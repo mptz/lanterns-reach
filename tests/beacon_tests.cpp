@@ -15,6 +15,7 @@
 //   beacon_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
 //   beacon_tests --time-cartographer  time one Cartographer request of each kind (Release)
 //   beacon_tests --time-far-field  the 2D far field out to the view radius, nothing 3D (Release)
+//   beacon_tests --time-replan  replanning the far field as the camera moves, a frame at a time (Release)
 //   beacon_tests --terrain-bins  print the toy generator's octaves and their bins (v0.2.11)
 
 #include "test_support.h"
@@ -43,6 +44,10 @@ int main(int argc, char** argv) {
     }
     if (arg == "--time-far-field") {
         timeFarField();
+        return 0;
+    }
+    if (arg == "--time-replan") {
+        timeReplan();
         return 0;
     }
     if (arg == "--time-cartographer") {

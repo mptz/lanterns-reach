@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <deque>
 #include <optional>
 #include <set>
 #include <stdexcept>
@@ -185,16 +186,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         camera.position = sc.camera;
         camera.lookAt(sc.look);
 
-        // Terra's toy terrain (world.generator "toy", v0.2.12): planned once
-        // around the camera, every node meshed, uploaded within the staging
-        // budget a frame at a time; leaves drawn, ancestors resident.
+        // Terra's toy terrain (world.generator "toy", v0.2.12): planned in
+        // full around the camera before the first frame, then replanned as
+        // the camera moves within kTerrainBudgetMs of splitting a frame;
+        // every node meshed, uploaded within the staging budget a frame at a
+        // time; what is drawn follows what is installed (terrain_view.h).
+        constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
-        std::vector<TerrainView::Item> terrainQueue;
-        std::size_t terrainNext = 0;
+        std::deque<TerrainView::Upload> terrainQueue;
+        bool terrainStaged = false;  // logged once, when the first plan's meshes are all staged
         if (sc.generator == "toy") {
             terrainView.emplace(sc.seed, registry.states(), 1);  // render item 0 is the chunk world's
-            terrainQueue = terrainView->plan(camera.position);
-            for (const TerrainView::Item& it : terrainQueue) renderer.setDrawn(it.item, it.drawn);
+            for (TerrainView::Upload& u : terrainView->update(camera.position)) terrainQueue.push_back(std::move(u));
         }
 
         double last = glfwGetTime();
@@ -344,17 +347,25 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     ZoneScopedN("staging");
                     if (renderer.submitMesh(*pendingMesh, pendingVersion)) pendingMesh.reset();
                 }
-                // The terrain's meshes: as many as staging takes this frame.
-                while (terrainNext < terrainQueue.size()) {
-                    ZoneScopedN("staging terrain");
-                    const TerrainView::Item& it = terrainQueue[terrainNext];
-                    if (!renderer.submitMesh(it.mesh, 1, it.item)) break;
-                    if (++terrainNext == terrainQueue.size()) {
-                        LOG_INFO(World, "terrain: every mesh staged by frame %ld", frame);
-                        terrainQueue.clear();
-                        terrainQueue.shrink_to_fit();
-                        terrainNext = 0;
+                // The terrain: replanned if the camera moved; its meshes, as
+                // many as staging takes this frame; then what is drawn.
+                if (terrainView) {
+                    for (TerrainView::Upload& u : terrainView->update(camera.position, kTerrainBudgetMs))
+                        terrainQueue.push_back(std::move(u));
+                    {
+                        ZoneScopedN("staging terrain");
+                        while (!terrainQueue.empty() &&
+                               renderer.submitMesh(terrainQueue.front().mesh, terrainQueue.front().version, terrainQueue.front().item))
+                            terrainQueue.pop_front();
                     }
+                    if (!terrainStaged && terrainQueue.empty()) {
+                        LOG_INFO(World, "terrain: every mesh staged by frame %ld", frame);
+                        terrainStaged = true;
+                    }
+                    ZoneScopedN("terrain draw flags");
+                    for (const auto& [item, drawn] :
+                         terrainView->drawFlags([&](std::uint32_t item) { return renderer.installedVersion(item); }))
+                        renderer.setDrawn(item, drawn);
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 

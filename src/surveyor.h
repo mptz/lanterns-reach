@@ -40,6 +40,7 @@
 // with the 3D layer).
 
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <vector>
 
@@ -73,6 +74,7 @@ struct PlanStats {
     int merges = 0;
     std::size_t peakTransientBytes = 0;  // data kept for the next level, at most
     int cubeNodes = 0, columnNodes = 0;
+    bool complete = true;          // every split the rules ask for is made
     double milliseconds = 0;       // the whole plan
     double splitMilliseconds = 0;  // inside the tree's split calls
     std::size_t treeBytes = 0;
@@ -86,9 +88,12 @@ public:
     const WorldPos& viewpoint() const { return viewpoint_; }
     const SurveyorRules& rules() const { return rules_; }
 
-    // Loads and evicts roots for the viewpoint, then splits until every node
-    // meets the rules.
-    PlanStats plan();
+    // Loads and evicts roots for the viewpoint, merges what the rules no
+    // longer ask for, then splits until every node meets them, or until
+    // `budgetMs` of splitting is spent (an unfinished pass sets
+    // PlanStats::complete false; planning again carries on, from the
+    // viewpoint then). Roots load whatever the budget.
+    PlanStats plan(double budgetMs = std::numeric_limits<double>::infinity());
 
     // The rules, for tests and tools.
     double distanceTo(const TerrainNode& n) const;  // cube nodes: to the box; column nodes: to the square at z = 0

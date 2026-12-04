@@ -4,7 +4,9 @@
 // distance, 2:1 balance, 3D only where needed). Its own ctest entry
 // (terrain_tree). Registered through beacon_tests.cpp.
 
+#include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <map>
 #include <set>
 
@@ -15,6 +17,7 @@
 #include "terrain_mesh.h"
 #include "worldgen_translation.h"
 #include "terrain_tree.h"
+#include "terrain_view.h"
 #include "test_support.h"
 
 namespace {
@@ -431,9 +434,155 @@ void testColumnMesh() {
 
 }  // namespace
 
+// Replanning as the viewpoint moves (v0.2.12): walked in steps, within a
+// small budget a pass, with uploads installed late. Every frame, no drawn
+// node has a drawn ancestor, and each root is covered once by drawn nodes
+// (after the first plan is installed, nothing gaps). Settled and installed,
+// the tree is the one planned fresh at the end, and only live nodes' items
+// are drawn.
+void testReplan() {
+    const std::string seed = "replan test";
+    TerrainView view(seed, testStates(), 1);
+    std::map<std::uint32_t, std::uint64_t> installed;  // the renderer's side
+    std::map<std::uint32_t, bool> drawn;
+    std::vector<TerrainView::Upload> queue;
+    auto installSome = [&](std::size_t n) {
+        std::size_t k = 0;
+        for (; k < queue.size() && k < n; ++k) {
+            std::uint64_t& v = installed[queue[k].item];
+            v = std::max(v, queue[k].version);
+        }
+        queue.erase(queue.begin(), queue.begin() + static_cast<std::ptrdiff_t>(k));
+    };
+    auto applyFlags = [&] {
+        for (const auto& [item, d] : view.drawFlags([&](std::uint32_t item) {
+                 const auto it = installed.find(item);
+                 return it == installed.end() ? std::uint64_t{0} : it->second;
+             }))
+            drawn[item] = d;
+    };
+    auto isDrawn = [&](TerrainNodeId id) {
+        const std::vector<std::uint32_t> items = view.itemsOf(id);
+        if (items.empty()) return false;
+        bool all = true, any = false;
+        for (std::uint32_t i : items) {
+            const bool d = drawn.count(i) && drawn.at(i);
+            all = all && d;
+            any = any || d;
+        }
+        CHECK(all == any);  // a node's slabs are drawn together
+        return all;
+    };
+    // Drawn area per root, and no drawn node under a drawn one.
+    bool overlaps = false, gaps = false;
+    auto checkCover = [&] {
+        const Terrain& t = view.terrain();
+        for (TerrainNodeId r : t.roots()) {
+            double area = 0;
+            std::vector<std::pair<TerrainNodeId, bool>> stack{{r, false}};
+            while (!stack.empty()) {
+                const auto [id, under] = stack.back();
+                stack.pop_back();
+                const bool d = isDrawn(id);
+                if (d && under) overlaps = true;
+                if (d) area += sizeOf(t.node(id)) * sizeOf(t.node(id));
+                const TerrainNode& n = t.node(id);
+                if (!n.isLeaf())
+                    for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, under || d});
+            }
+            if (area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
+        }
+    };
+    // The first plan, in full, installed.
+    WorldPos vp;
+    {
+        Terrain probe(seed);
+        vp = landViewpoint(probe);
+    }
+    for (TerrainView::Upload& u : view.update(vp)) queue.push_back(std::move(u));
+    CHECK(view.settled());
+    installSome(queue.size());
+    applyFlags();
+    checkCover();
+    CHECK(!overlaps && !gaps);
+    // The walk: 40 steps of 50 units (past kReplanDistance each), 1 ms of
+    // splitting a pass, 20 uploads installed a frame.
+    int frames = 0, passes = 0, splits = 0, merges = 0;
+    std::size_t retired = 0;
+    for (int step = 0; step < 40; ++step) {
+        vp.x += 50.0;
+        for (int f = 0; f < 4; ++f, ++frames) {
+            std::vector<TerrainView::Upload> made = view.update(vp, 1.0);
+            if (!made.empty() || !view.settled()) {
+                ++passes;
+                splits += view.stats().plan.splits;
+                merges += view.stats().plan.merges;
+                retired += view.stats().retired;
+            }
+            for (TerrainView::Upload& u : made) queue.push_back(std::move(u));
+            installSome(20);
+            applyFlags();
+            checkCover();
+        }
+    }
+    // Settle and install.
+    while (!view.settled()) {
+        for (TerrainView::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+        ++frames;
+    }
+    installSome(queue.size());
+    applyFlags();
+    checkCover();
+    CHECK(!overlaps && !gaps);
+    CHECK(splits > 0 && merges > 0 && retired > 0);
+    // The same tree as planned fresh there.
+    SurveyorRules rules;
+    rules.threeD = false;
+    rules.stopWhere3D = false;
+    Terrain fresh(seed);
+    Surveyor s(fresh, rules);
+    s.setViewpoint(vp);
+    (void)s.plan();
+    auto leafTiles = [](const Terrain& t) {
+        std::set<std::tuple<std::int64_t, std::int64_t, int>> out;
+        std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (n.isLeaf()) out.insert({n.box.min.x, n.box.min.y, n.box.log2Size});
+            else
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        }
+        return out;
+    };
+    CHECK(leafTiles(view.terrain()) == leafTiles(fresh));
+    // Every drawn item belongs to a live leaf, installed at its latest version.
+    std::set<std::uint32_t> leafItems;
+    {
+        const Terrain& t = view.terrain();
+        std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (n.isLeaf())
+                for (std::uint32_t i : view.itemsOf(id)) leafItems.insert(i);
+            else
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        }
+    }
+    bool onlyLeaves = true;
+    for (const auto& [item, d] : drawn)
+        if (d) onlyLeaves = onlyLeaves && leafItems.count(item) && installed[item] == view.latestVersion(item);
+    CHECK(onlyLeaves && !leafItems.empty());
+    std::printf("  replan: %d frames, %d passes, %d splits, %d merges, %zu items retired\n", frames, passes, splits, merges, retired);
+}
+
 void runTerrainTreeTests() {
     testTree();
     testFarField();
+    testReplan();
     testColumnMesh();
 }
 
@@ -496,5 +645,61 @@ void timeFarField() {
         for (auto it = st.bySize.rbegin(); it != st.bySize.rend(); ++it)
             std::printf("  %9lld  %6d  %8.2f  %6d\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.splits,
                         it->second.splits ? it->second.milliseconds / it->second.splits : 0.0, it->second.leaves);
+    }
+}
+
+// beacon_tests --time-replan (Release): the in-game view replanned as the
+// camera moves in a straight line at a few speeds, 60 frames a second, 4 ms
+// of splitting a frame (app.cpp's budget), meshing included. Per frame that
+// planned: the time in update() (plan plus meshing), splits and meshes.
+void timeReplan() {
+    struct Speed {
+        const char* name;
+        double unitsPerSecond;
+    };
+    const Speed speeds[] = {{"walking (free fly, 4 u/s)", 4.0}, {"fast (free fly x4, 16 u/s)", 16.0},
+                            {"flying (64 u/s)", 64.0}, {"fast flying (256 u/s)", 256.0}};
+    Terrain probe("lantern");
+    const WorldPos start = landViewpoint(probe);
+    for (const Speed& sp : speeds) {
+        TerrainView view("lantern", testStates(), 1);
+        WorldPos vp = start;
+        (void)view.update(vp);
+        const double seconds = 1600.0 / sp.unitsPerSecond < 60.0 ? 1600.0 / sp.unitsPerSecond : 60.0;
+        const int frames = static_cast<int>(seconds * 60.0);
+        int planned = 0, unfinished = 0, splits = 0, merges = 0, worstSplits = 0;
+        std::size_t meshes = 0, retired = 0;
+        double total = 0, worst = 0;
+        std::vector<double> times;
+        for (int f = 0; f < frames; ++f) {
+            vp.x += sp.unitsPerSecond / 60.0;
+            const auto t0 = std::chrono::steady_clock::now();
+            const std::uint64_t before = view.passes();
+            (void)view.update(vp, 4.0);
+            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            if (view.passes() == before) continue;
+            if (std::getenv("BEACON_REPLAN_TRACE"))
+                std::printf("    frame %d: %d splits, %d merges, %zu meshes, %.2f ms (plan %.2f, splits %.2f, meshing %.2f)%s\n", f,
+                            view.stats().plan.splits, view.stats().plan.merges, view.stats().items, ms,
+                            view.stats().plan.milliseconds, view.stats().plan.splitMilliseconds, view.stats().meshMs,
+                            view.settled() ? "" : " unfinished");
+            ++planned;
+            unfinished += view.settled() ? 0 : 1;
+            splits += view.stats().plan.splits;
+            merges += view.stats().plan.merges;
+            worstSplits = std::max(worstSplits, view.stats().plan.splits);
+            meshes += view.stats().items;
+            retired += view.stats().retired;
+            total += ms;
+            worst = std::max(worst, ms);
+            times.push_back(ms);
+        }
+        std::sort(times.begin(), times.end());
+        const double median = times.empty() ? 0.0 : times[times.size() / 2];
+        std::printf("%s, %.0f units in %.0f s (%d frames):\n", sp.name, sp.unitsPerSecond * seconds, seconds, frames);
+        std::printf("  %d frames planned (%d unfinished), %d splits, %d merges, %zu meshes made, %zu retired\n", planned, unfinished,
+                    splits, merges, meshes, retired);
+        std::printf("  update(): median %.2f ms, worst %.2f ms, mean over all frames %.3f ms; most splits in a frame %d\n", median,
+                    worst, total / frames, worstSplits);
     }
 }

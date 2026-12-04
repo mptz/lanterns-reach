@@ -106,6 +106,10 @@ public:
 
     using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
     void setVisitor(Visitor v) { visitor_ = std::move(v); }
+    // Called for each node as it is evicted (merged away, or with its root),
+    // before its id is freed for reuse.
+    using EvictVisitor = std::function<void(TerrainNodeId)>;
+    void setEvictVisitor(EvictVisitor v) { evicted_ = std::move(v); }
 
     const TerrainNode& node(TerrainNodeId id) const { return nodes_[id]; }
     const SiblingSet& siblings(SiblingSetId id) const { return sets_[id]; }
@@ -130,6 +134,7 @@ private:
     cartographer::KeyDeriver deriver_;
     std::optional<cartographer::NodeBox> editedLeaf_;
     Visitor visitor_;
+    EvictVisitor evicted_;
 
     std::vector<TerrainNode> nodes_;
     std::vector<SiblingSet> sets_;

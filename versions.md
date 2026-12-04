@@ -211,8 +211,9 @@ display-required) · Measurements.
 - **Terra's 3D extent:** a root is a column node covering every height,
   but its regional 3D grid needs a span, z within ±2¹⁶ (v0.2.11), and
   terrain outside it isn't generated: until a dimension needs more.
-- **v0.2.12's fixed viewpoint,** planned synchronously at startup, on a
-  settings change and on a key: until v0.2.14.
+- **v0.2.12's replanning without hysteresis,** on the frame thread
+  within a split budget, one split at a time: until v0.2.14 (hysteresis)
+  and the Dispenser and workers.
 - **Column nodes beyond the handover drawn as blocks** at their spacing
   (v0.2.12): until v0.2.13's far surfaces.
 - **A stand-in Vicinity** (full-detail leaves within the simulation
@@ -470,7 +471,9 @@ single-threaded; v0.2.0's groundwork was its preparation:
   build time per node. *Claim: no cracks between far nodes of different
   levels, and far terrain's CPU memory is metadata only.*
   `render/terrain`, `world/surveyor`.
-- **v0.2.14 Refinement as the viewpoint moves:** refine by replacing a
+- **v0.2.14 Refinement as the viewpoint moves** (its core, replanning
+  with group swaps in one frame, came forward into v0.2.12; owner,
+  2026-11-29)**:** refine by replacing a
   parent with all its children, coarsening the reverse from the kept
   ancestor mesh, swaps applied as a group in one frame, hysteresis bands
   between levels and at rung steps (no TAA in v0.2; a dithered crossfade
@@ -2409,10 +2412,16 @@ thread:
     512, the handover at 1,024 (`render/terrain`'s "about 250, 500,
     1,000", as powers of two, the first equal to the default simulation
     distance).
-  - **Planned once,** synchronously, for the scenario's viewpoint, and
-    again on a settings change or a key (Right Alt + R, "replan"); the
-    camera moves freely to inspect it, and the mosaic doesn't follow
-    (Stand-ins).
+  - **Planned in full** for the scenario's viewpoint before the first
+    frame, then **replanned as the camera moves** (owner, 2026-11-29:
+    brought forward from v0.2.14, without a cache of generated data):
+    when the camera is more than 16 units from the last complete plan,
+    within 4 ms of splitting a frame, an unfinished pass carried on next
+    frame. A parent stays drawn until all its children's meshes are
+    installed, then they swap in one frame; merging is immediate (the
+    parent kept its mesh). Evicted nodes' render items are hidden at once
+    and retired with an empty mesh. v0.2.14 keeps hysteresis and its claim
+    at speed.
   - **What is kept** (`world/surveyor`): every node its metadata and its
     mesh, ancestors of the mosaic included; roots their fields; a
     **stand-in Vicinity**, the full-detail leaves within the simulation
@@ -2484,9 +2493,9 @@ thread:
 
 ### Stand-ins
 (Also in Stand-ins in v0.2.)
-- **A fixed viewpoint, planned synchronously** at startup, on a settings
-  change and on Right Alt + R: until v0.2.14 (refinement as the viewpoint
-  moves, within the per-frame budget).
+- **Replanning without hysteresis,** on the frame thread, a split at a
+  time within the budget (a split costs 5–12 ms in Release, over the 4 ms
+  budget alone): until v0.2.14 (hysteresis) and the Dispenser's workers.
 - **Column nodes beyond the handover drawn as blocks at their spacing**
   (giant blocks towards the horizon, in vertical slabs): until v0.2.13.
 - **The stand-in Vicinity** (full-detail leaves within the simulation

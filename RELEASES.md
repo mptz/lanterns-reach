@@ -905,4 +905,44 @@ version.
       1.34 M quads, about 2.7 M triangles, behind the camera too. The
       levers are frustum culling (roughly half for a forward view) and
       v0.2.13's simplified far surfaces.
+  - **Replanning as the camera moves** (owner, 2026-11-29: brought forward
+    from v0.2.14, without a cache of generated data; `terrain_view.h`):
+    - The first plan is made in full before the first frame, as before.
+      Afterwards, when the camera is more than 16 units from the last
+      complete plan, the Surveyor plans again: it merges what the plan no
+      longer splits, then splits within 4 ms of splitting a frame. An
+      unfinished pass carries on next frame. Roots load whatever the
+      budget (70–85 ms each, when the camera crosses into a new root's
+      reach).
+    - What is drawn follows what is installed: a parent stays drawn until
+      every child's meshes are on the GPU, then they swap in one frame, so
+      a split never leaves a gap. A merge is immediate because the parent
+      kept its mesh. An evicted node's render items are hidden at once,
+      retired with an empty mesh at a newer version, and reused.
+    - **Test** (`terrain_tree`): a walk of 40 steps of 50 units, 1 ms of
+      splitting a pass, 20 uploads installed a frame. Every frame, no
+      drawn node has a drawn ancestor and every root is covered exactly
+      once. Settled, the leaves equal a fresh plan at the end point and
+      only live leaves' items are drawn (18 splits, 18 merges, 115 items
+      retired).
+    - **Timing** (`beacon_tests --time-replan`, Release, 60 frames a
+      second, straight line from a land viewpoint):
+
+      | speed | distance | passes | splits | merges | worst frame |
+      |---|---|---|---|---|---|
+      | 4 u/s (walking) | 240 | 15 | 1 | 0 | 8.7 ms |
+      | 16 u/s (fast) | 960 | 70 | 12 | 6 | 9.6 ms |
+      | 64 u/s | 1,600 | 106 | 14 | 10 | 12.1 ms |
+      | 256 u/s | 1,600 | 104 | 14 | 10 | 10.1 ms |
+
+      A pass that changes nothing costs about 1.2 ms (planning the whole
+      2D tree from the viewpoint, then walking it). A split costs 5–9 ms
+      and its meshing 1.2–2.4 ms, so one split overruns the 4 ms budget by
+      itself: a frame that splits takes 7–12 ms. Splits are rare (14 over
+      1,600 units) and never queue up, even at 256 u/s. Faster noise
+      (the FastNoise2 benchmark) or a worker thread would remove the
+      overrun; both are deferred (owner: "happy to wait on the
+      performance issues").
+    - `headless_check.sh`: 78 runs pass, the captures identical to the
+      previous run's. ctest: 33 Debug and 32 Release pass.
 

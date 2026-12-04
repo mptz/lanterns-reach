@@ -123,6 +123,8 @@ public:
     // frame, within the upload budget (the mechanism; nothing calls it
     // automatically: tests and the soak do).
     void requestMove(std::uint32_t item) { moveRequests_.push_back(item); }
+    // The mesh version installed for a render item (0: none yet).
+    std::uint64_t installedVersion(std::uint32_t item) const { return item < items_.size() ? items_[item].version : 0; }
     // Whether a render item is drawn (v0.2.12: terrain nodes' ancestors stay
     // resident, undrawn). Items are drawn by default; this may be set before
     // the item's mesh is installed.

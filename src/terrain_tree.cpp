@@ -89,6 +89,7 @@ SiblingSetId Terrain::allocSet() {
 
 void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
+    if (evicted_) evicted_(id);
     if (auto it = transient_.find(id); it != transient_.end()) {
         transientBytes_ -= it->second.bytes();
         transient_.erase(it);
