@@ -286,6 +286,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.recordsDrawn = reg.gauge("render.records_drawn", "items");
     metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
+    metrics_.holeCandidates = reg.gauge("render.hole_candidates", "pixels");
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes
@@ -322,6 +323,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     const Bindings lightsB = {
         {.binding = 0, .descriptorType = T::eStorageBuffer, .descriptorCount = 1, .stageFlags = S::eFragment},
         {.binding = 1, .descriptorType = T::eUniformBuffer, .descriptorCount = 1, .stageFlags = S::eVertex | S::eFragment},
+        {.binding = 2, .descriptorType = T::eStorageBuffer, .descriptorCount = 1, .stageFlags = S::eFragment},  // hole count
     };
     // OIT: absorbance = depth + materials (+ block textures at binding 4, as
     // in the shading pass: frame coverage); shading = depth, B0, moments +
@@ -480,13 +482,19 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                                  HostAccess::SequentialWrite);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
+        f.holes = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t), vk::BufferUsageFlagBits::eStorageBuffer);
+        const std::uint32_t zero = 0;
+        f.holes->write(&zero, sizeof zero);
         const vk::DescriptorBufferInfo lightInfo{.buffer = f.lights->get(), .offset = 0, .range = VK_WHOLE_SIZE};
         const vk::DescriptorBufferInfo frameInfo{.buffer = f.translucentFrame->get(), .offset = 0, .range = VK_WHOLE_SIZE};
+        const vk::DescriptorBufferInfo holesInfo{.buffer = f.holes->get(), .offset = 0, .range = VK_WHOLE_SIZE};
         const vk::WriteDescriptorSet writes[] = {
             {.dstSet = *f.lightSet, .dstBinding = 0, .descriptorCount = 1, .descriptorType = T::eStorageBuffer,
              .pBufferInfo = &lightInfo},
             {.dstSet = *f.lightSet, .dstBinding = 1, .descriptorCount = 1, .descriptorType = T::eUniformBuffer,
              .pBufferInfo = &frameInfo},
+            {.dstSet = *f.lightSet, .dstBinding = 2, .descriptorCount = 1, .descriptorType = T::eStorageBuffer,
+             .pBufferInfo = &holesInfo},
         };
         dev.updateDescriptorSets(writes, {});
     }

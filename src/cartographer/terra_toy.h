@@ -76,6 +76,10 @@ double surfaceBase(double landmass, double uplift, double erosion);
 inline double surface(double landmass, double uplift, double erosion, double detail) {
     return surfaceBase(landmass, uplift, erosion) + detail;
 }
+// The lowest `surface` can be anywhere (units): the coast profile's floor
+// (flat beyond its ends; mountains only add) less the detail field's whole
+// amplitude.
+double lowestSurface();
 // At most how far the base moves per unit change of each input, for bounds
 // (terra_toy.cpp: the coast's steepest segment, about 693, plus 1,600 over
 // the 0.3 of landmass where mountains fade in; 1,600 over the 0.45 of the

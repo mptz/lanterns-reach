@@ -94,8 +94,15 @@ std::uint32_t TerrainView::takeItem() {
     return nextItem_++;
 }
 
+double TerrainView::lowest2DTop() {
+    static const double top = cartographer::terra::lowestSurface() -
+                              0.5 * static_cast<double>((std::int64_t{1} << cartographer::kRootLog2) / cartographer::kGridSamples);
+    return top;
+}
+
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.view.update");
+    below2D_ = viewpoint.z < lowest2DTop();
     made_.clear();
     stats_ = {};
     bool moved = !plannedAt_;
@@ -158,7 +165,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
         return false;
     };
     auto set = [&](TerrainNodeId id, bool on) {
-        on = on && !underChunk(terrain_.node(id).box);
+        on = on && !below2D_ && !underChunk(terrain_.node(id).box);
         if (drawnNodes) nodeOn[id] = on;
         if (const auto* items = itemsOf(id))
             for (std::uint32_t item : *items) out.emplace_back(item, on);

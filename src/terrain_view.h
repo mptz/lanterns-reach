@@ -19,6 +19,10 @@
 //     3D covers it (a viewpoint high above the ground). Around the 3D's
 //     edge that leaves a gap up to a node wide (accepted for now). Column
 //     nodes beyond the view radius aren't drawn: the far edge is round.
+//   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
+//     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
+//     node is drawn, by that global bound alone (no test of the terrain at
+//     the viewpoint: a cave can look out at distant terrain).
 //
 // Stand-ins (versions.md): column nodes drawn as blocks at their spacing
 // (until v0.2.13); no hysteresis between levels yet (v0.2.14).
@@ -46,6 +50,10 @@ public:
     // Mark out again when the viewpoint has moved this far since the last
     // plan (a placeholder).
     static constexpr double kReplanDistance = 16.0;
+    // The lowest top the 2D can draw (units): the lowest the surface can be
+    // (terra::lowestSurface), less half the coarsest column spacing (a top
+    // is rounded to its node's spacing; a root's is 2¹⁷ / 64).
+    static double lowest2DTop();
 
     // Render items from `firstItem` up (the chunk world's are below it).
     // `rules`: the Surveyor's (tests: a smaller 3D sphere).
@@ -110,4 +118,5 @@ private:
     std::vector<Upload> made_;
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
+    bool below2D_ = false;  // the last viewpoint is below lowest2DTop
 };

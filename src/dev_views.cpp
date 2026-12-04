@@ -19,6 +19,7 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
     {"editSet", "edit set & tools", 'E', false, "the main hand's planned edits and the tools' settings"},
     {"bounds", "bounds", 'B', true, "each meshed chunk's box"},
     {"terrainNodes", "terrain nodes", 'N', true, "each drawn terrain node's boundary: a column node's square at its top, a cube node's box"},
+    {"holes", "hole candidates", 'G', true, "in magenta, pixels where nothing was drawn and the view ray points below the horizon (gaps)"},
 };
 
 }  // namespace

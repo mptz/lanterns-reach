@@ -151,6 +151,12 @@ double surfaceBase(double landmass, double uplift, double erosion) {
     return coast + kMountainHeight * m * land * damp;
 }
 
+double lowestSurface() {
+    double floor = kCoast[0].y;
+    for (const Point& p : kCoast) floor = std::min(floor, p.y);
+    return floor - totalAmplitude(Field::Detail);
+}
+
 double overhangShare(double overhang) { return clamp01((overhang - kOverhangStart) / (kOverhangFull - kOverhangStart)); }
 
 BiasProfile biasProfile(double s) {

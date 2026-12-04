@@ -526,3 +526,24 @@ holds at the close:
   Unit tests: inside, outside, straddling each plane, the near plane, no
   far plane. ctest passes in Debug (33) and Release (32). The frame time
   on the HD 620 is the owner's to judge.
+- **b. Hole candidates and no 2D below the surface.**
+  - **Candidates:** the lighting pass's sky branch (depth still the clear
+    value) tests the view ray through the near plane; below the horizon
+    it adds 1 to a per-frame counter (an atomic in a host-visible buffer,
+    read and zeroed when the frame slot comes round, a barrier to the
+    host at the end of the command buffer). The device now requires
+    `fragmentStoresAndAtomics` (the HD 620 and lavapipe have it; step c's
+    pick needs it too). The gauge `render.hole_candidates` counts pixels,
+    ring and far edge included (a measurement, not a gate). The Right
+    Alt+G feature `holes` paints candidates magenta. At `far-field.json`'s
+    camera: 227,868 candidates (25% of 1280×720), most of them the
+    foreground hole; a thin line at the horizon (the far edge) and
+    single-pixel specks in the distant 2D, which look like pinholes
+    between column blocks, show too. The normal view is unchanged (0
+    pixels differ); Debug under validation reports nothing.
+  - **No 2D below the surface's lowest point:** `terra::lowestSurface()`
+    is the coast profile's floor (−600) less the detail field's whole
+    amplitude: −728. The 2D rounds a top to its node's spacing, so the
+    view uses that less half a root's spacing (1,024): from below
+    z = −1,752 no column node is drawn (`TerrainView::lowest2DTop`). Unit
+    test `testBelow2D`: none drawn just below, some just above.

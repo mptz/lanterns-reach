@@ -334,6 +334,15 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         capture_ = std::move(c);
         f.captureBuffer.reset();
     }
+    {
+        // The hole candidates its last frame counted (v0.2.13 step b), then
+        // zeroed for this one.
+        std::uint32_t holes = 0;
+        f.holes->read(&holes, sizeof holes);
+        telemetry::registry().set(metrics_.holeCandidates, static_cast<double>(holes));
+        const std::uint32_t zero = 0;
+        f.holes->write(&zero, sizeof zero);
+    }
     if (f.probeBuffer) {
         glm::vec4 texel;
         f.probeBuffer->read(&texel, sizeof texel);
@@ -390,6 +399,12 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             recordCopies(cmd);
         }
         record(f, imageIndex, camera, options, lights, debugLines, ghosts);
+        // Shader writes the host reads after the fence (the hole count).
+        const vk::MemoryBarrier2 toHost{.srcStageMask = vk::PipelineStageFlagBits2::eFragmentShader,
+                                        .srcAccessMask = vk::AccessFlagBits2::eShaderStorageWrite,
+                                        .dstStageMask = vk::PipelineStageFlagBits2::eHost,
+                                        .dstAccessMask = vk::AccessFlagBits2::eHostRead};
+        cmd.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &toHost});
         cmd.end();
     }
 
@@ -529,7 +544,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(glm::vec3(kPi * ls.sun), 0.0f),
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
-                                 static_cast<std::uint32_t>(gpuLights.size())};
+                                 static_cast<std::uint32_t>(gpuLights.size()),
+                                 options.holes ? 1u : 0u};
     const PresentPush presentPush{static_cast<std::int32_t>(options.view),
                                   Camera::kNear,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,

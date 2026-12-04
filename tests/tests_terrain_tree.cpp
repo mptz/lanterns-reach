@@ -620,12 +620,44 @@ void testView() {
                 frames, requests, merges, retired, chunks, hiddenNodes);
 }
 
+// No 2D below the surface's lowest point (versions.md v0.2.13 step b,
+// acceptance 6): from just below TerrainView::lowest2DTop no column node is
+// drawn; just above (no replan, within kReplanDistance) they are again.
+void testBelow2D() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("below test", registry(), 1, rules);
+    const double z = TerrainView::lowest2DTop();
+    CHECK(z < -600.0);
+    std::map<std::uint32_t, std::uint64_t> installed;
+    auto columnsDrawn = [&] {
+        std::vector<TerrainNodeId> nodes;
+        (void)view.drawFlags(
+            [&](std::uint32_t item) {
+                const auto it = installed.find(item);
+                return it == installed.end() ? std::uint64_t{0} : it->second;
+            },
+            &nodes);
+        int n = 0;
+        for (TerrainNodeId id : nodes) n += view.terrain().node(id).box.kind == NodeKind::Column;
+        return n;
+    };
+    for (const TerrainView::Upload& u : view.update({0.0, 0.0, z - 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
+    CHECK(view.terrain().idle());
+    CHECK(columnsDrawn() == 0);
+    for (const TerrainView::Upload& u : view.update({0.0, 0.0, z + 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
+    CHECK(!view.stats().planned);
+    CHECK(columnsDrawn() > 0);
+    std::printf("  no 2D below z = %.0f (the lowest surface %.0f)\n", z, cartographer::terra::lowestSurface());
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
     testColumnMesh();
     testOctree();
     testView();
+    testBelow2D();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

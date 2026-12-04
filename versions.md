@@ -335,8 +335,8 @@ docs.
   viewpoint, then GPU signals (holes below the horizon, chunk boundary
   faces looking into unmade neighbours) and a guess that grows outward
   from made chunks, one request a frame; no 2D below the lowest the
-  surface can be; view-frustum culling on the CPU. *Claims: holes within
-  the real-block sphere are filled within a bounded time, every chunk
+  surface can be; view-frustum culling on the CPU. *Claims: the signals stop
+  finding holes within the real-block sphere within a bounded time, every chunk
   made came from a guess or a signal, and a mesh wholly outside the
   frustum is never drawn.* `render/terrain`, `world/surveyor`.
 - **v0.2.14 Coarse 3D to the handover:** the 2- and 4-unit spheres
@@ -875,13 +875,17 @@ chunks meshed (120k quads) in about 30 ms.
   (`frustum.h`); `render.cull: false` turns it off for comparisons. Culling decides only what is drawn; the
   tree, guesses and signals don't read it. There is no shadow pass yet.
   GPU culling stays with GPU-driven draws (arc 4).
-- **b. Hole test, counter and debug view.** A hole is a pixel whose depth is
-  still the clear value with its view ray below the horizon (owner,
-  2026-12-04: below the horizon only, for now), and whose ray meets an
-  unmade chunk within the real-block sphere (256). Holes beyond 256 are
-  expected until v0.2.14 and aren't counted. The GPU counts holes each
-  frame; the count goes to telemetry. A Right Alt feature `holes` shows
-  holes and unmasked boundary faces (step d) in magenta; in the normal
+- **b. Hole test, counter and debug view.** A hole candidate is a pixel
+  whose depth is still the clear value with its view ray below the
+  horizon (owner, 2026-12-04: below the horizon only, for now). The
+  fragment shader can't tell whether the missing terrain is an unmade
+  chunk inside 256 or the expected 256–1,024 ring or the view's far edge;
+  step d's CPU walk of the picks decides that (owner, 2026-12-04: no
+  scaffolding that v0.2.14 would replace, the criteria relaxed instead).
+  The GPU counts candidates each frame; the count goes to telemetry as a
+  measurement, ring included. A Right Alt feature `holes` (Right
+  Alt+G, "gaps") shows
+  candidates and unmasked boundary faces (step d) in magenta; in the normal
   view boundary faces stay drawn as they are. Made meshes are never
   edited for any of this.
   **No 2D below the surface's lowest point:** when the viewpoint is
@@ -967,10 +971,12 @@ Headless:
 7. **`holes.json`** (ctest, Release only, under Xvfb and lavapipe through
    a wrapper that reports skipped if either is missing; owner,
    2026-12-04: in ctest if it takes 20 s or less): from `far-field.json`'s
-   camera, the hole count within 256 reaches zero within 10 s after the
-   plan settles; every chunk made is tagged with what wanted it (seed,
-   hole, face, growth) and none is untagged; no chunk is requested
-   twice.
+   camera, within 10 s after the plan settles the picks stop naming
+   chunks to make (for a full second the CPU walk finds no unmade chunk
+   inside 256 and the wanted set is empty); every chunk made is tagged
+   with what wanted it (seed, hole, face, growth) and none is untagged;
+   no chunk is requested twice. The candidate count isn't a gate (owner,
+   2026-12-04: criteria relaxed rather than scaffolding built).
 
 Display-required:
 8. Debug stays playable (owner).
@@ -980,7 +986,8 @@ Display-required:
 ### Measurements
 Recorded in `releases.md`: draws and frame time with and without
 culling; time to zero holes, requests and chunks made, by what wanted
-them, with signals alone and with the growth guess.
+them, with signals alone and with the growth guess; the candidate count
+before and after.
 
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)

@@ -89,8 +89,13 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     f12.bufferDeviceAddress = VK_TRUE;
     f12.timelineSemaphore = VK_TRUE;  // frame completion and deferred release (v0.2.6)
 
+    // Fragment shader stores and atomics: the lighting pass counts hole
+    // candidates (v0.2.13 step b).
+    VkPhysicalDeviceFeatures f10{};
+    f10.fragmentStoresAndAtomics = VK_TRUE;
+
     vkb::PhysicalDeviceSelector selector(vkbInstance, *surface);
-    selector.set_minimum_version(1, 3).set_required_features_12(f12).set_required_features_13(f13);
+    selector.set_minimum_version(1, 3).set_required_features(f10).set_required_features_12(f12).set_required_features_13(f13);
     // The device: of those that meet the requirements and can present to
     // the window, a discrete GPU before an integrated one, a virtual one,
     // then a CPU implementation, each kind in the order Vulkan lists them;
@@ -126,7 +131,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     VkPhysicalDeviceFeatures supported{};
     vkGetPhysicalDeviceFeatures(vkbPhys.physical_device, &supported);
     if (supported.samplerAnisotropy == VK_TRUE) {
-        VkPhysicalDeviceFeatures want{};
+        VkPhysicalDeviceFeatures want = f10;
         want.samplerAnisotropy = VK_TRUE;
         vkbPhys = unwrap(selector.set_required_features(want).select(), "physical device (anisotropy)");
         maxSamplerAnisotropy = vkbPhys.properties.limits.maxSamplerAnisotropy;
