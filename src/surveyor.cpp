@@ -244,8 +244,14 @@ PlanStats Surveyor::plan(double budgetMs) {
         if (n.isLeaf() || n.box.kind != NodeKind::Column) continue;
         const SiblingSet& s = t_.siblings(n.children);
         if (t_.node(s.nodes.front()).box.kind != NodeKind::Column) continue;  // converted: the 3D rules' to undo
-        if (candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size)) continue;  // a 3D candidate: the 3D rules' to undo
-        if (!planned.count({n.box.min.x, n.box.min.y, n.box.log2Size})) {
+        // A 3D candidate stays split in 2D only if the 3D rules would split
+        // it now (they turned it down and its distance asks for detail);
+        // one split before it became a candidate, as the viewpoint came
+        // nearer, merges back for the 3D rules to decide afresh.
+        const bool keep = candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size)
+                              ? !wantsConvert(n) && wantsSplit(n)
+                              : planned.count({n.box.min.x, n.box.min.y, n.box.log2Size}) > 0;
+        if (!keep) {
             t_.merge(id);
             ++stats.merges;
             continue;

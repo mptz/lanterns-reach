@@ -945,4 +945,29 @@ version.
       performance issues").
     - `headless_check.sh`: 78 runs pass, the captures identical to the
       previous run's. ctest: 33 Debug and 32 Release pass.
+  - **3D placeholders** (owner, 2026-11-29: to judge the 3D decision and
+    the far field on their own before building the 3D layer):
+    - The 2D plan now stops where 3D would start (`stopWhere3D`). Each leaf
+      the 3D rules would convert is drawn as one flat square over its
+      footprint at its surface's low point, lamp and brick in a
+      checkerboard. Its 2D mesh is kept but hidden. Placeholders are
+      settled after each complete pass and follow the camera.
+    - **Fix found by the walk test:** a node split in 2D before it became
+      a 3D candidate (the camera coming nearer) was never merged back, so
+      a walked tree kept four 512-unit placeholders where a fresh plan has
+      one 1,024-unit node. The merge pass now keeps a candidate split only
+      if the 3D rules would split it now.
+    - **What it shows** (`far-field.json`, 585 units up: 7 placeholders;
+      the new `placeholders-3d.json`, 1,500 up looking down: 2):
+      - Every placeholder is 1,024 across. The 2D plan stops at the first
+        node no larger than `max3DNode` (1,024) within the handover
+        (1,024) horizontally, so 3D starts at 1,024-unit nodes and covers
+        a patch 2–3 km across around the camera.
+      - The sky shows through under the edges of the 2D tiles around the
+        placeholders: the placeholders sit at the low point, and the
+        tiles' skirts reach only two cells down. The 3D layer fills this.
+    - `--time-replan` with placeholders: worst frame 11–12 ms, a pass
+      that changes nothing 1.4 ms.
+    - ctest: 33 Debug and 32 Release pass. The headless check wasn't run
+      (no renderer or chunk-world change; BUILD.md).
 

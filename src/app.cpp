@@ -359,7 +359,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                             terrainQueue.pop_front();
                     }
                     if (!terrainStaged && terrainQueue.empty()) {
-                        LOG_INFO(World, "terrain: every mesh staged by frame %ld", frame);
+                        std::string sizes;
+                        for (const auto& [size, count] : terrainView->stats().placeholderSizes)
+                            sizes += (sizes.empty() ? ": " : ", ") + std::to_string(count) + " of " + std::to_string(size);
+                        LOG_INFO(World, "terrain: every mesh staged by frame %ld (%zu 3D placeholders%s)", frame,
+                                 terrainView->stats().placeholders, sizes.c_str());
                         terrainStaged = true;
                     }
                     ZoneScopedN("terrain draw flags");

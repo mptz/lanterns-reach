@@ -14,9 +14,18 @@
 //     gap. Merging is immediate: the parent kept its mesh (world/surveyor:
 //     every node keeps its mesh).
 //
-// Stand-ins (versions.md): 2D everywhere, column nodes drawn as blocks at
-// their spacing (until v0.2.13 and the 3D layer); no hysteresis between
-// levels yet (v0.2.14).
+//   - 3D placeholders (owner, 2026-11-29: to judge the 3D decision and the
+//     far field on their own before the 3D layer): the 2D plan stops where
+//     3D would start (SurveyorRules::stopWhere3D), and each leaf the 3D
+//     rules would convert is drawn as one flat bright square over its
+//     footprint, at its surface's low point (so the viewpoint is above
+//     it), lamp and brick in a checkerboard by node position so neighbours
+//     show apart; its 2D mesh is kept but not drawn. Placeholders are
+//     settled after each complete pass.
+//
+// Stand-ins (versions.md): column nodes drawn as blocks at their spacing
+// (until v0.2.13), 3D as placeholders (until the 3D layer); no hysteresis
+// between levels yet (v0.2.14).
 
 #include <cstdint>
 #include <functional>
@@ -55,6 +64,8 @@ public:
         std::size_t nodes = 0, leaves = 0, items = 0, retired = 0;
         std::size_t quads = 0, translucentQuads = 0, meshBytes = 0;  // made this pass (8 bytes a quad)
         std::size_t residentQuads = 0;                                // every live item's
+        std::size_t placeholders = 0;                                 // nodes drawn as 3D placeholders after the pass
+        std::map<std::int64_t, int> placeholderSizes;                 // of them, by node size
     };
 
     // Plans (or carries on planning) for the viewpoint if it moved, or the
@@ -75,6 +86,11 @@ public:
         const auto it = items_.find(id);
         return it == items_.end() ? std::vector<std::uint32_t>{} : it->second.items;
     }
+    // The node's 3D placeholder item, if it is drawn as one.
+    std::optional<std::uint32_t> placeholderOf(TerrainNodeId id) const {
+        const auto it = placeholders_.find(id);
+        return it == placeholders_.end() ? std::nullopt : std::optional<std::uint32_t>(it->second);
+    }
     std::uint64_t latestVersion(std::uint32_t item) const {
         const auto it = versions_.find(item);
         return it == versions_.end() ? 0 : it->second;
@@ -86,6 +102,11 @@ private:
         std::size_t quads = 0;
     };
     std::uint32_t takeItem();
+    void retire(std::uint32_t item);
+    void settlePlaceholders();
+    // The items drawn for a node (its placeholder if a leaf with one, else
+    // its slabs), and those that never are while it is live.
+    void nodeItems(TerrainNodeId id, std::vector<std::uint32_t>& drawn, std::vector<std::uint32_t>& hidden) const;
 
     StateTable& states_;
     WorldgenTranslation translation_;
@@ -95,6 +116,8 @@ private:
     std::vector<std::uint32_t> freeItems_;
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
     std::map<TerrainNodeId, NodeItems> items_;          // a live node's render items (its slabs)
+    std::map<TerrainNodeId, std::uint32_t> placeholders_;  // leaves drawn as 3D placeholders: their items
+    StateId placeholderStates_[2];                     // lamp, brick
     std::vector<Upload> made_;
     Stats stats_;
     std::optional<WorldPos> plannedAt_;

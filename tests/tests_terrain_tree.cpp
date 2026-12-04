@@ -461,7 +461,14 @@ void testReplan() {
              }))
             drawn[item] = d;
     };
+    auto on = [&](std::uint32_t i) { return drawn.count(i) && drawn.at(i); };
+    bool placeholderMix = false;  // a placeholder drawn with its node's slabs
     auto isDrawn = [&](TerrainNodeId id) {
+        if (const auto p = view.placeholderOf(id); p && view.terrain().node(id).isLeaf()) {
+            for (std::uint32_t i : view.itemsOf(id)) placeholderMix = placeholderMix || (on(i) && on(*p));
+            for (std::uint32_t i : view.itemsOf(id)) if (on(i)) return true;
+            return on(*p);
+        }
         const std::vector<std::uint32_t> items = view.itemsOf(id);
         if (items.empty()) return false;
         bool all = true, any = false;
@@ -533,12 +540,12 @@ void testReplan() {
     installSome(queue.size());
     applyFlags();
     checkCover();
-    CHECK(!overlaps && !gaps);
+    CHECK(!overlaps && !gaps && !placeholderMix);
     CHECK(splits > 0 && merges > 0 && retired > 0);
     // The same tree as planned fresh there.
     SurveyorRules rules;
     rules.threeD = false;
-    rules.stopWhere3D = false;
+    rules.stopWhere3D = true;  // the view's rules: 2D stops where 3D would start
     Terrain fresh(seed);
     Surveyor s(fresh, rules);
     s.setViewpoint(vp);
@@ -557,8 +564,20 @@ void testReplan() {
         return out;
     };
     CHECK(leafTiles(view.terrain()) == leafTiles(fresh));
+    if (leafTiles(view.terrain()) != leafTiles(fresh)) {
+        const auto a = leafTiles(view.terrain()), b = leafTiles(fresh);
+        for (const auto& [x, y, l] : a)
+            if (!b.count({x, y, l})) std::printf("    walked only: (%lld, %lld) %d\n", (long long)x, (long long)y, 1 << l);
+        for (const auto& [x, y, l] : b)
+            if (!a.count({x, y, l})) std::printf("    fresh only: (%lld, %lld) %d\n", (long long)x, (long long)y, 1 << l);
+        std::printf("    viewpoint (%.0f, %.0f, %.0f)\n", vp.x, vp.y, vp.z);
+    }
     // Every drawn item belongs to a live leaf, installed at its latest version.
     std::set<std::uint32_t> leafItems;
+    int placeholders = 0;
+    Surveyor judge(const_cast<Terrain&>(view.terrain()), rules);  // only judges: plan() is never called
+    judge.setViewpoint(vp);
+    auto wouldConvert = [&](TerrainNodeId id) { return judge.wantsConvert(view.terrain().node(id)); };
     {
         const Terrain& t = view.terrain();
         std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
@@ -566,17 +585,24 @@ void testReplan() {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t.node(id);
-            if (n.isLeaf())
-                for (std::uint32_t i : view.itemsOf(id)) leafItems.insert(i);
-            else
+            if (n.isLeaf()) {
+                // A leaf the 3D rules would convert is drawn as its placeholder, and only those are.
+                const auto ph = view.placeholderOf(id);
+                CHECK(ph.has_value() == wouldConvert(id));
+                if (ph) leafItems.insert(*ph);
+                else
+                    for (std::uint32_t i : view.itemsOf(id)) leafItems.insert(i);
+                placeholders += ph ? 1 : 0;
+            } else
                 for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
         }
     }
     bool onlyLeaves = true;
     for (const auto& [item, d] : drawn)
         if (d) onlyLeaves = onlyLeaves && leafItems.count(item) && installed[item] == view.latestVersion(item);
-    CHECK(onlyLeaves && !leafItems.empty());
-    std::printf("  replan: %d frames, %d passes, %d splits, %d merges, %zu items retired\n", frames, passes, splits, merges, retired);
+    CHECK(onlyLeaves && !leafItems.empty() && placeholders > 0);
+    std::printf("  replan: %d frames, %d passes, %d splits, %d merges, %zu items retired; %d 3D placeholders\n", frames, passes,
+                splits, merges, retired, placeholders);
 }
 
 void runTerrainTreeTests() {
