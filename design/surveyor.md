@@ -245,7 +245,7 @@ contracts, invariants and open questions.
   box plus a halo (`worldgen/tree-generation`), so it needs no neighbour;
   only huge trees continue across chunks, as soft simulation
   (`worldgen/feature-continuations`). A sibling set deep in the tree runs only
-  after its ancestors, outside in by construction; siblings never wait on
+  after its ancestors, coarse to fine by construction; siblings never wait on
   each other. The Surveyor registers a mesh goal actor for each node of the
   desired mosaic, depending on the node's sibling set, and the chunks its
   Vicinities need; replanning is registering what is new and withdrawing what
@@ -277,7 +277,7 @@ contracts, invariants and open questions.
 - **Edited chunks in the tree:** ancestors covering an edited chunk keep a
   small override grid, downsampled from its content, that replaces the
   synthesised composed field inside its footprint.
-- **Strictly outside in: ancestors before descendants.** No node is
+- **Strictly coarse to fine: ancestors before descendants.** No node is
   generated before its parent exists, so composing a node always finds its
   parent's composed field already generated, and every node's ancestors are
   present (`invariant/surveyor/ancestors-first`). **Joining** is a fixed
@@ -473,7 +473,12 @@ contracts, invariants and open questions.
   - **Which way a viewpoint looks** orders generation once it runs in
     parallel (what is visible first), never how detailed terrain is. The aim
     for 2D is to be fast enough that its order doesn't
-    matter; progressive, outside-in generation is the 3D layer's concern.
+    matter; the priority of progressive generation (which of the nodes
+    free to start goes first) is the 3D layer's concern.
+- **Terms** (owner, 2026-12-03): *coarse to fine* is the constraint, a
+  node after its parent (formerly "outside in", which read as far before
+  near; generation isn't ordered in space); *priority* is the free choice
+  among the nodes the constraint allows, decided by the Surveyor.
 - **The simulation distance is a setting in blocks** (cells), not chunks:
   a chunk is eligible to run when its box comes within that distance, so
   the setting's granularity is independent of the chunk size, and

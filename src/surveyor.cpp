@@ -136,7 +136,7 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
         }
     }
     std::vector<Tile> out(split.begin(), split.end());
-    // Outside in: coarse first; within a size, nearest first.
+    // Coarse to fine: larger first; within a size, nearest first.
     std::sort(out.begin(), out.end(), [&](const Tile& a, const Tile& b) {
         if (a.log2 != b.log2) return a.log2 > b.log2;
         return distanceTo2D(a.x, a.y, a.log2) < distanceTo2D(b.x, b.y, b.log2);
@@ -263,8 +263,8 @@ PlanStats Surveyor::plan(double budgetMs) {
     // waiting (owner, 2026-11-29). A tile's data is kept only until its
     // children are made from it, so at most the unvisited siblings along the
     // current path wait, three a size. The aim is 2D fast enough that its
-    // order doesn't matter; progressive outside-in generation is the 3D
-    // layer's concern (owner).
+    // order doesn't matter; the priority of progressive generation is the
+    // 3D layer's concern (owner).
     std::vector<TerrainNodeId> dfs;
     for (TerrainNodeId r : t_.roots()) dfs.push_back(r);
     while (!dfs.empty()) {

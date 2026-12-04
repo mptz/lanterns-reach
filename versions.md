@@ -111,7 +111,7 @@ in `coords/typed-positions`, and the testing conventions above).
   v0.2.1 keeps its specification, renumbered stand-ins aside.
 - **Goal:** a durable world representation first, then concurrency, then
   simulation. Terrain is a sparse octree of terrain nodes, generated
-  strictly outside in and refined progressively (`world/surveyor`,
+  strictly coarse to fine and refined progressively (`world/surveyor`,
   `world/octave-pyramid`), with chunks' Bricks at its full-detail leaves; it is
   built single-threaded, then driven by goals (`engine/dispenser`'s
   `GoalSource`), then made concurrent. Only then do chunks become
@@ -397,7 +397,7 @@ single-threaded; v0.2.0's groundwork was its preparation:
   engine named **Beacon** (the `beacon` binary, `BEACON_*` identifiers,
   `[beacon]` log lines), with the game and project still Lantern's Reach.
 
-**Arc 2 — Terrain outside in** (v0.2.10–v0.2.19), single-threaded:
+**Arc 2 — Terrain, coarse to fine** (v0.2.10–v0.2.19; renamed from "Terrain outside in", owner, 2026-12-03), single-threaded:
 - **v0.2.10 Preparation for terrain** (owner, 2026-11-29: design and
   specification only, no code; **CLOSED 2026-11-29**): review arc 2's designs (`world/octave-pyramid`,
   `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
@@ -485,7 +485,7 @@ single-threaded; v0.2.0's groundwork was its preparation:
 - **v0.2.15 The sky and joining:** the sky tier chosen from the viewpoint and
   one coarse sample (in Terra, black below `surface`), haze scaled
   to the view radius, the joining cascade the player waits for. *Claim:
-  joining always completes outside in, and the sky is right above and
+  joining always completes coarse to fine, and the sky is right above and
   below the surface.* `world/surveyor`, `world/octave-pyramid`.
 - **v0.2.16 Far from origin, and render residency:** 10⁸ cells out; render
   priority classes and `visibleUntil`. *Claim: nothing degrades at
@@ -515,7 +515,7 @@ single-threaded, then turns in lockstep:
   waiters; the Surveyor allocates sibling sets and
   meshes, links them into the tree and registers them, replacing direct
   calls. *Claim: results don't depend on the order goal actors run in (a
-  random-order run gives identical digests), and outside-in falls out of
+  random-order run gives identical digests), and coarse to fine falls out of
   the dependencies.*
   `engine/goal-source`.
 - **v0.2.22 Replanning:** registering new goal actors and withdrawing unwanted
@@ -2566,7 +2566,7 @@ On the low-spec reference machine:
 - Status: **direction only**, not build specs. Ordered by
   `core/soft-over-hard` so that a rich world is generated on top of the most
   robust, correct-by-construction subsystems first.
-- **v0.2** — octree terrain with progressive level of detail outside in,
+- **v0.2** — octree terrain with progressive level of detail, coarse to fine,
   then goals and the concurrency model, then chunks as simulation objects
   and first soft simulation (roadmap above).
 - **v0.3** — worldgen (also from v0.2.4's dispositions: whether the 1-,

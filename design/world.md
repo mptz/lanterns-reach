@@ -110,7 +110,7 @@ chunk voxel data.
   distant terrain (`worldgen/cartographer`), built so its choices are members of the coarser stage's classes.
   The refinement invariant then holds by construction, not by data flow, so
   stages parallelize (`core/isolation-first`). A teleport could jump
-  straight to full detail, but generation is strictly outside in
+  straight to full detail, but generation is strictly coarse to fine
   (`world/surveyor`): ancestors are cheap, so a destination's coarser
   levels are built first, while a portal powers up. Refinement reads no
   neighbour chunk: trees are stamped by every chunk they reach, from roots
@@ -769,7 +769,7 @@ features, which are not additive.
   `world/octave-pyramid`), so the frontier is "bring this terrain node to
   this level or stage", and priority arbitrates across both.
 - **Ordering constraints are dependencies, not queue order:** refinement is
-  outside in by construction (a node depends on its parent), and stages of
+  coarse to fine by construction (a node depends on its parent), and stages of
   a node depend on the stage before. GoalSource sequences those; among
   runnable goal actors the order is free, so reprioritizing never has to
   untangle anything. Generation reads no neighbouring node (trees are

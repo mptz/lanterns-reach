@@ -691,7 +691,7 @@ version.
       complete, so the order is free; a fixed child order is simplest). Only planned children's data is kept; keeping
       all four children's held leaves' data to the end of the pass.
     - **Direction** (owner): make 2D generation fast enough that its order
-      doesn't matter. Progressive, outside-in generation is the 3D
+      doesn't matter. The priority of progressive generation is the 3D
       layer's concern.
   - **The far field again** (`--time-far-field`, Release):
 
