@@ -79,10 +79,14 @@ runs the comparison, soak, fault and readback checks. Every run must exit 0,
 with no validation errors. With a mesher (`greedy`, `unmerged`,
 `per-cell`), every scenario uses it.
 
-**When to run it** (owner, 2026-12-03): at the close of a point release,
-and for changes to the renderer, the chunk world or the scenarios. For
-other steps, ctest and the scenario the step concerns (for terrain,
-`scenarios/terrain/far-field.json` with `--capture`) are enough. Keep the
+**When to run it** (owner, 2026-12-04): only when the owner and the agent
+explicitly agree to, until further notice. It has never caught a bug and
+costs over ten minutes a run; it gets streamlined in this arc's cleanup
+release. For every step, ctest and captures of the scenarios the step
+concerns (for terrain, `scenarios/terrain/far-field.json` with
+`--capture`), compared with `tools/imgdiff.py`, are enough. (Before: at
+the close of a point release, and for changes to the renderer, the chunk
+world or the scenarios, owner 2026-12-03.) Keep the
 captures of the latest run and the last tagged release only (under
 `build-debug/cap-*`, untracked). Later, the owner would like fewer
 captures with more in each.
@@ -100,7 +104,6 @@ Release builds; each prints its results.
 ```
 build-release/beacon_tests --time-states     # interning, loading, the state table's size
 build-release/beacon_tests --time-meshers    # greedy, unmerged, per-cell: time, phases, sizes
-build-release/beacon_tests --time-mesh       # time to mesh a full 64³ chunk (per-cell)
 build-release/beacon_tests --time-chunk      # edits, growth, compaction, the digest, memory
 build-release/beacon_tests --time-log        # the logger: below threshold, a record, its sinks
 build-release/beacon_tests --time-telemetry  # the registry: a record, a frame's merge, memory

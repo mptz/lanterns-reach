@@ -121,7 +121,6 @@ void runMeshEquivalenceTests(bool longRun, int onlyCase = -1);  // onlyCase: a f
 void runDigestTests();
 void runRepresentationTests();
 void runEquivalenceTests(bool longRun);
-void timeChunkMesh();             // beacon_tests --time-mesh
 void timeChunkRepresentations();  // beacon_tests --time-chunk
 void timeMeshers();               // beacon_tests --time-meshers
 void timeStates();                // beacon_tests --time-states

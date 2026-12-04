@@ -1131,3 +1131,8 @@ version.
       counts unchanged; `lit.json` and `far-field.json` captures identical
       to the last ones. No full headless check (BUILD.md: nothing drawn
       changed).
+    - Then (owner, 2026-12-04): the table of command-line flags removed in
+      v0.2.0 is gone (they now get "unknown argument"), and `--time-mesh`
+      is folded into `--time-meshers`, which already timed its three
+      cases with every mesher. The full headless check runs only when the
+      owner and the agent agree to (BUILD.md).

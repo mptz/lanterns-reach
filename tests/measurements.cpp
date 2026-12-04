@@ -1,4 +1,4 @@
-// Measurements (not tests): `beacon_tests --time-mesh` and `--time-chunk`.
+// Measurements (not tests): `beacon_tests --time-chunk`, `--time-meshers`, `--time-states`, `--time-log` and `--time-telemetry`.
 // Run them on a Release build; they print medians, and results vary by about
 // ±30% run to run. versions.md lists what each release measures.
 
@@ -10,50 +10,6 @@
 #include "log.h"
 #include "telemetry.h"
 #include "test_support.h"
-
-// `beacon_tests --time-mesh`: the v0.2.1 measurement. Time to mesh the full
-// 64³ chunk with the per-cell rule: the median of seven runs, for a chunk of
-// solid stone (only the shell has faces), a 3-D checkerboard of stone and air
-// (every solid cell has six faces: the most faces a chunk can have), and the
-// v0.1 scene. Run it on a Release build.
-void timeChunkMesh() {
-    auto timeIt = [](ChunkWorld& w, std::size_t& faces) {
-        std::vector<double> ms;
-        for (int i = 0; i < 7; ++i) {
-            const auto t0 = std::chrono::steady_clock::now();
-            const WorldMesh m = w.buildMesh(ChunkWorld::kChunk);
-            const auto t1 = std::chrono::steady_clock::now();
-            faces = m.quads.size();
-            ms.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
-        }
-        std::sort(ms.begin(), ms.end());
-        return ms[ms.size() / 2];
-    };
-    ChunkWorld solid(registry()), checker(registry());
-    EditSet all, alt;
-    for (int z = 0; z < kChunkSize; ++z)
-        for (int y = 0; y < kChunkSize; ++y)
-            for (int x = 0; x < kChunkSize; ++x) {
-                all.edits.push_back({{x, y, z}, solidState()});
-                if ((x + y + z) % 2 == 0) alt.edits.push_back({{x, y, z}, solidState()});
-            }
-    solid.apply(all);
-    checker.apply(alt);
-    std::size_t faces = 0;
-    double ms = timeIt(solid, faces);
-    std::printf("mesh 64^3 chunk, solid stone:   %8.2f ms, %zu faces\n", ms, faces);
-    ms = timeIt(checker, faces);
-    std::printf("mesh 64^3 chunk, checkerboard:  %8.2f ms, %zu faces\n", ms, faces);
-    std::string err;
-    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
-    if (scene) {
-        ChunkWorld w(registry());
-        std::vector<std::string> warnings;
-        w.apply(sceneEdits(*scene, registry(), warnings));
-        ms = timeIt(w, faces);
-        std::printf("mesh 64^3 chunk, v0.1 scene:    %8.2f ms, %zu faces\n", ms, faces);
-    }
-}
 
 // `beacon_tests --time-chunk` (versions.md v0.2.2, measurements): run on a
 // Release build. Medians; nanoseconds per edit, milliseconds per operation.

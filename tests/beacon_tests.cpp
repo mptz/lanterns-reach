@@ -12,7 +12,6 @@
 //   beacon_tests --time-meshers  greedy, unmerged and per-cell meshing: time, phases, sizes (Release)
 //   beacon_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
 //   beacon_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
-//   beacon_tests --time-mesh     time meshing a full 64³ chunk (use a Release build)
 //   beacon_tests --time-cartographer  time one Cartographer request of each kind (Release)
 //   beacon_tests --time-far-field  the 2D far field out to the view radius, nothing 3D (Release)
 //   beacon_tests --time-replan  replanning the far field as the camera moves, a frame at a time (Release)
@@ -24,10 +23,6 @@
 
 int main(int argc, char** argv) {
     const std::string arg = argc > 1 ? argv[1] : "";
-    if (arg == "--time-mesh") {
-        timeChunkMesh();
-        return 0;
-    }
     if (arg == "--time-telemetry") {
         timeTelemetry();
         return 0;

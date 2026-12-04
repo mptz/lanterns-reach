@@ -79,37 +79,6 @@ struct CommandLine {
     TerrainDumpOptions dump;  // dump.dir set: --dump-terrain
 };
 
-// Flags v0.2.0 replaced with scenario fields (scenarios/README.md).
-constexpr std::pair<std::string_view, std::string_view> kRemovedFlags[] = {
-    {"--frames", "frames"},
-    {"--view", "view.buffer"},
-    {"--stats", "view.screens: \"stats\""},
-    {"--wireframe", "view.features: \"wireframe\""},
-    {"--orientation", "view.features: \"orientation\""},
-    {"--lighting", "view.screens: \"tuning\" and view.features: \"lightGizmos\", \"heatmap\""},
-    {"--targeting", "view.features: \"targeting\" and view.screens: \"inspector\""},
-    {"--input", "view.features: \"input\""},
-    {"--bounds", "view.features: \"bounds\""},
-    {"--edit-set", "view.features: \"editSet\""},
-    {"--preview", "view.preview"},
-    {"--oit-view", "render.oitView"},
-    {"--translucent-order", "render.faceOrder"},
-    {"--moment-bias", "render.momentBias"},
-    {"--no-glass-frames", "render.glassFrames"},
-    {"--anisotropy", "render.anisotropy"},
-    {"--no-variants", "render.variants"},
-    {"--merged-quad", "render.mesher"},
-    {"--patch", "tools.patch"},
-    {"--consume", "tools.consume"},
-    {"--cam", "camera.pos"},
-    {"--look", "camera.look"},
-    {"--click-at", "events: {\"frame\", \"click\"}"},
-    {"--key-at", "events: {\"frame\", \"key\"}"},
-    {"--hold-key", "events: {\"frame\", \"hold\", \"until\"}"},
-    {"--wheel-at", "events: {\"frame\", \"wheel\"}"},
-    {"--resize-at", "window.resize"},
-};
-
 [[noreturn]] void usage(const std::string& message) {
     LOG_ERROR(Engine, "%s", message.c_str());
     logging::logger().pump();
@@ -143,13 +112,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
             c.dump.x = x;
             c.dump.y = y;
         }
-        else {
-            for (const auto& [flag, field] : kRemovedFlags)
-                if (a == flag)
-                    usage(std::string(a) + " was removed in v0.2.0: set the scenario field " + std::string(field) +
-                          " (scenarios/README.md)");
-            usage("unknown argument: " + std::string(a));
-        }
+        else usage("unknown argument: " + std::string(a));
     }
     return c;
 }
