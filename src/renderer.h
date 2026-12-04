@@ -72,6 +72,7 @@ struct FrameOptions {
     bool lightGizmos = false;  // the light-gizmo feature: light positions and radius spheres
     bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
     bool gaps = false;         // the gaps feature: gap candidates in magenta (v0.2.13 step b)
+    float gapSlope = 0.0f;     // a candidate's ray drops more than this per unit across (TerrainView::gapSlope)
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
     bool cull = true;      // false: no view-frustum culling (the A/B and the capture comparison, v0.2.13 step a)

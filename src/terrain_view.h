@@ -54,6 +54,11 @@ public:
     // (terra::lowestSurface), less half the coarsest column spacing (a top
     // is rounded to its node's spacing; a root's is 2¹⁷ / 64).
     static double lowest2DTop();
+    // The slope (drop per unit across) below which a view ray from `z` is a
+    // gap candidate (versions.md v0.2.13 step b): a steeper ray reaches the
+    // 2D's lowest top within the view radius, so it meets terrain if the 2D
+    // is whole; a shallower one may pass the far edge. 0 below that top.
+    static double gapSlope(double z);
 
     // Render items from `firstItem` up (the chunk world's are below it).
     // `rules`: the Surveyor's (tests: a smaller 3D sphere).

@@ -2,6 +2,7 @@
 
 #include "terrain_view.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <set>
@@ -98,6 +99,10 @@ double TerrainView::lowest2DTop() {
     static const double top = cartographer::terra::lowestSurface() -
                               0.5 * static_cast<double>((std::int64_t{1} << cartographer::kRootLog2) / cartographer::kGridSamples);
     return top;
+}
+
+double TerrainView::gapSlope(double z) {
+    return std::max(0.0, (z - lowest2DTop()) / static_cast<double>(std::int64_t{1} << cartographer::kRootLog2));
 }
 
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs) {

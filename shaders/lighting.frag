@@ -35,6 +35,7 @@ layout(push_constant) uniform Push {
     float ambient;
     uint lightCount;
     uint flags;  // bit 0: the gaps view
+    float gapSlope;  // a gap candidate's ray drops more than this per unit across
 } pc;
 
 layout(location = 0) out vec4 outHDR;
@@ -44,10 +45,13 @@ void main() {
     float d = texelFetch(gbDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
-        // A gap candidate: nothing drawn and the view ray below the horizon
-        // (the ray through the near plane; camera-relative, z up).
+        // A gap candidate: nothing drawn and the view ray below the horizon,
+        // steeply enough to reach the 2D's lowest top within the view radius
+        // (TerrainView::gapSlope; shallower, it may pass the far edge). The
+        // ray through the near plane, camera-relative, z up.
         vec4 nearP = pc.invViewProj * vec4(ndc, 1.0, 1.0);
-        bool gap = nearP.z / nearP.w < 0.0;
+        vec3 ray = nearP.xyz / nearP.w;
+        bool gap = -ray.z > pc.gapSlope * length(ray.xy);
         if (gap) atomicAdd(gapCount, 1u);
         outHDR = vec4(gap && (pc.flags & 1u) != 0u ? vec3(1.0, 0.0, 1.0) : pc.background.rgb, 0.0);
         return;

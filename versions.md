@@ -878,7 +878,10 @@ chunks meshed (120k quads) in about 30 ms.
 - **b. Gap test, counter and debug view** (owner, 2026-12-04: "gaps",
   matching Right Alt+G, not "holes"). A gap candidate is a pixel
   whose depth is still the clear value with its view ray below the
-  horizon (owner, 2026-12-04: below the horizon only, for now). The
+  horizon (owner, 2026-12-04: below the horizon only, for now), steeply
+  enough to reach the 2D's lowest top within the view radius (a slope of
+  the camera's height above that top over 2¹⁷, about 1° at 640 up), so the
+  view's far edge isn't flagged (owner, 2026-12-04). The
   fragment shader can't tell whether the missing terrain is an unmade
   chunk inside 256 or the expected 256–1,024 ring or the view's far edge;
   step d's CPU walk of the picks decides that (owner, 2026-12-04: no

@@ -562,3 +562,11 @@ holds at the close:
   2D's edge around the foreground gap. The far edge's line at the
   horizon stays (nothing beyond the view radius). `testColumnMesh`
   checks the skirt at an edge with a level and a lower neighbour.
+- **The far edge isn't a gap** (owner, 2026-12-04: dip the critical
+  angle): a candidate's ray must drop more than
+  `TerrainView::gapSlope(z)` = (z − the 2D's lowest top) / 2¹⁷ per unit
+  across, so it reaches that top within the view radius; shallower rays
+  may pass the far edge. At `far-field.json`'s 640 up, (640 + 1,752) /
+  131,072 ≈ 0.018, about 1.0°; about 5° at 10,000 up; 0 below that top. A push constant (`LightingPush`, now 128 bytes,
+  the guaranteed minimum). At `far-field.json`'s camera the line at the
+  horizon is gone (126 pixels); gap candidates 222,045 → 221,919.

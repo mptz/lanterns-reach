@@ -545,7 +545,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size()),
-                                 options.gaps ? 1u : 0u};
+                                 options.gaps ? 1u : 0u,
+                                 options.gapSlope};
     const PresentPush presentPush{static_cast<std::int32_t>(options.view),
                                   Camera::kNear,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,

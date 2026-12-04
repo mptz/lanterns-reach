@@ -435,6 +435,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 frameOpts.lightGizmos = views.on(Feature::LightGizmos);
                 frameOpts.heatmap = views.on(Feature::Heatmap);
                 frameOpts.gaps = views.on(Feature::Gaps);
+                frameOpts.gapSlope = terrainView ? static_cast<float>(TerrainView::gapSlope(camera.position.z)) : 0.0f;
                 for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Gaps})
                     if (views.on(f)) views.drawn(f);  // the renderer draws them
                 if (views.on(Feature::Orientation) && target) {
