@@ -4,6 +4,7 @@
 // stub keys, regions and blends, requiredKeys, the key cache and the audit).
 // Registered through beacon_tests.cpp.
 
+#include <optional>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -933,6 +934,37 @@ void testComposition() {
             const auto alone = generate(c, nodeRequest(n.box()), &d0);
             CHECK(sameBits(n, alone.nodes()[0]));
         }
+        // A cube node's children from its own data (its density grid
+        // reused, not the chain from the cube ceiling), two levels down: the
+        // same bits as from the root.
+        int reused = 0;
+        for (const NodeData& n : stack.nodes()) {
+            if (n.fields().empty()) continue;  // certain: no data, never split
+            const NodeData* self = &n;
+            std::optional<cartographer::Result> held;
+            for (int depth = 0; depth < 2 && self; ++depth) {
+                const Request kidsReq{cartographer::Dimension::Terra, self->box(), Produce::Children, NodeKind::Cube};
+                for (const KeyId& k : cartographer::requiredKeys(kidsReq).keys)
+                    if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
+                const auto fromRoot = generate(c, kidsReq, &d0);
+                auto out = c.generate(kidsReq, &d0, self);
+                CHECK(std::holds_alternative<cartographer::Result>(out));
+                auto* fromSelf = std::get_if<cartographer::Result>(&out);
+                if (!fromSelf) break;
+                CHECK(fromSelf->nodes().size() == fromRoot.nodes().size());
+                for (std::size_t k = 0; k < fromRoot.nodes().size() && k < fromSelf->nodes().size(); ++k)
+                    CHECK(sameBits(fromSelf->nodes()[k], fromRoot.nodes()[k]));
+                ++reused;
+                held.emplace(std::move(*fromSelf));
+                self = nullptr;
+                for (const NodeData& kid : held->nodes())
+                    if (!kid.fields().empty()) {
+                        self = &kid;
+                        break;
+                    }
+            }
+        }
+        CHECK(reused >= 2);
         // Not a column, above the ceiling, misaligned: invalid.
         CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 9}, Produce::Convert, NodeKind::Cube, 0, 512}) != nullptr);
         CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 14}, Produce::Convert, NodeKind::Cube, 0, 16384}) != nullptr);

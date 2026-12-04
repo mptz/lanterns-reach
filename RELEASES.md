@@ -1006,4 +1006,12 @@ version.
     - **A bug the first run showed, fixed:** data was kept for chunk-sized
       children, which never split, until the end of the pass: 20 GiB at
       the peak. Now at most 26 MiB.
+  - **3D reuse** (owner, 2026-12-03): a cube node's children start the
+    density noise from its own grid rather than from the cube ceiling
+    (2¹³), as 2D does; tested to the bit against the root, two levels
+    down. A profile before the change: about 60% of 3D time in the noise,
+    22% in building Bricks and classifying.
+    - 128-unit splits (8 chunks) from 143 to 83 ms (about 10 ms a chunk);
+      256- and 512-unit splits stay near 400 ms, which still build a
+      Brick for every mixed child though each splits again.
 

@@ -237,8 +237,16 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
             grids2[i] = composeLevel(kField2D[i], l, region, nodeSpacing(l), false, &grids2[i], keys);
     }
 
-    // 3D: the density noise from the cube ceiling down.
+    // 3D: the density noise from the cube ceiling down; or, given a cube
+    // node's own data, from its grid, as in 2D (the same values, reused).
     std::optional<Grid> grid3;
+    int top3Log2 = k3DChainTopLog2;
+    if (cubes && self && self->box().kind == NodeKind::Cube) {
+        const Grid* g = self->field(kCaves);
+        FATAL_UNLESS(g != nullptr, "a cube node's own data without its density grid");
+        grid3 = *g;
+        top3Log2 = self->box().log2Size - 1;
+    }
     if (cubes) {
         Region r3;
         if (request.box.kind == NodeKind::Cube) {
@@ -249,8 +257,8 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
             r3.min[2] = request.childZMin;
             r3.size[2] = request.childZMax - request.childZMin;
         }
-        const std::vector<Region> regions3 = chainRegions(r3, outLog2, k3DChainTopLog2, true);
-        for (int l = k3DChainTopLog2; l >= outLog2; --l) {
+        const std::vector<Region> regions3 = chainRegions(r3, outLog2, top3Log2, true);
+        for (int l = top3Log2; l >= outLog2; --l) {
             const Region& region = regions3[static_cast<std::size_t>(l - outLog2)];
             grid3 = composeLevel(kCaves, l, region, nodeSpacing(l), true, grid3 ? &*grid3 : nullptr, keys);
         }
