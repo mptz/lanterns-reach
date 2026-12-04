@@ -226,6 +226,161 @@ bool Surveyor::advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std:
     return true;
 }
 
+std::vector<NodeBox> Surveyor::targets3D(TerrainNodeId id) const {
+    std::vector<NodeBox> out;
+    const std::vector<std::int32_t>* tops = t_.chunkTops(id);
+    if (!tops) return out;
+    const TerrainNode& n = t_.node(id);
+    // A cube node's estimate is finer than its parent's, which chose it: a
+    // top it puts below (or above) it is taken as its lowest (highest) chunk,
+    // to be filled in from there (owner, 2026-12-03: one chunk per column,
+    // progressive fill).
+    const bool cube = n.box.kind == NodeKind::Cube;
+    const std::int64_t zLo = n.box.min.z, zHi = n.box.min.z + (std::int64_t{1} << n.box.log2Size) - (std::int64_t{1} << kChunkLog2);
+    const int k = 1 << (n.box.log2Size - kChunkLog2);
+    const std::int64_t c = std::int64_t{1} << kChunkLog2;
+    for (int b = 0; b < k; ++b)
+        for (int a = 0; a < k; ++a) {
+            const std::int64_t x = n.box.min.x + a * c, y = n.box.min.y + b * c;
+            std::int64_t z = static_cast<std::int64_t>((*tops)[static_cast<std::size_t>(a + k * b)]) * c;
+            if (cube) z = std::clamp(z, zLo, zHi);
+            const double d = boxDistance(viewpoint_, static_cast<double>(x), static_cast<double>(y), static_cast<double>(z),
+                                         static_cast<double>(x + c), static_cast<double>(y + c), static_cast<double>(z + c));
+            if (d <= rules_.realBlocks) out.push_back({NodeKind::Cube, {x, y, z}, kChunkLog2});
+        }
+    return out;
+}
+
+bool Surveyor::wants3D(TerrainNodeId id) const {
+    if (!wantsConvert(t_.node(id))) return false;
+    return !rules_.full3D || !targets3D(id).empty();
+}
+
+void Surveyor::pass3D(double budgetMs, PlanStats& stats) {
+    auto contains = [](const NodeBox& outer, const NodeBox& inner) {
+        const std::int64_t s = std::int64_t{1} << outer.log2Size;
+        return inner.min.x >= outer.min.x && inner.min.x < outer.min.x + s && inner.min.y >= outer.min.y &&
+               inner.min.y < outer.min.y + s && inner.min.z >= outer.min.z && inner.min.z < outer.min.z + s;
+    };
+    auto any = [&](const NodeBox& b, const std::vector<NodeBox>& targets) {
+        for (const NodeBox& t : targets)
+            if (contains(b, t)) return true;
+        return false;
+    };
+    // The mask of a request's boxes holding a target.
+    auto maskOf = [&](const Request& q, const std::vector<NodeBox>& targets) {
+        std::uint32_t m = 0;
+        const std::vector<NodeBox> boxes = outputBoxes(q);
+        for (std::size_t k = 0; k < boxes.size(); ++k)
+            if (any(boxes[k], targets)) m |= 1u << k;
+        return m;
+    };
+    auto timed = [&](int log2, auto&& op) {
+        const auto t0 = std::chrono::steady_clock::now();
+        op();
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        stats.bySize[log2].milliseconds += ms;
+        stats.splitMilliseconds += ms;
+    };
+    auto overBudget = [&] {
+        if (stats.splitMilliseconds < budgetMs) return false;
+        stats.complete = false;
+        return true;
+    };
+
+    // The columns 3D concerns: converted ones, and 3D candidates left as 2D
+    // leaves; a candidate turned down splits on in 2D and its children are
+    // judged in turn.
+    std::vector<TerrainNodeId> columns, stack(t_.roots().begin(), t_.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t_.node(id);
+        if (n.box.kind != NodeKind::Column) continue;
+        const bool converted = !n.isLeaf() && t_.node(t_.siblings(n.children).nodes.front()).box.kind == NodeKind::Cube;
+        if (converted || (n.isLeaf() && candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size))) {
+            columns.push_back(id);
+            continue;
+        }
+        if (!n.isLeaf())
+            for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
+    }
+    stats.candidates3D = static_cast<int>(columns.size());
+    while (!columns.empty() && !overBudget()) {
+        const TerrainNodeId id = columns.back();
+        columns.pop_back();
+        const std::vector<NodeBox> targets = wants3D(id) ? targets3D(id) : std::vector<NodeBox>{};
+        if (targets.empty()) {
+            const TerrainNode& n = t_.node(id);
+            if (!n.isLeaf()) continue;  // converted: the merge pass undid it if it no longer goes 3D
+            if (wantsSplit(n)) {  // turned down: on in 2D
+                const int log2 = n.box.log2Size;  // (the split may move the node slab)
+                timed(log2, [&] { (void)t_.split(id, keepAll()); });
+                ++stats.splits;
+                stats.bySize[log2].splits++;
+                for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) columns.push_back(c);
+            }
+            continue;
+        }
+        stats.targets3D += static_cast<int>(targets.size());
+        const Terrain::Keep keep = [&](const NodeBox& b) { return b.log2Size > kChunkLog2 && any(b, targets); };
+        if (t_.node(id).isLeaf()) {
+            // Cube nodes of its size over the layers its targets are in.
+            const int log2 = t_.node(id).box.log2Size;
+            const std::int64_t s = std::int64_t{1} << log2;
+            std::int64_t z0 = targets.front().min.z, z1 = z0;
+            for (const NodeBox& t : targets) {
+                z0 = std::min(z0, t.min.z);
+                z1 = std::max(z1, t.min.z + 64);
+            }
+            z0 = floorTo(static_cast<double>(z0), s);
+            z1 = std::min(ceilTo(static_cast<double>(z1), s), z0 + kMaxChildStack * s);
+            const Request q{Dimension::Terra, t_.node(id).box, Produce::Convert, NodeKind::Cube, z0, z1};
+            const std::uint32_t mask = maskOf(q, targets);
+            timed(log2, [&] { (void)t_.convert(id, z0, z1, keep, mask); });
+            ++stats.conversions;
+        }
+        // Down to the targets, depth first, each node choosing its children
+        // by its own (finer) estimate.
+        std::vector<TerrainNodeId> path{id};
+        while (!path.empty()) {
+            if (overBudget()) return;
+            const TerrainNodeId cur = path.back();
+            path.pop_back();
+            const TerrainNode& n = t_.node(cur);
+            if (n.box.kind == NodeKind::Cube && n.box.log2Size == kChunkLog2) continue;  // a target, made
+            const std::vector<NodeBox> mine = n.box.kind == NodeKind::Cube ? targets3D(cur) : targets;
+            const Terrain::Keep keepMine = [&](const NodeBox& b) { return b.log2Size > kChunkLog2 && any(b, mine); };
+            if (n.isLeaf()) {
+                if (!n.splittable()) continue;  // certain: nothing below to show
+                const Request q{Dimension::Terra, n.box, Produce::Children, NodeKind::Cube};
+                const std::uint32_t mask = maskOf(q, mine);
+                if (mask == 0) continue;  // its own estimate puts nothing in it within reach
+                const int log2 = n.box.log2Size;
+                timed(log2, [&] { (void)t_.split(cur, keepMine, mask); });
+                ++stats.splits;
+                stats.bySize[log2].splits++;
+            }
+            if (t_.node(cur).isLeaf()) continue;
+            for (TerrainNodeId c : t_.siblings(t_.node(cur).children).nodes) {
+                const TerrainNode& cn = t_.node(c);
+                if (!any(cn.box, mine)) {
+                    if (!cn.isLeaf()) {  // no longer leads to a target
+                        t_.merge(c);
+                        ++stats.merges;
+                    }
+                    continue;
+                }
+                if (!cn.made) {
+                    timed(cn.box.log2Size, [&] { t_.makeNode(c); });
+                    ++stats.madeAlone;
+                }
+                path.push_back(c);
+            }
+        }
+    }
+}
+
 Terrain::Keep Surveyor::keepAll() const {
     // Every child's data that may split or convert in turn (the tree keeps
     // none for certain nodes; chunk-sized cube nodes never split); dropped
@@ -253,10 +408,9 @@ PlanStats Surveyor::plan(double budgetMs) {
         if (n.isLeaf() || n.box.kind != NodeKind::Column) continue;
         const SiblingSet& s = t_.siblings(n.children);
         if (t_.node(s.nodes.front()).box.kind != NodeKind::Column) {
-            // Converted: kept while the 3D rules still want it 3D. (Its cube
-            // nodes are split to chunks or not by rules that don't change
-            // with the viewpoint while full3D holds.)
-            if (!wantsConvert(n)) {
+            // Converted: kept while the 3D rules still want it 3D (its cube
+            // nodes are the 3D pass's).
+            if (!wants3D(id)) {
                 t_.merge(id);
                 ++stats.merges;
             }
@@ -267,7 +421,7 @@ PlanStats Surveyor::plan(double budgetMs) {
         // one split before it became a candidate, as the viewpoint came
         // nearer, merges back for the 3D rules to decide afresh.
         const bool keep = candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size)
-                              ? !wantsConvert(n) && wantsSplit(n)
+                              ? !wants3D(id) && wantsSplit(n)
                               : planned.count({n.box.min.x, n.box.min.y, n.box.log2Size}) > 0;
         if (!keep) {
             t_.merge(id);
@@ -333,6 +487,10 @@ PlanStats Surveyor::plan(double budgetMs) {
             work.push_back(id);  // left by an unfinished pass
         }
     }
+    if (rules_.full3D) {
+        if (stats.complete) pass3D(budgetMs, stats);
+        work.clear();
+    }
     // Depth first (a stack), within the same budget as the 2D splits.
     while (stats.complete && !work.empty()) {
         if (stats.splitMilliseconds >= budgetMs) {
@@ -355,7 +513,8 @@ PlanStats Surveyor::plan(double budgetMs) {
         (n.box.kind == NodeKind::Cube ? stats.cubeNodes : stats.columnNodes)++;
         if (n.isLeaf()) {
             stats.bySize[n.box.log2Size].leaves++;
-            if (n.box.kind == NodeKind::Cube) stats.cubeLeaves[n.box.log2Size][static_cast<std::size_t>(n.certainty)]++;
+            if (n.box.kind == NodeKind::Cube && !n.made) ++stats.unmade;
+            else if (n.box.kind == NodeKind::Cube) stats.cubeLeaves[n.box.log2Size][static_cast<std::size_t>(n.certainty)]++;
             continue;
         }
         for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);

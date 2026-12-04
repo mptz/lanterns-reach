@@ -95,7 +95,12 @@ struct NodeContent {
     std::optional<ColumnTop> top;                     // column nodes and roots
     std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
     std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
+    std::vector<std::int32_t> chunkTops;               // column nodes up to kChunkTopsMaxLog2: see chunkTops (terrain.h)
 };
+
+// Column nodes up to this size carry their chunk columns' top chunks (the
+// largest that may convert to 3D, SurveyorRules::max3DNode's placeholder).
+inline constexpr int kChunkTopsMaxLog2 = 10;
 
 // A node's composed fields and content. A root holds its own grids (the 2D
 // fields at a spacing of 1,024, the regional 3D field at 4,096); a node below
@@ -122,6 +127,7 @@ public:
     const SurfaceBounds& surface() const { return content_.surface; }
     const ColumnTop* top() const { return content_.top ? &*content_.top : nullptr; }
     const Brick<WorldgenMaterial>* brick() const { return content_.brick.get(); }
+    const std::vector<std::int32_t>& chunkTops() const { return content_.chunkTops; }
     std::optional<std::uint64_t> digest() const { return content_.digest; }
     std::size_t bytes() const;
 

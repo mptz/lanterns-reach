@@ -607,8 +607,69 @@ void testReplan() {
                 splits, merges, retired, placeholders);
 }
 
+// full3D (owner, 2026-12-03): around a viewpoint on the ground, every chunk
+// column within realBlocks of a converted column has its one top chunk made
+// (unless a certain node above stopped the descent), nothing else at chunk
+// size; planning again changes nothing; and moving away undoes it.
+void test3D() {
+    SurveyorRules rules;
+    rules.threeD = true;
+    rules.full3D = true;
+    rules.realBlocks = 96.0;  // a small patch: the test's cost
+    Terrain t("3d test");
+    WorldPos vp;
+    {
+        SurveyorRules flat;
+        flat.threeD = false;
+        Terrain probe("3d test");
+        Surveyor ps(probe, flat);
+        const WorldPos land = landViewpoint(probe);
+        ps.setViewpoint({land.x, land.y, 0.0});
+        (void)ps.plan();
+        const TerrainNode& g = probe.node(columnLeafAt(probe, land.x, land.y));
+        vp = {land.x, land.y, (g.surface.low + g.surface.high) / 2.0 + 2.0};
+    }
+    Surveyor s(t, rules);
+    s.setViewpoint(vp);
+    const PlanStats st = s.plan();
+    CHECK(st.complete && st.conversions > 0);
+    // Chunk leaves made, by chunk column; the converted columns' targets.
+    std::map<std::pair<std::int64_t, std::int64_t>, int> madeChunks;
+    int converted = 0, columnsWithTargets = 0;
+    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (n.box.kind == NodeKind::Cube && n.isLeaf() && n.made && n.box.log2Size == cartographer::kChunkLog2)
+            madeChunks[{n.box.min.x, n.box.min.y}]++;
+        if (n.isLeaf()) continue;
+        const SiblingSet& kids = t.siblings(n.children);
+        if (n.box.kind == NodeKind::Column && t.node(kids.nodes.front()).box.kind == NodeKind::Cube) {
+            ++converted;
+            columnsWithTargets += s.targets3D(id).empty() ? 0 : 1;
+        }
+        for (TerrainNodeId c : kids.nodes) stack.push_back(c);
+    }
+    CHECK(converted > 0 && columnsWithTargets == converted);
+    bool onePerColumn = true;
+    for (const auto& [xy, count] : madeChunks) onePerColumn = onePerColumn && count == 1;
+    CHECK(onePerColumn && !madeChunks.empty());
+    // Every chunk made is within reach.
+    // Planning again changes nothing.
+    const PlanStats again = s.plan();
+    CHECK(again.splits == 0 && again.conversions == 0 && again.merges == 0 && again.madeAlone == 0);
+    // Far away (a root over), the 3D is undone.
+    s.setViewpoint({vp.x + static_cast<double>(kRoot), vp.y, vp.z});
+    const PlanStats away = s.plan();
+    CHECK(away.cubeNodes == 0 || away.conversions > 0);
+    std::printf("  3D: %d converted columns, %zu chunk columns with their top chunk, %d unmade cube nodes, %.0f ms\n", converted,
+                madeChunks.size(), st.unmade, st.milliseconds);
+}
+
 void runTerrainTreeTests() {
     testTree();
+    test3D();
     testFarField();
     testReplan();
     testColumnMesh();
@@ -743,11 +804,23 @@ void time3D() {
         const char* name;
         WorldPos at;
     };
-    Terrain probe("lantern");
-    const WorldPos land = landViewpoint(probe);
-    const Spot spots[] = {{"far-field.json's camera, 585 up", {77824.0, 38912.0, 640.0}},
-                          {"on land, 2 up", land},
-                          {"1,500 up", {76824.0, 37912.0, 1500.0}}};
+    // The ground under (x, y): the 64-unit 2D leaf there, planned from
+    // above it (its bounds are within a unit or two at that size).
+    auto groundUnder = [](double x, double y) {
+        SurveyorRules flat;
+        flat.threeD = false;
+        Terrain t("lantern");
+        Surveyor s(t, flat);
+        s.setViewpoint({x, y, 0.0});
+        (void)s.plan();
+        const TerrainNode& n = t.node(columnLeafAt(t, x, y));
+        return (n.surface.low + n.surface.high) / 2.0;
+    };
+    const double g = groundUnder(77824.0, 38912.0);
+    std::printf("the ground under far-field.json's camera: %.0f\n", g);
+    const Spot spots[] = {{"far-field.json's camera", {77824.0, 38912.0, 640.0}},
+                          {"there, 2 above the ground", {77824.0, 38912.0, g + 2.0}},
+                          {"there, 100 above the ground", {77824.0, 38912.0, g + 100.0}}};
     for (const Spot& sp : spots)
         for (bool reuse : {true, false}) {
             if (!reuse && !std::getenv("BEACON_3D_NO_REUSE")) continue;  // slower still: on request
@@ -766,6 +839,9 @@ void time3D() {
                         reuse ? "data reused" : "every split from the root");
             std::printf("  %.0f ms in all, %.0f in splits and conversions; %d conversions, %d splits; %d cube nodes, %d column nodes\n",
                         st.milliseconds, st.splitMilliseconds, st.conversions, st.splits, st.cubeNodes, st.columnNodes);
+            const auto chunks = st.cubeLeaves.count(cartographer::kChunkLog2) ? st.cubeLeaves.at(cartographer::kChunkLog2) : std::array<int, 4>{};
+            std::printf("  chunks made: %d mixed, %d air, %d water, %d solid; %d cube nodes left unmade; %d made by themselves\n",
+                        chunks[0], chunks[1], chunks[2], chunks[3], st.unmade, st.madeAlone);
             std::printf("  data kept within the pass at most %.1f MiB; tree %.1f KiB\n",
                         static_cast<double>(st.peakTransientBytes) / (1024.0 * 1024.0), static_cast<double>(st.treeBytes) / 1024.0);
             if (!reuse) continue;

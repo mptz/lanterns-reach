@@ -69,6 +69,14 @@ struct Request {
     Produce produce = Produce::Node;
     NodeKind childKind = NodeKind::Column;          // Children: the children's kind
     std::int64_t childZMin = 0, childZMax = 0;      // a column's cube children: z range, aligned to their size
+    // Children and Convert: which of outputBoxes to make, bit k for box k
+    // (0: all). Only those are composed (the grids cover just their
+    // region) and returned, in outputBoxes' order (owner, 2026-12-03: make
+    // only what the Surveyor's plan needs).
+    std::uint32_t childMask = 0;
+    // Bricks for cube nodes above chunk size too (coarse Bricks, for their
+    // meshes later); without it only chunks get one.
+    bool coarseBricks = false;
     constexpr bool operator==(const Request&) const = default;
 };
 
@@ -80,5 +88,7 @@ inline constexpr std::int64_t kMaxChildStack = 16;
 const char* invalidRequest(const Request& r);
 // The boxes a valid request produces, in order (x fastest, then y, then z).
 std::vector<NodeBox> outputBoxes(const Request& r);
+// The boxes a request makes: outputBoxes, less those childMask leaves out.
+std::vector<NodeBox> madeBoxes(const Request& r);
 
 }  // namespace cartographer

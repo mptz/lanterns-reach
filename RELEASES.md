@@ -884,7 +884,8 @@ version.
       undrawn.
     - Roots aren't meshed: their grids are 128² at 1,024 units, and within
       the view radius every root splits, so none is ever drawn.
-    - **First run** (seed "lantern", 585 units up at (77824, 38912),
+    - **First run** (seed "lantern", at (77824, 38912, 640), about 63 units
+      above the ground (585 was misread from the root's rounded tops),
       Release; lavapipe for the capture):
       - 665 nodes, 501 of them leaves; 1,094 meshes (64-cell slabs),
         825 drawn;
@@ -957,7 +958,7 @@ version.
       a walked tree kept four 512-unit placeholders where a fresh plan has
       one 1,024-unit node. The merge pass now keeps a candidate split only
       if the 3D rules would split it now.
-    - **What it shows** (`far-field.json`, 585 units up: 7 placeholders;
+    - **What it shows** (`far-field.json`, 63 units up: 7 placeholders;
       the new `placeholders-3d.json`, 1,500 up looking down: 2):
       - Every placeholder is 1,024 across. The 2D plan stops at the first
         node no larger than `max3DNode` (1,024) within the handover
@@ -995,7 +996,7 @@ version.
       (an unfinished pass carries on from the cube leaves left), undoing a
       conversion when the 3D rules no longer want it, and reuse of each
       level's data for 3D as in 2D.
-    - **At `far-field.json`'s camera** (585 units up, 7 columns of 1,024
+    - **At `far-field.json`'s camera** (63 units up, 7 columns of 1,024
       converted): 2,937 cube splits in 546 s. The leaves: 14,879 mixed
       chunks, 2,685 solid and 1,516 air; above chunk size, 498 air nodes
       and 2 solid. A split costs 143 ms at 128 units (8 chunks, so about
@@ -1014,4 +1015,42 @@ version.
     - 128-unit splits (8 chunks) from 143 to 83 ms (about 10 ms a chunk);
       256- and 512-unit splits stay near 400 ms, which still build a
       Brick for every mixed child though each splits again.
+  - **3D, one chunk per column** (owner, 2026-12-03: strict, even on
+    cliffs; visible filling-in rather than lag spikes; full detail only
+    within the real-block radius, 256, nothing drawn beyond it in a
+    converted column for now):
+    - **The Cartographer** makes only the children a request's mask names
+      (`Request::childMask`), its grids covering only their region, the
+      same bits as unmasked; builds Bricks only for chunks
+      (`Request::coarseBricks` asks for coarser ones, as the dump does);
+      and gives column nodes up to 1,024 and mixed cube nodes their chunk
+      columns' **top chunks**: the highest chunk the surface, its overhang
+      ramp and the node's margin for octaves to come can reach, so all
+      above is air.
+    - **The Surveyor** (`full3D`) converts a 3D candidate only if some top
+      chunk is within 256 units, over the layers those chunks are in, and
+      goes depth first to them, each cube node choosing its children by
+      its own, finer estimate. Children off the paths are left unmade (the
+      tree knows their boxes only); one a later target needs is made by
+      itself. What no longer leads to a target merges.
+    - **`--time-3d`** (Release, `far-field.json`'s spot; the ground there
+      is at 577):
+
+      | camera | 3D work | chunks made | air | cube nodes left unmade |
+      |---|---|---|---|---|
+      | 640 (63 up) | 3.6 s, 187 splits | 78 | 9 | 227 |
+      | 2 above the ground | 3.2 s, 181 splits | 75 | 9 | 188 |
+      | 100 above | 3.1 s, 181 splits | 75 | 9 | 188 |
+
+      Against 546 s before. Splits cost 31 ms (conversions, at 1,024),
+      80–145 ms (512, 256) and 40 ms (128). The 9 air chunks are where
+      the estimate overshot; the filling-in will find the ground below.
+      Within the frame budget this is one split a frame, about 3–4 s of
+      frames.
+    - Tests: a mask's children equal the unmasked ones to the bit; around
+      a viewpoint on the ground (`realBlocks` 96 for speed), every chunk
+      column with a chunk has exactly one, planning again changes
+      nothing, and moving a root away undoes the 3D.
+    - Not yet in the view: chunks aren't meshed, so the view stays 2D with
+      placeholders.
 

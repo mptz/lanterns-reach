@@ -2370,6 +2370,18 @@ thread:
     advance of seeing a problem; no skirts where 3D meets 2D, to start.
   - **A wireframe of the trees** (Right Alt+N, `terrainNodes`): each drawn
     node's boundary, column nodes' squares and cube nodes' boxes.
+  - **One chunk per column, strictly** (owner, 2026-12-03), even on
+    cliffs: the top chunk of each chunk column within the real-block
+    radius (256), planned from the 2D surface, made depth first with only
+    the children on the paths; full detail only there, nothing drawn
+    beyond it in a converted column for now.
+  - **Filled in by visibility feedback, later** (owner, 2026-12-03): what
+    shows through gaps (a distinct colour behind the 3D area, magenta for
+    now) asks for the next chunk along the ray, sampled a few hundred
+    pixels a frame, so terrain fills in visibly and the process is the
+    same in every direction. Made meshes aren't edited for it. Preferred
+    over per-chunk connectivity flood fills, which a GPU approach would
+    likely supersede.
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
   between turns. **Falsifying tests:** a point of a loaded root covered by

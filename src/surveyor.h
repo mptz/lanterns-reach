@@ -72,6 +72,9 @@ struct PlanStats {
     int splits = 0, balanceSplits = 0;
     int conversions = 0;
     int would3D = 0;               // nodes left 2D that would convert (stopWhere3D)
+    int targets3D = 0;             // full3D: top chunks planned
+    int madeAlone = 0;             // full3D: unmade nodes made by themselves (a target moved into them)
+    int unmade = 0;                // cube nodes a request's mask left out
     int candidates3D = 0;          // 2D plan leaves left for the 3D rules
     int merges = 0;
     std::size_t peakTransientBytes = 0;  // data kept for the next level, at most
@@ -115,10 +118,20 @@ public:
     bool wantsSplit(const TerrainNode& n) const;
     // Whether a column node should become 3D, and over which heights.
     bool wantsConvert(const TerrainNode& n) const;
+    // full3D (owner, 2026-12-03: one chunk per column first): the chunks a
+    // column node's 3D must show, its chunk columns' top chunks
+    // (Terrain::chunkTops) within realBlocks of the viewpoint; and whether
+    // it goes 3D (wantsConvert, and with full3D some such chunk).
+    std::vector<cartographer::NodeBox> targets3D(TerrainNodeId id) const;
+    bool wants3D(TerrainNodeId id) const;
     std::pair<std::int64_t, std::int64_t> convertRange(const TerrainNode& n) const;
 
 private:
     void loadRoots();
+    // full3D's pass: each 3D column's top chunks made depth first, only the
+    // children on their paths (the rest unmade), what no longer leads to
+    // one merged.
+    void pass3D(double budgetMs, PlanStats& stats);
     Terrain::Keep keepAll() const;
     // Converts or splits a leaf as the rules ask; false if it stays a leaf.
     bool advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std::vector<TerrainNodeId>& work);

@@ -44,6 +44,10 @@ struct TerrainNode {
     cartographer::Certainty certainty = cartographer::Certainty::Mixed;
     cartographer::SurfaceBounds surface;  // the surface's reach over the footprint, at full detail
     bool edited = false;                  // the edited leaf, or a node over it (world/surveyor rule 3)
+    // False for a child its request's mask left out: its box only, no
+    // certainty or bounds yet, until makeNode (owner, 2026-12-03: make only
+    // what the plan needs).
+    bool made = true;
     TerrainNodeId parent = kNoTerrainNode;
     SiblingSetId children = kNoSiblingSet;  // half-size nodes, or (a converted column) same-size cubes
     bool live = false;  // in the slab's use
@@ -52,7 +56,7 @@ struct TerrainNode {
     bool isLeaf() const { return children == kNoSiblingSet; }
     // Above chunk size and not certain: it can be split.
     bool splittable() const {
-        return box.log2Size > cartographer::kChunkLog2 && certainty == cartographer::Certainty::Mixed;
+        return made && box.log2Size > cartographer::kChunkLog2 && certainty == cartographer::Certainty::Mixed;
     }
 };
 
@@ -87,11 +91,22 @@ public:
     // once. A node's kept data is used, then dropped, when it is split or
     // converted.
     using Keep = std::function<bool(const cartographer::NodeBox&)>;
-    SiblingSetId split(TerrainNodeId id, const Keep& keep = {});
+    // `mask` (bit k for the k-th child in outputBoxes' order; 0: all) makes
+    // only those children; the rest are left unmade (TerrainNode::made).
+    SiblingSetId split(TerrainNodeId id, const Keep& keep = {}, std::uint32_t mask = 0);
     // Replaces a column node's 2D with cube nodes of its own size over
     // [zMin, zMax) (aligned to its size), as its children, with one request.
     // Fatal for a cube node, one with children, or one above 2¹³.
-    SiblingSetId convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax, const Keep& keep = {});
+    SiblingSetId convert(TerrainNodeId id, std::int64_t zMin, std::int64_t zMax, const Keep& keep = {}, std::uint32_t mask = 0);
+    // Makes an unmade node by itself (its chain from the root), as a mask
+    // left it; fatal if it is made.
+    void makeNode(TerrainNodeId id);
+    // A column node's top chunk per chunk column (cartographer::chunkTops),
+    // or null (larger nodes, cube nodes).
+    const std::vector<std::int32_t>* chunkTops(TerrainNodeId id) const {
+        const auto it = chunkTops_.find(id);
+        return it == chunkTops_.end() ? nullptr : &it->second;
+    }
     // Drops all kept data (the end of a pass).
     void dropTransient();
     std::size_t transientBytes() const { return transientBytes_; }
@@ -129,12 +144,15 @@ private:
     cartographer::Result generate(const cartographer::Request& q, const cartographer::NodeData* root,
                                   const cartographer::NodeData* self = nullptr);
     SiblingSetId make(TerrainNodeId id, const cartographer::Request& q, const Keep& keep);
+    // A made node's data: its metadata, the visitor, and kept if `keep` takes it.
+    void install(TerrainNodeId c, cartographer::NodeData& d, const Keep& keep);
 
     cartographer::Cartographer cart_;
     cartographer::KeyDeriver deriver_;
     std::optional<cartographer::NodeBox> editedLeaf_;
     Visitor visitor_;
     EvictVisitor evicted_;
+    std::unordered_map<TerrainNodeId, std::vector<std::int32_t>> chunkTops_;
 
     std::vector<TerrainNode> nodes_;
     std::vector<SiblingSet> sets_;

@@ -116,9 +116,11 @@ const char* invalidBox(const NodeBox& b) {
 const char* invalidRequest(const Request& r) {
     if (const char* why = invalidBox(r.box)) return why;
     if (r.produce == Produce::Node) {
-        if (r.childKind != NodeKind::Column || r.childZMin != 0 || r.childZMax != 0) return "a Node request with child fields set";
+        if (r.childKind != NodeKind::Column || r.childZMin != 0 || r.childZMax != 0 || r.childMask != 0)
+            return "a Node request with child fields set";
         return nullptr;
     }
+    if (const auto n = outputBoxes(r).size(); n < 32 && (r.childMask >> n) != 0) return "a child mask naming a box the request doesn't have";
     if (r.produce == Produce::Convert) {
         if (r.box.kind != NodeKind::Column || r.childKind != NodeKind::Cube) return "converting a node that isn't a column, or not to cubes";
         if (r.box.log2Size > kCubeCeilingLog2) return "converting a column above the 2^13 ceiling";
@@ -134,6 +136,15 @@ const char* invalidRequest(const Request& r) {
                                             : "a column becomes 3D by conversion (Produce::Convert), not by splitting";
     if (r.childZMin != 0 || r.childZMax != 0) return "a z range for children (only a conversion has one)";
     return nullptr;
+}
+
+std::vector<NodeBox> madeBoxes(const Request& r) {
+    std::vector<NodeBox> all = outputBoxes(r);
+    if (r.childMask == 0) return all;
+    std::vector<NodeBox> out;
+    for (std::size_t k = 0; k < all.size(); ++k)
+        if ((r.childMask >> k) & 1u) out.push_back(all[k]);
+    return out;
 }
 
 std::vector<NodeBox> outputBoxes(const Request& r) {
@@ -214,10 +225,17 @@ NodeData composeRoot(const NodeBox& root, const KeyView& keys) {
 // output boxes cut from the last level's grids.
 std::vector<NodeData> composeChain(const Request& request, const NodeData& root, const NodeData* self,
                                    const KeyView& keys) {
-    const std::vector<NodeBox> boxes = outputBoxes(request);
+    const std::vector<NodeBox> boxes = madeBoxes(request);
     const int outLog2 = boxes.front().log2Size;
     const bool cubes = boxes.front().kind == NodeKind::Cube;
-    const Region r2 = footprint(request.box);
+    // The region the made boxes cover (all of the request's, without a mask).
+    const std::int64_t outSize = std::int64_t{1} << outLog2;
+    std::array<std::int64_t, 3> lo{boxes.front().min.x, boxes.front().min.y, boxes.front().min.z}, hi = lo;
+    for (const NodeBox& b : boxes) {
+        lo = {std::min(lo[0], b.min.x), std::min(lo[1], b.min.y), std::min(lo[2], b.min.z)};
+        hi = {std::max(hi[0], b.min.x + outSize), std::max(hi[1], b.min.y + outSize), std::max(hi[2], b.min.z + outSize)};
+    }
+    const Region r2{{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}};
 
     // 2D: from the root's grids down, every level's ancestor footprint; or,
     // given the request's own node's data, from its grids (the same values:
@@ -248,15 +266,7 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
         top3Log2 = self->box().log2Size - 1;
     }
     if (cubes) {
-        Region r3;
-        if (request.box.kind == NodeKind::Cube) {
-            const std::int64_t s = std::int64_t{1} << request.box.log2Size;
-            r3 = {{request.box.min.x, request.box.min.y, request.box.min.z}, {s, s, s}};
-        } else {
-            r3 = r2;
-            r3.min[2] = request.childZMin;
-            r3.size[2] = request.childZMax - request.childZMin;
-        }
+        const Region r3{{lo[0], lo[1], lo[2]}, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}};
         const std::vector<Region> regions3 = chainRegions(r3, outLog2, top3Log2, true);
         for (int l = top3Log2; l >= outLog2; --l) {
             const Region& region = regions3[static_cast<std::size_t>(l - outLog2)];
@@ -287,13 +297,20 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
         content.surface = surfaceBounds(in);
         if (!cubes) {
             content.top = columnTop(in);
+            content.chunkTops = chunkTops(in);
         } else {
             content.certainty = classify(in);
+            // Finer than its parent's: the Surveyor picks this node's
+            // children by it.
+            if (content.certainty == Certainty::Mixed) content.chunkTops = chunkTops(in);
             if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
                 out.emplace_back(b, std::vector<FieldGrid>{}, std::move(content));  // the flag is its data
                 continue;
             }
-            content.brick = buildBrick(in);
+            // Bricks only where they are drawn: chunks (owner, 2026-12-03:
+            // full detail first; coarse cube nodes' Bricks come with their
+            // meshes).
+            if (b.log2Size == kChunkLog2 || request.coarseBricks) content.brick = buildBrick(in);
             if (b.log2Size == kChunkLog2) content.digest = content.brick->fullDigest(worldgenDigestTerm);
         }
         out.emplace_back(b, std::move(grids), std::move(content));

@@ -100,7 +100,11 @@ public:
         if (it == roots_.end()) it = roots_.emplace(key, run({Dimension::Terra, r}, nullptr)).first;
         return it->second.nodes()[0];
     }
-    Result node(const NodeBox& b) { return run({Dimension::Terra, b}, &root(b)); }
+    Result node(const NodeBox& b) {
+        Request q{Dimension::Terra, b};
+        q.coarseBricks = true;  // the slices read every cube node's Brick
+        return run(q, &root(b));
+    }
     double milliseconds() const { return ms_; }
     std::size_t requests() const { return requests_; }
 

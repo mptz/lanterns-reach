@@ -965,6 +965,26 @@ void testComposition() {
             }
         }
         CHECK(reused >= 2);
+        // A mask makes only some children, the same bits as unmasked (its
+        // grids cover only their region); a mask past the boxes is invalid.
+        for (const NodeData& n : stack.nodes()) {
+            if (n.fields().empty()) continue;
+            const Request whole{cartographer::Dimension::Terra, n.box(), Produce::Children, NodeKind::Cube};
+            Request some = whole;
+            some.childMask = 0b10010110;
+            const auto full = generate(c, whole, &d0), part = generate(c, some, &d0);
+            CHECK(part.nodes().size() == 4);
+            std::size_t k = 0;
+            for (std::size_t i = 0; i < full.nodes().size(); ++i)
+                if ((some.childMask >> i) & 1u) {
+                    CHECK(k < part.nodes().size() && sameBits(part.nodes()[k], full.nodes()[i]));
+                    ++k;
+                }
+            Request bad = whole;
+            bad.childMask = 1u << 8;
+            CHECK(cartographer::invalidRequest(bad) != nullptr);
+            break;
+        }
         // Not a column, above the ceiling, misaligned: invalid.
         CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 9}, Produce::Convert, NodeKind::Cube, 0, 512}) != nullptr);
         CHECK(cartographer::invalidRequest({cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 14}, Produce::Convert, NodeKind::Cube, 0, 16384}) != nullptr);
@@ -1117,7 +1137,9 @@ void testCoarseBricks(TerrainFixture& f) {
         const auto col = f.get(nodeRequest({NodeKind::Column, {4096, 4096, 0}, log2}));
         const double h = static_cast<double>(col.nodes()[0].top()->top.at(34, 34));
         const std::int64_t z = static_cast<std::int64_t>(std::floor(h / static_cast<double>(size))) * size;
-        const auto cube = f.get(nodeRequest({NodeKind::Cube, {4096, 4096, z}, log2}));
+        Request coarse = nodeRequest({NodeKind::Cube, {4096, 4096, z}, log2});
+        coarse.coarseBricks = true;
+        const auto cube = f.get(coarse);
         const NodeData& d = cube.nodes()[0];
         CHECK(d.brick() != nullptr && !d.digest().has_value());  // digests are for chunk-sized leaves
         if (!d.brick()) continue;
