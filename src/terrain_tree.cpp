@@ -178,7 +178,7 @@ SiblingSetId Terrain::make(TerrainNodeId id, const Request& q, const Keep& keep)
         n.edited = over(d.box());
         sets_[set].nodes.push_back(c);
         if (visitor_) visitor_(c, d);
-        if (keep && keep(d.box()) && !d.fields().empty()) {
+        if (keep && d.certainty() == cartographer::Certainty::Mixed && keep(d.box()) && !d.fields().empty()) {
             transientBytes_ += d.bytes();
             transient_.emplace(c, std::move(d));
         }

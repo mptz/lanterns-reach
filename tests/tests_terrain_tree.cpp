@@ -5,8 +5,10 @@
 // (terrain_tree). Registered through beacon_tests.cpp.
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdlib>
+#include <limits>
 #include <map>
 #include <set>
 
@@ -728,4 +730,52 @@ void timeReplan() {
         std::printf("  update(): median %.2f ms, worst %.2f ms, mean over all frames %.3f ms; most splits in a frame %d\n", median,
                     worst, total / frames, worstSplits);
     }
+}
+
+// beacon_tests --time-3d (Release): the whole plan with the 3D layer as the
+// view runs it (conversion, every mixed cube node split to chunks; owner,
+// 2026-12-03: full detail first), nothing meshed. Per viewpoint: the
+// conversions, splits and time by node size, cube leaves by certainty, and
+// the data kept within the pass at most; with each level's data reused (and,
+// with BEACON_3D_NO_REUSE set, again with every split from the root).
+void time3D() {
+    struct Spot {
+        const char* name;
+        WorldPos at;
+    };
+    Terrain probe("lantern");
+    const WorldPos land = landViewpoint(probe);
+    const Spot spots[] = {{"far-field.json's camera, 585 up", {77824.0, 38912.0, 640.0}},
+                          {"on land, 2 up", land},
+                          {"1,500 up", {76824.0, 37912.0, 1500.0}}};
+    for (const Spot& sp : spots)
+        for (bool reuse : {true, false}) {
+            if (!reuse && !std::getenv("BEACON_3D_NO_REUSE")) continue;  // slower still: on request
+            SurveyorRules rules;
+            rules.threeD = true;
+            rules.full3D = true;
+            rules.reuseParentData = reuse;
+            Terrain t("lantern");
+            Surveyor s(t, rules);
+            s.setViewpoint(sp.at);
+            // BEACON_3D_BUDGET_MS caps the splitting (an unfinished plan says so).
+            const char* cap = std::getenv("BEACON_3D_BUDGET_MS");
+            const PlanStats st = s.plan(cap ? std::atof(cap) : std::numeric_limits<double>::infinity());
+            if (!st.complete) std::printf("  (unfinished: the budget ran out)\n");
+            std::printf("%s (%.0f, %.0f, %.0f), %s:\n", sp.name, sp.at.x, sp.at.y, sp.at.z,
+                        reuse ? "data reused" : "every split from the root");
+            std::printf("  %.0f ms in all, %.0f in splits and conversions; %d conversions, %d splits; %d cube nodes, %d column nodes\n",
+                        st.milliseconds, st.splitMilliseconds, st.conversions, st.splits, st.cubeNodes, st.columnNodes);
+            std::printf("  data kept within the pass at most %.1f MiB; tree %.1f KiB\n",
+                        static_cast<double>(st.peakTransientBytes) / (1024.0 * 1024.0), static_cast<double>(st.treeBytes) / 1024.0);
+            if (!reuse) continue;
+            std::printf("  node size  splits  ms/split  cube leaves: mixed  air  water  solid\n");
+            for (auto it = st.bySize.rbegin(); it != st.bySize.rend(); ++it) {
+                if (it->first > cartographer::kCubeCeilingLog2) continue;
+                const auto cl = st.cubeLeaves.count(it->first) ? st.cubeLeaves.at(it->first) : std::array<int, 4>{};
+                std::printf("  %9lld  %6d  %8.2f  %18d %4d %6d %6d\n", static_cast<long long>(std::int64_t{1} << it->first),
+                            it->second.splits, it->second.splits ? it->second.milliseconds / it->second.splits : 0.0, cl[0], cl[1],
+                            cl[2], cl[3]);
+            }
+        }
 }

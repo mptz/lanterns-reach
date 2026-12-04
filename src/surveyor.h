@@ -39,6 +39,7 @@
 // v0.2.14; 2:1 balance across column nodes only (cube nodes' balance comes
 // with the 3D layer).
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <map>
@@ -54,6 +55,7 @@ struct SurveyorRules {
     double handover = 1024.0;
     bool threeD = true;                   // false: 2D everywhere
     bool stopWhere3D = false;             // with threeD false: leave as 2D leaves the nodes that would convert (the far field alone)
+    bool full3D = false;                  // cube nodes split to chunks wherever mixed, whatever the distance (owner, 2026-12-03: full detail first)
     std::int64_t max3DNode = 1024;        // the largest column node that may convert to 3D (placeholder)
     double crustReach = 64.0;             // how far below the surface's low point cube nodes reach
     bool reuseParentData = true;          // keep each node's data for its children (off: every split from the root, to measure)
@@ -74,6 +76,7 @@ struct PlanStats {
     int merges = 0;
     std::size_t peakTransientBytes = 0;  // data kept for the next level, at most
     int cubeNodes = 0, columnNodes = 0;
+    std::map<int, std::array<int, 4>> cubeLeaves;  // by log2 of the size: counts by Certainty (Mixed, Air, Water, Solid)
     bool complete = true;          // every split the rules ask for is made
     double milliseconds = 0;       // the whole plan
     double splitMilliseconds = 0;  // inside the tree's split calls
@@ -116,6 +119,7 @@ public:
 
 private:
     void loadRoots();
+    Terrain::Keep keepAll() const;
     // Converts or splits a leaf as the rules ask; false if it stays a leaf.
     bool advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std::vector<TerrainNodeId>& work);
 

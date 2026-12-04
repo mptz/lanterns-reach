@@ -16,7 +16,9 @@ namespace {
 
 SurveyorRules viewRules() {
     SurveyorRules r;
-    r.threeD = false;      // no 3D yet (owner: one layer at a time)
+    // No 3D in the view yet: with the toy noise, the 3D patch at full detail
+    // takes minutes to plan (beacon_tests --time-3d; RELEASES.md v0.2.12).
+    r.threeD = false;
     r.stopWhere3D = true;  // the 2D plan stops where 3D would start; placeholders there
     return r;
 }
@@ -44,7 +46,8 @@ TerrainView::TerrainView(const std::string& seed, StateTable& states, std::uint3
         // ever drawn.
         if (d.box().log2Size == cartographer::kRootLog2) return;
         const auto t0 = std::chrono::steady_clock::now();
-        std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_);
+        // No skirts (owner, 2026-12-03: see how the seams look first).
+        std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_, ColumnMeshOptions{.skirts = false});
         stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         NodeItems& ni = items_[id];
         for (WorldMesh& m : slabs) {

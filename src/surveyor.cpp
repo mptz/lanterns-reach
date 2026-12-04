@@ -154,6 +154,7 @@ double Surveyor::allowedSpacing(double d) const {
 bool Surveyor::wantsSplit(const TerrainNode& n) const {
     if (!n.splittable()) return false;
     if (n.edited) return true;  // the edited leaf is full detail
+    if (n.box.kind == NodeKind::Cube && rules_.full3D) return true;  // every mixed cube to chunks
     return nodeSize(n) / kGridSamples > allowedSpacing(distanceTo(n));
 }
 
@@ -211,10 +212,10 @@ bool Surveyor::advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std:
     SiblingSetId set;
     if (convert) {
         const auto [z0, z1] = convertRange(n);
-        set = t_.convert(id, z0, z1);
+        set = t_.convert(id, z0, z1, keepAll());
         ++stats.conversions;
     } else {
-        set = t_.split(id);
+        set = t_.split(id, keepAll());
         ++stats.splits;
         stats.bySize[log2].splits++;
     }
@@ -223,6 +224,14 @@ bool Surveyor::advance(TerrainNodeId id, bool forBalance, PlanStats& stats, std:
     stats.splitMilliseconds += ms;
     for (TerrainNodeId c : t_.siblings(set).nodes) work.push_back(c);
     return true;
+}
+
+Terrain::Keep Surveyor::keepAll() const {
+    // Every child's data that may split or convert in turn (the tree keeps
+    // none for certain nodes; chunk-sized cube nodes never split); dropped
+    // when used, or at the pass's end.
+    if (!rules_.reuseParentData) return {};
+    return [](const NodeBox& b) { return b.kind == NodeKind::Column || b.log2Size > kChunkLog2; };
 }
 
 PlanStats Surveyor::plan(double budgetMs) {
@@ -243,7 +252,16 @@ PlanStats Surveyor::plan(double budgetMs) {
         const TerrainNode& n = t_.node(id);
         if (n.isLeaf() || n.box.kind != NodeKind::Column) continue;
         const SiblingSet& s = t_.siblings(n.children);
-        if (t_.node(s.nodes.front()).box.kind != NodeKind::Column) continue;  // converted: the 3D rules' to undo
+        if (t_.node(s.nodes.front()).box.kind != NodeKind::Column) {
+            // Converted: kept while the 3D rules still want it 3D. (Its cube
+            // nodes are split to chunks or not by rules that don't change
+            // with the viewpoint while full3D holds.)
+            if (!wantsConvert(n)) {
+                t_.merge(id);
+                ++stats.merges;
+            }
+            continue;
+        }
         // A 3D candidate stays split in 2D only if the 3D rules would split
         // it now (they turned it down and its distance asks for detail);
         // one split before it became a candidate, as the viewpoint came
@@ -311,13 +329,22 @@ PlanStats Surveyor::plan(double budgetMs) {
         if (n.box.kind == NodeKind::Column && candidate3D(n.box.min.x, n.box.min.y, n.box.log2Size)) {
             ++stats.candidates3D;
             work.push_back(id);
+        } else if (n.box.kind == NodeKind::Cube && wantsSplit(n)) {
+            work.push_back(id);  // left by an unfinished pass
         }
     }
+    // Depth first (a stack), within the same budget as the 2D splits.
     while (stats.complete && !work.empty()) {
+        if (stats.splitMilliseconds >= budgetMs) {
+            stats.complete = false;
+            break;
+        }
         const TerrainNodeId id = work.back();
         work.pop_back();
         (void)advance(id, false, stats, work);
     }
+    stats.peakTransientBytes = std::max(stats.peakTransientBytes, t_.peakTransientBytes());
+    t_.dropTransient();
 
     // What is left.
     stack.assign(t_.roots().begin(), t_.roots().end());
@@ -328,6 +355,7 @@ PlanStats Surveyor::plan(double budgetMs) {
         (n.box.kind == NodeKind::Cube ? stats.cubeNodes : stats.columnNodes)++;
         if (n.isLeaf()) {
             stats.bySize[n.box.log2Size].leaves++;
+            if (n.box.kind == NodeKind::Cube) stats.cubeLeaves[n.box.log2Size][static_cast<std::size_t>(n.certainty)]++;
             continue;
         }
         for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);

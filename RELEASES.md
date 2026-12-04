@@ -983,4 +983,27 @@ version.
   - Checks: ctest 33 Debug and 32 Release; `headless_check.sh` 78 runs
     (every view by name, the new one included), the captures identical
     to the previous run's.
+  - **No skirts on the 2D tiles** (owner, 2026-12-03: see the seams
+    first). At `far-field.json` and `placeholders-3d.json` about 850
+    pixels change, all of them where skirts hung below a tile's edge into
+    the 3D patch's hole as dark posts. No crack between 2D tiles shows in
+    either view.
+  - **3D, step 1: conversion and classification, measured** (`beacon_tests
+    --time-3d`, Release; the view stays 2D with placeholders for now):
+    - The Surveyor gains `full3D` (every mixed cube node split to chunks,
+      whatever the distance), the 3D pass within the frame's split budget
+      (an unfinished pass carries on from the cube leaves left), undoing a
+      conversion when the 3D rules no longer want it, and reuse of each
+      level's data for 3D as in 2D.
+    - **At `far-field.json`'s camera** (585 units up, 7 columns of 1,024
+      converted): 2,937 cube splits in 546 s. The leaves: 14,879 mixed
+      chunks, 2,685 solid and 1,516 air; above chunk size, 498 air nodes
+      and 2 solid. A split costs 143 ms at 128 units (8 chunks, so about
+      18 ms a chunk), 470 ms at 256 and 512.
+    - **Most mixed chunks aren't the surface.** The surface over 7 such
+      columns crosses about 3,600 chunks. The rest are below it, where the
+      cave noise's margin keeps `classify` from proving them solid.
+    - **A bug the first run showed, fixed:** data was kept for chunk-sized
+      children, which never split, until the end of the pass: 20 GiB at
+      the peak. Now at most 26 MiB.
 
