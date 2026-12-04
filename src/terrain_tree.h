@@ -101,6 +101,11 @@ public:
     // Makes an unmade node by itself (its chain from the root), as a mask
     // left it; fatal if it is made.
     void makeNode(TerrainNodeId id);
+    // The reverse for a made leaf below a root: back to its box only (the
+    // unmade visitor is told first, so its mesh can go).
+    void unmake(TerrainNodeId id);
+    using UnmadeVisitor = std::function<void(TerrainNodeId)>;
+    void setUnmadeVisitor(UnmadeVisitor v) { unmadeVisitor_ = std::move(v); }
     // A column node's top chunk per chunk column (cartographer::chunkTops),
     // or null (larger nodes, cube nodes).
     const std::vector<std::int32_t>* chunkTops(TerrainNodeId id) const {
@@ -152,6 +157,7 @@ private:
     std::optional<cartographer::NodeBox> editedLeaf_;
     Visitor visitor_;
     EvictVisitor evicted_;
+    UnmadeVisitor unmadeVisitor_;
     std::unordered_map<TerrainNodeId, std::vector<std::int32_t>> chunkTops_;
 
     std::vector<TerrainNode> nodes_;

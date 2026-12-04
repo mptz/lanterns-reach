@@ -1053,4 +1053,32 @@ version.
       nothing, and moving a root away undoes the 3D.
     - Not yet in the view: chunks aren't meshed, so the view stays 2D with
       placeholders.
-
+  - **3D in the view** (chunks meshed, 2D swapped for them):
+    - Each chunk made is translated and meshed as a chunk-world chunk is
+      (the bitmask mesher). Its sides are meshed as if air lay beyond,
+      as for any chunk alone.
+    - A converted column keeps drawing its 2D until every chunk of a
+      complete pass is installed, then swaps to 3D in one frame and stays
+      3D; chunks made later show as they install. Unmaking a chunk
+      retires its mesh. The placeholders are gone.
+    - The first plan makes the 2D in full before the first frame and the
+      3D within 4 ms of splitting a frame after it (`Surveyor::plan`'s
+      `budget3DMs`): the first frame now comes at 1.6 s instead of 9 s
+      (lavapipe). A `--capture` of a terrain scenario waits until the
+      terrain is whole (planned, staged and swapped), at most 3,000
+      frames past the scenario's.
+    - **What it shows** (`far-field.json` and the new `ground-3d.json`,
+      near the ground looking across a lake; Release, lavapipe): 63 and
+      60 chunks, 120k and 116k quads, about 40 ms of meshing in all;
+      whole by frame 56 and 50. The 3D and the 2D beyond meet with no
+      visible gap at these views.
+    - **Seams** (`--time-3d` now counts, for each made chunk's four
+      sides, the chunk column beside it): at `far-field.json`'s camera,
+      194 sides meet a chunk at the same height, 17 pairs differ by one
+      chunk, and 40 face no chunk (the edge of reach). One chunk side shows
+      in `ground-3d.json` (right of the lake) as a flat wall of stone
+      under a strip of dirt, with its vertical edge on the chunk
+      boundary: a side meshed as if air lay beyond, where the chunk
+      beside it is not drawn. Which neighbour is missing there (one left
+      unmade below a higher top chunk, or one the estimate wrongly called
+      air) is not yet pinned down. Left as is for the owner's assessment.

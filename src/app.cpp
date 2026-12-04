@@ -186,19 +186,25 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         camera.position = sc.camera;
         camera.lookAt(sc.look);
 
-        // Terra's toy terrain (world.generator "toy", v0.2.12): planned in
-        // full around the camera before the first frame, then replanned as
+        // Terra's toy terrain (world.generator "toy", v0.2.12): its 2D planned
+        // in full around the camera before the first frame, its 3D filled in
+        // within kTerrainBudgetMs a frame from then on; replanned as
         // the camera moves within kTerrainBudgetMs of splitting a frame;
         // every node meshed, uploaded within the staging budget a frame at a
         // time; what is drawn follows what is installed (terrain_view.h).
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
         std::deque<TerrainView::Upload> terrainQueue;
-        bool terrainStaged = false;
-        std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N  // logged once, when the first plan's meshes are all staged
+        bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
+        TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
+        std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
         if (sc.generator == "toy") {
-            terrainView.emplace(sc.seed, registry.states(), 1);  // render item 0 is the chunk world's
-            for (TerrainView::Upload& u : terrainView->update(camera.position)) terrainQueue.push_back(std::move(u));
+            terrainView.emplace(sc.seed, registry, 1);  // render item 0 is the chunk world's
+            for (TerrainView::Upload& u : terrainView->update(camera.position, std::numeric_limits<double>::infinity(), kTerrainBudgetMs))
+                terrainQueue.push_back(std::move(u));
+            terrainTotals.chunks += terrainView->stats().chunks;
+            terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
+            terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs;
         }
 
         double last = glfwGetTime();
@@ -206,8 +212,17 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
                 logging::logger().setFrame(frame);
                 logging::logger().pump();  // between frames: the file sink, and sites whose drops are over
-                if (runFrames && frame >= *runFrames) {
+                // A capture of the terrain waits for it to be whole: planned,
+                // staged and swapped to 3D (its 3D fills in over frames), up to
+                // kTerrainWaitFrames past the scenario's frames.
+                constexpr long kTerrainWaitFrames = 3000;
+                const bool terrainWhole = !terrainView || (terrainView->settled() && terrainQueue.empty() && !terrainView->swapsPending());
+                if (runFrames && frame >= *runFrames && !opt.capture.empty() && !terrainWhole && frame < *runFrames + kTerrainWaitFrames) {
+                    // drawing on
+                } else if (runFrames && frame >= *runFrames) {
                     if (opt.capture.empty()) break;
+                    if (!terrainWhole && !captureRequested)
+                        LOG_WARN(World, "terrain: not whole after %ld frames; capturing it as it is", frame);
                     // --capture: grab the next recorded frame, then keep drawing
                     // until it has completed and been read back.
                     if (!captureRequested) {
@@ -353,18 +368,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (terrainView) {
                     for (TerrainView::Upload& u : terrainView->update(camera.position, kTerrainBudgetMs))
                         terrainQueue.push_back(std::move(u));
+                    terrainTotals.chunks += terrainView->stats().chunks;
+                    terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
+                    terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs;
                     {
                         ZoneScopedN("staging terrain");
                         while (!terrainQueue.empty() &&
                                renderer.submitMesh(terrainQueue.front().mesh, terrainQueue.front().version, terrainQueue.front().item))
                             terrainQueue.pop_front();
                     }
-                    if (!terrainStaged && terrainQueue.empty()) {
-                        std::string sizes;
-                        for (const auto& [size, count] : terrainView->stats().placeholderSizes)
-                            sizes += (sizes.empty() ? ": " : ", ") + std::to_string(count) + " of " + std::to_string(size);
-                        LOG_INFO(World, "terrain: every mesh staged by frame %ld (%zu 3D placeholders%s)", frame,
-                                 terrainView->stats().placeholders, sizes.c_str());
+                    if (!terrainStaged && terrainQueue.empty() && terrainView->settled()) {
+                        LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing)", frame,
+                                 terrainTotals.chunks, terrainTotals.chunkQuads, terrainTotals.chunkMeshMs);
                         terrainStaged = true;
                     }
                     ZoneScopedN("terrain draw flags");

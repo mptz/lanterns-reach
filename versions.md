@@ -2376,12 +2376,19 @@ thread:
     the children on the paths; full detail only there, nothing drawn
     beyond it in a converted column for now.
   - **Filled in by visibility feedback, later** (owner, 2026-12-03): what
-    shows through gaps (a distinct colour behind the 3D area, magenta for
-    now) asks for the next chunk along the ray, sampled a few hundred
-    pixels a frame, so terrain fills in visibly and the process is the
-    same in every direction. Made meshes aren't edited for it. Preferred
-    over per-chunk connectivity flood fills, which a GPU approach would
-    likely supersede.
+    shows through gaps asks for the next chunk along the ray, so terrain
+    fills in visibly and the process is the same in every direction. A
+    hole is a pixel whose depth is still the clear value with its view
+    ray pointing down (no plane drawn, no colour used as data); the GPU
+    picks one such pixel at random per tile of a coarse grid (about
+    32×18); a frame or two later the CPU walks each tile's ray to the
+    first unmade chunk within reach (so the horizon and the undrawn zone
+    drop out) and makes a few a frame from that short queue. Magenta is a
+    debug view only. Made meshes aren't edited for it. Preferred over
+    per-chunk connectivity flood fills.
+  - **The first plan** makes the 2D in full before the first frame and
+    leaves the 3D to fill in within the frame budget (owner, 2026-12-03:
+    filling-in rather than a planning freeze).
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
   between turns. **Falsifying tests:** a point of a loaded root covered by

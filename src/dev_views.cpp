@@ -18,7 +18,7 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
     {"input", "input readout", 'I', false, "the mapping contexts and the intentions fired recently"},
     {"editSet", "edit set & tools", 'E', false, "the main hand's planned edits and the tools' settings"},
     {"bounds", "bounds", 'B', true, "each meshed chunk's box"},
-    {"terrainNodes", "terrain nodes", 'N', true, "each drawn terrain node's boundary: a column node's square at its top, 3D placeholders' in yellow"},
+    {"terrainNodes", "terrain nodes", 'N', true, "each drawn terrain node's boundary: a column node's square at its top, a cube node's box"},
 };
 
 }  // namespace

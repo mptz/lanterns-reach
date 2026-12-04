@@ -572,12 +572,8 @@ void terrainNodesOverlay(const TerrainView& view, const std::vector<TerrainNodeI
             boxEdges(lo, size, {0.9f, 0.2f, 0.9f}, lines);
             continue;
         }
-        const bool placeholder = view.placeholderOf(id).has_value();
-        const double cell = size / 64.0;
-        // At the placeholder's face (its surface's low point, rounded down
-        // to the spacing), or the surface's top.
-        const double z = placeholder ? std::floor(n.surface.low / cell) * cell : n.surface.high;
-        const glm::vec3 color = placeholder ? glm::vec3{1.0f, 0.9f, 0.1f} : glm::vec3{0.2f, 0.9f, 1.0f};
+        const double z = n.surface.high;  // at the surface's top
+        const glm::vec3 color{0.2f, 0.9f, 1.0f};
         const WorldPos c[4] = {{lo.x, lo.y, z}, {lo.x + size, lo.y, z}, {lo.x + size, lo.y + size, z}, {lo.x, lo.y + size, z}};
         for (int k = 0; k < 4; ++k) lines.push_back({c[k], c[(k + 1) % 4], color});
     }

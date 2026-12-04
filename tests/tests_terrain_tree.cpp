@@ -436,6 +436,20 @@ void testColumnMesh() {
 
 }  // namespace
 
+// 2 units over the ground at landViewpoint's column: its 64-unit 2D leaf's
+// surface (the root's tops are rounded to 1,024 units, too coarse).
+WorldPos groundViewpoint(const std::string& seed) {
+    SurveyorRules flat;
+    flat.threeD = false;
+    Terrain probe(seed);
+    Surveyor ps(probe, flat);
+    const WorldPos land = landViewpoint(probe);
+    ps.setViewpoint({land.x, land.y, 0.0});
+    (void)ps.plan();
+    const TerrainNode& g = probe.node(columnLeafAt(probe, land.x, land.y));
+    return {land.x, land.y, (g.surface.low + g.surface.high) / 2.0 + 2.0};
+}
+
 // Replanning as the viewpoint moves (v0.2.12): walked in steps, within a
 // small budget a pass, with uploads installed late. Every frame, no drawn
 // node has a drawn ancestor, and each root is covered once by drawn nodes
@@ -444,7 +458,9 @@ void testColumnMesh() {
 // are drawn.
 void testReplan() {
     const std::string seed = "replan test";
-    TerrainView view(seed, testStates(), 1);
+    SurveyorRules rules = TerrainView::defaultRules();
+    rules.realBlocks = 96.0;  // a small 3D patch: the test's cost
+    TerrainView view(seed, registry(), 1, rules);
     std::map<std::uint32_t, std::uint64_t> installed;  // the renderer's side
     std::map<std::uint32_t, bool> drawn;
     std::vector<TerrainView::Upload> queue;
@@ -463,14 +479,7 @@ void testReplan() {
              }))
             drawn[item] = d;
     };
-    auto on = [&](std::uint32_t i) { return drawn.count(i) && drawn.at(i); };
-    bool placeholderMix = false;  // a placeholder drawn with its node's slabs
     auto isDrawn = [&](TerrainNodeId id) {
-        if (const auto p = view.placeholderOf(id); p && view.terrain().node(id).isLeaf()) {
-            for (std::uint32_t i : view.itemsOf(id)) placeholderMix = placeholderMix || (on(i) && on(*p));
-            for (std::uint32_t i : view.itemsOf(id)) if (on(i)) return true;
-            return on(*p);
-        }
         const std::vector<std::uint32_t> items = view.itemsOf(id);
         if (items.empty()) return false;
         bool all = true, any = false;
@@ -494,8 +503,25 @@ void testReplan() {
                 stack.pop_back();
                 const bool d = isDrawn(id);
                 if (d && under) overlaps = true;
-                if (d) area += sizeOf(t.node(id)) * sizeOf(t.node(id));
                 const TerrainNode& n = t.node(id);
+                // A column drawing its 3D covers its area (holes in it are
+                // the 3D's, filling in); its own 2D must be off.
+                const bool as3D = view.swapped(id);
+                if (as3D && d) overlaps = true;
+                if (d || as3D) area += sizeOf(n) * sizeOf(n);
+                if (as3D) {
+                    std::vector<TerrainNodeId> cubes(t.siblings(n.children).nodes);
+                    while (!cubes.empty()) {
+                        const TerrainNodeId c = cubes.back();
+                        cubes.pop_back();
+                        const TerrainNode& cn = t.node(c);
+                        if (!cn.isLeaf()) {
+                            if (isDrawn(c)) overlaps = true;  // only leaves draw in 3D
+                            cubes.insert(cubes.end(), t.siblings(cn.children).nodes.begin(), t.siblings(cn.children).nodes.end());
+                        }
+                    }
+                    continue;
+                }
                 if (!n.isLeaf())
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, under || d});
             }
@@ -503,11 +529,7 @@ void testReplan() {
         }
     };
     // The first plan, in full, installed.
-    WorldPos vp;
-    {
-        Terrain probe(seed);
-        vp = landViewpoint(probe);
-    }
+    WorldPos vp = groundViewpoint(seed);
     for (TerrainView::Upload& u : view.update(vp)) queue.push_back(std::move(u));
     CHECK(view.settled());
     installSome(queue.size());
@@ -542,24 +564,21 @@ void testReplan() {
     installSome(queue.size());
     applyFlags();
     checkCover();
-    CHECK(!overlaps && !gaps && !placeholderMix);
+    CHECK(!overlaps && !gaps);
     CHECK(splits > 0 && merges > 0 && retired > 0);
     // The same tree as planned fresh there.
-    SurveyorRules rules;
-    rules.threeD = false;
-    rules.stopWhere3D = true;  // the view's rules: 2D stops where 3D would start
-    Terrain fresh(seed);
-    Surveyor s(fresh, rules);
-    s.setViewpoint(vp);
-    (void)s.plan();
+    Terrain fresh(seed);  // with the view's rules
+    Surveyor fs(fresh, rules);
+    fs.setViewpoint(vp);
+    (void)fs.plan();
     auto leafTiles = [](const Terrain& t) {
-        std::set<std::tuple<std::int64_t, std::int64_t, int>> out;
+        std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int, bool>> out;
         std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t.node(id);
-            if (n.isLeaf()) out.insert({n.box.min.x, n.box.min.y, n.box.log2Size});
+            if (n.isLeaf()) out.insert({static_cast<int>(n.box.kind), n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size, n.made});
             else
                 for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
         }
@@ -568,18 +587,18 @@ void testReplan() {
     CHECK(leafTiles(view.terrain()) == leafTiles(fresh));
     if (leafTiles(view.terrain()) != leafTiles(fresh)) {
         const auto a = leafTiles(view.terrain()), b = leafTiles(fresh);
-        for (const auto& [x, y, l] : a)
-            if (!b.count({x, y, l})) std::printf("    walked only: (%lld, %lld) %d\n", (long long)x, (long long)y, 1 << l);
-        for (const auto& [x, y, l] : b)
-            if (!a.count({x, y, l})) std::printf("    fresh only: (%lld, %lld) %d\n", (long long)x, (long long)y, 1 << l);
+        for (const auto& [kind, x, y, z, l, made] : a)
+            if (!b.count({kind, x, y, z, l, made}))
+                std::printf("    walked only: kind %d (%lld, %lld, %lld) %d%s\n", kind, (long long)x, (long long)y, (long long)z, 1 << l, made ? "" : " unmade");
+        for (const auto& [kind, x, y, z, l, made] : b)
+            if (!a.count({kind, x, y, z, l, made}))
+                std::printf("    fresh only: kind %d (%lld, %lld, %lld) %d%s\n", kind, (long long)x, (long long)y, (long long)z, 1 << l, made ? "" : " unmade");
         std::printf("    viewpoint (%.0f, %.0f, %.0f)\n", vp.x, vp.y, vp.z);
     }
-    // Every drawn item belongs to a live leaf, installed at its latest version.
+    // Every drawn item belongs to a live leaf, installed at its latest
+    // version; every converted column has swapped to 3D.
     std::set<std::uint32_t> leafItems;
-    int placeholders = 0;
-    Surveyor judge(const_cast<Terrain&>(view.terrain()), rules);  // only judges: plan() is never called
-    judge.setViewpoint(vp);
-    auto wouldConvert = [&](TerrainNodeId id) { return judge.wantsConvert(view.terrain().node(id)); };
+    int chunks = 0, swappedColumns = 0, convertedColumns = 0;
     {
         const Terrain& t = view.terrain();
         std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
@@ -588,24 +607,25 @@ void testReplan() {
             stack.pop_back();
             const TerrainNode& n = t.node(id);
             if (n.isLeaf()) {
-                // A leaf the 3D rules would convert is drawn as its placeholder, and only those are.
-                const auto ph = view.placeholderOf(id);
-                CHECK(ph.has_value() == wouldConvert(id));
-                if (ph) leafItems.insert(*ph);
-                else
-                    for (std::uint32_t i : view.itemsOf(id)) leafItems.insert(i);
-                placeholders += ph ? 1 : 0;
-            } else
-                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                for (std::uint32_t i : view.itemsOf(id)) leafItems.insert(i);
+                chunks += n.box.kind == NodeKind::Cube && !view.itemsOf(id).empty() ? 1 : 0;
+                continue;
+            }
+            if (n.box.kind == NodeKind::Column && t.node(t.siblings(n.children).nodes.front()).box.kind == NodeKind::Cube) {
+                ++convertedColumns;
+                swappedColumns += view.swapped(id) ? 1 : 0;
+            }
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
         }
     }
     bool onlyLeaves = true;
     for (const auto& [item, d] : drawn)
         if (d) onlyLeaves = onlyLeaves && leafItems.count(item) && installed[item] == view.latestVersion(item);
-    CHECK(onlyLeaves && !leafItems.empty() && placeholders > 0);
-    std::printf("  replan: %d frames, %d passes, %d splits, %d merges, %zu items retired; %d 3D placeholders\n", frames, passes,
-                splits, merges, retired, placeholders);
+    CHECK(onlyLeaves && !leafItems.empty() && chunks > 0 && convertedColumns > 0 && swappedColumns == convertedColumns);
+    std::printf("  replan: %d frames, %d passes, %d splits, %d merges, %zu items retired; %d 3D chunks drawn in %d columns\n", frames,
+                passes, splits, merges, retired, chunks, convertedColumns);
 }
+
 
 // full3D (owner, 2026-12-03): around a viewpoint on the ground, every chunk
 // column within realBlocks of a converted column has its one top chunk made
@@ -617,18 +637,7 @@ void test3D() {
     rules.full3D = true;
     rules.realBlocks = 96.0;  // a small patch: the test's cost
     Terrain t("3d test");
-    WorldPos vp;
-    {
-        SurveyorRules flat;
-        flat.threeD = false;
-        Terrain probe("3d test");
-        Surveyor ps(probe, flat);
-        const WorldPos land = landViewpoint(probe);
-        ps.setViewpoint({land.x, land.y, 0.0});
-        (void)ps.plan();
-        const TerrainNode& g = probe.node(columnLeafAt(probe, land.x, land.y));
-        vp = {land.x, land.y, (g.surface.low + g.surface.high) / 2.0 + 2.0};
-    }
+    const WorldPos vp = groundViewpoint("3d test");
     Surveyor s(t, rules);
     s.setViewpoint(vp);
     const PlanStats st = s.plan();
@@ -751,7 +760,7 @@ void timeReplan() {
     Terrain probe("lantern");
     const WorldPos start = landViewpoint(probe);
     for (const Speed& sp : speeds) {
-        TerrainView view("lantern", testStates(), 1);
+        TerrainView view("lantern", registry(), 1);
         WorldPos vp = start;
         (void)view.update(vp);
         const double seconds = 1600.0 / sp.unitsPerSecond < 60.0 ? 1600.0 / sp.unitsPerSecond : 60.0;
@@ -799,6 +808,40 @@ void timeReplan() {
 // conversions, splits and time by node size, cube leaves by certainty, and
 // the data kept within the pass at most; with each level's data reused (and,
 // with BEACON_3D_NO_REUSE set, again with every split from the root).
+// How each made chunk's four sides meet the chunk column beside it: that
+// column's chunk at the same height, higher (the side faces a below-surface
+// chunk left unmade), lower (the side faces air), or no chunk there (beyond
+// reach, or a column not converted). A measurement for the seams.
+void seamReport(const Terrain& t) {
+    std::map<std::pair<std::int64_t, std::int64_t>, std::int64_t> chunkZ;
+    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (n.box.kind == NodeKind::Cube && n.isLeaf() && n.made && n.box.log2Size == cartographer::kChunkLog2)
+            chunkZ[{n.box.min.x, n.box.min.y}] = n.box.min.z;
+        if (n.isLeaf()) continue;
+        for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+    }
+    const std::int64_t c = std::int64_t{1} << cartographer::kChunkLog2;
+    int same = 0, higher = 0, lower = 0, none = 0;
+    std::map<std::int64_t, int> steps;  // |dz| in chunks, for the sides that differ
+    for (const auto& [xy, z] : chunkZ)
+        for (const auto& [dx, dy] : {std::pair{c, std::int64_t{0}}, {-c, 0}, {0, c}, {0, -c}}) {
+            const auto it = chunkZ.find({xy.first + dx, xy.second + dy});
+            if (it == chunkZ.end()) ++none;
+            else if (it->second == z) ++same;
+            else {
+                (it->second > z ? higher : lower)++;
+                steps[std::abs(it->second - z) / c]++;
+            }
+        }
+    std::printf("  chunk sides: %d beside the same height, %d beside a higher chunk, %d beside a lower one, %d beside none\n", same,
+                higher, lower, none);
+    for (const auto& [k, n] : steps) std::printf("    %d sides with a step of %lld chunks\n", n, static_cast<long long>(k));
+}
+
 void time3D() {
     struct Spot {
         const char* name;
@@ -845,6 +888,7 @@ void time3D() {
             std::printf("  data kept within the pass at most %.1f MiB; tree %.1f KiB\n",
                         static_cast<double>(st.peakTransientBytes) / (1024.0 * 1024.0), static_cast<double>(st.treeBytes) / 1024.0);
             if (!reuse) continue;
+            seamReport(t);
             std::printf("  node size  splits  ms/split  cube leaves: mixed  air  water  solid\n");
             for (auto it = st.bySize.rbegin(); it != st.bySize.rend(); ++it) {
                 if (it->first > cartographer::kCubeCeilingLog2) continue;

@@ -217,6 +217,20 @@ void Terrain::makeNode(TerrainNodeId id) {
     peakTransientBytes_ = std::max(peakTransientBytes_, transientBytes_);
 }
 
+void Terrain::unmake(TerrainNodeId id) {
+    TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(n.live && n.made && n.isLeaf() && !n.isRoot(), "unmaking a node that isn't a made leaf below a root");
+    if (unmadeVisitor_) unmadeVisitor_(id);
+    if (auto it = transient_.find(id); it != transient_.end()) {
+        transientBytes_ -= it->second.bytes();
+        transient_.erase(it);
+    }
+    chunkTops_.erase(id);
+    n.made = false;
+    n.certainty = cartographer::Certainty::Mixed;
+    n.surface = {};
+}
+
 void Terrain::merge(TerrainNodeId id) {
     const SiblingSetId set = nodes_[id].children;
     if (set == kNoSiblingSet) return;

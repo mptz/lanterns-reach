@@ -75,6 +75,7 @@ struct PlanStats {
     int targets3D = 0;             // full3D: top chunks planned
     int madeAlone = 0;             // full3D: unmade nodes made by themselves (a target moved into them)
     int unmade = 0;                // cube nodes a request's mask left out
+    int unmadeNow = 0;             // made nodes no longer on a target's path, unmade this pass
     int candidates3D = 0;          // 2D plan leaves left for the 3D rules
     int merges = 0;
     std::size_t peakTransientBytes = 0;  // data kept for the next level, at most
@@ -98,8 +99,12 @@ public:
     // longer ask for, then splits until every node meets them, or until
     // `budgetMs` of splitting is spent (an unfinished pass sets
     // PlanStats::complete false; planning again carries on, from the
-    // viewpoint then). Roots load whatever the budget.
-    PlanStats plan(double budgetMs = std::numeric_limits<double>::infinity());
+    // viewpoint then). Roots load whatever the budget. `budget3DMs` caps
+    // the 3D layer's share as well: a first plan can make the 2D in full
+    // and leave the 3D to fill in over frames (owner, 2026-12-03: filling-in
+    // rather than a planning freeze).
+    PlanStats plan(double budgetMs = std::numeric_limits<double>::infinity(),
+                   double budget3DMs = std::numeric_limits<double>::infinity());
 
     // The rules, for tests and tools.
     double distanceTo(const TerrainNode& n) const;  // cube nodes: to the box; column nodes: to the square at z = 0
@@ -123,6 +128,9 @@ public:
     // (Terrain::chunkTops) within realBlocks of the viewpoint; and whether
     // it goes 3D (wantsConvert, and with full3D some such chunk).
     std::vector<cartographer::NodeBox> targets3D(TerrainNodeId id) const;
+    // A cube node on targets' paths lowers them by its own estimate, clamped
+    // into it (a top below it is filled in from its lowest chunk later).
+    void refine(TerrainNodeId id, std::vector<cartographer::NodeBox>& targets) const;
     bool wants3D(TerrainNodeId id) const;
     std::pair<std::int64_t, std::int64_t> convertRange(const TerrainNode& n) const;
 

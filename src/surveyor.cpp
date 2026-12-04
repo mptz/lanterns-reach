@@ -231,24 +231,32 @@ std::vector<NodeBox> Surveyor::targets3D(TerrainNodeId id) const {
     const std::vector<std::int32_t>* tops = t_.chunkTops(id);
     if (!tops) return out;
     const TerrainNode& n = t_.node(id);
-    // A cube node's estimate is finer than its parent's, which chose it: a
-    // top it puts below (or above) it is taken as its lowest (highest) chunk,
-    // to be filled in from there (owner, 2026-12-03: one chunk per column,
-    // progressive fill).
-    const bool cube = n.box.kind == NodeKind::Cube;
-    const std::int64_t zLo = n.box.min.z, zHi = n.box.min.z + (std::int64_t{1} << n.box.log2Size) - (std::int64_t{1} << kChunkLog2);
+    if (n.box.kind != NodeKind::Column) return out;  // cube nodes refine their column's (refine)
     const int k = 1 << (n.box.log2Size - kChunkLog2);
     const std::int64_t c = std::int64_t{1} << kChunkLog2;
     for (int b = 0; b < k; ++b)
         for (int a = 0; a < k; ++a) {
             const std::int64_t x = n.box.min.x + a * c, y = n.box.min.y + b * c;
-            std::int64_t z = static_cast<std::int64_t>((*tops)[static_cast<std::size_t>(a + k * b)]) * c;
-            if (cube) z = std::clamp(z, zLo, zHi);
+            const std::int64_t z = static_cast<std::int64_t>((*tops)[static_cast<std::size_t>(a + k * b)]) * c;
             const double d = boxDistance(viewpoint_, static_cast<double>(x), static_cast<double>(y), static_cast<double>(z),
                                          static_cast<double>(x + c), static_cast<double>(y + c), static_cast<double>(z + c));
             if (d <= rules_.realBlocks) out.push_back({NodeKind::Cube, {x, y, z}, kChunkLog2});
         }
     return out;
+}
+
+void Surveyor::refine(TerrainNodeId id, std::vector<NodeBox>& targets) const {
+    const std::vector<std::int32_t>* tops = t_.chunkTops(id);
+    const TerrainNode& n = t_.node(id);
+    if (!tops || n.box.kind != NodeKind::Cube) return;
+    const int k = 1 << (n.box.log2Size - kChunkLog2);
+    const std::int64_t c = std::int64_t{1} << kChunkLog2;
+    const std::int64_t zLo = n.box.min.z, zHi = n.box.min.z + (std::int64_t{1} << n.box.log2Size) - c;
+    for (NodeBox& t : targets) {
+        const int a = static_cast<int>((t.min.x - n.box.min.x) / c), b = static_cast<int>((t.min.y - n.box.min.y) / c);
+        const std::int64_t own = static_cast<std::int64_t>((*tops)[static_cast<std::size_t>(a + k * b)]) * c;
+        t.min.z = std::clamp(std::min(t.min.z, own), zLo, zHi);
+    }
 }
 
 bool Surveyor::wants3D(TerrainNodeId id) const {
@@ -340,42 +348,56 @@ void Surveyor::pass3D(double budgetMs, PlanStats& stats) {
             timed(log2, [&] { (void)t_.convert(id, z0, z1, keep, mask); });
             ++stats.conversions;
         }
-        // Down to the targets, depth first, each node choosing its children
-        // by its own (finer) estimate.
-        std::vector<TerrainNodeId> path{id};
+        // Down to the targets, depth first. Each column's target follows
+        // its own path: a node on it may lower the target by its own, finer
+        // estimate (clamped into it), and only for the columns whose target
+        // it holds, so the result depends on the viewpoint alone.
+        struct Step {
+            TerrainNodeId id;
+            std::vector<NodeBox> targets;
+        };
+        std::vector<Step> path{{id, targets}};
         while (!path.empty()) {
             if (overBudget()) return;
-            const TerrainNodeId cur = path.back();
+            Step step = std::move(path.back());
             path.pop_back();
+            const TerrainNodeId cur = step.id;
+            const std::vector<NodeBox>& mine = step.targets;
             const TerrainNode& n = t_.node(cur);
             if (n.box.kind == NodeKind::Cube && n.box.log2Size == kChunkLog2) continue;  // a target, made
-            const std::vector<NodeBox> mine = n.box.kind == NodeKind::Cube ? targets3D(cur) : targets;
             const Terrain::Keep keepMine = [&](const NodeBox& b) { return b.log2Size > kChunkLog2 && any(b, mine); };
             if (n.isLeaf()) {
                 if (!n.splittable()) continue;  // certain: nothing below to show
                 const Request q{Dimension::Terra, n.box, Produce::Children, NodeKind::Cube};
                 const std::uint32_t mask = maskOf(q, mine);
-                if (mask == 0) continue;  // its own estimate puts nothing in it within reach
                 const int log2 = n.box.log2Size;
                 timed(log2, [&] { (void)t_.split(cur, keepMine, mask); });
                 ++stats.splits;
                 stats.bySize[log2].splits++;
             }
-            if (t_.node(cur).isLeaf()) continue;
             for (TerrainNodeId c : t_.siblings(t_.node(cur).children).nodes) {
-                const TerrainNode& cn = t_.node(c);
-                if (!any(cn.box, mine)) {
-                    if (!cn.isLeaf()) {  // no longer leads to a target
+                const NodeBox cb = t_.node(c).box;
+                std::vector<NodeBox> theirs;
+                for (const NodeBox& tb : mine)
+                    if (contains(cb, tb)) theirs.push_back(tb);
+                if (theirs.empty()) {
+                    // No longer on a target's path: back to its box.
+                    if (!t_.node(c).isLeaf()) {
                         t_.merge(c);
                         ++stats.merges;
                     }
+                    if (t_.node(c).made) {
+                        t_.unmake(c);
+                        ++stats.unmadeNow;
+                    }
                     continue;
                 }
-                if (!cn.made) {
-                    timed(cn.box.log2Size, [&] { t_.makeNode(c); });
+                if (!t_.node(c).made) {
+                    timed(cb.log2Size, [&] { t_.makeNode(c); });
                     ++stats.madeAlone;
                 }
-                path.push_back(c);
+                refine(c, theirs);
+                path.push_back({c, std::move(theirs)});
             }
         }
     }
@@ -389,7 +411,7 @@ Terrain::Keep Surveyor::keepAll() const {
     return [](const NodeBox& b) { return b.kind == NodeKind::Column || b.log2Size > kChunkLog2; };
 }
 
-PlanStats Surveyor::plan(double budgetMs) {
+PlanStats Surveyor::plan(double budgetMs, double budget3DMs) {
     ZoneScopedN("surveyor.plan");
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
@@ -487,6 +509,8 @@ PlanStats Surveyor::plan(double budgetMs) {
             work.push_back(id);  // left by an unfinished pass
         }
     }
+    // The 3D layer's limit: what is left of the budget, or its own share.
+    budgetMs = std::min(budgetMs, stats.splitMilliseconds + budget3DMs);
     if (rules_.full3D) {
         if (stats.complete) pass3D(budgetMs, stats);
         work.clear();
