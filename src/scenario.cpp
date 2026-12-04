@@ -396,7 +396,7 @@ std::optional<Scenario> loadScenario(const std::string& path, std::string& error
     return s;
 }
 
-EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector<std::string>* warnings) {
+EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector<std::string>& warnings) {
     EditSet out;
     std::set<std::string> missing;
     for (const SceneOp& op : s.scene) {
@@ -404,8 +404,8 @@ EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector
         if (op.type != "air") {
             const auto t = registry.find(op.type);
             if (!t) {
-                if (warnings && missing.insert(op.type).second)
-                    warnings->push_back("no block type \"" + op.type + "\"; its scene operations are skipped");
+                if (missing.insert(op.type).second)
+                    warnings.push_back("no block type \"" + op.type + "\"; its scene operations are skipped");
                 continue;
             }
             state = registry.state(*t, op.rotation);

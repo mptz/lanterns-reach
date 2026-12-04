@@ -29,7 +29,6 @@ VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityFlagBits
         stats->errors.fetch_add(1);
     } else if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
         level = logging::Level::Warn;
-        stats->warnings.fetch_add(1);
     }
     LOG_AT(level, logging::Channel::Vulkan, "%s", data->pMessage);
     return VK_FALSE;

@@ -14,7 +14,7 @@
 
 layout(push_constant) uniform Push {
     mat4 mvp;          // proj * view * translate(camera-relative mesh origin)
-    ivec4 originCell;  // xyz: the mesh origin's cell; w: flags (gbuffer.frag)
+    ivec4 originCell;  // xyz: the mesh origin's cell; w: flags (gbuffer_body.glsl)
     Quads quads;
     Payloads payloads;
 } pc;

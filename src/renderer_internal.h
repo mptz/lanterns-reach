@@ -16,14 +16,14 @@ namespace renderer_detail {
 // The directional light (versions.md v0.1): L is the direction light
 // travels, down and off to one side, with no zero component so no face is
 // exactly head-on or edge-on to it. Its strength and the ambient level are
-// LightingSettings (F5 panel).
+// LightingSettings (the F3 tuning screen's lighting tab).
 inline const glm::vec3 kLightDir = glm::normalize(glm::vec3(0.187f, 0.463f, -0.867f));
 // Chosen by eye unless noted: the background (linear; a dark blue stand-in
 // for a sky), the depth view's white point (blocks; about the test scene's
 // depth), the debug-line pull toward the eye (a fraction of distance: enough
 // to win the depth test on the face a line lies on, small enough not to show
-// hidden lines; lines.vert), the F3 wire colour (linear), and the segments
-// per great circle of an F5 radius sphere.
+// hidden lines; lines.vert), the wireframe's colour (Right Alt+W; linear),
+// and the segments per great circle of a light gizmo's radius sphere.
 inline constexpr glm::vec3 kBackground(0.02f, 0.03f, 0.05f);
 inline constexpr float kDepthVisRange = 12.0f;
 inline constexpr float kLineBias = 0.002f;
@@ -35,8 +35,8 @@ inline constexpr float kPi = 3.14159265f;
 // addresses (shaders/quad.glsl).
 struct GBufferPush {
     glm::mat4 mvp;           // proj · view · translate(camera-relative mesh origin)
-    glm::ivec4 originCell;   // xyz: the mesh origin's integer cell (variant hashing); w: flags (gbuffer.frag)
-    std::uint64_t quads = 0;     // the mesh's opaque quads
+    glm::ivec4 originCell;   // xyz: the mesh origin's integer cell (variant hashing); w: flags (gbuffer_body.glsl)
+    std::uint64_t quads = 0;     // the mesh's opaque or cutout quads
     std::uint64_t payloads = 0;  // the appearance table
 };
 struct LightingPush {
@@ -54,7 +54,6 @@ static_assert(sizeof(LightingPush) <= 128, "push constants must fit the guarante
 struct PresentPush {
     std::int32_t view;
     float zNear;
-    float zFar;
     float depthVisRange;
     float exposure;
     std::int32_t heatmap;
@@ -86,7 +85,7 @@ struct LinesPush {
     glm::vec4 offsetBias;  // xyz: camera-relative origin of the line buffer; w: toward-camera bias
 };
 static_assert(sizeof(LinesPush) <= 128, "push constants must fit the guaranteed minimum");
-// F3 outlines pulled from a mesh's quads (shaders/quad_lines.vert).
+// Wireframe outlines (Right Alt+W) pulled from a mesh's quads (shaders/quad_lines.vert).
 struct QuadLinesPush {
     glm::mat4 viewProj;
     glm::vec4 offsetBias;  // xyz: camera-relative mesh origin; w: bias

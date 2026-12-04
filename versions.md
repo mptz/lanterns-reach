@@ -2399,8 +2399,10 @@ thread:
     to fine, within a time budget a frame (later on workers): every
     Cartographer request, height estimate and Brick is the tree's work.
   - **The quadtree: 2D everywhere, capped.** Column nodes split by
-    horizontal distance as before, but never finer than the detail at the
-    3D region's edge (for now the real-block radius, 256: 2-unit blocks).
+    horizontal distance, but never finer than the detail at the 3D
+    region's edge (for now the real-block radius, 256: 2-unit blocks).
+    Horizontal replaces the distance to the square at z = 0 (owner,
+    2026-11-29), which left the 2D under high ground coarser than the cap.
     Under the 3D region the 2D is seen only where no 3D covers it (a
     viewpoint high above the ground), and never closer than the region's
     edge. No column converts.

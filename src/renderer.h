@@ -1,18 +1,18 @@
 #pragma once
-// Frame loop. Each frame builds the pass graph — G-buffer (+ emission into
-// HDR), lighting (PBR: ambient + directional + 16 point lights, added onto
-// HDR), the two moment-based OIT passes over the translucent mesh
+// Frame loop. Each frame builds the pass graph — G-buffer, lighting (PBR:
+// ambient + directional + 16 point lights, plus emission from the material
+// table, into HDR), the two moment-based OIT passes over the translucent mesh
 // (absorbance, then shading), present (translucency composite + AgX), optional debug lines (the wireframe and
 // light-gizmo features, and whatever lines the caller passes), then the dev UI —
 // and lets the render graph derive all synchronization and per-pass GPU
 // timing.
 //
-// The world is drawn from the mesh it builds itself (WorldQuery::buildMesh):
-// packed quads (packed_quad.h) which the vertex shaders pull through buffer
-// device addresses, each quad's payload (texture layer, material, texture
-// info) from the appearance table, uploaded from the state table. A new mesh
-// replaces the old one; the old buffers live until no frame in flight can
-// use them.
+// Meshes arrive as render items (submitMesh: the chunk world's and the
+// terrain's): packed quads (packed_quad.h) which the vertex shaders pull
+// through buffer device addresses, each quad's payload (texture layer,
+// material, texture info) from the appearance table, uploaded from the state
+// table. A newer version of an item replaces the old one; the old buffers
+// live until no frame in flight can use them.
 
 #include <array>
 #include <memory>
@@ -97,8 +97,8 @@ public:
     // all of them per pixel (REVIEW D1). Arbitrary; the test scene has 4.
     static constexpr std::uint32_t kMaxPointLights = 16;
 
-    // Uploads the registry's textures and materials; the world mesh comes
-    // later through setWorldMesh.
+    // Uploads the registry's textures and materials; meshes come later
+    // through submitMesh.
     Renderer(VkContext& ctx, const BlockRegistry& registry);
     ~Renderer();
     Renderer(const Renderer&) = delete;
@@ -134,7 +134,6 @@ public:
     }
     // The pool's health (walks the allocator's statistics: call rarely).
     MeshPool::Health poolHealth() const { return pool_->health(); }
-    std::uint64_t poolFragmentationMisses() const { return pool_->fragmentationMisses(); }
     // Device-local heaps' usage and budget (VK_EXT_memory_budget), bytes;
     // {0, 0} without the extension.
     std::pair<std::uint64_t, std::uint64_t> deviceMemoryBudget() const;
@@ -309,8 +308,8 @@ private:
     std::vector<StagingCopy> copies_;  // installed this frame: their copies are recorded into it
     ReleaseQueue<std::vector<std::uint32_t>> blockRelease_;  // in-flight chains, by their copy's value
     std::vector<std::uint32_t> returning_, superseded_;      // blocks to give back (flight, handed)
-    double lastSpotCheck_ = -1.0;
-    void reportMemory() const;         // the device's heaps and memory types, at startup  // seconds (steady clock); the spot checks run at most once a second
+    double lastSpotCheck_ = -1.0;  // seconds (steady clock); the spot checks run at most once a second
+    void reportMemory() const;     // the device's heaps and memory types, at startup
     void installMeshes();          // between acquire and recording: takes descriptors, allocates ranges, moves
     void buildRecords(Frame& frame, bool spotCheck);  // the record list, from the render table
     void recordCopies(vk::CommandBuffer cmd);
@@ -356,7 +355,7 @@ private:
     vk::raii::Pipeline ghostAbsorbancePipeline_ = nullptr;   // ghost.vert: MeshVertex input
     vk::raii::Pipeline ghostTranslucentPipeline_ = nullptr;
     vk::raii::PipelineLayout quadLinesPipelineLayout_ = nullptr;
-    vk::raii::Pipeline quadLinesPipeline_ = nullptr;  // F3 outlines from the quads; onto the swapchain
+    vk::raii::Pipeline quadLinesPipeline_ = nullptr;  // wireframe outlines from the quads; onto the swapchain
     vk::Format presentPipelineFormat_ = vk::Format::eUndefined;
 
     std::array<Frame, kFramesInFlight> frames_;

@@ -1,4 +1,5 @@
-// The v0.1 harness: an editable 64³ chunk behind WorldQuery, rendered with
+// The harness: an editable chunk world behind WorldQuery and, with the toy
+// generator, Terra's terrain (terrain_view.h), rendered with
 // deferred PBR (point lights from emitters), commutative translucency
 // (moment-based OIT) and 16×16 block textures with variant sets; the
 // intention layer, two hotbars, tools as pure edit-set functions with a

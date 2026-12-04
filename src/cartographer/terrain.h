@@ -17,18 +17,12 @@
 #include <optional>
 #include <vector>
 
-#include <glm/vec3.hpp>
 
 #include "brick.h"
 #include "cartographer/grid.h"
 #include "cartographer/worldgen_material.h"
 
 namespace cartographer {
-
-// The regional `weirdness` anywhere, from a root's grid by direct tricubic
-// (Catmull–Rom, which is the 4-point kernel's weights at the midpoint)
-// interpolation: one formula at any point, so it is the same however reached.
-double weirdnessAt(const Grid& rootWeirdness, const glm::dvec3& p);
 
 // The digest's per-entry term for worldgen materials (data/content-digest's
 // H; the Cartographer's own, compared by sampled regeneration).

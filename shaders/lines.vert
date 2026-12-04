@@ -1,7 +1,7 @@
 #version 460
-// Debug lines (F3 wireframe, F4–F6 and F10 overlays). Positions plus the
+// Debug lines (the Right Alt overlays and light gizmos). Positions plus the
 // pushed offset are camera-relative (rebased in f64 on the CPU: per-frame
-// lines carry it in their positions, the static F3 buffer via the offset),
+// lines carry it in their positions, a static buffer via the offset),
 // so the camera is at the origin here and scaling a position by (1 − bias) moves it toward the eye by a
 // fixed fraction of its distance — a depth bias that keeps lines in front of
 // the faces they lie on at any range without letting hidden lines show

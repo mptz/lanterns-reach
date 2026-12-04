@@ -1115,3 +1115,19 @@ version.
       getting larger with distance.
     - Checks: ctest passes in Debug (33) and Release (32); the headless
       check passes all 78 runs, every capture identical to `cap-0212o`.
+  - **Cleanup after two trees** (owner, 2026-12-04: remove the
+    placeholders, look for dead code):
+    - Removed `placeholders-3d.json`, the Cartographer's conversion
+      (`Produce::Convert`, `childKind`, `childZMin/Max`, `kMaxChildStack`),
+      skirts in the column mesher (always off since 2026-12-03), the stats
+      nothing read (the plan's end-of-plan tree walk, the view's quad
+      counts), `weirdnessAt` (unused since the overhang field), and unused
+      accessors across the renderer, logger, telemetry and `cube.h`.
+    - The Surveyor's two marking loops are one; requests' cost bookkeeping
+      is one helper; the app's two terrain updates are one lambda.
+    - Stale comments fixed: old key names (F3/F5/F9 for what are now Right
+      Alt features or tuning tabs), conversion, the renderer's overview.
+    - Checks: ctest passes in Debug (33) and Release (32); `--time-3d`'s
+      counts unchanged; `lit.json` and `far-field.json` captures identical
+      to the last ones. No full headless check (BUILD.md: nothing drawn
+      changed).

@@ -240,7 +240,7 @@ void testPinnedDigests() {
     if (!scene) return;
     ChunkWorld w(registry());
     std::vector<std::string> warnings;
-    w.applyBulk(sceneEdits(*scene, registry(), &warnings));
+    w.applyBulk(sceneEdits(*scene, registry(), warnings));
     Chunk stone(testStates());
     fillChunk(stone, Cells(kBrickCells, solidState()), true);
     CHECK(ChunkWorldTestAccess::chunk(w).digest() == 1243621874014904966ull);
@@ -258,7 +258,7 @@ void testNoInterningAfterLoad() {
     const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
     ChunkWorld w(registry());
     std::vector<std::string> warnings;
-    if (scene) w.applyBulk(sceneEdits(*scene, registry(), &warnings));
+    if (scene) w.applyBulk(sceneEdits(*scene, registry(), warnings));
     for (Mesher m : {Mesher::Greedy, Mesher::Unmerged, Mesher::PerCell}) (void)meshWith(w, m);
     (void)w.emitters();
     const auto target = aim(w, {10.0, 10.0, 19.0}, {16.0, 16.0, 15.0});

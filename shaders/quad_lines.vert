@@ -1,7 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #extension GL_EXT_buffer_reference : require
-// F3 wireframe: each packed quad's four edges (8 line vertices per quad,
+// The wireframe (Right Alt+W): each packed quad's four edges (8 line vertices per quad,
 // quad gl_VertexIndex / 8, edge k = (gl_VertexIndex % 8) / 2 from corner k to
 // corner k + 1), pulled from the mesh's own arrays, so meshes carry no
 // outline list. Positions as in lines.vert: mesh-relative plus the pushed

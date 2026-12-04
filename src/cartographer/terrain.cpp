@@ -27,13 +27,6 @@ constexpr std::uint32_t kLandmass = terra::fieldId(Field::Landmass), kUplift = t
 // checked by acceptance 5, not proven).
 constexpr double kOvershootMargin = 0.125;
 
-// Catmull–Rom weights at t in [0, 1).
-std::array<double, 4> catmullRom(double t) {
-    const double t2 = t * t, t3 = t2 * t;
-    return {(-t3 + 2.0 * t2 - t) / 2.0, (3.0 * t3 - 5.0 * t2 + 2.0) / 2.0, (-3.0 * t3 + 4.0 * t2 + t) / 2.0,
-            (t3 - t2) / 2.0};
-}
-
 // The bias's least and greatest values over depths [d0, d1]: at the ends and
 // at every breakpoint between (it is piecewise linear).
 std::pair<double, double> biasRange(double d0, double d1, const terra::BiasProfile& p) {
@@ -102,33 +95,6 @@ const Grid* TerrainInputs::field(std::uint32_t id) const {
     for (const FieldGrid& f : fields)
         if (f.field == id) return &f.grid;
     return nullptr;
-}
-
-double weirdnessAt(const Grid& w, const glm::dvec3& p) {
-    const double s = static_cast<double>(w.spacing());
-    double u[3];
-    int base[3];
-    std::array<double, 4> wt[3];
-    for (int a = 0; a < 3; ++a) {
-        u[a] = (p[a] - static_cast<double>(w.origin()[static_cast<std::size_t>(a)])) / s;
-        const double f = std::floor(u[a]);
-        base[a] = static_cast<int>(f) - 1;
-        wt[a] = catmullRom(u[a] - f);
-        // Clamped to the grid (points past Terra's 3D extent read its edge).
-        base[a] = std::clamp(base[a], 0, w.size()[static_cast<std::size_t>(a)] - 4);
-    }
-    double sz = 0.0;
-    for (int k = 0; k < 4; ++k) {
-        double sy = 0.0;
-        for (int j = 0; j < 4; ++j) {
-            double sx = 0.0;
-            for (int i = 0; i < 4; ++i)
-                sx += wt[0][static_cast<std::size_t>(i)] * static_cast<double>(w.at(base[0] + i, base[1] + j, base[2] + k));
-            sy += wt[1][static_cast<std::size_t>(j)] * sx;
-        }
-        sz += wt[2][static_cast<std::size_t>(k)] * sy;
-    }
-    return sz;
 }
 
 std::uint64_t worldgenDigestTerm(const WorldgenMaterial& m) {

@@ -1,8 +1,6 @@
 #include "dev_ui.h"
 
 #include <cmath>
-#include <cstdio>
-#include <cstdlib>
 
 #include <GLFW/glfw3.h>
 #include <imgui.h>

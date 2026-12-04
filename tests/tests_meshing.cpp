@@ -280,7 +280,7 @@ void testFrameBitsFromMasks() {
     ChunkWorld w(registry());
     if (scene) {
         std::vector<std::string> warnings;
-        w.applyBulk(sceneEdits(*scene, registry(), &warnings));
+        w.applyBulk(sceneEdits(*scene, registry(), warnings));
         CHECK(faceSetsMatch(w) > 0);
         CHECK(!w.buildMesh(ChunkWorld::kChunk).translucentQuads.empty());
     }

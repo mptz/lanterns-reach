@@ -15,11 +15,8 @@
 //     (render/terrain): 1 unit within realBlocks, 2 within rung2, 4 within
 //     the handover; beyond it, the level rule d / K. d is the horizontal
 //     distance from the viewpoint to the node's square, so the quadtree
-//     depends on the viewpoint alone. (It was the distance to the square at
-//     z = 0, owner 2026-11-29; with the cap, that left the 2D under the 3D
-//     coarse wherever the ground is high, e.g. 8-unit blocks under a
-//     viewpoint on ground at 1,000, which the 3D can't hide piece by piece.
-//     Horizontal costs only the capped 2D's detail when flying high.) The
+//     depends on the viewpoint alone, and the 2D under the 3D is at the cap
+//     however high the ground is (versions.md v0.2.12, "Two trees"). The
 //     cap, with 3D on: the spacing allowed at the 3D region's edge
 //     (realBlocks for now, so 2), the finest the 2D is ever seen at, since
 //     nearer ground is under the 3D, or seen from at least that far away.
@@ -32,10 +29,7 @@
 //
 // Stand-ins (versions.md): one viewpoint until v0.2.14; no hysteresis.
 
-#include <array>
 #include <cstdint>
-#include <limits>
-#include <map>
 #include <vector>
 
 #include "coords.h"
@@ -50,16 +44,12 @@ struct SurveyorRules {
     int cubeRootLog2 = 10;      // the octree's roots: 1,024 (placeholder)
 };
 
-// What a plan changed and what it left.
+// What a plan changed.
 struct PlanStats {
-    int tiles = 0;                 // column nodes the 2D plan splits
-    int childrenAdded = 0;         // sibling sets added as boxes
+    int childrenAdded = 0;  // sibling sets added as boxes
     int merges = 0;
-    int rootsAdded = 0, rootsRemoved = 0, cubeRootsAdded = 0, cubeRootsRemoved = 0;
-    int columnNodes = 0, cubeNodes = 0;
-    std::map<int, int> columnLeaves, cubeLeaves;  // by log2 of the size
+    int rootsAdded = 0, rootsRemoved = 0;  // column roots
     double milliseconds = 0;
-    std::size_t treeBytes = 0;
 };
 
 class Surveyor {
@@ -67,37 +57,38 @@ public:
     Surveyor(Terrain& terrain, SurveyorRules rules = {}) : t_(terrain), rules_(rules) {}
 
     void setViewpoint(const WorldPos& p) { viewpoint_ = p; }
-    const WorldPos& viewpoint() const { return viewpoint_; }
-    const SurveyorRules& rules() const { return rules_; }
 
     // Marks out the trees for the viewpoint: roots added and removed,
     // children added as boxes where the rules ask, merged where they no
     // longer do. No requests; the tree builds (Terrain::build).
     PlanStats plan();
 
-    // The rules, for tests and tools.
-    double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square, horizontally
-    double distanceTo(const cartographer::NodeBox& cube) const;           // to the box
-    double allowedSpacing(double distance) const;
     // The 2D's finest spacing (0: none).
     double capSpacing() const;
-    // The 2D plan: every column node to split, by (x, y, log2), from the
-    // column roots, by distance and the cap, 2:1 balanced.
+    // For tests: the distance to a cube's box; whether a column node wants
+    // to split by distance and the cap (before balance).
+    double distanceTo(const cartographer::NodeBox& cube) const;
+    bool wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const;
+
+private:
+    // A column node by (x, y, log2).
     struct Tile {
         std::int64_t x, y;
         int log2;
         auto operator<=>(const Tile&) const = default;
     };
+    double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square, horizontally
+    double allowedSpacing(double distance) const;
+    // The 2D plan: every column node to split, from the column roots, by
+    // distance and the cap, 2:1 balanced.
     std::vector<Tile> plan2D() const;
-    bool wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const;  // by distance and the cap (before balance)
-    bool wantsSplit3D(const cartographer::NodeBox& cube) const;         // it meets the sphere, above chunk size
-    // The cube roots the sphere meets.
-    std::vector<cartographer::NodeBox> cubeRootsWanted() const;
-
-private:
+    bool wantsSplit3D(const cartographer::NodeBox& cube) const;  // it meets the sphere, above chunk size
+    std::vector<cartographer::NodeBox> cubeRootsWanted() const;  // the cube roots the sphere meets
     void markRoots(PlanStats& stats);
-    void mark2D(PlanStats& stats);
-    void mark3D(PlanStats& stats);
+    // Splits from `roots` down where `wanted`, merges where not (a certain
+    // node is never wanted).
+    template <class Wanted>
+    void mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, PlanStats& stats);
 
     Terrain& t_;
     SurveyorRules rules_;

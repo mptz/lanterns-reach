@@ -116,25 +116,11 @@ const char* invalidBox(const NodeBox& b) {
 const char* invalidRequest(const Request& r) {
     if (const char* why = invalidBox(r.box)) return why;
     if (r.produce == Produce::Node) {
-        if (r.childKind != NodeKind::Column || r.childZMin != 0 || r.childZMax != 0 || r.childMask != 0)
-            return "a Node request with child fields set";
+        if (r.childMask != 0) return "a Node request with a child mask";
         return nullptr;
     }
     if (const auto n = outputBoxes(r).size(); n < 32 && (r.childMask >> n) != 0) return "a child mask naming a box the request doesn't have";
-    if (r.produce == Produce::Convert) {
-        if (r.box.kind != NodeKind::Column || r.childKind != NodeKind::Cube) return "converting a node that isn't a column, or not to cubes";
-        if (r.box.log2Size > kCubeCeilingLog2) return "converting a column above the 2^13 ceiling";
-        const std::int64_t size = std::int64_t{1} << r.box.log2Size;
-        if (r.childZMin >= r.childZMax) return "a conversion with no z range";
-        if ((r.childZMin & (size - 1)) != 0 || (r.childZMax & (size - 1)) != 0) return "a conversion's z range not aligned to the node's size";
-        if ((r.childZMax - r.childZMin) / size > kMaxChildStack) return "a conversion stacked more than kMaxChildStack high";
-        return nullptr;
-    }
     if (r.box.log2Size <= kChunkLog2) return "children of a chunk-sized leaf";
-    if (r.childKind != r.box.kind)
-        return r.box.kind == NodeKind::Cube ? "a cube node's children are cubes"
-                                            : "a column becomes 3D by conversion (Produce::Convert), not by splitting";
-    if (r.childZMin != 0 || r.childZMax != 0) return "a z range for children (only a conversion has one)";
     return nullptr;
 }
 
@@ -149,26 +135,20 @@ std::vector<NodeBox> madeBoxes(const Request& r) {
 
 std::vector<NodeBox> outputBoxes(const Request& r) {
     if (r.produce == Produce::Node) return {r.box};
-    if (r.produce == Produce::Convert) {
-        const std::int64_t s = std::int64_t{1} << r.box.log2Size;
-        std::vector<NodeBox> out;
-        for (std::int64_t z = r.childZMin; z < r.childZMax; z += s)
-            out.push_back({NodeKind::Cube, {r.box.min.x, r.box.min.y, z}, r.box.log2Size});
-        return out;
-    }
     const int c = r.box.log2Size - 1;
     const std::int64_t s = std::int64_t{1} << c;
     std::vector<NodeBox> out;
     std::int64_t z0 = r.box.min.z, z1 = r.box.min.z + 1;  // a column's column children: z is 0
     std::int64_t dz = 1;
-    if (r.childKind == NodeKind::Cube) {  // a cube's eight
+    const NodeKind kind = r.box.kind;
+    if (kind == NodeKind::Cube) {  // a cube's eight
         z1 = r.box.min.z + 2 * s;
         dz = s;
     }
     for (std::int64_t z = z0; z < z1; z += dz)
         for (std::int64_t y = r.box.min.y; y < r.box.min.y + 2 * s; y += s)
             for (std::int64_t x = r.box.min.x; x < r.box.min.x + 2 * s; x += s)
-                out.push_back({r.childKind, {x, y, r.childKind == NodeKind::Cube ? z : 0}, c});
+                out.push_back({kind, {x, y, kind == NodeKind::Cube ? z : 0}, c});
     return out;
 }
 
@@ -438,7 +418,7 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, c
     }
     if (self) {
         FATAL_UNLESS(request.produce != Produce::Node && self->box() == request.box,
-                     "a node's own data given to a request that isn't for its children or conversion");
+                     "a node's own data given to a request that isn't for its children");
         FATAL_UNLESS(!self->fields().empty(), "a node's own data without its grids");
     }
     ZoneScopedN("cartographer.generate");

@@ -69,7 +69,7 @@ public:
     // and none for a root's own Node request. Fatal outside an EntryScope
     // (the entry guard), on an invalid request, and on a missing or wrong
     // root. `self`, optionally, is the request's own node's data (a Children
-    // or Convert request), from earlier in the same pass: its 2D grids are
+    // request), from earlier in the same pass: its 2D grids are
     // reused instead of recomputing the chain from the root, with the same
     // values (sampled regeneration always recomputes from the root).
     std::variant<Result, NeedsKeys> generate(const Request& request, const NodeData* root = nullptr,

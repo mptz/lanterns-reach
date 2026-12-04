@@ -148,7 +148,6 @@ public:
     std::size_t bytes() const;
     std::size_t transientBytes() const { return transientBytes_; }
     std::size_t peakTransientBytes() const { return peakTransientBytes_; }
-    void resetPeakTransient() { peakTransientBytes_ = transientBytes_; }
     // Data kept while building at most (beyond it, children start from the root).
     static constexpr std::size_t kTransientCap = std::size_t{128} << 20;
 

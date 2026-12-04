@@ -169,7 +169,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         chunkWorld.setMesher(sc.mesher);
         {
             std::vector<std::string> warnings;
-            chunkWorld.applyBulk(sceneEdits(sc, registry, &warnings));
+            chunkWorld.applyBulk(sceneEdits(sc, registry, warnings));
             for (const std::string& w : warnings) LOG_WARN(Scenario, "%s", w.c_str());
         }
         WorldQuery& world = chunkWorld;  // everything below goes through the WorldQuery API
@@ -199,13 +199,16 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
-        if (sc.generator == "toy") {
-            terrainView.emplace(sc.seed, registry, 1);  // render item 0 is the chunk world's
-            for (TerrainView::Upload& u : terrainView->update(camera.position, std::numeric_limits<double>::infinity(), kTerrainBudgetMs))
+        auto updateTerrain = [&](double budgetMs, double budget3DMs) {
+            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs))
                 terrainQueue.push_back(std::move(u));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs;
+        };
+        if (sc.generator == "toy") {
+            terrainView.emplace(sc.seed, registry, 1);  // render item 0 is the chunk world's
+            updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);
         }
 
         double last = glfwGetTime();
@@ -367,11 +370,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 // The terrain: replanned if the camera moved; its meshes, as
                 // many as staging takes this frame; then what is drawn.
                 if (terrainView) {
-                    for (TerrainView::Upload& u : terrainView->update(camera.position, kTerrainBudgetMs))
-                        terrainQueue.push_back(std::move(u));
-                    terrainTotals.chunks += terrainView->stats().chunks;
-                    terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
-                    terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs;
+                    updateTerrain(kTerrainBudgetMs, std::numeric_limits<double>::infinity());
                     {
                         ZoneScopedN("staging terrain");
                         while (!terrainQueue.empty() &&

@@ -40,6 +40,16 @@ double boxDistance(const WorldPos& p, const NodeBox& b, bool flat) {
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+// One request's cost, by its node's kind and size.
+void countRequest(BuildStats& stats, const NodeBox& box, std::chrono::steady_clock::time_point t0) {
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    stats.milliseconds += ms;
+    stats.bySize[box.log2Size].requests++;
+    stats.bySize[box.log2Size].milliseconds += ms;
+    ++stats.requests;
+    (box.kind == NodeKind::Column ? stats.columnRequests : stats.cubeRequests)++;
+}
+
 WorldSeed seedOf(const std::string& seed) {
     const auto s = WorldSeed::fromString(seed);
     FATAL_UNLESS(s.has_value(), "a world seed that isn't ASCII (normalisation is undecided)");
@@ -198,7 +208,7 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     const NodeBox box = n.box;
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
-    for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children, box.kind})) {
+    for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
         const TerrainNodeId c = allocNode();
         nodes_[c].box = b;
         nodes_[c].parent = id;
@@ -241,17 +251,11 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
         n.surface = data.nodes()[0].surface();
         if (visitor_) visitor_(id, data.nodes()[0]);
         rootData_.emplace_back(id, std::move(data));
-        ++stats.columnRequests;
     } else {
         std::vector<NodeData> data = generate({Dimension::Terra, box}, &rootData(columnRootOver(box))).release();
         install(id, data[0], stats);
-        ++stats.cubeRequests;
     }
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    stats.milliseconds += ms;
-    stats.bySize[box.log2Size].requests++;
-    stats.bySize[box.log2Size].milliseconds += ms;
-    ++stats.requests;
+    countRequest(stats, box, t0);
 }
 
 void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats) {
@@ -259,7 +263,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
     const auto t0 = std::chrono::steady_clock::now();
     const NodeBox box = nodes_[id].box;
     FATAL_UNLESS(nodes_[id].made && !nodes_[id].certain() && !nodes_[id].isLeaf(), "making the children of a node not made, certain or without them");
-    Request q{Dimension::Terra, box, Produce::Children, box.kind};
+    Request q{Dimension::Terra, box, Produce::Children};
     q.childMask = mask;
     const auto kept = transient_.find(id);
     std::vector<NodeData> data =
@@ -275,12 +279,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
     bool all = true;
     for (TerrainNodeId c : kids) all = all && nodes_[c].made;
     if (all) dropKept(id);  // its children start from their own data now
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    stats.milliseconds += ms;
-    stats.bySize[box.log2Size].requests++;
-    stats.bySize[box.log2Size].milliseconds += ms;
-    ++stats.requests;
-    (box.kind == NodeKind::Column ? stats.columnRequests : stats.cubeRequests)++;
+    countRequest(stats, box, t0);
 }
 
 void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {

@@ -129,6 +129,13 @@ std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> shapeOf
     return out;
 }
 
+// How many nodes of a kind the trees hold.
+int nodeCount(const Terrain& t, NodeKind kind) {
+    int n = 0;
+    for (const auto& node : shapeOf(t)) n += std::get<0>(node) == static_cast<int>(kind) ? 1 : 0;
+    return n;
+}
+
 // The octree's chunk leaves, each with whether a certain node is over it.
 std::vector<std::pair<TerrainNodeId, bool>> chunkLeaves(const Terrain& t) {
     std::vector<std::pair<TerrainNodeId, bool>> out;
@@ -255,14 +262,15 @@ void testQuadtree() {
         Surveyor s(t, flat);
         s.setViewpoint(vp);
         BuildStats b;
-        const PlanStats st = planAndBuild(t, s, &b);
-        CHECK(t.roots().size() == 9 && t.cubeRoots().empty() && st.cubeNodes == 0);
+        (void)planAndBuild(t, s, &b);
+        CHECK(t.roots().size() == 9 && t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) == 0);
         checkQuadtree(t, s);
         CHECK(t.peakTransientBytes() > 0 && t.transientBytes() == 0);  // data kept while building only
-        std::printf("  quadtree: %d nodes, %d requests, %.0f ms\n", st.columnNodes, b.requests, b.milliseconds);
+        const int columns = nodeCount(t, NodeKind::Column);
+        std::printf("  quadtree: %d nodes, %d requests, %.0f ms\n", columns, b.requests, b.milliseconds);
         // Marking out again changes nothing; nothing to build.
         const PlanStats again = s.plan();
-        CHECK(again.childrenAdded == 0 && again.merges == 0 && again.columnNodes == st.columnNodes);
+        CHECK(again.childrenAdded == 0 && again.merges == 0 && nodeCount(t, NodeKind::Column) == columns);
         CHECK(t.build().requests == 0);
         // Moving by a root keeps the six shared roots and refits the rest.
         vp.x += static_cast<double>(kRoot);
@@ -321,8 +329,7 @@ void testColumnMesh() {
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
     const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, top), Grid(origin, s, {n, n, 1}, water), mat, beneath};
     const WorldgenTranslation tr(terra::palette(), testStates());
-    ColumnMeshStats st;
-    const std::vector<WorldMesh> meshes = meshColumnNode(box, ct, tr, testStates(), {}, &st);
+    const std::vector<WorldMesh> meshes = meshColumnNode(box, ct, tr, testStates());
     // Faces as absolute unit faces (cell, face).
     std::set<std::tuple<int, int, std::int64_t, int>> tops, sides, waterFaces;
     bool inRange = true;
@@ -361,29 +368,23 @@ void testColumnMesh() {
         for (std::int64_t z = heightCells(39, j); z < 90; ++z) CHECK(sides.count({40, j, z, static_cast<int>(orient::NegX)}) == 1);
         for (std::int64_t z = -3; z < heightCells(20, j); ++z) CHECK(sides.count({20, j, z, static_cast<int>(orient::NegX)}) == 1);
     }
-    // Skirts: at the tile's edge, sides reach two cells below the neighbour's
-    // top (the apron, the same heights here), and not without them.
+    // At the tile's edge, a side reaches down to the neighbour's top (the
+    // apron's: the same heights here).
     CHECK(sides.count({63, 10, 90 - 3, static_cast<int>(orient::PosX)}) == 0);  // the neighbour is as high: no side
     std::vector<float> lower = top;
     for (int j = 0; j < n; ++j) lower[static_cast<std::size_t>((n - 1) + n * j)] = lower[static_cast<std::size_t>((n - 2) + n * j)] =
                                     lower[static_cast<std::size_t>((n - 3) + n * j)] = 80.0f * s;
     const cartographer::ColumnTop stepped{Grid(origin, s, {n, n, 1}, lower), Grid(origin, s, {n, n, 1}, water), mat, beneath};
-    auto edgeSides = [&](bool skirts) {
-        std::set<std::int64_t> zs;
-        for (const WorldMesh& m : meshColumnNode(box, stepped, tr, testStates(), {skirts}, nullptr)) {
-            const std::int64_t z0 = static_cast<std::int64_t>(m.origin.z) / s;
-            for (std::uint64_t raw : m.quads) {
-                const quad::Quad q = quad::unpack(raw);
-                if (q.face != orient::PosX || q.cell.x != 63 || q.cell.y != 10) continue;
-                for (int v = 0; v < q.h; ++v) zs.insert(z0 + q.cell.z + v);
-            }
+    std::set<std::int64_t> edge;
+    for (const WorldMesh& m : meshColumnNode(box, stepped, tr, testStates())) {
+        const std::int64_t z0 = static_cast<std::int64_t>(m.origin.z) / s;
+        for (std::uint64_t raw : m.quads) {
+            const quad::Quad q = quad::unpack(raw);
+            if (q.face != orient::PosX || q.cell.x != 63 || q.cell.y != 10) continue;
+            for (int v = 0; v < q.h; ++v) edge.insert(z0 + q.cell.z + v);
         }
-        return zs;
-    };
-    const auto withSkirt = edgeSides(true), without = edgeSides(false);
-    CHECK(!without.empty() && *without.begin() == 80 && withSkirt.size() == without.size() + 2 && *withSkirt.begin() == 78);
-    std::printf("  column mesh: %zu top, %zu side, %zu skirt, %zu water quads in %zu slabs\n", st.topQuads, st.sideQuads, st.skirtQuads,
-                st.waterQuads, st.slabs);
+    }
+    CHECK(!edge.empty() && *edge.begin() == 80);
 }
 
 
@@ -424,8 +425,8 @@ void testColumnPieces() {
         return out;
     };
     bool ignored = true, inside = true;
-    const auto whole = unitFaces(meshColumnNode(box, ct, tr, testStates(), {.skirts = false}), ignored);
-    const std::vector<WorldMesh> pieces = meshColumnNode(box, ct, tr, testStates(), {.skirts = false, .cutCells = 32});
+    const auto whole = unitFaces(meshColumnNode(box, ct, tr, testStates()), ignored);
+    const std::vector<WorldMesh> pieces = meshColumnNode(box, ct, tr, testStates(), {.cutCells = 32});
     const auto cut = unitFaces(pieces, inside);
     std::set<std::pair<double, double>> origins;
     for (const WorldMesh& m : pieces) origins.insert({m.origin.x, m.origin.y});
@@ -481,8 +482,8 @@ void testOctree() {
     Surveyor s(t, rules);
     s.setViewpoint(vp);
     BuildStats b;
-    const PlanStats st = planAndBuild(t, s, &b);
-    CHECK(b.idle && !t.cubeRoots().empty() && st.cubeNodes > 0);
+    (void)planAndBuild(t, s, &b);
+    CHECK(b.idle && !t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) > 0);
     int made = 0;
     checkOctree(t, &made);
     CHECK(made > 0 && b.chunksMade > 0);
@@ -504,7 +505,7 @@ void testOctree() {
     // Building again makes nothing; marking out again changes nothing.
     const PlanStats again = s.plan();
     CHECK(again.childrenAdded == 0 && again.merges == 0 && t.build().requests == 0);
-    std::printf("  octree: %d cube nodes, %d chunks made (%d open at the bottom, %d filled in), %d requests, %.0f ms\n", st.cubeNodes,
+    std::printf("  octree: %d cube nodes, %d chunks made (%d open at the bottom, %d filled in), %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube),
                 made, openCount, b.fillIns, b.cubeRequests, b.milliseconds);
     // 2,000 units up: the octree is there, but nothing in it is made (no
     // chunk's top reaches it).
@@ -518,8 +519,8 @@ void testOctree() {
     }
     // Far away (a root over), the octree moves with the viewpoint.
     s.setViewpoint({vp.x + static_cast<double>(kRoot), vp.y, vp.z});
-    const PlanStats away = s.plan();
-    CHECK(away.cubeRootsRemoved > 0);
+    (void)s.plan();
+    CHECK(!t.cubeRoots().empty());  // all near the new viewpoint (below), so the old ones went
     for (TerrainNodeId r : t.cubeRoots()) CHECK(s.distanceTo(t.node(r).box) < rules.realBlocks);
 }
 
@@ -532,7 +533,7 @@ void testOctree() {
 // drawn, at their latest version.
 void testView() {
     const std::string seed = "replan test";
-    SurveyorRules rules = TerrainView::defaultRules();
+    SurveyorRules rules;
     rules.realBlocks = 96.0;  // a small sphere: the test's cost
     TerrainView view(seed, registry(), 1, rules);
     std::map<std::uint32_t, std::uint64_t> installed;  // the renderer's side
@@ -703,13 +704,12 @@ void timeFarField() {
         const PlanStats st = planAndBuild(t, s, &b);
         std::printf("%s, at (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
         std::printf("  %zu roots, %d nodes; marking out %.2f ms; building %.0f ms in %d requests; tree memory %.1f KiB (%zu B a node); data kept while building at most %.1f KiB\n",
-                    t.roots().size(), st.columnNodes, st.milliseconds, b.milliseconds, b.requests,
-                    static_cast<double>(st.treeBytes) / 1024.0, sizeof(TerrainNode), static_cast<double>(t.peakTransientBytes()) / 1024.0);
-        std::printf("  node size  requests  ms/request  leaves\n");
+                    t.roots().size(), nodeCount(t, NodeKind::Column), st.milliseconds, b.milliseconds, b.requests,
+                    static_cast<double>(t.bytes()) / 1024.0, sizeof(TerrainNode), static_cast<double>(t.peakTransientBytes()) / 1024.0);
+        std::printf("  node size  requests  ms/request\n");
         for (auto it = b.bySize.rbegin(); it != b.bySize.rend(); ++it)
-            std::printf("  %9lld  %8d  %10.2f  %6d\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
-                        it->second.requests ? it->second.milliseconds / it->second.requests : 0.0,
-                        st.columnLeaves.count(it->first - 1) ? st.columnLeaves.at(it->first - 1) : 0);
+            std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
+                        it->second.requests ? it->second.milliseconds / it->second.requests : 0.0);
     }
 }
 
@@ -801,7 +801,7 @@ void time3D() {
                           {"there, 1,500 up", {77824.0, 38912.0, 1500.0}}};
     for (const Spot& sp : spots) {
         Terrain t("lantern");
-        Surveyor s(t, TerrainView::defaultRules());
+        Surveyor s(t, SurveyorRules{});
         s.setViewpoint(sp.at);
         const PlanStats st = s.plan();
         const BuildStats b2 = t.build(std::numeric_limits<double>::infinity(), 0.0);
@@ -809,8 +809,8 @@ void time3D() {
         int made = 0;
         checkOctree(t, &made);
         std::printf("%s (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
-        std::printf("  marked out in %.2f ms: %d column nodes, %d cube nodes in %zu cube roots\n", st.milliseconds, st.columnNodes,
-                    st.cubeNodes, t.cubeRoots().size());
+        std::printf("  marked out in %.2f ms: %d column nodes, %d cube nodes in %zu cube roots\n", st.milliseconds,
+                    nodeCount(t, NodeKind::Column), nodeCount(t, NodeKind::Cube), t.cubeRoots().size());
         std::printf("  2D: %.0f ms in %d requests; 3D: %.0f ms in %d requests, %d chunks made (%d asked for from above)\n",
                     b2.milliseconds, b2.requests, b3.milliseconds, b3.requests, made, b3.fillIns);
         std::printf("  data kept while building at most %.1f MiB; tree %.1f KiB\n",
@@ -858,7 +858,7 @@ void diag3D() {
             c.meanTop = c.withSurface ? sum / c.withSurface : 0;
             chunks[id] = c;
         });
-        Surveyor s(t, TerrainView::defaultRules());
+        Surveyor s(t, SurveyorRules{});
         s.setViewpoint(vp);
         BuildStats b;
         (void)planAndBuild(t, s, &b);

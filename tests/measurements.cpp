@@ -49,7 +49,7 @@ void timeChunkMesh() {
     if (scene) {
         ChunkWorld w(registry());
         std::vector<std::string> warnings;
-        w.apply(sceneEdits(*scene, registry(), &warnings));
+        w.apply(sceneEdits(*scene, registry(), warnings));
         ms = timeIt(w, faces);
         std::printf("mesh 64^3 chunk, v0.1 scene:    %8.2f ms, %zu faces\n", ms, faces);
     }
@@ -242,7 +242,7 @@ void timeChunkRepresentations() {
         if (scene) {
             ChunkWorld w(registry());
             std::vector<std::string> warnings;
-            w.applyBulk(sceneEdits(*scene, registry(), &warnings));
+            w.applyBulk(sceneEdits(*scene, registry(), warnings));
             const Chunk& d = ChunkWorldTestAccess::chunk(w);
             std::printf("  width %u, palette %u, live %u\n", TA::width(d), TA::paletteSize(d), TA::liveEntries(d));
         }
@@ -267,7 +267,7 @@ void timeMeshers() {
         ChunkWorld w(registry());
         if (scene) {
             std::vector<std::string> warnings;
-            w.applyBulk(sceneEdits(*scene, registry(), &warnings));
+            w.applyBulk(sceneEdits(*scene, registry(), warnings));
         }
         Cells c(kBrickCells);
         for (std::uint32_t i = 0; i < kBrickCells; ++i) c[i] = ChunkWorldTestAccess::chunk(w).get(localOfIndex(i));

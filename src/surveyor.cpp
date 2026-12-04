@@ -8,7 +8,6 @@
 #include <optional>
 #include <set>
 
-#include "fatal.h"
 #include "profiling.h"
 
 using namespace cartographer;
@@ -143,19 +142,13 @@ void Surveyor::markRoots(PlanStats& stats) {
     const std::int64_t cx = floorTo(viewpoint_.x, kRootSize), cy = floorTo(viewpoint_.y, kRootSize);
     for (std::int64_t y = cy - kRootSize; y <= cy + kRootSize; y += kRootSize)
         for (std::int64_t x = cx - kRootSize; x <= cx + kRootSize; x += kRootSize) {
-            const WorldPos flat{viewpoint_.x, viewpoint_.y, 0.0};
-            const double d = boxDistance(flat, static_cast<double>(x), static_cast<double>(y), 0.0,
-                                         static_cast<double>(x + kRootSize), static_cast<double>(y + kRootSize), 0.0);
-            if (d < static_cast<double>(kRootSize)) want.emplace_back(x, y);
+            if (distanceTo2D(x, y, kRootLog2) < static_cast<double>(kRootSize)) want.emplace_back(x, y);
         }
     // Cube roots first, out (a column root goes only once none lies over it).
     const std::vector<NodeBox> cubes = cubeRootsWanted();
     const std::vector<TerrainNodeId> cubeRoots = t_.cubeRoots();
     for (TerrainNodeId r : cubeRoots)
-        if (std::find(cubes.begin(), cubes.end(), t_.node(r).box) == cubes.end()) {
-            t_.removeRoot(r);
-            ++stats.cubeRootsRemoved;
-        }
+        if (std::find(cubes.begin(), cubes.end(), t_.node(r).box) == cubes.end()) t_.removeRoot(r);
     const std::vector<TerrainNodeId> loaded = t_.roots();
     for (TerrainNodeId r : loaded) {
         const auto& b = t_.node(r).box;
@@ -169,45 +162,17 @@ void Surveyor::markRoots(PlanStats& stats) {
         (void)t_.addColumnRoot(x, y);
         stats.rootsAdded += t_.roots().size() > before ? 1 : 0;
     }
-    for (const NodeBox& b : cubes) {
-        const std::size_t before = t_.cubeRoots().size();
-        (void)t_.addCubeRoot(b);
-        stats.cubeRootsAdded += t_.cubeRoots().size() > before ? 1 : 0;
-    }
+    for (const NodeBox& b : cubes) (void)t_.addCubeRoot(b);
 }
 
-void Surveyor::mark2D(PlanStats& stats) {
-    const std::vector<Tile> tiles = plan2D();
-    stats.tiles = static_cast<int>(tiles.size());
-    const std::set<Tile> split(tiles.begin(), tiles.end());
-    std::vector<TerrainNodeId> stack(t_.roots().begin(), t_.roots().end());
+template <class Wanted>
+void Surveyor::mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, PlanStats& stats) {
+    std::vector<TerrainNodeId> stack(roots.begin(), roots.end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
         const TerrainNode& n = t_.node(id);
-        const bool wanted = !n.certain() && split.count({n.box.min.x, n.box.min.y, n.box.log2Size});
-        if (!wanted) {
-            if (!n.isLeaf()) {
-                t_.merge(id);
-                ++stats.merges;
-            }
-            continue;
-        }
-        if (n.isLeaf()) {
-            (void)t_.addChildren(id);
-            ++stats.childrenAdded;
-        }
-        for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) stack.push_back(c);
-    }
-}
-
-void Surveyor::mark3D(PlanStats& stats) {
-    std::vector<TerrainNodeId> stack(t_.cubeRoots().begin(), t_.cubeRoots().end());
-    while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
-        stack.pop_back();
-        const TerrainNode& n = t_.node(id);
-        if (n.certain() || !wantsSplit3D(n.box)) {
+        if (n.certain() || !wanted(n.box)) {
             if (!n.isLeaf()) {
                 t_.merge(id);
                 ++stats.merges;
@@ -227,24 +192,10 @@ PlanStats Surveyor::plan() {
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
     markRoots(stats);
-    mark2D(stats);
-    mark3D(stats);
-    // What is marked out.
-    std::vector<TerrainNodeId> stack(t_.roots().begin(), t_.roots().end());
-    stack.insert(stack.end(), t_.cubeRoots().begin(), t_.cubeRoots().end());
-    while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
-        stack.pop_back();
-        const TerrainNode& n = t_.node(id);
-        const bool cube = n.box.kind == NodeKind::Cube;
-        (cube ? stats.cubeNodes : stats.columnNodes)++;
-        if (n.isLeaf()) {
-            (cube ? stats.cubeLeaves : stats.columnLeaves)[n.box.log2Size]++;
-            continue;
-        }
-        for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
-    }
+    const std::vector<Tile> tiles = plan2D();
+    const std::set<Tile> split(tiles.begin(), tiles.end());
+    mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
+    mark(t_.cubeRoots(), [&](const NodeBox& b) { return wantsSplit3D(b); }, stats);
     stats.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-    stats.treeBytes = t_.bytes();
     return stats;
 }

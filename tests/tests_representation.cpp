@@ -181,7 +181,7 @@ void testBulkFill() {
     CHECK(scene.has_value());
     if (!scene) return;
     std::vector<std::string> warnings;
-    w.applyBulk(sceneEdits(*scene, registry(), &warnings));
+    w.applyBulk(sceneEdits(*scene, registry(), warnings));
     const Chunk& d = ChunkWorldTestAccess::chunk(w);
     const std::uint32_t live = TA::liveEntries(d);
     CHECK(!TA::isUniform(d) && TA::paletteSize(d) == live);  // compacted: no dead entries

@@ -115,7 +115,7 @@ std::optional<Scenario> parseScenario(std::string_view text, const std::string& 
 
 // The scene as one edit set (missing block types are skipped with a warning
 // in `warnings`).
-EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector<std::string>* warnings = nullptr);
+EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector<std::string>& warnings);
 
 // Named key → GLFW key code: a–z, 0–9, F1–F12 (nullopt otherwise).
 std::optional<int> keyFromName(std::string_view name);

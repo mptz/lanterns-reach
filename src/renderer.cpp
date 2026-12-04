@@ -518,8 +518,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size())};
     const PresentPush presentPush{static_cast<std::int32_t>(options.view),
-                                  Camera::kNear,
-                                  0.0f,  // no far plane (reverse-Z, infinite)
+                                  Camera::kNear,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,
                                   std::exp2(ls.exposureEv),
                                   options.heatmap ? 1 : 0,
@@ -708,7 +707,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         },
     });
     if (!lines.empty() || drawEdges) {
-        // Caller lines (F4/F6/F10) + F5 light gizmos + the F3 face outlines,
+        // Caller lines (the Right Alt overlays) + light gizmos + the wireframe,
         // over the final image.
         graph.addPass(PassDesc{
             .name = "lines",

@@ -88,7 +88,6 @@ public:
     std::int64_t frame() const { return frame_.load(std::memory_order_relaxed); }
 
     void write(Site& site, Channel c, Level l, const char* fmt, ...) __attribute__((format(printf, 5, 6)));
-    void writeText(Site& site, Channel c, Level l, const char* text, std::size_t length);
 
     // Between frames, on the frame thread: report sites whose drops are
     // over, then write the ring's new records to the file.

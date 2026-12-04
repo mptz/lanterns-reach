@@ -101,10 +101,6 @@ void Logger::write(Site& site, Channel c, Level l, const char* fmt, ...) {
     record(&site, c, l, buf, std::min(want, kMessageCap), want > kMessageCap, false);
 }
 
-void Logger::writeText(Site& site, Channel c, Level l, const char* text, std::size_t length) {
-    record(&site, c, l, text, std::min(length, kMessageCap), length > kMessageCap, false);
-}
-
 void Logger::writeBare(Channel c, Level l, const char* text) {
     const std::size_t length = std::strlen(text);
     record(nullptr, c, l, text, std::min(length, kMessageCap), length > kMessageCap, true);

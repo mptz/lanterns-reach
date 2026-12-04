@@ -1,10 +1,11 @@
 #pragma once
 // G-buffer (subset of render/gbuffer-layout) + HDR lighting target.
-// Recreated on swapchain resize.
+// Recreated on swapchain resize. Four colour attachments, Vulkan's
+// guaranteed minimum (emission is computed in the lighting pass, REVIEW D2).
 //
 //   GB0   R8G8B8A8_SRGB        albedo RGB, A = 1
 //   GB1   R16G16_UNORM         octahedral-encoded world-space normal
-//   GB2   R8G8B8A8_UNORM       roughness, metallic, reflectance, shading-model bits
+//   GB2   R8G8B8A8_UNORM       roughness, metallic, reflectance, A = 0
 //   GB3   R16_UINT             material id (0 = none) → material table
 //   Depth D32_SFLOAT           reverse-Z depth (cleared to 0.0 = background, infinitely far)
 //   HDR   R16G16B16A16_SFLOAT  emission + lighting, written by the lighting pass

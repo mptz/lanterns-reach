@@ -8,7 +8,7 @@
 // the albedo (standing in for glTF's emissive texture, so a lamp's pattern
 // shows through its glow), looked up by material id rather than stored per
 // pixel (render/gbuffer-layout). Alpha counts the point lights whose radius
-// covers the pixel (the F5 heatmap).
+// covers the pixel (the heatmap, Right Alt+H).
 
 layout(set = 0, binding = 0) uniform sampler2D gb0;
 layout(set = 0, binding = 1) uniform sampler2D gb1;

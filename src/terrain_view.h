@@ -47,10 +47,8 @@ public:
     static constexpr double kReplanDistance = 16.0;
 
     // Render items from `firstItem` up (the chunk world's are below it).
-    // `rules` replaces the view's (tests: a smaller 3D sphere).
-    TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
-                std::optional<SurveyorRules> rules = std::nullopt);
-    static SurveyorRules defaultRules();
+    // `rules`: the Surveyor's (tests: a smaller 3D sphere).
+    TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem, SurveyorRules rules = {});
 
     // A mesh to upload: a node's slab, or an empty mesh retiring an item.
     struct Upload {
@@ -64,17 +62,14 @@ public:
         BuildStats build;
         double meshMs = 0;
         std::size_t items = 0, retired = 0;
-        std::size_t quads = 0, translucentQuads = 0, meshBytes = 0;  // made this call (8 bytes a quad)
-        std::size_t residentQuads = 0;                                // every live item's
         std::size_t chunks = 0, chunkQuads = 0;                       // 3D chunks meshed this call, and their quads
         double chunkMeshMs = 0;
     };
 
-    // Marks out again if the viewpoint moved (or `force`), then builds
-    // within `budgetMs` (the 3D within `budget3DMs` of it too); returns the
-    // uploads this made.
+    // Marks out again if the viewpoint moved, then builds within `budgetMs`
+    // (the 3D within `budget3DMs` of it too); returns the uploads this made.
     std::vector<Upload> update(const WorldPos& viewpoint, double budgetMs = std::numeric_limits<double>::infinity(),
-                               double budget3DMs = std::numeric_limits<double>::infinity(), bool force = false);
+                               double budget3DMs = std::numeric_limits<double>::infinity());
     // Whether each live item is drawn now, given what is installed; and,
     // if asked, the nodes drawn.
     using Installed = std::function<std::uint64_t(std::uint32_t item)>;
@@ -83,15 +78,13 @@ public:
 
     const Stats& stats() const { return stats_; }
     const Terrain& terrain() const { return terrain_; }
-    const Surveyor& surveyor() const { return surveyor_; }
     // Nothing left to build for the last plan.
     bool settled() const { return terrain_.idle(); }
-    std::uint64_t passes() const { return passes_; }  // plans so far
     // For tests: a live node's render items, and each item's latest version;
     // the chunk column a 2D piece shows (none for an uncut mesh).
     std::vector<std::uint32_t> itemsOf(TerrainNodeId id) const {
         const auto it = items_.find(id);
-        return it == items_.end() ? std::vector<std::uint32_t>{} : it->second.items;
+        return it == items_.end() ? std::vector<std::uint32_t>{} : it->second;
     }
     std::optional<std::pair<std::int64_t, std::int64_t>> pieceColumn(std::uint32_t item) const {
         const auto it = pieceColumn_.find(item);
@@ -105,10 +98,6 @@ public:
 
 private:
     using Column = std::pair<std::int64_t, std::int64_t>;
-    struct NodeItems {
-        std::vector<std::uint32_t> items;
-        std::size_t quads = 0;
-    };
     std::uint32_t takeItem();
     void retire(std::uint32_t item);
     void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes, bool pieces);
@@ -121,11 +110,10 @@ private:
     std::uint32_t nextItem_;
     std::vector<std::uint32_t> freeItems_;
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
-    std::map<TerrainNodeId, NodeItems> items_;          // a live node's render items
+    std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<std::uint32_t, Column> pieceColumn_;       // a 2D piece's chunk column
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
-    std::uint64_t passes_ = 0;
 };

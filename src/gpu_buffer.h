@@ -1,6 +1,6 @@
 #pragma once
-// Host-visible, persistently-mapped VMA buffer. v0.1's buffers are tiny
-// (cube mesh, upload staging), so no device-local copy path.
+// VMA buffers: host-visible and persistently mapped (HostBuffer: staging,
+// per-frame data), and device-local (DeviceBuffer: the mesh pool).
 
 #include <cstring>
 #include <stdexcept>
@@ -78,7 +78,7 @@ private:
 class DeviceBuffer {
 public:
     DeviceBuffer(VkContext& ctx, vk::DeviceSize size, vk::BufferUsageFlags usage)
-        : allocator_(ctx.allocator.get()), device_(*ctx.device), size_(size) {
+        : allocator_(ctx.allocator.get()), device_(*ctx.device) {
         const VkBufferCreateInfo bci = vk::BufferCreateInfo{.size = size, .usage = usage};
         VmaAllocationCreateInfo aci{};
         aci.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
@@ -93,7 +93,6 @@ public:
         if (allocator_ && buffer_) vmaDestroyBuffer(allocator_, buffer_, allocation_);
     }
     vk::Buffer get() const { return buffer_; }
-    vk::DeviceSize size() const { return size_; }
     std::uint32_t memoryType() const {
         VmaAllocationInfo info{};
         vmaGetAllocationInfo(allocator_, allocation_, &info);
@@ -109,5 +108,4 @@ private:
     VkDevice device_ = VK_NULL_HANDLE;
     vk::Buffer buffer_;
     VmaAllocation allocation_ = VK_NULL_HANDLE;
-    vk::DeviceSize size_ = 0;
 };

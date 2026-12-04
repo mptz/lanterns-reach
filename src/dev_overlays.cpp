@@ -157,7 +157,7 @@ void hud(const Game& game, const std::optional<RayHit>& target, const std::array
         if (held && held->kind == Item::Kind::Block && game.latch.count(held->block))
             ImGui::TextUnformatted("orientation chosen (X held)");
         // No coordinates here (input/no-player-coordinates): just the block's
-        // name. Cell, face, canonical index and distance are in F6.
+        // name. Cell, face, canonical index and distance are in F4.
         if (target) ImGui::Text("target: %s", game.registry.def(game.registry.states().type(target->state)).name.c_str());
         else ImGui::TextDisabled("target: none in reach");
     }

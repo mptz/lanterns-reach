@@ -53,23 +53,18 @@ inline constexpr std::int64_t kRegionalHalfHeight = std::int64_t{1} << 16;
 // containing it (versions.md v0.2.11 step d).
 inline constexpr int k3DChainTopLog2 = kCubeCeilingLog2;
 
-// What a request produces: the node itself; its children, made together
+// What a request produces: the node itself, or its children, made together
 // from one grid at their spacing (world/octave-pyramid: refinement makes a
-// node's children at once): a column's four columns, a cube's eight cubes;
-// or a column node's conversion to 3D: cube nodes of its own size over a z
-// range the caller gives (where its relief passes; the rest are certainly
-// solid or air), so any column node, at any size, can become 3D by itself
-// (owner, 2026-11-29). The z range is in childZMin/childZMax, with childKind
-// Cube; a column never splits into cubes.
-enum class Produce : std::uint8_t { Node, Children, Convert };
+// node's children at once): a column's four columns, a cube's eight cubes.
+// Columns and cubes are separate trees (owner, 2026-12-04: two trees); a
+// column never becomes cubes.
+enum class Produce : std::uint8_t { Node, Children };
 
 struct Request {
     Dimension dimension = Dimension::Terra;
     NodeBox box;
     Produce produce = Produce::Node;
-    NodeKind childKind = NodeKind::Column;          // Children: the children's kind
-    std::int64_t childZMin = 0, childZMax = 0;      // a column's cube children: z range, aligned to their size
-    // Children and Convert: which of outputBoxes to make, bit k for box k
+    // Children: which of outputBoxes to make, bit k for box k
     // (0: all). Only those are composed (the grids cover just their
     // region) and returned, in outputBoxes' order (owner, 2026-12-03: make
     // only what the Surveyor's plan needs).
@@ -79,10 +74,6 @@ struct Request {
     bool coarseBricks = false;
     constexpr bool operator==(const Request&) const = default;
 };
-
-// The tallest stack of cube children one request may make (placeholder; it
-// bounds a request's memory).
-inline constexpr std::int64_t kMaxChildStack = 16;
 
 // Null if the request is valid, else why not.
 const char* invalidRequest(const Request& r);

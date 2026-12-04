@@ -8,7 +8,6 @@
 
 #include "bitmask_mesh.h"
 #include "cartographer/terra_toy.h"
-#include "fatal.h"
 #include "log.h"
 #include "profiling.h"
 
@@ -22,15 +21,13 @@ std::int64_t floorTo(double v, std::int64_t step) {
 
 }  // namespace
 
-SurveyorRules TerrainView::defaultRules() { return SurveyorRules{}; }
-
 TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
-                         std::optional<SurveyorRules> rules)
+                         SurveyorRules rules)
     : registry_(registry),
       states_(registry.states()),
       translation_(cartographer::terra::palette(), registry.states()),
       terrain_(seed),
-      surveyor_(terrain_, rules ? *rules : defaultRules()),
+      surveyor_(terrain_, rules),
       nextItem_(firstItem) {
     terrain_.setVisitor([this](TerrainNodeId id, const cartographer::NodeData& d) {
         if (const cartographer::ColumnTop* top = d.top()) {
@@ -40,11 +37,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
             // At the 2D's cap, in pieces of a chunk column, each hidden alone
-            // under 3D. No skirts (owner, 2026-12-03: see how the seams look
-            // first).
+            // under 3D.
             const double spacing = static_cast<double>(std::int64_t{1} << d.box().log2Size) / cartographer::kGridSamples;
             const bool pieces = surveyor_.capSpacing() > 0 && spacing <= surveyor_.capSpacing();
-            const ColumnMeshOptions options{.skirts = false, .cutCells = pieces ? static_cast<int>(kChunk / static_cast<std::int64_t>(spacing)) : 0};
+            const ColumnMeshOptions options{.cutCells = pieces ? static_cast<int>(kChunk / static_cast<std::int64_t>(spacing)) : 0};
             std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_, options);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             addItems(id, slabs, pieces);
@@ -83,7 +79,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         }
         const auto it = items_.find(id);
         if (it == items_.end()) return;
-        for (std::uint32_t item : it->second.items) {
+        for (std::uint32_t item : it->second) {
             pieceColumn_.erase(item);
             retire(item);
         }
@@ -92,16 +88,11 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
 }
 
 void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes, bool pieces) {
-    NodeItems& ni = items_[id];
+    std::vector<std::uint32_t>& items = items_[id];
     for (WorldMesh& m : meshes) {
         const std::uint32_t item = takeItem();
-        ni.items.push_back(item);
+        items.push_back(item);
         if (pieces) pieceColumn_[item] = {floorTo(m.origin.x, kChunk), floorTo(m.origin.y, kChunk)};
-        const std::size_t q = m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
-        ni.quads += q;
-        stats_.quads += q;
-        stats_.translucentQuads += m.translucentQuads.size();
-        stats_.meshBytes += q * sizeof(std::uint64_t);
         ++stats_.items;
         made_.push_back({item, ++versions_[item], std::move(m)});
     }
@@ -122,7 +113,7 @@ std::uint32_t TerrainView::takeItem() {
     return nextItem_++;
 }
 
-std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs, bool force) {
+std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.view.update");
     made_.clear();
     stats_ = {};
@@ -131,12 +122,11 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         const glm::dvec3 d = viewpoint - *plannedAt_;
         moved = std::sqrt(glm::dot(d, d)) >= kReplanDistance;
     }
-    if (moved || force) {
+    if (moved) {
         surveyor_.setViewpoint(viewpoint);
         stats_.plan = surveyor_.plan();
         stats_.planned = true;
         plannedAt_ = viewpoint;
-        ++passes_;
     }
     if (stats_.planned || !terrain_.idle()) {
         terrain_.setFocus(viewpoint);
@@ -144,7 +134,6 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     } else {
         stats_.build.idle = true;
     }
-    for (const auto& [id, ni] : items_) stats_.residentQuads += ni.quads;
     if (stats_.build.requests > 0 || stats_.plan.merges > 0)
         LOG_DEBUG(World, "terrain: %d requests (%d nodes, %d chunks), %d merges, %zu meshes made, %zu retired, %.1f ms%s",
                   stats_.build.requests, stats_.build.nodesMade, stats_.build.chunksMade, stats_.plan.merges, stats_.items,
@@ -157,7 +146,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     std::map<TerrainNodeId, bool> nodeOn;  // the last setting wins, as with the items
     auto itemsOf = [&](TerrainNodeId id) -> const std::vector<std::uint32_t>* {
         const auto it = items_.find(id);
-        return it == items_.end() ? nullptr : &it->second.items;
+        return it == items_.end() ? nullptr : &it->second;
     };
     // A node is ready when its items are all installed at their latest
     // version (a node with none never is).

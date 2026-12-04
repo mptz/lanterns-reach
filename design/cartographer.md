@@ -71,9 +71,10 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   the box at that level: cells at full detail; at a coarse level, its
   composed fields on the node's sample grid, for each field with an
   octave at that level, rather than cells. **Refinement is one request for
-  a node's children** (four column nodes, eight cube nodes, or the cube
-  nodes a column node converts to), given the node's data as the ancestor, and
-  returns the sibling set (`world/octave-pyramid`) (`world/octave-pyramid`, `world/chunk`). Requests for coarse nodes are first-class, not
+  a node's children** (four column nodes or eight cube nodes; a column
+  never converts to cubes, owner 2026-12-04: two trees), given the node's
+  data as the ancestor, and returns the sibling set (`world/octave-pyramid`,
+  `world/chunk`). Requests for coarse nodes are first-class, not
   an optimization.
 - **`requiredKeys(request) → KeySet`** (pure, cheap): the Cartographer's
   own prediction of the key regions the request will touch, per release

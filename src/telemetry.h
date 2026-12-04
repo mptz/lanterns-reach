@@ -149,7 +149,6 @@ public:
     void mergeFrame();
     void restartRun();
     std::uint64_t frames() const { return frames_; }          // merges so far
-    std::uint64_t runSinceFrame() const { return runSince_; }  // the merge the run window starts after
 
     // Reads (the frame thread, between merges).
     std::uint64_t value(CounterId c, Window w = Window::Run) const;  // Frame and Run only (Second, Minute: Run)

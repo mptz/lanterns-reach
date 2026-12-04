@@ -4,15 +4,9 @@
 #include "renderer.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <map>
 #include <span>
-#include <stdexcept>
-
-#include <glm/ext/matrix_transform.hpp>
-#include <glm/geometric.hpp>
 
 #include "alloc_count.h"
 #include "block_mesh.h"
@@ -123,11 +117,10 @@ vk::raii::PipelineLayout makePipelineLayout(const vk::raii::Device& device,
 
 enum class Geometry {
     Fullscreen,  // fullscreen triangle, no vertex buffer
-    Mesh,        // world mesh triangles pulled from packed quads, no vertex input; back-face culled
-    Translucent, // translucent mesh triangles pulled likewise; cull per desc
+    Mesh,        // mesh triangles pulled from packed quads, no vertex input; back-face culled unless the desc says
     Ghost,       // preview ghost triangles (MeshVertex); cull per desc
     Lines,       // debug lines: position, color; line list
-    QuadLines,   // F3 outlines pulled from packed quads, no vertex input; line list
+    QuadLines,   // wireframe outlines pulled from packed quads, no vertex input; line list
 };
 
 struct PipelineDesc {
@@ -136,7 +129,7 @@ struct PipelineDesc {
     std::vector<vk::Format> colorFormats;
     vk::Format depthFormat = vk::Format::eUndefined;
     Geometry geometry = Geometry::Fullscreen;
-    bool additive = false;  // blend ONE + ONE onto every attachment (lighting onto emission; OIT accumulation)
+    bool additive = false;  // blend ONE + ONE onto every attachment (OIT accumulation)
     std::optional<vk::CullModeFlags> cull;  // default: back for Mesh, none otherwise
 };
 
@@ -234,7 +227,8 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
 // Material table: index 0 is "no material" (GB3 clear value); block type t
 // is at BlockRegistry::materialId(t); then type t's GHOST material at
 // 1 + types + t (shading-model bit 1 in pbr.w). Per-face texture choice is
-// baked into the meshes, so the table holds only per-material constants.
+// the appearance payloads' and the shaders' (block_texture.glsl), so the
+// table holds only per-material constants.
 std::vector<GpuMaterial> buildMaterials(const BlockRegistry& registry) {
     const std::size_t types = registry.defs().size();
     std::vector<GpuMaterial> table(1 + 2 * types, GpuMaterial{});
@@ -292,8 +286,6 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
-    // The G-buffer pass has four colour attachments, Vulkan's guaranteed
-    // minimum (emission is computed in the lighting pass, REVIEW D2).
     // Host writes before the first submit need no barrier (submission makes
     // them visible to the device).
     const std::vector<GpuMaterial> materials = buildMaterials(registry);
@@ -310,8 +302,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         .maxLod = 0.0f,
     });
 
-    // Descriptors: G-buffer = texture array + material table; lighting = GB0/GB1/GB2/depth (set 0) + the frame's light buffer
-    // (set 1); present = HDR/GB0/GB1/depth/GB3/GB2; lines = depth.
+    // Descriptors: G-buffer = texture array + material table; lighting = the G-buffer, depth and the material table
+    // (set 0) + the frame's lights (set 1); present = HDR, the G-buffer, depth and the OIT images; lines = depth.
     using T = vk::DescriptorType;
     using S = vk::ShaderStageFlagBits;
     const Bindings gbufferB = fragmentBindings({T::eCombinedImageSampler, T::eStorageBuffer});
@@ -409,12 +401,12 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     absorbancePipeline_ = makePipeline(dev, {.vert = kTranslucentVert, .frag = kAbsorbanceFrag,
                                              .layout = *absorbancePipelineLayout_,
                                              .colorFormats = {GBuffer::kOitB0, GBuffer::kOitMoments},
-                                             .geometry = Geometry::Translucent, .additive = true,
+                                             .geometry = Geometry::Mesh, .additive = true,
                                              .cull = vk::CullModeFlagBits::eNone});
     translucentPipeline_ = makePipeline(dev, {.vert = kTranslucentVert, .frag = kTranslucentFrag,
                                               .layout = *translucentPipelineLayout_,
                                               .colorFormats = {GBuffer::kOitAccum},
-                                              .geometry = Geometry::Translucent, .additive = true,
+                                              .geometry = Geometry::Mesh, .additive = true,
                                               .cull = vk::CullModeFlagBits::eBack});
     // Preview ghosts: the same passes from their own vertex format.
     ghostAbsorbancePipeline_ = makePipeline(dev, {.vert = kGhostVert, .frag = kAbsorbanceFrag,

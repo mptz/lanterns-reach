@@ -7,11 +7,11 @@
 //   5 GB2 roughness (R) / metallic (G), 6 GB3 material id (hashed to a
 //   color; 0 = none = black), 7 texture variant (the G-buffer pass wrote
 //   each face's variant-set tile as a colour into GB0; shown like albedo).
-// With the F5 heatmap on, every view is tinted by the number of point lights
+// With the heatmap on (Right Alt+H), every view is tinted by the number of point lights
 // covering the pixel (HDR alpha, accumulated by the lighting pass).
 // The lit view first composites translucency (render/transparency):
 // C = C_opaque · exp(−total absorbance) + accumulated translucent radiance.
-// F9 replaces the image with the OIT data: 1 total absorbance (1 − e^−A per
+// The OIT view (F3, translucency tab) replaces the image with the OIT data: 1 total absorbance (1 − e^−A per
 // channel), 2 normalized moments b1, b2, 3 normalized moments b3, b4.
 
 layout(set = 0, binding = 0) uniform sampler2D hdr;
@@ -27,12 +27,11 @@ layout(set = 0, binding = 8) uniform sampler2D oitAccum;
 layout(push_constant) uniform Push {
     int view;
     float zNear;
-    float zFar;
     float depthVisRange;  // linear depth mapped to white
     float exposure;       // linear multiplier (2^EV)
-    int heatmap;          // F5: tint by light count
+    int heatmap;          // tint by light count
     float maxLights;      // heatmap full scale
-    int oitView;          // F9: 0 off, 1 absorbance, 2 moments b1 b2, 3 moments b3 b4
+    int oitView;          // 0 off, 1 absorbance, 2 moments b1 b2, 3 moments b3 b4
 } pc;
 
 layout(location = 0) out vec4 outColor;

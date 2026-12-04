@@ -2,7 +2,7 @@
 // Hands and hotbars (input/per-hand-use, input/hotbars), harness subset.
 // One hotbar per hand, at most 9 slots and no empty slots; a hotbar's
 // selection is a slot or `bare`. Handedness picks the main hand (right in
-// v0.1.5). Pure logic; main.cpp applies intentions to it.
+// v0.1.5). Pure logic; game.cpp applies intentions to it.
 
 #include <array>
 #include <cstdint>

@@ -97,7 +97,7 @@ void testScenarioIncludeAndScene() {
     // applied as one edit set (later operations overwrite earlier ones).
     ChunkWorld g(registry());
     std::vector<std::string> warnings;
-    g.apply(sceneEdits(*base, registry(), &warnings));
+    g.apply(sceneEdits(*base, registry(), warnings));
     CHECK(warnings.empty());
     CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone") && testStates().type(g.probe({25, 25, 15})) == typeOf("grass"));
     CHECK(g.probe({24, 6, 15}) == kAirState && testStates().type(g.probe({27, 5, 18})) == typeOf("stone"));  // the mound's dip and rock
@@ -108,7 +108,7 @@ void testScenarioIncludeAndScene() {
     const auto missing = parseScenario(R"({"scene": [{"place": "unobtainium", "at": [0,0,0]},
                                                      {"place": "unobtainium", "at": [1,0,0]}]})", ".", err);
     warnings.clear();
-    CHECK(missing && sceneEdits(*missing, registry(), &warnings).edits.empty() && warnings.size() == 1);
+    CHECK(missing && sceneEdits(*missing, registry(), warnings).edits.empty() && warnings.size() == 1);
     // Every shipped scenario loads.
     for (const auto& e : std::filesystem::directory_iterator(BEACON_SCENARIO_DIR "/headless")) {
         const bool ok = loadScenario(e.path().string(), err).has_value();

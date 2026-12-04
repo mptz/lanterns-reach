@@ -95,11 +95,11 @@ struct NodeContent {
     std::optional<ColumnTop> top;                     // column nodes and roots
     std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
     std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
-    std::vector<std::int32_t> chunkTops;               // column nodes up to kChunkTopsMaxLog2: see chunkTops (terrain.h)
+    std::vector<std::int32_t> chunkTops;               // column nodes and mixed cube nodes up to kChunkTopsMaxLog2: see chunkTops (terrain.h)
 };
 
-// Column nodes up to this size carry their chunk columns' top chunks (the
-// largest that may convert to 3D, SurveyorRules::max3DNode's placeholder).
+// Nodes up to this size carry their chunk columns' top chunks (a 2^10 node
+// has 16² of them; the octree's roots are 2^10, so no 3D node is larger).
 inline constexpr int kChunkTopsMaxLog2 = 10;
 
 // A node's composed fields and content. A root holds its own grids (the 2D

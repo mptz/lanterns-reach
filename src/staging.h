@@ -84,7 +84,6 @@ public:
     void handOff(std::span<const std::uint32_t> chain);
 
     std::size_t total() const { return memory_.size(); }
-    std::size_t cap() const { return cap_; }
     std::size_t count(BlockState s) const { return counts_[static_cast<std::size_t>(s)]; }
 
 private:

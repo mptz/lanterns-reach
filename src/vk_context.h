@@ -19,7 +19,6 @@ struct GLFWwindow;
 
 struct ValidationStats {
     std::atomic<std::uint32_t> errors{0};
-    std::atomic<std::uint32_t> warnings{0};
 };
 
 class VmaAllocatorOwner {
