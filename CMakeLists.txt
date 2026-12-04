@@ -250,6 +250,11 @@ target_include_directories(beacon_cartographer PUBLIC src)
 # No fused multiply-adds: composition's sums must be the same expression in
 # every grid (cartographer/compose.h), and the tests' reference recursion too.
 target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)
+# Optimised in Debug too (owner, 2026-12-04: Debug stays playable): a
+# request is never cut short, so at -O0 each one stalls a frame for up to a
+# second. Checks and debug info stay; without contraction the bits don't
+# change (the composition tests compare with an unoptimised reference).
+target_compile_options(beacon_cartographer PRIVATE $<$<CONFIG:Debug>:-O2>)
 target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry
   PRIVATE utf8proc)
 

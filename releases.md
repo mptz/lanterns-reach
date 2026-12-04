@@ -487,3 +487,18 @@ holds at the close:
   frame time on the HD 620 (mid-50s fps, GPU-bound; view-frustum culling
   moved into v0.2.13 for it). The full headless check was not run (by
   agreement, `BUILD.md`).
+
+## v0.2.13: visibility feedback (in progress)
+- **Debug kept playable** (owner, 2026-12-04: Debug runs at 2–3 fps for
+  the first 12–15 s, then about 38 fps; no expensive checks in Debug).
+  The cause was building: a Cartographer request is never cut short, and
+  at -O0 one took 3–14 times its Release time (8 cube chunks: 0.79 s
+  against 0.14 s), so every frame that built anything stalled. The
+  Cartographer library is now compiled at -O2 in Debug too, with its
+  checks and debug info (`CMakeLists.txt`); without contraction its bits
+  are unchanged (the composition tests pass against their unoptimised
+  reference). 8 cube chunks now take 0.27 s in Debug; under lavapipe a
+  Debug `ground-3d.json` is whole by 13 s (was 62 s; Release 12 s).
+  Sampled regeneration was already off in the terrain tree. Requests
+  longer than the 4 ms budget still drop frames while terrain builds, in
+  Release too, until the Dispenser's workers.
