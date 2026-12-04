@@ -214,9 +214,9 @@ display-required) · Measurements.
   and workers.
 - **Column nodes drawn as blocks** at their spacing (v0.2.12): until
   v0.2.15's far surfaces.
-- **3D only in the real-block sphere, one top chunk per chunk column,
-  holes accepted** (v0.2.12; owner, 2026-12-04): until v0.2.13 fills by
-  visibility and v0.2.14 adds coarse 3D to the handover. Until then the
+- **3D only in the real-block sphere, holes accepted** (v0.2.12; owner,
+  2026-12-04): v0.2.13 fills holes by visibility within it, and v0.2.14
+  adds coarse 3D to the handover. Until then the
   2D between the real-block radius and the handover is coarser than its
   rungs, and a gap up to a column node wide shows around the 3D's edge.
 - **No Bricks kept and no edits in terrain** (v0.2.12; owner, 2026-12-03:
@@ -331,22 +331,14 @@ docs.
   fields; the 2D never draws under a drawn chunk.* `world/surveyor`,
   `world/octave-pyramid`, `render/terrain`.
 - **v0.2.13 Visibility feedback** (owner, 2026-12-04: before coarse 3D, so
-  3D is made where it is seen): a hole is a pixel whose depth is still the
-  clear value with its view ray pointing down (no plane drawn, no colour
-  as data); the GPU picks one at random per tile of a coarse grid (about
-  32×18, atomic max over a random key); a frame or two later the CPU walks
-  each picked ray to the first unmade chunk within reach (the horizon and
-  undrawn zones drop out) and makes a few a frame from that short queue;
-  made meshes aren't edited for it; a hole count in telemetry and a
-  magenta debug view. Whether the top chunk per column stays as the seed
-  is decided here. Also **view-frustum culling on the CPU** (owner,
-  2026-12-04: v0.2.12 runs in the mid-50s fps on the HD 620, GPU-bound):
-  each draw record's box tested against the frustum before the record
-  list is built, so meshes out of view cost no vertex work; GPU culling
-  stays with GPU-driven draws. *Claim: holes seen are filled within a bounded number
-  of frames, and only chunks some ray reaches are made; a mesh wholly outside the
-  frustum is never drawn.* `render/terrain`,
-  `world/surveyor`.
+  3D is made where it is seen): a seed of 3×3×3 chunks around the
+  viewpoint, then GPU signals (holes below the horizon, chunk boundary
+  faces looking into unmade neighbours) and a guess that grows outward
+  from made chunks, one request a frame; no 2D below the lowest the
+  surface can be; view-frustum culling on the CPU. *Claims: holes within
+  the real-block sphere are filled within a bounded time, every chunk
+  made came from a guess or a signal, and a mesh wholly outside the
+  frustum is never drawn.* `render/terrain`, `world/surveyor`.
 - **v0.2.14 Coarse 3D to the handover:** the 2- and 4-unit spheres
   (`render/terrain`'s rungs, cube nodes with coarse Bricks at their cell
   size, a coarse block's material its topmost visible cell), made where
@@ -863,6 +855,132 @@ At `far-field.json`'s camera (Release, lavapipe; `releases.md`): marking
 out about 1.4 ms; 601 column nodes, the 2D in 1.1 s over 157 requests;
 64 chunks, the 3D in 2.2 s over 35 requests; whole by frame 34, 61
 chunks meshed (120k quads) in about 30 ms.
+
+## v0.2.13 — Visibility feedback
+- Status: **specified 2026-12-04**, being built. Mapped with the owner
+  question by question; the first fix (Debug playable) and the guess set
+  are built (`releases.md`).
+- **The aim** (owner, 2026-12-04): make 3D where it is seen, and nothing
+  that can't be. Each kind of terrain (2D far, 3D coarse, 3D full detail)
+  gets its own set of heuristics. **Guesses** run on the CPU and predict
+  what is needed before anything is seen; **signals** come back from the
+  GPU and report what is seen to be missing.
+
+### Scope
+1. **View-frustum culling on the CPU** (owner, 2026-12-04: v0.2.12 runs in
+   the mid-50s fps on the HD 620, GPU-bound). Each drawn mesh has a
+   conservative box: its node's box (a 64-unit chunk, or a column node's
+   square spanning its surface bounds). The draw list skips boxes wholly
+   outside the view frustum. Culling decides only what is drawn; the
+   tree, guesses and signals don't read it. There is no shadow pass yet.
+   GPU culling stays with GPU-driven draws (arc 4).
+2. **Hole test, counter and debug view.** A hole is a pixel whose depth is
+   still the clear value with its view ray below the horizon (owner,
+   2026-12-04: below the horizon only, for now), and whose ray meets an
+   unmade chunk within the real-block sphere (256). Holes beyond 256 are
+   expected until v0.2.14 and aren't counted. The GPU counts holes each
+   frame; the count goes to telemetry. A Right Alt feature `holes` shows
+   holes and unmasked boundary faces (step 4) in magenta; in the normal
+   view boundary faces stay drawn as they are. Made meshes are never
+   edited for any of this.
+   **No 2D below the surface's lowest point:** when the viewpoint is
+   below the lowest height the generator's surface can reach anywhere,
+   no 2D is drawn. It is a global test only (owner, 2026-12-04: no local
+   test of the terrain at the viewpoint, which could be a cave looking
+   out at distant terrain).
+3. **Pick and readback.** The screen is split into tiles of about 40×40
+   pixels (32×18 at 1280×720). For each tile the GPU keeps one random
+   pick among its hole pixels and boundary-face pixels (atomic max over
+   a random key). The CPU reads the picks 2 frames later, without
+   waiting on the GPU.
+4. **Signals, and the wanted set.**
+   - **Hole signal:** the CPU walks the picked ray to the first unmade
+     chunk inside 256 that isn't under a certain node, and wants it. A
+     ray that leaves the sphere first does nothing (until v0.2.14).
+   - **Boundary-face signal:** a quad at cell 0 or 63 of a 3D chunk facing
+     outward, found in the shader (a per-draw flag marks 3D chunks). It
+     counts only if its bit in a per-draw 6-bit mask is clear; a bit is
+     set when the neighbour on that side is made or lies in a certain
+     node (owner, 2026-12-04), so a face looking into known air doesn't
+     keep firing. It wants that neighbour.
+   - **The wanted set:** chunks named by signals, duplicates and chunks
+     already made dropped, each with the time a signal last named it. A
+     chunk drops out after 3 s unnamed. The tree's 3D step wants unmade
+     chunks the guesses want or the set holds, nearest first, at most
+     one Cartographer request a frame (owner, 2026-12-04), so frames
+     stall while terrain fills in until the Dispenser's workers.
+5. **The growth guess.** From made chunks, outward: a neighbour at the
+   same height where solid cells reach a side wall, the chunk above or
+   below where the surface reaches the top or bottom, biased to the view
+   frustum, one ring beyond what is drawn, with a smaller share of the
+   requests than the signals. Built after the signals so the hole count
+   and time to settle show what it adds; its share and limits are set
+   then.
+6. **The claim check and measurements** (below).
+
+Already built (`releases.md`): the Cartographer at -O2 in Debug; the
+guess set, `Terrain::Guesses`, with the seed on (the 3×3×3 chunks around
+the viewpoint's chunk, owner 2026-12-04) and the top chunk per column
+kept but off, for use alongside other guesses. When all 27 seed chunks
+are air (flying), nothing hides the 2D and nothing is requested.
+
+Each step is committed with its own checks. Tile size, the 2-frame
+delay, the 3 s expiry and a cap of 256 wanted chunks are placeholders.
+
+### Stand-ins
+See Stand-ins in v0.2: everything on the frame thread, one request a
+frame (until the Dispenser's workers); 3D only in the real-block sphere
+(v0.2.14). A made node's grids are kept until all its children are made,
+capped, and dropped when the tree is idle; results are the same without
+them (v0.2.12; reviewed with the open items below).
+
+### Out of scope
+Coarse 3D (v0.2.14); holes above the horizon; censoring holes by other
+means, such as altering made meshes (to be discussed, owner 2026-12-04);
+filling holes by connectivity (dropped); GPU culling (arc 4); a cheaper
+certainty test for ancestor nodes.
+
+### Open, for discussion
+Raised while mapping (owner, 2026-12-04), not decided: the cost of
+ancestor requests (each computes a full grid mainly for its certainty);
+the parent-grid cache, its cap and clearing when idle; frame stalls
+until the Dispenser's workers.
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings. No expensive checks in Debug (owner, 2026-12-04).
+2. **Culling** (unit test): a box against a frustum, inside, outside and
+   straddling each plane.
+3. **Culling changes nothing visible:** `far-field.json` and
+   `ground-3d.json` captured with and without culling pass `imgdiff`.
+4. **Guesses** (`testOctree`): with only the seed, at most 27 chunks are
+   made, all in the cube; with the top chunks on, more; 2,000 up nothing
+   3D is made.
+5. **Signals** (unit tests, no GPU): the ray walk stops at the first
+   unmade chunk, skips air under certain nodes and stops at 256; the
+   boundary face names the right neighbour and is silenced by its mask
+   bit; the wanted set drops duplicates and expires entries after 3 s.
+6. **The 2D rule** (`testView`): below the surface's lowest point no 2D
+   is drawn.
+7. **`holes.json`** (ctest, Release only, under Xvfb and lavapipe through
+   a wrapper that reports skipped if either is missing; owner,
+   2026-12-04: in ctest if it takes 20 s or less): from `far-field.json`'s
+   camera, the hole count within 256 reaches zero within 10 s after the
+   plan settles; every chunk made is tagged with what wanted it (seed,
+   hole, face, growth) and none is untagged; no chunk is requested
+   twice.
+
+Display-required:
+8. Debug stays playable (owner).
+9. The owner judges the look, the `holes` view and the frame time on the
+   HD 620.
+
+### Measurements
+Recorded in `releases.md`: draws and frame time with and without
+culling; time to zero holes, requests and chunks made, by what wanted
+them, with signals alone and with the growth guess.
+
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
