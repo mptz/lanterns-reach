@@ -199,6 +199,7 @@ PlanStats Surveyor::plan() {
     ZoneScopedN("surveyor.plan");
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
+    t_.setFocus(viewpoint_);  // the guesses and nearest-first are around it
     markRoots(stats);
     const std::vector<Tile> tiles = plan2D();
     const std::set<Tile> split(tiles.begin(), tiles.end());

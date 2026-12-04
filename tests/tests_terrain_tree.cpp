@@ -155,23 +155,24 @@ std::vector<std::pair<TerrainNodeId, bool>> chunkLeaves(const Terrain& t) {
     return out;
 }
 
-// The octree when the tree is idle: every chunk leaf at its column's top
-// chunk is made, unless a certain node is over it; and every chunk made was
-// a top chunk (the estimate may have been lowered since).
-void checkOctree(const Terrain& t, int* madeOut = nullptr) {
+// The octree when the tree is idle: every chunk leaf the guesses want is
+// made, unless a certain node is over it; and every chunk made was wanted
+// (a top-chunk estimate may have been lowered since, `lowered`), unless
+// `walked`: chunks made around earlier viewpoints stay while in reach.
+void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) {
     int made = 0;
-    bool topsMade = true, onlyWanted = true;
+    bool wantedMade = true, onlyWanted = true;
     for (const auto& [id, under] : chunkLeaves(t)) {
         const TerrainNode& n = t.node(id);
-        const auto top = t.topChunk(n.box.min.x, n.box.min.y);
-        const bool atTop = top && static_cast<std::int64_t>(*top) * kChunk == n.box.min.z;
-        if (!under && atTop) topsMade = topsMade && n.made;
+        if (!under && t.guessed(n.box)) wantedMade = wantedMade && n.made;
         if (n.made) {
             ++made;
-            onlyWanted = onlyWanted && top && static_cast<std::int64_t>(*top) * kChunk <= n.box.min.z;
+            const auto top = t.topChunk(n.box.min.x, n.box.min.y);
+            const bool lowered = t.guesses().topChunks && top && static_cast<std::int64_t>(*top) * kChunk <= n.box.min.z;
+            onlyWanted = onlyWanted && (walked || t.guessed(n.box) || lowered);
         }
     }
-    CHECK(topsMade && onlyWanted);
+    CHECK(wantedMade && onlyWanted);
     if (madeOut) *madeOut = made;
 }
 
@@ -409,8 +410,9 @@ WorldPos groundViewpoint(const std::string& seed) {
 }
 
 // The octree (owner, 2026-12-04): around a viewpoint on the ground, the
-// chunks made are the top chunks (checkOctree); building again makes
-// nothing; far above the ground nothing 3D is made; and moving a root away
+// chunks made are the guesses' (checkOctree): the 3×3×3 seed, or with the
+// top-chunk guess on, each column's top chunk too; building again makes
+// nothing; far above the ground no chunk is made; and moving a root away
 // removes the octree.
 void testOctree() {
     SurveyorRules rules;
@@ -424,21 +426,32 @@ void testOctree() {
     CHECK(b.idle && !t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) > 0);
     int made = 0;
     checkOctree(t, &made);
-    CHECK(made > 0 && b.chunksMade > 0);
+    CHECK(made > 0 && made <= 27 && b.chunksMade > 0);
     // Building again makes nothing; marking out again changes nothing.
     const PlanStats again = s.plan();
     CHECK(again.childrenAdded == 0 && again.merges == 0 && t.build().requests == 0);
     std::printf("  octree: %d cube nodes, %d chunks made, %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube), made, b.cubeRequests,
                 b.milliseconds);
-    // 2,000 units up: the octree is there, but nothing in it is made (no
-    // chunk's top reaches it).
+    // The top-chunk guess (kept, off by default): each column's top chunk too.
+    {
+        Terrain tops("3d test");
+        tops.setGuesses({.nearCube = true, .topChunks = true});
+        Surveyor ts(tops, rules);
+        ts.setViewpoint(vp);
+        (void)planAndBuild(tops, ts);
+        int topsMade = 0;
+        checkOctree(tops, &topsMade);
+        CHECK(topsMade > made);
+    }
+    // 2,000 units up: the octree is there, but no chunk is made (the seed's
+    // are in air).
     {
         Terrain high("3d test");
         Surveyor hs(high, rules);
         hs.setViewpoint({vp.x, vp.y, vp.z + 2000.0});
         BuildStats hb;
         (void)planAndBuild(high, hs, &hb);
-        CHECK(!high.cubeRoots().empty() && hb.cubeRequests == 0 && hb.idle);
+        CHECK(!high.cubeRoots().empty() && hb.chunksMade == 0 && hb.idle);
     }
     // Far away (a root over), the octree moves with the viewpoint.
     s.setViewpoint({vp.x + static_cast<double>(kRoot), vp.y, vp.z});
@@ -583,7 +596,7 @@ void testView() {
     (void)fs.plan();
     CHECK(shapeOf(view.terrain()) == shapeOf(fresh));
     int chunks = 0;
-    checkOctree(view.terrain(), &chunks);
+    checkOctree(view.terrain(), &chunks, true);
     // Every drawn item belongs to a live node, installed at its latest version.
     std::set<std::uint32_t> live;
     {

@@ -13,13 +13,14 @@
 //     request is here.
 //       - 2D: every column node marked out, a node's unmade children
 //         together by one request once it is made.
-//       - 3D: only what may show the surface. Each chunk column's top chunk
-//         (the finest estimate made so far, from any made node over it,
-//         column or cube: cartographer::chunkTops, an upper bound, so all
-//         above is air). Nothing fills in below it (owner, 2026-12-04:
-//         holes are for later releases, found by visibility). A wanted chunk's unmade ancestors are made first, each sibling
-//         set's request masked to the children leading to wanted chunks.
-//         The rest of the octree stays boxes.
+//       - 3D: the chunks the guesses want (Guesses; owner, 2026-12-04: a
+//         seed, with visibility signals and further heuristics to come):
+//         the 3×3×3 chunks around the focus's chunk; each chunk column's
+//         top chunk (the finest chunkTops estimate, an upper bound, from
+//         any made node over it) is kept, off. A wanted chunk's unmade
+//         ancestors are made first, each sibling set's request masked to
+//         the children leading to wanted chunks. The rest of the octree
+//         stays boxes.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
 //     Its data is handed to a visitor and dropped, except a root's fields
 //     (kept while it is loaded) and, while building, a made node's data
@@ -72,6 +73,14 @@ struct SiblingSet {
     bool live = false;
 };
 
+// Which chunks the tree makes before anything is seen (owner, 2026-12-04:
+// a set of heuristics, each switched on or off; visibility signals add the
+// rest, v0.2.13).
+struct Guesses {
+    bool nearCube = true;    // the 3×3×3 chunks around the focus's chunk
+    bool topChunks = false;  // each chunk column's top chunk (chunkTops), kept for later use
+};
+
 // What a build call did.
 struct BuildStats {
     struct BySize {
@@ -114,6 +123,10 @@ public:
     // ---- Building (the tree's).
     // Nearest first, to here.
     void setFocus(const WorldPos& p) { focus_ = p; }
+    void setGuesses(Guesses g) { guesses_ = g; }
+    const Guesses& guesses() const { return guesses_; }
+    // Whether a chunk is one the enabled guesses want (made or not).
+    bool guessed(const cartographer::NodeBox& chunk) const;
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
@@ -171,6 +184,7 @@ private:
     Visitor visitor_;
     EvictVisitor evicted_;
     WorldPos focus_{};
+    Guesses guesses_;
     bool idle_ = false;
 
     std::vector<TerrainNode> nodes_;

@@ -216,6 +216,19 @@ void Terrain::merge(TerrainNodeId id) {
     dropKept(id);
 }
 
+bool Terrain::guessed(const NodeBox& c) const {
+    if (guesses_.nearCube) {
+        auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(kChunk))) * kChunk; };
+        const std::int64_t fx = chunkOf(focus_.x), fy = chunkOf(focus_.y), fz = chunkOf(focus_.z);
+        if (std::abs(c.min.x - fx) <= kChunk && std::abs(c.min.y - fy) <= kChunk && std::abs(c.min.z - fz) <= kChunk) return true;
+    }
+    if (guesses_.topChunks) {
+        const auto top = topChunk(c.min.x, c.min.y);
+        if (top && static_cast<std::int64_t>(*top) * kChunk == c.min.z) return true;
+    }
+    return false;
+}
+
 std::optional<std::int32_t> Terrain::topChunk(std::int64_t x, std::int64_t y) const {
     const auto it = tops_.find({x, y});
     if (it == tops_.end()) return std::nullopt;
@@ -328,8 +341,8 @@ bool Terrain::step2D(BuildStats& stats) {
 }
 
 bool Terrain::step3D(BuildStats& stats) {
-    // The chunks wanted: unmade chunk leaves at their column's top chunk,
-    // not under a certain node. Nothing fills in below (owner, 2026-12-04:
+    // The chunks wanted: unmade chunk leaves the guesses want, not under a
+    // certain node. Nothing fills in below (owner, 2026-12-04:
     // holes are later releases' work, by visibility).
     std::vector<TerrainNodeId> wanted;
     std::vector<TerrainNodeId> stack;
@@ -348,8 +361,7 @@ bool Terrain::step3D(BuildStats& stats) {
             continue;
         }
         if (n.made || n.box.log2Size != kChunkLog2) continue;
-        const auto top = topChunk(n.box.min.x, n.box.min.y);
-        if (top && static_cast<std::int64_t>(*top) * kChunk == n.box.min.z) wanted.push_back(id);
+        if (guessed(n.box)) wanted.push_back(id);
     }
     if (wanted.empty()) return false;
     TerrainNodeId best = wanted.front();

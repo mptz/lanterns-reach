@@ -502,3 +502,13 @@ holds at the close:
   Sampled regeneration was already off in the terrain tree. Requests
   longer than the 4 ms budget still drop frames while terrain builds, in
   Release too, until the Dispenser's workers.
+- **Guesses** (owner, 2026-12-04): the terrain tree picks the 3D chunks it
+  makes before any visibility signal from a set of switchable guesses
+  (`Terrain::Guesses`). The seed is on: the 3×3×3 cube of chunks around
+  the viewpoint's chunk (`Surveyor::plan` sets the focus). The top chunk
+  of each column is kept but off, to be used alongside other guesses.
+  When all 27 seed chunks are air (flying), nothing is hidden and the 2D
+  shows. Chunks outside the seed are left as holes within the 256 sphere
+  until the signals arrive (`far-field.json` shows one in the foreground).
+  `ground-3d.json` makes 16 chunks with mesh, `far-field.json` 9; at
+  1,500 up none are made. ctest passes in Debug (33) and Release (32).
