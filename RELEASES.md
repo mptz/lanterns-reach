@@ -856,7 +856,9 @@ version.
       12), differs by 4/255; the other 8 differ by 1/255, as in v0.2.11.
       It is most likely where moment-based translucency is
       ill-conditioned, and summation order shows. It is invisible.
-      Disposition: the owner's.
+      Disposition (owner): the check now allows up to 4 pixels over 1/255
+      (`headless_check.sh`), so isolated pixels pass and widespread
+      differences still fail.
   - **The renderer:** a mesh's cells are 2^cellLog2 units
     (`WorldMesh::cellLog2`, carried by the staging descriptor into the
     render item). The G-buffer matrix scales by it, and the translucent
@@ -895,5 +897,12 @@ version.
       mountainous band with stone sides, and the horizon, with no gaps
       seen between tiles.
     - `headless_check.sh`: the 58 captures are identical to the
-      reverse-Z-only run; the same one ghost-order pixel fails.
+      reverse-Z-only run; the one ghost-order pixel passes under the
+      relaxed check.
+    - **Frame rate on the HD 620 laptop** (owner): 46–55 fps on
+      `far-field.json`. The owner's verdict: "It looks great!" Every drawn
+      mesh is drawn every frame (no culling until v0.2.17's GPU culling):
+      1.34 M quads, about 2.7 M triangles, behind the camera too. The
+      levers are frustum culling (roughly half for a forward view) and
+      v0.2.13's simplified far surfaces.
 

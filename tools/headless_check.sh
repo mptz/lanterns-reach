@@ -98,7 +98,10 @@ fi
 # ghosts in view (v0.1.7).
 for o in forward reverse shuffle_1 shuffle_2 shuffle_3; do shot "order_$o"; done
 for o in forward reverse; do shot "ghost_order_$o"; done
-compare "ghost order forward vs reverse" "$OUT/ghost_order_forward.png" "$OUT/ghost_order_reverse.png" 1
+# Up to 4 isolated pixels may exceed 1/255 (owner, 2026-11-29): since
+# reverse-Z (v0.2.12) one nearly black pixel, where moment-based
+# translucency is ill-conditioned, shows summation order at 4/255.
+compare "ghost order forward vs reverse" "$OUT/ghost_order_forward.png" "$OUT/ghost_order_reverse.png" 1 4
 for o in reverse shuffle_1 shuffle_2 shuffle_3; do compare "order forward vs $o" "$OUT/order_forward.png" "$OUT/order_$o.png" 1; done
 
 # Absorbance matches Beer–Lambert, read back from the GPU: the v0.1 scene's
