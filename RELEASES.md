@@ -970,4 +970,17 @@ version.
       that changes nothing 1.4 ms.
     - ctest: 33 Debug and 32 Release pass. The headless check wasn't run
       (no renderer or chunk-world change; BUILD.md).
+  - **The 3D layer's aim** (owner, 2026-12-03; versions.md): the surface
+    only, the fewest 3D nodes without holes, air settled cheaply, no
+    simulation; full detail first, coarse cube nodes after; 2D kept until
+    3D is installed; the stand-in Vicinity and the edited leaf moved out;
+    artifacts assessed before they are handled (no skirts at the 3D seam).
+  - **Right Alt+N, terrain nodes** (`terrainNodes`): each drawn node's
+    boundary. A column node is a cyan square at its surface's top, a 3D
+    placeholder a yellow one at the placeholder, a cube node a magenta
+    box. The drawn nodes come from the same pass that sets the draw
+    flags, so the overlay shows what is drawn.
+  - Checks: ctest 33 Debug and 32 Release; `headless_check.sh` 78 runs
+    (every view by name, the new one included), the captures identical
+    to the previous run's.
 

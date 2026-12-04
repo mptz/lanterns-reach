@@ -216,12 +216,11 @@ display-required) · Measurements.
   and the Dispenser and workers.
 - **Column nodes beyond the handover drawn as blocks** at their spacing
   (v0.2.12): until v0.2.13's far surfaces.
-- **A stand-in Vicinity** (full-detail leaves within the simulation
-  distance keep their Bricks) and **the simulation distance as a
-  constant** of 256 blocks (v0.2.12): until the Vicinity (arc 5).
-- **Edits only in the edited leaf,** raycasts missing beyond kept Bricks
-  (v0.2.12): until edits go through the Vicinity (v0.2.41) and several
-  chunks (v0.2.42).
+- **No Bricks kept and no edits in terrain** (v0.2.12; owner, 2026-12-03:
+  the stand-in Vicinity and the edited leaf moved out): until the
+  Vicinity (arc 5) and edits through it (v0.2.41), several chunks
+  (v0.2.42). **The simulation distance as a constant** of 256 blocks:
+  until the Vicinity.
 - **Rule 2 for cube nodes (weird regions) not applied** (v0.2.12): until
   far cube nodes are drawn as an isosurface.
 - **Generation called directly by the planner** on the frame thread,
@@ -2352,6 +2351,25 @@ thread:
   (owner: one layer at a time, subdividing the release if it proves too
   big). Depends on v0.2.11. To be built in steps a–f (below), each committed with its own
   checks.
+- **The 3D layer's aim, and changes** (owner, 2026-12-03), over what
+  follows:
+  - **The aim:** 3D terrain only for the look, with no simulation (ticking
+    and physics are separate systems, later): the fewest 3D nodes that
+    show the surface without holes, and air settled as cheaply as
+    possible.
+  - **Full detail first:** every 3D leaf a 64³ chunk across the 3D patch;
+    the coarse 2- and 4-unit cube nodes of the rungs come after.
+  - **2D until 3D:** a converted column's 2D mesh stays drawn until all its
+    3D meshes are installed (the swap rule), so the patch never shows a
+    hole while loading.
+  - **No stand-in Vicinity and no edited leaf** in v0.2.12: every node
+    keeps metadata and its mesh only, a Brick is dropped once meshed.
+    `WorldQuery` over terrain, `v0.1-scene-in-terrain`, acceptance 7 and
+    the Bricks half of acceptance 3 move out (to arc 5 and v0.2.41).
+  - **Artifacts assessed before they are handled:** no handling made in
+    advance of seeing a problem; no skirts where 3D meets 2D, to start.
+  - **A wireframe of the trees** (Right Alt+N, `terrainNodes`): each drawn
+    node's boundary, column nodes' squares and cube nodes' boxes.
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
   between turns. **Falsifying tests:** a point of a loaded root covered by
@@ -2498,12 +2516,10 @@ thread:
   budget alone): until v0.2.14 (hysteresis) and the Dispenser's workers.
 - **Column nodes beyond the handover drawn as blocks at their spacing**
   (giant blocks towards the horizon, in vertical slabs): until v0.2.13.
-- **The stand-in Vicinity** (full-detail leaves within the simulation
-  distance keep their Bricks) and **the simulation distance as a
-  constant** (256): until the Vicinity (arc 5).
-- **Edits only in the edited leaf,** raycasts missing beyond kept Bricks:
-  until edits go through the Vicinity (v0.2.41) and several chunks
-  (v0.2.42).
+- **No Bricks kept and no edits in terrain** (owner, 2026-12-03: the
+  stand-in Vicinity and the edited leaf moved out): until the Vicinity
+  (arc 5) and v0.2.41–.42. **The simulation distance as a constant**
+  (256): until the Vicinity.
 - **Sibling sets as plain structs,** called directly by the planner:
   until v0.2.21.
 

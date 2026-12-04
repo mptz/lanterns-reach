@@ -194,7 +194,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
         std::deque<TerrainView::Upload> terrainQueue;
-        bool terrainStaged = false;  // logged once, when the first plan's meshes are all staged
+        bool terrainStaged = false;
+        std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N  // logged once, when the first plan's meshes are all staged
         if (sc.generator == "toy") {
             terrainView.emplace(sc.seed, registry.states(), 1);  // render item 0 is the chunk world's
             for (TerrainView::Upload& u : terrainView->update(camera.position)) terrainQueue.push_back(std::move(u));
@@ -367,8 +368,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         terrainStaged = true;
                     }
                     ZoneScopedN("terrain draw flags");
-                    for (const auto& [item, drawn] :
-                         terrainView->drawFlags([&](std::uint32_t item) { return renderer.installedVersion(item); }))
+                    for (const auto& [item, drawn] : terrainView->drawFlags(
+                             [&](std::uint32_t item) { return renderer.installedVersion(item); },
+                             views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
                         renderer.setDrawn(item, drawn);
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
@@ -429,6 +431,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (views.on(Feature::Bounds)) {
                     for (const ChunkId& id : meshedChunks) boundsOverlay(id, lines);
                     views.drawn(Feature::Bounds);
+                }
+                if (views.on(Feature::TerrainNodes)) {
+                    if (terrainView) terrainNodesOverlay(*terrainView, terrainDrawn, lines);
+                    views.drawn(Feature::TerrainNodes);  // drawn (empty) without terrain too
                 }
                 if (views.on(Feature::Input)) inputOverlay(views, in, firedLog, now);
                 if (views.on(Feature::EditSet)) {

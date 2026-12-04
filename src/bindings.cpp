@@ -87,6 +87,7 @@ constexpr Binding kBindings[] = {
     {D::Key, GLFW_KEY_I, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Input), false, Context::DevFeatures},
     {D::Key, GLFW_KEY_E, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::EditSet), false, Context::DevFeatures},
     {D::Key, GLFW_KEY_B, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::Bounds), false, Context::DevFeatures},
+    {D::Key, GLFW_KEY_N, S::Any, K::ToggleFeature, H::None, static_cast<int>(Feature::TerrainNodes), false, Context::DevFeatures},
     // Unbound for now: 0, E, G, R, T, Tab.
 };
 

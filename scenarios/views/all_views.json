@@ -2,7 +2,7 @@
   "include": "../v0.1-scene.json",
   "view": {
     "screens": ["stats", "tuning", "inspector", "launcher"],
-    "features": ["wireframe", "orientation", "lightGizmos", "heatmap", "targeting", "input", "editSet", "bounds"]
+    "features": ["wireframe", "orientation", "lightGizmos", "heatmap", "targeting", "input", "editSet", "bounds", "terrainNodes"]
   },
   "events": [{"frame": 30, "hold": "right_alt", "until": 400}],
   "frames": 90

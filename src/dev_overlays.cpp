@@ -562,6 +562,27 @@ void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines) {
     boxEdges(cellCorner(chunkOrigin(chunk.coord)), kChunkSize, {0.9f, 0.5f, 0.1f}, lines);
 }
 
+void terrainNodesOverlay(const TerrainView& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines) {
+    const Terrain& t = view.terrain();
+    for (TerrainNodeId id : drawn) {
+        const TerrainNode& n = t.node(id);
+        const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
+        const WorldPos lo{static_cast<double>(n.box.min.x), static_cast<double>(n.box.min.y), static_cast<double>(n.box.min.z)};
+        if (n.box.kind == cartographer::NodeKind::Cube) {
+            boxEdges(lo, size, {0.9f, 0.2f, 0.9f}, lines);
+            continue;
+        }
+        const bool placeholder = view.placeholderOf(id).has_value();
+        const double cell = size / 64.0;
+        // At the placeholder's face (its surface's low point, rounded down
+        // to the spacing), or the surface's top.
+        const double z = placeholder ? std::floor(n.surface.low / cell) * cell : n.surface.high;
+        const glm::vec3 color = placeholder ? glm::vec3{1.0f, 0.9f, 0.1f} : glm::vec3{0.2f, 0.9f, 1.0f};
+        const WorldPos c[4] = {{lo.x, lo.y, z}, {lo.x + size, lo.y, z}, {lo.x + size, lo.y + size, z}, {lo.x, lo.y + size, z}};
+        for (int k = 0; k < 4; ++k) lines.push_back({c[k], c[(k + 1) % 4], color});
+    }
+}
+
 
 // The preview outline: a cell's 12 edges, inflated so they sit just outside
 // its faces (chosen by eye: visible, not detached).

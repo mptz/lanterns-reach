@@ -73,9 +73,11 @@ public:
     // plans whatever the distance.
     std::vector<Upload> update(const WorldPos& viewpoint, double budgetMs = std::numeric_limits<double>::infinity(),
                                bool force = false);
-    // Whether each live item is drawn now, given what is installed.
+    // Whether each live item is drawn now, given what is installed; and,
+    // if asked, the nodes drawn (the mosaic as shown).
     using Installed = std::function<std::uint64_t(std::uint32_t item)>;
-    std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed) const;
+    std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed,
+                                                          std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
     const Terrain& terrain() const { return terrain_; }

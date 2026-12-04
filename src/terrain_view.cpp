@@ -168,11 +168,13 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     return std::move(made_);
 }
 
-std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed) const {
+std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) const {
     std::vector<std::pair<std::uint32_t, bool>> out;
     std::vector<std::uint32_t> drawn, hidden;
+    std::map<TerrainNodeId, bool> nodeOn;  // the last setting wins, as with the items
     // Sets a node's own items: those it is drawn by to `on`, the rest off.
     auto set = [&](TerrainNodeId id, bool on) {
+        if (drawnNodes) nodeOn[id] = on;
         nodeItems(id, drawn, hidden);
         for (std::uint32_t item : drawn) out.emplace_back(item, on);
         for (std::uint32_t item : hidden) out.emplace_back(item, false);
@@ -219,5 +221,10 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     // Retired items are hidden at once, before their empty meshes install.
     for (std::uint32_t item : freeItems_) out.emplace_back(item, false);
     for (TerrainNodeId r : terrain_.roots()) (void)cover(r, cover);
+    if (drawnNodes) {
+        drawnNodes->clear();
+        for (const auto& [id, on] : nodeOn)
+            if (on) drawnNodes->push_back(id);
+    }
     return out;
 }

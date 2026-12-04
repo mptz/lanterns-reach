@@ -19,6 +19,7 @@
 #include "chunk.h"
 #include "intentions.h"
 #include "renderer.h"
+#include "terrain_view.h"
 #include "translucency.h"
 #include "vk_context.h"
 
@@ -55,6 +56,10 @@ void orientationOverlay(const RayHit& target, const BlockRegistry& registry, con
                         const Camera& camera, std::vector<DebugLine>& lines);
 void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target, std::vector<DebugLine>& lines);
 void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines);
+// Right Alt+N: the drawn terrain nodes' boundaries (the quadtree and, with
+// 3D, the octree): a column node's square at its surface's top, a 3D
+// placeholder's square at the placeholder in yellow; cube nodes' boxes.
+void terrainNodesOverlay(const TerrainView& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines);
 // The preview outline: a cell's 12 edges, just outside its faces.
 void outlineCell(const CellPos& c, const glm::vec3& color, std::vector<DebugLine>& lines);
 void editSetOverlay(Game& game, const PlannedEdit& plan);
