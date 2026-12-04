@@ -23,14 +23,6 @@
 #include "world_query.h"
 #include "worldgen_translation.h"
 
-struct ColumnMeshOptions {
-    // Cut the tile into square pieces of this many cells a side as well
-    // (0: none), each its own mesh with its own origin, faces never crossing
-    // a piece: so a piece can be hidden alone (the 2D under 3D chunks).
-    int cutCells = 0;
-};
-
-// The node's meshes, one per non-empty slab (and piece), by piece, then lowest first.
+// The node's meshes, one per non-empty slab, lowest first.
 std::vector<WorldMesh> meshColumnNode(const cartographer::NodeBox& box, const cartographer::ColumnTop& top,
-                                      const WorldgenTranslation& translation, const StateTable& states,
-                                      ColumnMeshOptions options = {});
+                                      const WorldgenTranslation& translation, const StateTable& states);

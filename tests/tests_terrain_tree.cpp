@@ -222,7 +222,7 @@ void testTree() {
 }
 
 // The quadtree: every root covered exactly once by column leaves, none
-// coarser than its distance and the cap ask, none finer than the cap,
+// coarser than its distance and the cap ask, none split at or below the cap,
 // neighbours within one level.
 void checkQuadtree(const Terrain& t, const Surveyor& s) {
     std::vector<TerrainNodeId> leaves, stack(t.roots().begin(), t.roots().end());
@@ -233,7 +233,7 @@ void checkQuadtree(const Terrain& t, const Surveyor& s) {
         const TerrainNode& n = t.node(id);
         kinds = kinds && n.box.kind == NodeKind::Column && n.made;
         if (!n.isRoot()) links = links && t.node(n.parent).live && n.box.log2Size == t.node(n.parent).box.log2Size - 1;
-        fine = fine && sizeOf(n) / cartographer::kGridSamples >= s.capSpacing();
+        fine = fine && (n.isLeaf() || static_cast<double>(sizeOf(n)) / cartographer::kGridSamples > s.capSpacing());
         if (n.isLeaf()) leaves.push_back(id);
         else
             for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
@@ -288,18 +288,26 @@ void testQuadtree() {
         checkQuadtree(t, s);
         CHECK(t.roots().size() == 8);  // the diagonal root beyond the far corner is just past 2¹⁷
     }
-    // With 3D: capped at the 3D region's detail (2-unit blocks), so no
-    // column node is under 128 units.
+    // With 3D: capped at the detail at the handover (about 8-unit blocks),
+    // so no column node is under 512 units.
     {
         Terrain t("far field test");
         const WorldPos vp = landViewpoint(t);
         Surveyor s(t, SurveyorRules{});
         s.setViewpoint(vp);
         s.plan();
-        CHECK(s.capSpacing() == 2.0 && !t.cubeRoots().empty());
+        CHECK(s.capSpacing() > 8.0 && s.capSpacing() < 16.0 && !t.cubeRoots().empty());
         (void)t.build(std::numeric_limits<double>::infinity(), 0.0);  // the 2D only
         checkQuadtree(t, s);
-        CHECK(t.node(columnLeafAt(t, vp.x, vp.y)).box.log2Size == 7);
+        CHECK(t.node(columnLeafAt(t, vp.x, vp.y)).box.log2Size == 9);
+    }
+    // More than 2¹⁷ up: nothing in view, no roots.
+    {
+        Terrain t("far field test");
+        Surveyor s(t, SurveyorRules{});
+        s.setViewpoint({1000.0, 1000.0, static_cast<double>(kRoot) + 1.0});
+        (void)planAndBuild(t, s);
+        CHECK(t.roots().empty() && t.cubeRoots().empty());
     }
 }
 
@@ -387,52 +395,6 @@ void testColumnMesh() {
     CHECK(!edge.empty() && *edge.begin() == 80);
 }
 
-
-// The 2D mesher's pieces: the same faces as uncut, each inside its piece.
-void testColumnPieces() {
-    using cartographer::Grid;
-    namespace terra = cartographer::terra;
-    constexpr int n = 69, a = cartographer::kApronSamples;
-    constexpr std::int64_t s = 2;
-    const NodeBox box{NodeKind::Column, {256, 512, 0}, 7};
-    std::vector<float> top, water;
-    std::vector<cartographer::WorldgenMaterial> mat, beneath;
-    for (int j = 0; j < n; ++j)
-        for (int i = 0; i < n; ++i) {
-            const std::int64_t hc = 10 + ((i * 7 + j * 3) % 5);  // uneven, so sides everywhere
-            top.push_back(static_cast<float>(hc * s));
-            water.push_back(static_cast<float>(hc * s));
-            mat.push_back(terra::kGrass);
-            beneath.push_back(terra::kDirt);
-        }
-    const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
-    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, top), Grid(origin, s, {n, n, 1}, water), mat, beneath};
-    const WorldgenTranslation tr(terra::palette(), testStates());
-    auto unitFaces = [&](const std::vector<WorldMesh>& meshes, bool& inside) {
-        std::set<std::tuple<double, double, double, int>> out;
-        for (const WorldMesh& m : meshes)
-            for (std::uint64_t raw : m.quads) {
-                const quad::Quad q = quad::unpack(raw);
-                for (int u = 0; u < q.w; ++u)
-                    for (int v = 0; v < q.h; ++v) {
-                        glm::ivec3 c = q.cell;
-                        c[quad::kBitAxis[q.face]] += u;
-                        c[quad::kRowAxis[q.face]] += v;
-                        inside = inside && c.x >= 0 && c.x < 32 && c.y >= 0 && c.y < 32;
-                        out.insert({m.origin.x + c.x * s, m.origin.y + c.y * s, m.origin.z + c.z * s, static_cast<int>(q.face)});
-                    }
-            }
-        return out;
-    };
-    bool ignored = true, inside = true;
-    const auto whole = unitFaces(meshColumnNode(box, ct, tr, testStates()), ignored);
-    const std::vector<WorldMesh> pieces = meshColumnNode(box, ct, tr, testStates(), {.cutCells = 32});
-    const auto cut = unitFaces(pieces, inside);
-    std::set<std::pair<double, double>> origins;
-    for (const WorldMesh& m : pieces) origins.insert({m.origin.x, m.origin.y});
-    CHECK(whole == cut && inside && origins.size() == 4);
-    for (const auto& [x, y] : origins) CHECK(static_cast<std::int64_t>(x) % kChunk == 0 && static_cast<std::int64_t>(y) % kChunk == 0);
-}
 
 }  // namespace
 
@@ -527,8 +489,8 @@ void testOctree() {
 // The view as the viewpoint moves (v0.2.12): walked in steps, built within
 // a small budget a frame, with uploads installed late. Every frame: no
 // drawn column node has a drawn ancestor, each root is covered once by
-// drawn column nodes, and no 2D piece is drawn where a chunk of its column
-// is. Settled, the trees' shape is the one marked out fresh at the end, the
+// drawn column nodes, and no column node is drawn with a drawn chunk over
+// it. Settled, the trees' shape is the one marked out fresh at the end, the
 // octree holds what it should (checkOctree), and only live nodes' items are
 // drawn, at their latest version.
 void testView() {
@@ -557,33 +519,59 @@ void testView() {
                  &drawnNodes))
             drawn[item] = d;
     };
-    bool overlaps = false, gaps = false, underChunks = false;
-    int hiddenPieces = 0;
+    bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false;
+    int hiddenNodes = 0, beyondLeaves = 0;
+    WorldPos vp = groundViewpoint(seed);
+    // Whether a column node's square at z = 0 is past the view radius (the
+    // view plans at vp: every step moves past kReplanDistance).
+    auto beyond = [&](const TerrainNode& n) {
+        const double s = static_cast<double>(sizeOf(n)), x0 = static_cast<double>(n.box.min.x), y0 = static_cast<double>(n.box.min.y);
+        const double dx = std::max({x0 - vp.x, 0.0, vp.x - x0 - s}), dy = std::max({y0 - vp.y, 0.0, vp.y - y0 - s});
+        return std::sqrt(dx * dx + dy * dy + vp.z * vp.z) >= static_cast<double>(kRoot);
+    };
     auto check = [&] {
         const Terrain& t = view.terrain();
         const std::set<TerrainNodeId> on(drawnNodes.begin(), drawnNodes.end());
         std::set<std::pair<std::int64_t, std::int64_t>> covered;
         for (TerrainNodeId id : on)
             if (t.node(id).box.kind == NodeKind::Cube) covered.insert({t.node(id).box.min.x, t.node(id).box.min.y});
+        auto chunkOver = [&](const TerrainNode& n) {
+            const std::int64_t s = std::int64_t{1} << n.box.log2Size;
+            for (const auto& [x, y] : covered)
+                if (x >= n.box.min.x && x < n.box.min.x + s && y >= n.box.min.y && y < n.box.min.y + s) return true;
+            return false;
+        };
+        auto drawnBelow = [&](TerrainNodeId id, auto&& self) -> bool {
+            const TerrainNode& n = t.node(id);
+            if (n.isLeaf()) return false;
+            for (TerrainNodeId c : t.siblings(n.children).nodes)
+                if (on.count(c) || self(c, self)) return true;
+            return false;
+        };
         for (TerrainNodeId r : t.roots()) {
             double area = 0;
             std::vector<std::pair<TerrainNodeId, bool>> stack{{r, false}};
             while (!stack.empty()) {
                 const auto [id, under] = stack.back();
                 stack.pop_back();
-                const bool d = on.count(id) > 0;
-                if (d && under) overlaps = true;
-                if (d) area += sizeOf(t.node(id)) * sizeOf(t.node(id));
-                if (d)
-                    for (std::uint32_t item : view.itemsOf(id)) {
-                        const auto col = view.pieceColumn(item);
-                        const bool isOn = drawn.count(item) && drawn.at(item);
-                        if (col && covered.count(*col)) {
-                            underChunks = underChunks || isOn;
-                            hiddenPieces += isOn ? 0 : 1;
-                        }
-                    }
                 const TerrainNode& n = t.node(id);
+                const bool d = on.count(id) > 0, over = chunkOver(n);
+                if (d && under) overlaps = true;
+                if (d) area += sizeOf(n) * sizeOf(n);
+                underChunks = underChunks || (d && over);  // the 2D never drawn under a drawn chunk
+                // Hidden whole under the 3D: its area is the 3D's (and the
+                // gap around it).
+                if (!d && !under && over && !drawnBelow(id, drawnBelow)) {
+                    area += sizeOf(n) * sizeOf(n);
+                    hiddenNodes += view.itemsOf(id).empty() ? 0 : 1;
+                    continue;
+                }
+                // Beyond the radius: a leaf counts as covered, undrawn.
+                if (n.isLeaf() && beyond(n)) {
+                    beyondDrawn = beyondDrawn || d;
+                    if (!d && !under) area += sizeOf(n) * sizeOf(n);
+                    ++beyondLeaves;
+                }
                 if (!n.isLeaf())
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, under || d});
             }
@@ -591,7 +579,6 @@ void testView() {
         }
     };
     // The first frame: the 2D in full, installed.
-    WorldPos vp = groundViewpoint(seed);
     for (TerrainView::Upload& u : view.update(vp, std::numeric_limits<double>::infinity(), 0.0)) queue.push_back(std::move(u));
     installSome(queue.size());
     applyFlags();
@@ -625,7 +612,8 @@ void testView() {
     CHECK(!overlaps);
     CHECK(!gaps);
     CHECK(!underChunks);
-    CHECK(hiddenPieces > 0);
+    CHECK(!beyondDrawn && beyondLeaves > 0);  // the far edge is round
+    CHECK(hiddenNodes > 0);
     CHECK(requests > 0 && merges > 0 && retired > 0);
     // The same shape as marked out fresh there; the octree as it should be.
     Terrain fresh(seed);
@@ -654,15 +642,14 @@ void testView() {
     for (const auto& [item, d] : drawn)
         if (d) onlyLive = onlyLive && live.count(item) && installed[item] == view.latestVersion(item);
     CHECK(onlyLive && chunks > 0);
-    std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d 2D pieces hidden under them\n",
-                frames, requests, merges, retired, chunks, hiddenPieces);
+    std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them\n",
+                frames, requests, merges, retired, chunks, hiddenNodes);
 }
 
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
     testColumnMesh();
-    testColumnPieces();
     testOctree();
     testView();
 }

@@ -7,19 +7,22 @@
 // builds what it marks out; the Cartographer knows nothing of viewpoints.
 //
 // The rules (placeholders where marked):
-//   - Column roots: those whose footprint lies within the view radius (2¹⁷)
-//     of the viewpoint, horizontally: at most 3×3.
+//   - Distance, for column nodes: from the viewpoint to the node's square
+//     at z = 0 (owner, 2026-11-29 and 2026-12-04), so the quadtree depends
+//     on the viewpoint alone, never on generated heights. Ground far above
+//     z = 0 gets coarser 2D than its true distance asks (accepted).
+//   - Column roots: those nearer than the view radius (2¹⁷): at most 3×3,
+//     none at all from more than 2¹⁷ up. Column nodes beyond the radius
+//     are not drawn (TerrainView), so the far edge is round.
 //   - The quadtree, 2D everywhere: a column node splits while its spacing
 //     (its size / 64) is more than the spacing allowed at its nearest
 //     point, but never finer than the 2D's cap. Within the rungs
 //     (render/terrain): 1 unit within realBlocks, 2 within rung2, 4 within
-//     the handover; beyond it, the level rule d / K. d is the horizontal
-//     distance from the viewpoint to the node's square, so the quadtree
-//     depends on the viewpoint alone, and the 2D under the 3D is at the cap
-//     however high the ground is (versions.md v0.2.12, "Two trees"). The
-//     cap, with 3D on: the spacing allowed at the 3D region's edge
-//     (realBlocks for now, so 2), the finest the 2D is ever seen at, since
-//     nearer ground is under the 3D, or seen from at least that far away.
+//     the handover; beyond it, the level rule d / K. The cap, with 3D on:
+//     the spacing allowed at the handover (about 8: 512-unit nodes), the
+//     edge of the 3D region once coarse 3D reaches it. Until then, the 2D
+//     between realBlocks and the handover is coarser than its rungs
+//     (owner, 2026-12-04).
 //   - Neighbouring column nodes differ by at most one level (2:1 balance).
 //   - The octree, geometric: cube roots of 2^cubeRootLog2 on a fixed grid
 //     wherever they meet the sphere of radius realBlocks around the
@@ -65,6 +68,9 @@ public:
 
     // The 2D's finest spacing (0: none).
     double capSpacing() const;
+    // Whether a column node is within the view radius (its square at z = 0
+    // nearer than 2¹⁷): beyond it, nothing is drawn.
+    bool inView2D(const cartographer::NodeBox& column) const;
     // For tests: the distance to a cube's box; whether a column node wants
     // to split by distance and the cap (before balance).
     double distanceTo(const cartographer::NodeBox& cube) const;
@@ -77,7 +83,7 @@ private:
         int log2;
         auto operator<=>(const Tile&) const = default;
     };
-    double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square, horizontally
+    double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square at z = 0
     double allowedSpacing(double distance) const;
     // The 2D plan: every column node to split, from the column roots, by
     // distance and the cap, 2:1 balanced.

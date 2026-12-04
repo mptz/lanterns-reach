@@ -1136,3 +1136,20 @@ version.
       is folded into `--time-meshers`, which already timed its three
       cases with every mesher. The full headless check runs only when the
       owner and the agent agree to (BUILD.md).
+  - **The quadtree, coarse, cheap and far** (owner, 2026-12-04):
+    - Distance is to a column node's square at z = 0 again (3D distance,
+      no generated heights), for splitting, for roots and for drawing.
+      From more than 2¹⁷ up nothing loads; cube roots go only over loaded
+      column roots (the octree reads its root's data from them).
+    - The cap is the detail at the handover (about 8-unit blocks,
+      512-unit nodes) instead of at 256 (2-unit, 128-unit nodes).
+    - Column nodes beyond the view radius aren't drawn: the far edge is
+      round, not the roots' squares (up to about 370,000 units out at
+      their corners).
+    - No more pieces: a column node is meshed whole and hidden whole
+      while any chunk over its footprint is drawn. Cutting every capped
+      node into chunk-column pieces had pushed the drawable items past
+      the record list's 4,096 once the cap moved out.
+    - At `far-field.json`'s camera: 601 column nodes (was 737), the 2D
+      built in 1.1 s (was 1.5–1.6 s); the view test's walk retires 252
+      items (was 2,459). Captures whole by frame 50.

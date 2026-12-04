@@ -2398,14 +2398,16 @@ thread:
     enough for the frame thread. The tree makes what is marked out, coarse
     to fine, within a time budget a frame (later on workers): every
     Cartographer request, height estimate and Brick is the tree's work.
-  - **The quadtree: 2D everywhere, capped.** Column nodes split by
-    horizontal distance, but never finer than the detail at the 3D
-    region's edge (for now the real-block radius, 256: 2-unit blocks).
-    Horizontal replaces the distance to the square at z = 0 (owner,
-    2026-11-29), which left the 2D under high ground coarser than the cap.
-    Under the 3D region the 2D is seen only where no 3D covers it (a
-    viewpoint high above the ground), and never closer than the region's
-    edge. No column converts.
+  - **The quadtree: 2D everywhere, coarse, cheap and far** (owner,
+    2026-12-04). Column nodes split by the distance to their square at
+    z = 0 (owner, 2026-11-29: no generated heights; high ground and high
+    flight get coarser 2D than their true distance asks, accepted), never
+    finer than the detail at the handover (1,024: about 8-unit blocks,
+    512-unit nodes), where coarse 3D will take over. Until coarse 3D
+    exists, the 2D between the real-block radius and the handover is
+    coarser than its rungs (accepted). Roots, and drawn nodes, only within
+    the view radius by the same distance: the far edge is round, and from
+    more than 2¹⁷ up nothing loads. No column converts.
   - **The octree: geometric, around the viewpoint.** Cube roots of 1,024
     on a fixed grid where they meet the sphere of the real-block radius;
     cube nodes split while they meet it, down to chunks. Spheres of
@@ -2416,10 +2418,11 @@ thread:
     estimate picks its chunk columns' top chunks, made first, depth
     first; a made chunk whose cell columns end in air or water at its
     bottom asks for the chunk below (filling in, top to bottom).
-  - **Whether the 2D shows is the tree's and the view's,** per chunk
-    column: hidden where a 3D chunk of that column is drawn, shown
-    elsewhere. The 2D at the capped detail is meshed per chunk column so
-    each can be hidden alone (no renderer change).
+  - **Whether the 2D shows is the view's,** per column node (owner,
+    2026-12-04: no 2D-3D transition at chunk granularity): a node is
+    hidden whole while any 3D chunk over its footprint is drawn. That
+    leaves a gap around the 3D's edge up to a node wide, accepted, like
+    other holes in this release.
 - **Claims:** the mosaic covers the view exactly once, with no gaps at
   seams; outside the Vicinity no node but a root holds fields or a Brick
   between turns. **Falsifying tests:** a point of a loaded root covered by

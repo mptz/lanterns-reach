@@ -30,11 +30,10 @@ std::int64_t floorTo(double v, std::int64_t step) {
 }  // namespace
 
 double Surveyor::distanceTo2D(std::int64_t x, std::int64_t y, int log2) const {
-    // Horizontal: the viewpoint's height left out (see surveyor.h).
+    // To the square at z = 0: no generated heights (see surveyor.h).
     const double s = static_cast<double>(std::int64_t{1} << log2);
     const double x0 = static_cast<double>(x), y0 = static_cast<double>(y);
-    const WorldPos flat{viewpoint_.x, viewpoint_.y, 0.0};
-    return boxDistance(flat, x0, y0, 0.0, x0 + s, y0 + s, 0.0);
+    return boxDistance(viewpoint_, x0, y0, 0.0, x0 + s, y0 + s, 0.0);
 }
 
 double Surveyor::distanceTo(const NodeBox& b) const {
@@ -50,7 +49,11 @@ double Surveyor::allowedSpacing(double d) const {
     return d / rules_.levelK;
 }
 
-double Surveyor::capSpacing() const { return rules_.threeD ? allowedSpacing(rules_.realBlocks) : 0.0; }
+double Surveyor::capSpacing() const { return rules_.threeD ? allowedSpacing(rules_.handover) : 0.0; }
+
+bool Surveyor::inView2D(const NodeBox& column) const {
+    return distanceTo2D(column.min.x, column.min.y, column.log2Size) < static_cast<double>(kRootSize);
+}
 
 bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
     if (log2 <= kChunkLog2) return false;
@@ -144,8 +147,13 @@ void Surveyor::markRoots(PlanStats& stats) {
         for (std::int64_t x = cx - kRootSize; x <= cx + kRootSize; x += kRootSize) {
             if (distanceTo2D(x, y, kRootLog2) < static_cast<double>(kRootSize)) want.emplace_back(x, y);
         }
-    // Cube roots first, out (a column root goes only once none lies over it).
-    const std::vector<NodeBox> cubes = cubeRootsWanted();
+    // Cube roots only over wanted column roots (none from high above);
+    // cube roots first, out (a column root goes only once none lies over it).
+    std::vector<NodeBox> cubes = cubeRootsWanted();
+    std::erase_if(cubes, [&](const NodeBox& b) {
+        return std::find(want.begin(), want.end(), std::make_pair(floorTo(static_cast<double>(b.min.x), kRootSize),
+                                                                   floorTo(static_cast<double>(b.min.y), kRootSize))) == want.end();
+    });
     const std::vector<TerrainNodeId> cubeRoots = t_.cubeRoots();
     for (TerrainNodeId r : cubeRoots)
         if (std::find(cubes.begin(), cubes.end(), t_.node(r).box) == cubes.end()) t_.removeRoot(r);

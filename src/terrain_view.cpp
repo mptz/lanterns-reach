@@ -11,16 +11,6 @@
 #include "log.h"
 #include "profiling.h"
 
-namespace {
-
-constexpr std::int64_t kChunk = std::int64_t{1} << cartographer::kChunkLog2;
-
-std::int64_t floorTo(double v, std::int64_t step) {
-    return static_cast<std::int64_t>(std::floor(v / static_cast<double>(step))) * step;
-}
-
-}  // namespace
-
 TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
                          SurveyorRules rules)
     : registry_(registry),
@@ -36,14 +26,9 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             // so none is ever drawn.
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
-            // At the 2D's cap, in pieces of a chunk column, each hidden alone
-            // under 3D.
-            const double spacing = static_cast<double>(std::int64_t{1} << d.box().log2Size) / cartographer::kGridSamples;
-            const bool pieces = surveyor_.capSpacing() > 0 && spacing <= surveyor_.capSpacing();
-            const ColumnMeshOptions options{.cutCells = pieces ? static_cast<int>(kChunk / static_cast<std::int64_t>(spacing)) : 0};
-            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_, options);
+            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-            addItems(id, slabs, pieces);
+            addItems(id, slabs);
             return;
         }
         // A 3D chunk: its Brick translated and meshed as a chunk is.
@@ -65,7 +50,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
         std::vector<WorldMesh> one;
         one.push_back(std::move(m));
-        addItems(id, one, false);
+        addItems(id, one);
         chunks_[{d.box().min.x, d.box().min.y}].insert(id);
     });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
@@ -79,20 +64,16 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         }
         const auto it = items_.find(id);
         if (it == items_.end()) return;
-        for (std::uint32_t item : it->second) {
-            pieceColumn_.erase(item);
-            retire(item);
-        }
+        for (std::uint32_t item : it->second) retire(item);
         items_.erase(it);
     });
 }
 
-void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes, bool pieces) {
+void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     std::vector<std::uint32_t>& items = items_[id];
     for (WorldMesh& m : meshes) {
         const std::uint32_t item = takeItem();
         items.push_back(item);
-        if (pieces) pieceColumn_[item] = {floorTo(m.origin.x, kChunk), floorTo(m.origin.y, kChunk)};
         ++stats_.items;
         made_.push_back({item, ++versions_[item], std::move(m)});
     }
@@ -167,15 +148,20 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, r);
             if (r) covered.insert(col);
         }
-    // Sets a column node's items drawn or not (a piece under a covered
-    // chunk column stays hidden).
+    // Sets a column node's items drawn or not. A node with a drawn chunk
+    // over its footprint is hidden whole (owner, 2026-12-04: the 2D is
+    // coarse, cheap and far; the gap around the 3D's edge is accepted).
+    auto underChunk = [&](const cartographer::NodeBox& b) {
+        const std::int64_t size = std::int64_t{1} << b.log2Size;
+        for (auto it = covered.lower_bound({b.min.x, b.min.y}); it != covered.end() && it->first < b.min.x + size; ++it)
+            if (it->second >= b.min.y && it->second < b.min.y + size) return true;
+        return false;
+    };
     auto set = [&](TerrainNodeId id, bool on) {
+        on = on && !underChunk(terrain_.node(id).box);
         if (drawnNodes) nodeOn[id] = on;
         if (const auto* items = itemsOf(id))
-            for (std::uint32_t item : *items) {
-                const auto p = pieceColumn_.find(item);
-                out.emplace_back(item, on && (p == pieceColumn_.end() || !covered.count(p->second)));
-            }
+            for (std::uint32_t item : *items) out.emplace_back(item, on);
     };
     auto hideAll = [&](TerrainNodeId id, auto&& self) -> void {
         set(id, false);
@@ -203,8 +189,10 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             set(id, false);
             return false;  // children partly drawn; the gap fills when they are ready
         }
+        // A leaf beyond the view radius counts as covered (its parent may
+        // give way to it) but isn't drawn: the far edge is round.
         const bool r = ready(id);
-        set(id, r);
+        set(id, r && surveyor_.inView2D(n.box));
         return r;
     };
     // Retired items are hidden at once, before their empty meshes install.

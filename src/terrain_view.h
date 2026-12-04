@@ -14,10 +14,11 @@
 //     immediate: the parent kept its mesh (world/surveyor).
 //   - 3D: each made chunk's Brick meshed by the chunk mesher (cells outside
 //     it read as air), drawn once installed.
-//   - The 2D under the 3D (owner, 2026-12-04): column nodes at the 2D's cap
-//     are meshed in pieces of one chunk column each, and a piece is hidden
-//     while a chunk of its column is drawn. So the 2D shows wherever no 3D
-//     covers the ground (a viewpoint high above it), per chunk column.
+//   - The 2D under the 3D (owner, 2026-12-04): a column node is hidden whole
+//     while any chunk over its footprint is drawn, so the 2D shows where no
+//     3D covers it (a viewpoint high above the ground). Around the 3D's
+//     edge that leaves a gap up to a node wide (accepted for now). Column
+//     nodes beyond the view radius aren't drawn: the far edge is round.
 //
 // Stand-ins (versions.md): column nodes drawn as blocks at their spacing
 // (until v0.2.13); no hysteresis between levels yet (v0.2.14).
@@ -80,16 +81,10 @@ public:
     const Terrain& terrain() const { return terrain_; }
     // Nothing left to build for the last plan.
     bool settled() const { return terrain_.idle(); }
-    // For tests: a live node's render items, and each item's latest version;
-    // the chunk column a 2D piece shows (none for an uncut mesh).
+    // For tests: a live node's render items, and each item's latest version.
     std::vector<std::uint32_t> itemsOf(TerrainNodeId id) const {
         const auto it = items_.find(id);
         return it == items_.end() ? std::vector<std::uint32_t>{} : it->second;
-    }
-    std::optional<std::pair<std::int64_t, std::int64_t>> pieceColumn(std::uint32_t item) const {
-        const auto it = pieceColumn_.find(item);
-        if (it == pieceColumn_.end()) return std::nullopt;
-        return it->second;
     }
     std::uint64_t latestVersion(std::uint32_t item) const {
         const auto it = versions_.find(item);
@@ -100,7 +95,7 @@ private:
     using Column = std::pair<std::int64_t, std::int64_t>;
     std::uint32_t takeItem();
     void retire(std::uint32_t item);
-    void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes, bool pieces);
+    void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes);
 
     const BlockRegistry& registry_;
     StateTable& states_;
@@ -111,7 +106,6 @@ private:
     std::vector<std::uint32_t> freeItems_;
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
-    std::map<std::uint32_t, Column> pieceColumn_;       // a 2D piece's chunk column
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
     Stats stats_;

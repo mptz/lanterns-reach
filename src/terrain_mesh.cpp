@@ -6,7 +6,6 @@
 #include <bit>
 #include <cmath>
 #include <map>
-#include <tuple>
 
 #include "cartographer/terra_toy.h"
 #include "fatal.h"
@@ -36,7 +35,7 @@ struct Face {
 }  // namespace
 
 std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, const WorldgenTranslation& translation,
-                                      const StateTable& states, ColumnMeshOptions options) {
+                                      const StateTable& states) {
     const Grid& g = top.top;
     FATAL_UNLESS(g.size()[0] == kCells + 1 + 2 * kApron && g.size()[1] == kCells + 1 + 2 * kApron,
                  "meshing a column node whose grid isn't a node's");
@@ -49,10 +48,6 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
     auto cells = [&](int i, int j) { return static_cast<std::int64_t>(std::llround(static_cast<double>(g.at(i, j)) / static_cast<double>(s))); };
     auto at = [&](const std::vector<WorldgenMaterial>& v, int i, int j) { return v[static_cast<std::size_t>(i + n * j)]; };
 
-    // Pieces (ColumnMeshOptions::cutCells): which piece a cell's row or
-    // column is in; faces never cross one.
-    const int cut = options.cutCells > 0 && options.cutCells < kCells ? options.cutCells : kCells;
-    auto region = [&](int c) { return c / cut; };
     std::vector<Face> faces;
     // Greedy rectangles over a 64² grid of (key, value): rows of equal
     // values first, then rows of equal runs; a key of 0 is no face.
@@ -65,8 +60,7 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
                 if (done[k] || !present[k]) continue;
                 auto same = [&](int x, int y) {
                     const auto q = static_cast<std::size_t>(x + kCells * y);
-                    return !done[q] && present[q] && level[q] == level[k] && app[q] == app[k] && region(x) == region(i) &&
-                           region(y) == region(j);
+                    return !done[q] && present[q] && level[q] == level[k] && app[q] == app[k];
                 };
                 int w = 1;
                 while (i + w < kCells && same(i + w, j)) ++w;
@@ -122,19 +116,17 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
                                      states.appearance(under, d.face), false});
             }
         }
-    // Cut into slabs of 64 cells (and pieces, if asked).
-    std::map<std::tuple<int, int, std::int64_t>, WorldMesh> slabs;
+    // Cut into slabs of 64 cells.
+    std::map<std::int64_t, WorldMesh> slabs;
     auto emit = [&](const Face& f, int z, int height) {
         const std::int64_t slab = floorDiv(z, kCells);
-        const int rx = region(f.cell.x), ry = region(f.cell.y);
-        WorldMesh& m = slabs[{ry, rx, slab}];
+        WorldMesh& m = slabs[slab];
         if (m.quads.empty() && m.translucentQuads.empty()) {
-            m.origin = {static_cast<double>(box.min.x + static_cast<std::int64_t>(rx * cut) * s),
-                        static_cast<double>(box.min.y + static_cast<std::int64_t>(ry * cut) * s), static_cast<double>(slab * kCells * s)};
+            m.origin = {static_cast<double>(box.min.x), static_cast<double>(box.min.y), static_cast<double>(slab * kCells * s)};
             m.cellLog2 = cellLog2;
         }
         quad::Quad q;
-        q.cell = {f.cell.x - rx * cut, f.cell.y - ry * cut, static_cast<int>(z - slab * kCells)};
+        q.cell = {f.cell.x, f.cell.y, static_cast<int>(z - slab * kCells)};
         q.w = f.w;
         q.h = height;
         q.face = f.face;
