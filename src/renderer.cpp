@@ -335,13 +335,13 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         f.captureBuffer.reset();
     }
     {
-        // The hole candidates its last frame counted (v0.2.13 step b), then
+        // The gap candidates its last frame counted (v0.2.13 step b), then
         // zeroed for this one.
-        std::uint32_t holes = 0;
-        f.holes->read(&holes, sizeof holes);
-        telemetry::registry().set(metrics_.holeCandidates, static_cast<double>(holes));
+        std::uint32_t gaps = 0;
+        f.gaps->read(&gaps, sizeof gaps);
+        telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(gaps));
         const std::uint32_t zero = 0;
-        f.holes->write(&zero, sizeof zero);
+        f.gaps->write(&zero, sizeof zero);
     }
     if (f.probeBuffer) {
         glm::vec4 texel;
@@ -399,7 +399,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             recordCopies(cmd);
         }
         record(f, imageIndex, camera, options, lights, debugLines, ghosts);
-        // Shader writes the host reads after the fence (the hole count).
+        // Shader writes the host reads after the fence (the gap count).
         const vk::MemoryBarrier2 toHost{.srcStageMask = vk::PipelineStageFlagBits2::eFragmentShader,
                                         .srcAccessMask = vk::AccessFlagBits2::eShaderStorageWrite,
                                         .dstStageMask = vk::PipelineStageFlagBits2::eHost,
@@ -545,7 +545,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size()),
-                                 options.holes ? 1u : 0u};
+                                 options.gaps ? 1u : 0u};
     const PresentPush presentPush{static_cast<std::int32_t>(options.view),
                                   Camera::kNear,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,

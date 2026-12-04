@@ -46,7 +46,7 @@ struct LightingPush {
     glm::vec4 background;
     float ambient;
     std::uint32_t lightCount;
-    std::uint32_t flags;  // bit 0: the holes view (hole candidates in magenta)
+    std::uint32_t flags;  // bit 0: the gaps view (gap candidates in magenta)
 };
 static_assert(sizeof(LightingPush) <= 128, "push constants must fit the guaranteed minimum");
 // Every push-constant block fits the guaranteed minimum, 128 bytes (lavapipe

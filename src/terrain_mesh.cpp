@@ -20,6 +20,7 @@ namespace {
 
 constexpr int kCells = 64;     // a tile's columns per axis (its grid's interior)
 constexpr int kApron = cartographer::kApronSamples;
+constexpr int kSkirtCells = 2;  // how far below a boundary neighbour's top an edge side reaches
 
 // A face before it is cut into slabs: its cell (z absolute, in cells), its
 // extents along the face's bit and row axes, and its appearance.
@@ -93,7 +94,8 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
         }
     greedy(h, topApp, all, false);
     greedy(wl, waterApp, wet, true);
-    // Sides: down to each lower neighbour.
+    // Sides: down to each lower neighbour; at the tile's edge, a skirt
+    // reaching kSkirtCells further down.
     struct Dir {
         int dx, dy;
         orient::Face face;
@@ -104,7 +106,8 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
             const int si = i + kApron, sj = j + kApron;
             const std::int64_t mine = cells(si, sj);
             for (const Dir& d : kDirs) {
-                const std::int64_t below = cells(si + d.dx, sj + d.dy);
+                const bool edge = i + d.dx < 0 || i + d.dx >= kCells || j + d.dy < 0 || j + d.dy >= kCells;
+                const std::int64_t below = cells(si + d.dx, sj + d.dy) - (edge ? kSkirtCells : 0);
                 if (below >= mine) continue;
                 // The top cell's side shows the top material's side; below
                 // it, the material beneath.

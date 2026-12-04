@@ -332,11 +332,11 @@ docs.
   `world/octave-pyramid`, `render/terrain`.
 - **v0.2.13 Visibility feedback** (owner, 2026-12-04: before coarse 3D, so
   3D is made where it is seen): a seed of 3×3×3 chunks around the
-  viewpoint, then GPU signals (holes below the horizon, chunk boundary
+  viewpoint, then GPU signals (gaps below the horizon, chunk boundary
   faces looking into unmade neighbours) and a guess that grows outward
   from made chunks, one request a frame; no 2D below the lowest the
   surface can be; view-frustum culling on the CPU. *Claims: the signals stop
-  finding holes within the real-block sphere within a bounded time, every chunk
+  finding gaps within the real-block sphere within a bounded time, every chunk
   made came from a guess or a signal, and a mesh wholly outside the
   frustum is never drawn.* `render/terrain`, `world/surveyor`.
 - **v0.2.14 Coarse 3D to the handover:** the 2- and 4-unit spheres
@@ -875,7 +875,8 @@ chunks meshed (120k quads) in about 30 ms.
   (`frustum.h`); `render.cull: false` turns it off for comparisons. Culling decides only what is drawn; the
   tree, guesses and signals don't read it. There is no shadow pass yet.
   GPU culling stays with GPU-driven draws (arc 4).
-- **b. Hole test, counter and debug view.** A hole candidate is a pixel
+- **b. Gap test, counter and debug view** (owner, 2026-12-04: "gaps",
+  matching Right Alt+G, not "holes"). A gap candidate is a pixel
   whose depth is still the clear value with its view ray below the
   horizon (owner, 2026-12-04: below the horizon only, for now). The
   fragment shader can't tell whether the missing terrain is an unmade
@@ -883,8 +884,8 @@ chunks meshed (120k quads) in about 30 ms.
   step d's CPU walk of the picks decides that (owner, 2026-12-04: no
   scaffolding that v0.2.14 would replace, the criteria relaxed instead).
   The GPU counts candidates each frame; the count goes to telemetry as a
-  measurement, ring included. A Right Alt feature `holes` (Right
-  Alt+G, "gaps") shows
+  measurement, ring included. A Right Alt feature `gaps` (Right
+  Alt+G) shows
   candidates and unmasked boundary faces (step d) in magenta; in the normal
   view boundary faces stay drawn as they are. Made meshes are never
   edited for any of this.
@@ -893,13 +894,17 @@ chunks meshed (120k quads) in about 30 ms.
   no 2D is drawn. It is a global test only (owner, 2026-12-04: no local
   test of the terrain at the viewpoint, which could be a cave looking
   out at distant terrain).
+  **2D skirts restored** (owner, 2026-12-04, after seeing the seams; v0.2.12
+  had removed them): at a column node's edge a side reaches two cells
+  below the neighbour's top and is drawn unless the neighbour is two or
+  more cells higher (`terrain_mesh.h`).
 - **c. Pick and readback.** The screen is split into tiles of about 40×40
   pixels (32×18 at 1280×720). For each tile the GPU keeps one random
-  pick among its hole pixels and boundary-face pixels (atomic max over
+  pick among its gap pixels and boundary-face pixels (atomic max over
   a random key). The CPU reads the picks 2 frames later, without
   waiting on the GPU.
 - **d. Signals, and the wanted set.**
-  - **Hole signal:** the CPU walks the picked ray to the first unmade
+  - **Gap signal:** the CPU walks the picked ray to the first unmade
     chunk inside 256 that isn't under a certain node, and wants it. A
     ray that leaves the sphere first does nothing (until v0.2.14).
   - **Boundary-face signal:** a quad at cell 0 or 63 of a 3D chunk facing
@@ -918,7 +923,7 @@ chunks meshed (120k quads) in about 30 ms.
   same height where solid cells reach a side wall, the chunk above or
   below where the surface reaches the top or bottom, biased to the view
   frustum, one ring beyond what is drawn, with a smaller share of the
-  requests than the signals. Built after the signals so the hole count
+  requests than the signals. Built after the signals so the gap count
   and time to settle show what it adds; its share and limits are set
   then.
 - **f. The claim check and measurements** (below).
@@ -940,9 +945,9 @@ capped, and dropped when the tree is idle; results are the same without
 them (v0.2.12; reviewed with the open items below).
 
 ### Out of scope
-Coarse 3D (v0.2.14); holes above the horizon; censoring holes by other
+Coarse 3D (v0.2.14); gaps above the horizon; censoring gaps by other
 means, such as altering made meshes (to be discussed, owner 2026-12-04);
-filling holes by connectivity (dropped); GPU culling (arc 4); a cheaper
+filling gaps by connectivity (dropped); GPU culling (arc 4); a cheaper
 certainty test for ancestor nodes.
 
 ### Open, for discussion
@@ -968,24 +973,24 @@ Headless:
    bit; the wanted set drops duplicates and expires entries after 3 s.
 6. **The 2D rule** (`testView`): below the surface's lowest point no 2D
    is drawn.
-7. **`holes.json`** (ctest, Release only, under Xvfb and lavapipe through
+7. **`gaps.json`** (ctest, Release only, under Xvfb and lavapipe through
    a wrapper that reports skipped if either is missing; owner,
    2026-12-04: in ctest if it takes 20 s or less): from `far-field.json`'s
    camera, within 10 s after the plan settles the picks stop naming
    chunks to make (for a full second the CPU walk finds no unmade chunk
    inside 256 and the wanted set is empty); every chunk made is tagged
-   with what wanted it (seed, hole, face, growth) and none is untagged;
+   with what wanted it (seed, gap, face, growth) and none is untagged;
    no chunk is requested twice. The candidate count isn't a gate (owner,
    2026-12-04: criteria relaxed rather than scaffolding built).
 
 Display-required:
 8. Debug stays playable (owner).
-9. The owner judges the look, the `holes` view and the frame time on the
+9. The owner judges the look, the `gaps` view and the frame time on the
    HD 620.
 
 ### Measurements
 Recorded in `releases.md`: draws and frame time with and without
-culling; time to zero holes, requests and chunks made, by what wanted
+culling; time to zero gaps, requests and chunks made, by what wanted
 them, with signals alone and with the growth guess; the candidate count
 before and after.
 

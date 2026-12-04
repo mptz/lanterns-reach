@@ -508,7 +508,7 @@ holds at the close:
   the viewpoint's chunk (`Surveyor::plan` sets the focus). The top chunk
   of each column is kept but off, to be used alongside other guesses.
   When all 27 seed chunks are air (flying), nothing is hidden and the 2D
-  shows. Chunks outside the seed are left as holes within the 256 sphere
+  shows. Chunks outside the seed are left as gaps within the 256 sphere
   until the signals arrive (`far-field.json` shows one in the foreground).
   `ground-3d.json` makes 16 chunks with mesh, `far-field.json` 9; at
   1,500 up none are made. ctest passes in Debug (33) and Release (32).
@@ -526,18 +526,18 @@ holds at the close:
   Unit tests: inside, outside, straddling each plane, the near plane, no
   far plane. ctest passes in Debug (33) and Release (32). The frame time
   on the HD 620 is the owner's to judge.
-- **b. Hole candidates and no 2D below the surface.**
+- **b. Gap candidates and no 2D below the surface.**
   - **Candidates:** the lighting pass's sky branch (depth still the clear
     value) tests the view ray through the near plane; below the horizon
     it adds 1 to a per-frame counter (an atomic in a host-visible buffer,
     read and zeroed when the frame slot comes round, a barrier to the
     host at the end of the command buffer). The device now requires
     `fragmentStoresAndAtomics` (the HD 620 and lavapipe have it; step c's
-    pick needs it too). The gauge `render.hole_candidates` counts pixels,
+    pick needs it too). The gauge `render.gap_candidates` counts pixels,
     ring and far edge included (a measurement, not a gate). The Right
-    Alt+G feature `holes` paints candidates magenta. At `far-field.json`'s
+    Alt+G feature `gaps` paints candidates magenta. At `far-field.json`'s
     camera: 227,868 candidates (25% of 1280×720), most of them the
-    foreground hole; a thin line at the horizon (the far edge) and
+    foreground gap; a thin line at the horizon (the far edge) and
     single-pixel specks in the distant 2D, which look like pinholes
     between column blocks, show too. The normal view is unchanged (0
     pixels differ); Debug under validation reports nothing.
@@ -547,3 +547,18 @@ holds at the close:
     view uses that less half a root's spacing (1,024): from below
     z = −1,752 no column node is drawn (`TerrainView::lowest2DTop`). Unit
     test `testBelow2D`: none drawn just below, some just above.
+- **"Gaps", not "holes"** (owner, 2026-12-04, matching Right Alt+G): the
+  feature `gaps`, the gauge `render.gap_candidates`, and the v0.2.13
+  entry's terms (gap candidates, the gap signal, `gaps.json`).
+- **2D skirts restored** (owner, 2026-12-04, after seeing seams; removed
+  in the v0.2.12 cleanup): at a column node's edge a side reaches
+  `kSkirtCells` (2) below the neighbour's top from the apron, and the
+  neighbour's top is lowered by that before the "is it lower" test, so a
+  side is drawn unless the neighbour is two or more cells higher (the old
+  skirt skipped the side wherever the apron showed the neighbour as high,
+  which a coarser neighbour can draw lower). At `far-field.json`'s
+  camera the single-pixel specks in the distant 2D are gone; gap
+  candidates 227,868 → 222,045; skirt sides now show along the hidden
+  2D's edge around the foreground gap. The far edge's line at the
+  horizon stays (nothing beyond the view radius). `testColumnMesh`
+  checks the skirt at an edge with a level and a lower neighbour.

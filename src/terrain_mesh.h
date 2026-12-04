@@ -8,8 +8,12 @@
 //     (WorldMesh::cellLog2 = the node's spacing, log2).
 //   - Top faces merge greedily where neighbours are level and alike; side
 //     faces don't merge.
-//   - No skirts (owner, 2026-12-03: see how the seams look first): a side at
-//     the tile's edge reaches down to the neighbour's top, from the apron.
+//   - Skirts (owner, 2026-12-04, after seeing the seams: v0.2.12 had none):
+//     at the tile's edge a side reaches two cells below the neighbour's top
+//     (from the apron), and is drawn unless the neighbour is two or more
+//     cells higher. A neighbour may be coarser, up to twice the spacing
+//     (2:1 balance), and round the joint's height differently, so no gap
+//     shows.
 //   - Water: where water stands over the top, a translucent face at its
 //     level.
 // The tile's materials come from the Cartographer's worldgen palette, through

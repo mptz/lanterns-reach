@@ -24,8 +24,8 @@ struct PointLight {
     vec4 color;      // rgb = linear color × intensity
 };
 layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[]; };
-// Hole candidates (versions.md v0.2.13 step b), counted per frame.
-layout(set = 1, binding = 2, std430) buffer Holes { uint holeCount; };
+// Gap candidates (versions.md v0.2.13 step b), counted per frame.
+layout(set = 1, binding = 2, std430) buffer Gaps { uint gapCount; };
 
 layout(push_constant) uniform Push {
     mat4 invViewProj;  // clip → camera-relative position
@@ -34,7 +34,7 @@ layout(push_constant) uniform Push {
     vec4 background;   // rgb = linear background color
     float ambient;
     uint lightCount;
-    uint flags;  // bit 0: the holes view
+    uint flags;  // bit 0: the gaps view
 } pc;
 
 layout(location = 0) out vec4 outHDR;
@@ -44,12 +44,12 @@ void main() {
     float d = texelFetch(gbDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
-        // A hole candidate: nothing drawn and the view ray below the horizon
+        // A gap candidate: nothing drawn and the view ray below the horizon
         // (the ray through the near plane; camera-relative, z up).
         vec4 nearP = pc.invViewProj * vec4(ndc, 1.0, 1.0);
-        bool hole = nearP.z / nearP.w < 0.0;
-        if (hole) atomicAdd(holeCount, 1u);
-        outHDR = vec4(hole && (pc.flags & 1u) != 0u ? vec3(1.0, 0.0, 1.0) : pc.background.rgb, 0.0);
+        bool gap = nearP.z / nearP.w < 0.0;
+        if (gap) atomicAdd(gapCount, 1u);
+        outHDR = vec4(gap && (pc.flags & 1u) != 0u ? vec3(1.0, 0.0, 1.0) : pc.background.rgb, 0.0);
         return;
     }
     vec3 albedo = texelFetch(gb0, px, 0).rgb;

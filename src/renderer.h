@@ -71,7 +71,7 @@ struct FrameOptions {
     bool wireframe = false;    // the wireframe feature: outlines of every face of the world mesh
     bool lightGizmos = false;  // the light-gizmo feature: light positions and radius spheres
     bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
-    bool holes = false;        // the holes feature: hole candidates in magenta (v0.2.13 step b)
+    bool gaps = false;         // the gaps feature: gap candidates in magenta (v0.2.13 step b)
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
     bool cull = true;      // false: no view-frustum culling (the A/B and the capture comparison, v0.2.13 step a)
@@ -226,9 +226,9 @@ private:
         std::unique_ptr<HostBuffer> captureBuffer, probeBuffer;
         std::unique_ptr<HostBuffer> ghostVertices, ghostIndices;  // rebuilt each frame from the preview
         std::unique_ptr<HostBuffer> records;  // the record list, rewritten each frame (invariant/concurrency/record-buffer-not-shared)
-        // The lighting pass's hole-candidate count (v0.2.13 step b): read and
+        // The lighting pass's gap-candidate count (v0.2.13 step b): read and
         // zeroed once the slot's last frame has completed.
-        std::unique_ptr<HostBuffer> holes;
+        std::unique_ptr<HostBuffer> gaps;
         vk::Extent2D captureExtent{};
         vk::Format captureFormat = vk::Format::eUndefined;
     };
@@ -269,7 +269,7 @@ private:
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
-        telemetry::GaugeId holeCandidates;               // pixels, as the lighting pass counted them (a frame slot ago)
+        telemetry::GaugeId gapCandidates;               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;

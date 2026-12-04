@@ -434,8 +434,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 frameOpts.wireframe = views.on(Feature::Wireframe);
                 frameOpts.lightGizmos = views.on(Feature::LightGizmos);
                 frameOpts.heatmap = views.on(Feature::Heatmap);
-                frameOpts.holes = views.on(Feature::Holes);
-                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Holes})
+                frameOpts.gaps = views.on(Feature::Gaps);
+                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Gaps})
                     if (views.on(f)) views.drawn(f);  // the renderer draws them
                 if (views.on(Feature::Orientation) && target) {
                     orientationOverlay(*target, registry, renderer, camera, lines);

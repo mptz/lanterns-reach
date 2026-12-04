@@ -373,9 +373,11 @@ void testColumnMesh() {
         for (std::int64_t z = heightCells(39, j); z < 90; ++z) CHECK(sides.count({40, j, z, static_cast<int>(orient::NegX)}) == 1);
         for (std::int64_t z = -3; z < heightCells(20, j); ++z) CHECK(sides.count({20, j, z, static_cast<int>(orient::NegX)}) == 1);
     }
-    // At the tile's edge, a side reaches down to the neighbour's top (the
-    // apron's: the same heights here).
-    CHECK(sides.count({63, 10, 90 - 3, static_cast<int>(orient::PosX)}) == 0);  // the neighbour is as high: no side
+    // At the tile's edge, a skirt: a side reaches two cells below the
+    // neighbour's top (the apron's: the same heights here), even where the
+    // neighbour is as high.
+    CHECK(sides.count({63, 10, 90 - 2, static_cast<int>(orient::PosX)}) == 1);
+    CHECK(sides.count({63, 10, 90 - 3, static_cast<int>(orient::PosX)}) == 0);
     std::vector<float> lower = top;
     for (int j = 0; j < n; ++j) lower[static_cast<std::size_t>((n - 1) + n * j)] = lower[static_cast<std::size_t>((n - 2) + n * j)] =
                                     lower[static_cast<std::size_t>((n - 3) + n * j)] = 80.0f * s;
@@ -389,7 +391,7 @@ void testColumnMesh() {
             for (int v = 0; v < q.h; ++v) edge.insert(z0 + q.cell.z + v);
         }
     }
-    CHECK(!edge.empty() && *edge.begin() == 80);
+    CHECK(!edge.empty() && *edge.begin() == 80 - 2);
 }
 
 
