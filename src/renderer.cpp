@@ -335,13 +335,42 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         f.captureBuffer.reset();
     }
     {
-        // The gap candidates its last frame counted (v0.2.13 step b), then
-        // zeroed for this one.
-        std::uint32_t gaps = 0;
-        f.gaps->read(&gaps, sizeof gaps);
-        telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(gaps));
-        const std::uint32_t zero = 0;
-        f.gaps->write(&zero, sizeof zero);
+        // The gap candidates and picks its last frame made (gap_picks.h;
+        // v0.2.13 steps b, c), then the buffer reset for this one: a new
+        // seed, no picks, and the latest picks to show.
+        auto* words = static_cast<std::uint32_t*>(f.gaps->mapped());
+        if (f.gapsWritten) {
+            f.gaps->invalidate(gap::kBufferBytes);
+            const std::uint32_t tx = words[2], ty = words[3];
+            GapPicks picks{f.gapCamera, f.gapInvViewProj, f.gapWidth, f.gapHeight, {}};
+            gapShown_.assign(words + gap::kHeaderWords, words + gap::kHeaderWords + tx * ty);
+            gapShownTilesX = tx;
+            gapShownTilesY = ty;
+            for (std::uint32_t t = 0; t < tx * ty; ++t)
+                if (const std::uint32_t k = gapShown_[t]) picks.picks.push_back(gap::unpack(k, t % tx, t / tx));
+            telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
+            telemetry::registry().set(metrics_.gapPicks, static_cast<double>(picks.picks.size()));
+            gapPicks_ = std::move(picks);
+        }
+        const vk::Extent2D e = ctx_.swapchain.extent;
+        const std::uint32_t tx = gap::tilesFor(e.width), ty = gap::tilesFor(e.height);
+        const bool fits = tx * ty <= gap::kGapMaxTiles;
+        words[0] = 0;
+        words[1] = ++gapSeed_;
+        words[2] = fits ? tx : 0;  // none picked if the tiles don't fit
+        words[3] = fits ? ty : 0;
+        std::uint32_t* shown = words + gap::kHeaderWords + gap::kGapMaxTiles;
+        const bool same = fits && gapShownTilesX == tx && gapShownTilesY == ty;
+        for (std::uint32_t t = 0; fits && t < tx * ty; ++t) {
+            words[gap::kHeaderWords + t] = 0;
+            shown[t] = same ? gapShown_[t] : 0;
+        }
+        f.gaps->flush(gap::kBufferBytes);
+        f.gapsWritten = true;
+        f.gapCamera = camera.position;
+        f.gapInvViewProj = glm::inverse(viewProjection(camera));
+        f.gapWidth = e.width;
+        f.gapHeight = e.height;
     }
     if (f.probeBuffer) {
         glm::vec4 texel;

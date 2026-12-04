@@ -23,6 +23,7 @@
 
 #include "camera.h"
 #include "dev_ui.h"
+#include "gap_picks.h"
 #include "gbuffer.h"
 #include "gpu_buffer.h"
 #include "release_queue.h"
@@ -165,6 +166,16 @@ public:
     std::optional<Capture> takeCapture() { return std::exchange(capture_, std::nullopt); }
     void requestAbsorbanceProbe(glm::ivec2 pixel) { wantProbe_ = pixel; }
     std::optional<glm::vec4> takeAbsorbanceProbe() { return std::exchange(probe_, std::nullopt); }  // OIT B0 texel
+    // The gap picks (gap_picks.h; versions.md v0.2.13 step c) of the latest
+    // completed frame, with the camera they were drawn from (a newer
+    // readback replaces one not taken).
+    struct GapPicks {
+        WorldPos camera;
+        glm::mat4 invViewProj{1.0f};  // clip → camera-relative position, at that frame
+        std::uint32_t width = 0, height = 0;
+        std::vector<gap::Pick> picks;
+    };
+    std::optional<GapPicks> takeGapPicks() { return std::exchange(gapPicks_, std::nullopt); }
     vk::Extent2D extent() const { return ctx_.swapchain.extent; }
 
     DevUi& devUi() { return *devUi_; }
@@ -227,9 +238,14 @@ private:
         std::unique_ptr<HostBuffer> captureBuffer, probeBuffer;
         std::unique_ptr<HostBuffer> ghostVertices, ghostIndices;  // rebuilt each frame from the preview
         std::unique_ptr<HostBuffer> records;  // the record list, rewritten each frame (invariant/concurrency/record-buffer-not-shared)
-        // The lighting pass's gap-candidate count (v0.2.13 step b): read and
-        // zeroed once the slot's last frame has completed.
+        // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
+        // b, c): read, then reset with the latest picks as `shown`, once the
+        // slot's last frame has completed; and what its picks were drawn from.
         std::unique_ptr<HostBuffer> gaps;
+        bool gapsWritten = false;
+        WorldPos gapCamera;
+        glm::mat4 gapInvViewProj{1.0f};
+        std::uint32_t gapWidth = 0, gapHeight = 0;
         vk::Extent2D captureExtent{};
         vk::Format captureFormat = vk::Format::eUndefined;
     };
@@ -270,7 +286,7 @@ private:
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
-        telemetry::GaugeId gapCandidates;               // pixels, as the lighting pass counted them (a frame slot ago)
+        telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;
@@ -379,6 +395,10 @@ private:
     std::optional<glm::ivec2> wantProbe_;
     std::optional<Capture> capture_;
     std::optional<glm::vec4> probe_;
+    std::optional<GapPicks> gapPicks_;
+    std::vector<std::uint32_t> gapShown_;  // the latest readback's keys, by tile
+    std::uint32_t gapShownTilesX = 0, gapShownTilesY = 0;
+    std::uint32_t gapSeed_ = 0;
 
     // Last member: shut down (after ~Renderer's waitIdle) before any Vulkan
     // object above is destroyed.

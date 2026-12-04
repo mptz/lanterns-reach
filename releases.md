@@ -570,3 +570,19 @@ holds at the close:
   131,072 ≈ 0.018, about 1.0°; about 5° at 10,000 up; 0 below that top. A push constant (`LightingPush`, now 128 bytes,
   the guaranteed minimum). At `far-field.json`'s camera the line at the
   horizon is gone (126 pixels); gap candidates 222,045 → 221,919.
+- **c. Gap picks and readback** (`gap_picks.h`): tiles of 40 pixels
+  (32×18 at 1280×720, room for 8,192 tiles); per tile the lighting pass
+  keeps the largest key among its gap candidates, a key being a per-pixel
+  hash of a per-frame seed above the pixel's place in its tile and a kind
+  bit (boundary faces join in step d), so the pick is uniform. The
+  frame's gap buffer (count, seed, tile counts, picks, and the latest
+  picks to show; 64 KiB) is read when its slot comes round and reset
+  then; `Renderer::takeGapPicks()` gives the pixels with that frame's
+  camera and inverse view-projection, for step d's ray walk. The `gaps`
+  view (Right Alt+G) paints the latest picks yellow, 3×3 pixels, 2 frames
+  late: the CPU writes them back into the buffer it reset (no extra pass).
+  Gauge `render.gap_picks` (tiles). At `far-field.json`'s camera: 188 of
+  576 tiles hold a pick; `ground-3d.json`: 26. A few picks land on
+  pinholes in the distant 2D that the skirts didn't close. Unit test:
+  the key's encoding. Debug under validation reports nothing; ctest
+  passes in Debug (33) and Release (32).

@@ -287,6 +287,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.recordsDrawn = reg.gauge("render.records_drawn", "items");
     metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
     metrics_.gapCandidates = reg.gauge("render.gap_candidates", "pixels");
+    metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes
@@ -482,9 +483,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                                  HostAccess::SequentialWrite);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
-        f.gaps = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t), vk::BufferUsageFlagBits::eStorageBuffer);
-        const std::uint32_t zero = 0;
-        f.gaps->write(&zero, sizeof zero);
+        f.gaps = std::make_unique<HostBuffer>(ctx_, gap::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);
         const vk::DescriptorBufferInfo lightInfo{.buffer = f.lights->get(), .offset = 0, .range = VK_WHOLE_SIZE};
         const vk::DescriptorBufferInfo frameInfo{.buffer = f.translucentFrame->get(), .offset = 0, .range = VK_WHOLE_SIZE};
         const vk::DescriptorBufferInfo gapsInfo{.buffer = f.gaps->get(), .offset = 0, .range = VK_WHOLE_SIZE};

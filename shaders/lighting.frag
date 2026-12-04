@@ -24,8 +24,28 @@ struct PointLight {
     vec4 color;      // rgb = linear color × intensity
 };
 layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[]; };
-// Gap candidates (versions.md v0.2.13 step b), counted per frame.
-layout(set = 1, binding = 2, std430) buffer Gaps { uint gapCount; };
+// Gap candidates, counted, and the picks (versions.md v0.2.13 steps b, c;
+// src/gap_picks.h, mirrored here): per tile of kGapTile pixels, the largest
+// key, random above its pixel; `shown`, the latest readback's, for the view.
+const uint kGapTile = 40u;
+const uint kGapMaxTiles = 8192u;
+layout(set = 1, binding = 2, std430) buffer Gaps {
+    uint gapCount;
+    uint gapSeed;
+    uint gapTilesX, gapTilesY;  // 0: no picks
+    uint gapPick[kGapMaxTiles];
+    uint gapShown[kGapMaxTiles];
+};
+
+uint hashPixel(uvec2 p, uint seed) {
+    uint h = p.x * 1973u + p.y * 9277u + seed * 26699u;
+    h ^= h >> 16;
+    h *= 0x7feb352du;
+    h ^= h >> 15;
+    h *= 0x846ca68bu;
+    h ^= h >> 16;
+    return h;
+}
 
 layout(push_constant) uniform Push {
     mat4 invViewProj;  // clip → camera-relative position
@@ -52,8 +72,25 @@ void main() {
         vec4 nearP = pc.invViewProj * vec4(ndc, 1.0, 1.0);
         vec3 ray = nearP.xyz / nearP.w;
         bool gap = -ray.z > pc.gapSlope * length(ray.xy);
-        if (gap) atomicAdd(gapCount, 1u);
-        outHDR = vec4(gap && (pc.flags & 1u) != 0u ? vec3(1.0, 0.0, 1.0) : pc.background.rgb, 0.0);
+        uvec2 tile = uvec2(px) / kGapTile, local = uvec2(px) % kGapTile;
+        uint t = tile.y * gapTilesX + tile.x;
+        bool tiled = tile.x < gapTilesX && tile.y < gapTilesY;
+        if (gap) {
+            atomicAdd(gapCount, 1u);
+            if (tiled) atomicMax(gapPick[t], (hashPixel(uvec2(px), gapSeed) << 13) | (local.y * kGapTile + local.x + 1u));
+        }
+        vec3 c = pc.background.rgb;
+        if ((pc.flags & 1u) != 0u) {
+            if (gap) c = vec3(1.0, 0.0, 1.0);
+            // The latest picks in yellow, 3×3 pixels each (two frames late).
+            uint k = tiled ? gapShown[t] : 0u;
+            if (k != 0u) {
+                uint l = (k & 0xFFFu) - 1u;
+                ivec2 p = ivec2(tile * kGapTile + uvec2(l % kGapTile, l / kGapTile));
+                if (max(abs(px.x - p.x), abs(px.y - p.y)) <= 1) c = vec3(1.0, 1.0, 0.0);
+            }
+        }
+        outHDR = vec4(c, 0.0);
         return;
     }
     vec3 albedo = texelFetch(gb0, px, 0).rgb;

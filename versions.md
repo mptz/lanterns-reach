@@ -905,7 +905,9 @@ chunks meshed (120k quads) in about 30 ms.
   pixels (32×18 at 1280×720). For each tile the GPU keeps one random
   pick among its gap pixels and boundary-face pixels (atomic max over
   a random key). The CPU reads the picks 2 frames later, without
-  waiting on the GPU.
+  waiting on the GPU, with the camera they were drawn from. The `gaps`
+  view paints the latest picks yellow (owner, 2026-12-04: nothing
+  elaborate; they show 2 frames late).
 - **d. Signals, and the wanted set.**
   - **Gap signal:** the CPU walks the picked ray to the first unmade
     chunk inside 256 that isn't under a certain node, and wants it. A

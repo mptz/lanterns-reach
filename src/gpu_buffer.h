@@ -49,6 +49,9 @@ public:
         vmaInvalidateAllocation(allocator_, allocation_, 0, bytes);  // no-op on coherent memory
         std::memcpy(out, mapped_, bytes);
     }
+    // Makes device writes visible to host reads through mapped() (a no-op on
+    // coherent memory); after the writing submission's fence, as read().
+    void invalidate(std::size_t bytes) { vmaInvalidateAllocation(allocator_, allocation_, 0, bytes); }
     vk::Buffer get() const { return buffer_; }
     void* mapped() const { return mapped_; }
     std::uint32_t memoryType() const {

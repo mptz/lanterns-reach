@@ -3,8 +3,11 @@
 
 #include "test_support.h"
 
+#include <tuple>
+
 #include "camera.h"
 #include "frustum.h"
+#include "gap_picks.h"
 
 namespace {
 
@@ -51,9 +54,23 @@ void testStraddling() {
     CHECK(!outside(f, {100, 190, -32}, {164, 254, 32}));
 }
 
+// The gap picks' key (gap_picks.h, v0.2.13 step c): never 0, its pixel and
+// kind recovered whatever the random bits, and the random bits rank keys.
+void testGapKeys() {
+    using namespace gap;
+    CHECK(key(0, 0, false, 0) != 0);
+    for (const auto& [lx, ly, face] : {std::tuple{0u, 0u, false}, {39u, 39u, true}, {17u, 3u, false}}) {
+        const Pick p = unpack(key(lx, ly, face, 0x7FFFFu), 5, 2);
+        CHECK(p == (Pick{5 * kGapTile + lx, 2 * kGapTile + ly, face}));
+    }
+    CHECK(key(39, 39, true, 1) > key(0, 0, false, 0) && key(0, 0, false, 2) > key(39, 39, true, 1));
+    CHECK(tilesFor(1280) == 32 && tilesFor(720) == 18 && tilesFor(3840) * tilesFor(2160) <= kGapMaxTiles);
+}
+
 }  // namespace
 
 void runFrustumTests() {
+    testGapKeys();
     testPlanes();
     testInsideAndOutside();
     testStraddling();
