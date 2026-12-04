@@ -69,7 +69,7 @@ Environment variables:
 ## Headless checks
 
 ```
-tools/headless_check.sh build-debug [out-dir] [mesher]   # about 3 minutes
+tools/headless_check.sh build-debug [out-dir] [mesher]   # about 10 minutes
 tools/compare_captures.sh build-debug/cap-REF build-debug/cap-NEW   # about a minute
 ```
 
@@ -78,6 +78,14 @@ lavapipe inside Xvfb (display `:97`, so one at a time), captures each, and
 runs the comparison, soak, fault and readback checks. Every run must exit 0,
 with no validation errors. With a mesher (`greedy`, `unmerged`,
 `per-cell`), every scenario uses it.
+
+**When to run it** (owner, 2026-12-03): at the close of a point release,
+and for changes to the renderer, the chunk world or the scenarios. For
+other steps, ctest and the scenario the step concerns (for terrain,
+`scenarios/terrain/far-field.json` with `--capture`) are enough. Keep the
+captures of the latest run and the last tagged release only (under
+`build-debug/cap-*`, untracked). Later, the owner would like fewer
+captures with more in each.
 
 `compare_captures.sh` reports each capture as `identical`, `invisible`
 (each differing pixel's colour is found within a pixel in the other image,
