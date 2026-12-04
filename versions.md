@@ -187,8 +187,6 @@ display-required) · Measurements.
 ### Stand-ins in v0.2, and when they expire
 - **Frame-thread `apply`** (edits written by the frame thread to the chunk
   holding them): until v0.2.41, when edits go through the Vicinity.
-- **Palette entries as today's `BlockState`** (registry index plus
-  orientation): until v0.2.4, when they become state hashes.
 - **The toy pyramid generator** (a few summed sinusoid octaves per field,
   standing in for FastNoise2 behind the Cartographer API, with stub
   keys): until v0.3, real worldgen. It must still exercise what arc 2
@@ -212,17 +210,20 @@ display-required) · Measurements.
   but its regional 3D grid needs a span, z within ±2¹⁶ (v0.2.11), and
   terrain outside it isn't generated: until a dimension needs more.
 - **v0.2.12's replanning without hysteresis,** on the frame thread
-  within a split budget, one split at a time: until v0.2.14 (hysteresis)
-  and the Dispenser and workers.
-- **Column nodes beyond the handover drawn as blocks** at their spacing
-  (v0.2.12): until v0.2.13's far surfaces.
+  within a budget a frame: until v0.2.16 (hysteresis) and the Dispenser
+  and workers.
+- **Column nodes drawn as blocks** at their spacing (v0.2.12): until
+  v0.2.15's far surfaces.
+- **3D only in the real-block sphere, one top chunk per chunk column,
+  holes accepted** (v0.2.12; owner, 2026-12-04): until v0.2.13 fills by
+  visibility and v0.2.14 adds coarse 3D to the handover. Until then the
+  2D between the real-block radius and the handover is coarser than its
+  rungs, and a gap up to a column node wide shows around the 3D's edge.
 - **No Bricks kept and no edits in terrain** (v0.2.12; owner, 2026-12-03:
   the stand-in Vicinity and the edited leaf moved out): until the
   Vicinity (arc 5) and edits through it (v0.2.41), several chunks
   (v0.2.42). **The simulation distance as a constant** of 256 blocks:
   until the Vicinity.
-- **Rule 2 for cube nodes (weird regions) not applied** (v0.2.12): until
-  far cube nodes are drawn as an isosurface.
 - **Generation called directly by the planner** on the frame thread,
   within a per-frame budget: until v0.2.21, when the Surveyor states goals.
 - **Goals run on an inline executor** (on the frame thread, within a
@@ -276,7 +277,7 @@ docs.
 | v0.2.7 | logging, telemetry, Tracy, the developer views (F-keys, Right Alt features) |
 | v0.2.8 | cleanup: the roadmap in arcs, notes summarized, docs reconciled, the engine named Beacon |
 
-**Arc 2 — Terrain, coarse to fine** (v0.2.10–v0.2.19; renamed from "Terrain outside in", owner, 2026-12-03), single-threaded:
+**Arc 2 — Terrain, coarse to fine** (v0.2.10–v0.2.19; renamed from "Terrain outside in", owner, 2026-12-03; replanned after v0.2.12, owner 2026-12-04), single-threaded:
 - **v0.2.10 Preparation for terrain** (owner, 2026-11-29: design and
   specification only, no code; **CLOSED 2026-11-29**): review arc 2's designs (`world/octave-pyramid`,
   `worldgen/cartographer`, `world/surveyor`, `world/brick` and `world/chunk`
@@ -320,70 +321,69 @@ docs.
   tree is bit-identical to the recursion evaluated from the root, and
   generation can't see the world.* `worldgen/cartographer`,
   `world/octave-pyramid`.
-- **v0.2.12 TerrainNodes and the mosaic, drawn as blocks, for a fixed
-  viewpoint** (detailed below): sparse roots and strict halving to chunk leaves, column
-  nodes switching to cube nodes, solid and air nodes left unsubdivided,
-  the desired mosaic by screen-space error with 2:1 balance; drawn as
-  `render/terrain`'s rungs: real blocks to about 250 units, 2- and 4-unit
-  coarse blocks from transient coarse Bricks to the handover, with the
-  toy generator's coarse material rule; the rung radii as runtime
-  settings, the real-block radius at least the simulation distance, zero
-  coarse rungs giving real blocks to the handover for comparison; beyond
-  the handover, nodes drawn as blocks at their spacing until v0.2.13;
-  full-detail leaves owning chunks' Bricks, the v0.1 scene's chunk as an
-  edited leaf; nodes keeping metadata and meshes only, roots their fields,
-  ancestors of the mosaic their meshes. Measured: nodes per level and per
-  kind, where nodes switch from column to cube, bytes per node on the CPU
-  and in VRAM, quads and VRAM per band against the comparison, peak
-  scratch memory during generation, and regeneration time for column
-  nodes and for a chunk's chain of ancestors (`world/surveyor`). *Claims:
-  the mosaic covers the view exactly once, with no gaps at seams; outside
-  the Vicinity no node but a root holds fields or a Brick between turns.*
-  `world/surveyor`, `world/octave-pyramid`, `world/chunk`.
-- **v0.2.13 Far surfaces:** beyond the handover, each node's
-  topmost-solid height field (cube nodes' too; an isosurface for them is
-  deferred, so a far floating island shows as a mesa) meshed and
-  simplified to about a pixel of error, a triangle-mesh format in the
-  mesh pool beside packed quads with its own pipeline, face-weighted
-  shading through the existing lighting pass, skirts. Measured: triangles
-  and VRAM for the far field, CPU bytes for it (target about 1 MB), mesh
-  build time per node. *Claim: no cracks between far nodes of different
-  levels, and far terrain's CPU memory is metadata only.*
-  `render/terrain`, `world/surveyor`.
-- **v0.2.14 Refinement as the viewpoint moves** (its core, replanning
-  with group swaps in one frame, came forward into v0.2.12; owner,
-  2026-11-29)**:** refine by replacing a
-  parent with all its children, coarsening the reverse from the kept
-  ancestor mesh, swaps applied as a group in one frame, hysteresis bands
-  between levels and at rung steps (no TAA in v0.2; a dithered crossfade
-  if steps show), generation on the frame thread within its per-frame
-  budget, lag showing as coarser rungs. *Claim: refinement and coarsening
-  never show a gap or a half-applied swap, and terrain keeps up at
-  walking speed single-threaded* (sprinting and flight are arc 4's).
-  `world/surveyor`, `engine/frame-thread`.
-- **v0.2.15 The sky and joining:** the sky tier chosen from the viewpoint and
-  one coarse sample (in Terra, black below `surface`), haze scaled
-  to the view radius, the joining cascade the player waits for. *Claim:
-  joining always completes coarse to fine, and the sky is right above and
-  below the surface.* `world/surveyor`, `world/octave-pyramid`.
-- **v0.2.16 Far from origin, and render residency:** 10⁸ cells out; render
-  priority classes and `visibleUntil`. *Claim: nothing degrades at
-  distance.* `coords/f64-authoritative`.
-- **v0.2.17 GPU-driven draws:** compute culling, indirect-count draws, the
-  connectivity flood fill on the render table. *Claim: per-frame CPU cost
-  is O(changes).* `render/gpu-driven`.
-- **v0.2.18 Operations: terrain inspectors and capture curation:** a
-  mosaic overlay (node outlines coloured by level and kind, rung bands,
-  swaps highlighted); memory per band (CPU and VRAM); Cartographer
-  request timings; tooling to curate scenarios and captures (naming,
+- **v0.2.12 Two trees** (**closing**, awaiting the owner's look; detailed below): the
+  Surveyor marks out structure only and the terrain tree builds it; a
+  quadtree of column nodes (2D, coarse, cheap and far) over the view and
+  an octree of cube nodes in the real-block sphere around the viewpoint,
+  each chunk column's top chunk made at full detail; drawn as blocks,
+  replanned as the viewpoint moves. *Claims: the quadtree covers the view
+  exactly once, within its detail rules; between builds only roots hold
+  fields; the 2D never draws under a drawn chunk.* `world/surveyor`,
+  `world/octave-pyramid`, `render/terrain`.
+- **v0.2.13 Visibility feedback** (owner, 2026-12-04: before coarse 3D, so
+  3D is made where it is seen): a hole is a pixel whose depth is still the
+  clear value with its view ray pointing down (no plane drawn, no colour
+  as data); the GPU picks one at random per tile of a coarse grid (about
+  32×18, atomic max over a random key); a frame or two later the CPU walks
+  each picked ray to the first unmade chunk within reach (the horizon and
+  undrawn zones drop out) and makes a few a frame from that short queue;
+  made meshes aren't edited for it; a hole count in telemetry and a
+  magenta debug view. Whether the top chunk per column stays as the seed
+  is decided here. *Claim: holes seen are filled within a bounded number
+  of frames, and only chunks some ray reaches are made.* `render/terrain`,
+  `world/surveyor`.
+- **v0.2.14 Coarse 3D to the handover:** the 2- and 4-unit spheres
+  (`render/terrain`'s rungs, cube nodes with coarse Bricks at their cell
+  size, a coarse block's material its topmost visible cell), made where
+  visibility asks; the rung radii as runtime settings. *Claim: nothing
+  coarse is made that no ray reaches, and inside the handover the 2D
+  never shows where 3D can.* `render/terrain`, `world/surveyor`.
+- **v0.2.15 Far surfaces** (was .13): beyond the handover, each column
+  node's topmost-solid height field meshed and simplified to about a
+  pixel of error, a triangle-mesh format in the mesh pool beside packed
+  quads with its own pipeline, face-weighted shading through the
+  lighting pass; seams handled as they show. Measured: triangles and VRAM
+  for the far field, CPU bytes (target about 1 MB), mesh build time per
+  node. *Claim: no cracks between far nodes of different levels, and far
+  terrain's CPU memory is metadata only.* `render/terrain`.
+- **v0.2.16 Motion** (the rest of the old refinement release): hysteresis
+  between levels and at rung steps (a dithered crossfade if steps show),
+  lag showing as coarser terrain. *Claim: refinement and coarsening never
+  show a gap or a half-applied swap, and terrain keeps up at walking speed
+  single-threaded* (sprinting and flight are arc 4's). `world/surveyor`,
+  `engine/frame-thread`.
+- **v0.2.17 The sky and joining** (was .15): the sky tier chosen from the
+  viewpoint and one coarse sample (in Terra, black below `surface`), haze
+  scaled to the view radius, the joining cascade the player waits for.
+  *Claim: joining always completes coarse to fine, and the sky is right
+  above and below the surface.* `world/surveyor`, `world/octave-pyramid`.
+- **v0.2.18 Operations: terrain inspectors and capture curation:** memory
+  per kind and level (CPU and VRAM), Cartographer request timings, the
+  hole count over time; tooling to curate scenarios and captures (naming,
   pruning, reviewed rebaselines). *Claim: the planner's state can be
   inspected live, and a capture rebaseline is one reviewed step.*
   `engine/telemetry`, `world/surveyor`.
-- **v0.2.19 Cleanup of arc 2:** contents decided when it starts. Noted
-  so far: a `beacon_util` library for the shared, worldgen-safe pieces
-  (`beacon_uid` and the headers the Cartographer may include), leaving
-  `beacon_core` its name (owner, 2026-11-29; pulled earlier if the
-  boundary keeps needing exceptions).
+- **v0.2.19 Cleanup of arc 2:** contents decided when it starts. Noted so
+  far: the headless check streamlined (fewer captures, more in each; run
+  only by agreement until then, owner 2026-12-04); a `beacon_util`
+  library for the shared, worldgen-safe pieces (`beacon_uid` and the
+  headers the Cartographer may include), leaving `beacon_core` its name
+  (owner, 2026-11-29); the root data in its own cache, if the octree's
+  link to the quadtree's roots gets in the way.
+- **Moved out of arc 2** (owner, 2026-12-04): far from origin and render
+  residency (was .16) and GPU-driven draws (was .17), to be placed when
+  arc 3 and arc 4 are prepared; GPU culling fits arc 4's priorities. The
+  connectivity flood fill is dropped (visibility instead).
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
 single-threaded, then turns in lockstep:
@@ -766,290 +766,97 @@ thread:
   of chunk cells decided by bounds.
 - The cubic kernel's cost against linear, on one chain.
 
-## v0.2.12 — TerrainNodes and the mosaic, drawn as blocks
-- Status: **specified 2026-11-29** (v0.2.10; its build choices, reverse-Z,
-  the 256/512/1,024 radii, the stand-in Vicinity, the scenarios, rule 1 at
-  the handover and rule 2 deferred, stretched coarse textures, far slabs
-  and kept ancestor meshes, confirmed by the owner); **in progress:** steps
-  a and b built, restructured after review; next, drawing the 2D far field
-  (owner: one layer at a time, subdividing the release if it proves too
-  big). Depends on v0.2.11. To be built in steps a–f (below), each committed with its own
-  checks.
-- **The 3D layer's aim, and changes** (owner, 2026-12-03), over what
-  follows:
-  - **The aim:** 3D terrain only for the look, with no simulation (ticking
-    and physics are separate systems, later): the fewest 3D nodes that
-    show the surface without holes, and air settled as cheaply as
-    possible.
-  - **Full detail first:** every 3D leaf a 64³ chunk across the 3D patch;
-    the coarse 2- and 4-unit cube nodes of the rungs come after.
-  - **2D until 3D:** a converted column's 2D mesh stays drawn until all its
-    3D meshes are installed (the swap rule), so the patch never shows a
-    hole while loading.
-  - **No stand-in Vicinity and no edited leaf** in v0.2.12: every node
-    keeps metadata and its mesh only, a Brick is dropped once meshed.
-    `WorldQuery` over terrain, `v0.1-scene-in-terrain`, acceptance 7 and
-    the Bricks half of acceptance 3 move out (to arc 5 and v0.2.41).
-  - **Artifacts assessed before they are handled:** no handling made in
-    advance of seeing a problem; no skirts where 3D meets 2D, to start.
-  - **A wireframe of the trees** (Right Alt+N, `terrainNodes`): each drawn
-    node's boundary, column nodes' squares and cube nodes' boxes.
-  - **One chunk per column, strictly** (owner, 2026-12-03), even on
-    cliffs: the top chunk of each chunk column within the real-block
-    radius (256), planned from the 2D surface, made depth first with only
-    the children on the paths; full detail only there, nothing drawn
-    beyond it in a converted column for now.
-  - **Filled in by visibility feedback, later** (owner, 2026-12-03): what
-    shows through gaps asks for the next chunk along the ray, so terrain
-    fills in visibly and the process is the same in every direction. A
-    hole is a pixel whose depth is still the clear value with its view
-    ray pointing down (no plane drawn, no colour used as data); the GPU
-    picks one such pixel at random per tile of a coarse grid (about
-    32×18); a frame or two later the CPU walks each tile's ray to the
-    first unmade chunk within reach (so the horizon and the undrawn zone
-    drop out) and makes a few a frame from that short queue. Magenta is a
-    debug view only. Made meshes aren't edited for it. Preferred over
-    per-chunk connectivity flood fills.
-  - **The first plan** makes the 2D in full before the first frame and
-    leaves the 3D to fill in within the frame budget (owner, 2026-12-03:
-    filling-in rather than a planning freeze).
-- **Two trees, the Surveyor marking out and the tree building** (owner,
-  2026-12-04; replaces convert, the swap rule and strictly one chunk per
-  column above, and `world/surveyor`'s one-tree rule):
-  - **The Surveyor marks out; the tree builds.** The Surveyor changes the
-    trees' structure only (children added as boxes, nodes merged away),
-    from the viewpoint and the tree's metadata alone: no noise, fast
-    enough for the frame thread. The tree makes what is marked out, coarse
-    to fine, within a time budget a frame (later on workers): every
-    Cartographer request, height estimate and Brick is the tree's work.
-  - **The quadtree: 2D everywhere, coarse, cheap and far** (owner,
-    2026-12-04). Column nodes split by the distance to their square at
-    z = 0 (owner, 2026-11-29: no generated heights; high ground and high
-    flight get coarser 2D than their true distance asks, accepted), never
-    finer than the detail at the handover (1,024: about 8-unit blocks,
-    512-unit nodes), where coarse 3D will take over. Until coarse 3D
-    exists, the 2D between the real-block radius and the handover is
-    coarser than its rungs (accepted). Roots, and drawn nodes, only within
-    the view radius by the same distance: the far edge is round, and from
-    more than 2¹⁷ up nothing loads. No column converts.
-  - **The octree: geometric, around the viewpoint.** Cube roots of 1,024
-    on a fixed grid where they meet the sphere of the real-block radius;
-    cube nodes split while they meet it, down to chunks. Spheres of
-    coarser detail (the 2- and 4-unit rungs) come later.
-  - **What the tree makes in the octree:** a cube node only if it may hold
-    the visible surface: the 2D's bounds settle air above the surface
-    (and buried rock below it) without a request; a made cube node's own
-    estimate picks its chunk columns' top chunks, made first, depth
-    first. Nothing fills in below them (owner, 2026-12-04: holes are later
-    releases' work, found by the visibility test while drawing).
-  - **Whether the 2D shows is the view's,** per column node (owner,
-    2026-12-04: no 2D-3D transition at chunk granularity): a node is
-    hidden whole while any 3D chunk over its footprint is drawn. That
-    leaves a gap around the 3D's edge up to a node wide, accepted, like
-    other holes in this release.
-- **Claims:** the mosaic covers the view exactly once, with no gaps at
-  seams; outside the Vicinity no node but a root holds fields or a Brick
-  between turns. **Falsifying tests:** a point of a loaded root covered by
-  no mosaic node or by two; two mosaic neighbours more than one level
-  apart; a node coarser than the rungs or the level rule allow at its
-  nearest point; a terrain capture with a crack (sky showing through a
-  thin gap between nodes); after planning, a node other than a root, a
-  stand-in Vicinity leaf or the edited leaf holding fields or a Brick.
-- **Builds on:** v0.2.11 (the Cartographer, worldgen palettes and
-  translation), v0.2.6 (the mesh pool and record list), v0.2.3 (the greedy
-  mesher); `world/surveyor` (the tree, column and cube nodes, when a node
-  is 3D, what a node keeps, the mosaic, 2:1 balance, ancestors first),
-  `render/terrain` (the rungs, the handover, bands, block transitions),
-  `world/octave-pyramid` (levels and distance), `world/chunk`,
-  `world/brick`, `world/chunk-meshing`.
+## v0.2.12 — Two trees
+- Status: **closing** (criteria 1–5 pass; 6, the owner's look, pending). Specified 2026-11-29 (v0.2.10) as one
+  tree with columns converting to cubes and coarse rungs; rebuilt as two
+  trees after review (owner, 2026-12-04). The specification as it
+  evolved and the build log are history in `attic/v0.2.12-history.md`;
+  the choices and measurements are in `releases.md`.
+- **The aim** (owner, 2026-12-03): 3D terrain only for the look, no
+  simulation; the fewest chunks that show the surface, filled in
+  progressively; artifacts assessed before they are handled (no skirts).
 
-### Scope
-- **a. The tree and the Surveyor** (built; restructured after review,
-  owner 2026-11-29).
-  - **`Terrain` is a store** (`terrain_tree.h`): roots on the fixed 2¹⁷
-    grid, each keeping its fields; nodes and their children as plain
-    structs in slabs (box, kind, certainty, surface bounds, the edited
-    flag, links); data handed to a visitor and dropped. It decides
-    nothing. Children are not yet goal actors (Stand-ins in v0.2).
-  - **Two operations, kept apart:** split (a column into four columns, a
-    cube into eight cubes) and convert (a column into cube nodes of its
-    own size over its surface band, `Produce::Convert`). So any column,
-    at any size, becomes 3D by itself. A column never splits into cubes.
-  - **The Surveyor decides** (`surveyor.h`): roots within 2¹⁷ of the
-    viewpoint, detail by distance, 2:1 balance, conversion.
-  - **When a node is 3D** (`world/surveyor`'s rules, placeholders): a
-    column node converts only if it is at most 1,024 across and its own
-    terrain comes within the handover (rule 1), or it holds the edited
-    leaf (rule 3). Below 2¹³ only. Rule 2 (wide overhangs, a larger
-    radius) is deferred.
-- **b. The 2D plan, for a fixed viewpoint** (built).
-  - **The allowed spacing at a node's nearest point:** at most 1 unit
-    within the real-block radius, 2 within the 2-unit rung, 4 within the
-    handover, and beyond it the level rule, d / K with K = 125 (a
-    placeholder, from `world/octave-pyramid`'s 125 λ). For a column node,
-    d is the distance from the viewpoint to its square at z = 0 (owner).
-  - **Planned in full before anything is made** (`plan2D`): splits by
-    distance, then 2:1 balance. Column nodes at most 1,024 across within
-    the handover, horizontally, are left as leaves, for the 3D rules to
-    decide with their heights.
-  - **Made depth first, in the children's fixed order** (owner). Each
-    node's data is kept until its children are made from it, so each
-    level is computed once, and data kept within a pass peaks at about 2
-    MiB.
-  - Measured (`--time-far-field`): the whole 2D far field out to 2¹⁷ in
-    1.3–1.6 s on one thread (Release), in about 6 MiB, almost all the
-    roots' fields (`releases.md`).
-  - **The order of what follows** (owner, 2026-11-29): one layer at a
-    time. First draw the 2D far field (meshing, uploading, drawing, VRAM)
-    to see it whole; then the 3D layer, measured on its own, where cost
-    needs the most care.
-  - **Placeholders:** the real-block radius 256 units, the 2-unit rung to
-    512, the handover at 1,024 (`render/terrain`'s "about 250, 500,
-    1,000", as powers of two, the first equal to the default simulation
-    distance).
-  - **Planned in full** for the scenario's viewpoint before the first
-    frame, then **replanned as the camera moves** (owner, 2026-11-29:
-    brought forward from v0.2.14, without a cache of generated data):
-    when the camera is more than 16 units from the last complete plan,
-    within 4 ms of splitting a frame, an unfinished pass carried on next
-    frame. A parent stays drawn until all its children's meshes are
-    installed, then they swap in one frame; merging is immediate (the
-    parent kept its mesh). Evicted nodes' render items are hidden at once
-    and retired with an empty mesh. v0.2.14 keeps hysteresis and its claim
-    at speed.
-  - **What is kept** (`world/surveyor`): every node its metadata and its
-    mesh, ancestors of the mosaic included; roots their fields; a
-    **stand-in Vicinity**, the full-detail leaves within the simulation
-    distance of the viewpoint, their translated Bricks; the edited leaf
-    its Brick. Everything else is dropped when its mesh is built.
-- **c. Meshing.**
-  - **Bricks at any cell size:** a cube node of size 64·s is meshed from
-    its Brick at cell size s (s = 1 for leaves, 2 and 4 in the rungs, and
-    coarser for ancestors and the far stand-in) by the existing greedy
-    mesher after translation, so packed quads are unchanged: positions
-    and extents are in the node's cells.
-  - **Faces at a node's boundary** are culled against the node's own
-    one-cell apron at its spacing, which the Cartographer evaluates with
-    the node (no neighbour is read), and **skirts:** where a boundary
-    face is exposed, its side faces continue one cell of the coarser
-    neighbour's spacing (2s) further down, covering the mismatch between
-    a fine node's view of the joint and a coarse one's
-    (`render/terrain`'s transitions).
-  - **Column nodes beyond the handover, as blocks** (Stand-ins, until
-    v0.2.13): a mesher from the topmost-solid height field, a top face
-    per column (greedy-merged where neighbours are level and alike) and
-    side faces down to the lower neighbour, with the same skirts; a
-    node's mesh split into vertical slabs of 64 cells, each its own range
-    with its own origin, since quads hold 6-bit positions.
-  - **Coarse blocks look like blocks:** a coarse face shows its block's
-    texture once, stretched over its s × s units (mipmapped), not tiled.
-- **d. Drawing.**
-  - **The record list gains a cell size** (log₂ s, in the record and the
-    push constants), and the vertex shaders scale a quad's positions by
-    it; one record per mesh range, as today. Only the mosaic's meshes are
-    in the list; ancestors' stay resident in the pool, undrawn.
-  - **Reverse-Z with an infinite far plane** (depth 1 at the near plane,
-    0 at infinity, `GREATER` tests, cleared to 0), since terrain reaches
-    2¹⁷ units and the 1,000-unit far plane goes; the near plane stays
-    0.05 units.
-  - The background stays today's clear colour (the sky is v0.2.15).
-- **e. Settings and the world.**
-  - **Scenario keys:** `world.generator` gains `toy` (Terra's toy
-    generator; `empty` stays, and is what every existing scenario uses),
-    `world.seed` (a string), and `terrain.real_blocks`,
-    `terrain.rung2`, `terrain.handover` (units). The rung radii are also
-    a terrain tab in the F3 tuning panels, changed at runtime, replanning
-    the mosaic. The real-block radius is clamped to at least the
-    simulation distance, a named constant of 256 blocks until the
-    Vicinity's setting exists (Stand-ins), and each rung to at least the
-    one inside it; `terrain.real_blocks` equal to `terrain.handover`
-    gives the comparison (A).
-  - **`WorldQuery` over terrain:** `raycast` and `probe` read every kept
-    Brick (the stand-in Vicinity and the edited leaf) and treat other
-    cells as air; `apply` edits only the edited leaf and rejects the rest
-    (Stand-ins); `emitters` come from kept Bricks.
-  - **The v0.1 scene as an edited leaf:** a new scenario,
-    `v0.1-scene-in-terrain`, places the v0.1 scene's chunk as the edited
-    leaf at chunk (0, 0, 0) inside toy terrain; the existing `v0.1-scene`
-    stays on `empty`, so its captures are unchanged.
-- **f. Checks and measurements.**
-  - **Terrain scenarios** with headless captures: a viewpoint on open
-    ground, one on a ridge looking across the rungs to the horizon, one
-    in a weird region, one underground in a cave, and the comparison (A)
-    of the ridge view.
-  - **The crack check** (`tools/check_cracks.py`): terrain scenarios
-    clear to a key colour; a connected component of key-colour pixels that
-    doesn't reach the region above the horizon and is at most 2 px across
-    is a crack.
-  - **A test-only inspection API** over the tree (nodes, kinds, levels,
-    what each holds), for the mosaic and memory tests.
-  - Telemetry: nodes per level and kind, quads and bytes per band, VRAM
-    by band, planning and generation time, per-request timings.
+### Scope (as built)
+- **The Surveyor marks out; the tree builds** (`surveyor.h`,
+  `terrain_tree.h`). The Surveyor adds roots and children as unmade boxes
+  and merges nodes away, from the viewpoint alone, with no noise (about
+  1–2 ms). `Terrain::build` makes what is marked out within a budget a
+  frame, coarse to fine and nearest first; every Cartographer request is
+  the tree's. A node keeps metadata only; its data goes to a visitor and
+  is dropped, except a root's fields and, while building, a node's data
+  until its children are made from it.
+- **The quadtree: 2D everywhere, coarse, cheap and far.** Column roots on
+  the 2¹⁷ grid within the view radius. A node's distance is to its
+  square at z = 0 (no generated heights). Nodes split while their spacing
+  is coarser than the rungs (1, 2, 4 units within 256, 512, 1,024) or
+  the level rule d / 125 beyond allow, never finer than the detail at the
+  handover (about 8-unit blocks, 512-unit nodes), with 2:1 balance.
+  Nodes beyond the view radius aren't drawn, so the far edge is round;
+  from more than 2¹⁷ up nothing loads.
+- **The octree: geometric.** Cube roots of 1,024 where they meet the
+  sphere of the real-block radius (256), over loaded column roots; cube
+  nodes split while they meet it, down to chunks; a certain (air, water,
+  solid) node gets no children. The tree makes each chunk column's top
+  chunk (the lowest `chunkTops` upper bound from any made node over it),
+  with only the ancestors on the way, each request masked to the
+  children that lead to wanted chunks. Nothing fills in below (holes are
+  v0.2.13's).
+- **Drawing.** Column nodes meshed as blocks at their spacing (a top face
+  per sample, greedy-merged, sides down to the lower neighbour, in slabs
+  of 64 cells); chunks by the chunk mesher. The record list carries a
+  cell size. Reverse-Z with an infinite far plane. A column node is
+  hidden whole while any chunk over its footprint is drawn. The mosaic
+  follows what is installed: a parent stays drawn until all its
+  children are, then they swap in one frame; merging is immediate.
+- **Moving.** Marked out again when the viewpoint moves 16 units; the
+  first frame builds the 2D in full, then 4 ms a frame. Evicted nodes'
+  items are retired with an empty mesh.
+- **Scenarios and tools:** `world.generator: "toy"`, `world.seed`;
+  `scenarios/terrain/far-field.json` and `ground-3d.json`; a capture of a
+  terrain scenario waits until the terrain is whole; Right Alt+N draws
+  each drawn node's boundary; `beacon_tests --time-far-field`,
+  `--time-replan`, `--time-3d`, `--diag-3d`.
 
 ### Stand-ins
-(Also in Stand-ins in v0.2.)
-- **Replanning without hysteresis,** on the frame thread, a split at a
-  time within the budget (a split costs 5–12 ms in Release, over the 4 ms
-  budget alone): until v0.2.14 (hysteresis) and the Dispenser's workers.
-- **Column nodes beyond the handover drawn as blocks at their spacing**
-  (giant blocks towards the horizon, in vertical slabs): until v0.2.13.
-- **No Bricks kept and no edits in terrain** (owner, 2026-12-03: the
-  stand-in Vicinity and the edited leaf moved out): until the Vicinity
-  (arc 5) and v0.2.41–.42. **The simulation distance as a constant**
-  (256): until the Vicinity.
-- **Sibling sets as plain structs,** called directly by the planner:
-  until v0.2.21.
+See Stand-ins in v0.2: replanning without hysteresis (until v0.2.16),
+column nodes as blocks (v0.2.15), 3D only in the real-block sphere with
+holes (v0.2.13, .14), no Bricks kept and no edits (arc 5), sibling sets
+as plain structs (v0.2.21).
 
 ### Out of scope
-Refinement as the viewpoint moves, hysteresis and rung transitions in
-motion (v0.2.14); far surfaces, simplification and face-weighted shading
-(v0.2.13); the sky, haze and joining (v0.2.15); render residency classes
-(v0.2.16); GPU culling (v0.2.17); override grids; height-field
-ray-marching; TAA; more than one viewpoint; threads.
+Moved out while building (owner, 2026-12-03 and 2026-12-04): coarse 2-
+and 4-unit 3D and the rung settings (v0.2.14); filling holes (v0.2.13);
+skirts and the crack check (dropped: seams and holes are judged as they
+show); the stand-in Vicinity, `WorldQuery` over terrain and the edited
+leaf (arc 5, v0.2.41); a mesh digest for determinism (arcs 3 and 4 claim
+it where order varies); the ridge, weird-region, cave and comparison
+scenarios (with the releases that need them).
 
 ### Acceptance criteria
 Headless:
 1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
-   warnings. Every existing capture pixel-checks against v0.2.11's
-   (reverse-Z may move depth-tied pixels within the check's tolerance;
-   any failure is investigated per the image rules).
-2. **The mosaic** at seeded viewpoints (on the ground, on a ridge, 5,000
-   units up, underground, at a root corner so 3×3 roots load): every
-   point of every loaded root covered exactly once (box arithmetic, no
-   gaps or overlaps); 2:1 balance; every node within its allowed spacing
-   at its nearest point; every node's ancestors present; certainly solid
-   or air nodes have no children and no data.
-3. **Memory:** after planning, through the inspection API, only roots
-   hold fields, and only stand-in Vicinity leaves and the edited leaf
-   hold Bricks.
-4. **Cracks:** every terrain capture passes the crack check; a fixture
-   with skirts disabled (a test-only switch) fails it.
-5. **Rungs:** each node's cell size matches its band at its nearest point;
-   with `terrain.real_blocks` set to the handover, every node inside it is
-   full detail (the comparison); a runtime change replans, and setting
-   the old radii back gives the same mosaic and the same mesh digests.
-6. **Determinism:** two runs of a terrain scenario give the same mosaic
-   and the same quads (a digest over every mesh).
-7. **The edited leaf:** in `v0.1-scene-in-terrain` the chunk's digest
-   equals the v0.1 scene's, edits inside it apply, edits outside are
-   rejected, and raycasts hit terrain within the stand-in Vicinity.
+   warnings.
+2. **The quadtree** (`testQuadtree`): every point of every loaded root
+   covered by exactly one leaf; 2:1 balance; no leaf coarser than its
+   distance allows, none split at or below the cap; 8 roots at a root
+   corner; none from more than 2¹⁷ up.
+3. **Memory** (`testTree`): between builds, only roots hold fields.
+4. **The octree** (`testOctree`): every top chunk is made unless a
+   certain node is over it, and every chunk made was a top chunk;
+   building again makes nothing; 2,000 up nothing 3D is made.
+5. **The view in motion** (`testView`, a walk at 1 ms a frame with late
+   installs): no drawn node over another, every root covered, no column
+   node drawn under a drawn chunk, nothing drawn beyond the view radius;
+   settled, the same shape as a fresh plan, and only live items drawn.
 
 Display-required:
-8. The owner judges the look on the HD 620 (and the HD 530 when at hand):
-   A′ against A on the ridge view, whether the rung steps show, how
-   coarse blocks read. Giant blocks beyond the handover are expected.
-9. Frame time on the terrain scenarios, against `perf-1080p`.
+6. The owner judges the look and the frame time on the HD 620.
 
 ### Measurements
-On the low-spec reference machine:
-- Nodes per level and per kind; where nodes switch from column to cube.
-- Bytes per node on the CPU (metadata), the roots' fields, the stand-in
-  Vicinity's Bricks; quads and VRAM per band (real blocks, each rung, far
-  blocks, ancestors' meshes), A′ against A.
-- Planning time and generation time for the whole mosaic; regeneration
-  time per column node and per chunk's chain of ancestors; peak scratch
-  memory during generation.
-- Frame time and GPU time per pass on each terrain scenario.
+At `far-field.json`'s camera (Release, lavapipe; `releases.md`): marking
+out about 1.4 ms; 601 column nodes, the 2D in 1.1 s over 157 requests;
+64 chunks, the 3D in 2.2 s over 35 requests; whole by frame 34, 61
+chunks meshed (120k quads) in about 30 ms.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
@@ -1075,7 +882,7 @@ On the low-spec reference machine:
   (`core/worldgen-integer-domain`); replacing v0.2's toy pyramid behind the
   Cartographer API, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
-  the octree v0.2.11–v0.2.15 established.
+  the octree v0.2.11–v0.2.17 established.
 - **v0.4** — hard simulation, local first: the TLA+ model of the hard core is
   written and checked **before** the code (`sim/exact-core`); then two-phase
   outboxes, reserve-then-commit, the entity ledger with harvest minting, the
