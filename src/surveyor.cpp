@@ -268,10 +268,10 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 for (TerrainNodeId k : t_.siblings(n.children).nodes) stack.push_back(k);
         }
     };
-    // A node no longer wanted: gone at once if nothing under it is made,
+    // A node no longer wanted: gone at once if no leaf under it is made,
     // else retiring. False if it was removed (a root).
     auto unwant = [&](TerrainNodeId id) {
-        if (t_.anyChunkMade(id)) {
+        if (t_.anyLeafMade(id)) {
             retire(id);
             return true;
         }
@@ -309,7 +309,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
                 t_.setIntent(id, leafDetail(n.box.log2Size), eager);
                 if (!n.isLeaf()) {  // its children are no longer wanted
-                    if (!t_.anyChunkMade(id)) {
+                    if (!t_.anyLeafMade(id)) {
                         t_.merge(id);
                         ++stats.merges;
                     } else {

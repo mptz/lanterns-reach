@@ -39,8 +39,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const auto* brick = d.brick();
         if (!brick || d.box().kind != cartographer::NodeKind::Cube) return;
         const TerrainNode& node = terrain_.node(id);
-        const bool coarse = node.isLeaf() && (node.detail == Detail::Coarse2 || node.detail == Detail::Coarse4 || node.detail == Detail::Coarse8);
-        if (d.box().log2Size != cartographer::kChunkLog2 && !coarse) return;
+        if (d.box().log2Size != cartographer::kChunkLog2 && !(node.isLeaf() && isCoarse(node.detail))) return;
         const auto t0 = std::chrono::steady_clock::now();
         const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
         WorldMesh m;
@@ -169,8 +168,10 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
     signalStats_.ran = true;
     madeSeen_ = made;
     signalledAt_ = camera;
-    const double reach = surveyor_.rules().realBlocks;
-    auto state = [&](const ChunkMin& c) { return terrain_.chunkState(c.x, c.y, c.z); };
+    // Out to the outermost rung (v0.2.14 step c), through leaves of any
+    // size: each 64-unit cell of the walk asks for the leaf at its centre.
+    const double reach = surveyor_.rules().rung8;
+    auto state = [&](const ChunkMin& c) { return terrain_.leafAt(c.x + 32, c.y + 32, c.z + 32).state; };
     const std::size_t n = std::min<std::size_t>(kWalksPerFrame, picks.size());
     for (std::size_t k = 0; k < n; ++k) {
         const gap::Pick& p = picks[(rotate_ + k) % picks.size()];
@@ -180,10 +181,11 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
         const glm::dvec3 dir = glm::dvec3(glm::vec3(q) / q.w);
         ++signalStats_.walks;
         // A face's unmade neighbour lies before the face but may straddle the
-        // sphere: a face's walk reaches a chunk's diagonal further.
-        const double r = p.face ? reach + 64.0 * std::sqrt(3.0) : reach;
+        // outermost rung: a face's walk reaches an 8-unit leaf's diagonal
+        // further.
+        const double r = p.face ? reach + 512.0 * std::sqrt(3.0) : reach;
         if (const std::optional<ChunkMin> c = walkToUnmade(camera, dir, r, state))
-            if (terrain_.want(c->x, c->y, c->z, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
+            if (terrain_.want(c->x + 32, c->y + 32, c->z + 32, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
     }
     rotate_ += n;
     // Found nothing: wait twice as long before the next batch.
@@ -197,15 +199,19 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
     std::vector<std::pair<std::uint32_t, std::uint8_t>> out;
     if (!signalDirty_) return out;
     signalDirty_ = false;
-    static constexpr std::int64_t kStep[6][3] = {{64, 0, 0}, {-64, 0, 0}, {0, 64, 0}, {0, -64, 0}, {0, 0, 64}, {0, 0, -64}};
     for (const auto& [id, items] : items_) {
         const TerrainNode& n = terrain_.node(id);
         std::uint8_t flags = 0;
         if (n.box.kind == cartographer::NodeKind::Cube) {
+            // Per face (orient::Face order), the leaf just across its centre
+            // (v0.2.14 step c: of any rung): no signal unless it is unmade.
             flags = 1;
+            const std::int64_t s = std::int64_t{1} << n.box.log2Size, h = s / 2;
+            const std::int64_t x = n.box.min.x, y = n.box.min.y, z = n.box.min.z;
+            const std::int64_t across[6][3] = {{x + s, y + h, z + h}, {x - 1, y + h, z + h}, {x + h, y + s, z + h},
+                                               {x + h, y - 1, z + h}, {x + h, y + h, z + s}, {x + h, y + h, z - 1}};
             for (int f = 0; f < 6; ++f)
-                if (terrain_.chunkState(n.box.min.x + kStep[f][0], n.box.min.y + kStep[f][1], n.box.min.z + kStep[f][2]) !=
-                    ChunkState::Unmade)
+                if (terrain_.leafAt(across[f][0], across[f][1], across[f][2]).state != ChunkState::Unmade)
                     flags = static_cast<std::uint8_t>(flags | (2u << f));
         }
         for (std::uint32_t item : items) out.emplace_back(item, flags);
@@ -230,23 +236,31 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             if (installed(item) < versions_.at(item)) return false;
         return true;
     };
-    // The 3D: each Full chunk drawn once installed (a retiring one isn't:
-    // it is released at the next update); a chunk column is covered while
-    // one of its Full chunks is.
+    // The 3D: each drawable leaf (a chunk or a coarse rung's leaf) drawn
+    // once installed. A retiring one isn't (it is released at the next
+    // update), nor one split since it was made (v0.2.14 step d). A chunk
+    // column is covered while one of its leaves is drawn.
     std::set<Column> covered;
     for (const auto& [col, ids] : chunks_)
         for (TerrainNodeId id : ids) {
-            const bool on = ready(id) && terrain_.node(id).detail != Detail::None;
+            const bool on = ready(id) && terrain_.node(id).drawable();
             if (drawnNodes) nodeOn[id] = on;
             for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
             if (on) covered.insert(col);
         }
-    // Sets a column node's items drawn or not. A node with a drawn chunk
-    // over its footprint is hidden whole (owner, 2026-12-04: the 2D is
-    // coarse, cheap and far; the gap around the 3D's edge is accepted).
+    // Sets a column node's items drawn or not. With tiles (v0.2.14 step c),
+    // the tiles decide: a node whose footprint holds a 3D tile is hidden
+    // whole (so a coarser node waiting for its children never draws over
+    // the 3D; the gap shows until they are ready), and 3D leaves over 2D
+    // tiles (the eager chunks) leave the 2D alone. Without, a node with a
+    // drawn 3D leaf over its footprint is hidden whole (owner, 2026-12-04:
+    // the gap around the 3D's edge is accepted).
+    const bool tiles = surveyor_.rules().tiles;
+    const std::set<Column>& tiles3D = surveyor_.tiles3D();
     auto underChunk = [&](const cartographer::NodeBox& b) {
+        const std::set<Column>& over = tiles ? tiles3D : covered;
         const std::int64_t size = std::int64_t{1} << b.log2Size;
-        for (auto it = covered.lower_bound({b.min.x, b.min.y}); it != covered.end() && it->first < b.min.x + size; ++it)
+        for (auto it = over.lower_bound({b.min.x, b.min.y}); it != over.end() && it->first < b.min.x + size; ++it)
             if (it->second >= b.min.y && it->second < b.min.y + size) return true;
         return false;
     };

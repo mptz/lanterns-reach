@@ -15,6 +15,7 @@
 #include <set>
 
 #include "cartographer/terra_toy.h"
+#include "chunk_walk.h"
 #include "cartographer/terrain.h"
 #include "packed_quad.h"
 #include "surveyor.h"
@@ -255,7 +256,8 @@ void checkQuadtree(const Terrain& t, const Surveyor& s) {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
         const TerrainNode& n = t.node(id);
-        kinds = kinds && n.box.kind == NodeKind::Column && n.made;
+        // Made, or inside a 3D tile (None: never made; v0.2.14).
+        kinds = kinds && n.box.kind == NodeKind::Column && (n.made || n.detail == Detail::None);
         if (!n.isRoot()) links = links && t.node(n.parent).live && n.box.log2Size == t.node(n.parent).box.log2Size - 1;
         fine = fine && (n.isLeaf() || static_cast<double>(sizeOf(n)) / cartographer::kGridSamples > s.capSpacing());
         if (n.isLeaf()) leaves.push_back(id);
@@ -527,7 +529,7 @@ void testView() {
     bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false;
     int retiringDrawn = 0;
     int released = 0;
-    int hiddenNodes = 0, beyondLeaves = 0;
+    int hiddenNodes = 0, beyondLeaves = 0, tileNodes = 0;
     WorldPos vp = groundViewpoint(seed);
     // Whether a column node's square at z = 0 is past the view radius (the
     // view plans at vp: every step moves past kReplanDistance).
@@ -542,12 +544,15 @@ void testView() {
         std::set<std::pair<std::int64_t, std::int64_t>> covered;
         for (TerrainNodeId id : on)
             if (t.node(id).box.kind == NodeKind::Cube) covered.insert({t.node(id).box.min.x, t.node(id).box.min.y});
-        auto chunkOver = [&](const TerrainNode& n) {
+        auto within = [](const TerrainNode& n, const std::set<std::pair<std::int64_t, std::int64_t>>& points) {
             const std::int64_t s = std::int64_t{1} << n.box.log2Size;
-            for (const auto& [x, y] : covered)
+            for (const auto& [x, y] : points)
                 if (x >= n.box.min.x && x < n.box.min.x + s && y >= n.box.min.y && y < n.box.min.y + s) return true;
             return false;
         };
+        // A drawn 3D leaf over it; or (tiles, v0.2.14) a 3D tile in it.
+        auto chunkOver = [&](const TerrainNode& n) { return within(n, covered); };
+        auto tileIn = [&](const TerrainNode& n) { return within(n, view.surveyor().tiles3D()); };
         auto drawnBelow = [&](TerrainNodeId id, auto&& self) -> bool {
             const TerrainNode& n = t.node(id);
             if (n.isLeaf()) return false;
@@ -562,10 +567,11 @@ void testView() {
                 const auto [id, under] = stack.back();
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
-                const bool d = on.count(id) > 0, over = chunkOver(n);
+                const bool d = on.count(id) > 0, over = chunkOver(n) || tileIn(n);
                 if (d && under) overlaps = true;
                 if (d) area += sizeOf(n) * sizeOf(n);
-                underChunks = underChunks || (d && over);  // the 2D never drawn under a drawn chunk
+                underChunks = underChunks || (d && over);  // the 2D never drawn under a drawn chunk, nor over a 3D tile
+                if (n.detail == Detail::None) ++tileNodes;
                 // Hidden whole under the 3D: its area is the 3D's (and the
                 // gap around it).
                 if (!d && !under && over && !drawnBelow(id, drawnBelow)) {
@@ -661,7 +667,7 @@ void testView() {
     CHECK(!gaps);
     CHECK(!underChunks);
     CHECK(!beyondDrawn && beyondLeaves > 0);  // the far edge is round
-    CHECK(hiddenNodes > 0);
+    CHECK(hiddenNodes > 0 || tileNodes > 0);  // the 3D's area: under drawn chunks, or 3D tiles
     CHECK(requests > 0 && merges > 0 && retired > 0);
     // The same shape as marked out fresh there; the octree as it should be.
     Terrain fresh(seed);
@@ -741,8 +747,11 @@ void testSignals() {
     // the nearest one marked out.
     auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / 64.0)) * 64; };
     const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
-    CHECK(t.chunkState(cx, cy, cz) != ChunkState::Unmade && t.chunkState(cx, cy, cz) != ChunkState::Outside);  // the seed's
-    CHECK(t.chunkState(cx + 64 * 40, cy, cz) == ChunkState::Outside);  // far beyond the sphere
+    // The state of the chunk at (x, y, z) (its minimum corner): the leaf at
+    // its centre.
+    auto chunkState = [&](std::int64_t x, std::int64_t y, std::int64_t z) { return t.leafAt(x + 32, y + 32, z + 32).state; };
+    CHECK(chunkState(cx, cy, cz) != ChunkState::Unmade && chunkState(cx, cy, cz) != ChunkState::Outside);  // the seed's
+    CHECK(chunkState(cx + 64 * 60, cy, cz) == ChunkState::Outside);  // far beyond the outermost rung
     // Unmade chunks near the viewpoint's (the seed's ±1 are made).
     auto unmadeNear = [&](std::optional<std::array<std::int64_t, 3>> besides) {
         std::optional<std::array<std::int64_t, 3>> out;
@@ -750,7 +759,8 @@ void testSignals() {
             for (int dy = -2; dy <= 2 && !out; ++dy)
                 for (int dx = -2; dx <= 2 && !out; ++dx) {
                     const std::array<std::int64_t, 3> c{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
-                    if (t.chunkState(c[0], c[1], c[2]) == ChunkState::Unmade && c != besides) out = c;
+                    const LeafAt l = t.leafAt(c[0] + 32, c[1] + 32, c[2] + 32);
+                    if (l.state == ChunkState::Unmade && l.box.log2Size == cartographer::kChunkLog2 && c != besides) out = c;
                 }
         return out;
     };
@@ -766,7 +776,7 @@ void testSignals() {
     const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.wantedCount() == 0);
-    CHECK(t.chunkState(x, y, z) == ChunkState::Made);
+    CHECK(chunkState(x, y, z) == ChunkState::Made);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1);  // tagged by the first reason
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Expiry: a chunk wanted and not renewed for more than kWantedExpiry.
@@ -784,7 +794,7 @@ void testSignals() {
     CHECK(view.signalFlags().empty());  // nothing changed since
     std::uint8_t want = 1;
     for (int f = 0; f < 6; ++f)
-        if (t.chunkState(x + kStep[f][0], y + kStep[f][1], z + kStep[f][2]) != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
+        if (chunkState(x + kStep[f][0], y + kStep[f][1], z + kStep[f][2]) != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
     int checked = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
@@ -1069,6 +1079,104 @@ void testCoarseBricks() {
                 meshes, bricks, grassTopped, columnsLand, twoGrass);
 }
 
+// Signals across the rungs (versions.md v0.2.14 step c, acceptance 6): the
+// walk, through leaves of any size, stops at the first unmade drawable leaf
+// on its ray, past made, air and outside ones; a coarse leaf wanted by a
+// point in it is made and tagged; a coarse leaf's mask follows the leaf
+// across each face's centre, which touches that face.
+void testCoarseSignals() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("coarse signal test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("coarse signal test");
+    (void)view.update(vp);
+    CHECK(view.settled());  // the eager chunks and nothing else
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    auto state = [&](const ChunkMin& c) { return t.leafAt(c.x + 32, c.y + 32, c.z + 32).state; };
+    const double reach = rules.rung8;
+    // Rays toward the nearest unmade coarse leaves of each rung.
+    const auto leaves = coarseLeaves(t, vp, 4);
+    std::set<int> foundSizes;
+    bool first = true, unmade = true;
+    int rays = 0;
+    for (const auto& rung : leaves)
+        for (TerrainNodeId id : rung) {
+            const NodeBox& b = t.node(id).box;
+            const double h = static_cast<double>(sizeOf(t.node(id))) / 2;
+            const glm::dvec3 dir = glm::dvec3(static_cast<double>(b.min.x) + h, static_cast<double>(b.min.y) + h, static_cast<double>(b.min.z) + h) -
+                                   glm::dvec3(vp.x, vp.y, vp.z);
+            ++rays;
+            const std::optional<ChunkMin> hit = walkToUnmade(vp, dir, reach, state);
+            if (!hit) continue;
+            const LeafAt l = t.leafAt(hit->x + 32, hit->y + 32, hit->z + 32);
+            unmade = unmade && l.state == ChunkState::Unmade;
+            foundSizes.insert(l.box.log2Size);
+            // Nothing unmade or solid on the ray before the hit's cell (by
+            // half-unit steps up to where the ray enters it).
+            const glm::dvec3 u = dir / std::sqrt(glm::dot(dir, dir));
+            double enter = 0.0;
+            for (int a = 0; a < 3; ++a) {
+                const double o = a == 0 ? vp.x : a == 1 ? vp.y : vp.z;
+                const double lo = static_cast<double>(a == 0 ? hit->x : a == 1 ? hit->y : hit->z);
+                if (u[a] != 0.0) enter = std::max(enter, std::min((lo - o) / u[a], (lo + 64.0 - o) / u[a]));
+            }
+            for (double s = 0.0; s < enter - 0.5; s += 0.5) {
+                const glm::dvec3 p = glm::dvec3(vp.x, vp.y, vp.z) + u * s;
+                const ChunkState st = t.leafAt(static_cast<std::int64_t>(std::floor(p.x)), static_cast<std::int64_t>(std::floor(p.y)),
+                                               static_cast<std::int64_t>(std::floor(p.z)))
+                                          .state;
+                first = first && st != ChunkState::Unmade && st != ChunkState::Solid;
+            }
+        }
+    CHECK(unmade && first && rays > 0);
+    CHECK(std::any_of(foundSizes.begin(), foundSizes.end(), [](int l) { return l > cartographer::kChunkLog2; }));  // coarse leaves reached
+    // A coarse leaf wanted by a point in it: one entry for the leaf, made
+    // and tagged.
+    TerrainNodeId target = kNoTerrainNode;
+    for (const auto& rung : leaves)
+        for (TerrainNodeId id : rung)
+            if (target == kNoTerrainNode && !t.node(id).made) target = id;
+    CHECK(target != kNoTerrainNode);
+    if (target == kNoTerrainNode) return;
+    const NodeBox tb = t.node(target).box;
+    const std::int64_t ts = std::int64_t{1} << tb.log2Size;
+    CHECK(t.want(tb.min.x + 1, tb.min.y + 1, tb.min.z + 1, Why::Gap, 0.0) && t.wantedCount() == 1);
+    CHECK(t.want(tb.min.x + ts - 1, tb.min.y + ts - 1, tb.min.z + ts - 1, Why::Face, 0.5) && t.wantedCount() == 1);  // the same leaf
+    const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
+    for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
+    CHECK(view.settled() && t.wantedCount() == 0 && t.node(target).made);
+    CHECK(t.leafAt(tb.min.x + 1, tb.min.y + 1, tb.min.z + 1).state == ChunkState::Made);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    // Its mask: per face, set unless the leaf across the face's centre is
+    // unmade; that leaf touches the face.
+    std::map<std::uint32_t, std::uint8_t> flags;
+    for (const auto& [item, f] : view.signalFlags()) flags[item] = f;
+    const std::int64_t h = ts / 2, x = tb.min.x, y = tb.min.y, z = tb.min.z;
+    const std::int64_t across[6][3] = {{x + ts, y + h, z + h}, {x - 1, y + h, z + h}, {x + h, y + ts, z + h},
+                                       {x + h, y - 1, z + h}, {x + h, y + h, z + ts}, {x + h, y + h, z - 1}};
+    std::uint8_t want = 1;
+    bool touching = true;
+    std::set<int> acrossSizes;
+    for (int f = 0; f < 6; ++f) {
+        const LeafAt l = t.leafAt(across[f][0], across[f][1], across[f][2]);
+        if (l.state != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
+        if (l.state == ChunkState::Outside) continue;
+        acrossSizes.insert(l.box.log2Size);
+        const int a = f / 2;
+        const std::int64_t lo = a == 0 ? l.box.min.x : a == 1 ? l.box.min.y : l.box.min.z, ls = std::int64_t{1} << l.box.log2Size;
+        const std::int64_t face = (a == 0 ? x : a == 1 ? y : z) + (f % 2 == 0 ? ts : 0);
+        touching = touching && (f % 2 == 0 ? lo == face : lo + ls == face);
+    }
+    int checked = 0;
+    for (std::uint32_t item : view.itemsOf(target)) {
+        CHECK(flags.count(item) && flags[item] == want);
+        ++checked;
+    }
+    CHECK(touching);
+    std::printf("  coarse signals: %d rays, leaves of %zu sizes found; %lld-unit leaf wanted and made; mask 0x%02x on %d items (leaves across of %zu sizes)\n",
+                rays, foundSizes.size(), static_cast<long long>(ts), want, checked, acrossSizes.size());
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -1081,6 +1189,7 @@ void runTerrainTreeTests() {
     testRungs();
     testTiles();
     testCoarseBricks();
+    testCoarseSignals();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

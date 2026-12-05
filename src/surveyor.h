@@ -32,8 +32,9 @@
 //     splits while its centre is within its size's radius (128 realBlocks,
 //     256 rung2, 512 handover, 1,024 rung8); a leaf's detail is its size's
 //     rung (64 Full, 128 Coarse2, 256 Coarse4, 512 Coarse8).
-//   - Tiles (v0.2.14, with rules.tiles): the 2D's cap nodes (512 units). A
-//     tile is 3D if the ground at its centre is within the handover. Its
+//   - Tiles (v0.2.14, with rules.tiles, on from step c): the 2D's cap
+//     nodes (512 units). A tile is 3D if the ground at its centre is within
+//     the handover. Its
 //     column node is None (not made, not drawn); cube nodes wholly under
 //     2D tiles are None, except where eager.
 //   - A made node that is certain (air, water, solid) gets no children.
@@ -72,9 +73,9 @@ struct SurveyorRules {
     // Hysteresis: a cube node with Full detail keeps it until this much past
     // realBlocks (owner, 2026-12-04: 0 for now, tuned in v0.2.16).
     double retireMargin = 0.0;
-    // 3D and 2D by tile (versions.md v0.2.14): off until coarse 3D is made
-    // (step c), so the 2D stays where nothing coarse can replace it yet.
-    bool tiles = false;
+    // 3D and 2D by tile (versions.md v0.2.14; on from step c, once coarse
+    // 3D is made). Off: the 2D everywhere, hidden under drawn 3D leaves.
+    bool tiles = true;
 };
 
 // What a plan changed.

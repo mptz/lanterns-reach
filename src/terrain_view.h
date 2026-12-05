@@ -12,13 +12,17 @@
 //     its meshes are installed; a parent stays drawn until all its
 //     children's are, then the swap happens in one frame. Merging is
 //     immediate: the parent kept its mesh (world/surveyor).
-//   - 3D: each made chunk's Brick meshed by the chunk mesher (cells outside
-//     it read as air), drawn once installed.
-//   - The 2D under the 3D (owner, 2026-12-04): a column node is hidden whole
-//     while any chunk over its footprint is drawn, so the 2D shows where no
-//     3D covers it (a viewpoint high above the ground). Around the 3D's
-//     edge that leaves a gap up to a node wide (accepted for now). Column
-//     nodes beyond the view radius aren't drawn: the far edge is round.
+//   - 3D: each made drawable leaf's Brick (a chunk's, or a coarse rung's
+//     leaf's at its cell size; v0.2.14) meshed by the chunk mesher (cells
+//     outside it read as air), drawn once installed while it is still a
+//     drawable leaf.
+//   - The 2D and the 3D by tile (v0.2.14 step c): no 2D inside 3D tiles,
+//     and a column node whose footprint holds a 3D tile is hidden whole (a
+//     coarser node waiting for its children never draws over the 3D; the
+//     gap shows until they are ready). Without tiles (rules.tiles off;
+//     owner, 2026-12-04): a column node is hidden whole while any 3D leaf
+//     over its footprint is drawn. Column nodes beyond the view radius
+//     aren't drawn: the far edge is round.
 //   - Retiring (owner, 2026-12-04: the Surveyor marks intent, the tree
 //     carries it out): a chunk whose detail is None isn't drawn, and the
 //     tree releases it at the next update, before the plan
@@ -26,14 +30,17 @@
 //     Full chunks cover its column node, so a gap may show between the
 //     sphere and the 2D: accepted until v0.2.14, whose coarse chunks
 //     replace retiring ones (then held until drawn).
-//   - Signals (versions.md v0.2.13 step d): the GPU's gap picks, each walked
-//     on the CPU to the first unmade chunk on its ray (chunk_walk.h), which
-//     the tree then wants. At most kWalksPerFrame a frame, rotating through
+//   - Signals (versions.md v0.2.13 step d; v0.2.14 step c across the
+//     rungs): the GPU's gap picks, each walked on the CPU to the first
+//     unmade drawable leaf on its ray out to the outermost rung
+//     (chunk_walk.h, asking for the leaf at each 64-unit cell's centre),
+//     which the tree then wants. At most kWalksPerFrame a frame, rotating through
 //     the picks; when a batch finds nothing, the next comes after twice as
 //     many frames, up to kMaxSkip (owner, 2026-12-04: exponential backoff
 //     with a cap), and back to every frame when the camera moves or a chunk
-//     is made. Each chunk item's neighbour mask (Renderer::setSignal) says
-//     which of its sides need no signal.
+//     is made. Each 3D item's neighbour mask (Renderer::setSignal) says
+//     which of its sides need no signal: those where the leaf just across
+//     the face's centre isn't an unmade drawable leaf.
 //   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
 //     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
 //     node is drawn, by that global bound alone (no test of the terrain at

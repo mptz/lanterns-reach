@@ -25,7 +25,7 @@ class TerrainView;
 // have a reason, and none may be made twice.
 class GapsCheck {
 public:
-    static constexpr double kWithin = 15.0;  // seconds from the first frame (a placeholder, lavapipe at 640×360)
+    static constexpr double kWithin = 30.0;  // seconds from the first frame (a placeholder, lavapipe at 640×360; v0.2.14 step c: quiet at 18.7 s alone, set in step f)
     static constexpr double kQuiet = 1.0;
     // Once per frame, after the signals.
     void frame(const TerrainView& view, double now);

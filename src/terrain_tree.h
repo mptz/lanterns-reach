@@ -13,14 +13,15 @@
 //     request is here.
 //       - 2D: every column node marked out, a node's unmade children
 //         together by one request once it is made.
-//       - 3D: the chunks the guesses want (Guesses; owner, 2026-12-04: a
-//         seed, with visibility signals and further heuristics to come):
-//         the 3×3×3 chunks around the focus's chunk; each chunk column's
-//         top chunk (the finest chunkTops estimate, an upper bound, from
-//         any made node over it) is kept, off. A wanted chunk's unmade
-//         ancestors are made first, each sibling set's request masked to
-//         the children leading to wanted chunks. The rest of the octree
-//         stays boxes.
+//       - 3D: the drawable leaves of any rung (chunks, and the coarse
+//         rungs' leaves; v0.2.14) that are eager, guessed or wanted by a
+//         signal, eager first, then nearest; one request at a time, no
+//         separate share for coarse ones. Guesses (owner, 2026-12-04): each
+//         chunk column's top chunk (the finest chunkTops estimate, an upper
+//         bound, from any made node over it) is kept, off. A wanted leaf's
+//         unmade ancestors are made first, each sibling set's request
+//         masked to the children leading to wanted leaves. The rest of the
+//         octree stays boxes.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
 //     Its data is handed to a visitor and dropped, except a root's fields
 //     (kept while it is loaded) and, while building, a made node's data
@@ -61,6 +62,7 @@ inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>:
 enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8 };
 // A rung's cell size (log2): Full 0, Coarse2 1, Coarse4 2, Coarse8 3.
 inline int detailCellLog2(Detail d) { return d == Detail::Coarse2 ? 1 : d == Detail::Coarse4 ? 2 : d == Detail::Coarse8 ? 3 : 0; }
+inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coarse4 || d == Detail::Coarse8; }
 
 struct TerrainNode {
     cartographer::NodeBox box;
@@ -80,6 +82,12 @@ struct TerrainNode {
     bool isLeaf() const { return children == kNoSiblingSet; }
     // Made and certainly air, water or solid: nothing below it to make.
     bool certain() const { return made && certainty != cartographer::Certainty::Mixed; }
+    // A cube leaf the 3D draws (v0.2.14): a chunk at Full, or a coarse
+    // rung's leaf.
+    bool drawable() const {
+        return box.kind == cartographer::NodeKind::Cube && isLeaf() &&
+               ((detail == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail));
+    }
 };
 
 // A node's children, made by one request (or by several, masked, in 3D).
@@ -96,13 +104,19 @@ struct Guesses {
     bool topChunks = false;  // each chunk column's top chunk (chunkTops), kept for later use
 };
 
-// What a chunk is to the tree, by its place (versions.md v0.2.13 step d):
-// not in the octree (beyond the real-block sphere, or not marked out);
-// marked out and unmade; made; or under a certain node (air or water; or
-// solid).
+// What the 3D is at a point (versions.md v0.2.13 step d; v0.2.14 step c:
+// the drawable leaf there, of any rung): not in the octree (beyond the
+// outermost rung, retiring, or not marked out); a drawable leaf marked out
+// and unmade; made; or under a certain node (air or water; or solid).
 enum class ChunkState : std::uint8_t { Outside, Unmade, Made, Air, Solid };
+// The state at a point, and the node it comes from (a drawable leaf, a
+// certain node, or none when Outside).
+struct LeafAt {
+    ChunkState state = ChunkState::Outside;
+    cartographer::NodeBox box{};
+};
 
-// What wanted a chunk made (versions.md v0.2.13): the Surveyor's eager
+// What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
 // marking (the 3×3×3 seed), a guess (the top chunks), a gap pick, a
 // boundary-face pick, the growth guess (step e); Untagged, none (the claim
 // check counts these: there should be none).
@@ -149,8 +163,9 @@ public:
     void merge(TerrainNodeId id);
     // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
     void setIntent(TerrainNodeId id, Detail detail, bool eager);
-    // Whether a made chunk lies in the node's subtree (the node included).
-    bool anyChunkMade(TerrainNodeId id) const;
+    // Whether a made drawable leaf (anything meshed) lies in the node's
+    // subtree (the node included).
+    bool anyLeafMade(TerrainNodeId id) const;
 
     // ---- Building (the tree's).
     // Nearest first, to here.
@@ -172,7 +187,7 @@ public:
     bool makeLeaf(TerrainNodeId leaf, BuildStats& stats);
     // Releases what is retiring (detail None) with nothing `held` (drawn)
     // or eager under it: a retiring cube root removed, a node merged, a
-    // chunk unmade (its data and meshes evicted, its box kept). Returns the
+    // made leaf unmade (its data and meshes evicted, its box kept). Returns the
     // nodes released; cheap when nothing is retiring.
     int release(const std::function<bool(TerrainNodeId)>& held);
     // ---- Planning (versions.md v0.2.14 step a).
@@ -182,23 +197,23 @@ public:
     // memoized (owner, 2026-12-04: a placeholder; it runs inside the plan).
     double heightAt(double x, double y);
     static constexpr double kProbeWavelength = 16.0;  // 8-unit 2D blocks sample it twice
-    // ---- Signals (versions.md v0.2.13 step d).
-    // The state of the chunk whose minimum corner is (x, y, z) (multiples
-    // of 64).
-    ChunkState chunkState(std::int64_t x, std::int64_t y, std::int64_t z) const;
-    // Wants that chunk made, for `why`, as of `now` (seconds): added to the
-    // wanted set, or its time renewed. False, and nothing wanted, unless it
-    // is Unmade, or if the set is full.
+    // ---- Signals (versions.md v0.2.13 step d; v0.2.14 step c: leaves of
+    // any rung).
+    // The 3D at the point (x, y, z): the drawable leaf holding it.
+    LeafAt leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    // Wants the leaf at that point made, for `why`, as of `now` (seconds):
+    // added to the wanted set, or its time renewed. False, and nothing
+    // wanted, unless it is Unmade, or if the set is full.
     bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // Drops what no signal has named for kWantedExpiry (owner, 2026-12-04).
     void expireWanted(double now);
     std::size_t wantedCount() const { return wanted_.size(); }
     static constexpr double kWantedExpiry = 3.0;      // seconds (a placeholder)
     static constexpr std::size_t kMaxWanted = 256;    // a placeholder
-    // Chunks made so far, by what wanted them.
+    // Drawable leaves made so far, by what wanted them.
     const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
-    // Chunks made at a place a chunk was made before (the claim check: none
-    // while the viewpoint stays put).
+    // Drawable leaves made where the same leaf was made before (the claim
+    // check: none while the viewpoint stays put).
     int remade() const { return remade_; }
     // A chunk column's top chunk (in chunks: z / 64), the finest estimate
     // made so far, if any.
@@ -228,8 +243,9 @@ public:
 
 private:
     friend struct TerrainTestAccess;
-    using Key = std::tuple<std::int64_t, std::int64_t, std::int64_t>;
-    static Key key(const cartographer::NodeBox& b) { return {b.min.x, b.min.y, b.min.z}; }
+    // A cube node's place and size.
+    using Key = std::tuple<std::int64_t, std::int64_t, std::int64_t, int>;
+    static Key key(const cartographer::NodeBox& b) { return {b.min.x, b.min.y, b.min.z, b.log2Size}; }
     TerrainNodeId allocNode();
     SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
@@ -261,7 +277,7 @@ private:
         Why why;
         double seen;  // when a signal last named it (seconds)
     };
-    std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t>, Wanted> wanted_;
+    std::map<Key, Wanted> wanted_;
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> madeEver_;
     int remade_ = 0;

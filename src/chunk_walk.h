@@ -9,6 +9,9 @@
 //     (the ray saw nothing in them); a certain solid node stops the walk
 //     (nothing behind it to see); so does leaving `reach`.
 //   - Outside the octree (not marked out) is passed too.
+//   - Leaves of any rung (v0.2.14 step c): every 64-unit cell lies wholly in
+//     one drawable leaf or certain node, so `state` may answer for the
+//     leaf at the cell's centre; the walk still steps cell by cell.
 
 #include <cmath>
 #include <cstdint>

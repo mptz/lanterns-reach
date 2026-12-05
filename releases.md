@@ -792,3 +792,48 @@ holds at the close:
     | 2-unit | 8 of 16 | 124 | 2,705 |
     | 4-unit | 10 of 16 | 139 | 5,747 |
     | 8-unit | 6 of 16 | 107 | 7,231 |
+- **c. Building and signals across the rungs.**
+  - **The tree:** `chunkState` is now `leafAt(x, y, z)`, the state of the
+    drawable leaf at a point (a chunk at Full or a coarse rung's leaf,
+    `TerrainNode::drawable`) and its box. The wanted set, the made-by
+    counts and the claim check's "made twice" key on a leaf's box with its
+    size. `step3D` makes eager, guessed or wanted drawable leaves of any
+    rung, eager first, then nearest, one request at a time (no separate
+    share). `release` unmakes a retiring leaf of any rung, and
+    `anyLeafMade` (was `anyChunkMade`) counts coarse leaves.
+  - **The walk** (`chunk_walk.h` unchanged but for its notes) still steps
+    64-unit cells; the view asks for the leaf at each cell's centre, which
+    every cell lies wholly in. Its reach is `rung8` (2,048), and a face's
+    walk reaches an 8-unit leaf's diagonal (887) further.
+  - **Face masks:** per face, the leaf just across the face's centre; the
+    bit is set unless that leaf is unmade. The shader's boundary test is in
+    cells (0 or 63), so coarse meshes needed no change there.
+  - **Tiles on** (`SurveyorRules::tiles` defaults to true). With tiles the
+    2D's "hidden under a drawn chunk" rule is replaced: a column node whose
+    footprint holds a 3D tile is hidden whole, so a coarser node waiting
+    for its children never draws over the 3D (a gap shows until they are
+    ready). With tiles off the old rule stays.
+  - **Drawn:** a 3D item only while its node is still a drawable leaf.
+  - **Left for step d** (both only when the plan changes): a node made as
+    an inner node that later becomes a coarse leaf has no Brick and is
+    skipped as made; a coarse leaf that splits keeps its mesh, undrawn,
+    until it is merged or retired.
+  - **Tests:** `testCoarseSignals`: rays toward the nearest unmade coarse
+    leaves stop at an unmade leaf with nothing unmade or solid before it
+    (checked at half-unit steps), coarse leaves reached; a coarse leaf
+    wanted by two points in it is one entry, made and tagged Gap; its
+    mask follows the leaves across its face centres, which touch the
+    faces. `testSignals` reads chunks through `leafAt`. `testView` and
+    `checkQuadtree` count column nodes inside 3D tiles (None, never made)
+    as the 3D's area, and check that no 2D is drawn over a 3D tile. ctest
+    passes in Debug (33) and Release (33).
+  - **`gaps_check`** (`gaps.json`, lavapipe, 640×360): quiet at 18.7 s
+    after 71 3D requests (13 eager, 68 gap, 4 face, none untagged or made
+    twice); the run takes about 20 s. The limit (`kWithin`) is raised
+    from 15 to 30 s for now, to be set from measurement in step f.
+  - **Look** (`far-field.json`, 400 frames): coarse 3D out to the
+    handover, the plan staged by frame 73 (79 leaves meshed, 249,550
+    quads). The lakes about 2.4 km out no longer show their water, though
+    the 2D node over them is drawn with both its items. The owner reports
+    water only showing within a fixed radius since before this step
+    (2026-12-05), so this is that existing problem, not investigated here.

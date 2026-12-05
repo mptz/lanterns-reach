@@ -233,19 +233,20 @@ void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager) {
     n.eager = eager;
 }
 
-bool Terrain::anyChunkMade(TerrainNodeId id) const {
+bool Terrain::anyLeafMade(TerrainNodeId id) const {
     std::vector<TerrainNodeId> stack{id};
     while (!stack.empty()) {
         const TerrainNode& n = nodes_[stack.back()];
         stack.pop_back();
-        if (n.made && n.box.kind == NodeKind::Cube && n.box.log2Size == kChunkLog2) return true;
+        if (n.made && n.box.kind == NodeKind::Cube && (n.box.log2Size == kChunkLog2 || (n.isLeaf() && isCoarse(n.detail))))
+            return true;
         if (!n.isLeaf())
             for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back(c);
     }
     return false;
 }
 
-void Terrain::unmake(TerrainNodeId chunk) {
+void Terrain::unmake(TerrainNodeId chunk) {  // any made leaf
     if (evicted_) evicted_(chunk);  // its meshes go (the view's visitor)
     dropKept(chunk);
     TerrainNode& n = nodes_[chunk];
@@ -313,7 +314,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
             } else if (!n.isLeaf()) {
                 merge(id);
                 ++released;
-            } else if (n.made && n.box.log2Size == kChunkLog2) {
+            } else if (n.made) {  // a retiring leaf, of any rung
                 unmake(id);
                 ++released;
             }
@@ -323,30 +324,32 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
     return released;
 }
 
-ChunkState Terrain::chunkState(std::int64_t x, std::int64_t y, std::int64_t z) const {
-    const NodeBox chunk{NodeKind::Cube, {x, y, z}, kChunkLog2};
+LeafAt Terrain::leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
+    // The unit cell at the point, as a box, to find the nodes holding it.
+    const NodeBox at{NodeKind::Cube, {x, y, z}, 0};
     for (TerrainNodeId r : cubeRoots_) {
-        if (!cubeContains(nodes_[r].box, chunk)) continue;
+        if (!cubeContains(nodes_[r].box, at)) continue;
         TerrainNodeId id = r;
         for (;;) {
             const TerrainNode& n = nodes_[id];
-            if (n.detail == Detail::None) return ChunkState::Outside;  // retiring: not to be made
-            if (n.certain()) return n.certainty == cartographer::Certainty::Solid ? ChunkState::Solid : ChunkState::Air;
-            if (n.box.log2Size == kChunkLog2) return n.made ? ChunkState::Made : ChunkState::Unmade;
-            if (n.isLeaf()) return ChunkState::Outside;  // not split: beyond the sphere
+            if (n.detail == Detail::None) return {};  // retiring, or under 2D tiles: not to be made
+            if (n.certain()) return {n.certainty == cartographer::Certainty::Solid ? ChunkState::Solid : ChunkState::Air, n.box};
+            if (n.drawable()) return {n.made ? ChunkState::Made : ChunkState::Unmade, n.box};
+            if (n.isLeaf()) return {};  // not split and not drawn
             TerrainNodeId next = kNoTerrainNode;
             for (TerrainNodeId c : sets_[n.children].nodes)
-                if (cubeContains(nodes_[c].box, chunk)) next = c;
-            if (next == kNoTerrainNode) return ChunkState::Outside;
+                if (cubeContains(nodes_[c].box, at)) next = c;
+            if (next == kNoTerrainNode) return {};
             id = next;
         }
     }
-    return ChunkState::Outside;
+    return {};
 }
 
 bool Terrain::want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
-    if (chunkState(x, y, z) != ChunkState::Unmade) return false;
-    const auto k = std::make_tuple(x, y, z);
+    const LeafAt leaf = leafAt(x, y, z);
+    if (leaf.state != ChunkState::Unmade) return false;
+    const Key k = key(leaf.box);
     if (auto it = wanted_.find(k); it != wanted_.end()) {
         it->second.seen = now;
         return true;
@@ -363,6 +366,7 @@ void Terrain::expireWanted(double now) {
 }
 
 bool Terrain::guessed(const NodeBox& c) const {
+    if (c.log2Size != kChunkLog2) return false;  // the guesses are chunks'
     if (guesses_.topChunks) {
         const auto top = topChunk(c.min.x, c.min.y);
         if (top && static_cast<std::int64_t>(*top) * kChunk == c.min.z) return true;
@@ -409,8 +413,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
         for (std::size_t k = 0; k < kids.size(); ++k) {
             if (mask && !(mask & (1u << k))) continue;
             const TerrainNode& c = nodes_[kids[k]];
-            if (c.isLeaf() && (c.detail == Detail::Coarse2 || c.detail == Detail::Coarse4 || c.detail == Detail::Coarse8))
-                q.coarseBricks = true;
+            if (c.isLeaf() && isCoarse(c.detail)) q.coarseBricks = true;
         }
     }
     const auto kept = transient_.find(id);
@@ -448,8 +451,8 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
             }
     }
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
-    if (n.box.log2Size == kChunkLog2 && n.box.kind == NodeKind::Cube) {
-        // What wanted it (the claim check: every chunk made has a reason).
+    if (n.drawable()) {
+        // What wanted it (the claim check: every leaf made has a reason).
         const auto w = wanted_.find(key(n.box));
         const Why why = n.eager ? Why::Eager : guessed(n.box) ? Why::Guess : w != wanted_.end() ? w->second.why : Why::Untagged;
         ++madeBy_[static_cast<std::size_t>(why)];
@@ -503,9 +506,9 @@ bool Terrain::step2D(BuildStats& stats) {
 }
 
 bool Terrain::step3D(BuildStats& stats) {
-    // The chunks wanted: unmade chunk leaves with Full detail that are
-    // eager, or that a guess or a signal wants, not under a certain node;
-    // the eager ones first (owner, 2026-12-04: the Surveyor's must-load).
+    // The leaves wanted: unmade drawable leaves of any rung that are eager,
+    // or that a guess or a signal wants, not under a certain node; the
+    // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
     std::vector<TerrainNodeId> wanted;
     bool anyEager = false;
     std::vector<TerrainNodeId> stack;
@@ -523,7 +526,7 @@ bool Terrain::step3D(BuildStats& stats) {
             for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back(c);
             continue;
         }
-        if (n.made || n.box.log2Size != kChunkLog2) continue;
+        if (n.made || !n.drawable()) continue;
         if (n.eager || guessed(n.box) || wanted_.count(key(n.box))) {
             wanted.push_back(id);
             anyEager = anyEager || n.eager;
