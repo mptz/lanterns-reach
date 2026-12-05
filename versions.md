@@ -1033,8 +1033,13 @@ them; the gap-candidate count before and after; a batch of walks' cost.
 
 
 ## v0.2.14 — Coarse 3D to the handover
-- Status: **specified 2026-12-04** (mapped with the owner), not yet
-  built.
+- Status: **CLOSED 2026-12-05** (criteria 1–8 pass; 9 and 10 judged by
+  the owner: Debug usable once planning settles, the look and the frame
+  time on the HD 620 good; the full headless check run by agreement,
+  every run passing, 46 of 58 captures differing slightly in lit
+  translucency from `kOitFar`'s change). Step e skipped; step f (water)
+  added (owner, 2026-12-05). The choices and measurements are in
+  `releases.md`.
 - **The aim:** 2-, 4- and 8-unit 3D out past the handover (1,024), made
   only where it is seen, so the ring beyond the real blocks closes and
   inside the handover the 2D never shows where 3D can. The Surveyor marks
@@ -1161,7 +1166,7 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   - **A terrain scenario with water** in the foreground, the middle
     ground and the distance, from a viewpoint found on the existing seed
     (a coast at about (79390, 31939), looking south-west).
-- **g. The claim check and measurements** (below).
+- **g. The claim check and measurements** (below; done, releases.md).
 
 ### Stand-ins
 See Stand-ins in v0.2: everything on the frame thread, one request a

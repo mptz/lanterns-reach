@@ -703,7 +703,7 @@ holds at the close:
   v0.2.12's set (`build-debug/cap-0212p`) finds all 58 captures
   identical (`build-debug/cap-0213`).
 
-## v0.2.14: coarse 3D to the handover (in progress)
+## v0.2.14: coarse 3D to the handover (closed 2026-12-05)
 - **a. Rungs and tiles in the Surveyor** (structure only).
   - **Height probes** (`Cartographer::estimateSurface`, `Terrain::heightAt`):
     the surface's octaves of wavelength 16 and up summed at the point
@@ -919,7 +919,7 @@ holds at the close:
     now sea): mean 13.7, worst 37.3 units off. ctest passes in Debug (33)
     and Release (33).
   - **`coast.json`** (scenarios/terrain): water near, middle and far.
-- **g. The claim check and measurements** (in progress).
+- **g. The claim check and measurements.**
   - **The top-chunk guess removed** (owner, 2026-12-05: unused, and
     obsoleted by coarse terrain and the signals): `Terrain::Guesses`,
     `guessed`, `topChunk` and the per-column estimates, the
@@ -953,3 +953,16 @@ holds at the close:
     screen); 44 eager, 98 gap and 85 face leaves made, none untagged.
     Debug with validation: completes with no validation message, 182 ms
     a frame (p50); none untagged.
+  - **`gaps_check` over 20 s** (owner, 2026-12-05: OK for now).
+- **Checks at close:** ctest passes in Debug (33) and Release (33,
+  `gaps_check` included); acceptance criteria 1–8 (`versions.md`) pass;
+  9 and 10: the owner judged Debug usable (especially once planning
+  settles) and the look and frame time on the HD 620 good. The full
+  headless check (`tools/headless_check.sh`, Debug, by agreement): every
+  run passes (78). `tools/compare_captures.sh` against v0.2.13's set
+  (`build-debug/cap-0213`) finds 12 identical and 46 with small visible
+  differences (at most 15/255) in lit translucent pixels
+  (`build-debug/cap-0214`). They come from `kOitFar` (128 → 384, step f):
+  with it set back to 128, `walls`, `translucency`, `shovel` and
+  `xghost` match v0.2.13's exactly. The buffer views (albedo, depth,
+  normal) are identical.
