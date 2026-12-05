@@ -304,11 +304,18 @@ void Renderer::readTimestamps(Frame& f) {
         vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
     if (result == vk::Result::eSuccess) {
         const std::uint64_t mask = ctx_.timestampBits >= 64 ? ~0ull : (1ull << ctx_.timestampBits) - 1;
+        // Besides each pass: the sum of every pass, and of the haze's blur
+        // passes (owner, 2026-12-05: one number to read).
+        double all = 0.0, blur = 0.0;
         for (std::uint32_t i = 0; i < n; ++i) {
             const std::uint64_t dt = (ticks[2 * i + 1] - ticks[2 * i]) & mask;
-            telemetry::registry().record(gpuPassMetric(f.timedPasses[i]),
-                                         telemetry::microseconds(static_cast<double>(dt) * ctx_.timestampPeriod * 1e-9));
+            const double seconds = static_cast<double>(dt) * ctx_.timestampPeriod * 1e-9;
+            telemetry::registry().record(gpuPassMetric(f.timedPasses[i]), telemetry::microseconds(seconds));
+            all += seconds;
+            if (f.timedPasses[i].rfind("blur", 0) == 0) blur += seconds;
         }
+        telemetry::registry().record(metrics_.gpuTotal, telemetry::microseconds(all));
+        if (blur > 0.0) telemetry::registry().record(metrics_.gpuBlur, telemetry::microseconds(blur));
     }
     f.timedPasses.clear();
 }
@@ -763,12 +770,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             drawTranslucent(c, *translucentPipelineLayout_, *translucentPipeline_, *ghostTranslucentPipeline_);
         },
     });
-    // The haze's blur (v0.2.15 step a): HDR, dual-Kawase down to ½, ¼, ⅛
-    // and up to ¼, ½; none when the blur strength is 0 (present then doesn't
+    // The haze's blur (v0.2.15 step a): HDR, dual-Kawase down to ½, ¼ and up
+    // to ½ (owner, 2026-12-05: no ⅛ level, the blur was stronger than
+    // needed); none when the blur strength is 0 (present then doesn't
     // read it). Translucency is left out: it is only drawn within kOitFar
     // (384), where the haze is about 0.
-    const std::array<ResourceId, 3> hazeImg{graph.importImage(gb.haze[0].graphImage()), graph.importImage(gb.haze[1].graphImage()),
-                                            graph.importImage(gb.haze[2].graphImage())};
+    const std::array<ResourceId, 2> hazeImg{graph.importImage(gb.haze[0].graphImage()), graph.importImage(gb.haze[1].graphImage())};
     struct BlurStep {
         const char* name;
         ResourceId source, target;
@@ -778,8 +785,6 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     const BlurStep blurSteps[] = {
         {"blur down 1/2", hdr, hazeImg[0], extent, gb.hazeExtent[0], false},
         {"blur down 1/4", hazeImg[0], hazeImg[1], gb.hazeExtent[0], gb.hazeExtent[1], false},
-        {"blur down 1/8", hazeImg[1], hazeImg[2], gb.hazeExtent[1], gb.hazeExtent[2], false},
-        {"blur up 1/4", hazeImg[2], hazeImg[1], gb.hazeExtent[2], gb.hazeExtent[1], true},
         {"blur up 1/2", hazeImg[1], hazeImg[0], gb.hazeExtent[1], gb.hazeExtent[0], true},
     };
     for (std::size_t i = 0; i < (haze.blur > 0.0f ? std::size(blurSteps) : 0); ++i) {

@@ -18,13 +18,15 @@ namespace renderer_detail {
 // exactly head-on or edge-on to it. Its strength and the ambient level are
 // LightingSettings (the F3 tuning screen's lighting tab).
 inline const glm::vec3 kLightDir = glm::normalize(glm::vec3(0.187f, 0.463f, -0.867f));
-// Chosen by eye unless noted: the background (linear; a dark blue stand-in
-// for a sky), the depth view's white point (blocks; about the test scene's
-// depth), the debug-line pull toward the eye (a fraction of distance: enough
+// Chosen by eye unless noted: the background (the sky, below), the depth
+// view's white point (blocks; about the test scene's depth), the debug-line pull toward the eye (a fraction of distance: enough
 // to win the depth test on the face a line lies on, small enough not to show
 // hidden lines; lines.vert), the wireframe's colour (Right Alt+W; linear),
 // and the segments per great circle of a light gizmo's radius sphere.
-inline constexpr glm::vec3 kBackground(0.02f, 0.03f, 0.05f);
+// The sky, and the haze's colour (v0.2.15 step a; owner, 2026-12-05: a
+// daytime blue, to judge realism): linear HDR, chosen through AgX at 0 EV to
+// show about sRGB (120, 165, 216); was (0.02, 0.03, 0.05), a dark slate.
+inline constexpr glm::vec3 kBackground(0.068f, 0.372f, 1.377f);
 inline constexpr float kDepthVisRange = 12.0f;
 inline constexpr float kLineBias = 0.002f;
 inline constexpr glm::vec3 kWireColor(1.0f, 0.75f, 0.1f);

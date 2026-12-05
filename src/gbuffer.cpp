@@ -85,7 +85,7 @@ GBuffer::GBuffer(VkContext& ctx, vk::Extent2D ext) : extent(ext) {
                            "OIT absorbance");  // transfer src: the absorbance probe reads it back
     oitMoments = AllocatedImage(ctx, kOitMoments, ext, U::eColorAttachment | U::eSampled, A::eColor, "OIT moments");
     oitAccum = AllocatedImage(ctx, kOitAccum, ext, U::eColorAttachment | U::eSampled, A::eColor, "OIT radiance");
-    const char* names[] = {"haze 1/2", "haze 1/4", "haze 1/8"};
+    const char* names[] = {"haze 1/2", "haze 1/4"};
     vk::Extent2D e = ext;
     for (std::size_t i = 0; i < haze.size(); ++i) {
         e = {std::max(1u, (e.width + 1) / 2), std::max(1u, (e.height + 1) / 2)};

@@ -16,8 +16,8 @@
 //   MOM   R32G32B32A32_SFLOAT  moments b1..b4 of the scalar absorbance (warped depth)
 //   ACC   R32G32B32A32_SFLOAT  translucent radiance, already attenuated
 //   The haze's blur (v0.2.15 step a), of HDR:
-//   HAZE1..3 R16G16B16A16_SFLOAT ½, ¼, ⅛ size (dual-Kawase: down into 1, 2,
-//                              3, then up into 2 and 1)
+//   HAZE1, 2 R16G16B16A16_SFLOAT ½ and ¼ size (dual-Kawase: down into 1 and
+//                              2, then up into 1)
 
 #include <array>
 
@@ -76,6 +76,6 @@ public:
     vk::Extent2D extent;
     AllocatedImage gb0, gb1, gb2, gb3, depth, hdr;
     AllocatedImage oitB0, oitMoments, oitAccum;
-    std::array<AllocatedImage, 3> haze;  // ½, ¼, ⅛
-    std::array<vk::Extent2D, 3> hazeExtent;
+    std::array<AllocatedImage, 2> haze;  // ½, ¼
+    std::array<vk::Extent2D, 2> hazeExtent;
 };

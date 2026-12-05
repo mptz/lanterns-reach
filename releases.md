@@ -1000,3 +1000,17 @@ holds at the close:
     5 ms in all, the lighting pass 4.5. On lavapipe the blur costs about
     as much as the lighting pass; the HD 620's numbers are the owner's.
     ctest passes in Debug (33) and Release (33).
+  - **The owner's look on the HD 620** (2026-12-05): every pass under
+    1 ms; the defaults good (F barely changes anything moved out past
+    1.25 × the view radius; L and the tint in the right range, to tune
+    later). Then:
+    - **A daytime sky** (to judge realism): `kBackground`, the sky and
+      the haze colour, is now (0.068, 0.372, 1.377), about sRGB (120,
+      165, 216) through AgX (was a dark slate, (42, 54, 72) on screen).
+      Every capture with sky in it changes.
+    - **Two blur levels** (the blur was stronger than needed): down to ½
+      and ¼, up to ½; the ⅛ level and its two passes are gone. On
+      lavapipe at 1280×720 the blur is now 12.5 ms (p50) in all.
+    - **GPU totals:** `render.gpu.all_passes_us` (every timed pass) and
+      `render.gpu.haze_blur_us` (the blur's passes), in the F3 stats
+      screen beside the passes.

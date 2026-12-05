@@ -198,7 +198,7 @@ public:
 private:
     static constexpr std::size_t kFramesInFlight = 2;  // CPU records frame N+1 while the GPU runs N
     // Capacities (arbitrary, with room to spare): timestamp pairs per frame
-    // (the graph has at most 14 passes), per-frame debug-line vertices
+    // (the graph has at most 12 passes), per-frame debug-line vertices
     // (overflow is cut), ghost cells (a 9×9 patch or a 5×5 shovel fits).
     static constexpr std::uint32_t kMaxTimedPasses = 16;
     static constexpr std::size_t kMaxLineVertices = 16384;
@@ -298,6 +298,7 @@ private:
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
         telemetry::HistogramId gapCandidatesFrame;  // gap candidates per frame (v0.2.14 step d: gaps while moving)
+        telemetry::HistogramId gpuTotal, gpuBlur;  // every timed pass, and the haze's blur passes (v0.2.15)
         telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
@@ -380,10 +381,10 @@ private:
     vk::raii::DescriptorSet absorbanceSet_ = nullptr;
     vk::raii::DescriptorSet translucentSet_ = nullptr;
     // The haze's blur (v0.2.15 step a): one source each for its passes
-    // (down ½, ¼, ⅛, up ¼, ½).
+    // (down ½, ¼, up ½).
     vk::raii::Sampler linearSampler_ = nullptr;  // bilinear/clamp: the blur's reads
     vk::raii::DescriptorSetLayout blurLayout_ = nullptr;
-    std::array<vk::raii::DescriptorSet, 5> blurSets_{nullptr, nullptr, nullptr, nullptr, nullptr};
+    std::array<vk::raii::DescriptorSet, 3> blurSets_{nullptr, nullptr, nullptr};
     vk::raii::PipelineLayout blurPipelineLayout_ = nullptr;
     vk::raii::Pipeline blurDownPipeline_ = nullptr;
     vk::raii::Pipeline blurUpPipeline_ = nullptr;

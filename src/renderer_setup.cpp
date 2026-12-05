@@ -295,6 +295,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.gapCandidates = reg.gauge("render.gap_candidates", "pixels");
     metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
     metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);
+    metrics_.gpuTotal = reg.histogram("render.gpu.all_passes_us", "us", telemetry::kMicrosecondsMax, 16);
+    metrics_.gpuBlur = reg.histogram("render.gpu.haze_blur_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes
@@ -377,7 +379,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     absorbanceSet_ = std::move(sets[4]);
     translucentSet_ = std::move(sets[5]);
     {
-        std::array<vk::DescriptorSetLayout, 5> blurLayouts{};
+        std::array<vk::DescriptorSetLayout, 3> blurLayouts{};
         blurLayouts.fill(*blurLayout_);
         vk::raii::DescriptorSets blurSets(dev, vk::DescriptorSetAllocateInfo{
             .descriptorPool = *descriptorPool_, .descriptorSetCount = static_cast<std::uint32_t>(blurLayouts.size()),
@@ -648,10 +650,9 @@ void Renderer::writeTargetDescriptors() {
                                                info(gbuffer_->depth), info(gbuffer_->gb3), info(gbuffer_->gb2),
                                                info(gbuffer_->oitB0), info(gbuffer_->oitMoments),
                                                info(gbuffer_->oitAccum), linear(gbuffer_->haze[0])};
-    // The blur's sources: down ½ from HDR, ¼ from ½, ⅛ from ¼; up ¼ from ⅛
-    // (into the ¼ image), ½ from ¼ (into the ½ image).
-    const vk::DescriptorImageInfo blur[] = {linear(gbuffer_->hdr), linear(gbuffer_->haze[0]), linear(gbuffer_->haze[1]),
-                                            linear(gbuffer_->haze[2]), linear(gbuffer_->haze[1])};
+    // The blur's sources: down ½ from HDR, ¼ from ½; up ½ from ¼ (into the
+    // ½ image).
+    const vk::DescriptorImageInfo blur[] = {linear(gbuffer_->hdr), linear(gbuffer_->haze[0]), linear(gbuffer_->haze[1])};
     const vk::DescriptorImageInfo lines = info(gbuffer_->depth);
     const vk::DescriptorImageInfo translucent[] = {info(gbuffer_->depth), info(gbuffer_->oitB0),
                                                    info(gbuffer_->oitMoments)};
@@ -670,10 +671,7 @@ void Renderer::writeTargetDescriptors() {
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[1]},
         {.dstSet = *blurSets_[2], .dstBinding = 0, .descriptorCount = 1,
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[2]},
-        {.dstSet = *blurSets_[3], .dstBinding = 0, .descriptorCount = 1,
-         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[3]},
-        {.dstSet = *blurSets_[4], .dstBinding = 0, .descriptorCount = 1,
-         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[4]},
+
         {.dstSet = *linesSet_, .dstBinding = 0, .descriptorCount = 1,
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &lines},
     };
