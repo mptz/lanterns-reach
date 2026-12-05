@@ -1122,6 +1122,23 @@ way of multithreading); until planning moves off the frame thread.
 Retiring released at once, gaps while moving (until v0.2.16 at the
 earliest).
 
+### Noted for later (owner, 2026-12-04; not being solved now)
+- **Sudden height jumps where the 2D meets the 3D.** Not the pyramid's
+  interpolation (2D and 3D hold the same bits where they share a
+  position) and probably not the 3D's density (no overhangs or cave
+  mouths have shown). The likely cause is the 2D's partial sums and
+  rounding: at 8-unit spacing it omits octaves shorter than 16 (up to
+  1.75 units) and rounds tops to its spacing (up to 4); coarser 2D omits
+  far more (up to about 60 units at 256-unit spacing). To confirm:
+  `--diag-3d` comparing, per chunk column, the 3D's top with the top of
+  the 2D leaf over it (today it reports the whole 2D node's range).
+- **FastNoise2 sooner** (`deps/noise`): SIMD noise would speed probes and
+  node generation, and let octaves be binned at more samples per
+  wavelength (today 2, where the 512-unit detail octave departs from its
+  sinusoid by up to its amplitude, 64 units). Costs: the terrain's
+  character changes (captures rebaselined) and the certainty bounds
+  (|value| ≤ 1, the rate of change) need re-deriving.
+
 ### Out of scope
 Far surfaces beyond the 3D (v0.2.15); hysteresis tuning (v0.2.16, the
 margin stays 0); the gaps where a tile's centre test and a cube's centre
