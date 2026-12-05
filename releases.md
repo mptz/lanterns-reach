@@ -616,8 +616,15 @@ holds at the close:
     gap candidates 221,919 → 13,592; 13 chunks by the seed, 32 by gap
     picks, 1 by a face pick, none untagged. The foreground fills at full
     detail; what stays magenta is beyond 256 (the ring until v0.2.14).
-    Open: some face picks keep landing on near 3D terrain without
-    wanting anything (the backoff keeps them cheap); not yet explained.
+    Picks that keep finding nothing (investigated with a temporary walk
+    log): almost all are gap picks on single-pixel cracks inside the 2D
+    beyond 256, the ray passing made chunks and leaving the sphere; most
+    likely T-junction cracks in the 2D's block meshes (merged tops beside
+    unmerged sides), which skirts don't reach. Left alone (owner,
+    2026-12-04): the backoff keeps them to about one batch a second, a
+    tile's pick is uniform so they rarely displace a real gap, and
+    v0.2.15's far surfaces replace those meshes. A few face picks found
+    nothing in one early frame (masks a frame or two stale).
   - **Tests:** the walk (order, solid, reach, the camera's own chunk);
     `testSignals` (states, want, renew, expiry, tags, masks). ctest
     passes in Debug (33) and Release (32); Debug under validation
