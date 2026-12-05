@@ -1323,6 +1323,12 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   or must be evaluated again (`world/octave-pyramid`), the generation
   time it would save, and whether that is worth building. The result
   and a recommendation go to the owner.
+- **Evaluate triangles for all the 2D** (owner, 2026-12-05; with d's
+  numbers): if triangles prove radically cheaper than blocks, whether
+  every column node, including those between the handover and the
+  8-unit rung (1,024 to 2,048) beside the 3D, should be triangles, even
+  if they blend less well with the 3D. Captures of both and the costs
+  go to the owner to decide.
 - **f. The claim check and measurements** (below).
 
 ### Out of scope
@@ -1351,7 +1357,8 @@ Display-required:
 ### Measurements
 Recorded in `releases.md`: the haze's GPU time; the far field's quads
 (b) against its triangles (d), VRAM and frame time by pass; build time
-per node; far CPU bytes; option 2's assessment (e).
+per node; far CPU bytes; option 2's assessment (e); triangles against
+blocks between 1,024 and 2,048.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
