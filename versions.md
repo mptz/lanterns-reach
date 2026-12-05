@@ -1288,6 +1288,20 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   sky's tiers stay in v0.2.17). Measured: the haze's GPU time per pass.
   To find: the distance where hazed terrain can no longer be told apart,
   and with the owner whether the view radius comes in to meet it.
+  Decided (owner, 2026-12-05):
+  - **Distance only** (isotropic): no thinning with altitude.
+  - **One haze amount** `h = (1 − e^(−r/L)) / (1 − e^(−F/L))`, 1 from
+    the full distance F on, r the distance along the view ray; tint and
+    blur each take their own strength times `h`.
+  - **The blur is dual-Kawase**: the composited image down to ½, ¼ and
+    ⅛ and back up to ½; present mixes toward it. The composite moves out
+    of present into its own pass, so the blur has an input.
+  - **Starting values:** F = 1.25 × the view radius (about 164,000), L
+    so the haze is about half at a third of the radius (about 63,000);
+    then pulled in by eye.
+  - **Sky pixels** are left alone (already the haze colour). Water and
+    glass are hazed by the opaque depth behind them, not special-cased
+    (translucency only draws up close).
 - **b. Baseline.** Today's far field under the haze, at
   `far-field.json`: the 2D's quads, VRAM and the frame time by pass, so
   the triangles have numbers to beat. Captures for the owner's judgement.
