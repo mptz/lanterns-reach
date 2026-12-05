@@ -947,13 +947,9 @@ chunks meshed (120k quads) in about 30 ms.
   whose coarse chunks will replace retiring ones before they go). Coming
   back into range before the release restores `Full` with nothing
   remade. A hysteresis margin exists as a rule, 0 until v0.2.16.
-- **e. The growth guess.** From made chunks, outward: a neighbour at the
-  same height where solid cells reach a side wall, the chunk above or
-  below where the surface reaches the top or bottom, biased to the view
-  frustum, one ring beyond what is drawn, with a smaller share of the
-  requests than the signals. Built after the signals so the gap count
-  and time to settle show what it adds; its share and limits are set
-  then.
+- **e. The growth guess: deferred** (owner, 2026-12-04: the signals do
+  well inside the view frustum; more guesses wait for coarse terrain,
+  v0.2.14 or later). The `Growth` tag stays, unused.
 - **f. The claim check and measurements** (below).
 
 Already built (`releases.md`): the Cartographer at -O2 in Debug; the
