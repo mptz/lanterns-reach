@@ -248,7 +248,8 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, 
         }
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
-        DrawRecord r{.counts = it.counts, .origin = it.origin, .cellLog2 = it.cellLog2};
+        DrawRecord r{.counts = it.counts, .origin = it.origin, .cellLog2 = it.cellLog2,
+                     .signal = id < signal_.size() ? signal_[id] : std::uint8_t{0}};
         r.address = {base, base + std::uint64_t{it.counts[0]} * 8, base + (std::uint64_t{it.counts[0]} + it.counts[1]) * 8};
         records_.push_back(r);
         const CellPos cell = cellContaining(it.origin);
@@ -339,31 +340,31 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         // v0.2.13 steps b, c), then the buffer reset for this one: a new
         // seed, no picks, and the latest picks to show.
         auto* words = static_cast<std::uint32_t*>(f.gaps->mapped());
+        std::uint32_t* pick = words + gap::kHeaderWords;
+        std::uint32_t* shown = pick + gap::kGapTiles;
         if (f.gapsWritten) {
             f.gaps->invalidate(gap::kBufferBytes);
-            const std::uint32_t tx = words[2], ty = words[3];
+            const std::uint32_t tw = words[2], th = words[3], scramble = gap::scramble(words[1]);
             GapPicks picks{f.gapCamera, f.gapInvViewProj, f.gapWidth, f.gapHeight, {}};
-            gapShown_.assign(words + gap::kHeaderWords, words + gap::kHeaderWords + tx * ty);
-            gapShownTilesX = tx;
-            gapShownTilesY = ty;
-            for (std::uint32_t t = 0; t < tx * ty; ++t)
-                if (const std::uint32_t k = gapShown_[t]) picks.picks.push_back(gap::unpack(k, t % tx, t / tx));
+            for (std::uint32_t t = 0; tw > 0 && th > 0 && t < gap::kGapTiles; ++t) {
+                gapShown_[t] = 0;
+                if (!pick[t]) continue;
+                const gap::Pick p = gap::unpack(pick[t], t, tw, th, scramble);
+                picks.picks.push_back(p);
+                gapShown_[t] = (p.x + 1) | (p.y << 16);  // the view's form: a pixel, 0 none
+            }
             telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
             telemetry::registry().set(metrics_.gapPicks, static_cast<double>(picks.picks.size()));
             gapPicks_ = std::move(picks);
         }
         const vk::Extent2D e = ctx_.swapchain.extent;
-        const std::uint32_t tx = gap::tilesFor(e.width), ty = gap::tilesFor(e.height);
-        const bool fits = tx * ty <= gap::kGapMaxTiles;
         words[0] = 0;
         words[1] = ++gapSeed_;
-        words[2] = fits ? tx : 0;  // none picked if the tiles don't fit
-        words[3] = fits ? ty : 0;
-        std::uint32_t* shown = words + gap::kHeaderWords + gap::kGapMaxTiles;
-        const bool same = fits && gapShownTilesX == tx && gapShownTilesY == ty;
-        for (std::uint32_t t = 0; fits && t < tx * ty; ++t) {
-            words[gap::kHeaderWords + t] = 0;
-            shown[t] = same ? gapShown_[t] : 0;
+        words[2] = gap::tileWidth(e.width);
+        words[3] = gap::tileHeight(e.height);
+        for (std::uint32_t t = 0; t < gap::kGapTiles; ++t) {
+            pick[t] = 0;
+            shown[t] = gapShown_[t];
         }
         f.gaps->flush(gap::kBufferBytes);
         f.gapsWritten = true;
@@ -513,7 +514,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         // block's face once per cell, stretched over a coarse cell.
         const float s = std::ldexp(1.0f, r.cellLog2);
         return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)) * glm::scale(glm::mat4(1.0f), glm::vec3(s)),
-                           originCellOf(r, viewFlags), r.address[array], payloadsAddress};
+                           originCellOf(r, viewFlags | (r.signal << 2)), r.address[array], payloadsAddress};
     };
     bool anyOpaque = false, anyTranslucent = false, anyCutout = false;
     for (const DrawRecord& r : records_) {

@@ -901,23 +901,33 @@ chunks meshed (120k quads) in about 30 ms.
   had removed them): at a column node's edge a side reaches two cells
   below the neighbour's top and is drawn unless the neighbour is two or
   more cells higher (`terrain_mesh.h`).
-- **c. Pick and readback.** The screen is split into tiles of about 40×40
-  pixels (32×18 at 1280×720). For each tile the GPU keeps one random
-  pick among its gap pixels and boundary-face pixels (atomic max over
-  a random key). The CPU reads the picks 2 frames later, without
-  waiting on the GPU, with the camera they were drawn from. The `gaps`
-  view paints the latest picks yellow (owner, 2026-12-04: nothing
-  elaborate; they show 2 frames late).
+- **c. Pick and readback.** The screen is split into a fixed grid of
+  8×6 tiles (owner, 2026-12-04: a few more than the CPU walks a frame,
+  not 576). For each tile the GPU keeps one random pick among its gap
+  pixels and boundary-face pixels (atomic max over a random key, the
+  pixel index scrambled per frame so ties don't favour a corner). The CPU
+  reads the picks 2 frames later, without waiting on the GPU, with the
+  camera they were drawn from. The `gaps` view paints the latest picks
+  yellow (owner, 2026-12-04: nothing elaborate; they show 2 frames late).
 - **d. Signals, and the wanted set.**
-  - **Gap signal:** the CPU walks the picked ray to the first unmade
-    chunk inside 256 that isn't under a certain node, and wants it. A
-    ray that leaves the sphere first does nothing (until v0.2.14).
-  - **Boundary-face signal:** a quad at cell 0 or 63 of a 3D chunk facing
-    outward, found in the shader (a per-draw flag marks 3D chunks). It
-    counts only if its bit in a per-draw 6-bit mask is clear; a bit is
-    set when the neighbour on that side is made or lies in a certain
-    node (owner, 2026-12-04), so a face looking into known air doesn't
-    keep firing. It wants that neighbour.
+  - **Boundary faces:** a quad at cell 0 or 63 of a 3D chunk facing
+    outward, found in the G-buffer shader (a per-draw flag marks 3D
+    chunks). It counts only if its bit in a per-draw 6-bit mask is clear;
+    a bit is set unless the neighbour on that side is an unmade chunk in
+    the octree (owner, 2026-12-04), so a face looking into known air
+    doesn't keep firing. Its direction goes in GB2's alpha, so the
+    lighting pass picks among visible faces only. The masks are computed
+    when the tree or the items change, not every frame.
+  - **One walk for both kinds:** the CPU walks a picked ray to the first
+    unmade chunk inside 256 that isn't under a certain solid node
+    (`chunk_walk.h`), and wants it. A boundary face faces the camera, so
+    its unmade neighbour is on the ray before the face: the same walk
+    finds it (reaching a chunk's diagonal past 256 for faces). A gap ray
+    that leaves the sphere first does nothing (until v0.2.14).
+  - **Throttled** (owner, 2026-12-04): at most 16 walks a frame, rotating
+    through the picks; when a batch wants nothing, the next waits twice
+    as many frames, up to 64 (about a second), and the backoff resets
+    when the camera moves 4 units or a chunk is made.
   - **The wanted set:** chunks named by signals, duplicates and chunks
     already made dropped, each with the time a signal last named it. A
     chunk drops out after 3 s unnamed. The tree's 3D step wants unmade

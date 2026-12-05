@@ -33,6 +33,7 @@
 // within a budget until the Dispenser's workers; the tree derives the keys
 // the Cartographer asks for, as the server would.
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -80,6 +81,18 @@ struct Guesses {
     bool nearCube = true;    // the 3×3×3 chunks around the focus's chunk
     bool topChunks = false;  // each chunk column's top chunk (chunkTops), kept for later use
 };
+
+// What a chunk is to the tree, by its place (versions.md v0.2.13 step d):
+// not in the octree (beyond the real-block sphere, or not marked out);
+// marked out and unmade; made; or under a certain node (air or water; or
+// solid).
+enum class ChunkState : std::uint8_t { Outside, Unmade, Made, Air, Solid };
+
+// What wanted a chunk made (versions.md v0.2.13): a guess (the seed or the
+// top chunks), a gap pick, a boundary-face pick, the growth guess (step e);
+// Untagged, none (the claim check counts these: there should be none).
+enum class Why : std::uint8_t { Guess, Gap, Face, Growth, Untagged };
+inline constexpr std::size_t kWhyCount = 5;
 
 // What a build call did.
 struct BuildStats {
@@ -134,6 +147,21 @@ public:
                      double budget3DMs = std::numeric_limits<double>::infinity());
     // Whether the last build left nothing to make.
     bool idle() const { return idle_; }
+    // ---- Signals (versions.md v0.2.13 step d).
+    // The state of the chunk whose minimum corner is (x, y, z) (multiples
+    // of 64).
+    ChunkState chunkState(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    // Wants that chunk made, for `why`, as of `now` (seconds): added to the
+    // wanted set, or its time renewed. False, and nothing wanted, unless it
+    // is Unmade, or if the set is full.
+    bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
+    // Drops what no signal has named for kWantedExpiry (owner, 2026-12-04).
+    void expireWanted(double now);
+    std::size_t wantedCount() const { return wanted_.size(); }
+    static constexpr double kWantedExpiry = 3.0;      // seconds (a placeholder)
+    static constexpr std::size_t kMaxWanted = 256;    // a placeholder
+    // Chunks made so far, by what wanted them.
+    const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
     // A chunk column's top chunk (in chunks: z / 64), the finest estimate
     // made so far, if any.
     std::optional<std::int32_t> topChunk(std::int64_t x, std::int64_t y) const;
@@ -186,6 +214,12 @@ private:
     WorldPos focus_{};
     Guesses guesses_;
     bool idle_ = false;
+    struct Wanted {
+        Why why;
+        double seen;  // when a signal last named it (seconds)
+    };
+    std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t>, Wanted> wanted_;
+    std::array<int, kWhyCount> madeBy_{};
 
     std::vector<TerrainNode> nodes_;
     std::vector<SiblingSet> sets_;

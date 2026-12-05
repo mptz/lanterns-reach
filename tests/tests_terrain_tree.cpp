@@ -653,6 +653,87 @@ void testBelow2D() {
     std::printf("  no 2D below z = %.0f (the lowest surface %.0f)\n", z, cartographer::terra::lowestSurface());
 }
 
+// The signals' side of the tree (versions.md v0.2.13 step d, acceptance 5):
+// chunk states; a wanted chunk made and tagged, the set emptied; renewal,
+// expiry, and nothing wanted that isn't unmade; the chunks' neighbour masks.
+void testSignals() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("signal test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("signal test");
+    (void)view.update(vp);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    // An unmade chunk two chunks east of the viewpoint's, at its height or
+    // the nearest one marked out.
+    auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / 64.0)) * 64; };
+    const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
+    CHECK(t.chunkState(cx, cy, cz) != ChunkState::Unmade && t.chunkState(cx, cy, cz) != ChunkState::Outside);  // the seed's
+    CHECK(t.chunkState(cx + 64 * 40, cy, cz) == ChunkState::Outside);  // far beyond the sphere
+    // Unmade chunks near the viewpoint's (the seed's ±1 are made).
+    auto unmadeNear = [&](std::optional<std::array<std::int64_t, 3>> besides) {
+        std::optional<std::array<std::int64_t, 3>> out;
+        for (int dz = -2; dz <= 2 && !out; ++dz)
+            for (int dy = -2; dy <= 2 && !out; ++dy)
+                for (int dx = -2; dx <= 2 && !out; ++dx) {
+                    const std::array<std::int64_t, 3> c{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
+                    if (t.chunkState(c[0], c[1], c[2]) == ChunkState::Unmade && c != besides) out = c;
+                }
+        return out;
+    };
+    const std::optional<std::array<std::int64_t, 3>> target = unmadeNear(std::nullopt);
+    CHECK(target.has_value());
+    if (!target) return;
+    const auto [x, y, z] = *target;
+    CHECK(!t.want(cx, cy, cz, Why::Gap, 0.0));  // made (or certain): not wanted
+    CHECK(t.want(x, y, z, Why::Gap, 0.0) && t.wantedCount() == 1);
+    CHECK(t.want(x, y, z, Why::Face, 1.0) && t.wantedCount() == 1);  // renewed, not added
+    t.expireWanted(3.5);  // seen at 1.0: kept
+    CHECK(t.wantedCount() == 1);
+    const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
+    for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
+    CHECK(view.settled() && t.wantedCount() == 0);
+    CHECK(t.chunkState(x, y, z) == ChunkState::Made);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1);  // tagged by the first reason
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    // Expiry: a chunk wanted and not renewed for more than kWantedExpiry.
+    const std::optional<std::array<std::int64_t, 3>> other = unmadeNear(target);
+    if (other) {
+        CHECK(t.want((*other)[0], (*other)[1], (*other)[2], Why::Gap, 10.0) && t.wantedCount() == 1);
+        t.expireWanted(10.0 + Terrain::kWantedExpiry + 0.1);
+        CHECK(t.wantedCount() == 0);
+    }
+    // The masks: each item of the made chunk is flagged a chunk, its side
+    // toward each neighbour known (not unmade) as such.
+    static constexpr std::int64_t kStep[6][3] = {{64, 0, 0}, {-64, 0, 0}, {0, 64, 0}, {0, -64, 0}, {0, 0, 64}, {0, 0, -64}};
+    std::map<std::uint32_t, std::uint8_t> flags;
+    for (const auto& [item, f] : view.signalFlags()) flags[item] = f;
+    CHECK(view.signalFlags().empty());  // nothing changed since
+    std::uint8_t want = 1;
+    for (int f = 0; f < 6; ++f)
+        if (t.chunkState(x + kStep[f][0], y + kStep[f][1], z + kStep[f][2]) != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
+    int checked = 0;
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+            } else if (n.box.min.x == x && n.box.min.y == y && n.box.min.z == z) {
+                for (std::uint32_t item : view.itemsOf(id)) {
+                    CHECK(flags.count(item) && flags[item] == want);
+                    ++checked;
+                }
+            } else if (n.box.kind == NodeKind::Cube) {
+                for (std::uint32_t item : view.itemsOf(id)) CHECK(flags.count(item) && (flags[item] & 1) == 1);
+            }
+        }
+    }
+    std::printf("  signals: chunk (%lld, %lld, %lld) wanted and made; mask 0x%02x on %d items\n", static_cast<long long>(x),
+                static_cast<long long>(y), static_cast<long long>(z), want, checked);
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -660,6 +741,7 @@ void runTerrainTreeTests() {
     testOctree();
     testView();
     testBelow2D();
+    testSignals();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

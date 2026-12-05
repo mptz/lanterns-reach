@@ -216,6 +216,44 @@ void Terrain::merge(TerrainNodeId id) {
     dropKept(id);
 }
 
+ChunkState Terrain::chunkState(std::int64_t x, std::int64_t y, std::int64_t z) const {
+    const NodeBox chunk{NodeKind::Cube, {x, y, z}, kChunkLog2};
+    for (TerrainNodeId r : cubeRoots_) {
+        if (!cubeContains(nodes_[r].box, chunk)) continue;
+        TerrainNodeId id = r;
+        for (;;) {
+            const TerrainNode& n = nodes_[id];
+            if (n.certain()) return n.certainty == cartographer::Certainty::Solid ? ChunkState::Solid : ChunkState::Air;
+            if (n.box.log2Size == kChunkLog2) return n.made ? ChunkState::Made : ChunkState::Unmade;
+            if (n.isLeaf()) return ChunkState::Outside;  // not split: beyond the sphere
+            TerrainNodeId next = kNoTerrainNode;
+            for (TerrainNodeId c : sets_[n.children].nodes)
+                if (cubeContains(nodes_[c].box, chunk)) next = c;
+            if (next == kNoTerrainNode) return ChunkState::Outside;
+            id = next;
+        }
+    }
+    return ChunkState::Outside;
+}
+
+bool Terrain::want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
+    if (chunkState(x, y, z) != ChunkState::Unmade) return false;
+    const auto k = std::make_tuple(x, y, z);
+    if (auto it = wanted_.find(k); it != wanted_.end()) {
+        it->second.seen = now;
+        return true;
+    }
+    if (wanted_.size() >= kMaxWanted) return false;
+    wanted_.emplace(k, Wanted{why, now});
+    idle_ = false;  // something to make
+    return true;
+}
+
+void Terrain::expireWanted(double now) {
+    for (auto it = wanted_.begin(); it != wanted_.end();)
+        it = now - it->second.seen > kWantedExpiry ? wanted_.erase(it) : std::next(it);
+}
+
 bool Terrain::guessed(const NodeBox& c) const {
     if (guesses_.nearCube) {
         auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(kChunk))) * kChunk; };
@@ -295,6 +333,13 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
             }
     }
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
+    if (n.box.log2Size == kChunkLog2 && n.box.kind == NodeKind::Cube) {
+        // What wanted it (the claim check: every chunk made has a reason).
+        const auto w = wanted_.find(key(n.box));
+        const Why why = guessed(n.box) ? Why::Guess : w != wanted_.end() ? w->second.why : Why::Untagged;
+        ++madeBy_[static_cast<std::size_t>(why)];
+        if (w != wanted_.end()) wanted_.erase(w);
+    }
     if (visitor_) visitor_(c, d);
     // Kept for its children, if it has some to make.
     if (!n.isLeaf() && !n.certain() && !d.fields().empty() && transientBytes_ + d.bytes() <= kTransientCap) {
@@ -361,7 +406,7 @@ bool Terrain::step3D(BuildStats& stats) {
             continue;
         }
         if (n.made || n.box.log2Size != kChunkLog2) continue;
-        if (guessed(n.box)) wanted.push_back(id);
+        if (guessed(n.box) || wanted_.count(key(n.box))) wanted.push_back(id);
     }
     if (wanted.empty()) return false;
     TerrainNodeId best = wanted.front();

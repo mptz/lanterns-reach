@@ -19,6 +19,14 @@
 //     3D covers it (a viewpoint high above the ground). Around the 3D's
 //     edge that leaves a gap up to a node wide (accepted for now). Column
 //     nodes beyond the view radius aren't drawn: the far edge is round.
+//   - Signals (versions.md v0.2.13 step d): the GPU's gap picks, each walked
+//     on the CPU to the first unmade chunk on its ray (chunk_walk.h), which
+//     the tree then wants. At most kWalksPerFrame a frame, rotating through
+//     the picks; when a batch finds nothing, the next comes after twice as
+//     many frames, up to kMaxSkip (owner, 2026-12-04: exponential backoff
+//     with a cap), and back to every frame when the camera moves or a chunk
+//     is made. Each chunk item's neighbour mask (Renderer::setSignal) says
+//     which of its sides need no signal.
 //   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
 //     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
 //     node is drawn, by that global bound alone (no test of the terrain at
@@ -36,8 +44,11 @@
 #include <string>
 #include <vector>
 
+#include <glm/mat4x4.hpp>
+
 #include "blocks.h"
 #include "coords.h"
+#include "gap_picks.h"
 #include "state_table.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
@@ -79,6 +90,26 @@ public:
         std::size_t chunks = 0, chunkQuads = 0;                       // 3D chunks meshed this call, and their quads
         double chunkMeshMs = 0;
     };
+    // The signals' own numbers (signal()).
+    struct SignalStats {
+        bool ran = false;     // walked this call (not backed off)
+        int walks = 0, found = 0;
+        int interval = 1;     // frames between batches now
+        double milliseconds = 0;
+    };
+    static constexpr int kWalksPerFrame = 16;  // placeholders (owner, 2026-12-04)
+    static constexpr int kMaxSkip = 64;        // frames: about a second at 60 fps
+    static constexpr double kResetMove = 4.0;  // units the camera moves to reset the backoff
+    // The latest picks (gap_picks.h), drawn from `camera` with `invViewProj`
+    // (clip → camera-relative) at width × height pixels, as of `now`
+    // (seconds): walked and wanted, within the backoff.
+    void signal(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
+                const std::vector<gap::Pick>& picks, double now);
+    const SignalStats& signalStats() const { return signalStats_; }
+    // Each chunk item's neighbour mask, and 0 for the rest (Renderer::
+    // setSignal), when the tree or the items have changed since the last
+    // call; else nothing.
+    std::vector<std::pair<std::uint32_t, std::uint8_t>> signalFlags();
 
     // Marks out again if the viewpoint moved, then builds within `budgetMs`
     // (the 3D within `budget3DMs` of it too); returns the uploads this made.
@@ -124,4 +155,11 @@ private:
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
+    // Signals.
+    SignalStats signalStats_;
+    int interval_ = 1, skip_ = 0;
+    std::size_t rotate_ = 0;
+    std::optional<WorldPos> signalledAt_;
+    int madeSeen_ = 0;           // chunks made when last signalled
+    bool signalDirty_ = true;    // the tree or the items changed since signalFlags
 };

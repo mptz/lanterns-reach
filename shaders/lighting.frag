@@ -24,17 +24,19 @@ struct PointLight {
     vec4 color;      // rgb = linear color × intensity
 };
 layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[]; };
-// Gap candidates, counted, and the picks (versions.md v0.2.13 steps b, c;
-// src/gap_picks.h, mirrored here): per tile of kGapTile pixels, the largest
-// key, random above its pixel; `shown`, the latest readback's, for the view.
-const uint kGapTile = 40u;
-const uint kGapMaxTiles = 8192u;
+// Gap candidates, counted, and the picks (versions.md v0.2.13 steps b-d;
+// src/gap_picks.h, mirrored here): per tile of a fixed 8 × 6 grid, the
+// largest key, random above its kind and scrambled pixel index; `shown`,
+// the latest readback's picks as pixels ((x + 1) | y << 16), for the view.
+const uint kGapTilesX = 8u, kGapTiles = 48u;
+const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
+const uint kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1u), kRandomShift = kIndexBits + 2u;
 layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapCount;
     uint gapSeed;
-    uint gapTilesX, gapTilesY;  // 0: no picks
-    uint gapPick[kGapMaxTiles];
-    uint gapShown[kGapMaxTiles];
+    uint gapTileW, gapTileH;  // pixels
+    uint gapPick[kGapTiles];
+    uint gapShown[kGapTiles];
 };
 
 uint hashPixel(uvec2 p, uint seed) {
@@ -46,6 +48,26 @@ uint hashPixel(uvec2 p, uint seed) {
     h ^= h >> 16;
     return h;
 }
+
+uint gapScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
+
+// Offers this pixel as its tile's pick.
+void offerPick(ivec2 px, bool face) {
+    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
+    uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
+    uint k = (hashPixel(uvec2(px), gapSeed) << kRandomShift) | kValidBit | (face ? kKindBit : 0u) | idx;
+    atomicMax(gapPick[tile.y * kGapTilesX + tile.x], k);
+}
+
+// Whether a shown pick lies within a pixel of px (the gaps view's yellow).
+bool nearShownPick(ivec2 px) {
+    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
+    uint s = gapShown[tile.y * kGapTilesX + tile.x];
+    if (s == 0u) return false;
+    ivec2 p = ivec2(int(s & 0xFFFFu) - 1, int(s >> 16));
+    return max(abs(px.x - p.x), abs(px.y - p.y)) <= 1;
+}
+
 
 layout(push_constant) uniform Push {
     mat4 invViewProj;  // clip → camera-relative position
@@ -72,30 +94,23 @@ void main() {
         vec4 nearP = pc.invViewProj * vec4(ndc, 1.0, 1.0);
         vec3 ray = nearP.xyz / nearP.w;
         bool gap = -ray.z > pc.gapSlope * length(ray.xy);
-        uvec2 tile = uvec2(px) / kGapTile, local = uvec2(px) % kGapTile;
-        uint t = tile.y * gapTilesX + tile.x;
-        bool tiled = tile.x < gapTilesX && tile.y < gapTilesY;
         if (gap) {
             atomicAdd(gapCount, 1u);
-            if (tiled) atomicMax(gapPick[t], (hashPixel(uvec2(px), gapSeed) << 13) | (local.y * kGapTile + local.x + 1u));
+            offerPick(px, false);
         }
         vec3 c = pc.background.rgb;
         if ((pc.flags & 1u) != 0u) {
             if (gap) c = vec3(1.0, 0.0, 1.0);
-            // The latest picks in yellow, 3×3 pixels each (two frames late).
-            uint k = tiled ? gapShown[t] : 0u;
-            if (k != 0u) {
-                uint l = (k & 0xFFFu) - 1u;
-                ivec2 p = ivec2(tile * kGapTile + uvec2(l % kGapTile, l / kGapTile));
-                if (max(abs(px.x - p.x), abs(px.y - p.y)) <= 1) c = vec3(1.0, 1.0, 0.0);
-            }
+            if (nearShownPick(px)) c = vec3(1.0, 1.0, 0.0);  // the latest picks, two frames late
         }
         outHDR = vec4(c, 0.0);
         return;
     }
     vec3 albedo = texelFetch(gb0, px, 0).rgb;
     vec3 n = octDecode(texelFetch(gb1, px, 0).rg);
-    vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance, shading-model bits
+    vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance, A: boundary face (gbuffer_body.glsl)
+    bool boundary = m.a > 0.5 / 255.0;
+    if (boundary) offerPick(px, true);
     vec4 p = pc.invViewProj * vec4(ndc, d, 1.0);
     vec3 pos = p.xyz / p.w;  // camera at the origin
     vec3 v = normalize(-pos);
@@ -115,6 +130,10 @@ void main() {
         covered += 1.0;
         color += shadePbr(n, v, toL / dist, albedo, m.r, m.g, m.b) * lights[i].color.rgb *
                  lightFalloff(1.0, dist, r);
+    }
+    if ((pc.flags & 1u) != 0u) {
+        if (boundary) color = mix(color, vec3(1.0, 0.0, 1.0), 0.6);  // unmasked boundary faces
+        if (nearShownPick(px)) color = vec3(1.0, 1.0, 0.0);
     }
     outHDR = vec4(color, covered);
 }

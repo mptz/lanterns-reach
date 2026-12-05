@@ -586,3 +586,39 @@ holds at the close:
   pinholes in the distant 2D that the skirts didn't close. Unit test:
   the key's encoding. Debug under validation reports nothing; ctest
   passes in Debug (33) and Release (32).
+- **c revised: 8×6 picks** (owner, 2026-12-04: no need for 576 when the CPU
+  walks 16 a frame): a fixed grid at any resolution; the key holds 12
+  random bits above a valid bit, the kind and an 18-bit pixel index
+  XORed with a per-frame scramble (ties fall anywhere in the tile). The
+  shown picks are written back as pixels.
+- **d. Signals and the wanted set.**
+  - **Boundary faces:** `Renderer::setSignal(item, flags)` (bit 0 a 3D
+    chunk, bits 1–6 a neighbour known per face direction) rides in the
+    G-buffer push's flags word; the G-buffer shader writes an unmasked
+    boundary face's direction + 1 into GB2's alpha (unused till now); the
+    lighting pass offers those pixels as face picks (and tints them in
+    the `gaps` view). `TerrainView::signalFlags` recomputes the masks
+    only when the tree or the items changed.
+  - **The walk** (`chunk_walk.h`, Amanatides and Woo over 64-unit chunks)
+    serves both kinds: the first unmade chunk on the ray, passing made,
+    air, water and outside chunks, stopped by a certain solid node or
+    256 (a face's walk a chunk's diagonal further). `Terrain::chunkState`
+    descends from the cube root.
+  - **Throttle:** 16 walks a frame, rotating; exponential backoff to 64
+    frames when a batch wants nothing, reset by 4 units of camera motion
+    or a chunk made (owner, 2026-12-04). Under lavapipe a batch takes
+    about 17 µs (`terrain.signal_us`).
+  - **The wanted set** (`Terrain::want`, `expireWanted`): renewed when
+    named again, dropped after 3 s, at most 256; a made chunk is tagged
+    by what wanted it (`Terrain::madeBy`; gauges `terrain.made_by.*`,
+    `terrain.wanted`, `terrain.signal_interval`).
+  - **At `far-field.json`'s camera** (600 frames, Release, lavapipe):
+    gap candidates 221,919 → 13,592; 13 chunks by the seed, 32 by gap
+    picks, 1 by a face pick, none untagged. The foreground fills at full
+    detail; what stays magenta is beyond 256 (the ring until v0.2.14).
+    Open: some face picks keep landing on near 3D terrain without
+    wanting anything (the backoff keeps them cheap); not yet explained.
+  - **Tests:** the walk (order, solid, reach, the camera's own chunk);
+    `testSignals` (states, want, renew, expiry, tags, masks). ctest
+    passes in Debug (33) and Release (32); Debug under validation
+    reports nothing.

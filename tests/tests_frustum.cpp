@@ -7,6 +7,7 @@
 
 #include "camera.h"
 #include "frustum.h"
+#include "chunk_walk.h"
 #include "gap_picks.h"
 
 namespace {
@@ -54,23 +55,60 @@ void testStraddling() {
     CHECK(!outside(f, {100, 190, -32}, {164, 254, 32}));
 }
 
-// The gap picks' key (gap_picks.h, v0.2.13 step c): never 0, its pixel and
-// kind recovered whatever the random bits, and the random bits rank keys.
+// The gap picks' key (gap_picks.h, v0.2.13 steps c, d): never 0, its pixel
+// and kind recovered whatever the random bits and scramble, and the random
+// bits rank keys.
 void testGapKeys() {
     using namespace gap;
-    CHECK(key(0, 0, false, 0) != 0);
-    for (const auto& [lx, ly, face] : {std::tuple{0u, 0u, false}, {39u, 39u, true}, {17u, 3u, false}}) {
-        const Pick p = unpack(key(lx, ly, face, 0x7FFFFu), 5, 2);
-        CHECK(p == (Pick{5 * kGapTile + lx, 2 * kGapTile + ly, face}));
+    const std::uint32_t tw = tileWidth(1280), th = tileHeight(720);
+    CHECK(tw == 160 && th == 120 && tileWidth(3840) * tileHeight(2160) <= kIndexMask + 1);
+    CHECK(key(0, 0, tw, false, 0, 0) != 0);
+    for (const std::uint32_t seed : {1u, 77u, 123456u})
+        for (const auto& [lx, ly, face] : {std::tuple{0u, 0u, false}, {159u, 119u, true}, {17u, 3u, false}}) {
+            const std::uint32_t sc = scramble(seed);
+            const Pick p = unpack(key(lx, ly, tw, face, 0xFFFu, sc), 13, tw, th, sc);  // tile 13: column 5, row 1
+            CHECK(p == (Pick{5 * tw + lx, 1 * th + ly, face}));
+        }
+    CHECK(key(159, 119, tw, true, 1, 0) > key(0, 0, tw, false, 0, 0) && key(0, 0, tw, false, 2, 0) > key(159, 119, tw, true, 1, 0));
+}
+
+// The ray walk (chunk_walk.h): through made and air chunks to the first
+// unmade one; stopped by solid and by its reach.
+void testChunkWalk() {
+    // A row of chunks along +x from the origin's: made, air, unmade, ...
+    auto row = [](std::initializer_list<ChunkState> states) {
+        std::vector<ChunkState> v(states);
+        return [v](const ChunkMin& c) {
+            if (c.y != 0 || c.z != 0 || c.x < 0 || c.x / 64 >= static_cast<std::int64_t>(v.size())) return ChunkState::Outside;
+            return v[static_cast<std::size_t>(c.x / 64)];
+        };
+    };
+    using S = ChunkState;
+    const WorldPos from{10, 20, 30};
+    const glm::dvec3 east{1, 0, 0};
+    CHECK(walkToUnmade(from, east, 256, row({S::Made, S::Air, S::Unmade, S::Unmade})) == (ChunkMin{128, 0, 0}));
+    CHECK(walkToUnmade(from, east, 256, row({S::Unmade})) == (ChunkMin{0, 0, 0}));     // the camera's own chunk
+    CHECK(!walkToUnmade(from, east, 256, row({S::Made, S::Solid, S::Unmade})));        // solid hides what's behind
+    CHECK(!walkToUnmade(from, east, 100, row({S::Made, S::Air, S::Unmade})));          // 128 is past its reach
+    CHECK(!walkToUnmade(from, glm::dvec3{-1, 0, 0}, 256, row({S::Made, S::Unmade})));  // the other way: outside
+    // Diagonally down: every chunk the ray crosses, in order.
+    std::vector<ChunkMin> seen;
+    (void)walkToUnmade(WorldPos{1, 1, 127}, glm::dvec3{1, 1, -1}, 200, [&](const ChunkMin& c) {
+        seen.push_back(c);
+        return ChunkState::Made;
+    });
+    CHECK(seen.size() >= 4 && seen[0] == (ChunkMin{0, 0, 64}));
+    for (std::size_t i = 1; i < seen.size(); ++i) {
+        const std::int64_t steps = std::abs(seen[i].x - seen[i - 1].x) + std::abs(seen[i].y - seen[i - 1].y) + std::abs(seen[i].z - seen[i - 1].z);
+        CHECK(steps == 64);  // face neighbours: no chunk skipped
     }
-    CHECK(key(39, 39, true, 1) > key(0, 0, false, 0) && key(0, 0, false, 2) > key(39, 39, true, 1));
-    CHECK(tilesFor(1280) == 32 && tilesFor(720) == 18 && tilesFor(3840) * tilesFor(2160) <= kGapMaxTiles);
 }
 
 }  // namespace
 
 void runFrustumTests() {
     testGapKeys();
+    testChunkWalk();
     testPlanes();
     testInsideAndOutside();
     testStraddling();

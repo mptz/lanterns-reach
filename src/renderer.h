@@ -136,6 +136,14 @@ public:
         if (item >= hidden_.size()) hidden_.resize(item + 1, 0);
         hidden_[item] = drawn ? 0 : 1;
     }
+    // A render item's boundary-face signal (versions.md v0.2.13 step d): bit 0
+    // a 3D terrain chunk, bits 1–6 per face direction (orient::Face) that its
+    // neighbour chunk is known, so its boundary faces there aren't picked.
+    // 0 (the default): not a chunk.
+    void setSignal(std::uint32_t item, std::uint8_t flags) {
+        if (item >= signal_.size()) signal_.resize(item + 1, 0);
+        signal_[item] = flags;
+    }
     // The pool's health (walks the allocator's statistics: call rarely).
     MeshPool::Health poolHealth() const { return pool_->health(); }
     // Device-local heaps' usage and budget (VK_EXT_memory_budget), bytes;
@@ -211,6 +219,7 @@ private:
         std::array<std::uint32_t, 3> counts{};
         WorldPos origin;
         int cellLog2 = 0;
+        std::uint8_t signal = 0;  // setSignal's flags
     };
     // The record list's GPU form, one fixed-size entry per drawable item
     // (read by v0.2.17's culling; written every frame now).
@@ -298,6 +307,7 @@ private:
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items
     std::vector<char> hidden_;               // by render item: resident but not drawn
+    std::vector<std::uint8_t> signal_;       // by render item: setSignal's flags
     std::vector<std::uint32_t> moveRequests_;
     struct MoveCopy {
         std::uint32_t srcBuffer, dstBuffer;
@@ -396,8 +406,7 @@ private:
     std::optional<Capture> capture_;
     std::optional<glm::vec4> probe_;
     std::optional<GapPicks> gapPicks_;
-    std::vector<std::uint32_t> gapShown_;  // the latest readback's keys, by tile
-    std::uint32_t gapShownTilesX = 0, gapShownTilesY = 0;
+    std::array<std::uint32_t, gap::kGapTiles> gapShown_{};  // the latest picks, by tile: (x + 1) | y << 16, 0 none
     std::uint32_t gapSeed_ = 0;
 
     // Last member: shut down (after ~Renderer's waitIdle) before any Vulkan

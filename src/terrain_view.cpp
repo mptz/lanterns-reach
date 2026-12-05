@@ -8,6 +8,7 @@
 #include <set>
 
 #include "bitmask_mesh.h"
+#include "chunk_walk.h"
 #include "cartographer/terra_toy.h"
 #include "log.h"
 #include "profiling.h"
@@ -127,11 +128,80 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     } else {
         stats_.build.idle = true;
     }
+    if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0) signalDirty_ = true;
     if (stats_.build.requests > 0 || stats_.plan.merges > 0)
         LOG_DEBUG(World, "terrain: %d requests (%d nodes, %d chunks), %d merges, %zu meshes made, %zu retired, %.1f ms%s",
                   stats_.build.requests, stats_.build.nodesMade, stats_.build.chunksMade, stats_.plan.merges, stats_.items,
                   stats_.retired, stats_.build.milliseconds, stats_.build.idle ? "" : " (more to build)");
     return std::move(made_);
+}
+
+void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
+                         const std::vector<gap::Pick>& picks, double now) {
+    ZoneScopedN("terrain.view.signal");
+    const auto t0 = std::chrono::steady_clock::now();
+    signalStats_ = {};
+    terrain_.expireWanted(now);
+    // Back to every frame when the camera has moved or a chunk was made.
+    int made = 0;
+    for (int n : terrain_.madeBy()) made += n;
+    bool reset = made != madeSeen_;
+    if (signalledAt_) {
+        const glm::dvec3 d = camera - *signalledAt_;
+        reset = reset || std::sqrt(glm::dot(d, d)) >= kResetMove;
+    }
+    if (reset) interval_ = 1, skip_ = 0;
+    signalStats_.interval = interval_;
+    if (skip_ > 0 || picks.empty() || width == 0 || height == 0) {
+        if (skip_ > 0) --skip_;
+        return;
+    }
+    signalStats_.ran = true;
+    madeSeen_ = made;
+    signalledAt_ = camera;
+    const double reach = surveyor_.rules().realBlocks;
+    auto state = [&](const ChunkMin& c) { return terrain_.chunkState(c.x, c.y, c.z); };
+    const std::size_t n = std::min<std::size_t>(kWalksPerFrame, picks.size());
+    for (std::size_t k = 0; k < n; ++k) {
+        const gap::Pick& p = picks[(rotate_ + k) % picks.size()];
+        const glm::vec2 ndc{(static_cast<float>(p.x) + 0.5f) / static_cast<float>(width) * 2.0f - 1.0f,
+                            (static_cast<float>(p.y) + 0.5f) / static_cast<float>(height) * 2.0f - 1.0f};
+        const glm::vec4 q = invViewProj * glm::vec4(ndc, 1.0f, 1.0f);  // on the near plane
+        const glm::dvec3 dir = glm::dvec3(glm::vec3(q) / q.w);
+        ++signalStats_.walks;
+        // A face's unmade neighbour lies before the face but may straddle the
+        // sphere: a face's walk reaches a chunk's diagonal further.
+        const double r = p.face ? reach + 64.0 * std::sqrt(3.0) : reach;
+        if (const std::optional<ChunkMin> c = walkToUnmade(camera, dir, r, state))
+            if (terrain_.want(c->x, c->y, c->z, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
+    }
+    rotate_ += n;
+    // Found nothing: wait twice as long before the next batch.
+    interval_ = signalStats_.found > 0 ? 1 : std::min(2 * interval_, kMaxSkip);
+    skip_ = interval_ - 1;
+    signalStats_.interval = interval_;
+    signalStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
+std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
+    std::vector<std::pair<std::uint32_t, std::uint8_t>> out;
+    if (!signalDirty_) return out;
+    signalDirty_ = false;
+    static constexpr std::int64_t kStep[6][3] = {{64, 0, 0}, {-64, 0, 0}, {0, 64, 0}, {0, -64, 0}, {0, 0, 64}, {0, 0, -64}};
+    for (const auto& [id, items] : items_) {
+        const TerrainNode& n = terrain_.node(id);
+        std::uint8_t flags = 0;
+        if (n.box.kind == cartographer::NodeKind::Cube) {
+            flags = 1;
+            for (int f = 0; f < 6; ++f)
+                if (terrain_.chunkState(n.box.min.x + kStep[f][0], n.box.min.y + kStep[f][1], n.box.min.z + kStep[f][2]) !=
+                    ChunkState::Unmade)
+                    flags = static_cast<std::uint8_t>(flags | (2u << f));
+        }
+        for (std::uint32_t item : items) out.emplace_back(item, flags);
+    }
+    for (std::uint32_t item : freeItems_) out.emplace_back(item, std::uint8_t{0});
+    return out;
 }
 
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) const {

@@ -1,25 +1,33 @@
 #pragma once
-// The gap picks (versions.md v0.2.13 step c): the screen in tiles of
-// kGapTile pixels; per tile and frame the lighting pass keeps one pick among
-// its gap candidates (boundary faces join in step d) by atomic max over a
-// key whose high bits are a per-pixel random number, so the pick is a
-// uniform choice. shaders/lighting.frag mirrors this file.
+// The gap picks (versions.md v0.2.13 step c): the screen in a fixed grid of
+// kGapTilesX × kGapTilesY tiles (owner, 2026-12-04: a few more than the CPU
+// walks; step d walks at most 16 a frame, rotating, so 48 are served every 3
+// frames). Per tile and frame the lighting pass keeps one pick among its gap
+// candidates and unmasked boundary faces (step d) by atomic max over a key
+// whose high bits are a per-pixel random number, so the pick is a uniform
+// choice. shaders/lighting.frag mirrors this file.
 //
-// The per-frame buffer (std430): count, seed, tilesX, tilesY, then
-// pick[kGapMaxTiles] (this frame's keys, 0: none) and shown[kGapMaxTiles]
-// (the latest readback's keys, which the gaps view paints yellow).
+// The per-frame buffer (std430): count, seed, tile width and height (pixels;
+// 0: no picks), then pick[kGapTiles] (this frame's keys, 0: none) and
+// shown[kGapTiles] (the latest readback's keys, which the gaps view paints
+// yellow).
 //
-// A key: bits 0–11 the pixel within its tile plus 1 (so a key is never 0),
-// bit 12 the kind (0 a gap candidate, 1 a boundary face), bits 13–31 random.
+// A key, from bit 0: the pixel's index within its tile (x + y · width) XOR
+// the frame's scramble, so ties among equal random bits fall anywhere in the
+// tile (kIndexBits); the kind (0 a gap candidate, 1 a boundary face); a 1
+// (so a key is never 0); the random bits.
 
 #include <cstdint>
 
 namespace gap {
 
-inline constexpr std::uint32_t kGapTile = 40;          // pixels a side (32×18 tiles at 1280×720)
-inline constexpr std::uint32_t kGapMaxTiles = 8192;    // 3840×2160 needs 5,184
+inline constexpr std::uint32_t kGapTilesX = 8, kGapTilesY = 6, kGapTiles = kGapTilesX * kGapTilesY;
+inline constexpr std::uint32_t kIndexBits = 18;  // a tile's pixels: 480 × 360 at 3840 × 2160 fits
+inline constexpr std::uint32_t kIndexMask = (1u << kIndexBits) - 1u;
+inline constexpr std::uint32_t kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1);
+inline constexpr std::uint32_t kRandomShift = kIndexBits + 2;  // 12 random bits
 inline constexpr std::uint32_t kHeaderWords = 4;
-inline constexpr std::uint64_t kBufferBytes = 4ull * (kHeaderWords + 2ull * kGapMaxTiles);
+inline constexpr std::uint64_t kBufferBytes = 4ull * (kHeaderWords + 2ull * kGapTiles);
 
 struct Pick {
     std::uint32_t x = 0, y = 0;  // pixel
@@ -27,16 +35,21 @@ struct Pick {
     constexpr bool operator==(const Pick&) const = default;
 };
 
-constexpr std::uint32_t key(std::uint32_t localX, std::uint32_t localY, bool face, std::uint32_t random) {
-    return (random << 13) | (face ? 1u << 12 : 0u) | (localY * kGapTile + localX + 1u);
+// The tile size for a screen (pixels a side, rounded up).
+constexpr std::uint32_t tileWidth(std::uint32_t width) { return (width + kGapTilesX - 1) / kGapTilesX; }
+constexpr std::uint32_t tileHeight(std::uint32_t height) { return (height + kGapTilesY - 1) / kGapTilesY; }
+// A frame's scramble of the pixel index, from its seed.
+constexpr std::uint32_t scramble(std::uint32_t seed) { return (seed * 2654435761u >> 7) & kIndexMask; }
+
+constexpr std::uint32_t key(std::uint32_t localX, std::uint32_t localY, std::uint32_t tileW, bool face, std::uint32_t random,
+                            std::uint32_t scrambleBits) {
+    return (random << kRandomShift) | kValidBit | (face ? kKindBit : 0u) | (((localY * tileW + localX) ^ scrambleBits) & kIndexMask);
 }
 
-// The pick a tile's key names (a key of 0 names none).
-constexpr Pick unpack(std::uint32_t key, std::uint32_t tileX, std::uint32_t tileY) {
-    const std::uint32_t local = (key & 0xFFFu) - 1u;
-    return {tileX * kGapTile + local % kGapTile, tileY * kGapTile + local / kGapTile, ((key >> 12) & 1u) != 0};
+// The pick tile t's key names (a key of 0 names none).
+constexpr Pick unpack(std::uint32_t key, std::uint32_t t, std::uint32_t tileW, std::uint32_t tileH, std::uint32_t scrambleBits) {
+    const std::uint32_t local = (key ^ scrambleBits) & kIndexMask;
+    return {(t % kGapTilesX) * tileW + local % tileW, (t / kGapTilesX) * tileH + local / tileW, (key & kKindBit) != 0};
 }
-
-constexpr std::uint32_t tilesFor(std::uint32_t pixels) { return (pixels + kGapTile - 1) / kGapTile; }
 
 }  // namespace gap

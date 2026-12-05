@@ -40,15 +40,18 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::HistogramId frameUs, rebuildUs, mergeUs;
+    telemetry::HistogramId frameUs, rebuildUs, mergeUs, signalUs;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
+    telemetry::GaugeId wanted, signalInterval;           // the terrain's signals (v0.2.13 step d)
+    std::array<telemetry::GaugeId, kWhyCount> madeBy;    // chunks made, by what wanted them
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
         using telemetry::kMicrosecondsMax;
         return {.frameUs = r.histogram("engine.frame_us", "us", kMicrosecondsMax, 32),
                 .rebuildUs = r.histogram("mesh.rebuild_us", "us", kMicrosecondsMax, 16),
                 .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
+                .signalUs = r.histogram("terrain.signal_us", "us", kMicrosecondsMax, 16),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
                 .growths = r.counter("mesh.alloc.growth", "count"),
@@ -58,7 +61,12 @@ struct EngineMetrics {
                 .poolOccupancy = r.gauge("pool.occupancy", "ratio"),
                 .poolContiguity = r.gauge("pool.contiguity_worst", "ratio"),
                 .memoryUsage = r.gauge("render.memory.device_usage", "bytes"),
-                .memoryBudget = r.gauge("render.memory.device_budget", "bytes")};
+                .memoryBudget = r.gauge("render.memory.device_budget", "bytes"),
+                .wanted = r.gauge("terrain.wanted", "chunks"),
+                .signalInterval = r.gauge("terrain.signal_interval", "frames"),
+                .madeBy = {r.gauge("terrain.made_by.guess", "chunks"), r.gauge("terrain.made_by.gap", "chunks"),
+                           r.gauge("terrain.made_by.face", "chunks"), r.gauge("terrain.made_by.growth", "chunks"),
+                           r.gauge("terrain.made_by.untagged", "chunks")}};
     }
 };
 
@@ -388,6 +396,17 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
                              views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
                         renderer.setDrawn(item, drawn);
+                    // The signals (v0.2.13 step d): the latest gap picks walked
+                    // and wanted (within the backoff), and the chunks' masks.
+                    if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks()) {
+                        terrainView->signal(gp->camera, gp->invViewProj, gp->width, gp->height, gp->picks, glfwGetTime());
+                        if (terrainView->signalStats().ran)
+                            reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));
+                        reg.set(metrics.signalInterval, terrainView->signalStats().interval);
+                    }
+                    for (const auto& [item, flags] : terrainView->signalFlags()) renderer.setSignal(item, flags);
+                    reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().wantedCount()));
+                    for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)
 

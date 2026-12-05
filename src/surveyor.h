@@ -58,6 +58,7 @@ struct PlanStats {
 class Surveyor {
 public:
     Surveyor(Terrain& terrain, SurveyorRules rules = {}) : t_(terrain), rules_(rules) {}
+    const SurveyorRules& rules() const { return rules_; }
 
     void setViewpoint(const WorldPos& p) { viewpoint_ = p; }
 
