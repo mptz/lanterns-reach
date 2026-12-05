@@ -1021,3 +1021,28 @@ holds at the close:
   - **Water under the blue sky** looks near-black (nothing lights it
     from the sky: a constant ambient, no sky reflection). Deferred
     (owner, 2026-12-05: doesn't look too bad).
+- **b. Baseline** (in progress: the far 2D's share of the G-buffer pass
+  to be decided with the owner).
+  - **Quads** (`beacon_tests --time-drawn-far-field`, new: the view at
+    `far-field.json`'s camera built in full on the CPU, its 3D the
+    eager seed only; each drawn node's quads by distance to its square
+    at z = 0; 8 bytes a quad):
+
+    | drawn | nodes | quads | MiB |
+    |---|---|---|---|
+    | 2D within 2,048 (stays blocks) | 48 | 199,870 | 1.52 |
+    | 2D 2,048 to 8,192 | 96 | 310,262 | 2.37 |
+    | 2D 8,192 to 32,768 | 130 | 264,661 | 2.02 |
+    | 2D beyond 32,768 | 132 | 256,584 | 1.96 |
+    | 3D (eager seed) | 9 | 19,372 | 0.15 |
+
+    The 2D beyond 2,048, which triangles would replace: 831,507 quads
+    (6.35 MiB), about 1.66 million triangles. Nodes of 1,024 to 16,384
+    hold 2,000 to 3,500 quads each, so every band from 2,048 out holds a
+    similar count. The whole 2D meshes in about 150 ms.
+  - **The HD 620** (owner's machine idle; `far-field.json` at 1280×720,
+    Release, 600 frames standing still, p50 over the last 483): the
+    frame 16.6 ms (vsync); every GPU pass 11.5 ms (p99 14.1), of which
+    the G-buffer pass 8.1 (p99 10.0), lighting 1.4, present 1.3, the
+    blur 0.75 (p99 1.8). With the blur off: 11.0 ms in all. The 3D was
+    88 leaves (13 eager, 71 gap, 4 face), the pool 19.7% full (12.6 MiB).
