@@ -1043,9 +1043,11 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   coarse Bricks and their look, then building and signals across the
   rungs, then swaps between rungs; guesses for coarse terrain only if
   needed; the claim check last.
-- **Block size by distance:** 1 unit to 256, 2 to 512, 4 to 1,024 (3D);
-  8 at 1,024 and doubling with distance beyond (2D, the level rule), so
-  blocks stay about 6–13 px on screen throughout.
+- **Block size by distance** (owner, 2026-12-04): 1 unit to 256, 2 to
+  512, 4 to 1,024, then 8 to the edge of the 3D tiles (3D); beyond, the
+  2D at 8 and doubling with distance (the level rule). 3D and 2D share
+  the 8-unit band where they meet, so stitching them is a matter of
+  shape (a height field against blocks), not of block size.
 - **A coarse block's material** (owner, 2026-12-04): the coarse cell
   holding a column's top takes the top material and the cells below it
   the material beneath, as the 2D does; overhangs and caves may show the
@@ -1064,10 +1066,23 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   interpolated values. Synchronous, inside the Surveyor's plan, not
   memoized (owner: a placeholder). Estimated about 1 µs a sample and up
   to about 2.4 ms a plan; to be measured.
-- **The 2D at the cap in pieces:** a 512-unit column node at 8-unit
-  blocks is drawn as four 256-unit pieces, each its own render item and
-  hidden on its own, with no new generation (a piece is a quarter of the
-  node's grid), so the 2D can be hidden on the 4-unit rung's 256 grid.
+- **3D or 2D, by tile** (owner, 2026-12-04): the 2D's 512-unit cap
+  nodes are the tiles. A tile is 3D if its nearest corner (at its probed
+  height) is within the handover (1,024) of the viewpoint, else 2D.
+  Inside 3D tiles no 2D is made at all; the 3D there is made on demand
+  (eager, signals), and an unmade part shows as a gap until the signals
+  fill it. 2D tiles are made and drawn at 8 units or coarser.
+- **The Surveyor's 3D stays geometric** (owner, 2026-12-04): it marks
+  the intended detail for volumes in spheres around the viewpoint, no
+  heights: Full to 256, 2-unit to 512, 4-unit to 1,024, and an 8-unit
+  rung (512-unit cube nodes, 8-unit cells) from 1,024 out to 1,024 + 724
+  (a tile's diagonal), so every 3D tile's ground lies in marked 3D
+  volume. Cube nodes under 2D tiles aren't wanted and count as known in
+  the face masks, so the 3D is never drawn over the 2D.
+- **Costs, as expected** (not measured): coarse 3D costs one to two
+  orders of magnitude more than the 2D to generate per area, and a few
+  times more quads; worth it near the viewer for the look. The 8-unit
+  rung has an eighth of the 4-unit rung's cells per volume.
 
 ### Stand-ins
 - **Height probes during planning:** synchronous, on the frame thread,
@@ -1075,8 +1090,10 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   (owner, 2026-12-04: it gets in the way of multithreading).
 
 ### Open
-- How the 3D and the 2D meet at the handover: which pieces are hidden,
-  and whether 2D the 3D fully covers is made at all.
+- Stitching the 8-unit 3D to the 2D at tile edges (judged as it shows,
+  in the swaps step).
+- Whether the tree or the Surveyor applies "not wanted under 2D tiles"
+  (the tile classes are the Surveyor's).
 - Which rung a chunk takes when its 128-unit parent meets the 256 sphere
   but it doesn't (proposed: Full, so each rung keeps one mesh shape).
 - Retiring: a retiring or downgraded node held until its replacement is
