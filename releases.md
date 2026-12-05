@@ -764,3 +764,31 @@ holds at the close:
     and nothing 3D made); scenario parsing of `terrain.rungs`. ctest
     passes in Debug (33) and Release (33). `far-field.json` with tiles
     off looks as in v0.2.13 (the 2D's detail now follows the ground).
+- **b. Coarse Bricks and the material rule.**
+  - `Terrain::makeLeaf` / `makeToward` make a leaf of any rung, its
+    column root first; `makeChildren` sets `Request::coarseBricks` when a
+    child being made is a coarse leaf. `TerrainView::makeLeaf` meshes
+    coarse cube leaves with `WorldMesh::cellLog2 = log2Size − 6`. Nothing
+    builds coarse leaves on its own until step c.
+  - **Materials at the cell** (owner, 2026-12-04, recorded as
+    `worldgen/local-generation` in `design/worldgen.md`): `buildBrick`
+    passes the column's `surface` to `terra::material` instead of
+    searching the column for its topmost solid cell. Grass within a unit
+    of `surface` or above it, dirt to 4, stone below. This changes Full
+    chunks too: at `far-field.json` (200 frames) 762 of 921,600 pixels
+    differ, all where dirt specks on step sides are now grass. Grass under
+    a cave cut just below the surface becomes stone.
+  - **Tests:** `testCoarseBricks`: coarse meshes at their leaf's origin
+    and cell size (8 meshes); 11,980 of 11,980 land columns in 6 coarse
+    Bricks grass-topped (columns topped by stone or gravel are skipped as
+    cuts or sea floor, so the check catches dirt tops only); 2,912 have
+    two grass cells, reported, not checked. ctest passes in Debug (33)
+    and Release (33).
+  - **Cost per rung** (`--time-3d`, the 16 nearest leaves of each rung at
+    `far-field.json`'s camera, made directly, Release, llvmpipe machine):
+
+    | rung | drawn | ms/leaf | quads/leaf |
+    |---|---|---|---|
+    | 2-unit | 8 of 16 | 124 | 2,705 |
+    | 4-unit | 10 of 16 | 139 | 5,747 |
+    | 8-unit | 6 of 16 | 107 | 7,231 |

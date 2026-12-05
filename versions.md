@@ -1086,10 +1086,12 @@ them; the gap-candidate count before and after; a batch of walks' cost.
 - **b. Coarse Bricks and their look.** The Cartographer makes a coarse
   leaf's Brick (`Request::coarseBricks`), 64³ cells at its cell size; it
   is meshed by the chunk mesher at that size (`WorldMesh::cellLog2`).
-  **A coarse block's material** (owner, 2026-12-04): the coarse cell
-  holding a column's top takes the top material and the cells below it
-  the material beneath, as the 2D does; overhangs and caves may show the
-  wrong material at 2–8 units (accepted for the toy terrain).
+  **A coarse block's material** (owner, 2026-12-04): decided at the cell
+  from its solidity and its depth below the column's `surface`, the same
+  rule at every cell size and for Full chunks too, with no search of the
+  column (`worldgen/local-generation`); overhangs and caves may show the
+  wrong material at 2–8 units, and grass depth varies (accepted for the
+  toy terrain).
   `--time-3d` reports requests, quads and time per rung.
 - **c. Building and signals across the rungs.**
   - The tree makes the drawable leaves of any rung that are eager,
@@ -1162,9 +1164,9 @@ Headless:
 4. **Probes** (unit test): `heightAt` against a made column node's tops
    at its samples, within a placeholder tolerance; its cost per sample
    and per plan reported.
-5. **Coarse Bricks** (unit test): a coarse cell holding a column's top
-   has the top material, the cells below it the material beneath; a
-   coarse mesh's quads stay inside its 64 cells at its cell size.
+5. **Coarse Bricks** (unit test): at least 95% of land columns in coarse
+   Bricks are grass-topped (two grass cells in a column allowed and
+   reported); a coarse mesh is at its leaf's origin and cell size.
 6. **Signals across rungs** (unit tests, no GPU): the walk stops at the
    first unmade drawable leaf of any rung and passes made, air and
    outside ones; a coarse boundary face's mask bit follows the leaf

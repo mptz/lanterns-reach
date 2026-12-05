@@ -507,5 +507,37 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   edge is reachable/meaningful. Not a bug to design around — a property of the
   chosen bias.
 
+## worldgen/local-generation — Decide each cell from what is computed at the cell; avoid probing neighbouring samples or columns
+
+- Decision (owner, 2026-12-04): keep world generation as local as we
+  reasonably can and keep local probing to a minimum. A cell's content is
+  decided from the fields evaluated at that cell (its density, its depth
+  below `surface`, its hashes), not by searching its column or its
+  neighbours for a result to react to. Where the probe would have made a
+  decision exact, take the field's bias into account in a test at the cell
+  and accept some randomness in the outcome.
+- Example: grass. Searching each column for its topmost solid cell gave
+  grass exactly one cell thick on every exposed top. The rule now is
+  grass where a solid cell is within a unit of `surface` (or above it, on a
+  shelf), dirt to `kSoilDepth`, stone below (`terra::material`). Grass under
+  a cave cut just below the surface is lost, and grass depth varies a
+  little. Both are accepted.
+- Why:
+  - **Every level of detail can run the same rule.** A coarse block has no
+    column of fine cells to search; a test at the cell works the same at
+    any cell size, so coarse and full-detail terrain agree on materials
+    without a separate approximation.
+  - **Cost and parallelism.** A cell that reads only its own inputs needs no
+    apron of extra samples and nothing from other cells
+    (`worldgen/dimension-profiles`: every term is a pure function of the
+    voxel's own coordinates).
+- **Kin:** `core/closed-form-first` prefers evaluating a value directly to
+  stepping towards it; this is the same preference applied to space, and
+  more specific: direct evaluation at the cell over searching around it.
+- **Scope:** terrain cells. Feature placement that genuinely needs an
+  interface (a structure's anchor, above) may still query locally, but such
+  queries should be rare and bounded, and a decision a cell can make by
+  itself should never need one.
+
 *(The dimensions themselves (the set, their identities and cosmology) live in
 `design/dimensions.md`.)*

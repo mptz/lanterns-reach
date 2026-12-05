@@ -166,6 +166,10 @@ public:
                      double budget3DMs = std::numeric_limits<double>::infinity());
     // Whether the last build left nothing to make.
     bool idle() const { return idle_; }
+    // Makes a drawable leaf of any rung (and the chain above it), now, with
+    // no budget: tests and timing tools (v0.2.14 step b). False if a
+    // certain ancestor leaves nothing to make.
+    bool makeLeaf(TerrainNodeId leaf, BuildStats& stats);
     // Releases what is retiring (detail None) with nothing `held` (drawn)
     // or eager under it: a retiring cube root removed, a node merged, a
     // chunk unmade (its data and meshes evicted, its box kept). Returns the
@@ -241,6 +245,9 @@ private:
     // One step of each kind; false if there was nothing to do.
     bool step2D(BuildStats& stats);
     bool step3D(BuildStats& stats);
+    // One request toward a leaf: its topmost unmade ancestor, or the next
+    // sibling set down, masked to the children leading to it or to `wanted`.
+    void makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats);
 
     cartographer::Cartographer cart_;
     cartographer::KeyDeriver deriver_;

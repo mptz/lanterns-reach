@@ -34,12 +34,18 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             return;
         }
         // A 3D chunk: its Brick translated and meshed as a chunk is.
+        // (v0.2.14 step b) A coarse leaf's Brick too, at its cell size; an
+        // inner node given a Brick by its sibling set's request isn't drawn.
         const auto* brick = d.brick();
-        if (!brick || d.box().log2Size != cartographer::kChunkLog2) return;
+        if (!brick || d.box().kind != cartographer::NodeKind::Cube) return;
+        const TerrainNode& node = terrain_.node(id);
+        const bool coarse = node.isLeaf() && (node.detail == Detail::Coarse2 || node.detail == Detail::Coarse4 || node.detail == Detail::Coarse8);
+        if (d.box().log2Size != cartographer::kChunkLog2 && !coarse) return;
         const auto t0 = std::chrono::steady_clock::now();
         const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
         WorldMesh m;
         m.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
+        m.cellLog2 = d.box().log2Size - cartographer::kChunkLog2;
         const MeshContext context{registry_, states_};
         if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
             if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, m);

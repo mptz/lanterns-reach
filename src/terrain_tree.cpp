@@ -401,6 +401,18 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
     FATAL_UNLESS(nodes_[id].made && !nodes_[id].certain() && !nodes_[id].isLeaf(), "making the children of a node not made, certain or without them");
     Request q{Dimension::Terra, box, Produce::Children};
     q.childMask = mask;
+    // Coarse Bricks when a child being made is a coarse leaf (v0.2.14 step
+    // b). The request then builds them for every child above chunk size it
+    // makes, so an inner sibling may get one it doesn't need.
+    {
+        const std::vector<TerrainNodeId>& kids = sets_[nodes_[id].children].nodes;
+        for (std::size_t k = 0; k < kids.size(); ++k) {
+            if (mask && !(mask & (1u << k))) continue;
+            const TerrainNode& c = nodes_[kids[k]];
+            if (c.isLeaf() && (c.detail == Detail::Coarse2 || c.detail == Detail::Coarse4 || c.detail == Detail::Coarse8))
+                q.coarseBricks = true;
+        }
+    }
     const auto kept = transient_.find(id);
     std::vector<NodeData> data =
         generate(q, &rootData(columnRootOver(box)), kept == transient_.end() ? nullptr : &kept->second).release();
@@ -525,19 +537,30 @@ bool Terrain::step3D(BuildStats& stats) {
         const double d = boxDistance(focus_, nodes_[id].box, false);
         if (d < bestD) best = id, bestD = d;
     }
+    makeToward(best, wanted, stats);
+    return true;
+}
+
+void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats) {
+    // The column root under it first (cube requests read its fields).
+    if (const TerrainNodeId col = columnRootOver(nodes_[leaf].box); col != kNoTerrainNode && !nodes_[col].made) {
+        makeRoot(col, stats);
+        return;
+    }
     // Its topmost unmade ancestor (coarse to fine), made with the siblings
-    // that lead to wanted chunks too.
-    TerrainNodeId a = best;
+    // that lead to wanted leaves too.
+    TerrainNodeId a = leaf;
     while (!nodes_[a].isRoot() && !nodes_[nodes_[a].parent].made) a = nodes_[a].parent;
     if (nodes_[a].isRoot()) {
         makeRoot(a, stats);
-        return true;
+        return;
     }
     const TerrainNodeId p = nodes_[a].parent;
     const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
     std::uint32_t mask = 0;
     for (std::size_t k = 0; k < kids.size(); ++k) {
         if (nodes_[kids[k]].made) continue;
+        if (kids[k] == a) mask |= 1u << k;
         for (TerrainNodeId w : wanted)
             if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {
                 mask |= 1u << k;
@@ -545,7 +568,18 @@ bool Terrain::step3D(BuildStats& stats) {
             }
     }
     makeChildren(p, mask, stats);
-    return true;
+}
+
+bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
+    for (int guard = 0; guard < 32 && !nodes_[leaf].made; ++guard) {
+        // A certain ancestor ends it: nothing below to make.
+        for (TerrainNodeId a = leaf; !nodes_[a].isRoot();) {
+            a = nodes_[a].parent;
+            if (nodes_[a].certain()) return false;
+        }
+        makeToward(leaf, {}, stats);
+    }
+    return nodes_[leaf].made;
 }
 
 BuildStats Terrain::build(double budgetMs, double budget3DMs) {

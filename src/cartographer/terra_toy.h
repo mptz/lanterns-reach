@@ -113,11 +113,13 @@ inline constexpr double kDensityThreshold = 0.0;
 inline constexpr WorldgenMaterial kGrass{1}, kDirt{2}, kStone{3}, kGravel{4}, kWater{5};
 inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this deep below the top
 
-// A cell's material at height z: `solid` from the density; `top` the height
-// of its column's topmost solid cell's top face (so the topmost solid cell
-// spans [top − 1, top)). Grass on the topmost solid above sea level, dirt to
-// kSoilDepth, stone below; gravel instead of grass and dirt under the sea;
-// water in open air below sea level above the top; air elsewhere.
+// A cell's material at height z (its topmost point), from what is known at
+// the cell (owner, 2026-12-04: generation stays local, no probing of the
+// column): `solid` from the density, `top` the column's `surface` there
+// (the 2D's top: a node's own surface). Grass within a unit of `top` (or
+// above it, on a shelf) above sea level, dirt to kSoilDepth, stone below;
+// gravel instead of grass and dirt under the sea; water in open air below
+// sea level above `top`; air elsewhere.
 WorldgenMaterial material(double z, bool solid, double top);
 // Terra's worldgen palette (water is blue glass until fluids).
 const WorldgenPalette& palette();

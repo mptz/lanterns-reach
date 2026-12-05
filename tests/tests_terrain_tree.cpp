@@ -978,6 +978,97 @@ void testTiles() {
     CHECK(view.stats().build.chunksMade == 0);
 }
 
+// The coarse leaves nearest a viewpoint, by rung (Coarse2, 4, 8), at most
+// `per` each, not under a certain node.
+std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const WorldPos& vp, std::size_t per) {
+    std::array<std::vector<std::pair<double, TerrainNodeId>>, 3> by;
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (n.certain() || n.detail == Detail::None) continue;
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                continue;
+            }
+            const int rung = n.detail == Detail::Coarse2 ? 0 : n.detail == Detail::Coarse4 ? 1 : n.detail == Detail::Coarse8 ? 2 : -1;
+            if (rung >= 0) by[static_cast<std::size_t>(rung)].push_back({centreDistance(n.box, vp), id});
+        }
+    }
+    std::array<std::vector<TerrainNodeId>, 3> out;
+    for (std::size_t r = 0; r < 3; ++r) {
+        std::sort(by[r].begin(), by[r].end());
+        for (std::size_t k = 0; k < by[r].size() && out[r].size() < per; ++k) out[r].push_back(by[r][k].second);
+    }
+    return out;
+}
+
+// Coarse Bricks (versions.md v0.2.14 step b, acceptance 5): a coarse leaf's
+// Brick at its cell size, meshed at it; the material from what is known at
+// the cell (grass at the surface, at most one grass cell a column).
+void testCoarseBricks() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("coarse test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("coarse test");
+    (void)view.update(vp);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    // The materials of each coarse leaf made, through the tree's visitor
+    // (the view's is replaced: meshing is checked from the uploads below).
+    int columnsLand = 0, grassTopped = 0, twoGrass = 0, bricks = 0;
+    const auto leaves = coarseLeaves(t, vp, 6);
+    bool meshesRight = true;
+    int meshes = 0;
+    for (std::size_t r = 0; r < 3; ++r)
+        for (TerrainNodeId id : leaves[r]) {
+            const std::vector<TerrainView::Upload> ups = view.makeLeaf(id);
+            for (const TerrainView::Upload& u : ups) {
+                if (u.mesh.quads.empty() && u.mesh.translucentQuads.empty()) continue;
+                ++meshes;
+                const NodeBox& b = t.node(id).box;
+                meshesRight = meshesRight && u.mesh.cellLog2 == static_cast<int>(r) + 1 && u.mesh.origin.x == static_cast<double>(b.min.x) &&
+                              u.mesh.origin.y == static_cast<double>(b.min.y) && u.mesh.origin.z == static_cast<double>(b.min.z);
+            }
+        }
+    CHECK(meshesRight && meshes > 0);
+    // Materials, on Bricks made directly.
+    Terrain direct("coarse test");
+    direct.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+        const auto* br = d.brick();
+        if (!br || d.box().log2Size <= cartographer::kChunkLog2) return;
+        ++bricks;
+        for (int j = 0; j < 64; ++j)
+            for (int i = 0; i < 64; ++i) {
+                int grass = 0, topK = -1;
+                for (int k = 63; k >= 0; --k) {
+                    const auto m = br->at(static_cast<std::uint32_t>(brickCellIndex(i, j, k)));
+                    if (m == cartographer::terra::kGrass) ++grass;
+                    if (topK < 0 && m != cartographer::kWorldgenAir && m != cartographer::terra::kWater) topK = k;
+                }
+                if (topK < 0 || topK == 63) continue;  // no top in this leaf
+                const auto top = br->at(static_cast<std::uint32_t>(brickCellIndex(i, j, topK)));
+                if (top == cartographer::terra::kGravel || top == cartographer::terra::kStone) continue;  // under the sea, or a cut
+                ++columnsLand;
+                grassTopped += top == cartographer::terra::kGrass;
+                twoGrass += grass > 1;
+            }
+    });
+    Surveyor ds(direct, rules);
+    ds.setViewpoint(vp);
+    (void)ds.plan();
+    BuildStats bs;
+    for (const auto& rung : coarseLeaves(direct, vp, 4))
+        for (TerrainNodeId id : rung) (void)direct.makeLeaf(id, bs);
+    CHECK(bricks > 0 && columnsLand > 0);
+    CHECK(grassTopped >= columnsLand * 95 / 100);  // grass where the top is land (a little randomness accepted)
+    // Grass depth may vary (owner, 2026-12-04: decided at the cell, no
+    // search of the column): a column may have two grass cells; reported.
+    std::printf("  coarse bricks: %d meshes at their cell size; %d Bricks, %d of %d land columns grass-topped, %d with two grass cells\n",
+                meshes, bricks, grassTopped, columnsLand, twoGrass);
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -989,6 +1080,7 @@ void runTerrainTreeTests() {
     testProbes();
     testRungs();
     testTiles();
+    testCoarseBricks();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no
@@ -1144,6 +1236,31 @@ void time3D() {
             std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
                         it->second.requests ? it->second.milliseconds / it->second.requests : 0.0);
         seamReport(t);
+    }
+    // Per rung (v0.2.14 step b): the nearest coarse leaves of each, made
+    // directly (not yet by the build: step c), with their requests, time
+    // and quads.
+    {
+        const WorldPos vp{77824.0, 38912.0, 640.0};
+        TerrainView view("lantern", registry(), 1);
+        (void)view.update(vp);
+        const auto leaves = coarseLeaves(view.terrain(), vp, 16);
+        std::printf("coarse rungs at far-field.json's camera (the 16 nearest leaves of each, made directly):\n");
+        std::printf("  rung    leaves made  requests  ms     ms/leaf  quads    quads/leaf\n");
+        const char* names[] = {"2-unit", "4-unit", "8-unit"};
+        for (std::size_t r = 0; r < 3; ++r) {
+            int requests = 0, made = 0;
+            double ms = 0;
+            std::size_t quads = 0;
+            for (TerrainNodeId id : leaves[r]) {
+                for (const TerrainView::Upload& u : view.makeLeaf(id)) quads += u.mesh.quads.size() + u.mesh.translucentQuads.size();
+                requests += view.stats().build.requests;
+                ms += view.stats().build.milliseconds;
+                made += view.terrain().node(id).made && !view.itemsOf(id).empty();
+            }
+            std::printf("  %-7s %2zu (%2d drawn)  %8d  %6.0f  %7.1f  %7zu  %10.0f\n", names[r], leaves[r].size(), made, requests, ms,
+                        made ? ms / made : 0.0, quads, made ? static_cast<double>(quads) / made : 0.0);
+        }
     }
 }
 

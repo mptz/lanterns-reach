@@ -131,6 +131,14 @@ public:
 
     const Stats& stats() const { return stats_; }
     const Surveyor& surveyor() const { return surveyor_; }
+    // Makes one drawable leaf now, with no budget, and returns the meshes
+    // made (tests and timing tools; Terrain::makeLeaf).
+    std::vector<Upload> makeLeaf(TerrainNodeId leaf) {
+        made_.clear();
+        stats_ = {};
+        (void)terrain_.makeLeaf(leaf, stats_.build);
+        return std::move(made_);
+    }
     // New rules (the rung radii, v0.2.14): marked out again at the next
     // update, as a move does.
     void setRules(const SurveyorRules& rules) {

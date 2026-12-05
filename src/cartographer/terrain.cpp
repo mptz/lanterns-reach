@@ -230,21 +230,18 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
                 solid[static_cast<std::size_t>(k)] =
                     terra::bias(surface - z, p) + static_cast<double>(caves.at(si, sj, k)) > terra::kDensityThreshold;
             }
-            // The column's top: its highest solid sample under air near the
-            // surface (shelves above it count; a cave floor far below doesn't),
-            // else the surface itself (the column is solid past the grid).
-            double top = surface;
-            for (int k = n[2] - 2; k >= 0; --k) {
-                if (!solid[static_cast<std::size_t>(k)] || solid[static_cast<std::size_t>(k + 1)]) continue;
-                const double t = static_cast<double>(caves.position(si, sj, k)[2]) + s;
-                if (t >= surface - 2.0 * s - 1.0) top = t;
-                break;
-            }
+            // Each cell's material from what is known at the cell: its
+            // solidity and its depth below the column's `surface` (owner,
+            // 2026-12-04: generation stays local, no search of the column for
+            // its topmost solid cell; grass where a cave cuts just under the
+            // surface is lost and its depth may vary, accepted). The same at
+            // every cell size, so coarse Bricks follow the same rule; the
+            // cell's topmost point decides (render/terrain: a coarse block's
+            // material is its topmost visible cell's).
             for (int k = 0; k < kChunkSize; ++k) {
                 const int sk = k + kApronSamples;
                 const double zMin = static_cast<double>(caves.position(si, sj, sk)[2]);
-                // The cell's topmost point decides its material (render/terrain).
-                cells[brickCellIndex(i, j, k)] = terra::material(zMin + s - 0.5, solid[static_cast<std::size_t>(sk)] != 0, top);
+                cells[brickCellIndex(i, j, k)] = terra::material(zMin + s - 0.5, solid[static_cast<std::size_t>(sk)] != 0, surface);
             }
         }
     // The palette in order of first appearance (a handful of materials).
