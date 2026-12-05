@@ -29,6 +29,16 @@
 //     viewpoint; a cube node splits while it meets the sphere, down to
 //     chunks. Coarser spheres (the 2- and 4-unit rungs) come later.
 //   - A made node that is certain (air, water, solid) gets no children.
+//   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
+//     detail (TerrainNode::detail) is Full while it meets the sphere (kept
+//     to realBlocks + retireMargin), else None; a node no longer wanted is
+//     merged at once only if no chunk under it is made, else marked None
+//     (retiring) for the tree to release once nothing under it is drawn.
+//     Coming back into range restores Full with nothing remade.
+//   - Eager (owner, 2026-12-04: what must be loaded as soon as possible is
+//     the Surveyor's to say): the 3×3×3 chunks around the viewpoint's,
+//     recomputed each plan; the tree makes them first and never releases
+//     them.
 //
 // Stand-ins (versions.md): one viewpoint until v0.2.14; no hysteresis.
 
@@ -45,6 +55,9 @@ struct SurveyorRules {
     double handover = 1024.0;
     bool threeD = true;         // false: the quadtree alone, uncapped
     int cubeRootLog2 = 10;      // the octree's roots: 1,024 (placeholder)
+    // Hysteresis: a cube node with Full detail keeps it until this much past
+    // realBlocks (owner, 2026-12-04: 0 for now, tuned in v0.2.16).
+    double retireMargin = 0.0;
 };
 
 // What a plan changed.
@@ -89,9 +102,12 @@ private:
     // The 2D plan: every column node to split, from the column roots, by
     // distance and the cap, 2:1 balanced.
     std::vector<Tile> plan2D() const;
-    bool wantsSplit3D(const cartographer::NodeBox& cube) const;  // it meets the sphere, above chunk size
     std::vector<cartographer::NodeBox> cubeRootsWanted() const;  // the cube roots the sphere meets
-    void markRoots(PlanStats& stats);
+    // The cube roots wanted (cubeRootsWanted, over wanted column roots).
+    std::vector<cartographer::NodeBox> markRoots(PlanStats& stats);
+    // The octree's intent: detail and eager on every node, children added
+    // where wanted, merged or marked retiring where not.
+    void markCubes(const std::vector<cartographer::NodeBox>& wantedRoots, PlanStats& stats);
     // Splits from `roots` down where `wanted`, merges where not (a certain
     // node is never wanted).
     template <class Wanted>

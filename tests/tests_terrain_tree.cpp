@@ -129,6 +129,24 @@ std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> shapeOf
     return out;
 }
 
+// The shape the Surveyor intends: as shapeOf, without retiring cube nodes
+// (detail None) and what is under them.
+std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> intendedShapeOf(const Terrain& t) {
+    std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> out;
+    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+    stack.insert(stack.end(), t.cubeRoots().begin(), t.cubeRoots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (n.box.kind == NodeKind::Cube && n.detail == Detail::None) continue;
+        out.insert({static_cast<int>(n.box.kind), n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
+        if (!n.isLeaf())
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+    }
+    return out;
+}
+
 // How many nodes of a kind the trees hold.
 int nodeCount(const Terrain& t, NodeKind kind) {
     int n = 0;
@@ -164,12 +182,13 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
     bool wantedMade = true, onlyWanted = true;
     for (const auto& [id, under] : chunkLeaves(t)) {
         const TerrainNode& n = t.node(id);
-        if (!under && t.guessed(n.box)) wantedMade = wantedMade && n.made;
+        const bool wanted = n.detail == Detail::Full && (n.eager || t.guessed(n.box));
+        if (!under && wanted) wantedMade = wantedMade && n.made;
         if (n.made) {
             ++made;
             const auto top = t.topChunk(n.box.min.x, n.box.min.y);
             const bool lowered = t.guesses().topChunks && top && static_cast<std::int64_t>(*top) * kChunk <= n.box.min.z;
-            onlyWanted = onlyWanted && (walked || t.guessed(n.box) || lowered);
+            onlyWanted = onlyWanted && (walked || n.eager || t.guessed(n.box) || lowered);
         }
     }
     CHECK(wantedMade && onlyWanted);
@@ -437,7 +456,7 @@ void testOctree() {
     // The top-chunk guess (kept, off by default): each column's top chunk too.
     {
         Terrain tops("3d test");
-        tops.setGuesses({.nearCube = true, .topChunks = true});
+        tops.setGuesses({.topChunks = true});
         Surveyor ts(tops, rules);
         ts.setViewpoint(vp);
         (void)planAndBuild(tops, ts);
@@ -458,6 +477,8 @@ void testOctree() {
     // Far away (a root over), the octree moves with the viewpoint.
     s.setViewpoint({vp.x + static_cast<double>(kRoot), vp.y, vp.z});
     (void)s.plan();
+    // The old roots held made chunks: retiring, until released (nothing drawn here).
+    CHECK(t.release([](TerrainNodeId) { return false; }) > 0);
     CHECK(!t.cubeRoots().empty());  // all near the new viewpoint (below), so the old ones went
     for (TerrainNodeId r : t.cubeRoots()) CHECK(s.distanceTo(t.node(r).box) < rules.realBlocks);
 }
@@ -495,7 +516,9 @@ void testView() {
                  &drawnNodes))
             drawn[item] = d;
     };
-    bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false;
+    bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false, retireGap = false;
+    int retiringDrawn = 0;
+    int released = 0;
     int hiddenNodes = 0, beyondLeaves = 0;
     WorldPos vp = groundViewpoint(seed);
     // Whether a column node's square at z = 0 is past the view radius (the
@@ -553,6 +576,34 @@ void testView() {
             }
             if (t.node(r).made && area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
         }
+        // Retiring (v0.2.13): a retiring chunk with an installed mesh is
+        // drawn until the 2D under its column is, never neither.
+        std::vector<cartographer::NodeBox> columns;
+        for (TerrainNodeId id : on)
+            if (t.node(id).box.kind == NodeKind::Column) columns.push_back(t.node(id).box);
+        for (TerrainNodeId r : t.cubeRoots()) {
+            std::vector<TerrainNodeId> stack{r};
+            while (!stack.empty()) {
+                const TerrainNodeId id = stack.back();
+                stack.pop_back();
+                const TerrainNode& n = t.node(id);
+                if (!n.isLeaf()) {
+                    for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                    continue;
+                }
+                if (n.detail != Detail::None || !n.made) continue;
+                const std::vector<std::uint32_t> items = view.itemsOf(id);
+                bool installedAll = !items.empty();
+                for (std::uint32_t i : items) installedAll = installedAll && installed.count(i) && installed[i] >= view.latestVersion(i);
+                if (!installedAll) continue;
+                bool under2D = false;
+                for (const cartographer::NodeBox& b : columns)
+                    under2D = under2D || (n.box.min.x >= b.min.x && n.box.min.x < b.min.x + (std::int64_t{1} << b.log2Size) &&
+                                          n.box.min.y >= b.min.y && n.box.min.y < b.min.y + (std::int64_t{1} << b.log2Size));
+                if (on.count(id)) ++retiringDrawn;
+                if (!on.count(id) && !under2D) retireGap = true;
+            }
+        }
     };
     // The first frame: the 2D in full, installed.
     for (TerrainView::Upload& u : view.update(vp, std::numeric_limits<double>::infinity(), 0.0)) queue.push_back(std::move(u));
@@ -570,6 +621,7 @@ void testView() {
             for (TerrainView::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
             requests += view.stats().build.requests;
             merges += view.stats().plan.merges;
+            released += view.stats().released;
             retired += view.stats().retired;
             installSome(20);
             applyFlags();
@@ -585,6 +637,31 @@ void testView() {
     installSome(queue.size());
     applyFlags();
     check();
+    // One more update: what retiring isn't drawn now is released.
+    for (TerrainView::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+    installSome(queue.size());
+    applyFlags();
+    check();
+    // Then a long move (past the 512-unit column nodes): the old chunks
+    // retire, swap with the 2D and are released, with no gap.
+    const WorldPos stay = vp;
+    vp = {vp.x + 2048.0, vp.y, vp.z};
+    for (int i = 0; i < 400 && !(view.settled() && queue.empty() && i > 2); ++i) {
+        for (TerrainView::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+        released += view.stats().released;
+        installSome(20);
+        applyFlags();
+        check();
+    }
+    for (int i = 0; i < 3; ++i) {  // the last releases, after the swaps
+        for (TerrainView::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
+        released += view.stats().released;
+        installSome(queue.size());
+        applyFlags();
+        check();
+    }
+    (void)stay;
+    CHECK(!retireGap);
     CHECK(!overlaps);
     CHECK(!gaps);
     CHECK(!underChunks);
@@ -596,7 +673,7 @@ void testView() {
     Surveyor fs(fresh, rules);
     fs.setViewpoint(vp);
     (void)fs.plan();
-    CHECK(shapeOf(view.terrain()) == shapeOf(fresh));
+    CHECK(intendedShapeOf(view.terrain()) == intendedShapeOf(fresh));
     int chunks = 0;
     checkOctree(view.terrain(), &chunks, true);
     // Every drawn item belongs to a live node, installed at its latest version.
@@ -618,8 +695,10 @@ void testView() {
     for (const auto& [item, d] : drawn)
         if (d) onlyLive = onlyLive && live.count(item) && installed[item] == view.latestVersion(item);
     CHECK(onlyLive && chunks > 0);
-    std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them\n",
-                frames, requests, merges, retired, chunks, hiddenNodes);
+    std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them;"
+                " %d retiring nodes released, %d retiring chunk-frames drawn while the 2D wasn't\n",
+                frames, requests, merges, retired, chunks, hiddenNodes, released, retiringDrawn);
+    CHECK(released > 0);
 }
 
 // No 2D below the surface's lowest point (versions.md v0.2.13 step b,

@@ -61,10 +61,6 @@ bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
     return spacing > std::max(allowedSpacing(distanceTo2D(x, y, log2)), capSpacing());
 }
 
-bool Surveyor::wantsSplit3D(const NodeBox& cube) const {
-    return rules_.threeD && cube.log2Size > kChunkLog2 && distanceTo(cube) < rules_.realBlocks;
-}
-
 std::vector<Surveyor::Tile> Surveyor::plan2D() const {
     std::set<Tile> split;
     auto grow = [&](const Tile& from) {
@@ -140,7 +136,7 @@ std::vector<NodeBox> Surveyor::cubeRootsWanted() const {
     return out;
 }
 
-void Surveyor::markRoots(PlanStats& stats) {
+std::vector<NodeBox> Surveyor::markRoots(PlanStats& stats) {
     std::vector<std::pair<std::int64_t, std::int64_t>> want;
     const std::int64_t cx = floorTo(viewpoint_.x, kRootSize), cy = floorTo(viewpoint_.y, kRootSize);
     for (std::int64_t y = cy - kRootSize; y <= cy + kRootSize; y += kRootSize)
@@ -154,13 +150,17 @@ void Surveyor::markRoots(PlanStats& stats) {
         return std::find(want.begin(), want.end(), std::make_pair(floorTo(static_cast<double>(b.min.x), kRootSize),
                                                                    floorTo(static_cast<double>(b.min.y), kRootSize))) == want.end();
     });
-    const std::vector<TerrainNodeId> cubeRoots = t_.cubeRoots();
-    for (TerrainNodeId r : cubeRoots)
-        if (std::find(cubes.begin(), cubes.end(), t_.node(r).box) == cubes.end()) t_.removeRoot(r);
+    // Cube roots no longer wanted retire in markCubes; a column root goes
+    // only once no cube root, retiring or not, lies over it.
     const std::vector<TerrainNodeId> loaded = t_.roots();
     for (TerrainNodeId r : loaded) {
         const auto& b = t_.node(r).box;
-        if (std::find(want.begin(), want.end(), std::make_pair(b.min.x, b.min.y)) == want.end()) {
+        bool under = false;
+        for (TerrainNodeId c : t_.cubeRoots()) {
+            const NodeBox& cb = t_.node(c).box;
+            under = under || (cb.min.x >= b.min.x && cb.min.x < b.min.x + kRootSize && cb.min.y >= b.min.y && cb.min.y < b.min.y + kRootSize);
+        }
+        if (!under && std::find(want.begin(), want.end(), std::make_pair(b.min.x, b.min.y)) == want.end()) {
             t_.removeRoot(r);
             ++stats.rootsRemoved;
         }
@@ -171,6 +171,70 @@ void Surveyor::markRoots(PlanStats& stats) {
         stats.rootsAdded += t_.roots().size() > before ? 1 : 0;
     }
     for (const NodeBox& b : cubes) (void)t_.addCubeRoot(b);
+    return cubes;
+}
+
+void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& stats) {
+    constexpr std::int64_t kChunk = std::int64_t{1} << kChunkLog2;
+    auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(kChunk))) * kChunk; };
+    const std::int64_t ex = chunkOf(viewpoint_.x), ey = chunkOf(viewpoint_.y), ez = chunkOf(viewpoint_.z);
+    // Marks a subtree retiring.
+    auto retire = [&](TerrainNodeId id) {
+        std::vector<TerrainNodeId> stack{id};
+        while (!stack.empty()) {
+            const TerrainNodeId c = stack.back();
+            stack.pop_back();
+            t_.setIntent(c, Detail::None, false);
+            const TerrainNode& n = t_.node(c);
+            if (!n.isLeaf())
+                for (TerrainNodeId k : t_.siblings(n.children).nodes) stack.push_back(k);
+        }
+    };
+    const std::vector<TerrainNodeId> roots = t_.cubeRoots();
+    for (TerrainNodeId r : roots) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t_.node(id);
+            const double d = distanceTo(n.box);
+            bool full = rules_.threeD &&
+                        (d < rules_.realBlocks || (n.detail == Detail::Full && d < rules_.realBlocks + rules_.retireMargin));
+            if (n.isRoot()) full = full && std::find(wantedRoots.begin(), wantedRoots.end(), n.box) != wantedRoots.end();
+            if (!full) {
+                if (!t_.anyChunkMade(id)) {  // nothing to keep drawn: gone at once
+                    if (n.isRoot()) {
+                        t_.removeRoot(id);
+                        continue;
+                    }
+                    if (!n.isLeaf()) {
+                        t_.merge(id);
+                        ++stats.merges;
+                    }
+                    t_.setIntent(id, Detail::None, false);
+                    continue;
+                }
+                retire(id);
+                continue;
+            }
+            const bool eager = n.box.log2Size == kChunkLog2 && std::abs(n.box.min.x - ex) <= kChunk &&
+                               std::abs(n.box.min.y - ey) <= kChunk && std::abs(n.box.min.z - ez) <= kChunk;
+            t_.setIntent(id, Detail::Full, eager);
+            if (n.certain()) {
+                if (!n.isLeaf()) {
+                    t_.merge(id);
+                    ++stats.merges;
+                }
+                continue;
+            }
+            if (n.box.log2Size <= kChunkLog2) continue;
+            if (n.isLeaf()) {
+                (void)t_.addChildren(id);
+                ++stats.childrenAdded;
+            }
+            for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) stack.push_back(c);
+        }
+    }
 }
 
 template <class Wanted>
@@ -200,11 +264,11 @@ PlanStats Surveyor::plan() {
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
     t_.setFocus(viewpoint_);  // the guesses and nearest-first are around it
-    markRoots(stats);
+    const std::vector<NodeBox> cubes = markRoots(stats);
     const std::vector<Tile> tiles = plan2D();
     const std::set<Tile> split(tiles.begin(), tiles.end());
     mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
-    mark(t_.cubeRoots(), [&](const NodeBox& b) { return wantsSplit3D(b); }, stats);
+    markCubes(cubes, stats);
     stats.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     return stats;
 }

@@ -629,3 +629,32 @@ holds at the close:
     `testSignals` (states, want, renew, expiry, tags, masks). ctest
     passes in Debug (33) and Release (32); Debug under validation
     reports nothing.
+- **Eager and retiring** (owner, 2026-12-04: the Surveyor marks what must
+  be loaded and what should go; the tree does the making and unmaking).
+  - **State:** `TerrainNode::detail` (`Detail::Full` or `None`; the coarse
+    rungs join in v0.2.14) and `eager`, set by `Surveyor::markCubes` on
+    every cube node each plan. `Guesses::nearCube` is gone: the 3×3×3
+    seed is the Surveyor's eager marking, made first and tagged `Eager`
+    (gauge `terrain.made_by.eager`).
+  - **Retiring:** a node out of range is merged at once only if no chunk
+    under it is made, else marked `None`; `Terrain::release` (called by
+    the view before each plan, cheap when nothing is retiring) removes a
+    retiring root, merges a node, or unmakes a chunk (its box kept), once
+    nothing under it is drawn or eager. Retiring chunks aren't wanted and
+    count as known in the face masks. `SurveyorRules::retireMargin`
+    exists, 0.
+  - **The swap:** a retiring chunk is drawn until the 2D under its column
+    is (no Full chunk over that column node, and the node installed),
+    then both change in one frame. A consequence: with the 2D next to
+    the sphere in 512-unit column nodes, a retiring chunk that shares a
+    column node with Full chunks waits until you move about a column
+    node away (the test walk: on average about 23 retiring chunks drawn
+    a frame at a 96-unit sphere, none released until a 2,048-unit move,
+    then 27 released). v0.2.14's coarse 3D makes the swap prompt (a
+    retiring chunk's replacement is a coarse chunk, not the hidden 2D).
+  - **Tests:** `testView` checks every frame that a retiring chunk with an
+    installed mesh is never undrawn while the 2D under it is too, and
+    after a long move that retiring nodes are released; the settled shape
+    is compared without retiring nodes. `testOctree` releases the old
+    roots after a move. `far-field.json` is unchanged (0 pixels differ).
+    ctest passes in Debug (33) and Release (32).

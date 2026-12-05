@@ -52,11 +52,22 @@ inline constexpr TerrainNodeId kNoTerrainNode = std::numeric_limits<TerrainNodeI
 using SiblingSetId = std::uint32_t;
 inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>::max();
 
+// The detail the Surveyor intends for a cube node (owner, 2026-12-04: the
+// intended level of detail is part of a node's state): Full, real blocks;
+// None, nothing 3D (a made node with None is retiring: the tree releases
+// it once nothing under it is drawn). v0.2.14 adds the coarse rungs.
+enum class Detail : std::uint8_t { None, Full };
+
 struct TerrainNode {
     cartographer::NodeBox box;
     cartographer::Certainty certainty = cartographer::Certainty::Mixed;
     cartographer::SurfaceBounds surface;  // the surface's reach over the footprint, at full detail (made nodes)
     bool made = false;                    // has had its request: certainty and bounds are known
+    // The Surveyor's intent (cube nodes): its detail, and whether it is
+    // eager (wanted as soon as possible, released last: the chunks around
+    // the viewpoint's).
+    Detail detail = Detail::Full;
+    bool eager = false;
     TerrainNodeId parent = kNoTerrainNode;
     SiblingSetId children = kNoSiblingSet;  // half-size nodes of its kind
     bool live = false;                      // in the slab's use
@@ -74,11 +85,10 @@ struct SiblingSet {
     bool live = false;
 };
 
-// Which chunks the tree makes before anything is seen (owner, 2026-12-04:
-// a set of heuristics, each switched on or off; visibility signals add the
-// rest, v0.2.13).
+// Which chunks the tree makes before anything is seen, beyond the
+// Surveyor's eager ones (owner, 2026-12-04: a set of heuristics, each
+// switched on or off; visibility signals add the rest, v0.2.13).
 struct Guesses {
-    bool nearCube = true;    // the 3×3×3 chunks around the focus's chunk
     bool topChunks = false;  // each chunk column's top chunk (chunkTops), kept for later use
 };
 
@@ -88,11 +98,12 @@ struct Guesses {
 // solid).
 enum class ChunkState : std::uint8_t { Outside, Unmade, Made, Air, Solid };
 
-// What wanted a chunk made (versions.md v0.2.13): a guess (the seed or the
-// top chunks), a gap pick, a boundary-face pick, the growth guess (step e);
-// Untagged, none (the claim check counts these: there should be none).
-enum class Why : std::uint8_t { Guess, Gap, Face, Growth, Untagged };
-inline constexpr std::size_t kWhyCount = 5;
+// What wanted a chunk made (versions.md v0.2.13): the Surveyor's eager
+// marking (the 3×3×3 seed), a guess (the top chunks), a gap pick, a
+// boundary-face pick, the growth guess (step e); Untagged, none (the claim
+// check counts these: there should be none).
+enum class Why : std::uint8_t { Eager, Guess, Gap, Face, Growth, Untagged };
+inline constexpr std::size_t kWhyCount = 6;
 
 // What a build call did.
 struct BuildStats {
@@ -132,6 +143,10 @@ public:
     SiblingSetId addChildren(TerrainNodeId id);
     // Evicts the node's descendants, deepest first.
     void merge(TerrainNodeId id);
+    // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
+    void setIntent(TerrainNodeId id, Detail detail, bool eager);
+    // Whether a made chunk lies in the node's subtree (the node included).
+    bool anyChunkMade(TerrainNodeId id) const;
 
     // ---- Building (the tree's).
     // Nearest first, to here.
@@ -147,6 +162,11 @@ public:
                      double budget3DMs = std::numeric_limits<double>::infinity());
     // Whether the last build left nothing to make.
     bool idle() const { return idle_; }
+    // Releases what is retiring (detail None) with nothing `held` (drawn)
+    // or eager under it: a retiring cube root removed, a node merged, a
+    // chunk unmade (its data and meshes evicted, its box kept). Returns the
+    // nodes released; cheap when nothing is retiring.
+    int release(const std::function<bool(TerrainNodeId)>& held);
     // ---- Signals (versions.md v0.2.13 step d).
     // The state of the chunk whose minimum corner is (x, y, z) (multiples
     // of 64).
@@ -203,6 +223,7 @@ private:
     void makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats);
     void install(TerrainNodeId c, cartographer::NodeData& d, BuildStats& stats);
     void dropKept(TerrainNodeId id);
+    void unmake(TerrainNodeId chunk);  // a retiring chunk back to a box
     // One step of each kind; false if there was nothing to do.
     bool step2D(BuildStats& stats);
     bool step3D(BuildStats& stats);
@@ -214,6 +235,7 @@ private:
     WorldPos focus_{};
     Guesses guesses_;
     bool idle_ = false;
+    bool retiring_ = false;  // something may be retiring (release has work)
     struct Wanted {
         Why why;
         double seen;  // when a signal last named it (seconds)

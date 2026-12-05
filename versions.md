@@ -353,7 +353,8 @@ docs.
   for the far field, CPU bytes (target about 1 MB), mesh build time per
   node. *Claim: no cracks between far nodes of different levels, and far
   terrain's CPU memory is metadata only.* `render/terrain`.
-- **v0.2.16 Motion** (the rest of the old refinement release): hysteresis
+- **v0.2.16 Motion** (the rest of the old refinement release; retiring and
+  the margin rule came in v0.2.13, owner 2026-12-04): hysteresis
   between levels and at rung steps (a dithered crossfade if steps show),
   lag showing as coarser terrain. *Claim: refinement and coarsening never
   show a gap or a half-applied swap, and terrain keeps up at walking speed
@@ -934,6 +935,16 @@ chunks meshed (120k quads) in about 30 ms.
     chunks the guesses want or the set holds, nearest first, at most
     one Cartographer request a frame (owner, 2026-12-04), so frames
     stall while terrain fills in until the Dispenser's workers.
+- **Eager and retiring** (owner, 2026-12-04: the Surveyor marks intent,
+  the tree carries it out). Each cube node carries its intended detail
+  (`Full` while it meets the sphere, else `None`; v0.2.14 adds the coarse
+  rungs) and an eager flag (the 3×3×3 chunks around the viewpoint's,
+  recomputed each plan; made first, never released). A node no longer
+  wanted is merged at once only if no chunk under it is made; otherwise
+  it is marked `None` (retiring), and a retiring chunk stays drawn until
+  the 2D under its column is drawn, then the two swap in one frame and
+  the tree releases it. Coming back into range restores `Full` with
+  nothing remade. A hysteresis margin exists as a rule, 0 until v0.2.16.
 - **e. The growth guess.** From made chunks, outward: a neighbour at the
   same height where solid cells reach a side wall, the chunk above or
   below where the surface reaches the top or bottom, biased to the view
