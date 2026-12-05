@@ -1,0 +1,6 @@
+{
+  "include": "ground-3d.json",
+  "window": {"size": [640, 360]},
+  "events": [{"frame": 120, "hold": "w", "until": 720}],
+  "frames": 760
+}

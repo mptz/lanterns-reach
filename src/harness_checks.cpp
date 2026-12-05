@@ -2,6 +2,7 @@
 #include "log.h"
 #include "terrain_view.h"
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 
@@ -138,6 +139,23 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
     LOG_INFO(World, "gaps check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d batches, %d 3D requests); chunks made: %d eager, %d gap, "
              "%d face, %d untagged; %d made twice",
              lastFoundAt, quietAt, batches_, cubeRequests_, n(Why::Eager), n(Why::Gap), n(Why::Face), n(Why::Untagged), t.remade());
+    // The made drawable leaves by rung (v0.2.14 step g's measurements).
+    {
+        std::array<int, 5> byRung{};
+        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        while (!stack.empty()) {
+            const TerrainNode& nd = t.node(stack.back());
+            stack.pop_back();
+            if (!nd.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(nd.children).nodes) stack.push_back(c);
+                continue;
+            }
+            if (nd.made && nd.drawable()) ++byRung[static_cast<std::size_t>(nd.detail)];
+        }
+        LOG_INFO(World, "gaps check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit",
+                 byRung[static_cast<std::size_t>(Detail::Full)], byRung[static_cast<std::size_t>(Detail::Coarse2)],
+                 byRung[static_cast<std::size_t>(Detail::Coarse4)], byRung[static_cast<std::size_t>(Detail::Coarse8)]);
+    }
     bool ok = true;
     if (!quietAt_) {
         LOG_INFO(World, "FAIL gaps check: the signals didn't go quiet within %.0f s", kWithin);

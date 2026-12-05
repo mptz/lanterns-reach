@@ -931,3 +931,25 @@ holds at the close:
     skipped; beyond the visibility signals, terrain is more likely to be
     asked for by the Surveyor than guessed in the tree): `Why::Growth`
     and the `terrain.made_by.growth` gauge, always 0.
+  - **`gaps_check`'s limit** (`gaps.json`, Release, lavapipe, 640×360,
+    alone): quiet at 17.5, 17.6, 17.6, 17.9 and 18.4 s in five runs,
+    always after 73 3D requests (13 eager, 69 gap, 6 face; none
+    untagged or made twice); the whole run takes 19.4–20.3 s. `kWithin`
+    is now 22 s (was 30). The time is the requests, one a frame at
+    about 230 ms a frame. The check now also logs the drawable leaves
+    made by rung: 36 full, 23 2-unit, 20 4-unit, none 8-unit (79 of the
+    88 made; the other 9 came back certain).
+  - **`far-field.json`** (1280×720, 300 frames): the same 87 leaves (13
+    eager, 70 gap, 4 face), at about 320 ms a frame; it isn't quiet
+    within 22 s at this size, so the check stays at 640×360. The mesh
+    pool holds 12.6 MiB (19.7% of its one 64 MiB buffer, 2D and 3D
+    together; 8 bytes a quad). From step b's quads per leaf, the coarse
+    rungs' share is about 0.5 MiB at 2 units (23 leaves) and 0.9 MiB at
+    4 (20 leaves).
+  - **A walk across the rungs** (`scenarios/terrain/walk.json`): W held
+    for 600 frames, about 550 units. Release: 640 frames, 170 ms a frame
+    (p50); gap candidate pixels in 64% of frames (p50 3), at least 100
+    in 2.2% and at least 10,000 in 1.9% (max 28,671, about 12% of the
+    screen); 44 eager, 98 gap and 85 face leaves made, none untagged.
+    Debug with validation: completes with no validation message, 182 ms
+    a frame (p50); none untagged.

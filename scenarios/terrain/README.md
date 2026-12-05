@@ -15,3 +15,7 @@ camera, 2D everywhere, drawn as blocks at each tile's spacing.
   `--check-gaps` (ctest `gaps_check`, Release, under Xvfb and lavapipe):
   the foreground gap that the seed leaves is filled by the signals, which
   must then go quiet.
+- `walk.json` (v0.2.14 step g): `ground-3d.json` at 640×360, W held from
+  frame 120 to 720 (about 550 units on lavapipe), through every rung
+  boundary. Headless; run with `--dump-telemetry` for the gaps while
+  walking (`render.gap_candidates_frame`), and in Debug for validation.
