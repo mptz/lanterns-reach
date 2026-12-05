@@ -875,3 +875,38 @@ holds at the close:
     Release), most of it the height probes. Per frame in Debug,
     `drawFlags` takes 0.6 ms, a build with nothing to make 0.3 ms and the
     signals' 16 walks 0.1 ms, so they were left alone.
+- **e.** Skipped (owner, 2026-12-05).
+- **f. Water** (in progress: the colours are still to be iterated).
+  - **Why far water vanished:** the translucent pass integrates
+    absorbance only to `kOitFar`, then 128 units. Now 384 (full detail
+    reaches about 370), an engine limit. The `--check-absorbance` cases
+    are exact at 128 and 512 alike (totals don't depend on the warp).
+  - **Blocks:** `static_water` (translucent, absorption 0.45, 0.12, 0.05
+    per unit, a fully transparent face `clear.png`: no frames) and
+    `opaque_water` (`opaque_water.png`, a flat blue-green); both
+    placeholders for the colour pass. Terra's palette names static water;
+    `TerrainView` translates coarse leaves and the 2D with opaque water
+    in its place (`coarseTranslation_`).
+  - **Water in cells:** not solid, below sea level and above `surface`
+    less the column's crust depth (`terra::material`'s new argument).
+    `classify` calls a cavern certain air only where its part below sea
+    level is deeper than that.
+  - **The 2D's sea:** `columnTop` gives sea samples a top at sea level
+    whose material (and the one beneath) is water; `ColumnTop::water` is
+    gone, and the 2D mesher draws nothing translucent.
+  - **Open sea at full detail:** a cube node certain to be water whose
+    detail is Full gets a uniform static-water mesh straight from its box
+    (no Brick; `TerrainView::syncWaterBoxes`, after a plan, a build that
+    made nodes or a release), retired when it no longer is Full. Certain
+    nodes now take the rung at their centre's distance (never None inside
+    a wanted root) instead of their size's; `TerrainNode::drawable()`
+    excludes certain nodes and `atLeafRung()` is the rung test alone.
+  - **Tests:** materials (water within the crust depth, dry below, under
+    a beach); the 2D mesh test's sea (an opaque water top at sea level,
+    nothing translucent); `testWaterBoxes` (8 boxes over deep sea, more
+    than 200 down, translucent at their cell size; none kept 6,000 units
+    away); shape and bounds tests read the surface instead of the top
+    grid at sea; `testProbes` descends toward lowland (its old node is
+    now sea): mean 13.7, worst 37.3 units off. ctest passes in Debug (33)
+    and Release (33).
+  - **`coast.json`** (scenarios/terrain): water near, middle and far.

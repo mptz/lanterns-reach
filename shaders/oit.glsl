@@ -14,8 +14,13 @@
 // (leaving), with F_k the closed-form antiderivative of w^k. k = 0 is the
 // total absorbance σ × path length.
 
-const float kOitNear = 0.05f;   // translucent depth range (fixed harness constants);
-const float kOitFar = 128.0f;   // F_k is measured from kOitNear (limits fp32 cancellation)
+// The translucent depth range, an engine limit: nothing translucent beyond
+// kOitFar adds absorbance. 384 covers full-detail terrain (chunks reach
+// about 370 units; v0.2.14 step f, owner 2026-12-05: the rungs' settings
+// don't move it); farther water is opaque. F_k is measured from kOitNear
+// (limits fp32 cancellation).
+const float kOitNear = 0.05f;
+const float kOitFar = 384.0f;
 
 // Logarithmic warp of [kOitNear, kOitFar] to [−1, 1] (paper §3.3, applied to r).
 float oitWarpScale() { return 2.0f / (log(kOitFar) - log(kOitNear)); }

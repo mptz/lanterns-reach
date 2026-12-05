@@ -37,7 +37,7 @@ std::size_t NodeData::bytes() const {
     std::size_t b = sizeof(*this);
     for (const FieldGrid& f : fields_) b += sizeof(f) + f.grid.values().size() * sizeof(float);
     if (content_.top)
-        b += (content_.top->top.values().size() + content_.top->water.values().size()) * sizeof(float) +
+        b += content_.top->top.values().size() * sizeof(float) +
              (content_.top->material.size() + content_.top->beneath.size()) * sizeof(WorldgenMaterial);
     if (content_.brick) b += content_.brick->indexBytes() + content_.brick->paletteBytes();
     return b;

@@ -86,11 +86,22 @@ struct TerrainNode {
     bool isLeaf() const { return children == kNoSiblingSet; }
     // Made and certainly air, water or solid: nothing below it to make.
     bool certain() const { return made && certainty != cartographer::Certainty::Mixed; }
-    // A cube leaf the 3D draws (v0.2.14): a chunk at Full, or a coarse
+    // A cube leaf at a drawn rung (v0.2.14): a chunk at Full, or a coarse
     // rung's leaf.
-    bool drawable() const {
+    bool atLeafRung() const {
         return box.kind == cartographer::NodeKind::Cube && isLeaf() &&
                ((detail == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail));
+    }
+    // One the 3D makes and signals: not a certain one (a certain solid leaf's
+    // mesh, if it has a Brick, is still drawn: a cave's wall beside it).
+    bool drawable() const { return atLeafRung() && !certain(); }
+    // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): a cube
+    // node certain to be water, drawn as a box of water so a ray through
+    // deep sea absorbs down to the floor. (Nothing under a certain node is
+    // made; its children, if any, go at the next plan.)
+    bool waterBox() const {
+        return box.kind == cartographer::NodeKind::Cube && certain() && certainty == cartographer::Certainty::Water &&
+               detail == Detail::Full;
     }
 };
 

@@ -459,7 +459,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
 void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     TerrainNode& n = nodes_[c];
     n.made = true;
-    n.leafData = n.drawable();
+    n.leafData = n.atLeafRung();
     n.certainty = d.certainty();
     n.surface = d.surface();
     ++stats.nodesMade;
@@ -475,7 +475,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
             }
     }
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
-    if (n.drawable()) {
+    if (n.atLeafRung()) {
         // What wanted it (the claim check: every leaf made has a reason).
         const auto w = wanted_.find(key(n.box));
         const Why why = n.eager ? Why::Eager : guessed(n.box) ? Why::Guess : w != wanted_.end() ? w->second.why : Why::Untagged;

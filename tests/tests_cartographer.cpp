@@ -647,21 +647,25 @@ void testSurfaceAndBias() {
 void testMaterials() {
     using terra::material;
     // Above sea level: grass, dirt, stone down from the top face.
-    CHECK(material(99.5, true, 100.0) == terra::kGrass);
-    CHECK(material(97.5, true, 100.0) == terra::kDirt);
-    CHECK(material(90.5, true, 100.0) == terra::kStone);
+    CHECK(material(99.5, true, 100.0, 8.0) == terra::kGrass);
+    CHECK(material(97.5, true, 100.0, 8.0) == terra::kDirt);
+    CHECK(material(90.5, true, 100.0, 8.0) == terra::kStone);
     // Under the sea: gravel, then stone; water above the sea floor.
-    CHECK(material(-20.5, true, -20.0) == terra::kGravel);
-    CHECK(material(-30.5, true, -20.0) == terra::kStone);
-    CHECK(material(-10.5, false, -20.0) == terra::kWater);
-    CHECK(material(0.5, false, -20.0) == cartographer::kWorldgenAir);    // above sea level
-    CHECK(material(-25.5, false, -20.0) == cartographer::kWorldgenAir);  // a cave under the sea floor
-    CHECK(material(150.5, false, 100.0) == cartographer::kWorldgenAir);
+    CHECK(material(-20.5, true, -20.0, 8.0) == terra::kGravel);
+    CHECK(material(-30.5, true, -20.0, 8.0) == terra::kStone);
+    CHECK(material(-10.5, false, -20.0, 8.0) == terra::kWater);
+    CHECK(material(0.5, false, -20.0, 8.0) == cartographer::kWorldgenAir);    // above sea level
+    // Under the sea floor (owner, 2026-12-05): water within the crust depth
+    // (a cave's top leaking), dry below it.
+    CHECK(material(-25.5, false, -20.0, 8.0) == terra::kWater);
+    CHECK(material(-28.5, false, -20.0, 8.0) == cartographer::kWorldgenAir);
+    CHECK(material(-1.5, false, 3.0, 8.0) == terra::kWater);  // under a beach just above sea level
+    CHECK(material(150.5, false, 100.0, 8.0) == cartographer::kWorldgenAir);
     // The palette translates against the shipped blocks.
     const WorldgenTranslation t(terra::palette(), testStates());
     CHECK(t.state(terra::kGrass) == stateOf("grass"));
     CHECK(t.state(terra::kGravel) == stateOf("gravel"));
-    CHECK(t.state(terra::kWater) == stateOf("glass_blue"));
+    CHECK(t.state(terra::kWater) == stateOf("static_water"));
 }
 
 // --- step d: composition -------------------------------------------------------
@@ -1040,11 +1044,16 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
         CHECK(cn.top() != nullptr && cn.brick() == nullptr);
         if (!cn.top()) continue;
         const Grid& heights = cn.top()->top;
+        const cartographer::TerrainInputs cin{cn.box(), cn.fields()};
+        // The ground's height at a sample, at the node's 1-unit spacing (the
+        // top grid holds the water's top at sea: v0.2.14 step f).
+        auto ground = [&](int i, int j) { return std::floor(cartographer::surfaceAt(cin, i, j) + 0.5); };
         double lo = 1e300, hi = -1e300;
-        for (float h : heights.values()) {
-            lo = std::min(lo, static_cast<double>(h));
-            hi = std::max(hi, static_cast<double>(h));
-        }
+        for (int j = 0; j < heights.size()[1]; ++j)
+            for (int i = 0; i < heights.size()[0]; ++i) {
+                lo = std::min(lo, ground(i, j));
+                hi = std::max(hi, ground(i, j));
+            }
         const double ramp = cn.surface().ramp;
         CHECK(cn.surface().low <= lo + 0.5 && cn.surface().high >= hi - 0.5);
         const std::int64_t z0 = static_cast<std::int64_t>(std::floor((lo - 24.0) / 64.0)) * 64;
@@ -1071,8 +1080,8 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
         // Columns: top, crust, materials.
         for (int j = 0; j < 64; j += 7)
             for (int i = 0; i < 64; i += 7) {
-                const double h = static_cast<double>(heights.at(i + 2, j + 2));
-                const cartographer::TerrainInputs in{cn.box(), cn.fields()};
+                const double h = ground(i + 2, j + 2);
+                const cartographer::TerrainInputs& in = cin;
                 const bool overhangs = cartographer::overhangShareAt(in, i + 2, j + 2) > 0.0;
                 overhangColumns += overhangs ? 1 : 0;
                 // The full-detail column, top down.
@@ -1108,9 +1117,11 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 (land ? landColumns : seaColumns)++;
                 CHECK(topMaterial == (land ? terra::kGrass : terra::kGravel));
                 if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);
-                // The column node's top material follows the surface itself.
-                CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] ==
-                      (cartographer::surfaceAt(in, i + 2, j + 2) > terra::kSeaLevel ? terra::kGrass : terra::kGravel));
+                // The column node's top follows the surface itself: grass on
+                // land, water at sea level over the sea (v0.2.14 step f).
+                const bool sea = cartographer::surfaceAt(in, i + 2, j + 2) < terra::kSeaLevel;
+                CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] == (sea ? terra::kWater : terra::kGrass));
+                if (sea) CHECK(heights.at(i + 2, j + 2) == static_cast<float>(terra::kSeaLevel));
             }
     }
     CHECK(columnsChecked >= 500);
@@ -1123,7 +1134,8 @@ void testCoarseBricks(TerrainFixture& f) {
     for (int log2 : {7, 8}) {
         const std::int64_t size = std::int64_t{1} << log2;
         const auto col = f.get(nodeRequest({NodeKind::Column, {4096, 4096, 0}, log2}));
-        const double h = static_cast<double>(col.nodes()[0].top()->top.at(34, 34));
+        // The surface itself (the top grid holds the water's top at sea).
+        const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
         const std::int64_t z = static_cast<std::int64_t>(std::floor(h / static_cast<double>(size))) * size;
         Request coarse = nodeRequest({NodeKind::Cube, {4096, 4096, z}, log2});
         coarse.coarseBricks = true;
@@ -1189,7 +1201,8 @@ void testBounds(TerrainFixture& f) {
     for (int tries = 0; tries < 400 && !(haveSea && haveLand && spots.size() >= 3); ++tries) {
         const Spot s{pick(rng) * 1024, pick(rng) * 1024};
         const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
-        const double h = static_cast<double>(col.nodes()[0].top()->top.at(34, 34));
+        // The surface itself (the top grid holds the water's top at sea).
+        const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
         if (h < -200.0 && !haveSea) {
             haveSea = true;
             sea = s;

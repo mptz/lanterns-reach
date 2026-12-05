@@ -174,8 +174,8 @@ double bias(double d, const BiasProfile& p) {
     return p.deepFloor;
 }
 
-WorldgenMaterial material(double z, bool solid, double top) {
-    if (!solid) return z < kSeaLevel && z >= top ? kWater : kWorldgenAir;
+WorldgenMaterial material(double z, bool solid, double top, double crustDepth) {
+    if (!solid) return z < kSeaLevel && z >= top - crustDepth ? kWater : kWorldgenAir;
     const double depth = top - z;  // below the column's top face
     if (top > kSeaLevel) return depth < 1.0 ? kGrass : depth < kSoilDepth ? kDirt : kStone;
     return depth < kSoilDepth ? kGravel : kStone;
@@ -187,7 +187,7 @@ const WorldgenPalette& palette() {
         {kDirt, "dirt", "01M8F3N34KP3V5GR6YZN05KRG3"},
         {kStone, "stone", "01M8F3N34NT0J4AT96PQW8A0GH"},
         {kGravel, "gravel", "01M8F3N34M3986D3R50903C7NP"},
-        {kWater, "water", "01M8F3N34M3986D3R50903C7NG"},  // glass_blue, the stand-in for water
+        {kWater, "water", "01M93FNT8TTJRN7HX5FPV4HERK"},  // static_water (v0.2.14 step f), until fluids
     };
     static constexpr WorldgenPalette kPalette{kEntries};
     return kPalette;

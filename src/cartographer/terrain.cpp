@@ -154,7 +154,11 @@ Certainty classify(const TerrainInputs& in) {
     const double z0 = static_cast<double>(in.box.min.z), z1 = static_cast<double>(in.box.min.z + size);
     if (z0 >= terra::kSeaLevel) return Certainty::Air;
     if (z1 <= terra::kSeaLevel && z0 >= *sh + sMargin) return Certainty::Water;  // open sea above the floor
-    if (z1 <= *sl - sMargin) return Certainty::Air;                               // a cavern under the surface
+    // A cavern under the surface, dry where below sea level: deeper than the
+    // crust (owner, 2026-12-05: water reaches that far below the surface).
+    double crust = 0.0;
+    for (const auto& p : c.profile) crust = std::max(crust, p.crustDepth);
+    if (z1 <= *sl - sMargin && std::min(z1, terra::kSeaLevel) <= *sl - sMargin - crust) return Certainty::Air;
     return Certainty::Mixed;
 }
 
@@ -193,22 +197,27 @@ std::vector<std::int32_t> chunkTops(const TerrainInputs& in) {
 ColumnTop columnTop(const TerrainInputs& in) {
     const Grid& g = required(in, kLandmass);
     const double s = static_cast<double>(g.spacing());
-    std::vector<float> top, water;
+    std::vector<float> top;
     std::vector<WorldgenMaterial> material, beneath;
     for (int j = 0; j < g.size()[1]; ++j)
         for (int i = 0; i < g.size()[0]; ++i) {
-            // The top face at the node's block size; land or sea floor, and
-            // the water over it, by the surface itself, so a plain lower than
-            // half a coarse block is still land (and a shallow sea still sea).
+            // Land or sea by the surface itself, so a plain lower than half a
+            // coarse block is still land and a shallow sea still sea. Land:
+            // the top face at the node's block size. Sea: the water's top at
+            // sea level (opaque in the 2D, so no floor under it).
             const double surface = surfaceAt(in, i, j);
+            if (surface < terra::kSeaLevel) {
+                top.push_back(static_cast<float>(terra::kSeaLevel));
+                material.push_back(terra::kWater);
+                beneath.push_back(terra::kWater);
+                continue;
+            }
             const double t = s * std::floor(surface / s + 0.5);
             top.push_back(static_cast<float>(t));
-            water.push_back(static_cast<float>(surface < terra::kSeaLevel ? std::max(t, terra::kSeaLevel) : t));
-            material.push_back(terra::material(surface - 0.5, true, surface));
-            beneath.push_back(terra::material(t - s - 0.5, true, t));  // the cell under the top cell's top point
+            material.push_back(terra::material(surface - 0.5, true, surface, 0.0));
+            beneath.push_back(terra::material(t - s - 0.5, true, t, 0.0));  // the cell under the top cell's top point
         }
-    return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), Grid(g.origin(), g.spacing(), g.size(), std::move(water)),
-            std::move(material), std::move(beneath)};
+    return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath)};
 }
 
 std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
@@ -241,7 +250,8 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
             for (int k = 0; k < kChunkSize; ++k) {
                 const int sk = k + kApronSamples;
                 const double zMin = static_cast<double>(caves.position(si, sj, sk)[2]);
-                cells[brickCellIndex(i, j, k)] = terra::material(zMin + s - 0.5, solid[static_cast<std::size_t>(sk)] != 0, surface);
+                cells[brickCellIndex(i, j, k)] =
+                    terra::material(zMin + s - 0.5, solid[static_cast<std::size_t>(sk)] != 0, surface, p.crustDepth);
             }
         }
     // The palette in order of first appearance (a handful of materials).

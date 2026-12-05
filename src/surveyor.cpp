@@ -235,6 +235,14 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             default: return Detail::None;
         }
     };
+    // The rung at a distance (a certain node's; the outermost beyond it,
+    // inside a wanted root: never None, which would retire it).
+    auto rungAt = [&](double d) {
+        return d < rules_.realBlocks ? Detail::Full
+               : d < rules_.rung2    ? Detail::Coarse2
+               : d < rules_.handover ? Detail::Coarse4
+                                     : Detail::Coarse8;
+    };
     // Whether a box meets the eager 3×3×3 chunks.
     auto meetsEager = [&](const NodeBox& b) {
         const std::int64_t s = std::int64_t{1} << b.log2Size;
@@ -302,7 +310,10 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
             if (!splits) {
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
-                t_.setIntent(id, leafDetail(n.box.log2Size), eager);
+                // A certain node (air, water, solid: nothing to split) takes
+                // the rung at its centre (v0.2.14 step f: open sea at full
+                // detail is drawn), not its size's.
+                t_.setIntent(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager);
                 if (!n.isLeaf()) {  // its children are no longer wanted
                     if (!t_.anyLeafMade(id)) {
                         t_.merge(id);

@@ -13,7 +13,8 @@ world/block-orientation).
   - single textures: brick (a pinwheel bond, which still reads as a bond on
     every face a uniform block's faces are turned onto), lamp, polished,
     gold, glow, log end, grate (an iron lattice with transparent holes, the
-    cutout test block), and the six chiral furnace faces. Each furnace face
+    cutout test block), clear (fully transparent: static water's face),
+    opaque water, and the six chiral furnace faces. Each furnace face
     carries a letter in its top-left corner (F front, B back, R right,
     L left, U top, D bottom), so mirroring or a wrong turn is visible; the
     front has an opening and the top an arrow toward the front.
@@ -425,6 +426,24 @@ def grate(seed):
     return px
 
 
+def clear(seed):
+    # Static water's face (v0.2.14 step f): fully transparent, so a
+    # translucent block shows its volume only, with no frame or outline.
+    return lambda x, y: (0, 0, 0, 0)
+
+
+def opaque_water(seed):
+    # Opaque water's face (v0.2.14 step f), for coarse terrain and the 2D:
+    # a flat blue-green with faint ripples; its colour is a placeholder, to
+    # be matched with static water's look at depth (owner, 2026-12-05).
+    ripple = noise(seed, 4, period=N)
+
+    def px(x, y):
+        v = 0.92 + ripple(x, y) * 0.08 + h01(seed, x, y) * 0.03
+        return (28 * v, 74 * v, 104 * v)
+    return px
+
+
 # --- negative-test fixtures ---------------------------------------------------------
 
 def big(seed):
@@ -474,7 +493,8 @@ TEXTURES = [  # (file name, generator, (width, height))
     ("furnace_top", furnace("U", top_extra), SQ), ("furnace_bottom", furnace("D", plain), SQ),
     ("lamp", lamp, SQ), ("polished", polished, SQ), ("gold", gold, SQ),
     ("glass_frames", glass_frames, atlas_size(16)), ("glow", glow, SQ),
-    ("grate", grate, SQ),  # last: every texture's seed is its position here
+    ("grate", grate, SQ),
+    ("clear", clear, SQ), ("opaque_water", opaque_water, SQ),  # new ones last: every texture's seed is its position here
 ]
 
 FIXTURES = {

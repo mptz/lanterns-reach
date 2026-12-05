@@ -29,7 +29,6 @@ struct Face {
     int w = 1, h = 1;
     orient::Face face = orient::PosZ;
     std::uint32_t appearance = 0;
-    bool translucent = false;
 };
 
 
@@ -52,16 +51,15 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
     std::vector<Face> faces;
     // Greedy rectangles over a 64² grid of (key, value): rows of equal
     // values first, then rows of equal runs; a key of 0 is no face.
-    auto greedy = [&](const std::vector<std::int64_t>& level, const std::vector<std::uint32_t>& app,
-                      const std::vector<char>& present, bool translucent) {
+    auto greedy = [&](const std::vector<std::int64_t>& level, const std::vector<std::uint32_t>& app) {
         std::vector<char> done(kCells * kCells, 0);
         for (int j = 0; j < kCells; ++j)
             for (int i = 0; i < kCells; ++i) {
                 const auto k = static_cast<std::size_t>(i + kCells * j);
-                if (done[k] || !present[k]) continue;
+                if (done[k]) continue;
                 auto same = [&](int x, int y) {
                     const auto q = static_cast<std::size_t>(x + kCells * y);
-                    return !done[q] && present[q] && level[q] == level[k] && app[q] == app[k];
+                    return !done[q] && level[q] == level[k] && app[q] == app[k];
                 };
                 int w = 1;
                 while (i + w < kCells && same(i + w, j)) ++w;
@@ -74,26 +72,20 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
                 }
                 for (int y = j; y < j + hh; ++y)
                     for (int x = i; x < i + w; ++x) done[static_cast<std::size_t>(x + kCells * y)] = 1;
-                faces.push_back({{i, j, static_cast<int>(level[k] - 1)}, w, hh, orient::PosZ, app[k], translucent});
+                faces.push_back({{i, j, static_cast<int>(level[k] - 1)}, w, hh, orient::PosZ, app[k]});
             }
     };
-    // Top faces, merged where level and alike; water over them, merged too
-    // (sea level is a whole number of cells: 0).
-    std::vector<std::int64_t> h(kCells * kCells), wl(kCells * kCells);
-    std::vector<std::uint32_t> topApp(kCells * kCells), waterApp(kCells * kCells);
-    std::vector<char> all(kCells * kCells, 1), wet(kCells * kCells, 0);
-    const std::uint32_t water = states.appearance(translation.state(cartographer::terra::kWater), orient::PosZ);
+    // Top faces, merged where level and alike (the sea's too: opaque water
+    // at sea level, a whole number of cells: 0).
+    std::vector<std::int64_t> h(kCells * kCells);
+    std::vector<std::uint32_t> topApp(kCells * kCells);
     for (int j = 0; j < kCells; ++j)
         for (int i = 0; i < kCells; ++i) {
             const auto k = static_cast<std::size_t>(i + kCells * j);
             h[k] = cells(i + kApron, j + kApron);
             topApp[k] = states.appearance(translation.state(at(top.material, i + kApron, j + kApron)), orient::PosZ);
-            wl[k] = static_cast<std::int64_t>(std::llround(static_cast<double>(top.water.at(i + kApron, j + kApron)) / static_cast<double>(s)));
-            wet[k] = wl[k] > h[k] ? 1 : 0;
-            waterApp[k] = water;
         }
-    greedy(h, topApp, all, false);
-    greedy(wl, waterApp, wet, true);
+    greedy(h, topApp);
     // Sides: down to each lower neighbour; at the tile's edge, a skirt
     // reaching kSkirtCells further down.
     struct Dir {
@@ -113,10 +105,10 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
                 // it, the material beneath.
                 const StateId topState = translation.state(at(top.material, si, sj));
                 const StateId under = translation.state(at(top.beneath, si, sj));
-                faces.push_back({{i, j, static_cast<int>(mine - 1)}, 1, 1, d.face, states.appearance(topState, d.face), false});
+                faces.push_back({{i, j, static_cast<int>(mine - 1)}, 1, 1, d.face, states.appearance(topState, d.face)});
                 if (mine - 1 > below)
                     faces.push_back({{i, j, static_cast<int>(below)}, 1, static_cast<int>(mine - 1 - below), d.face,
-                                     states.appearance(under, d.face), false});
+                                     states.appearance(under, d.face)});
             }
         }
     // Cut into slabs of 64 cells.
@@ -124,7 +116,7 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
     auto emit = [&](const Face& f, int z, int height) {
         const std::int64_t slab = floorDiv(z, kCells);
         WorldMesh& m = slabs[slab];
-        if (m.quads.empty() && m.translucentQuads.empty()) {
+        if (m.quads.empty()) {
             m.origin = {static_cast<double>(box.min.x), static_cast<double>(box.min.y), static_cast<double>(slab * kCells * s)};
             m.cellLog2 = cellLog2;
         }
@@ -134,7 +126,7 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
         q.h = height;
         q.face = f.face;
         q.appearance = f.appearance;
-        (f.translucent ? m.translucentQuads : m.quads).push_back(quad::pack(q));
+        m.quads.push_back(quad::pack(q));
     };
     for (const Face& f : faces) {
         if (f.face == orient::PosZ || f.face == orient::NegZ) {

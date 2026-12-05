@@ -323,7 +323,6 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
         }
         if (const ColumnTop* t = n.top()) {
             hashGrid(h, t->top);
-            hashGrid(h, t->water);
             for (const WorldgenMaterial m : t->material) hashValue(h, m.value);
             for (const WorldgenMaterial m : t->beneath) hashValue(h, m.value);
         }

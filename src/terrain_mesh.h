@@ -14,10 +14,10 @@
 //     cells higher. A neighbour may be coarser, up to twice the spacing
 //     (2:1 balance), and round the joint's height differently, so no gap
 //     shows.
-//   - Water: where water stands over the top, a translucent face at its
-//     level.
+//   - The sea (v0.2.14 step f): its top at sea level, opaque water, like any
+//     other top; the 2D draws nothing translucent.
 // The tile's materials come from the Cartographer's worldgen palette, through
-// the translation to the World's states.
+// the translation to the World's states (the coarse one: opaque water).
 
 #include <cstdint>
 #include <vector>

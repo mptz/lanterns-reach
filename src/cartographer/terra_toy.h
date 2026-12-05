@@ -118,10 +118,13 @@ inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this 
 // column): `solid` from the density, `top` the column's `surface` there
 // (the 2D's top: a node's own surface). Grass within a unit of `top` (or
 // above it, on a shelf) above sea level, dirt to kSoilDepth, stone below;
-// gravel instead of grass and dirt under the sea; water in open air below
-// sea level above `top`; air elsewhere.
-WorldgenMaterial material(double z, bool solid, double top);
-// Terra's worldgen palette (water is blue glass until fluids).
+// gravel instead of grass and dirt under the sea. Open air below sea level
+// is water down to `crustDepth` below `top` (the column's bias profile's
+// crust depth; owner, 2026-12-05: caves deeper stay dry, one reaching
+// within the crust takes water at its top); air elsewhere.
+WorldgenMaterial material(double z, bool solid, double top, double crustDepth);
+// Terra's worldgen palette (water is static water until fluids; coarse
+// terrain draws it as opaque water, TerrainView's choice).
 const WorldgenPalette& palette();
 
 }  // namespace cartographer::terra

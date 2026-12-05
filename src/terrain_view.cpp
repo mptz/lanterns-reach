@@ -13,11 +13,33 @@
 #include "log.h"
 #include "profiling.h"
 
+namespace {
+
+// Opaque water (v0.2.14 step f; owner, 2026-12-05): coarse terrain and the
+// 2D draw water opaque, so it shows at any distance (the translucent pass
+// reaches only kOitFar); the same worldgen rules decide where it is.
+constexpr const char* kOpaqueWater = "01M93FNT8V38AEHZY8PNHF6Q9Z";
+
+// Terra's palette with water drawn as opaque water.
+cartographer::WorldgenPalette coarsePalette() {
+    static const std::vector<cartographer::WorldgenPaletteEntry> entries = [] {
+        std::vector<cartographer::WorldgenPaletteEntry> e(cartographer::terra::palette().entries.begin(),
+                                                          cartographer::terra::palette().entries.end());
+        for (auto& x : e)
+            if (x.material == cartographer::terra::kWater) x.block = kOpaqueWater;
+        return e;
+    }();
+    return {entries};
+}
+
+}  // namespace
+
 TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
                          SurveyorRules rules)
     : registry_(registry),
       states_(registry.states()),
       translation_(cartographer::terra::palette(), registry.states()),
+      coarseTranslation_(coarsePalette(), registry.states()),
       terrain_(seed),
       surveyor_(terrain_, rules),
       nextItem_(firstItem) {
@@ -28,7 +50,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             // so none is ever drawn.
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
-            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_);
+            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, coarseTranslation_, states_);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             addItems(id, slabs);
             return;
@@ -39,9 +61,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const auto* brick = d.brick();
         if (!brick || d.box().kind != cartographer::NodeKind::Cube) return;
         const TerrainNode& node = terrain_.node(id);
-        if (d.box().log2Size != cartographer::kChunkLog2 && !(node.isLeaf() && isCoarse(node.detail))) return;
+        if (d.box().log2Size != cartographer::kChunkLog2 && !node.atLeafRung()) return;
         const auto t0 = std::chrono::steady_clock::now();
-        const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
+        const bool coarse = d.box().log2Size != cartographer::kChunkLog2;
+        const std::unique_ptr<Brick<StateId>> states = (coarse ? coarseTranslation_ : translation_).translate(brick->clone());
         WorldMesh m;
         m.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
         m.cellLog2 = d.box().log2Size - cartographer::kChunkLog2;
@@ -136,6 +159,7 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     } else {
         stats_.build.idle = true;
     }
+    if (stats_.planned || stats_.build.nodesMade > 0 || stats_.released > 0) syncWaterBoxes();
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0)
         signalDirty_ = true;
     if (stats_.build.requests > 0 || stats_.plan.merges > 0)
@@ -195,6 +219,42 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
     signalStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
+void TerrainView::syncWaterBoxes() {
+    ZoneScopedN("terrain.view.waterBoxes");
+    const StateId water = translation_.state(cartographer::terra::kWater);
+    const MeshContext context{registry_, states_};
+    std::vector<TerrainNodeId> stack(terrain_.cubeRoots().begin(), terrain_.cubeRoots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = terrain_.node(id);
+        if (!n.certain()) {
+            if (!n.isLeaf())
+                for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
+            continue;
+        }
+        if (n.certainty != cartographer::Certainty::Water) continue;
+        const bool have = items_.count(id) > 0;
+        if (n.waterBox() && !have) {
+            WorldMesh m;
+            m.origin = {static_cast<double>(n.box.min.x), static_cast<double>(n.box.min.y), static_cast<double>(n.box.min.z)};
+            m.cellLog2 = n.box.log2Size - cartographer::kChunkLog2;
+            bitmaskMeshUniform(water, context, true, m);
+            std::vector<WorldMesh> one;
+            one.push_back(std::move(m));
+            addItems(id, one);
+            chunks_[{n.box.min.x, n.box.min.y}].insert(id);
+        } else if (!n.waterBox() && have) {
+            for (std::uint32_t item : items_[id]) retire(item);
+            items_.erase(id);
+            if (auto c = chunks_.find({n.box.min.x, n.box.min.y}); c != chunks_.end()) {
+                c->second.erase(id);
+                if (c->second.empty()) chunks_.erase(c);
+            }
+        }
+    }
+}
+
 std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
     std::vector<std::pair<std::uint32_t, std::uint8_t>> out;
     if (!signalDirty_) return out;
@@ -243,7 +303,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     std::set<Column> covered;
     for (const auto& [col, ids] : chunks_)
         for (TerrainNodeId id : ids) {
-            const bool on = ready(id) && terrain_.node(id).drawable();
+            const bool on = ready(id) && (terrain_.node(id).atLeafRung() || terrain_.node(id).waterBox());
             if (drawnNodes) nodeOn[id] = on;
             for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
             if (on) covered.insert(col);

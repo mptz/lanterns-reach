@@ -74,14 +74,14 @@ struct SurfaceBounds {
     double low = 0.0, high = 0.0, ramp = 0.0;
 };
 
-// A column node's topmost solid, per sample of its 2D grids: the top face's
-// height (at the node's spacing s: s · round(surface / s)); the top's
-// material and where water stands, both decided by `surface` itself, not the
-// rounded top (land is land however coarse the block): the sea's level over
-// a sea floor, else the top.
+// A column node's top, per sample of its 2D grids: on land the top face's
+// height at the node's spacing s (s · round(surface / s)) and the top's
+// material, decided by `surface` itself, not the rounded top (land is land
+// however coarse the block); at sea (surface below sea level) the water's
+// top at sea level, its material water (v0.2.14 step f; owner, 2026-12-05:
+// the 2D's sea is opaque water, so the floor under it isn't drawn).
 struct ColumnTop {
     Grid top;
-    Grid water;
     std::vector<WorldgenMaterial> material;  // per sample, as the grids
     // The material of the cell under the top one, at the node's spacing (a
     // block's sides below its top: dirt or stone), per sample.
