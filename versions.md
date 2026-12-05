@@ -1304,6 +1304,7 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   - **Sky pixels** are left alone (already the haze colour). Water and
     glass are hazed by the opaque depth behind them, not special-cased
     (translucency only draws up close).
+  Done (releases.md): the HD 620's blur is 0.75 ms (p50).
 - **b. Baseline.** Today's far field under the haze, at
   `far-field.json`: the 2D's quads, VRAM and the frame time by pass, so
   the triangles have numbers to beat. Captures for the owner's judgement.

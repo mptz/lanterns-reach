@@ -968,8 +968,7 @@ holds at the close:
   normal) are identical.
 
 ## v0.2.15: far surfaces (in progress)
-- **a. Haze** (in progress: the distances and strengths to be judged by
-  the owner on the HD 620).
+- **a. Haze.**
   - **In present** (`present.frag`), after the translucency composite
     and before tone mapping: `h = (1 − e^(−r/L)) / (1 − e^(−F/L))`, 1 from
     F on, r the distance along the view ray from the depth buffer (view
@@ -1014,3 +1013,11 @@ holds at the close:
     - **GPU totals:** `render.gpu.all_passes_us` (every timed pass) and
       `render.gpu.haze_blur_us` (the blur's passes), in the F3 stats
       screen beside the passes.
+  - **On the HD 620** (owner, 2026-12-05): the blur is 0.75 ms at p50,
+    0.91 at p99. The sky and haze colours are right; the blur still
+    looks good without the ⅛ level. Whether the haze pays for itself
+    depends on how much simpler far geometry saves (steps b and d); it
+    stays, as it looks good.
+  - **Water under the blue sky** looks near-black (nothing lights it
+    from the sky: a constant ambient, no sky reflection). Deferred
+    (owner, 2026-12-05: doesn't look too bad).
