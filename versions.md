@@ -1140,6 +1140,16 @@ earliest).
   sinusoid by up to its amplitude, 64 units). Costs: the terrain's
   character changes (captures rebaselined) and the certainty bounds
   (|value| ≤ 1, the rate of change) need re-deriving.
+- **Buried caves dominate the coarse rungs' meshes** (owner, 2026-12-05:
+  caves are a placeholder; note, don't fix). Removing caves deeper than 8
+  units cuts quads per drawn leaf by 57–76% (2,705 → 1,161 at the 2-unit
+  rung, 5,747 → 1,394 at 4, 7,231 → 2,160 at 8; `far-field.json`'s
+  camera, 16 nearest leaves of each). Cave faces merge equally poorly at
+  every rung (1.3–1.5 cells a quad); a coarser leaf reaches deeper, so it
+  holds about four times the cave wall. The caves are sealed under the
+  crust (no mouths outside `overhang` patches), so these faces can't be
+  seen from the surface. Materials make 2–3% of the quads, the leaf floor
+  15–40 a leaf.
 
 ### Out of scope
 Far surfaces beyond the 3D (v0.2.15); hysteresis tuning (v0.2.16, the
