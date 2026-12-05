@@ -488,7 +488,7 @@ holds at the close:
   moved into v0.2.13 for it). The full headless check was not run (by
   agreement, `BUILD.md`).
 
-## v0.2.13: visibility feedback (in progress)
+## v0.2.13: visibility feedback (closed 2026-12-04)
 - **Debug kept playable** (owner, 2026-12-04: Debug runs at 2–3 fps for
   the first 12–15 s, then about 38 fps; no expensive checks in Debug).
   The cause was building: a Cartographer request is never cut short, and
@@ -694,3 +694,11 @@ holds at the close:
       beyond 256, and pinholes in the 2D).
     - A batch of 16 walks: about 17 µs (max 45 µs); backed off to one
       batch every 64 frames once nothing is found.
+- **Checks at close:** ctest passes in Debug (33) and Release (33,
+  `gaps_check` included); acceptance criteria 1–7 (`versions.md`) pass;
+  8 and 9: the owner judged Debug playable (40–55 fps), Release mostly
+  60 fps standing still on the HD 620, and the gaps view and performance
+  good. The full headless check (`tools/headless_check.sh`, Debug, by
+  agreement): every run passes, and `tools/compare_captures.sh` against
+  v0.2.12's set (`build-debug/cap-0212p`) finds all 58 captures
+  identical (`build-debug/cap-0213`).

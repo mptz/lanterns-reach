@@ -7,7 +7,7 @@ if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX})
 endif()
 # The one version label: the window title and Vulkan app name come from
 # PROJECT_VERSION (BEACON_VERSION below).
-project(beacon VERSION 0.2.12 LANGUAGES C CXX)
+project(beacon VERSION 0.2.13 LANGUAGES C CXX)
 
 # Beacon, the Lantern's Reach engine (versions.md): the engine, its CPU-only core
 # and the tests.

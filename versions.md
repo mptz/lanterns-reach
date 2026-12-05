@@ -858,9 +858,13 @@ out about 1.4 ms; 601 column nodes, the 2D in 1.1 s over 157 requests;
 chunks meshed (120k quads) in about 30 ms.
 
 ## v0.2.13 — Visibility feedback
-- Status: **specified 2026-12-04**, being built. Mapped with the owner
-  question by question; the first fix (Debug playable) and the guess set
-  are built (`releases.md`).
+- Status: **CLOSED 2026-12-04** (criteria 1–7 pass; 8 and 9 judged by
+  the owner: Debug 40–55 fps, Release mostly 60 fps standing still on the
+  HD 620, the gaps view and the performance good; the full headless check
+  run by agreement, every run passing and all 58 captures identical to
+  v0.2.12's). Mapped with the owner question by question; step e (the
+  growth guess) deferred. The choices and measurements are in
+  `releases.md`.
 - **The aim** (owner, 2026-12-04): make 3D where it is seen, and nothing
   that can't be. Each kind of terrain (2D far, 3D coarse, 3D full detail)
   gets its own set of heuristics. **Guesses** run on the CPU and predict
