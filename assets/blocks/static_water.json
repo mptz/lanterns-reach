@@ -1,4 +1,4 @@
 { "ulid": "01M93FNT8TTJRN7HX5FPV4HERK", "name": "static_water", "symmetry": "uniform",
   "textures": { "+z": "clear.png" },
   "roughness": 0.05,
-  "translucency": { "absorption": [0.45, 0.12, 0.05] } }
+  "translucency": { "absorption": [0.30, 0.08, 0.035] } }

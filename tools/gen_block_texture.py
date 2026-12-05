@@ -435,7 +435,7 @@ def clear(seed):
 # Opaque water by depth band (v0.2.14 step f), for coarse terrain and the
 # 2D: shallowest first, from a floor-tinted teal to a deep blue, with faint
 # ripples. The colours are placeholders, iterated with the owner.
-WATER_BANDS = [(92, 124, 118), (66, 108, 116), (46, 90, 112), (32, 74, 104), (24, 58, 90)]
+WATER_BANDS = [(92, 124, 118), (58, 98, 108), (32, 66, 86), (20, 46, 66), (13, 30, 44)]
 
 
 def opaque_water(band):

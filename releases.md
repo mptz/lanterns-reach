@@ -876,21 +876,25 @@ holds at the close:
     `drawFlags` takes 0.6 ms, a build with nothing to make 0.3 ms and the
     signals' 16 walks 0.1 ms, so they were left alone.
 - **e.** Skipped (owner, 2026-12-05).
-- **f. Water** (in progress: the colours are still to be iterated).
+- **f. Water** (in progress).
   - **Why far water vanished:** the translucent pass integrates
     absorbance only to `kOitFar`, then 128 units. Now 384 (full detail
     reaches about 370), an engine limit. The `--check-absorbance` cases
     are exact at 128 and 512 alike (totals don't depend on the warp).
-  - **Blocks:** `static_water` (translucent, absorption 0.45, 0.12, 0.05
-    per unit, a fully transparent face `clear.png`: no frames) and
+  - **Blocks:** `static_water` (translucent, absorption 0.30, 0.08, 0.035
+    per unit, roughness 0.05, a fully transparent face `clear.png`: no frames) and
     opaque water by depth band, `opaque_water_1` to `_5` (owner,
     2026-12-05: coarse water looked flat; bands as materials). Coarse
     Bricks and the 2D hold `kWaterBands[b]` by the water's depth straight
     down (sea level less the column's own surface): under 2, 6, 14, 30,
     then deeper; chunks hold plain `kWater` (static water). One
     translation: Terra's palette names each band's block. The colours run
-    from a floor-tinted teal to a deep blue, placeholders for the colour
-    pass. At `coast.json` the shallows around islands read in the middle
+    from a floor-tinted teal to a deep blue-black: (92, 124, 118), (58,
+    98, 108), (32, 66, 86), (20, 46, 66), (13, 30, 44), roughness 0.05 as
+    static water's so the shine matches (owner, 2026-12-05: deepest
+    darker, close to the translucent water; static water a little lighter;
+    good for now). A column's band runs its whole height, so side faces
+    beside translucent water share the top's colour. At `coast.json` the shallows around islands read in the middle
     distance as stepped contours.
   - **Water in cells:** not solid, below sea level and above `surface`
     less the column's crust depth (`terra::material`'s new argument).
