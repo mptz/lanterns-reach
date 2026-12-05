@@ -1177,6 +1177,128 @@ void testCoarseSignals() {
                 rays, foundSizes.size(), static_cast<long long>(ts), want, checked, acrossSizes.size());
 }
 
+// Motion between the rungs (versions.md v0.2.14 step d): leaves made near
+// two points, then the viewpoint moved from one to the other and back.
+// After each move, settled and released: an upgrade (a made coarse leaf
+// now split) holds no meshes; a downgrade (made finer leaves now under a
+// coarse leaf) leaves that leaf drawable, made as one when wanted again;
+// no coarse node is left with only retired children; every made drawable
+// leaf was made as one; only drawable leaves are drawn.
+void testMotion() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("motion test", registry(), 1, rules);
+    const WorldPos a = groundViewpoint("motion test");
+    const WorldPos b{a.x + 256.0, a.y, a.z};
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    double now = 0.0;
+    // The unmade drawable leaves nearest a point, `per` of each size.
+    auto nearest = [&](const WorldPos& p, std::size_t per) {
+        std::map<int, std::vector<std::pair<double, TerrainNodeId>>> by;
+        for (TerrainNodeId r : t.cubeRoots()) {
+            std::vector<TerrainNodeId> stack{r};
+            while (!stack.empty()) {
+                const TerrainNodeId id = stack.back();
+                stack.pop_back();
+                const TerrainNode& n = t.node(id);
+                if (n.certain() || n.detail == Detail::None) continue;
+                if (!n.isLeaf()) {
+                    for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                    continue;
+                }
+                if (n.drawable() && !n.made) by[n.box.log2Size].push_back({centreDistance(n.box, p), id});
+            }
+        }
+        std::vector<NodeBox> out;
+        for (auto& [log2, v] : by) {
+            std::sort(v.begin(), v.end());
+            for (std::size_t k = 0; k < v.size() && k < per; ++k) out.push_back(t.node(v[k].second).box);
+        }
+        return out;
+    };
+    auto settle = [&](const WorldPos& vp) {
+        (void)view.update(vp);  // the plan, if it moved
+        for (int i = 0; i < 200 && !view.settled(); ++i) (void)view.update(vp);
+        (void)view.update(vp);  // the releases after the plan
+    };
+    auto wantNear = [&](const WorldPos& vp, const WorldPos& p) {
+        now += 0.1;
+        for (const NodeBox& box : nearest(p, 1)) {
+            const std::int64_t h = (std::int64_t{1} << box.log2Size) / 2;
+            (void)t.want(box.min.x + h, box.min.y + h, box.min.z + h, Why::Gap, now);
+        }
+        settle(vp);
+    };
+    // The leaves made, by box.
+    auto madeLeaves = [&] {
+        std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>> out;
+        for (TerrainNodeId r : t.cubeRoots()) {
+            std::vector<TerrainNodeId> stack{r};
+            while (!stack.empty()) {
+                const TerrainNodeId id = stack.back();
+                stack.pop_back();
+                const TerrainNode& n = t.node(id);
+                if (!n.isLeaf())
+                    for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                else if (n.drawable() && n.made && !n.certain())
+                    out.insert({n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
+            }
+        }
+        return out;
+    };
+    bool splitHolds = false, notAsLeaf = false, orphaned = false, drawnOff = false;
+    auto check = [&] {
+        std::vector<TerrainNodeId> drawn;
+        (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); }, &drawn);
+        for (TerrainNodeId id : drawn)
+            if (t.node(id).box.kind == NodeKind::Cube && !t.node(id).drawable()) drawnOff = true;
+        for (TerrainNodeId r : t.cubeRoots()) {
+            std::vector<TerrainNodeId> stack{r};
+            while (!stack.empty()) {
+                const TerrainNodeId id = stack.back();
+                stack.pop_back();
+                const TerrainNode& n = t.node(id);
+                if (n.drawable() && n.made && !n.certain() && !n.leafData) notAsLeaf = true;  // a certain node has nothing to draw
+                if (n.isLeaf()) continue;
+                if (!view.itemsOf(id).empty()) splitHolds = true;
+                bool allNone = true;
+                for (TerrainNodeId c : t.siblings(n.children).nodes) {
+                    allNone = allNone && t.node(c).detail == Detail::None;
+                    stack.push_back(c);
+                }
+                if (allNone && isCoarse(n.detail)) orphaned = true;
+            }
+        }
+    };
+    // Each transition: leaves made before that are now covered by a finer
+    // split (upgrades) or under a coarser leaf (downgrades).
+    int upgrades = 0, downgrades = 0;
+    auto transitions = [&](const std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>>& before) {
+        for (const auto& [x, y, z, log2] : before) {
+            const LeafAt l = t.leafAt(x, y, z);
+            if (l.state == ChunkState::Outside) continue;
+            if (l.box.log2Size < log2) ++upgrades;
+            if (l.box.log2Size > log2) ++downgrades;
+        }
+    };
+    settle(a);
+    wantNear(a, a);
+    wantNear(a, b);
+    check();
+    for (const WorldPos& to : {b, a}) {
+        const auto before = madeLeaves();
+        settle(to);
+        transitions(before);
+        check();
+        wantNear(to, to);  // the signals' part: the leaves near the new viewpoint
+        check();
+    }
+    CHECK(!splitHolds && !notAsLeaf && !orphaned && !drawnOff);
+    CHECK(upgrades > 0 && downgrades > 0);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    std::printf("  motion: 256 units and back; %d upgrades, %d downgrades; %d leaves remade\n", upgrades, downgrades, t.remade());
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -1190,6 +1312,7 @@ void runTerrainTreeTests() {
     testTiles();
     testCoarseBricks();
     testCoarseSignals();
+    testMotion();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

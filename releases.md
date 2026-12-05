@@ -838,3 +838,40 @@ holds at the close:
     the 2D node over them is drawn with both its items. The owner reports
     water only showing within a fixed radius since before this step
     (2026-12-05), so this is that existing problem, not investigated here.
+- **d. Motion between the rungs.**
+  - **Upgrade** (a made coarse leaf now split): `addChildren` releases its
+    meshes at once (`TerrainNode::leafData`: made as a drawable leaf); it
+    stays made, as its children's parent.
+  - **Downgrade** (finer leaves under a node that is now a coarse leaf):
+    the Surveyor merges at once if no leaf under it is made, else retires
+    the children; `release` then merges the coarse node once all its
+    children are retired and released (they would otherwise be left as
+    `None` under a node that isn't drawable: a hole until the next plan).
+    `merge` unmakes a node left a drawable leaf that wasn't made as one
+    (made as an inner node, so its data had no Brick for it), so it is
+    made again as a leaf when wanted.
+  - **Tests:** `testMotion`: leaves made near two points 256 units apart,
+    the viewpoint moved from one to the other and back: 5 upgrades and
+    44 downgrades; no split node holds meshes, every made drawable leaf
+    was made as one, no coarse node is left with only retired children,
+    only drawable leaves are drawn. Each of the three fixes, disabled
+    alone, trips its check. It adds about 9 s to `terrain_tree` in Debug
+    (69 s alone) and 8 s in Release.
+  - **Gaps while walking** (`ground-3d.json` at 640×360, W held for 600
+    frames, Release, lavapipe; about 230 ms a frame, so about 550 units at
+    4 units a second): a new per-frame histogram,
+    `render.gap_candidates_frame`. Of 643 frames, 66% had at least one gap
+    candidate pixel (p50 2 pixels: slivers), 3.6% at least 100 and 1.4%
+    about 10,000 or more (about 4% of the screen; max 65,535). Nothing was
+    made untagged and there were no errors. The signals made 127 gap and
+    83 face leaves along the way.
+  - **Debug, noticed on the way** (owner, 2026-12-05: look for simplifying
+    optimizations): a plan took 17.7 ms in Debug (3.8 Release), two-thirds
+    of it the 2D's 2:1 balance, which looked up 20 border points per leaf,
+    each walking a `std::set` from the root. Now: a leaf is unbalanced when
+    an adjacent tile of its size is split with a split child touching it,
+    at most 3 lookups per neighbour. The same plans at 40 random
+    viewpoints (hashed and compared); a plan is now 4.7 ms in Debug (3.0
+    Release), most of it the height probes. Per frame in Debug,
+    `drawFlags` takes 0.6 ms, a build with nothing to make 0.3 ms and the
+    signals' 16 walks 0.1 ms, so they were left alone.

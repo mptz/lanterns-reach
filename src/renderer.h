@@ -295,6 +295,7 @@ private:
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
+        telemetry::HistogramId gapCandidatesFrame;  // gap candidates per frame (v0.2.14 step d: gaps while moving)
         telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;

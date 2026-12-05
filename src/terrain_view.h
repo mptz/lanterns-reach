@@ -24,12 +24,14 @@
 //     over its footprint is drawn. Column nodes beyond the view radius
 //     aren't drawn: the far edge is round.
 //   - Retiring (owner, 2026-12-04: the Surveyor marks intent, the tree
-//     carries it out): a chunk whose detail is None isn't drawn, and the
+//     carries it out): a leaf whose detail is None isn't drawn, and the
 //     tree releases it at the next update, before the plan
-//     (Terrain::release, nothing held). The 2D under it stays hidden while
-//     Full chunks cover its column node, so a gap may show between the
-//     sphere and the 2D: accepted until v0.2.14, whose coarse chunks
-//     replace retiring ones (then held until drawn).
+//     (Terrain::release, nothing held). Between rungs (v0.2.14 step d;
+//     owner, 2026-12-04: no holding until the replacement is drawn): an
+//     upgrade releases the old coarse leaf's meshes as it splits; a
+//     downgrade retires the finer leaves, and the coarse leaf is made as
+//     one when the signals want it. The gap either leaves lies inside
+//     marked 3D, so the signals refill it.
 //   - Signals (versions.md v0.2.13 step d; v0.2.14 step c across the
 //     rungs): the GPU's gap picks, each walked on the CPU to the first
 //     unmade drawable leaf on its ray out to the outermost rung

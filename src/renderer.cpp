@@ -354,6 +354,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
                 gapShown_[t] = (p.x + 1) | (p.y << 16);  // the view's form: a pixel, 0 none
             }
             telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
+            telemetry::registry().record(metrics_.gapCandidatesFrame, words[0]);
             telemetry::registry().set(metrics_.gapPicks, static_cast<double>(picks.picks.size()));
             gapPicks_ = std::move(picks);
         }

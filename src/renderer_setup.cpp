@@ -288,6 +288,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
     metrics_.gapCandidates = reg.gauge("render.gap_candidates", "pixels");
     metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
+    metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes

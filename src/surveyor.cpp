@@ -91,24 +91,27 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
         }
     };
     for (TerrainNodeId r : t_.roots()) grow({t_.node(r).box.min.x, t_.node(r).box.min.y, kRootLog2});
-    // The leaf of the plan over a point (its tile), or none outside the roots.
-    auto leafAt = [&](double px, double py) -> std::optional<Tile> {
-        for (TerrainNodeId r : t_.roots()) {
-            const auto& b = t_.node(r).box;
-            if (px < static_cast<double>(b.min.x) || px >= static_cast<double>(b.min.x + kRootSize) ||
-                py < static_cast<double>(b.min.y) || py >= static_cast<double>(b.min.y + kRootSize))
-                continue;
-            Tile t{b.min.x, b.min.y, kRootLog2};
-            while (split.count(t)) {
-                const std::int64_t h = std::int64_t{1} << (t.log2 - 1);
-                const int kx = px >= static_cast<double>(t.x + h) ? 1 : 0, ky = py >= static_cast<double>(t.y + h) ? 1 : 0;
-                t = {t.x + kx * h, t.y + ky * h, t.log2 - 1};
+    // 2:1 balance: split any leaf with a neighbour two or more sizes finer:
+    // an adjacent tile of its size that is split, with a split child
+    // touching it (that child's leaves are a quarter of its size or less).
+    // Tiles are in world coordinates, so this crosses roots.
+    auto unbalanced = [&](const Tile& leaf) {
+        const std::int64_t s = std::int64_t{1} << leaf.log2, h = s / 2;
+        for (int dy = -1; dy <= 1; ++dy)
+            for (int dx = -1; dx <= 1; ++dx) {
+                if (dx == 0 && dy == 0) continue;
+                const Tile n{leaf.x + dx * s, leaf.y + dy * s, leaf.log2};
+                if (!split.count(n)) continue;
+                // The children of n touching the leaf: those on its side
+                // toward the leaf along each axis it is offset on.
+                for (int ky = 0; ky < 2; ++ky)
+                    for (int kx = 0; kx < 2; ++kx) {
+                        if ((dx == 1 && kx != 0) || (dx == -1 && kx != 1) || (dy == 1 && ky != 0) || (dy == -1 && ky != 1)) continue;
+                        if (split.count({n.x + kx * h, n.y + ky * h, leaf.log2 - 1})) return true;
+                    }
             }
-            return t;
-        }
-        return std::nullopt;
+        return false;
     };
-    // 2:1 balance: split any leaf with a neighbour two or more sizes finer.
     for (bool changed = true; changed;) {
         changed = false;
         std::vector<Tile> leaves;
@@ -121,15 +124,7 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
         }
         for (const Tile& leaf : leaves) {
             if (leaf.log2 <= kChunkLog2 || split.count(leaf)) continue;
-            const double s = static_cast<double>(std::int64_t{1} << leaf.log2), q = s / 4.0;
-            bool unbalanced = false;
-            for (int i = -1; i <= 4 && !unbalanced; ++i)
-                for (int j = -1; j <= 4 && !unbalanced; ++j) {
-                    if (i >= 0 && i <= 3 && j >= 0 && j <= 3) continue;
-                    const auto n = leafAt(static_cast<double>(leaf.x) + (i + 0.5) * q, static_cast<double>(leaf.y) + (j + 0.5) * q);
-                    unbalanced = n && static_cast<double>(std::int64_t{1} << n->log2) <= q;
-                }
-            if (unbalanced) {
+            if (unbalanced(leaf)) {
                 split.insert(leaf);
                 changed = true;
             }

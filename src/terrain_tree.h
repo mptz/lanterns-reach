@@ -69,6 +69,10 @@ struct TerrainNode {
     cartographer::Certainty certainty = cartographer::Certainty::Mixed;
     cartographer::SurfaceBounds surface;  // the surface's reach over the footprint, at full detail (made nodes)
     bool made = false;                    // has had its request: certainty and bounds are known
+    // Made as a drawable leaf: its data went to the visitor as one, so the
+    // view may hold meshes for it (v0.2.14 step d). A node made as an inner
+    // node that becomes a drawable leaf is unmade, to be made as one.
+    bool leafData = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (wanted as soon as possible, released last: the chunks around
     // the viewpoint's).
@@ -157,9 +161,11 @@ public:
     const std::vector<TerrainNodeId>& roots() const { return roots_; }          // column roots
     const std::vector<TerrainNodeId>& cubeRoots() const { return cubeRoots_; }
     // Adds all the node's children as boxes (unmade); fatal if it has
-    // children, is chunk-sized or is certain.
+    // children, is chunk-sized or is certain. A drawable leaf's meshes go at
+    // once (v0.2.14 step d: an upgrade releases the old leaf).
     SiblingSetId addChildren(TerrainNodeId id);
-    // Evicts the node's descendants, deepest first.
+    // Evicts the node's descendants, deepest first. A cube node left a
+    // drawable leaf that wasn't made as one is unmade (v0.2.14 step d).
     void merge(TerrainNodeId id);
     // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
     void setIntent(TerrainNodeId id, Detail detail, bool eager);

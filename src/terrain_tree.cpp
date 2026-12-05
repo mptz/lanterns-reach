@@ -198,6 +198,10 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     FATAL_UNLESS(n.live && n.isLeaf(), "adding children to a node that has them");
     FATAL_UNLESS(n.box.log2Size > kChunkLog2 && !n.certain(), "adding children to a certain node or a chunk-sized leaf");
     const NodeBox box = n.box;
+    if (n.leafData) {  // its meshes go; it stays made, as its children's parent
+        if (evicted_) evicted_(id);
+        nodes_[id].leafData = false;
+    }
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
     for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
@@ -224,6 +228,9 @@ void Terrain::merge(TerrainNodeId id) {
     --liveSets_;
     nodes_[id].children = kNoSiblingSet;
     dropKept(id);
+    // Made as an inner node, now a drawable leaf: made again as one.
+    const TerrainNode& n = nodes_[id];
+    if (n.made && !n.certain() && !n.leafData && n.drawable()) unmake(id);
 }
 
 void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager) {
@@ -251,6 +258,7 @@ void Terrain::unmake(TerrainNodeId chunk) {  // any made leaf
     dropKept(chunk);
     TerrainNode& n = nodes_[chunk];
     n.made = false;
+    n.leafData = false;
     n.certainty = cartographer::Certainty::Mixed;
     n.surface = {};
 }
@@ -292,6 +300,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
         }
     }
     const std::vector<TerrainNodeId> roots = cubeRoots_;
+    std::vector<TerrainNodeId> downgraded;  // coarse nodes whose retiring children were released
     for (TerrainNodeId r : roots) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
@@ -311,14 +320,28 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
             if (n.isRoot()) {
                 removeRoot(id);
                 ++released;
-            } else if (!n.isLeaf()) {
+                continue;
+            }
+            const TerrainNodeId parent = n.parent;
+            if (!n.isLeaf()) {
                 merge(id);
                 ++released;
             } else if (n.made) {  // a retiring leaf, of any rung
                 unmake(id);
                 ++released;
             }
+            if (isCoarse(nodes_[parent].detail)) downgraded.push_back(parent);
         }
+    }
+    // A coarse leaf to be whose children are all retired and released (a
+    // downgrade): merged, so it is drawable (and made as one). After the
+    // walk, which may still hold its children.
+    for (TerrainNodeId p : downgraded) {
+        const TerrainNode& n = nodes_[p];
+        if (!n.live || n.isLeaf() || !isCoarse(n.detail)) continue;
+        bool all = true;
+        for (TerrainNodeId k : sets_[n.children].nodes) all = all && nodes_[k].detail == Detail::None && !holds(k);
+        if (all) merge(p);
     }
     retiring_ = pending;
     return released;
@@ -436,6 +459,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
 void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     TerrainNode& n = nodes_[c];
     n.made = true;
+    n.leafData = n.drawable();
     n.certainty = d.certainty();
     n.surface = d.surface();
     ++stats.nodesMade;
