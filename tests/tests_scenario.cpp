@@ -57,6 +57,11 @@ void testScenarioParse() {
     CHECK(!parseScenario(R"({"render": {"mesher": "voxel"}})", ".", err) && err.find("render.mesher") != std::string::npos);
     const auto def = parseScenario("{}", ".", err);
     CHECK(def && def->mesher == Mesher::Greedy);
+    // terrain.rungs (v0.2.14): four radii, each at least the one before.
+    const auto rungs = parseScenario(R"({"terrain": {"rungs": [200, 400, 900, 1800]}})", ".", err);
+    CHECK(rungs && rungs->rungs && (*rungs->rungs)[2] == 900.0 && !def->rungs);
+    CHECK(!parseScenario(R"({"terrain": {"rungs": [200, 400, 900]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
+    CHECK(!parseScenario(R"({"terrain": {"rungs": [400, 200, 900, 1800]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     struct Bad { const char* text; const char* where; };
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},

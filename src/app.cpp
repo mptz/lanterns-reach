@@ -206,6 +206,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // (terrain_view.h).
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
+        SurveyorRules terrainRules;  // terrain.rungs, then the F3 Terrain tab
         std::deque<TerrainView::Upload> terrainQueue;
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
@@ -218,7 +219,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs;
         };
         if (sc.generator == "toy") {
-            terrainView.emplace(sc.seed, registry, 1);  // render item 0 is the chunk world's
+            if (sc.rungs) {
+                terrainRules.realBlocks = (*sc.rungs)[0];
+                terrainRules.rung2 = (*sc.rungs)[1];
+                terrainRules.handover = (*sc.rungs)[2];
+                terrainRules.rung8 = (*sc.rungs)[3];
+            }
+            terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
             updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);
         }
 
@@ -483,7 +490,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     views.drawn(Feature::EditSet);
                 }
                 if (views.shown(Screen::Stats)) statsScreen(views, ctx, camera, frameOpts, in);
-                if (views.shown(Screen::Tuning)) tuningScreen(views, frameOpts.light, lights.size(), frameOpts.oit, order, reorder);
+                if (views.shown(Screen::Tuning)) {
+                    bool terrainChanged = false;
+                    tuningScreen(views, frameOpts.light, lights.size(), frameOpts.oit, order, reorder, terrainView ? &terrainRules : nullptr,
+                                 terrainChanged);
+                    if (terrainChanged && terrainView) terrainView->setRules(terrainRules);
+                }
                 if (views.shown(Screen::Inspector)) inspectorScreen(views, target, registry);
                 if (views.shown(Screen::Launcher)) launcherScreen(views);
                 if (in.devModifierHeld) featureLegend(views);

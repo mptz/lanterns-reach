@@ -24,10 +24,18 @@
 //     between realBlocks and the handover is coarser than its rungs
 //     (owner, 2026-12-04).
 //   - Neighbouring column nodes differ by at most one level (2:1 balance).
-//   - The octree, geometric: cube roots of 2^cubeRootLog2 on a fixed grid
-//     wherever they meet the sphere of radius realBlocks around the
-//     viewpoint; a cube node splits while it meets the sphere, down to
-//     chunks. Coarser spheres (the 2- and 4-unit rungs) come later.
+//   - Distance, for column nodes' detail (v0.2.14; owner, 2026-12-04): to
+//     the node's square at the ground's height at its centre (a probe,
+//     Terrain::heightAt). The view radius (inView2D) stays at z = 0.
+//   - The octree, geometric, by node centres (owner, 2026-12-04): cube
+//     roots of 2^cubeRootLog2 whose centres are within rung8; a cube node
+//     splits while its centre is within its size's radius (128 realBlocks,
+//     256 rung2, 512 handover, 1,024 rung8); a leaf's detail is its size's
+//     rung (64 Full, 128 Coarse2, 256 Coarse4, 512 Coarse8).
+//   - Tiles (v0.2.14, with rules.tiles): the 2D's cap nodes (512 units). A
+//     tile is 3D if the ground at its centre is within the handover. Its
+//     column node is None (not made, not drawn); cube nodes wholly under
+//     2D tiles are None, except where eager.
 //   - A made node that is certain (air, water, solid) gets no children.
 //   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
 //     detail (TerrainNode::detail) is Full while it meets the sphere (kept
@@ -43,6 +51,8 @@
 // Stand-ins (versions.md): one viewpoint until v0.2.14; no hysteresis.
 
 #include <cstdint>
+#include <set>
+#include <utility>
 #include <vector>
 
 #include "coords.h"
@@ -50,14 +60,21 @@
 
 struct SurveyorRules {
     double levelK = 125.0;      // the level rule's d / K (placeholder, world/octave-pyramid's 125 λ)
-    double realBlocks = 256.0;  // render/terrain's rungs (placeholders); also the 3D sphere's radius for now
+    // render/terrain's rungs (placeholders, owner 2026-12-04): a cube node of
+    // 128, 256, 512 or 1,024 units splits while its centre is within
+    // realBlocks, rung2, handover or rung8 (Full, 2-, 4-, 8-unit leaves).
+    double realBlocks = 256.0;
     double rung2 = 512.0;
     double handover = 1024.0;
+    double rung8 = 2048.0;
     bool threeD = true;         // false: the quadtree alone, uncapped
     int cubeRootLog2 = 10;      // the octree's roots: 1,024 (placeholder)
     // Hysteresis: a cube node with Full detail keeps it until this much past
     // realBlocks (owner, 2026-12-04: 0 for now, tuned in v0.2.16).
     double retireMargin = 0.0;
+    // 3D and 2D by tile (versions.md v0.2.14): off until coarse 3D is made
+    // (step c), so the 2D stays where nothing coarse can replace it yet.
+    bool tiles = false;
 };
 
 // What a plan changed.
@@ -72,6 +89,7 @@ class Surveyor {
 public:
     Surveyor(Terrain& terrain, SurveyorRules rules = {}) : t_(terrain), rules_(rules) {}
     const SurveyorRules& rules() const { return rules_; }
+    void setRules(const SurveyorRules& r) { rules_ = r; }  // applied at the next plan
 
     void setViewpoint(const WorldPos& p) { viewpoint_ = p; }
 
@@ -82,6 +100,9 @@ public:
 
     // The 2D's finest spacing (0: none).
     double capSpacing() const;
+    // The tiles (the cap's column nodes, by minimum corner) the last plan
+    // classed 3D (with rules.tiles).
+    const std::set<std::pair<std::int64_t, std::int64_t>>& tiles3D() const { return tiles3D_; }
     // Whether a column node is within the view radius (its square at z = 0
     // nearer than 2¹⁷): beyond it, nothing is drawn.
     bool inView2D(const cartographer::NodeBox& column) const;
@@ -98,6 +119,9 @@ private:
         auto operator<=>(const Tile&) const = default;
     };
     double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square at z = 0
+    double distanceToGround(std::int64_t x, std::int64_t y, int log2) const;  // to the square at its centre's probed height
+    double centreDistance(const cartographer::NodeBox& cube) const;
+    void markTiles();  // tiles3D_ and the column nodes' intent
     double allowedSpacing(double distance) const;
     // The 2D plan: every column node to split, from the column roots, by
     // distance and the cap, 2:1 balanced.
@@ -114,6 +138,7 @@ private:
     void mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, PlanStats& stats);
 
     Terrain& t_;
+    std::set<std::pair<std::int64_t, std::int64_t>> tiles3D_;
     SurveyorRules rules_;
     WorldPos viewpoint_;
 };

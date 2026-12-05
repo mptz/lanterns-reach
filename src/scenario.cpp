@@ -220,7 +220,7 @@ void parseChecks(const json& j, Scenario& s) {
 }
 
 void parseInto(const json& j, Scenario& s, const std::string& directory, int depth) {
-    onlyFields(j, "", {"include", "world", "scene", "camera", "window", "view", "render", "tools", "events",
+    onlyFields(j, "", {"include", "world", "terrain", "scene", "camera", "window", "view", "render", "tools", "events",
                        "frames", "checks"});
     if (j.contains("include")) {
         if (depth >= kMaxIncludeDepth) fail("include", "includes nest too deeply (a cycle?)");
@@ -235,6 +235,20 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             parseInto(inc, s, p.parent_path().string(), depth + 1);
         } catch (const Error& e) {
             throw Error{p.filename().string() + ": " + e.message};
+        }
+    }
+    if (j.contains("terrain")) {
+        onlyFields(j["terrain"], "terrain", {"rungs"});
+        if (j["terrain"].contains("rungs")) {
+            const auto& r = j["terrain"]["rungs"];
+            if (!r.is_array() || r.size() != 4) fail("terrain.rungs", "must be [realBlocks, rung2, handover, rung8]");
+            std::array<double, 4> v{};
+            for (std::size_t i = 0; i < 4; ++i) {
+                if (!r[i].is_number() || r[i].get<double>() <= 0.0) fail("terrain.rungs", "radii must be positive numbers");
+                v[i] = r[i].get<double>();
+                if (i > 0 && v[i] < v[i - 1]) fail("terrain.rungs", "each radius must be at least the one before");
+            }
+            s.rungs = v;
         }
     }
     if (j.contains("world")) {

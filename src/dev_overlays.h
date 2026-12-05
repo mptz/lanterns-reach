@@ -45,8 +45,10 @@ void crosshair();
 // legend Right Alt draws (dev_views.h). Each marks itself drawn in `views`.
 void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
                  const IntentionFrame& input);
+// `terrain`: the terrain's rules (the Terrain tab's rung radii), or none;
+// `terrainChanged` is set when a radius is changed (on the slider's release).
 void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, FaceOrder& order,
-                  bool& reorder);
+                  bool& reorder, SurveyorRules* terrain, bool& terrainChanged);
 void inspectorScreen(DevViews& views, const std::optional<RayHit>& target, const BlockRegistry& registry);
 void launcherScreen(DevViews& views);
 void featureLegend(const DevViews& views);

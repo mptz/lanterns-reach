@@ -130,6 +130,13 @@ public:
                                                           std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
+    const Surveyor& surveyor() const { return surveyor_; }
+    // New rules (the rung radii, v0.2.14): marked out again at the next
+    // update, as a move does.
+    void setRules(const SurveyorRules& rules) {
+        surveyor_.setRules(rules);
+        plannedAt_.reset();
+    }
     const Terrain& terrain() const { return terrain_; }
     // Nothing left to build for the last plan.
     bool settled() const { return terrain_.idle(); }

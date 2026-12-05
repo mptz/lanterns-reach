@@ -52,11 +52,15 @@ inline constexpr TerrainNodeId kNoTerrainNode = std::numeric_limits<TerrainNodeI
 using SiblingSetId = std::uint32_t;
 inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>::max();
 
-// The detail the Surveyor intends for a cube node (owner, 2026-12-04: the
-// intended level of detail is part of a node's state): Full, real blocks;
-// None, nothing 3D (a made node with None is retiring: the tree releases
-// it once nothing under it is drawn). v0.2.14 adds the coarse rungs.
-enum class Detail : std::uint8_t { None, Full };
+// The detail the Surveyor intends for a node (owner, 2026-12-04: the
+// intended level of detail is part of a node's state). A cube node: Full,
+// real blocks (and every node above the drawn ones); Coarse2/4/8, a coarse
+// rung's leaf (v0.2.14); None, nothing 3D (a made node with None is
+// retiring: the tree releases it). A column node: Full, or None inside a 3D
+// tile (not made, not drawn; v0.2.14).
+enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8 };
+// A rung's cell size (log2): Full 0, Coarse2 1, Coarse4 2, Coarse8 3.
+inline int detailCellLog2(Detail d) { return d == Detail::Coarse2 ? 1 : d == Detail::Coarse4 ? 2 : d == Detail::Coarse8 ? 3 : 0; }
 
 struct TerrainNode {
     cartographer::NodeBox box;

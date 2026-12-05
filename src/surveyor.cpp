@@ -10,6 +10,8 @@
 
 #include "profiling.h"
 
+#include <glm/geometric.hpp>
+
 using namespace cartographer;
 
 namespace {
@@ -36,6 +38,20 @@ double Surveyor::distanceTo2D(std::int64_t x, std::int64_t y, int log2) const {
     return boxDistance(viewpoint_, x0, y0, 0.0, x0 + s, y0 + s, 0.0);
 }
 
+double Surveyor::distanceToGround(std::int64_t x, std::int64_t y, int log2) const {
+    const double s = static_cast<double>(std::int64_t{1} << log2);
+    const double x0 = static_cast<double>(x), y0 = static_cast<double>(y);
+    const double z = t_.heightAt(x0 + s / 2, y0 + s / 2);
+    return boxDistance(viewpoint_, x0, y0, z, x0 + s, y0 + s, z);
+}
+
+double Surveyor::centreDistance(const NodeBox& b) const {
+    const double h = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
+    const glm::dvec3 d = glm::dvec3(static_cast<double>(b.min.x) + h, static_cast<double>(b.min.y) + h, static_cast<double>(b.min.z) + h) -
+                         glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
+    return std::sqrt(glm::dot(d, d));
+}
+
 double Surveyor::distanceTo(const NodeBox& b) const {
     const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
     const double x0 = static_cast<double>(b.min.x), y0 = static_cast<double>(b.min.y), z0 = static_cast<double>(b.min.z);
@@ -58,7 +74,7 @@ bool Surveyor::inView2D(const NodeBox& column) const {
 bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
     if (log2 <= kChunkLog2) return false;
     const double spacing = static_cast<double>(std::int64_t{1} << log2) / kGridSamples;
-    return spacing > std::max(allowedSpacing(distanceTo2D(x, y, log2)), capSpacing());
+    return spacing > std::max(allowedSpacing(distanceToGround(x, y, log2)), capSpacing());
 }
 
 std::vector<Surveyor::Tile> Surveyor::plan2D() const {
@@ -125,13 +141,14 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
 std::vector<NodeBox> Surveyor::cubeRootsWanted() const {
     std::vector<NodeBox> out;
     if (!rules_.threeD) return out;
+    // Roots whose centres are within the outermost rung (they split).
     const std::int64_t c = std::int64_t{1} << rules_.cubeRootLog2;
-    const double r = rules_.realBlocks;
+    const double r = rules_.rung8;
     for (std::int64_t z = floorTo(viewpoint_.z - r, c); z <= floorTo(viewpoint_.z + r, c); z += c)
         for (std::int64_t y = floorTo(viewpoint_.y - r, c); y <= floorTo(viewpoint_.y + r, c); y += c)
             for (std::int64_t x = floorTo(viewpoint_.x - r, c); x <= floorTo(viewpoint_.x + r, c); x += c) {
                 const NodeBox b{NodeKind::Cube, {x, y, z}, rules_.cubeRootLog2};
-                if (distanceTo(b) < r) out.push_back(b);
+                if (centreDistance(b) < r) out.push_back(b);
             }
     return out;
 }
@@ -174,10 +191,71 @@ std::vector<NodeBox> Surveyor::markRoots(PlanStats& stats) {
     return cubes;
 }
 
+void Surveyor::markTiles() {
+    tiles3D_.clear();
+    const double cap = capSpacing();
+    if (!rules_.tiles || cap <= 0) return;
+    const int capLog2 = kGridLog2 + static_cast<int>(std::lround(std::log2(cap)));
+    std::vector<TerrainNodeId> stack(t_.roots().begin(), t_.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t_.node(id);
+        if (n.box.log2Size == capLog2) {
+            // 3D if the ground at its centre is within the handover.
+            const double h = static_cast<double>(std::int64_t{1} << capLog2) / 2;
+            const double cx = static_cast<double>(n.box.min.x) + h, cy = static_cast<double>(n.box.min.y) + h;
+            const glm::dvec3 d = glm::dvec3(cx, cy, t_.heightAt(cx, cy)) - glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
+            const bool threeD = std::sqrt(glm::dot(d, d)) < rules_.handover;
+            if (threeD) tiles3D_.insert({n.box.min.x, n.box.min.y});
+            t_.setIntent(id, threeD ? Detail::None : Detail::Full, false);
+            continue;
+        }
+        t_.setIntent(id, Detail::Full, false);
+        if (!n.isLeaf())
+            for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
+    }
+}
+
 void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& stats) {
     constexpr std::int64_t kChunk = std::int64_t{1} << kChunkLog2;
     auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(kChunk))) * kChunk; };
     const std::int64_t ex = chunkOf(viewpoint_.x), ey = chunkOf(viewpoint_.y), ez = chunkOf(viewpoint_.z);
+    // The radius a node of size 2^log2 splits within, and a leaf's rung.
+    auto radius = [&](int log2) {
+        switch (log2 - kChunkLog2) {
+            case 1: return rules_.realBlocks;
+            case 2: return rules_.rung2;
+            case 3: return rules_.handover;
+            case 4: return rules_.rung8;
+            default: return 0.0;
+        }
+    };
+    auto leafDetail = [](int log2) {
+        switch (log2 - kChunkLog2) {
+            case 0: return Detail::Full;
+            case 1: return Detail::Coarse2;
+            case 2: return Detail::Coarse4;
+            case 3: return Detail::Coarse8;
+            default: return Detail::None;
+        }
+    };
+    // Whether a box meets the eager 3×3×3 chunks.
+    auto meetsEager = [&](const NodeBox& b) {
+        const std::int64_t s = std::int64_t{1} << b.log2Size;
+        return b.min.x < ex + 2 * kChunk && b.min.x + s > ex - kChunk && b.min.y < ey + 2 * kChunk && b.min.y + s > ey - kChunk &&
+               b.min.z < ez + 2 * kChunk && b.min.z + s > ez - kChunk;
+    };
+    // Whether a box lies wholly under 2D tiles (with rules.tiles).
+    const std::int64_t tile = rules_.tiles && capSpacing() > 0 ? std::int64_t{1} << (kGridLog2 + std::lround(std::log2(capSpacing()))) : 0;
+    auto under2D = [&](const NodeBox& b) {
+        if (!tile) return false;
+        const std::int64_t s = std::int64_t{1} << b.log2Size;
+        for (std::int64_t y = floorTo(static_cast<double>(b.min.y), tile); y < b.min.y + s; y += tile)
+            for (std::int64_t x = floorTo(static_cast<double>(b.min.x), tile); x < b.min.x + s; x += tile)
+                if (tiles3D_.count({x, y})) return false;
+        return true;
+    };
     // Marks a subtree retiring.
     auto retire = [&](TerrainNodeId id) {
         std::vector<TerrainNodeId> stack{id};
@@ -190,6 +268,24 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 for (TerrainNodeId k : t_.siblings(n.children).nodes) stack.push_back(k);
         }
     };
+    // A node no longer wanted: gone at once if nothing under it is made,
+    // else retiring. False if it was removed (a root).
+    auto unwant = [&](TerrainNodeId id) {
+        if (t_.anyChunkMade(id)) {
+            retire(id);
+            return true;
+        }
+        if (t_.node(id).isRoot()) {
+            t_.removeRoot(id);
+            return false;
+        }
+        if (!t_.node(id).isLeaf()) {
+            t_.merge(id);
+            ++stats.merges;
+        }
+        t_.setIntent(id, Detail::None, false);
+        return true;
+    };
     const std::vector<TerrainNodeId> roots = t_.cubeRoots();
     for (TerrainNodeId r : roots) {
         std::vector<TerrainNodeId> stack{r};
@@ -197,37 +293,32 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t_.node(id);
-            const double d = distanceTo(n.box);
-            bool full = rules_.threeD &&
-                        (d < rules_.realBlocks || (n.detail == Detail::Full && d < rules_.realBlocks + rules_.retireMargin));
-            if (n.isRoot()) full = full && std::find(wantedRoots.begin(), wantedRoots.end(), n.box) != wantedRoots.end();
-            if (!full) {
-                if (!t_.anyChunkMade(id)) {  // nothing to keep drawn: gone at once
-                    if (n.isRoot()) {
-                        t_.removeRoot(id);
-                        continue;
-                    }
-                    if (!n.isLeaf()) {
+            const bool eagerHere = meetsEager(n.box);
+            bool wanted = rules_.threeD && (eagerHere || !under2D(n.box));
+            if (n.isRoot()) wanted = wanted && std::find(wantedRoots.begin(), wantedRoots.end(), n.box) != wantedRoots.end();
+            if (!wanted) {
+                (void)unwant(id);
+                continue;
+            }
+            // Splits while its centre is within its size's radius (kept to
+            // radius + retireMargin once split), or toward the eager chunks.
+            const double d = centreDistance(n.box);
+            const double rad = radius(n.box.log2Size) + (n.isLeaf() ? 0.0 : rules_.retireMargin);
+            const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
+            if (!splits) {
+                const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
+                t_.setIntent(id, leafDetail(n.box.log2Size), eager);
+                if (!n.isLeaf()) {  // its children are no longer wanted
+                    if (!t_.anyChunkMade(id)) {
                         t_.merge(id);
                         ++stats.merges;
+                    } else {
+                        for (TerrainNodeId c : t_.siblings(n.children).nodes) retire(c);
                     }
-                    t_.setIntent(id, Detail::None, false);
-                    continue;
-                }
-                retire(id);
-                continue;
-            }
-            const bool eager = n.box.log2Size == kChunkLog2 && std::abs(n.box.min.x - ex) <= kChunk &&
-                               std::abs(n.box.min.y - ey) <= kChunk && std::abs(n.box.min.z - ez) <= kChunk;
-            t_.setIntent(id, Detail::Full, eager);
-            if (n.certain()) {
-                if (!n.isLeaf()) {
-                    t_.merge(id);
-                    ++stats.merges;
                 }
                 continue;
             }
-            if (n.box.log2Size <= kChunkLog2) continue;
+            t_.setIntent(id, Detail::Full, false);
             if (n.isLeaf()) {
                 (void)t_.addChildren(id);
                 ++stats.childrenAdded;
@@ -268,6 +359,7 @@ PlanStats Surveyor::plan() {
     const std::vector<Tile> tiles = plan2D();
     const std::set<Tile> split(tiles.begin(), tiles.end());
     mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
+    markTiles();
     markCubes(cubes, stats);
     stats.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     return stats;

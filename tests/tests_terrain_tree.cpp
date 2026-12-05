@@ -147,6 +147,14 @@ std::set<std::tuple<int, std::int64_t, std::int64_t, std::int64_t, int>> intende
     return out;
 }
 
+// The distance from a point to a cube node's centre (the rungs' rule).
+double centreDistance(const NodeBox& b, const WorldPos& p) {
+    const double h = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
+    const double dx = static_cast<double>(b.min.x) + h - p.x, dy = static_cast<double>(b.min.y) + h - p.y,
+                 dz = static_cast<double>(b.min.z) + h - p.z;
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
 // How many nodes of a kind the trees hold.
 int nodeCount(const Terrain& t, NodeKind kind) {
     int n = 0;
@@ -480,7 +488,7 @@ void testOctree() {
     // The old roots held made chunks: retiring, until released (nothing drawn here).
     CHECK(t.release([](TerrainNodeId) { return false; }) > 0);
     CHECK(!t.cubeRoots().empty());  // all near the new viewpoint (below), so the old ones went
-    for (TerrainNodeId r : t.cubeRoots()) CHECK(s.distanceTo(t.node(r).box) < rules.realBlocks);
+    for (TerrainNodeId r : t.cubeRoots()) CHECK(centreDistance(t.node(r).box, {vp.x + static_cast<double>(kRoot), vp.y, vp.z}) < rules.rung8);
 }
 
 // The view as the viewpoint moves (v0.2.12): walked in steps, built within
@@ -845,6 +853,131 @@ void testProbes() {
                 static_cast<long long>(topBox.min.x), static_cast<long long>(topBox.min.y), sum / n, worst, us);
 }
 
+// The rungs (versions.md v0.2.14 step a, acceptance 2), the Surveyor alone
+// (boxes only): a node splits exactly when its centre is within its size's
+// radius (or toward the eager chunks); a leaf's detail is its size's rung;
+// with tiles, nodes wholly under 2D tiles are None, the eager 27 Full; a
+// radius change re-plans to a fresh plan's shape.
+void testRungs() {
+    SurveyorRules rules;
+    rules.tiles = true;
+    Terrain t("rung test");
+    const WorldPos vp = groundViewpoint("rung test");
+    Surveyor s(t, rules);
+    s.setViewpoint(vp);
+    (void)s.plan();
+    auto radius = [&](int log2) {
+        switch (log2) {
+            case 7: return rules.realBlocks;
+            case 8: return rules.rung2;
+            case 9: return rules.handover;
+            case 10: return rules.rung8;
+            default: return 0.0;
+        }
+    };
+    const Detail kLeaf[] = {Detail::Full, Detail::Coarse2, Detail::Coarse4, Detail::Coarse8};
+    const std::int64_t tile = 512;
+    auto under2D = [&](const NodeBox& b) {
+        const std::int64_t sz = std::int64_t{1} << b.log2Size;
+        for (std::int64_t y = b.min.y - ((b.min.y % tile) + tile) % tile; y < b.min.y + sz; y += tile)
+            for (std::int64_t x = b.min.x - ((b.min.x % tile) + tile) % tile; x < b.min.x + sz; x += tile)
+                if (s.tiles3D().count({x, y})) return false;
+        return true;
+    };
+    bool splitsRight = true, leavesRight = true, noneRight = true;
+    int leaves[4] = {0, 0, 0, 0}, eager = 0, none = 0;
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (n.detail == Detail::None) {
+                ++none;
+                noneRight = noneRight && under2D(n.box);
+                continue;
+            }
+            const bool within = centreDistance(n.box, vp) < radius(n.box.log2Size);
+            if (!n.isLeaf()) {
+                splitsRight = splitsRight && (within || n.box.log2Size <= 7);  // split: within (or toward eager chunks)
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                continue;
+            }
+            const int rung = n.box.log2Size - 6;
+            leavesRight = leavesRight && rung >= 0 && rung < 4 && n.detail == kLeaf[rung] && !within;
+            if (rung >= 0 && rung < 4) ++leaves[rung];
+            if (n.eager) {
+                ++eager;
+                leavesRight = leavesRight && n.detail == Detail::Full;
+            }
+        }
+    }
+    CHECK(splitsRight && leavesRight && noneRight);
+    CHECK(eager == 27 && leaves[0] >= 27 && leaves[1] > 0 && leaves[2] > 0 && leaves[3] > 0 && none > 0);
+    std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit leaves, %d None; %zu 3D tiles\n", leaves[0], leaves[1], leaves[2],
+                leaves[3], none, s.tiles3D().size());
+    // A radius change re-plans to a fresh plan's shape.
+    SurveyorRules other = rules;
+    other.rung2 = 400.0;
+    Surveyor s2(t, other);
+    s2.setViewpoint(vp);
+    (void)s2.plan();
+    Terrain fresh("rung test");
+    Surveyor fs(fresh, other);
+    fs.setViewpoint(vp);
+    (void)fs.plan();
+    CHECK(intendedShapeOf(t) == intendedShapeOf(fresh));
+}
+
+// Tiles (versions.md v0.2.14 step a, acceptance 3): a tile is 3D exactly
+// when the ground at its centre is within the handover; its column node is
+// None, never made or drawn; from 3,000 above the ground every tile is 2D
+// and nothing 3D is made.
+void testTiles() {
+    SurveyorRules rules;
+    rules.tiles = true;
+    rules.realBlocks = 96.0;  // the eager chunks are what is made: a small sphere
+    TerrainView view("tile test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("tile test");
+    std::map<std::uint32_t, std::uint64_t> installed;
+    for (const TerrainView::Upload& u : view.update(vp)) installed[u.item] = std::max(installed[u.item], u.version);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    std::vector<TerrainNodeId> drawn;
+    (void)view.drawFlags([&](std::uint32_t item) { return installed.count(item) ? installed[item] : 0; }, &drawn);
+    const std::set<TerrainNodeId> on(drawn.begin(), drawn.end());
+    int tiles = 0, threeD = 0;
+    bool classRight = true, notMade = true;
+    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (n.box.log2Size == 9) {
+            ++tiles;
+            const double cx = static_cast<double>(n.box.min.x) + 256, cy = static_cast<double>(n.box.min.y) + 256;
+            const double h = t.heightAt(cx, cy);
+            const double d = std::sqrt((cx - vp.x) * (cx - vp.x) + (cy - vp.y) * (cy - vp.y) + (h - vp.z) * (h - vp.z));
+            const bool is3D = view.surveyor().tiles3D().count({n.box.min.x, n.box.min.y}) > 0;
+            classRight = classRight && is3D == (d < rules.handover) && (n.detail == Detail::None) == is3D;
+            if (is3D) {
+                ++threeD;
+                notMade = notMade && !n.made && !on.count(id);
+            }
+            continue;
+        }
+        if (!n.isLeaf())
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+    }
+    CHECK(classRight && notMade && tiles > 0 && threeD > 0);
+    std::printf("  tiles: %d of %d 3D near the ground\n", threeD, tiles);
+    // From 3,000 above the ground, every tile is 2D and nothing 3D is made.
+    const double ground = t.heightAt(vp.x, vp.y);
+    const WorldPos high{vp.x, vp.y, ground + 3000.0};
+    for (const TerrainView::Upload& u : view.update(high)) installed[u.item] = std::max(installed[u.item], u.version);
+    CHECK(view.stats().planned && view.surveyor().tiles3D().empty());
+    CHECK(view.stats().build.chunksMade == 0);
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -854,6 +987,8 @@ void runTerrainTreeTests() {
     testBelow2D();
     testSignals();
     testProbes();
+    testRungs();
+    testTiles();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

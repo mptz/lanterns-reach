@@ -261,6 +261,11 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     // then undrawn, so nothing overlaps); else not.
     auto cover = [&](TerrainNodeId id, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
+        // Inside a 3D tile (v0.2.14): covered by the 3D, never drawn.
+        if (n.detail == Detail::None) {
+            set(id, false);
+            return true;
+        }
         if (!n.isLeaf()) {
             bool all = true;
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, self) && all;

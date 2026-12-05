@@ -6,6 +6,7 @@
 // in scenarios/README.md; unknown fields are errors, as in block definitions.
 // CPU only (key codes come from GLFW's header, as in bindings.cpp).
 
+#include <array>
 #include <cstdint>
 #include <bitset>
 #include <optional>
@@ -63,6 +64,9 @@ struct Scenario {
     // "toy": Terra's toy terrain around the camera (v0.2.12; 2D everywhere,
     // drawn as blocks at each tile's spacing), from this seed (ASCII)
     std::string seed = "lantern";
+    // terrain.rungs (v0.2.14): the rung radii, [realBlocks, rung2, handover,
+    // rung8] (surveyor.h), each at least the one before; unset: the defaults
+    std::optional<std::array<double, 4>> rungs;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

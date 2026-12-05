@@ -702,3 +702,53 @@ holds at the close:
   agreement): every run passes, and `tools/compare_captures.sh` against
   v0.2.12's set (`build-debug/cap-0212p`) finds all 58 captures
   identical (`build-debug/cap-0213`).
+
+## v0.2.14: coarse 3D to the handover (in progress)
+- **a. Rungs and tiles in the Surveyor** (structure only).
+  - **Height probes** (`Cartographer::estimateSurface`, `Terrain::heightAt`):
+    the surface's octaves of wavelength 16 and up summed at the point
+    (21 octaves). A probe isn't a request: it declares no key set and
+    asks the key cache region by region, returning missing keys as
+    needed. The tree keeps a `ProbeCache` of prepared octaves (derived
+    constants, not heights: BLAKE3 over a region's key was 18% of a
+    probe), and the blend over key regions is computed once per tier:
+    8.3 µs a sample at first, 1.6–1.9 µs now. **Accuracy:** against a
+    made 512-unit column node's tops, mean 17 and worst 59 units off. The
+    coarse fields match to within 0.03; `detail` departs because the
+    pyramid bins its 512-unit octave (amplitude 64) at 256-unit spacing,
+    two samples a wavelength, where the 4-point interpolation reproduces
+    a sinusoid poorly. The probe follows the noise; the drawn terrain
+    departs from it. A planning estimate (owner, 2026-12-04); the test's
+    tolerance is that octave's amplitude plus rounding, 68.
+  - **The 2D's distance** for splitting is to the node's square at its
+    centre's probed height; `inView2D` (the round far edge, asked every
+    frame by the view) stays at z = 0. About 600 probes a plan (about
+    1.1 ms). A plan at `far-field.json`'s camera now takes about 3 ms
+    (`--time-replan`: marking out at worst 5–7 ms), the rest mostly the
+    octree's marking out to 2,048.
+  - **The 3D by node centres:** `Detail` gains `Coarse2`, `Coarse4`,
+    `Coarse8`; cube roots are the 1,024 cubes whose centres are within
+    `rung8` (2,048); a node of 128, 256, 512 or 1,024 splits while its
+    centre is within `realBlocks`, `rung2`, `handover` or `rung8` (or
+    toward the eager chunks); a leaf's detail is its size's rung. A node
+    whose parent no longer splits has its children merged, or retired if
+    a chunk under them is made. Coarse leaves are boxes only until step c.
+  - **Tiles** (`SurveyorRules::tiles`, off until step c, so the 2D stays
+    where nothing coarse replaces it yet): the 512-unit column nodes; a
+    tile is 3D if the ground at its centre is within the handover. Its
+    column node gets `Detail::None` (not made by `step2D`, released if
+    made, covered and undrawn in the view's mosaic). Cube nodes wholly
+    under 2D tiles are `None`, except where they meet the eager chunks
+    (a cave: eager overrides the tiles).
+  - **Rung radii as settings:** `terrain.rungs` (scenario), and an F3
+    Terrain tab (logarithmic sliders 32–8,192, applied on release, each
+    kept at least the one inside it; `TerrainView::setRules` re-plans).
+  - **Tests:** `testProbes`; `testRungs` (288 Full, 220 2-unit, 224
+    4-unit, 40 8-unit leaves at a ground viewpoint; splits only within
+    radius; leaves at their rung; None only under 2D tiles; eager 27
+    Full; a radius change re-plans to a fresh plan's shape); `testTiles`
+    (12 of 64 tiles 3D on the ground, classed by centre ground, their
+    column nodes None and never made or drawn; from 3,000 above, none 3D
+    and nothing 3D made); scenario parsing of `terrain.rungs`. ctest
+    passes in Debug (33) and Release (33). `far-field.json` with tiles
+    off looks as in v0.2.13 (the 2D's detail now follows the ground).
