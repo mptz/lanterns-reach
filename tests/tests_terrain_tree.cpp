@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
 #include <map>
@@ -1426,6 +1427,83 @@ void timeFarField() {
             std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
                         it->second.requests ? it->second.milliseconds / it->second.requests : 0.0);
     }
+}
+
+// The drawn view at far-field.json's camera (v0.2.15 step b, the far
+// field's baseline): the view built in full (the 3D only its eager seed:
+// the signals need a GPU), then each drawn node's quads, by kind and by
+// distance band (to the node's square at z = 0): the 2D within 2,048 (beside the 3D) stays blocks; beyond
+// it, triangles (step d). Bytes: 8 a quad in the mesh pool.
+void timeDrawnFarField() {
+    const WorldPos vp{77824.0, 38912.0, 640.0};
+    TerrainView view("lantern", registry(), 1);
+    std::map<std::uint32_t, std::size_t> quads;  // by item, its latest mesh's
+    std::map<std::uint32_t, std::uint64_t> installed;
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int i = 0; i < 400; ++i) {
+        for (const TerrainView::Upload& u : view.update(vp)) {
+            quads[u.item] = u.mesh.quads.size() + u.mesh.cutoutQuads.size() + u.mesh.translucentQuads.size();
+            installed[u.item] = std::max(installed[u.item], u.version);
+        }
+        if (view.settled()) break;
+    }
+    const double buildMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    std::vector<TerrainNodeId> drawn;
+    (void)view.drawFlags(
+        [&](std::uint32_t item) {
+            const auto it = installed.find(item);
+            return it == installed.end() ? std::uint64_t{0} : it->second;
+        },
+        &drawn);
+    struct Band {
+        const char* name;
+        double upTo;
+        int nodes = 0;
+        std::size_t quads = 0;
+    };
+    Band bands[] = {{"2D within 2,048", 2048.0}, {"2D 2,048 to 8,192", 8192.0}, {"2D 8,192 to 32,768", 32768.0},
+                    {"2D beyond 32,768", std::numeric_limits<double>::infinity()}};
+    std::map<int, std::pair<int, std::size_t>> bySize;  // 2D beyond 2,048: node size → nodes, quads
+    int nodes3D = 0;
+    std::size_t quads3D = 0;
+    for (TerrainNodeId id : drawn) {
+        const TerrainNode& n = view.terrain().node(id);
+        std::size_t q = 0;
+        for (std::uint32_t item : view.itemsOf(id)) q += quads[item];
+        if (n.box.kind == NodeKind::Cube) {
+            ++nodes3D;
+            quads3D += q;
+            continue;
+        }
+        const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
+        const double dx = std::max({0.0, static_cast<double>(n.box.min.x) - vp.x, vp.x - static_cast<double>(n.box.min.x) - size});
+        const double dy = std::max({0.0, static_cast<double>(n.box.min.y) - vp.y, vp.y - static_cast<double>(n.box.min.y) - size});
+        const double d = std::sqrt(dx * dx + dy * dy + vp.z * vp.z);
+        for (Band& b : bands)
+            if (d < b.upTo) {
+                ++b.nodes;
+                b.quads += q;
+                break;
+            }
+        if (d >= 2048.0) {
+            ++bySize[n.box.log2Size].first;
+            bySize[n.box.log2Size].second += q;
+        }
+    }
+    auto mib = [](std::size_t q) { return static_cast<double>(q) * 8.0 / (1024.0 * 1024.0); };
+    std::printf("the drawn view at far-field.json's camera (built in %.0f ms; the 3D its eager seed only):\n", buildMs);
+    std::printf("  %-20s %6s %10s %9s\n", "", "nodes", "quads", "MiB");
+    std::size_t all2D = 0;
+    for (const Band& b : bands) {
+        std::printf("  %-20s %6d %10zu %9.2f\n", b.name, b.nodes, b.quads, mib(b.quads));
+        all2D += b.quads;
+    }
+    std::printf("  %-20s %6d %10zu %9.2f\n", "3D (eager)", nodes3D, quads3D, mib(quads3D));
+    std::printf("  2D in all: %zu quads, %.2f MiB; 2D meshing %.0f ms\n", all2D, mib(all2D), view.stats().meshMs);
+    std::printf("  2D beyond 2,048 by node size:\n  %9s %6s %10s %11s\n", "size", "nodes", "quads", "quads/node");
+    for (const auto& [log2, nq] : bySize)
+        std::printf("  %9lld %6d %10zu %11.0f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first, nq.second,
+                    static_cast<double>(nq.second) / nq.first);
 }
 
 // beacon_tests --time-replan (Release): the in-game view as the camera moves

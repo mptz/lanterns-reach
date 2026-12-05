@@ -15,6 +15,7 @@
 //   beacon_tests --time-cartographer  time one Cartographer request of each kind (Release)
 //   beacon_tests --time-far-field  the 2D far field out to the view radius, nothing 3D (Release)
 //   beacon_tests --time-replan  replanning the far field as the camera moves, a frame at a time (Release)
+//   beacon_tests --time-drawn-far-field  the drawn view's quads by kind and distance (Release)
 //   beacon_tests --time-3d     the 3D around three viewpoints: requests by size, chunks made and filled in, seams (Release)
 //   beacon_tests --diag-3d     per chunk made: its cell columns open at the bottom, its 3D and 2D tops (Release)
 //   beacon_tests --terrain-bins  print the toy generator's octaves and their bins (v0.2.11)
@@ -41,6 +42,10 @@ int main(int argc, char** argv) {
     }
     if (arg == "--time-far-field") {
         timeFarField();
+        return 0;
+    }
+    if (arg == "--time-drawn-far-field") {
+        timeDrawnFarField();
         return 0;
     }
     if (arg == "--diag-3d") {
