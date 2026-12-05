@@ -182,6 +182,9 @@ public:
     static constexpr std::size_t kMaxWanted = 256;    // a placeholder
     // Chunks made so far, by what wanted them.
     const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
+    // Chunks made at a place a chunk was made before (the claim check: none
+    // while the viewpoint stays put).
+    int remade() const { return remade_; }
     // A chunk column's top chunk (in chunks: z / 64), the finest estimate
     // made so far, if any.
     std::optional<std::int32_t> topChunk(std::int64_t x, std::int64_t y) const;
@@ -242,6 +245,8 @@ private:
     };
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t>, Wanted> wanted_;
     std::array<int, kWhyCount> madeBy_{};
+    std::set<Key> madeEver_;
+    int remade_ = 0;
 
     std::vector<TerrainNode> nodes_;
     std::vector<SiblingSet> sets_;

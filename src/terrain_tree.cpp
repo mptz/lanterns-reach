@@ -412,6 +412,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
         const auto w = wanted_.find(key(n.box));
         const Why why = n.eager ? Why::Eager : guessed(n.box) ? Why::Guess : w != wanted_.end() ? w->second.why : Why::Untagged;
         ++madeBy_[static_cast<std::size_t>(why)];
+        if (!madeEver_.insert(key(n.box)).second) ++remade_;
         if (w != wanted_.end()) wanted_.erase(w);
     }
     if (visitor_) visitor_(c, d);

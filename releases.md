@@ -664,3 +664,33 @@ holds at the close:
   for v0.2.14's coarse swap) releases it at the next update. The test
   walk: 190 retiring nodes released, none ever drawn. `far-field.json`
   unchanged; ctest passes in Debug (33) and Release (32).
+- **f. The claim check and measurements.**
+  - **`--check-gaps`** (`GapsCheck`, `harness_checks.h`): from the first
+    frame, the signals must go quiet within 15 s (a second of batches
+    finding nothing, nothing wanted, the tree idle), with no untagged
+    chunk and none made twice (`Terrain::remade`). Timed from the first
+    frame: the signals start while the eager chunks are being made, so
+    the tree's first idle comes only after the gaps are filled.
+    `scenarios/terrain/gaps.json` is `far-field.json`'s view at 640×360.
+    It fails as it should with a 3 s limit.
+  - **ctest `gaps_check`** (`tests/check_gaps.py`, Release only): starts
+    Xvfb on a display it picks (`-displayfd`), runs the check on
+    lavapipe, prints the check's line (and the log's tail on failure);
+    exit 77, skipped, without Xvfb or lavapipe. `RUN_SERIAL`: under
+    `ctest -j8` beside the other tests lavapipe slowed it to 23.7 s and
+    it failed; alone it takes 9.5–15.4 s. Release ctest now has 33
+    tests. Once, it failed at once (0.0 s) with no output captured; 27
+    runs since passed, and the wrapper now prints the run's output on
+    failure.
+  - **Measurements** (Release, lavapipe):
+    - Culling (step a): `far-field.json` 232 of 688 items drawn, the
+      G-buffer pass's median 129 ms against 233 ms; `ground-3d.json` 244
+      of 695, 233 ms against 287 ms.
+    - `gaps.json`: the last chunk wanted 7.4–8.2 s after the first frame,
+      quiet at 9.1–10.0 s; 39 3D requests; chunks made: 13 eager, 33 by
+      gap picks, 1 by a face pick, none untagged, none twice.
+    - Gap candidates at `far-field.json` (1280×720): 221,919 with the
+      seed alone, 13,592 once the signals are quiet (what is left is
+      beyond 256, and pinholes in the 2D).
+    - A batch of 16 walks: about 17 µs (max 45 µs); backed off to one
+      batch every 64 frames once nothing is found.

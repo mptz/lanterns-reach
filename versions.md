@@ -988,24 +988,32 @@ Headless:
    straddling each plane.
 3. **Culling changes nothing visible:** `far-field.json` and
    `ground-3d.json` captured with and without culling pass `imgdiff`.
-4. **Guesses** (`testOctree`): with only the seed, at most 27 chunks are
-   made, all in the cube; with the top chunks on, more; 2,000 up nothing
-   3D is made.
+4. **Eager and guesses** (`testOctree`): with only the Surveyor's eager
+   chunks, at most 27 are made, all eager; with the top chunks on, more;
+   2,000 up nothing 3D is made; after a move the old roots retire and are
+   released. **Retiring** (`testView`): a retiring chunk is never drawn,
+   and a long move releases them.
 5. **Signals** (unit tests, no GPU): the ray walk stops at the first
-   unmade chunk, skips air under certain nodes and stops at 256; the
-   boundary face names the right neighbour and is silenced by its mask
-   bit; the wanted set drops duplicates and expires entries after 3 s.
-6. **The 2D rule** (`testView`): below the surface's lowest point no 2D
-   is drawn.
-7. **`gaps.json`** (ctest, Release only, under Xvfb and lavapipe through
-   a wrapper that reports skipped if either is missing; owner,
-   2026-12-04: in ctest if it takes 20 s or less): from `far-field.json`'s
-   camera, within 10 s after the plan settles the picks stop naming
-   chunks to make (for a full second the CPU walk finds no unmade chunk
-   inside 256 and the wanted set is empty); every chunk made is tagged
-   with what wanted it (seed, gap, face, growth) and none is untagged;
-   no chunk is requested twice. The candidate count isn't a gate (owner,
-   2026-12-04: criteria relaxed rather than scaffolding built).
+   unmade chunk (the camera's own included), passes made and air chunks,
+   stops at a solid one and at its reach, and visits every chunk it
+   crosses; the pick key round-trips; each chunk's mask marks the sides
+   whose neighbour is known; the wanted set renews rather than duplicates,
+   wants only unmade chunks, expires entries after 3 s, and tags what it
+   makes (`testSignals`).
+6. **The 2D rule** (`testBelow2D`): below the surface's lowest point no
+   2D is drawn; just above, it is.
+7. **`gaps.json`** (ctest `gaps_check`, Release only, run alone, under
+   Xvfb and lavapipe through a wrapper that reports skipped if either is
+   missing; owner, 2026-12-04: in ctest if it takes 20 s or less):
+   `far-field.json`'s view at 640×360. Within 15 s of the first frame the
+   signals go quiet (a second of batches finding nothing, nothing wanted,
+   the tree idle); every chunk made is tagged with what wanted it
+   (eager, guess, gap, face, growth) and none is untagged; no chunk is
+   made twice. The clock starts at the first frame, not when the plan
+   settles: the signals start while the eager chunks are being made, so
+   the tree's first idle comes after them. The candidate count isn't a
+   gate (owner, 2026-12-04: criteria relaxed rather than scaffolding
+   built).
 
 Display-required:
 8. Debug stays playable (owner).
@@ -1013,10 +1021,10 @@ Display-required:
    HD 620.
 
 ### Measurements
-Recorded in `releases.md`: draws and frame time with and without
-culling; time to zero gaps, requests and chunks made, by what wanted
-them, with signals alone and with the growth guess; the candidate count
-before and after.
+Recorded in `releases.md` (Release, lavapipe; frame times are the
+owner's on the HD 620): draws with and without culling; the time until
+the signals go quiet, the 3D requests and the chunks made by what wanted
+them; the gap-candidate count before and after; a batch of walks' cost.
 
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)

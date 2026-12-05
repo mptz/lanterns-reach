@@ -1,5 +1,6 @@
 #include "harness_checks.h"
 #include "log.h"
+#include "terrain_view.h"
 
 #include <cmath>
 #include <cstdio>
@@ -98,4 +99,57 @@ int AbsorbanceCheck::result(int rc) const {
     }
     LOG_INFO(Render, "absorbance check: %d failure(s)", failures_);
     return failures_ ? 1 : rc;
+}
+
+void GapsCheck::frame(const TerrainView& view, double now) {
+    if (done()) return;
+    if (!startAt_) {
+        startAt_ = now;
+        lastFound_ = now;
+    }
+    cubeRequests_ += view.stats().build.cubeRequests;
+    const TerrainView::SignalStats& s = view.signalStats();
+    if (s.ran) {
+        ++batches_;
+        if (s.found > 0) {
+            lastFound_ = now;
+            quietBatches_ = 0;
+        } else {
+            ++quietBatches_;
+        }
+    }
+    if (quietBatches_ > 0 && now - lastFound_ >= kQuiet && view.terrain().wantedCount() == 0 && view.settled()) {
+        quietAt_ = now;
+        return;
+    }
+    if (now - *startAt_ > kWithin) timedOut_ = true;
+}
+
+int GapsCheck::result(int rc, const TerrainView* view) const {
+    if (!view) {
+        LOG_INFO(World, "FAIL gaps check: the scenario has no terrain");
+        return 1;
+    }
+    const Terrain& t = view->terrain();
+    const auto& by = t.madeBy();
+    auto n = [&](Why w) { return by[static_cast<std::size_t>(w)]; };
+    const double quietAt = quietAt_ && startAt_ ? *quietAt_ - *startAt_ : -1.0;
+    const double lastFoundAt = startAt_ ? lastFound_ - *startAt_ : -1.0;
+    LOG_INFO(World, "gaps check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d batches, %d 3D requests); chunks made: %d eager, %d guess, %d gap, "
+             "%d face, %d growth, %d untagged; %d made twice",
+             lastFoundAt, quietAt, batches_, cubeRequests_, n(Why::Eager), n(Why::Guess), n(Why::Gap), n(Why::Face), n(Why::Growth), n(Why::Untagged), t.remade());
+    bool ok = true;
+    if (!quietAt_) {
+        LOG_INFO(World, "FAIL gaps check: the signals didn't go quiet within %.0f s", kWithin);
+        ok = false;
+    }
+    if (n(Why::Untagged) > 0) {
+        LOG_INFO(World, "FAIL gaps check: %d chunks made with no reason", n(Why::Untagged));
+        ok = false;
+    }
+    if (t.remade() > 0) {
+        LOG_INFO(World, "FAIL gaps check: %d chunks made twice", t.remade());
+        ok = false;
+    }
+    return ok ? rc : 1;
 }

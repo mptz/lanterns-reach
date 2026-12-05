@@ -19,6 +19,10 @@
 //                        run (after a 120-frame warm-up)
 //   --check-absorbance   run the scenario's checks.absorbance cases; exits
 //                        non-zero on any failure (glass frames are off for it)
+//   --check-gaps         a terrain scenario: after it settles, the gap and face
+//                        signals must go quiet within 10 s, every chunk made
+//                        with a reason, none twice (GapsCheck); exits
+//                        non-zero otherwise
 //   --check-quads        run the shaders' packed-quad unpacking over pinned
 //                        quads and compare with the C++ (quad_check.h);
 //                        exits non-zero on any difference, drawing no frame
@@ -97,6 +101,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--capture") c.run.capture = value();
         else if (a == "--gpu-report") c.run.gpuReport = true;
         else if (a == "--check-absorbance") c.run.checkAbsorbance = true;
+        else if (a == "--check-gaps") c.run.checkGaps = true;
         else if (a == "--check-quads") c.run.checkQuads = true;
         else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();

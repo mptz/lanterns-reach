@@ -453,6 +453,17 @@ add_test(NAME gen_block_texture
           ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_block_texture.py ${BLOCKS}
           ${CMAKE_CURRENT_BINARY_DIR}/test_out/gen_block_texture)
 
+# The gap signals go quiet (versions.md v0.2.13 acceptance 7): a short run
+# under Xvfb on lavapipe, Release only (owner, 2026-12-04: in ctest if 20 s or
+# less); skipped without Xvfb or lavapipe.
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+  add_test(NAME gaps_check
+    COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_gaps.py
+            $<TARGET_FILE:beacon> ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/terrain/gaps.json)
+  # Alone: lavapipe shares the CPU, and the check is timed.
+  set_tests_properties(gaps_check PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60 RUN_SERIAL TRUE)
+endif()
+
 # Debug builds request validation; with every layer disabled the binary must
 # report `validation: off` and exit non-zero before it needs a display.
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")

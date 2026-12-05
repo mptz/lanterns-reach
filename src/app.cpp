@@ -130,6 +130,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     bool captureRequested = false;
     int rc = 0;
     AbsorbanceCheck check(opt.checkAbsorbance ? sc.absorbance : std::vector<AbsorbanceCase>{});
+    GapsCheck gapsCheck;
+    int gapsRc = 0;
     if (opt.checkAbsorbance) {
         frameOpts.oit.glassFrames = false;  // this checks the VOLUME integral; frames add surface absorbance
         if (sc.absorbance.empty()) {
@@ -252,6 +254,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         break;
                     }
                 }
+                if (opt.checkGaps && gapsCheck.done()) break;
                 if (opt.checkAbsorbance) {
                     if (check.done()) break;
                     check.aim(camera);
@@ -405,6 +408,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         reg.set(metrics.signalInterval, terrainView->signalStats().interval);
                     }
                     for (const auto& [item, flags] : terrainView->signalFlags()) renderer.setSignal(item, flags);
+                    if (opt.checkGaps) gapsCheck.frame(*terrainView, glfwGetTime());
                     reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().wantedCount()));
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                 }
@@ -530,6 +534,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             fatal("device lost (VK_ERROR_DEVICE_LOST)");
         }
         if (soak && !soak->report(renderer)) rc = 1;
+        if (opt.checkGaps) gapsRc = gapsCheck.result(0, terrainView ? &*terrainView : nullptr);
         if (opt.gpuReport) gpuReport();
         LOG_INFO(Engine, "telemetry: %u metrics, %.0f KiB; merging took %.1f us a frame on average", reg.size(),
                  static_cast<double>(reg.bytes()) / 1024.0, reg.window(metrics.mergeUs, telemetry::Window::Run).mean());
@@ -574,5 +579,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         return 1;
     }
     if (opt.checkAbsorbance) return check.result(rc);
+    if (opt.checkGaps) return gapsRc ? gapsRc : rc;
     return rc;
 }
