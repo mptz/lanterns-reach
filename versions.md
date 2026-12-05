@@ -1031,6 +1031,57 @@ the signals go quiet, the 3D requests and the chunks made by what wanted
 them; the gap-candidate count before and after; a batch of walks' cost.
 
 
+## v0.2.14 — Coarse 3D to the handover
+- Status: **being mapped** (from 2026-12-04). Decided so far is recorded
+  here; open questions are listed at the end.
+- **The aim:** 2- and 4-unit 3D out to the handover (1,024), made only
+  where it is seen, so the 256–1,024 ring closes and inside the handover
+  the 2D never shows where 3D can.
+
+### Decided so far
+- **Order of steps** (owner, 2026-12-04): the rungs in the Surveyor, then
+  coarse Bricks and their look, then building and signals across the
+  rungs, then swaps between rungs; guesses for coarse terrain only if
+  needed; the claim check last.
+- **Block size by distance:** 1 unit to 256, 2 to 512, 4 to 1,024 (3D);
+  8 at 1,024 and doubling with distance beyond (2D, the level rule), so
+  blocks stay about 6–13 px on screen throughout.
+- **A coarse block's material** (owner, 2026-12-04): the coarse cell
+  holding a column's top takes the top material and the cells below it
+  the material beneath, as the 2D does; overhangs and caves may show the
+  wrong material at 2–4 units (accepted for the toy terrain).
+- **Coarse requests:** no separate share. A coarse node's request costs
+  about what a chunk's does (every node has 64 samples a side), but it
+  covers 8× or 64× the volume, so a fresh view needs perhaps 30–50 more
+  requests, fewer where out of view or air.
+- **The 2D's distance from probed heights** (owner, 2026-12-04, relaxing
+  v0.2.12's "no generated heights"): a column node's distance is to the
+  box over its footprint spanning its four corners' heights, not to its
+  square at z = 0. `Terrain::heightAt(x, y)` asks the Cartographer for
+  an estimate: the surface's octaves summed at the point, down to the
+  finest the 2D draws (wavelengths of 16 and up for 8-unit blocks: 21
+  octaves, leaving out at most 1.75 units), not matched to the pyramid's
+  interpolated values. Synchronous, inside the Surveyor's plan, not
+  memoized (owner: a placeholder). Estimated about 1 µs a sample and up
+  to about 2.4 ms a plan; to be measured.
+- **The 2D at the cap in pieces:** a 512-unit column node at 8-unit
+  blocks is drawn as four 256-unit pieces, each its own render item and
+  hidden on its own, with no new generation (a piece is a quarter of the
+  node's grid), so the 2D can be hidden on the 4-unit rung's 256 grid.
+
+### Stand-ins
+- **Height probes during planning:** synchronous, on the frame thread,
+  recomputed each plan; until planning moves off the frame thread
+  (owner, 2026-12-04: it gets in the way of multithreading).
+
+### Open
+- How the 3D and the 2D meet at the handover: which pieces are hidden,
+  and whether 2D the 3D fully covers is made at all.
+- Which rung a chunk takes when its 128-unit parent meets the 256 sphere
+  but it doesn't (proposed: Full, so each rung keeps one mesh shape).
+- Retiring: a retiring or downgraded node held until its replacement is
+  drawn.
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by
