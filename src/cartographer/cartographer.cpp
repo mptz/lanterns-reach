@@ -5,10 +5,12 @@
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
+#include "cartographer/toy_noise.h"
 
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -402,6 +404,46 @@ void CartographerTestAccess::corruptPending(const Cartographer& c) {
 std::size_t CartographerTestAccess::pending(const Cartographer& c) {
     const std::lock_guard lock(c.checkMutex_);
     return c.pending_.size();
+}
+
+std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y, double minWavelength,
+                                                              ProbeCache& cache) const {
+    FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
+    if (cache.prepared_.size() > ProbeCache::kMaxEntries) cache.prepared_.clear();
+    const glm::dvec3 at(x, y, 0.0);
+    NeedsKeys needs;
+    // The blend over key regions depends only on the tier (2D fields: columns).
+    std::array<Blend, kTierCount> blends;
+    for (int t = 0; t < kTierCount; ++t) blends[static_cast<std::size_t>(t)] = blendAt(static_cast<Tier>(t), KeyGrid::Column, at);
+    auto field = [&](terra::Field f) {
+        const std::uint32_t id = terra::fieldId(f);
+        const KeyGrid grid = terra::grid(f);
+        double v = 0.0;
+        for (const terra::Octave& o : terra::octaves(f)) {
+            if (o.wavelength < minWavelength) continue;
+            const Blend& b = blends[static_cast<std::size_t>(o.tier)];
+            for (int k = 0; k < b.count; ++k) {
+                const KeyId& region = b.terms[static_cast<std::size_t>(k)].region;
+                const double weight = b.terms[static_cast<std::size_t>(k)].weight;
+                const ProbeCache::Entry e{id, o.index, region};
+                auto it = cache.prepared_.find(e);
+                if (it == cache.prepared_.end()) {
+                    const std::optional<Key> key = keys_.find(region);
+                    if (!key) {
+                        if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
+                        continue;
+                    }
+                    it = cache.prepared_.emplace(e, prepareToyOctave(fieldParams(*key, id, grid), o.index, o.wavelength, grid)).first;
+                }
+                v += weight * o.amplitude * evaluate(it->second, at);
+            }
+        }
+        return v;
+    };
+    const double l = field(terra::Field::Landmass), u = field(terra::Field::Uplift), er = field(terra::Field::Erosion),
+                 d = field(terra::Field::Detail);
+    if (!needs.keys.empty()) return needs;
+    return terra::surface(l, u, er, d);
 }
 
 std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, const NodeData* root,

@@ -800,6 +800,51 @@ void testSignals() {
                 static_cast<long long>(y), static_cast<long long>(z), want, checked);
 }
 
+// The height probe (versions.md v0.2.14 step a, acceptance 4): against a
+// made 512-unit column node's tops (8-unit spacing, rounded to it), within
+// a placeholder tolerance; and its cost.
+void testProbes() {
+    Terrain t("probe test");
+    std::optional<cartographer::ColumnTop> top;
+    cartographer::NodeBox topBox;
+    t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+        if (d.box().log2Size == 9 && d.top()) top = *d.top(), topBox = d.box();
+    });
+    TerrainNodeId id = t.addColumnRoot(0, 0);
+    (void)t.build();
+    while (t.node(id).box.log2Size > 9) {
+        const SiblingSetId set = t.addChildren(id);
+        (void)t.build();
+        id = t.siblings(set).nodes[3];  // toward the root's middle
+    }
+    CHECK(top.has_value());
+    if (!top) return;
+    const cartographer::Grid& g = top->top;
+    double worst = 0, sum = 0;
+    int n = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int j = cartographer::kApronSamples; j < g.size()[1] - cartographer::kApronSamples; j += 4)
+        for (int i = cartographer::kApronSamples; i < g.size()[0] - cartographer::kApronSamples; i += 4) {
+            const auto p = g.position(i, j, 0);
+            const double h = t.heightAt(static_cast<double>(p[0]), static_cast<double>(p[1]));
+            const double e = std::abs(h - static_cast<double>(g.at(i, j, 0)));
+            worst = std::max(worst, e);
+            sum += e;
+            ++n;
+        }
+    const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count() / n;
+    // The tops are rounded to the 8-unit spacing (up to 4 off), and the probe
+    // sums each octave exactly where the pyramid interpolates it from a
+    // coarser grid: the 512-unit detail octave (amplitude 64) is binned at
+    // 256-unit spacing, two samples a wavelength, so the drawn terrain
+    // departs from it by up to its amplitude (measured: about 57). The
+    // probe is a planning estimate (owner, 2026-12-04), so the tolerance is
+    // that octave's amplitude and the rounding.
+    CHECK(worst <= 64.0 + 4.0);
+    std::printf("  probes: %d against a 512-unit node's tops at (%lld, %lld): mean %.2f, worst %.2f units off; %.2f us a sample\n", n,
+                static_cast<long long>(topBox.min.x), static_cast<long long>(topBox.min.y), sum / n, worst, us);
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -808,6 +853,7 @@ void runTerrainTreeTests() {
     testView();
     testBelow2D();
     testSignals();
+    testProbes();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

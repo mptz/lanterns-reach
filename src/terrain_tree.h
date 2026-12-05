@@ -167,6 +167,13 @@ public:
     // chunk unmade (its data and meshes evicted, its box kept). Returns the
     // nodes released; cheap when nothing is retiring.
     int release(const std::function<bool(TerrainNodeId)>& held);
+    // ---- Planning (versions.md v0.2.14 step a).
+    // An estimate of the ground's height at (x, y) for planning: the
+    // surface's octaves down to the finest the 2D draws (kProbeWavelength),
+    // summed at the point (Cartographer::estimateSurface). Synchronous, not
+    // memoized (owner, 2026-12-04: a placeholder; it runs inside the plan).
+    double heightAt(double x, double y);
+    static constexpr double kProbeWavelength = 16.0;  // 8-unit 2D blocks sample it twice
     // ---- Signals (versions.md v0.2.13 step d).
     // The state of the chunk whose minimum corner is (x, y, z) (multiples
     // of 64).
@@ -232,6 +239,7 @@ private:
     bool step3D(BuildStats& stats);
 
     cartographer::Cartographer cart_;
+    cartographer::ProbeCache probes_;  // heightAt's prepared octaves
     cartographer::KeyDeriver deriver_;
     Visitor visitor_;
     EvictVisitor evicted_;

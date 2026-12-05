@@ -77,6 +77,16 @@ Result Terrain::generate(const Request& q, const NodeData* root, const NodeData*
     fatal("the Cartographer still needs keys after they were given");
 }
 
+double Terrain::heightAt(double x, double y) {
+    const EntryScope turn;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto out = cart_.estimateSurface(x, y, kProbeWavelength, probes_);
+        if (const double* h = std::get_if<double>(&out)) return *h;
+        for (const KeyId& k : std::get<NeedsKeys>(out).keys) cart_.giveKey(k, deriver_.derive(k));
+    }
+    fatal("the Cartographer still needs keys after they were given");
+}
+
 TerrainNodeId Terrain::allocNode() {
     TerrainNodeId id;
     if (!freeNodes_.empty()) {
