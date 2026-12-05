@@ -658,3 +658,9 @@ holds at the close:
     is compared without retiring nodes. `testOctree` releases the old
     roots after a move. `far-field.json` is unchanged (0 pixels differ).
     ctest passes in Debug (33) and Release (32).
+- **Retiring chunks released at once** (owner, 2026-12-04: no effort on
+  the middle-distance gap before v0.2.14): the swap with the 2D is gone; a
+  retiring chunk isn't drawn and `Terrain::release` (its `held` test kept
+  for v0.2.14's coarse swap) releases it at the next update. The test
+  walk: 190 retiring nodes released, none ever drawn. `far-field.json`
+  unchanged; ctest passes in Debug (33) and Release (32).

@@ -941,10 +941,12 @@ chunks meshed (120k quads) in about 30 ms.
   rungs) and an eager flag (the 3×3×3 chunks around the viewpoint's,
   recomputed each plan; made first, never released). A node no longer
   wanted is merged at once only if no chunk under it is made; otherwise
-  it is marked `None` (retiring), and a retiring chunk stays drawn until
-  the 2D under its column is drawn, then the two swap in one frame and
-  the tree releases it. Coming back into range restores `Full` with
-  nothing remade. A hysteresis margin exists as a rule, 0 until v0.2.16.
+  it is marked `None` (retiring); a retiring chunk isn't drawn and the
+  tree releases it at the next update (owner, 2026-12-04: at once; the
+  gap between the sphere and the hidden 2D is accepted until v0.2.14,
+  whose coarse chunks will replace retiring ones before they go). Coming
+  back into range before the release restores `Full` with nothing
+  remade. A hysteresis margin exists as a rule, 0 until v0.2.16.
 - **e. The growth guess.** From made chunks, outward: a neighbour at the
   same height where solid cells reach a side wall, the chunk above or
   below where the surface reaches the top or bottom, biased to the view

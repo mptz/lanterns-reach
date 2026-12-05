@@ -516,7 +516,7 @@ void testView() {
                  &drawnNodes))
             drawn[item] = d;
     };
-    bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false, retireGap = false;
+    bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false;
     int retiringDrawn = 0;
     int released = 0;
     int hiddenNodes = 0, beyondLeaves = 0;
@@ -576,11 +576,8 @@ void testView() {
             }
             if (t.node(r).made && area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
         }
-        // Retiring (v0.2.13): a retiring chunk with an installed mesh is
-        // drawn until the 2D under its column is, never neither.
-        std::vector<cartographer::NodeBox> columns;
-        for (TerrainNodeId id : on)
-            if (t.node(id).box.kind == NodeKind::Column) columns.push_back(t.node(id).box);
+        // Retiring (v0.2.13; owner, 2026-12-04: released at once): a
+        // retiring chunk is never drawn.
         for (TerrainNodeId r : t.cubeRoots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
@@ -591,17 +588,7 @@ void testView() {
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
                     continue;
                 }
-                if (n.detail != Detail::None || !n.made) continue;
-                const std::vector<std::uint32_t> items = view.itemsOf(id);
-                bool installedAll = !items.empty();
-                for (std::uint32_t i : items) installedAll = installedAll && installed.count(i) && installed[i] >= view.latestVersion(i);
-                if (!installedAll) continue;
-                bool under2D = false;
-                for (const cartographer::NodeBox& b : columns)
-                    under2D = under2D || (n.box.min.x >= b.min.x && n.box.min.x < b.min.x + (std::int64_t{1} << b.log2Size) &&
-                                          n.box.min.y >= b.min.y && n.box.min.y < b.min.y + (std::int64_t{1} << b.log2Size));
-                if (on.count(id)) ++retiringDrawn;
-                if (!on.count(id) && !under2D) retireGap = true;
+                if (n.detail == Detail::None && on.count(id)) ++retiringDrawn;
             }
         }
     };
@@ -643,7 +630,7 @@ void testView() {
     applyFlags();
     check();
     // Then a long move (past the 512-unit column nodes): the old chunks
-    // retire, swap with the 2D and are released, with no gap.
+    // retire and are released.
     const WorldPos stay = vp;
     vp = {vp.x + 2048.0, vp.y, vp.z};
     for (int i = 0; i < 400 && !(view.settled() && queue.empty() && i > 2); ++i) {
@@ -661,7 +648,7 @@ void testView() {
         check();
     }
     (void)stay;
-    CHECK(!retireGap);
+    CHECK(retiringDrawn == 0);
     CHECK(!overlaps);
     CHECK(!gaps);
     CHECK(!underChunks);
@@ -696,8 +683,8 @@ void testView() {
         if (d) onlyLive = onlyLive && live.count(item) && installed[item] == view.latestVersion(item);
     CHECK(onlyLive && chunks > 0);
     std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them;"
-                " %d retiring nodes released, %d retiring chunk-frames drawn while the 2D wasn't\n",
-                frames, requests, merges, retired, chunks, hiddenNodes, released, retiringDrawn);
+                " %d retiring nodes released\n",
+                frames, requests, merges, retired, chunks, hiddenNodes, released);
     CHECK(released > 0);
 }
 

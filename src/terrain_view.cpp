@@ -111,9 +111,9 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     below2D_ = viewpoint.z < lowest2DTop();
     made_.clear();
     stats_ = {};
-    // Retiring nodes no longer drawn go first (the ids drawFlags held are
-    // still the same nodes: nothing has been planned since).
-    stats_.released = terrain_.release([&](TerrainNodeId id) { return held_.count(id) > 0; });
+    // Retiring nodes go first, none held (owner, 2026-12-04: released at
+    // once, the gap accepted until v0.2.14's coarse 3D replaces them).
+    stats_.released = terrain_.release([](TerrainNodeId) { return false; });
     bool moved = !plannedAt_;
     if (plannedAt_) {
         const glm::dvec3 d = viewpoint - *plannedAt_;
@@ -224,26 +224,17 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             if (installed(item) < versions_.at(item)) return false;
         return true;
     };
-    // The 3D: each Full chunk drawn once installed; a chunk column is
-    // covered while one of its Full chunks is. Retiring chunks wait for the
-    // 2D (below).
+    // The 3D: each Full chunk drawn once installed (a retiring one isn't:
+    // it is released at the next update); a chunk column is covered while
+    // one of its Full chunks is.
     std::set<Column> covered;
-    std::vector<std::pair<TerrainNodeId, Column>> retiring;
     for (const auto& [col, ids] : chunks_)
         for (TerrainNodeId id : ids) {
-            const bool r = ready(id);
-            if (terrain_.node(id).detail == Detail::None) {
-                if (r) {
-                    retiring.emplace_back(id, col);
-                    continue;
-                }
-            }
-            const bool on = r && terrain_.node(id).detail != Detail::None;
+            const bool on = ready(id) && terrain_.node(id).detail != Detail::None;
             if (drawnNodes) nodeOn[id] = on;
             for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
             if (on) covered.insert(col);
         }
-    std::vector<cartographer::NodeBox> drawnColumns;  // for the retiring chunks
     // Sets a column node's items drawn or not. A node with a drawn chunk
     // over its footprint is hidden whole (owner, 2026-12-04: the 2D is
     // coarse, cheap and far; the gap around the 3D's edge is accepted).
@@ -255,7 +246,6 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     };
     auto set = [&](TerrainNodeId id, bool on) {
         on = on && !below2D_ && !underChunk(terrain_.node(id).box);
-        if (on) drawnColumns.push_back(terrain_.node(id).box);
         if (drawnNodes) nodeOn[id] = on;
         if (const auto* items = itemsOf(id))
             for (std::uint32_t item : *items) out.emplace_back(item, on);
@@ -295,20 +285,6 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     // Retired items are hidden at once, before their empty meshes install.
     for (std::uint32_t item : freeItems_) out.emplace_back(item, false);
     for (TerrainNodeId r : terrain_.roots()) (void)cover(r, cover);
-    // A retiring chunk stays drawn until the 2D under its column is: then
-    // the two swap in this frame.
-    held_.clear();
-    for (const auto& [id, col] : retiring) {
-        bool under2D = false;
-        for (const cartographer::NodeBox& b : drawnColumns) {
-            const std::int64_t s = std::int64_t{1} << b.log2Size;
-            under2D = under2D || (col.first >= b.min.x && col.first < b.min.x + s && col.second >= b.min.y && col.second < b.min.y + s);
-        }
-        const bool on = !under2D;
-        if (on) held_.insert(id);
-        if (drawnNodes) nodeOn[id] = on;
-        for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
-    }
     if (drawnNodes) {
         drawnNodes->clear();
         for (const auto& [id, on] : nodeOn)

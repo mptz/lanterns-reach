@@ -20,11 +20,12 @@
 //     edge that leaves a gap up to a node wide (accepted for now). Column
 //     nodes beyond the view radius aren't drawn: the far edge is round.
 //   - Retiring (owner, 2026-12-04: the Surveyor marks intent, the tree
-//     carries it out): a chunk whose detail is None stays drawn until the
-//     2D under its column is drawn (no Full chunk over that column node,
-//     and the node installed), then both swap in one frame; the tree
-//     releases it once it isn't drawn (Terrain::release, at the next
-//     update, before the plan).
+//     carries it out): a chunk whose detail is None isn't drawn, and the
+//     tree releases it at the next update, before the plan
+//     (Terrain::release, nothing held). The 2D under it stays hidden while
+//     Full chunks cover its column node, so a gap may show between the
+//     sphere and the 2D: accepted until v0.2.14, whose coarse chunks
+//     replace retiring ones (then held until drawn).
 //   - Signals (versions.md v0.2.13 step d): the GPU's gap picks, each walked
 //     on the CPU to the first unmade chunk on its ray (chunk_walk.h), which
 //     the tree then wants. At most kWalksPerFrame a frame, rotating through
@@ -162,7 +163,6 @@ private:
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
-    mutable std::set<TerrainNodeId> held_;  // retiring chunks drawFlags last drew
     // Signals.
     SignalStats signalStats_;
     int interval_ = 1, skip_ = 0;
