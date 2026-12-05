@@ -37,6 +37,12 @@ const std::uint32_t kLightingFrag[] = {
 const std::uint32_t kPresentFrag[] = {
 #include "present.frag.spv.inc"
 };
+const std::uint32_t kBlurDownFrag[] = {
+#include "blur_down.frag.spv.inc"
+};
+const std::uint32_t kBlurUpFrag[] = {
+#include "blur_up.frag.spv.inc"
+};
 const std::uint32_t kLinesVert[] = {
 #include "lines.vert.spv.inc"
 };
@@ -306,6 +312,15 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         .addressModeW = vk::SamplerAddressMode::eClampToEdge,
         .maxLod = 0.0f,
     });
+    linearSampler_ = vk::raii::Sampler(dev, vk::SamplerCreateInfo{
+        .magFilter = vk::Filter::eLinear,
+        .minFilter = vk::Filter::eLinear,
+        .mipmapMode = vk::SamplerMipmapMode::eNearest,
+        .addressModeU = vk::SamplerAddressMode::eClampToEdge,
+        .addressModeV = vk::SamplerAddressMode::eClampToEdge,
+        .addressModeW = vk::SamplerAddressMode::eClampToEdge,
+        .maxLod = 0.0f,
+    });
 
     // Descriptors: G-buffer = texture array + material table; lighting = the G-buffer, depth and the material table
     // (set 0) + the frame's lights (set 1); present = HDR, the G-buffer, depth and the OIT images; lines = depth.
@@ -317,7 +332,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     const Bindings lightingB = fragmentBindings({T::eCombinedImageSampler, T::eCombinedImageSampler,
                                                  T::eCombinedImageSampler, T::eCombinedImageSampler,
                                                  T::eCombinedImageSampler, T::eStorageBuffer});
-    const Bindings presentB = samplerBindings(9);  // + OIT absorbance, moments, radiance
+    const Bindings presentB = samplerBindings(10);  // + OIT absorbance, moments, radiance, the haze's blur
+    const Bindings blurB = samplerBindings(1);
     const Bindings linesB = samplerBindings(1);
     // The frame's lights (lighting and shading passes) and the translucency
     // passes' frame constants (both translucency passes, which include them
@@ -345,9 +361,11 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     lightsLayout_ = makeSetLayout(dev, lightsB);
     absorbanceLayout_ = makeSetLayout(dev, absorbanceB);
     translucentLayout_ = makeSetLayout(dev, translucentB);
+    blurLayout_ = makeSetLayout(dev, blurB);
     descriptorPool_ = makePool(dev, {{&gbufferB, 1}, {&lightingB, 1}, {&presentB, 1}, {&linesB, 1},
                                      {&absorbanceB, 1}, {&translucentB, 1},
-                                     {&lightsB, static_cast<std::uint32_t>(kFramesInFlight)}});
+                                     {&lightsB, static_cast<std::uint32_t>(kFramesInFlight)},
+                                     {&blurB, static_cast<std::uint32_t>(blurSets_.size())}});
     const vk::DescriptorSetLayout setLayouts[] = {*gbufferLayout_, *lightingLayout_,   *presentLayout_,
                                                   *linesLayout_,   *absorbanceLayout_, *translucentLayout_};
     vk::raii::DescriptorSets sets(dev, vk::DescriptorSetAllocateInfo{
@@ -358,6 +376,14 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     linesSet_ = std::move(sets[3]);
     absorbanceSet_ = std::move(sets[4]);
     translucentSet_ = std::move(sets[5]);
+    {
+        std::array<vk::DescriptorSetLayout, 5> blurLayouts{};
+        blurLayouts.fill(*blurLayout_);
+        vk::raii::DescriptorSets blurSets(dev, vk::DescriptorSetAllocateInfo{
+            .descriptorPool = *descriptorPool_, .descriptorSetCount = static_cast<std::uint32_t>(blurLayouts.size()),
+            .pSetLayouts = blurLayouts.data()});
+        for (std::size_t i = 0; i < blurSets_.size(); ++i) blurSets_[i] = std::move(blurSets[i]);
+    }
 
     const vk::DescriptorImageInfo texInfo{.sampler = *textures_.sampler, .imageView = textures_.image.view(),
                                           .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
@@ -385,6 +411,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     lightingPipelineLayout_ = makePipelineLayout<LightingPush>(dev, {*lightingLayout_, *lightsLayout_}, S::eFragment);
     presentPipelineLayout_ = makePipelineLayout<PresentPush>(dev, {*presentLayout_}, S::eFragment);
     linesPipelineLayout_ = makePipelineLayout<LinesPush>(dev, {*linesLayout_}, S::eVertex);
+    blurPipelineLayout_ = makePipelineLayout<BlurPush>(dev, {*blurLayout_}, S::eFragment);
     gbufferPipeline_ = makePipeline(
         dev, {.vert = kGBufferVert, .frag = kGBufferFrag,
               .layout = *gbufferPipelineLayout_,
@@ -398,6 +425,10 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     lightingPipeline_ = makePipeline(dev, {.vert = kFullscreenVert, .frag = kLightingFrag,
                                            .layout = *lightingPipelineLayout_,
                                            .colorFormats = {GBuffer::kHDR}});
+    blurDownPipeline_ = makePipeline(dev, {.vert = kFullscreenVert, .frag = kBlurDownFrag,
+                                           .layout = *blurPipelineLayout_, .colorFormats = {GBuffer::kHDR}});
+    blurUpPipeline_ = makePipeline(dev, {.vert = kFullscreenVert, .frag = kBlurUpFrag,
+                                         .layout = *blurPipelineLayout_, .colorFormats = {GBuffer::kHDR}});
     // OIT (render/transparency): absorbance with cullMode NONE and no depth
     // test (the opaque-depth clamp does occlusion); shading with cullMode
     // BACK, depth-tested in the shader against the opaque depth.
@@ -607,12 +638,20 @@ void Renderer::writeTargetDescriptors() {
         return vk::DescriptorImageInfo{.sampler = *targetSampler_, .imageView = img.view(),
                                        .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
     };
+    auto linear = [&](const AllocatedImage& img) {
+        return vk::DescriptorImageInfo{.sampler = *linearSampler_, .imageView = img.view(),
+                                       .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
+    };
     const vk::DescriptorImageInfo lighting[] = {info(gbuffer_->gb0), info(gbuffer_->gb1), info(gbuffer_->gb2),
                                                 info(gbuffer_->depth), info(gbuffer_->gb3)};
     const vk::DescriptorImageInfo present[] = {info(gbuffer_->hdr), info(gbuffer_->gb0), info(gbuffer_->gb1),
                                                info(gbuffer_->depth), info(gbuffer_->gb3), info(gbuffer_->gb2),
                                                info(gbuffer_->oitB0), info(gbuffer_->oitMoments),
-                                               info(gbuffer_->oitAccum)};
+                                               info(gbuffer_->oitAccum), linear(gbuffer_->haze[0])};
+    // The blur's sources: down ½ from HDR, ¼ from ½, ⅛ from ¼; up ¼ from ⅛
+    // (into the ¼ image), ½ from ¼ (into the ½ image).
+    const vk::DescriptorImageInfo blur[] = {linear(gbuffer_->hdr), linear(gbuffer_->haze[0]), linear(gbuffer_->haze[1]),
+                                            linear(gbuffer_->haze[2]), linear(gbuffer_->haze[1])};
     const vk::DescriptorImageInfo lines = info(gbuffer_->depth);
     const vk::DescriptorImageInfo translucent[] = {info(gbuffer_->depth), info(gbuffer_->oitB0),
                                                    info(gbuffer_->oitMoments)};
@@ -623,8 +662,18 @@ void Renderer::writeTargetDescriptors() {
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &lines},
         {.dstSet = *translucentSet_, .dstBinding = 0, .descriptorCount = 3,
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = translucent},
-        {.dstSet = *presentSet_, .dstBinding = 0, .descriptorCount = 9,
+        {.dstSet = *presentSet_, .dstBinding = 0, .descriptorCount = 10,
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = present},
+        {.dstSet = *blurSets_[0], .dstBinding = 0, .descriptorCount = 1,
+         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[0]},
+        {.dstSet = *blurSets_[1], .dstBinding = 0, .descriptorCount = 1,
+         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[1]},
+        {.dstSet = *blurSets_[2], .dstBinding = 0, .descriptorCount = 1,
+         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[2]},
+        {.dstSet = *blurSets_[3], .dstBinding = 0, .descriptorCount = 1,
+         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[3]},
+        {.dstSet = *blurSets_[4], .dstBinding = 0, .descriptorCount = 1,
+         .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &blur[4]},
         {.dstSet = *linesSet_, .dstBinding = 0, .descriptorCount = 1,
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &lines},
     };

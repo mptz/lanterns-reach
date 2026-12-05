@@ -286,8 +286,8 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
 }
 
 // F3: tuning panels in tabs (release the mouse with Esc to use them).
-void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, FaceOrder& order,
-                  bool& reorder, SurveyorRules* terrain, bool& terrainChanged) {
+void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
+                  FaceOrder& order, bool& reorder, SurveyorRules* terrain, bool& terrainChanged) {
     views.drawn(Screen::Tuning);
     ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, 10.0f), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
     ImGui::SetNextWindowBgAlpha(0.75f);
@@ -322,6 +322,22 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
                 ImGui::Dummy(ImVec2(14.0f * kMax, 14.0f));
                 ImGui::Text("1%*s%d", 14 * kMax / 7 - 2, "", kMax);
             }
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("haze")) {
+            // v0.2.15 step a: h = (1 − e^(−r/L)) / (1 − e^(−F/L)), 1 from F
+            // on; the view radius is 2¹⁷ (131,072).
+            ImGui::SliderFloat("full at F", &haze.full, 1000.0f, 2.0f * HazeSettings::kViewRadius, "%.0f",
+                               ImGuiSliderFlags_Logarithmic);
+            ImGui::SliderFloat("scale L", &haze.scale, 100.0f, 2.0f * HazeSettings::kViewRadius, "%.0f",
+                               ImGuiSliderFlags_Logarithmic);
+            ImGui::SliderFloat("tint strength", &haze.tint, 0.0f, 1.0f, "%.2f");
+            ImGui::SliderFloat("blur strength", &haze.blur, 0.0f, 1.0f, "%.2f");
+            const float denom = 1.0f - std::exp(-haze.full / std::max(haze.scale, 1.0f));
+            auto hAt = [&](float r) { return r >= haze.full ? 1.0f : (1.0f - std::exp(-r / std::max(haze.scale, 1.0f))) / denom; };
+            ImGui::Text("h at 1,024: %.3f  8,192: %.3f  32,768: %.3f  131,072: %.3f", hAt(1024.0f), hAt(8192.0f),
+                        hAt(32768.0f), hAt(131072.0f));
+            if (ImGui::Button("defaults")) haze = HazeSettings{};
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("translucency")) {

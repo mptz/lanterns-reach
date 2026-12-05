@@ -47,8 +47,8 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
                  const IntentionFrame& input);
 // `terrain`: the terrain's rules (the Terrain tab's rung radii), or none;
 // `terrainChanged` is set when a radius is changed (on the slider's release).
-void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, FaceOrder& order,
-                  bool& reorder, SurveyorRules* terrain, bool& terrainChanged);
+void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
+                  FaceOrder& order, bool& reorder, SurveyorRules* terrain, bool& terrainChanged);
 void inspectorScreen(DevViews& views, const std::optional<RayHit>& target, const BlockRegistry& registry);
 void launcherScreen(DevViews& views);
 void featureLegend(const DevViews& views);

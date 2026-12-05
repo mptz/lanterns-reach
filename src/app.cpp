@@ -123,6 +123,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     frameOpts.oit.glassFrames = sc.glassFrames;
     frameOpts.oit.momentBias = sc.momentBias;
     frameOpts.oit.view = sc.oitView;
+    if (sc.haze) frameOpts.haze = *sc.haze;
     FaceOrder order = sc.faceOrder;
     const std::optional<long> runFrames = sc.runFrames(!opt.capture.empty());
     bool reorder = false;
@@ -491,7 +492,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (views.shown(Screen::Stats)) statsScreen(views, ctx, camera, frameOpts, in);
                 if (views.shown(Screen::Tuning)) {
                     bool terrainChanged = false;
-                    tuningScreen(views, frameOpts.light, lights.size(), frameOpts.oit, order, reorder, terrainView ? &terrainRules : nullptr,
+                    tuningScreen(views, frameOpts.light, lights.size(), frameOpts.oit, frameOpts.haze, order, reorder, terrainView ? &terrainRules : nullptr,
                                  terrainChanged);
                     if (terrainChanged && terrainView) terrainView->setRules(terrainRules);
                 }

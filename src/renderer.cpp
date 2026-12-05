@@ -578,13 +578,22 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  static_cast<std::uint32_t>(gpuLights.size()),
                                  options.gaps ? 1u : 0u,
                                  options.gapSlope};
+    const HazeSettings& haze = options.haze;
+    const float tanHalfY = std::tan(0.5f * Camera::kFovY);
+    const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);
     const PresentPush presentPush{static_cast<std::int32_t>(options.view),
                                   Camera::kNear,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,
                                   std::exp2(ls.exposureEv),
                                   options.heatmap ? 1 : 0,
                                   static_cast<float>(kMaxPointLights),
-                                  options.oit.view};
+                                  options.oit.view,
+                                  {kBackground.r, kBackground.g, kBackground.b},
+                                  std::max(haze.scale, 1.0f),
+                                  std::max(haze.full, 1.0f),
+                                  haze.tint,
+                                  haze.blur,
+                                  glm::vec2(tanHalfY * aspectRatio, tanHalfY)};
     const OitSettings& oit = options.oit;
     auto translucentPush = [&](const DrawRecord& r) {  // the vertex shader adds meshRel itself
         // originCell.w: the mesh's cell size, log2 (translucent.vert scales by it).
@@ -754,11 +763,46 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             drawTranslucent(c, *translucentPipelineLayout_, *translucentPipeline_, *ghostTranslucentPipeline_);
         },
     });
+    // The haze's blur (v0.2.15 step a): HDR, dual-Kawase down to ½, ¼, ⅛
+    // and up to ¼, ½; none when the blur strength is 0 (present then doesn't
+    // read it). Translucency is left out: it is only drawn within kOitFar
+    // (384), where the haze is about 0.
+    const std::array<ResourceId, 3> hazeImg{graph.importImage(gb.haze[0].graphImage()), graph.importImage(gb.haze[1].graphImage()),
+                                            graph.importImage(gb.haze[2].graphImage())};
+    struct BlurStep {
+        const char* name;
+        ResourceId source, target;
+        vk::Extent2D sourceExtent, targetExtent;
+        bool up;
+    };
+    const BlurStep blurSteps[] = {
+        {"blur down 1/2", hdr, hazeImg[0], extent, gb.hazeExtent[0], false},
+        {"blur down 1/4", hazeImg[0], hazeImg[1], gb.hazeExtent[0], gb.hazeExtent[1], false},
+        {"blur down 1/8", hazeImg[1], hazeImg[2], gb.hazeExtent[1], gb.hazeExtent[2], false},
+        {"blur up 1/4", hazeImg[2], hazeImg[1], gb.hazeExtent[2], gb.hazeExtent[1], true},
+        {"blur up 1/2", hazeImg[1], hazeImg[0], gb.hazeExtent[1], gb.hazeExtent[0], true},
+    };
+    for (std::size_t i = 0; i < (haze.blur > 0.0f ? std::size(blurSteps) : 0); ++i) {
+        const BlurStep& b = blurSteps[i];
+        const BlurPush push{glm::vec2(1.0f / static_cast<float>(b.sourceExtent.width), 1.0f / static_cast<float>(b.sourceExtent.height))};
+        graph.addPass(PassDesc{
+            .name = b.name,
+            .colors = {{.id = b.target, .load = vk::AttachmentLoadOp::eDontCare}},
+            .renderArea = b.targetExtent,
+            .sampled = {b.source},
+            .record = [&, i, push](vk::CommandBuffer c) {
+                c.bindPipeline(vk::PipelineBindPoint::eGraphics, blurSteps[i].up ? *blurUpPipeline_ : *blurDownPipeline_);
+                c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *blurPipelineLayout_, 0, *blurSets_[i], {});
+                c.pushConstants(*blurPipelineLayout_, vk::ShaderStageFlagBits::eFragment, 0, sizeof(BlurPush), &push);
+                c.draw(3, 1, 0, 0);
+            },
+        });
+    }
     graph.addPass(PassDesc{
         .name = "present",
         .colors = {{.id = swap, .load = vk::AttachmentLoadOp::eDontCare}},
         .renderArea = extent,
-        .sampled = {hdr, gb0, gb1, depth, gb3, gb2, oitB0, oitMoments, oitAccum},
+        .sampled = {hdr, gb0, gb1, depth, gb3, gb2, oitB0, oitMoments, oitAccum, hazeImg[0]},
         .record = [&](vk::CommandBuffer c) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, *presentPipeline_);
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *presentPipelineLayout_, 0, *presentSet_, {});

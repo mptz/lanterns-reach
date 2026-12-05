@@ -16,6 +16,7 @@
 
 #include "dev_views.h"
 #include "blocks.h"
+#include "haze_settings.h"
 #include "coords.h"
 #include "mesher.h"
 
@@ -90,6 +91,7 @@ struct Scenario {
     float momentBias = 5e-4f;  // as OitSettings
     FaceOrder faceOrder;
     int oitView = 0;
+    std::optional<HazeSettings> haze;  // render.haze: {full, scale, tint, blur}, each optional (v0.2.15)
     Mesher mesher = Mesher::Greedy;
     std::optional<SoakParams> soak;  // render.soak (v0.2.6)
     bool poolInHost = false;         // render.poolMemory "host": pool buffers in host-visible memory (the A/B)

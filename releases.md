@@ -966,3 +966,37 @@ holds at the close:
   with it set back to 128, `walls`, `translucency`, `shovel` and
   `xghost` match v0.2.13's exactly. The buffer views (albedo, depth,
   normal) are identical.
+
+## v0.2.15: far surfaces (in progress)
+- **a. Haze** (in progress: the distances and strengths to be judged by
+  the owner on the HD 620).
+  - **In present** (`present.frag`), after the translucency composite
+    and before tone mapping: `h = (1 − e^(−r/L)) / (1 − e^(−F/L))`, 1 from
+    F on, r the distance along the view ray from the depth buffer (view
+    depth n / d times the ray's length through the pixel). The image
+    mixes toward the blurred copy by `h ×` the blur strength, then toward
+    the sky colour (`kBackground`) by `h ×` the tint strength. Sky pixels
+    are left alone.
+  - **The blur:** dual-Kawase (`blur_down.frag`, `blur_up.frag`) of the
+    HDR image down to ½, ¼, ⅛ and back up to ½ (three images,
+    `GBuffer::haze`), five passes, none when the blur strength is 0. A
+    first version blurred a separate translucency composite in its own
+    pass, as specified; it cost a full-size pass (8.4 ms of lavapipe's
+    GPU time at 1280×720, more than the blur's down ½) for no visible
+    difference: translucency only draws within `kOitFar` (384), where h
+    is about 0.002. Removed; the captures are identical.
+  - **Settings:** `HazeSettings` (`haze_settings.h`): F = 1.25 × 2¹⁷
+    (163,840), L = 2¹⁷ / 3 / ln 2 (63,030), tint 1, blur 1; the F3 tab
+    "haze" (sliders, h at four distances, defaults); scenarios'
+    `render.haze`. `gaps.json` turns the blur off: on lavapipe the blur
+    shares the CPU with generation and pushed the signals past the
+    limit (quiet at about 21.8 s, against 18.8 with it off).
+  - **Checks:** `far-field.json` with F = 2,000 and L = 700: terrain past
+    2,000 is the sky's exact colour (42, 54, 72). With the defaults the
+    horizon fades into the sky and nothing near changes visibly.
+  - **Cost** (lavapipe, `far-field.json`, 1280×720, p50; the machine was
+    loaded, so only roughly): the blur's passes 6.5, 2.4, 0.7, 2.6 and
+    8.4 ms against the lighting pass's 13.5 to 19 ms; at 640×360 about
+    5 ms in all, the lighting pass 4.5. On lavapipe the blur costs about
+    as much as the lighting pass; the HD 620's numbers are the owner's.
+    ctest passes in Debug (33) and Release (33).

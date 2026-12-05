@@ -61,6 +61,13 @@ struct PresentPush {
     std::int32_t heatmap;
     float maxLights;
     std::int32_t oitView;
+    float hazeColor[3];  // the sky colour
+    float hazeL, hazeFull, hazeTint, hazeBlur;
+    glm::vec2 tanHalfFov;  // horizontal, vertical
+};
+static_assert(sizeof(PresentPush) == 64, "present.frag's push block (std430)");
+struct BlurPush {
+    glm::vec2 texel;  // one source texel, in UV
 };
 static_assert(sizeof(PresentPush) <= 128, "push constants must fit the guaranteed minimum");
 // Both translucency passes (shaders/translucent_common.glsl): per draw, and

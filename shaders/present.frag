@@ -11,6 +11,11 @@
 // covering the pixel (HDR alpha, accumulated by the lighting pass).
 // The lit view first composites translucency (render/transparency):
 // C = C_opaque · exp(−total absorbance) + accumulated translucent radiance.
+// Then the haze (v0.2.15 step a): by h, from the distance along the view
+// ray, it mixes toward the blurred image (blur strength) and toward the sky
+// colour (tint strength). The blur is of the opaque lit image alone:
+// translucency is only drawn within kOitFar (384), where h is about 0.
+// Sky pixels are left alone: they are the haze colour already.
 // The OIT view (F3, translucency tab) replaces the image with the OIT data: 1 total absorbance (1 − e^−A per
 // channel), 2 normalized moments b1, b2, 3 normalized moments b3, b4.
 
@@ -23,6 +28,7 @@ layout(set = 0, binding = 5) uniform sampler2D gb2;
 layout(set = 0, binding = 6) uniform sampler2D oitB0;
 layout(set = 0, binding = 7) uniform sampler2D oitMoments;
 layout(set = 0, binding = 8) uniform sampler2D oitAccum;
+layout(set = 0, binding = 9) uniform sampler2D blurred;  // half size, bilinear
 
 layout(push_constant) uniform Push {
     int view;
@@ -32,7 +38,19 @@ layout(push_constant) uniform Push {
     int heatmap;          // tint by light count
     float maxLights;      // heatmap full scale
     int oitView;          // 0 off, 1 absorbance, 2 moments b1 b2, 3 moments b3 b4
+    float hazeColor[3];   // the sky colour (HDR)
+    float hazeL;          // h = (1 − e^(−r/L)) / (1 − e^(−F/L)), 1 from F on
+    float hazeFull;       // F
+    float hazeTint;       // strengths: tint and blur, each × h (blur 0: no blur passes ran)
+    float hazeBlur;
+    vec2 tanHalfFov;      // tan of half the horizontal and vertical FOV
 } pc;
+
+// The haze amount at distance r along the view ray.
+float hazeAt(float r) {
+    if (r >= pc.hazeFull) return 1.0;
+    return (1.0 - exp(-r / pc.hazeL)) / (1.0 - exp(-pc.hazeFull / pc.hazeL));
+}
 
 layout(location = 0) out vec4 outColor;
 
@@ -85,6 +103,15 @@ void main() {
     } else {
         vec3 absorbance = max(texelFetch(oitB0, px, 0).rgb, vec3(0.0));
         vec3 composite = lit.rgb * exp(-absorbance) + texelFetch(oitAccum, px, 0).rgb;
+        if (d > 0.0) {
+            // Reverse-Z, infinite: view depth z = n / d; the ray's length
+            // through this pixel is z · |(ndc.x tan, ndc.y tan, 1)|.
+            vec2 uv = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0));
+            float r = pc.zNear / d * length(vec3((uv * 2.0 - 1.0) * pc.tanHalfFov, 1.0));
+            float h = hazeAt(r);
+            if (pc.hazeBlur > 0.0) composite = mix(composite, texture(blurred, uv).rgb, clamp(h * pc.hazeBlur, 0.0, 1.0));
+            composite = mix(composite, vec3(pc.hazeColor[0], pc.hazeColor[1], pc.hazeColor[2]), clamp(h * pc.hazeTint, 0.0, 1.0));
+        }
         c = agx(composite * pc.exposure);
     }
     if (pc.oitView != 0) {

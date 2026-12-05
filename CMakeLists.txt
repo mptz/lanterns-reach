@@ -89,6 +89,8 @@ set(SHADER_SOURCES
   shaders/fullscreen.vert
   shaders/lighting.frag
   shaders/present.frag
+  shaders/blur_down.frag
+  shaders/blur_up.frag
   shaders/lines.vert
   shaders/lines.frag
   shaders/translucent.vert

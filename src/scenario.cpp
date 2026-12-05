@@ -317,7 +317,27 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (r.is_object() && r.contains("mergedQuad"))
             fail("render.mergedQuad", "removed in v0.2.3 (the mesher merges quads itself); use render.mesher");
         onlyFields(r, "render", {"anisotropy", "variants", "cull", "glassFrames", "momentBias", "faceOrder", "oitView",
-                                 "mesher", "moveEvery", "soak", "poolMemory"});
+                                 "mesher", "moveEvery", "soak", "poolMemory", "haze"});
+        if (r.contains("haze")) {
+            const json& h = r["haze"];
+            onlyFields(h, "render.haze", {"full", "scale", "tint", "blur"});
+            HazeSettings z;
+            auto positive = [&](const char* key, float& v) {
+                if (!h.contains(key)) return;
+                v = static_cast<float>(number(h[key], std::string("render.haze.") + key));
+                if (!(v > 0.0f)) fail(std::string("render.haze.") + key, "must be positive");
+            };
+            auto unit = [&](const char* key, float& v) {
+                if (!h.contains(key)) return;
+                v = static_cast<float>(number(h[key], std::string("render.haze.") + key));
+                if (!(v >= 0.0f && v <= 1.0f)) fail(std::string("render.haze.") + key, "must be within [0, 1]");
+            };
+            positive("full", z.full);
+            positive("scale", z.scale);
+            unit("tint", z.tint);
+            unit("blur", z.blur);
+            s.haze = z;
+        }
         if (r.contains("soak")) {
             const json& k = r["soak"];
             onlyFields(k, "render.soak", {"copies", "churn", "seed", "compact", "floor", "poolBufferKiB"});
