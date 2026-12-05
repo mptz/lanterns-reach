@@ -162,38 +162,6 @@ Certainty classify(const TerrainInputs& in) {
     return Certainty::Mixed;
 }
 
-std::vector<std::int32_t> chunkTops(const TerrainInputs& in) {
-    if (in.box.log2Size > kChunkTopsMaxLog2) return {};
-    const Grid& g = required(in, kLandmass);
-    const Columns c = columns(in);
-    const std::int64_t s = g.spacing(), chunk = std::int64_t{1} << kChunkLog2;
-    const int n = 1 << (in.box.log2Size - kChunkLog2);
-    const double margin = surfaceRemaining(in.box.log2Size);
-    std::vector<std::int32_t> out(static_cast<std::size_t>(n * n));
-    for (int b = 0; b < n; ++b)
-        for (int a = 0; a < n; ++a) {
-            // The samples over the chunk column, one beyond each side (the
-            // kernel's reach between samples).
-            auto range = [&](std::int64_t lo, std::int64_t origin, int size) {
-                const int i0 = std::max(0, static_cast<int>((lo - s - origin) / s));
-                const int i1 = std::min(size - 1, static_cast<int>((lo + chunk + s - origin + s - 1) / s));
-                return std::pair{i0, i1};
-            };
-            const auto [i0, i1] = range(in.box.min.x + a * chunk, g.origin()[0], g.size()[0]);
-            const auto [j0, j1] = range(in.box.min.y + b * chunk, g.origin()[1], g.size()[1]);
-            double lo = std::numeric_limits<double>::infinity(), hi = -lo, ramp = 0.0;
-            for (int j = j0; j <= j1; ++j)
-                for (int i = i0; i <= i1; ++i) {
-                    lo = std::min(lo, c.at(i, j));
-                    hi = std::max(hi, c.at(i, j));
-                    ramp = std::max(ramp, c.prof(i, j).ramp);
-                }
-            const double top = hi + ramp + margin + kOvershootMargin * (hi - lo);
-            out[static_cast<std::size_t>(a + n * b)] = static_cast<std::int32_t>(std::floor(top / static_cast<double>(chunk)));
-        }
-    return out;
-}
-
 ColumnTop columnTop(const TerrainInputs& in) {
     const Grid& g = required(in, kLandmass);
     const double s = static_cast<double>(g.spacing());

@@ -50,14 +50,6 @@ SurfaceBounds surfaceBounds(const TerrainInputs& in);
 // proof: acceptance 5 checks them against full detail.
 Certainty classify(const TerrainInputs& in);
 ColumnTop columnTop(const TerrainInputs& in);
-// A column or mixed cube node's top chunk per 64-unit chunk column of its
-// footprint (row-major, x fastest; empty above kChunkTopsMaxLog2): z / 64 of the highest chunk the terrain
-// may reach (the surface plus its overhang ramp and this node's margin for
-// the octaves still to come), so every chunk above it is certainly air
-// (owner, 2026-12-03: one chunk per column first, the rest filled in
-// progressively). From this node's own grid: coarser nodes give higher,
-// safe estimates.
-std::vector<std::int32_t> chunkTops(const TerrainInputs& in);
 // The node's Brick at its spacing: 64³ cells, each from the sample at its
 // minimum corner; materials by the topmost-solid rule (terra_toy.h).
 std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in);

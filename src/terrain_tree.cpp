@@ -15,8 +15,6 @@ using namespace cartographer;
 
 namespace {
 
-constexpr std::int64_t kChunk = std::int64_t{1} << kChunkLog2;
-
 std::int64_t sizeOf(const NodeBox& b) { return std::int64_t{1} << b.log2Size; }
 
 bool footprintContains(const NodeBox& outer, const NodeBox& inner) {
@@ -176,11 +174,6 @@ void Terrain::removeRoot(TerrainNodeId root) {
         rootData_.erase(std::remove_if(rootData_.begin(), rootData_.end(), [&](const auto& e) { return e.first == root; }),
                         rootData_.end());
         roots_.erase(std::remove(roots_.begin(), roots_.end(), root), roots_.end());
-        // Its chunk columns' estimates go with it.
-        for (auto it = tops_.begin(); it != tops_.end();) {
-            const NodeBox col{NodeKind::Column, {it->first.first, it->first.second, 0}, kChunkLog2};
-            it = footprintContains(box, col) ? tops_.erase(it) : std::next(it);
-        }
     } else {
         cubeRoots_.erase(std::remove(cubeRoots_.begin(), cubeRoots_.end(), root), cubeRoots_.end());
     }
@@ -388,21 +381,6 @@ void Terrain::expireWanted(double now) {
         it = now - it->second.seen > kWantedExpiry ? wanted_.erase(it) : std::next(it);
 }
 
-bool Terrain::guessed(const NodeBox& c) const {
-    if (c.log2Size != kChunkLog2) return false;  // the guesses are chunks'
-    if (guesses_.topChunks) {
-        const auto top = topChunk(c.min.x, c.min.y);
-        if (top && static_cast<std::int64_t>(*top) * kChunk == c.min.z) return true;
-    }
-    return false;
-}
-
-std::optional<std::int32_t> Terrain::topChunk(std::int64_t x, std::int64_t y) const {
-    const auto it = tops_.find({x, y});
-    if (it == tops_.end()) return std::nullopt;
-    return it->second.chunk;
-}
-
 void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
     ZoneScopedN("terrain.makeRoot");
     const auto t0 = std::chrono::steady_clock::now();
@@ -463,22 +441,11 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.certainty = d.certainty();
     n.surface = d.surface();
     ++stats.nodesMade;
-    // Its chunk columns' top chunks: the lowest upper bound so far.
-    if (!d.chunkTops().empty()) {
-        const int k = 1 << (n.box.log2Size - kChunkLog2);
-        for (int b = 0; b < k; ++b)
-            for (int a = 0; a < k; ++a) {
-                const std::int32_t t = d.chunkTops()[static_cast<std::size_t>(a + k * b)];
-                const auto at = std::make_pair(n.box.min.x + a * kChunk, n.box.min.y + b * kChunk);
-                auto [it, fresh] = tops_.try_emplace(at, Top{t, n.box.log2Size});
-                if (!fresh) it->second = {std::min(it->second.chunk, t), std::min(it->second.log2, n.box.log2Size)};
-            }
-    }
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
     if (n.atLeafRung()) {
         // What wanted it (the claim check: every leaf made has a reason).
         const auto w = wanted_.find(key(n.box));
-        const Why why = n.eager ? Why::Eager : guessed(n.box) ? Why::Guess : w != wanted_.end() ? w->second.why : Why::Untagged;
+        const Why why = n.eager ? Why::Eager : w != wanted_.end() ? w->second.why : Why::Untagged;
         ++madeBy_[static_cast<std::size_t>(why)];
         if (!madeEver_.insert(key(n.box)).second) ++remade_;
         if (w != wanted_.end()) wanted_.erase(w);
@@ -551,7 +518,7 @@ bool Terrain::step3D(BuildStats& stats) {
             continue;
         }
         if (n.made || !n.drawable()) continue;
-        if (n.eager || guessed(n.box) || wanted_.count(key(n.box))) {
+        if (n.eager || wanted_.count(key(n.box))) {
             wanted.push_back(id);
             anyEager = anyEager || n.eager;
         }
@@ -643,7 +610,6 @@ std::size_t Terrain::bytes() const {
     std::size_t b = nodes_.capacity() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
     for (const SiblingSet& s : sets_) b += s.nodes.capacity() * sizeof(TerrainNodeId);
     for (const auto& [id, r] : rootData_) b += r.nodes()[0].bytes();
-    b += tops_.size() * (sizeof(Top) + 48);  // about, with the map's nodes
     return b;
 }
 

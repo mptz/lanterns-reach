@@ -1116,10 +1116,10 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   growth guess, owner 2026-12-04): decided after c's numbers. **Skipped**
   (owner, 2026-12-05): gaps showed in a few percent of frames while
   walking, and the signals filled them (releases.md, step d).
-- **f. Water** (owner, 2026-12-05; sketched, to be specified with the
-  owner before it is built). Water has only shown within a fixed radius
-  since before this release (the owner; step c's capture lost the lakes
-  about 2.4 km out though their 2D node is drawn).
+- **f. Water** (owner, 2026-12-05; done, releases.md). Water has only
+  shown within a fixed radius since before this release (the owner; step
+  c's capture lost the lakes about 2.4 km out though their 2D node is
+  drawn).
   - **Static water**, a new block for full-detail 3D terrain: uniform, no
     joining outlines (blue glass has them), a less cobalt blue than blue
     glass, translucent. Worldgen's water translates to it in place of

@@ -14,11 +14,9 @@
 //       - 2D: every column node marked out, a node's unmade children
 //         together by one request once it is made.
 //       - 3D: the drawable leaves of any rung (chunks, and the coarse
-//         rungs' leaves; v0.2.14) that are eager, guessed or wanted by a
-//         signal, eager first, then nearest; one request at a time, no
-//         separate share for coarse ones. Guesses (owner, 2026-12-04): each
-//         chunk column's top chunk (the finest chunkTops estimate, an upper
-//         bound, from any made node over it) is kept, off. A wanted leaf's
+//         rungs' leaves; v0.2.14) that are eager or wanted by a signal,
+//         eager first, then nearest; one request at a time, no separate
+//         share for coarse ones. A wanted leaf's
 //         unmade ancestors are made first, each sibling set's request
 //         masked to the children leading to wanted leaves. The rest of the
 //         octree stays boxes.
@@ -112,13 +110,6 @@ struct SiblingSet {
     bool live = false;
 };
 
-// Which chunks the tree makes before anything is seen, beyond the
-// Surveyor's eager ones (owner, 2026-12-04: a set of heuristics, each
-// switched on or off; visibility signals add the rest, v0.2.13).
-struct Guesses {
-    bool topChunks = false;  // each chunk column's top chunk (chunkTops), kept for later use
-};
-
 // What the 3D is at a point (versions.md v0.2.13 step d; v0.2.14 step c:
 // the drawable leaf there, of any rung): not in the octree (beyond the
 // outermost rung, retiring, or not marked out); a drawable leaf marked out
@@ -132,11 +123,11 @@ struct LeafAt {
 };
 
 // What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
-// marking (the 3×3×3 seed), a guess (the top chunks), a gap pick, a
+// marking (the 3×3×3 seed), a gap pick, a
 // boundary-face pick, the growth guess (step e); Untagged, none (the claim
 // check counts these: there should be none).
-enum class Why : std::uint8_t { Eager, Guess, Gap, Face, Growth, Untagged };
-inline constexpr std::size_t kWhyCount = 6;
+enum class Why : std::uint8_t { Eager, Gap, Face, Growth, Untagged };
+inline constexpr std::size_t kWhyCount = 5;
 
 // What a build call did.
 struct BuildStats {
@@ -187,10 +178,6 @@ public:
     // ---- Building (the tree's).
     // Nearest first, to here.
     void setFocus(const WorldPos& p) { focus_ = p; }
-    void setGuesses(Guesses g) { guesses_ = g; }
-    const Guesses& guesses() const { return guesses_; }
-    // Whether a chunk is one the enabled guesses want (made or not).
-    bool guessed(const cartographer::NodeBox& chunk) const;
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
@@ -232,9 +219,6 @@ public:
     // Drawable leaves made where the same leaf was made before (the claim
     // check: none while the viewpoint stays put).
     int remade() const { return remade_; }
-    // A chunk column's top chunk (in chunks: z / 64), the finest estimate
-    // made so far, if any.
-    std::optional<std::int32_t> topChunk(std::int64_t x, std::int64_t y) const;
 
     // ---- Visitors.
     using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
@@ -287,7 +271,6 @@ private:
     Visitor visitor_;
     EvictVisitor evicted_;
     WorldPos focus_{};
-    Guesses guesses_;
     bool idle_ = false;
     bool retiring_ = false;  // something may be retiring (release has work)
     struct Wanted {
@@ -310,13 +293,6 @@ private:
     // Made nodes' data kept for their children while building.
     std::unordered_map<TerrainNodeId, cartographer::NodeData> transient_;
     std::size_t transientBytes_ = 0, peakTransientBytes_ = 0;
-    // The finest top-chunk estimate per chunk column, and the size of the
-    // node it came from.
-    struct Top {
-        std::int32_t chunk;
-        int log2;
-    };
-    std::map<std::pair<std::int64_t, std::int64_t>, Top> tops_;
 };
 
 // Test-only access (versions.md: called out in releases.md).

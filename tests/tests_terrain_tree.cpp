@@ -2,7 +2,7 @@
 // (versions.md v0.2.12, "Two trees"): the store (roots, children as boxes,
 // building, merges, what is kept), the Surveyor's quadtree (coverage, detail
 // by distance and the cap, 2:1 balance), the octree (only what may show
-// the surface is made: each column's top chunk), and the view (the mosaic, the 2D hidden
+// the surface is made: the eager seed), and the view (the mosaic, the 2D hidden
 // under 3D). Its own ctest entry (terrain_tree). Registered through
 // beacon_tests.cpp.
 
@@ -182,22 +182,19 @@ std::vector<std::pair<TerrainNodeId, bool>> chunkLeaves(const Terrain& t) {
     return out;
 }
 
-// The octree when the tree is idle: every chunk leaf the guesses want is
-// made, unless a certain node is over it; and every chunk made was wanted
-// (a top-chunk estimate may have been lowered since, `lowered`), unless
+// The octree when the tree is idle: every eager chunk leaf is made, unless
+// a certain node is over it; and every chunk made was eager, unless
 // `walked`: chunks made around earlier viewpoints stay while in reach.
 void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) {
     int made = 0;
     bool wantedMade = true, onlyWanted = true;
     for (const auto& [id, under] : chunkLeaves(t)) {
         const TerrainNode& n = t.node(id);
-        const bool wanted = n.detail == Detail::Full && (n.eager || t.guessed(n.box));
+        const bool wanted = n.detail == Detail::Full && n.eager;
         if (!under && wanted) wantedMade = wantedMade && n.made;
         if (n.made) {
             ++made;
-            const auto top = t.topChunk(n.box.min.x, n.box.min.y);
-            const bool lowered = t.guesses().topChunks && top && static_cast<std::int64_t>(*top) * kChunk <= n.box.min.z;
-            onlyWanted = onlyWanted && (walked || n.eager || t.guessed(n.box) || lowered);
+            onlyWanted = onlyWanted && (walked || n.eager);
         }
     }
     CHECK(wantedMade && onlyWanted);
@@ -443,8 +440,7 @@ WorldPos groundViewpoint(const std::string& seed) {
 }
 
 // The octree (owner, 2026-12-04): around a viewpoint on the ground, the
-// chunks made are the guesses' (checkOctree): the 3×3×3 seed, or with the
-// top-chunk guess on, each column's top chunk too; building again makes
+// chunks made are the eager ones (checkOctree): the 3×3×3 seed; building again makes
 // nothing; far above the ground no chunk is made; and moving a root away
 // removes the octree.
 void testOctree() {
@@ -465,17 +461,6 @@ void testOctree() {
     CHECK(again.childrenAdded == 0 && again.merges == 0 && t.build().requests == 0);
     std::printf("  octree: %d cube nodes, %d chunks made, %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube), made, b.cubeRequests,
                 b.milliseconds);
-    // The top-chunk guess (kept, off by default): each column's top chunk too.
-    {
-        Terrain tops("3d test");
-        tops.setGuesses({.topChunks = true});
-        Surveyor ts(tops, rules);
-        ts.setViewpoint(vp);
-        (void)planAndBuild(tops, ts);
-        int topsMade = 0;
-        checkOctree(tops, &topsMade);
-        CHECK(topsMade > made);
-    }
     // 2,000 units up: the octree is there, but no chunk is made (the seed's
     // are in air).
     {

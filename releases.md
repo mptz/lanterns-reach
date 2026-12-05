@@ -876,7 +876,7 @@ holds at the close:
     `drawFlags` takes 0.6 ms, a build with nothing to make 0.3 ms and the
     signals' 16 walks 0.1 ms, so they were left alone.
 - **e.** Skipped (owner, 2026-12-05).
-- **f. Water** (in progress).
+- **f. Water.**
   - **Why far water vanished:** the translucent pass integrates
     absorbance only to `kOitFar`, then 128 units. Now 384 (full detail
     reaches about 370), an engine limit. The `--check-absorbance` cases
@@ -919,3 +919,11 @@ holds at the close:
     now sea): mean 13.7, worst 37.3 units off. ctest passes in Debug (33)
     and Release (33).
   - **`coast.json`** (scenarios/terrain): water near, middle and far.
+- **g. The claim check and measurements** (in progress).
+  - **The top-chunk guess removed** (owner, 2026-12-05: unused, and
+    obsoleted by coarse terrain and the signals): `Terrain::Guesses`,
+    `guessed`, `topChunk` and the per-column estimates, the
+    Cartographer's `chunkTops` (and `kChunkTopsMaxLog2`), `Why::Guess`
+    and the `terrain.made_by.guess` gauge. Chunks are made because they
+    are eager or a signal wants them. `testOctree` loses its top-chunk
+    case.

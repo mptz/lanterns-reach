@@ -279,12 +279,8 @@ std::vector<NodeData> composeChain(const Request& request, const NodeData& root,
         content.surface = surfaceBounds(in);
         if (!cubes) {
             content.top = columnTop(in);
-            content.chunkTops = chunkTops(in);
         } else {
             content.certainty = classify(in);
-            // Finer than its parent's: the Surveyor picks this node's
-            // children by it.
-            if (content.certainty == Certainty::Mixed) content.chunkTops = chunkTops(in);
             if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
                 out.emplace_back(b, std::vector<FieldGrid>{}, std::move(content));  // the flag is its data
                 continue;
