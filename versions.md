@@ -1076,9 +1076,12 @@ them; the gap-candidate count before and after; a batch of walks' cost.
     them, over loaded column roots.
   - **No 3D under 2D tiles** (owner, 2026-12-04: an intent, like
     detail): the Surveyor marks the cube nodes under 2D tiles `None`.
-  - **The rung radii as runtime settings:** scenario settings and the F3
-    tuning screen; a change re-plans, as a move does. Radii of zero give
-    real blocks out to the handover (`render/terrain`'s comparison "A").
+  - **The rung radii as runtime settings** (owner, 2026-12-04): scenario
+    keys (`terrain.rungs`), and a Terrain tab on the F3 tuning screen with
+    a slider per radius (real blocks, the 2-unit rung, the handover, the
+    8-unit rung), each kept at least the one inside it, applied when the
+    slider is released; a change re-plans, as a move does. For tuning by
+    eye (`render/terrain`: the radii are placeholders).
   - Eager stays the 3×3×3 chunks at Full.
 - **b. Coarse Bricks and their look.** The Cartographer makes a coarse
   leaf's Brick (`Request::coarseBricks`), 64³ cells at its cell size; it
@@ -1133,8 +1136,8 @@ Headless:
 2. **Rungs** (unit test, the Surveyor alone): every marked cube node's
    detail is its rung by its centre's distance; no drawable leaf is
    finer or coarser than its rung; nodes under 2D tiles are `None`; the
-   eager 27 are Full; a radius change re-plans to the same shape as a
-   fresh plan.
+   eager 27 are Full; a radius change (as the F3 Terrain tab makes it)
+   re-plans to the same shape as a fresh plan with those radii.
 3. **Tiles** (unit test): a tile is 3D exactly when the ground at its
    centre is within the handover; no column node inside a 3D tile is
    made or drawn; from 3,000 above the ground every tile is 2D and
@@ -1165,8 +1168,9 @@ Display-required:
 ### Measurements
 Recorded in `releases.md`: requests, time, quads and VRAM per rung; the
 probes' cost per plan; the time until the signals go quiet at
-`far-field.json` and the gaps while walking; against radii of zero (real
-blocks to the handover).
+`far-field.json` and the gaps while walking. Not measured: real blocks
+out to the handover (`render/terrain`'s comparison "A"; owner,
+2026-12-04: dropped, full detail that far is too costly to want).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
