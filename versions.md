@@ -1114,7 +1114,22 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   at walking speed.
 - **e. Guesses for coarse terrain, if needed** (v0.2.13's deferred
   growth guess, owner 2026-12-04): decided after c's numbers.
-- **f. The claim check and measurements** (below).
+- **f. Water** (owner, 2026-12-05; sketched, to be specified with the
+  owner before it is built). Water has only shown within a fixed radius
+  since before this release (the owner; step c's capture lost the lakes
+  about 2.4 km out though their 2D node is drawn).
+  - **Static water**, a new block for full-detail 3D terrain: uniform, no
+    joining outlines (blue glass has them), a less cobalt blue than blue
+    glass, translucent. Worldgen's water translates to it in place of
+    blue glass.
+  - **Opaque water**, a new block for coarse terrain: its colour matched
+    to static water, not translucent. The same worldgen rules decide
+    where water is; only the translation differs by cell size.
+  - **An audit of the water rules** (`worldgen/local-generation`: no
+    local probing), reviewed with the owner before any change.
+  - **A terrain scenario with water** in the foreground, the middle
+    ground and the distance, from a viewpoint found on the existing seed.
+- **g. The claim check and measurements** (below).
 
 ### Stand-ins
 See Stand-ins in v0.2: everything on the frame thread, one request a

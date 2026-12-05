@@ -830,7 +830,8 @@ holds at the close:
   - **`gaps_check`** (`gaps.json`, lavapipe, 640×360): quiet at 18.7 s
     after 71 3D requests (13 eager, 68 gap, 4 face, none untagged or made
     twice); the run takes about 20 s. The limit (`kWithin`) is raised
-    from 15 to 30 s for now, to be set from measurement in step f.
+    from 15 to 30 s (owner, 2026-12-05: OK for now), to be set from
+    measurement in step g (was f; water became step f).
   - **Look** (`far-field.json`, 400 frames): coarse 3D out to the
     handover, the plan staged by frame 73 (79 leaves meshed, 249,550
     quads). The lakes about 2.4 km out no longer show their water, though
