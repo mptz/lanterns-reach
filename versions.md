@@ -1294,8 +1294,10 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
     the full distance F on, r the distance along the view ray; tint and
     blur each take their own strength times `h`.
   - **The blur is dual-Kawase**: the composited image down to ½, ¼ and
-    ⅛ and back up to ½; present mixes toward it. The composite moves out
-    of present into its own pass, so the blur has an input.
+    ⅛ and back up to ½; present mixes toward it. Built: the blur is of
+    the opaque lit image, since translucency only draws where h is about
+    0 (a separate composite pass cost more than any blur pass for no
+    visible difference; releases.md).
   - **Starting values:** F = 1.25 × the view radius (about 164,000), L
     so the haze is about half at a third of the radius (about 63,000);
     then pulled in by eye.
