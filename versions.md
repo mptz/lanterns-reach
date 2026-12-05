@@ -1262,6 +1262,97 @@ probes' cost per plan; the time until the signals go quiet at
 out to the handover (`render/terrain`'s comparison "A"; owner,
 2026-12-04: dropped, full detail that far is too costly to want).
 
+## v0.2.15 — Far surfaces
+- Status: **planned 2026-12-05**, to be specified with the owner step by
+  step before each is built.
+- **The aim** (owner, 2026-12-05): the far field gives an accurate
+  impression of the world out to the horizon, not precise detail, at as
+  few triangles as will do: we are fighting to keep 60 fps with much
+  still to add. Haze (tint and blur) comes first, so far terrain is
+  judged as it will be seen, and nothing is drawn that the haze hides.
+- **Where triangles start** (owner, 2026-12-05): the 2D keeps today's
+  blocks wherever it meets or overlaps the 3D, out to the 8-unit rung
+  (2,048); column nodes beyond it are triangles.
+- **Seams** (owner, 2026-12-05): nothing done up front, between far
+  nodes, at the handover or against the coarse 3D; handled as they show.
+
+### Scope
+- **a. Haze.** Tint toward a haze colour and blur, both by distance from
+  the depth buffer, applied after the translucency composite (so water
+  is hazed too). The blur mixes toward a reduced-resolution blurred copy
+  of the frame, not a per-pixel depth-of-field blur. Tied to the view
+  radius (`design/world.md`: terrain fades out where drawing stops), at
+  first reaching full a bit beyond it; distance and strength are runtime
+  settings in the F3 tab, apart from the view radius, so the haze can be
+  pulled in while looking. The haze colour matches today's flat sky (the
+  sky's tiers stay in v0.2.17). Measured: the haze's GPU time per pass.
+  To find: the distance where hazed terrain can no longer be told apart,
+  and with the owner whether the view radius comes in to meet it.
+- **b. Baseline.** Today's far field under the haze, at
+  `far-field.json`: the 2D's quads, VRAM and the frame time by pass, so
+  the triangles have numbers to beat. Captures for the owner's judgement.
+- **c. A triangle mesh format and pipeline.** Beside packed quads in the
+  mesh pool, chosen for time and space: per node, the heights its
+  triangles use (16 bits, a material byte) and a triangle list of 16-bit
+  indices into its grid (65 × 65 = 4,225 points), pulled by the vertex
+  shader (no vertex attributes), into the G-buffer, with face-weighted
+  shading through the lighting pass. Exercised first by meshing a column
+  node's whole grid (two triangles a cell): the pipeline's check, not
+  the far field's shape.
+- **d. Far surfaces by right-triangle bisection** (option 1; owner,
+  2026-12-05). Beyond the 8-unit rung (2,048, the outermost 3D), each
+  drawn column node's
+  topmost-solid height field is triangulated over its existing grid by
+  splitting triangles at their long edges' midpoints (RTIN: the grid's
+  2^6 + 1 samples nest with its children's, so each split's error is
+  the finer octaves' detail at that point). A triangle splits only where
+  its error, in pixels at its distance, exceeds a tolerance that grows as
+  the haze thickens (set from a's captures). Where the remaining
+  octaves' amplitude bound is already within the tolerance, the node
+  isn't refined further. Sea is a flat top at sea level coloured by its
+  depth band. The mesh is built from the node's data while it is made,
+  then the data is dropped. Measured: triangles and VRAM for the far
+  field, build time per node, CPU bytes (target about 1 MB), against
+  b's numbers.
+- **e. Evaluate sampling on demand** (option 2; owner, 2026-12-05:
+  assessed later, not built here). The same bisection, but generating
+  samples only at the midpoints it tests, a level of the tree at a time
+  across every node being built (one batched call a level, for SIMD
+  noise: FastNoise2 is 8 lanes on AVX2). To answer, with d's numbers:
+  whether a scattered sample's coarser octaves can come from its parent
+  or must be evaluated again (`world/octave-pyramid`), the generation
+  time it would save, and whether that is worth building. The result
+  and a recommendation go to the owner.
+- **f. The claim check and measurements** (below).
+
+### Out of scope
+FastNoise2 (still noted for later); the sky's tiers and joining
+(v0.2.17); hysteresis between levels (v0.2.16); making seams seamless.
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings. No expensive checks in Debug.
+2. **Haze** (capture): terrain at the haze's full distance matches the
+   haze colour; nothing nearer than its start changes.
+3. **Triangle meshes** (unit tests): a node's whole-grid mesh reproduces
+   its heights at every sample; a bisected mesh is within its tolerance
+   at every grid sample; meshes enter and leave the mesh pool like
+   packed quads.
+4. **Far memory** (unit test): no column node's data is kept after its
+   mesh is built (CPU memory for the far field is metadata only).
+5. `gaps_check` still passes.
+
+Display-required:
+6. Debug stays playable.
+7. The owner judges the haze, the far field's look under it, and the
+   frame time on the HD 620.
+
+### Measurements
+Recorded in `releases.md`: the haze's GPU time; the far field's quads
+(b) against its triangles (d), VRAM and frame time by pass; build time
+per node; far CPU bytes; option 2's assessment (e).
+
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
   `sim/concurrency-model` (outboxes and reserve-then-commit are superseded by
