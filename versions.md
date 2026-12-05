@@ -1067,18 +1067,31 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   memoized (owner: a placeholder). Estimated about 1 µs a sample and up
   to about 2.4 ms a plan; to be measured.
 - **3D or 2D, by tile** (owner, 2026-12-04): the 2D's 512-unit cap
-  nodes are the tiles. A tile is 3D if its nearest corner (at its probed
-  height) is within the handover (1,024) of the viewpoint, else 2D.
+  nodes are the tiles. A tile is 3D if the ground at its centre (its
+  probed height there) is within the handover (1,024) of the viewpoint,
+  else 2D.
   Inside 3D tiles no 2D is made at all; the 3D there is made on demand
   (eager, signals), and an unmade part shows as a gap until the signals
   fill it. 2D tiles are made and drawn at 8 units or coarser.
-- **The Surveyor's 3D stays geometric** (owner, 2026-12-04): it marks
-  the intended detail for volumes in spheres around the viewpoint, no
-  heights: Full to 256, 2-unit to 512, 4-unit to 1,024, and an 8-unit
-  rung (512-unit cube nodes, 8-unit cells) from 1,024 out to 1,024 + 724
-  (a tile's diagonal), so every 3D tile's ground lies in marked 3D
-  volume. Cube nodes under 2D tiles aren't wanted and count as known in
-  the face masks, so the 3D is never drawn over the 2D.
+- **The Surveyor's 3D stays geometric, by node centres** (owner,
+  2026-12-04: chunks are large, so few at full detail at once): each
+  rung marks the nodes it draws by the distance to their centres, no
+  heights, the radii doubling: Full chunks where their 128-unit parent's
+  centre is within 256, 2-unit 128-unit nodes within 512, 4-unit 256-unit
+  nodes within 1,024, 8-unit 512-unit nodes within 2,048, each outside
+  the finer rung. Each boundary wanders by about half its node's
+  diagonal (2-unit blocks as close as about 145 at worst, accepted).
+- **No 3D under 2D tiles** (owner, 2026-12-04: an intent, like detail):
+  the Surveyor marks the cube nodes under 2D tiles `None`, so they are
+  never made, count as known in the face masks, and the 3D is never
+  drawn over the 2D. The 8-unit rung is therefore made only on 3D tiles.
+- **Gaps where the two tests disagree, accepted for now** (owner,
+  2026-12-04): a tile is classed by the ground at its centre and a cube
+  by its own centre, so a 3D tile's ground can lie in a cube not marked
+  at the rung that should cover it; addressed later.
+- **Retiring stays as it is** (owner, 2026-12-04: only if very simple,
+  little coupling): released at once; the gap it leaves lies inside the
+  coarse rungs, so the signals refill it.
 - **Costs, as expected** (not measured): coarse 3D costs one to two
   orders of magnitude more than the 2D to generate per area, and a few
   times more quads; worth it near the viewer for the look. The 8-unit
@@ -1090,14 +1103,8 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   (owner, 2026-12-04: it gets in the way of multithreading).
 
 ### Open
-- Stitching the 8-unit 3D to the 2D at tile edges (judged as it shows,
-  in the swaps step).
-- Whether the tree or the Surveyor applies "not wanted under 2D tiles"
-  (the tile classes are the Surveyor's).
-- Which rung a chunk takes when its 128-unit parent meets the 256 sphere
-  but it doesn't (proposed: Full, so each rung keeps one mesh shape).
-- Retiring: a retiring or downgraded node held until its replacement is
-  drawn.
+- Stitching the 8-unit 3D to the 2D at tile edges, and seams between
+  rungs (owner, 2026-12-04: judged as they show).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
