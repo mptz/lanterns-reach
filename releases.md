@@ -927,3 +927,7 @@ holds at the close:
     and the `terrain.made_by.guess` gauge. Chunks are made because they
     are eager or a signal wants them. `testOctree` loses its top-chunk
     case.
+  - **The growth guess's slot removed** (owner, 2026-12-05: step e was
+    skipped; beyond the visibility signals, terrain is more likely to be
+    asked for by the Surveyor than guessed in the tree): `Why::Growth`
+    and the `terrain.made_by.growth` gauge, always 0.

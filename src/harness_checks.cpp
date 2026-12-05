@@ -136,8 +136,8 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
     const double quietAt = quietAt_ && startAt_ ? *quietAt_ - *startAt_ : -1.0;
     const double lastFoundAt = startAt_ ? lastFound_ - *startAt_ : -1.0;
     LOG_INFO(World, "gaps check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d batches, %d 3D requests); chunks made: %d eager, %d gap, "
-             "%d face, %d growth, %d untagged; %d made twice",
-             lastFoundAt, quietAt, batches_, cubeRequests_, n(Why::Eager), n(Why::Gap), n(Why::Face), n(Why::Growth), n(Why::Untagged), t.remade());
+             "%d face, %d untagged; %d made twice",
+             lastFoundAt, quietAt, batches_, cubeRequests_, n(Why::Eager), n(Why::Gap), n(Why::Face), n(Why::Untagged), t.remade());
     bool ok = true;
     if (!quietAt_) {
         LOG_INFO(World, "FAIL gaps check: the signals didn't go quiet within %.0f s", kWithin);

@@ -123,11 +123,10 @@ struct LeafAt {
 };
 
 // What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
-// marking (the 3×3×3 seed), a gap pick, a
-// boundary-face pick, the growth guess (step e); Untagged, none (the claim
-// check counts these: there should be none).
-enum class Why : std::uint8_t { Eager, Gap, Face, Growth, Untagged };
-inline constexpr std::size_t kWhyCount = 5;
+// marking (the 3×3×3 seed), a gap pick, a boundary-face pick; Untagged,
+// none (the claim check counts these: there should be none).
+enum class Why : std::uint8_t { Eager, Gap, Face, Untagged };
+inline constexpr std::size_t kWhyCount = 4;
 
 // What a build call did.
 struct BuildStats {
