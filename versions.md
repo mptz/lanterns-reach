@@ -1127,6 +1127,13 @@ them; the gap-candidate count before and after; a batch of walks' cost.
     translucent. The same worldgen rules decide where water is; only the
     translation differs (full-detail chunks, or coarse leaves and column
     nodes).
+  - **Why far water vanished** (owner, 2026-12-05: understand the
+    reason, though opaque water outside full-detail 3D may be the fix):
+    found and explained, not necessarily fixed.
+  - **Colours** (owner, 2026-12-05: no target yet): iterated with the
+    owner by capture; opaque water should match the colour translucent
+    static water shows at depth (its extinction colour), so the two are
+    chosen together.
   - **An audit of the water rules** (`worldgen/local-generation`: no
     local probing), reviewed with the owner before any change.
   - **A terrain scenario with water** in the foreground, the middle
