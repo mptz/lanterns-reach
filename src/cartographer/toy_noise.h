@@ -36,30 +36,4 @@ inline double toyOctave(const FieldParams& region, std::uint32_t octave, double 
     return evaluate(prepareToyOctave(region, octave, wavelength, grid), p);
 }
 
-// Evaluates one field's octaves for one request: blends over key regions,
-// looking keys up through the request's KeyView (so generation is held to
-// its declared keys) and caching each region's field parameters.
-class FieldSampler {
-public:
-    FieldSampler(const KeyView& keys, std::uint32_t field, KeyGrid grid) : keys_(keys), field_(field), grid_(grid) {}
-
-    // Octave `octave` of the field, of wavelength λ and in tier `tier`, at p
-    // (z ignored for 2D fields).
-    double octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p);
-
-private:
-    const ToyOctave& prepared(const KeyId& region, std::uint32_t octave, double wavelength);
-
-    const KeyView& keys_;
-    std::uint32_t field_;
-    KeyGrid grid_;
-    struct Cached {
-        KeyId region;
-        std::uint32_t octave;
-        ToyOctave prepared;
-    };
-    std::vector<Cached> cache_;  // a request touches a few dozen regions at most
-    std::size_t last_ = 0;       // the entry the previous lookup found (most samples repeat it)
-};
-
 }  // namespace cartographer

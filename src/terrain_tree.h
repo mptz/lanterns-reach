@@ -243,7 +243,6 @@ private:
     bool step3D(BuildStats& stats);
 
     cartographer::Cartographer cart_;
-    cartographer::ProbeCache probes_;  // heightAt's prepared octaves
     cartographer::KeyDeriver deriver_;
     Visitor visitor_;
     EvictVisitor evicted_;

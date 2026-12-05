@@ -13,12 +13,10 @@
 #include <array>
 #include <compare>
 #include <cstdint>
-#include <mutex>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
-#include <unordered_map>
 #include <vector>
 
 #include <glm/mat3x3.hpp>
@@ -180,41 +178,5 @@ struct KeySet {
 // half band never reaches past its overhang; the widening is conservative,
 // kept so a change of offsets or tops stays correct.)
 KeySet requiredKeys(const Request& request);
-
-// The keys the Cartographer has been given, kept until restart, shared
-// across threads under a short lock (invariant/cartographer/never-waits).
-// Giving a region a different key than before is fatal.
-class KeyCache {
-public:
-    void give(const KeyId& id, const Key& key);
-    std::optional<Key> find(const KeyId& id) const;
-    // The declared keys not yet given, in order.
-    std::vector<KeyId> missing(const KeySet& declared) const;
-    std::size_t size() const;
-
-private:
-    mutable std::mutex mutex_;
-    std::unordered_map<KeyId, Key, KeyIdHash> keys_;
-};
-
-// Whether every lookup is checked against the request's declared keys (debug
-// builds). In every build, a needed key that is neither declared nor given is
-// fatal (worldgen/cartographer: "a needed key outside the declared set").
-#ifdef NDEBUG
-inline constexpr bool kAuditKeyLookups = false;
-#else
-inline constexpr bool kAuditKeyLookups = true;
-#endif
-
-// One request's access to the cache: lookups are held to its declared keys.
-class KeyView {
-public:
-    KeyView(const KeyCache& cache, const KeySet& declared) : cache_(cache), declared_(declared) {}
-    Key lookup(const KeyId& id) const;
-
-private:
-    const KeyCache& cache_;
-    const KeySet& declared_;
-};
 
 }  // namespace cartographer

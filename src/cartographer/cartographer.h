@@ -20,14 +20,13 @@
 #include <array>
 #include <cstdint>
 #include <mutex>
-#include <unordered_map>
 #include <variant>
 #include <vector>
 
 #include "cartographer/grid.h"
 #include "cartographer/request.h"
+#include "cartographer/key_cache.h"
 #include "cartographer/seed_keys.h"
-#include "cartographer/toy_noise.h"
 
 namespace cartographer {
 
@@ -58,26 +57,6 @@ struct NeedsKeys {
     std::vector<KeyId> keys;
 };
 
-// A caller's cache for estimateSurface: each key region's prepared octaves
-// (derived constants, not values: BLAKE3 over the key and the octave's
-// rotations), kept across calls; cleared when it grows past kMaxEntries.
-class ProbeCache {
-public:
-    static constexpr std::size_t kMaxEntries = 8192;
-
-private:
-    friend class Cartographer;
-    struct Entry {
-        std::uint32_t field, octave;
-        KeyId region;
-        bool operator==(const Entry&) const = default;
-    };
-    struct EntryHash {
-        std::size_t operator()(const Entry& e) const { return KeyIdHash{}(e.region) * 31u + e.field * 131u + e.octave; }
-    };
-    std::unordered_map<Entry, ToyOctave, EntryHash> prepared_;
-};
-
 class Cartographer {
 public:
     explicit Cartographer(Dimension dimension = Dimension::Terra);
@@ -100,7 +79,7 @@ public:
     // interpolated values. Or the keys it needs. Inside the entry guard.
     // A probe isn't a request: it declares no key set, it asks the key cache
     // for each region it blends, and a missing one is returned as needed.
-    std::variant<double, NeedsKeys> estimateSurface(double x, double y, double minWavelength, ProbeCache& cache) const;
+    std::variant<double, NeedsKeys> estimateSurface(double x, double y, double minWavelength) const;
 
     std::variant<Result, NeedsKeys> generate(const Request& request, const NodeData* root = nullptr,
                                              const NodeData* self = nullptr) const;

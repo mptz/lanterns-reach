@@ -283,39 +283,4 @@ KeySet requiredKeys(const Request& request) {
     return set;
 }
 
-void KeyCache::give(const KeyId& id, const Key& key) {
-    std::lock_guard lock(mutex_);
-    const auto [it, inserted] = keys_.try_emplace(id, key);
-    FATAL_UNLESS(inserted || it->second == key, "a key region given two different keys");
-}
-
-std::optional<Key> KeyCache::find(const KeyId& id) const {
-    std::lock_guard lock(mutex_);
-    const auto it = keys_.find(id);
-    if (it == keys_.end()) return std::nullopt;
-    return it->second;
-}
-
-std::vector<KeyId> KeyCache::missing(const KeySet& declared) const {
-    std::lock_guard lock(mutex_);
-    std::vector<KeyId> out;
-    for (const KeyId& k : declared.keys)
-        if (!keys_.contains(k)) out.push_back(k);
-    return out;
-}
-
-std::size_t KeyCache::size() const {
-    std::lock_guard lock(mutex_);
-    return keys_.size();
-}
-
-Key KeyView::lookup(const KeyId& id) const {
-    const bool declared = declared_.contains(id);
-    if (kAuditKeyLookups) FATAL_UNLESS(declared, "generation looked up a key outside requiredKeys (the key audit)");
-    const std::optional<Key> k = cache_.find(id);
-    FATAL_UNLESS(k || declared, "generation needed a key outside requiredKeys: key release is wrong");
-    FATAL_UNLESS(k, "generation needed a declared key that wasn't given (requests check first)");
-    return *k;
-}
-
 }  // namespace cartographer

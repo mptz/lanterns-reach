@@ -1,6 +1,7 @@
 // Composition (compose.h) and grids (grid.h).
 
 #include "cartographer/compose.h"
+#include "cartographer/key_cache.h"
 
 #include <utility>
 

@@ -709,10 +709,22 @@ holds at the close:
     the surface's octaves of wavelength 16 and up summed at the point
     (21 octaves). A probe isn't a request: it declares no key set and
     asks the key cache region by region, returning missing keys as
-    needed. The tree keeps a `ProbeCache` of prepared octaves (derived
-    constants, not heights: BLAKE3 over a region's key was 18% of a
-    probe), and the blend over key regions is computed once per tier:
-    8.3 µs a sample at first, 1.6–1.9 µs now. **Accuracy:** against a
+    needed. The blend over key regions is computed once per tier. First
+    8.3 µs a sample: BLAKE3 over each region's key (18%), hash lookups
+    under the key cache's lock (10%), `requiredKeys` (7%) and octave
+    preparation, all per call.
+  - **Keys set up once** (owner, 2026-12-04: no BLAKE3 or lazy fills
+    after a key is retrieved; adjust the layering rather than add
+    toy-specific infrastructure): `key_cache.h` (new) holds `KeyCache`,
+    `KeyView` and `FieldSampler`, above `toy_noise` in the layering.
+    Giving a key builds its region's data (`RegionData`: each field's
+    parameters and its tier's octaves prepared) outside the lock, then
+    installs it; it never changes, so readers find it under the lock and
+    keep the reference (an `unordered_map`'s elements don't move when it
+    rehashes, and none is removed). `FieldSampler` uses a region's
+    prepared octave when it is the generator's, and prepares any other
+    (tests) from the region's parameters. A probe is 1.7 µs, with no cache
+    of its own. **Accuracy:** against a
     made 512-unit column node's tops, mean 17 and worst 59 units off. The
     coarse fields match to within 0.03; `detail` departs because the
     pyramid bins its 512-unit octave (amplitude 64) at 256-unit spacing,

@@ -66,25 +66,4 @@ double evaluate(const ToyOctave& o, const glm::dvec3& p) {
     return sum / 3.0;
 }
 
-double FieldSampler::octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p) {
-    double v = 0.0;
-    forEachBlendTerm(tier, grid_, p, [&](const KeyId& region, double weight) {
-        v += weight * evaluate(prepared(region, octave, wavelength), p);
-    });
-    return v;
-}
-
-const ToyOctave& FieldSampler::prepared(const KeyId& region, std::uint32_t octave, double wavelength) {
-    if (last_ < cache_.size() && cache_[last_].region == region && cache_[last_].octave == octave) return cache_[last_].prepared;
-    for (std::size_t i = 0; i < cache_.size(); ++i)
-        if (cache_[i].region == region && cache_[i].octave == octave) {
-            last_ = i;
-            return cache_[i].prepared;
-        }
-    const FieldParams params = fieldParams(keys_.lookup(region), field_, grid_);
-    cache_.push_back({region, octave, prepareToyOctave(params, octave, wavelength, grid_)});
-    last_ = cache_.size() - 1;
-    return cache_.back().prepared;
-}
-
 }  // namespace cartographer

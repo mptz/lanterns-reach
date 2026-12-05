@@ -406,10 +406,8 @@ std::size_t CartographerTestAccess::pending(const Cartographer& c) {
     return c.pending_.size();
 }
 
-std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y, double minWavelength,
-                                                              ProbeCache& cache) const {
+std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y, double minWavelength) const {
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
-    if (cache.prepared_.size() > ProbeCache::kMaxEntries) cache.prepared_.clear();
     const glm::dvec3 at(x, y, 0.0);
     NeedsKeys needs;
     // The blend over key regions depends only on the tier (2D fields: columns).
@@ -417,7 +415,6 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     for (int t = 0; t < kTierCount; ++t) blends[static_cast<std::size_t>(t)] = blendAt(static_cast<Tier>(t), KeyGrid::Column, at);
     auto field = [&](terra::Field f) {
         const std::uint32_t id = terra::fieldId(f);
-        const KeyGrid grid = terra::grid(f);
         double v = 0.0;
         for (const terra::Octave& o : terra::octaves(f)) {
             if (o.wavelength < minWavelength) continue;
@@ -425,17 +422,12 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
             for (int k = 0; k < b.count; ++k) {
                 const KeyId& region = b.terms[static_cast<std::size_t>(k)].region;
                 const double weight = b.terms[static_cast<std::size_t>(k)].weight;
-                const ProbeCache::Entry e{id, o.index, region};
-                auto it = cache.prepared_.find(e);
-                if (it == cache.prepared_.end()) {
-                    const std::optional<Key> key = keys_.find(region);
-                    if (!key) {
-                        if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
-                        continue;
-                    }
-                    it = cache.prepared_.emplace(e, prepareToyOctave(fieldParams(*key, id, grid), o.index, o.wavelength, grid)).first;
+                const RegionData* data = keys_.region(region);  // prepared when its key was given
+                if (!data) {
+                    if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
+                    continue;
                 }
-                v += weight * o.amplitude * evaluate(it->second, at);
+                v += weight * o.amplitude * evaluate(data->fields[id].octaves[o.index], at);
             }
         }
         return v;

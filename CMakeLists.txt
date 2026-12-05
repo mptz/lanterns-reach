@@ -242,6 +242,7 @@ target_link_libraries(beacon_uid PUBLIC blake3)
 add_library(beacon_cartographer STATIC
   src/cartographer/cartographer.cpp
   src/cartographer/seed_keys.cpp
+  src/cartographer/key_cache.cpp
   src/cartographer/toy_noise.cpp
   src/cartographer/terra_toy.cpp
   src/cartographer/compose.cpp

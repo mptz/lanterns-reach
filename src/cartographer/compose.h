@@ -20,6 +20,7 @@
 #include <optional>
 
 #include "cartographer/grid.h"
+#include "cartographer/key_cache.h"
 #include "cartographer/seed_keys.h"
 
 namespace cartographer {
