@@ -346,13 +346,22 @@ docs.
   no 3D under 2D ones; the rung radii as runtime settings. *Claim:
   nothing coarse is made that no ray reaches, and inside the handover
   the 2D never shows where 3D can.* `render/terrain`, `world/surveyor`.
-- **v0.2.15 Far surfaces** (was .13): beyond the handover, each column
-  node's topmost-solid height field meshed and simplified to about a
-  pixel of error, a triangle-mesh format in the mesh pool beside packed
-  quads with its own pipeline, face-weighted shading through the
-  lighting pass; seams handled as they show. Measured: triangles and VRAM
-  for the far field, CPU bytes (target about 1 MB), mesh build time per
-  node. *Claim: no cracks between far nodes of different levels, and far
+- **v0.2.15 Far surfaces** (was .13): first, atmospheric haze (tint and
+  blur; pulled forward from v0.2.17, owner 2026-12-05), tied to the view
+  radius and starting a bit beyond it, so the far terrain is judged under
+  it and the distance where haze makes terrain indistinguishable is
+  found (no drawing terrain the haze hides). Then, beyond the handover,
+  each column node's topmost-solid height field meshed as triangles,
+  kept to few (owner, 2026-12-05: the far field gives an accurate
+  impression of the world to the horizon, not precise detail), within a
+  tolerance in pixels that grows as the haze thickens, set from the
+  haze captures; the sampling may change to suit the triangulation (no
+  samples are cached below the roots). A triangle-mesh format in the
+  mesh pool beside packed quads with its own pipeline, chosen for time
+  and space; face-weighted shading through the lighting pass. Seams:
+  nothing done up front, handled as they show (owner, 2026-12-05).
+  Measured: triangles and VRAM for the far field, CPU bytes (target
+  about 1 MB), mesh build time per node, the haze's cost. *Claim: far
   terrain's CPU memory is metadata only.* `render/terrain`.
 - **v0.2.16 Motion** (the rest of the old refinement release; retiring and
   the margin rule came in v0.2.13, owner 2026-12-04): hysteresis
@@ -363,7 +372,7 @@ docs.
   `engine/frame-thread`.
 - **v0.2.17 The sky and joining** (was .15): the sky tier chosen from the
   viewpoint and one coarse sample (in Terra, black below `surface`), haze
-  scaled to the view radius, the joining cascade the player waits for.
+  (v0.2.15) reconciled with the sky, the joining cascade the player waits for.
   *Claim: joining always completes coarse to fine, and the sky is right
   above and below the surface.* `world/surveyor`, `world/octave-pyramid`.
 - **v0.2.18 Operations: terrain inspectors and capture curation:** memory
