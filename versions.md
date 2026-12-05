@@ -1113,7 +1113,9 @@ them; the gap-candidate count before and after; a batch of walks' cost.
   judged as they show (owner, 2026-12-04). Measured: how long gaps show
   at walking speed.
 - **e. Guesses for coarse terrain, if needed** (v0.2.13's deferred
-  growth guess, owner 2026-12-04): decided after c's numbers.
+  growth guess, owner 2026-12-04): decided after c's numbers. **Skipped**
+  (owner, 2026-12-05): gaps showed in a few percent of frames while
+  walking, and the signals filled them (releases.md, step d).
 - **f. Water** (owner, 2026-12-05; sketched, to be specified with the
   owner before it is built). Water has only shown within a fixed radius
   since before this release (the owner; step c's capture lost the lakes
