@@ -339,12 +339,13 @@ docs.
   finding gaps within the real-block sphere within a bounded time, every chunk
   made came from a guess or a signal, and a mesh wholly outside the
   frustum is never drawn.* `render/terrain`, `world/surveyor`.
-- **v0.2.14 Coarse 3D to the handover:** the 2- and 4-unit spheres
-  (`render/terrain`'s rungs, cube nodes with coarse Bricks at their cell
-  size, a coarse block's material its topmost visible cell), made where
-  visibility asks; the rung radii as runtime settings. *Claim: nothing
-  coarse is made that no ray reaches, and inside the handover the 2D
-  never shows where 3D can.* `render/terrain`, `world/surveyor`.
+- **v0.2.14 Coarse 3D to the handover:** 2-, 4- and 8-unit rungs of cube
+  nodes by their centres' distance (to 512, 1,024 and 2,048), coarse
+  Bricks at their cell size, made where visibility asks; 512-unit tiles
+  classed 3D or 2D by probed ground heights, no 2D inside 3D tiles and
+  no 3D under 2D ones; the rung radii as runtime settings. *Claim:
+  nothing coarse is made that no ray reaches, and inside the handover
+  the 2D never shows where 3D can.* `render/terrain`, `world/surveyor`.
 - **v0.2.15 Far surfaces** (was .13): beyond the handover, each column
   node's topmost-solid height field meshed and simplified to about a
   pixel of error, a triangle-mesh format in the mesh pool beside packed
@@ -1032,79 +1033,140 @@ them; the gap-candidate count before and after; a batch of walks' cost.
 
 
 ## v0.2.14 — Coarse 3D to the handover
-- Status: **being mapped** (from 2026-12-04). Decided so far is recorded
-  here; open questions are listed at the end.
-- **The aim:** 2- and 4-unit 3D out to the handover (1,024), made only
-  where it is seen, so the 256–1,024 ring closes and inside the handover
-  the 2D never shows where 3D can.
-
-### Decided so far
-- **Order of steps** (owner, 2026-12-04): the rungs in the Surveyor, then
-  coarse Bricks and their look, then building and signals across the
-  rungs, then swaps between rungs; guesses for coarse terrain only if
-  needed; the claim check last.
+- Status: **specified 2026-12-04** (mapped with the owner), not yet
+  built.
+- **The aim:** 2-, 4- and 8-unit 3D out past the handover (1,024), made
+  only where it is seen, so the ring beyond the real blocks closes and
+  inside the handover the 2D never shows where 3D can. The Surveyor marks
+  intent (the detail each volume should have, and which tiles are 3D);
+  the tree makes on demand.
 - **Block size by distance** (owner, 2026-12-04): 1 unit to 256, 2 to
-  512, 4 to 1,024, then 8 to the edge of the 3D tiles (3D); beyond, the
-  2D at 8 and doubling with distance (the level rule). 3D and 2D share
-  the 8-unit band where they meet, so stitching them is a matter of
-  shape (a height field against blocks), not of block size.
-- **A coarse block's material** (owner, 2026-12-04): the coarse cell
+  512, 4 to 1,024, then 8 (3D on 3D tiles); beyond, the 2D at 8 and
+  doubling with distance (the level rule). 3D and 2D share the 8-unit
+  band where they meet, so stitching them is a matter of shape (a height
+  field against blocks), not of block size. Blocks stay about 6–13 px on
+  screen throughout.
+
+### Scope
+- **a. Rungs and tiles in the Surveyor** (structure only, nothing made
+  yet).
+  - **Height probes** (owner, 2026-12-04, relaxing v0.2.12's "no
+    generated heights"): `Terrain::heightAt(x, y)` asks the Cartographer
+    for an estimate of the surface: its octaves summed at the point, down
+    to the finest the 2D draws (wavelengths of 16 and up: 21 octaves,
+    leaving out at most 1.75 units), not matched to the pyramid's
+    interpolated values. Synchronous, inside the plan, not memoized (a
+    placeholder). Estimated about 1 µs a sample.
+  - **The 2D's distance:** a column node's distance is to the ground at
+    its centre (its probed height there), not to its square at z = 0.
+  - **Tiles** (owner, 2026-12-04): the 2D's 512-unit cap nodes. A tile
+    is 3D if the ground at its centre is within the handover, else 2D.
+    Inside 3D tiles no 2D is made or drawn (they count as covered in the
+    2D's mosaic, so a coarser column node over them gives way); 2D tiles
+    are made and drawn at 8 units or coarser.
+  - **The 3D by node centres** (owner, 2026-12-04: chunks are large, so
+    few at full detail at once): `Detail` gains `Coarse2`, `Coarse4` and
+    `Coarse8`. Each rung marks the nodes it draws by the distance to
+    their centres, no heights, the radii doubling: Full chunks where
+    their 128-unit parent's centre is within 256; 2-unit 128-unit nodes
+    within 512; 4-unit 256-unit nodes within 1,024; 8-unit 512-unit nodes
+    within 2,048; each outside the finer rung. Each boundary wanders by
+    about half its node's diagonal (2-unit blocks as close as about 145
+    at worst, accepted). Cube roots wherever the outermost sphere meets
+    them, over loaded column roots.
+  - **No 3D under 2D tiles** (owner, 2026-12-04: an intent, like
+    detail): the Surveyor marks the cube nodes under 2D tiles `None`.
+  - **The rung radii as runtime settings:** scenario settings and the F3
+    tuning screen; a change re-plans, as a move does. Radii of zero give
+    real blocks out to the handover (`render/terrain`'s comparison "A").
+  - Eager stays the 3×3×3 chunks at Full.
+- **b. Coarse Bricks and their look.** The Cartographer makes a coarse
+  leaf's Brick (`Request::coarseBricks`), 64³ cells at its cell size; it
+  is meshed by the chunk mesher at that size (`WorldMesh::cellLog2`).
+  **A coarse block's material** (owner, 2026-12-04): the coarse cell
   holding a column's top takes the top material and the cells below it
   the material beneath, as the 2D does; overhangs and caves may show the
-  wrong material at 2–4 units (accepted for the toy terrain).
-- **Coarse requests:** no separate share. A coarse node's request costs
-  about what a chunk's does (every node has 64 samples a side), but it
-  covers 8× or 64× the volume, so a fresh view needs perhaps 30–50 more
-  requests, fewer where out of view or air.
-- **The 2D's distance from probed heights** (owner, 2026-12-04, relaxing
-  v0.2.12's "no generated heights"): a column node's distance is to the
-  box over its footprint spanning its four corners' heights, not to its
-  square at z = 0. `Terrain::heightAt(x, y)` asks the Cartographer for
-  an estimate: the surface's octaves summed at the point, down to the
-  finest the 2D draws (wavelengths of 16 and up for 8-unit blocks: 21
-  octaves, leaving out at most 1.75 units), not matched to the pyramid's
-  interpolated values. Synchronous, inside the Surveyor's plan, not
-  memoized (owner: a placeholder). Estimated about 1 µs a sample and up
-  to about 2.4 ms a plan; to be measured.
-- **3D or 2D, by tile** (owner, 2026-12-04): the 2D's 512-unit cap
-  nodes are the tiles. A tile is 3D if the ground at its centre (its
-  probed height there) is within the handover (1,024) of the viewpoint,
-  else 2D.
-  Inside 3D tiles no 2D is made at all; the 3D there is made on demand
-  (eager, signals), and an unmade part shows as a gap until the signals
-  fill it. 2D tiles are made and drawn at 8 units or coarser.
-- **The Surveyor's 3D stays geometric, by node centres** (owner,
-  2026-12-04: chunks are large, so few at full detail at once): each
-  rung marks the nodes it draws by the distance to their centres, no
-  heights, the radii doubling: Full chunks where their 128-unit parent's
-  centre is within 256, 2-unit 128-unit nodes within 512, 4-unit 256-unit
-  nodes within 1,024, 8-unit 512-unit nodes within 2,048, each outside
-  the finer rung. Each boundary wanders by about half its node's
-  diagonal (2-unit blocks as close as about 145 at worst, accepted).
-- **No 3D under 2D tiles** (owner, 2026-12-04: an intent, like detail):
-  the Surveyor marks the cube nodes under 2D tiles `None`, so they are
-  never made, count as known in the face masks, and the 3D is never
-  drawn over the 2D. The 8-unit rung is therefore made only on 3D tiles.
-- **Gaps where the two tests disagree, accepted for now** (owner,
-  2026-12-04): a tile is classed by the ground at its centre and a cube
-  by its own centre, so a 3D tile's ground can lie in a cube not marked
-  at the rung that should cover it; addressed later.
-- **Retiring stays as it is** (owner, 2026-12-04: only if very simple,
-  little coupling): released at once; the gap it leaves lies inside the
-  coarse rungs, so the signals refill it.
-- **Costs, as expected** (not measured): coarse 3D costs one to two
-  orders of magnitude more than the 2D to generate per area, and a few
-  times more quads; worth it near the viewer for the look. The 8-unit
-  rung has an eighth of the 4-unit rung's cells per volume.
+  wrong material at 2–8 units (accepted for the toy terrain).
+  `--time-3d` reports requests, quads and time per rung.
+- **c. Building and signals across the rungs.**
+  - The tree makes the drawable leaves of any rung that are eager,
+    guessed or wanted, nearest first, one request a frame; no separate
+    share for coarse requests (a coarse node's request costs about what
+    a chunk's does, but covers 8×, 64× or 512× the volume).
+  - The wanted set holds drawable leaves of any size; `chunkState`
+    becomes the state of the drawable leaf at a point.
+  - The walk reaches the outermost marked rung, stepping through leaves
+    of any size; boundary faces at cell 0 or 63 of a coarse mesh signal
+    too, their mask bit set unless the leaf just across the face's
+    centre is an unmade drawable leaf.
+  - The 2D's "hidden under a drawn chunk" rule gives way to tiles.
+- **d. Motion between rungs.** Upgrades and downgrades are retiring, as
+  in v0.2.13 (owner, 2026-12-04: only if very simple; no holding until
+  the replacement is drawn): the old node is released at once, and the
+  gap it leaves lies inside marked 3D, so the signals refill it. Seams
+  between rungs and between the 8-unit 3D and the 2D at tile edges are
+  judged as they show (owner, 2026-12-04). Measured: how long gaps show
+  at walking speed.
+- **e. Guesses for coarse terrain, if needed** (v0.2.13's deferred
+  growth guess, owner 2026-12-04): decided after c's numbers.
+- **f. The claim check and measurements** (below).
 
 ### Stand-ins
-- **Height probes during planning:** synchronous, on the frame thread,
-  recomputed each plan; until planning moves off the frame thread
-  (owner, 2026-12-04: it gets in the way of multithreading).
+See Stand-ins in v0.2: everything on the frame thread, one request a
+frame (until the Dispenser's workers). Height probes inside the plan,
+synchronous and recomputed each plan (owner, 2026-12-04: they get in the
+way of multithreading); until planning moves off the frame thread.
+Retiring released at once, gaps while moving (until v0.2.16 at the
+earliest).
 
-### Open
-- Stitching the 8-unit 3D to the 2D at tile edges, and seams between
-  rungs (owner, 2026-12-04: judged as they show).
+### Out of scope
+Far surfaces beyond the 3D (v0.2.15); hysteresis tuning (v0.2.16, the
+margin stays 0); the gaps where a tile's centre test and a cube's centre
+test disagree (owner, 2026-12-04: addressed later); 3D certainty from
+probes (skipping air nodes without requests); coarse octant pieces at
+rung boundaries; the sky (v0.2.17).
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings. No expensive checks in Debug.
+2. **Rungs** (unit test, the Surveyor alone): every marked cube node's
+   detail is its rung by its centre's distance; no drawable leaf is
+   finer or coarser than its rung; nodes under 2D tiles are `None`; the
+   eager 27 are Full; a radius change re-plans to the same shape as a
+   fresh plan.
+3. **Tiles** (unit test): a tile is 3D exactly when the ground at its
+   centre is within the handover; no column node inside a 3D tile is
+   made or drawn; from 3,000 above the ground every tile is 2D and
+   nothing 3D is made.
+4. **Probes** (unit test): `heightAt` against a made column node's tops
+   at its samples, within a placeholder tolerance; its cost per sample
+   and per plan reported.
+5. **Coarse Bricks** (unit test): a coarse cell holding a column's top
+   has the top material, the cells below it the material beneath; a
+   coarse mesh's quads stay inside its 64 cells at its cell size.
+6. **Signals across rungs** (unit tests, no GPU): the walk stops at the
+   first unmade drawable leaf of any rung and passes made, air and
+   outside ones; a coarse boundary face's mask bit follows the leaf
+   across its centre; the wanted set holds leaves of any size.
+7. **`gaps_check`** (ctest, Release, alone): as in v0.2.13 with the
+   coarse rungs, `far-field.json`'s view: the signals go quiet within a
+   limit set from measurement, keeping the run at 20 s or less; every
+   leaf made is tagged; none twice.
+8. **A walk across the rungs** (a scenario, headless): moving through
+   all four rung boundaries completes with no validation error; the gap
+   candidates while moving are reported, not gated.
+
+Display-required:
+9. Debug stays playable.
+10. The owner judges the look (rungs, their seams, the 3D against the
+    2D at tile edges) and the frame time on the HD 620.
+
+### Measurements
+Recorded in `releases.md`: requests, time, quads and VRAM per rung; the
+probes' cost per plan; the time until the signals go quiet at
+`far-field.json` and the gaps while walking; against radii of zero (real
+blocks to the handover).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
