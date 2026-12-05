@@ -78,8 +78,9 @@ struct SurfaceBounds {
 // height at the node's spacing s (s · round(surface / s)) and the top's
 // material, decided by `surface` itself, not the rounded top (land is land
 // however coarse the block); at sea (surface below sea level) the water's
-// top at sea level, its material water (v0.2.14 step f; owner, 2026-12-05:
-// the 2D's sea is opaque water, so the floor under it isn't drawn).
+// top at sea level, its material water by depth band (v0.2.14 step f;
+// owner, 2026-12-05: the 2D's sea is opaque water, so the floor under it
+// isn't drawn).
 struct ColumnTop {
     Grid top;
     std::vector<WorldgenMaterial> material;  // per sample, as the grids

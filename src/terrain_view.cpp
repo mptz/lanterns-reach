@@ -13,33 +13,11 @@
 #include "log.h"
 #include "profiling.h"
 
-namespace {
-
-// Opaque water (v0.2.14 step f; owner, 2026-12-05): coarse terrain and the
-// 2D draw water opaque, so it shows at any distance (the translucent pass
-// reaches only kOitFar); the same worldgen rules decide where it is.
-constexpr const char* kOpaqueWater = "01M93FNT8V38AEHZY8PNHF6Q9Z";
-
-// Terra's palette with water drawn as opaque water.
-cartographer::WorldgenPalette coarsePalette() {
-    static const std::vector<cartographer::WorldgenPaletteEntry> entries = [] {
-        std::vector<cartographer::WorldgenPaletteEntry> e(cartographer::terra::palette().entries.begin(),
-                                                          cartographer::terra::palette().entries.end());
-        for (auto& x : e)
-            if (x.material == cartographer::terra::kWater) x.block = kOpaqueWater;
-        return e;
-    }();
-    return {entries};
-}
-
-}  // namespace
-
 TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
                          SurveyorRules rules)
     : registry_(registry),
       states_(registry.states()),
       translation_(cartographer::terra::palette(), registry.states()),
-      coarseTranslation_(coarsePalette(), registry.states()),
       terrain_(seed),
       surveyor_(terrain_, rules),
       nextItem_(firstItem) {
@@ -50,7 +28,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             // so none is ever drawn.
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
-            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, coarseTranslation_, states_);
+            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             addItems(id, slabs);
             return;
@@ -63,8 +41,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const TerrainNode& node = terrain_.node(id);
         if (d.box().log2Size != cartographer::kChunkLog2 && !node.atLeafRung()) return;
         const auto t0 = std::chrono::steady_clock::now();
-        const bool coarse = d.box().log2Size != cartographer::kChunkLog2;
-        const std::unique_ptr<Brick<StateId>> states = (coarse ? coarseTranslation_ : translation_).translate(brick->clone());
+        const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
         WorldMesh m;
         m.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
         m.cellLog2 = d.box().log2Size - cartographer::kChunkLog2;

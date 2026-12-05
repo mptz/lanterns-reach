@@ -1,3 +1,0 @@
-{ "ulid": "01M93FNT8V38AEHZY8PNHF6Q9Z", "name": "opaque_water", "symmetry": "uniform",
-  "textures": { "+z": "opaque_water.png" },
-  "roughness": 0.15 }

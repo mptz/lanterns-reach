@@ -883,10 +883,15 @@ holds at the close:
     are exact at 128 and 512 alike (totals don't depend on the warp).
   - **Blocks:** `static_water` (translucent, absorption 0.45, 0.12, 0.05
     per unit, a fully transparent face `clear.png`: no frames) and
-    `opaque_water` (`opaque_water.png`, a flat blue-green); both
-    placeholders for the colour pass. Terra's palette names static water;
-    `TerrainView` translates coarse leaves and the 2D with opaque water
-    in its place (`coarseTranslation_`).
+    opaque water by depth band, `opaque_water_1` to `_5` (owner,
+    2026-12-05: coarse water looked flat; bands as materials). Coarse
+    Bricks and the 2D hold `kWaterBands[b]` by the water's depth straight
+    down (sea level less the column's own surface): under 2, 6, 14, 30,
+    then deeper; chunks hold plain `kWater` (static water). One
+    translation: Terra's palette names each band's block. The colours run
+    from a floor-tinted teal to a deep blue, placeholders for the colour
+    pass. At `coast.json` the shallows around islands read in the middle
+    distance as stepped contours.
   - **Water in cells:** not solid, below sea level and above `surface`
     less the column's crust depth (`terra::material`'s new argument).
     `classify` calls a cavern certain air only where its part below sea

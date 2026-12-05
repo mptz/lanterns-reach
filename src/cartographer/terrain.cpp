@@ -207,9 +207,10 @@ ColumnTop columnTop(const TerrainInputs& in) {
             // sea level (opaque in the 2D, so no floor under it).
             const double surface = surfaceAt(in, i, j);
             if (surface < terra::kSeaLevel) {
+                const WorldgenMaterial band = terra::waterBand(terra::kSeaLevel - surface);
                 top.push_back(static_cast<float>(terra::kSeaLevel));
-                material.push_back(terra::kWater);
-                beneath.push_back(terra::kWater);
+                material.push_back(band);
+                beneath.push_back(band);
                 continue;
             }
             const double t = s * std::floor(surface / s + 0.5);
@@ -247,11 +248,15 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
             // every cell size, so coarse Bricks follow the same rule; the
             // cell's topmost point decides (render/terrain: a coarse block's
             // material is its topmost visible cell's).
+            // A coarse Brick's water shows its depth straight down by band
+            // (v0.2.14 step f: drawn opaque); a chunk's is plain water.
+            const WorldgenMaterial water = in.box.log2Size > kChunkLog2 ? terra::waterBand(terra::kSeaLevel - surface) : terra::kWater;
             for (int k = 0; k < kChunkSize; ++k) {
                 const int sk = k + kApronSamples;
                 const double zMin = static_cast<double>(caves.position(si, sj, sk)[2]);
-                cells[brickCellIndex(i, j, k)] =
+                const WorldgenMaterial m =
                     terra::material(zMin + s - 0.5, solid[static_cast<std::size_t>(sk)] != 0, surface, p.crustDepth);
+                cells[brickCellIndex(i, j, k)] = m == terra::kWater ? water : m;
             }
         }
     // The palette in order of first appearance (a handful of materials).

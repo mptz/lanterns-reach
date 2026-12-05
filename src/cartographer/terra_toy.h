@@ -111,6 +111,16 @@ inline constexpr double kDensityThreshold = 0.0;
 
 // --- materials -------------------------------------------------------------
 inline constexpr WorldgenMaterial kGrass{1}, kDirt{2}, kStone{3}, kGravel{4}, kWater{5};
+// Coarse water by its depth straight down (v0.2.14 step f; owner, 2026-12-05):
+// coarse Bricks and the 2D draw water opaque, so it shows its depth by
+// band, shallowest first (water under 2 units deep, under 6, 14, 30, then
+// deeper). Full-detail chunks hold kWater (static water). A band is local:
+// sea level less the column's own surface.
+inline constexpr WorldgenMaterial kWaterBands[] = {{6}, {7}, {8}, {9}, {10}};
+inline constexpr double kWaterBandDepths[] = {2.0, 6.0, 14.0, 30.0};  // each band's lower limit, the last open
+constexpr bool isWater(WorldgenMaterial m) { return m == kWater || (m.value >= kWaterBands[0].value && m.value <= kWaterBands[4].value); }
+// The band for water `depth` units deep (sea level less the floor).
+WorldgenMaterial waterBand(double depth);
 inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this deep below the top
 
 // A cell's material at height z (its topmost point), from what is known at
@@ -124,7 +134,7 @@ inline constexpr double kSoilDepth = 4.0;  // dirt (or gravel under water) this 
 // within the crust takes water at its top); air elsewhere.
 WorldgenMaterial material(double z, bool solid, double top, double crustDepth);
 // Terra's worldgen palette (water is static water until fluids; coarse
-// terrain draws it as opaque water, TerrainView's choice).
+// water, by band, is opaque water).
 const WorldgenPalette& palette();
 
 }  // namespace cartographer::terra

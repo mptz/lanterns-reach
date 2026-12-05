@@ -52,7 +52,7 @@ Rgb materialColour(WorldgenMaterial m) {
     if (m == terra::kDirt) return {130, 95, 60};
     if (m == terra::kStone) return {125, 125, 128};
     if (m == terra::kGravel) return {160, 150, 135};
-    if (m == terra::kWater) return {55, 100, 200};
+    if (terra::isWater(m)) return {55, 100, 200};
     return {205, 225, 250};  // air
 }
 
@@ -199,7 +199,7 @@ SliceStats slice(Session& s, std::int64_t x0, std::int64_t y, std::int64_t z0, i
                     const int px = bx * kGridSamples + i, py = n - 1 - (bz * kGridSamples + k);
                     img.set(px, py, materialColour(m));
                     st.cells++;
-                    st.solid += (m != kWorldgenAir && m != terra::kWater) ? 1 : 0;
+                    st.solid += (m != kWorldgenAir && !terra::isWater(m)) ? 1 : 0;
                     if (densityPath) {
                         const double v = std::clamp(densityAt(in, i + kApronSamples, static_cast<int>(ny) + kApronSamples, k + kApronSamples) / 2.0, -1.0, 1.0);
                         dens.set(px, py, v > 0 ? mix({250, 245, 235}, {190, 60, 30}, v) : mix({235, 245, 250}, {30, 70, 190}, -v));

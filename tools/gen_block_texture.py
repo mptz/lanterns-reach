@@ -14,7 +14,7 @@ world/block-orientation).
     every face a uniform block's faces are turned onto), lamp, polished,
     gold, glow, log end, grate (an iron lattice with transparent holes, the
     cutout test block), clear (fully transparent: static water's face),
-    opaque water, and the six chiral furnace faces. Each furnace face
+    opaque water in five depth bands, and the six chiral furnace faces. Each furnace face
     carries a letter in its top-left corner (F front, B back, R right,
     L left, U top, D bottom), so mirroring or a wrong turn is visible; the
     front has an opening and the top an arrow toward the front.
@@ -432,16 +432,22 @@ def clear(seed):
     return lambda x, y: (0, 0, 0, 0)
 
 
-def opaque_water(seed):
-    # Opaque water's face (v0.2.14 step f), for coarse terrain and the 2D:
-    # a flat blue-green with faint ripples; its colour is a placeholder, to
-    # be matched with static water's look at depth (owner, 2026-12-05).
-    ripple = noise(seed, 4, period=N)
+# Opaque water by depth band (v0.2.14 step f), for coarse terrain and the
+# 2D: shallowest first, from a floor-tinted teal to a deep blue, with faint
+# ripples. The colours are placeholders, iterated with the owner.
+WATER_BANDS = [(92, 124, 118), (66, 108, 116), (46, 90, 112), (32, 74, 104), (24, 58, 90)]
 
-    def px(x, y):
-        v = 0.92 + ripple(x, y) * 0.08 + h01(seed, x, y) * 0.03
-        return (28 * v, 74 * v, 104 * v)
-    return px
+
+def opaque_water(band):
+    def make(seed):
+        ripple = noise(seed, 4, period=N)
+        r, g, b = WATER_BANDS[band]
+
+        def px(x, y):
+            v = 0.92 + ripple(x, y) * 0.08 + h01(seed, x, y) * 0.03
+            return (r * v, g * v, b * v)
+        return px
+    return make
 
 
 # --- negative-test fixtures ---------------------------------------------------------
@@ -494,7 +500,9 @@ TEXTURES = [  # (file name, generator, (width, height))
     ("lamp", lamp, SQ), ("polished", polished, SQ), ("gold", gold, SQ),
     ("glass_frames", glass_frames, atlas_size(16)), ("glow", glow, SQ),
     ("grate", grate, SQ),
-    ("clear", clear, SQ), ("opaque_water", opaque_water, SQ),  # new ones last: every texture's seed is its position here
+    ("clear", clear, SQ),
+    ("opaque_water_1", opaque_water(0), SQ), ("opaque_water_2", opaque_water(1), SQ), ("opaque_water_3", opaque_water(2), SQ),
+    ("opaque_water_4", opaque_water(3), SQ), ("opaque_water_5", opaque_water(4), SQ),  # new ones last: every texture's seed is its position here
 ]
 
 FIXTURES = {

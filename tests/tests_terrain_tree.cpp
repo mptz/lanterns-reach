@@ -855,7 +855,7 @@ void testProbes() {
     for (int j = cartographer::kApronSamples; j < g.size()[1] - cartographer::kApronSamples; j += 4)
         for (int i = cartographer::kApronSamples; i < g.size()[0] - cartographer::kApronSamples; i += 4) {
             // Land only: at sea the top is the water's (v0.2.14 step f).
-            if (top->material[static_cast<std::size_t>(i + g.size()[0] * j)] == cartographer::terra::kWater) continue;
+            if (cartographer::terra::isWater(top->material[static_cast<std::size_t>(i + g.size()[0] * j)])) continue;
             const auto p = g.position(i, j, 0);
             const double h = t.heightAt(static_cast<double>(p[0]), static_cast<double>(p[1]));
             const double e = std::abs(h - static_cast<double>(g.at(i, j, 0)));
@@ -1068,7 +1068,7 @@ void testCoarseBricks() {
                 for (int k = 63; k >= 0; --k) {
                     const auto m = br->at(static_cast<std::uint32_t>(brickCellIndex(i, j, k)));
                     if (m == cartographer::terra::kGrass) ++grass;
-                    if (topK < 0 && m != cartographer::kWorldgenAir && m != cartographer::terra::kWater) topK = k;
+                    if (topK < 0 && m != cartographer::kWorldgenAir && !cartographer::terra::isWater(m)) topK = k;
                 }
                 if (topK < 0 || topK == 63) continue;  // no top in this leaf
                 const auto top = br->at(static_cast<std::uint32_t>(brickCellIndex(i, j, topK)));
@@ -1602,7 +1602,7 @@ void diag3D() {
                     int top = -1;
                     for (int k = 63; k >= 0 && top < 0; --k) {
                         const auto m = b->at(static_cast<std::uint32_t>(brickCellIndex(i, j, k)));
-                        if (m != cartographer::kWorldgenAir && m != cartographer::terra::kWater) top = k;
+                        if (m != cartographer::kWorldgenAir && !cartographer::terra::isWater(m)) top = k;
                     }
                     if (top < 0) ++c.below;
                     else {

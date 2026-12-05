@@ -666,6 +666,12 @@ void testMaterials() {
     CHECK(t.state(terra::kGrass) == stateOf("grass"));
     CHECK(t.state(terra::kGravel) == stateOf("gravel"));
     CHECK(t.state(terra::kWater) == stateOf("static_water"));
+    // Coarse water by depth band (v0.2.14 step f): shallowest first.
+    CHECK(terra::waterBand(0.5) == terra::kWaterBands[0] && terra::waterBand(2.0) == terra::kWaterBands[1] &&
+          terra::waterBand(13.9) == terra::kWaterBands[2] && terra::waterBand(29.0) == terra::kWaterBands[3] &&
+          terra::waterBand(500.0) == terra::kWaterBands[4]);
+    CHECK(t.state(terra::kWaterBands[0]) == stateOf("opaque_water_1") && t.state(terra::kWaterBands[4]) == stateOf("opaque_water_5"));
+    CHECK(terra::isWater(terra::kWater) && terra::isWater(terra::kWaterBands[2]) && !terra::isWater(terra::kGravel));
 }
 
 // --- step d: composition -------------------------------------------------------
@@ -1027,7 +1033,7 @@ void initFixture(TerrainFixture& f) {
     f.root = std::get<cartographer::Result>(f.c.generate(nodeRequest(rootBox(0, 0))));
 }
 
-bool isAirOrWater(WorldgenMaterial m) { return m == cartographer::kWorldgenAir || m == terra::kWater; }
+bool isAirOrWater(WorldgenMaterial m) { return m == cartographer::kWorldgenAir || terra::isWater(m); }
 std::uint32_t cell(int i, int j, int k) { return static_cast<std::uint32_t>(brickCellIndex(i, j, k)); }
 
 // Acceptance 6 and 7 on stacked chunks under seeded columns: the topmost
@@ -1116,11 +1122,13 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 const bool land = *top > terra::kSeaLevel;
                 (land ? landColumns : seaColumns)++;
                 CHECK(topMaterial == (land ? terra::kGrass : terra::kGravel));
-                if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);
+                if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);  // a chunk's water is plain
                 // The column node's top follows the surface itself: grass on
                 // land, water at sea level over the sea (v0.2.14 step f).
                 const bool sea = cartographer::surfaceAt(in, i + 2, j + 2) < terra::kSeaLevel;
-                CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] == (sea ? terra::kWater : terra::kGrass));
+                const double depth = terra::kSeaLevel - cartographer::surfaceAt(in, i + 2, j + 2);
+                CHECK(cn.top()->material[static_cast<std::size_t>(i + 2 + heights.size()[0] * (j + 2))] ==
+                      (sea ? terra::waterBand(depth) : terra::kGrass));
                 if (sea) CHECK(heights.at(i + 2, j + 2) == static_cast<float>(terra::kSeaLevel));
             }
     }
@@ -1179,7 +1187,7 @@ void testBounds(TerrainFixture& f) {
                 const WorldgenMaterial m = d.brick()->at(c);
                 switch (child.certainty()) {
                     case Certainty::Air: agrees = agrees && m == cartographer::kWorldgenAir; break;
-                    case Certainty::Water: agrees = agrees && m == terra::kWater; break;
+                    case Certainty::Water: agrees = agrees && terra::isWater(m); break;
                     case Certainty::Solid: agrees = agrees && !isAirOrWater(m); break;
                     case Certainty::Mixed: break;
                 }

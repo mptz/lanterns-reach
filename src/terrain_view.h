@@ -15,8 +15,8 @@
 //   - 3D: each made drawable leaf's Brick (a chunk's, or a coarse rung's
 //     leaf's at its cell size; v0.2.14) meshed by the chunk mesher (cells
 //     outside it read as air), drawn once installed while it is still a
-//     drawable leaf. Water is static water in chunks and opaque water in
-//     coarse leaves and the 2D (v0.2.14 step f). Open sea at full detail (a
+//     drawable leaf. Water is static water in chunks and opaque water by
+//     depth band in coarse leaves and the 2D (v0.2.14 step f). Open sea at full detail (a
 //     node certain to be water) is a uniform box of static water.
 //   - The 2D and the 3D by tile (v0.2.14 step c): no 2D inside 3D tiles,
 //     and a column node whose footprint holds a 3D tile is hidden whole (a
@@ -180,8 +180,7 @@ private:
 
     const BlockRegistry& registry_;
     StateTable& states_;
-    WorldgenTranslation translation_;        // full detail: water is static water
-    WorldgenTranslation coarseTranslation_;  // coarse leaves and the 2D: water is opaque water
+    WorldgenTranslation translation_;
     Terrain terrain_;
     Surveyor surveyor_;
     std::uint32_t nextItem_;

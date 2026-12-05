@@ -181,6 +181,12 @@ WorldgenMaterial material(double z, bool solid, double top, double crustDepth) {
     return depth < kSoilDepth ? kGravel : kStone;
 }
 
+WorldgenMaterial waterBand(double depth) {
+    int b = 0;
+    while (b < 4 && depth >= kWaterBandDepths[b]) ++b;
+    return kWaterBands[b];
+}
+
 const WorldgenPalette& palette() {
     static constexpr WorldgenPaletteEntry kEntries[] = {
         {kGrass, "grass", "01M8F3N34M3986D3R50903C7NN"},
@@ -188,6 +194,12 @@ const WorldgenPalette& palette() {
         {kStone, "stone", "01M8F3N34NT0J4AT96PQW8A0GH"},
         {kGravel, "gravel", "01M8F3N34M3986D3R50903C7NP"},
         {kWater, "water", "01M93FNT8TTJRN7HX5FPV4HERK"},  // static_water (v0.2.14 step f), until fluids
+        // Coarse water by depth band (opaque_water_1 to _5), shallowest first.
+        {kWaterBands[0], "water, under 2 deep", "01M93KW0Q3GEX4H4PTD87K40Y2"},
+        {kWaterBands[1], "water, 2 to 6 deep", "01M93KW0Q3GEX4H4PTD87K40Y3"},
+        {kWaterBands[2], "water, 6 to 14 deep", "01M93KW0Q4H5JA8VPFN70Y213M"},
+        {kWaterBands[3], "water, 14 to 30 deep", "01M93KW0Q4H5JA8VPFN70Y213N"},
+        {kWaterBands[4], "water, 30 or more deep", "01M93KW0Q4H5JA8VPFN70Y213P"},
     };
     static constexpr WorldgenPalette kPalette{kEntries};
     return kPalette;
