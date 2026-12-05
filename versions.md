@@ -1122,9 +1122,11 @@ them; the gap-candidate count before and after; a batch of walks' cost.
     joining outlines (blue glass has them), a less cobalt blue than blue
     glass, translucent. Worldgen's water translates to it in place of
     blue glass.
-  - **Opaque water**, a new block for coarse terrain: its colour matched
-    to static water, not translucent. The same worldgen rules decide
-    where water is; only the translation differs by cell size.
+  - **Opaque water**, a new block for coarse terrain, the coarse 3D and
+    the 2D (owner, 2026-12-05): its colour matched to static water, not
+    translucent. The same worldgen rules decide where water is; only the
+    translation differs (full-detail chunks, or coarse leaves and column
+    nodes).
   - **An audit of the water rules** (`worldgen/local-generation`: no
     local probing), reviewed with the owner before any change.
   - **A terrain scenario with water** in the foreground, the middle
