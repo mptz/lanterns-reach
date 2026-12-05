@@ -1138,8 +1138,29 @@ them; the gap-candidate count before and after; a batch of walks' cost.
     chosen together.
   - **An audit of the water rules** (`worldgen/local-generation`: no
     local probing), reviewed with the owner before any change.
+  - **The audit's findings and decisions** (owner, 2026-12-05):
+    - Far water vanished because the translucent pass integrates
+      absorbance only to `kOitFar` (128 units). **Raised to 384**, which
+      covers full detail (chunks reach about 370); an engine limit that
+      the F3 tab doesn't move. No moment is added: the in-front estimate
+      gets less precise, totals stay exact.
+    - (Step c's "lost lakes" 2.4 km out were gaps showing the sky, left by
+      the old rule hiding whole 2D nodes under drawn chunks.)
+    - **The 2D's sea:** an opaque water top at sea level wherever
+      `surface < 0`, in place of a rounded floor and a water face (which
+      left seas shallower than half the spacing dry).
+    - **Water in cells:** not solid, below sea level and above `surface`
+      less the column's crust depth (its bias profile's: 8, or 6 where
+      the surface overhangs). Caves below that stay dry; a cave reaching
+      within the crust depth of the surface takes water at its top
+      ("leaking", which makes sense).
+    - **Open sea at full detail:** a cube node certain to be water and at
+      full detail is meshed (a uniform box of static water), so a ray
+      through deep sea absorbs to the floor; real water will want it
+      when simulated.
   - **A terrain scenario with water** in the foreground, the middle
-    ground and the distance, from a viewpoint found on the existing seed.
+    ground and the distance, from a viewpoint found on the existing seed
+    (a coast at about (79390, 31939), looking south-west).
 - **g. The claim check and measurements** (below).
 
 ### Stand-ins
