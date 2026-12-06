@@ -1474,6 +1474,14 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
     interpolated from node corners: a few octaves add about 20% to a
     cheap 2D grid, where interpolating would bring back the seams and
     margins this step removes.
+  - **The spectrum, as built** (owner, 2026-12-05): λ/32 an octave from
+    65,536 down (λ/64 was first tried and was too low near the ground; 3×
+    that made the 65,536 octave the largest of all); the continental tier
+    524,288 to 131,072 at 4,000 and gain 0.8, so amplitude falls octave
+    by octave all the way down and the continents set the large form.
+    Peaks near 10,000 (measured over 4.2 million units square, four seeds:
+    mean max 9,650, worst 9,986). More drama is to come from fields that
+    multiply it (steps g and h), not from larger amplitudes.
   - **Bounds:** a node's grid is exact; what it lacks is the omitted
     octaves' amplitudes, and between samples the sampled octaves' slope
     times half the spacing.

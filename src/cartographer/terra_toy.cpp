@@ -14,22 +14,25 @@ namespace cartographer::terra {
 namespace {
 
 // Placeholders, all, judged by eye (v0.2.15 step f).
-//   landmass, the height in units: amplitude 3λ/64 an octave from 65,536
+//   landmass, the height in units: amplitude λ/32 an octave from 65,536
 //   down to 16 (the 2D's finest at the handover: 4-unit spacing, 4 samples
-//   a wavelength), so every octave's steepest slope is about 0.42 (gain ½;
-//   owner, 2026-12-05: 3× the λ/64 first tried, the local relief being too
-//   low); above it the continental tier, 524,288 to 131,072, at gain 1/√2,
-//   unscaled: the gentle, rolling base (its top octave 2,896 units).
+//   a wavelength), so every octave's steepest slope is about 0.28 (gain ½);
+//   above it the continental tier, 524,288 to 131,072: 4,000 at gain 0.8,
+//   so amplitude falls octave by octave all the way down (its finest,
+//   2,560, above the far band's 2,048) and the continents set the large
+//   form. Owner, 2026-12-05: 2× the λ/64 first tried, with steepness to
+//   come from other fields multiplying it; peaks near 10,000 (measured
+//   over 4.2 million units square, four seeds: mean max 9,650, worst 9,986).
 //   caves, the 3D density noise: 256 down to 4, gain 0.6, normalised so the
 //   amplitudes sum to 1 (today's).
 // Tiers by wavelength (worldgen/seed-keys): near up to 32, mid 64 to 256,
 // far 512 to 65,536, continental above.
 constexpr double kCavesSum = 2.430016;  // Σ 0.6^i, i = 0..6
 constexpr Band kLandmass[] = {
-    {Tier::Continental, 0, 3, 524288.0, 2896.309375740099, 0.70710678f},
-    {Tier::Far, 3, 8, 65536.0, 3072.0, 0.5f},
-    {Tier::Mid, 11, 3, 256.0, 12.0, 0.5f},
-    {Tier::Near, 14, 2, 32.0, 1.5, 0.5f},
+    {Tier::Continental, 0, 3, 524288.0, 4000.0, 0.8f},
+    {Tier::Far, 3, 8, 65536.0, 2048.0, 0.5f},
+    {Tier::Mid, 11, 3, 256.0, 8.0, 0.5f},
+    {Tier::Near, 14, 2, 32.0, 1.0, 0.5f},
 };
 constexpr Band kCaves[] = {
     {Tier::Mid, 0, 3, 256.0, 1.0 / kCavesSum, 0.6f},

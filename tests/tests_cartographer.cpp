@@ -635,13 +635,15 @@ void testOctaves() {
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // landmass: 3λ/64 an octave from 65,536 down to 16; the continental
-    // tier, unscaled, would meet λ/64 at 65,536. caves: 256 down to 4,
-    // amplitudes summing to 1.
+    // landmass: λ/32 an octave from 65,536 down to 16; above it the
+    // continental tier, its amplitudes falling to the far band's, so they
+    // fall octave by octave all the way. caves: 256 down to 4, amplitudes
+    // summing to 1.
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, 3.0 * o.wavelength / 64.0));
+        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0));
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 16.0);
-    CHECK(std::abs(terra::octaves(Field::Landmass)[2].amplitude / std::sqrt(2.0) - 1024.0) < 0.01);
+    for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
+        CHECK(terra::octaves(Field::Landmass)[i].amplitude < terra::octaves(Field::Landmass)[i - 1].amplitude);
     CHECK(terra::octaves(Field::Caves).front().wavelength == 256.0 && terra::octaves(Field::Caves).back().wavelength == 4.0);
     CHECK(std::abs(terra::totalAmplitude(Field::Caves) - 1.0) < 1e-5);
     // The 3D noise stays below the cube ceiling: no cube node misses it all.
