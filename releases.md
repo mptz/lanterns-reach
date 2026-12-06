@@ -1021,8 +1021,7 @@ holds at the close:
   - **Water under the blue sky** looks near-black (nothing lights it
     from the sky: a constant ambient, no sky reflection). Deferred
     (owner, 2026-12-05: doesn't look too bad).
-- **b. Baseline** (in progress: the far 2D's share of the G-buffer pass
-  to be decided with the owner).
+- **b. Baseline** (in progress).
   - **Quads** (`beacon_tests --time-drawn-far-field`, new: the view at
     `far-field.json`'s camera built in full on the CPU, its 3D the
     eager seed only; each drawn node's quads by distance to its square
@@ -1046,3 +1045,24 @@ holds at the close:
     the G-buffer pass 8.1 (p99 10.0), lighting 1.4, present 1.3, the
     blur 0.75 (p99 1.8). With the blur off: 11.0 ms in all. The 3D was
     88 leaves (13 eager, 71 gap, 4 face), the pool 19.7% full (12.6 MiB).
+  - **Dev features to hide the 2D** (owner, 2026-12-05: durably
+    useful): "no far 2D" (right Alt + F) draws no 2D beyond the 8-unit
+    rung (2,048), "no 2D" (right Alt + D) none at all. While either is
+    on, no pixel is a gap candidate (the hidden 2D's pixels would
+    otherwise all be, and their atomics took the lighting pass from 1.4
+    to 7.5 ms), so a run turns the feature on once the 3D has filled
+    in.
+  - **The far 2D's share** (the HD 620, `far-field.json`, 1,500 frames,
+    the feature on from frame 285; p50 over 1,383 frames, about 170 of
+    them before the switch):
+
+    | drawn | every pass | G-buffer | lighting | present | blur |
+    |---|---|---|---|---|---|
+    | all (baseline) | 11.5 | 8.1 | 1.4 | 1.3 | 0.75 |
+    | no 2D beyond 2,048 | 9.0 | 5.5 | 1.4 | 1.2 | 0.69 |
+    | no 2D | 8.1 | 4.5 | 1.4 | 1.2 | 0.69 |
+
+    The 831,507 quads beyond 2,048 cost about 2.6 ms of the G-buffer
+    pass; the 199,870 within it about 1.0 ms more. The G-buffer pass
+    left (4.5 ms) is the 3D and the sky. Triangles beyond 2,048 can save
+    at most the 2.6 ms, against the blur's 0.75.

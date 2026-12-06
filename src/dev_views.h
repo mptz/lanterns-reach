@@ -15,8 +15,10 @@
 enum class Screen : std::uint8_t { Stats, Tuning, Inspector, Launcher };
 inline constexpr std::size_t kScreenCount = 4;
 
-enum class Feature : std::uint8_t { Wireframe, Orientation, LightGizmos, Heatmap, Targeting, Input, EditSet, Bounds, TerrainNodes, Gaps };
-inline constexpr std::size_t kFeatureCount = 10;
+enum class Feature : std::uint8_t {
+    Wireframe, Orientation, LightGizmos, Heatmap, Targeting, Input, EditSet, Bounds, TerrainNodes, Gaps, NoFar2D, No2D
+};
+inline constexpr std::size_t kFeatureCount = 12;
 
 struct ScreenInfo {
     const char* name;   // the scenario's name for it

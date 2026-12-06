@@ -137,6 +137,11 @@ public:
     // Whether each live item is drawn now, given what is installed; and,
     // if asked, the nodes drawn.
     using Installed = std::function<std::uint64_t(std::uint32_t item)>;
+    // Which of the 2D is drawn (the dev features "no far 2D" and "no 2D",
+    // v0.2.15 step b): all, only nodes reaching within the 8-unit rung
+    // (rung8) of the last viewpoint, or none.
+    enum class Shown2D : std::uint8_t { All, WithinRung8, None };
+    void setShown2D(Shown2D s) { shown2D_ = s; }
     std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed,
                                                           std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
@@ -192,6 +197,8 @@ private:
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
+    WorldPos viewpoint_{};  // the last update's
+    Shown2D shown2D_ = Shown2D::All;
     // Signals.
     SignalStats signalStats_;
     int interval_ = 1, skip_ = 0;

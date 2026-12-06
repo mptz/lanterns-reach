@@ -114,6 +114,7 @@ double TerrainView::gapSlope(double z) {
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.view.update");
     below2D_ = viewpoint.z < lowest2DTop();
+    viewpoint_ = viewpoint;
     made_.clear();
     stats_ = {};
     // Retiring nodes go first, none held (owner, 2026-12-04: released at
@@ -301,8 +302,18 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
             if (it->second >= b.min.y && it->second < b.min.y + size) return true;
         return false;
     };
+    // A column node shown by the dev features: its square's nearest point
+    // within rung8 of the viewpoint (in x and y).
+    auto shown = [&](const cartographer::NodeBox& b) {
+        if (shown2D_ == Shown2D::All) return true;
+        if (shown2D_ == Shown2D::None) return false;
+        const double size = static_cast<double>(std::int64_t{1} << b.log2Size);
+        const double dx = std::max({0.0, static_cast<double>(b.min.x) - viewpoint_.x, viewpoint_.x - static_cast<double>(b.min.x) - size});
+        const double dy = std::max({0.0, static_cast<double>(b.min.y) - viewpoint_.y, viewpoint_.y - static_cast<double>(b.min.y) - size});
+        return dx * dx + dy * dy < surveyor_.rules().rung8 * surveyor_.rules().rung8;
+    };
     auto set = [&](TerrainNodeId id, bool on) {
-        on = on && !below2D_ && !underChunk(terrain_.node(id).box);
+        on = on && !below2D_ && !underChunk(terrain_.node(id).box) && shown(terrain_.node(id).box);
         if (drawnNodes) nodeOn[id] = on;
         if (const auto* items = itemsOf(id))
             for (std::uint32_t item : *items) out.emplace_back(item, on);
