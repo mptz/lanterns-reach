@@ -1319,6 +1319,23 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   shading through the lighting pass. Exercised first by meshing a column
   node's whole grid (two triangles a cell): the pipeline's check, not
   the far field's shape.
+  Decided (owner, 2026-12-05):
+  - **A compact vertex list**, not indices into the whole grid (which
+    would cost every node a 65 × 65 height array however few its
+    triangles): 8-byte vertices (grid x and y, 7 bits each; the
+    material byte; a 16-bit height in eighths of a unit above a per-node
+    base; an octahedral normal, 8 + 8 bits, from the full grid while the
+    node is meshed), and 16-bit indices into them. Drawn indexed (the
+    pool buffers bound as the index buffer too, for the GPU's reuse of
+    shaded vertices), the vertex pulled by `gl_VertexIndex`.
+  - **Replaced outright**: beyond 2,048, column nodes are triangles and
+    no longer blocks (the whole grid at first: about 2.9 million
+    triangles, about 29 MiB, until d).
+  - **Ordinary shading first**: a smooth normal and the top material's
+    colour through the lighting pass, as cheap as will do; whether
+    face-weighted (block-staircase) shading is worth emulating under
+    the haze and blur is judged from that.
+  - **The wireframe view** draws triangles' edges too.
 - **d. Far surfaces by right-triangle bisection** (option 1; owner,
   2026-12-05). Beyond the 8-unit rung (2,048, the outermost 3D), each
   drawn column node's
