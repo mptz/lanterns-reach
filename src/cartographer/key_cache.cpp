@@ -74,12 +74,10 @@ const RegionData& KeyView::region(const KeyId& id) const {
     return *r;
 }
 
-double FieldSampler::band(const terra::Band& b, int octaves, const glm::dvec3& p) {
-    double v = 0.0;
+void FieldSampler::addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v) {
     forEachBlendTerm(b.tier, grid_, p, [&](const KeyId& region, double weight) {
-        v += weight * evaluate(prepared(region), octaves, p);
+        v += b.amplitude * weight * evaluate(prepared(region), octaves, p);
     });
-    return b.amplitude * v;
 }
 
 void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes,
@@ -106,11 +104,8 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
         const KeyId region{tier, grid_, blend[0][0].index[0], blend[1][0].index[0], grid_ == KeyGrid::Cell ? blend[2][0].index[0] : 0};
         const std::span<float> out = outBuf.take(v.size());
         evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], out);
-        for (std::size_t s = 0; s < v.size(); ++s) {
-            double o = 0.0;
-            o += 1.0 * static_cast<double>(out[s]);
-            v[s] += b.amplitude * o;
-        }
+        // Weight 1: amplitude × 1 × value, the same bits as below.
+        for (std::size_t s = 0; s < v.size(); ++s) v[s] += b.amplitude * static_cast<double>(out[s]);
         return;
     }
     // Per axis, the region indices its coordinates blend, and per index the
@@ -130,11 +125,10 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
             }
     // Regions in ascending order on each axis, x's outermost: the order of
     // every point's blend terms (blendAt), so each point's sum takes its
-    // terms in its own order as the regions are visited, with nothing kept
-    // per term.
+    // terms in its own order as the regions are visited, added straight to
+    // v with nothing kept per term or per point.
     for (std::size_t a = 0; a < 3; ++a)
         std::sort(uses[a].begin(), uses[a].end(), [](const auto& l, const auto& r) { return l.first < r.first; });
-    std::vector<double> o(v.size(), 0.0);  // each point's blend, from +0.0
     std::array<std::vector<double>, 3> coords;
     for (const auto& [rx, ux] : uses[0])
         for (const auto& [ry, uy] : uses[1])
@@ -152,10 +146,9 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
                         for (const Use& x : ux) {
                             const double w = blend[0][x.coord].weight[x.term] * blend[1][y.coord].weight[y.term] *
                                              blend[2][z.coord].weight[z.term];
-                            o[x.coord + nx * (y.coord + ny * z.coord)] += w * static_cast<double>(out[at++]);
+                            v[x.coord + nx * (y.coord + ny * z.coord)] += b.amplitude * w * static_cast<double>(out[at++]);
                         }
             }
-    for (std::size_t s = 0; s < v.size(); ++s) v[s] += b.amplitude * o[s];
 }
 
 const NoiseField& FieldSampler::prepared(const KeyId& region) {

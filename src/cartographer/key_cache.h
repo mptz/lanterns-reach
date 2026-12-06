@@ -88,15 +88,15 @@ class FieldSampler {
 public:
     FieldSampler(const KeyView& keys, terra::Field field) : keys_(keys), field_(field), grid_(terra::grid(field)) {}
 
-    // The band's first `octaves` octaves at p (z ignored for 2D fields), in
-    // the band's amplitude: Σ over its regions of weight × FBm, times the
-    // top octave's amplitude.
-    double band(const terra::Band& b, int octaves, const glm::dvec3& p);
-    // The same, added to v at every point of a grid, given by its
-    // coordinates per axis (one for z in 2D; v indexed x fastest): the blend
-    // per axis computed once a coordinate, one noise call per key region
-    // over the points it weights, and per point the same sum as band()'s,
-    // so a point's bits don't depend on its grid.
+    // Adds the band's first `octaves` octaves at p (z ignored for 2D
+    // fields) to v: per region, in blendAt's order, v += amplitude × weight
+    // × FBm, where amplitude is the top octave's.
+    void addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v);
+    // The same at every point of a grid, given by its coordinates per axis
+    // (one for z in 2D; v indexed x fastest): the blend per axis computed
+    // once a coordinate, one noise call per key region over the points it
+    // weights, and per point the same additions as the lone point's, so a
+    // point's bits don't depend on its grid.
     void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v);
 
 private:

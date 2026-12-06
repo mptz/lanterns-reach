@@ -133,7 +133,13 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
         for (const Tile& leaf : leaves) {
             if (leaf.log2 <= kChunkLog2 || split.count(leaf)) continue;
             if (unbalanced(leaf)) {
+                // Split for balance alone, its children still get their own
+                // say: one may want splitting where its parent didn't (the
+                // ground nearer the viewpoint under it than at the parent's
+                // centre).
                 split.insert(leaf);
+                const std::int64_t h = std::int64_t{1} << (leaf.log2 - 1);
+                for (int k = 0; k < 4; ++k) grow({leaf.x + (k & 1) * h, leaf.y + (k >> 1) * h, leaf.log2 - 1});
                 changed = true;
             }
         }

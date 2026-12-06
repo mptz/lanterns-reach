@@ -538,7 +538,7 @@ void testNoise() {
 }
 
 // Across key regions a sampled band stays continuous and bounded; a grid
-// adds each point's band() exactly; keys are looked up only through the
+// adds to each point exactly what a lone point's addBand does; keys are looked up only through the
 // request's view.
 void testFieldSampler() {
     for (Tier tier : {Tier::Near, Tier::Mid, Tier::Far}) {
@@ -571,16 +571,21 @@ void testFieldSampler() {
         const double bound = terra::bandAmplitude(*band, octaves);
         for (int k = 0; k < octaves; ++k)
             slope += band->amplitude * std::pow(static_cast<double>(band->gain), k) * 1.25 * gNoiseSlope / (band->top / std::pow(2.0, k));
-        double prev = s.band(*band, octaves, at(0));
+        auto band1 = [&](const glm::dvec3& p) {
+            double v = 0.0;
+            s.addBand(*band, octaves, p, v);
+            return v;
+        };
+        double prev = band1(at(0));
         bool continuous = true, bounded = true;
         for (int i = 1; i <= 800; ++i) {
-            const double v = s.band(*band, octaves, at(i));
+            const double v = band1(at(i));
             bounded = bounded && std::abs(v) <= bound * (1.0 + 1e-6);
             continuous = continuous && std::abs(v - prev) <= stepLen * (slope + 2.0 * bound / w) + 1e-6 * bound;
             prev = v;
         }
         CHECK(bounded && continuous);
-        // A grid across the boundary adds each point's band() exactly.
+        // A grid across the boundary adds to each point exactly what a lone point's addBand does.
         std::array<std::vector<double>, 3> axes;
         for (int i = 0; i <= 800; i += 7) axes[0].push_back(at(i).x);
         for (int j = 0; j < 5; ++j) axes[1].push_back(10.0 + stepLen * 3.0 * j);
@@ -590,7 +595,11 @@ void testFieldSampler() {
         bool same = true;
         for (std::size_t j = 0; j < axes[1].size(); ++j)
             for (std::size_t i = 0; i < axes[0].size(); ++i)
-                same = same && sum[i + axes[0].size() * j] == 0.5 + s.band(*band, octaves, {axes[0][i], axes[1][j], 0.0});
+                same = same && sum[i + axes[0].size() * j] == [&] {
+                    double v = 0.5;
+                    s.addBand(*band, octaves, {axes[0][i], axes[1][j], 0.0}, v);
+                    return v;
+                }();
         CHECK(same);
     }
 }
@@ -626,10 +635,11 @@ void testOctaves() {
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // landmass: λ/64 an octave from 65,536 down to 16; the continental tier
-    // meets it at 65,536. caves: 256 down to 4, amplitudes summing to 1.
+    // landmass: 3λ/64 an octave from 65,536 down to 16; the continental
+    // tier, unscaled, would meet λ/64 at 65,536. caves: 256 down to 4,
+    // amplitudes summing to 1.
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 64.0));
+        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, 3.0 * o.wavelength / 64.0));
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 16.0);
     CHECK(std::abs(terra::octaves(Field::Landmass)[2].amplitude / std::sqrt(2.0) - 1024.0) < 0.01);
     CHECK(terra::octaves(Field::Caves).front().wavelength == 256.0 && terra::octaves(Field::Caves).back().wavelength == 4.0);
@@ -710,7 +720,7 @@ public:
         const glm::dvec3 p{static_cast<double>(x), static_cast<double>(y), terra::is3D(f) ? static_cast<double>(z) : 0.0};
         double v = 0.0;
         for (const terra::Band& b : terra::bands(f))
-            if (const int n = terra::octavesSampled(b, terra::finestSampled(spacing)); n > 0) v += s.band(b, n, p);
+            if (const int n = terra::octavesSampled(b, terra::finestSampled(spacing)); n > 0) s.addBand(b, n, p, v);
         return static_cast<float>(v);
     }
 

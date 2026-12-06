@@ -311,13 +311,12 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     const glm::dvec3 at(x, y, 0.0);
     NeedsKeys needs;
-    // As a grid's sample (FieldSampler::band's sum), band by band.
+    // As a grid's sample (FieldSampler::addBand's additions), band by band.
     double v = 0.0;
     for (const terra::Band& b : terra::bands(terra::Field::Landmass)) {
         const int octaves = terra::octavesSampled(b, minWavelength);
         if (octaves == 0) continue;
         const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
-        double o = 0.0;
         for (int k = 0; k < blend.count; ++k) {
             const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
             const RegionData* data = keys_.region(region);  // prepared when its key was given
@@ -325,9 +324,8 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
                 if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
                 continue;
             }
-            o += blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[kLandmass].band, octaves, at);
+            v += b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[kLandmass].band, octaves, at);
         }
-        v += b.amplitude * o;
     }
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));

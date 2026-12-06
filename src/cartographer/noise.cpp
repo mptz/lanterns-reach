@@ -107,11 +107,19 @@ bool simdLevelAvailable(SimdLevel level) {
 
 namespace {
 
-// A point's noise coordinates (the one expression every path uses).
+// A point's noise coordinates, frame × (p − centre) + offset, as one
+// column of the frame per axis: ((x's + y's) + z's) + offset, glm's own
+// order for frame × d, so a grid can take each axis's column once a
+// coordinate and give every point the same bits as a lone point.
+glm::dvec3 axisTerm(const NoiseField& f, int axis, double p) {
+    const double d = f.twoD && axis == 2 ? 0.0 : p - f.centre[axis];
+    return f.frame[axis] * d;
+}
+glm::dvec3 combine(const NoiseField& f, const glm::dvec3& x, const glm::dvec3& y, const glm::dvec3& z) {
+    return x + y + z + f.offset;
+}
 glm::vec3 noiseCoordinates(const NoiseField& f, const glm::dvec3& p) {
-    glm::dvec3 d = p - f.centre;
-    if (f.twoD) d.z = 0.0;
-    const glm::dvec3 q = f.frame * d + f.offset;
+    const glm::dvec3 q = combine(f, axisTerm(f, 0, p.x), axisTerm(f, 1, p.y), axisTerm(f, 2, p.z));
     return {static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
 }
 
@@ -131,12 +139,12 @@ void evaluate(const NoiseField& f, int octaves, std::span<const glm::dvec3> poin
     if (points.empty()) return;
     thread_local Scratch scratch;
     const std::size_t n = points.size();
-    const std::span<float> tx = scratch.x.take(n), ty = scratch.y.take(n), tz = scratch.z.take(n);
+    const std::span<float> tx = scratch.x.take(n), ty = scratch.y.take(n), tz = f.twoD ? std::span<float>() : scratch.z.take(n);
     for (std::size_t i = 0; i < n; ++i) {
         const glm::vec3 q = noiseCoordinates(f, points[i]);
         tx[i] = q.x;
         ty[i] = q.y;
-        tz[i] = q.z;
+        if (!f.twoD) tz[i] = q.z;
     }
     generate(f, octaves, tx, ty, tz, out, level);
 }
@@ -148,15 +156,23 @@ void evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std:
     FATAL_UNLESS(octaves >= 1 && octaves <= 16, "an FBm of no octaves, or more than 16");
     if (n == 0) return;
     thread_local Scratch scratch;
-    const std::span<float> tx = scratch.x.take(n), ty = scratch.y.take(n), tz = scratch.z.take(n);
+    thread_local std::vector<glm::dvec3> columns;  // each axis's frame column × its coordinates
+    const std::span<float> tx = scratch.x.take(n), ty = scratch.y.take(n), tz = f.twoD ? std::span<float>() : scratch.z.take(n);
+    columns.clear();
+    for (const double x : xs) columns.push_back(axisTerm(f, 0, x));
+    for (const double y : ys) columns.push_back(axisTerm(f, 1, y));
+    for (const double z : zs) columns.push_back(axisTerm(f, 2, z));
+    const glm::dvec3* cx = columns.data();
+    const glm::dvec3* cy = cx + xs.size();
+    const glm::dvec3* cz = cy + ys.size();
     std::size_t i = 0;
-    for (const double z : zs)
-        for (const double y : ys)
-            for (const double x : xs) {
-                const glm::vec3 q = noiseCoordinates(f, {x, y, z});
-                tx[i] = q.x;
-                ty[i] = q.y;
-                tz[i++] = q.z;
+    for (std::size_t k = 0; k < zs.size(); ++k)
+        for (std::size_t j = 0; j < ys.size(); ++j)
+            for (std::size_t h = 0; h < xs.size(); ++h, ++i) {
+                const glm::dvec3 q = combine(f, cx[h], cy[j], cz[k]);
+                tx[i] = static_cast<float>(q.x);
+                ty[i] = static_cast<float>(q.y);
+                if (!f.twoD) tz[i] = static_cast<float>(q.z);
             }
     generate(f, octaves, tx, ty, tz, out, level);
 }

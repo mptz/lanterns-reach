@@ -369,7 +369,12 @@ docs.
   lag showing as coarser terrain. *Claim: refinement and coarsening never
   show a gap or a half-applied swap, and terrain keeps up at walking speed
   single-threaded* (sprinting and flight are arc 4's). `world/surveyor`,
-  `engine/frame-thread`.
+  `engine/frame-thread`. Also to revisit, not urgent (owner, 2026-12-05):
+  `columnTop`, which rounds a 2D node's tops and picks its materials
+  inside the Cartographer's generation, should sit between noise
+  generation and the meshers. Each node stores four arrays per sample
+  while its mesher reads two, and the unrounded surface copies the
+  `landmass` grid the node already holds.
 - **v0.2.17 The sky and joining** (was .15): the sky tier chosen from the
   viewpoint and one coarse sample (in Terra, black below `surface`), haze
   (v0.2.15) reconciled with the sky, the joining cascade the player waits for.
