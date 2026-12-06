@@ -2,7 +2,7 @@
 // The keys the Cartographer has been given and what each one's region
 // derives (versions.md v0.2.14 step a; owner, 2026-12-04: set a key up once,
 // so nothing after its retrieval derives anything again). Above the noise in
-// the library's layering (seed_keys: ids, derivation and blending; toy_noise:
+// the library's layering (seed_keys: ids, derivation and blending; noise:
 // an octave prepared and evaluated; here: the keys with their prepared
 // data), so a generator's change of noise changes this file alone.
 //
@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <unordered_map>
 #include <vector>
 
@@ -22,7 +23,7 @@
 
 #include "cartographer/seed_keys.h"
 #include "cartographer/terra_toy.h"
-#include "cartographer/toy_noise.h"
+#include "cartographer/noise.h"
 
 namespace cartographer {
 
@@ -33,7 +34,7 @@ struct RegionData {
     struct Field {
         bool used = false;                // a field of the region's grid
         FieldParams params;
-        std::vector<ToyOctave> octaves;   // by octave index
+        std::vector<NoiseOctave> octaves;  // by octave index
         std::vector<char> prepared;       // whether octaves[i] is (the region's tier's octaves)
     };
     std::array<Field, terra::kFieldCount> fields;
@@ -92,9 +93,16 @@ public:
     // Octave `octave` of the field, of wavelength λ and in tier `tier`, at p
     // (z ignored for 2D fields).
     double octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p);
+    // The same octave times `amplitude`, added to v at every point of a
+    // grid, given by its coordinates per axis (one for z in 2D; v indexed x
+    // fastest): the blend per axis computed once a coordinate, one noise
+    // call per key region over the points it weights, and per point the
+    // same sum as octave()'s, so a point's bits don't depend on its grid.
+    void addOctave(Tier tier, std::uint32_t octave, double wavelength, double amplitude,
+                   const std::array<std::vector<double>, 3>& axes, std::span<double> v);
 
 private:
-    const ToyOctave& prepared(const KeyId& region, std::uint32_t octave, double wavelength);
+    const NoiseOctave& prepared(const KeyId& region, std::uint32_t octave, double wavelength);
 
     const KeyView& keys_;
     std::uint32_t field_;
@@ -109,9 +117,16 @@ private:
         KeyId region;
         std::uint32_t octave;
         double wavelength;
-        ToyOctave prepared;
+        NoiseOctave prepared;
     };
     std::vector<Other> others_;
+    // addOctave's scratch: per point its blend terms' weights and values
+    // (up to 8, in blend order), and one region's points.
+    std::vector<double> weights_;
+    std::vector<float> values_;
+    std::vector<std::uint32_t> slots_;
+    std::vector<glm::dvec3> points_;
+    std::vector<float> out_;
 };
 
 }  // namespace cartographer

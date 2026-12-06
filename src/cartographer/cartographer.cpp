@@ -5,7 +5,7 @@
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
-#include "cartographer/toy_noise.h"
+#include "cartographer/noise.h"
 
 #include <algorithm>
 #include <array>

@@ -30,7 +30,20 @@ Already decided in `engine/vulkan-abstraction`; listed here for the full picture
   (loader, validation layers, Vulkan-Hpp headers, the shader compilers).
 Clear winners, no contest; VMA and Vulkan-Hpp are effectively the standard.
 
-### deps/noise — procedural noise generation
+### deps/noise — procedural noise generation (COMMITTED, added in v0.2.15)
+
+**As integrated (v0.2.15 step e2, owner, 2026-12-05):** FastNoise2 v1.1.1
+and the FastSIMD commit it pins, vendored unmodified (`third_party/`,
+`deps/acquisition`), with `FASTNOISE2_STRICT_FP` on. Strict floating point
+makes every SIMD level give the same bits; `testNoise` checks that at each
+level the CPU has (SSE2, SSE4.1 and AVX2 on the development machine;
+AVX-512 and NEON untested so far). It cost a few percent of build time
+here, against the 10–30% expected. So the last-bit hazard described below
+doesn't arise between x86 SIMD levels, and no quantised read is needed for
+it yet. SuperSimplex makes the coarse 2D-style fields (`landmass`,
+`uplift`, `erosion`, `overhang`, `weirdness`) and Simplex the finer ones
+(`detail`, `caves`), keyed by blending fields as below. Only
+`src/cartographer/noise.cpp` includes FastNoise2's headers.
 
 **Pick: [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
 keyed by blending fields** (below; a fork is the fallback) — modular node-graph noise, SIMD-fused across the whole graph (not

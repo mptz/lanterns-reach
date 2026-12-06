@@ -22,7 +22,8 @@
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
-#include "cartographer/toy_noise.h"
+#include "cartographer/key_cache.h"
+#include "cartographer/noise.h"
 #include "telemetry.h"
 #include "test_support.h"
 #include "worldgen_translation.h"
@@ -467,41 +468,67 @@ using terra::Field;
 
 constexpr Field kFields[] = {Field::Landmass, Field::Uplift, Field::Erosion, Field::Detail, Field::Weirdness, Field::Caves, Field::Overhang};
 
-void testToyNoise() {
-    const auto key = testDeriver().derive({Tier::Far, KeyGrid::Column, 0, 0, 0});
-    std::mt19937_64 rng(2026112903);
-    std::uniform_real_distribution<double> coord(-1e6, 1e6), small(-1.0, 1.0);
-    for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell}) {
-        const auto params = cartographer::fieldParams(key, 7, g);
-        double sum = 0.0, sumSq = 0.0;
-        bool bounded = true, lipschitz = true;
-        constexpr int kN = 20000;
-        for (int i = 0; i < kN; ++i) {
-            const double lambda = 4.0 * std::pow(2.0, static_cast<double>(i % 12));
-            const glm::dvec3 p{coord(rng), coord(rng), coord(rng)};
-            const double v = cartographer::toyOctave(params, static_cast<std::uint32_t>(i % 5), lambda, g, p);
-            bounded = bounded && std::abs(v) <= 1.0 + 1e-12;
-            sum += v;
-            sumSq += v * v;
-            // Changes no faster than its wavelength allows.
-            const glm::dvec3 step{small(rng), small(rng), g == KeyGrid::Cell ? small(rng) : 0.0};
-            const double d = glm::length(step) * lambda / 50.0;
-            const glm::dvec3 q = p + step * (lambda / 50.0);
-            const double w = cartographer::toyOctave(params, static_cast<std::uint32_t>(i % 5), lambda, g, q);
-            lipschitz = lipschitz && std::abs(w - v) <= 2.0 * std::numbers::pi * d / lambda + 1e-9;
-        }
-        CHECK(bounded && lipschitz);
-        CHECK(std::abs(sum / kN) < 0.03);                // about zero mean
-        CHECK(sumSq / kN > 0.1 && sumSq / kN < 0.25);  // variance 1/6 for three independent sinusoids
-        // Deterministic; another octave or seed differs.
-        const glm::dvec3 p{1234.5, -987.25, 42.0};
-        CHECK(cartographer::toyOctave(params, 2, 64.0, g, p) == cartographer::toyOctave(params, 2, 64.0, g, p));
-        CHECK(cartographer::toyOctave(params, 2, 64.0, g, p) != cartographer::toyOctave(params, 3, 64.0, g, p));
-    }
-    // A 2D octave ignores height.
-    const auto p2 = cartographer::fieldParams(key, 1, KeyGrid::Column);
-    CHECK(cartographer::toyOctave(p2, 0, 100.0, KeyGrid::Column, {5, 6, 7}) ==
-          cartographer::toyOctave(p2, 0, 100.0, KeyGrid::Column, {5, 6, -7000}));
+// FastNoise2's octaves (noise.h; v0.2.15 step e2): within [−1, 1], about
+// zero mean, deterministic, a 2D octave blind to height, a point alone the
+// same bits as in a batch, and every SIMD level this CPU has the same bits
+// (FASTNOISE2_STRICT_FP). Their steepest change, for the sampler's check.
+double gNoiseSlope = 0.0;  // the most |Δvalue| per wavelength seen (both kinds)
+void testNoise() {
+    using cartographer::NoiseKind;
+    using cartographer::SimdLevel;
+    std::mt19937_64 rng(2026120501);
+    std::uniform_real_distribution<double> small(-1.0, 1.0);
+    for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell})
+        for (NoiseKind kind : {NoiseKind::Simplex, NoiseKind::SuperSimplex})
+            for (Tier tier : {Tier::Near, Tier::Far}) {
+                const KeyId id{tier, g, 3, -2, g == KeyGrid::Cell ? 1 : 0};
+                const auto params = cartographer::fieldParams(testDeriver().derive(id), 7, g);
+                const double s = static_cast<double>(cartographer::spacing(tier));
+                std::uniform_real_distribution<double> within(-0.6 * s, 0.6 * s);
+                const auto proto = cartographer::prepareOctave(params, id, 2, 64.0, kind);
+                constexpr int kN = 20000;
+                std::vector<glm::dvec3> pts(kN);
+                for (auto& p : pts) p = proto.centre + glm::dvec3(within(rng), within(rng), g == KeyGrid::Cell ? within(rng) : 0.0);
+                double sum = 0.0, sumSq = 0.0;
+                bool bounded = true;
+                for (int i = 0; i < kN; ++i) {
+                    // Wavelengths to a sixteenth of the region (many features, for the mean).
+                    const double lambda = 4.0 * std::pow(2.0, static_cast<double>(i % (tier == Tier::Near ? 4 : 12)));
+                    const auto o = cartographer::prepareOctave(params, id, static_cast<std::uint32_t>(i % 5), lambda, kind);
+                    const double v = cartographer::evaluate(o, pts[static_cast<std::size_t>(i)]);
+                    bounded = bounded && std::abs(v) <= 1.0;
+                    sum += v;
+                    sumSq += v * v;
+                    const glm::dvec3 step{small(rng), small(rng), g == KeyGrid::Cell ? small(rng) : 0.0};
+                    const double d = glm::length(step) * lambda / 50.0;
+                    if (d == 0.0) continue;
+                    const double w = cartographer::evaluate(o, pts[static_cast<std::size_t>(i)] + step * (lambda / 50.0));
+                    gNoiseSlope = std::max(gNoiseSlope, std::abs(w - v) * lambda / d);
+                }
+                CHECK(bounded);
+                CHECK(std::abs(sum / kN) < 0.03);
+                CHECK(sumSq / kN > 0.02 && sumSq / kN < 0.5);
+                // A batch: each point's bits as alone, and at every SIMD level.
+                std::vector<float> best(kN), other(kN);
+                cartographer::evaluate(proto, pts, best);
+                bool alone = true;
+                for (int i = 0; i < kN; i += 97)
+                    alone = alone && static_cast<double>(best[static_cast<std::size_t>(i)]) == cartographer::evaluate(proto, pts[static_cast<std::size_t>(i)]);
+                CHECK(alone);
+                for (SimdLevel l : {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512}) {
+                    if (!cartographer::simdLevelAvailable(l)) continue;
+                    cartographer::evaluate(proto, pts, other, l);
+                    CHECK(std::memcmp(best.data(), other.data(), best.size() * sizeof(float)) == 0);
+                }
+                // Deterministic; another octave differs.
+                const glm::dvec3 p = proto.centre + glm::dvec3{1234.5, -987.25, 42.0};
+                const auto o3 = cartographer::prepareOctave(params, id, 3, 64.0, kind);
+                CHECK(cartographer::evaluate(proto, p) == cartographer::evaluate(proto, p));
+                CHECK(cartographer::evaluate(proto, p) != cartographer::evaluate(o3, p));
+                if (g == KeyGrid::Column)
+                    CHECK(cartographer::evaluate(proto, {p.x, p.y, 7.0}) == cartographer::evaluate(proto, {p.x, p.y, -7000.0}));
+            }
+    std::printf("  noise: steepest change seen %.2f per wavelength\n", gNoiseSlope);
 }
 
 // Across key regions the sampled octave stays continuous and bounded, and it
@@ -525,12 +552,25 @@ void testFieldSampler() {
             const double x = o - transitionWidth(tier) + stepLen * i;
             const double v = s.octave(tier, 0, lambda, {x, 10.0, 0.0});
             bounded = bounded && std::abs(v) <= 1.0 + 1e-12;
-            // A blend of two octaves, each Lipschitz, with weights changing at
-            // 1/band per unit: at most (2π/λ + 2/band) per unit.
-            continuous = continuous && std::abs(v - prev) <= stepLen * (2.0 * std::numbers::pi / lambda + 2.0 / transitionWidth(tier)) + 1e-9;
+            // A blend of two octaves, each changing at most at the noise's
+            // steepest (testNoise's, with a margin) a wavelength, with
+            // weights changing at 1/band per unit.
+            continuous = continuous && std::abs(v - prev) <= stepLen * (1.25 * gNoiseSlope / lambda + 2.0 / transitionWidth(tier)) + 1e-6;
             prev = v;
         }
         CHECK(bounded && continuous);
+        // A grid across the boundary adds each point's octave() exactly.
+        std::array<std::vector<double>, 3> axes;
+        for (int i = 0; i <= 800; i += 7) axes[0].push_back(o - transitionWidth(tier) + stepLen * i);
+        for (int j = 0; j < 5; ++j) axes[1].push_back(o - transitionWidth(tier) + stepLen * 190.0 * j);
+        axes[2] = {0.0};
+        std::vector<double> sum(axes[0].size() * axes[1].size(), 0.5);
+        s.addOctave(tier, 0, lambda, 3.0, axes, sum);
+        bool same = true;
+        for (std::size_t j = 0; j < axes[1].size(); ++j)
+            for (std::size_t i = 0; i < axes[0].size(); ++i)
+                same = same && sum[i + axes[0].size() * j] == 0.5 + 3.0 * s.octave(tier, 0, lambda, {axes[0][i], axes[1][j], 0.0});
+        CHECK(same);
     }
 }
 
@@ -1121,7 +1161,11 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 if (!overhangs) CHECK(crustWhole);  // no hole where the surface doesn't overhang
                 const bool land = *top > terra::kSeaLevel;
                 (land ? landColumns : seaColumns)++;
-                CHECK(topMaterial == (land ? terra::kGrass : terra::kGravel));
+                // Grass or gravel follows the unrounded surface, as in
+                // generation: a surface just above sea level rounds to a top
+                // at sea level and still grows grass.
+                const bool grassy = cartographer::surfaceAt(in, i + 2, j + 2) > terra::kSeaLevel;
+                CHECK(topMaterial == (grassy ? terra::kGrass : terra::kGravel));
                 if (!land) CHECK(above == terra::kWater || *top >= terra::kSeaLevel - 1.0);  // a chunk's water is plain
                 // The column node's top follows the surface itself: grass on
                 // land, water at sea level over the sea (v0.2.14 step f).
@@ -1211,7 +1255,8 @@ void testBounds(TerrainFixture& f) {
         const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
         // The surface itself (the top grid holds the water's top at sea).
         const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
-        if (h < -200.0 && !haveSea) {
+        // Deep everywhere in the node (its bounds), for the open-water check.
+        if (h < -200.0 && col.nodes()[0].surface().high < -80.0 && !haveSea) {
             haveSea = true;
             sea = s;
             spots.push_back(s);
@@ -1231,12 +1276,13 @@ void testBounds(TerrainFixture& f) {
             for (const NodeData& k : kids.nodes()) checkChild(k);
         }
     }
-    // Over the sea floor: the water's lowest 256 units hold open water.
+    // Over the sea floor (more than 80 units down across the column node):
+    // the water's top 64 units are open water.
     if (sea) {
-        const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {sea->x, sea->y, -256}, 8}, Produce::Children});
+        const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {sea->x, sea->y, -128}, 7}, Produce::Children});
         for (const NodeData& k : kids.nodes()) {
             checkChild(k);
-            if (k.box().min.z == -128) CHECK(k.certainty() == Certainty::Water);
+            if (k.box().min.z == -64) CHECK(k.certainty() == Certainty::Water);
         }
     }
     // Far above everything: the cube ceiling's children are all air.
@@ -1277,10 +1323,19 @@ void testTerrain() {
     testBounds(f);
     // A chunk's translated Brick has the same digest however it was reached
     // (at the surface, so the chunk is mixed and has a Brick).
-    const auto col = f.get(nodeRequest({NodeKind::Column, {4096, 4096, 0}, 7}));
-    const std::int64_t zs = static_cast<std::int64_t>(std::floor(static_cast<double>(col.nodes()[0].top()->top.at(2, 2)) / 128.0)) * 128;
-    const auto alone = f.get(nodeRequest({NodeKind::Cube, {4096, 4096, zs + 64}, 6}));
-    const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {4096, 4096, zs}, 7}, Produce::Children});
+    // On land (the first of a row of column nodes whose corner is), the
+    // chunk holding the surface at the node's corner, and its parent.
+    std::int64_t cx = 4096;
+    double top = 0.0;
+    for (int k = 0; k < 64; ++k, cx += 1024) {
+        const auto col = f.get(nodeRequest({NodeKind::Column, {cx, 4096, 0}, 7}));
+        top = static_cast<double>(col.nodes()[0].top()->top.at(2, 2));
+        if (top > 5.0) break;
+    }
+    CHECK(top > 5.0);
+    const std::int64_t zs = static_cast<std::int64_t>(std::floor(top / 64.0)) * 64;
+    const auto alone = f.get(nodeRequest({NodeKind::Cube, {cx, 4096, zs}, 6}));
+    const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {cx, 4096, zs & ~std::int64_t{127}}, 7}, Produce::Children});
     const NodeData* sameBox = nullptr;
     for (const NodeData& k : kids.nodes())
         if (k.box() == alone.nodes()[0].box()) sameBox = &k;
@@ -1401,7 +1456,7 @@ void runCartographerTests() {
     testRegionsAndBlends();
     testRequiredKeys();
     testKeyCacheAndAudit();
-    testToyNoise();
+    testNoise();
     testFieldSampler();
     testBinning();
     testSurfaceAndBias();

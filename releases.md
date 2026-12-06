@@ -1265,3 +1265,60 @@ holds at the close:
     triangles. If generation time matters later, faster noise
     (FastNoise2, SIMD) speeds every level, near terrain included, which
     is where it counts.
+- **e2. FastNoise2 replaces the toy noise** (built; owner 2026-12-05:
+  "vendor FastNoise2 now and try it out", for the toy's artifacts at 120°
+  and its regular frequency bands).
+  - **Vendored:** FastNoise2 v1.1.1 (`903c1f2d`) and the FastSIMD commit
+    it pins (`16450dae`), unmodified (`third_party/vendor.json`). CMake
+    points CPM's FastSIMD at the vendored copy, so configuring needs no
+    network; FastNoise2's tools, tests and utilities are off; its
+    targets build at -O2 in Debug, like the rest of generation.
+  - **Strict floating point** (`FASTNOISE2_STRICT_FP`, owner: worth
+    10–30% for the same bits on every machine). Measured on
+    `--time-far-field`: 511–525 ms strict against 483–535 ms relaxed, a
+    few percent at most.
+  - **Noise by field** (owner): SuperSimplex for `landmass`, `uplift`,
+    `erosion`, `overhang` and `weirdness`; Simplex for `detail` and
+    `caves` (`terra::noiseKind`). Each octave keeps its key point's frame
+    (`worldgen/seed-keys`), its own seed (the field's plus the octave
+    index) and a random offset. Simplex octaves also get their own
+    rotation; SuperSimplex octaves don't, since it is close to isotropic
+    (owner).
+  - **The toy noise is gone** (owner: replaced outright, no toggle).
+    `noise.h/.cpp` replace `toy_noise.h/.cpp`, and only `noise.cpp`
+    includes FastNoise2's headers. A point alone takes the same batched
+    call as a grid, so its bits match. `FieldSampler::addOctave` makes
+    one call per key point for a whole node's samples.
+  - **Bounds:** they rely on each octave staying in [−1, 1], which
+    FastNoise2's documentation states for both kinds (owner); `testNoise`
+    checks it. The toy's slope bound was never used by the bounds.
+  - **Speed** (Release, this machine), toy → FastNoise2:
+
+    | | toy | FastNoise2 |
+    |---|---|---|
+    | `--time-far-field`, three viewpoints | 1,060–1,188 ms | 370–489 ms |
+    | root request | 72 ms | 25 ms |
+    | cube 2⁹ (3D chain of 5) | 82 ms | 40 ms |
+    | 8 cube chunks | 135 ms | 81 ms |
+
+    The terrain differs, so the viewpoints' contents differ too. On the
+    HD 620, `far-field.json` now takes 6.5 ms p50 of GPU time (G-buffer
+    3.0) against the toy's 8.4 (5.0), because it frames a different
+    scene, not because anything draws faster.
+  - **Tests:** `testNoise` replaces `testToyNoise`. It checks the range,
+    mean and variance, that a point alone equals a batch, identical
+    bits at every SIMD level the CPU has (SSE2, SSE4.1, AVX2 here),
+    determinism, and that 2D ignores z. The steepest change it sees is
+    8.93 per wavelength (a sine's is 2π); the sampler's continuity bound
+    uses 1.25 times that. Tests that relied on the toy's terrain now find
+    their spots: a deep sea for the sea test, land for the cube at the
+    surface, and land 100 up for the viewpoints. The coarse-Brick test
+    takes leaves the probed surface crosses; the nearest ones were air
+    under a peak's bound. Grass versus gravel follows the unrounded
+    surface, as generation does: a surface just above 0 rounds to a top
+    at sea level and grows grass. The probe's tolerance grew with the
+    noise's slope, from 64 + 4 to 64 × 1.42 + 4 (measured 74; the toy's
+    was 57).
+  - **Looks** (lavapipe, `/tmp/fn2`): irregular coastlines and ridges,
+    no visible lattice directions or regular banding. The old mountain
+    camera now looks over sea, so captures to rebaseline wait for f.

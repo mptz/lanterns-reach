@@ -6,7 +6,6 @@
 #include <utility>
 
 #include "cartographer/terra_toy.h"
-#include "cartographer/toy_noise.h"
 #include "fatal.h"
 #include "profiling.h"
 
@@ -165,18 +164,13 @@ Grid composeLevel(std::uint32_t field, int binLog2, const Region& region, std::i
     std::vector<double> v = parent ? interpolate(*parent, g) : std::vector<double>(count, 0.0);
     const auto f = static_cast<terra::Field>(field);
     FieldSampler sampler(keys, field, terra::grid(f));
-    for (const terra::Octave& o : terra::octaves(f)) {
-        if (o.binLog2 != binLog2) continue;
-        std::size_t s = 0;
-        for (int k = 0; k < n[2]; ++k)
-            for (int j = 0; j < n[1]; ++j)
-                for (int i = 0; i < n[0]; ++i, ++s) {
-                    const auto p = g.position(i, j, k);
-                    const glm::dvec3 at(static_cast<double>(p[0]), static_cast<double>(p[1]),
-                                        threeD ? static_cast<double>(p[2]) : 0.0);
-                    v[s] += o.amplitude * sampler.octave(o.tier, o.index, o.wavelength, at);
-                }
-    }
+    // The grid's coordinates per axis (z 0 in 2D).
+    std::array<std::vector<double>, 3> axes;
+    for (std::size_t a = 0; a < 3; ++a)
+        for (int t = 0; t < n[a]; ++t)
+            axes[a].push_back(a == 2 && !threeD ? 0.0 : static_cast<double>(g.origin()[a] + t * spacing));
+    for (const terra::Octave& o : terra::octaves(f))
+        if (o.binLog2 == binLog2) sampler.addOctave(o.tier, o.index, o.wavelength, o.amplitude, axes, v);
     std::vector<float> out(count);
     for (std::size_t s = 0; s < count; ++s) out[s] = static_cast<float>(v[s]);
     return Grid(g.origin(), spacing, n, std::move(out));

@@ -101,14 +101,20 @@ WorldPos landViewpoint(Terrain& t) {
     const TerrainNodeId r = t.addColumnRoot(0, 0);
     if (!t.node(r).made) (void)t.build();
     const auto& top = t.rootData(r).top()->top;
+    // The sample nearest the root's centre on land at least 100 up (so all
+    // nine roots are in view), else the root's highest land.
+    int bi = -1, bj = -1;
+    auto off = [](int i, int j) { return (i - 66) * (i - 66) + (j - 66) * (j - 66); };
     for (int j = 40; j < 120; ++j)
         for (int i = 40; i < 120; ++i)
-            if (top.at(i, j) > 100.0f) {
-                const auto p = top.position(i, j);
-                return {static_cast<double>(p[0]) + 0.5, static_cast<double>(p[1]) + 0.5, static_cast<double>(top.at(i, j)) + 2.0};
-            }
-    CHECK(false);
-    return {};
+            if (top.at(i, j) > 100.0f && (bi < 0 || off(i, j) < off(bi, bj))) bi = i, bj = j;
+    for (int j = 40; j < 120 && bi < 0; ++j)
+        for (int i = 40; i < 120; ++i)
+            if (top.at(i, j) > 0.0f && (bi < 0 || top.at(i, j) > top.at(bi, bj))) bi = i, bj = j;
+    CHECK(bi >= 0);
+    if (bi < 0) return {};
+    const auto p = top.position(bi, bj);
+    return {static_cast<double>(p[0]) + 0.5, static_cast<double>(p[1]) + 0.5, static_cast<double>(top.at(bi, bj)) + 2.0};
 }
 
 // Marks out and builds in full.
@@ -865,7 +871,8 @@ void testView() {
     // Then a long move (past the 512-unit column nodes): the old chunks
     // retire and are released.
     const WorldPos stay = vp;
-    vp = {vp.x + 2048.0, vp.y, vp.z};
+    // At the ground there, so the eager chunks have a surface to make.
+    vp = {vp.x + 2048.0, vp.y, const_cast<Terrain&>(view.terrain()).heightAt(vp.x + 2048.0, vp.y) + 2.0};
     for (int i = 0; i < 400 && !(view.settled() && queue.empty() && i > 2); ++i) {
         for (TerrainView::Upload& u : view.update(vp, 1.0)) queue.push_back(std::move(u));
         released += view.stats().released;
@@ -1004,7 +1011,8 @@ void testSignals() {
     const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.wantedCount() == 0);
-    CHECK(chunkState(x, y, z) == ChunkState::Made);
+    // Made (or found certain air or solid: a wanted chunk may be).
+    CHECK(chunkState(x, y, z) != ChunkState::Unmade && chunkState(x, y, z) != ChunkState::Outside);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1);  // tagged by the first reason
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Expiry: a chunk wanted and not renewed for more than kWantedExpiry.
@@ -1094,10 +1102,13 @@ void testProbes() {
     // sums each octave exactly where the pyramid interpolates it from a
     // coarser grid: the 512-unit detail octave (amplitude 64) is binned at
     // 256-unit spacing, two samples a wavelength, so the drawn terrain
-    // departs from it by up to its amplitude (measured: about 57). The
-    // probe is a planning estimate (owner, 2026-12-04), so the tolerance is
-    // that octave's amplitude and the rounding.
-    CHECK(worst <= 64.0 + 4.0);
+    // departs from it by about its amplitude (the toy's sines: about 57).
+    // Simplex changes up to 8.93 a wavelength (testNoise), 1.42 times a
+    // sine's 2π, and departs further between samples (FastNoise2, v0.2.15
+    // step e2: about 74). The probe is a planning estimate (owner,
+    // 2026-12-04), so the tolerance is that octave's amplitude scaled by
+    // that ratio, and the rounding.
+    CHECK(worst <= 64.0 * 1.42 + 4.0);
     std::printf("  probes: %d against a 512-unit node's tops at (%lld, %lld): mean %.2f, worst %.2f units off; %.2f us a sample\n", n,
                 static_cast<long long>(topBox.min.x), static_cast<long long>(topBox.min.y), sum / n, worst, us);
 }
@@ -1229,7 +1240,9 @@ void testTiles() {
 
 // The coarse leaves nearest a viewpoint, by rung (Coarse2, 4, 8), at most
 // `per` each, not under a certain node.
-std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const WorldPos& vp, std::size_t per) {
+// With `surface`, only leaves the probed surface crosses at their centre
+// (near steep ground the nearest leaves may be air under a peak's bound).
+std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const WorldPos& vp, std::size_t per, Terrain* surface = nullptr) {
     std::array<std::vector<std::pair<double, TerrainNodeId>>, 3> by;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
@@ -1243,7 +1256,13 @@ std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const W
                 continue;
             }
             const int rung = n.detail == Detail::Coarse2 ? 0 : n.detail == Detail::Coarse4 ? 1 : n.detail == Detail::Coarse8 ? 2 : -1;
-            if (rung >= 0) by[static_cast<std::size_t>(rung)].push_back({centreDistance(n.box, vp), id});
+            if (rung < 0) continue;
+            if (surface) {
+                const double half = static_cast<double>(std::int64_t{1} << (n.box.log2Size - 1));
+                const double h = surface->heightAt(static_cast<double>(n.box.min.x) + half, static_cast<double>(n.box.min.y) + half);
+                if (h < static_cast<double>(n.box.min.z) || h >= static_cast<double>(n.box.min.z) + 2.0 * half) continue;
+            }
+            by[static_cast<std::size_t>(rung)].push_back({centreDistance(n.box, vp), id});
         }
     }
     std::array<std::vector<TerrainNodeId>, 3> out;
@@ -1267,7 +1286,7 @@ void testCoarseBricks() {
     // The materials of each coarse leaf made, through the tree's visitor
     // (the view's is replaced: meshing is checked from the uploads below).
     int columnsLand = 0, grassTopped = 0, twoGrass = 0, bricks = 0;
-    const auto leaves = coarseLeaves(t, vp, 6);
+    const auto leaves = coarseLeaves(t, vp, 6, &t);
     bool meshesRight = true;
     int meshes = 0;
     for (std::size_t r = 0; r < 3; ++r)
@@ -1308,7 +1327,7 @@ void testCoarseBricks() {
     ds.setViewpoint(vp);
     (void)ds.plan();
     BuildStats bs;
-    for (const auto& rung : coarseLeaves(direct, vp, 4))
+    for (const auto& rung : coarseLeaves(direct, vp, 4, &direct))
         for (TerrainNodeId id : rung) (void)direct.makeLeaf(id, bs);
     CHECK(bricks > 0 && columnsLand > 0);
     CHECK(grassTopped >= columnsLand * 95 / 100);  // grass where the top is land (a little randomness accepted)
@@ -1384,7 +1403,7 @@ void testCoarseSignals() {
     const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
     for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.wantedCount() == 0 && t.node(target).made);
-    CHECK(t.leafAt(tb.min.x + 1, tb.min.y + 1, tb.min.z + 1).state == ChunkState::Made);
+    CHECK(t.leafAt(tb.min.x + 1, tb.min.y + 1, tb.min.z + 1).state != ChunkState::Unmade);  // made, or found certain
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Its mask: per face, set unless the leaf across the face's centre is
     // unmade; that leaf touches the face.

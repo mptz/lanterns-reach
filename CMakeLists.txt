@@ -44,9 +44,11 @@ find_program(GLSLC glslc HINTS "$ENV{VULKAN_SDK}/bin" REQUIRED)
 #   BLAKE3        1.8.8    (state hashes, deps/hashing; portable C, no assembly)
 #   Tracy         v0.14.0  (the profiler's client, deps/profiling; v0.2.7)
 #   utf8proc      v2.12.0  (Unicode 18: seed-string normalisation, worldgen/seed-keys)
-# Only GLFW's own CMake runs (its platform detection and Wayland protocol
-# generation); the others get the targets their upstream CMake would define,
-# made here from the kept sources.
+#   FastNoise2    v1.1.1   (deps/noise; v0.2.15 step e2) and FastSIMD at the commit it pins
+# Only GLFW's and FastNoise2's own CMake run (GLFW's platform detection and
+# Wayland protocol generation; FastSIMD's per-feature-set dispatch sources);
+# the others get the targets their upstream CMake would define, made here
+# from the kept sources.
 # ---------------------------------------------------------------------------
 set(THIRD_PARTY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
@@ -55,6 +57,20 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 add_subdirectory(${THIRD_PARTY_DIR}/glfw ${CMAKE_CURRENT_BINARY_DIR}/third_party/glfw SYSTEM)
+
+# FastNoise2 with exact floating point (owner, 2026-12-05): every SIMD level
+# gives the same bits (no fast-math, no FMA). Its CPM fetch of FastSIMD is
+# pointed at the vendored copy, so configuring needs no network. At -O2 in
+# Debug, as the rest of generation.
+set(FASTNOISE2_TOOLS OFF CACHE BOOL "" FORCE)
+set(FASTNOISE2_TESTS OFF CACHE BOOL "" FORCE)
+set(FASTNOISE2_UTILITY OFF CACHE BOOL "" FORCE)
+set(FASTNOISE2_STRICT_FP ON CACHE BOOL "FastNoise2: the same bits at every SIMD level (owner, 2026-12-05)")
+set(CPM_FastSIMD_SOURCE ${THIRD_PARTY_DIR}/fastsimd CACHE PATH "" FORCE)
+add_subdirectory(${THIRD_PARTY_DIR}/fastnoise2 ${CMAKE_CURRENT_BINARY_DIR}/third_party/fastnoise2 SYSTEM)
+foreach(t FastNoise FastSIMD FastSIMD_FastNoise)
+  target_compile_options(${t} PRIVATE $<$<CONFIG:Debug>:-O2>)
+endforeach()
 
 add_library(glm INTERFACE)
 add_library(glm::glm ALIAS glm)
@@ -249,7 +265,7 @@ add_library(beacon_cartographer STATIC
   src/cartographer/cartographer.cpp
   src/cartographer/seed_keys.cpp
   src/cartographer/key_cache.cpp
-  src/cartographer/toy_noise.cpp
+  src/cartographer/noise.cpp
   src/cartographer/terra_toy.cpp
   src/cartographer/compose.cpp
   src/cartographer/terrain.cpp)
@@ -263,7 +279,7 @@ target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS} -ffp-contr
 # change (the composition tests compare with an unoptimised reference).
 target_compile_options(beacon_cartographer PRIVATE $<$<CONFIG:Debug>:-O2>)
 target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry
-  PRIVATE utf8proc)
+  PRIVATE utf8proc FastNoise)
 
 add_library(beacon_core STATIC
   src/orientation.cpp

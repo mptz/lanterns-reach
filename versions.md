@@ -1405,10 +1405,32 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   triangles from the handover, 4 the default; a little worse against the
   3D on today's uniform single-texture terrain, about 0.8 ms less of the
   HD 620's G-buffer pass.
+- **e2. FastNoise2** (owner, 2026-12-05: the toy noise's sinusoids show
+  artifacts at 120° and characteristic frequency bands, which makes
+  rendering options hard to judge; f rebaselines the images anyway).
+  FastNoise2 v1.1.1 and the FastSIMD commit it pins, vendored
+  (`tools/vendor.py`; its CPM fetch pointed at the vendored FastSIMD, so
+  configuring needs no network), built with `FASTNOISE2_STRICT_FP` (owner:
+  exact floating point, so every SIMD level gives the same bits, worth a
+  10–30% cost for reproducibility across devices). SuperSimplex for
+  `landmass`, `uplift`, `erosion`, `overhang` and `weirdness`; Simplex for
+  `detail` and `caves` (owner). It replaces the toy noise outright: one
+  batched call per octave and key region over the samples the region
+  weights, positions relative to the key point through the existing
+  rotation, frequency and offset, seeded with the field seed plus the
+  octave's index (`worldgen/seed-keys`); sums in double, in a fixed order.
+  SuperSimplex octaves skip the per-octave rotation, since it is close to
+  isotropic; Simplex octaves keep it (owner).
+  The bounds assume an octave stays within its amplitude: FastNoise2
+  scales its output to [−1, 1] (owner), checked on samples by a test.
+  Checks: the same bits at every SIMD level this machine has; the
+  composition's identities and bounds; build times before and after
+  (strict and relaxed); captures. Scenario cameras move where the new
+  terrain needs it.
 - **f. The claim check and measurements** (below).
 
 ### Out of scope
-FastNoise2 (still noted for later); the sky's tiers and joining
+The sky's tiers and joining
 (v0.2.17); hysteresis between levels (v0.2.16); making seams seamless.
 
 ### Acceptance criteria

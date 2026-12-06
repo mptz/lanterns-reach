@@ -20,6 +20,7 @@
 #include <span>
 #include <string_view>
 
+#include "cartographer/noise.h"
 #include "cartographer/seed_keys.h"
 #include "cartographer/worldgen_material.h"
 
@@ -32,6 +33,9 @@ const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Weirdness || f == Field::Caves; }
 constexpr KeyGrid grid(Field f) { return is3D(f) ? KeyGrid::Cell : KeyGrid::Column; }
+// SuperSimplex for the coarse, large-scale fields, Simplex for the finer
+// ones, `detail` and `caves` (owner, 2026-12-05; v0.2.15 step e2).
+constexpr NoiseKind noiseKind(Field f) { return f == Field::Detail || f == Field::Caves ? NoiseKind::Simplex : NoiseKind::SuperSimplex; }
 
 // The roots fold every octave whose bin would be 2¹⁶ or coarser (wavelengths
 // of about 2,048 units and up, drawn across the whole view): with two samples
