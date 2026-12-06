@@ -142,7 +142,8 @@ void runCartographerTests();
 void runCartographerCompositionTests();  // the long one: its own ctest entry
 void runTerrainTreeTests();  // its own ctest entry
 void timeFarField();         // beacon_tests --time-far-field
-void timeDrawnFarField(std::int64_t blockSpacingMax);    // beacon_tests --time-drawn-far-field
+void timeDrawnFarField(std::int64_t blockSpacingMax);
+void assessOnDemand();          // beacon_tests --assess-on-demand    // beacon_tests --time-drawn-far-field
 void timeReplan();           // beacon_tests --time-replan
 void time3D();               // beacon_tests --time-3d
 void diag3D();               // beacon_tests --diag-3d

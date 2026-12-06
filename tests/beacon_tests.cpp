@@ -17,6 +17,7 @@
 //   beacon_tests --time-replan  replanning the far field as the camera moves, a frame at a time (Release)
 //   beacon_tests --time-drawn-far-field [4|8]  the drawn view's quads by kind and distance; 4: triangles from the handover (Release)
 //   beacon_tests --time-3d     the 3D around three viewpoints: requests by size, chunks made and filled in, seams (Release)
+//   beacon_tests --assess-on-demand  v0.2.15 step e: samples and triangles of sampling the far surfaces on demand (Release)
 //   beacon_tests --diag-3d     per chunk made: its cell columns open at the bottom, its 3D and 2D tops (Release)
 //   beacon_tests --terrain-bins  print the toy generator's octaves and their bins (v0.2.11)
 
@@ -49,6 +50,10 @@ int main(int argc, char** argv) {
     }
     if (arg == "--time-drawn-far-field") {  // optional: the blocks' largest spacing (4 or 8)
         timeDrawnFarField(argc > 2 ? std::atoll(argv[2]) : kBlockSpacingMax);
+        return 0;
+    }
+    if (arg == "--assess-on-demand") {
+        assessOnDemand();
         return 0;
     }
     if (arg == "--diag-3d") {

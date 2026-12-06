@@ -1777,6 +1777,188 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
                     far_tolerance::nearestDrawn(log2, k, px, blockSpacingMax), far_tolerance::forNode(log2, k, px, blockSpacingMax));
 }
 
+// beacon_tests --assess-on-demand (Release; v0.2.15 step e, an assessment,
+// nothing built): at far-field.json's camera, the 2D alone (as
+// --time-far-field), every far surface leaf's grid kept, and per node size:
+//   - the samples its grid holds (with the apron) against those a top-down
+//     bisection sampling on demand would read: every midpoint it tests, the
+//     mesh's vertices, and their normals' four neighbours;
+//   - triangles and the true error (the most the grid strays from a final
+//     triangle, at any sample it covers) of step d's exact bound against
+//     the classic midpoint-only test (split while the long edge's midpoint
+//     strays from the edge by more than the tolerance; crack-free by
+//     forcing the splits a split needs), at the node's tolerance and at a
+//     half and a quarter of it;
+//   - the build time of the sibling sets made of far leaves alone (what
+//     sampling on demand could shorten).
+void assessOnDemand() {
+    constexpr int kCells = cartographer::kGridSamples, kSide = kCells + 1, kLevels = 13;
+    constexpr int kApron = cartographer::kApronSamples;
+    const WorldPos vp{77824.0, 38912.0, 640.0};
+    SurveyorRules rules;
+    rules.threeD = false;
+    Terrain t("lantern");
+    std::map<TerrainNodeId, cartographer::ColumnTop> tops;
+    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
+        if (d.top() && d.box().log2Size < cartographer::kRootLog2 && d.top()->top.spacing() > rules.blockSpacingMax)
+            tops.insert_or_assign(id, *d.top());
+    });
+    Surveyor sv(t, rules);
+    sv.setViewpoint(vp);
+    BuildStats b;
+    (void)planAndBuild(t, sv, &b);
+
+    struct Tri {
+        int ax, ay, bx, by, cx, cy;
+        int mid() const { return (ax + bx) / 2 + kSide * ((ay + by) / 2); }
+        Tri left() const { return {cx, cy, ax, ay, (ax + bx) / 2, (ay + by) / 2}; }
+        Tri right() const { return {bx, by, cx, cy, (ax + bx) / 2, (ay + by) / 2}; }
+    };
+    // Every triangle of the bisection by level, with its parent's index.
+    std::vector<std::vector<Tri>> levels(kLevels);
+    std::vector<std::vector<int>> parentOf(kLevels);
+    levels[0] = {{0, 0, kCells, kCells, kCells, 0}, {kCells, kCells, 0, 0, 0, kCells}};
+    parentOf[0] = {-1, -1};
+    for (std::size_t l = 1; l < kLevels; ++l)
+        for (std::size_t k = 0; k < levels[l - 1].size(); ++k) {
+            levels[l].push_back(levels[l - 1][k].left());
+            levels[l].push_back(levels[l - 1][k].right());
+            parentOf[l].push_back(static_cast<int>(k));
+            parentOf[l].push_back(static_cast<int>(k));
+        }
+
+    struct Result {
+        std::size_t triangles = 0;
+        double worst = 0.0;  // the true error over the tolerance, worst node
+        std::size_t samples = 0;
+    };
+    struct Row {
+        int nodes = 0, leafSets = 0;
+        std::size_t gridSamples = 0;
+        Result exact;
+        Result classic[3];
+    };
+    std::map<int, Row> rows;
+    const WorldgenTranslation tr(cartographer::terra::palette(), testStates());
+    const double scales[3] = {1.0, 0.5, 0.25};
+
+    for (const auto& [id, top] : tops) {
+        const TerrainNode& node = t.node(id);
+        if (!node.isLeaf() || !node.live) continue;
+        const int n = top.top.size()[0];
+        auto z = [&](int i, int j) { return static_cast<double>(top.surface[static_cast<std::size_t>(i + kApron + n * (j + kApron))]); };
+        const double tol = far_tolerance::forNode(node.box.log2Size, rules.levelK, rules.farPixels, rules.blockSpacingMax);
+        // The most the grid strays from a triangle, at the samples it covers.
+        auto trueError = [&](const Tri& tr3) {
+            const double za = z(tr3.ax, tr3.ay), zb = z(tr3.bx, tr3.by), zc = z(tr3.cx, tr3.cy);
+            const int area = (tr3.bx - tr3.ax) * (tr3.cy - tr3.ay) - (tr3.by - tr3.ay) * (tr3.cx - tr3.ax);
+            double e = 0.0;
+            for (int y = std::min({tr3.ay, tr3.by, tr3.cy}); y <= std::max({tr3.ay, tr3.by, tr3.cy}); ++y)
+                for (int x = std::min({tr3.ax, tr3.bx, tr3.cx}); x <= std::max({tr3.ax, tr3.bx, tr3.cx}); ++x) {
+                    const int wa = (tr3.bx - x) * (tr3.cy - y) - (tr3.by - y) * (tr3.cx - x);
+                    const int wb = (tr3.cx - x) * (tr3.ay - y) - (tr3.cy - y) * (tr3.ax - x);
+                    const int wc = area - wa - wb;
+                    if (area > 0 ? (wa < 0 || wb < 0 || wc < 0) : (wa > 0 || wb > 0 || wc > 0)) continue;
+                    e = std::max(e, std::abs(z(x, y) - (wa * za + wb * zb + wc * zc) / area));
+                }
+            return e;
+        };
+        // The mesh of a set of split midpoints (closed: a split's parents'
+        // splits included): its leaves' count, worst true error, and the
+        // samples its vertices and their normals read.
+        auto meshOf = [&](const std::vector<char>& split, std::vector<char>& read) {
+            std::size_t count = 0;
+            double worst = 0.0;
+            auto walk = [&](int l, std::size_t k, auto&& self) -> void {
+                const Tri& tr3 = levels[static_cast<std::size_t>(l)][k];
+                if (l < kLevels - 1 && split[static_cast<std::size_t>(tr3.mid())]) {
+                    self(l + 1, 2 * k, self);
+                    self(l + 1, 2 * k + 1, self);
+                    return;
+                }
+                ++count;
+                worst = std::max(worst, trueError(tr3));
+                for (auto [x, y] : {std::pair{tr3.ax, tr3.ay}, std::pair{tr3.bx, tr3.by}, std::pair{tr3.cx, tr3.cy}})
+                    for (auto [dx, dy] : {std::pair{0, 0}, std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1}, std::pair{0, -1}})
+                        read[static_cast<std::size_t>((x + dx + kApron) + n * (y + dy + kApron))] = 1;
+            };
+            walk(0, 0, walk);
+            walk(0, 1, walk);
+            return std::pair{count, worst};
+        };
+        Row& row = rows[node.box.log2Size];
+        ++row.nodes;
+        row.gridSamples += static_cast<std::size_t>(n * n);
+        {
+            const WorldMesh m = meshColumnSurface(node.box, top, tr, testStates(), tol);
+            row.exact.triangles += m.surfaceIndices.size() / 3;
+        }
+        for (int c = 0; c < 3; ++c) {
+            const double tc = tol * scales[c];
+            std::vector<char> split(static_cast<std::size_t>(kSide * kSide), 0), read(static_cast<std::size_t>(n * n), 0);
+            // Top-down: test each reached triangle's midpoint.
+            auto test = [&](int l, std::size_t k, auto&& self) -> void {
+                if (l >= kLevels - 1) return;
+                const Tri& tr3 = levels[static_cast<std::size_t>(l)][k];
+                const int m = tr3.mid();
+                read[static_cast<std::size_t>((m % kSide + kApron) + n * (m / kSide + kApron))] = 1;
+                if (std::abs(z(m % kSide, m / kSide) - 0.5 * (z(tr3.ax, tr3.ay) + z(tr3.bx, tr3.by))) <= tc) return;
+                split[static_cast<std::size_t>(m)] = 1;
+                self(l + 1, 2 * k, self);
+                self(l + 1, 2 * k + 1, self);
+            };
+            test(0, 0, test);
+            test(0, 1, test);
+            // Forced splits: a split midpoint needs both triangles sharing
+            // its long edge reached, so their parents split; fine to coarse.
+            for (std::size_t l = kLevels - 2; l >= 1; --l)
+                for (std::size_t k = 0; k < levels[l].size(); ++k)
+                    if (split[static_cast<std::size_t>(levels[l][k].mid())])
+                        split[static_cast<std::size_t>(levels[l - 1][static_cast<std::size_t>(parentOf[l][k])].mid())] = 1;
+            const auto [count, worst] = meshOf(split, read);
+            row.classic[c].triangles += count;
+            row.classic[c].worst = std::max(row.classic[c].worst, worst / tol);
+            for (char r : read) row.classic[c].samples += r ? 1 : 0;
+        }
+    }
+    // Sibling sets whose four nodes are all far leaves.
+    for (const auto& [id, top] : tops) {
+        const TerrainNode& node = t.node(id);
+        if (!node.isLeaf() || !node.live || node.isRoot()) continue;
+        const TerrainNode& parent = t.node(node.parent);
+        if (t.siblings(parent.children).nodes.front() != id) continue;  // once a set
+        bool all = true;
+        for (TerrainNodeId c : t.siblings(parent.children).nodes) all = all && t.node(c).isLeaf() && tops.count(c) != 0;
+        if (all) ++rows[node.box.log2Size].leafSets;
+    }
+
+    std::printf("sampling on demand at far-field.json's camera, the 2D alone: %zu far leaves; built in %.0f ms, %d requests\n",
+                [&] {
+                    std::size_t k = 0;
+                    for (const auto& [l, r] : rows) k += static_cast<std::size_t>(r.nodes);
+                    return k;
+                }(),
+                b.milliseconds, b.requests);
+    std::printf("  %6s %5s %7s %8s | %9s | %-27s | %-27s | %-27s | %5s %8s\n", "size", "nodes", "grid", "tolerance", "exact tris",
+                "classic at 1: tris worst read", "at 1/2: tris worst read", "at 1/4: tris worst read", "sets", "sets ms");
+    double setMs = 0.0;
+    for (const auto& [log2, r] : rows) {
+        // (A root's children come with the root's own request: not counted.)
+        const auto it = b.bySize.find(log2 + 1);
+        const double msPer = log2 + 1 >= cartographer::kRootLog2 || it == b.bySize.end() || it->second.requests == 0
+                                 ? 0.0
+                                 : it->second.milliseconds / it->second.requests;
+        setMs += msPer * r.leafSets;
+        std::printf("  %6lld %5d %7zu %8.2f | %9zu |", static_cast<long long>(std::int64_t{1} << log2), r.nodes, r.gridSamples / static_cast<std::size_t>(r.nodes),
+                    far_tolerance::forNode(log2, rules.levelK, rules.farPixels, rules.blockSpacingMax), r.exact.triangles);
+        for (const Result& c : r.classic)
+            std::printf(" %9zu %6.2f %8zu  |", c.triangles, c.worst, c.samples / static_cast<std::size_t>(r.nodes));
+        std::printf(" %5d %8.0f\n", r.leafSets, msPer * r.leafSets);
+    }
+    std::printf("  (grid and read: samples a node; worst: the classic test's worst true error over the tolerance; sets: sibling sets of far leaves alone, their requests' time)\n");
+    std::printf("  far-leaf sets' time %.0f ms of %.0f (a root's children not counted: they come with its request)\n", setMs, b.milliseconds);
+}
+
 // beacon_tests --time-replan (Release): the in-game view as the camera moves
 // in a straight line at a few speeds, 60 frames a second, 4 ms of building a
 // frame (app.cpp's budget), meshing included. Per frame that did anything:

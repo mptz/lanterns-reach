@@ -1226,3 +1226,42 @@ holds at the close:
     (above), which triangles don't fix.
   - **Checks:** `gaps_check` passes at 4 and 8; ctest 33 of 33 in both
     builds; validation clean on lavapipe (Debug) at 4.
+- **e. Sampling on demand, assessed** (an assessment, nothing built; for
+  the owner). The owner's priority (2026-12-05): for far terrain,
+  rendering matters much more than meshing or generation speed, since
+  distant terrain is rarely remade once loaded. Measured with
+  `beacon_tests --assess-on-demand` (far-field.json's camera, the 2D
+  alone: 263 far surface leaves) and `perf` on `--time-far-field`.
+  - **Where generation goes:** octave evaluation is 77% of the far
+    field's build (the toy noise's `sin` alone 39%, key blending 16%);
+    the parent's interpolation 3%; `columnTop` and `surfaceBounds` about
+    6% each. The roots are 54% (every coarse octave, 128² grids), the
+    other levels 45%; a level below the roots adds at most one octave.
+  - **Bit-identical samples are possible:** a sample is its parent's
+    field interpolated (4 × 4 parent samples, cheap) plus its own bin's
+    octaves at that point, so a sample read alone equals the grid's.
+    That isn't the obstacle.
+  - **The obstacle is the error test.** Step d's exact bound reads every
+    sample a triangle covers, so it needs the whole grid. Sampling on
+    demand needs a test from the samples it reads, the classic
+    midpoint-only one, which misses detail between midpoints:
+
+    | | triangles | worst true error over the tolerance | samples read a node (of 4,761) |
+    |---|---|---|---|
+    | exact bound (d) | 484,323 | at most 1 | all |
+    | classic, at the tolerance | 82,893 | 7 to 32 | 119 to 1,566 |
+    | classic, at half of it | 287,182 | 6 to 22 | 331 to 2,913 |
+    | classic, at a quarter | 605,569 | 4 to 15 | 717 to 3,764 |
+
+    (By node size, 512 to 65,536; crack-free by forced splits; samples
+    read include the vertices' normal neighbours.) At any tolerance the
+    classic test either strays several times the tolerance or draws more
+    triangles than the exact bound, and still strays: worse for
+    rendering either way.
+  - **What it could save:** at most the far-leaf sibling sets' requests,
+    18–25% of the build (290–360 ms of 1.1–1.9 s, the machine loaded),
+    times the share of samples not read; once per location.
+  - **Recommendation: don't build it.** Keep the exact bound for its
+    triangles. If generation time matters later, faster noise
+    (FastNoise2, SIMD) speeds every level, near terrain included, which
+    is where it counts.
