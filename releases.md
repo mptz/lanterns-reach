@@ -1321,4 +1321,5 @@ holds at the close:
     was 57).
   - **Looks** (lavapipe, `/tmp/fn2`): irregular coastlines and ridges,
     no visible lattice directions or regular banding. The old mountain
-    camera now looks over sea, so captures to rebaseline wait for f.
+    camera now looks over sea, so captures to rebaseline wait for the
+    claim check.

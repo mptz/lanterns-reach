@@ -1407,7 +1407,8 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   HD 620's G-buffer pass.
 - **e2. FastNoise2** (owner, 2026-12-05: the toy noise's sinusoids show
   artifacts at 120° and characteristic frequency bands, which makes
-  rendering options hard to judge; f rebaselines the images anyway).
+  rendering options hard to judge; the claim check rebaselines the images
+  anyway).
   FastNoise2 v1.1.1 and the FastSIMD commit it pins, vendored
   (`tools/vendor.py`; its CPM fetch pointed at the vendored FastSIMD, so
   configuring needs no network), built with `FASTNOISE2_STRICT_FP` (owner:
@@ -1427,11 +1428,99 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   composition's identities and bounds; build times before and after
   (strict and relaxed); captures. Scenario cameras move where the new
   terrain needs it.
-- **f. The claim check and measurements** (below).
+- **Noise sampled at the tree's grid points** (owner, 2026-12-05, a
+  proposal: FastNoise2's noise lacks the flaws much of the pyramid's
+  machinery works around; the tree and the noise's sampling become one
+  hierarchy; fields parameterize each other rather than add; no
+  interpolation and its seams; no 2D detail reaching into the 3D. Judged
+  by eye; scouting locations waits until it looks good). Open questions
+  in brackets.
+- **f. Direct sampling, `landmass` alone** (the proposal's A, B and D).
+  - **Sampling:** every node samples its fields at its own grid points,
+    apron included, with the octaves of wavelength at least 4 times its
+    spacing (owner, 2026-12-05: today's 2 is at the Nyquist limit, where
+    Simplex, not band-limited, aliases). No parent data, no interpolation, no
+    octave bins, no regional grid at the roots. A point (the planning
+    probe) takes the same sum as a grid, so the probe becomes exact.
+  - **Keys stay** (owner, 2026-12-05: they bridge f64 and f32, and keep
+    the seed secret by tier). Each tier's octaves are one fractal field
+    per key, in that key point's frame (positions relative to it, so f32
+    holds at ±10⁹), blended over up to 4 keys (2D) or 8 (3D) in the
+    transitions with today's weights.
+  - **Octaves:** FastNoise2's FBm, lacunarity 2 (one octave per level),
+    one node per tier, so a tier's octaves are one call per key.
+    Gradient noise is 0 at its lattice's vertices, and at lacunarity 2
+    each octave's lattice holds the coarser ones, so a tier's sum is 0 at
+    every vertex of its coarsest lattice (measured, both kinds). The tiers
+    are separate fields in separate frames, so those points take the other
+    tiers' values; what remains is where a tier passes through 0, with its
+    slope, which shouldn't show (owner, 2026-12-05: the zero points kept
+    far enough apart not to interfere with the continental scale). If a
+    regular pattern shows by eye, an offset per octave fixes it within a
+    tier (a FastNoise2 graph, about 15–30% more for the 3D). No per-octave
+    rotations.
+  - **A continental tier** (owner, 2026-12-05): a few octaves coarser
+    than the far tier, one field from a single world-wide key, not
+    blended (blending them across the far tier's 131,072 spacing would
+    put ridges along its key grid). f32 holds without keys at that scale
+    (its step at 10⁹ is about 10⁻⁴ of a 524,288 wavelength), and the
+    continents' layout is fine to leak. Its own gain; its wavelengths by
+    eye [from 131,072 up]. Sampled at every grid point like the rest, not
+    interpolated from node corners: a few octaves add about 20% to a
+    cheap 2D grid, where interpolating would bring back the seams and
+    margins this step removes.
+  - **Bounds:** a node's grid is exact; what it lacks is the omitted
+    octaves' amplitudes, and between samples the sampled octaves' slope
+    times half the spacing.
+  - **Fields:** `uplift`, `erosion`, `detail`, `weirdness` and `overhang`
+    off (owner, 2026-12-05: the crust is impenetrable today, so there is
+    no true 3D terrain yet; `overhang` returns when it can be made to
+    work). `landmass` (SuperSimplex) runs from 65,536 down to the 2D's
+    finest wavelength, and the height is H × `landmass`, symmetric about
+    sea level (no coast profile). H and the gain by eye: at gain ½ every
+    octave has the same steepest slope, 8.93 × its amplitude over its
+    wavelength (testNoise), so H sets the roughness at every scale
+    (today's `detail`, λ/8, reaches about 1.1 an octave).
+  - **The 3D** keeps today's bias (its normal profile) and `caves`,
+    sampled the same way.
+  - **Goes:** the sampler and its interpolation, the binning, the
+    composition chain from parent data; their tests. The keys, the key
+    cache, the Cartographer's requests and NodeData stay.
+  - Measured beforehand (strict floating point, AVX2, this machine): a
+    68² 2D grid takes 0.18 ms for 13 SuperSimplex octaves; a 68³ 3D grid
+    9.3 ms for 7 Simplex octaves (18.6 for SuperSimplex), against 13 ms
+    for a chunk's chain today. Blending adds the transitions' share,
+    about 1.2× on average for the near tier (`design/seed-keys.md`).
+- **g. One 3D field for detail and caves** (the proposal's C). Density =
+  bias(h − z) + n, n a Simplex field down to 2 units: near the surface
+  the bias is a ramp R wide, so n moves the surface by up to R (detail,
+  over and under); deeper, the bias falls to a floor and n carves caves.
+  The 2D can't show what is only in the 3D: at the handover (1,024 units,
+  4 pixels) that is about 2.6 units, and more shows as a step where they
+  meet. So the 2D's heights add n's slice at the surface, R × n(x, y, h),
+  for the octaves its spacing calls for (the surface to first order,
+  while R is well under those wavelengths). R and n's octaves by eye.
+- **h. Shaping by a parameter field** (the proposal's E). The height
+  through a single-parameter rational sigmoid (owner, 2026-12-05), its
+  parameter from a 2D field whose octaves are all at least 4 times the
+  roots' spacing (so every level samples it whole). A candidate:
+  f(x) = (1 + k)x / (1 + k|x|), k > −1, maps [−1, 1] onto itself with
+  slope 1 + k at sea level: flat there for k near −1 (alluvial plains),
+  steep for large k (cliffs into the water, shelves above and below). It
+  rises with x, and with k on land (falls with k at sea), so a node's
+  bounds are its value at the corners of its ranges of x and k. Plain loops
+  of +, −, ×, ÷ and |x| after the noise calls: each gives the same bits
+  at any vector width with `-ffp-contract=off` (already set), so the
+  compiler's vectorizing is reproducible; hand-written AVX2 only if it
+  shows in a profile. FastNoise2 nodes (Abs, Add, Divide, Multiply, with
+  sources as parameters) are the alternative.
+- **i. The claim check and measurements** (below).
 
 ### Out of scope
 The sky's tiers and joining
-(v0.2.17); hysteresis between levels (v0.2.16); making seams seamless.
+(v0.2.17); hysteresis between levels (v0.2.16); making seams seamless;
+`uplift`, `erosion`, `weirdness`, `overhang` and further parameter
+fields after h (added as needed).
 
 ### Acceptance criteria
 Headless:
