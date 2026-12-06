@@ -1514,6 +1514,15 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   meet. So the 2D's heights add n's slice at the surface, R × n(x, y, h),
   for the octaves its spacing calls for (the surface to first order,
   while R is well under those wavelengths). R and n's octaves by eye.
+  - **To investigate: the 3D's cost** (owner, 2026-12-05). Since f a
+    chunk samples all 69³ points with every 3D octave (`caves`: 7, 256
+    down to 4), about 9–11 ms of noise and 21 ms a chunk, against e2's
+    13, which took the coarser octaves from its ancestors' grids. Where
+    to look: skipping points whose solidity the bias already decides
+    (well below the surface solid, well above it air, whatever n is), so
+    only the band where n can change the result is sampled; and how many
+    fine octaves n needs, the finest adding little amplitude (today's 8
+    and 4: 0.05 of 1 together).
 - **h. Shaping by a parameter field** (the proposal's E). The height
   through a single-parameter rational sigmoid (owner, 2026-12-05), its
   parameter from a 2D field whose octaves are all at least 4 times the
