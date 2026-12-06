@@ -24,6 +24,10 @@ public:
 
     void update(const CameraInput& in, double dt);
     void lookAt(const WorldPos& target);
+    // J: move `distance` horizontally along the facing (yaw) direction,
+    // keeping height and view, to reach new terrain quickly.
+    void jumpAhead(double distance);
+    static constexpr double kJumpDistance = 50000.0;  // owner, 2026-12-05
 
     glm::dvec3 forward() const;
     glm::dvec3 right() const;

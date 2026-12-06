@@ -22,6 +22,11 @@ glm::dvec3 Camera::right() const {
     return {std::sin(yaw), -std::cos(yaw), 0.0};
 }
 
+void Camera::jumpAhead(double distance) {
+    position.x += distance * std::cos(yaw);
+    position.y += distance * std::sin(yaw);
+}
+
 glm::dvec3 Camera::up() const { return glm::cross(right(), forward()); }
 
 void Camera::update(const CameraInput& in, double dt) {

@@ -327,6 +327,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::Bare: bar.setBare(); break;
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
+                        case IntentionKind::JumpAhead: camera.jumpAhead(Camera::kJumpDistance); break;
                         case IntentionKind::ToggleScreen: views.pressFunctionKey(i.arg); break;
                         case IntentionKind::CycleBufferView: frameOpts.view = stepView(frameOpts.view, i.secondary ? -1 : 1); break;
                         case IntentionKind::ToggleFeature: views.toggle(static_cast<Feature>(i.arg)); break;

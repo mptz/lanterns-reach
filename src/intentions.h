@@ -34,6 +34,7 @@ enum class IntentionKind : std::uint8_t {
     TogglePreview,    // Q (input/preview-mode)
     CycleMode,        // M: the held container's placement mode (for now)
     RotateGhost,      // orientation context: arg +1 = wheel up, −1 = wheel down; secondary = Shift (tip axis)
+    JumpAhead,        // J: move Camera::kJumpDistance horizontally along the facing direction
 };
 
 struct Intention {

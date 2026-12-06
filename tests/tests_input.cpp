@@ -89,6 +89,22 @@ void testCameraRelativeAscend() {
     CHECK(glm::length(cam.up() - glm::dvec3(0, 0, 1)) < 1e-12);
 }
 
+void testJumpAhead() {
+    Camera cam;
+    cam.yaw = 0.5;
+    cam.pitch = -1.0;  // looking down: the jump stays horizontal
+    const WorldPos start = cam.position;
+    cam.jumpAhead(Camera::kJumpDistance);
+    const glm::dvec3 d = cam.position - start;
+    CHECK(std::abs(d.z) < 1e-12 && std::abs(glm::length(d) - Camera::kJumpDistance) < 1e-6);
+    CHECK(std::abs(d.y / d.x - std::tan(0.5)) < 1e-12);
+
+    IntentionLayer layer(Hand::Right);
+    layer.push({Device::Key, GLFW_KEY_J, true, false});
+    const IntentionFrame f = layer.process({});
+    CHECK(f.fired.size() == 1 && f.fired[0].kind == IntentionKind::JumpAhead);
+}
+
 void testIntentions() {
     IntentionLayer layer(Hand::Right);
     auto press = [&](Device d, int code, bool shift = false) { layer.push({d, code, true, shift}); };
@@ -261,6 +277,7 @@ void runInputTests() {
     testUseRepeater();
     testSwapKey();
     testCameraRelativeAscend();
+    testJumpAhead();
     testIntentions();
     testDevViewKeys();
     testDevViewTable();
