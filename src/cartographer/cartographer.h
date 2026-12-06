@@ -8,14 +8,12 @@
 //
 // Step a built the boundary (the request types, their validation, the entry
 // guard, the request metrics); step b the keys (seed_keys.h); step d the
-// composed fields (compose.h, grid.h). Bounds, heights and Bricks arrive in
-// step e.
+// fields (compose.h, grid.h); step e bounds, heights and Bricks.
 //
-// A request names a node (or a node's children) and carries the root's
-// resident data, the only ancestor data that exists between requests: below
-// the roots nodes keep only metadata (world/surveyor), so every request
-// composes its chain from the root down in one call, and regenerating a node
-// and refining one are the same request.
+// A request names a node (or a node's children) and nothing else: every node
+// samples its fields at its own grid points (v0.2.15 step f), so no ancestor
+// data is needed, and regenerating a node and refining one are the same
+// request.
 
 #include <array>
 #include <cstdint>
@@ -65,31 +63,25 @@ public:
     void giveKey(const KeyId& id, const Key& key) { keys_.give(id, key); }
     const KeyCache& keys() const { return keys_; }
 
-    // The result, or the declared keys not yet given. `root` is the data of
-    // the root containing the request's box (its own Node request's result),
-    // and none for a root's own Node request. Fatal outside an EntryScope
-    // (the entry guard), on an invalid request, and on a missing or wrong
-    // root. `self`, optionally, is the request's own node's data (a Children
-    // request), from earlier in the same pass: its 2D grids are
-    // reused instead of recomputing the chain from the root, with the same
-    // values (sampled regeneration always recomputes from the root).
-    // An estimate of `surface` at (x, y), for planning (versions.md v0.2.14
-    // step a; owner, 2026-12-04): its 2D fields' octaves of wavelength at
-    // least `minWavelength` summed at the point, not the pyramid's
-    // interpolated values. Or the keys it needs. Inside the entry guard.
-    // A probe isn't a request: it declares no key set, it asks the key cache
-    // for each region it blends, and a missing one is returned as needed.
+    // `surface` at (x, y), for planning (versions.md v0.2.14 step a; owner,
+    // 2026-12-04): its octaves of wavelength at least `minWavelength`, summed
+    // at the point as a grid sums its samples, so it equals a grid's sample
+    // there when `minWavelength` is the grid's finest. Or the keys it needs.
+    // Inside the entry guard. A probe isn't a request: it declares no key
+    // set, it asks the key cache for each region it blends, and a missing
+    // one is returned as needed.
     std::variant<double, NeedsKeys> estimateSurface(double x, double y, double minWavelength) const;
 
-    std::variant<Result, NeedsKeys> generate(const Request& request, const NodeData* root = nullptr,
-                                             const NodeData* self = nullptr) const;
+    // The result, or the declared keys not yet given. Fatal outside an
+    // EntryScope (the entry guard) and on an invalid request.
+    std::variant<Result, NeedsKeys> generate(const Request& request) const;
 
     // Sampled regeneration (worldgen/cartographer's checks; versions.md
     // v0.2.11 step f), single-threaded (Stand-ins in v0.2): every Nth
     // successful request (0: none) records a fingerprint of its result,
     // BLAKE3 over all it holds. Pending checks run in batches, in a shuffled
-    // order: each request is regenerated from scratch, its root too, with a
-    // cold key cache holding only the declared keys, given in reverse. A
+    // order: each request is regenerated from scratch, with a cold key cache
+    // holding only the declared keys, given in reverse. A
     // mismatch is counted (worldgen.regeneration.mismatches) and logged, and
     // is fatal in debug builds. On by default in debug builds, off in release.
     void setRegenerationInterval(std::uint32_t every) { regenerateEvery_ = every; }
@@ -106,8 +98,7 @@ private:
         Request request;
         Fingerprint fingerprint;
     };
-    std::vector<NodeData> compose(const Request& request, const NodeData* root, const NodeData* self,
-                                  const KeyView& keys) const;
+    std::vector<NodeData> compose(const Request& request, const KeyView& keys) const;
 
     Dimension dimension_;
     KeyCache keys_;

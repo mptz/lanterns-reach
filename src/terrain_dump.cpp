@@ -97,22 +97,22 @@ public:
         const NodeBox r{NodeKind::Column, {anyBox.min.x & mask, anyBox.min.y & mask, 0}, kRootLog2};
         const auto key = std::make_pair(r.min.x, r.min.y);
         auto it = roots_.find(key);
-        if (it == roots_.end()) it = roots_.emplace(key, run({Dimension::Terra, r}, nullptr)).first;
+        if (it == roots_.end()) it = roots_.emplace(key, run({Dimension::Terra, r})).first;
         return it->second.nodes()[0];
     }
     Result node(const NodeBox& b) {
         Request q{Dimension::Terra, b};
         q.coarseBricks = true;  // the slices read every cube node's Brick
-        return run(q, &root(b));
+        return run(q);
     }
     double milliseconds() const { return ms_; }
     std::size_t requests() const { return requests_; }
 
 private:
-    Result run(const Request& q, const NodeData* rootData) {
+    Result run(const Request& q) {
         for (const KeyId& k : requiredKeys(q).keys) cart_.giveKey(k, deriver_.derive(k));
         const auto t0 = std::chrono::steady_clock::now();
-        auto out = cart_.generate(q, rootData);
+        auto out = cart_.generate(q);
         ms_ += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         ++requests_;
         return std::get<Result>(std::move(out));
@@ -130,13 +130,12 @@ private:
 // from `min`, each sample one pixel (their 64² interiors), shaded.
 struct HeightMap {
     int n = 0;
-    std::vector<double> h, overhang;
+    std::vector<double> h;
 };
 HeightMap columnTops(Session& s, std::int64_t x0, std::int64_t y0, int log2, int count) {
     HeightMap m;
     m.n = count * kGridSamples;
     m.h.resize(static_cast<std::size_t>(m.n * m.n));
-    m.overhang.resize(m.h.size());
     const std::int64_t size = std::int64_t{1} << log2;
     for (int by = 0; by < count; ++by)
         for (int bx = 0; bx < count; ++bx) {
@@ -148,14 +147,13 @@ HeightMap columnTops(Session& s, std::int64_t x0, std::int64_t y0, int log2, int
                 for (int i = 0; i < kGridSamples; ++i) {
                     const auto at = static_cast<std::size_t>(bx * kGridSamples + i + m.n * (by * kGridSamples + j));
                     m.h[at] = surfaceAt(in, i + kApronSamples, j + kApronSamples);  // not the block top, rounded to the node's spacing
-                    m.overhang[at] = overhangShareAt(in, i + kApronSamples, j + kApronSamples);
                 }
         }
     return m;
 }
 
 // North up: image row 0 is the largest y.
-Image shade(const std::vector<double>& h, const std::vector<double>& overhang, int n, double spacing) {
+Image shade(const std::vector<double>& h, int n, double spacing) {
     Image img(n, n);
     auto at = [&](int i, int j) { return h[static_cast<std::size_t>(std::clamp(i, 0, n - 1) + n * std::clamp(j, 0, n - 1))]; };
     for (int j = 0; j < n; ++j)
@@ -168,7 +166,6 @@ Image shade(const std::vector<double>& h, const std::vector<double>& overhang, i
                 const double lit = std::clamp(0.8 + 0.6 * (-dx + dy) / std::sqrt(1.0 + dx * dx + dy * dy), 0.35, 1.25);
                 c = {c.r * lit, c.g * lit, c.b * lit};
             }
-            c = mix(c, {220, 60, 200}, 0.4 * overhang[static_cast<std::size_t>(i + n * j)]);
             img.set(i, n - 1 - j, c);
         }
     return img;
@@ -232,17 +229,17 @@ int runTerrainDump(const TerrainDumpOptions& o) {
     std::ostringstream summary;
     summary << "seed: " << o.seed << "\nviewpoint column: (" << o.x << ", " << o.y << ")\n";
 
-    // The bin table.
+    // The octave table: each octave is sampled by grids of spacing up to a
+    // quarter of its wavelength.
     {
-        std::ofstream bins(o.dir + "/bins.txt");
-        bins << "field      octave   wavelength   amplitude   bin (node size)  tier\n";
-        for (int f = 0; f < terra::kFieldCount; ++f)
-            for (const auto& oc : terra::octaves(static_cast<terra::Field>(f))) {
+        std::ofstream table(o.dir + "/octaves.txt");
+        table << "field      octave   wavelength   amplitude   coarsest spacing  tier\n";
+        for (const terra::Field f : terra::kFields)
+            for (const auto& oc : terra::octaves(f)) {
                 char line[160];
-                std::snprintf(line, sizeof line, "%-10s %6u %12.1f %11.4f %16lld  %s\n", terra::fieldName(static_cast<terra::Field>(f)),
-                              oc.index, oc.wavelength, oc.amplitude, static_cast<long long>(std::int64_t{1} << oc.binLog2),
-                              tierName(oc.tier));
-                bins << line;
+                std::snprintf(line, sizeof line, "%-10s %6u %12.1f %11.4f %17.0f  %s\n", terra::fieldName(f), oc.index,
+                              oc.wavelength, oc.amplitude, oc.wavelength / terra::kSamplesPerWavelength, tierName(oc.tier));
+                table << line;
             }
     }
 
@@ -251,34 +248,14 @@ int runTerrainDump(const TerrainDumpOptions& o) {
     const NodeData& root = s.root(viewColumn);
     {
         const int n = static_cast<int>((std::int64_t{1} << kRootLog2) / kRoot2DSpacing);
-        std::vector<double> h(static_cast<std::size_t>(n * n)), overhang(h.size());
+        std::vector<double> h(static_cast<std::size_t>(n * n));
         const TerrainInputs in{root.box(), root.fields()};
         for (int j = 0; j < n; ++j)
-            for (int i = 0; i < n; ++i) {
-                h[static_cast<std::size_t>(i + n * j)] = surfaceAt(in, i + kApronSamples, j + kApronSamples);
-                overhang[static_cast<std::size_t>(i + n * j)] = overhangShareAt(in, i + kApronSamples, j + kApronSamples);
-            }
-        shade(h, overhang, n, static_cast<double>(kRoot2DSpacing)).scaled(4).write(o.dir + "/root.png");
+            for (int i = 0; i < n; ++i) h[static_cast<std::size_t>(i + n * j)] = surfaceAt(in, i + kApronSamples, j + kApronSamples);
+        shade(h, n, static_cast<double>(kRoot2DSpacing)).scaled(4).write(o.dir + "/root.png");
         summary << "root.png: the root at (" << root.box().min.x << ", " << root.box().min.y << "), 1024 units a pixel\n";
     }
 
-    // The most overhanging land column of the root (such regions cover a few
-    // percent of the world, so the overviews may hold none), from its grid.
-    double weirdest = -1.0;
-    std::int64_t wx = o.x, wy = o.y;
-    {
-        const TerrainInputs in{root.box(), root.fields()};
-        const Grid& g = root.top()->top;
-        for (int j = kApronSamples; j < g.size()[1] - kApronSamples - 1; ++j)
-            for (int i = kApronSamples; i < g.size()[0] - kApronSamples - 1; ++i) {
-                const double w = overhangShareAt(in, i, j);
-                if (w > weirdest && static_cast<double>(g.at(i, j)) > terra::kSeaLevel) {
-                    weirdest = w;
-                    wx = g.position(i, j)[0];
-                    wy = g.position(i, j)[1];
-                }
-            }
-    }
     // Overviews around the viewpoint.
     for (const int log2 : {12, 10}) {
         const std::int64_t size = std::int64_t{1} << log2, span = 8 * size;
@@ -286,34 +263,33 @@ int runTerrainDump(const TerrainDumpOptions& o) {
         const std::int64_t y0 = std::clamp(floorTo(static_cast<double>(o.y), size) - 4 * size, root.box().min.y, root.box().min.y + (std::int64_t{1} << kRootLog2) - span);
         const HeightMap m = columnTops(s, x0, y0, log2, 8);
         const double spacing = static_cast<double>(size / kGridSamples);
-        shade(m.h, m.overhang, m.n, spacing).write(o.dir + "/overview-" + std::to_string(span) + ".png");
-        double land = 0, lo = 1e300, hi = -1e300, overhangShare = 0;
+        shade(m.h, m.n, spacing).write(o.dir + "/overview-" + std::to_string(span) + ".png");
+        double land = 0, lo = 1e300, hi = -1e300;
         for (std::size_t i = 0; i < m.h.size(); ++i) {
             land += m.h[i] > terra::kSeaLevel ? 1 : 0;
             lo = std::min(lo, m.h[i]);
             hi = std::max(hi, m.h[i]);
-            overhangShare += m.overhang[i] > 0 ? 1 : 0;
         }
         char line[256];
         std::snprintf(line, sizeof line,
-                      "overview-%lld.png: from (%lld, %lld), %.0f units a pixel; land %.0f%%, overhanging %.0f%%, heights %.0f to %.0f\n",
+                      "overview-%lld.png: from (%lld, %lld), %.0f units a pixel; land %.0f%%, heights %.0f to %.0f\n",
                       static_cast<long long>(span), static_cast<long long>(x0), static_cast<long long>(y0), spacing,
-                      100.0 * land / static_cast<double>(m.h.size()), 100.0 * overhangShare / static_cast<double>(m.h.size()), lo, hi);
+                      100.0 * land / static_cast<double>(m.h.size()), lo, hi);
         summary << line;
     }
 
-    // The pyramid level by level: the column node of each size at the viewpoint.
+    // Level by level: the column node of each size at the viewpoint.
     double viewHeight = 0.0;
     for (int log2 = kRootLog2 - 1; log2 >= kChunkLog2; --log2) {
         const std::int64_t size = std::int64_t{1} << log2;
         const HeightMap m = columnTops(s, floorTo(static_cast<double>(o.x), size), floorTo(static_cast<double>(o.y), size), log2, 1);
-        shade(m.h, m.overhang, m.n, static_cast<double>(size / kGridSamples)).scaled(8).write(o.dir + "/level-" + std::to_string(size) + ".png");
+        shade(m.h, m.n, static_cast<double>(size / kGridSamples)).scaled(8).write(o.dir + "/level-" + std::to_string(size) + ".png");
         if (log2 == kChunkLog2) viewHeight = m.h[static_cast<std::size_t>((o.x & 63) + 64 * (o.y & 63))];
     }
     summary << "level-<size>.png: the column node of each size containing the viewpoint (64² samples)\n";
     summary << "surface height at the viewpoint: " << viewHeight << "\n";
 
-    // Slices through the viewpoint, and through the most overhanging spot.
+    // Slices through the viewpoint.
     auto slices = [&](std::int64_t x, std::int64_t y, double h, const std::string& prefix, bool density) {
         for (const int log2 : {6, 8, 10}) {
             const std::int64_t size = std::int64_t{1} << log2, cell = size / kGridSamples;
@@ -330,12 +306,6 @@ int runTerrainDump(const TerrainDumpOptions& o) {
         }
     };
     slices(o.x, o.y, viewHeight, "", true);
-    {
-        const HeightMap m = columnTops(s, wx & ~std::int64_t{63}, wy & ~std::int64_t{63}, kChunkLog2, 1);
-        const double h = m.h[static_cast<std::size_t>((wx & 63) + 64 * (wy & 63))];
-        summary << "most overhanging land column of the root: (" << wx << ", " << wy << "), overhang share " << weirdest << ", height " << h << "\n";
-        slices(wx, wy, h, "overhang-", false);
-    }
 
     const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     char line[160];

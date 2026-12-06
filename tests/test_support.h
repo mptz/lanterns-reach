@@ -148,4 +148,4 @@ void timeReplan();           // beacon_tests --time-replan
 void time3D();               // beacon_tests --time-3d
 void diag3D();               // beacon_tests --diag-3d
 void timeCartographer();  // beacon_tests --time-cartographer
-void printTerrainBins();  // beacon_tests --terrain-bins: the toy generator's octave bins
+void printTerrainBins();  // beacon_tests --terrain-bins: the toy generator's octaves

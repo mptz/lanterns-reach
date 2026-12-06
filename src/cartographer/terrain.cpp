@@ -18,14 +18,7 @@ namespace {
 
 using terra::Field;
 
-constexpr std::uint32_t kLandmass = terra::fieldId(Field::Landmass), kUplift = terra::fieldId(Field::Uplift),
-                        kErosion = terra::fieldId(Field::Erosion), kDetail = terra::fieldId(Field::Detail),
-                        kCaves = terra::fieldId(Field::Caves), kOverhang = terra::fieldId(Field::Overhang);
-
-// Bounds between samples: the cubic kernel can overshoot its samples, so
-// certainty adds this share of the samples' spread (a placeholder margin,
-// checked by acceptance 5, not proven).
-constexpr double kOvershootMargin = 0.125;
+constexpr std::uint32_t kLandmass = terra::fieldId(Field::Landmass), kCaves = terra::fieldId(Field::Caves);
 
 // The bias's least and greatest values over depths [d0, d1]: at the ends and
 // at every breakpoint between (it is piecewise linear).
@@ -39,28 +32,33 @@ std::pair<double, double> biasRange(double d0, double d1, const terra::BiasProfi
     return {lo, hi};
 }
 
-// How far `surface` may still move below a node of size 2^log2: the detail
-// octaves to come, and the coarse fields' through their slopes.
-double surfaceRemaining(int log2) {
-    return terra::remainingAmplitude(Field::Detail, log2) +
-           terra::kBaseSlopeLandmass * terra::remainingAmplitude(Field::Landmass, log2) +
-           terra::kBaseSlopeUplift * terra::remainingAmplitude(Field::Uplift, log2) +
-           terra::kBaseSlopeErosion * terra::remainingAmplitude(Field::Erosion, log2);
-}
-
 const Grid& required(const TerrainInputs& in, std::uint32_t id) {
     const Grid* g = in.field(id);
     FATAL_UNLESS(g != nullptr, "terrain from a node without a field it needs");
     return *g;
 }
 
-// Per column of a node's 2D grids: `surface` and its bias profile.
+// How far `surface` at full detail may be from the node's samples anywhere
+// in its footprint: the octaves its spacing omits, and the sampled ones'
+// change to any point within half a diagonal of a sample.
+double surfaceMargin(std::int64_t spacing) {
+    return terra::omittedAmplitude(Field::Landmass, spacing) +
+           terra::betweenSamples(Field::Landmass, spacing, 0.5 * std::sqrt(2.0) * static_cast<double>(spacing));
+}
+
+// The same for the 3D noise, within half a cube's diagonal.
+double cavesMargin(std::int64_t spacing) {
+    return terra::omittedAmplitude(Field::Caves, spacing) +
+           terra::betweenSamples(Field::Caves, spacing, 0.5 * std::sqrt(3.0) * static_cast<double>(spacing));
+}
+
+std::int64_t spacingOf(int log2) { return log2 == kRootLog2 ? kRoot2DSpacing : (std::int64_t{1} << log2) / kGridSamples; }
+
+// `surface` per column of a node's 2D grid.
 struct Columns {
     int n0 = 0, n1 = 0;
     std::vector<double> surface;
-    std::vector<terra::BiasProfile> profile;
     double at(int i, int j) const { return surface[static_cast<std::size_t>(i + n0 * j)]; }
-    const terra::BiasProfile& prof(int i, int j) const { return profile[static_cast<std::size_t>(i + n0 * j)]; }
 };
 
 Columns columns(const TerrainInputs& in) {
@@ -69,13 +67,8 @@ Columns columns(const TerrainInputs& in) {
     c.n0 = g.size()[0];
     c.n1 = g.size()[1];
     c.surface.resize(static_cast<std::size_t>(c.n0 * c.n1));
-    c.profile.resize(c.surface.size());
     for (int j = 0; j < c.n1; ++j)
-        for (int i = 0; i < c.n0; ++i) {
-            const auto s = static_cast<std::size_t>(i + c.n0 * j);
-            c.surface[s] = surfaceAt(in, i, j);
-            c.profile[s] = terra::biasProfile(overhangShareAt(in, i, j));
-        }
+        for (int i = 0; i < c.n0; ++i) c.surface[static_cast<std::size_t>(i + c.n0 * j)] = surfaceAt(in, i, j);
     return c;
 }
 
@@ -101,42 +94,33 @@ std::uint64_t worldgenDigestTerm(const WorldgenMaterial& m) {
     return reduceMod(mix64(std::uint64_t{m.value} + 0x5745u));  // offset: air's term isn't mix64(0)
 }
 
-double surfaceAt(const TerrainInputs& in, int i, int j) {
-    return terra::surface(required(in, kLandmass).at(i, j), required(in, kUplift).at(i, j),
-                          required(in, kErosion).at(i, j), required(in, kDetail).at(i, j));
-}
-
-double overhangShareAt(const TerrainInputs& in, int i, int j) {
-    return terra::overhangShare(static_cast<double>(required(in, kOverhang).at(i, j)));
-}
+double surfaceAt(const TerrainInputs& in, int i, int j) { return terra::surface(required(in, kLandmass).at(i, j)); }
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
     const double z = static_cast<double>(caves.position(i, j, k)[2]);
-    const double s = surfaceAt(in, i, j);
-    return terra::bias(s - z, terra::biasProfile(overhangShareAt(in, i, j))) + static_cast<double>(caves.at(i, j, k));
+    return terra::bias(surfaceAt(in, i, j) - z) + static_cast<double>(caves.at(i, j, k));
 }
 
-double surfaceStillToCome(int log2) { return surfaceRemaining(log2); }
+double surfaceStillToCome(int log2) { return terra::omittedAmplitude(Field::Landmass, spacingOf(log2)); }
 
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {
     const Columns c = columns(in);
     const auto [lo, hi] = std::minmax_element(c.surface.begin(), c.surface.end());
-    const double margin = surfaceRemaining(in.box.log2Size) + kOvershootMargin * (*hi - *lo);
-    double ramp = 0.0;
-    for (const auto& p : c.profile) ramp = std::max(ramp, p.ramp);
-    return {*lo - margin, *hi + margin, ramp};
+    const double margin = surfaceMargin(required(in, kLandmass).spacing());
+    return {*lo - margin, *hi + margin, terra::kBias.ramp};
 }
 
 Certainty classify(const TerrainInputs& in) {
     FATAL_UNLESS(in.box.kind == NodeKind::Cube, "classifying a column node");
     const Columns c = columns(in);
     const Grid& caves = required(in, kCaves);
-    const auto [cl, ch] = std::minmax_element(caves.values().begin(), caves.values().end());
     const auto [sl, sh] = std::minmax_element(c.surface.begin(), c.surface.end());
-    const double sMargin = surfaceRemaining(in.box.log2Size) + kOvershootMargin * (*sh - *sl);
-    const double cMargin = terra::remainingAmplitude(Field::Caves, in.box.log2Size) +
-                           kOvershootMargin * static_cast<double>(*ch - *cl);
+    const std::int64_t spacing = caves.spacing();
+    const double sMargin = surfaceMargin(spacing), cMargin = cavesMargin(spacing);
+    const double half = 0.5 * static_cast<double>(spacing);  // a cell's z is within half a spacing of a sample's
+    const terra::BiasProfile& p = terra::kBias;
+    const double cavesBound = terra::totalAmplitude(Field::Caves);  // |caves| never exceeds it
     bool air = true, solid = true;
     const auto& n = caves.size();
     for (int k = 0; k < n[2] && (air || solid); ++k) {
@@ -144,10 +128,10 @@ Certainty classify(const TerrainInputs& in) {
         for (int j = 0; j < n[1] && (air || solid); ++j)
             for (int i = 0; i < n[0]; ++i) {
                 const double s = c.at(i, j);
-                const auto [bl, bh] = biasRange(s - sMargin - z, s + sMargin - z, c.prof(i, j));
+                const auto [bl, bh] = biasRange(s - sMargin - z - half, s + sMargin - z + half, p);
                 const double v = static_cast<double>(caves.at(i, j, k));
-                if (bh + v + cMargin > terra::kDensityThreshold) air = false;
-                if (bl + v - cMargin <= terra::kDensityThreshold) solid = false;
+                if (bh + std::min(v + cMargin, cavesBound) > terra::kDensityThreshold) air = false;
+                if (bl + std::max(v - cMargin, -cavesBound) <= terra::kDensityThreshold) solid = false;
             }
     }
     if (solid) return Certainty::Solid;
@@ -158,9 +142,7 @@ Certainty classify(const TerrainInputs& in) {
     if (z1 <= terra::kSeaLevel && z0 >= *sh + sMargin) return Certainty::Water;  // open sea above the floor
     // A cavern under the surface, dry where below sea level: deeper than the
     // crust (owner, 2026-12-05: water reaches that far below the surface).
-    double crust = 0.0;
-    for (const auto& p : c.profile) crust = std::max(crust, p.crustDepth);
-    if (z1 <= *sl - sMargin && std::min(z1, terra::kSeaLevel) <= *sl - sMargin - crust) return Certainty::Air;
+    if (z1 <= *sl - sMargin && std::min(z1, terra::kSeaLevel) <= *sl - sMargin - p.crustDepth) return Certainty::Air;
     return Certainty::Mixed;
 }
 
@@ -207,7 +189,7 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
         for (int i = 0; i < kChunkSize; ++i) {
             const int si = i + kApronSamples, sj = j + kApronSamples;
             const double surface = c.at(si, sj);
-            const terra::BiasProfile& p = c.prof(si, sj);
+            const terra::BiasProfile& p = terra::kBias;
             for (int k = 0; k < n[2]; ++k) {
                 const double z = static_cast<double>(caves.position(si, sj, k)[2]);
                 solid[static_cast<std::size_t>(k)] =

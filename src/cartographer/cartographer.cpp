@@ -156,141 +156,68 @@ std::vector<NodeBox> outputBoxes(const Request& r) {
 
 namespace {
 
-constexpr std::uint32_t kField2D[] = {terra::fieldId(terra::Field::Landmass), terra::fieldId(terra::Field::Uplift),
-                                       terra::fieldId(terra::Field::Erosion), terra::fieldId(terra::Field::Detail),
-                                       terra::fieldId(terra::Field::Overhang)};
+constexpr std::uint32_t kLandmass = terra::fieldId(terra::Field::Landmass);
 constexpr std::uint32_t kCaves = terra::fieldId(terra::Field::Caves);
-constexpr std::uint32_t kWeirdness = terra::fieldId(terra::Field::Weirdness);
 
-NodeBox rootOf(const NodeBox& b) {
-    const std::int64_t mask = ~((std::int64_t{1} << kRootLog2) - 1);
-    return {NodeKind::Column, {b.min.x & mask, b.min.y & mask, 0}, kRootLog2};
+// The node's grid spacing: a root's own (kRoot2DSpacing), else its size / 64.
+std::int64_t gridSpacing(const NodeBox& b) {
+    return b.log2Size == kRootLog2 ? kRoot2DSpacing : (std::int64_t{1} << b.log2Size) / kGridSamples;
 }
 
-Region footprint(const NodeBox& b) {
-    const std::int64_t s = std::int64_t{1} << b.log2Size;
-    return {{b.min.x, b.min.y, 0}, {s, s, 0}};
-}
-
-std::int64_t nodeSpacing(int log2) { return (std::int64_t{1} << log2) / kGridSamples; }
-int spacingLog2(int nodeLog2) { return nodeLog2 - kGridLog2; }
-
-// The regions a chain computes, from the output level (index 0) up to
-// `topLog2`: each only what the level below reads, its region aligned out to
-// its own spacing. The two-sample apron at each level then covers every
-// parent sample the kernel reaches (axisTerms checks it), so a chain to one
-// chunk computes about a sixth of each ancestor's grid, not all of it. The
-// values are the same: every sample is the same function of its position.
-std::vector<Region> chainRegions(const Region& out, int outLog2, int topLog2, bool threeD) {
-    std::vector<Region> r{out};
-    for (int l = outLog2 + 1; l <= topLog2; ++l) r.push_back(alignedOut(r.back(), spacingLog2(l), threeD));
-    return r;
-}
-
-// A root's own grids: every octave binned to the roots, on each field's grid.
-NodeData composeRoot(const NodeBox& root, const KeyView& keys) {
-    std::vector<FieldGrid> grids;
-    for (std::uint32_t f : kField2D)
-        grids.push_back({f, composeLevel(f, kRootLog2, footprint(root), kRoot2DSpacing, false, nullptr, keys)});
-    Region r3 = footprint(root);
-    r3.min[2] = -kRegionalHalfHeight;
-    r3.size[2] = 2 * kRegionalHalfHeight;
-    grids.push_back({kWeirdness, composeLevel(kWeirdness, kRootLog2, r3, kRootRegionalSpacing, true, nullptr, keys)});
-    const TerrainInputs in{root, grids};
+// A node's content from its grids (bounds, and its top or its certainty and
+// Brick).
+NodeContent contentOf(const Request& request, const NodeBox& b, const std::vector<FieldGrid>& grids, bool& flagOnly) {
+    const TerrainInputs in{b, grids};
     NodeContent content;
     content.surface = surfaceBounds(in);
-    content.top = columnTop(in);
-    return NodeData(root, std::move(grids), std::move(content));
+    flagOnly = false;
+    if (b.kind == NodeKind::Column) {
+        content.top = columnTop(in);
+        return content;
+    }
+    content.certainty = classify(in);
+    if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
+        flagOnly = true;  // the flag is its data
+        return content;
+    }
+    // Bricks only where they are drawn: chunks (owner, 2026-12-03: full
+    // detail first; coarse cube nodes' Bricks come with their meshes).
+    if (b.log2Size == kChunkLog2 || request.coarseBricks) content.brick = buildBrick(in);
+    if (b.log2Size == kChunkLog2) content.digest = content.brick->fullDigest(worldgenDigestTerm);
+    return content;
 }
 
-// The chain from the root down to the request's output level, then the
-// output boxes cut from the last level's grids.
-std::vector<NodeData> composeChain(const Request& request, const NodeData& root, const NodeData* self,
-                                   const KeyView& keys) {
+// The made boxes' fields, sampled once over the region they cover at their
+// spacing, then each box's grids cut from them and its content.
+std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) {
     const std::vector<NodeBox> boxes = madeBoxes(request);
     const int outLog2 = boxes.front().log2Size;
     const bool cubes = boxes.front().kind == NodeKind::Cube;
-    // The region the made boxes cover (all of the request's, without a mask).
+    const std::int64_t s = gridSpacing(boxes.front());
     const std::int64_t outSize = std::int64_t{1} << outLog2;
     std::array<std::int64_t, 3> lo{boxes.front().min.x, boxes.front().min.y, boxes.front().min.z}, hi = lo;
     for (const NodeBox& b : boxes) {
         lo = {std::min(lo[0], b.min.x), std::min(lo[1], b.min.y), std::min(lo[2], b.min.z)};
         hi = {std::max(hi[0], b.min.x + outSize), std::max(hi[1], b.min.y + outSize), std::max(hi[2], b.min.z + outSize)};
     }
-    const Region r2{{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}};
+    const Grid landmass = sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
+    std::optional<Grid> caves;
+    if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys);
 
-    // 2D: from the root's grids down, every level's ancestor footprint; or,
-    // given the request's own node's data, from its grids (the same values:
-    // its grid is what the chain computes at its level, reused).
-    const NodeData& start = self ? *self : root;
-    const int startLog2 = self ? self->box().log2Size : kRootLog2;
-    std::vector<Grid> grids2;
-    for (std::uint32_t f : kField2D) {
-        const Grid* g = start.field(f);
-        FATAL_UNLESS(g != nullptr, "ancestor data without a 2D field");
-        grids2.push_back(*g);
-    }
-    const std::vector<Region> regions2 = chainRegions(r2, outLog2, startLog2 - 1, false);
-    for (int l = startLog2 - 1; l >= outLog2; --l) {
-        const Region& region = regions2[static_cast<std::size_t>(l - outLog2)];
-        for (std::size_t i = 0; i < grids2.size(); ++i)
-            grids2[i] = composeLevel(kField2D[i], l, region, nodeSpacing(l), false, &grids2[i], keys);
-    }
-
-    // 3D: the density noise from the cube ceiling down; or, given a cube
-    // node's own data, from its grid, as in 2D (the same values, reused).
-    std::optional<Grid> grid3;
-    int top3Log2 = k3DChainTopLog2;
-    if (cubes && self && self->box().kind == NodeKind::Cube) {
-        const Grid* g = self->field(kCaves);
-        FATAL_UNLESS(g != nullptr, "a cube node's own data without its density grid");
-        grid3 = *g;
-        top3Log2 = self->box().log2Size - 1;
-    }
-    if (cubes) {
-        const Region r3{{lo[0], lo[1], lo[2]}, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}};
-        const std::vector<Region> regions3 = chainRegions(r3, outLog2, top3Log2, true);
-        for (int l = top3Log2; l >= outLog2; --l) {
-            const Region& region = regions3[static_cast<std::size_t>(l - outLog2)];
-            grid3 = composeLevel(kCaves, l, region, nodeSpacing(l), true, grid3 ? &*grid3 : nullptr, keys);
-        }
-    }
-
-    // Cut each output box's grids from the shared ones, then its content.
     std::vector<NodeData> out;
-    const std::int64_t s = nodeSpacing(outLog2);
+    const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;
     for (const NodeBox& b : boxes) {
         std::vector<FieldGrid> grids;
-        for (std::size_t i = 0; i < grids2.size(); ++i) {
-            const Grid& g = grids2[i];
-            const std::array<int, 3> at{static_cast<int>((b.min.x - kApronSamples * s - g.origin()[0]) / s),
-                                        static_cast<int>((b.min.y - kApronSamples * s - g.origin()[1]) / s), 0};
-            grids.push_back({kField2D[i], g.block(at, {kNodeGridSamples, kNodeGridSamples, 1})});
-        }
+        const std::array<int, 3> at2{static_cast<int>((b.min.x - kApronSamples * s - landmass.origin()[0]) / s),
+                                     static_cast<int>((b.min.y - kApronSamples * s - landmass.origin()[1]) / s), 0};
+        grids.push_back({kLandmass, landmass.block(at2, {n, n, 1})});
         if (cubes) {
-            const Grid& g = *grid3;
-            const std::array<int, 3> at{static_cast<int>((b.min.x - kApronSamples * s - g.origin()[0]) / s),
-                                        static_cast<int>((b.min.y - kApronSamples * s - g.origin()[1]) / s),
-                                        static_cast<int>((b.min.z - kApronSamples * s - g.origin()[2]) / s)};
-            grids.push_back({kCaves, g.block(at, {kNodeGridSamples, kNodeGridSamples, kNodeGridSamples})});
+            const std::array<int, 3> at3{at2[0], at2[1], static_cast<int>((b.min.z - kApronSamples * s - caves->origin()[2]) / s)};
+            grids.push_back({kCaves, caves->block(at3, {n, n, n})});
         }
-        const TerrainInputs in{b, grids};
-        NodeContent content;
-        content.surface = surfaceBounds(in);
-        if (!cubes) {
-            content.top = columnTop(in);
-        } else {
-            content.certainty = classify(in);
-            if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
-                out.emplace_back(b, std::vector<FieldGrid>{}, std::move(content));  // the flag is its data
-                continue;
-            }
-            // Bricks only where they are drawn: chunks (owner, 2026-12-03:
-            // full detail first; coarse cube nodes' Bricks come with their
-            // meshes).
-            if (b.log2Size == kChunkLog2 || request.coarseBricks) content.brick = buildBrick(in);
-            if (b.log2Size == kChunkLog2) content.digest = content.brick->fullDigest(worldgenDigestTerm);
-        }
+        bool flagOnly = false;
+        NodeContent content = contentOf(request, b, grids, flagOnly);
+        if (flagOnly) grids.clear();
         out.emplace_back(b, std::move(grids), std::move(content));
     }
     return out;
@@ -330,15 +257,8 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
     return out;
 }
 
-std::vector<NodeData> Cartographer::compose(const Request& request, const NodeData* root, const NodeData* self,
-                                            const KeyView& keys) const {
-    std::vector<NodeData> nodes;
-    if (root == nullptr) {
-        nodes.push_back(composeRoot(request.box, keys));
-    } else {
-        nodes = composeChain(request, *root, self, keys);
-    }
-    return nodes;
+std::vector<NodeData> Cartographer::compose(const Request& request, const KeyView& keys) const {
+    return composeNodes(request, keys);
 }
 
 std::size_t Cartographer::checkPending() const {
@@ -359,26 +279,12 @@ std::size_t Cartographer::checkPending() const {
     const RegenerationMetrics& m = regenerationMetrics();
     telemetry::Registry& reg = telemetry::registry();
     for (const Pending& p : batch) {
-        // A cold key cache: only the keys this request and its root declare,
-        // given in reverse order.
-        const NodeBox rootBox = rootOf(p.request.box);
-        const Request rootRequest{p.request.dimension, rootBox};
-        KeySet declared = requiredKeys(p.request);
-        const KeySet rootDeclared = requiredKeys(rootRequest);
+        // A cold key cache: only the keys this request declares, given in
+        // reverse order.
+        const KeySet declared = requiredKeys(p.request);
         KeyCache cold;
         for (auto it = declared.keys.rbegin(); it != declared.keys.rend(); ++it) cold.give(*it, *keys_.find(*it));
-        for (auto it = rootDeclared.keys.rbegin(); it != rootDeclared.keys.rend(); ++it)
-            if (const auto k = keys_.find(*it)) cold.give(*it, *k);
-        const bool isRoot = p.request.produce == Produce::Node && p.request.box.log2Size == kRootLog2;
-        std::vector<NodeData> again;
-        if (isRoot) {
-            again = compose(p.request, nullptr, nullptr, KeyView(cold, declared));
-        } else {
-            // From the root, never from a node's data: the check compares
-            // reuse against the full chain.
-            const std::vector<NodeData> root = compose(rootRequest, nullptr, nullptr, KeyView(cold, rootDeclared));
-            again = compose(p.request, &root[0], nullptr, KeyView(cold, declared));
-        }
+        const std::vector<NodeData> again = compose(p.request, KeyView(cold, declared));
         reg.add(m.checks);
         ++checksRun_;
         if (fingerprint(again) != p.fingerprint) {
@@ -405,51 +311,32 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     const glm::dvec3 at(x, y, 0.0);
     NeedsKeys needs;
-    // The blend over key regions depends only on the tier (2D fields: columns).
-    std::array<Blend, kTierCount> blends;
-    for (int t = 0; t < kTierCount; ++t) blends[static_cast<std::size_t>(t)] = blendAt(static_cast<Tier>(t), KeyGrid::Column, at);
-    auto field = [&](terra::Field f) {
-        const std::uint32_t id = terra::fieldId(f);
-        double v = 0.0;
-        for (const terra::Octave& o : terra::octaves(f)) {
-            if (o.wavelength < minWavelength) continue;
-            const Blend& b = blends[static_cast<std::size_t>(o.tier)];
-            for (int k = 0; k < b.count; ++k) {
-                const KeyId& region = b.terms[static_cast<std::size_t>(k)].region;
-                const double weight = b.terms[static_cast<std::size_t>(k)].weight;
-                const RegionData* data = keys_.region(region);  // prepared when its key was given
-                if (!data) {
-                    if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
-                    continue;
-                }
-                v += weight * o.amplitude * evaluate(data->fields[id].octaves[o.index], at);
+    // As a grid's sample (FieldSampler::band's sum), band by band.
+    double v = 0.0;
+    for (const terra::Band& b : terra::bands(terra::Field::Landmass)) {
+        const int octaves = terra::octavesSampled(b, minWavelength);
+        if (octaves == 0) continue;
+        const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
+        double o = 0.0;
+        for (int k = 0; k < blend.count; ++k) {
+            const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
+            const RegionData* data = keys_.region(region);  // prepared when its key was given
+            if (!data) {
+                if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
+                continue;
             }
+            o += blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[kLandmass].band, octaves, at);
         }
-        return v;
-    };
-    const double l = field(terra::Field::Landmass), u = field(terra::Field::Uplift), er = field(terra::Field::Erosion),
-                 d = field(terra::Field::Detail);
+        v += b.amplitude * o;
+    }
     if (!needs.keys.empty()) return needs;
-    return terra::surface(l, u, er, d);
+    return terra::surface(static_cast<double>(static_cast<float>(v)));
 }
 
-std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, const NodeData* root,
-                                                       const NodeData* self) const {
+std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request) const {
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     FATAL_UNLESS(request.dimension == dimension_, "a request for another dimension");
     if (const char* why = invalidRequest(request)) fatal(why);
-    const bool isRoot = request.produce == Produce::Node && request.box.log2Size == kRootLog2;
-    if (isRoot) {
-        FATAL_UNLESS(root == nullptr, "a root's own request given root data");
-    } else {
-        FATAL_UNLESS(root != nullptr, "a request below a root without the root's data");
-        FATAL_UNLESS(root->box() == rootOf(request.box), "a request given another root's data");
-    }
-    if (self) {
-        FATAL_UNLESS(request.produce != Produce::Node && self->box() == request.box,
-                     "a node's own data given to a request that isn't for its children");
-        FATAL_UNLESS(!self->fields().empty(), "a node's own data without its grids");
-    }
     ZoneScopedN("cartographer.generate");
     const auto start = std::chrono::steady_clock::now();
 
@@ -457,7 +344,7 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request, c
     if (std::vector<KeyId> missing = keys_.missing(declared); !missing.empty()) return NeedsKeys{std::move(missing)};
     const KeyView keys(keys_, declared);  // generation's only access to keys
 
-    std::vector<NodeData> nodes = compose(request, isRoot ? nullptr : root, self, keys);
+    std::vector<NodeData> nodes = compose(request, keys);
     bool batchFull = false;
     if (regenerateEvery_ != 0) {
         const std::lock_guard lock(checkMutex_);

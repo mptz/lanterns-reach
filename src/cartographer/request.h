@@ -40,18 +40,11 @@ const char* invalidBox(const NodeBox& b);
 
 // Grids (world/octave-pyramid). Below the roots every node's grid has N = 64
 // samples per axis over its box (plus the far edge and the apron), so the
-// spacing is its size / 64. The roots' grids are each field's own: the 2D
-// fields at a spacing of 1,024 (128² over a root), the regional 3D field at
-// 4,096, over z within ±2¹⁶ (Stand-ins in v0.2: Terra's 3D extent).
+// spacing is its size / 64. A root's 2D grid has a spacing of 1,024 (128²
+// over a root).
 inline constexpr int kGridSamples = 64;
 inline constexpr int kGridLog2 = 6;
 inline constexpr std::int64_t kRoot2DSpacing = 1024;
-inline constexpr std::int64_t kRootRegionalSpacing = 4096;
-inline constexpr std::int64_t kRegionalHalfHeight = std::int64_t{1} << 16;
-// 3D density noise composes from the cube ceiling down: column nodes above
-// it hold no 3D data, so a cube node's 3D chain starts at the 2¹³ cube
-// containing it (versions.md v0.2.11 step d).
-inline constexpr int k3DChainTopLog2 = kCubeCeilingLog2;
 
 // What a request produces: the node itself, or its children, made together
 // from one grid at their spacing (world/octave-pyramid: refinement makes a

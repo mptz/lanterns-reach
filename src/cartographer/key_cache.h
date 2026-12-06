@@ -28,16 +28,16 @@
 namespace cartographer {
 
 // What a key region derives: per field of the region's grid, its parameters
-// (BLAKE3 over the key) and its octaves of the region's tier, prepared.
+// (BLAKE3 over the key) and its band of the region's tier, prepared.
 struct RegionData {
     Key key;
     struct Field {
-        bool used = false;                // a field of the region's grid
+        bool used = false;      // a field of the region's grid
         FieldParams params;
-        std::vector<NoiseOctave> octaves;  // by octave index
-        std::vector<char> prepared;       // whether octaves[i] is (the region's tier's octaves)
+        bool prepared = false;  // the field has a band in the region's tier
+        NoiseField band;
     };
-    std::array<Field, terra::kFieldCount> fields;
+    std::array<Field, terra::kFieldIdCount> fields;
 };
 RegionData deriveRegion(const KeyId& id, const Key& key);
 
@@ -81,31 +81,29 @@ private:
     const KeySet& declared_;
 };
 
-// Evaluates one field's octaves for one request: blends over key regions,
+// Evaluates one field's bands for one request: blends over key regions,
 // looking regions up through the request's KeyView (so generation is held
-// to its declared keys). An octave of the generator's table uses the
-// region's prepared one; any other (tests) is prepared from the region's
-// parameters and kept for the sampler's life.
+// to its declared keys).
 class FieldSampler {
 public:
-    FieldSampler(const KeyView& keys, std::uint32_t field, KeyGrid grid) : keys_(keys), field_(field), grid_(grid) {}
+    FieldSampler(const KeyView& keys, terra::Field field) : keys_(keys), field_(field), grid_(terra::grid(field)) {}
 
-    // Octave `octave` of the field, of wavelength λ and in tier `tier`, at p
-    // (z ignored for 2D fields).
-    double octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p);
-    // The same octave times `amplitude`, added to v at every point of a
-    // grid, given by its coordinates per axis (one for z in 2D; v indexed x
-    // fastest): the blend per axis computed once a coordinate, one noise
-    // call per key region over the points it weights, and per point the
-    // same sum as octave()'s, so a point's bits don't depend on its grid.
-    void addOctave(Tier tier, std::uint32_t octave, double wavelength, double amplitude,
-                   const std::array<std::vector<double>, 3>& axes, std::span<double> v);
+    // The band's first `octaves` octaves at p (z ignored for 2D fields), in
+    // the band's amplitude: Σ over its regions of weight × FBm, times the
+    // top octave's amplitude.
+    double band(const terra::Band& b, int octaves, const glm::dvec3& p);
+    // The same, added to v at every point of a grid, given by its
+    // coordinates per axis (one for z in 2D; v indexed x fastest): the blend
+    // per axis computed once a coordinate, one noise call per key region
+    // over the points it weights, and per point the same sum as band()'s,
+    // so a point's bits don't depend on its grid.
+    void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v);
 
 private:
-    const NoiseOctave& prepared(const KeyId& region, std::uint32_t octave, double wavelength);
+    const NoiseField& prepared(const KeyId& region);
 
     const KeyView& keys_;
-    std::uint32_t field_;
+    terra::Field field_;
     KeyGrid grid_;
     struct Seen {
         KeyId region;
@@ -113,20 +111,6 @@ private:
     };
     std::vector<Seen> seen_;  // a request touches a few dozen regions at most
     std::size_t last_ = 0;    // the entry the previous lookup found (most samples repeat it)
-    struct Other {
-        KeyId region;
-        std::uint32_t octave;
-        double wavelength;
-        NoiseOctave prepared;
-    };
-    std::vector<Other> others_;
-    // addOctave's scratch: per point its blend terms' weights and values
-    // (up to 8, in blend order), and one region's points.
-    std::vector<double> weights_;
-    std::vector<float> values_;
-    std::vector<std::uint32_t> slots_;
-    std::vector<glm::dvec3> points_;
-    std::vector<float> out_;
 };
 
 }  // namespace cartographer

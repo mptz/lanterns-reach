@@ -1,8 +1,9 @@
 #pragma once
 // Sample grids and node data (world/octave-pyramid; versions.md v0.2.11
-// step d). A grid holds one field's composed samples at a spacing, on the
-// world lattice of that spacing (sample positions are multiples of it), with
-// an apron of samples outside its node's box for the interpolation kernel.
+// step d). A grid holds one field's samples at a spacing, on the world
+// lattice of that spacing (sample positions are multiples of it), with an
+// apron of samples outside its node's box (meshing reads neighbours there:
+// normals, and a block's sides).
 // Node data is a node's grids, const once made (world/octave-pyramid: node
 // grids are const in the type system; vectors, never plain pointers).
 
@@ -20,8 +21,7 @@
 
 namespace cartographer {
 
-// The apron: samples beyond the box on each side, the reach of the 4-point
-// Dubuc–Deslauriers kernel (world/octave-pyramid).
+// The apron: samples beyond the box on each side.
 inline constexpr int kApronSamples = 2;
 
 class Grid {
@@ -92,7 +92,7 @@ struct ColumnTop {
     std::vector<float> surface;
 };
 
-// What a node holds besides its composed fields (step e).
+// What a node holds besides its sampled fields (step e).
 struct NodeContent {
     Certainty certainty = Certainty::Mixed;
     SurfaceBounds surface;
@@ -101,10 +101,9 @@ struct NodeContent {
     std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
 };
 
-// A node's composed fields and content. A root holds its own grids (the 2D
-// fields at a spacing of 1,024, the regional 3D field at 4,096); a node below
-// holds every 2D field at its spacing on its footprint, and a cube node the
-// 3D noise on its box too. A certainly air, water or solid child of a
+// A node's sampled fields and content. A root holds its 2D field at a
+// spacing of 1,024; a node below holds the 2D field at its spacing on its
+// footprint, and a cube node the 3D noise on its box too. A certainly air, water or solid child of a
 // sibling set holds no grids and no Brick: its flag is its data.
 class NodeData {
 public:

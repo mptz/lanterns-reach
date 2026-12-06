@@ -1,16 +1,15 @@
 #pragma once
-// Terra's terrain from composed fields (versions.md v0.2.11 step e): the
-// density at a sample, bounds and classification, a column node's
-// topmost-solid height field, and Bricks at a cube node's spacing.
+// Terra's terrain from sampled fields (versions.md v0.2.11 step e; v0.2.15
+// step f): the density at a sample, bounds and classification, a column
+// node's topmost-solid height field, and Bricks at a cube node's spacing.
 //
-//   density = bias(surface − z, profile(overhang share)) + caves
+//   density = bias(surface − z) + caves
 //
-// `surface` comes from the node's composed 2D fields at the sample's column;
-// the overhang share is per column, from the node's composed 2D `overhang`
-// (the design's ramp width w(x, y)); `caves` is the node's composed
-// 3D noise, zero for column nodes (owner, 2026-11-29: column nodes see the 2D
-// fields and the bias alone). A cell of a Brick at spacing s takes the
-// sample at its minimum corner, so cells at every spacing share positions.
+// `surface` comes from the node's 2D grid at the sample's column; `caves` is
+// the node's 3D noise, zero for column nodes (owner, 2026-11-29: column
+// nodes see the 2D fields and the bias alone). A cell of a Brick at spacing
+// s takes the sample at its minimum corner, so cells at every spacing share
+// positions.
 
 #include <cstdint>
 #include <memory>
@@ -28,7 +27,7 @@ namespace cartographer {
 // H; the Cartographer's own, compared by sampled regeneration).
 std::uint64_t worldgenDigestTerm(const WorldgenMaterial& m);
 
-// A node's composed grids, before its data is made (internal to the
+// A node's sampled grids, before its data is made (internal to the
 // Cartographer; public for tests).
 struct TerrainInputs {
     const NodeBox& box;
@@ -37,22 +36,22 @@ struct TerrainInputs {
 };
 // `surface` at a sample of the node's 2D grids.
 double surfaceAt(const TerrainInputs& in, int i, int j);
-// The overhang share of a column.
-double overhangShareAt(const TerrainInputs& in, int i, int j);
 // The density at a sample of a cube node's 3D grid.
 double densityAt(const TerrainInputs& in, int i, int j, int k);
+// The surface's bounds over the node's footprint at full detail: its
+// samples' range widened by the octaves its spacing omits and by the
+// sampled octaves' change between samples (kNoiseSlope).
 SurfaceBounds surfaceBounds(const TerrainInputs& in);
 // How far `surface` may still move, anywhere, below a node of size 2^log2:
-// the detail octaves to come, and the coarse fields' through their slopes
-// (from the octave table alone, no noise: the Surveyor's early stop, v0.2.15
-// step d).
+// the octaves its spacing omits (from the octave table alone, no noise: the
+// Surveyor's early stop, v0.2.15 step d).
 double surfaceStillToCome(int log2);
 // A cube node's certainty: certainly air above sea level or in a cavern
 // deeper than the crust under the surface (where water doesn't reach);
 // water where certainly air, below sea level and above the surface
-// everywhere; solid; or mixed. Bounds between samples are a margin (an
-// eighth of the samples' spread, for the cubic kernel's overshoot), not a
-// proof: acceptance 5 checks them against full detail.
+// everywhere; solid; or mixed. Between samples, the omitted octaves and the
+// sampled ones' slope (kNoiseSlope, measured, not proven) widen the bounds:
+// acceptance 5 checks them against full detail.
 Certainty classify(const TerrainInputs& in);
 ColumnTop columnTop(const TerrainInputs& in);
 // The node's Brick at its spacing: 64³ cells, each from the sample at its

@@ -13,59 +13,44 @@ namespace cartographer::terra {
 
 namespace {
 
-// Octave wavelengths halve (owner, 2026-11-29): one octave per field per
-// level, evenly, which suits the pyramid best. Real noise keeps lacunarity
-// near but not exactly 2 against lattice artifacts (worldgen/noise-fields),
-// so its bins will sometimes hold two octaves or none; the toy's sinusoids
-// have no lattice, and the binning stays general (tested on made-up octaves).
-constexpr double kLacunarity = 2.0;
-
-struct FieldShape {
-    double longest;      // the coarsest octave's wavelength
-    double shortest;     // octaves stop above this
-    double persistence;  // amplitude ratio per octave (unused when amplitudeIsHeight)
-    bool amplitudeIsHeight;  // amplitude = λ/8 units (`surface`-like, world/octave-pyramid)
+// Placeholders, all, judged by eye (v0.2.15 step f).
+//   landmass, the height in units: amplitude λ/64 an octave from 65,536
+//   down to 16 (the 2D's finest at the handover: 4-unit spacing, 4 samples
+//   a wavelength), so every octave's steepest slope is about 0.14 (gain ½);
+//   above it the continental tier, 524,288 to 131,072, at gain 1/√2 so it
+//   meets the far tier's 1,024 at 65,536.
+//   caves, the 3D density noise: 256 down to 4, gain 0.6, normalised so the
+//   amplitudes sum to 1 (today's).
+// Tiers by wavelength (worldgen/seed-keys): near up to 32, mid 64 to 256,
+// far 512 to 65,536, continental above.
+constexpr double kCavesSum = 2.430016;  // Σ 0.6^i, i = 0..6
+constexpr Band kLandmass[] = {
+    {Tier::Continental, 0, 3, 524288.0, 2896.309375740099, 0.70710678f},
+    {Tier::Far, 3, 8, 65536.0, 1024.0, 0.5f},
+    {Tier::Mid, 11, 3, 256.0, 4.0, 0.5f},
+    {Tier::Near, 14, 2, 32.0, 0.5, 0.5f},
 };
-
-// Placeholders, all. The coarse fields are normalised so their amplitudes
-// sum to 1 (values within ±1).
-constexpr FieldShape kShapes[kFieldCount] = {
-    {65536.0, 2048.0, 0.5, false},   // landmass: continents to about 2 km
-    {32768.0, 1024.0, 0.5, false},   // uplift: mountain ranges
-    {16384.0, 512.0, 0.5, false},    // erosion
-    {512.0, 1.5, 0.0, true},         // detail: `surface`'s own octaves, down to 2 units (chunks)
-    {131072.0, 8192.0, 0.5, false},  // weirdness: regional, slow
-    {256.0, 3.0, 0.6, false},        // caves: the 3D density noise, 256 down to 4 units
-    // overhang: where the surface tends to cliffs, shelves, arches and cave
-    // mouths (karst, sea cliffs, canyons), in patches of about 2 to 16 km,
-    // all folded into the roots (owner, 2026-11-29)
-    {16384.0, 1500.0, 0.5, false},
+constexpr Band kCaves[] = {
+    {Tier::Mid, 0, 3, 256.0, 1.0 / kCavesSum, 0.6f},
+    {Tier::Near, 3, 4, 32.0, 0.216 / kCavesSum, 0.6f},
 };
 
 struct Table {
-    std::array<std::vector<Octave>, kFieldCount> octaves;
-    std::array<double, kFieldCount> total{};
+    std::array<std::vector<Octave>, kFieldIdCount> octaves;
+    std::array<double, kFieldIdCount> total{};
 };
 
 Table build() {
     Table t;
-    for (int f = 0; f < kFieldCount; ++f) {
-        const FieldShape& s = kShapes[f];
-        std::vector<Octave>& out = t.octaves[static_cast<std::size_t>(f)];
-        double weight = 1.0;
-        std::uint32_t index = 0;
-        for (double lambda = s.longest; lambda > s.shortest; lambda /= kLacunarity, ++index) {
-            const int bin = binLog2For(lambda);
-            out.push_back({index, lambda, s.amplitudeIsHeight ? lambda / 8.0 : weight, bin, tierFor(bin)});
-            weight *= s.persistence;
+    for (Field f : kFields) {
+        auto& out = t.octaves[fieldId(f)];
+        for (const Band& b : bands(f)) {
+            FATAL_UNLESS(b.first == out.size(), "a field's bands out of order");
+            double a = b.amplitude;
+            for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain))
+                out.push_back({b.first + static_cast<std::uint32_t>(i), b.top / static_cast<double>(1 << i), a, b.tier});
         }
-        double sum = 0.0;
-        for (const Octave& o : out) sum += o.amplitude;
-        if (!s.amplitudeIsHeight) {
-            for (Octave& o : out) o.amplitude /= sum;
-            sum = 1.0;
-        }
-        t.total[static_cast<std::size_t>(f)] = sum;
+        for (const Octave& o : out) t.total[fieldId(f)] += o.amplitude;
     }
     return t;
 }
@@ -76,94 +61,57 @@ const Table& table() {
 }
 
 double lerp(double a, double b, double s) { return a + (b - a) * s; }
-double clamp01(double v) { return std::clamp(v, 0.0, 1.0); }
-
-// A piecewise-linear function through (x, y) points, flat beyond the ends.
-struct Point {
-    double x, y;
-};
-double piecewise(std::span<const Point> pts, double x) {
-    if (x <= pts.front().x) return pts.front().y;
-    for (std::size_t i = 1; i < pts.size(); ++i)
-        if (x <= pts[i].x) return lerp(pts[i - 1].y, pts[i].y, (x - pts[i - 1].x) / (pts[i].x - pts[i - 1].x));
-    return pts.back().y;
-}
-
-// The coast profile: `landmass` to height (units). Steepest segment:
-// 520 units over 0.75, about 693 per unit of landmass.
-constexpr Point kCoast[] = {{-1.0, -600.0}, {-0.25, -80.0}, {0.0, -4.0}, {0.05, 4.0}, {0.3, 40.0}, {1.0, 120.0}};
-constexpr double kMountainHeight = 1600.0;  // the tallest ridge above the base (units)
-constexpr double kRidgeStart = 0.55;        // ridged uplift (1 − |uplift|) above this makes mountains
-constexpr double kLandStart = 0.02, kLandFull = 0.32;  // mountains fade in from the coast
-constexpr double kErosionDamping = 0.7;     // full erosion takes this share off a mountain
-
-// Overhanging terrain: `overhang` above about 0.35, fully by 0.6
-// (placeholders, the thresholds weird regions had: rare and patchy).
-constexpr double kOverhangStart = 0.35, kOverhangFull = 0.6;
-
-constexpr BiasProfile kNormal{4.0, -1.5, 1.5, 8.0, 40.0, 0.25};
-constexpr BiasProfile kOverhanging{48.0, -1.5, 0.6, 6.0, 30.0, 0.1};
 
 }  // namespace
 
 const char* fieldName(Field f) {
     switch (f) {
         case Field::Landmass: return "landmass";
-        case Field::Uplift: return "uplift";
-        case Field::Erosion: return "erosion";
-        case Field::Detail: return "detail";
-        case Field::Weirdness: return "weirdness";
         case Field::Caves: return "caves";
-        case Field::Overhang: return "overhang";
     }
     return "?";
 }
 
-int binLog2For(double wavelength) {
-    FATAL_UNLESS(wavelength >= 2.0, "an octave finer than full detail samples (2 units)");
-    const int b = static_cast<int>(std::floor(std::log2(32.0 * wavelength)));
-    return b >= kRootFoldLog2 ? kRootLog2 : b;
+std::span<const Band> bands(Field f) {
+    switch (f) {
+        case Field::Landmass: return kLandmass;
+        case Field::Caves: return kCaves;
+    }
+    return {};
 }
 
-Tier tierFor(int binLog2) {
-    if (binLog2 <= spec(Tier::Near).topLog2) return Tier::Near;
-    if (binLog2 <= spec(Tier::Mid).topLog2) return Tier::Mid;
-    return Tier::Far;
+int octavesSampled(const Band& b, double finest) {
+    int n = 0;
+    while (n < b.count && b.top / static_cast<double>(1 << n) >= finest) ++n;
+    return n;
 }
 
-std::span<const Octave> octaves(Field f) { return table().octaves[static_cast<std::size_t>(f)]; }
-
-double remainingAmplitude(Field f, int log2Size) {
-    double sum = 0.0;
-    for (const Octave& o : octaves(f))
-        if (o.binLog2 < log2Size) sum += o.amplitude;
+double bandAmplitude(const Band& b, int n) {
+    double sum = 0.0, a = b.amplitude;
+    for (int i = 0; i < n; ++i, a *= static_cast<double>(b.gain)) sum += a;
     return sum;
 }
 
-double totalAmplitude(Field f) { return table().total[static_cast<std::size_t>(f)]; }
+std::span<const Octave> octaves(Field f) { return table().octaves[fieldId(f)]; }
 
-double surfaceBase(double landmass, double uplift, double erosion) {
-    const double coast = piecewise(kCoast, landmass);
-    const double ridge = 1.0 - std::min(std::abs(uplift), 1.0);
-    const double m = clamp01((ridge - kRidgeStart) / (1.0 - kRidgeStart));
-    const double land = clamp01((landmass - kLandStart) / (kLandFull - kLandStart));
-    const double damp = 1.0 - kErosionDamping * clamp01((erosion + 1.0) / 2.0);
-    return coast + kMountainHeight * m * land * damp;
+double omittedAmplitude(Field f, std::int64_t spacing) {
+    double sum = 0.0;
+    for (const Octave& o : octaves(f))
+        if (o.wavelength < finestSampled(spacing)) sum += o.amplitude;
+    return sum;
 }
 
-double lowestSurface() {
-    double floor = kCoast[0].y;
-    for (const Point& p : kCoast) floor = std::min(floor, p.y);
-    return floor - totalAmplitude(Field::Detail);
+double betweenSamples(Field f, std::int64_t spacing, double reach) {
+    double sum = 0.0;
+    for (const Octave& o : octaves(f))
+        if (o.wavelength >= finestSampled(spacing))
+            sum += std::min(kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
+    return sum;
 }
 
-double overhangShare(double overhang) { return clamp01((overhang - kOverhangStart) / (kOverhangFull - kOverhangStart)); }
+double totalAmplitude(Field f) { return table().total[fieldId(f)]; }
 
-BiasProfile biasProfile(double s) {
-    return {lerp(kNormal.ramp, kOverhanging.ramp, s),           lerp(kNormal.cap, kOverhanging.cap, s),
-            lerp(kNormal.crust, kOverhanging.crust, s),         lerp(kNormal.crustDepth, kOverhanging.crustDepth, s),
-            lerp(kNormal.fallDepth, kOverhanging.fallDepth, s), lerp(kNormal.deepFloor, kOverhanging.deepFloor, s)};
-}
+double lowestSurface() { return kSeaLevel - totalAmplitude(Field::Landmass); }
 
 double bias(double d, const BiasProfile& p) {
     if (d < -p.ramp) return p.cap;

@@ -1,6 +1,8 @@
 // Seed keys (seed_keys.h; versions.md v0.2.11 step b).
 
 #include "cartographer/seed_keys.h"
+#include "cartographer/grid.h"
+#include "cartographer/terra_toy.h"
 
 #include <algorithm>
 #include <cmath>
@@ -38,9 +40,10 @@ AxisBlend axisBlend(Tier t, double p) {
     const std::int64_t i = floorToInt(rel / s);
     const double u = rel - static_cast<double>(i) * s;  // in [0, s)
     const double h = transitionWidth(t) / 2.0;
-    if (u < h) {
+    if (u < h) {  // the lower neighbour first: terms in ascending region order
         const double w = 0.5 + 0.5 * u / h;
-        return {{i, i - 1}, {w, 1.0 - w}, w < 1.0 ? 2 : 1};
+        if (w >= 1.0) return {{i, i}, {1.0, 0.0}, 1};
+        return {{i - 1, i}, {1.0 - w, w}, 2};
     }
     if (s - u < h) {
         const double w = 0.5 + 0.5 * (s - u) / h;
@@ -74,6 +77,7 @@ const char* tierName(Tier t) {
         case Tier::Near: return "near";
         case Tier::Mid: return "mid";
         case Tier::Far: return "far";
+        case Tier::Continental: return "continental";
     }
     return "?";
 }
@@ -244,31 +248,28 @@ bool KeySet::contains(const KeyId& k) const { return std::binary_search(keys.beg
 namespace {
 
 void addKeys(const NodeBox& box, KeySet& set) {
-    for (Tier t : {Tier::Near, Tier::Mid, Tier::Far}) {
-        const int top = spec(t).topLog2;
-        if (box.log2Size > top) continue;  // the chain never reaches the tier's octaves
-        const std::int64_t size = std::int64_t{1} << top;
-        const std::int64_t mask = ~(size - 1);
-        // The ancestor at the tier's top size (aligned), widened.
-        const double margin = gridOverhang(top) + transitionWidth(t) / 2.0;
-        const double x0 = static_cast<double>(box.min.x & mask) - margin, x1 = static_cast<double>((box.min.x & mask) + size) + margin;
-        const double y0 = static_cast<double>(box.min.y & mask) - margin, y1 = static_cast<double>((box.min.y & mask) + size) + margin;
-        const auto [ix0, ix1] = regionRange(t, x0, x1);
-        const auto [iy0, iy1] = regionRange(t, y0, y1);
-        for (std::int64_t i = ix0; i <= ix1; ++i)
-            for (std::int64_t j = iy0; j <= iy1; ++j) set.keys.push_back({t, KeyGrid::Column, i, j, 0});
-        std::optional<std::pair<double, double>> zSpan;
-        if (t == Tier::Far) {
-            zSpan = {{static_cast<double>(-kRegionalHalfHeight) - margin, static_cast<double>(kRegionalHalfHeight) + margin}};
-        } else if (box.kind == NodeKind::Cube) {
-            const std::int64_t z = box.min.z & mask;
-            zSpan = {{static_cast<double>(z) - margin, static_cast<double>(z + size) + margin}};
-        }
-        if (zSpan) {
-            const auto [iz0, iz1] = regionRange(t, zSpan->first, zSpan->second);
+    const std::int64_t size = std::int64_t{1} << box.log2Size;
+    const std::int64_t s = box.log2Size == kRootLog2 ? kRoot2DSpacing : size / kGridSamples;
+    const double finest = terra::finestSampled(s);
+    // The grid's reach past the box: the apron below, the far edge and the
+    // apron above.
+    const double below = static_cast<double>(kApronSamples * s), above = static_cast<double>((1 + kApronSamples) * s);
+    for (const terra::Field f : terra::kFields) {
+        const bool cell = terra::grid(f) == KeyGrid::Cell;
+        if (cell && box.kind != NodeKind::Cube) continue;  // column nodes hold no 3D field
+        for (const terra::Band& b : terra::bands(f)) {
+            if (terra::octavesSampled(b, finest) == 0) continue;
+            const Tier t = b.tier;
+            const double h = transitionWidth(t) / 2.0;
+            const auto range = [&](std::int64_t lo) {
+                return regionRange(t, static_cast<double>(lo) - below - h, static_cast<double>(lo + size) + above + h);
+            };
+            const auto [ix0, ix1] = range(box.min.x);
+            const auto [iy0, iy1] = range(box.min.y);
+            const auto [iz0, iz1] = cell ? range(box.min.z) : std::pair<std::int64_t, std::int64_t>{0, 0};
             for (std::int64_t i = ix0; i <= ix1; ++i)
                 for (std::int64_t j = iy0; j <= iy1; ++j)
-                    for (std::int64_t k = iz0; k <= iz1; ++k) set.keys.push_back({t, KeyGrid::Cell, i, j, k});
+                    for (std::int64_t k = iz0; k <= iz1; ++k) set.keys.push_back({t, terra::grid(f), i, j, k});
         }
     }
 }

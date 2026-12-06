@@ -39,6 +39,8 @@ using cartographer::WorldgenMaterial;
 using cartographer::KeyGrid;
 using cartographer::KeyId;
 using cartographer::Tier;
+namespace terra = cartographer::terra;
+using terra::Field;
 
 const cartographer::KeyDeriver& testDeriver() {
     static const cartographer::KeyDeriver d(*cartographer::WorldSeed::fromString("v0.2.11 tests"),
@@ -49,11 +51,10 @@ const cartographer::KeyDeriver& testDeriver() {
 void giveKeys(Cartographer& c, const Request& r) {
     for (const KeyId& k : cartographer::requiredKeys(r).keys) c.giveKey(k, testDeriver().derive(k));
 }
-// A request that must succeed: its keys given, then generated (with the
-// root's data below a root).
-cartographer::Result run(Cartographer& c, const Request& r, const cartographer::NodeData* root = nullptr) {
+// A request that must succeed: its keys given, then generated.
+cartographer::Result run(Cartographer& c, const Request& r) {
     giveKeys(c, r);
-    auto out = c.generate(r, root);
+    auto out = c.generate(r);
     CHECK(std::holds_alternative<cartographer::Result>(out));
     return std::get<cartographer::Result>(std::move(out));
 }
@@ -126,9 +127,9 @@ void testMetrics() {
     if (!(cube && column && size64 && root && cubeTime)) return;
     auto total = [&](std::uint32_t i) { return r.total(telemetry::CounterId{i}); };
     const std::uint64_t cube0 = total(*cube), column0 = total(*column), size0 = total(*size64), root0 = total(*root);
-    const auto rootData = run(c, nodeRequest(rootBox(0, 0)));
-    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Cube, {64, 0, 0}, 6}}, &rootData.nodes()[0]);
-    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 6}}, &rootData.nodes()[0]);
+    (void)run(c, nodeRequest(rootBox(0, 0)));
+    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Cube, {64, 0, 0}, 6}});
+    (void)run(c, {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 6}});
     r.mergeFrame();
     CHECK(total(*cube) == cube0 + 1);
     CHECK(total(*column) == column0 + 2);
@@ -305,6 +306,13 @@ void testRegionsAndBlends() {
         }
         CHECK(std::abs(sum - 1.0) < 1e-12);
         CHECK(positive && containsOwn && adjacent);
+        // In ascending region order, x's outermost (the order grids visit them).
+        bool ascending = true;
+        for (int k = 1; k < bl.count; ++k) {
+            const KeyId &a = bl.terms[static_cast<std::size_t>(k - 1)].region, &b = bl.terms[static_cast<std::size_t>(k)].region;
+            ascending = ascending && std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
+        }
+        CHECK(ascending);
         CHECK(bl.count <= (g == KeyGrid::Cell ? 8 : 4));
         (bl.count == 1 ? interiorSeen : bandSeen)++;
     }
@@ -343,15 +351,16 @@ void testRegionsAndBlends() {
         }
 }
 
-// Every point a request's chain samples, in any ancestor's grid with its
-// overhang, blends only declared regions (acceptance 4's reach, checked on
-// the key geometry ahead of generation).
+// Every point a request's grids sample blends only declared regions
+// (acceptance 4's reach, checked on the key geometry ahead of generation),
+// and a tier's keys are declared exactly where the node's spacing samples
+// one of its octaves.
 void testRequiredKeys() {
     using cartographer::requiredKeys;
     std::mt19937_64 rng(2026112902);
     std::uniform_int_distribution<std::int64_t> where(-(std::int64_t{1} << 20), std::int64_t{1} << 20);
     std::uniform_real_distribution<double> unit01(0.0, 1.0);
-    std::size_t maxColumns[3] = {0, 0, 0}, maxCells[3] = {0, 0, 0};
+    std::size_t maxColumns[cartographer::kTierCount] = {}, maxCells[cartographer::kTierCount] = {};
     for (int i = 0; i < 400; ++i) {
         const NodeKind kind = i % 2 ? NodeKind::Cube : NodeKind::Column;
         const int log2 = kind == NodeKind::Cube ? 6 + i % 8 : 6 + i % 12;
@@ -361,44 +370,40 @@ void testRequiredKeys() {
         const Request req{cartographer::Dimension::Terra, box};
         const auto set = requiredKeys(req);
         CHECK(std::is_sorted(set.keys.begin(), set.keys.end()));
-        std::size_t columns[3] = {0, 0, 0}, cells[3] = {0, 0, 0};
+        std::size_t columns[cartographer::kTierCount] = {}, cells[cartographer::kTierCount] = {};
         for (const KeyId& k : set.keys) (k.grid == KeyGrid::Column ? columns : cells)[static_cast<int>(k.tier)]++;
-        for (int t = 0; t < 3; ++t) {
+        for (int t = 0; t < cartographer::kTierCount; ++t) {
             maxColumns[t] = std::max(maxColumns[t], columns[t]);
             maxCells[t] = std::max(maxCells[t], cells[t]);
         }
-        CHECK(columns[2] > 0 && cells[2] > 0);                      // the far tier: always (the root)
-        CHECK((columns[1] > 0) == (log2 <= 13));                    // mid: once the chain reaches 2¹³
-        CHECK((columns[0] > 0) == (log2 <= 10));                    // near: 2¹⁰
-        CHECK((cells[0] > 0) == (log2 <= 10 && kind == NodeKind::Cube));  // 3D keys of the cube tiers
-        // Points across each ancestor's grid with its overhang.
+        // landmass: continental and far always; mid once 256 is sampled
+        // (spacing 64: 2¹²), near once 32 is (spacing 8: 2⁹). caves: mid and
+        // near cells on the same rule, for cube nodes.
+        const bool cube = kind == NodeKind::Cube;
+        CHECK(columns[3] == 1 && columns[2] > 0);
+        CHECK((columns[1] > 0) == (log2 <= 12) && (columns[0] > 0) == (log2 <= 9));
+        CHECK((cells[1] > 0) == (cube && log2 <= 12) && (cells[0] > 0) == (cube && log2 <= 9));
+        CHECK(cells[2] == 0 && cells[3] == 0);
+        // Points across the box's grid: the apron below, the far edge and the
+        // apron above.
+        const std::int64_t size = std::int64_t{1} << log2;
+        const std::int64_t sp = log2 == cartographer::kRootLog2 ? cartographer::kRoot2DSpacing : size / cartographer::kGridSamples;
+        const double below = static_cast<double>(cartographer::kApronSamples * sp), across = static_cast<double>(size + (1 + 2 * cartographer::kApronSamples) * sp);
+        const auto along = [&](std::int64_t lo) { return static_cast<double>(lo) - below + unit01(rng) * across; };
         for (int s = 0; s < 200; ++s) {
-            const int alog2 = log2 + static_cast<int>(unit01(rng) * (17 - log2 + 1)) ;
-            const int a = std::min(alog2, 17);
-            const std::int64_t asize = std::int64_t{1} << a, amask = ~(asize - 1);
-            const double over = cartographer::gridOverhang(a);
-            const auto along = [&](std::int64_t lo) { return static_cast<double>(lo) - over + unit01(rng) * (static_cast<double>(asize) + 2 * over); };
-            glm::dvec3 p{along(box.min.x & amask), along(box.min.y & amask), 0.0};
-            for (Tier t : {Tier::Near, Tier::Mid, Tier::Far}) {
-                if (a > cartographer::spec(t).topLog2 || log2 > cartographer::spec(t).topLog2) continue;
-                const auto columnBlend = cartographer::blendAt(t, KeyGrid::Column, p);
-                for (int k = 0; k < columnBlend.count; ++k) CHECK(set.contains(columnBlend.terms[static_cast<std::size_t>(k)].region));
-                glm::dvec3 q = p;
-                if (t == Tier::Far) {
-                    const double h = static_cast<double>(cartographer::kRegionalHalfHeight);
-                    q.z = -h - over + unit01(rng) * (2 * h + 2 * over);
-                } else if (kind == NodeKind::Cube) {
-                    q.z = along(box.min.z & amask);
-                } else {
-                    continue;  // column requests evaluate no near or mid 3D field
+            const glm::dvec3 p{along(box.min.x), along(box.min.y), cube ? along(box.min.z) : 0.0};
+            for (const Field f : terra::kFields) {
+                if (terra::is3D(f) && !cube) continue;
+                for (const terra::Band& b : terra::bands(f)) {
+                    if (terra::octavesSampled(b, terra::finestSampled(sp)) == 0) continue;
+                    const auto blend = cartographer::blendAt(b.tier, terra::grid(f), p);
+                    for (int k = 0; k < blend.count; ++k) CHECK(set.contains(blend.terms[static_cast<std::size_t>(k)].region));
                 }
-                const auto cellBlend = cartographer::blendAt(t, KeyGrid::Cell, q);
-                for (int k = 0; k < cellBlend.count; ++k) CHECK(set.contains(cellBlend.terms[static_cast<std::size_t>(k)].region));
             }
         }
     }
     // worldgen/seed-keys: at most 3×3 columns and 3×3×3 cells per tier.
-    for (int t = 0; t < 3; ++t) CHECK(maxColumns[t] <= 9 && maxCells[t] <= 27);
+    for (int t = 0; t < cartographer::kTierCount; ++t) CHECK(maxColumns[t] <= 9 && maxCells[t] <= 27);
 }
 
 void testKeyCacheAndAudit() {
@@ -447,31 +452,25 @@ void testKeyCacheAndAudit() {
         CHECK(r->request == rootReq);
         // Below the root: only the keys the root's request didn't need are asked for.
         const Request req{cartographer::Dimension::Terra, {NodeKind::Cube, {-128, 64, -64}, 6}};
-        auto fourth = cart.generate(req, &r->nodes()[0]);
+        auto fourth = cart.generate(req);
         CHECK(std::holds_alternative<cartographer::NeedsKeys>(fourth));
         if (auto* n = std::get_if<cartographer::NeedsKeys>(&fourth)) {
             CHECK(!n->keys.empty());
             for (const KeyId& k : n->keys) CHECK(!cart.keys().find(k) && cartographer::requiredKeys(req).contains(k));
         }
         for (const KeyId& k : cartographer::requiredKeys(req).keys) cart.giveKey(k, d.derive(k));
-        CHECK(std::holds_alternative<cartographer::Result>(cart.generate(req, &r->nodes()[0])));
-        // Root data is required below a root, and must be the right root's.
-        CHECK(fires([&] { (void)cart.generate(req); }));
-        CHECK(fires([&] { (void)cart.generate(rootReq, &r->nodes()[0]); }));
+        CHECK(std::holds_alternative<cartographer::Result>(cart.generate(req)));
     }
 }
 
 // --- step c: the toy generator ----------------------------------------------
 
-namespace terra = cartographer::terra;
-using terra::Field;
 
-constexpr Field kFields[] = {Field::Landmass, Field::Uplift, Field::Erosion, Field::Detail, Field::Weirdness, Field::Caves, Field::Overhang};
-
-// FastNoise2's octaves (noise.h; v0.2.15 step e2): within [−1, 1], about
-// zero mean, deterministic, a 2D octave blind to height, a point alone the
-// same bits as in a batch, and every SIMD level this CPU has the same bits
-// (FASTNOISE2_STRICT_FP). Their steepest change, for the sampler's check.
+// FastNoise2's noise (noise.h; v0.2.15 steps e2 and f): one octave within
+// [−1, 1], about zero mean; an FBm of n octaves within its amplitudes' sum;
+// deterministic, a 2D field blind to height, a point alone the same bits as
+// in a batch, and every SIMD level this CPU has the same bits
+// (FASTNOISE2_STRICT_FP). One octave's steepest change, for the bounds.
 double gNoiseSlope = 0.0;  // the most |Δvalue| per wavelength seen (both kinds)
 void testNoise() {
     using cartographer::NoiseKind;
@@ -485,203 +484,181 @@ void testNoise() {
                 const auto params = cartographer::fieldParams(testDeriver().derive(id), 7, g);
                 const double s = static_cast<double>(cartographer::spacing(tier));
                 std::uniform_real_distribution<double> within(-0.6 * s, 0.6 * s);
-                const auto proto = cartographer::prepareOctave(params, id, 2, 64.0, kind);
+                const auto proto = cartographer::prepareField(params, id, 64.0, kind, 0.5f);
                 constexpr int kN = 20000;
                 std::vector<glm::dvec3> pts(kN);
                 for (auto& p : pts) p = proto.centre + glm::dvec3(within(rng), within(rng), g == KeyGrid::Cell ? within(rng) : 0.0);
                 double sum = 0.0, sumSq = 0.0;
-                bool bounded = true;
+                bool bounded = true, fbmBounded = true;
                 for (int i = 0; i < kN; ++i) {
                     // Wavelengths to a sixteenth of the region (many features, for the mean).
                     const double lambda = 4.0 * std::pow(2.0, static_cast<double>(i % (tier == Tier::Near ? 4 : 12)));
-                    const auto o = cartographer::prepareOctave(params, id, static_cast<std::uint32_t>(i % 5), lambda, kind);
-                    const double v = cartographer::evaluate(o, pts[static_cast<std::size_t>(i)]);
+                    const auto f = cartographer::prepareField(params, id, lambda, kind, 0.5f);
+                    const glm::dvec3& p = pts[static_cast<std::size_t>(i)];
+                    const double v = cartographer::evaluate(f, 1, p);
                     bounded = bounded && std::abs(v) <= 1.0;
                     sum += v;
                     sumSq += v * v;
+                    const int n = 1 + i % 6;
+                    fbmBounded = fbmBounded && std::abs(cartographer::evaluate(f, n, p)) <= 2.0 * (1.0 - std::pow(0.5, n)) + 1e-6;
                     const glm::dvec3 step{small(rng), small(rng), g == KeyGrid::Cell ? small(rng) : 0.0};
                     const double d = glm::length(step) * lambda / 50.0;
                     if (d == 0.0) continue;
-                    const double w = cartographer::evaluate(o, pts[static_cast<std::size_t>(i)] + step * (lambda / 50.0));
+                    const double w = cartographer::evaluate(f, 1, p + step * (lambda / 50.0));
                     gNoiseSlope = std::max(gNoiseSlope, std::abs(w - v) * lambda / d);
                 }
-                CHECK(bounded);
+                CHECK(bounded && fbmBounded);
                 CHECK(std::abs(sum / kN) < 0.03);
                 CHECK(sumSq / kN > 0.02 && sumSq / kN < 0.5);
                 // A batch: each point's bits as alone, and at every SIMD level.
-                std::vector<float> best(kN), other(kN);
-                cartographer::evaluate(proto, pts, best);
-                bool alone = true;
-                for (int i = 0; i < kN; i += 97)
-                    alone = alone && static_cast<double>(best[static_cast<std::size_t>(i)]) == cartographer::evaluate(proto, pts[static_cast<std::size_t>(i)]);
-                CHECK(alone);
-                for (SimdLevel l : {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512}) {
-                    if (!cartographer::simdLevelAvailable(l)) continue;
-                    cartographer::evaluate(proto, pts, other, l);
-                    CHECK(std::memcmp(best.data(), other.data(), best.size() * sizeof(float)) == 0);
+                for (int octaves : {1, 5}) {
+                    std::vector<float> best(kN), other(kN);
+                    cartographer::evaluate(proto, octaves, pts, best);
+                    bool alone = true;
+                    for (int i = 0; i < kN; i += 97)
+                        alone = alone && static_cast<double>(best[static_cast<std::size_t>(i)]) ==
+                                             cartographer::evaluate(proto, octaves, pts[static_cast<std::size_t>(i)]);
+                    CHECK(alone);
+                    for (SimdLevel l : {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512}) {
+                        if (!cartographer::simdLevelAvailable(l)) continue;
+                        cartographer::evaluate(proto, octaves, pts, other, l);
+                        CHECK(std::memcmp(best.data(), other.data(), best.size() * sizeof(float)) == 0);
+                    }
                 }
-                // Deterministic; another octave differs.
+                // Deterministic; another octave count differs; 2D ignores z.
                 const glm::dvec3 p = proto.centre + glm::dvec3{1234.5, -987.25, 42.0};
-                const auto o3 = cartographer::prepareOctave(params, id, 3, 64.0, kind);
-                CHECK(cartographer::evaluate(proto, p) == cartographer::evaluate(proto, p));
-                CHECK(cartographer::evaluate(proto, p) != cartographer::evaluate(o3, p));
+                CHECK(cartographer::evaluate(proto, 3, p) == cartographer::evaluate(proto, 3, p));
+                CHECK(cartographer::evaluate(proto, 3, p) != cartographer::evaluate(proto, 4, p));
                 if (g == KeyGrid::Column)
-                    CHECK(cartographer::evaluate(proto, {p.x, p.y, 7.0}) == cartographer::evaluate(proto, {p.x, p.y, -7000.0}));
+                    CHECK(cartographer::evaluate(proto, 3, {p.x, p.y, 7.0}) == cartographer::evaluate(proto, 3, {p.x, p.y, -7000.0}));
             }
-    std::printf("  noise: steepest change seen %.2f per wavelength\n", gNoiseSlope);
+    std::printf("  noise: steepest change of one octave seen %.2f per wavelength (bounds assume %.2f)\n", gNoiseSlope,
+                cartographer::kNoiseSlope);
+    CHECK(gNoiseSlope <= cartographer::kNoiseSlope);
 }
 
-// Across key regions the sampled octave stays continuous and bounded, and it
-// looks keys up only through the request's view.
+// Across key regions a sampled band stays continuous and bounded; a grid
+// adds each point's band() exactly; keys are looked up only through the
+// request's view.
 void testFieldSampler() {
-    const Request req{cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}};
-    cartographer::KeyCache cache;
-    const auto declared = cartographer::requiredKeys(req);
-    for (const KeyId& k : declared.keys) cache.give(k, testDeriver().derive(k));
-    const cartographer::KeyView view(cache, declared);
     for (Tier tier : {Tier::Near, Tier::Mid, Tier::Far}) {
-        const KeyGrid g = KeyGrid::Column;
-        cartographer::FieldSampler s(view, 3, g);
-        // Walk across the tier's first boundary inside the chunk's top ancestor.
+        const terra::Band* band = nullptr;
+        for (const terra::Band& b : terra::bands(Field::Landmass))
+            if (b.tier == tier) band = &b;
+        CHECK(band != nullptr);
+        if (!band) continue;
+        const int octaves = std::min(2, band->count);
+        // Walk across the tier's boundary at its offset.
         const double o = static_cast<double>(cartographer::spec(tier).offset);
-        const double lambda = std::max(8.0, transitionWidth(tier) / 4.0);
-        double prev = s.octave(tier, 0, lambda, {o - transitionWidth(tier), 10.0, 0.0});
+        const double w = cartographer::transitionWidth(tier);
+        const double stepLen = w / 400.0;
+        auto at = [&](int i) { return glm::dvec3{o - w + stepLen * i, 10.0, 0.0}; };
+        cartographer::KeySet declared;
+        for (int i = 0; i <= 800; ++i) {
+            const auto bl = cartographer::blendAt(tier, KeyGrid::Column, at(i));
+            for (int k = 0; k < bl.count; ++k) declared.keys.push_back(bl.terms[static_cast<std::size_t>(k)].region);
+        }
+        std::sort(declared.keys.begin(), declared.keys.end());
+        declared.keys.erase(std::unique(declared.keys.begin(), declared.keys.end()), declared.keys.end());
+        CHECK(declared.keys.size() == 2);
+        cartographer::KeyCache cache;
+        for (const KeyId& k : declared.keys) cache.give(k, testDeriver().derive(k));
+        const cartographer::KeyView view(cache, declared);
+        cartographer::FieldSampler s(view, Field::Landmass);
+        // Each octave changes at most at the noise's steepest a wavelength
+        // (testNoise's, with a margin), the weights at 1/band per unit.
+        double slope = 0.0;
+        const double bound = terra::bandAmplitude(*band, octaves);
+        for (int k = 0; k < octaves; ++k)
+            slope += band->amplitude * std::pow(static_cast<double>(band->gain), k) * 1.25 * gNoiseSlope / (band->top / std::pow(2.0, k));
+        double prev = s.band(*band, octaves, at(0));
         bool continuous = true, bounded = true;
-        const double stepLen = transitionWidth(tier) / 400.0;
         for (int i = 1; i <= 800; ++i) {
-            const double x = o - transitionWidth(tier) + stepLen * i;
-            const double v = s.octave(tier, 0, lambda, {x, 10.0, 0.0});
-            bounded = bounded && std::abs(v) <= 1.0 + 1e-12;
-            // A blend of two octaves, each changing at most at the noise's
-            // steepest (testNoise's, with a margin) a wavelength, with
-            // weights changing at 1/band per unit.
-            continuous = continuous && std::abs(v - prev) <= stepLen * (1.25 * gNoiseSlope / lambda + 2.0 / transitionWidth(tier)) + 1e-6;
+            const double v = s.band(*band, octaves, at(i));
+            bounded = bounded && std::abs(v) <= bound * (1.0 + 1e-6);
+            continuous = continuous && std::abs(v - prev) <= stepLen * (slope + 2.0 * bound / w) + 1e-6 * bound;
             prev = v;
         }
         CHECK(bounded && continuous);
-        // A grid across the boundary adds each point's octave() exactly.
+        // A grid across the boundary adds each point's band() exactly.
         std::array<std::vector<double>, 3> axes;
-        for (int i = 0; i <= 800; i += 7) axes[0].push_back(o - transitionWidth(tier) + stepLen * i);
-        for (int j = 0; j < 5; ++j) axes[1].push_back(o - transitionWidth(tier) + stepLen * 190.0 * j);
+        for (int i = 0; i <= 800; i += 7) axes[0].push_back(at(i).x);
+        for (int j = 0; j < 5; ++j) axes[1].push_back(10.0 + stepLen * 3.0 * j);
         axes[2] = {0.0};
         std::vector<double> sum(axes[0].size() * axes[1].size(), 0.5);
-        s.addOctave(tier, 0, lambda, 3.0, axes, sum);
+        s.addBand(*band, octaves, axes, sum);
         bool same = true;
         for (std::size_t j = 0; j < axes[1].size(); ++j)
             for (std::size_t i = 0; i < axes[0].size(); ++i)
-                same = same && sum[i + axes[0].size() * j] == 0.5 + 3.0 * s.octave(tier, 0, lambda, {axes[0][i], axes[1][j], 0.0});
+                same = same && sum[i + axes[0].size() * j] == 0.5 + s.band(*band, octaves, {axes[0][i], axes[1][j], 0.0});
         CHECK(same);
     }
 }
 
-void testBinning() {
-    // The binning on made-up wavelengths (real noise's lacunarity isn't
-    // exactly 2, worldgen/noise-fields): two octaves can share a bin, and a
-    // level can get none.
-    CHECK(terra::binLog2For(300.0) == 13 && terra::binLog2For(260.0) == 13);  // two in 2¹³
-    CHECK(terra::binLog2For(130.0) == 12 && terra::binLog2For(130.0 / 2.1) == 10);  // a 2.1 step: 2¹¹ gets none
-    CHECK(terra::binLog2For(2.0) == 6 && terra::binLog2For(3.99) == 6 && terra::binLog2For(4.0) == 7);
-    CHECK(terra::binLog2For(2047.0) == 15 && terra::binLog2For(2048.0) == cartographer::kRootLog2);
-    CHECK(fires([] { (void)terra::binLog2For(1.9); }));
-    // The toy halves its wavelengths: one octave per field per level below
-    // the roots, from its coarsest bin to its finest.
-    for (Field f : kFields) {
-        int prevBin = -1;
-        for (const auto& o : terra::octaves(f)) {
-            if (o.binLog2 == cartographer::kRootLog2) continue;
-            if (prevBin >= 0) CHECK(o.binLog2 == prevBin - 1);
-            prevBin = o.binLog2;
-        }
-    }
-    for (Field f : kFields) {
+// The octave table (v0.2.15 step f): each field's bands halve their
+// wavelengths and meet without a gap; tiers by wavelength (near up to 32,
+// mid to 256, far to 65,536, continental above); a grid samples the octaves
+// of at least 4 samples a wavelength; the omitted amplitude falls to zero
+// at full detail.
+void testOctaves() {
+    for (const Field f : terra::kFields) {
         const auto oct = terra::octaves(f);
         CHECK(!oct.empty());
-        double prev = 1e300;
-        for (const auto& o : oct) {
-            CHECK(o.wavelength < prev);
-            prev = o.wavelength;
-            if (o.binLog2 == cartographer::kRootLog2) {
-                CHECK(o.wavelength * 32.0 >= std::pow(2.0, terra::kRootFoldLog2));  // folded into the roots
-            } else {
-                const double spacing = std::pow(2.0, o.binLog2) / cartographer::kGridSamples;
-                CHECK(spacing <= o.wavelength / 2.0);            // at least two samples per wavelength
-                CHECK(2.0 * spacing > o.wavelength / 2.0);       // and the coarsest node that does
-                CHECK(o.binLog2 >= cartographer::kChunkLog2);
-            }
-            // Its tier's keys are the ones requiredKeys gives a chain through its bin.
-            CHECK(o.tier == terra::tierFor(o.binLog2));
-            CHECK(o.binLog2 <= cartographer::spec(o.tier).topLog2);
-            if (o.tier != Tier::Near) CHECK(o.binLog2 > cartographer::spec(static_cast<Tier>(static_cast<int>(o.tier) - 1)).topLog2);
+        for (std::size_t i = 0; i < oct.size(); ++i) {
+            CHECK(oct[i].index == i);
+            if (i > 0) CHECK(oct[i].wavelength == oct[i - 1].wavelength / 2.0);
+            const double l = oct[i].wavelength;
+            const Tier t = l <= 32.0 ? Tier::Near : l <= 256.0 ? Tier::Mid : l <= 65536.0 ? Tier::Far : Tier::Continental;
+            CHECK(oct[i].tier == t);
         }
-        // Remaining amplitude: the total above every bin, zero below full detail.
-        CHECK(near(terra::remainingAmplitude(f, cartographer::kRootLog2 + 1), terra::totalAmplitude(f)));
-        CHECK(terra::remainingAmplitude(f, cartographer::kChunkLog2) == 0.0);
-        for (int b = cartographer::kChunkLog2; b <= cartographer::kRootLog2; ++b)
-            CHECK(terra::remainingAmplitude(f, b) <= terra::remainingAmplitude(f, b + 1));
-        if (f != Field::Detail) CHECK(near(terra::totalAmplitude(f), 1.0));
+        for (const terra::Band& b : terra::bands(f)) {
+            CHECK(terra::octavesSampled(b, b.top) == 1 && terra::octavesSampled(b, b.top / 2.0) == std::min(2, b.count));
+            CHECK(terra::octavesSampled(b, 1.0) == b.count && terra::octavesSampled(b, 2.0 * b.top) == 0);
+            CHECK(near(terra::bandAmplitude(b, b.count), [&] {
+                double sum = 0.0;
+                for (const auto& o : oct)
+                    if (o.index >= b.first && o.index < b.first + static_cast<std::uint32_t>(b.count)) sum += o.amplitude;
+                return sum;
+            }()));
+        }
+        CHECK(terra::omittedAmplitude(f, 1) == 0.0);  // chunks sample every octave
+        CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::totalAmplitude(f)));
+        for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
+            CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // 3D noise ends below the cube ceiling; the regional field folds into the roots.
-    for (const auto& o : terra::octaves(Field::Caves)) CHECK(o.binLog2 <= cartographer::kCubeCeilingLog2);
-    for (const auto& o : terra::octaves(Field::Weirdness)) CHECK(o.binLog2 == cartographer::kRootLog2);
-    // `overhang` folds into the roots too: exact below them by interpolation.
-    for (const auto& o : terra::octaves(Field::Overhang)) CHECK(o.binLog2 == cartographer::kRootLog2);
-    CHECK(terra::octaves(Field::Overhang).back().wavelength == 2048.0);
-    CHECK(terra::remainingAmplitude(Field::Overhang, cartographer::kRootLog2 - 1) == 0.0);
-    // `surface` reaches block scale: its finest octave is binned to chunks.
-    CHECK(terra::octaves(Field::Detail).back().binLog2 == cartographer::kChunkLog2);
-    CHECK(terra::octaves(Field::Detail).back().wavelength == 2.0);
-    CHECK(terra::octaves(Field::Caves).back().wavelength == 4.0);
-    // Amplitudes are surface-like for the detail octaves (A = λ/8).
-    for (const auto& o : terra::octaves(Field::Detail)) CHECK(near(o.amplitude, o.wavelength / 8.0));
+    // landmass: λ/64 an octave from 65,536 down to 16; the continental tier
+    // meets it at 65,536. caves: 256 down to 4, amplitudes summing to 1.
+    for (const auto& o : terra::octaves(Field::Landmass))
+        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 64.0));
+    CHECK(terra::octaves(Field::Landmass).back().wavelength == 16.0);
+    CHECK(std::abs(terra::octaves(Field::Landmass)[2].amplitude / std::sqrt(2.0) - 1024.0) < 0.01);
+    CHECK(terra::octaves(Field::Caves).front().wavelength == 256.0 && terra::octaves(Field::Caves).back().wavelength == 4.0);
+    CHECK(std::abs(terra::totalAmplitude(Field::Caves) - 1.0) < 1e-5);
+    // The 3D noise stays below the cube ceiling: no cube node misses it all.
+    CHECK(terra::omittedAmplitude(Field::Caves, (std::int64_t{1} << cartographer::kCubeCeilingLog2) / cartographer::kGridSamples) ==
+          terra::totalAmplitude(Field::Caves));
 }
 
 void testSurfaceAndBias() {
-    // The coast: sea level near landmass 0, rising with landmass.
-    CHECK(std::abs(terra::surfaceBase(0.0, 1.0, 0.0)) < 5.0);
-    double prev = -1e9;
-    bool rising = true;
-    for (double l = -1.0; l <= 1.0; l += 0.01) {
-        const double h = terra::surfaceBase(l, 1.0, 0.0);  // no mountains (|uplift| = 1)
-        rising = rising && h >= prev;
-        prev = h;
-    }
-    CHECK(rising);
-    CHECK(terra::surfaceBase(-0.8, 0.0, -1.0) < -300.0);                       // no mountains at sea
-    CHECK(terra::surfaceBase(0.6, 0.0, -1.0) > 1500.0);                        // a full ridge
-    CHECK(terra::surfaceBase(0.6, 0.0, 1.0) < terra::surfaceBase(0.6, 0.0, -1.0));  // erosion damps it
-    // The slope bounds hold (sampled).
-    std::mt19937_64 rng(2026112904);
-    std::uniform_real_distribution<double> u(-1.2, 1.2);
-    bool slopes = true;
-    for (int i = 0; i < 20000; ++i) {
-        const double l = u(rng), up = u(rng), e = u(rng), dl = u(rng) * 1e-3, du = u(rng) * 1e-3, de = u(rng) * 1e-3;
-        const double change = std::abs(terra::surfaceBase(l + dl, up + du, e + de) - terra::surfaceBase(l, up, e));
-        slopes = slopes && change <= terra::kBaseSlopeLandmass * std::abs(dl) + terra::kBaseSlopeUplift * std::abs(du) +
-                                          terra::kBaseSlopeErosion * std::abs(de) + 1e-9;
-    }
-    CHECK(slopes);
+    // The height is `landmass` itself, symmetric about sea level.
+    CHECK(terra::surface(-123.5) == -123.5 && terra::surface(0.0) == terra::kSeaLevel);
+    CHECK(near(terra::lowestSurface(), terra::kSeaLevel - terra::totalAmplitude(Field::Landmass)));
 
     // The bias: zero at the surface, the cap above the ramp, the crust below.
     const double caves = terra::totalAmplitude(Field::Caves);
-    for (double s : {0.0, 0.5, 1.0}) {
-        const auto p = terra::biasProfile(s);
-        CHECK(terra::bias(0.0, p) == 0.0);
-        CHECK(terra::bias(-p.ramp - 0.01, p) == p.cap);
-        CHECK(terra::bias(1.0, p) == p.crust && terra::bias(p.crustDepth - 0.01, p) == p.crust);
-        CHECK(terra::bias(p.fallDepth + 1.0, p) == p.deepFloor);
-        CHECK(p.cap < -caves);  // no solid above the ramp, anywhere
-        // Continuous: no jump anywhere (the kink is a change of slope).
-        bool continuous = true;
-        for (double d = -p.ramp - 2.0; d < p.fallDepth + 2.0; d += 0.01)
-            continuous = continuous && std::abs(terra::bias(d + 0.01, p) - terra::bias(d, p)) <= 0.01 * std::max(p.crust, -p.cap / p.ramp) + 1e-9;
-        CHECK(continuous);
-    }
-    // No holes through the crust where the surface doesn't overhang; cave
-    // mouths possible where it fully does.
-    CHECK(terra::biasProfile(0.0).crust > caves);
-    CHECK(terra::biasProfile(1.0).crust < caves);
-    CHECK(terra::biasProfile(1.0).ramp > 10.0 * terra::biasProfile(0.0).ramp);
-    CHECK(terra::overhangShare(0.0) == 0.0 && terra::overhangShare(1.0) == 1.0 && terra::overhangShare(0.5) > 0.0);
+    const terra::BiasProfile& p = terra::kBias;
+    CHECK(terra::bias(0.0) == 0.0);
+    CHECK(terra::bias(-p.ramp - 0.01) == p.cap);
+    CHECK(terra::bias(1.0) == p.crust && terra::bias(p.crustDepth - 0.01) == p.crust);
+    CHECK(terra::bias(p.fallDepth + 1.0) == p.deepFloor);
+    CHECK(p.cap < -caves);  // no solid above the ramp, anywhere
+    // Continuous: no jump anywhere (the kink is a change of slope).
+    bool continuous = true;
+    for (double d = -p.ramp - 2.0; d < p.fallDepth + 2.0; d += 0.01)
+        continuous = continuous && std::abs(terra::bias(d + 0.01) - terra::bias(d)) <= 0.01 * std::max(p.crust, -p.cap / p.ramp) + 1e-9;
+    CHECK(continuous);
+    // No holes through the crust (no overhangs: owner, 2026-12-05).
+    CHECK(p.crust > caves);
 }
 
 void testMaterials() {
@@ -714,86 +691,31 @@ void testMaterials() {
     CHECK(terra::isWater(terra::kWater) && terra::isWater(terra::kWaterBands[2]) && !terra::isWater(terra::kGravel));
 }
 
-// --- step d: composition -------------------------------------------------------
+// --- sampling (v0.2.15 step f) --------------------------------------------------
 
 using cartographer::Grid;
 using cartographer::NodeData;
 using cartographer::Produce;
 
-// The recursion evaluated per point from the root (world/octave-pyramid's
-// definition), memoized: an implementation independent of grids, aprons
-// and block cutting, which composition must match to the bit.
+// A field's sample per point (the specification: each band's octaves its
+// spacing samples, blended over key regions, summed coarsest first): an
+// implementation independent of grids, aprons and block cutting, which
+// sampling must match to the bit.
 class Reference {
 public:
     explicit Reference(const cartographer::KeyView& keys) : keys_(keys) {}
 
-    // A 2D field at level 2^log2 (17: the root's own grid, spacing 1,024).
-    float value2(std::uint32_t f, int log2, std::int64_t x, std::int64_t y) {
-        const auto key = std::make_tuple(f, log2, x, y, std::int64_t{0});
-        if (auto it = memo_.find(key); it != memo_.end()) return it->second;
+    float value(Field f, std::int64_t spacing, std::int64_t x, std::int64_t y, std::int64_t z = 0) {
+        cartographer::FieldSampler s(keys_, f);
+        const glm::dvec3 p{static_cast<double>(x), static_cast<double>(y), terra::is3D(f) ? static_cast<double>(z) : 0.0};
         double v = 0.0;
-        if (log2 < cartographer::kRootLog2) {
-            const std::int64_t s = spacing(log2), ps = spacing(log2 + 1);
-            const auto tx = terms(x, s, ps), ty = terms(y, s, ps);
-            double sy = 0.0;
-            for (const auto& [py, wy] : ty) {
-                double sx = 0.0;
-                for (const auto& [px, wx] : tx) sx += wx * static_cast<double>(value2(f, log2 + 1, px, py));
-                sy += wy * sx;
-            }
-            v = 0.0;
-            v += 1.0 * sy;  // the z pass of a 2D grid: one term
-        }
-        v = addOctaves(f, log2, v, {static_cast<double>(x), static_cast<double>(y), 0.0});
-        return memo_[key] = static_cast<float>(v);
-    }
-
-    // The 3D noise at level 2^log2, from the cube ceiling down.
-    float value3(std::uint32_t f, int log2, std::int64_t x, std::int64_t y, std::int64_t z) {
-        const auto key = std::make_tuple(f, log2, x, y, z);
-        if (auto it = memo_.find(key); it != memo_.end()) return it->second;
-        double v = 0.0;
-        if (log2 < cartographer::k3DChainTopLog2) {
-            const std::int64_t s = spacing(log2), ps = spacing(log2 + 1);
-            const auto tx = terms(x, s, ps), ty = terms(y, s, ps), tz = terms(z, s, ps);
-            double sz = 0.0;
-            for (const auto& [pz, wz] : tz) {
-                double sy = 0.0;
-                for (const auto& [py, wy] : ty) {
-                    double sx = 0.0;
-                    for (const auto& [px, wx] : tx) sx += wx * static_cast<double>(value3(f, log2 + 1, px, py, pz));
-                    sy += wy * sx;
-                }
-                sz += wz * sy;
-            }
-            v = sz;
-        }
-        v = addOctaves(f, log2, v, {static_cast<double>(x), static_cast<double>(y), static_cast<double>(z)});
-        return memo_[key] = static_cast<float>(v);
+        for (const terra::Band& b : terra::bands(f))
+            if (const int n = terra::octavesSampled(b, terra::finestSampled(spacing)); n > 0) v += s.band(b, n, p);
+        return static_cast<float>(v);
     }
 
 private:
-    static std::int64_t spacing(int log2) {
-        if (log2 == cartographer::kRootLog2) return cartographer::kRoot2DSpacing;
-        return (std::int64_t{1} << log2) / cartographer::kGridSamples;
-    }
-    // A coordinate's parent samples: itself, or the four around a midpoint.
-    static std::vector<std::pair<std::int64_t, double>> terms(std::int64_t x, std::int64_t s, std::int64_t ps) {
-        if (x % ps == 0) return {{x, 1.0}};
-        CHECK(ps == 2 * s);
-        const std::int64_t base = x - s;  // the parent sample below
-        return {{base - ps, -1.0 / 16.0}, {base, 9.0 / 16.0}, {base + ps, 9.0 / 16.0}, {base + 2 * ps, -1.0 / 16.0}};
-    }
-    double addOctaves(std::uint32_t f, int log2, double v, const glm::dvec3& p) {
-        const auto field = static_cast<Field>(f);
-        cartographer::FieldSampler s(keys_, f, terra::grid(field));
-        for (const auto& o : terra::octaves(field))
-            if (o.binLog2 == log2) v += o.amplitude * s.octave(o.tier, o.index, o.wavelength, p);
-        return v;
-    }
-
     const cartographer::KeyView& keys_;
-    std::map<std::tuple<std::uint32_t, int, std::int64_t, std::int64_t, std::int64_t>, float> memo_;
 };
 
 bool sameBits(const Grid& a, const Grid& b) {
@@ -819,30 +741,23 @@ bool sameBits(const NodeData& a, const NodeData& b) {
     return true;
 }
 
-constexpr std::uint32_t k2D[] = {terra::fieldId(Field::Landmass), terra::fieldId(Field::Uplift),
-                                 terra::fieldId(Field::Erosion), terra::fieldId(Field::Detail),
-                                 terra::fieldId(Field::Overhang)};
+constexpr std::uint32_t kLandmassId = terra::fieldId(Field::Landmass);
 constexpr std::uint32_t kCavesId = terra::fieldId(Field::Caves);
 
-// Every 2D sample of a node, and `samples3` of its 3D ones (all if negative),
-// against the reference.
+// Every 2D sample of a node, and `samples3` of its 3D ones, against the
+// reference.
 void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std::mt19937_64& rng) {
-    const int log2 = n.box().log2Size;
+    const Grid* g = n.field(kLandmassId);
+    CHECK(g != nullptr);
+    if (!g) return;
     bool same2 = true;
-    int checked2 = 0;
-    for (std::uint32_t f : k2D) {
-        const Grid* g = n.field(f);
-        CHECK(g != nullptr);
-        if (!g) continue;
-        for (int j = 0; j < g->size()[1]; ++j)
-            for (int i = 0; i < g->size()[0]; ++i) {
-                const auto p = g->position(i, j);
-                const float want = ref.value2(f, log2, p[0], p[1]);
-                same2 = same2 && std::memcmp(&want, &g->values()[static_cast<std::size_t>(i + g->size()[0] * j)], sizeof(float)) == 0;
-                ++checked2;
-            }
-    }
-    CHECK(same2 && checked2 > 0);
+    for (int j = 0; j < g->size()[1]; ++j)
+        for (int i = 0; i < g->size()[0]; ++i) {
+            const auto p = g->position(i, j);
+            const float want = ref.value(Field::Landmass, g->spacing(), p[0], p[1]);
+            same2 = same2 && std::memcmp(&want, &g->values()[static_cast<std::size_t>(i + g->size()[0] * j)], sizeof(float)) == 0;
+        }
+    CHECK(same2);
     const Grid* g3 = n.field(kCavesId);
     CHECK((g3 != nullptr) == (n.box().kind == NodeKind::Cube));
     if (!g3) return;
@@ -854,7 +769,7 @@ void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std:
         const int i = s < 8 ? (s & 1) * last : at(rng), j = s < 8 ? ((s >> 1) & 1) * last : at(rng),
                   k = s < 8 ? ((s >> 2) & 1) * last : at(rng);
         const auto p = g3->position(i, j, k);
-        const float want = ref.value3(kCavesId, log2, p[0], p[1], p[2]);
+        const float want = ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]);
         const float got = g3->at(i, j, k);
         same3 = same3 && std::memcmp(&want, &got, sizeof(float)) == 0;
     }
@@ -892,133 +807,74 @@ void testComposition() {
     const cartographer::KeyView view(c.keys(), all);
     Reference ref(view);
 
-    auto generate = [&](const Cartographer& cart, const Request& q, const NodeData* root) {
-        auto out = cart.generate(q, root);
+    auto generate = [&](const Cartographer& cart, const Request& q) {
+        auto out = cart.generate(q);
         CHECK(std::holds_alternative<cartographer::Result>(out));
         return std::get<cartographer::Result>(std::move(out));
     };
-    const auto r0 = generate(c, requests[0], nullptr), rW = generate(c, requests[1], nullptr);
+    const auto r0 = generate(c, requests[0]), rW = generate(c, requests[1]);
     const NodeData& d0 = r0.nodes()[0];
     const NodeData& dW = rW.nodes()[0];
-    auto rootFor = [&](const NodeBox& b) -> const NodeData& { return b.min.x < 0 ? dW : d0; };
 
-    // The roots: every 2D sample; the regional 3D field's grid shape.
+    // The roots: every sample, on a 128² grid at 1,024 (plus the far edge and
+    // the apron); one field.
     for (const NodeData* d : {&d0, &dW}) {
-        for (std::uint32_t f : k2D) {
-            const Grid* g = d->field(f);
-            CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4);
-            bool same = true;
-            for (int j = 0; g && j < g->size()[1]; ++j)
-                for (int i = 0; i < g->size()[0]; ++i) {
-                    const auto p = g->position(i, j);
-                    const float want = ref.value2(f, cartographer::kRootLog2, p[0], p[1]);
-                    same = same && std::memcmp(&want, &g->values()[static_cast<std::size_t>(i + g->size()[0] * j)], 4) == 0;
-                }
-            CHECK(same);
-        }
-        const Grid* w = d->field(terra::fieldId(Field::Weirdness));
-        CHECK(w && w->spacing() == cartographer::kRootRegionalSpacing && w->size() == (std::array<int, 3>{37, 37, 37}));
-        CHECK(w && w->origin()[2] == -cartographer::kRegionalHalfHeight - 2 * cartographer::kRootRegionalSpacing);
+        const Grid* g = d->field(kLandmassId);
+        CHECK(g && g->spacing() == cartographer::kRoot2DSpacing && g->size()[0] == 128 + 1 + 4 && d->fields().size() == 1);
+        checkAgainstReference(*d, ref, 0, rng);
     }
 
-    // Single nodes against the reference.
+    // Single nodes against the reference; a probe at a sample, at the
+    // node's finest wavelength, is that sample.
     std::vector<cartographer::Result> singles;
     for (std::size_t i = 2; i <= 8; ++i) {
-        singles.push_back(generate(c, requests[i], &rootFor(requests[i].box)));
+        singles.push_back(generate(c, requests[i]));
         const NodeData& n = singles.back().nodes()[0];
         CHECK(n.box() == requests[i].box);
         checkAgainstReference(n, ref, 300, rng);
         for (const auto& fg : n.fields())
             CHECK(fg.grid.size()[0] == cartographer::kNodeGridSamples && fg.grid.size()[1] == cartographer::kNodeGridSamples);
+        if (n.box().kind == NodeKind::Column) {
+            const Grid& g = *n.field(kLandmassId);
+            const auto p = g.position(17, 40);
+            const auto probe = c.estimateSurface(static_cast<double>(p[0]), static_cast<double>(p[1]), terra::finestSampled(g.spacing()));
+            CHECK(std::holds_alternative<double>(probe) && std::get<double>(probe) == static_cast<double>(g.at(17, 40)));
+        }
     }
 
     // Children from one shared grid against each child alone, and the reference.
     for (std::size_t i = 9; i < requests.size(); ++i) {
         const Request& q = requests[i];
-        const NodeData& root = rootFor(q.box);
-        const auto kids = generate(c, q, &root);
+        const auto kids = generate(c, q);
         const auto boxes = cartographer::outputBoxes(q);
         CHECK(kids.nodes().size() == boxes.size());
         CHECK(boxes.size() == (q.box.kind == NodeKind::Cube ? 8u : 4u));
         for (std::size_t k = 0; k < boxes.size() && k < kids.nodes().size(); ++k) {
             CHECK(kids.nodes()[k].box() == boxes[k]);
             for (const KeyId& key : cartographer::requiredKeys(nodeRequest(boxes[k])).keys) CHECK(all.contains(key));
-            const auto alone = generate(c, nodeRequest(boxes[k]), &root);
+            const auto alone = generate(c, nodeRequest(boxes[k]));
             CHECK(sameBits(kids.nodes()[k], alone.nodes()[0]));
             if (k % 3 == 0 && !kids.nodes()[k].fields().empty()) checkAgainstReference(kids.nodes()[k], ref, 60, rng);
         }
     }
 
-    // Children made from the node's own data (reused, not recomputed from
-    // the root): the same bits.
+    // A mask makes only some children, the same bits as unmasked (its grids
+    // cover only their region); a mask past the boxes is invalid.
     {
-        const NodeBox parent{NodeKind::Column, {4096, 8192, 0}, 12};
-        const auto self = generate(c, nodeRequest(parent), &d0);
-        const Request kidsReq{cartographer::Dimension::Terra, parent, Produce::Children};
-        const auto fromRoot = generate(c, kidsReq, &d0);
-        auto out = c.generate(kidsReq, &d0, &self.nodes()[0]);
-        CHECK(std::holds_alternative<cartographer::Result>(out));
-        if (auto* fromSelf = std::get_if<cartographer::Result>(&out)) {
-            CHECK(fromSelf->nodes().size() == fromRoot.nodes().size());
-            for (std::size_t k = 0; k < fromRoot.nodes().size() && k < fromSelf->nodes().size(); ++k)
-                CHECK(sameBits(fromSelf->nodes()[k], fromRoot.nodes()[k]));
-        }
-        // Another node's data, or a Node request with it, is fatal.
-        CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Column, {0, 8192, 0}, 12}, Produce::Children}, &d0, &self.nodes()[0]); }));
-        CHECK(fires([&] { (void)c.generate(nodeRequest(parent), &d0, &self.nodes()[0]); }));
-    }
-
-    // Two cubes stacked where the ground passes.
-    {
-        std::vector<cartographer::Result> made;
+        bool masked = false;
         for (const std::int64_t z : {-512, 0}) {
             const Request q = nodeRequest({NodeKind::Cube, {512, 1024, z}, 9});
             for (const KeyId& k : cartographer::requiredKeys(q).keys)
                 if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
-            made.push_back(generate(c, q, &d0));
-        }
-        const std::array<const NodeData*, 2> stackNodes{&made[0].nodes()[0], &made[1].nodes()[0]};
-        // A cube node's children from its own data (its density grid
-        // reused, not the chain from the cube ceiling), two levels down: the
-        // same bits as from the root.
-        int reused = 0;
-        for (const NodeData* np : stackNodes) {
-            const NodeData& n = *np;
-            if (n.fields().empty()) continue;  // certain: no data, never split
-            const NodeData* self = &n;
-            std::optional<cartographer::Result> held;
-            for (int depth = 0; depth < 2 && self; ++depth) {
-                const Request kidsReq{cartographer::Dimension::Terra, self->box(), Produce::Children};
-                for (const KeyId& k : cartographer::requiredKeys(kidsReq).keys)
-                    if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
-                const auto fromRoot = generate(c, kidsReq, &d0);
-                auto out = c.generate(kidsReq, &d0, self);
-                CHECK(std::holds_alternative<cartographer::Result>(out));
-                auto* fromSelf = std::get_if<cartographer::Result>(&out);
-                if (!fromSelf) break;
-                CHECK(fromSelf->nodes().size() == fromRoot.nodes().size());
-                for (std::size_t k = 0; k < fromRoot.nodes().size() && k < fromSelf->nodes().size(); ++k)
-                    CHECK(sameBits(fromSelf->nodes()[k], fromRoot.nodes()[k]));
-                ++reused;
-                held.emplace(std::move(*fromSelf));
-                self = nullptr;
-                for (const NodeData& kid : held->nodes())
-                    if (!kid.fields().empty()) {
-                        self = &kid;
-                        break;
-                    }
-            }
-        }
-        CHECK(reused >= 2);
-        // A mask makes only some children, the same bits as unmasked (its
-        // grids cover only their region); a mask past the boxes is invalid.
-        for (const NodeData* np : stackNodes) {
-            const NodeData& n = *np;
-            if (n.fields().empty()) continue;
+            const auto made = generate(c, q);
+            const NodeData& n = made.nodes()[0];
+            if (n.certainty() != cartographer::Certainty::Mixed) continue;
             const Request whole{cartographer::Dimension::Terra, n.box(), Produce::Children};
+            for (const KeyId& k : cartographer::requiredKeys(whole).keys)
+                if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
             Request some = whole;
             some.childMask = 0b10010110;
-            const auto full = generate(c, whole, &d0), part = generate(c, some, &d0);
+            const auto full = generate(c, whole), part = generate(c, some);
             CHECK(part.nodes().size() == 4);
             std::size_t k = 0;
             for (std::size_t i = 0; i < full.nodes().size(); ++i)
@@ -1029,8 +885,10 @@ void testComposition() {
             Request bad = whole;
             bad.childMask = 1u << 8;
             CHECK(cartographer::invalidRequest(bad) != nullptr);
+            masked = true;
             break;
         }
+        CHECK(masked);
     }
 
     // A cold Cartographer, keys given in reverse, requests in another order:
@@ -1039,18 +897,16 @@ void testComposition() {
     for (auto it = all.keys.rbegin(); it != all.keys.rend(); ++it) cold.giveKey(*it, testDeriver().derive(*it));
     std::vector<std::size_t> order = {8, 5, 2, 7, 3, 6, 4};
     std::shuffle(order.begin(), order.end(), rng);
-    const auto cW = generate(cold, requests[1], nullptr), c0 = generate(cold, requests[0], nullptr);
+    const auto cW = generate(cold, requests[1]), c0 = generate(cold, requests[0]);
     CHECK(sameBits(cW.nodes()[0], dW) && sameBits(c0.nodes()[0], d0));
     for (std::size_t i : order) {
-        const auto again = generate(cold, requests[i], requests[i].box.min.x < 0 ? &cW.nodes()[0] : &c0.nodes()[0]);
+        const auto again = generate(cold, requests[i]);
         CHECK(sameBits(again.nodes()[0], singles[i - 2].nodes()[0]));
     }
 
-    // Bad requests: another root's data; children of a chunk; a cube above
-    // the ceiling.
-    CHECK(fires([&] { (void)c.generate(requests[2], &dW); }));
-    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}, Produce::Children}, &d0); }));
-    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 14}, Produce::Children}, &d0); }));
+    // Bad requests: children of a chunk; a cube above the ceiling.
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 6}, Produce::Children}); }));
+    CHECK(fires([&] { (void)c.generate({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 14}, Produce::Children}); }));
 }
 
 // --- step e: bounds, heights and Bricks ----------------------------------------
@@ -1063,7 +919,7 @@ struct TerrainFixture {
     const NodeData& rootData() const { return root.nodes()[0]; }
     cartographer::Result get(const Request& q) {
         giveKeys(c, q);
-        auto out = c.generate(q, &rootData());
+        auto out = c.generate(q);
         CHECK(std::holds_alternative<cartographer::Result>(out));
         return std::get<cartographer::Result>(std::move(out));
     }
@@ -1082,7 +938,7 @@ std::uint32_t cell(int i, int j, int k) { return static_cast<std::uint32_t>(bric
 // cells are its density's sign and its materials follow the top rule.
 void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
     std::uniform_int_distribution<std::int64_t> chunk(0, (std::int64_t{1} << 11) - 1);
-    int columnsChecked = 0, overhangColumns = 0, landColumns = 0, seaColumns = 0;
+    int columnsChecked = 0, landColumns = 0, seaColumns = 0;
     for (int n = 0; n < 6; ++n) {
         const std::int64_t x = chunk(rng) * 64, y = chunk(rng) * 64;
         const auto col = f.get(nodeRequest({NodeKind::Column, {x, y, 0}, 6}));
@@ -1128,8 +984,6 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
             for (int i = 0; i < 64; i += 7) {
                 const double h = ground(i + 2, j + 2);
                 const cartographer::TerrainInputs& in = cin;
-                const bool overhangs = cartographer::overhangShareAt(in, i + 2, j + 2) > 0.0;
-                overhangColumns += overhangs ? 1 : 0;
                 // The full-detail column, top down.
                 std::optional<double> top;
                 WorldgenMaterial topMaterial{}, above{};
@@ -1158,7 +1012,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 if (!top) continue;
                 ++columnsChecked;
                 CHECK(*top >= h - 2.0 && *top <= h + ramp + 1.0);
-                if (!overhangs) CHECK(crustWhole);  // no hole where the surface doesn't overhang
+                CHECK(crustWhole);  // no hole: nothing overhangs (v0.2.15 step f)
                 const bool land = *top > terra::kSeaLevel;
                 (land ? landColumns : seaColumns)++;
                 // Grass or gravel follows the unrounded surface, as in
@@ -1177,8 +1031,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
             }
     }
     CHECK(columnsChecked >= 500);
-    std::printf("  shape: %d columns checked (%d land, %d sea, %d overhanging)\n", columnsChecked, landColumns, seaColumns,
-                overhangColumns);
+    std::printf("  shape: %d columns checked (%d land, %d sea)\n", columnsChecked, landColumns, seaColumns);
 }
 
 // Coarse Bricks: the top of each column holds its top material.
@@ -1306,8 +1159,8 @@ void testTerrain() {
     // The root and column nodes carry a top; cube nodes a Brick.
     CHECK(f.rootData().top() != nullptr && f.rootData().top()->top.spacing() == cartographer::kRoot2DSpacing);
     // At a root, blocks are 1,024 units: land lower than half a block rounds
-    // to a top of 0, but stays land (grass) by its surface, and about half
-    // the root is land (landmass above the coast's 0.025).
+    // to a top of 0, but stays land (grass) by its surface; the root holds
+    // land and sea.
     {
         const NodeData& r = f.rootData();
         const cartographer::TerrainInputs in{r.box(), r.fields()};
@@ -1321,7 +1174,7 @@ void testTerrain() {
                 CHECK(g == (s > terra::kSeaLevel));
                 if (s > terra::kSeaLevel && r.top()->top.at(i, j) <= 0.0f) ++lowLand;
             }
-        CHECK(land == grass && land > 128 * 128 * 3 / 10 && land < 128 * 128 * 7 / 10);
+        CHECK(land == grass && land > 0 && land < 128 * 128);
         CHECK(lowLand > 0);  // the case the rounding hid
     }
     testShapeAndBricks(f, rng);
@@ -1376,8 +1229,7 @@ void testSampledRegeneration() {
 #endif
     c.setRegenerationInterval(1);  // every request
     const std::uint64_t checks0 = total(*checks), mismatches0 = total(*mismatches);
-    const auto root = run(c, nodeRequest(rootBox(0, 0)));
-    const NodeData* rd = &root.nodes()[0];
+    (void)run(c, nodeRequest(rootBox(0, 0)));
     const std::vector<Request> requests = {
         nodeRequest({NodeKind::Column, {8192, 4096, 0}, 12}),
         nodeRequest({NodeKind::Column, {640, 1216, 0}, 6}),
@@ -1387,13 +1239,13 @@ void testSampledRegeneration() {
         {cartographer::Dimension::Terra, {NodeKind::Cube, {512, 1024, -128}, 7}, Produce::Children},
         {cartographer::Dimension::Terra, {NodeKind::Cube, {1024, 0, -512}, 9}, Produce::Children},
     };
-    for (const Request& q : requests) (void)run(c, q, rd);
+    for (const Request& q : requests) (void)run(c, q);
     // Eight requests: one batch ran by itself, nothing left.
     CHECK(cartographer::CartographerTestAccess::pending(c) == 0);
     CHECK(total(*checks) == checks0 + 8);
     CHECK(total(*mismatches) == mismatches0);
     // A wrong fingerprint is found.
-    (void)run(c, requests[1], rd);
+    (void)run(c, requests[1]);
     CHECK(cartographer::CartographerTestAccess::pending(c) == 1);
     cartographer::CartographerTestAccess::corruptPending(c);
 #ifdef NDEBUG
@@ -1404,7 +1256,7 @@ void testSampledRegeneration() {
 #endif
     // Off: nothing recorded.
     c.setRegenerationInterval(0);
-    (void)run(c, requests[0], rd);
+    (void)run(c, requests[0]);
     CHECK(cartographer::CartographerTestAccess::pending(c) == 0 && c.checkPending() == 0);
 }
 
@@ -1421,10 +1273,10 @@ void runCartographerCompositionTests() {
 void timeCartographer() {
     const EntryScope turn;
     Cartographer c;
-    auto timed = [&](const char* what, const Request& q, const NodeData* root) {
+    auto timed = [&](const char* what, const Request& q) {
         giveKeys(c, q);
         const auto t0 = std::chrono::steady_clock::now();
-        auto out = c.generate(q, root);
+        auto out = c.generate(q);
         const std::chrono::duration<double, std::milli> ms = std::chrono::steady_clock::now() - t0;
         auto r = std::get<cartographer::Result>(std::move(out));
         std::size_t bytes = 0;
@@ -1433,24 +1285,23 @@ void timeCartographer() {
                     r.nodes().size());
         return r;
     };
-    const auto root = timed("root (2D fields, regional 3D)", nodeRequest(rootBox(0, 0)), nullptr);
-    const NodeData* rd = &root.nodes()[0];
-    (void)timed("column 2^16 (chain of 1)", nodeRequest({NodeKind::Column, {0, 0, 0}, 16}), rd);
-    (void)timed("column 2^10 (chain of 7)", nodeRequest({NodeKind::Column, {0, 0, 0}, 10}), rd);
-    (void)timed("column chunk 2^6 (chain of 11)", nodeRequest({NodeKind::Column, {0, 0, 0}, 6}), rd);
-    (void)timed("cube 2^13 (3D chain of 1)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 13}), rd);
-    (void)timed("cube 2^9 (3D chain of 5)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 9}), rd);
-    (void)timed("cube chunk 2^6 (3D chain of 8)", nodeRequest({NodeKind::Cube, {0, 0, 0}, 6}), rd);
-    (void)timed("children: 4 columns of 2^9", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children}, rd);
-    (void)timed("children: 8 cube chunks", {cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 7}, Produce::Children}, rd);
+    (void)timed("root", nodeRequest(rootBox(0, 0)));
+    (void)timed("column 2^16", nodeRequest({NodeKind::Column, {0, 0, 0}, 16}));
+    (void)timed("column 2^10", nodeRequest({NodeKind::Column, {0, 0, 0}, 10}));
+    (void)timed("column chunk 2^6", nodeRequest({NodeKind::Column, {0, 0, 0}, 6}));
+    (void)timed("cube 2^13", nodeRequest({NodeKind::Cube, {0, 0, 0}, 13}));
+    (void)timed("cube 2^9", nodeRequest({NodeKind::Cube, {0, 0, 0}, 9}));
+    (void)timed("cube chunk 2^6", nodeRequest({NodeKind::Cube, {0, 0, 0}, 6}));
+    (void)timed("children: 4 columns of 2^9", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children});
+    (void)timed("children: 8 cube chunks", {cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 7}, Produce::Children});
 }
 
 void printTerrainBins() {
-    std::printf("field      octave   wavelength   amplitude   bin (node size)  tier\n");
-    for (Field f : kFields)
+    std::printf("field      octave   wavelength   amplitude   coarsest spacing  tier\n");
+    for (const Field f : terra::kFields)
         for (const auto& o : terra::octaves(f))
-            std::printf("%-10s %6u %12.1f %11.4f %16lld  %s\n", terra::fieldName(f), o.index, o.wavelength, o.amplitude,
-                        static_cast<long long>(std::int64_t{1} << o.binLog2), cartographer::tierName(o.tier));
+            std::printf("%-10s %6u %12.1f %11.4f %17.0f  %s\n", terra::fieldName(f), o.index, o.wavelength, o.amplitude,
+                        o.wavelength / terra::kSamplesPerWavelength, cartographer::tierName(o.tier));
 }
 
 void runCartographerTests() {
@@ -1464,7 +1315,7 @@ void runCartographerTests() {
     testKeyCacheAndAudit();
     testNoise();
     testFieldSampler();
-    testBinning();
+    testOctaves();
     testSurfaceAndBias();
     testMaterials();
 }

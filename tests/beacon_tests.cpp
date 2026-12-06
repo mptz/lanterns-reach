@@ -19,7 +19,7 @@
 //   beacon_tests --time-3d     the 3D around three viewpoints: requests by size, chunks made and filled in, seams (Release)
 //   beacon_tests --assess-on-demand  v0.2.15 step e: samples and triangles of sampling the far surfaces on demand (Release)
 //   beacon_tests --diag-3d     per chunk made: its cell columns open at the bottom, its 3D and 2D tops (Release)
-//   beacon_tests --terrain-bins  print the toy generator's octaves and their bins (v0.2.11)
+//   beacon_tests --terrain-bins  print the toy generator's octaves, the coarsest spacing sampling each, and their tiers
 
 #include <cstdlib>
 

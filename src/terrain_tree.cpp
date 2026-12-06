@@ -61,12 +61,12 @@ Terrain::Terrain(const std::string& seed) : deriver_(seedOf(seed), Dimension::Te
     cart_.setRegenerationInterval(0);  // the tree's own checks are its tests; timings stay clean
 }
 
-Result Terrain::generate(const Request& q, const NodeData* root, const NodeData* self) {
+Result Terrain::generate(const Request& q) {
     // The tree's inline executor stands in for a goal actor's turn until
     // the Dispenser (versions.md, Stand-ins in v0.2).
     const EntryScope turn;
     for (int attempt = 0; attempt < 2; ++attempt) {
-        auto out = cart_.generate(q, root, self);
+        auto out = cart_.generate(q);
         if (auto* r = std::get_if<Result>(&out)) return std::move(*r);
         // A missing key is a fact, not a wait: derive it, as the server does,
         // and reissue the request unchanged.
@@ -118,17 +118,9 @@ SiblingSetId Terrain::allocSet() {
 void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     if (evicted_) evicted_(id);
-    dropKept(id);
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
-}
-
-void Terrain::dropKept(TerrainNodeId id) {
-    if (auto it = transient_.find(id); it != transient_.end()) {
-        transientBytes_ -= it->second.bytes();
-        transient_.erase(it);
-    }
 }
 
 TerrainNodeId Terrain::addColumnRoot(std::int64_t x, std::int64_t y) {
@@ -220,7 +212,6 @@ void Terrain::merge(TerrainNodeId id) {
     freeSets_.push_back(set);
     --liveSets_;
     nodes_[id].children = kNoSiblingSet;
-    dropKept(id);
     // Made as an inner node, now a drawable leaf: made again as one.
     const TerrainNode& n = nodes_[id];
     if (n.made && !n.certain() && !n.leafData && n.drawable()) unmake(id);
@@ -248,7 +239,6 @@ bool Terrain::anyLeafMade(TerrainNodeId id) const {
 
 void Terrain::unmake(TerrainNodeId chunk) {  // any made leaf
     if (evicted_) evicted_(chunk);  // its meshes go (the view's visitor)
-    dropKept(chunk);
     TerrainNode& n = nodes_[chunk];
     n.made = false;
     n.leafData = false;
@@ -386,14 +376,14 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
     const auto t0 = std::chrono::steady_clock::now();
     const NodeBox box = nodes_[id].box;
     if (box.kind == NodeKind::Column) {
-        Result data = generate({Dimension::Terra, box}, nullptr);
+        Result data = generate({Dimension::Terra, box});
         TerrainNode& n = nodes_[id];
         n.made = true;
         n.surface = data.nodes()[0].surface();
         if (visitor_) visitor_(id, data.nodes()[0]);
         rootData_.emplace_back(id, std::move(data));
     } else {
-        std::vector<NodeData> data = generate({Dimension::Terra, box}, &rootData(columnRootOver(box))).release();
+        std::vector<NodeData> data = generate({Dimension::Terra, box}).release();
         install(id, data[0], stats);
     }
     countRequest(stats, box, t0);
@@ -417,9 +407,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
             if (c.isLeaf() && isCoarse(c.detail)) q.coarseBricks = true;
         }
     }
-    const auto kept = transient_.find(id);
-    std::vector<NodeData> data =
-        generate(q, &rootData(columnRootOver(box)), kept == transient_.end() ? nullptr : &kept->second).release();
+    std::vector<NodeData> data = generate(q).release();
     const std::vector<TerrainNodeId> kids = sets_[nodes_[id].children].nodes;  // install may move the slab
     std::size_t next = 0;
     for (std::size_t k = 0; k < kids.size(); ++k) {
@@ -428,9 +416,6 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
                      "a request's data not in its children's order, or a child made twice");
         install(kids[k], data[next++], stats);
     }
-    bool all = true;
-    for (TerrainNodeId c : kids) all = all && nodes_[c].made;
-    if (all) dropKept(id);  // its children start from their own data now
     countRequest(stats, box, t0);
 }
 
@@ -451,12 +436,6 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
         if (w != wanted_.end()) wanted_.erase(w);
     }
     if (visitor_) visitor_(c, d);
-    // Kept for its children, if it has some to make.
-    if (!n.isLeaf() && !n.certain() && !d.fields().empty() && transientBytes_ + d.bytes() <= kTransientCap) {
-        transientBytes_ += d.bytes();
-        transient_.emplace(c, std::move(d));
-        peakTransientBytes_ = std::max(peakTransientBytes_, transientBytes_);
-    }
 }
 
 bool Terrain::step2D(BuildStats& stats) {
@@ -598,10 +577,6 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
         }
     }
     idle_ = !more2D && !more3D;
-    if (idle_) {
-        transient_.clear();  // nothing left to make from it
-        transientBytes_ = 0;
-    }
     stats.idle = idle_;
     return stats;
 }
@@ -616,6 +591,5 @@ std::size_t Terrain::bytes() const {
 std::vector<TerrainNodeId> TerrainTestAccess::nodesHoldingData(const Terrain& t) {
     std::vector<TerrainNodeId> out;
     for (const auto& [id, r] : t.rootData_) out.push_back(id);
-    for (const auto& [id, d] : t.transient_) out.push_back(id);
     return out;
 }

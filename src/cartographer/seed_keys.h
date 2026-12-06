@@ -27,9 +27,14 @@
 namespace cartographer {
 
 // Release tiers (worldgen/seed-keys' placeholder table): octaves grouped by
-// band, each tier with its own grid of key regions.
-enum class Tier : std::uint8_t { Near, Mid, Far };
-inline constexpr int kTierCount = 3;
+// band, each tier with its own grid of key regions. The continental tier
+// (owner, 2026-12-05; v0.2.15 step f) holds the octaves coarser than the far
+// tier's key spacing: one region holds the whole world, so nothing blends
+// across them (f32 holds at that scale without keys, and the continents'
+// layout is fine to leak).
+enum class Tier : std::uint8_t { Near, Mid, Far, Continental };
+inline constexpr int kTierCount = 4;
+inline constexpr Tier kAllTiers[kTierCount] = {Tier::Near, Tier::Mid, Tier::Far, Tier::Continental};
 const char* tierName(Tier t);
 
 // 2D fields are keyed by columns (every height), 3D fields by cells.
@@ -38,36 +43,23 @@ enum class KeyGrid : std::uint8_t { Column, Cell };
 struct TierSpec {
     int log2Spacing;      // a key region's edge, 2^log2Spacing units
     std::int64_t offset;  // the grid's offset on every axis (units)
-    int topLog2;          // the largest node holding one of the tier's octaves
 };
 // Placeholders. Spacings from worldgen/seed-keys (2¹⁰, 2¹³, 2¹⁷). Offsets are
 // odd and differ modulo each finer spacing, so no two tiers' region
-// boundaries coincide, and none lies on a node boundary. A tier's top is the
-// node size whose finest octaves (about 1/32 of the node) are the tier's
-// coarsest: near octaves are finer than about 64 units (≤ 32: 2¹⁰ nodes),
-// mid up to about 256 (2¹³), far everything coarser (the roots). Step c's
-// octave binning must agree; the key audit (KeyView) catches it if not.
-inline constexpr TierSpec kTiers[kTierCount] = {
-    {10, 379, 10},
-    {13, 3011, 13},
-    {17, 48611, 17},
+// boundaries coincide, and none lies on a node boundary. The continental
+// tier's one region, 2⁴⁰ across and centred on the origin, holds every
+// point of the ±10⁹ world, with its boundaries far outside it.
+inline constexpr TierSpec kTierSpecs[kTierCount] = {
+    {10, 379},
+    {13, 3011},
+    {17, 48611},
+    {40, -(std::int64_t{1} << 39)},
 };
-constexpr const TierSpec& spec(Tier t) { return kTiers[static_cast<int>(t)]; }
+constexpr const TierSpec& spec(Tier t) { return kTierSpecs[static_cast<int>(t)]; }
 constexpr std::int64_t spacing(Tier t) { return std::int64_t{1} << spec(t).log2Spacing; }
 // The transition band between neighbouring regions, centred on their
 // boundary: an eighth of the tier's spacing (a placeholder).
 constexpr double transitionWidth(Tier t) { return static_cast<double>(spacing(t)) / 8.0; }
-
-// The samples a grid may reach past its box on each side, for key reach: the
-// apron (two for the cubic kernel) and one more as a margin. At a root, the
-// regional 3D grid's spacing (4,096) sets it.
-inline constexpr int kGridOverhangSamples = 3;
-// How far past an ancestor of size 2^log2 its grids reach.
-constexpr double gridOverhang(int log2Size) {
-    const double nodeSpacing = static_cast<double>(std::int64_t{1} << log2Size) / kGridSamples;
-    const double spacing = log2Size == kRootLog2 ? static_cast<double>(kRootRegionalSpacing) : nodeSpacing;
-    return kGridOverhangSamples * spacing;
-}
 
 // A key region: its tier, grid and index on that grid (z is 0 for columns).
 struct KeyId {
@@ -121,7 +113,9 @@ KeyId regionAt(Tier t, KeyGrid g, const glm::dvec3& p);
 // The regions whose keys a point's fields blend, with their weights, which
 // are positive and sum to 1: weight 1 inside a region, a linear ramp across
 // the transition band around each boundary, a product over axes (two for
-// columns, three for cells), so at most 4 or 8 regions.
+// columns, three for cells), so at most 4 or 8 regions. Terms come in
+// ascending region order on each axis, x's outermost (so every point sums
+// its terms in the order a grid visits regions).
 struct Blend {
     struct Term {
         KeyId region;
@@ -166,17 +160,12 @@ struct KeySet {
 };
 
 // The key regions a request touches (worldgen/cartographer): pure and cheap.
-// For a Children request, the union over its children.
-// A request composes every level from its root down, so for each tier whose
-// octaves its chain reaches, it needs the tier's regions over the ancestor
-// at the tier's top size (the root for the far tier), widened by that node's
-// grid overhang and half the tier's transition band: columns for 2D fields;
-// for the far tier, cells over the roots' regional span; for a cube request,
-// the near and mid tiers' cells over that ancestor as a cube. (A tier's top
-// size equals its key spacing and the offsets are fixed, so its boundaries
-// always fall 379, 3,011 or 48,611 units inside the aligned ancestor, and the
-// half band never reaches past its overhang; the widening is conservative,
-// kept so a change of offsets or tops stays correct.)
+// For a Children request, the union over its children. Every node samples
+// its fields at its own grid points (v0.2.15 step f), so a box needs, for
+// each field of its grids and each tier holding one of the octaves its
+// spacing samples, that tier's regions over the box, widened by its grid's
+// reach past the box (the far edge and the apron) and half the tier's
+// transition band: columns for 2D fields, cells for 3D ones.
 KeySet requiredKeys(const Request& request);
 
 }  // namespace cartographer

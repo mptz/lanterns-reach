@@ -96,25 +96,33 @@ bool unbalanced(const Terrain& t, const TerrainNode& leaf) {
     return false;
 }
 
-// A land column of the root at the origin (the root made, if it isn't).
+// A land column: in the root at the origin, else the nearest root out that
+// has land (the roots made, if they aren't).
 WorldPos landViewpoint(Terrain& t) {
-    const TerrainNodeId r = t.addColumnRoot(0, 0);
-    if (!t.node(r).made) (void)t.build();
-    const auto& top = t.rootData(r).top()->top;
-    // The sample nearest the root's centre on land at least 100 up (so all
-    // nine roots are in view), else the root's highest land.
-    int bi = -1, bj = -1;
-    auto off = [](int i, int j) { return (i - 66) * (i - 66) + (j - 66) * (j - 66); };
-    for (int j = 40; j < 120; ++j)
-        for (int i = 40; i < 120; ++i)
-            if (top.at(i, j) > 100.0f && (bi < 0 || off(i, j) < off(bi, bj))) bi = i, bj = j;
-    for (int j = 40; j < 120 && bi < 0; ++j)
-        for (int i = 40; i < 120; ++i)
-            if (top.at(i, j) > 0.0f && (bi < 0 || top.at(i, j) > top.at(bi, bj))) bi = i, bj = j;
-    CHECK(bi >= 0);
-    if (bi < 0) return {};
-    const auto p = top.position(bi, bj);
-    return {static_cast<double>(p[0]) + 0.5, static_cast<double>(p[1]) + 0.5, static_cast<double>(top.at(bi, bj)) + 2.0};
+    constexpr std::int64_t kRootEdge = std::int64_t{1} << cartographer::kRootLog2;
+    for (int ring = 0; ring < 4; ++ring)
+        for (int ry = -ring; ry <= ring; ++ry)
+            for (int rx = -ring; rx <= ring; ++rx) {
+                if (std::max(std::abs(rx), std::abs(ry)) != ring) continue;
+                const TerrainNodeId r = t.addColumnRoot(rx * kRootEdge, ry * kRootEdge);
+                if (!t.node(r).made) (void)t.build();
+                const auto& top = t.rootData(r).top()->top;
+                // The sample nearest the root's centre on land at least 100 up
+                // (so all nine roots are in view), else the root's highest land.
+                int bi = -1, bj = -1;
+                auto off = [](int i, int j) { return (i - 66) * (i - 66) + (j - 66) * (j - 66); };
+                for (int j = 2; j < 130; ++j)
+                    for (int i = 2; i < 130; ++i)
+                        if (top.at(i, j) > 100.0f && (bi < 0 || off(i, j) < off(bi, bj))) bi = i, bj = j;
+                for (int j = 2; j < 130 && bi < 0; ++j)
+                    for (int i = 2; i < 130; ++i)
+                        if (top.at(i, j) > 0.0f && (bi < 0 || top.at(i, j) > top.at(bi, bj))) bi = i, bj = j;
+                if (bi < 0) continue;
+                const auto p = top.position(bi, bj);
+                return {static_cast<double>(p[0]) + 0.5, static_cast<double>(p[1]) + 0.5, static_cast<double>(top.at(bi, bj)) + 2.0};
+            }
+    CHECK(false);  // no land within three roots
+    return {};
 }
 
 // Marks out and builds in full.
@@ -299,7 +307,7 @@ void testQuadtree() {
         (void)planAndBuild(t, s, &b);
         CHECK(t.roots().size() == 9 && t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) == 0);
         checkQuadtree(t, s);
-        CHECK(t.peakTransientBytes() > 0 && t.transientBytes() == 0);  // data kept while building only
+        CHECK(TerrainTestAccess::nodesHoldingData(t).size() == t.roots().size());  // the roots' alone
         const int columns = nodeCount(t, NodeKind::Column);
         std::printf("  quadtree: %d nodes, %d requests, %.0f ms\n", columns, b.requests, b.milliseconds);
         // Marking out again changes nothing; nothing to build.
@@ -647,7 +655,10 @@ void testFarTolerance() {
         bounded = bounded && near <= level && near > 0.0;
         // At its nearest it either stops or is the level rule's.
         bounded = bounded && (near == level || ft::stops(log2, near * 1.0001, px));
-        grows = grows && ft::forNode(log2, k, px) > prev;
+        // Growing among the nodes that may stop early (from 1,024: 512-unit
+        // nodes split into blocks, so theirs is the level rule's, which may
+        // exceed an early stop's where little surface is still to come).
+        if (log2 > 10) grows = grows && ft::forNode(log2, k, px) > prev;
         prev = ft::forNode(log2, k, px);
     }
     CHECK(grows && bounded);
@@ -946,7 +957,7 @@ void testView() {
         bool rootsOnly = true;
         for (TerrainNodeId id : TerrainTestAccess::nodesHoldingData(t))
             rootsOnly = rootsOnly && std::find(t.roots().begin(), t.roots().end(), id) != t.roots().end();
-        CHECK(rootsOnly && t.transientBytes() == 0);
+        CHECK(rootsOnly);
     }
     std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them;"
                 " %d retiring nodes released\n",
@@ -1698,9 +1709,9 @@ void timeFarField() {
         BuildStats b;
         const PlanStats st = planAndBuild(t, s, &b);
         std::printf("%s, at (%.0f, %.0f, %.0f):\n", sp.name, sp.at.x, sp.at.y, sp.at.z);
-        std::printf("  %zu roots, %d nodes; marking out %.2f ms; building %.0f ms in %d requests; tree memory %.1f KiB (%zu B a node); data kept while building at most %.1f KiB\n",
+        std::printf("  %zu roots, %d nodes; marking out %.2f ms; building %.0f ms in %d requests; tree memory %.1f KiB (%zu B a node)\n",
                     t.roots().size(), nodeCount(t, NodeKind::Column), st.milliseconds, b.milliseconds, b.requests,
-                    static_cast<double>(t.bytes()) / 1024.0, sizeof(TerrainNode), static_cast<double>(t.peakTransientBytes()) / 1024.0);
+                    static_cast<double>(t.bytes()) / 1024.0, sizeof(TerrainNode));
         std::printf("  node size  requests  ms/request\n");
         for (auto it = b.bySize.rbegin(); it != b.bySize.rend(); ++it)
             std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
@@ -1802,8 +1813,8 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     std::size_t rootBytes = 0;
     for (TerrainNodeId r : view.terrain().roots())
         if (view.terrain().node(r).made) rootBytes += view.terrain().rootData(r).bytes();
-    std::printf("  CPU: the tree %.2f MiB, of which the %zu column roots' data %.2f MiB; %zu bytes kept while building\n",
-                mib(view.terrain().bytes()), view.terrain().roots().size(), mib(rootBytes), view.terrain().transientBytes());
+    std::printf("  CPU: the tree %.2f MiB, of which the %zu column roots' data %.2f MiB\n", mib(view.terrain().bytes()),
+                view.terrain().roots().size(), mib(rootBytes));
     std::printf("  2D beyond 2,048 by node size (a far surface's tolerance from its nearest drawn distance):\n"
                 "  %9s %6s %10s %10s %9s %9s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node", "nearest", "tolerance");
     const double k = view.surveyor().rules().levelK, px = view.surveyor().rules().farPixels;
@@ -2095,8 +2106,7 @@ void time3D() {
                     nodeCount(t, NodeKind::Column), nodeCount(t, NodeKind::Cube), t.cubeRoots().size());
         std::printf("  2D: %.0f ms in %d requests; 3D: %.0f ms in %d requests, %d chunks made\n", b2.milliseconds, b2.requests,
                     b3.milliseconds, b3.requests, made);
-        std::printf("  data kept while building at most %.1f MiB; tree %.1f KiB\n",
-                    static_cast<double>(t.peakTransientBytes()) / (1024.0 * 1024.0), static_cast<double>(t.bytes()) / 1024.0);
+        std::printf("  tree %.1f KiB\n", static_cast<double>(t.bytes()) / 1024.0);
         std::printf("  node size  requests  ms/request\n");
         for (auto it = b3.bySize.rbegin(); it != b3.bySize.rend(); ++it)
             std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,

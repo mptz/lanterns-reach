@@ -11,8 +11,8 @@ import sys
 
 PNGS = (["root.png", "overview-32768.png", "overview-8192.png", "density-1.png"]
         + [f"level-{1 << s}.png" for s in range(6, 17)]
-        + [f"{p}slice-{c}.png" for p in ("", "overhang-") for c in (1, 4, 16)])
-TEXTS = ["bins.txt", "summary.txt"]
+        + [f"slice-{c}.png" for c in (1, 4, 16)])
+TEXTS = ["octaves.txt", "summary.txt"]
 
 
 def png_size(path):
@@ -40,9 +40,9 @@ def main(beacon, out):
         p = os.path.join(out, name)
         if not os.path.exists(p) or os.path.getsize(p) == 0:
             bad.append(name)
-    with open(os.path.join(out, "bins.txt")) as f:
+    with open(os.path.join(out, "octaves.txt")) as f:
         if "caves" not in f.read():
-            bad.append("bins.txt (no caves)")
+            bad.append("octaves.txt (no caves)")
     for b in bad:
         print(f"missing or bad: {b}")
     print(f"{'FAIL' if bad else 'OK'}: {len(PNGS) + len(TEXTS) - len(bad)} of {len(PNGS) + len(TEXTS)} files")

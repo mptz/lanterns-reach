@@ -22,9 +22,8 @@
 //         octree stays boxes.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
 //     Its data is handed to a visitor and dropped, except a root's fields
-//     (kept while it is loaded) and, while building, a made node's data
-//     until its children are made from it (up to a memory cap; all dropped
-//     when the tree is idle).
+//     (kept while it is loaded). No request needs another node's data: each
+//     samples its own (v0.2.15 step f).
 //   - Nodes and sibling sets (a node's children) live in slabs. A node is
 //     never evicted while it has children: merging evicts the deepest first.
 //
@@ -236,10 +235,6 @@ public:
     std::size_t liveSets() const { return liveSets_; }
     // The tree's own memory: the slabs and the roots' data.
     std::size_t bytes() const;
-    std::size_t transientBytes() const { return transientBytes_; }
-    std::size_t peakTransientBytes() const { return peakTransientBytes_; }
-    // Data kept while building at most (beyond it, children start from the root).
-    static constexpr std::size_t kTransientCap = std::size_t{128} << 20;
 
 private:
     friend struct TerrainTestAccess;
@@ -250,13 +245,11 @@ private:
     SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
     TerrainNodeId columnRootOver(const cartographer::NodeBox& b) const;  // the column root under a box
-    cartographer::Result generate(const cartographer::Request& q, const cartographer::NodeData* root,
-                                  const cartographer::NodeData* self = nullptr);
+    cartographer::Result generate(const cartographer::Request& q);
     // One request: a root by itself, or `mask` of a made node's children.
     void makeRoot(TerrainNodeId id, BuildStats& stats);
     void makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats);
     void install(TerrainNodeId c, cartographer::NodeData& d, BuildStats& stats);
-    void dropKept(TerrainNodeId id);
     void unmake(TerrainNodeId chunk);  // a retiring chunk back to a box
     // One step of each kind; false if there was nothing to do.
     bool step2D(BuildStats& stats);
@@ -289,14 +282,11 @@ private:
     std::vector<TerrainNodeId> roots_, cubeRoots_;
     // Each made column root's data, by root node id.
     std::vector<std::pair<TerrainNodeId, cartographer::Result>> rootData_;
-    // Made nodes' data kept for their children while building.
-    std::unordered_map<TerrainNodeId, cartographer::NodeData> transient_;
-    std::size_t transientBytes_ = 0, peakTransientBytes_ = 0;
 };
 
 // Test-only access (versions.md: called out in releases.md).
 struct TerrainTestAccess {
-    // Nodes holding composed fields or a Brick between builds: made column
-    // roots, and nodes whose data is kept while building.
+    // Nodes holding sampled fields or a Brick between builds: made column
+    // roots.
     static std::vector<TerrainNodeId> nodesHoldingData(const Terrain& t);
 };

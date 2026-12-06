@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "cartographer/scratch.h"
 #include "fatal.h"
 
 namespace cartographer {
@@ -11,19 +12,15 @@ namespace cartographer {
 RegionData deriveRegion(const KeyId& id, const Key& key) {
     RegionData r;
     r.key = key;
-    for (int f = 0; f < terra::kFieldCount; ++f) {
-        const auto field = static_cast<terra::Field>(f);
+    for (const terra::Field field : terra::kFields) {
         if (terra::grid(field) != id.grid) continue;
-        RegionData::Field& d = r.fields[static_cast<std::size_t>(f)];
+        RegionData::Field& d = r.fields[terra::fieldId(field)];
         d.used = true;
         d.params = fieldParams(key, terra::fieldId(field), id.grid);  // the region's one BLAKE3 per field
-        const auto octaves = terra::octaves(field);
-        d.octaves.resize(octaves.size());
-        d.prepared.assign(octaves.size(), 0);
-        for (const terra::Octave& o : octaves) {
-            if (o.tier != id.tier) continue;  // another tier's regions carry it
-            d.octaves[o.index] = prepareOctave(d.params, id, o.index, o.wavelength, terra::noiseKind(field));
-            d.prepared[o.index] = 1;
+        for (const terra::Band& b : terra::bands(field)) {
+            if (b.tier != id.tier) continue;  // another tier's regions carry it
+            d.band = prepareField(d.params, id, b.top, terra::noiseKind(field), b.gain);
+            d.prepared = true;
         }
     }
     return r;
@@ -77,17 +74,19 @@ const RegionData& KeyView::region(const KeyId& id) const {
     return *r;
 }
 
-double FieldSampler::octave(Tier tier, std::uint32_t octave, double wavelength, const glm::dvec3& p) {
+double FieldSampler::band(const terra::Band& b, int octaves, const glm::dvec3& p) {
     double v = 0.0;
-    forEachBlendTerm(tier, grid_, p, [&](const KeyId& region, double weight) {
-        v += weight * evaluate(prepared(region, octave, wavelength), p);
+    forEachBlendTerm(b.tier, grid_, p, [&](const KeyId& region, double weight) {
+        v += weight * evaluate(prepared(region), octaves, p);
     });
-    return v;
+    return b.amplitude * v;
 }
 
-void FieldSampler::addOctave(Tier tier, std::uint32_t octave, double wavelength, double amplitude,
-                             const std::array<std::vector<double>, 3>& axes, std::span<double> v) {
-    constexpr std::size_t kMaxTerms = 8;
+void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes,
+                           std::span<double> v) {
+    const Tier tier = b.tier;
+    // Scratch kept per thread: the noise's values for a region's points.
+    thread_local ScratchBuffer<float> outBuf;
     const std::size_t nx = axes[0].size(), ny = axes[1].size(), nz = axes[2].size();
     FATAL_UNLESS(nx * ny * nz == v.size() && (grid_ == KeyGrid::Cell || nz == 1), "an octave added to a grid of another size");
     // Per axis and coordinate, its blend (forEachBlendTerm's, per axis).
@@ -96,6 +95,23 @@ void FieldSampler::addOctave(Tier tier, std::uint32_t octave, double wavelength,
         blend[a].resize(axes[a].size());
         for (std::size_t t = 0; t < axes[a].size(); ++t)
             blend[a][t] = a == 2 && grid_ == KeyGrid::Column ? AxisBlend{{0, 0}, {1.0, 0.0}, 1} : axisBlend(tier, axes[a][t]);
+    }
+    // Most grids lie inside one region: every point's blend is that region
+    // alone, weight 1, so its sum is the value itself (0 + 1 × value, the
+    // same bits as below), with no per-term bookkeeping.
+    bool one = true;
+    for (std::size_t a = 0; a < 3 && one; ++a)
+        for (const AxisBlend& ab : blend[a]) one = one && ab.count == 1 && ab.index[0] == blend[a][0].index[0];
+    if (one) {
+        const KeyId region{tier, grid_, blend[0][0].index[0], blend[1][0].index[0], grid_ == KeyGrid::Cell ? blend[2][0].index[0] : 0};
+        const std::span<float> out = outBuf.take(v.size());
+        evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], out);
+        for (std::size_t s = 0; s < v.size(); ++s) {
+            double o = 0.0;
+            o += 1.0 * static_cast<double>(out[s]);
+            v[s] += b.amplitude * o;
+        }
+        return;
     }
     // Per axis, the region indices its coordinates blend, and per index the
     // coordinates that use it, with their term's place.
@@ -112,45 +128,37 @@ void FieldSampler::addOctave(Tier tier, std::uint32_t octave, double wavelength,
                 if (it == uses[a].end()) it = uses[a].insert(uses[a].end(), {r, {}});
                 it->second.push_back({static_cast<std::uint32_t>(t), static_cast<std::uint8_t>(k)});
             }
-    weights_.resize(v.size() * kMaxTerms);
-    values_.resize(v.size() * kMaxTerms);
-    // Per region (a combination of axis indices): its points, each term's
-    // weight and place in its point's blend order (x's term, then y's, then
-    // z's, as forEachBlendTerm nests them).
+    // Regions in ascending order on each axis, x's outermost: the order of
+    // every point's blend terms (blendAt), so each point's sum takes its
+    // terms in its own order as the regions are visited, with nothing kept
+    // per term.
+    for (std::size_t a = 0; a < 3; ++a)
+        std::sort(uses[a].begin(), uses[a].end(), [](const auto& l, const auto& r) { return l.first < r.first; });
+    std::vector<double> o(v.size(), 0.0);  // each point's blend, from +0.0
+    std::array<std::vector<double>, 3> coords;
     for (const auto& [rx, ux] : uses[0])
         for (const auto& [ry, uy] : uses[1])
             for (const auto& [rz, uz] : uses[2]) {
-                slots_.clear();
-                points_.clear();
+                for (std::size_t a = 0; a < 3; ++a) coords[a].clear();
+                for (const Use& x : ux) coords[0].push_back(axes[0][x.coord]);
+                for (const Use& y : uy) coords[1].push_back(axes[1][y.coord]);
+                for (const Use& z : uz) coords[2].push_back(axes[2][z.coord]);
+                const KeyId region{tier, grid_, rx, ry, grid_ == KeyGrid::Cell ? rz : 0};
+                const std::span<float> out = outBuf.take(ux.size() * uy.size() * uz.size());
+                evaluate(prepared(region), octaves, coords[0], coords[1], coords[2], out);
+                std::size_t at = 0;
                 for (const Use& z : uz)
                     for (const Use& y : uy)
                         for (const Use& x : ux) {
-                            const AxisBlend &bx = blend[0][x.coord], &by = blend[1][y.coord], &bz = blend[2][z.coord];
-                            const std::size_t s = x.coord + nx * (y.coord + ny * z.coord);
-                            const std::size_t term = (static_cast<std::size_t>(x.term) * static_cast<std::size_t>(by.count) + y.term) *
-                                                         static_cast<std::size_t>(bz.count) + z.term;
-                            const auto slot = static_cast<std::uint32_t>(s * kMaxTerms + term);
-                            weights_[slot] = bx.weight[x.term] * by.weight[y.term] * bz.weight[z.term];
-                            slots_.push_back(slot);
-                            points_.emplace_back(axes[0][x.coord], axes[1][y.coord], axes[2][z.coord]);
+                            const double w = blend[0][x.coord].weight[x.term] * blend[1][y.coord].weight[y.term] *
+                                             blend[2][z.coord].weight[z.term];
+                            o[x.coord + nx * (y.coord + ny * z.coord)] += w * static_cast<double>(out[at++]);
                         }
-                const KeyId region{tier, grid_, rx, ry, grid_ == KeyGrid::Cell ? rz : 0};
-                out_.resize(points_.size());
-                evaluate(prepared(region, octave, wavelength), points_, out_);
-                for (std::size_t i = 0; i < slots_.size(); ++i) values_[slots_[i]] = out_[i];
             }
-    // Per point, octave()'s sum: its terms in blend order from zero.
-    for (std::size_t z = 0, s = 0; z < nz; ++z)
-        for (std::size_t y = 0; y < ny; ++y)
-            for (std::size_t x = 0; x < nx; ++x, ++s) {
-                const auto count = static_cast<std::size_t>(blend[0][x].count * blend[1][y].count * blend[2][z].count);
-                double o = 0.0;
-                for (std::size_t k = 0; k < count; ++k) o += weights_[s * kMaxTerms + k] * static_cast<double>(values_[s * kMaxTerms + k]);
-                v[s] += amplitude * o;
-            }
+    for (std::size_t s = 0; s < v.size(); ++s) v[s] += b.amplitude * o[s];
 }
 
-const NoiseOctave& FieldSampler::prepared(const KeyId& region, std::uint32_t octave, double wavelength) {
+const NoiseField& FieldSampler::prepared(const KeyId& region) {
     const RegionData* data = nullptr;
     if (last_ < seen_.size() && seen_[last_].region == region) data = seen_[last_].data;
     for (std::size_t i = 0; !data && i < seen_.size(); ++i)
@@ -160,16 +168,9 @@ const NoiseOctave& FieldSampler::prepared(const KeyId& region, std::uint32_t oct
         seen_.push_back({region, data});
         last_ = seen_.size() - 1;
     }
-    const RegionData::Field& f = data->fields[field_];
-    FATAL_UNLESS(f.used, "a field sampled in a region of the other grid");
-    // The generator's own octave: prepared with the region.
-    const auto table = terra::octaves(static_cast<terra::Field>(field_));
-    if (octave < table.size() && f.prepared[octave] && table[octave].wavelength == wavelength) return f.octaves[octave];
-    for (const Other& o : others_)
-        if (o.region == region && o.octave == octave && o.wavelength == wavelength) return o.prepared;
-    others_.push_back({region, octave, wavelength, prepareOctave(f.params, region, octave, wavelength,
-                                                                 terra::noiseKind(static_cast<terra::Field>(field_)))});
-    return others_.back().prepared;
+    const RegionData::Field& f = data->fields[terra::fieldId(field_)];
+    FATAL_UNLESS(f.used && f.prepared, "a field sampled in a region of the other grid, or of a tier it has no band in");
+    return f.band;
 }
 
 }  // namespace cartographer
