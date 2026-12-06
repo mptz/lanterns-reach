@@ -865,6 +865,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                         const std::uint32_t count = r.counts[a];
                         if (count == 0) continue;
                         const QuadLinesPush edgesPush{viewProj, glm::vec4(meshRelOf(r), kLineBias), glm::vec4(kWireColor, 1.0f),
+                                                      glm::vec4(std::ldexp(1.0f, r.cellLog2), 0.0f, 0.0f, 0.0f),
                                                       r.address[a]};  // mesh-relative
                         c.pushConstants(*quadLinesPipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0,
                                         sizeof(QuadLinesPush), &edgesPush);

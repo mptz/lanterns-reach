@@ -109,6 +109,7 @@ struct QuadLinesPush {
     glm::mat4 viewProj;
     glm::vec4 offsetBias;  // xyz: camera-relative mesh origin; w: bias
     glm::vec4 color;
+    glm::vec4 scale;       // x: the mesh's cell size (2^cellLog2 units)
     std::uint64_t quads = 0;
 };
 static_assert(sizeof(QuadLinesPush) <= 128, "push constants must fit the guaranteed minimum");
