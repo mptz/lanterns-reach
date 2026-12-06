@@ -1363,6 +1363,26 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   interpolated instead); the early stop only where the children would be
   surfaces too. 298,925 triangles beyond 2,048 (700,920 at 2 pixels);
   the far field about 0.3 ms of the HD 620's G-buffer pass.
+- **d2. Slope normals for coarse blocks** (owner, 2026-12-05: coarse
+  blocks darken as they coarsen, their big side faces lit by their axis
+  normals, and meet the triangles' smooth shading starkly on mountains).
+  In every mesh coarser than 1 unit (2× and up), an opaque quad's bits
+  33–40 (side and corner bits, used only by connected translucent faces
+  at full detail) hold a low-resolution normal of the terrain's slope
+  instead: 4 + 4 bits octahedral, 0 for none. The mode is per mesh, a
+  per-draw flag, not inferred by the shader; the mesher fatally rejects
+  frame bits in a coarse mesh. The 2D blocks' normals from their grid
+  (as the triangles'); the coarse 3D's from a smoothed gradient of their
+  cells. Faces merge only where their normals match. The G-buffer pass
+  blends a face's lighting normal from its axis toward the slope's over a
+  distance ramp (start and end tunable in F3); textures keep the face's
+  own axes. Full-detail 3D has no slope normals (near, its faces' own are
+  right). Measured: quads, meshing time, the HD 620's passes; captures
+  across the block-to-triangle boundary on mountains. Decided (owner,
+  2026-12-05): over the alternative of rebuilding the slope from the
+  depth buffer, since shadows and more lights are coming and every
+  lighting term should see one stable normal; the staircase's own
+  shadows are the shadows' work.
 - **e. Evaluate sampling on demand** (option 2; owner, 2026-12-05:
   assessed later, not built here). The same bisection, but generating
   samples only at the midpoints it tests, a level of the tree at a time
