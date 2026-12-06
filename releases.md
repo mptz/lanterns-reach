@@ -1155,8 +1155,9 @@ holds at the close:
     vertex inside another triangle's edge, a flat sea tile in two
     triangles; the tolerance's rules (`testFarTolerance`);
     `terrain.farPixels` parsed; validation clean on lavapipe (Debug).
-- **d2. Slope normals for coarse blocks** (built; the look on the HD 620
-  and the ramp are the owner's to judge).
+- **d2. Slope normals for coarse blocks** (done, owner 2026-12-05: "It
+  looks great"; the F3 ramp sliders stay, at their defaults of 256 and
+  1,024 units).
   - **Built:** in a mesh coarser than 1 unit, an opaque or cutout
     quad's bits 33–40 hold a 4 + 4-bit octahedral slope normal
     (`slope_normal.h`); a per-draw flag (bit 9 of `originCell.w`) tells
