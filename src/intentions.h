@@ -35,6 +35,7 @@ enum class IntentionKind : std::uint8_t {
     CycleMode,        // M: the held container's placement mode (for now)
     RotateGhost,      // orientation context: arg +1 = wheel up, −1 = wheel down; secondary = Shift (tip axis)
     JumpAhead,        // J: move Camera::kJumpDistance horizontally along the facing direction
+    Land,             // L: set the camera down at Camera::kEyeHeight above the surface below it
 };
 
 struct Intention {

@@ -28,6 +28,9 @@ public:
     // keeping height and view, to reach new terrain quickly.
     void jumpAhead(double distance);
     static constexpr double kJumpDistance = 50000.0;  // owner, 2026-12-05
+    // L: set down with the eye this far above the ground (5 feet at
+    // `world/voxel-scale`; owner, 2026-12-05, until a player has one).
+    static constexpr double kEyeHeight = 5.0;
 
     glm::dvec3 forward() const;
     glm::dvec3 right() const;

@@ -103,6 +103,10 @@ void testJumpAhead() {
     layer.push({Device::Key, GLFW_KEY_J, true, false});
     const IntentionFrame f = layer.process({});
     CHECK(f.fired.size() == 1 && f.fired[0].kind == IntentionKind::JumpAhead);
+    layer.push({Device::Key, GLFW_KEY_J, false, false});
+    layer.push({Device::Key, GLFW_KEY_L, true, false});
+    const IntentionFrame l = layer.process({});
+    CHECK(l.fired.size() == 1 && l.fired[0].kind == IntentionKind::Land);
 }
 
 void testIntentions() {

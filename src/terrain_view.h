@@ -53,6 +53,7 @@
 // Stand-ins (versions.md): column nodes drawn as blocks at their spacing
 // (until v0.2.13); no hysteresis between levels yet (v0.2.14).
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -65,6 +66,7 @@
 #include <glm/mat4x4.hpp>
 
 #include "blocks.h"
+#include "cartographer/terra_toy.h"
 #include "coords.h"
 #include "gap_picks.h"
 #include "state_table.h"
@@ -162,6 +164,11 @@ public:
         plannedAt_.reset();
     }
     const Terrain& terrain() const { return terrain_; }
+    // Where to stand at (x, y): the surface (Terrain::heightAt, all of
+    // `landmass`'s octaves), or the sea's top over water.
+    double standingHeight(double x, double y) {
+        return std::max(terrain_.heightAt(x, y), cartographer::terra::kSeaLevel);
+    }
     // Nothing left to build for the last plan.
     bool settled() const { return terrain_.idle(); }
     // For tests: a live node's render items, and each item's latest version.

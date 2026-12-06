@@ -24,6 +24,7 @@ std::string describe(const Intention& i) {
         case IntentionKind::SwapHotbars: return "swap_hotbars";
         case IntentionKind::PickBlock: return "pick_block";
         case IntentionKind::JumpAhead: return "jump_ahead";
+        case IntentionKind::Land: return "land";
         case IntentionKind::ToggleScreen: return "toggle_screen(F" + std::to_string(i.arg) + ")";
         case IntentionKind::CycleBufferView: return i.secondary ? "cycle_buffer_view(back)" : "cycle_buffer_view";
         case IntentionKind::ToggleFeature:

@@ -246,6 +246,7 @@ differently. The decisions below remove the overload structurally instead.
   | C / V | Ascend / descend (flight: along the camera's up; swimming, fluids, ropes per medium) | hold | `input/vertical-movement` |
   | Space | Jump; kick while swimming | press | `input/vertical-movement` |
   | J | Jump ahead: move 50,000 horizontally in the facing direction, keeping height (exploring terrain; owner, 2026-12-05) | press | — |
+  | L | Land: set the camera down 5 above the surface below it (the sea's top over water), to judge terrain from the ground (owner, 2026-12-05) | press | — |
   | Shift | Crouch; modifier: off-hand hotbar, Shift+F2 cycles backward | hold | `input/hotbars` |
   | Caps Lock (the physical key), Right Ctrl | Sprint | hold | — |
   | LMB / RMB | Use left / right hand's item; Shift+click = secondary action | press/hold | `input/per-hand-use` |

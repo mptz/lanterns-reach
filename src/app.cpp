@@ -328,6 +328,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
                         case IntentionKind::JumpAhead: camera.jumpAhead(Camera::kJumpDistance); break;
+                        case IntentionKind::Land:  // the terrain's surface; nothing to land on in a chunk world
+                            if (terrainView)
+                                camera.position.z = terrainView->standingHeight(camera.position.x, camera.position.y) + Camera::kEyeHeight;
+                            break;
                         case IntentionKind::ToggleScreen: views.pressFunctionKey(i.arg); break;
                         case IntentionKind::CycleBufferView: frameOpts.view = stepView(frameOpts.view, i.secondary ? -1 : 1); break;
                         case IntentionKind::ToggleFeature: views.toggle(static_cast<Feature>(i.arg)); break;
