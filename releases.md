@@ -1226,8 +1226,8 @@ holds at the close:
     (above), which triangles don't fix.
   - **Checks:** `gaps_check` passes at 4 and 8; ctest 33 of 33 in both
     builds; validation clean on lavapipe (Debug) at 4.
-- **e. Sampling on demand, assessed** (an assessment, nothing built; for
-  the owner). The owner's priority (2026-12-05): for far terrain,
+- **e. Sampling on demand, assessed** (done, owner 2026-12-05:
+  recommendation accepted, not built). The owner's priority (2026-12-05): for far terrain,
   rendering matters much more than meshing or generation speed, since
   distant terrain is rarely remade once loaded. Measured with
   `beacon_tests --assess-on-demand` (far-field.json's camera, the 2D
