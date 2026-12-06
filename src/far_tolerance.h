@@ -8,9 +8,9 @@
 // its triangles may stray from its grid (right-triangle bisection).
 //
 // Placeholders (to be tuned by eye with the owner):
-//   - SurveyorRules::farPixels (2: about a pixel at 1,280 across, the
-//     HD 620's) at render/terrain's reference of 1,600 pixels a radian
-//     (2,560 across 90°);
+//   - SurveyorRules::farPixels (4, owner 2026-12-05: about 2 pixels at
+//     1,280 across, the HD 620's) at render/terrain's reference of 1,600
+//     pixels a radian (2,560 across 90°);
 //   - the haze's thinning of contrast, 1 − tint · h, from the default haze
 //     (haze_settings.h): a pixel at contrast c counts as c pixels, the
 //     contrast floored at 5%. Tuning the haze at run time doesn't remesh.

@@ -80,7 +80,7 @@ struct SurveyorRules {
     // at the reference screen: where the 2D beyond the 8-unit rung stops
     // splitting, and how far its triangles may stray. Read as nodes are
     // made, so set before the terrain is built (terrain.farPixels).
-    double farPixels = 2.0;
+    double farPixels = 4.0;  // owner, 2026-12-05: as good as 2 to the eye, fullscreen, in half the memory
 };
 
 // What a plan changed.

@@ -53,7 +53,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `include` | a scenario (path relative to this file) whose fields are the defaults; see below | — |
 | `world.generator` | how the world's chunk is filled: `empty` (air; `scene` is applied on top). The world is one 64³ chunk, cells 0–63. `world.grid` (v0.1's dense grid) is rejected | `empty` |
 | `terrain.rungs` | the rung radii `[realBlocks, rung2, handover, rung8]` (v0.2.14, `surveyor.h`): a cube node of 128, 256, 512 or 1,024 units splits while its centre is within the matching radius; each at least the one before. Also on F3's Terrain tab | [256, 512, 1024, 2048] |
-| `terrain.farPixels` | far surfaces' tolerance in pixels at the reference screen (v0.2.15, `far_tolerance.h`): where the 2D beyond the 8-unit rung stops splitting, and how far its triangles may stray from its grid; read as nodes are made | 2 |
+| `terrain.farPixels` | far surfaces' tolerance in pixels at the reference screen (v0.2.15, `far_tolerance.h`): where the 2D beyond the 8-unit rung stops splitting, and how far its triangles may stray from its grid; read as nodes are made | 4 |
 | `scene` | a list of operations, applied in order as one edit set: `{"fill": type, "from": [x,y,z], "to": [x,y,z]}` (inclusive box) or `{"place": type, "at": [x,y,z], "rotation": r}` (`r` the rotation index 0–23, canonicalized; default 0). Type `"air"` clears. A missing block type is skipped with one warning | empty |
 | `camera.pos`, `camera.look` | eye position and look-at point | (10, 10, 19), (16, 16, 15) |
 | `window.size` | `[width, height]` at start | [1280, 720] |

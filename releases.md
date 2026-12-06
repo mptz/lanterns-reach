@@ -1108,8 +1108,9 @@ holds at the close:
       whichever is nearer, so the mesh doesn't depend on the viewpoint.
       Pixels at render/terrain's reference (1,600 a radian), divided by
       the default haze's contrast (1 − h, floored at 5%).
-    - **2 reference pixels** (`terrain.farPixels`, new; about a pixel at
-      the HD 620's 1,280 across). At 1 pixel little simplifies: a node's
+    - **4 reference pixels** (`terrain.farPixels`, new; about 2 pixels
+      at the HD 620's 1,280 across; owner, 2026-12-05: as good as 2 to
+      the eye, fullscreen, in half the memory; built at 2 first). At 1 pixel little simplifies: a node's
       finest octave is about a quarter of its spacing tall, about 3
       reference pixels at its nearest.
     - **Materials don't split triangles:** splitting until each
@@ -1130,9 +1131,9 @@ holds at the close:
     |---|---|---|---|
     | whole grid (c) | 358 | 2,899,968 | 28.0 |
     | 1 pixel | 355 | 1,114,952 | 10.8 |
-    | **2 pixels (default)** | 319 | 700,920 | 6.8 |
+    | 2 pixels (as first built) | 319 | 700,920 | 6.8 |
     | 2 pixels, materials splitting | 319 | 1,509,765 | 14.6 |
-    | 4 pixels | 206 | 298,925 | 2.9 |
+    | **4 pixels (default)** | 206 | 298,925 | 2.9 |
 
     At 2 pixels by node size: 1,024-unit nodes 4,400 triangles each
     (tolerance 2.6 units), 4,096-unit 1,750 (11.5), 32,768-unit 240
