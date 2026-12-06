@@ -450,7 +450,7 @@ void testColumnSurface() {
     const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
     const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, rounded), mat, beneath, unrounded};
     const WorldgenTranslation tr(terra::palette(), testStates());
-    const WorldMesh m = meshColumnSurface(box, ct, tr, testStates());
+    const WorldMesh m = meshColumnSurface(box, ct, tr, testStates(), -1.0);
     CHECK(m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty());
     CHECK(m.cellLog2 == 4 && m.origin.x == 4096.0 && m.origin.y == -2048.0);
     double lo = 1e30, hi = -1e30;
@@ -497,6 +497,87 @@ void testColumnSurface() {
         trip = trip && glm::dot(surface::decodeNormal(x, y), nrm / std::sqrt(glm::dot(nrm, nrm))) > 0.999;
     }
     CHECK(trip && surface::unpack(surface::pack({64, 63, 255, 0xFFFF, 7, 250})) == surface::Vertex{64, 63, 255, 0xFFFF, 7, 250});
+
+    // Bisected (step d), at tolerances from tight to loose: the grid within
+    // the tolerance of the mesh at every sample (plus half a height step,
+    // its rounding), the square tiled counter-clockwise, no vertex inside
+    // another triangle's edge (no cracks within the node), fewer triangles
+    // as the tolerance grows, and the sea's flat part in few.
+    std::size_t last = m.surfaceIndices.size() / 3;
+    for (const double tol : {0.25, 2.0, 8.0, 40.0}) {
+        const WorldMesh b = meshColumnSurface(box, ct, tr, testStates(), tol);
+        std::vector<glm::dvec3> p;  // (x, y, z) per vertex, in samples and units
+        std::set<std::pair<int, int>> at;
+        for (std::uint64_t raw : b.surfaceVertices) {
+            const surface::Vertex v = surface::unpack(raw);
+            p.push_back({v.x, v.y, b.origin.z + v.height * surface::kHeightStep});
+            at.insert({v.x, v.y});
+        }
+        double worst = 0.0, covered = 0.0;
+        bool ccwB = true, conforming = true, inRange = true;
+        for (std::size_t k = 0; k < b.surfaceIndices.size(); k += 3) {
+            const glm::dvec3 q0 = p[b.surfaceIndices[k]], q1 = p[b.surfaceIndices[k + 1]], q2 = p[b.surfaceIndices[k + 2]];
+            const double twice = (q1.x - q0.x) * (q2.y - q0.y) - (q1.y - q0.y) * (q2.x - q0.x);
+            ccwB = ccwB && twice > 0.0;
+            covered += twice / 2.0;
+            for (int y = 0; y <= 64; ++y)
+                for (int x = 0; x <= 64; ++x) {
+                    const double wa = ((q1.x - x) * (q2.y - y) - (q1.y - y) * (q2.x - x)) / twice;
+                    const double wb = ((q2.x - x) * (q0.y - y) - (q2.y - y) * (q0.x - x)) / twice;
+                    const double wc = 1.0 - wa - wb;
+                    if (wa < -1e-9 || wb < -1e-9 || wc < -1e-9) continue;
+                    const double grid = static_cast<double>(static_cast<float>(height(x, y)));
+                    worst = std::max(worst, std::abs(grid - (wa * q0.z + wb * q1.z + wc * q2.z)));
+                }
+            // Each edge's lattice points between its ends: none a vertex.
+            const glm::dvec3 corners[3] = {q0, q1, q2};
+            for (int e = 0; e < 3; ++e) {
+                const glm::dvec3 u = corners[e], w = corners[(e + 1) % 3];
+                const int steps = static_cast<int>(std::max(std::abs(w.x - u.x), std::abs(w.y - u.y)));
+                for (int q = 1; q < steps; ++q) {
+                    const int x = static_cast<int>(u.x + (w.x - u.x) * q / steps), y = static_cast<int>(u.y + (w.y - u.y) * q / steps);
+                    conforming = conforming && !at.count({x, y});
+                }
+            }
+            inRange = inRange && std::min({q0.x, q0.y, q1.x, q1.y, q2.x, q2.y}) >= 0 && std::max({q0.x, q0.y, q1.x, q1.y, q2.x, q2.y}) <= 64;
+        }
+        const std::size_t tris = b.surfaceIndices.size() / 3;
+        CHECK(worst <= tol + surface::kHeightStep / 2 + 1e-6 && ccwB && conforming && inRange && covered == 64.0 * 64.0);
+        CHECK(tris <= last && b.surfaceVertices.size() < 65 * 65);
+        last = tris;
+    }
+    CHECK(last < 2 * 64 * 64 / 10);  // the loosest: a tenth of the whole grid at most
+    // A flat tile (open sea): two triangles, four vertices.
+    std::vector<float> flat(static_cast<std::size_t>(n * n), 0.0f);
+    std::vector<cartographer::WorldgenMaterial> sea(static_cast<std::size_t>(n * n), terra::kWater);
+    const cartographer::ColumnTop open{Grid(origin, s, {n, n, 1}, flat), sea, sea, flat};
+    const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0);
+    CHECK(f.surfaceIndices.size() == 6 && f.surfaceVertices.size() == 4 && f.origin.z == 0.0);
+}
+
+// Far surfaces' tolerance (far_tolerance.h; v0.2.15 step d): growing with
+// distance and node size; a node drawn no nearer than the level rule or the
+// early stop allows; the early stop never for nodes whose children are
+// blocks; the haze 0 at the eye and 1 from its full distance.
+void testFarTolerance() {
+    namespace ft = far_tolerance;
+    const double k = SurveyorRules{}.levelK, px = SurveyorRules{}.farPixels;
+    CHECK(ft::haze(0.0) == 0.0 && ft::haze(1e9) == 1.0 && ft::at(1000.0, px) < ft::at(2000.0, px));
+    CHECK(ft::at(1000.0, 2.0 * px) == 2.0 * ft::at(1000.0, px));
+    double prev = 0.0;
+    bool grows = true, bounded = true;
+    for (int log2 = 10; log2 < cartographer::kRootLog2; ++log2) {
+        const double level = k * static_cast<double>(std::int64_t{1} << log2) / 64.0;
+        const double near = ft::nearestDrawn(log2, k, px);
+        bounded = bounded && near <= level && near > 0.0;
+        // At its nearest it either stops or is the level rule's.
+        bounded = bounded && (near == level || ft::stops(log2, near * 1.0001, px));
+        grows = grows && ft::forNode(log2, k, px) > prev;
+        prev = ft::forNode(log2, k, px);
+    }
+    CHECK(grows && bounded);
+    CHECK(!ft::stops(10, 1e9, px) && ft::nearestDrawn(10, k, px) == k * 16.0);  // 1,024-unit nodes split into blocks
+    CHECK(ft::stops(15, 1e5, px));
 }
 
 
@@ -760,6 +841,15 @@ void testView() {
     for (const auto& [item, d] : drawn)
         if (d) onlyLive = onlyLive && live.count(item) && installed[item] == view.latestVersion(item);
     CHECK(onlyLive && chunks > 0);
+    // Far memory (versions.md v0.2.15 acceptance 4): settled, no column
+    // node's data is kept once meshed; only the column roots hold any.
+    {
+        const Terrain& t = view.terrain();
+        bool rootsOnly = true;
+        for (TerrainNodeId id : TerrainTestAccess::nodesHoldingData(t))
+            rootsOnly = rootsOnly && std::find(t.roots().begin(), t.roots().end(), id) != t.roots().end();
+        CHECK(rootsOnly && t.transientBytes() == 0);
+    }
     std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them;"
                 " %d retiring nodes released\n",
                 frames, requests, merges, retired, chunks, hiddenNodes, released);
@@ -1447,6 +1537,7 @@ void runTerrainTreeTests() {
     testQuadtree();
     testColumnMesh();
     testColumnSurface();
+    testFarTolerance();
     testOctree();
     testView();
     testBelow2D();
@@ -1593,10 +1684,18 @@ void timeDrawnFarField() {
     std::printf("  %-20s %6d %10zu %10zu %9.2f\n", "3D (eager)", nodes3D, size3D.quads, size3D.triangles, mib(size3D.bytes));
     std::printf("  2D in all: %zu quads, %zu triangles, %.2f MiB; 2D meshing %.0f ms\n", all2D.quads, all2D.triangles,
                 mib(all2D.bytes), view.stats().meshMs);
-    std::printf("  2D beyond 2,048 by node size:\n  %9s %6s %10s %10s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node");
+    std::size_t rootBytes = 0;
+    for (TerrainNodeId r : view.terrain().roots())
+        if (view.terrain().node(r).made) rootBytes += view.terrain().rootData(r).bytes();
+    std::printf("  CPU: the tree %.2f MiB, of which the %zu column roots' data %.2f MiB; %zu bytes kept while building\n",
+                mib(view.terrain().bytes()), view.terrain().roots().size(), mib(rootBytes), view.terrain().transientBytes());
+    std::printf("  2D beyond 2,048 by node size (a far surface's tolerance from its nearest drawn distance):\n"
+                "  %9s %6s %10s %10s %9s %9s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node", "nearest", "tolerance");
+    const double k = view.surveyor().rules().levelK, px = view.surveyor().rules().farPixels;
     for (const auto& [log2, nq] : bySize)
-        std::printf("  %9lld %6d %10zu %10zu %9.1f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first, nq.second.quads,
-                    nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first);
+        std::printf("  %9lld %6d %10zu %10zu %9.1f %9.0f %9.2f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first,
+                    nq.second.quads, nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first,
+                    far_tolerance::nearestDrawn(log2, k, px), far_tolerance::forNode(log2, k, px));
 }
 
 // beacon_tests --time-replan (Release): the in-game view as the camera moves

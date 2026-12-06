@@ -117,6 +117,8 @@ double densityAt(const TerrainInputs& in, int i, int j, int k) {
     return terra::bias(s - z, terra::biasProfile(overhangShareAt(in, i, j))) + static_cast<double>(caves.at(i, j, k));
 }
 
+double surfaceStillToCome(int log2) { return surfaceRemaining(log2); }
+
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {
     const Columns c = columns(in);
     const auto [lo, hi] = std::minmax_element(c.surface.begin(), c.surface.end());

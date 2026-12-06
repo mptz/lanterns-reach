@@ -337,7 +337,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // (set 0) + the frame's lights (set 1); present = HDR, the G-buffer, depth and the OIT images; lines = depth.
     using T = vk::DescriptorType;
     using S = vk::ShaderStageFlagBits;
-    const Bindings gbufferB = fragmentBindings({T::eCombinedImageSampler, T::eStorageBuffer});
+    Bindings gbufferB = fragmentBindings({T::eCombinedImageSampler, T::eStorageBuffer});
+    gbufferB[0].stageFlags |= vk::ShaderStageFlagBits::eVertex;  // far surfaces' colours (surface.vert)
     // Lighting: GB0, GB1, GB2, depth, GB3 (material id) + the material table
     // (emission), set 0; the frame's lights, set 1.
     const Bindings lightingB = fragmentBindings({T::eCombinedImageSampler, T::eCombinedImageSampler,

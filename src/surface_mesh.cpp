@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <limits>
 #include <map>
 
 #include "fatal.h"
@@ -40,23 +41,100 @@ glm::dvec3 decodeNormal(std::uint32_t x, std::uint32_t y) {
 
 }  // namespace surface
 
+namespace {
+
+constexpr int kCells = cartographer::kGridSamples;  // 64
+constexpr int kSide = kCells + 1;                  // samples a side
+constexpr int kLevels = 13;                        // two root triangles down to two a cell
+
+// A triangle of the bisection by its corners in grid samples: a and b end
+// its long edge, c is its right angle.
+struct Tri {
+    int ax, ay, bx, by, cx, cy;
+    int mid() const { return (ax + bx) / 2 + kSide * ((ay + by) / 2); }  // its long edge's midpoint
+    // Its two halves, each with its long edge on a leg of this one.
+    Tri left() const { return {cx, cy, ax, ay, (ax + bx) / 2, (ay + by) / 2}; }
+    Tri right() const { return {bx, by, cx, cy, (ax + bx) / 2, (ay + by) / 2}; }
+};
+constexpr Tri kRoots[2] = {{0, 0, kCells, kCells, kCells, 0}, {kCells, kCells, 0, 0, 0, kCells}};
+
+}  // namespace
+
 WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const WorldgenTranslation& translation,
-                            const StateTable& states) {
-    constexpr int kCells = cartographer::kGridSamples;  // 64
+                            const StateTable& states, double tolerance) {
     constexpr int kApron = cartographer::kApronSamples;
-    constexpr int kSide = kCells + 1;  // vertices a side
     const int n = top.top.size()[0];
     FATAL_UNLESS(n == kCells + 1 + 2 * kApron && top.top.size()[1] == n && top.surface.size() == static_cast<std::size_t>(n * n),
                  "a far surface from a grid that isn't a node's");
     const std::int64_t s = top.top.spacing();
     FATAL_UNLESS(std::has_single_bit(static_cast<std::uint64_t>(s)), "a column node's spacing isn't a power of two");
-    auto z = [&](int i, int j) { return static_cast<double>(top.surface[static_cast<std::size_t>(i + n * j)]); };
+    auto sample = [&](int i, int j) { return static_cast<std::size_t>(i + kApron + n * (j + kApron)); };
+    auto z = [&](int i, int j) { return static_cast<double>(top.surface[sample(i, j)]); };
+    auto material = [&](int i, int j) { return top.material[sample(i, j)]; };
 
-    double lo = z(kApron, kApron), hi = lo;
-    for (int j = 0; j < kSide; ++j)
-        for (int i = 0; i < kSide; ++i) {
-            lo = std::min(lo, z(i + kApron, j + kApron));
-            hi = std::max(hi, z(i + kApron, j + kApron));
+    // Each midpoint's error, finest level first: the most the grid strays
+    // from either triangle whose long edge it halves, at any sample the
+    // triangle covers (an exact bound, not the classic estimate from the
+    // midpoint alone), and at least its halves' midpoints' errors (so a
+    // triangle splits wherever its halves would).
+    std::vector<double> error(static_cast<std::size_t>(kSide * kSide), 0.0);
+    if (tolerance >= 0.0) {
+        std::vector<std::vector<Tri>> levels(kLevels);
+        levels[0] = {kRoots[0], kRoots[1]};
+        for (int l = 1; l < kLevels; ++l) {
+            levels[static_cast<std::size_t>(l)].reserve(2 * levels[static_cast<std::size_t>(l - 1)].size());
+            for (const Tri& t : levels[static_cast<std::size_t>(l - 1)]) {
+                levels[static_cast<std::size_t>(l)].push_back(t.left());
+                levels[static_cast<std::size_t>(l)].push_back(t.right());
+            }
+        }
+        for (int l = kLevels - 2; l >= 0; --l)  // the finest level's long edges have no midpoint sample
+            for (const Tri& t : levels[static_cast<std::size_t>(l)]) {
+                const double za = z(t.ax, t.ay), zb = z(t.bx, t.by), zc = z(t.cx, t.cy);
+                // Twice the signed area, and each sample's barycentric weights
+                // by edge functions (integers: exact).
+                const int area = (t.bx - t.ax) * (t.cy - t.ay) - (t.by - t.ay) * (t.cx - t.ax);
+                double e = 0.0;
+                const int x0 = std::min({t.ax, t.bx, t.cx}), x1 = std::max({t.ax, t.bx, t.cx});
+                const int y0 = std::min({t.ay, t.by, t.cy}), y1 = std::max({t.ay, t.by, t.cy});
+                for (int y = y0; y <= y1; ++y)
+                    for (int x = x0; x <= x1; ++x) {
+                        const int wa = (t.bx - x) * (t.cy - y) - (t.by - y) * (t.cx - x);
+                        const int wb = (t.cx - x) * (t.ay - y) - (t.cy - y) * (t.ax - x);
+                        const int wc = area - wa - wb;
+                        if (area > 0 ? (wa < 0 || wb < 0 || wc < 0) : (wa > 0 || wb > 0 || wc > 0)) continue;  // outside
+                        const double plane = (wa * za + wb * zb + wc * zc) / area;
+                        e = std::max(e, std::abs(z(x, y) - plane));
+                    }
+                double& m = error[static_cast<std::size_t>(t.mid())];
+                m = std::max(m, e);
+                if (l + 1 < kLevels - 1) m = std::max({m, error[static_cast<std::size_t>(t.left().mid())], error[static_cast<std::size_t>(t.right().mid())]});
+            }
+    }
+    // The triangles: split while a midpoint's error is over the tolerance
+    // (or always, for a negative tolerance), down to two a cell.
+    std::vector<Tri> leaves;
+    auto split = [&](const Tri& t, int level, auto&& self) -> void {
+        if (level < kLevels - 1 && (tolerance < 0.0 || error[static_cast<std::size_t>(t.mid())] > tolerance)) {
+            self(t.left(), level + 1, self);
+            self(t.right(), level + 1, self);
+        } else {
+            leaves.push_back(t);
+        }
+    };
+    for (const Tri& r : kRoots) split(r, 0, split);
+
+    // The vertices the triangles use, in grid order.
+    std::vector<int> index(static_cast<std::size_t>(kSide * kSide), -1);
+    for (const Tri& t : leaves)
+        for (int k : {t.ax + kSide * t.ay, t.bx + kSide * t.by, t.cx + kSide * t.cy}) index[static_cast<std::size_t>(k)] = 0;
+    double lo = std::numeric_limits<double>::infinity(), hi = -lo;
+    int used = 0;
+    for (int k = 0; k < kSide * kSide; ++k)
+        if (index[static_cast<std::size_t>(k)] == 0) {
+            index[static_cast<std::size_t>(k)] = used++;
+            lo = std::min(lo, z(k % kSide, k / kSide));
+            hi = std::max(hi, z(k % kSide, k / kSide));
         }
     const double base = std::floor(lo);
     FATAL_UNLESS((hi - base) / surface::kHeightStep <= surface::kMaxHeight, "a far surface's heights span more than 16 bits hold");
@@ -66,34 +144,33 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
     m.cellLog2 = std::countr_zero(static_cast<std::uint64_t>(s));
     m.extentZ = static_cast<float>(hi - base) + 1.0f;
     std::map<WorldgenMaterial, std::uint32_t> materials;  // to its index in the appearances
-    m.surfaceVertices.reserve(kSide * kSide);
+    m.surfaceVertices.reserve(static_cast<std::size_t>(used));
     const double twoS = 2.0 * static_cast<double>(s);
-    for (int j = 0; j < kSide; ++j)
-        for (int i = 0; i < kSide; ++i) {
-            const int si = i + kApron, sj = j + kApron;
-            const WorldgenMaterial mat = top.material[static_cast<std::size_t>(si + n * sj)];
-            auto [it, added] = materials.try_emplace(mat, static_cast<std::uint32_t>(m.surfaceAppearances.size()));
-            if (added) {
-                FATAL_UNLESS(m.surfaceAppearances.size() < surface::kMaxMaterials, "a far surface with more materials than a byte names");
-                m.surfaceAppearances.push_back(states.appearance(translation.state(mat), orient::PosZ));
-            }
-            // The smooth normal by central differences (the apron holds the
-            // neighbours of the edge samples).
-            const glm::dvec3 normal(-(z(si + 1, sj) - z(si - 1, sj)) / twoS, -(z(si, sj + 1) - z(si, sj - 1)) / twoS, 1.0);
-            surface::Vertex v{.x = i, .y = j, .material = it->second,
-                              .height = static_cast<std::uint32_t>(std::lround((z(si, sj) - base) / surface::kHeightStep))};
-            surface::encodeNormal(normal, v.nx, v.ny);
-            m.surfaceVertices.push_back(surface::pack(v));
+    for (int k = 0; k < kSide * kSide; ++k) {
+        if (index[static_cast<std::size_t>(k)] < 0) continue;
+        const int i = k % kSide, j = k / kSide;
+        const WorldgenMaterial mat = material(i, j);
+        auto [it, added] = materials.try_emplace(mat, static_cast<std::uint32_t>(m.surfaceAppearances.size()));
+        if (added) {
+            FATAL_UNLESS(m.surfaceAppearances.size() < surface::kMaxMaterials, "a far surface with more materials than a byte names");
+            m.surfaceAppearances.push_back(states.appearance(translation.state(mat), orient::PosZ));
         }
-    // Two triangles a cell, counter-clockwise from above, each led by the
-    // cell's minimum corner (its material).
-    m.surfaceIndices.reserve(std::size_t{6} * kCells * kCells);
-    for (int j = 0; j < kCells; ++j)
-        for (int i = 0; i < kCells; ++i) {
-            const auto a = static_cast<std::uint16_t>(i + kSide * j);
-            const auto b = static_cast<std::uint16_t>(a + 1), c = static_cast<std::uint16_t>(a + 1 + kSide),
-                       d = static_cast<std::uint16_t>(a + kSide);
-            for (std::uint16_t k : {a, b, c, a, c, d}) m.surfaceIndices.push_back(k);
-        }
+        // The smooth normal by central differences over the full grid (the
+        // apron holds the edge samples' neighbours).
+        const glm::dvec3 normal(-(z(i + 1, j) - z(i - 1, j)) / twoS, -(z(i, j + 1) - z(i, j - 1)) / twoS, 1.0);
+        surface::Vertex v{.x = i, .y = j, .material = it->second,
+                          .height = static_cast<std::uint32_t>(std::lround((z(i, j) - base) / surface::kHeightStep))};
+        surface::encodeNormal(normal, v.nx, v.ny);
+        m.surfaceVertices.push_back(surface::pack(v));
+    }
+    // Counter-clockwise from above, led by the right angle (its material
+    // the triangle's in the G-buffer's material id; the colour is
+    // interpolated between the corners').
+    m.surfaceIndices.reserve(3 * leaves.size());
+    for (const Tri& t : leaves) {
+        const bool ccw = (t.bx - t.ax) * (t.cy - t.ay) - (t.by - t.ay) * (t.cx - t.ax) > 0;
+        const int a = t.ax + kSide * t.ay, b = t.bx + kSide * t.by, c = t.cx + kSide * t.cy;
+        for (int k : {c, ccw ? a : b, ccw ? b : a}) m.surfaceIndices.push_back(static_cast<std::uint16_t>(index[static_cast<std::size_t>(k)]));
+    }
     return m;
 }

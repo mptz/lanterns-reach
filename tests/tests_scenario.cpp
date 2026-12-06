@@ -62,6 +62,10 @@ void testScenarioParse() {
     CHECK(rungs && rungs->rungs && (*rungs->rungs)[2] == 900.0 && !def->rungs);
     CHECK(!parseScenario(R"({"terrain": {"rungs": [200, 400, 900]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
     CHECK(!parseScenario(R"({"terrain": {"rungs": [400, 200, 900, 1800]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
+    // terrain.farPixels (v0.2.15 step d): positive.
+    const auto px = parseScenario(R"({"terrain": {"farPixels": 4}})", ".", err);
+    CHECK(px && px->farPixels == 4.0 && !def->farPixels);
+    CHECK(!parseScenario(R"({"terrain": {"farPixels": 0}})", ".", err) && err.find("terrain.farPixels") != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     struct Bad { const char* text; const char* where; };
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},

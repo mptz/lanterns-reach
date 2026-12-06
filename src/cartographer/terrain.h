@@ -42,6 +42,11 @@ double overhangShareAt(const TerrainInputs& in, int i, int j);
 // The density at a sample of a cube node's 3D grid.
 double densityAt(const TerrainInputs& in, int i, int j, int k);
 SurfaceBounds surfaceBounds(const TerrainInputs& in);
+// How far `surface` may still move, anywhere, below a node of size 2^log2:
+// the detail octaves to come, and the coarse fields' through their slopes
+// (from the octave table alone, no noise: the Surveyor's early stop, v0.2.15
+// step d).
+double surfaceStillToCome(int log2);
 // A cube node's certainty: certainly air above sea level or in a cavern
 // deeper than the crust under the surface (where water doesn't reach);
 // water where certainly air, below sea level and above the surface

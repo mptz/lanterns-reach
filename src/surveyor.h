@@ -76,6 +76,11 @@ struct SurveyorRules {
     // 3D and 2D by tile (versions.md v0.2.14; on from step c, once coarse
     // 3D is made). Off: the 2D everywhere, hidden under drawn 3D leaves.
     bool tiles = true;
+    // Far surfaces' tolerance (far_tolerance.h; v0.2.15 step d), in pixels
+    // at the reference screen: where the 2D beyond the 8-unit rung stops
+    // splitting, and how far its triangles may stray. Read as nodes are
+    // made, so set before the terrain is built (terrain.farPixels).
+    double farPixels = 2.0;
 };
 
 // What a plan changed.

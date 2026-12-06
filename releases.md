@@ -1092,3 +1092,65 @@ holds at the close:
     at its height within half a step, the triangles tiling the square
     counter-clockwise, materials and normals) and of staging a surface's
     arrays; validation clean on lavapipe (Debug, `far-field.json`).
+- **d. Far surfaces by right-triangle bisection** (built; the look on
+  the HD 620 is the owner's to judge).
+  - **Built:** `meshColumnSurface` bisects the node's grid (RTIN) to a
+    tolerance in units; `far_tolerance.h` sets it and the Surveyor's
+    early stop. Choices made while building, for the owner to confirm:
+    - **An exact bound:** a midpoint's error is the most the grid strays
+      from either triangle it halves, at every sample the triangle
+      covers (about 110,000 sample tests a node), not the classic
+      estimate from the midpoint alone, which can add up across levels.
+      Still crack-free within a node (a split forces the triangle across
+      the long edge). The unit test checks the bound at every sample.
+    - **The tolerance from the node's size alone:** the nearest a node
+      is drawn is the level rule's (spacing × 125) or the early stop's,
+      whichever is nearer, so the mesh doesn't depend on the viewpoint.
+      Pixels at render/terrain's reference (1,600 a radian), divided by
+      the default haze's contrast (1 − h, floored at 5%).
+    - **2 reference pixels** (`terrain.farPixels`, new; about a pixel at
+      the HD 620's 1,280 across). At 1 pixel little simplifies: a node's
+      finest octave is about a quarter of its spacing tall, about 3
+      reference pixels at its nearest.
+    - **Materials don't split triangles:** splitting until each
+      triangle's samples share a material doubled the triangles (1.51
+      million against 0.70 at 2 pixels). Instead a vertex keeps its
+      sample's material and the colour is interpolated across the
+      triangle (sampled in the vertex shader), so material edges blur as
+      the geometry does; the material id is the provoking vertex's.
+    - **The early stop only where the children would be surfaces too**
+      (2,048-unit nodes and up): at 4 pixels it let 1,024-unit surfaces
+      in to about 1,500, inside the blocks' 2,048.
+    - **The bisection at -O2 in Debug** (as the Cartographer): at -O0
+      the far field meshed in 2.2 s; now 0.41 s (Release 0.36 s, was
+      0.10 s for the whole grid).
+  - **Size** (`--time-drawn-far-field`, `far-field.json`'s camera):
+
+    | beyond 2,048 | column nodes (4 of them blocks) | triangles | surfaces' MiB |
+    |---|---|---|---|
+    | whole grid (c) | 358 | 2,899,968 | 28.0 |
+    | 1 pixel | 355 | 1,114,952 | 10.8 |
+    | **2 pixels (default)** | 319 | 700,920 | 6.8 |
+    | 2 pixels, materials splitting | 319 | 1,509,765 | 14.6 |
+    | 4 pixels | 206 | 298,925 | 2.9 |
+
+    At 2 pixels by node size: 1,024-unit nodes 4,400 triangles each
+    (tolerance 2.6 units), 4,096-unit 1,750 (11.5), 32,768-unit 240
+    (128, early-stopped from about 45,000). Open sea is two triangles
+    a node.
+  - **The HD 620** (as b and c): every pass 9.5 ms (p99 11.5; c 11.0,
+    b 11.5), the G-buffer pass 5.8 (c 7.3, b 8.1; 5.5 with no far 2D),
+    lighting 1.5, present 1.3, the blur 0.75. The far field now costs
+    about 0.3 ms of the G-buffer pass, from 2.6 as blocks. At 4 pixels
+    the same (5.8, 9.5): only memory differs. The pool is 21% full (12%
+    at 4 pixels; c 71%).
+  - **Far memory** (acceptance 4, checked in `testView`): settled, only
+    the column roots hold data. The tree is 6.79 MiB, of which the 9
+    column roots' generation data 6.60 MiB (children are made from
+    them); the far field's own metadata about 0.19 MiB, within the
+    1 MB target.
+  - **Checks:** the bisected mesh within its tolerance at every sample
+    (plus half a height step), the square tiled counter-clockwise, no
+    vertex inside another triangle's edge, a flat sea tile in two
+    triangles; the tolerance's rules (`testFarTolerance`);
+    `terrain.farPixels` parsed; validation clean on lavapipe (Debug).

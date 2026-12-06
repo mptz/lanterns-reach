@@ -225,6 +225,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 terrainRules.handover = (*sc.rungs)[2];
                 terrainRules.rung8 = (*sc.rungs)[3];
             }
+            if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
             terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
             updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);
         }

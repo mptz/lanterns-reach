@@ -1355,6 +1355,13 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   then the data is dropped. Measured: triangles and VRAM for the far
   field, build time per node, CPU bytes (target about 1 MB), against
   b's numbers.
+  Built (releases.md; choices for the owner to confirm): an exact error
+  bound per triangle; the tolerance from the node's size alone (its
+  nearest drawn distance), 2 reference pixels by default
+  (`terrain.farPixels`); materials don't split triangles (the colour is
+  interpolated instead); the early stop only where the children would be
+  surfaces too. 700,920 triangles beyond 2,048; the far field about
+  0.3 ms of the HD 620's G-buffer pass.
 - **e. Evaluate sampling on demand** (option 2; owner, 2026-12-05:
   assessed later, not built here). The same bisection, but generating
   samples only at the midpoints it tests, a level of the tree at a time

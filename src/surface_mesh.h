@@ -15,13 +15,16 @@
 //       bits 56–63  the normal, octahedral y
 //   - 16-bit indices into the vertices, three a triangle, counter-clockwise
 //     from above; drawn indexed (the pool buffer bound as the index buffer).
-// A triangle's material is its provoking (first) vertex's.
+// A triangle's material (for the G-buffer's material id and surface
+// constants) is its provoking (first) vertex's; its colour is interpolated
+// between its corners' block colours.
 
 #include <cstdint>
 
 #include <glm/vec3.hpp>
 
 #include "cartographer/grid.h"
+#include "far_tolerance.h"
 #include "state_table.h"
 #include "world_query.h"
 #include "worldgen_translation.h"
@@ -65,14 +68,19 @@ glm::dvec3 decodeNormal(std::uint32_t x, std::uint32_t y);
 
 }  // namespace surface
 
-// Column nodes with a spacing above this are far surfaces; the rest blocks
-// (owner, 2026-12-05: blocks out to the 8-unit rung, 2,048; beyond it the
-// column nodes are 1,024 units and up, spacing 16 and up).
-inline constexpr std::int64_t kBlockSpacingMax = 8;
 
-// The node's whole grid as a far surface, two triangles a cell (step c: the
-// pipeline's check, not the far field's shape): one WorldMesh, its origin at
-// the node's minimum corner in x and y and at the lowest height in z
-// (floored to a unit), cellLog2 the node's spacing.
+// The node's grid as a far surface by right-triangle bisection (versions.md
+// v0.2.15 step d; RTIN): from the two triangles halving the square, a
+// triangle is split at its long edge's midpoint while the grid strays from
+// it by more than `tolerance` (units) at any sample it covers, down to two
+// triangles a cell. Materials don't split triangles (twice the triangles
+// at the far field, releases.md): a vertex keeps its sample's, and the
+// colour is interpolated between a triangle's corners. Where one triangle splits, so does the one
+// across its long edge, so the node has no cracks within it (its edges
+// meet its neighbours' as they fall: owner, 2026-12-05). A negative
+// tolerance meshes the whole grid (step c). One WorldMesh, its origin at
+// the node's minimum corner in x and y and at the lowest height its
+// vertices use in z (floored to a unit), cellLog2 the node's spacing; only
+// the vertices its triangles use, each with the grid's normal there.
 WorldMesh meshColumnSurface(const cartographer::NodeBox& box, const cartographer::ColumnTop& top,
-                            const WorldgenTranslation& translation, const StateTable& states);
+                            const WorldgenTranslation& translation, const StateTable& states, double tolerance);

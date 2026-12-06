@@ -8,6 +8,7 @@
 #include <optional>
 #include <set>
 
+#include "far_tolerance.h"
 #include "profiling.h"
 
 #include <glm/geometric.hpp>
@@ -74,7 +75,12 @@ bool Surveyor::inView2D(const NodeBox& column) const {
 bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
     if (log2 <= kChunkLog2) return false;
     const double spacing = static_cast<double>(std::int64_t{1} << log2) / kGridSamples;
-    return spacing > std::max(allowedSpacing(distanceToGround(x, y, log2)), capSpacing());
+    const double d = distanceToGround(x, y, log2);
+    // The early stop (v0.2.15 step d): a far surface node (never a root,
+    // which isn't drawn) whose surface still to come is within the
+    // tolerance at its distance has nothing more to show.
+    if (spacing > static_cast<double>(kBlockSpacingMax) && log2 < kRootLog2 && far_tolerance::stops(log2, d, rules_.farPixels)) return false;
+    return spacing > std::max(allowedSpacing(d), capSpacing());
 }
 
 std::vector<Surveyor::Tile> Surveyor::plan2D() const {

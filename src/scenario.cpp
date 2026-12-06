@@ -238,7 +238,12 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels"});
+        if (j["terrain"].contains("farPixels")) {
+            const auto& f = j["terrain"]["farPixels"];
+            if (!f.is_number() || f.get<double>() <= 0.0) fail("terrain.farPixels", "must be a positive number");
+            s.farPixels = f.get<double>();
+        }
         if (j["terrain"].contains("rungs")) {
             const auto& r = j["terrain"]["rungs"];
             if (!r.is_array() || r.size() != 4) fail("terrain.rungs", "must be [realBlocks, rung2, handover, rung8]");

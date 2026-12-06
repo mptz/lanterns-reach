@@ -32,7 +32,11 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             // Blocks out to the 8-unit rung, far surfaces beyond (v0.2.15
             // step c; owner, 2026-12-05).
             std::vector<WorldMesh> slabs;
-            if (top->top.spacing() > kBlockSpacingMax) slabs.push_back(meshColumnSurface(d.box(), *top, translation_, states_));
+            // A far surface to its size's tolerance (step d).
+            if (top->top.spacing() > kBlockSpacingMax)
+                slabs.push_back(meshColumnSurface(d.box(), *top, translation_, states_,
+                                                  far_tolerance::forNode(d.box().log2Size, surveyor_.rules().levelK,
+                                                                         surveyor_.rules().farPixels)));
             else slabs = meshColumnNode(d.box(), *top, translation_, states_);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             addItems(id, slabs);

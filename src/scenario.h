@@ -68,6 +68,8 @@ struct Scenario {
     // terrain.rungs (v0.2.14): the rung radii, [realBlocks, rung2, handover,
     // rung8] (surveyor.h), each at least the one before; unset: the defaults
     std::optional<std::array<double, 4>> rungs;
+    // terrain.farPixels (v0.2.15 step d): SurveyorRules::farPixels.
+    std::optional<double> farPixels;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

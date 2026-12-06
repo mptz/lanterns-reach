@@ -272,6 +272,7 @@ add_library(beacon_core STATIC
   src/surveyor.cpp
   src/terrain_mesh.cpp
   src/surface_mesh.cpp
+  src/far_tolerance.cpp
   src/terrain_view.cpp
   src/blocks.cpp
   src/cube.cpp
@@ -300,6 +301,9 @@ target_include_directories(beacon_core PRIVATE shaders)
 target_include_directories(beacon_core SYSTEM PUBLIC $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
 target_compile_definitions(beacon_core PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS GLFW_INCLUDE_NONE)
 target_compile_options(beacon_core PRIVATE ${BEACON_WARNINGS})
+# The far surfaces' bisection optimised in Debug too (as the Cartographer,
+# so Debug stays playable): at -O0 its error pass takes about 5 ms a node.
+set_source_files_properties(src/surface_mesh.cpp PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:-O2>")
 target_link_libraries(beacon_core PUBLIC glm::glm nlohmann_json::nlohmann_json stb_impl blake3 beacon_log beacon_telemetry
   beacon_uid beacon_cartographer)
 
