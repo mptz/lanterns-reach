@@ -663,18 +663,35 @@ void testFarTolerance() {
 
 }  // namespace
 
-// 2 units over the ground at landViewpoint's column: its 64-unit 2D leaf's
-// surface (the root's tops are rounded to 1,024 units, too coarse).
+// 2 units over the ground at landViewpoint's column: the surface there, from
+// the fields of the smallest 2D node made over it, planned from there (the
+// root's tops are rounded to 1,024 units, too coarse; a node's bounds are
+// loose on steep ground).
 WorldPos groundViewpoint(const std::string& seed) {
     SurveyorRules flat;
     flat.threeD = false;
     Terrain probe(seed);
     Surveyor ps(probe, flat);
     const WorldPos land = landViewpoint(probe);
-    ps.setViewpoint({land.x, land.y, 0.0});
+    const auto cx = static_cast<std::int64_t>(std::floor(land.x)), cy = static_cast<std::int64_t>(std::floor(land.y));
+    std::optional<double> ground;
+    int groundLog2 = 99;
+    probe.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+        const cartographer::NodeBox& b = d.box();
+        const std::int64_t size = std::int64_t{1} << b.log2Size;
+        if (b.kind != NodeKind::Column || b.log2Size >= groundLog2 || cx < b.min.x || cy < b.min.y || cx >= b.min.x + size ||
+            cy >= b.min.y + size)
+            return;
+        const std::int64_t step = size / kChunkSize;
+        const cartographer::TerrainInputs in{b, d.fields()};
+        ground = cartographer::surfaceAt(in, static_cast<int>((cx - b.min.x) / step) + cartographer::kApronSamples,
+                                         static_cast<int>((cy - b.min.y) / step) + cartographer::kApronSamples);
+        groundLog2 = b.log2Size;
+    });
+    ps.setViewpoint(land);
     (void)planAndBuild(probe, ps);
-    const TerrainNode& g = probe.node(columnLeafAt(probe, land.x, land.y));
-    return {land.x, land.y, (g.surface.low + g.surface.high) / 2.0 + 2.0};
+    CHECK(ground.has_value());
+    return {land.x, land.y, ground.value_or(0.0) + 2.0};
 }
 
 // The octree (owner, 2026-12-04): around a viewpoint on the ground, the

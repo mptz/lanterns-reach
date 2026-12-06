@@ -1197,8 +1197,13 @@ void testCoarseBricks(TerrainFixture& f) {
         if (!d.brick()) continue;
         int tops = 0;
         bool ok = true;
+        const cartographer::TerrainInputs in{d.box(), d.fields()};
+        const double boxTop = static_cast<double>(d.box().min.z + size);
         for (int j = 0; j < 64; ++j)
-            for (int i = 0; i < 64; ++i)
+            for (int i = 0; i < 64; ++i) {
+                // Columns whose surface is in the box: above it, the box's
+                // topmost solid is a cave's roof.
+                if (cartographer::surfaceAt(in, i + 2, j + 2) >= boxTop) continue;
                 for (int k = 62; k >= 0; --k) {
                     const WorldgenMaterial m = d.brick()->at(cell(i, j, k));
                     if (isAirOrWater(m)) continue;
@@ -1209,6 +1214,7 @@ void testCoarseBricks(TerrainFixture& f) {
                     }
                     break;
                 }
+            }
         CHECK(ok && tops > 1000);
     }
 }
