@@ -61,6 +61,17 @@ struct WorldMesh {
     std::vector<std::uint64_t> quads;
     std::vector<std::uint64_t> translucentQuads;
     std::vector<std::uint64_t> cutoutQuads;
+    // A far surface's arrays (surface_mesh.h; versions.md v0.2.15 step c):
+    // x and y in cells, heights in eighths of a unit above the origin's z.
+    std::vector<std::uint32_t> surfaceAppearances;
+    std::vector<std::uint64_t> surfaceVertices;
+    std::vector<std::uint16_t> surfaceIndices;
+    // The mesh's height above its origin, for culling (0: 64 cells, as
+    // quads are).
+    float extentZ = 0.0f;
+    bool empty() const {
+        return quads.empty() && translucentQuads.empty() && cutoutQuads.empty() && surfaceIndices.empty();
+    }
 };
 
 struct Emitter {

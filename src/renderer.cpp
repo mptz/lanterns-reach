@@ -19,6 +19,7 @@
 #include "profiling.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
+#include "surface_mesh.h"
 
 using namespace renderer_detail;
 
@@ -93,7 +94,7 @@ void Renderer::installMeshes() {
             staging_->recycleChain(std::move(d.chain));
             continue;
         }
-        const std::uint64_t bytes = d.quads() * sizeof(std::uint64_t);
+        const std::uint64_t bytes = d.words() * sizeof(std::uint64_t);
         if (!stop && frameCopies_ > 0 && frameCopyBytes_ + bytes > budget && fault_ != Fault::OverBudget) stop = true;
         std::optional<PoolRange> range;
         if (!stop && bytes > 0) {
@@ -115,7 +116,7 @@ void Renderer::installMeshes() {
         // once the last of them completes.
         if (item.range.valid()) rangeRelease_.retire(submitted_, item.range);
         item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin,
-                          .cellLog2 = d.cellLog2, .version = d.version, .uploadValue = submitted_ + 1};
+                          .cellLog2 = d.cellLog2, .extentZ = d.extentZ, .version = d.version, .uploadValue = submitted_ + 1};
         for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
         staging_->inFlight(d.chain);
         if (range) {
@@ -205,7 +206,7 @@ void Renderer::recordCopies(vk::CommandBuffer cmd) {
     // A staged mesh's chain holds its three arrays one after another, as its
     // range does: one region per block.
     for (const StagingCopy& c : copies_) {
-        const std::uint64_t bytes = c.d.quads() * sizeof(std::uint64_t);
+        const std::uint64_t bytes = c.d.words() * sizeof(std::uint64_t);
         for (std::size_t i = 0; i < c.d.chain.size(); ++i) {
             const std::uint64_t at = i * StagingPool::kBlockBytes;
             const std::uint64_t n = std::min<std::uint64_t>(StagingPool::kBlockBytes, bytes - at);
@@ -241,16 +242,19 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, 
         if (cull) {
             const glm::vec3 lo = rebase(it.origin, camera.position).v;
             const float size = std::ldexp(64.0f, it.cellLog2);
-            if (outsideFrustum(frustum, lo, lo + glm::vec3(size))) {
+            const glm::vec3 hi = lo + glm::vec3(size, size, it.extentZ > 0.0f ? it.extentZ : size);
+            if (outsideFrustum(frustum, lo, hi)) {
                 ++culled;
                 continue;
             }
         }
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
-        DrawRecord r{.counts = it.counts, .origin = it.origin, .cellLog2 = it.cellLog2,
+        const std::array<std::uint64_t, 7> words = meshWordOffsets(it.counts);
+        DrawRecord r{.counts = it.counts, .buffer = info.buffer, .indexOffset = info.offset + words[5] * 8,
+                     .origin = it.origin, .cellLog2 = it.cellLog2,
                      .signal = id < signal_.size() ? signal_[id] : std::uint8_t{0}};
-        r.address = {base, base + std::uint64_t{it.counts[0]} * 8, base + (std::uint64_t{it.counts[0]} + it.counts[1]) * 8};
+        for (std::size_t a = 0; a < 6; ++a) r.address[a] = base + words[a] * 8;
         records_.push_back(r);
         const CellPos cell = cellContaining(it.origin);
         gpu.push_back({.address = base, .counts = {it.counts[0], it.counts[1], it.counts[2]},
@@ -524,13 +528,18 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)) * glm::scale(glm::mat4(1.0f), glm::vec3(s)),
                            originCellOf(r, viewFlags | (r.signal << 2)), r.address[array], payloadsAddress};
     };
-    bool anyOpaque = false, anyTranslucent = false, anyCutout = false;
+    bool anyOpaque = false, anyTranslucent = false, anyCutout = false, anySurface = false;
     for (const DrawRecord& r : records_) {
         anyOpaque = anyOpaque || r.counts[0] > 0;
         anyTranslucent = anyTranslucent || r.counts[1] > 0;
         anyCutout = anyCutout || r.counts[2] > 0;
+        anySurface = anySurface || r.counts[5] > 0;
     }
-    const bool hasMesh = anyOpaque || anyCutout;
+    const bool hasMesh = anyOpaque || anyCutout || anySurface;
+    // A far surface's spacing and height step (surface_mesh.h).
+    auto surfaceScale = [](const DrawRecord& r) {
+        return glm::vec4(std::ldexp(1.0f, r.cellLog2), static_cast<float>(surface::kHeightStep), 0.0f, 0.0f);
+    };
     const bool drawEdges = options.wireframe && !records_.empty();
 
     std::vector<LineVertex> lines;
@@ -681,7 +690,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
             if (!hasMesh) return;
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
-            c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
+            if (quadIndices_) c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);  // none until a quad is installed
             const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
             // The record list, one draw per item and array (v0.2.17 makes it
             // one culled indirect draw): opaque faces, then cutout faces,
@@ -699,6 +708,20 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                     const GBufferPush push = gbufferPush(r, 2);
                     c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
                     c.drawIndexed(6 * r.counts[2], 1, 0, 0, 0);
+                }
+            }
+            // Far surfaces last (v0.2.15 step c): mostly behind what is
+            // already drawn, so early depth testing rejects them.
+            if (anySurface) {
+                c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
+                c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
+                for (const DrawRecord& r : records_) {
+                    if (r.counts[5] == 0) continue;
+                    const SurfacePush push{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)), surfaceScale(r),
+                                           r.address[4], r.address[3], payloadsAddress};
+                    c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &push);
+                    c.bindIndexBuffer(poolBuffers_[r.buffer].get(), r.indexOffset, vk::IndexType::eUint16);
+                    c.drawIndexed(r.counts[5], 1, 0, 0, 0);
                 }
             }
         },
@@ -846,6 +869,17 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                         c.pushConstants(*quadLinesPipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0,
                                         sizeof(QuadLinesPush), &edgesPush);
                         c.draw(8 * count, 1, 0, 0);
+                    }
+                    // Every far surface triangle's edges.
+                    c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfaceLinesPipeline_);
+                    c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfaceLinesPipelineLayout_, 0, *linesSet_, {});
+                    for (const DrawRecord& r : records_) {
+                        if (r.counts[5] == 0) continue;
+                        const SurfaceLinesPush edgesPush{viewProj, glm::vec4(meshRelOf(r), kLineBias), glm::vec4(kWireColor, 1.0f),
+                                                         surfaceScale(r), r.address[4], r.address[5]};
+                        c.pushConstants(*surfaceLinesPipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0,
+                                        sizeof(SurfaceLinesPush), &edgesPush);
+                        c.draw(2 * r.counts[5], 1, 0, 0);
                     }
                 }
             },

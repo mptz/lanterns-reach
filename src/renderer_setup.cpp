@@ -58,6 +58,15 @@ const std::uint32_t kGhostVert[] = {
 const std::uint32_t kQuadLinesVert[] = {
 #include "quad_lines.vert.spv.inc"
 };
+const std::uint32_t kSurfaceVert[] = {
+#include "surface.vert.spv.inc"
+};
+const std::uint32_t kSurfaceFrag[] = {
+#include "surface.frag.spv.inc"
+};
+const std::uint32_t kSurfaceLinesVert[] = {
+#include "surface_lines.vert.spv.inc"
+};
 const std::uint32_t kAbsorbanceFrag[] = {
 #include "absorbance.frag.spv.inc"
 };
@@ -424,6 +433,12 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
               .layout = *gbufferPipelineLayout_,
               .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
               .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh});
+    surfacePipelineLayout_ = makePipelineLayout<SurfacePush>(dev, {*gbufferLayout_}, S::eVertex);
+    surfacePipeline_ = makePipeline(
+        dev, {.vert = kSurfaceVert, .frag = kSurfaceFrag,
+              .layout = *surfacePipelineLayout_,
+              .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
+              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh});
     lightingPipeline_ = makePipeline(dev, {.vert = kFullscreenVert, .frag = kLightingFrag,
                                            .layout = *lightingPipelineLayout_,
                                            .colorFormats = {GBuffer::kHDR}});
@@ -459,6 +474,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                                    .geometry = Geometry::Ghost, .additive = true,
                                                    .cull = vk::CullModeFlagBits::eBack});
     quadLinesPipelineLayout_ = makePipelineLayout<QuadLinesPush>(dev, {*linesLayout_}, S::eVertex);
+    surfaceLinesPipelineLayout_ = makePipelineLayout<SurfaceLinesPush>(dev, {*linesLayout_}, S::eVertex);
     createPresentPipeline();
 
     // Staging blocks: host-visible, sequential-write, mapped, created by this
@@ -561,7 +577,8 @@ void Renderer::makeMeshPool(std::uint64_t bufferBytes) {
         FATAL_UNLESS(index == poolBuffers_.size(), "mesh pool: buffers are created in order");
         const alloc_count::Growth growth;  // not steady state
         using U = vk::BufferUsageFlagBits;
-        const auto usage = U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst | U::eTransferSrc;
+        // Index buffers too: far surfaces' indices are drawn from their ranges.
+        const auto usage = U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst | U::eTransferSrc | U::eIndexBuffer;
         PoolBuffer b;
         if (poolInHost_) b.host = std::make_unique<HostBuffer>(ctx_, bytes, usage);
         else b.device = std::make_unique<DeviceBuffer>(ctx_, bytes, usage);
@@ -619,6 +636,10 @@ void Renderer::createPresentPipeline() {
                                                     .layout = *quadLinesPipelineLayout_,
                                                     .colorFormats = {presentPipelineFormat_},
                                                     .geometry = Geometry::QuadLines});
+    surfaceLinesPipeline_ = makePipeline(ctx_.device, {.vert = kSurfaceLinesVert, .frag = kLinesFrag,
+                                                       .layout = *surfaceLinesPipelineLayout_,
+                                                       .colorFormats = {presentPipelineFormat_},
+                                                       .geometry = Geometry::QuadLines});
     if (devUi_) devUi_->setColorFormat(presentPipelineFormat_);
 }
 

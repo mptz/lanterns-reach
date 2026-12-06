@@ -96,6 +96,9 @@ set(SHADER_SOURCES
   shaders/translucent.vert
   shaders/ghost.vert
   shaders/quad_lines.vert
+  shaders/surface.vert
+  shaders/surface.frag
+  shaders/surface_lines.vert
   shaders/quad_check.comp
   shaders/absorbance.frag
   shaders/translucent.frag)
@@ -117,6 +120,7 @@ foreach(src ${SHADER_SOURCES})
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/variants.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/block_texture.glsl
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/translucent_surface.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/heat.glsl
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/quad.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/gbuffer_body.glsl
+            ${CMAKE_CURRENT_SOURCE_DIR}/shaders/surface.glsl
     COMMENT "glslc ${name}"
     VERBATIM)
   list(APPEND SHADER_OUTPUTS ${out})
@@ -267,6 +271,7 @@ add_library(beacon_core STATIC
   src/terrain_tree.cpp
   src/surveyor.cpp
   src/terrain_mesh.cpp
+  src/surface_mesh.cpp
   src/terrain_view.cpp
   src/blocks.cpp
   src/cube.cpp

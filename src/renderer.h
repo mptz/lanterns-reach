@@ -209,16 +209,19 @@ private:
     // another.
     struct RenderItem {
         PoolRange range;
-        std::array<std::uint32_t, 3> counts{};
+        std::array<std::uint32_t, 6> counts{};  // MeshDescriptor::counts
         WorldPos origin;
         int cellLog2 = 0;               // its cells are 2^cellLog2 units
+        float extentZ = 0.0f;           // WorldMesh::extentZ
         std::uint64_t version = 0;      // content version installed
         std::uint64_t uploadValue = 0;  // the timeline value whose submission recorded its upload (or move)
     };
     // One drawable item this frame: its arrays' device addresses and counts.
     struct DrawRecord {
-        std::array<std::uint64_t, 3> address{};
-        std::array<std::uint32_t, 3> counts{};
+        std::array<std::uint64_t, 6> address{};  // each array's device address
+        std::array<std::uint32_t, 6> counts{};
+        std::uint32_t buffer = 0;      // its pool buffer
+        std::uint64_t indexOffset = 0;  // a far surface's indices, bytes into its pool buffer
         WorldPos origin;
         int cellLog2 = 0;
         std::uint8_t signal = 0;  // setSignal's flags
@@ -406,6 +409,10 @@ private:
     vk::raii::Pipeline ghostTranslucentPipeline_ = nullptr;
     vk::raii::PipelineLayout quadLinesPipelineLayout_ = nullptr;
     vk::raii::Pipeline quadLinesPipeline_ = nullptr;  // wireframe outlines from the quads; onto the swapchain
+    vk::raii::PipelineLayout surfacePipelineLayout_ = nullptr;
+    vk::raii::Pipeline surfacePipeline_ = nullptr;  // far surfaces into the G-buffer (v0.2.15 step c)
+    vk::raii::PipelineLayout surfaceLinesPipelineLayout_ = nullptr;
+    vk::raii::Pipeline surfaceLinesPipeline_ = nullptr;  // far surfaces' wireframe; onto the swapchain
     vk::Format presentPipelineFormat_ = vk::Format::eUndefined;
 
     std::array<Frame, kFramesInFlight> frames_;

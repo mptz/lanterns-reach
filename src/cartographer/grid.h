@@ -87,6 +87,9 @@ struct ColumnTop {
     // The material of the cell under the top one, at the node's spacing (a
     // block's sides below its top: dirt or stone), per sample.
     std::vector<WorldgenMaterial> beneath;
+    // The surface itself, unrounded, per sample (the sea's: sea level): what
+    // a far surface's triangles are made from (versions.md v0.2.15 step c).
+    std::vector<float> surface;
 };
 
 // What a node holds besides its composed fields (step e).

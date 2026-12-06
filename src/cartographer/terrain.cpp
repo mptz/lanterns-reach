@@ -165,7 +165,7 @@ Certainty classify(const TerrainInputs& in) {
 ColumnTop columnTop(const TerrainInputs& in) {
     const Grid& g = required(in, kLandmass);
     const double s = static_cast<double>(g.spacing());
-    std::vector<float> top;
+    std::vector<float> top, unrounded;
     std::vector<WorldgenMaterial> material, beneath;
     for (int j = 0; j < g.size()[1]; ++j)
         for (int i = 0; i < g.size()[0]; ++i) {
@@ -177,16 +177,19 @@ ColumnTop columnTop(const TerrainInputs& in) {
             if (surface < terra::kSeaLevel) {
                 const WorldgenMaterial band = terra::waterBand(terra::kSeaLevel - surface);
                 top.push_back(static_cast<float>(terra::kSeaLevel));
+                unrounded.push_back(static_cast<float>(terra::kSeaLevel));
                 material.push_back(band);
                 beneath.push_back(band);
                 continue;
             }
             const double t = s * std::floor(surface / s + 0.5);
             top.push_back(static_cast<float>(t));
+            unrounded.push_back(static_cast<float>(surface));
             material.push_back(terra::material(surface - 0.5, true, surface, 0.0));
             beneath.push_back(terra::material(t - s - 0.5, true, t, 0.0));  // the cell under the top cell's top point
         }
-    return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath)};
+    return {Grid(g.origin(), g.spacing(), g.size(), std::move(top)), std::move(material), std::move(beneath),
+            std::move(unrounded)};
 }
 
 std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {

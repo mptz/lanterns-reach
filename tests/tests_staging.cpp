@@ -147,7 +147,7 @@ void testStageMesh() {
     std::vector<MeshDescriptor> taken;
     CHECK(q.takeAll(taken) && taken.size() == 1 && q.size() == 0);
     const MeshDescriptor& d = taken[0];
-    CHECK(d.item == 4 && d.version == 9 && d.chain.size() == 2 && d.quads() == StagingPool::kQuadsPerBlock + 20);
+    CHECK(d.item == 4 && d.version == 9 && d.chain.size() == 2 && d.words() == StagingPool::kQuadsPerBlock + 20);
     CHECK(h.pool.count(BlockState::Handed) == 2);
     auto at = [&](std::uint64_t i) {
         std::uint64_t v;
@@ -164,6 +164,33 @@ void testStageMesh() {
     h.pool.spotCheck();
 }
 
+// A far surface staged (versions.md v0.2.15 step c): after the quads, its
+// appearances two a word, vertices one, indices four, each array from its
+// own word, the gaps zero.
+void testStageSurface() {
+    HeapPool h(2);
+    h.pool.grow(1);
+    DescriptorQueue q;
+    WorldMesh m;
+    m.quads = {11, 12};
+    m.surfaceAppearances = {0xA1, 0xA2, 0xA3};
+    m.surfaceVertices = {0x1111222233334444ull, 0x5555666677778888ull};
+    m.surfaceIndices = {1, 0, 1, 1, 1, 0};
+    m.extentZ = 5.0f;
+    CHECK(stageMesh(h.pool, q, 1, 1, m));
+    std::vector<MeshDescriptor> taken;
+    CHECK(q.takeAll(taken) && taken.size() == 1);
+    const MeshDescriptor& d = taken[0];
+    const std::array<std::uint64_t, 7> at = meshWordOffsets(d.counts);
+    CHECK(d.counts == (std::array<std::uint32_t, 6>{2, 0, 0, 3, 2, 6}) && d.extentZ == 5.0f);
+    CHECK(at[3] == 2 && at[4] == 4 && at[5] == 6 && at[6] == 8 && d.words() == 8);
+    std::uint64_t w[8];
+    std::memcpy(w, h.pool.data(d.chain[0]), sizeof w);
+    CHECK(w[0] == 11 && w[1] == 12 && w[2] == (0xA2ull << 32 | 0xA1) && w[3] == 0xA3);
+    CHECK(w[4] == m.surfaceVertices[0] && w[5] == m.surfaceVertices[1]);
+    CHECK(w[6] == (1ull << 48 | 1ull << 32 | 0ull << 16 | 1) && w[7] == 1);
+}
+
 }  // namespace
 
 void runStagingTests() {
@@ -171,4 +198,5 @@ void runStagingTests() {
     testIllegalTransitions();
     testShortage();
     testStageMesh();
+    testStageSurface();
 }

@@ -1066,3 +1066,28 @@ holds at the close:
     pass; the 199,870 within it about 1.0 ms more. The G-buffer pass
     left (4.5 ms) is the 3D and the sky. Triangles beyond 2,048 can save
     at most the 2.6 ms, against the blur's 0.75.
+- **c. A triangle format and pipeline** (built; the look on the HD 620
+  is the owner's to judge).
+  - **Built:** `surface_mesh.h` (format and the whole-grid builder from
+    the node's unrounded surface, now kept in `ColumnTop::surface`);
+    `shaders/surface.vert`, `surface.frag` and `surface_lines.vert`. A
+    mesh's range holds its quads, then the surface's appearances,
+    vertices and indices (`meshWordOffsets`); pool buffers are index
+    buffers too. Column nodes with a spacing above 8 (1,024 units and up:
+    the 2D beyond 2,048, but for 4 of 512 units just past it) are
+    surfaces, the rest blocks. Surfaces are drawn last in the G-buffer
+    pass, culled by their own height.
+  - **Size** (`--time-drawn-far-field`): beyond 2,048, 2,899,968
+    triangles (8,192 a node) and about 28 MiB (81 KiB a node: 4,225
+    vertices of 8 bytes, 24,576 indices of 2), against 831,507 quads and
+    6.35 MiB of blocks. The 2D meshes in 98 ms (was about 150).
+  - **The HD 620** (`far-field.json`, 600 frames, p50 over the last 483,
+    as b): every pass 11.0 ms (p99 13.1; was 11.5), the G-buffer pass
+    7.3 (was 8.1; 5.5 with no far 2D), lighting 1.4, present 1.3, the
+    blur 0.75. So the whole grid's 2.9 million triangles cost about
+    1.8 ms where the blocks' 1.66 million cost 2.6. The pool is 71% of
+    its first 64 MiB buffer (was 20%).
+  - **Checks:** unit tests of the whole-grid mesh (every sample a vertex
+    at its height within half a step, the triangles tiling the square
+    counter-clockwise, materials and normals) and of staging a surface's
+    arrays; validation clean on lavapipe (Debug, `far-field.json`).

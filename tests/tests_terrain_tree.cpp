@@ -19,6 +19,8 @@
 #include "chunk_walk.h"
 #include "cartographer/terrain.h"
 #include "packed_quad.h"
+#include "staging.h"
+#include "surface_mesh.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
 #include "worldgen_translation.h"
@@ -421,6 +423,80 @@ void testColumnMesh() {
         }
     }
     CHECK(!edge.empty() && *edge.begin() == 80 - 2);
+}
+
+// A column node's whole-grid far surface (surface_mesh.h; versions.md
+// v0.2.15 step c) on a made-up tile of spacing 16: a sloping, rippled land
+// and a sea. Every grid sample is a vertex at its height (within half the
+// height step), the triangles tile the square counter-clockwise from above,
+// each vertex's material is its sample's, and its normal the grid's slope.
+void testColumnSurface() {
+    using cartographer::Grid;
+    namespace terra = cartographer::terra;
+    constexpr int n = 69, a = cartographer::kApronSamples;
+    constexpr std::int64_t s = 16;
+    const NodeBox box{NodeKind::Column, {4096, -2048, 0}, 10};
+    auto height = [](int i, int j) { return i < 10 ? 0.0 : -3.3 + 2.5 * i + 0.7 * j + 9.0 * std::sin(0.3 * i + 0.2 * j); };
+    std::vector<float> rounded, unrounded;
+    std::vector<cartographer::WorldgenMaterial> mat, beneath;
+    for (int j = 0; j < n; ++j)
+        for (int i = 0; i < n; ++i) {
+            const double h = height(i - a, j - a);
+            unrounded.push_back(static_cast<float>(h));
+            rounded.push_back(static_cast<float>(s * std::floor(h / s + 0.5)));
+            mat.push_back(i - a < 10 ? terra::kWater : terra::kGrass);
+            beneath.push_back(i - a < 10 ? terra::kWater : terra::kDirt);
+        }
+    const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
+    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, rounded), mat, beneath, unrounded};
+    const WorldgenTranslation tr(terra::palette(), testStates());
+    const WorldMesh m = meshColumnSurface(box, ct, tr, testStates());
+    CHECK(m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty());
+    CHECK(m.cellLog2 == 4 && m.origin.x == 4096.0 && m.origin.y == -2048.0);
+    double lo = 1e30, hi = -1e30;
+    for (int j = 0; j <= 64; ++j)
+        for (int i = 0; i <= 64; ++i) lo = std::min(lo, height(i, j)), hi = std::max(hi, height(i, j));
+    CHECK(m.origin.z == std::floor(lo) && m.extentZ >= static_cast<float>(hi - m.origin.z));
+    CHECK(m.surfaceVertices.size() == 65 * 65 && m.surfaceIndices.size() == 3 * 2 * 64 * 64);
+    bool heights = true, places = true, materials = true, normals = true;
+    for (int j = 0; j <= 64; ++j)
+        for (int i = 0; i <= 64; ++i) {
+            const surface::Vertex v = surface::unpack(m.surfaceVertices[static_cast<std::size_t>(i + 65 * j)]);
+            places = places && v.x == i && v.y == j;
+            const double z = m.origin.z + v.height * surface::kHeightStep;
+            heights = heights && std::abs(z - static_cast<double>(static_cast<float>(height(i, j)))) <= surface::kHeightStep / 2 + 1e-9;
+            const StateId want = tr.state(i < 10 ? terra::kWater : terra::kGrass);
+            materials = materials && v.material < m.surfaceAppearances.size() &&
+                        m.surfaceAppearances[v.material] == testStates().appearance(want, orient::PosZ);
+            auto hf = [&](int x, int y) { return static_cast<double>(static_cast<float>(height(x, y))); };
+            const glm::dvec3 slope(-(hf(i + 1, j) - hf(i - 1, j)) / (2.0 * s), -(hf(i, j + 1) - hf(i, j - 1)) / (2.0 * s), 1.0);
+            const glm::dvec3 got = surface::decodeNormal(v.nx, v.ny);
+            normals = normals && glm::dot(got, slope / std::sqrt(glm::dot(slope, slope))) > 0.9995;
+        }
+    CHECK(places && heights && materials && normals);
+    // The triangles: counter-clockwise from above, covering the square once
+    // (their areas add up to it; none outside it).
+    double area = 0.0;
+    bool ccw = true;
+    for (std::size_t t = 0; t < m.surfaceIndices.size(); t += 3) {
+        glm::dvec2 p[3];
+        for (int k = 0; k < 3; ++k) {
+            const surface::Vertex v = surface::unpack(m.surfaceVertices[m.surfaceIndices[t + static_cast<std::size_t>(k)]]);
+            p[k] = {v.x, v.y};
+        }
+        const double cross = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[1].y - p[0].y) * (p[2].x - p[0].x);
+        ccw = ccw && cross > 0.0;
+        area += cross / 2.0;
+    }
+    CHECK(ccw && area == 64.0 * 64.0);
+    // The normal's encoding round trip, over the upper hemisphere and below.
+    bool trip = true;
+    for (const glm::dvec3 nrm : {glm::dvec3(0, 0, 1), glm::dvec3(0.6, -0.8, 0), glm::dvec3(-0.3, 0.2, 0.93), glm::dvec3(0.5, 0.5, -0.7)}) {
+        std::uint32_t x = 0, y = 0;
+        surface::encodeNormal(nrm, x, y);
+        trip = trip && glm::dot(surface::decodeNormal(x, y), nrm / std::sqrt(glm::dot(nrm, nrm))) > 0.999;
+    }
+    CHECK(trip && surface::unpack(surface::pack({64, 63, 255, 0xFFFF, 7, 250})) == surface::Vertex{64, 63, 255, 0xFFFF, 7, 250});
 }
 
 
@@ -1370,6 +1446,7 @@ void runTerrainTreeTests() {
     testTree();
     testQuadtree();
     testColumnMesh();
+    testColumnSurface();
     testOctree();
     testView();
     testBelow2D();
@@ -1437,12 +1514,22 @@ void timeFarField() {
 void timeDrawnFarField() {
     const WorldPos vp{77824.0, 38912.0, 640.0};
     TerrainView view("lantern", registry(), 1);
-    std::map<std::uint32_t, std::size_t> quads;  // by item, its latest mesh's
+    struct Size {
+        std::size_t quads = 0, triangles = 0, bytes = 0;
+    };
+    std::map<std::uint32_t, Size> sizes;  // by item, its latest mesh's
     std::map<std::uint32_t, std::uint64_t> installed;
     const auto t0 = std::chrono::steady_clock::now();
     for (int i = 0; i < 400; ++i) {
         for (const TerrainView::Upload& u : view.update(vp)) {
-            quads[u.item] = u.mesh.quads.size() + u.mesh.cutoutQuads.size() + u.mesh.translucentQuads.size();
+            const WorldMesh& m = u.mesh;
+            const MeshDescriptor d{.counts = {static_cast<std::uint32_t>(m.quads.size()), static_cast<std::uint32_t>(m.translucentQuads.size()),
+                                              static_cast<std::uint32_t>(m.cutoutQuads.size()),
+                                              static_cast<std::uint32_t>(m.surfaceAppearances.size()),
+                                              static_cast<std::uint32_t>(m.surfaceVertices.size()),
+                                              static_cast<std::uint32_t>(m.surfaceIndices.size())}};
+            sizes[u.item] = {m.quads.size() + m.cutoutQuads.size() + m.translucentQuads.size(), m.surfaceIndices.size() / 3,
+                             static_cast<std::size_t>(d.words() * 8)};
             installed[u.item] = std::max(installed[u.item], u.version);
         }
         if (view.settled()) break;
@@ -1459,20 +1546,25 @@ void timeDrawnFarField() {
         const char* name;
         double upTo;
         int nodes = 0;
-        std::size_t quads = 0;
+        Size size;
+    };
+    auto add = [](Size& to, const Size& s) {
+        to.quads += s.quads;
+        to.triangles += s.triangles;
+        to.bytes += s.bytes;
     };
     Band bands[] = {{"2D within 2,048", 2048.0}, {"2D 2,048 to 8,192", 8192.0}, {"2D 8,192 to 32,768", 32768.0},
                     {"2D beyond 32,768", std::numeric_limits<double>::infinity()}};
-    std::map<int, std::pair<int, std::size_t>> bySize;  // 2D beyond 2,048: node size → nodes, quads
+    std::map<int, std::pair<int, Size>> bySize;  // 2D beyond 2,048: node size → nodes, sizes
     int nodes3D = 0;
-    std::size_t quads3D = 0;
+    Size size3D;
     for (TerrainNodeId id : drawn) {
         const TerrainNode& n = view.terrain().node(id);
-        std::size_t q = 0;
-        for (std::uint32_t item : view.itemsOf(id)) q += quads[item];
+        Size q;
+        for (std::uint32_t item : view.itemsOf(id)) add(q, sizes[item]);
         if (n.box.kind == NodeKind::Cube) {
             ++nodes3D;
-            quads3D += q;
+            add(size3D, q);
             continue;
         }
         const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
@@ -1482,28 +1574,29 @@ void timeDrawnFarField() {
         for (Band& b : bands)
             if (d < b.upTo) {
                 ++b.nodes;
-                b.quads += q;
+                add(b.size, q);
                 break;
             }
         if (d >= 2048.0) {
             ++bySize[n.box.log2Size].first;
-            bySize[n.box.log2Size].second += q;
+            add(bySize[n.box.log2Size].second, q);
         }
     }
-    auto mib = [](std::size_t q) { return static_cast<double>(q) * 8.0 / (1024.0 * 1024.0); };
+    auto mib = [](std::size_t bytes) { return static_cast<double>(bytes) / (1024.0 * 1024.0); };
     std::printf("the drawn view at far-field.json's camera (built in %.0f ms; the 3D its eager seed only):\n", buildMs);
-    std::printf("  %-20s %6s %10s %9s\n", "", "nodes", "quads", "MiB");
-    std::size_t all2D = 0;
+    std::printf("  %-20s %6s %10s %10s %9s\n", "", "nodes", "quads", "triangles", "MiB");
+    Size all2D;
     for (const Band& b : bands) {
-        std::printf("  %-20s %6d %10zu %9.2f\n", b.name, b.nodes, b.quads, mib(b.quads));
-        all2D += b.quads;
+        std::printf("  %-20s %6d %10zu %10zu %9.2f\n", b.name, b.nodes, b.size.quads, b.size.triangles, mib(b.size.bytes));
+        add(all2D, b.size);
     }
-    std::printf("  %-20s %6d %10zu %9.2f\n", "3D (eager)", nodes3D, quads3D, mib(quads3D));
-    std::printf("  2D in all: %zu quads, %.2f MiB; 2D meshing %.0f ms\n", all2D, mib(all2D), view.stats().meshMs);
-    std::printf("  2D beyond 2,048 by node size:\n  %9s %6s %10s %11s\n", "size", "nodes", "quads", "quads/node");
+    std::printf("  %-20s %6d %10zu %10zu %9.2f\n", "3D (eager)", nodes3D, size3D.quads, size3D.triangles, mib(size3D.bytes));
+    std::printf("  2D in all: %zu quads, %zu triangles, %.2f MiB; 2D meshing %.0f ms\n", all2D.quads, all2D.triangles,
+                mib(all2D.bytes), view.stats().meshMs);
+    std::printf("  2D beyond 2,048 by node size:\n  %9s %6s %10s %10s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node");
     for (const auto& [log2, nq] : bySize)
-        std::printf("  %9lld %6d %10zu %11.0f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first, nq.second,
-                    static_cast<double>(nq.second) / nq.first);
+        std::printf("  %9lld %6d %10zu %10zu %9.1f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first, nq.second.quads,
+                    nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first);
 }
 
 // beacon_tests --time-replan (Release): the in-game view as the camera moves

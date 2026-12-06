@@ -41,6 +41,14 @@ struct GBufferPush {
     std::uint64_t quads = 0;     // the mesh's opaque or cutout quads
     std::uint64_t payloads = 0;  // the appearance table
 };
+// A far surface's G-buffer draw (surface.vert).
+struct SurfacePush {
+    glm::mat4 mvp;           // proj · view · translate(camera-relative mesh origin)
+    glm::vec4 scale;         // x: the node's spacing; y: the height step
+    std::uint64_t vertices = 0, appearances = 0;
+    std::uint64_t payloads = 0;  // the appearance table
+};
+static_assert(sizeof(SurfacePush) <= 128, "push constants must fit the guaranteed minimum");
 struct LightingPush {
     glm::mat4 invViewProj;
     glm::vec4 toLight;
@@ -104,6 +112,14 @@ struct QuadLinesPush {
     std::uint64_t quads = 0;
 };
 static_assert(sizeof(QuadLinesPush) <= 128, "push constants must fit the guaranteed minimum");
+struct SurfaceLinesPush {
+    glm::mat4 viewProj;
+    glm::vec4 offsetBias;  // xyz: camera-relative mesh origin; w: bias
+    glm::vec4 color;
+    glm::vec4 scale;       // x: the node's spacing; y: the height step
+    std::uint64_t vertices = 0, indices = 0;
+};
+static_assert(sizeof(SurfaceLinesPush) <= 128, "push constants must fit the guaranteed minimum");
 struct LineVertex {
     glm::vec3 pos;  // camera-relative
     glm::vec3 color;

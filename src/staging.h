@@ -108,13 +108,23 @@ struct MeshDescriptor {
     std::uint32_t item = 0;
     std::uint64_t version = 0;
     std::vector<std::uint32_t> chain;
-    std::array<std::uint32_t, 3> counts{};  // opaque, translucent, cutout quads
+    // Opaque, translucent and cutout quads; a far surface's appearances,
+    // vertices and indices (surface_mesh.h).
+    std::array<std::uint32_t, 6> counts{};
     WorldPos origin;
     int cellLog2 = 0;         // WorldMesh::cellLog2
+    float extentZ = 0.0f;     // WorldMesh::extentZ
     std::uint64_t taken = 0;  // the frame (timeline value) that took it from the queue (upload latency)
     bool deferred = false;    // held back a frame by the budget or a full pool
-    std::uint64_t quads() const { return std::uint64_t{counts[0]} + counts[1] + counts[2]; }
+    // Its 8-byte words, as its staging chain and its pool range lay them out.
+    std::uint64_t words() const;
 };
+
+// Where each of a mesh's arrays starts, in 8-byte words from the start of
+// its range, and (at [6]) the words in all: the three quad arrays, then a
+// far surface's appearances (two a word), vertices (one a word) and indices
+// (four a word), each array starting on a word.
+std::array<std::uint64_t, 7> meshWordOffsets(const std::array<std::uint32_t, 6>& counts);
 
 // The mutex-guarded descriptor vector: producers push; the frame thread
 // swaps the whole vector out once a frame with try_lock, never waiting.

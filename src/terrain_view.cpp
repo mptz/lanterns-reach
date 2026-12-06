@@ -8,6 +8,7 @@
 #include <set>
 
 #include "bitmask_mesh.h"
+#include "surface_mesh.h"
 #include "chunk_walk.h"
 #include "cartographer/terra_toy.h"
 #include "log.h"
@@ -28,7 +29,11 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             // so none is ever drawn.
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
-            std::vector<WorldMesh> slabs = meshColumnNode(d.box(), *top, translation_, states_);
+            // Blocks out to the 8-unit rung, far surfaces beyond (v0.2.15
+            // step c; owner, 2026-12-05).
+            std::vector<WorldMesh> slabs;
+            if (top->top.spacing() > kBlockSpacingMax) slabs.push_back(meshColumnSurface(d.box(), *top, translation_, states_));
+            else slabs = meshColumnNode(d.box(), *top, translation_, states_);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             addItems(id, slabs);
             return;
