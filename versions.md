@@ -1336,6 +1336,10 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
     face-weighted (block-staircase) shading is worth emulating under
     the haze and blur is judged from that.
   - **The wireframe view** draws triangles' edges too.
+  Done (releases.md; owner, 2026-12-05: the far field looks better than
+  the blocks, the plain shading great, so face-weighted shading isn't
+  pursued for now): the whole grid's 2.9 million triangles cost the
+  HD 620 about 1.8 ms of the G-buffer pass where the blocks cost 2.6.
 - **d. Far surfaces by right-triangle bisection** (option 1; owner,
   2026-12-05). Beyond the 8-unit rung (2,048, the outermost 3D), each
   drawn column node's

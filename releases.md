@@ -1066,8 +1066,9 @@ holds at the close:
     pass; the 199,870 within it about 1.0 ms more. The G-buffer pass
     left (4.5 ms) is the 3D and the sky. Triangles beyond 2,048 can save
     at most the 2.6 ms, against the blur's 0.75.
-- **c. A triangle format and pipeline** (built; the look on the HD 620
-  is the owner's to judge).
+- **c. A triangle format and pipeline** (done, owner 2026-12-05: the
+  far field looks better than the blocks did, and the plain shading
+  looks great).
   - **Built:** `surface_mesh.h` (format and the whole-grid builder from
     the node's unrounded surface, now kept in `ColumnTop::surface`);
     `shaders/surface.vert`, `surface.frag` and `surface_lines.vert`. A
