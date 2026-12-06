@@ -1092,8 +1092,8 @@ holds at the close:
     at its height within half a step, the triangles tiling the square
     counter-clockwise, materials and normals) and of staging a surface's
     arrays; validation clean on lavapipe (Debug, `far-field.json`).
-- **d. Far surfaces by right-triangle bisection** (built; the look on
-  the HD 620 is the owner's to judge).
+- **d. Far surfaces by right-triangle bisection** (done, owner
+  2026-12-05: "It generally looks really good"; 4 pixels the default).
   - **Built:** `meshColumnSurface` bisects the node's grid (RTIN) to a
     tolerance in units; `far_tolerance.h` sets it and the Surveyor's
     early stop. Choices made while building, for the owner to confirm:
