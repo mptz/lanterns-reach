@@ -10,7 +10,7 @@ constexpr ScreenInfo kScreens[kScreenCount] = {
 };
 
 constexpr FeatureInfo kFeatures[kFeatureCount] = {
-    {"wireframe", "wireframe", 'W', true, "quad outlines"},
+    {"wireframe", "wireframe", 'W', true, "quad and triangle outlines"},
     {"orientation", "orientation axes", 'O', true, "the targeted block's local axes and its orientation"},
     {"lightGizmos", "light gizmos", 'L', true, "each point light's position and radius"},
     {"heatmap", "light-count heatmap", 'H', true, "a tint by how many lights reach each pixel"},
