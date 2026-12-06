@@ -21,7 +21,9 @@
 
 // Column nodes with a spacing above this are far surfaces; the rest blocks
 // (owner, 2026-12-05: blocks out to the 8-unit rung, 2,048; beyond it the
-// column nodes are 1,024 units and up, spacing 16 and up).
+// column nodes are 1,024 units and up, spacing 16 and up). The default of
+// SurveyorRules::blockSpacingMax (4: the 8-unit rung's 512-unit nodes are
+// surfaces too, the evaluation of triangles for all the 2D).
 inline constexpr std::int64_t kBlockSpacingMax = 8;
 
 namespace far_tolerance {
@@ -33,16 +35,19 @@ inline constexpr double kMinContrast = 0.05;
 double haze(double d);
 // The tolerance at distance d, in units, for `pixels` at the reference.
 double at(double d, double pixels);
-// Whether a column node of size 2^log2 beyond the 8-unit rung, nearest
-// `distance` away, has nothing left to show: the surface still to come
-// below it within the tolerance there. Only where its children would be
-// far surfaces too, so the blocks keep their reach.
-bool stops(int log2, double distance, double pixels);
+// Whether a far surface column node of size 2^log2, nearest `distance`
+// away, has nothing left to show: the surface still to come below it
+// within the tolerance there. Only where its children would be far
+// surfaces too (a spacing above `blockSpacingMax`), so the blocks keep
+// their reach.
+bool stops(int log2, double distance, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax);
 // The nearest a far surface node of size 2^log2 is drawn: where the level
 // rule (spacing × levelK) or the early stop first lets it stand. Its
 // triangles may stray by the tolerance there.
-double nearestDrawn(int log2, double levelK, double pixels);
+double nearestDrawn(int log2, double levelK, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax);
 // The tolerance a far surface node of size 2^log2 is meshed to (units).
-inline double forNode(int log2, double levelK, double pixels) { return at(nearestDrawn(log2, levelK, pixels), pixels); }
+inline double forNode(int log2, double levelK, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax) {
+    return at(nearestDrawn(log2, levelK, pixels, blockSpacingMax), pixels);
+}
 
 }  // namespace far_tolerance

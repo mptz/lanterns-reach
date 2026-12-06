@@ -647,6 +647,9 @@ void testFarTolerance() {
     CHECK(grows && bounded);
     CHECK(!ft::stops(10, 1e9, px) && ft::nearestDrawn(10, k, px) == k * 16.0);  // 1,024-unit nodes split into blocks
     CHECK(ft::stops(15, 1e5, px));
+    // Triangles from the handover (blockSpacingMax 4): 1,024-unit nodes'
+    // children are surfaces, so they may stop; 512-unit ones still not.
+    CHECK(ft::stops(10, 1e9, px, 4) && !ft::stops(9, 1e9, px, 4));
 }
 
 
@@ -1672,9 +1675,13 @@ void timeFarField() {
 // the signals need a GPU), then each drawn node's quads, by kind and by
 // distance band (to the node's square at z = 0): the 2D within 2,048 (beside the 3D) stays blocks; beyond
 // it, triangles (step d). Bytes: 8 a quad in the mesh pool.
-void timeDrawnFarField() {
+// `blockSpacingMax` 4: triangles from the handover (the evaluation of
+// triangles for all the 2D).
+void timeDrawnFarField(std::int64_t blockSpacingMax) {
     const WorldPos vp{77824.0, 38912.0, 640.0};
-    TerrainView view("lantern", registry(), 1);
+    SurveyorRules rules;
+    rules.blockSpacingMax = blockSpacingMax;
+    TerrainView view("lantern", registry(), 1, rules);
     struct Size {
         std::size_t quads = 0, triangles = 0, bytes = 0;
     };
@@ -1714,7 +1721,7 @@ void timeDrawnFarField() {
         to.triangles += s.triangles;
         to.bytes += s.bytes;
     };
-    Band bands[] = {{"2D within 2,048", 2048.0}, {"2D 2,048 to 8,192", 8192.0}, {"2D 8,192 to 32,768", 32768.0},
+    Band bands[] = {{"2D within 1,024", 1024.0}, {"2D 1,024 to 2,048", 2048.0}, {"2D 2,048 to 8,192", 8192.0}, {"2D 8,192 to 32,768", 32768.0},
                     {"2D beyond 32,768", std::numeric_limits<double>::infinity()}};
     std::map<int, std::pair<int, Size>> bySize;  // 2D beyond 2,048: node size → nodes, sizes
     int nodes3D = 0;
@@ -1744,7 +1751,8 @@ void timeDrawnFarField() {
         }
     }
     auto mib = [](std::size_t bytes) { return static_cast<double>(bytes) / (1024.0 * 1024.0); };
-    std::printf("the drawn view at far-field.json's camera (built in %.0f ms; the 3D its eager seed only):\n", buildMs);
+    std::printf("the drawn view at far-field.json's camera, blocks to spacing %lld (built in %.0f ms; the 3D its eager seed only):\n",
+                static_cast<long long>(blockSpacingMax), buildMs);
     std::printf("  %-20s %6s %10s %10s %9s\n", "", "nodes", "quads", "triangles", "MiB");
     Size all2D;
     for (const Band& b : bands) {
@@ -1765,7 +1773,7 @@ void timeDrawnFarField() {
     for (const auto& [log2, nq] : bySize)
         std::printf("  %9lld %6d %10zu %10zu %9.1f %9.0f %9.2f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first,
                     nq.second.quads, nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first,
-                    far_tolerance::nearestDrawn(log2, k, px), far_tolerance::forNode(log2, k, px));
+                    far_tolerance::nearestDrawn(log2, k, px, blockSpacingMax), far_tolerance::forNode(log2, k, px, blockSpacingMax));
 }
 
 // beacon_tests --time-replan (Release): the in-game view as the camera moves

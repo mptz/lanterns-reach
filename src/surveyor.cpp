@@ -79,7 +79,9 @@ bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
     // The early stop (v0.2.15 step d): a far surface node (never a root,
     // which isn't drawn) whose surface still to come is within the
     // tolerance at its distance has nothing more to show.
-    if (spacing > static_cast<double>(kBlockSpacingMax) && log2 < kRootLog2 && far_tolerance::stops(log2, d, rules_.farPixels)) return false;
+    if (spacing > static_cast<double>(rules_.blockSpacingMax) && log2 < kRootLog2 &&
+        far_tolerance::stops(log2, d, rules_.farPixels, rules_.blockSpacingMax))
+        return false;
     return spacing > std::max(allowedSpacing(d), capSpacing());
 }
 

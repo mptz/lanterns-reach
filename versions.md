@@ -1399,7 +1399,9 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   every column node, including those between the handover and the
   8-unit rung (1,024 to 2,048) beside the 3D, should be triangles, even
   if they blend less well with the 3D. Captures of both and the costs
-  go to the owner to decide.
+  go to the owner to decide. Built as a rule for the A/B,
+  `terrain.blockSpacingMax` (8 blocks to 2,048, 4 triangles from the
+  handover; releases.md has the numbers).
 - **f. The claim check and measurements** (below).
 
 ### Out of scope

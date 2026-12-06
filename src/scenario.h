@@ -70,6 +70,8 @@ struct Scenario {
     std::optional<std::array<double, 4>> rungs;
     // terrain.farPixels (v0.2.15 step d): SurveyorRules::farPixels.
     std::optional<double> farPixels;
+    // terrain.blockSpacingMax (v0.2.15): SurveyorRules::blockSpacingMax.
+    std::optional<std::int64_t> blockSpacingMax;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

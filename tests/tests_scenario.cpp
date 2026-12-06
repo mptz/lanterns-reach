@@ -70,6 +70,10 @@ void testScenarioParse() {
     const auto px = parseScenario(R"({"terrain": {"farPixels": 4}})", ".", err);
     CHECK(px && px->farPixels == 4.0 && !def->farPixels);
     CHECK(!parseScenario(R"({"terrain": {"farPixels": 0}})", ".", err) && err.find("terrain.farPixels") != std::string::npos);
+    // terrain.blockSpacingMax (v0.2.15): 4 or 8.
+    const auto bs = parseScenario(R"({"terrain": {"blockSpacingMax": 4}})", ".", err);
+    CHECK(bs && bs->blockSpacingMax == 4 && !def->blockSpacingMax);
+    CHECK(!parseScenario(R"({"terrain": {"blockSpacingMax": 2}})", ".", err) && err.find("terrain.blockSpacingMax") != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     struct Bad { const char* text; const char* where; };
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},

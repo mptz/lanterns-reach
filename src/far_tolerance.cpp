@@ -26,23 +26,23 @@ double at(double d, double pixels) {
 
 namespace {
 // Whether a node may stop early: its children would be far surfaces too
-// (never blocks: the blocks reach the 8-unit rung, owner 2026-12-05).
-bool mayStop(int log2) {
-    return (std::int64_t{1} << log2) / cartographer::kGridSamples / 2 > kBlockSpacingMax;
+// (never blocks: the blocks keep their reach, owner 2026-12-05).
+bool mayStop(int log2, std::int64_t blockSpacingMax) {
+    return (std::int64_t{1} << log2) / cartographer::kGridSamples / 2 > blockSpacingMax;
 }
 }  // namespace
 
-bool stops(int log2, double distance, double pixels) {
-    return mayStop(log2) && cartographer::surfaceStillToCome(log2) <= at(distance, pixels);
+bool stops(int log2, double distance, double pixels, std::int64_t blockSpacingMax) {
+    return mayStop(log2, blockSpacingMax) && cartographer::surfaceStillToCome(log2) <= at(distance, pixels);
 }
 
-double nearestDrawn(int log2, double levelK, double pixels) {
+double nearestDrawn(int log2, double levelK, double pixels, std::int64_t blockSpacingMax) {
     const double level = levelK * static_cast<double>(std::int64_t{1} << log2) / cartographer::kGridSamples;
     // The early stop's distance, the nearest where the tolerance covers
     // the surface still to come (`at` grows with distance, so bisected):
     // nearer than the level rule's, or the level rule decides.
     const double need = cartographer::surfaceStillToCome(log2);
-    if (!mayStop(log2) || at(level, pixels) < need) return level;
+    if (!mayStop(log2, blockSpacingMax) || at(level, pixels) < need) return level;
     double lo = 0.0, hi = level;  // at(lo) < need ≤ at(hi)
     for (int i = 0; i < 60; ++i) {
         const double mid = 0.5 * (lo + hi);
