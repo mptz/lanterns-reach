@@ -84,6 +84,22 @@
       "tag": "v2.12.0",
       "license": "MIT (data tables: Unicode License v3)",
       "keep": ["utf8proc.c", "utf8proc.h", "utf8proc_data.c", "LICENSE.md"]
+    },
+    {
+      "name": "fastnoise2",
+      "repo": "https://github.com/Auburn/FastNoise2.git",
+      "commit": "903c1f2d2f9d53ddce94cd223f32727d9ab3aeaa",
+      "tag": "v1.1.1",
+      "license": "MIT",
+      "keep": ["CMakeLists.txt", "cmake", "include", "src", "LICENSE"]
+    },
+    {
+      "name": "fastsimd",
+      "repo": "https://github.com/Auburn/FastSIMD.git",
+      "commit": "16450dae9528727e500e7254f635a671f9c7ee2d",
+      "tag": "the commit FastNoise2 v1.1.1 pins",
+      "license": "MIT",
+      "keep": ["CMakeLists.txt", "cmake", "dispatch", "include", "src", "LICENSE"]
     }
   ]
 }
