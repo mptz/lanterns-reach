@@ -43,7 +43,10 @@ doesn't arise between x86 SIMD levels, and no quantised read is needed for
 it yet. SuperSimplex makes the coarse 2D-style fields (`landmass`,
 `uplift`, `erosion`, `overhang`, `weirdness`) and Simplex the finer ones
 (`detail`, `caves`), keyed by blending fields as below. Only
-`src/cartographer/noise.cpp` includes FastNoise2's headers.
+`src/cartographer/noise.cpp` includes FastNoise2's headers. Since step f,
+each tier of a field is one FastNoise2 FBm node (lacunarity 2) per key,
+sampled at the node's grid points; `landmass` and `caves` are the only
+fields on.
 
 **Pick: [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
 keyed by blending fields** (below; a fork is the fallback) — modular node-graph noise, SIMD-fused across the whole graph (not

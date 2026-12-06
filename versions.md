@@ -1440,7 +1440,8 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   interpolation and its seams; no 2D detail reaching into the 3D. Judged
   by eye; scouting locations waits until it looks good). Open questions
   in brackets.
-- **f. Direct sampling, `landmass` alone** (the proposal's A, B and D).
+- **f. Direct sampling, `landmass` alone** (the proposal's A, B and D;
+  done, owner 2026-12-05: as built in `releases.md`).
   - **Sampling:** every node samples its fields at its own grid points,
     apron included, with the octaves of wavelength at least 4 times its
     spacing (owner, 2026-12-05: today's 2 is at the Nyquist limit, where

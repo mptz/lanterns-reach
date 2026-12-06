@@ -1323,3 +1323,69 @@ holds at the close:
     no visible lattice directions or regular banding. The old mountain
     camera now looks over sea, so captures to rebaseline wait for the
     claim check.
+- **f. Direct sampling, `landmass` alone** (done, owner 2026-12-05:
+  "close out f").
+  - **Sampling:** every node samples its own grid points, apron included,
+    with each field's octaves of wavelength at least 4 times its spacing
+    (`terra::finestSampled`). A tier's octaves are one FastNoise2 FBm call
+    per key (lacunarity 2), blended over 4 keys (2D) or 8 (3D) in the
+    transitions. A point alone (the planning probe, `estimateSurface`)
+    makes the same additions in the same order as a grid, so the probe is
+    exact; `testFieldSampler` and the reference check compare bits.
+  - **Gone:** the sampler and its interpolation, octave binning, the
+    composition chain from parent data, and the kept transient data
+    (`transientBytes`, `kTransientCap`, `dropKept`). The Cartographer's
+    `compose` samples each field once over the union of a request's boxes
+    and cuts each box's block from it.
+  - **A continental tier** (`Tier::Continental`): 524,288 to 131,072, one
+    world-wide key, not blended.
+  - **Fields:** `landmass` and `caves` only; `uplift`, `erosion`, `detail`,
+    `weirdness` and `overhang` are off, and the height is `landmass`
+    itself, symmetric about sea level (no coast profile).
+  - **The spectrum** (owner, by eye and measurement): λ/64 an octave was
+    too low near the ground; 3× that made the 65,536 octave the largest of
+    all. As built: λ/32 from 65,536 down to 16, and the continental tier
+    at 4,000 with gain 0.8 (4,000, 3,200, 2,560), so amplitude falls at
+    every octave. Peaks near 10,000 (4.2 million units square, four
+    seeds: mean max 9,650, worst 9,986). More drama is to come from
+    fields that multiply it (g, h).
+  - **Buffers** (owner's questions while building): per-thread scratch
+    buffers that persist and are never zeroed (`ScratchBuffer`); no
+    double point arrays (a per-axis `evaluate`); no stored blend slots,
+    weights or per-point blend sums (regions visited in each point's term
+    order, each term added straight into the sum). Coordinates come from
+    per-axis tables in glm's own order, and the 2D no longer fills z.
+    Measured: tiling a 69³ batch into cache-sized pieces changes nothing
+    (11.41 ms whole, 11.46–11.57 tiled), so memory traffic isn't the cost.
+  - **A Surveyor fix:** a tile split only for 2:1 balance now lets its
+    children ask to split. The steeper terrain showed leaves under such
+    tiles that wanted splitting.
+  - **Speed** (Release, this machine), e2 → f:
+
+    | | e2 | f |
+    |---|---|---|
+    | root request | 25 ms | 1.3 ms |
+    | column chunk | — | 0.34 ms |
+    | cube 2⁹ | 40 ms | 17 ms |
+    | cube chunk | about 13 ms | 21 ms |
+    | 8 cube chunks | 81 ms | 179 ms |
+    | `--time-far-field`, building, three viewpoints | 370–489 ms in all | 214, 222 and 47 ms |
+
+    The 2D is far cheaper. A chunk is slower: it now samples all 69³
+    points with 7 octaves (about 9.3 ms of noise alone, as measured
+    beforehand) where e2 composed from its parent's data; FastNoise2 is
+    44% of the time, `buildBrick` 16%. Rendering performance comes first
+    for far terrain, so this stays as is for now.
+  - **Tests:** `testOctaves` replaces `testBinning`; the transient checks
+    became "only the roots hold data"; the dump writes `octaves.txt` in
+    place of `bins.txt`; a check that blend terms come in ascending order;
+    the octave table checks amplitudes fall throughout. Release and Debug
+    pass 33/33, and a Debug lavapipe run of `far-field.json` under
+    validation is clean.
+  - **Exploring:** J jumps 50,000 ahead and L lands the camera 5 above the
+    ground (owner).
+  - **Noted for v0.2.16** (owner): `columnTop` should sit between noise
+    generation and the meshers.
+  - **Looks** (lavapipe, `/tmp/fn2`): islands with highland interiors at
+    root scale; from the ground, rolling grassland with ridges behind.
+    Everything is grass-topped, as material depends only on depth.

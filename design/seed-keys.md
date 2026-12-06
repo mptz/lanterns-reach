@@ -71,6 +71,13 @@ only the keys for what it may generate.
 
   Each tier's key grid is offset from the others', so their transition
   lines never coincide.
+
+  **As built (v0.2.15 step f, owner, 2026-12-05):** near (key spacing
+  2¹⁰), mid (2¹³) and far (2¹⁷), plus a **continental tier** above the
+  far one: octaves from 524,288 to 131,072, one field from a single
+  world-wide key, not blended (blending across the far tier's 2¹⁷ key
+  grid would put ridges along it). f32 holds there without regional keys,
+  and the continents' layout is fine to leak.
 - **Two key grids per tier: cells for 3D fields, columns for 2D fields.**
   3D fields are keyed on a 3D grid of key cells, each covering a cube of
   the world, labelled (x, y, z) and released by 3D distance (at most
@@ -103,6 +110,16 @@ only the keys for what it may generate.
   FastNoise2's graph fusion. Each octave's
   spacing and offset are its own (`worldgen/noise-fields`: lattices are
   not aligned).
+
+  **Superseded in v0.2.15 step f** (owner, 2026-12-05): no level
+  evaluates only its own octaves any more. Every node samples its grid
+  points directly with all octaves of wavelength at least 4 times its
+  spacing, so a tier's octaves are one FastNoise2 FBm call per key
+  (lacunarity 2, the field seed, the region's frame and one random
+  offset), blended over the transitions as below. FBm advances the seed
+  by 1 an octave and offsets nothing, so a tier's sum is 0 at the
+  vertices of its coarsest lattice; the tiers are separate frames, so that
+  shouldn't show, and a per-octave offset is the fix if it does.
 - **Blended fields across key regions.** Each key point i has its octave
   call's output nᵢ and a smooth weight wᵢ with a plateau over its region
   that falls off in a transition band near the edges; the weights sum to 1
