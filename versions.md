@@ -1373,7 +1373,9 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   per-draw flag, not inferred by the shader; the mesher fatally rejects
   frame bits in a coarse mesh. The 2D blocks' normals from their grid
   (as the triangles'); the coarse 3D's from a smoothed gradient of their
-  cells. Faces merge only where their normals match. The G-buffer pass
+  cells. Normals never split a merge: a merged quad carries its cells'
+  average (owner, 2026-12-05; matching normals cost 48% more quads within
+  2,048). The G-buffer pass
   blends a face's lighting normal from its axis toward the slope's over a
   distance ramp (start and end tunable in F3); textures keep the face's
   own axes. Full-detail 3D has no slope normals (near, its faces' own are

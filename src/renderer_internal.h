@@ -40,7 +40,12 @@ struct GBufferPush {
     glm::ivec4 originCell;   // xyz: the mesh origin's integer cell (variant hashing); w: flags (gbuffer_body.glsl)
     std::uint64_t quads = 0;     // the mesh's opaque or cutout quads
     std::uint64_t payloads = 0;  // the appearance table
+    // Slope normals (v0.2.15 step d2): xyz the camera-relative mesh origin
+    // (units), w the cell size; the blend's start and end distances.
+    glm::vec4 meshRel{0.0f};
+    glm::vec2 slopeRamp{0.0f};
 };
+static_assert(sizeof(GBufferPush) <= 128, "push constants must fit the guaranteed minimum");
 // A far surface's G-buffer draw (surface.vert).
 struct SurfacePush {
     glm::mat4 mvp;           // proj · view · translate(camera-relative mesh origin)

@@ -14,6 +14,12 @@
 //               (−R−U), (+R−U), (−R+U), (+R+U); translucent faces only
 //   bits 41–63  appearance id (state_table.h), 23 bits
 //
+// In a mesh coarser than 1 unit (slopeNormals(cellLog2); v0.2.15 step d2,
+// owner 2026-12-05), bits 33–40 of an opaque or cutout quad hold instead
+// its slope normal's code (slope_normal.h: 0 none), sides in its low four
+// bits and corners in its high four; such meshes have no frames (the
+// mesher checks). The renderer tells the shaders which by a per-draw flag.
+//
 // A face's axes: ±x faces run their bit axis along y and rows along z; ±y
 // faces bits along x, rows along z; ±z faces bits along x, rows along y. The
 // face frame's U is the row axis (always positive); R is the bit axis,
@@ -47,6 +53,16 @@ struct Quad {
     std::uint32_t appearance = 0;  // 23 bits
     constexpr bool operator==(const Quad&) const = default;
 };
+
+// Whether a mesh of 2^cellLog2-unit cells carries slope normals in bits
+// 33–40 (else frame bits).
+constexpr bool slopeNormals(int cellLog2) { return cellLog2 >= 1; }
+// A quad's bits 33–40 as one code, and set from one.
+constexpr std::uint32_t normalCode(const Quad& q) { return (q.sides & 15u) | (q.corners & 15u) << 4; }
+constexpr void setNormalCode(Quad& q, std::uint32_t code) {
+    q.sides = code & 15u;
+    q.corners = (code >> 4) & 15u;
+}
 
 constexpr std::uint64_t pack(const Quad& q) {
     using U = std::uint64_t;

@@ -52,6 +52,11 @@ struct LightingSettings {
     float sun = 0.25f;
     float ambient = 0.04f;
     float pointScale = 1.0f;  // multiplies every point light's intensity
+    // Coarse blocks' lighting normal blended from each face's axis toward
+    // the slope's (v0.2.15 step d2), from none at the start distance to
+    // the slope's at the end (units; placeholders, tuned by eye).
+    float slopeStart = 256.0f;
+    float slopeEnd = 1024.0f;
 };
 
 // Moment-based OIT (render/transparency), tunable in the F3 tuning screen's translucency tab.

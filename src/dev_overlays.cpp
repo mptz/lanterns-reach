@@ -301,6 +301,9 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
             ImGui::SliderFloat("sun", &ls.sun, 0.0f, 3.0f, "%.2f");
             ImGui::SliderFloat("ambient", &ls.ambient, 0.0f, 0.5f, "%.3f");
             ImGui::SliderFloat("point lights ×", &ls.pointScale, 0.0f, 4.0f, "%.2f");
+            // v0.2.15 step d2: coarse blocks lit toward their slope with distance.
+            ImGui::SliderFloat("slope normals from", &ls.slopeStart, 0.0f, 4096.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+            ImGui::SliderFloat("slope normals full at", &ls.slopeEnd, 0.0f, 4096.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
             for (Feature f : {Feature::LightGizmos, Feature::Heatmap}) {
                 bool on = views.on(f);
                 const std::string label = std::string(info(f).title) + " (Right Alt+" + info(f).mnemonic + ")";

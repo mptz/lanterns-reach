@@ -322,7 +322,14 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (r.is_object() && r.contains("mergedQuad"))
             fail("render.mergedQuad", "removed in v0.2.3 (the mesher merges quads itself); use render.mesher");
         onlyFields(r, "render", {"anisotropy", "variants", "cull", "glassFrames", "momentBias", "faceOrder", "oitView",
-                                 "mesher", "moveEvery", "soak", "poolMemory", "haze"});
+                                 "mesher", "moveEvery", "soak", "poolMemory", "haze", "slopeNormals"});
+        if (r.contains("slopeNormals")) {
+            const json& v = r["slopeNormals"];
+            if (!v.is_array() || v.size() != 2 || !v[0].is_number() || !v[1].is_number() || v[0].get<double>() < 0.0 ||
+                v[1].get<double>() < v[0].get<double>())
+                fail("render.slopeNormals", "must be [start, end] distances, 0 ≤ start ≤ end");
+            s.slopeNormals = std::array<float, 2>{v[0].get<float>(), v[1].get<float>()};
+        }
         if (r.contains("haze")) {
             const json& h = r["haze"];
             onlyFields(h, "render.haze", {"full", "scale", "tint", "blur"});

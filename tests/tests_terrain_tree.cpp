@@ -20,6 +20,8 @@
 #include "cartographer/terrain.h"
 #include "packed_quad.h"
 #include "staging.h"
+#include "bitmask_mesh.h"
+#include "slope_normal.h"
 #include "surface_mesh.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
@@ -366,7 +368,7 @@ void testColumnMesh() {
     const std::vector<WorldMesh> meshes = meshColumnNode(box, ct, tr, testStates());
     // Faces as absolute unit faces (cell, face).
     std::set<std::tuple<int, int, std::int64_t, int>> tops, sides;
-    bool inRange = true, translucent = false;
+    bool inRange = true, translucent = false, coded = true, seaUp = true;
     const StateId water = tr.state(terra::kWater);
     std::uint32_t waterTops = 0;
     for (const WorldMesh& m : meshes) {
@@ -378,6 +380,10 @@ void testColumnMesh() {
                 const quad::Quad q = quad::unpack(raw);
                 if (q.face == orient::PosZ && q.appearance == testStates().appearance(water, orient::PosZ))
                     waterTops += static_cast<std::uint32_t>(q.w * q.h);
+                // A coarse mesh (spacing 8): every quad a slope normal (v0.2.15
+                // d2); the sea's, away from the coast, straight up.
+                coded = coded && quad::normalCode(q) != slope::kNone;
+                if (q.face == orient::PosZ && q.cell.x + q.w <= 18) seaUp = seaUp && quad::normalCode(q) == 0x88u;
                 inRange = inRange && q.cell.x >= 0 && q.cell.x < 64 && q.cell.y >= 0 && q.cell.y < 64 && q.cell.z >= 0 && q.cell.z < 64;
                 for (int u = 0; u < q.w; ++u)
                     for (int v = 0; v < q.h; ++v) {
@@ -390,7 +396,7 @@ void testColumnMesh() {
                     }
             }
     }
-    CHECK(inRange && meshes.size() >= 2 && !translucent);  // the cliff needs a second slab; the sea is opaque
+    CHECK(inRange && meshes.size() >= 2 && !translucent && coded && seaUp);  // the cliff needs a second slab; the sea is opaque
     // Every column's top, at its height (the sea's at sea level, water).
     for (int j = 0; j < 64; ++j)
         for (int i = 0; i < 64; ++i) {
@@ -553,6 +559,69 @@ void testColumnSurface() {
     const cartographer::ColumnTop open{Grid(origin, s, {n, n, 1}, flat), sea, sea, flat};
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0);
     CHECK(f.surfaceIndices.size() == 6 && f.surfaceVertices.size() == 4 && f.origin.z == 0.0);
+}
+
+// Slope normals for coarse blocks (slope_normal.h; v0.2.15 step d2): the
+// code's round trip (straight up exact, any direction within its
+// resolution, 0 none); a coarse Brick's normals from its smoothed cells (a
+// flat ground straight up, a ramp tilted down its slope); the bitmask
+// mesher carrying them in bits 33–40 and merging only where they match;
+// the 2D block mesher's coarse quads carrying their columns'.
+void testSlopeNormals() {
+    namespace terra = cartographer::terra;
+    CHECK(slope::encode({0, 0, 1}) == 0x88u && slope::decode(0x88u) == glm::dvec3(0, 0, 1) && slope::encode({0, 0, 0}) == slope::kNone);
+    bool trip = true;
+    for (const glm::dvec3 n : {glm::dvec3(1, 0, 1), glm::dvec3(-0.3, 0.5, 0.8), glm::dvec3(0, -1, 0.1), glm::dvec3(0.2, 0.1, -1)}) {
+        const std::uint32_t c = slope::encode(n);
+        trip = trip && c != slope::kNone && glm::dot(slope::decode(c), glm::normalize(n)) > std::cos(0.25);
+    }
+    CHECK(trip);
+    // A Brick: stone below z = 20 + x / 2 (a ramp rising along +x), air above.
+    const WorldgenTranslation tr(terra::palette(), testStates());
+    const StateId stone = tr.state(terra::kStone);
+    auto brick = makePaletteBrick<StateId>(1);
+    brick->append(kAirState);
+    brick->append(stone);
+    auto ground = [](int x, int y) { return y < 32 ? 20 : 20 + x / 2; };  // flat for y < 32, the ramp beyond
+    for (int z = 0; z < 64; ++z)
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x) brick->setIndex(static_cast<std::uint32_t>(brickCellIndex(x, y, z)), z < ground(x, y) ? 1u : 0u);
+    const std::vector<std::uint8_t> normals = slope::ofBrick(*brick, testStates());
+    auto normalAt = [&](int x, int y) { return normals[brickCellIndex(x, y, ground(x, y) - 1)]; };
+    const glm::dvec3 rampN = glm::normalize(glm::dvec3(-0.5, 0, 1));
+    CHECK(normalAt(30, 10) == 0x88u && normals[brickCellIndex(30, 10, 5)] == slope::kNone);  // flat; buried
+    bool ramp = true;
+    for (int x = 8; x < 56; ++x) ramp = ramp && glm::dot(slope::decode(normalAt(x, 48)), rampN) > std::cos(0.3);
+    CHECK(ramp);
+    // Meshed with them: normals never split a merge (owner, 2026-12-05), so
+    // the quads are those meshed without, each carrying its cells' average;
+    // the flat part's top is straight up.
+    WorldMesh m;
+    const MeshContext ctx{registry(), testStates()};
+    bitmaskMeshPalette(*brick, ctx, true, m, normals.data());
+    WorldMesh plain;
+    bitmaskMeshPalette(*brick, ctx, true, plain);
+    bool same = m.quads.size() == plain.quads.size(), carried = true, flatTop = false, none = true;
+    for (std::size_t i = 0; i < m.quads.size() && same; ++i) {
+        quad::Quad q = quad::unpack(m.quads[i]);
+        const std::uint32_t code = quad::normalCode(q);
+        slope::Average mean;
+        for (int r = 0; r < q.h; ++r)
+            for (int b = 0; b < q.w; ++b) {
+                glm::ivec3 c = q.cell;
+                c[quad::kBitAxis[static_cast<int>(q.face)]] += b;
+                c[quad::kRowAxis[static_cast<int>(q.face)]] += r;
+                mean.add(normals[brickCellIndex(c.x, c.y, c.z)]);
+            }
+        carried = carried && q.appearance == testStates().appearance(stone, q.face) && code == mean.code();
+        flatTop = flatTop || (q.face == orient::PosZ && code == 0x88u && q.w * q.h >= 32 * 16);
+        // Without normals, none (full detail: the bits stay frame bits).
+        none = none && quad::normalCode(quad::unpack(plain.quads[i])) == 0;
+        quad::setNormalCode(q, 0);
+        same = quad::pack(q) == plain.quads[i];
+    }
+    CHECK(same && carried && flatTop && none);
+    CHECK(!quad::slopeNormals(0) && quad::slopeNormals(1));
 }
 
 // Far surfaces' tolerance (far_tolerance.h; v0.2.15 step d): growing with
@@ -1538,6 +1607,7 @@ void runTerrainTreeTests() {
     testColumnMesh();
     testColumnSurface();
     testFarTolerance();
+    testSlopeNormals();
     testOctree();
     testView();
     testBelow2D();

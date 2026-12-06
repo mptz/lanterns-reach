@@ -8,8 +8,11 @@
 #include <set>
 
 #include "bitmask_mesh.h"
+#include "packed_quad.h"
+#include "slope_normal.h"
 #include "surface_mesh.h"
 #include "chunk_walk.h"
+#include "fatal.h"
 #include "cartographer/terra_toy.h"
 #include "log.h"
 #include "profiling.h"
@@ -58,8 +61,15 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
             if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, m);
         } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
-            bitmaskMeshPalette(*palette, context, true, m);
+            // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
+            std::vector<std::uint8_t> normals;
+            if (quad::slopeNormals(m.cellLog2)) normals = slope::ofBrick(*palette, states_);
+            bitmaskMeshPalette(*palette, context, true, m, normals.empty() ? nullptr : normals.data());
         }
+        // A coarse mesh's bits 33–40 are slope normals: no frames in it.
+        if (quad::slopeNormals(m.cellLog2))
+            for (std::uint64_t raw : m.translucentQuads)
+                FATAL_UNLESS(quad::normalCode(quad::unpack(raw)) == 0, "a coarse mesh with connected frames (its bits are slope normals)");
         stats_.chunkMeshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         ++stats_.chunks;
         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();

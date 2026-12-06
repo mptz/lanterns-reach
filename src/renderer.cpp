@@ -19,6 +19,7 @@
 #include "profiling.h"
 #include "render_graph.h"
 #include "renderer_internal.h"
+#include "packed_quad.h"
 #include "surface_mesh.h"
 
 using namespace renderer_detail;
@@ -524,9 +525,13 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         // A mesh's cells are 2^cellLog2 units (WorldMesh): scaled after the
         // translation, so texture coordinates (mesh-relative cells) show a
         // block's face once per cell, stretched over a coarse cell.
+        // A coarse mesh's quads carry slope normals (packed_quad.h): flag
+        // bit 9.
         const float s = std::ldexp(1.0f, r.cellLog2);
+        const int slopes = quad::slopeNormals(r.cellLog2) ? 1 << 9 : 0;
         return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)) * glm::scale(glm::mat4(1.0f), glm::vec3(s)),
-                           originCellOf(r, viewFlags | (r.signal << 2)), r.address[array], payloadsAddress};
+                           originCellOf(r, viewFlags | (r.signal << 2) | slopes), r.address[array], payloadsAddress,
+                           glm::vec4(meshRelOf(r), s), glm::vec2(options.light.slopeStart, options.light.slopeEnd)};
     };
     bool anyOpaque = false, anyTranslucent = false, anyCutout = false, anySurface = false;
     for (const DrawRecord& r : records_) {

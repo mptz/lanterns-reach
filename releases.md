@@ -1155,3 +1155,38 @@ holds at the close:
     vertex inside another triangle's edge, a flat sea tile in two
     triangles; the tolerance's rules (`testFarTolerance`);
     `terrain.farPixels` parsed; validation clean on lavapipe (Debug).
+- **d2. Slope normals for coarse blocks** (built; the look on the HD 620
+  and the ramp are the owner's to judge).
+  - **Built:** in a mesh coarser than 1 unit, an opaque or cutout
+    quad's bits 33–40 hold a 4 + 4-bit octahedral slope normal
+    (`slope_normal.h`); a per-draw flag (bit 9 of `originCell.w`) tells
+    the G-buffer pass, which blends a face's lighting normal from its
+    axis toward the slope by smoothstep from 256 to 1,024 units (F3
+    "slope normals from" and "full at"; scenario `render.slopeNormals`).
+    A coarse mesh with frame bits is fatal. The 2D blocks' normals are
+    central differences of the unrounded surface; the coarse 3D's a
+    summed-area occupancy gradient over 7 cells
+    (`slope::ofBrick`, -O2 in Debug).
+  - **Merging (owner, 2026-12-05):** normals never split a merge; a
+    merged quad carries its cells' average. Splitting on unequal codes,
+    as first built, cost 48% more quads within 2,048 (296,473 against
+    199,870); averaged, the counts are exactly the plain mesher's
+    (199,870 within 2,048; 245,193 3D quads at the far-field camera,
+    194,215 at the mountain), and the unit test checks the quads equal
+    the plain ones but for their codes.
+  - **Look** (lavapipe, a peak near (2,048, 245,760)): the mid-distance
+    hills' vertical luminance gradient falls from 4.4 to 1.8 per pixel
+    and they lighten from 58 to 66 (of 255), toward the triangles
+    beyond; nearer than 256 units the image is unchanged.
+  - **Cost:** the HD 620's passes unchanged (every pass 9.5 ms p50,
+    G-buffer 5.8, as d). 3D meshing at the far-field camera 107–121 ms
+    against d's 59–62 (78 chunks; Release, lavapipe running): `ofBrick`
+    about 0.7 ms a chunk after a rewrite (bit rows, the indices
+    exported once, a per-thread summed-area table; first 179 ms, same
+    image). 2D meshing unchanged (209 ms).
+  - **Seen, not caused by d2:** at the mountain camera, holes showing
+    sky in the coarse 3D near the peak, the same at d's commit.
+  - **Checks:** encode and decode, a flat and a ramped Brick's codes,
+    the merge equality above, the 2D mesher's codes (the sea straight
+    up), `render.slopeNormals` parsed; ctest 33 of 33 in both builds;
+    validation clean on lavapipe (Debug).

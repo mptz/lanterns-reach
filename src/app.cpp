@@ -124,6 +124,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     frameOpts.oit.momentBias = sc.momentBias;
     frameOpts.oit.view = sc.oitView;
     if (sc.haze) frameOpts.haze = *sc.haze;
+    if (sc.slopeNormals) {
+        frameOpts.light.slopeStart = (*sc.slopeNormals)[0];
+        frameOpts.light.slopeEnd = (*sc.slopeNormals)[1];
+    }
     FaceOrder order = sc.faceOrder;
     const std::optional<long> runFrames = sc.runFrames(!opt.capture.empty());
     bool reorder = false;

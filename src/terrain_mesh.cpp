@@ -10,6 +10,7 @@
 #include "cartographer/terra_toy.h"
 #include "fatal.h"
 #include "packed_quad.h"
+#include "slope_normal.h"
 
 using cartographer::ColumnTop;
 using cartographer::Grid;
@@ -29,6 +30,7 @@ struct Face {
     int w = 1, h = 1;
     orient::Face face = orient::PosZ;
     std::uint32_t appearance = 0;
+    std::uint32_t normal = 0;  // a coarse mesh's slope normal code (slope_normal.h)
 };
 
 
@@ -77,6 +79,24 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
     };
     // Top faces, merged where level and alike (the sea's too: opaque water
     // at sea level, a whole number of cells: 0).
+    // A coarse mesh's slope normal per column (v0.2.15 step d2): central
+    // differences of the unrounded surface (the rounded top's where a test
+    // gives none), as the far surfaces' normals.
+    const bool slopes = quad::slopeNormals(cellLog2);
+    std::vector<std::uint32_t> normal(kCells * kCells, slope::kNone);
+    if (slopes) {
+        const bool unrounded = top.surface.size() == static_cast<std::size_t>(n * n);
+        auto zAt = [&](int i, int j) {
+            return unrounded ? static_cast<double>(top.surface[static_cast<std::size_t>(i + n * j)]) : static_cast<double>(g.at(i, j));
+        };
+        const double twoS = 2.0 * static_cast<double>(s);
+        for (int j = 0; j < kCells; ++j)
+            for (int i = 0; i < kCells; ++i) {
+                const int si = i + kApron, sj = j + kApron;
+                normal[static_cast<std::size_t>(i + kCells * j)] =
+                    slope::encode({-(zAt(si + 1, sj) - zAt(si - 1, sj)) / twoS, -(zAt(si, sj + 1) - zAt(si, sj - 1)) / twoS, 1.0});
+            }
+    }
     std::vector<std::int64_t> h(kCells * kCells);
     std::vector<std::uint32_t> topApp(kCells * kCells);
     for (int j = 0; j < kCells; ++j)
@@ -86,6 +106,15 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
             topApp[k] = states.appearance(translation.state(at(top.material, i + kApron, j + kApron)), orient::PosZ);
         }
     greedy(h, topApp);
+    // A merged top's normal is its columns' average: normals never split a
+    // merge (owner, 2026-12-05).
+    if (slopes)
+        for (Face& f : faces) {
+            slope::Average mean;
+            for (int y = f.cell.y; y < f.cell.y + f.h; ++y)
+                for (int x = f.cell.x; x < f.cell.x + f.w; ++x) mean.add(normal[static_cast<std::size_t>(x + kCells * y)]);
+            f.normal = mean.code();
+        }
     // Sides: down to each lower neighbour; at the tile's edge, a skirt
     // reaching kSkirtCells further down.
     struct Dir {
@@ -105,10 +134,11 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
                 // it, the material beneath.
                 const StateId topState = translation.state(at(top.material, si, sj));
                 const StateId under = translation.state(at(top.beneath, si, sj));
-                faces.push_back({{i, j, static_cast<int>(mine - 1)}, 1, 1, d.face, states.appearance(topState, d.face)});
+                const std::uint32_t nc = normal[static_cast<std::size_t>(i + kCells * j)];
+                faces.push_back({{i, j, static_cast<int>(mine - 1)}, 1, 1, d.face, states.appearance(topState, d.face), nc});
                 if (mine - 1 > below)
                     faces.push_back({{i, j, static_cast<int>(below)}, 1, static_cast<int>(mine - 1 - below), d.face,
-                                     states.appearance(under, d.face)});
+                                     states.appearance(under, d.face), nc});
             }
         }
     // Cut into slabs of 64 cells.
@@ -126,6 +156,7 @@ std::vector<WorldMesh> meshColumnNode(const NodeBox& box, const ColumnTop& top, 
         q.h = height;
         q.face = f.face;
         q.appearance = f.appearance;
+        quad::setNormalCode(q, f.normal);
         m.quads.push_back(quad::pack(q));
     };
     for (const Face& f : faces) {

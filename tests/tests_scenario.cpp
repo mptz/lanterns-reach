@@ -62,6 +62,10 @@ void testScenarioParse() {
     CHECK(rungs && rungs->rungs && (*rungs->rungs)[2] == 900.0 && !def->rungs);
     CHECK(!parseScenario(R"({"terrain": {"rungs": [200, 400, 900]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
     CHECK(!parseScenario(R"({"terrain": {"rungs": [400, 200, 900, 1800]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
+    // render.slopeNormals (v0.2.15 step d2): [start, end], ordered.
+    const auto sn = parseScenario(R"({"render": {"slopeNormals": [100, 900]}})", ".", err);
+    CHECK(sn && sn->slopeNormals && (*sn->slopeNormals)[1] == 900.0f && !def->slopeNormals);
+    CHECK(!parseScenario(R"({"render": {"slopeNormals": [900, 100]}})", ".", err) && err.find("render.slopeNormals") != std::string::npos);
     // terrain.farPixels (v0.2.15 step d): positive.
     const auto px = parseScenario(R"({"terrain": {"farPixels": 4}})", ".", err);
     CHECK(px && px->farPixels == 4.0 && !def->farPixels);

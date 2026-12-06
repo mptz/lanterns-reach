@@ -11,6 +11,7 @@
 #include "packed_quad.h"
 #include "fatal.h"
 #include "profiling.h"
+#include "slope_normal.h"
 
 namespace {
 
@@ -115,9 +116,13 @@ glm::ivec3 cellOf(int d, int slice, int bit, int row) {
 }
 
 // Appends one opaque quad of width w along the face's bit axis and h along
-// its row axis.
-void appendQuad(std::vector<std::uint64_t>& out, int face, const glm::ivec3& cell, int w, int h, std::uint32_t appearance) {
-    out.push_back(quad::pack({.cell = cell, .w = w, .h = h, .face = static_cast<Face>(face), .appearance = appearance}));
+// its row axis, with a coarse mesh's slope normal code (slope_normal.h; 0
+// none).
+void appendQuad(std::vector<std::uint64_t>& out, int face, const glm::ivec3& cell, int w, int h, std::uint32_t appearance,
+                std::uint32_t normal) {
+    quad::Quad q{.cell = cell, .w = w, .h = h, .face = static_cast<Face>(face), .appearance = appearance};
+    quad::setNormalCode(q, normal);
+    out.push_back(quad::pack(q));
 }
 
 // One face direction's greedy merge. `rowsFor(slice, rows)` fills the slice's
@@ -127,9 +132,11 @@ void appendQuad(std::vector<std::uint64_t>& out, int face, const glm::ivec3& cel
 // along the bits while set and of equal id, then across the following rows
 // while the same bits are set and every cell has that id, clearing what the
 // quad covers. Deterministic, not optimal; quads are at most 64×64.
-template <class RowsFn, class IdFn>
+// `normalOf(slice, bit, row, w, h)` is the slope normal code of the quad
+// there (its cells' average: normals never split a merge).
+template <class RowsFn, class IdFn, class NormalFn>
 void greedyDirection(Phases& phases, int d, bool merge, std::vector<std::uint64_t>& out, RowsFn&& rowsFor,
-                     IdFn&& idAt) {
+                     IdFn&& idAt, NormalFn&& normalOf) {
     std::uint64_t rows[kEdge];
     for (int slice = 0; slice < kEdge; ++slice) {
         if (!rowsFor(slice, rows)) continue;
@@ -153,7 +160,7 @@ void greedyDirection(Phases& phases, int d, bool merge, std::vector<std::uint64_
                     rows[r] &= rows[r] - 1;
                 }
                 phases.lap(&MeshTimings::merging);
-                appendQuad(out, d, cellOf(d, slice, b, r), w, h, id);
+                appendQuad(out, d, cellOf(d, slice, b, r), w, h, id, normalOf(slice, b, r, w, h));
                 phases.lap(&MeshTimings::emission);
             }
         }
@@ -373,10 +380,10 @@ std::int16_t slotFor(Work& w, BlockTypeId type, bool cutout) {
 // The faces of the cells set in `solid` that no cell of `occluder` covers
 // (outside the chunk is air), merged per direction into `out`: the opaque
 // faces (both planes the opaque mask) and each cutout type's. `idAt(d)` gives
-// a direction's appearance lookup.
-template <class IdAt>
+// a direction's appearance lookup, `normalOf(d)` its quads' normal codes.
+template <class IdAt, class NormalOf>
 void solidFaces(Work& w, Phases& phases, const std::uint64_t* solid, const std::uint64_t* occluder, bool merge,
-                std::vector<std::uint64_t>& out, IdAt&& idAt) {
+                std::vector<std::uint64_t>& out, IdAt&& idAt, NormalOf&& normalOf) {
     for (int d = 0; d < 6; ++d) {
         if (d < 2) {  // ±x: each z-layer of the face masks (rows y, bits x) is transposed (rows x, bits y)
             sizeAtLeast(w, w.planeX, kRows);
@@ -395,7 +402,7 @@ void solidFaces(Work& w, Phases& phases, const std::uint64_t* solid, const std::
                     for (int r = 0; r < kEdge; ++r) any |= rows[r] = w.planeX[static_cast<std::size_t>(slice * kEdge + r)];
                     return any != 0;
                 },
-                idAt(d));
+                idAt(d), normalOf(d));
         } else {
             greedyDirection(
                 phases, d, merge, out,
@@ -408,14 +415,14 @@ void solidFaces(Work& w, Phases& phases, const std::uint64_t* solid, const std::
                     }
                     return any != 0;
                 },
-                idAt(d));
+                idAt(d), normalOf(d));
         }
     }
 }
 
 template <unsigned B>
 void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, bool merge,
-            WorldMesh& out) {
+            WorldMesh& out, const std::uint8_t* normals) {
     Work& w = gWork;
     Guard guard(w);
     Phases phases(w.timings);
@@ -480,6 +487,18 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
                                 static_cast<std::size_t>(d)];
         };
     };
+    auto normalOf = [normals](int d) {
+        return [normals, d](int slice, int bit, int row, int qw, int qh) -> std::uint32_t {
+            if (!normals) return slope::kNone;
+            slope::Average mean;
+            for (int r = row; r < row + qh; ++r)
+                for (int b = bit; b < bit + qw; ++b) {
+                    const glm::ivec3 c = cellOf(d, slice, b, r);
+                    mean.add(normals[brickCellIndex(c.x, c.y, c.z)]);
+                }
+            return mean.code();
+        };
+    };
 
     // Opaque faces (O & ~O shifted), then each cutout type's (C & ~(O | C)
     // shifted: an opaque neighbour or one of the same type hides a cutout
@@ -487,7 +506,7 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
     // its own type's).
     if (anyOpaque) {
         ZoneScopedN("opaque faces");
-        solidFaces(w, phases, w.opaque.data(), w.opaque.data(), merge, out.quads, idAt);
+        solidFaces(w, phases, w.opaque.data(), w.opaque.data(), merge, out.quads, idAt, normalOf);
     }
     if (anyCutout) {
         ZoneScopedN("cutout faces");
@@ -495,7 +514,7 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
             if (!w.slotCutout[s]) continue;
             const std::uint64_t* c = &w.groups[s * kRows];
             for (std::uint32_t r = 0; r < kRows; ++r) w.occluders[r] = w.opaque[r] | c[r];
-            solidFaces(w, phases, c, w.occluders.data(), merge, out.cutoutQuads, idAt);
+            solidFaces(w, phases, c, w.occluders.data(), merge, out.cutoutQuads, idAt, normalOf);
         }
     }
 
@@ -522,14 +541,15 @@ void transpose64(std::uint64_t a[64]) {
         }
 }
 
-void bitmaskMeshPalette(const PaletteBrick<StateId>& brick, const MeshContext& context, bool merge, WorldMesh& out) {
+void bitmaskMeshPalette(const PaletteBrick<StateId>& brick, const MeshContext& context, bool merge, WorldMesh& out,
+                        const std::uint8_t* normals) {
     switch (brick.width()) {
-        case 1: meshAt<1>(static_cast<const PaletteBrickAt<StateId, 1>&>(brick), context, merge, out); break;
-        case 2: meshAt<2>(static_cast<const PaletteBrickAt<StateId, 2>&>(brick), context, merge, out); break;
-        case 4: meshAt<4>(static_cast<const PaletteBrickAt<StateId, 4>&>(brick), context, merge, out); break;
-        case 8: meshAt<8>(static_cast<const PaletteBrickAt<StateId, 8>&>(brick), context, merge, out); break;
-        case 16: meshAt<16>(static_cast<const PaletteBrickAt<StateId, 16>&>(brick), context, merge, out); break;
-        default: meshAt<32>(static_cast<const PaletteBrickAt<StateId, 32>&>(brick), context, merge, out); break;
+        case 1: meshAt<1>(static_cast<const PaletteBrickAt<StateId, 1>&>(brick), context, merge, out, normals); break;
+        case 2: meshAt<2>(static_cast<const PaletteBrickAt<StateId, 2>&>(brick), context, merge, out, normals); break;
+        case 4: meshAt<4>(static_cast<const PaletteBrickAt<StateId, 4>&>(brick), context, merge, out, normals); break;
+        case 8: meshAt<8>(static_cast<const PaletteBrickAt<StateId, 8>&>(brick), context, merge, out, normals); break;
+        case 16: meshAt<16>(static_cast<const PaletteBrickAt<StateId, 16>&>(brick), context, merge, out, normals); break;
+        default: meshAt<32>(static_cast<const PaletteBrickAt<StateId, 32>&>(brick), context, merge, out, normals); break;
     }
 }
 
@@ -554,7 +574,7 @@ void bitmaskMeshUniform(StateId state, const MeshContext& context, bool merge,
                     std::fill_n(rows, kEdge, kAllBits);
                     return true;
                 },
-                [id0](int, int, int) { return id0; });
+                [id0](int, int, int) { return id0; }, [](int, int, int, int, int) { return slope::kNone; });
         }
         return;
     }

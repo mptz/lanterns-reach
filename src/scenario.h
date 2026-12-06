@@ -93,6 +93,9 @@ struct Scenario {
     float momentBias = 5e-4f;  // as OitSettings
     FaceOrder faceOrder;
     int oitView = 0;
+    // render.slopeNormals: [start, end] (v0.2.15 step d2): LightingSettings'
+    // slopeStart and slopeEnd.
+    std::optional<std::array<float, 2>> slopeNormals;
     std::optional<HazeSettings> haze;  // render.haze: {full, scale, tint, blur}, each optional (v0.2.15)
     Mesher mesher = Mesher::Greedy;
     std::optional<SoakParams> soak;  // render.soak (v0.2.6)

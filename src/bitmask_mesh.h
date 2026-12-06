@@ -22,8 +22,12 @@
 #include "chunk_mesh.h"
 
 // Appends the chunk's faces to `out` (which is only appended to). `merge`
-// false emits every face as its own 1×1 quad.
-void bitmaskMeshPalette(const PaletteBrick<StateId>& brick, const MeshContext& context, bool merge, WorldMesh& out);
+// false emits every face as its own 1×1 quad. `normals`, for a coarse mesh
+// (v0.2.15 step d2): per cell index, the slope normal code its opaque and
+// cutout faces carry (slope_normal.h); a merged quad carries its cells'
+// average, so normals never split a merge.
+void bitmaskMeshPalette(const PaletteBrick<StateId>& brick, const MeshContext& context, bool merge, WorldMesh& out,
+                        const std::uint8_t* normals = nullptr);
 // A uniform chunk: no masks for an opaque state (six sides, each one merged
 // quad), and a translucent state through the translucent pass with its group
 // mask set to all ones.
