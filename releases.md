@@ -1021,7 +1021,7 @@ holds at the close:
   - **Water under the blue sky** looks near-black (nothing lights it
     from the sky: a constant ambient, no sky reflection). Deferred
     (owner, 2026-12-05: doesn't look too bad).
-- **b. Baseline** (in progress).
+- **b. Baseline** (done, owner 2026-12-05).
   - **Quads** (`beacon_tests --time-drawn-far-field`, new: the view at
     `far-field.json`'s camera built in full on the CPU, its 3D the
     eager seed only; each drawn node's quads by distance to its square

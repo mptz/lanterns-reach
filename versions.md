@@ -1308,6 +1308,9 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
 - **b. Baseline.** Today's far field under the haze, at
   `far-field.json`: the 2D's quads, VRAM and the frame time by pass, so
   the triangles have numbers to beat. Captures for the owner's judgement.
+  Done (releases.md): the 2D beyond 2,048 is 831,507 quads and about
+  2.6 ms of the HD 620's G-buffer pass (8.1 ms in all); dev features
+  "no far 2D" and "no 2D" hide it.
 - **c. A triangle mesh format and pipeline.** Beside packed quads in the
   mesh pool, chosen for time and space: per node, the heights its
   triangles use (16 bits, a material byte) and a triangle list of 16-bit
