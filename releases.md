@@ -1194,10 +1194,14 @@ holds at the close:
     the merge equality above, the 2D mesher's codes (the sea straight
     up), `render.slopeNormals` parsed; ctest 33 of 33 in both builds;
     validation clean on lavapipe (Debug).
-- **Evaluation: triangles for all the 2D** (for the owner to decide).
+- **Evaluation: triangles for all the 2D** (decided, owner 2026-12-05:
+  triangles from 1,024 out, now the default, `blockSpacingMax` 4. "It
+  doesn't look quite as good but that's with extremely uniform
+  single-texture terrain which is not what we'll have in practice, and
+  the cost savings are material.")
   - **Built:** `SurveyorRules::blockSpacingMax` (scenario
     `terrain.blockSpacingMax`, 4 or 8; default 8, blocks to the 8-unit
-    rung). At 4 the 8-unit rung's 512-unit nodes, from the handover
+    rung; now 4). At 4 the 8-unit rung's 512-unit nodes, from the handover
     (1,024) to 2,048, are far surfaces too; the early stop and the
     tolerance follow it, so 1,024-unit nodes may now stop early too.
     `beacon_tests --time-drawn-far-field 4` measures it.
@@ -1205,7 +1209,7 @@ holds at the close:
 
     | | 2D within 1,024 | 1,024 to 2,048 | 2,048 to 8,192 | all 2D | 2D meshing |
     |---|---|---|---|---|---|
-    | blocks to 8 (now) | 17,369 quads | 182,501 quads, 1.39 MiB | 15,332 quads + 190,516 triangles | 4.55 MiB | 239 ms |
+    | blocks to 8 (as d) | 17,369 quads | 182,501 quads, 1.39 MiB | 15,332 quads + 190,516 triangles | 4.55 MiB | 239 ms |
     | triangles from 1,024 | 9,189 triangles | 91,178 triangles, 0.89 MiB | 244,862 triangles | 4.41 MiB | 263 ms |
 
     Within 2,048: 199,870 quads (1.52 MiB) become 100,367 triangles

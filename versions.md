@@ -1401,7 +1401,10 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   if they blend less well with the 3D. Captures of both and the costs
   go to the owner to decide. Built as a rule for the A/B,
   `terrain.blockSpacingMax` (8 blocks to 2,048, 4 triangles from the
-  handover; releases.md has the numbers).
+  handover; releases.md has the numbers). Decided (owner, 2026-12-05):
+  triangles from the handover, 4 the default; a little worse against the
+  3D on today's uniform single-texture terrain, about 0.8 ms less of the
+  HD 620's G-buffer pass.
 - **f. The claim check and measurements** (below).
 
 ### Out of scope

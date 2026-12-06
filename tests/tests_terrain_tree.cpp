@@ -635,7 +635,7 @@ void testFarTolerance() {
     CHECK(ft::at(1000.0, 2.0 * px) == 2.0 * ft::at(1000.0, px));
     double prev = 0.0;
     bool grows = true, bounded = true;
-    for (int log2 = 10; log2 < cartographer::kRootLog2; ++log2) {
+    for (int log2 = 9; log2 < cartographer::kRootLog2; ++log2) {  // far surfaces from 512 units (spacing 8)
         const double level = k * static_cast<double>(std::int64_t{1} << log2) / 64.0;
         const double near = ft::nearestDrawn(log2, k, px);
         bounded = bounded && near <= level && near > 0.0;
@@ -645,11 +645,13 @@ void testFarTolerance() {
         prev = ft::forNode(log2, k, px);
     }
     CHECK(grows && bounded);
-    CHECK(!ft::stops(10, 1e9, px) && ft::nearestDrawn(10, k, px) == k * 16.0);  // 1,024-unit nodes split into blocks
+    // Triangles from the handover (the default, blockSpacingMax 4):
+    // 1,024-unit nodes' children are surfaces, so they may stop; 512-unit
+    // ones split into blocks, so never.
+    CHECK(ft::stops(10, 1e9, px) && !ft::stops(9, 1e9, px) && ft::nearestDrawn(9, k, px) == k * 8.0);
     CHECK(ft::stops(15, 1e5, px));
-    // Triangles from the handover (blockSpacingMax 4): 1,024-unit nodes'
-    // children are surfaces, so they may stop; 512-unit ones still not.
-    CHECK(ft::stops(10, 1e9, px, 4) && !ft::stops(9, 1e9, px, 4));
+    // Blocks to the 8-unit rung (8): 1,024-unit nodes split into blocks.
+    CHECK(!ft::stops(10, 1e9, px, 8) && ft::nearestDrawn(10, k, px, 8) == k * 16.0);
 }
 
 
@@ -1673,10 +1675,9 @@ void timeFarField() {
 // The drawn view at far-field.json's camera (v0.2.15 step b, the far
 // field's baseline): the view built in full (the 3D only its eager seed:
 // the signals need a GPU), then each drawn node's quads, by kind and by
-// distance band (to the node's square at z = 0): the 2D within 2,048 (beside the 3D) stays blocks; beyond
-// it, triangles (step d). Bytes: 8 a quad in the mesh pool.
-// `blockSpacingMax` 4: triangles from the handover (the evaluation of
-// triangles for all the 2D).
+// distance band (to the node's square at z = 0). The 2D is blocks out to
+// the handover (1,024) at `blockSpacingMax` 4, the default, or to 2,048 at
+// 8; triangles beyond (step d). Bytes: 8 a quad in the mesh pool.
 void timeDrawnFarField(std::int64_t blockSpacingMax) {
     const WorldPos vp{77824.0, 38912.0, 640.0};
     SurveyorRules rules;

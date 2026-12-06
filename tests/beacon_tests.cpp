@@ -22,6 +22,7 @@
 
 #include <cstdlib>
 
+#include "far_tolerance.h"
 #include "test_support.h"
 
 int main(int argc, char** argv) {
@@ -47,7 +48,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (arg == "--time-drawn-far-field") {  // optional: the blocks' largest spacing (4 or 8)
-        timeDrawnFarField(argc > 2 ? std::atoll(argv[2]) : 8);
+        timeDrawnFarField(argc > 2 ? std::atoll(argv[2]) : kBlockSpacingMax);
         return 0;
     }
     if (arg == "--diag-3d") {

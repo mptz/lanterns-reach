@@ -21,7 +21,7 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
     {"terrainNodes", "terrain nodes", 'N', true, "each drawn terrain node's boundary: a column node's square at its top, a cube node's box"},
     {"gaps", "gap candidates", 'G', true, "in magenta, pixels where nothing was drawn and the view ray points below the horizon"},
     // v0.2.15 step b (owner, 2026-12-05): A/Bs of the far field's cost.
-    {"noFar2D", "no far 2D", 'F', true, "the 2D isn't drawn beyond the 8-unit rung (2,048), where triangles are to go"},
+    {"noFar2D", "no far 2D", 'F', true, "the 2D isn't drawn beyond the 8-unit rung (2,048; the baseline's A/B)"},
     {"no2D", "no 2D", 'D', true, "the 2D isn't drawn at all"},
 };
 

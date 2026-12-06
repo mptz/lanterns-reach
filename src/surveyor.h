@@ -83,9 +83,9 @@ struct SurveyorRules {
     // made, so set before the terrain is built (terrain.farPixels).
     double farPixels = 4.0;  // owner, 2026-12-05: as good as 2 to the eye, fullscreen, in half the memory
     // Column nodes with a spacing above this are far surfaces, the rest
-    // blocks (far_tolerance.h; terrain.blockSpacingMax): 8, blocks to the
-    // 8-unit rung; 4, triangles from the handover (v0.2.15's evaluation of
-    // triangles for all the 2D). Read as nodes are made.
+    // blocks (far_tolerance.h; terrain.blockSpacingMax): 4, triangles from
+    // the handover (owner, 2026-12-05); 8, blocks to the 8-unit rung. Read
+    // as nodes are made.
     std::int64_t blockSpacingMax = kBlockSpacingMax;
 };
 

@@ -19,12 +19,13 @@
 
 #include <cstdint>
 
-// Column nodes with a spacing above this are far surfaces; the rest blocks
-// (owner, 2026-12-05: blocks out to the 8-unit rung, 2,048; beyond it the
-// column nodes are 1,024 units and up, spacing 16 and up). The default of
-// SurveyorRules::blockSpacingMax (4: the 8-unit rung's 512-unit nodes are
-// surfaces too, the evaluation of triangles for all the 2D).
-inline constexpr std::int64_t kBlockSpacingMax = 8;
+// Column nodes with a spacing above this are far surfaces; the rest blocks.
+// The default of SurveyorRules::blockSpacingMax: 4, triangles from the
+// handover (owner, 2026-12-05: the 8-unit rung's 512-unit nodes, 1,024 to
+// 2,048, as triangles too; not quite as good against the 3D on uniform
+// single-texture terrain, but 0.8 ms less of the HD 620's G-buffer pass).
+// 8: blocks out to the 8-unit rung (2,048), as built in step c.
+inline constexpr std::int64_t kBlockSpacingMax = 4;
 
 namespace far_tolerance {
 

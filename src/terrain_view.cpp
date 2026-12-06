@@ -32,8 +32,8 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             // so none is ever drawn.
             if (d.box().log2Size == cartographer::kRootLog2) return;
             const auto t0 = std::chrono::steady_clock::now();
-            // Blocks out to the 8-unit rung, far surfaces beyond (v0.2.15
-            // step c; owner, 2026-12-05), by SurveyorRules::blockSpacingMax.
+            // Blocks, then far surfaces from SurveyorRules::blockSpacingMax
+            // (v0.2.15; owner, 2026-12-05: from the handover, 1,024).
             std::vector<WorldMesh> slabs;
             // A far surface to its size's tolerance (step d).
             const SurveyorRules& rules = surveyor_.rules();
