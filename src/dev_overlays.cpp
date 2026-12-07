@@ -265,6 +265,18 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
             if (ImGui::BeginTabItem("world")) {
                 const WorldPos& p = camera.position;
                 ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
+                // Facing (owner, 2026-12-05): yaw from east (+x) toward north
+                // (+y), pitch up; and a scenario's "look" 100 ahead.
+                {
+                    constexpr double kDeg = 180.0 / 3.14159265358979323846;
+                    double yawDeg = std::fmod(camera.yaw * kDeg, 360.0);
+                    if (yawDeg < 0.0) yawDeg += 360.0;
+                    static constexpr const char* kCompass[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
+                    const char* compass = kCompass[static_cast<int>(std::floor((yawDeg + 22.5) / 45.0)) % 8];
+                    ImGui::Text("facing  yaw %.1f° (%s)  pitch %+.1f°", yawDeg, compass, camera.pitch * kDeg);
+                    const WorldPos look = p + camera.forward() * 100.0;
+                    ImGui::Text("look (100 ahead)  %.1f  %.1f  %.1f", look.x, look.y, look.z);
+                }
                 ImGui::Text("buffer view: %s", debugViewName(frame.view));
                 std::string on;
                 for (std::size_t f = 0; f < kFeatureCount; ++f)

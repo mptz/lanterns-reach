@@ -1509,3 +1509,9 @@ holds at the close:
   drops it. Land moves to `=` (scenario key name `"="`). On open ground,
   looking down, the lamp raises the mean brightness from 0.22 to 0.36. The
   input test checks both keys. Release and Debug pass 33/33.
+  In the owner's cave (43843, 173767, −176) it lights the walls a few
+  dozen units off (west: mean 0.09 to 0.33); the nearest come out a little
+  bright.
+- **Facing on F1's World tab** (owner, 2026-12-05): yaw in degrees from
+  east toward north with a compass point, pitch, and the point 100 ahead,
+  ready as a scenario's `look`.
