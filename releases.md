@@ -1503,3 +1503,9 @@ holds at the close:
     designed; after that nothing changes. Release and Debug pass 33/33.
   - **Looks** (`/tmp/fn2/land_vanilla.png`): smooth rolling hills under
     lower, broad relief.
+- **A lamp for caves** (owner, 2026-12-05): L toggles a warm point light
+  at the camera (`cameraLamp`, intensity 300, radius 48, placeholders by
+  eye), put first among the frame's lights so the 16-light limit never
+  drops it. Land moves to `=` (scenario key name `"="`). On open ground,
+  looking down, the lamp raises the mean brightness from 0.22 to 0.36. The
+  input test checks both keys. Release and Debug pass 33/33.

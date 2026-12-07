@@ -195,6 +195,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         std::uint64_t meshVersion = 0, pendingVersion = 0;
         double poolSampledAt = -1.0;
         std::vector<PointLight> lights;
+        bool lampOn = false;  // L: the camera's lamp
         FiredLog firedLog;
 
         Camera camera;
@@ -334,6 +335,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
                         case IntentionKind::JumpAhead: camera.jumpAhead(Camera::kJumpDistance); break;
+                        case IntentionKind::ToggleLamp: lampOn = !lampOn; break;
                         case IntentionKind::Land:  // the terrain's surface; nothing to land on in a chunk world
                             if (terrainView)
                                 camera.position.z = terrainView->standingHeight(camera.position.x, camera.position.y) + Camera::kEyeHeight;
@@ -526,7 +528,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
                 TracyCZoneEnd(zoneUi);
                 if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
-                renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
+                if (lampOn) {  // first, so the renderer's limit never drops it
+                    std::vector<PointLight> lit;
+                    lit.reserve(lights.size() + 1);
+                    lit.push_back(cameraLamp(camera.position));
+                    lit.insert(lit.end(), lights.begin(), lights.end());
+                    renderer.drawFrame(camera, frameOpts, lit, lines, ghosts);
+                } else {
+                    renderer.drawFrame(camera, frameOpts, lights, lines, ghosts);
+                }
                 // Tests only (--inject-fault): each makes the mistake a built-in
                 // check guards against, and the check must end the run.
                 if (opt.fault == "timeline-wait" && frame == 0) renderer.waitForUnsignalledValue();

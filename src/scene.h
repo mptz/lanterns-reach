@@ -21,3 +21,8 @@ struct PointLight {
 // One light per emitter (the first `max`), at the block's center, colored
 // by its emissive.
 std::vector<PointLight> lightsFromEmitters(const std::vector<Emitter>& emitters, std::size_t max);
+
+// The lamp L toggles (owner, 2026-12-05: to judge caves): a warm light at
+// the camera, reaching kCameraLampRadius.
+inline constexpr float kCameraLampRadius = 48.0f;
+PointLight cameraLamp(const WorldPos& at);

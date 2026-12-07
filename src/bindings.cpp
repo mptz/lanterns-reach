@@ -24,8 +24,10 @@ constexpr Binding kBindings[] = {
     {D::Key, GLFW_KEY_V, S::Any, K::Descend},
     // J: jump 50,000 horizontally in the facing direction, to explore (owner, 2026-12-05).
     {D::Key, GLFW_KEY_J, S::Any, K::JumpAhead},
-    // L: land, eye height above the surface, to judge terrain from the ground (owner, 2026-12-05).
-    {D::Key, GLFW_KEY_L, S::Any, K::Land},
+    // =: land, eye height above the surface, to judge terrain from the ground (owner, 2026-12-05).
+    {D::Key, GLFW_KEY_EQUAL, S::Any, K::Land},
+    // L: a lamp at the camera, to judge caves (owner, 2026-12-05).
+    {D::Key, GLFW_KEY_L, S::Any, K::ToggleLamp},
     // Fast: the physical Caps Lock key (GLFW reports keys by position, so
     // with Caps Lock and Ctrl swapped it is still the key beside A) and
     // Right Ctrl; not Left Ctrl (owner, 2026-12-04).

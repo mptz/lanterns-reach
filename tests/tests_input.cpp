@@ -104,9 +104,13 @@ void testJumpAhead() {
     const IntentionFrame f = layer.process({});
     CHECK(f.fired.size() == 1 && f.fired[0].kind == IntentionKind::JumpAhead);
     layer.push({Device::Key, GLFW_KEY_J, false, false});
-    layer.push({Device::Key, GLFW_KEY_L, true, false});
+    layer.push({Device::Key, GLFW_KEY_EQUAL, true, false});
     const IntentionFrame l = layer.process({});
     CHECK(l.fired.size() == 1 && l.fired[0].kind == IntentionKind::Land);
+    layer.push({Device::Key, GLFW_KEY_EQUAL, false, false});
+    layer.push({Device::Key, GLFW_KEY_L, true, false});
+    const IntentionFrame lamp = layer.process({});
+    CHECK(lamp.fired.size() == 1 && lamp.fired[0].kind == IntentionKind::ToggleLamp);
 }
 
 void testIntentions() {
