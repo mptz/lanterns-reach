@@ -56,7 +56,7 @@ Grid emptyGrid(const Region& r, std::int64_t spacing, bool threeD) {
     return Grid(origin, spacing, n, {});
 }
 
-Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing, const KeyView& keys) {
+Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing, const KeyView& keys, const Grid* landmass) {
     ZoneScopedN("cartographer.sampleField");
     const bool threeD = terra::is3D(field);
     const Grid g = emptyGrid(region, spacing, threeD);
@@ -69,9 +69,24 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
     for (std::size_t a = 0; a < 3; ++a)
         for (int t = 0; t < n[a]; ++t)
             axes[a].push_back(a == 2 && !threeD ? 0.0 : static_cast<double>(g.origin()[a] + t * spacing));
+    // Caves: per column, the samples below `surface` (z ascending, so they lead).
+    std::vector<int> zCount;
+    if (field == terra::Field::Caves) {
+        FATAL_UNLESS(landmass && landmass->spacing() == spacing && landmass->origin()[0] == g.origin()[0] &&
+                         landmass->origin()[1] == g.origin()[1] && landmass->size()[0] == n[0] && landmass->size()[1] == n[1],
+                     "caves sampled without the surface over their columns");
+        zCount.resize(static_cast<std::size_t>(n[0]) * static_cast<std::size_t>(n[1]));
+        for (int j = 0; j < n[1]; ++j)
+            for (int i = 0; i < n[0]; ++i) {
+                const double s = terra::surface(static_cast<double>(landmass->at(i, j)));
+                int c = 0;
+                while (c < n[2] && axes[2][static_cast<std::size_t>(c)] < s) ++c;
+                zCount[static_cast<std::size_t>(i + n[0] * j)] = c;
+            }
+    }
     const double finest = terra::finestSampled(spacing);
     for (const terra::Band& b : terra::bands(field))
-        if (const int octaves = terra::octavesSampled(b, finest); octaves > 0) sampler.addBand(b, octaves, axes, v);
+        if (const int octaves = terra::octavesSampled(b, finest); octaves > 0) sampler.addBand(b, octaves, axes, v, zCount);
     std::vector<float> out;
     out.reserve(count);
     for (std::size_t s = 0; s < count; ++s) out.push_back(static_cast<float>(v[s]));

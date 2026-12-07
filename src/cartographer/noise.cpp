@@ -149,12 +149,12 @@ void evaluate(const NoiseField& f, int octaves, std::span<const glm::dvec3> poin
     generate(f, octaves, tx, ty, tz, out, level);
 }
 
-void evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std::span<const double> ys,
-              std::span<const double> zs, std::span<float> out, SimdLevel level) {
+std::size_t evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std::span<const double> ys,
+                     std::span<const double> zs, std::span<const int> zCount, std::span<float> out, SimdLevel level) {
     const std::size_t n = xs.size() * ys.size() * zs.size();
-    FATAL_UNLESS(n == out.size(), "noise asked for a different count of values than points");
+    FATAL_UNLESS(zCount.empty() || zCount.size() == xs.size() * ys.size(), "a z count per column of another grid");
     FATAL_UNLESS(octaves >= 1 && octaves <= 16, "an FBm of no octaves, or more than 16");
-    if (n == 0) return;
+    if (n == 0) return 0;
     thread_local Scratch scratch;
     thread_local std::vector<glm::dvec3> columns;  // each axis's frame column × its coordinates
     const std::span<float> tx = scratch.x.take(n), ty = scratch.y.take(n), tz = f.twoD ? std::span<float>() : scratch.z.take(n);
@@ -165,16 +165,26 @@ void evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std:
     const glm::dvec3* cx = columns.data();
     const glm::dvec3* cy = cx + xs.size();
     const glm::dvec3* cz = cy + ys.size();
-    std::size_t i = 0;
+    std::size_t m = 0;
     for (std::size_t k = 0; k < zs.size(); ++k)
         for (std::size_t j = 0; j < ys.size(); ++j)
-            for (std::size_t h = 0; h < xs.size(); ++h, ++i) {
+            for (std::size_t h = 0; h < xs.size(); ++h) {
+                if (!zCount.empty() && static_cast<int>(k) >= zCount[h + xs.size() * j]) continue;
                 const glm::dvec3 q = combine(f, cx[h], cy[j], cz[k]);
-                tx[i] = static_cast<float>(q.x);
-                ty[i] = static_cast<float>(q.y);
-                if (!f.twoD) tz[i] = static_cast<float>(q.z);
+                tx[m] = static_cast<float>(q.x);
+                ty[m] = static_cast<float>(q.y);
+                if (!f.twoD) tz[m] = static_cast<float>(q.z);
+                ++m;
             }
-    generate(f, octaves, tx, ty, tz, out, level);
+    FATAL_UNLESS(out.size() >= m, "noise asked for fewer values than points");
+    if (m > 0) generate(f, octaves, tx.first(m), ty.first(m), f.twoD ? tz : tz.first(m), out.first(m), level);
+    return m;
+}
+
+void evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std::span<const double> ys,
+              std::span<const double> zs, std::span<float> out, SimdLevel level) {
+    FATAL_UNLESS(xs.size() * ys.size() * zs.size() == out.size(), "noise asked for a different count of values than points");
+    (void)evaluate(f, octaves, xs, ys, zs, {}, out, level);
 }
 
 double evaluate(const NoiseField& f, int octaves, const glm::dvec3& p) {

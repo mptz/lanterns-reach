@@ -1389,3 +1389,34 @@ holds at the close:
   - **Looks** (lavapipe, `/tmp/fn2`): islands with highland interiors at
     root scale; from the ground, rolling grassland with ridges behind.
     Everything is grass-topped, as material depends only on depth.
+- **g. The 2D height to 4, and carve-only caves** (built, to judge by
+  eye; owner 2026-12-05).
+  - **`landmass` down to 4:** the near band runs 32 to 4 (four octaves at
+    λ/32), so a chunk's height is the 2D field with its finest octaves.
+    No separate `detail` field. The mid band (256 to 64) is at gain 0.7
+    for now (owner: to see the effect; 8, 5.6, 3.9).
+  - **Caves only carve:** nothing is solid above `surface`
+    (`terra::solidAt`); below it the bias is the crust (1.5) to 8 down,
+    falling to the floor 0.15 by 40 (owner: bigger, more common caves).
+    The caves field runs 512 down to 4 at gain 0.6, its 512 octave in the
+    far tier, so every cube node takes far-tier key cells. The bias's
+    ramp above the surface and `SurfaceBounds::ramp` are gone.
+  - **The 3D sampled only below the surface:** `sampleField` takes the
+    caves only at each column's points below `surface` (a z count per
+    column through `FieldSampler::addBand` and `evaluate`), the rest left
+    at 0 and never read. `classify` treats unsampled points as anywhere in
+    the caves' bound. Nothing relies on the crust (owner: caves are buried
+    only briefly).
+  - **Speed** (Release, this machine): a chunk across the ground (13% of
+    its points below the surface) takes 9.9 ms, against 23 ms for one
+    wholly underground; 8 chunks across the ground (41%) 134 ms, against
+    187 ms underground. `--time-cartographer` now times both.
+  - **Tests:** the bias test checks carving (nothing solid above the
+    surface, cutting under −floor deep down); the key test expects
+    far-tier cells for every cube; the octave table expects `landmass` to
+    4 and caves from 512; the reference check expects 0 above the surface.
+    Release and Debug pass 33/33.
+  - **Looks** (`/tmp/fn2`): `dumpg/slice-4.png` and `slice-16.png` show
+    the chambers under an unbroken crust, fewer and larger at 16-unit
+    cells, which sample only the octaves of 64 and up; from the ground
+    (`land_g.png`) much as before, a little rougher near at hand.

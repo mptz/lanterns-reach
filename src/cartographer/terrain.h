@@ -3,11 +3,11 @@
 // step f): the density at a sample, bounds and classification, a column
 // node's topmost-solid height field, and Bricks at a cube node's spacing.
 //
-//   density = bias(surface − z) + caves
+//   solid where z < surface and bias(surface − z) + caves > 0
 //
 // `surface` comes from the node's 2D grid at the sample's column; `caves` is
-// the node's 3D noise, zero for column nodes (owner, 2026-11-29: column
-// nodes see the 2D fields and the bias alone). A cell of a Brick at spacing
+// the node's 3D noise, sampled only below `surface` (v0.2.15 step g: caves
+// only carve), and column nodes have none (owner, 2026-11-29). A cell of a Brick at spacing
 // s takes the sample at its minimum corner, so cells at every spacing share
 // positions.
 
@@ -36,7 +36,8 @@ struct TerrainInputs {
 };
 // `surface` at a sample of the node's 2D grids.
 double surfaceAt(const TerrainInputs& in, int i, int j);
-// The density at a sample of a cube node's 3D grid.
+// The density at a sample of a cube node's 3D grid: bias + caves below
+// `surface`, and −crust above it (air; the caves field isn't read there).
 double densityAt(const TerrainInputs& in, int i, int j, int k);
 // The surface's bounds over the node's footprint at full detail: its
 // samples' range widened by the octaves its spacing omits and by the

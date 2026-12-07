@@ -97,7 +97,10 @@ public:
     // once a coordinate, one noise call per key region over the points it
     // weights, and per point the same additions as the lone point's, so a
     // point's bits don't depend on its grid.
-    void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v);
+    // With zCount (one per column, x fastest), only each column's first
+    // zCount z coordinates are sampled and added to; the rest of v is left.
+    void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
+                 std::span<const int> zCount = {});
 
 private:
     const NoiseField& prepared(const KeyId& region);

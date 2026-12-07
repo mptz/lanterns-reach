@@ -202,7 +202,7 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     }
     const Grid landmass = sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
     std::optional<Grid> caves;
-    if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys);
+    if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass);
 
     std::vector<NodeData> out;
     const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;
@@ -239,7 +239,6 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
         hashValue(h, n.certainty());
         hashValue(h, n.surface().low);
         hashValue(h, n.surface().high);
-        hashValue(h, n.surface().ramp);
         for (const FieldGrid& f : n.fields()) {
             hashValue(h, f.field);
             hashGrid(h, f.grid);

@@ -20,11 +20,13 @@ using terra::Field;
 
 constexpr std::uint32_t kLandmass = terra::fieldId(Field::Landmass), kCaves = terra::fieldId(Field::Caves);
 
-// The bias's least and greatest values over depths [d0, d1]: at the ends and
-// at every breakpoint between (it is piecewise linear).
+// The bias's least and greatest values over depths (d0, d1], both > 0: at
+// the ends and at every breakpoint between (it is piecewise linear; just
+// below the surface it is the crust's).
 std::pair<double, double> biasRange(double d0, double d1, const terra::BiasProfile& p) {
-    double lo = std::min(terra::bias(d0, p), terra::bias(d1, p)), hi = std::max(terra::bias(d0, p), terra::bias(d1, p));
-    for (double b : {-p.ramp, 0.0, 1.0, p.crustDepth, p.fallDepth})
+    const double a = d0 > 0.0 ? terra::bias(d0, p) : p.crust;
+    double lo = std::min(a, terra::bias(d1, p)), hi = std::max(a, terra::bias(d1, p));
+    for (double b : {p.crustDepth, p.fallDepth})
         if (b > d0 && b < d1) {
             lo = std::min(lo, terra::bias(b, p));
             hi = std::max(hi, terra::bias(b, p));
@@ -98,8 +100,9 @@ double surfaceAt(const TerrainInputs& in, int i, int j) { return terra::surface(
 
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
-    const double z = static_cast<double>(caves.position(i, j, k)[2]);
-    return terra::bias(surfaceAt(in, i, j) - z) + static_cast<double>(caves.at(i, j, k));
+    const double d = surfaceAt(in, i, j) - static_cast<double>(caves.position(i, j, k)[2]);
+    if (d <= 0.0) return -terra::kBias.crust;  // above the surface: air, the caves field not sampled
+    return terra::bias(d) + static_cast<double>(caves.at(i, j, k));
 }
 
 double surfaceStillToCome(int log2) { return terra::omittedAmplitude(Field::Landmass, spacingOf(log2)); }
@@ -108,7 +111,7 @@ SurfaceBounds surfaceBounds(const TerrainInputs& in) {
     const Columns c = columns(in);
     const auto [lo, hi] = std::minmax_element(c.surface.begin(), c.surface.end());
     const double margin = surfaceMargin(required(in, kLandmass).spacing());
-    return {*lo - margin, *hi + margin, terra::kBias.ramp};
+    return {*lo - margin, *hi + margin};
 }
 
 Certainty classify(const TerrainInputs& in) {
@@ -128,10 +131,20 @@ Certainty classify(const TerrainInputs& in) {
         for (int j = 0; j < n[1] && (air || solid); ++j)
             for (int i = 0; i < n[0]; ++i) {
                 const double s = c.at(i, j);
-                const auto [bl, bh] = biasRange(s - sMargin - z - half, s + sMargin - z + half, p);
-                const double v = static_cast<double>(caves.at(i, j, k));
-                if (bh + std::min(v + cMargin, cavesBound) > terra::kDensityThreshold) air = false;
-                if (bl + std::max(v - cMargin, -cavesBound) <= terra::kDensityThreshold) solid = false;
+                // Depths the sample's cells may have at full detail. Above the
+                // surface nothing is solid; below it bias + caves decides, the
+                // caves field known within its margin where it was sampled
+                // (below the sampled surface), else only within its bound.
+                const double d0 = s - sMargin - z - half, d1 = s + sMargin - z + half;
+                if (d0 <= 0.0) solid = false;
+                if (d1 <= 0.0) continue;
+                const auto [bl, bh] = biasRange(d0, d1, p);
+                const bool sampled = z < s;
+                const double v = sampled ? static_cast<double>(caves.at(i, j, k)) : 0.0;
+                const double vHi = sampled ? std::min(v + cMargin, cavesBound) : cavesBound;
+                const double vLo = sampled ? std::max(v - cMargin, -cavesBound) : -cavesBound;
+                if (bh + vHi > terra::kDensityThreshold) air = false;
+                if (bl + vLo <= terra::kDensityThreshold) solid = false;
             }
     }
     if (solid) return Certainty::Solid;
@@ -191,9 +204,9 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
             const double surface = c.at(si, sj);
             const terra::BiasProfile& p = terra::kBias;
             for (int k = 0; k < n[2]; ++k) {
-                const double z = static_cast<double>(caves.position(si, sj, k)[2]);
-                solid[static_cast<std::size_t>(k)] =
-                    terra::bias(surface - z, p) + static_cast<double>(caves.at(si, sj, k)) > terra::kDensityThreshold;
+                const double d = surface - static_cast<double>(caves.position(si, sj, k)[2]);
+                // The caves field is read only below the surface, where it was sampled.
+                solid[static_cast<std::size_t>(k)] = d > 0.0 && terra::solidAt(d, static_cast<double>(caves.at(si, sj, k)), p);
             }
             // Each cell's material from what is known at the cell: its
             // solidity and its depth below the column's `surface` (owner,

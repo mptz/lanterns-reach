@@ -81,12 +81,17 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const glm::dvec3& 
 }
 
 void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes,
-                           std::span<double> v) {
+                           std::span<double> v, std::span<const int> zCount) {
     const Tier tier = b.tier;
     // Scratch kept per thread: the noise's values for a region's points.
     thread_local ScratchBuffer<float> outBuf;
     const std::size_t nx = axes[0].size(), ny = axes[1].size(), nz = axes[2].size();
     FATAL_UNLESS(nx * ny * nz == v.size() && (grid_ == KeyGrid::Cell || nz == 1), "an octave added to a grid of another size");
+    FATAL_UNLESS(zCount.empty() || zCount.size() == nx * ny, "a z count per column of another grid");
+    // Whether the point (i, j, k) is sampled: all, or the first zCount of its column.
+    auto kept = [&](std::size_t i, std::size_t j, std::size_t k) {
+        return zCount.empty() || static_cast<int>(k) < zCount[i + nx * j];
+    };
     // Per axis and coordinate, its blend (forEachBlendTerm's, per axis).
     std::array<std::vector<AxisBlend>, 3> blend;
     for (std::size_t a = 0; a < 3; ++a) {
@@ -103,9 +108,13 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
     if (one) {
         const KeyId region{tier, grid_, blend[0][0].index[0], blend[1][0].index[0], grid_ == KeyGrid::Cell ? blend[2][0].index[0] : 0};
         const std::span<float> out = outBuf.take(v.size());
-        evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], out);
+        (void)evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], zCount, out);
         // Weight 1: amplitude × 1 × value, the same bits as below.
-        for (std::size_t s = 0; s < v.size(); ++s) v[s] += b.amplitude * static_cast<double>(out[s]);
+        std::size_t at = 0;
+        for (std::size_t k = 0; k < nz; ++k)
+            for (std::size_t j = 0; j < ny; ++j)
+                for (std::size_t i = 0; i < nx; ++i)
+                    if (kept(i, j, k)) v[i + nx * (j + ny * k)] += b.amplitude * static_cast<double>(out[at++]);
         return;
     }
     // Per axis, the region indices its coordinates blend, and per index the
@@ -130,6 +139,7 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
     for (std::size_t a = 0; a < 3; ++a)
         std::sort(uses[a].begin(), uses[a].end(), [](const auto& l, const auto& r) { return l.first < r.first; });
     std::array<std::vector<double>, 3> coords;
+    std::vector<int> subCount;  // per column of a region's points, how many of its z are kept
     for (const auto& [rx, ux] : uses[0])
         for (const auto& [ry, uy] : uses[1])
             for (const auto& [rz, uz] : uses[2]) {
@@ -137,13 +147,22 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
                 for (const Use& x : ux) coords[0].push_back(axes[0][x.coord]);
                 for (const Use& y : uy) coords[1].push_back(axes[1][y.coord]);
                 for (const Use& z : uz) coords[2].push_back(axes[2][z.coord]);
+                subCount.clear();
+                if (!zCount.empty())
+                    for (const Use& y : uy)
+                        for (const Use& x : ux) {
+                            int c = 0;  // uz is in ascending coordinate order, so the kept ones lead
+                            while (c < static_cast<int>(uz.size()) && kept(x.coord, y.coord, uz[static_cast<std::size_t>(c)].coord)) ++c;
+                            subCount.push_back(c);
+                        }
                 const KeyId region{tier, grid_, rx, ry, grid_ == KeyGrid::Cell ? rz : 0};
                 const std::span<float> out = outBuf.take(ux.size() * uy.size() * uz.size());
-                evaluate(prepared(region), octaves, coords[0], coords[1], coords[2], out);
+                (void)evaluate(prepared(region), octaves, coords[0], coords[1], coords[2], subCount, out);
                 std::size_t at = 0;
                 for (const Use& z : uz)
                     for (const Use& y : uy)
                         for (const Use& x : ux) {
+                            if (!kept(x.coord, y.coord, z.coord)) continue;
                             const double w = blend[0][x.coord].weight[x.term] * blend[1][y.coord].weight[y.term] *
                                              blend[2][z.coord].weight[z.term];
                             v[x.coord + nx * (y.coord + ny * z.coord)] += b.amplitude * w * static_cast<double>(out[at++]);

@@ -61,5 +61,12 @@ double evaluate(const NoiseField& f, int octaves, const glm::dvec3& p);
 // y, then z; one z for 2D), each point's bits as evaluated alone.
 void evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std::span<const double> ys,
               std::span<const double> zs, std::span<float> out, SimdLevel level = SimdLevel::Best);
+// The same at only the first zCount[i + xs.size() × j] z coordinates of
+// each column (i, j), packed into the front of `out` in the same order;
+// returns how many. (The caves at the points below the surface: v0.2.15
+// step g.)
+std::size_t evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std::span<const double> ys,
+                     std::span<const double> zs, std::span<const int> zCount, std::span<float> out,
+                     SimdLevel level = SimdLevel::Best);
 
 }  // namespace cartographer

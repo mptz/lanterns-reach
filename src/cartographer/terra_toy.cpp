@@ -13,30 +13,34 @@ namespace cartographer::terra {
 
 namespace {
 
-// Placeholders, all, judged by eye (v0.2.15 step f).
+// Placeholders, all, judged by eye (v0.2.15 steps f and g).
 //   landmass, the height in units: amplitude λ/32 an octave from 65,536
-//   down to 16 (the 2D's finest at the handover: 4-unit spacing, 4 samples
-//   a wavelength), so every octave's steepest slope is about 0.28 (gain ½);
+//   down to 4 (step g, owner: the 2D height reaches into the 3D, the 2D
+//   itself sampling down to 16 at the handover's 4-unit spacing), so every
+//   octave's steepest slope is about 0.28 at gain ½; the mid tier (256 to
+//   64) at gain 0.7 for now (owner, 2026-12-05: to see the effect);
 //   above it the continental tier, 524,288 to 131,072: 4,000 at gain 0.8,
 //   so amplitude falls octave by octave all the way down (its finest,
 //   2,560, above the far band's 2,048) and the continents set the large
 //   form. Owner, 2026-12-05: 2× the λ/64 first tried, with steepness to
 //   come from other fields multiplying it; peaks near 10,000 (measured
 //   over 4.2 million units square, four seeds: mean max 9,650, worst 9,986).
-//   caves, the 3D density noise: 256 down to 4, gain 0.6, normalised so the
-//   amplitudes sum to 1 (today's).
+//   caves, the 3D field that carves: 512 down to 4 (owner, 2026-12-05: 512
+//   added for bigger chambers), gain 0.6, normalised so the amplitudes sum
+//   to 1.
 // Tiers by wavelength (worldgen/seed-keys): near up to 32, mid 64 to 256,
 // far 512 to 65,536, continental above.
-constexpr double kCavesSum = 2.430016;  // Σ 0.6^i, i = 0..6
+constexpr double kCavesSum = 2.4580096;  // Σ 0.6^i, i = 0..7
 constexpr Band kLandmass[] = {
     {Tier::Continental, 0, 3, 524288.0, 4000.0, 0.8f},
     {Tier::Far, 3, 8, 65536.0, 2048.0, 0.5f},
-    {Tier::Mid, 11, 3, 256.0, 8.0, 0.5f},
-    {Tier::Near, 14, 2, 32.0, 1.0, 0.5f},
+    {Tier::Mid, 11, 3, 256.0, 8.0, 0.7f},
+    {Tier::Near, 14, 4, 32.0, 1.0, 0.5f},
 };
 constexpr Band kCaves[] = {
-    {Tier::Mid, 0, 3, 256.0, 1.0 / kCavesSum, 0.6f},
-    {Tier::Near, 3, 4, 32.0, 0.216 / kCavesSum, 0.6f},
+    {Tier::Far, 0, 1, 512.0, 1.0 / kCavesSum, 0.6f},
+    {Tier::Mid, 1, 3, 256.0, 0.6 / kCavesSum, 0.6f},
+    {Tier::Near, 4, 4, 32.0, 0.1296 / kCavesSum, 0.6f},
 };
 
 struct Table {
@@ -118,9 +122,7 @@ double totalAmplitude(Field f) { return table().total[fieldId(f)]; }
 double lowestSurface() { return kSeaLevel - totalAmplitude(Field::Landmass); }
 
 double bias(double d, const BiasProfile& p) {
-    if (d < -p.ramp) return p.cap;
-    if (d < 0.0) return p.cap * (-d / p.ramp);
-    if (d < 1.0) return p.crust * d;
+    FATAL_UNLESS(d > 0.0, "the bias above the surface, where nothing is solid");
     if (d < p.crustDepth) return p.crust;
     if (d < p.fallDepth) return lerp(p.crust, p.deepFloor, (d - p.crustDepth) / (p.fallDepth - p.crustDepth));
     return p.deepFloor;

@@ -68,10 +68,11 @@ enum class Certainty : std::uint8_t { Mixed, Air, Water, Solid };
 const char* certaintyName(Certainty c);
 
 // The surface's bounds over a node's footprint at full detail: the lowest and
-// highest it can be, and the widest ramp above it. A planner asks for cube
-// nodes over [low − the crust's reach, high + ramp] (world/surveyor).
+// highest it can be. Nothing is solid above it (caves only carve), so a
+// planner asks for cube nodes over [low − the crust's reach, high]
+// (world/surveyor).
 struct SurfaceBounds {
-    double low = 0.0, high = 0.0, ramp = 0.0;
+    double low = 0.0, high = 0.0;
 };
 
 // A column node's top, per sample of its 2D grids: on land the top face's

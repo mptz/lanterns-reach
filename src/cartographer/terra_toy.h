@@ -10,9 +10,10 @@
 //   - `surface`, the height: `landmass` itself, in units, symmetric about
 //     sea level (owner, 2026-12-05: `uplift`, `erosion`, `detail`,
 //     `weirdness` and `overhang` off for now, back as needed);
-//   - the bias, a piecewise-linear profile in depth below `surface`
-//     (worldgen/dimension-profiles: a cap with a ramp above, a crust just
-//     below, falling towards a small floor deeper);
+//   - the caves' rule (v0.2.15 step g): they only carve, so nothing is
+//     solid above `surface`; below it a piecewise-linear bias in depth
+//     (worldgen/dimension-profiles: a crust just below, falling towards a
+//     small floor deeper) plus the caves field decides;
 //   - the materials, and Terra's worldgen palette.
 // Every number is Terra's, hard-coded, and a placeholder unless it says
 // otherwise (world/surveyor: constants for now, not per dimension).
@@ -88,24 +89,27 @@ inline double surface(double landmass) { return landmass; }
 // The lowest `surface` can be anywhere (units).
 double lowestSurface();
 
-// --- the bias --------------------------------------------------------------
+// --- the bias and the caves' rule -------------------------------------------
 struct BiasProfile {
-    double ramp;         // the width above `surface` over which the cap is reached (units)
-    double cap;          // the bias above the ramp (negative: air)
-    double crust;        // the bias in the crust (positive: solid)
+    double crust;        // the bias in the crust, from `surface` down (positive: solid)
     double crustDepth;   // where the crust starts to weaken, below `surface` (units)
     double fallDepth;    // where it reaches the deep floor (units)
-    double deepFloor;    // the bias below that (caves decide)
+    double deepFloor;    // the bias below that: caves cut where the field is under −deepFloor
 };
-// Terra's one profile (the overhanging one is set aside with `overhang`).
-inline constexpr BiasProfile kBias{4.0, -1.5, 1.5, 8.0, 40.0, 0.25};
-// The bias at depth d below `surface` (d = surface − z; negative above).
-// Zero at the surface, a kink there: a ramp down to the cap above it, a
-// rise to the crust within one unit below it.
+// Terra's one profile. The crust (1.5, above the caves' bound of 1) keeps
+// caves buried for now, briefly (owner, 2026-12-05: nothing is built on
+// that); the floor 0.15 (owner, 2026-12-05: bigger, more common caves than
+// 0.25's; about 21% of the deep volume carved).
+inline constexpr BiasProfile kBias{1.5, 8.0, 40.0, 0.15};
+// The bias at depth d > 0 below `surface` (d = surface − z).
 double bias(double d, const BiasProfile& p = kBias);
 
-// Solid where bias + caves > 0 (world: the density threshold).
+// Solid where bias + caves > 0 (world: the density threshold), below
+// `surface` only: caves only carve (owner, 2026-12-05).
 inline constexpr double kDensityThreshold = 0.0;
+// At depth d below `surface` (negative above), with the caves field's value
+// n there (not read above `surface`, where it isn't sampled).
+inline bool solidAt(double d, double n, const BiasProfile& p = kBias) { return d > 0.0 && bias(d, p) + n > kDensityThreshold; }
 
 // --- materials -------------------------------------------------------------
 inline constexpr WorldgenMaterial kGrass{1}, kDirt{2}, kStone{3}, kGravel{4}, kWater{5};

@@ -377,13 +377,14 @@ void testRequiredKeys() {
             maxCells[t] = std::max(maxCells[t], cells[t]);
         }
         // landmass: continental and far always; mid once 256 is sampled
-        // (spacing 64: 2¹²), near once 32 is (spacing 8: 2⁹). caves: mid and
-        // near cells on the same rule, for cube nodes.
+        // (spacing 64: 2¹²), near once 32 is (spacing 8: 2⁹). caves: far
+        // cells for every cube node (512 is sampled at the ceiling's spacing,
+        // 128), mid and near on the landmass rule; none continental.
         const bool cube = kind == NodeKind::Cube;
         CHECK(columns[3] == 1 && columns[2] > 0);
         CHECK((columns[1] > 0) == (log2 <= 12) && (columns[0] > 0) == (log2 <= 9));
-        CHECK((cells[1] > 0) == (cube && log2 <= 12) && (cells[0] > 0) == (cube && log2 <= 9));
-        CHECK(cells[2] == 0 && cells[3] == 0);
+        CHECK((cells[2] > 0) == cube && (cells[1] > 0) == (cube && log2 <= 12) && (cells[0] > 0) == (cube && log2 <= 9));
+        CHECK(cells[3] == 0);
         // Points across the box's grid: the apron below, the far edge and the
         // apron above.
         const std::int64_t size = std::int64_t{1} << log2;
@@ -635,20 +636,22 @@ void testOctaves() {
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // landmass: λ/32 an octave from 65,536 down to 16; above it the
-    // continental tier, its amplitudes falling to the far band's, so they
-    // fall octave by octave all the way. caves: 256 down to 4, amplitudes
-    // summing to 1.
+    // landmass: λ/32 an octave from 65,536 down to 4 in the far and near
+    // tiers, the mid tier (256 to 64) at gain 0.7 from 8; above it the
+    // continental tier; amplitudes fall octave by octave all the way.
+    // caves: 512 down to 4, amplitudes summing to 1.
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0));
-    CHECK(terra::octaves(Field::Landmass).back().wavelength == 16.0);
+        if (o.wavelength <= 65536.0 && o.tier != cartographer::Tier::Mid) CHECK(near(o.amplitude, o.wavelength / 32.0));
+    CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
         CHECK(terra::octaves(Field::Landmass)[i].amplitude < terra::octaves(Field::Landmass)[i - 1].amplitude);
-    CHECK(terra::octaves(Field::Caves).front().wavelength == 256.0 && terra::octaves(Field::Caves).back().wavelength == 4.0);
+    CHECK(terra::octaves(Field::Caves).front().wavelength == 512.0 && terra::octaves(Field::Caves).back().wavelength == 4.0);
     CHECK(std::abs(terra::totalAmplitude(Field::Caves) - 1.0) < 1e-5);
-    // The 3D noise stays below the cube ceiling: no cube node misses it all.
-    CHECK(terra::omittedAmplitude(Field::Caves, (std::int64_t{1} << cartographer::kCubeCeilingLog2) / cartographer::kGridSamples) ==
-          terra::totalAmplitude(Field::Caves));
+    // Every cave octave is sampled by some cube node: the coarsest at the
+    // cube ceiling's spacing, the finest at a chunk's.
+    const std::int64_t ceilingSpacing = (std::int64_t{1} << cartographer::kCubeCeilingLog2) / cartographer::kGridSamples;
+    CHECK(terra::octaves(Field::Caves).front().wavelength >= terra::finestSampled(ceilingSpacing));
+    CHECK(terra::omittedAmplitude(Field::Caves, 1) == 0.0);
 }
 
 void testSurfaceAndBias() {
@@ -656,21 +659,24 @@ void testSurfaceAndBias() {
     CHECK(terra::surface(-123.5) == -123.5 && terra::surface(0.0) == terra::kSeaLevel);
     CHECK(near(terra::lowestSurface(), terra::kSeaLevel - terra::totalAmplitude(Field::Landmass)));
 
-    // The bias: zero at the surface, the cap above the ramp, the crust below.
+    // The caves only carve (v0.2.15 step g): nothing solid above the
+    // surface whatever the field; below it the crust, falling to the floor.
     const double caves = terra::totalAmplitude(Field::Caves);
     const terra::BiasProfile& p = terra::kBias;
-    CHECK(terra::bias(0.0) == 0.0);
-    CHECK(terra::bias(-p.ramp - 0.01) == p.cap);
-    CHECK(terra::bias(1.0) == p.crust && terra::bias(p.crustDepth - 0.01) == p.crust);
+    CHECK(!terra::solidAt(0.0, caves) && !terra::solidAt(-0.01, caves) && !terra::solidAt(-100.0, caves));
+    CHECK(terra::bias(0.01) == p.crust && terra::bias(p.crustDepth - 0.01) == p.crust);
     CHECK(terra::bias(p.fallDepth + 1.0) == p.deepFloor);
-    CHECK(p.cap < -caves);  // no solid above the ramp, anywhere
-    // Continuous: no jump anywhere (the kink is a change of slope).
+    CHECK(fires([] { (void)terra::bias(0.0); }));  // above the surface there is no bias
+    // Continuous below the surface (the kinks are changes of slope).
     bool continuous = true;
-    for (double d = -p.ramp - 2.0; d < p.fallDepth + 2.0; d += 0.01)
-        continuous = continuous && std::abs(terra::bias(d + 0.01) - terra::bias(d)) <= 0.01 * std::max(p.crust, -p.cap / p.ramp) + 1e-9;
+    const double slope = (p.crust - p.deepFloor) / (p.fallDepth - p.crustDepth);
+    for (double d = 0.01; d < p.fallDepth + 2.0; d += 0.01)
+        continuous = continuous && std::abs(terra::bias(d + 0.01) - terra::bias(d)) <= 0.01 * slope + 1e-9;
     CHECK(continuous);
-    // No holes through the crust (no overhangs: owner, 2026-12-05).
+    // No holes through the crust for now (owner, 2026-12-05: briefly).
     CHECK(p.crust > caves);
+    // Deep down the caves cut where the field is under −floor.
+    CHECK(terra::solidAt(p.fallDepth + 1.0, -p.deepFloor + 0.01) && !terra::solidAt(p.fallDepth + 1.0, -p.deepFloor - 0.01));
 }
 
 void testMaterials() {
@@ -781,7 +787,9 @@ void checkAgainstReference(const NodeData& n, Reference& ref, int samples3, std:
         const int i = s < 8 ? (s & 1) * last : at(rng), j = s < 8 ? ((s >> 1) & 1) * last : at(rng),
                   k = s < 8 ? ((s >> 2) & 1) * last : at(rng);
         const auto p = g3->position(i, j, k);
-        const float want = ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]);
+        // Sampled below the surface only (caves only carve); 0 above.
+        const bool below = static_cast<double>(p[2]) < terra::surface(static_cast<double>(g->at(i, j)));
+        const float want = below ? ref.value(Field::Caves, g3->spacing(), p[0], p[1], p[2]) : 0.0f;
         const float got = g3->at(i, j, k);
         same3 = same3 && std::memcmp(&want, &got, sizeof(float)) == 0;
     }
@@ -968,10 +976,9 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 lo = std::min(lo, ground(i, j));
                 hi = std::max(hi, ground(i, j));
             }
-        const double ramp = cn.surface().ramp;
         CHECK(cn.surface().low <= lo + 0.5 && cn.surface().high >= hi - 0.5);
         const std::int64_t z0 = static_cast<std::int64_t>(std::floor((lo - 24.0) / 64.0)) * 64;
-        const std::int64_t z1 = static_cast<std::int64_t>(std::ceil((hi + ramp + 2.0) / 64.0)) * 64;
+        const std::int64_t z1 = static_cast<std::int64_t>(std::ceil((hi + 2.0) / 64.0)) * 64;
         CHECK((z1 - z0) / 64 <= 40);  // the toy's relief inside one chunk footprint stays modest
         std::vector<cartographer::Result> stack;
         for (std::int64_t z = z0; z < z1; z += 64) stack.push_back(f.get(nodeRequest({NodeKind::Cube, {x, y, z}, 6})));
@@ -1023,7 +1030,7 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 CHECK(top.has_value());
                 if (!top) continue;
                 ++columnsChecked;
-                CHECK(*top >= h - 2.0 && *top <= h + ramp + 1.0);
+                CHECK(*top >= h - 2.0 && *top <= h + 1.0);
                 CHECK(crustWhole);  // no hole: nothing overhangs (v0.2.15 step f)
                 const bool land = *top > terra::kSeaLevel;
                 (land ? landColumns : seaColumns)++;
@@ -1300,12 +1307,21 @@ void timeCartographer() {
     (void)timed("root", nodeRequest(rootBox(0, 0)));
     (void)timed("column 2^16", nodeRequest({NodeKind::Column, {0, 0, 0}, 16}));
     (void)timed("column 2^10", nodeRequest({NodeKind::Column, {0, 0, 0}, 10}));
-    (void)timed("column chunk 2^6", nodeRequest({NodeKind::Column, {0, 0, 0}, 6}));
+    const auto columnChunk = timed("column chunk 2^6", nodeRequest({NodeKind::Column, {0, 0, 0}, 6}));
+    // The ground at the chunk's middle: cubes across it, where most of the
+    // 3D is made (the caves sampled only below it, v0.2.15 step g).
+    const double ground = cartographer::surfaceAt({columnChunk.nodes()[0].box(), columnChunk.nodes()[0].fields()}, 34, 34);
+    auto across = [&](int log2) {  // the cube of that size holding the ground there
+        return static_cast<std::int64_t>(std::floor(ground / static_cast<double>(std::int64_t{1} << log2))) << log2;
+    };
     (void)timed("cube 2^13", nodeRequest({NodeKind::Cube, {0, 0, 0}, 13}));
     (void)timed("cube 2^9", nodeRequest({NodeKind::Cube, {0, 0, 0}, 9}));
     (void)timed("cube chunk 2^6", nodeRequest({NodeKind::Cube, {0, 0, 0}, 6}));
     (void)timed("children: 4 columns of 2^9", {cartographer::Dimension::Terra, {NodeKind::Column, {0, 0, 0}, 10}, Produce::Children});
     (void)timed("children: 8 cube chunks", {cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 0}, 7}, Produce::Children});
+    std::printf("across the ground at %.0f:\n", ground);
+    (void)timed("cube chunk 2^6", nodeRequest({NodeKind::Cube, {0, 0, across(6)}, 6}));
+    (void)timed("children: 8 cube chunks", {cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, across(7)}, 7}, Produce::Children});
 }
 
 void printTerrainBins() {
