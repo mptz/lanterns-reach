@@ -722,7 +722,12 @@ void testOctree() {
     int made = 0;
     checkOctree(t, &made);
     CHECK(made > 0 && made <= 27 && b.chunksMade > 0);
-    // Building again makes nothing; marking out again changes nothing.
+    // Marking out again settles it: a node split toward the eager chunks
+    // and made certain (air above the ground) has its unmade children
+    // merged, adding none and making nothing; after that, marking out and
+    // building change nothing.
+    const PlanStats settle = s.plan();
+    CHECK(settle.childrenAdded == 0 && t.build().requests == 0);
     const PlanStats again = s.plan();
     CHECK(again.childrenAdded == 0 && again.merges == 0 && t.build().requests == 0);
     std::printf("  octree: %d cube nodes, %d chunks made, %d requests, %.0f ms\n", nodeCount(t, NodeKind::Cube), made, b.cubeRequests,

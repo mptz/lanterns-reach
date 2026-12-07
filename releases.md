@@ -1483,3 +1483,23 @@ holds at the close:
   - **Not fixed** (owner: a longstanding issue, no fix yet): pixels above
     the horizon aren't gap candidates, so from underground an empty upward
     ray doesn't signal.
+- **"Vanilla" terrain by default** (owner, 2026-12-05: a neutral,
+  naturalistic start for nonlinear transformations, smooth at the fine end
+  since its detail shows under magnification).
+  - **Gains:** continental 0.6, far, mid and near 0.5 (were 0.8 and 0.7
+    for mid). The tops already follow λ/32, so at 0.5 the spectrum from
+    65,536 down to 4 is one uniform line (every octave's steepest slope
+    about 0.28). The continental tier sits under it, gentle continents with
+    the terrain "on top"; its finest octave (1,440 at 131,072) is under
+    the far tier's 2,048, the one rise in the spectrum.
+  - **Peaks** (`/tmp/fnbench/spectrum2`, 4.2 million units square, four
+    seeds): mean max 8,424, worst 8,683, against 9,650 and 9,986 at
+    continental 0.8; the amplitudes sum to 11,936 (was 13,856).
+  - **Tests:** the octave table checks λ/32 for every octave from 65,536
+    down and the continental tier under it, falling within each tier (no
+    longer all the way). `testOctree`'s replan check plans once more
+    first: on this terrain a 128 node split toward the eager chunks is
+    made certain air, and the next plan merges its unmade children, as
+    designed; after that nothing changes. Release and Debug pass 33/33.
+  - **Looks** (`/tmp/fn2/land_vanilla.png`): smooth rolling hills under
+    lower, broad relief.

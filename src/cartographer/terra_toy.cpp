@@ -18,14 +18,16 @@ namespace {
 //   landmass, the height in units: amplitude λ/32 an octave from 65,536
 //   down to 4 (step g, owner: the 2D height reaches into the 3D, the 2D
 //   itself sampling down to 16 at the handover's 4-unit spacing), so every
-//   octave's steepest slope is about 0.28 at gain ½; the mid tier (256 to
-//   64) at gain 0.7 for now (owner, 2026-12-05: to see the effect);
-//   above it the continental tier, 524,288 to 131,072: 4,000 at gain 0.8,
-//   so amplitude falls octave by octave all the way down (its finest,
-//   2,560, above the far band's 2,048) and the continents set the large
-//   form. Owner, 2026-12-05: 2× the λ/64 first tried, with steepness to
-//   come from other fields multiplying it; peaks near 10,000 (measured
-//   over 4.2 million units square, four seeds: mean max 9,650, worst 9,986).
+//   octave's steepest slope is about 0.28 at gain ½: one uniform spectrum
+//   (owner, 2026-12-05: "vanilla" terrain, smooth at the fine end, to start
+//   nonlinear transformations from). Above it the continental tier,
+//   524,288 to 131,072: 4,000 at gain 0.6, flatter than the λ/32 line, so
+//   the terrain sits "on top" of gentle continents (owner, 2026-12-05); its
+//   finest, 1,440, is under the far band's 2,048, the one rise in the
+//   spectrum. 2× the λ/64 first tried, with steepness to come from other
+//   fields multiplying it. Peaks (over 4.2 million units square, four
+//   seeds): mean max 8,424, worst 8,683 (at continental 0.8 they were
+//   9,650 and 9,986).
 //   caves, the 3D field that carves: 512 down to 4 (owner, 2026-12-05: 512
 //   added for bigger chambers), gain 0.6, normalised so the amplitudes sum
 //   to 1.
@@ -33,9 +35,9 @@ namespace {
 // far 512 to 65,536, continental above.
 constexpr double kCavesSum = 2.4580096;  // Σ 0.6^i, i = 0..7
 constexpr Band kLandmass[] = {
-    {Tier::Continental, 0, 3, 524288.0, 4000.0, 0.8f},
+    {Tier::Continental, 0, 3, 524288.0, 4000.0, 0.6f},
     {Tier::Far, 3, 8, 65536.0, 2048.0, 0.5f},
-    {Tier::Mid, 11, 3, 256.0, 8.0, 0.7f},
+    {Tier::Mid, 11, 3, 256.0, 8.0, 0.5f},
     {Tier::Near, 14, 4, 32.0, 1.0, 0.5f},
 };
 constexpr Band kCaves[] = {

@@ -636,15 +636,17 @@ void testOctaves() {
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // landmass: λ/32 an octave from 65,536 down to 4 in the far and near
-    // tiers, the mid tier (256 to 64) at gain 0.7 from 8; above it the
-    // continental tier; amplitudes fall octave by octave all the way.
+    // landmass: λ/32 an octave from 65,536 down to 4; above it the
+    // continental tier, under that line, amplitudes falling within it; the
+    // one rise is into the far tier (owner, 2026-12-05).
     // caves: 512 down to 4, amplitudes summing to 1.
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0 && o.tier != cartographer::Tier::Mid) CHECK(near(o.amplitude, o.wavelength / 32.0));
+        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0));
+        else CHECK(o.amplitude < o.wavelength / 32.0);
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
-        CHECK(terra::octaves(Field::Landmass)[i].amplitude < terra::octaves(Field::Landmass)[i - 1].amplitude);
+        if (terra::octaves(Field::Landmass)[i].tier == terra::octaves(Field::Landmass)[i - 1].tier)
+            CHECK(terra::octaves(Field::Landmass)[i].amplitude < terra::octaves(Field::Landmass)[i - 1].amplitude);
     CHECK(terra::octaves(Field::Caves).front().wavelength == 512.0 && terra::octaves(Field::Caves).back().wavelength == 4.0);
     CHECK(std::abs(terra::totalAmplitude(Field::Caves) - 1.0) < 1e-5);
     // Every cave octave is sampled by some cube node: the coarsest at the
