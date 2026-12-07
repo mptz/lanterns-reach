@@ -72,6 +72,13 @@ struct Scenario {
     std::optional<double> farPixels;
     // terrain.blockSpacingMax (v0.2.15): SurveyorRules::blockSpacingMax.
     std::optional<std::int64_t> blockSpacingMax;
+    // terrain.gains (v0.2.15, to judge by eye): `landmass`'s gain per tier,
+    // {"near", "mid", "far", "continental"}, each in (0, 1]; unset: the
+    // defaults (terra::Tuning, in Tier's order).
+    std::array<std::optional<double>, 4> gains;
+    // terrain.caveFloor (v0.2.15): the bias's deep floor, caves cutting
+    // where the caves field is under −floor; in [−1, 1].
+    std::optional<double> caveFloor;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

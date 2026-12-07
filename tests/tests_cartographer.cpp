@@ -662,7 +662,7 @@ void testSurfaceAndBias() {
     // The caves only carve (v0.2.15 step g): nothing solid above the
     // surface whatever the field; below it the crust, falling to the floor.
     const double caves = terra::totalAmplitude(Field::Caves);
-    const terra::BiasProfile& p = terra::kBias;
+    const terra::BiasProfile& p = terra::biasProfile();
     CHECK(!terra::solidAt(0.0, caves) && !terra::solidAt(-0.01, caves) && !terra::solidAt(-100.0, caves));
     CHECK(terra::bias(0.01) == p.crust && terra::bias(p.crustDepth - 0.01) == p.crust);
     CHECK(terra::bias(p.fallDepth + 1.0) == p.deepFloor);
@@ -675,6 +675,8 @@ void testSurfaceAndBias() {
     CHECK(continuous);
     // No holes through the crust for now (owner, 2026-12-05: briefly).
     CHECK(p.crust > caves);
+    // Tuning is once, before the tables are used (they are by now).
+    CHECK(fires([] { terra::tune(terra::defaultTuning()); }));
     // Deep down the caves cut where the field is under −floor.
     CHECK(terra::solidAt(p.fallDepth + 1.0, -p.deepFloor + 0.01) && !terra::solidAt(p.fallDepth + 1.0, -p.deepFloor - 0.01));
 }

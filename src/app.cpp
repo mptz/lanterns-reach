@@ -231,6 +231,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             }
             if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
             if (sc.blockSpacingMax) terrainRules.blockSpacingMax = *sc.blockSpacingMax;
+            // The scenario's tuning, before anything is generated (terra::tune).
+            cartographer::terra::Tuning tuning = cartographer::terra::defaultTuning();
+            for (std::size_t t = 0; t < sc.gains.size(); ++t)
+                if (sc.gains[t]) tuning.landmassGain[t] = static_cast<float>(*sc.gains[t]);
+            if (sc.caveFloor) tuning.caveFloor = *sc.caveFloor;
+            cartographer::terra::tune(tuning);
             terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
             updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);
         }

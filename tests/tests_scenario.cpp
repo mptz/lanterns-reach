@@ -74,6 +74,14 @@ void testScenarioParse() {
     const auto bs = parseScenario(R"({"terrain": {"blockSpacingMax": 4}})", ".", err);
     CHECK(bs && bs->blockSpacingMax == 4 && !def->blockSpacingMax);
     CHECK(!parseScenario(R"({"terrain": {"blockSpacingMax": 2}})", ".", err) && err.find("terrain.blockSpacingMax") != std::string::npos);
+    // terrain.gains and terrain.caveFloor (v0.2.15, tuning by eye): gains per
+    // tier in (0, 1], in Tier's order; the floor in [−1, 1].
+    const auto tg = parseScenario(R"({"terrain": {"gains": {"mid": 0.7, "continental": 0.9}, "caveFloor": 0.05}})", ".", err);
+    CHECK(tg && !tg->gains[0] && tg->gains[1] == 0.7 && !tg->gains[2] && tg->gains[3] == 0.9 && tg->caveFloor == 0.05);
+    CHECK(!def->gains[1] && !def->caveFloor);
+    CHECK(!parseScenario(R"({"terrain": {"gains": {"mid": 0}}})", ".", err) && err.find("terrain.gains.mid") != std::string::npos);
+    CHECK(!parseScenario(R"({"terrain": {"gains": {"middle": 0.5}}})", ".", err) && err.find("terrain.gains") != std::string::npos);
+    CHECK(!parseScenario(R"({"terrain": {"caveFloor": 2}})", ".", err) && err.find("terrain.caveFloor") != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     struct Bad { const char* text; const char* where; };
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},

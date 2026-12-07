@@ -238,7 +238,25 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor"});
+        if (j["terrain"].contains("gains")) {
+            const auto& g = j["terrain"]["gains"];
+            if (!g.is_object()) fail("terrain.gains", "must be an object of tier gains");
+            onlyFields(g, "terrain.gains", {"near", "mid", "far", "continental"});
+            const char* const names[4] = {"near", "mid", "far", "continental"};  // Tier's order
+            for (std::size_t t = 0; t < 4; ++t) {
+                if (!g.contains(names[t])) continue;
+                const auto& v = g[names[t]];
+                if (!v.is_number() || !(v.get<double>() > 0.0 && v.get<double>() <= 1.0))
+                    fail(std::string("terrain.gains.") + names[t], "must be a number in (0, 1]");
+                s.gains[t] = v.get<double>();
+            }
+        }
+        if (j["terrain"].contains("caveFloor")) {
+            const auto& f = j["terrain"]["caveFloor"];
+            if (!f.is_number() || f.get<double>() < -1.0 || f.get<double>() > 1.0) fail("terrain.caveFloor", "must be a number in [-1, 1]");
+            s.caveFloor = f.get<double>();
+        }
         if (j["terrain"].contains("blockSpacingMax")) {
             const auto& b = j["terrain"]["blockSpacingMax"];
             if (!b.is_number_integer() || (b.get<std::int64_t>() != 4 && b.get<std::int64_t>() != 8))

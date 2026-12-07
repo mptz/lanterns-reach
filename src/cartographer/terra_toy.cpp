@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <vector>
 
@@ -43,16 +44,36 @@ constexpr Band kCaves[] = {
     {Tier::Near, 4, 4, 32.0, 0.1296 / kCavesSum, 0.6f},
 };
 
+// The tuning the tables are built from (tune), and whether they are.
+Tuning gTuning = defaultTuning();
+std::atomic<bool> gBuilt{false};
+
 struct Table {
+    std::array<Band, std::size(kLandmass)> landmass;  // kLandmass with the tuned gains
+    BiasProfile bias;
     std::array<std::vector<Octave>, kFieldIdCount> octaves;
     std::array<double, kFieldIdCount> total{};
 };
 
+std::span<const Band> bandsOf(const Table& t, Field f) {
+    switch (f) {
+        case Field::Landmass: return t.landmass;
+        case Field::Caves: return kCaves;
+    }
+    return {};
+}
+
 Table build() {
     Table t;
+    for (std::size_t i = 0; i < t.landmass.size(); ++i) {
+        t.landmass[i] = kLandmass[i];
+        t.landmass[i].gain = gTuning.landmassGain[static_cast<std::size_t>(kLandmass[i].tier)];
+    }
+    t.bias = kDefaultBias;
+    t.bias.deepFloor = gTuning.caveFloor;
     for (Field f : kFields) {
         auto& out = t.octaves[fieldId(f)];
-        for (const Band& b : bands(f)) {
+        for (const Band& b : bandsOf(t, f)) {
             FATAL_UNLESS(b.first == out.size(), "a field's bands out of order");
             double a = b.amplitude;
             for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain))
@@ -60,6 +81,7 @@ Table build() {
         }
         for (const Octave& o : out) t.total[fieldId(f)] += o.amplitude;
     }
+    gBuilt = true;
     return t;
 }
 
@@ -80,13 +102,21 @@ const char* fieldName(Field f) {
     return "?";
 }
 
-std::span<const Band> bands(Field f) {
-    switch (f) {
-        case Field::Landmass: return kLandmass;
-        case Field::Caves: return kCaves;
-    }
-    return {};
+Tuning defaultTuning() {
+    Tuning t{};
+    for (const Band& b : kLandmass) t.landmassGain[static_cast<std::size_t>(b.tier)] = b.gain;
+    t.caveFloor = kDefaultBias.deepFloor;
+    return t;
 }
+
+void tune(const Tuning& t) {
+    FATAL_UNLESS(!gBuilt, "the terrain tuned after its tables were in use");
+    gTuning = t;
+}
+
+const BiasProfile& biasProfile() { return table().bias; }
+
+std::span<const Band> bands(Field f) { return bandsOf(table(), f); }
 
 int octavesSampled(const Band& b, double finest) {
     int n = 0;

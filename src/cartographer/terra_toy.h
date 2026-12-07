@@ -18,6 +18,7 @@
 // Every number is Terra's, hard-coded, and a placeholder unless it says
 // otherwise (world/surveyor: constants for now, not per dimension).
 
+#include <array>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -96,20 +97,34 @@ struct BiasProfile {
     double fallDepth;    // where it reaches the deep floor (units)
     double deepFloor;    // the bias below that: caves cut where the field is under −deepFloor
 };
-// Terra's one profile. The crust (1.5, above the caves' bound of 1) keeps
-// caves buried for now, briefly (owner, 2026-12-05: nothing is built on
-// that); the floor 0.15 (owner, 2026-12-05: bigger, more common caves than
-// 0.25's; about 21% of the deep volume carved).
-inline constexpr BiasProfile kBias{1.5, 8.0, 40.0, 0.15};
+// Terra's one profile by default. The crust (1.5, above the caves' bound of
+// 1) keeps caves buried for now, briefly (owner, 2026-12-05: nothing is
+// built on that); the floor 0.15 (owner, 2026-12-05: bigger, more common
+// caves than 0.25's; about 21% of the deep volume carved).
+inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
+
+// --- tuning ------------------------------------------------------------------
+// Values to judge by eye, set from a scenario (owner, 2026-12-05: many
+// combinations to try): once, before anything is generated, and read only
+// after (the tables are built from them once, so no cost per sample).
+struct Tuning {
+    std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
+    double caveFloor;                            // the bias's deep floor (caves cut under −floor)
+};
+Tuning defaultTuning();
+// Fatal once the tables are in use (anything generated or bounded).
+void tune(const Tuning& t);
+// The bias profile in use (kDefaultBias, or tuned).
+const BiasProfile& biasProfile();
 // The bias at depth d > 0 below `surface` (d = surface − z).
-double bias(double d, const BiasProfile& p = kBias);
+double bias(double d, const BiasProfile& p = biasProfile());
 
 // Solid where bias + caves > 0 (world: the density threshold), below
 // `surface` only: caves only carve (owner, 2026-12-05).
 inline constexpr double kDensityThreshold = 0.0;
 // At depth d below `surface` (negative above), with the caves field's value
 // n there (not read above `surface`, where it isn't sampled).
-inline bool solidAt(double d, double n, const BiasProfile& p = kBias) { return d > 0.0 && bias(d, p) + n > kDensityThreshold; }
+inline bool solidAt(double d, double n, const BiasProfile& p = biasProfile()) { return d > 0.0 && bias(d, p) + n > kDensityThreshold; }
 
 // --- materials -------------------------------------------------------------
 inline constexpr WorldgenMaterial kGrass{1}, kDirt{2}, kStone{3}, kGravel{4}, kWater{5};

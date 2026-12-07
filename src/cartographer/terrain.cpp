@@ -101,7 +101,7 @@ double surfaceAt(const TerrainInputs& in, int i, int j) { return terra::surface(
 double densityAt(const TerrainInputs& in, int i, int j, int k) {
     const Grid& caves = required(in, kCaves);
     const double d = surfaceAt(in, i, j) - static_cast<double>(caves.position(i, j, k)[2]);
-    if (d <= 0.0) return -terra::kBias.crust;  // above the surface: air, the caves field not sampled
+    if (d <= 0.0) return -terra::biasProfile().crust;  // above the surface: air, the caves field not sampled
     return terra::bias(d) + static_cast<double>(caves.at(i, j, k));
 }
 
@@ -122,7 +122,7 @@ Certainty classify(const TerrainInputs& in) {
     const std::int64_t spacing = caves.spacing();
     const double sMargin = surfaceMargin(spacing), cMargin = cavesMargin(spacing);
     const double half = 0.5 * static_cast<double>(spacing);  // a cell's z is within half a spacing of a sample's
-    const terra::BiasProfile& p = terra::kBias;
+    const terra::BiasProfile& p = terra::biasProfile();
     const double cavesBound = terra::totalAmplitude(Field::Caves);  // |caves| never exceeds it
     bool air = true, solid = true;
     const auto& n = caves.size();
@@ -202,7 +202,7 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in) {
         for (int i = 0; i < kChunkSize; ++i) {
             const int si = i + kApronSamples, sj = j + kApronSamples;
             const double surface = c.at(si, sj);
-            const terra::BiasProfile& p = terra::kBias;
+            const terra::BiasProfile& p = terra::biasProfile();
             for (int k = 0; k < n[2]; ++k) {
                 const double d = surface - static_cast<double>(caves.position(si, sj, k)[2]);
                 // The caves field is read only below the surface, where it was sampled.

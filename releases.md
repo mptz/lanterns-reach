@@ -1420,3 +1420,9 @@ holds at the close:
     the chambers under an unbroken crust, fewer and larger at 16-unit
     cells, which sample only the octaves of 64 and up; from the ground
     (`land_g.png`) much as before, a little rougher near at hand.
+  - **Tuning from a scenario** (owner: many combinations to judge by
+    eye): `terrain.gains` sets `landmass`'s gain per tier (`near`, `mid`,
+    `far`, `continental`, each in (0, 1]) and `terrain.caveFloor` the
+    caves' floor. `terra::tune` takes them once, before the tables are
+    built, and is fatal after, so nothing is read per sample; the dump
+    tool keeps the defaults.
