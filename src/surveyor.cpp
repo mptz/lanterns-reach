@@ -5,9 +5,11 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <optional>
 #include <set>
 
+#include "cartographer/terrain.h"
 #include "far_tolerance.h"
 #include "profiling.h"
 
@@ -44,6 +46,12 @@ double Surveyor::distanceToGround(std::int64_t x, std::int64_t y, int log2) cons
     const double x0 = static_cast<double>(x), y0 = static_cast<double>(y);
     const double z = t_.heightAt(x0 + s / 2, y0 + s / 2);
     return boxDistance(viewpoint_, x0, y0, z, x0 + s, y0 + s, z);
+}
+
+double Surveyor::surfaceLowOver(const NodeBox& b) const {
+    const double h = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
+    const double cx = static_cast<double>(b.min.x) + h, cy = static_cast<double>(b.min.y) + h;
+    return t_.heightAt(cx, cy) - cartographer::probeReach(h * std::sqrt(2.0));
 }
 
 double Surveyor::centreDistance(const NodeBox& b) const {
@@ -311,7 +319,20 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             stack.pop_back();
             const TerrainNode& n = t_.node(id);
             const bool eagerHere = meetsEager(n.box);
-            bool wanted = rules_.threeD && (eagerHere || !under2D(n.box));
+            // Under 2D tiles the 2D draws the surface. A node there wholly
+            // below the surface's lowest holds none of it: it is planned by
+            // distance like any node, and its leaves are made only when seen
+            // (a gap or a face signal walks to them; v0.2.15 step g), so a
+            // cave's walls fill in while nothing new is made from above
+            // ground. One reaching into the surface's range is kept only as
+            // structure toward such nodes, while it splits; one above that
+            // isn't wanted, as before.
+            const bool under = !eagerHere && under2D(n.box);
+            const double low = under ? surfaceLowOver(n.box) : 0.0;
+            const auto top = static_cast<double>(n.box.min.z + (std::int64_t{1} << n.box.log2Size));
+            const bool clear = !under || top <= low;
+            const bool straddles = under && !clear && static_cast<double>(n.box.min.z) < low;
+            bool wanted = rules_.threeD && (clear || straddles);
             if (n.isRoot()) wanted = wanted && std::find(wantedRoots.begin(), wantedRoots.end(), n.box) != wantedRoots.end();
             if (!wanted) {
                 (void)unwant(id);
@@ -322,6 +343,10 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             const double d = centreDistance(n.box);
             const double rad = radius(n.box.log2Size) + (n.isLeaf() ? 0.0 : rules_.retireMargin);
             const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
+            if (!splits && straddles) {  // would be drawn with the surface in it
+                (void)unwant(id);
+                continue;
+            }
             if (!splits) {
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
                 // A certain node (air, water, solid: nothing to split) takes

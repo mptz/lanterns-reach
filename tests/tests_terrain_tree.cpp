@@ -1653,6 +1653,82 @@ void testWaterBoxes() {
     std::printf("  water boxes: %d over deep sea, translucent at their cell size; none kept 6,000 units away (%d there)\n", near, boxes);
 }
 
+// Underground (v0.2.15 step g): under 2D tiles the 3D clear below the
+// surface is planned by distance and made when seen. Deep in the rock (no
+// 3D tile within the handover) a leaf past the eager chunks can be wanted
+// and is made; above ground every leaf planned under a 2D tile lies below
+// the surface (so the 3D never draws it twice), and nothing new is made.
+void testUnderground() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;  // a small sphere: the test's cost
+    const WorldPos ground = groundViewpoint("cave test");
+    // Every drawable cube leaf under a 2D tile wholly below the probed
+    // surface at its centre and corners (the probe omits 0.375 of it).
+    auto leavesBelow = [](Terrain& t, const Surveyor& s, int* count) {
+        const std::int64_t tile = std::int64_t{1} << (cartographer::kGridLog2 + std::lround(std::log2(s.capSpacing())));
+        bool below = true;
+        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (n.detail == Detail::None) continue;
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                continue;
+            }
+            const std::int64_t size = std::int64_t{1} << n.box.log2Size;
+            bool under2D = true;
+            for (std::int64_t y = n.box.min.y / tile * tile - tile; y < n.box.min.y + size; y += tile)
+                for (std::int64_t x = n.box.min.x / tile * tile - tile; x < n.box.min.x + size; x += tile)
+                    if (x + tile > n.box.min.x && y + tile > n.box.min.y && s.tiles3D().count({x, y})) under2D = false;
+            if (!under2D || n.eager) continue;
+            ++*count;
+            const double top = static_cast<double>(n.box.min.z + size);
+            for (const auto& [fx, fy] : {std::pair{0.5, 0.5}, {0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}})
+                below = below && top <= t.heightAt(static_cast<double>(n.box.min.x) + fx * static_cast<double>(size),
+                                                   static_cast<double>(n.box.min.y) + fy * static_cast<double>(size)) - 0.375;
+        }
+        return below;
+    };
+    {
+        Terrain t("cave test");
+        Surveyor s(t, rules);
+        s.setViewpoint(ground);
+        BuildStats b;
+        (void)planAndBuild(t, s, &b);
+        int made = 0, under = 0;
+        checkOctree(t, &made);
+        CHECK(made > 0 && made <= 27);  // the eager chunks alone, as before: nothing is seen into the rock
+        CHECK(leavesBelow(t, s, &under));
+        std::printf("  underground: at the ground, %d leaves planned under 2D tiles, all below the surface\n", under);
+    }
+    {
+        // 1,500 below the ground: no 3D tile (the surface is beyond the
+        // handover), the 2D's tiles everywhere.
+        Terrain t("cave test");
+        Surveyor s(t, rules);
+        const WorldPos deep{ground.x, ground.y, ground.z - 1500.0};
+        s.setViewpoint(deep);
+        (void)planAndBuild(t, s);
+        CHECK(s.tiles3D().empty());
+        int under = 0;
+        CHECK(leavesBelow(t, s, &under) && under > 0);
+        // A leaf 300 away, past the eager chunks: wanted when seen, then made.
+        const auto at = [&](double dx) {
+            return t.leafAt(static_cast<std::int64_t>(std::floor(deep.x + dx)), static_cast<std::int64_t>(std::floor(deep.y)),
+                            static_cast<std::int64_t>(std::floor(deep.z)));
+        };
+        CHECK(at(300.0).state == ChunkState::Unmade);
+        CHECK(t.want(static_cast<std::int64_t>(std::floor(deep.x + 300.0)), static_cast<std::int64_t>(std::floor(deep.y)),
+                     static_cast<std::int64_t>(std::floor(deep.z)), Why::Gap, 0.0));
+        (void)t.build();
+        const ChunkState now = at(300.0).state;
+        CHECK(now == ChunkState::Made || now == ChunkState::Solid || now == ChunkState::Air);
+        std::printf("  underground: 1,500 down, %d leaves planned under 2D tiles; one 300 away wanted and made\n", under);
+    }
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -1671,6 +1747,7 @@ void runTerrainTreeTests() {
     testCoarseSignals();
     testMotion();
     testWaterBoxes();
+    testUnderground();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

@@ -107,6 +107,11 @@ double densityAt(const TerrainInputs& in, int i, int j, int k) {
 
 double surfaceStillToCome(int log2) { return terra::omittedAmplitude(Field::Landmass, spacingOf(log2)); }
 
+double probeReach(double reach) {
+    constexpr std::int64_t kProbeSpacing = 4;  // Terrain::kProbeWavelength (16) is a 4-unit spacing's finest
+    return terra::omittedAmplitude(Field::Landmass, kProbeSpacing) + terra::betweenSamples(Field::Landmass, kProbeSpacing, reach);
+}
+
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {
     const Columns c = columns(in);
     const auto [lo, hi] = std::minmax_element(c.surface.begin(), c.surface.end());

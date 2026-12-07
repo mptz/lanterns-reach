@@ -132,6 +132,11 @@ private:
     };
     double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square at z = 0
     double distanceToGround(std::int64_t x, std::int64_t y, int log2) const;  // to the square at its centre's probed height
+    // The lowest the surface can be over a cube box's footprint: the probe
+    // at its centre less how far the surface may reach from it there
+    // (cartographer::probeReach; v0.2.15 step g). A pure function of the
+    // box, so plans don't change as the 2D is made.
+    double surfaceLowOver(const cartographer::NodeBox& b) const;
     double centreDistance(const cartographer::NodeBox& cube) const;
     void markTiles();  // tiles3D_ and the column nodes' intent
     double allowedSpacing(double distance) const;

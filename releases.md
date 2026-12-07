@@ -1426,3 +1426,30 @@ holds at the close:
     caves' floor. `terra::tune` takes them once, before the tables are
     built, and is fatal after, so nothing is read per sample; the dump
     tool keeps the defaults.
+- **3D under the 2D, planned for caves** (owner, 2026-12-05: "something
+  is conceptually wrong").
+  - **The bug:** under 2D tiles no cube node was wanted, so a cave saw no
+    3D beyond the 27 eager chunks and its gaps never filled. The tile
+    gate answered two questions with one answer: which representation
+    draws the surface, and whether 3D exists there.
+  - **The fix:** under 2D tiles a cube node wholly below the surface's
+    lowest is planned by distance like any node, and its leaves are made
+    only when a gap or face signal asks for them (`leafAt` finds them).
+    One reaching into the surface's range is kept only as structure while
+    it splits; one above that isn't wanted, as before. The lowest is
+    `Surveyor::surfaceLowOver`: the height at the box's centre less
+    `probeReach` (the 2D's omitted amplitude below the probe's 4 spacing,
+    plus how far it can move across the box's half-diagonal), a pure
+    function of the box. Using the made column nodes' bounds was tried
+    first and dropped: plans changed as the 2D was made.
+  - **Measured** (lavapipe, Release): above ground, the same 51 chunks are
+    made as before and the capture is byte-identical; planning takes a
+    median 1.40 ms against 1.29 ms. In the cave at (63598, 69632, 1386),
+    478 below the surface, signals make buried leaves, but gaps remain:
+    a ray crossing a cave into a certain-solid node sees a face nobody
+    draws (certain nodes aren't meshed). Next: reclassify such a node
+    when a ray sees it.
+  - **Test:** `testUnderground`: at ground level 8 leaves are planned
+    under 2D tiles, all below the surface, and none is made; 1,500 down,
+    669 are, and one 300 away is unmade until wanted, then made. Release
+    and Debug pass 33/33.

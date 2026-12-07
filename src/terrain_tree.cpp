@@ -338,7 +338,7 @@ LeafAt Terrain::leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
         TerrainNodeId id = r;
         for (;;) {
             const TerrainNode& n = nodes_[id];
-            if (n.detail == Detail::None) return {};  // retiring, or under 2D tiles: not to be made
+            if (n.detail == Detail::None) return {};  // retiring, or under 2D tiles reaching the surface: not to be made
             if (n.certain()) return {n.certainty == cartographer::Certainty::Solid ? ChunkState::Solid : ChunkState::Air, n.box};
             if (n.drawable()) return {n.made ? ChunkState::Made : ChunkState::Unmade, n.box};
             if (n.isLeaf()) return {};  // not split and not drawn
