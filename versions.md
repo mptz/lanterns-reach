@@ -1505,18 +1505,18 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
     9.3 ms for 7 Simplex octaves (18.6 for SuperSimplex), against 13 ms
     for a chunk's chain today. Blending adds the transitions' share,
     about 1.2× on average for the near tier (`design/seed-keys.md`).
-- **g. 2D detail and carve-only caves** (the proposal's C, revised:
-  owner, 2026-12-05, two fields, not one; the surface is fundamentally
-  2D).
-  - **`detail`, a 2D field for fine surface roughness, everywhere** (sea
-    floor too). The height h = `landmass` + `detail`; the 2D and the 3D
-    use the same h, so they meet exactly apart from the octaves the 2D's
-    spacing leaves out. Its own keys and seed, sampled like `landmass`
-    (octaves at least 4 times the spacing). Down to 4 (owner: a 2-unit
-    octave would be under a tenth of a block tall; roughness at a block's
-    scale comes from amplitude, not from finer octaves). Starting point,
-    by eye: SuperSimplex, 64 down to 4 at λ/16 (4, 2, 1, 0.5, 0.25), so a
-    2D at the handover's 4-unit spacing leaves out 0.75 of it.
+- **g. The 2D height to 4, and carve-only caves** (the proposal's C,
+  revised: owner, 2026-12-05, the surface and the caves as separate
+  fields, not one 3D field; the surface is fundamentally 2D).
+  - **The 2D height field reaches into the 3D** (owner, 2026-12-05:
+    "surface roughness" means extending the 2D height all the way down
+    into the detailed 3D terrain). `landmass` continues its octaves below
+    16, down to 4 (a 2-unit octave would be under a tenth of a block
+    tall), so the 3D's height h is the 2D's field with its finest octaves;
+    no separate `detail` field. The 2D and the 3D meet exactly apart from
+    the octaves a 2D spacing leaves out. At λ/32 the new octaves are 0.25
+    (8) and 0.125 (4) tall, under a block [whether the finest octaves
+    want more amplitude: by eye].
   - **`caves`, a 3D field that only carves** (owner): solid where z < h
     and the cave field doesn't cut, never solid above h. Cut where
     n < −floor(d), d = h − z: an uncuttable crust (floor 1.5 above n's
@@ -1536,7 +1536,7 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   - **Bounds:** a node wholly above h's range is air, with no 3D
     sampling.
   - **Later** (owner): 3D detail above the ground, once `overhang` is
-    worked out, comes from the cave field, not from the 2D `detail`.
+    worked out, comes from the cave field, not from the 2D height.
 - **h. Shaping by a parameter field** (the proposal's E). The height
   through a single-parameter rational sigmoid (owner, 2026-12-05), its
   parameter from a 2D field whose octaves are all at least 4 times the
