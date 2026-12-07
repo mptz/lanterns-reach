@@ -577,11 +577,13 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     the SSE2 baseline; FastSIMD, which FastNoise2 itself uses, is the
     fallback if a loop grows past that. Debug must stay playable, so
     each such loop is measured there too.
-  - We own the determinism: the generator's output is fingerprinted, so
-    our loops must give the same bits on every machine. Plain IEEE
-    arithmetic does; contraction into fused multiply-adds varies with
-    compiler flags and `-march`, so these loops build with
-    `-ffp-contract=off`, never `-ffast-math`.
+  - Determinism is only what `invariant/cartographer/same-machine-determinism`
+    asks: the same results on the same machine, binary and SIMD level.
+    Across machines and builds the server is authoritative and corrects
+    a client (owner: worth it for speed, as long as players hardly ever
+    notice), so these loops take whatever floating-point flags are
+    fastest; `-ffp-contract=off` measured no faster or slower anyway
+    (clang 19, `-O3`, with and without `-march=native`).
 - Rule: **every shaping states its bound.** A transformation of an
   octave, or between octaves (feedback such as Musgrave's hybrid
   weighting), comes with how far it can move a value and how steep it can
