@@ -1505,24 +1505,39 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
     9.3 ms for 7 Simplex octaves (18.6 for SuperSimplex), against 13 ms
     for a chunk's chain today. Blending adds the transitions' share,
     about 1.2× on average for the near tier (`design/seed-keys.md`).
-- **g. One 3D field for detail and caves** (the proposal's C). Density =
-  bias(h − z) + n, n a Simplex field down to 2 units: near the surface
-  the bias is a ramp R wide, so n moves the surface by up to R (detail,
-  over and under); deeper, the bias falls to a floor and n carves caves.
-  The 2D can't show what is only in the 3D: at the handover (1,024 units,
-  4 pixels) that is about 2.6 units, and more shows as a step where they
-  meet. So the 2D's heights add n's slice at the surface, R × n(x, y, h),
-  for the octaves its spacing calls for (the surface to first order,
-  while R is well under those wavelengths). R and n's octaves by eye.
-  - **To investigate: the 3D's cost** (owner, 2026-12-05). Since f a
-    chunk samples all 69³ points with every 3D octave (`caves`: 7, 256
-    down to 4), about 9–11 ms of noise and 21 ms a chunk, against e2's
-    13, which took the coarser octaves from its ancestors' grids. Where
-    to look: skipping points whose solidity the bias already decides
-    (well below the surface solid, well above it air, whatever n is), so
-    only the band where n can change the result is sampled; and how many
-    fine octaves n needs, the finest adding little amplitude (today's 8
-    and 4: 0.05 of 1 together).
+- **g. 2D detail and carve-only caves** (the proposal's C, revised:
+  owner, 2026-12-05, two fields, not one; the surface is fundamentally
+  2D).
+  - **`detail`, a 2D field for fine surface roughness, everywhere** (sea
+    floor too). The height h = `landmass` + `detail`; the 2D and the 3D
+    use the same h, so they meet exactly apart from the octaves the 2D's
+    spacing leaves out. Its own keys and seed, sampled like `landmass`
+    (octaves at least 4 times the spacing). Down to 4 (owner: a 2-unit
+    octave would be under a tenth of a block tall; roughness at a block's
+    scale comes from amplitude, not from finer octaves). Starting point,
+    by eye: SuperSimplex, 64 down to 4 at λ/16 (4, 2, 1, 0.5, 0.25), so a
+    2D at the handover's 4-unit spacing leaves out 0.75 of it.
+  - **`caves`, a 3D field that only carves** (owner): solid where z < h
+    and the cave field doesn't cut, never solid above h. Cut where
+    n < −floor(d), d = h − z: an uncuttable crust (floor 1.5 above n's
+    bound of 1) to 8 below, falling linearly to the floor by 40 below,
+    as today. The floor 0.15 (owner: bigger, more common caves; today's
+    0.25 carves 13% of the deep volume), and the octaves 512 down to 4 at
+    gain 0.6 (owner: 512 added for bigger chambers). Measured on that
+    spectrum: 0.15 carves about 21%, 0.25 about 10%. Blobby chambers,
+    accepted. Still buried: openings wait for `overhang`.
+  - **The 3D samples only where caves can cut** (the cost; owner,
+    2026-12-05): above h is air and within the crust solid, whatever n
+    is, so n is sampled only where floor(d) < 1, about 20 below h and
+    deeper. Surface chunks mostly need no 3D noise at all; underground
+    chunks sample everything. That holds until openings make the crust
+    cuttable; then everything below h is sampled. Also to look at: how
+    many fine octaves caves need, the finest adding little.
+  - **Materials** from the final h (grass, dirt, stone by depth below it).
+  - **Bounds:** a node above h's range is air, one inside the crust's
+    range solid, with no 3D sampling.
+  - **Later** (owner): 3D detail above the ground, once `overhang` is
+    worked out, comes from the cave field, not from the 2D `detail`.
 - **h. Shaping by a parameter field** (the proposal's E). The height
   through a single-parameter rational sigmoid (owner, 2026-12-05), its
   parameter from a 2D field whose octaves are all at least 4 times the
