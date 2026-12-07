@@ -1525,17 +1525,16 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
     0.25 carves 13% of the deep volume), and the octaves 512 down to 4 at
     gain 0.6 (owner: 512 added for bigger chambers). Measured on that
     spectrum: 0.15 carves about 21%, 0.25 about 10%. Blobby chambers,
-    accepted. Still buried: openings wait for `overhang`.
-  - **The 3D samples only where caves can cut** (the cost; owner,
-    2026-12-05): above h is air and within the crust solid, whatever n
-    is, so n is sampled only where floor(d) < 1, about 20 below h and
-    deeper. Surface chunks mostly need no 3D noise at all; underground
-    chunks sample everything. That holds until openings make the crust
-    cuttable; then everything below h is sampled. Also to look at: how
+    accepted. Buried for now (the crust), briefly.
+  - **The 3D samples only below h** (the cost; owner, 2026-12-05):
+    caves only carve, so above h is air whatever n is, and n is sampled
+    only at points below h. Nothing is built on the crust: caves are
+    buried only until openings come (owner: "very temporarily"), so the
+    crust's solidity is not used to skip sampling. Also to look at: how
     many fine octaves caves need, the finest adding little.
   - **Materials** from the final h (grass, dirt, stone by depth below it).
-  - **Bounds:** a node above h's range is air, one inside the crust's
-    range solid, with no 3D sampling.
+  - **Bounds:** a node wholly above h's range is air, with no 3D
+    sampling.
   - **Later** (owner): 3D detail above the ground, once `overhang` is
     worked out, comes from the cave field, not from the 2D `detail`.
 - **h. Shaping by a parameter field** (the proposal's E). The height
