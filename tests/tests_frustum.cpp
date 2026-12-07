@@ -91,6 +91,14 @@ void testChunkWalk() {
     CHECK(!walkToUnmade(from, east, 256, row({S::Made, S::Solid, S::Unmade})));        // solid hides what's behind
     CHECK(!walkToUnmade(from, east, 100, row({S::Made, S::Air, S::Unmade})));          // 128 is past its reach
     CHECK(!walkToUnmade(from, glm::dvec3{-1, 0, 0}, 256, row({S::Made, S::Unmade})));  // the other way: outside
+    // Where it ends, and whether the ray was empty up to there (v0.2.15:
+    // a solid node seen through made and air cells is revealed).
+    const auto solid = walkRay(from, east, 256, row({S::Made, S::Air, S::Solid}));
+    CHECK(solid && solid->state == S::Solid && solid->clear && solid->at == (ChunkMin{128, 0, 0}));
+    const auto hidden = walkRay(from, east, 256, row({S::Made, S::Outside, S::Solid}));
+    CHECK(hidden && hidden->state == S::Solid && !hidden->clear);  // not known empty through the unmarked cell
+    const auto inside = walkRay(from, east, 256, row({S::Solid}));
+    CHECK(inside && inside->state == S::Solid && !inside->clear);  // the camera's own node: not seen from outside
     // Diagonally down: every chunk the ray crosses, in order.
     std::vector<ChunkMin> seen;
     (void)walkToUnmade(WorldPos{1, 1, 127}, glm::dvec3{1, 1, -1}, 200, [&](const ChunkMin& c) {

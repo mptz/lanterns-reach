@@ -115,6 +115,7 @@ public:
     struct SignalStats {
         bool ran = false;     // walked this call (not backed off)
         int walks = 0, found = 0;
+        int revealed = 0;     // certain solid nodes a gap's ray saw (Terrain::reveal)
         int interval = 1;     // frames between batches now
         double milliseconds = 0;
     };

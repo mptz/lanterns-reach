@@ -1453,3 +1453,33 @@ holds at the close:
     under 2D tiles, all below the surface, and none is made; 1,500 down,
     669 are, and one 300 away is unmade until wanted, then made. Release
     and Debug pass 33/33.
+- **Solid nodes a ray sees, reclassified** (owner, 2026-12-05: "if we can
+  see the node, our certain-solid classification is broken since we
+  don't draw it").
+  - **The bug:** a certain solid node is solid throughout, but the tree
+    took it as never seen, so never drawn. Beside a cave, its face toward
+    the cave was drawn by nobody (each chunk draws only its own faces), and
+    a gap's walk stopped at it with nothing to make.
+  - **The fix:** `walkRay` (`chunk_walk.h`) reports where a walk ends,
+    unmade or solid, and whether every cell before was made or certain
+    air. A gap's walk that reaches a solid node that way, not from inside
+    it, calls `Terrain::reveal`: the node is marked `seen`, unmade, wanted
+    if it is a drawable leaf, and the next plan may split it. A seen node
+    stays Mixed when made again, and is made by a Node request of its own
+    (`makeSeen`), which builds its Brick despite its certainty; its
+    meshes are then drawn like any leaf's. A face's walk never reveals
+    (it may run past the face it saw); a walk through an unmarked cell
+    doesn't (the ray isn't known empty), so nothing is revealed from
+    above ground. Meshing stays independent of neighbours (owner).
+  - **Measured** (lavapipe, Release): in the cave view the magenta and the
+    sky seen through the missing faces are gone, a stone wall in their
+    place (35 chunks made, against 33); above ground the capture is
+    byte-identical, the same 51 chunks.
+  - **Tests:** `testReveal` (from that cave): a revealed solid chunk is
+    made with its Brick; a larger solid node is drawn as a leaf with its
+    Brick after its reveals; nothing counts as a remake. The walk test
+    checks the end state and `clear` (unmarked cells and the camera's own
+    node aren't clear). Release and Debug pass 33/33.
+  - **Not fixed** (owner: a longstanding issue, no fix yet): pixels above
+    the horizon aren't gap candidates, so from underground an empty upward
+    ray doesn't signal.

@@ -206,8 +206,19 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
         // outermost rung: a face's walk reaches an 8-unit leaf's diagonal
         // further.
         const double r = p.face ? reach + 512.0 * std::sqrt(3.0) : reach;
-        if (const std::optional<ChunkMin> c = walkToUnmade(camera, dir, r, state))
-            if (terrain_.want(c->x + 32, c->y + 32, c->z + 32, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
+        const std::optional<WalkEnd> e = walkRay(camera, dir, r, state);
+        if (!e) continue;
+        const ChunkMin& c = e->at;
+        if (e->state == ChunkState::Unmade) {
+            if (terrain_.want(c.x + 32, c.y + 32, c.z + 32, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
+        } else if (!p.face && e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) {
+            // A gap's ray saw a solid node through empty cells alone (a
+            // face's ray may run past its face, so it proves nothing):
+            // drawn from now on, split by the next plan where it is large.
+            ++signalStats_.found;
+            ++signalStats_.revealed;
+            plannedAt_.reset();
+        }
     }
     rotate_ += n;
     // Found nothing: wait twice as long before the next batch.

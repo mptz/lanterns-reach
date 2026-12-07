@@ -366,6 +366,29 @@ bool Terrain::want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, doub
     return true;
 }
 
+bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
+    const LeafAt leaf = leafAt(x, y, z);
+    if (leaf.state != ChunkState::Solid) return false;
+    const NodeBox at{NodeKind::Cube, {x, y, z}, 0};
+    TerrainNodeId id = kNoTerrainNode;
+    for (TerrainNodeId r : cubeRoots_)
+        if (cubeContains(nodes_[r].box, at)) id = r;
+    while (id != kNoTerrainNode && nodes_[id].box != leaf.box) {
+        TerrainNodeId next = kNoTerrainNode;
+        for (TerrainNodeId c : sets_[nodes_[id].children].nodes)
+            if (cubeContains(nodes_[c].box, at)) next = c;
+        id = next;
+    }
+    FATAL_UNLESS(id != kNoTerrainNode, "a solid node leafAt found but reveal didn't");
+    nodes_[id].seen = true;
+    // Its flag wasn't a drawn leaf: made again, it isn't a remake.
+    madeEver_.erase(key(leaf.box));
+    unmake(id);
+    idle_ = false;
+    if (nodes_[id].drawable() && wanted_.size() < kMaxWanted) wanted_[key(leaf.box)] = Wanted{why, now};
+    return true;
+}
+
 void Terrain::expireWanted(double now) {
     for (auto it = wanted_.begin(); it != wanted_.end();)
         it = now - it->second.seen > kWantedExpiry ? wanted_.erase(it) : std::next(it);
@@ -386,6 +409,19 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
         std::vector<NodeData> data = generate({Dimension::Terra, box}).release();
         install(id, data[0], stats);
     }
+    countRequest(stats, box, t0);
+}
+
+void Terrain::makeSeen(TerrainNodeId id, BuildStats& stats) {
+    ZoneScopedN("terrain.makeSeen");
+    const auto t0 = std::chrono::steady_clock::now();
+    const NodeBox box = nodes_[id].box;
+    // A Node request builds a chunk's Brick whatever its certainty, and a
+    // coarse leaf's with coarseBricks.
+    Request q{Dimension::Terra, box, Produce::Node};
+    q.coarseBricks = nodes_[id].atLeafRung() && isCoarse(nodes_[id].detail);
+    std::vector<NodeData> data = generate(q).release();
+    install(id, data[0], stats);
     countRequest(stats, box, t0);
 }
 
@@ -424,6 +460,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.made = true;
     n.leafData = n.atLeafRung();
     n.certainty = d.certainty();
+    if (n.seen && n.certainty == cartographer::Certainty::Solid) n.certainty = cartographer::Certainty::Mixed;
     n.surface = d.surface();
     ++stats.nodesMade;
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
@@ -528,11 +565,15 @@ void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
         makeRoot(a, stats);
         return;
     }
+    if (nodes_[a].seen) {
+        makeSeen(a, stats);
+        return;
+    }
     const TerrainNodeId p = nodes_[a].parent;
     const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
     std::uint32_t mask = 0;
     for (std::size_t k = 0; k < kids.size(); ++k) {
-        if (nodes_[kids[k]].made) continue;
+        if (nodes_[kids[k]].made || nodes_[kids[k]].seen) continue;
         if (kids[k] == a) mask |= 1u << k;
         for (TerrainNodeId w : wanted)
             if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {

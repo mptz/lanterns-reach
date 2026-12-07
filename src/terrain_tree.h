@@ -70,6 +70,11 @@ struct TerrainNode {
     // view may hold meshes for it (v0.2.14 step d). A node made as an inner
     // node that becomes a drawable leaf is unmade, to be made as one.
     bool leafData = false;
+    // Seen by a ray though classified solid (Terrain::reveal; v0.2.15): its
+    // classification is right but it was taken as never seen, so never
+    // drawn. Kept Mixed when made again, and made by a request of its own
+    // so a leaf gets its Brick.
+    bool seen = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (wanted as soon as possible, released last: the chunks around
     // the viewpoint's).
@@ -207,6 +212,12 @@ public:
     // added to the wanted set, or its time renewed. False, and nothing
     // wanted, unless it is Unmade, or if the set is full.
     bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
+    // A gap's ray reached the certain solid node holding the point through
+    // made and air cells alone: it is seen, so it must be drawn. It is
+    // reclassified (TerrainNode::seen) and unmade; if it is a drawable leaf
+    // it is wanted, for `why`, as of `now`; above that the Surveyor's next
+    // plan may split it. False unless such a node holds the point.
+    bool reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // Drops what no signal has named for kWantedExpiry (owner, 2026-12-04).
     void expireWanted(double now);
     std::size_t wantedCount() const { return wanted_.size(); }
@@ -248,6 +259,7 @@ private:
     cartographer::Result generate(const cartographer::Request& q);
     // One request: a root by itself, or `mask` of a made node's children.
     void makeRoot(TerrainNodeId id, BuildStats& stats);
+    void makeSeen(TerrainNodeId id, BuildStats& stats);
     void makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats);
     void install(TerrainNodeId c, cartographer::NodeData& d, BuildStats& stats);
     void unmake(TerrainNodeId chunk);  // a retiring chunk back to a box
@@ -256,6 +268,8 @@ private:
     bool step3D(BuildStats& stats);
     // One request toward a leaf: its topmost unmade ancestor, or the next
     // sibling set down, masked to the children leading to it or to `wanted`.
+    // A seen node is made by a request of its own (a Brick despite its
+    // certainty), never as part of its siblings'.
     void makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats);
 
     cartographer::Cartographer cart_;

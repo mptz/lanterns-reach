@@ -1729,6 +1729,80 @@ void testUnderground() {
     }
 }
 
+// A certain solid node a ray sees (v0.2.15; owner, 2026-12-05): reclassified,
+// it is made again with a Brick and drawn, a chunk at once, a larger node
+// once the plan has split it down to a drawable leaf; nothing counts as a
+// remake.
+void testReveal() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    // In a cave 478 below the ground, where rays were seen to stop at solid
+    // chunks (v0.2.15, the cave view).
+    const WorldPos deep{63598.0, 69632.0, 1386.0};
+    Terrain t("lantern");
+    Surveyor s(t, rules);
+    std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, bool> bricks;  // made boxes: whether with a Brick
+    t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+        bricks[{d.box().min.x, d.box().min.y, d.box().min.z, d.box().log2Size}] = d.brick() != nullptr;
+    });
+    s.setViewpoint(deep);
+    (void)planAndBuild(t, s);
+    // The leaves of a block around it, wanted as gaps' walks would and made
+    // (certain siblings with them); then a solid point in a certain chunk
+    // and one in a larger certain node.
+    const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
+                       z0 = static_cast<std::int64_t>(std::floor(deep.z));
+    constexpr std::int64_t kReach = 256;
+    for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
+        for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.want(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
+    (void)t.build();
+    std::optional<std::array<std::int64_t, 3>> chunkAt, largeAt;
+    for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
+        for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) {
+                const std::array<std::int64_t, 3> p{x0 + dx, y0 + dy, z0 + dz};
+                const LeafAt l = t.leafAt(p[0], p[1], p[2]);
+                if (l.state != ChunkState::Solid) continue;
+                if (l.box.log2Size == cartographer::kChunkLog2 && !chunkAt) chunkAt = p;
+                if (l.box.log2Size > cartographer::kChunkLog2 && !largeAt) largeAt = p;
+            }
+    CHECK(chunkAt && largeAt);
+    if (!chunkAt || !largeAt) return;
+    auto at = [&](const std::array<std::int64_t, 3>& p) { return t.leafAt(p[0], p[1], p[2]); };
+    auto brickOf = [&](const LeafAt& l) {
+        const auto it = bricks.find({l.box.min.x, l.box.min.y, l.box.min.z, l.box.log2Size});
+        return it != bricks.end() && it->second;
+    };
+    // A chunk: wanted at once, made with a Brick.
+    const auto [cx, cy, cz] = *chunkAt;
+    CHECK(t.reveal(cx, cy, cz, Why::Gap, 0.0));
+    CHECK(at(*chunkAt).state == ChunkState::Unmade);
+    (void)t.build();
+    CHECK(at(*chunkAt).state == ChunkState::Made && brickOf(at(*chunkAt)));
+    CHECK(!t.reveal(cx, cy, cz, Why::Gap, 0.0));  // made: nothing to reveal
+    // A larger node: each plan splits what was revealed, each reveal goes a
+    // level down, until a drawable leaf is made with its Brick.
+    const auto [lx, ly, lz] = *largeAt;
+    const std::int64_t largeSize = std::int64_t{1} << at(*largeAt).box.log2Size;
+    int levels = 0;
+    while (levels < 8 && at(*largeAt).state == ChunkState::Solid) {
+        CHECK(t.reveal(lx, ly, lz, Why::Gap, 0.0));
+        ++levels;
+        (void)planAndBuild(t, s);
+        if (at(*largeAt).state == ChunkState::Unmade) {  // split by the plan: a signal wants the leaf there
+            CHECK(t.want(lx, ly, lz, Why::Gap, 0.0));
+            (void)t.build();
+        }
+    }
+    const LeafAt end = at(*largeAt);
+    CHECK(end.state == ChunkState::Made && brickOf(end));
+    CHECK(t.remade() == 0);
+    std::printf("  reveal: a solid chunk made with its Brick; a solid node of %lld drawn as a leaf of %lld after %d reveals\n",
+                static_cast<long long>(largeSize),
+                static_cast<long long>(std::int64_t{1} << end.box.log2Size), levels);
+}
+
 void runTerrainTreeTests() {
     testTree();
     testQuadtree();
@@ -1748,6 +1822,7 @@ void runTerrainTreeTests() {
     testMotion();
     testWaterBoxes();
     testUnderground();
+    testReveal();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no
