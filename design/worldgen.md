@@ -539,5 +539,75 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   queries should be rare and bounded, and a decision a cell can make by
   itself should never need one.
 
+## worldgen/terrain-shaping — A few fields with many octaves, shaped per octave in our own code; novelty within an overall-realistic landscape
+
+- Decision (owner, 2026-12-05): terrain variety comes from **a few noise
+  fields with many octaves**, interacting, rather than from many fields
+  each aimed at one geographic feature over a narrow range of scales. A
+  shaping field has one clear role (a character such as `k` for the
+  per-octave sigmoid, or how strongly a place is a mountain range), and
+  the variety emerges from how it modulates the octaves it applies to.
+  - Precedent: Minecraft (since 1.18) shapes its whole terrain from a
+    handful of low-frequency parameter fields mapped through splines;
+    Musgrave's multifractals (ridged, hybrid) get their character from
+    how octaves interact, not from more fields.
+  - Why: fewer fields means fewer seed keys (`design/seed-keys.md`), a
+    level of detail that stays consistent (every node either samples an
+    octave or omits it), cheaper sampling, and no seams where a
+    separately placed feature meets the terrain around it.
+  - Limits: emergent results are harder to steer, so tuning is a search
+    by eye (scenario tuning, `terrain.gains` and kin, is the tool for
+    it). Features that depend on what lies far away (rivers, drainage,
+    lakes in basins, deltas) can't come from fields evaluated point by
+    point; they would need a different kind of pass, an exception to
+    `worldgen/local-generation` to be decided when we get there, not more
+    fields.
+- Decision (owner, 2026-12-05): **octaves are evaluated and shaped in our
+  own code**, one at a time, where a field's shaping needs it, rather than
+  through FastNoise2's fBm node, which sums them internally. The terrain's
+  quality is central to the game, and the multifractals that matter for
+  it (ridged, hybrid, heterogeneous, derivative-damped) are all defined
+  per octave; the octave table already reasons per octave (tiers, keys,
+  omitted amplitude, which octaves a level of detail samples).
+  - Cost measured (v0.2.15 step h, Release `-O3`): a 2D node's 18
+    `landmass` octaves per octave, with one shared `k` field and a
+    sigmoid per octave, take 1.07–1.17× the fBm-per-band time; at `-O2`,
+    where the sigmoid loop wasn't vectorised, 1.53×.
+  - We own the speed: our loops rely on the compiler vectorising them at
+    the SSE2 baseline; FastSIMD, which FastNoise2 itself uses, is the
+    fallback if a loop grows past that. Debug must stay playable, so
+    each such loop is measured there too.
+  - We own the determinism: the generator's output is fingerprinted, so
+    our loops must give the same bits on every machine. Plain IEEE
+    arithmetic does; contraction into fused multiply-adds varies with
+    compiler flags and `-march`, so these loops build with
+    `-ffp-contract=off`, never `-ffast-math`.
+- Rule: **every shaping states its bound.** A transformation of an
+  octave, or between octaves (feedback such as Musgrave's hybrid
+  weighting), comes with how far it can move a value and how steep it can
+  make it, so the surface margins (`omittedAmplitude`, `probeReach`,
+  `surfaceMargin`) stay correct. The per-octave sigmoid, for example,
+  keeps |f(n)| ≤ 1 for |n| ≤ 1, so each octave's amplitude bound stands;
+  its steepest slope (1 + k for k > 0, 1/(1 + k) for k < 0) scales the
+  margins between samples. No shaping without a stated bound.
+- Decision (owner, 2026-12-05): **novelty within an overall-realistic
+  landscape**, not pure realism as a goal. For a game, legibility and
+  wonder count for more than geological accuracy, and pure realism tends
+  to be monotonous at game scales.
+  - What makes a landscape read as real is mostly a few cues: believable
+    proportions (mountain heights against valley widths, slopes against
+    the block size), water that behaves plausibly (no perched lakes,
+    coasts that make sense), and some sign of process (valleys widening
+    downstream).
+  - Rule of thumb: realistic where the eye has strong expectations
+    (water, coastlines, how mountains are built), novel where it doesn't
+    (rock forms, how regions vary, what lies underground). Noise-made
+    novelty that reads only as noise, alike at every scale, is the
+    failure to avoid.
+- **Kin:** `worldgen/field-driven-features` (features read combinations of
+  fields directly, no categories) is the same preference applied to what
+  sits on the terrain; `worldgen/dimension-profiles` keeps the form of the
+  density field fixed while its content varies.
+
 *(The dimensions themselves (the set, their identities and cosmology) live in
 `design/dimensions.md`.)*
