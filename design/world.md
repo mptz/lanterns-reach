@@ -339,7 +339,11 @@ features, which are not additive.
   this screen-space error, with hysteresis bands (`world/chunk-scheduling`),
   measured at the Euclidean distance from the viewer to the nearest point of
   each node's box, the same in every direction (for a column node, its
-  square at z = 0, `world/surveyor`).
+  square at z = 0, `world/surveyor`). **As built:** the Surveyor's level rule allows a
+  grid spacing of d / K beyond the handover, K = 128 (owner, 2026-12-05;
+  first 125, from the 125 λ above, now a power of two so every switch
+  distance is one); with 4 samples a wavelength, an octave is sampled out
+  to 32 λ (512 to 2¹⁴).
 - **Storage is cumulative, per field:** a box at level k holds the
   composed field `Pₖ` of each field whose octaves reach its level, on its
   node-sized grid with its apron; a terrain node's content at level k is exactly that

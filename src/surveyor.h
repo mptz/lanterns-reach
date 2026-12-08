@@ -63,7 +63,7 @@
 #include "terrain_tree.h"
 
 struct SurveyorRules {
-    double levelK = 125.0;      // the level rule's d / K (placeholder, world/octave-pyramid's 125 λ)
+    double levelK = 128.0;      // the level rule's d / K (owner, 2026-12-05: 128, a power of two, from world/octave-pyramid's 125 λ)
     // render/terrain's rungs (placeholders, owner 2026-12-04): a cube node of
     // 128, 256, 512 or 1,024 units splits while its centre is within
     // realBlocks, rung2, handover or rung8 (Full, 2-, 4-, 8-unit leaves).

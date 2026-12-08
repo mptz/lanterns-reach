@@ -88,14 +88,14 @@ only the keys for what it may generate.
   wavelengths: coordinates stay within about 0.5625 × the spacing of the
   centre, so f32 holds them to about spacing × 2⁻²⁴. Since step f every
   node samples all octaves of at least 4 times its spacing, so an
-  octave's release radius is the level rule's (about 31λ beyond the
-  handover, at least 1,024), not the amplitude rule above. Release only
+  octave's release radius is the level rule's (32λ beyond the handover,
+  at least 1,024; `levelK` 128), not the amplitude rule above. Release only
   matters below the view radius (octaves from about 4,096 up are sampled
   everywhere in view), so:
 
   | Tier | Octaves, every field | Release radius | Key spacing |
   |---|---|---|---|
-  | near | 512 down to 4 | about 31 × 512 ≈ 16,000 ft | 2¹³ |
+  | near | 512 down to 4 | 32 × 512 = 2¹⁴ ft | 2¹³ |
   | far | 262,144 (the top, owner: continents about 25 miles across) down to 1,024 | the view radius | 2²⁰ |
 
   Near is 2¹³ because a 2¹³ cube node samples the 512 octave (the caves'

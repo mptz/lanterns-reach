@@ -1952,4 +1952,13 @@ holds at the close:
   not three).
   Release 31/33 and Debug 31/33 in 90 s (was 188; `cartographer_composition`
   and `terrain_tree` failing only checks that failed before).
+- **The level rule's K 128** (owner, 2026-12-05: from 125, a power of two):
+  beyond the handover a grid's spacing may be d / 128, so an octave is
+  sampled out to 32λ and every switch distance is a power of two (the
+  near tier's 512 released within 2¹⁴); sampling 2.4% coarser at a given
+  distance, about 5% fewer nodes. The 3D cap is now exactly 8 at the
+  handover (8.19 before; the same splits). Release and Debug 31/33 (Debug
+  118 s, the machine loaded; `cartographer_composition`'s sky check fails
+  again with landmass at 3,000, as it did before the tiers: its bounds are
+  loose).
 

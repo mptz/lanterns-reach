@@ -30,8 +30,8 @@ namespace cartographer {
 // tier with its own grid of key regions (owner, 2026-12-05: two tiers, no
 // mid and no world-wide continental key): near, octaves of 512 and finer,
 // what is seen nearby (the caves' coarsest octave and the surface's fine
-// detail), released within about 31 × 512 ≈ 16,000 units (the level rule,
-// below); far, octaves of 1,024 up to the top's 262,144, seen across the
+// detail), released within 32 × 512 = 2¹⁴ units (the level rule, levelK
+// 128); far, octaves of 1,024 up to the top's 262,144, seen across the
 // whole view, so released across it.
 enum class Tier : std::uint8_t { Near, Far };
 inline constexpr int kTierCount = 2;

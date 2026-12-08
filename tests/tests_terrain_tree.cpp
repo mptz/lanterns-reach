@@ -332,15 +332,15 @@ void testQuadtree() {
         checkQuadtree(t, s);
         CHECK(t.roots().size() == 8);  // the diagonal root beyond the far corner is just past 2¹⁷
     }
-    // With 3D: capped at the detail at the handover (about 8-unit blocks),
-    // so no column node is under 512 units.
+    // With 3D: capped at the detail at the handover (8-unit blocks: 1,024 /
+    // levelK 128), so no column node is under 512 units.
     {
         Terrain t("far field test");
         const WorldPos vp = landViewpoint(t);
         Surveyor s(t, SurveyorRules{});
         s.setViewpoint(vp);
         s.plan();
-        CHECK(s.capSpacing() > 8.0 && s.capSpacing() < 16.0 && !t.cubeRoots().empty());
+        CHECK(s.capSpacing() >= 8.0 && s.capSpacing() < 16.0 && !t.cubeRoots().empty());
         (void)t.build(std::numeric_limits<double>::infinity(), 0.0);  // the 2D only
         checkQuadtree(t, s);
         CHECK(t.node(columnLeafAt(t, vp.x, vp.y)).box.log2Size == 9);
