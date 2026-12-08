@@ -48,12 +48,6 @@ double Surveyor::distanceToGround(std::int64_t x, std::int64_t y, int log2) cons
     return boxDistance(viewpoint_, x0, y0, z, x0 + s, y0 + s, z);
 }
 
-double Surveyor::surfaceLowOver(const NodeBox& b) const {
-    const double h = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
-    const double cx = static_cast<double>(b.min.x) + h, cy = static_cast<double>(b.min.y) + h;
-    return t_.heightAt(cx, cy) - cartographer::probeReach(h * std::sqrt(2.0));
-}
-
 double Surveyor::centreDistance(const NodeBox& b) const {
     const double h = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
     const glm::dvec3 d = glm::dvec3(static_cast<double>(b.min.x) + h, static_cast<double>(b.min.y) + h, static_cast<double>(b.min.z) + h) -
@@ -271,16 +265,6 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
         return b.min.x < ex + 2 * kChunk && b.min.x + s > ex - kChunk && b.min.y < ey + 2 * kChunk && b.min.y + s > ey - kChunk &&
                b.min.z < ez + 2 * kChunk && b.min.z + s > ez - kChunk;
     };
-    // Whether a box lies wholly under 2D tiles (with rules.tiles).
-    const std::int64_t tile = rules_.tiles && capSpacing() > 0 ? std::int64_t{1} << (kGridLog2 + std::lround(std::log2(capSpacing()))) : 0;
-    auto under2D = [&](const NodeBox& b) {
-        if (!tile) return false;
-        const std::int64_t s = std::int64_t{1} << b.log2Size;
-        for (std::int64_t y = floorTo(static_cast<double>(b.min.y), tile); y < b.min.y + s; y += tile)
-            for (std::int64_t x = floorTo(static_cast<double>(b.min.x), tile); x < b.min.x + s; x += tile)
-                if (tiles3D_.count({x, y})) return false;
-        return true;
-    };
     // Marks a subtree retiring.
     auto retire = [&](TerrainNodeId id) {
         std::vector<TerrainNodeId> stack{id};
@@ -319,20 +303,14 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             stack.pop_back();
             const TerrainNode& n = t_.node(id);
             const bool eagerHere = meetsEager(n.box);
-            // Under 2D tiles the 2D draws the surface. A node there wholly
-            // below the surface's lowest holds none of it: it is planned by
-            // distance like any node, and its leaves are made only when seen
-            // (a gap or a face signal walks to them; v0.2.15 step g), so a
-            // cave's walls fill in while nothing new is made from above
-            // ground. One reaching into the surface's range is kept only as
-            // structure toward such nodes, while it splits; one above that
-            // isn't wanted, as before.
-            const bool under = !eagerHere && under2D(n.box);
-            const double low = under ? surfaceLowOver(n.box) : 0.0;
-            const auto top = static_cast<double>(n.box.min.z + (std::int64_t{1} << n.box.log2Size));
-            const bool clear = !under || top <= low;
-            const bool straddles = under && !clear && static_cast<double>(n.box.min.z) < low;
-            bool wanted = rules_.threeD && (clear || straddles);
+            // Under 2D tiles too, a node is planned by distance like any
+            // other, knowing nothing of the surface (owner, 2026-12-05: the
+            // plan a pure function of the viewpoint): its leaves are made
+            // only when seen (a gap or a face signal walks to them), like
+            // every leaf but the eager ones, so a cave's walls fill in. Where
+            // both a 2D mesh and a 3D leaf exist, both are drawn (owner: the
+            // glitches deferred; versions.md v0.2.15, noted for later).
+            bool wanted = rules_.threeD;
             if (n.isRoot()) wanted = wanted && std::find(wantedRoots.begin(), wantedRoots.end(), n.box) != wantedRoots.end();
             if (!wanted) {
                 (void)unwant(id);
@@ -343,10 +321,6 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             const double d = centreDistance(n.box);
             const double rad = radius(n.box.log2Size) + (n.isLeaf() ? 0.0 : rules_.retireMargin);
             const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
-            if (!splits && straddles) {  // would be drawn with the surface in it
-                (void)unwant(id);
-                continue;
-            }
             if (!splits) {
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
                 // A certain node (air, water, solid: nothing to split) takes

@@ -1553,6 +1553,34 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   sources as parameters) are the alternative.
 - **i. The claim check and measurements** (below).
 
+### Noted for later (owner, 2026-12-05; not being solved now)
+- **The 2D and the 3D may both draw the same volume under 2D tiles.**
+  Cube nodes there are planned by distance, knowing nothing of the
+  surface (the plan a pure function of the viewpoint), and made when a
+  ray sees them; where a 3D leaf and a 2D mesh both exist, both are
+  drawn, so a leaf holding the surface may show it twice (owner: visual
+  glitches deferred until the code stabilises). Until then cube nodes
+  there had to lie below the probed surface less `probeReach`, a bound
+  from the noise's octaves that left caves within it undrawn (172 at a
+  chunk, 1,748 at 1,024 before erosion; 923 and 5,485 with its loose
+  factor bound), and coupled the 3D to how the surface is generated. A
+  fix in the view, not the plan: each frame `TerrainView::drawFlags` (which
+  already reads both trees) hides a made 3D leaf under 2D tiles whose top
+  is above the lowest sample of the 2D drawn over its footprint (each made
+  column node's own grid minimum, cheap to keep). Gap walks pass a hidden
+  leaf (it is made), so nothing is left waiting; some leaves holding the
+  surface are made and never shown.
+- **Gap walks pass cells outside the octree.** `leafAt`'s Outside covers
+  cells known to be empty and cells not represented (straddling or
+  retiring nodes, unsplit leaves off a drawn rung); a walk passes both,
+  and doesn't reveal a solid chunk behind either.
+- **Erosion's factor bound is loose.** `betweenSamples` takes each band's
+  factor as able to move its whole range over a reach, times the band's
+  whole amplitude, everywhere (about 3,700 on the far band at a
+  kilometre). The planner's margins carry it: more Mixed nodes. To tighten
+  with the factor's local range when the field is locked down.
+
+
 ### Out of scope
 The sky's tiers and joining
 (v0.2.17); hysteresis between levels (v0.2.16); making seams seamless;

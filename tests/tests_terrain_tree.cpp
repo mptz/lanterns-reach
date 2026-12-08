@@ -1208,7 +1208,9 @@ void testRungs() {
         }
     }
     CHECK(splitsRight && leavesRight && noneRight);
-    CHECK(eager == 27 && leaves[0] >= 27 && leaves[1] > 0 && leaves[2] > 0 && leaves[3] > 0 && none > 0);
+    // Nothing is dropped under 2D tiles (owner, 2026-12-05: planned by
+    // distance there too, knowing nothing of the surface).
+    CHECK(eager == 27 && leaves[0] >= 27 && leaves[1] > 0 && leaves[2] > 0 && leaves[3] > 0 && none == 0);
     std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit leaves, %d None; %zu 3D tiles\n", leaves[0], leaves[1], leaves[2],
                 leaves[3], none, s.tiles3D().size());
     // A radius change re-plans to a fresh plan's shape.
@@ -1680,20 +1682,20 @@ void testWaterBoxes() {
     std::printf("  water boxes: %d over deep sea, translucent at their cell size; none kept 6,000 units away (%d there)\n", near, boxes);
 }
 
-// Underground (v0.2.15 step g): under 2D tiles the 3D clear below the
-// surface is planned by distance and made when seen. Deep in the rock (no
-// 3D tile within the handover) a leaf past the eager chunks can be wanted
-// and is made; above ground every leaf planned under a 2D tile lies below
-// the surface (so the 3D never draws it twice), and nothing new is made.
+// Underground (v0.2.15 step g): under 2D tiles the 3D is planned by
+// distance, knowing nothing of the surface (owner, 2026-12-05; where both
+// exist both are drawn, the glitches deferred), and made when seen. Deep in
+// the rock (no 3D tile within the handover) a leaf past the eager chunks
+// can be wanted and is made; at the ground leaves are planned under 2D
+// tiles, and nothing new is made.
 void testUnderground() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;  // a small sphere: the test's cost
     const WorldPos ground = groundViewpoint("cave test");
-    // Every drawable cube leaf under a 2D tile wholly below the probed
-    // surface at its centre and corners (the probe omits 0.375 of it).
-    auto leavesBelow = [](Terrain& t, const Surveyor& s, int* count) {
+    // The drawable cube leaves under 2D tiles (not the eager ones).
+    auto leavesUnder2D = [](Terrain& t, const Surveyor& s) {
         const std::int64_t tile = std::int64_t{1} << (cartographer::kGridLog2 + std::lround(std::log2(s.capSpacing())));
-        bool below = true;
+        int count = 0;
         std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
@@ -1709,14 +1711,9 @@ void testUnderground() {
             for (std::int64_t y = n.box.min.y / tile * tile - tile; y < n.box.min.y + size; y += tile)
                 for (std::int64_t x = n.box.min.x / tile * tile - tile; x < n.box.min.x + size; x += tile)
                     if (x + tile > n.box.min.x && y + tile > n.box.min.y && s.tiles3D().count({x, y})) under2D = false;
-            if (!under2D || n.eager) continue;
-            ++*count;
-            const double top = static_cast<double>(n.box.min.z + size);
-            for (const auto& [fx, fy] : {std::pair{0.5, 0.5}, {0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}})
-                below = below && top <= t.heightAt(static_cast<double>(n.box.min.x) + fx * static_cast<double>(size),
-                                                   static_cast<double>(n.box.min.y) + fy * static_cast<double>(size)) - 0.375;
+            if (under2D && !n.eager) ++count;
         }
-        return below;
+        return count;
     };
     {
         Terrain t("cave test");
@@ -1724,11 +1721,12 @@ void testUnderground() {
         s.setViewpoint(ground);
         BuildStats b;
         (void)planAndBuild(t, s, &b);
-        int made = 0, under = 0;
+        int made = 0;
         checkOctree(t, &made);
         CHECK(made > 0 && made <= 27);  // the eager chunks alone, as before: nothing is seen into the rock
-        CHECK(leavesBelow(t, s, &under));
-        std::printf("  underground: at the ground, %d leaves planned under 2D tiles, all below the surface\n", under);
+        const int under = leavesUnder2D(t, s);
+        CHECK(under > 0);
+        std::printf("  underground: at the ground, %d leaves planned under 2D tiles\n", under);
     }
     {
         // 1,500 below the ground: no 3D tile (the surface is beyond the
@@ -1739,8 +1737,8 @@ void testUnderground() {
         s.setViewpoint(deep);
         (void)planAndBuild(t, s);
         CHECK(s.tiles3D().empty());
-        int under = 0;
-        CHECK(leavesBelow(t, s, &under) && under > 0);
+        const int under = leavesUnder2D(t, s);
+        CHECK(under > 0);
         // A planned leaf past the eager chunks (the nearest unmade one at
         // least 150 away; the plan, not a fixed offset, says where one is):
         // wanted when seen, then made.

@@ -1599,3 +1599,18 @@ holds at the close:
     172 and 1,748 before); cells in nodes dropped for it are Outside, which
     gap walks pass. To be replaced by the 2D's own sampled minimum (next).
     Release and Debug pass 33/33.
+- **3D under 2D tiles planned by distance alone** (owner, 2026-12-05:
+  "3D underground should not have that much knowledge of the surface";
+  the plan stays a pure function of the viewpoint). Caves near the
+  surface stopped drawing: cube nodes under 2D tiles had to lie below the
+  probed surface less `probeReach`, and cells in those dropped for it were
+  Outside, which gap walks pass (923 at a chunk, 5,485 at 1,024 with
+  erosion's loose factor bound). That condition, `surfaceLowOver` and
+  `probeReach` are gone; where a 3D leaf and a 2D mesh both exist, both
+  are drawn (owner: visual glitches deferred until the code stabilises; a
+  fix in `TerrainView::drawFlags` is noted for later in versions.md, with
+  the Outside walks and the erosion bound). Tried first and reverted: the
+  bound from the drawn 2D's own lowest sample, which made the plan depend
+  on what 2D was made. `testUnderground` plans 224 leaves under 2D tiles at
+  the ground (0 before) and 817 1,500 down (37); the rung test expects no
+  None nodes. Release and Debug pass 33/33.

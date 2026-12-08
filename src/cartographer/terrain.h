@@ -47,12 +47,6 @@ SurfaceBounds surfaceBounds(const TerrainInputs& in);
 // the octaves its spacing omits (from the octave table alone, no noise: the
 // Surveyor's early stop, v0.2.15 step d).
 double surfaceStillToCome(int log2);
-// How far `surface` at full detail anywhere within `reach` (horizontally) of
-// a point may be from the planning probe there (Terrain::heightAt: the
-// octaves down to 16, a 4-unit spacing's): the octaves it omits and the
-// rest's change over `reach` (kNoiseSlope). From the octave table alone, so
-// a plan using it is a pure function of the viewpoint (v0.2.15 step g).
-double probeReach(double reach);
 // A cube node's certainty: certainly air above sea level or in a cavern
 // deeper than the crust under the surface (where water doesn't reach);
 // water where certainly air, below sea level and above the surface
