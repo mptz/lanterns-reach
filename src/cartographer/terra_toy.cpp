@@ -183,24 +183,27 @@ double omittedAmplitude(Field f, std::int64_t spacing) {
 
 double erosionMax(Tier tier) { return table().erosion[static_cast<std::size_t>(tier)].max; }
 
+namespace {
+
+// erf(x) for x ≥ 0, Abramowitz and Stegun 7.1.27 (terra_toy.h).
+inline double erfApprox(double x) {
+    const double p = 1.0 + x * (0.278393 + x * (0.230389 + x * (0.000972 + x * 0.078108)));
+    const double p2 = p * p;
+    return 1.0 - 1.0 / (p2 * p2);
+}
+
+}  // namespace
+
 ErosionAt erosionAt(double n0, double n1) {
     // 2Φ(|v| / σ) − 1 for each mix.
     constexpr double k = 1.0 / (kErosionSigma * std::numbers::sqrt2);
-    return {std::erf(std::abs(n0 + 0.5 * n1) * k), std::erf(std::abs(n1 - 0.5 * n0) * k)};
+    return {erfApprox(std::abs(n0 + 0.5 * n1) * k), erfApprox(std::abs(n1 - 0.5 * n0) * k)};
 }
 
-double erosionGain(Tier tier, const ErosionAt& at) {
+ErosionCurve erosionCurve(Tier tier) {
     const Table& t = table();
     const ErosionBand& b = t.erosion[static_cast<std::size_t>(tier)];
-    if (b.floor == b.max) return b.max;
-    double in = at.s;
-    if (tier != Tier::Far) {
-        const double c = b.rounds * at.r;
-        in = 1.0 - std::abs(2.0 * (c - std::floor(c)) - 1.0);
-    }
-    if (in <= t.knee) return b.max;
-    const double s = std::min((in - t.knee) / (1.0 - t.knee), 1.0);
-    return b.max - (b.max - b.floor) * s * s * (3.0 - 2.0 * s);
+    return {b.floor, b.max, b.rounds, t.knee, tier == Tier::Far};
 }
 
 double betweenSamples(Field f, std::int64_t spacing, double reach) {

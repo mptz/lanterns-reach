@@ -1642,3 +1642,24 @@ holds at the close:
     8.5–10.5 ms. Busy frames' medians barely move (26–34 ms): building
     dominates them.
   Release and Debug pass 33/33.
+- **Erosion made cheaper after profiling** (owner, 2026-12-05; Tracy,
+  `--time-far-field`, 441 column requests). Erosion was 43% of a column
+  request: its percentiles 19% (two `erf`s a column), its fields 14%, its
+  factors 11% (a tuning lookup and a `floor` call per band and column).
+  - **erf** by Abramowitz and Stegun 7.1.27 (`erosionAt`): within
+    4.7 × 10⁻⁴, its steepest 1.1226 under erf's 1.1284, so the bound's
+    constant stands.
+  - **A band's curve read once a band** (`ErosionCurve`, the gain inline in
+    terra_toy.h); the triangle wave's floor by truncation (its input is
+    never negative).
+  - **Measured:** percentiles 673 → 274 µs a request, factors 207 → 91
+    µs; a column request 3.62 → 2.53 ms on average (generation 1,596 →
+    1,102 ms over the benchmark). Erosion is now about 33% of a column
+    request, its two fields' noise the most of it (400 µs; one pass over
+    their regions for both octaves, deferred). Walking (`--time-replan`),
+    building is 99% of `update()`, and the caves' noise 64% of building;
+    erosion 3% (owner: the caves keep their fine noise).
+  - **Zones** added for it (empty without `BEACON_PROFILING`):
+    `sample.erosionFields`, `.erosionPercentiles`, `.erosionFactors`,
+    `.band`, `.noise`, and `content.bounds`, `.columnTop`, `.classify`.
+  Release and Debug pass 33/33.

@@ -169,13 +169,20 @@ std::int64_t gridSpacing(const NodeBox& b) {
 NodeContent contentOf(const Request& request, const NodeBox& b, const std::vector<FieldGrid>& grids, bool& flagOnly) {
     const TerrainInputs in{b, grids};
     NodeContent content;
-    content.surface = surfaceBounds(in);
+    {
+        ZoneScopedN("content.bounds");
+        content.surface = surfaceBounds(in);
+    }
     flagOnly = false;
     if (b.kind == NodeKind::Column) {
+        ZoneScopedN("content.columnTop");
         content.top = columnTop(in);
         return content;
     }
-    content.certainty = classify(in);
+    {
+        ZoneScopedN("content.classify");
+        content.certainty = classify(in);
+    }
     if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
         flagOnly = true;  // the flag is its data
         return content;

@@ -18,7 +18,9 @@
 // Every number is Terra's, hard-coded, and a placeholder unless it says
 // otherwise (world/surveyor: constants for now, not per dimension).
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -116,14 +118,38 @@ struct ErosionTuning {
 inline constexpr ErosionTuning kDefaultErosion{0.1, {0.1, 1.0, 0.0}, {0.2, 2.0, 3.0}, {0.3, 3.0, 5.0}};
 // A column's erosion from the two fields' values n₀ and n₁: the two
 // mixes' percentiles, u_s (the far band's) and u_r (the mid and near
-// bands'), computed once a sample.
+// bands'), computed once a sample. erf by Abramowitz and Stegun 7.1.27,
+// 1 − 1 / (1 + a₁x + a₂x² + a₃x³ + a₄x⁴)⁴ for x ≥ 0: within 4.7 × 10⁻⁴ of
+// erf, its steepest 1.1226 (at x = 0.064), under erf's 1.1284, so the
+// bound's 2φ(0) / σ still holds (owner, 2026-12-05: profiled, erf was 19%
+// of a column request).
 struct ErosionAt {
     double s = 0.0, r = 0.0;
 };
 ErosionAt erosionAt(double n0, double n1);
-// The band's factor there (its max for continental, which is 1), and its
-// largest (the factor its octaves' amplitudes count at).
-double erosionGain(Tier tier, const ErosionAt& at);
+// A band's curve, read once a band (its tuning and the knee), and its
+// factor at a column's percentiles: its max up to the knee, then down by a
+// smoothstep to its floor; the far band's input u_s, the others' the
+// triangle wave of rounds · u_r.
+struct ErosionCurve {
+    double floor = 1.0, max = 1.0, rounds = 0.0, knee = 0.0;
+    bool far = false;
+};
+ErosionCurve erosionCurve(Tier tier);
+inline double erosionGain(const ErosionCurve& c, const ErosionAt& at) {
+    if (c.floor == c.max) return c.max;
+    double in = at.s;
+    if (!c.far) {
+        const double t = c.rounds * at.r;  // ≥ 0: truncation is floor
+        in = 1.0 - std::abs(2.0 * (t - static_cast<double>(static_cast<std::int64_t>(t))) - 1.0);
+    }
+    if (in <= c.knee) return c.max;
+    const double s = std::min((in - c.knee) / (1.0 - c.knee), 1.0);
+    return c.max - (c.max - c.floor) * s * s * (3.0 - 2.0 * s);
+}
+// The same for one column (its max for continental, which is 1), and the
+// band's largest (the factor its octaves' amplitudes count at).
+inline double erosionGain(Tier tier, const ErosionAt& at) { return erosionGain(erosionCurve(tier), at); }
 double erosionMax(Tier tier);
 // The erosion fields are sampled in full at every spacing.
 constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail; }

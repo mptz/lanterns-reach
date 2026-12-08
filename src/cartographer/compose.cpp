@@ -92,8 +92,11 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
     std::vector<terra::ErosionAt> erosion;
     std::vector<double> factor;
     if (field == terra::Field::Landmass) {
+        TracyCZoneN(fields, "sample.erosionFields", 1);
         const Grid g0 = sampleField(terra::Field::Erosion, region, spacing, keys);
         const Grid g1 = sampleField(terra::Field::ErosionDetail, region, spacing, keys);
+        TracyCZoneEnd(fields);
+        ZoneScopedN("sample.erosionPercentiles");
         erosion.reserve(count);
         for (int j = 0; j < n[1]; ++j)
             for (int i = 0; i < n[0]; ++i) erosion.push_back(terra::erosionAt(static_cast<double>(g0.at(i, j)), static_cast<double>(g1.at(i, j))));
@@ -103,8 +106,12 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : finest);
         if (octaves == 0) continue;
         const bool scaled = !erosion.empty() && b.tier != Tier::Continental;
-        if (scaled)
-            for (std::size_t s = 0; s < count; ++s) factor[s] = terra::erosionGain(b.tier, erosion[s]);
+        if (scaled) {
+            ZoneScopedN("sample.erosionFactors");
+            const terra::ErosionCurve curve = terra::erosionCurve(b.tier);
+            for (std::size_t s = 0; s < count; ++s) factor[s] = terra::erosionGain(curve, erosion[s]);
+        }
+        ZoneScopedN("sample.band");
         sampler.addBand(b, octaves, axes, v, zCount, scaled ? std::span<const double>(factor) : std::span<const double>());
     }
     std::vector<float> out;

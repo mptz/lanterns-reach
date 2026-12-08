@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "cartographer/scratch.h"
+#include "profiling.h"
 #include "fatal.h"
 
 namespace cartographer {
@@ -111,7 +112,10 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
     if (one) {
         const KeyId region{tier, grid_, blend[0][0].index[0], blend[1][0].index[0], grid_ == KeyGrid::Cell ? blend[2][0].index[0] : 0};
         const std::span<float> out = outBuf.take(v.size());
-        (void)evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], zCount, out);
+        {
+            ZoneScopedN("sample.noise");
+            (void)evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], zCount, out);
+        }
         // Weight 1: amplitude × 1 × value, the same bits as below.
         std::size_t at = 0;
         for (std::size_t k = 0; k < nz; ++k)
@@ -160,7 +164,10 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
                         }
                 const KeyId region{tier, grid_, rx, ry, grid_ == KeyGrid::Cell ? rz : 0};
                 const std::span<float> out = outBuf.take(ux.size() * uy.size() * uz.size());
-                (void)evaluate(prepared(region), octaves, coords[0], coords[1], coords[2], subCount, out);
+                {
+                    ZoneScopedN("sample.noise");
+                    (void)evaluate(prepared(region), octaves, coords[0], coords[1], coords[2], subCount, out);
+                }
                 std::size_t at = 0;
                 for (const Use& z : uz)
                     for (const Use& y : uy)
