@@ -265,7 +265,9 @@ bool mountainsOn();
 //     atR) / spreadR + 1/2).
 //   - After each far, mid or near octave, F ← Q(F; k aᵢ) and R ← Q(R; k
 //     bᵢ), Q(z) = z + m (stair(z / step) step − z), the stair flat for 1 −
-//     riser of a step and up by a smoothstep over the rest: a cliff as tall
+//     riser of a step and up by a smoothstep over the rest, standing (1 −
+//     riser) / 2 of a step above the step's foot so it averages z (owner,
+//     2026-12-05: an overlay, no net lowering): a cliff as tall
 //     as its octave allows, levels nesting into strata, risers following
 //     the running sum's contours.
 //   - Bounds (fieldOmitted, fieldBetween for landmass and mountains):
@@ -274,8 +276,9 @@ bool mountainsOn();
 //     most min(m max(1, 1.5 / riser − 1) × the change so far, 2 m step),
 //     plus step × the mix's change (from C's): a recursion kept bounded by
 //     the caps. Omitted: each octave's amplitude (at erosion's largest) +
-//     m step. Q raises at most riser × step and lowers at most (1 − riser)
-//     × step an octave: the highest and lowest surfaces allow for it.
+//     m step. Q raises at most (1 + riser) / 2 × step and lowers at most (1
+//     − riser) / 2 × step an octave: the highest and lowest surfaces allow
+//     for it.
 inline constexpr double kNoiseSd = 0.42;
 inline constexpr double kTriangle = 0.75;  // one SuperSimplex octave's sd (measured, a million points)
 struct TerraceTuning {

@@ -614,12 +614,15 @@ inline double smoothClamped(double x) {
 }
 
 // Q (terra_toy.h): z to steps of `step` (its reciprocal given), mixed in by
-// m (m 0: z exactly, z + 0 × y).
+// m (m 0: z exactly, z + 0 × y). The stair stands (1 − riser) / 2 of a
+// step above its step's foot, so over a step it averages z (the tread's
+// −fr and the riser's smoothstep, mean riser / 2 − 1/2, made up): an
+// overlay that neither lowers nor raises the land (owner, 2026-12-05).
 inline double quantise(double z, double step, double perStep, double riser, double perRiser, double m) {
     const double steps = z * perStep;
     const double i = fastFloor(steps), fr = steps - i;
     const double up = smoothClamped((fr - (1.0 - riser)) * perRiser);
-    return z + m * (step * (i + up) - z);
+    return z + m * (step * (i + up + 0.5 * (1.0 - riser)) - z);
 }
 
 }  // namespace
@@ -702,13 +705,14 @@ double totalAmplitude(Field f) { return table().total[fieldId(f)]; }
 
 namespace {
 
-// F's terracing at most raises it by riser × step an octave, and lowers it
-// by (1 − riser) × step (terra_toy.h).
+// F's terracing at most raises it by (1 + riser) / 2 × step an octave, and
+// lowers it by (1 − riser) / 2 × step (the stair centred on z: terra_toy.h).
 double terracing(bool raise) {
     const Table& t = table();
     double sum = 0.0;
+    const double share = raise ? 0.5 * (1.0 + t.terraces.riser) : 0.5 * (1.0 - t.terraces.riser);
     for (const Step& s : t.schedule)
-        if (s.field == Field::Landmass && s.terraced) sum += t.terraces.k * s.amplitude * (raise ? t.terraces.riser : 1.0 - t.terraces.riser);
+        if (s.field == Field::Landmass && s.terraced) sum += t.terraces.k * s.amplitude * share;
     return sum;
 }
 

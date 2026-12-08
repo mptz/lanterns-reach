@@ -1856,4 +1856,13 @@ holds at the close:
   (`/tmp/fn2/d_grid.png`): fewer ranges, the base's own land and water
   between them; where mountains had stood on low ground, sea or lakes now.
   Release 31/33 (`cartographer_composition`, `terrain_tree` as before).
+- **Terracing as an overlay** (owner, 2026-12-05: no net lowering): the
+  stair stands (1 − riser) / 2 of a step above its step's foot, so over a
+  step stair − z averages 0 (200,000 samples at step 1,024: mean −464 before,
+  −3 after; extremes ±462, half a tread). The highest and lowest surfaces
+  allow (1 + riser) / 2 and (1 − riser) / 2 of a step an octave; the
+  error's bounds are as before. Looks (`/tmp/fn2/z_grid.png`, before on the
+  left): terraced ground now stands as often above the smooth surface as
+  below it: flat-topped mesas and a tall butte standing out of the land,
+  stepped cliffs. Release 31/33 as before.
 
