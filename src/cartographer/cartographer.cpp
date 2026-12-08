@@ -357,7 +357,7 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     const terra::ErosionAt erosion = terra::erosionAt(field(terra::Field::Erosion), field(terra::Field::ErosionDetail));
     double v = sum(terra::Field::Landmass, kLandmass, erosion);
     if (terra::mountainsOn())
-        v = terra::withMountains(v, field(terra::Field::Ranges), field(terra::Field::Mountains));
+        v = terra::withMountains(v, field(terra::Field::Ranges), field(terra::Field::Mountains), field(terra::Field::Massifs));
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

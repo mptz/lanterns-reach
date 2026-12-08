@@ -33,8 +33,8 @@ namespace cartographer::terra {
 
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
-enum class Field : std::uint8_t { Landmass = 0, Erosion = 2, ErosionDetail = 3, Caves = 5, Ranges = 6, Mountains = 7 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Erosion, Field::ErosionDetail, Field::Caves, Field::Ranges, Field::Mountains};
+enum class Field : std::uint8_t { Landmass = 0, Massifs = 1, Erosion = 2, ErosionDetail = 3, Caves = 5, Ranges = 6, Mountains = 7 };
+inline constexpr Field kFields[] = {Field::Landmass, Field::Massifs, Field::Erosion, Field::ErosionDetail, Field::Caves, Field::Ranges, Field::Mountains};
 inline constexpr int kFieldIdCount = 8;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
@@ -152,7 +152,7 @@ inline double erosionGain(const ErosionCurve& c, const ErosionAt& at) {
 inline double erosionGain(Tier tier, const ErosionAt& at) { return erosionGain(erosionCurve(tier), at); }
 double erosionMax(Tier tier);
 // The erosion fields are sampled in full at every spacing.
-constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail || f == Field::Ranges; }
+constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail || f == Field::Ranges || f == Field::Massifs; }
 // `mountains` is ridged (cartographer::NoiseField::ridged): each octave's
 // value 1 − 2|noise|, twice the noise's slope.
 constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
@@ -180,6 +180,40 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     the edges. M's: height / A × the terrace's steepest, (1 − terrace) +
 //     1.5 terrace / riser, times the ridged sum's. Peaks: max(base's, height
 //     + terrace × step).
+// Without belts (owner, 2026-12-05: for now the ridged surface everywhere;
+// belts and cliffCap kept for later, unused), two coasts mixed by w, a
+// smoothstep of the `ranges` value q over [−coast, coast]:
+//   - [a] The base makes the coast (shelves and coastal plains): on land h
+//     = base + g(base) × f(M − base), the max of base and M; under the sea
+//     h = base − g(−base) × f(base + trench × M), the min of base and M's
+//     mirror (its crests trench lines). g = smoothstep(x / shelf): nothing
+//     at the shore, full `shelf` above or below it.
+//   - [b] M makes the coast (fjords, cliffs into the water): M' = M − w ×
+//     depth, the valleys' floors below the waterline; h = base + s(M' /
+//     fade) × f(M' − base) where M' ≥ 0, else base − s(−M' / fade) ×
+//     f(base − M'), s the smoothstep on [0, 1]: the max above sea level,
+//     the min below, each faded in from M' = 0 over `fade`.
+//   - h = [a] + w × ([b] − [a]); depth moving with w tilts [b]'s waterline
+//     across the mix (owner, 2026-12-05).
+//   - R = height × u^exponent (u = (r / A + 1) / 2); 2 keeps the slopes
+//     (owner, 2026-12-05: a higher exponent made spires).
+//   - Massifs (where they stand): the offset P = drop × smoothstep((at −
+//     n) / spread + 1/2), n the `massifs` field (one octave at 65,536, in
+//     full; high where the mountains stand), takes P off M: less of the world is
+//     mountains, and those left keep their slopes (an offset changes none;
+//     P's own tilt is gentle) and, where P is 0, their height (owner,
+//     2026-12-05). [a] raises by (M − P)⁺; [b] raises by M' − P and still
+//     cuts by M', so P never makes trenches (between the two, the base).
+//   - Bounds: [a] moves at most (1 + 1.5 (max(1, trench) × top + talus /
+//     4) / shelf) × base's + max(1, trench) × M's; [b] base's + L × M's +
+//     L × depth × w's (L = 1 + 1.5 (fade + the base's amplitude + talus /
+//     4) / fade); the mix the larger plus h's range × w's, never past
+//     h's range. Highest: max(base's, height + terrace × step) + talus /
+//     4; lowest: −max(base's, trench × that, depth + terrace × step) −
+//     talus / 4.
+//   - The ridged octaves are weighted (`strength`, FastNoise2's weighted
+//     strength, NoiseField::weighted): each octave's change adds strength
+//     × its amplitude × the change of every octave above it in its band.
 struct MountainTuning {
     double height;    // the mountains' highest (units; 0: none)
     double width;     // the belt's half-width in the ranges field's value
@@ -189,11 +223,25 @@ struct MountainTuning {
     double step;      // the cliff bands' height (units)
     double riser;     // a riser's share of a step (0, 1]
     double terrace;   // the bands' mix into the surface [0, 1]
+    double strength;  // the ridged octaves' weighting [0, 1]
+    double depth;     // M's zero level: M less this is above or below sea level (units)
+    double fade;      // the max's and the min's fade from M' = 0 (units)
+    double coast;     // q's half-width for w: [a] below −coast, [b] above (0, 1]
+    double exponent;  // R's power of u [1, 16]
+    double shelf;     // [a]'s damping to the shore, in the base's height or depth (units)
+    double trench;    // [a]'s mirror of M under the sea, its scale [0, 2]
+    double drop;      // the offset off the mountains where `massifs` is low, at most (units)
+    double at;        // the `massifs` value at half the drop
+    double spread;    // the values the drop rises over (0, 4]
+    bool belts;       // the belts (and cliffCap) instead of everywhere
 };
-inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.7};
+inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.7, 0.5, 2000.0, 2000.0, 0.3, 2.0, 1000.0, 0.5, 6000.0, 0.0, 0.4, false};
+// The weighted strength of a ridged field's octaves (0 for others).
+float ridgedWeighting(Field f);
 // A column's height with the mountains: from its base (landmass with
-// erosion), its `ranges` value and its `mountains` ridged sum.
-double withMountains(double base, double ranges, double ridged);
+// erosion), its `ranges` value, its `mountains` ridged sum and its
+// `massifs` value.
+double withMountains(double base, double ranges, double ridged, double massifs);
 bool mountainsOn();
 // How far the height at full detail may be from a node's samples anywhere
 // within `reach` of one (omitted and between, as omittedAmplitude +
@@ -208,6 +256,9 @@ inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)
 inline double surface(double landmass) { return landmass; }
 // The lowest `surface` can be anywhere (units).
 double lowestSurface();
+// The highest it can be anywhere (units): classify and surfaceBounds clamp
+// to it.
+double highestSurface();
 
 // --- the bias and the caves' rule -------------------------------------------
 struct BiasProfile {

@@ -55,6 +55,9 @@ constexpr Band kErosionDetail[] = {
 constexpr Band kRanges[] = {
     {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
 };
+constexpr Band kMassifs[] = {
+    {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
+};
 constexpr Band kMountains[] = {
     {Tier::Far, 0, 7, 32768.0, 1.0, 0.5f},
     {Tier::Mid, 7, 3, 256.0, 1.0 / 128.0, 0.5f},
@@ -87,6 +90,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::Erosion: return kErosion;
         case Field::ErosionDetail: return kErosionDetail;
         case Field::Ranges: return kRanges;
+        case Field::Massifs: return kMassifs;
         case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
     }
@@ -123,7 +127,9 @@ Table build() {
     {
         const MountainTuning& m = t.mountains;
         FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.step > 0.0 &&
-                         m.riser > 0.0 && m.riser <= 1.0 && m.terrace >= 0.0 && m.terrace <= 1.0,
+                         m.riser > 0.0 && m.riser <= 1.0 && m.terrace >= 0.0 && m.terrace <= 1.0 && m.strength >= 0.0 &&
+                         m.strength <= 1.0 && m.depth >= 0.0 && m.fade > 0.0 && m.coast > 0.0 && m.coast <= 1.0 &&
+                         m.exponent >= 1.0 && m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0,
                      "a mountain tuning out of range");
         t.terraceSlope = (1.0 - m.terrace) + 1.5 * m.terrace / m.riser;
     }
@@ -160,6 +166,7 @@ const char* fieldName(Field f) {
         case Field::Erosion: return "erosion";
         case Field::ErosionDetail: return "erosionDetail";
         case Field::Ranges: return "ranges";
+        case Field::Massifs: return "massifs";
         case Field::Mountains: return "mountains";
         case Field::Caves: return "caves";
     }
@@ -208,11 +215,11 @@ double fieldOmitted(Field f, std::int64_t spacing) {
     return sum;
 }
 
-// R's change per unit of the ridged sum, at most: height / A (R's steepest
-// in r / A is the height: ((r / A + 1) / 2) ≤ 1).
+// R's change per unit of the ridged sum, at most: height × p / (2A) (R =
+// height × u^p, u = (r / A + 1) / 2 ≤ 1).
 double mountainScale() {
     const Table& t = table();
-    return t.mountains.height / t.total[fieldId(Field::Mountains)];
+    return t.mountains.height * t.mountains.exponent / (2.0 * t.total[fieldId(Field::Mountains)]);
 }
 
 // M's range: [−terrace × step, height + terrace × step].
@@ -227,6 +234,34 @@ double mountainRange() {
 double mountainDelta(double dr) {
     const Table& t = table();
     return std::min(std::min(t.terraceSlope * dr, dr + t.mountains.terrace * t.mountains.step), mountainRange());
+}
+
+// smoothstep on [0, 1], clamped.
+double smooth01(double x) {
+    if (x <= 0.0) return 0.0;
+    if (x >= 1.0) return 1.0;
+    return x * x * (3.0 - 2.0 * x);
+}
+
+// Without belts, h's change for base's db, M's dm and q's dq (terra_toy.h),
+// never past h's whole range.
+double everywhereDelta(double db, double dm, double dq, double dn) {
+    const Table& t = table();
+    const MountainTuning& m = t.mountains;
+    const double amplitude = t.total[fieldId(Field::Landmass)];
+    const double top = m.height + m.terrace * m.step, k = 0.25 * m.talus;
+    const double dw = 1.5 / (2.0 * m.coast) * dq;  // w's change
+    dm += 1.5 * m.drop / m.spread * dn;            // M − P's: P's steepest on the massifs field's change
+    // [a]: g's steepest 1.5 / shelf times the ramp (at most top + talus /
+    // 4 on land, trench × top + talus / 4 under the sea) on base's.
+    const double a = (1.0 + 1.5 * (std::max(1.0, m.trench) * top + k) / m.shelf) * db + std::max(1.0, m.trench) * dm;
+    // [b]: within a fade the ramp is at most fade + the base's amplitude +
+    // talus / 4; M' moves with M and with w × depth.
+    const double l = 1.0 + 1.5 * (m.fade + amplitude + k) / m.fade;
+    const double b = db + l * dm + l * m.depth * dw;
+    // The mix: the larger, and the two apart (at most h's range) times w's.
+    const double range = highestSurface() - lowestSurface();
+    return std::min(std::max(a, b) + range * dw, range);
 }
 
 // The belt at |q|.
@@ -244,9 +279,12 @@ bool mountainsOn() { return table().mountains.height > 0.0; }
 double omittedAmplitude(Field f, std::int64_t spacing) {
     const double base = fieldOmitted(f, spacing);
     if (f != Field::Landmass || !mountainsOn()) return base;
+    const double m = mountainDelta(mountainScale() * fieldOmitted(Field::Mountains, spacing));
+    // Everywhere: q is in full, so only base's and M's (terra_toy.h).
+    if (!table().mountains.belts) return everywhereDelta(base, m, 0.0, 0.0);
     // The belt is the same at every spacing (ranges in full): max of base's
     // and M's.
-    return std::max(base, mountainDelta(mountainScale() * fieldOmitted(Field::Mountains, spacing)));
+    return std::max(base, m);
 }
 
 double erosionMax(Tier tier) { return table().erosion[static_cast<std::size_t>(tier)].max; }
@@ -285,6 +323,7 @@ double betweenSamples(Field f, std::int64_t spacing, double reach) {
     if (f != Field::Landmass || !mountainsOn()) return base;
     const Table& t = table();
     const double m = mountainDelta(mountainScale() * fieldBetween(Field::Mountains, spacing, reach));
+    if (!t.mountains.belts) return everywhereDelta(base, m, fieldBetween(Field::Ranges, spacing, reach), fieldBetween(Field::Massifs, spacing, reach));
     // b's change: the smoothstep's steepest 1.5 / edge per unit of q.
     const double db = std::min(1.5 / t.mountains.edge * fieldBetween(Field::Ranges, spacing, reach), 1.0);
     return std::max(base, m) + t.mountains.cliffCap * db;
@@ -308,9 +347,22 @@ double fieldBetween(Field f, std::int64_t spacing, double reach) {
         }
     const double finest = sampledInFull(f) ? 0.0 : finestSampled(spacing);
     const double ridged = ridgedField(f) ? 2.0 : 1.0;  // 1 − 2|n|: twice the noise's slope
-    for (const Octave& o : octaves(f))
-        if (o.wavelength >= finest)
-            sum += std::min(ridged * kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
+    const double weighted = ridgedWeighting(f);
+    double above = 0.0;  // the noise's change over the octaves above in this band
+    Tier band = Tier::Continental;
+    bool first = true;
+    for (const Octave& o : octaves(f)) {
+        if (o.wavelength < finest) continue;
+        if (first || o.tier != band) above = 0.0;  // a band starts its weighting afresh
+        first = false;
+        band = o.tier;
+        const double dn = std::min(kNoiseSlope / o.wavelength * reach, 2.0);
+        // Its own change, and its weight's: each factor above moves at most
+        // weighted × that octave's |noise| change (the product of factors
+        // in [0, 1]), the octave's value at most 1.
+        sum += std::min(ridged * dn * o.amplitude + weighted * above * o.amplitude, 2.0 * o.amplitude);  // never past its range
+        above += dn;
+    }
     return sum;
 }
 
@@ -320,6 +372,8 @@ double localSurfaceMargin(std::int64_t spacing, double reach, double qLo, double
     const double base = fieldOmitted(Field::Landmass, spacing) + fieldBetween(Field::Landmass, spacing, reach);
     if (!mountainsOn()) return base;
     const MountainTuning& m = table().mountains;
+    // Everywhere: the global bound (q's span only matters at belt edges).
+    if (!m.belts) return omittedAmplitude(Field::Landmass, spacing) + betweenSamples(Field::Landmass, spacing, reach);
     // q anywhere in the node: its sampled range widened by its own change
     // over the reach (in full: nothing omitted); b falls with |q|.
     const double mq = fieldBetween(Field::Ranges, spacing, reach), lo = qLo - mq, hi = qHi + mq;
@@ -334,33 +388,81 @@ double localSurfaceMargin(std::int64_t spacing, double reach, double qLo, double
     return std::max(base, mountain) + m.cliffCap * db;
 }
 
-double withMountains(double base, double q, double ridged) {
+double withMountains(double base, double q, double ridged, double massifs) {
     const Table& t = table();
     const MountainTuning& m = t.mountains;
     if (m.height <= 0.0) return base;
+    // The ridged surface, then its cliff bands.
+    const auto mountainAt = [&] {
+        const double u = 0.5 * (ridged / t.total[fieldId(Field::Mountains)] + 1.0);
+        const double r = m.height * std::pow(std::max(u, 0.0), m.exponent);
+        const double steps = r / m.step;
+        const double i = std::floor(steps), fr = steps - i;
+        double up = 0.0;
+        if (fr > 1.0 - m.riser) {
+            const double x = (fr - (1.0 - m.riser)) / m.riser;
+            up = x * x * (3.0 - 2.0 * x);
+        }
+        return r + m.terrace * (m.step * (i + up) - r);
+    };
+    // The smooth ramp (the talus at the foot).
+    const auto ramp = [k = m.talus](double x) { return x >= k ? x : x <= -k ? 0.0 : (x + k) * (x + k) / (4.0 * k); };
+    if (!m.belts) {
+        // Everywhere (terra_toy.h): [a] the base's coast, [b] M's, mixed
+        // by w.
+        const double mountain = mountainAt();
+        const double w = smooth01((q + m.coast) / (2.0 * m.coast));
+        const double p = m.drop * smooth01((m.at - massifs) / m.spread + 0.5);
+        double a = 0.0, b = 0.0;
+        if (w < 1.0) {
+            // M less P over the land, M's mirror under the sea, each damped
+            // to nothing at the shore.
+            if (base >= 0.0) a = base + smooth01(base / m.shelf) * ramp(std::max(mountain - p, 0.0) - base);
+            else a = base - smooth01(-base / m.shelf) * ramp(base + m.trench * mountain);
+        }
+        if (w > 0.0) {
+            // M less w × depth: above sea level the max, below the min,
+            // each faded in from 0.
+            // P off the raising only.
+            const double mp = mountain - w * m.depth, up = mp - p;
+            b = up >= 0.0  ? base + smooth01(up / m.fade) * ramp(up - base)
+                : mp < 0.0 ? base - smooth01(-mp / m.fade) * ramp(base - mp)
+                           : base;
+        }
+        return a + w * (b - a);
+    }
     // The belt.
     const double b = beltAt(std::abs(q), m);
     if (b == 0.0) return base;
-    // The ridged surface, then its cliff bands.
-    const double u = 0.5 * (ridged / t.total[fieldId(Field::Mountains)] + 1.0);
-    const double r = m.height * u * u;
-    const double steps = r / m.step;
-    const double i = std::floor(steps), fr = steps - i;
-    double up = 0.0;
-    if (fr > 1.0 - m.riser) {
-        const double x = (fr - (1.0 - m.riser)) / m.riser;
-        up = x * x * (3.0 - 2.0 * x);
-    }
-    const double mountain = r + m.terrace * (m.step * (i + up) - r);
-    // The smooth ramp over the base (the talus at the foot), capped.
-    const double x = mountain - base, k = m.talus;
-    const double ramp = x >= k ? x : x <= -k ? 0.0 : (x + k) * (x + k) / (4.0 * k);
-    return base + b * std::min(ramp, m.cliffCap);
+    // Over the base, capped.
+    return base + b * std::min(ramp(mountainAt() - base), m.cliffCap);
 }
 
 double totalAmplitude(Field f) { return table().total[fieldId(f)]; }
 
-double lowestSurface() { return kSeaLevel - totalAmplitude(Field::Landmass); }
+double highestSurface() {
+    const Table& t = table();
+    const MountainTuning& m = t.mountains;
+    const double base = t.total[fieldId(Field::Landmass)];
+    if (!mountainsOn()) return kSeaLevel + base;
+    // h ≤ max(base, M) + talus / 4 (the ramp's most over the max); in
+    // belts also ≤ base + cliffCap.
+    const double top = m.height + m.terrace * m.step;
+    const double h = std::max(base, top) + 0.25 * m.talus;
+    return kSeaLevel + (m.belts ? std::min(h, base + m.cliffCap) : h);
+}
+
+double lowestSurface() {
+    const MountainTuning& m = table().mountains;
+    const double base = totalAmplitude(Field::Landmass);
+    if (!mountainsOn() || m.belts) return kSeaLevel - base;
+    // Trenches: [a]'s at most trench × M's top, [b]'s M' at least −(depth +
+    // terrace × step), each less talus / 4.
+    const double trench = std::max(m.trench * (m.height + m.terrace * m.step), m.depth + m.terrace * m.step);
+    return kSeaLevel - std::max(base, trench) - 0.25 * m.talus;
+}
+
+float ridgedWeighting(Field f) { return ridgedField(f) ? static_cast<float>(table().mountains.strength) : 0.0f; }
 
 double bias(double d, const BiasProfile& p) {
     FATAL_UNLESS(d > 0.0, "the bias above the surface, where nothing is solid");

@@ -43,6 +43,7 @@ struct FbmKey {
     float gain;
     int octaves;
     bool ridged = false;
+    float weighted = 0.0f;
     bool operator==(const FbmKey&) const = default;
 };
 const FastNoise::Generator& fbm(const FbmKey& k) {
@@ -73,6 +74,7 @@ const FastNoise::Generator& fbm(const FbmKey& k) {
         f->SetOctaveCount(k.octaves);
         f->SetLacunarity(2.0f);
         f->SetGain(k.gain);
+        f->SetWeightedStrength(k.weighted);
         made.push_back({k, f});
         return *made.back().node;
     }
@@ -93,7 +95,7 @@ struct Scratch {
 
 }  // namespace
 
-NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain, bool ridged) {
+NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain, bool ridged, float weighted) {
     const std::uint64_t h = splitmix(region.seed);
     const bool twoD = id.grid == KeyGrid::Column;
     NoiseField f;
@@ -107,6 +109,7 @@ NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWa
     f.twoD = twoD;
     f.gain = gain;
     f.ridged = ridged;
+    f.weighted = ridged ? weighted : 0.0f;
     return f;
 }
 
@@ -137,7 +140,7 @@ glm::vec3 noiseCoordinates(const NoiseField& f, const glm::dvec3& p) {
 
 void generate(const NoiseField& f, int octaves, std::span<const float> tx, std::span<const float> ty,
               std::span<const float> tz, std::span<float> out, SimdLevel level) {
-    const FastNoise::Generator& g = fbm({level, f.kind, f.gain, octaves, f.ridged});
+    const FastNoise::Generator& g = fbm({level, f.kind, f.gain, octaves, f.ridged, f.weighted});
     const int count = static_cast<int>(out.size());
     if (f.twoD) g.GenPositionArray2D(out.data(), count, tx.data(), ty.data(), 0.0f, 0.0f, f.seed);
     else g.GenPositionArray3D(out.data(), count, tx.data(), ty.data(), tz.data(), 0.0f, 0.0f, 0.0f, f.seed);

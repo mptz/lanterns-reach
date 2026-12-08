@@ -1743,4 +1743,39 @@ holds at the close:
     (64000, 68544, 587) on the slope under the crosshairs; ? went to
     (−126923000, 609076755) at the same height above the ground.
   Release and Debug pass 33/33.
+- **Ridged mountains everywhere, blended with the base** (owner,
+  2026-12-05: belts dropped for now, kept in the code; commit and fix
+  forward). `terrain.mountains.belts` false by default; cliffCap back to
+  6,000 for when they return.
+  - **Weighted ridged octaves:** FastNoise2's weighted strength 0.5
+    (`strength`): detail stays on the crests and thins in the troughs.
+    Its bound adds strength × each octave's amplitude × the change of the
+    octaves above it in its band.
+  - **Two coasts mixed by w** (a smoothstep of `ranges` over ±`coast`
+    0.3): [a] the base makes the coast: M over the land and its mirror
+    (× `trench` 0.5) under the sea, each damped to nothing within `shelf`
+    (1,000) of the shore; [b] M makes the coast: M' = M − w × `depth`
+    (2,000), the max above sea level and the min below, each faded in over
+    `fade` (2,000), so valleys flood as fjords. h = [a] + w ([b] − [a]);
+    depth moving with w tilts [b]'s waterline across the mix (owner,
+    2026-12-05).
+  - **Less of the world mountains, slopes kept:** an exponent of 4 on u
+    (tried) made spires, so it is back to 2 (`exponent`). Instead a
+    one-octave `massifs` field (id 1, 65,536, in full: the far tier's
+    largest clean wavelength) takes an offset P = `drop` (6,000) ×
+    smoothstep((`at` − n) / `spread` + ½) off the raising, `at` 0,
+    `spread` 0.4: an offset leaves the slopes, and where P is 0 the
+    height. P never cuts ([b]'s trenches still follow M').
+  - **Bounds:** correct but loose (global, the fades bounded at their
+    worst: up to about 10× the base's change). Highest and lowest surfaces
+    follow the mountains and trenches.
+  - **Looks** (`/tmp/fn2/e_grid.png`, `p_grid.png`, `v_grid.png`): ridged
+    peaks with lowlands, lakes and coasts between, much variety; the
+    terracing still at one height (250).
+  - **Tests:** the octave table's omitted-amplitude and lowest-surface
+    identities now allow the mountains' extra. **Known failing, to fix
+    forward** (the loose bounds and the new terrain): the bounds test
+    (no open sea found, the sky above 16,384 not certain air), the far
+    tolerance and octree checks, water boxes, reveal, and gaps_check (the
+    signals don't go quiet in 22 s). Release 29/33; Debug not run.
 

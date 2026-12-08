@@ -707,7 +707,9 @@ void testOctaves() {
         }
         CHECK(terra::omittedAmplitude(f, 1) == 0.0);  // chunks sample every octave
         // (The erosion fields are sampled in full: nothing omitted.)
-        CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::sampledInFull(f) ? 0.0 : terra::totalAmplitude(f)));
+        // (landmass with the mountains: at least its own, the mountains' terms on top.)
+        if (f == Field::Landmass && terra::mountainsOn()) CHECK(terra::omittedAmplitude(f, std::int64_t{1} << 30) >= terra::totalAmplitude(f));
+        else CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::sampledInFull(f) ? 0.0 : terra::totalAmplitude(f)));
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
@@ -735,7 +737,8 @@ void testOctaves() {
 void testSurfaceAndBias() {
     // The height is `landmass` itself, symmetric about sea level.
     CHECK(terra::surface(-123.5) == -123.5 && terra::surface(0.0) == terra::kSeaLevel);
-    CHECK(near(terra::lowestSurface(), terra::kSeaLevel - terra::totalAmplitude(Field::Landmass)));
+    // (the mountains' trenches may go deeper than the base.)
+    CHECK(terra::lowestSurface() <= terra::kSeaLevel - terra::totalAmplitude(Field::Landmass));
 
     // The caves only carve (v0.2.15 step g): nothing solid above the
     // surface whatever the field; below it the crust, falling to the floor.
@@ -821,7 +824,8 @@ public:
         }
         // The mountain ranges (`ranges` in full, `mountains` at this spacing).
         if (f == Field::Landmass && terra::mountainsOn())
-            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), static_cast<double>(value(Field::Mountains, spacing, x, y)));
+            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), static_cast<double>(value(Field::Mountains, spacing, x, y)),
+                                     static_cast<double>(value(Field::Massifs, 1, x, y)));
         return static_cast<float>(v);
     }
 
