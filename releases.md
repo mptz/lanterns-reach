@@ -1845,4 +1845,8 @@ holds at the close:
     and the shaping's omitted terms. Release 31/33 (`gaps_check` passes
     again; `cartographer_composition`, `terrain_tree` as before); Debug
     31/33 in 135 s (was 74; measured with the owner's session running).
+- **Ridged weighting 0.25** (owner, 2026-12-05: tried by scenario, better
+  than 0.5: peaks less needle-like). Release 30/33: `gaps_check` fails
+  again on this terrain (the signals don't go quiet in 22 s), with
+  `cartographer_composition` and `terrain_tree` as before.
 

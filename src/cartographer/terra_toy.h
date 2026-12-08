@@ -226,7 +226,7 @@ struct MountainTuning {
     double step;      // the cliff bands' height (units)
     double riser;     // a riser's share of a step (0, 1]
     double terrace;   // the bands' mix into the surface [0, 1]
-    double strength;  // the ridged octaves' weighting [0, 1]
+    double strength;  // the ridged octaves' weighting [0, 1] (owner, 2026-12-05: 0.25, less needle-like than 0.5)
     double depth;     // M's zero level: M less this is above or below sea level (units)
     double fade;      // the max's and the min's fade from M' = 0 (units)
     double coast;     // q's half-width for w: [a] below −coast, [b] above (0, 1]
@@ -238,7 +238,7 @@ struct MountainTuning {
     double spread;    // the values the drop rises over (0, 4]
     bool belts;       // the belts (and cliffCap) instead of everywhere
 };
-inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.0, 0.5, 2000.0, 2000.0, 0.3, 2.0, 1000.0, 0.5, 6000.0, 0.0, 0.4, false};
+inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.0, 0.25, 2000.0, 2000.0, 0.3, 2.0, 1000.0, 0.5, 6000.0, 0.0, 0.4, false};
 // (terrace 0: M purely ridged, the terraces their own field; owner, 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).
 float ridgedWeighting(Field f);
