@@ -152,7 +152,9 @@ tools/build_tracy_tools.sh ~/git/tracy        # about 15 minutes; tools in build
 The script only reads the clone and refuses one at another commit. The
 first build downloads about 500 MB of the tools' dependencies, kept in
 `build-tracy/cpm-cache`. When the pin changes, check out the new commit in
-the clone and rerun.
+the clone and rerun. It leaves `build-tracy/README.md` pointing here; the
+clone keeps a `README-lanterns-reach.md` that does the same (don't build
+in the clone).
 
 A saved trace is easier to read than the live view, which keeps
 scrolling. To record one and open it, or list its zones without a display:

@@ -38,6 +38,16 @@ if [ -n "$(git -C "$SOURCE" status --porcelain --untracked-files=no)" ]; then
 fi
 echo "Tracy $TAG ($COMMIT) from $SOURCE into $OUT"
 mkdir -p "$OUT/bin"
+# A pointer back to how these are built and used (owner, 2026-12-05).
+cat > "$OUT/README.md" <<README
+# Tracy's tools for Beacon
+
+Built by \`tools/build_tracy_tools.sh\` from $SOURCE, Tracy $TAG
+($COMMIT), the release third_party/vendor.json pins for the engine's
+client. The tools are in bin/: tracy-profiler (the viewer), tracy-capture
+and tracy-csvexport. How to rebuild them, build Beacon with profiling and
+record a trace: "Profiling with Tracy" in $ROOT/BUILD.md.
+README
 export CC=clang CXX=clang++ CPM_SOURCE_CACHE="$OUT/cpm-cache"
 build() {  # tool subdir extra-cmake-args...
     local tool="$1" sub="$2"; shift 2
