@@ -1551,3 +1551,51 @@ holds at the close:
     (was 8): the wider bounds lower the surface's guaranteed lowest, so
     fewer cube nodes are certainly below it; to revisit when the field is
     locked down. Release and Debug pass 33/33.
+- **`erosion` split, and fixes found on the way** (owner, 2026-12-05).
+  - **Two one-octave fields:** `erosion` (n₀, 16,384) and `erosionDetail`
+    (n₁, id 3, 8,192), the noise of the two-octave field they replace
+    (owner: at least three values from one field's cost, no harmonic
+    functions). Mixed orthogonally: s = n₀ + n₁ / 2 (as before) drives the
+    far band, r = n₁ − n₀ / 2, uncorrelated with it, the mid and near
+    bands, so their patterns no longer follow the far band's contours.
+    Mid and near cycle by a triangle wave, tri(rounds · u), not
+    |sin(π · rounds · u)|: its corners fall where the curve is flat (under
+    the knee, and at 1 under the smoothstep); its bound per round is 2,
+    not π.
+  - **A bound gap closed:** at coarse spacings the erosion field dropped
+    its 8,192 octave, so its factors there could differ from full detail's
+    by up to max − floor (thousands of units on the far band), unbounded
+    by `omittedAmplitude`. The erosion fields are now sampled in full at
+    every spacing (`sampledInFull`; their keys always required), so the
+    factors are the same at every level of detail.
+  - **Wants left under a certain node:** a coarse leaf wanted while its
+    ancestors were unmade was served by making its topmost unmade
+    ancestor; found certain, nothing under it is made and `leafAt` reads
+    the leaf certain, but the want stayed (`wantedCount` above 0 with the
+    terrain idle) until it expired, holding one of the 256 slots.
+    `Terrain::install` now drops the wants under a node found certain.
+    `testCoarseSignals` wants candidates in turn (the nearest the rays
+    went toward, then ones the surface crosses) until one is made itself;
+    each found certain first must leave no want (it failed before the
+    fix: 8 such here).
+  - **Certain solid only at chunk size** (owner: not worth handling
+    otherwise). A 128 node is certain solid only if every sample clears
+    the deep floor by its caves margin (+0.05; +0.17 at 256): 0 of 768
+    nodes of 128 and of 256 tried at 150, 400 and 1,000 below the ground,
+    against 33 of 432 chunks. `classify` returns Mixed for larger ones,
+    so `Terrain::reveal` only ever reveals chunks (its plan-split branch
+    and `makeSeen`'s coarse Bricks removed; a larger one is fatal).
+    `testReveal` checks that the plan holds certain solid chunks only (8
+    there) and reveals one; its larger-node part is gone.
+  - **Fixtures:** `landViewpoint` looks only in a root's middle half (the
+    terrain put its start at a root's corner, where the walk's first step
+    brings the next root into view, made and split before it has a mesh:
+    a gap at the far edge, not new); the omitted-amplitude check expects
+    nothing omitted for the erosion fields.
+  - **Found, not fixed:** caves near the surface under 2D tiles are never
+    planned (owner: "caves just stop drawing"). Cube nodes there must lie
+    below the probed surface minus `probeReach`, which erosion's loose
+    factor bound widened about fivefold (923 at a chunk, 5,485 at 1,024;
+    172 and 1,748 before); cells in nodes dropped for it are Outside, which
+    gap walks pass. To be replaced by the 2D's own sampled minimum (next).
+    Release and Debug pass 33/33.

@@ -311,12 +311,13 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     const glm::dvec3 at(x, y, 0.0);
     NeedsKeys needs;
     // As a grid's sample (FieldSampler::addBand's additions), band by band;
-    // `erosion` first, rounded to float as a grid stores it; then the far,
-    // mid and near bands each summed apart and added times their factor.
-    auto sum = [&](terra::Field field, std::uint32_t id, double gainValue) {
+    // the erosion fields first (in full), rounded to float as a grid stores
+    // them; then the far, mid and near bands each summed apart and added
+    // times their factor.
+    auto sum = [&](terra::Field field, std::uint32_t id, double e0, double e1) {
         double v = 0.0;
         for (const terra::Band& b : terra::bands(field)) {
-            const int octaves = terra::octavesSampled(b, minWavelength);
+            const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : minWavelength);
             if (octaves == 0) continue;
             const bool scaled = field == terra::Field::Landmass && b.tier != Tier::Continental;
             double t = 0.0;
@@ -331,12 +332,13 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
                 }
                 into += b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at);
             }
-            if (scaled) v += terra::erosionGain(b.tier, gainValue) * t;
+            if (scaled) v += terra::erosionGain(b.tier, e0, e1) * t;
         }
         return v;
     };
-    const double gainValue = static_cast<double>(static_cast<float>(sum(terra::Field::Erosion, terra::fieldId(terra::Field::Erosion), 0.0)));
-    const double v = sum(terra::Field::Landmass, kLandmass, gainValue);
+    const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f), 0.0, 0.0))); };
+    const double e0 = field(terra::Field::Erosion), e1 = field(terra::Field::ErosionDetail);
+    const double v = sum(terra::Field::Landmass, kLandmass, e0, e1);
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

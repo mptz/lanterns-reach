@@ -31,8 +31,8 @@ namespace cartographer::terra {
 
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
-enum class Field : std::uint8_t { Landmass = 0, Erosion = 2, Caves = 5 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Erosion, Field::Caves};
+enum class Field : std::uint8_t { Landmass = 0, Erosion = 2, ErosionDetail = 3, Caves = 5 };
+inline constexpr Field kFields[] = {Field::Landmass, Field::Erosion, Field::ErosionDetail, Field::Caves};
 inline constexpr int kFieldIdCount = 6;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
@@ -84,30 +84,43 @@ double betweenSamples(Field f, std::int64_t spacing, double reach);
 double totalAmplitude(Field f);
 
 // --- erosion (v0.2.15 step h; being tuned, untested) ---------------------------
-// One slow 2D field, `erosion`, weathers `landmass` nonlinearly: it scales
-// the far, mid and near bands per column (owner, 2026-12-05). From its
-// value x, the percentile of |x|, u = 2Φ(|x| / σ) − 1 in [0, 1)
-// (σ = kErosionSigma, measured), so u ≤ knee covers `knee` of the area.
-// Each band's curve: its `max` up to the knee (shared), then down by a
-// smoothstep to its `floor` at 1. The far band's input is u; the mid and
-// near bands' are |sin(π · rounds · u)|, each its own rounds, so they
-// cycle as u rises. Bounds: a band's octaves count `max` times their
-// amplitude; betweenSamples adds each factor's change times its band's
-// unscaled amplitude. (The far band's max stays 1: far tiles' 16-bit span.)
-inline constexpr double kErosionSigma = 0.44;  // the field's sd (measured over 64 km square)
+// Two one-octave 2D fields weather `landmass` nonlinearly, scaling its far,
+// mid and near bands per column (owner, 2026-12-05): `erosion` (n₀, at
+// 16,384) and `erosionDetail` (n₁, at 8,192), independent noises, so two
+// values for the noise of one two-octave field. They mix orthogonally into
+// two uncorrelated values, s = n₀ + n₁ / 2 (the two-octave sum, as before)
+// for the far band and r = n₁ − n₀ / 2 for the mid and near bands, so
+// their patterns don't follow the far band's contours. Each value's
+// percentile of its magnitude, u = 2Φ(|v| / σ) − 1 in [0, 1) (σ =
+// kErosionSigma, the same for both: the octaves alike, the mixes the same
+// variance), so u ≤ knee covers `knee` of the area. Each band's curve: its
+// `max` up to the knee (shared), then down by a smoothstep to its `floor`
+// at 1. The far band's input is u_s; the mid and near bands' are
+// tri(rounds · u_r), tri(t) = 1 − |2 frac(t) − 1| (owner: no harmonic
+// functions), each its own rounds, so they cycle as u_r rises (tri's
+// corners fall below the knee, where the curve is flat, and at 1, where
+// the smoothstep is). Both fields are sampled in full at every spacing, so
+// the factors are the same at every level of detail. Bounds: a band's
+// octaves count `max` times their amplitude; betweenSamples adds each
+// factor's change times its band's unscaled amplitude. (The far band's
+// max stays 1: far tiles' 16-bit span.)
+inline constexpr double kErosionSigma = 0.44;  // the mixes' sd (the two-octave sum measured over 64 km square)
 struct ErosionBand {
     double floor, max;  // 0 < floor ≤ max
-    double rounds;      // the sine's cycles over u (far: unused)
+    double rounds;      // the triangle wave's cycles over u (far: unused)
 };
 struct ErosionTuning {
     double knee;  // [0, 1)
     ErosionBand far, mid, near;
 };
 inline constexpr ErosionTuning kDefaultErosion{0.1, {0.1, 1.0, 0.0}, {0.2, 2.0, 3.0}, {0.3, 3.0, 5.0}};
-// The band's factor at the erosion value (1 for continental), and its
-// largest (the factor its octaves' amplitudes count at).
-double erosionGain(Tier tier, double value);
+// The band's factor at the two fields' values n₀ and n₁ (1 for
+// continental), and its largest (the factor its octaves' amplitudes count
+// at).
+double erosionGain(Tier tier, double n0, double n1);
 double erosionMax(Tier tier);
+// The erosion fields are sampled in full at every spacing.
+constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail; }
 
 // --- surface ---------------------------------------------------------------
 inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)

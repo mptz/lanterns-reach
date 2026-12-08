@@ -73,7 +73,7 @@ struct TerrainNode {
     // Seen by a ray though classified solid (Terrain::reveal; v0.2.15): its
     // classification is right but it was taken as never seen, so never
     // drawn. Kept Mixed when made again, and made by a request of its own
-    // so a leaf gets its Brick.
+    // so it gets its Brick (a chunk: only chunks are certain solid).
     bool seen = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (wanted as soon as possible, released last: the chunks around
@@ -214,9 +214,9 @@ public:
     bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // A gap's ray reached the certain solid node holding the point through
     // made and air cells alone: it is seen, so it must be drawn. It is
-    // reclassified (TerrainNode::seen) and unmade; if it is a drawable leaf
-    // it is wanted, for `why`, as of `now`; above that the Surveyor's next
-    // plan may split it. False unless such a node holds the point.
+    // reclassified (TerrainNode::seen), unmade and wanted, for `why`, as of
+    // `now` (only chunks are certain solid, and a chunk is a drawable leaf).
+    // False unless such a node holds the point.
     bool reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // Drops what no signal has named for kWantedExpiry (owner, 2026-12-04).
     void expireWanted(double now);

@@ -41,8 +41,13 @@ constexpr Band kLandmass[] = {
     {Tier::Mid, 11, 3, 256.0, 8.0, 0.5f},
     {Tier::Near, 14, 4, 32.0, 1.0, 0.5f},
 };
+// erosion and erosionDetail: one octave each, at 16,384 and 8,192
+// (together the noise of the two-octave field they replace).
 constexpr Band kErosion[] = {
-    {Tier::Far, 0, 2, 16384.0, 1.0, 0.5f},
+    {Tier::Far, 0, 1, 16384.0, 1.0, 0.5f},
+};
+constexpr Band kErosionDetail[] = {
+    {Tier::Far, 0, 1, 8192.0, 1.0, 0.5f},
 };
 constexpr Band kCaves[] = {
     {Tier::Far, 0, 1, 512.0, 1.0 / kCavesSum, 0.6f},
@@ -68,6 +73,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
     switch (f) {
         case Field::Landmass: return t.landmass;
         case Field::Erosion: return kErosion;
+        case Field::ErosionDetail: return kErosionDetail;
         case Field::Caves: return kCaves;
     }
     return {};
@@ -89,13 +95,14 @@ Table build() {
     t.knee = e.knee;
     FATAL_UNLESS(t.knee >= 0.0 && t.knee < 1.0, "erosion's knee out of [0, 1)");
     FATAL_UNLESS(e.far.max <= 1.0, "erosion's far max over 1 (the far tiles' 16-bit span)");
-    // d/dx at most: the smoothstep's 1.5 (max − floor) / (1 − knee) per unit
-    // of its input, u's 2 φ(0) / σ per unit x, and |sin|'s π · rounds.
+    // d/dv at most (v the mix): the smoothstep's 1.5 (max − floor) /
+    // (1 − knee) per unit of its input, u's 2 φ(0) / σ per unit v, and the
+    // triangle wave's 2 · rounds.
     const double du = 2.0 / (kErosionSigma * std::sqrt(2.0 * std::numbers::pi));
     for (std::size_t i = 0; i < kTierCount; ++i) {
         const ErosionBand& b = t.erosion[i];
         FATAL_UNLESS(b.floor > 0.0 && b.floor <= b.max && b.rounds >= 0.0, "an erosion band out of range");
-        const double input = i == static_cast<std::size_t>(Tier::Far) ? 1.0 : std::numbers::pi * b.rounds;
+        const double input = i == static_cast<std::size_t>(Tier::Far) ? 1.0 : 2.0 * b.rounds;
         t.gainSlope[i] = 1.5 * (b.max - b.floor) / (1.0 - t.knee) * input * du;
     }
     for (Field f : kFields) {
@@ -129,6 +136,7 @@ const char* fieldName(Field f) {
     switch (f) {
         case Field::Landmass: return "landmass";
         case Field::Erosion: return "erosion";
+        case Field::ErosionDetail: return "erosionDetail";
         case Field::Caves: return "caves";
     }
     return "?";
@@ -167,6 +175,7 @@ std::span<const Octave> octaves(Field f) { return table().octaves[fieldId(f)]; }
 
 double omittedAmplitude(Field f, std::int64_t spacing) {
     double sum = 0.0;
+    if (sampledInFull(f)) return 0.0;
     for (const Octave& o : octaves(f))
         if (o.wavelength < finestSampled(spacing)) sum += o.amplitude;
     return sum;
@@ -174,12 +183,18 @@ double omittedAmplitude(Field f, std::int64_t spacing) {
 
 double erosionMax(Tier tier) { return table().erosion[static_cast<std::size_t>(tier)].max; }
 
-double erosionGain(Tier tier, double value) {
+double erosionGain(Tier tier, double n0, double n1) {
     const Table& t = table();
     const ErosionBand& b = t.erosion[static_cast<std::size_t>(tier)];
     if (b.floor == b.max) return b.max;
-    const double u = std::erf(std::abs(value) / (kErosionSigma * std::numbers::sqrt2));  // 2Φ(|x| / σ) − 1
-    const double in = tier == Tier::Far ? u : std::abs(std::sin(std::numbers::pi * b.rounds * u));
+    const bool far = tier == Tier::Far;
+    const double v = far ? n0 + 0.5 * n1 : n1 - 0.5 * n0;
+    const double u = std::erf(std::abs(v) / (kErosionSigma * std::numbers::sqrt2));  // 2Φ(|v| / σ) − 1
+    double in = u;
+    if (!far) {
+        const double c = b.rounds * u;
+        in = 1.0 - std::abs(2.0 * (c - std::floor(c)) - 1.0);
+    }
     if (in <= t.knee) return b.max;
     const double s = std::min((in - t.knee) / (1.0 - t.knee), 1.0);
     return b.max - (b.max - b.floor) * s * s * (3.0 - 2.0 * s);
@@ -194,10 +209,14 @@ double betweenSamples(Field f, std::int64_t spacing, double reach) {
             const auto ti = static_cast<std::size_t>(b.tier);
             const ErosionBand& e = t.erosion[ti];
             if (e.floor == e.max || octavesSampled(b, finestSampled(spacing)) == 0) continue;
-            sum += t.amplitude[ti] * std::min(t.gainSlope[ti] * betweenSamples(Field::Erosion, spacing, reach), e.max - e.floor);
+            // Either mix moves at most |Δn₀| + |Δn₁| / 2 or |Δn₁| + |Δn₀| / 2.
+            const double d0 = betweenSamples(Field::Erosion, spacing, reach), d1 = betweenSamples(Field::ErosionDetail, spacing, reach);
+            const double dv = b.tier == Tier::Far ? d0 + 0.5 * d1 : d1 + 0.5 * d0;
+            sum += t.amplitude[ti] * std::min(t.gainSlope[ti] * dv, e.max - e.floor);
         }
+    const double finest = sampledInFull(f) ? 0.0 : finestSampled(spacing);
     for (const Octave& o : octaves(f))
-        if (o.wavelength >= finestSampled(spacing))
+        if (o.wavelength >= finest)
             sum += std::min(kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
     return sum;
 }

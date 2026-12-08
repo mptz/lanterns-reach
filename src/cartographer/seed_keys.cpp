@@ -258,7 +258,7 @@ void addKeys(const NodeBox& box, KeySet& set) {
         const bool cell = terra::grid(f) == KeyGrid::Cell;
         if (cell && box.kind != NodeKind::Cube) continue;  // column nodes hold no 3D field
         for (const terra::Band& b : terra::bands(f)) {
-            if (terra::octavesSampled(b, finest) == 0) continue;
+            if (terra::octavesSampled(b, terra::sampledInFull(f) ? 0.0 : finest) == 0) continue;
             const Tier t = b.tier;
             const double h = transitionWidth(t) / 2.0;
             const auto range = [&](std::int64_t lo) {

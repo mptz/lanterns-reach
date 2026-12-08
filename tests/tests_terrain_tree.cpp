@@ -107,15 +107,17 @@ WorldPos landViewpoint(Terrain& t) {
                 const TerrainNodeId r = t.addColumnRoot(rx * kRootEdge, ry * kRootEdge);
                 if (!t.node(r).made) (void)t.build();
                 const auto& top = t.rootData(r).top()->top;
-                // The sample nearest the root's centre on land at least 100 up
-                // (so all nine roots are in view), else the root's highest land.
+                // In the root's middle half (so all nine roots are in view,
+                // and no step takes the next root into it): the sample
+                // nearest its centre on land at least 100 up, else its
+                // highest land; else the next root.
                 int bi = -1, bj = -1;
                 auto off = [](int i, int j) { return (i - 66) * (i - 66) + (j - 66) * (j - 66); };
-                for (int j = 2; j < 130; ++j)
-                    for (int i = 2; i < 130; ++i)
+                for (int j = 34; j < 98; ++j)
+                    for (int i = 34; i < 98; ++i)
                         if (top.at(i, j) > 100.0f && (bi < 0 || off(i, j) < off(bi, bj))) bi = i, bj = j;
-                for (int j = 2; j < 130 && bi < 0; ++j)
-                    for (int i = 2; i < 130; ++i)
+                for (int j = 34; j < 98 && bi < 0; ++j)
+                    for (int i = 34; i < 98; ++i)
                         if (top.at(i, j) > 0.0f && (bi < 0 || top.at(i, j) > top.at(bi, bj))) bi = i, bj = j;
                 if (bi < 0) continue;
                 const auto p = top.position(bi, bj);
@@ -1422,22 +1424,41 @@ void testCoarseSignals() {
     CHECK(unmade && first && rays > 0);
     CHECK(std::any_of(foundSizes.begin(), foundSizes.end(), [](int l) { return l > cartographer::kChunkLog2; }));  // coarse leaves reached
     // A coarse leaf wanted by a point in it: one entry for the leaf, made
-    // and tagged.
+    // and tagged. First the nearest ones the rays went toward, in turn:
+    // making toward one may make an ancestor first and find it certain,
+    // and then its want is dropped (none left, the leaf's point read
+    // certain). Then, if none was made itself, ones the surface crosses
+    // (no ancestor of theirs can be certain).
     TerrainNodeId target = kNoTerrainNode;
-    for (const auto& rung : leaves)
-        for (TerrainNodeId id : rung)
-            if (target == kNoTerrainNode && !t.node(id).made) target = id;
-    CHECK(target != kNoTerrainNode);
+    int foundCertain = 0;
+    bool dropped = true;
+    std::vector<TerrainNodeId> candidates;
+    for (const auto& rung : leaves) candidates.insert(candidates.end(), rung.begin(), rung.end());
+    for (const auto& rung : coarseLeaves(t, vp, 4, &t)) candidates.insert(candidates.end(), rung.begin(), rung.end());
+    for (TerrainNodeId id : candidates) {
+        if (target != kNoTerrainNode || t.node(id).made) continue;
+        const NodeBox b = t.node(id).box;
+        const std::int64_t bs = std::int64_t{1} << b.log2Size;
+        if (t.leafAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).state != ChunkState::Unmade) continue;
+        CHECK(t.want(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Gap, 0.0) && t.wantedCount() == 1);
+        CHECK(t.want(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Face, 0.5) && t.wantedCount() == 1);  // the same leaf
+        const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
+        for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
+        CHECK(view.settled() && t.wantedCount() == 0);
+        CHECK(t.leafAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).state != ChunkState::Unmade);  // made, or found certain
+        if (t.node(id).made) {
+            CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 &&
+                  t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+            target = id;
+        } else {
+            ++foundCertain;
+            dropped = dropped && t.wantedCount() == 0;
+        }
+    }
+    CHECK(target != kNoTerrainNode && dropped);
     if (target == kNoTerrainNode) return;
     const NodeBox tb = t.node(target).box;
     const std::int64_t ts = std::int64_t{1} << tb.log2Size;
-    CHECK(t.want(tb.min.x + 1, tb.min.y + 1, tb.min.z + 1, Why::Gap, 0.0) && t.wantedCount() == 1);
-    CHECK(t.want(tb.min.x + ts - 1, tb.min.y + ts - 1, tb.min.z + ts - 1, Why::Face, 0.5) && t.wantedCount() == 1);  // the same leaf
-    const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
-    for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
-    CHECK(view.settled() && t.wantedCount() == 0 && t.node(target).made);
-    CHECK(t.leafAt(tb.min.x + 1, tb.min.y + 1, tb.min.z + 1).state != ChunkState::Unmade);  // made, or found certain
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Its mask: per face, set unless the leaf across the face's centre is
     // unmade; that leaf touches the face.
     std::map<std::uint32_t, std::uint8_t> flags;
@@ -1464,8 +1485,9 @@ void testCoarseSignals() {
         ++checked;
     }
     CHECK(touching);
-    std::printf("  coarse signals: %d rays, leaves of %zu sizes found; %lld-unit leaf wanted and made; mask 0x%02x on %d items (leaves across of %zu sizes)\n",
-                rays, foundSizes.size(), static_cast<long long>(ts), want, checked, acrossSizes.size());
+    std::printf("  coarse signals: %d rays, leaves of %zu sizes found; %lld-unit leaf wanted and made (%d found certain first, their wants dropped); "
+                "mask 0x%02x on %d items (leaves across of %zu sizes)\n",
+                rays, foundSizes.size(), static_cast<long long>(ts), foundCertain, want, checked, acrossSizes.size());
 }
 
 // Motion between the rungs (versions.md v0.2.14 step d): leaves made near
@@ -1757,17 +1779,17 @@ void testUnderground() {
     }
 }
 
-// A certain solid node a ray sees (v0.2.15; owner, 2026-12-05): reclassified,
-// it is made again with a Brick and drawn, a chunk at once, a larger node
-// once the plan has split it down to a drawable leaf; nothing counts as a
-// remake.
+// A certain solid chunk a ray sees (v0.2.15; owner, 2026-12-05): reclassified,
+// it is made again with a Brick and drawn; nothing counts as a remake.
+// Nothing larger than a chunk is certain solid (cartographer::classify).
 void testReveal() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;
-    // In a cave 478 below the ground, where rays were seen to stop at solid
-    // chunks (v0.2.15, the cave view).
-    const WorldPos deep{63598.0, 69632.0, 1386.0};
+    // 478 below the ground at the column of the cave view where rays were
+    // seen to stop at solid chunks: the leaves of a block around it, wanted
+    // as gaps' walks would and made (certain siblings with them).
     Terrain t("lantern");
+    const WorldPos deep{63598.0, 69632.0, t.heightAt(63598.0, 69632.0) - 478.0};
     Surveyor s(t, rules);
     std::map<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>, bool> bricks;  // made boxes: whether with a Brick
     t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
@@ -1775,9 +1797,6 @@ void testReveal() {
     });
     s.setViewpoint(deep);
     (void)planAndBuild(t, s);
-    // The leaves of a block around it, wanted as gaps' walks would and made
-    // (certain siblings with them); then a solid point in a certain chunk
-    // and one in a larger certain node.
     const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
                        z0 = static_cast<std::int64_t>(std::floor(deep.z));
     constexpr std::int64_t kReach = 256;
@@ -1785,50 +1804,48 @@ void testReveal() {
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
             for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.want(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
     (void)t.build();
-    std::optional<std::array<std::int64_t, 3>> chunkAt, largeAt;
-    for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
-        for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
-            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) {
-                const std::array<std::int64_t, 3> p{x0 + dx, y0 + dy, z0 + dz};
-                const LeafAt l = t.leafAt(p[0], p[1], p[2]);
-                if (l.state != ChunkState::Solid) continue;
-                if (l.box.log2Size == cartographer::kChunkLog2 && !chunkAt) chunkAt = p;
-                if (l.box.log2Size > cartographer::kChunkLog2 && !largeAt) largeAt = p;
+    // Certain solid: chunks only, and one of them in the block.
+    int solidChunks = 0;
+    bool onlyChunks = true;
+    {
+        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        while (!stack.empty()) {
+            const TerrainNode& n = t.node(stack.back());
+            stack.pop_back();
+            if (n.certain()) {
+                if (n.certainty == cartographer::Certainty::Solid) {
+                    onlyChunks = onlyChunks && n.box.log2Size == cartographer::kChunkLog2;
+                    ++solidChunks;
+                }
+                continue;
             }
-    CHECK(chunkAt && largeAt);
-    if (!chunkAt || !largeAt) return;
+            if (!n.isLeaf())
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        }
+    }
+    CHECK(onlyChunks);
+    std::optional<std::array<std::int64_t, 3>> chunkAt;
+    for (std::int64_t dz = -kReach; dz <= kReach && !chunkAt; dz += 64)
+        for (std::int64_t dy = -kReach; dy <= kReach && !chunkAt; dy += 64)
+            for (std::int64_t dx = -kReach; dx <= kReach && !chunkAt; dx += 64)
+                if (t.leafAt(x0 + dx, y0 + dy, z0 + dz).state == ChunkState::Solid) chunkAt = {x0 + dx, y0 + dy, z0 + dz};
+    CHECK(chunkAt.has_value());
+    if (!chunkAt) return;
     auto at = [&](const std::array<std::int64_t, 3>& p) { return t.leafAt(p[0], p[1], p[2]); };
     auto brickOf = [&](const LeafAt& l) {
         const auto it = bricks.find({l.box.min.x, l.box.min.y, l.box.min.z, l.box.log2Size});
         return it != bricks.end() && it->second;
     };
-    // A chunk: wanted at once, made with a Brick.
+    // Revealed: wanted at once, made with a Brick; then nothing to reveal.
     const auto [cx, cy, cz] = *chunkAt;
+    CHECK(at(*chunkAt).box.log2Size == cartographer::kChunkLog2);
     CHECK(t.reveal(cx, cy, cz, Why::Gap, 0.0));
     CHECK(at(*chunkAt).state == ChunkState::Unmade);
     (void)t.build();
     CHECK(at(*chunkAt).state == ChunkState::Made && brickOf(at(*chunkAt)));
     CHECK(!t.reveal(cx, cy, cz, Why::Gap, 0.0));  // made: nothing to reveal
-    // A larger node: each plan splits what was revealed, each reveal goes a
-    // level down, until a drawable leaf is made with its Brick.
-    const auto [lx, ly, lz] = *largeAt;
-    const std::int64_t largeSize = std::int64_t{1} << at(*largeAt).box.log2Size;
-    int levels = 0;
-    while (levels < 8 && at(*largeAt).state == ChunkState::Solid) {
-        CHECK(t.reveal(lx, ly, lz, Why::Gap, 0.0));
-        ++levels;
-        (void)planAndBuild(t, s);
-        if (at(*largeAt).state == ChunkState::Unmade) {  // split by the plan: a signal wants the leaf there
-            CHECK(t.want(lx, ly, lz, Why::Gap, 0.0));
-            (void)t.build();
-        }
-    }
-    const LeafAt end = at(*largeAt);
-    CHECK(end.state == ChunkState::Made && brickOf(end));
     CHECK(t.remade() == 0);
-    std::printf("  reveal: a solid chunk made with its Brick; a solid node of %lld drawn as a leaf of %lld after %d reveals\n",
-                static_cast<long long>(largeSize),
-                static_cast<long long>(std::int64_t{1} << end.box.log2Size), levels);
+    std::printf("  reveal: %d certain solid nodes, all chunks; one revealed and made with its Brick\n", solidChunks);
 }
 
 void runTerrainTreeTests() {

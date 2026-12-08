@@ -56,7 +56,7 @@ double probeReach(double reach);
 // A cube node's certainty: certainly air above sea level or in a cavern
 // deeper than the crust under the surface (where water doesn't reach);
 // water where certainly air, below sea level and above the surface
-// everywhere; solid; or mixed. Between samples, the omitted octaves and the
+// everywhere; solid (chunks only); or mixed. Between samples, the omitted octaves and the
 // sampled ones' slope (kNoiseSlope, measured, not proven) widen the bounds:
 // acceptance 5 checks them against full detail.
 Certainty classify(const TerrainInputs& in);

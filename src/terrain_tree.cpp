@@ -380,12 +380,15 @@ bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, do
         id = next;
     }
     FATAL_UNLESS(id != kNoTerrainNode, "a solid node leafAt found but reveal didn't");
+    // Only chunks are ever certain solid (cartographer::classify), and a
+    // chunk is a drawable leaf: made again by a request of its own.
+    FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2, "a certain solid node larger than a chunk");
     nodes_[id].seen = true;
     // Its flag wasn't a drawn leaf: made again, it isn't a remake.
     madeEver_.erase(key(leaf.box));
     unmake(id);
     idle_ = false;
-    if (nodes_[id].drawable() && wanted_.size() < kMaxWanted) wanted_[key(leaf.box)] = Wanted{why, now};
+    if (wanted_.size() < kMaxWanted) wanted_[key(leaf.box)] = Wanted{why, now};
     return true;
 }
 
@@ -416,11 +419,9 @@ void Terrain::makeSeen(TerrainNodeId id, BuildStats& stats) {
     ZoneScopedN("terrain.makeSeen");
     const auto t0 = std::chrono::steady_clock::now();
     const NodeBox box = nodes_[id].box;
-    // A Node request builds a chunk's Brick whatever its certainty, and a
-    // coarse leaf's with coarseBricks.
-    Request q{Dimension::Terra, box, Produce::Node};
-    q.coarseBricks = nodes_[id].atLeafRung() && isCoarse(nodes_[id].detail);
-    std::vector<NodeData> data = generate(q).release();
+    // A Node request builds a chunk's Brick whatever its certainty (only
+    // chunks are seen: reveal).
+    std::vector<NodeData> data = generate({Dimension::Terra, box, Produce::Node}).release();
     install(id, data[0], stats);
     countRequest(stats, box, t0);
 }
@@ -462,6 +463,14 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.certainty = d.certainty();
     if (n.seen && n.certainty == cartographer::Certainty::Solid) n.certainty = cartographer::Certainty::Mixed;
     n.surface = d.surface();
+    // Found certain: nothing under it is made, so no want under it can be
+    // served (leafAt reads them certain now). Dropped, not left to expire.
+    if (n.certain())
+        for (auto it = wanted_.begin(); it != wanted_.end();) {
+            const auto& [x, y, z, log2] = it->first;
+            const bool under = log2 < n.box.log2Size && cubeContains(n.box, NodeBox{NodeKind::Cube, {x, y, z}, log2});
+            it = under ? wanted_.erase(it) : std::next(it);
+        }
     ++stats.nodesMade;
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
     if (n.atLeafRung()) {

@@ -152,7 +152,12 @@ Certainty classify(const TerrainInputs& in) {
                 if (bl + vLo <= terra::kDensityThreshold) solid = false;
             }
     }
-    if (solid) return Certainty::Solid;
+    // Solid only at chunk size (owner, 2026-12-05): a larger node passes
+    // only if every sample clears the deep floor by its wider caves margin
+    // (+0.05 at 128), which none of 768 tried did; Mixed instead, it is
+    // split like any other, and nothing larger than a chunk is ever
+    // certain solid (Terrain::reveal needs no plan to split one).
+    if (solid && in.box.log2Size == kChunkLog2) return Certainty::Solid;
     if (!air) return Certainty::Mixed;
     const std::int64_t size = std::int64_t{1} << in.box.log2Size;
     const double z0 = static_cast<double>(in.box.min.z), z1 = static_cast<double>(in.box.min.z + size);

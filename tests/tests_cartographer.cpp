@@ -634,7 +634,8 @@ void testOctaves() {
             }()));
         }
         CHECK(terra::omittedAmplitude(f, 1) == 0.0);  // chunks sample every octave
-        CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::totalAmplitude(f)));
+        // (The erosion fields are sampled in full: nothing omitted.)
+        CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::sampledInFull(f) ? 0.0 : terra::totalAmplitude(f)));
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
@@ -734,9 +735,11 @@ public:
         cartographer::FieldSampler s(keys_, f);
         const glm::dvec3 p{static_cast<double>(x), static_cast<double>(y), terra::is3D(f) ? static_cast<double>(z) : 0.0};
         // landmass: its far, mid and near bands each summed apart and
-        // added times their erosion factor, from `erosion` at the point as
+        // added times their erosion factor, from the erosion fields at the point as
         // a grid stores it (v0.2.15 step h).
-        const double erosion = f == Field::Landmass ? static_cast<double>(value(Field::Erosion, spacing, x, y)) : 0.0;
+        // (The erosion fields in full at every spacing: spacing 1.)
+        const double e0 = f == Field::Landmass ? static_cast<double>(value(Field::Erosion, 1, x, y)) : 0.0;
+        const double e1 = f == Field::Landmass ? static_cast<double>(value(Field::ErosionDetail, 1, x, y)) : 0.0;
         double v = 0.0;
         for (const terra::Band& b : terra::bands(f)) {
             const int n = terra::octavesSampled(b, terra::finestSampled(spacing));
@@ -744,7 +747,7 @@ public:
             if (f == Field::Landmass && b.tier != Tier::Continental) {
                 double t = 0.0;
                 s.addBand(b, n, p, t);
-                v += terra::erosionGain(b.tier, erosion) * t;
+                v += terra::erosionGain(b.tier, e0, e1) * t;
             } else {
                 s.addBand(b, n, p, v);
             }
