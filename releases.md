@@ -1663,3 +1663,22 @@ holds at the close:
     `sample.erosionFields`, `.erosionPercentiles`, `.erosionFactors`,
     `.band`, `.noise`, and `content.bounds`, `.columnTop`, `.classify`.
   Release and Debug pass 33/33.
+- **Erosion locked down** (owner, 2026-12-05: the current defaults).
+  - `testErosion` (pure): the defaults (knee 0.1; far 1 → 0.1; mid 2 →
+    0.2, 3 rounds; near 3 → 0.3, 5 rounds) and the bands' maxima; the
+    percentile within 4.7 × 10⁻⁴ of 2Φ(|v| / σ) − 1, rising, symmetric,
+    in [0, 1), its steepest 1.804 under the bound's 1.813; each band's
+    curve within [floor, max], its max up to the knee (the triangle wave's
+    input reaches it at knee / (2 · rounds)), its floor where its input is
+    1 (the far band's at u = 1, the others' troughs at (k + ½) / rounds,
+    their peaks at k / rounds), never steeper than `betweenSamples`
+    assumes; continental ×1.
+  - `testErosionFields` (sampled, a 64 km square): the mixes' sd 0.465
+    and 0.426 against σ = 0.44, correlation 0.034, 8.1% of the area under
+    the knee (checked within 0.05, 0.1 and 0.04); both fields the same at
+    every spacing; `landmass` at spacings 1 to 1,024 within its omitted
+    amplitude of full detail at 1,800 points (closest 76%), and pairs
+    within `betweenSamples` (closest 24%).
+  - Scenario: `terrain.erosion` parsed, each key optional; out-of-range
+    and unknown keys named in the error.
+  Release and Debug pass 33/33 (Debug 58 s, was 54).

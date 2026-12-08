@@ -82,8 +82,25 @@ void testScenarioParse() {
     CHECK(!parseScenario(R"({"terrain": {"gains": {"mid": 0}}})", ".", err) && err.find("terrain.gains.mid") != std::string::npos);
     CHECK(!parseScenario(R"({"terrain": {"gains": {"middle": 0.5}}})", ".", err) && err.find("terrain.gains") != std::string::npos);
     CHECK(!parseScenario(R"({"terrain": {"caveFloor": 2}})", ".", err) && err.find("terrain.caveFloor") != std::string::npos);
-    // Unknown fields, keys and buttons are errors naming the field.
     struct Bad { const char* text; const char* where; };
+    // terrain.erosion (v0.2.15 step h): the knee in [0, 1), each band's floor
+    // and max (far's max at most 1), mid's and near's rounds; each optional.
+    const auto er = parseScenario(
+        R"({"terrain": {"erosion": {"knee": 0.2, "far": {"floor": 0.3}, "mid": {"max": 4, "rounds": 2}, "near": {"floor": 0.5, "max": 2, "rounds": 7}}}})", ".",
+        err);
+    CHECK(er && er->erosionKnee == 0.2 && er->erosionFarFloor == 0.3 && !er->erosionFarMax && er->erosionMidMax == 4.0 &&
+          er->erosionMidRounds == 2.0 && !er->erosionMidFloor && er->erosionNearFloor == 0.5 && er->erosionNearMax == 2.0 &&
+          er->erosionNearRounds == 7.0);
+    CHECK(!def->erosionKnee && !def->erosionFarFloor && !def->erosionNearRounds);
+    for (const Bad& b : {Bad{R"({"terrain": {"erosion": {"knee": 1}}})", "terrain.erosion.knee"},
+                         Bad{R"({"terrain": {"erosion": {"far": {"max": 1.5}}}})", "terrain.erosion.far.max"},
+                         Bad{R"({"terrain": {"erosion": {"far": {"rounds": 2}}}})", "terrain.erosion.far"},
+                         Bad{R"({"terrain": {"erosion": {"mid": {"floor": 0}}}})", "terrain.erosion.mid.floor"},
+                         Bad{R"({"terrain": {"erosion": {"near": {"rounds": -1}}}})", "terrain.erosion.near.rounds"},
+                         Bad{R"({"terrain": {"erosion": {"fine": {}}}})", "terrain.erosion"},
+                         Bad{R"({"terrain": {"erosion": 3}})", "terrain.erosion"}})
+        CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
+    // Unknown fields, keys and buttons are errors naming the field.
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},
                          Bad{R"({"bogus": 1})", "bogus"},
                          Bad{R"({"events": [{"frame": 1, "key": "Q1"}]})", "events[0].key"},

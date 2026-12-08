@@ -610,6 +610,78 @@ void testFieldSampler() {
 // mid to 256, far to 65,536, continental above); a grid samples the octaves
 // of at least 4 samples a wavelength; the omitted amplitude falls to zero
 // at full detail.
+// Erosion's pure parts (v0.2.15 step h; owner, 2026-12-05: the defaults
+// locked in): the defaults; the percentile within 5 × 10⁻⁴ of 2Φ(|v| / σ) − 1,
+// rising, in [0, 1), never steeper than the bound's 2φ(0) / σ; each band's
+// curve within [floor, max], its max up to the knee, its floor where its
+// input is 1, the triangle wave's troughs and peaks where they belong, and
+// never steeper than betweenSamples assumes.
+void testErosion() {
+    const terra::ErosionTuning& d = terra::kDefaultErosion;
+    CHECK(d.knee == 0.1);
+    CHECK(d.far.floor == 0.1 && d.far.max == 1.0);
+    CHECK(d.mid.floor == 0.2 && d.mid.max == 2.0 && d.mid.rounds == 3.0);
+    CHECK(d.near.floor == 0.3 && d.near.max == 3.0 && d.near.rounds == 5.0);
+    const terra::ErosionTuning t = terra::defaultTuning().erosion;
+    CHECK(t.knee == d.knee && t.far.floor == d.far.floor && t.near.rounds == d.near.rounds);
+    CHECK(terra::erosionMax(Tier::Continental) == 1.0 && terra::erosionMax(Tier::Far) == 1.0 && terra::erosionMax(Tier::Mid) == 2.0 &&
+          terra::erosionMax(Tier::Near) == 3.0);
+    // The percentile, along one mix (n₁ = 0: s = n₀, r = −n₀ / 2).
+    const double sigma = terra::kErosionSigma, bound = 2.0 / (sigma * std::sqrt(2.0 * std::numbers::pi));
+    double worstError = 0.0, steepest = 0.0;
+    bool rising = true, inRange = true;
+    double prev = terra::erosionAt(0.0, 0.0).s;
+    constexpr double kStep = 1e-4;
+    for (int i = 1; i <= 30000; ++i) {
+        const double v = i * kStep;  // to about 6.8 σ
+        const double u = terra::erosionAt(v, 0.0).s, exact = std::erf(v / (sigma * std::numbers::sqrt2));
+        worstError = std::max(worstError, std::abs(u - exact));
+        rising = rising && u >= prev;
+        inRange = inRange && u >= 0.0 && u < 1.0;
+        steepest = std::max(steepest, (u - prev) / kStep);
+        prev = u;
+        // Symmetric in the sign, and r the other mix.
+        rising = rising && terra::erosionAt(-v, 0.0).s == u && terra::erosionAt(0.0, v).r == u;
+    }
+    CHECK(worstError <= 5e-4 && rising && inRange && steepest <= bound);
+    // The curves.
+    struct Band {
+        Tier tier;
+        terra::ErosionBand b;
+    };
+    bool ranged = true, flat = true, floors = true, cycles = true, gentle = true, continental = true;
+    for (const Band& band : {Band{Tier::Far, d.far}, Band{Tier::Mid, d.mid}, Band{Tier::Near, d.near}}) {
+        const terra::ErosionCurve c = terra::erosionCurve(band.tier);
+        const bool far = band.tier == Tier::Far;
+        const double slopeBound = 1.5 * (band.b.max - band.b.floor) / (1.0 - d.knee) * (far ? 1.0 : 2.0 * band.b.rounds);
+        auto at = [&](double u) { return terra::erosionGain(c, far ? terra::ErosionAt{u, 0.0} : terra::ErosionAt{0.0, u}); };
+        double last = at(0.0);
+        for (int i = 1; i <= 100000; ++i) {
+            const double u = i / 100000.0 * 0.999999;
+            const double g = at(u);
+            ranged = ranged && g >= band.b.floor - 1e-12 && g <= band.b.max + 1e-12;
+            gentle = gentle && std::abs(g - last) * 100000.0 / 0.999999 <= slopeBound * 1.0001;
+            last = g;
+        }
+        // The input reaches the knee at u = knee (far), or where the
+        // triangle wave's 2 · rounds · u does (just inside it, for rounding).
+        flat = flat && at(0.0) == band.b.max && (far ? at(d.knee) == band.b.max : at(0.999 * d.knee / (2.0 * band.b.rounds)) == band.b.max);
+        if (far) {
+            floors = floors && std::abs(at(0.999999999) - band.b.floor) < 1e-6;
+        } else {
+            // Troughs (input 1) at (k + ½) / rounds, peaks (input 0) at k / rounds.
+            for (int k = 0; k < static_cast<int>(band.b.rounds); ++k) {
+                floors = floors && std::abs(at((k + 0.5) / band.b.rounds) - band.b.floor) < 1e-9;
+                cycles = cycles && at(k / band.b.rounds) == band.b.max;
+            }
+        }
+    }
+    for (double u : {0.0, 0.3, 0.9}) continental = continental && terra::erosionGain(Tier::Continental, {u, u}) == 1.0;
+    CHECK(ranged && flat && floors && cycles && gentle && continental);
+    std::printf("  erosion: percentile within %.1e of the exact, steepest %.3f (bound %.3f); curves within range and slope\n", worstError,
+                steepest, bound);
+}
+
 void testOctaves() {
     for (const Field f : terra::kFields) {
         const auto oct = terra::octaves(f);
@@ -775,6 +847,93 @@ bool sameBits(const NodeData& a, const NodeData& b) {
     }
     if (a.top() && !(sameBits(a.top()->top, b.top()->top) && a.top()->material == b.top()->material)) return false;
     return true;
+}
+
+// Erosion's fields sampled (v0.2.15 step h): over a 64 km square, the two
+// mixes spread as kErosionSigma assumes and are uncorrelated, so the knee
+// covers its share of the area; the fields read the same at every spacing
+// (so the factors do); `landmass` at a spacing stays within its omitted
+// amplitude of full detail (the factors' share included: the bound the
+// fields sampled in full restored); and moves between samples within
+// betweenSamples, the factors' change included.
+void testErosionFields() {
+    Cartographer c;
+    std::mt19937_64 rng(2026120506);
+    cartographer::KeySet all;
+    auto keysAt = [&](double x, double y) {
+        for (const Field f : {Field::Landmass, Field::Erosion, Field::ErosionDetail})
+            for (const terra::Band& b : terra::bands(f)) {
+                const auto bl = cartographer::blendAt(b.tier, KeyGrid::Column, {x, y, 0.0});
+                for (int k = 0; k < bl.count; ++k) all.keys.push_back(bl.terms[static_cast<std::size_t>(k)].region);
+            }
+    };
+    // The statistics' grid (400 apart), the bounds' random points and pairs.
+    constexpr int kN = 160;
+    constexpr double kStep = 400.0;
+    for (int j = 0; j < kN; ++j)
+        for (int i = 0; i < kN; ++i) keysAt(i * kStep, j * kStep);
+    std::uniform_real_distribution<double> across(0.0, kN * kStep), turn(0.0, 6.283185307179586);
+    struct Pair {
+        std::int64_t spacing;
+        std::array<std::int64_t, 2> a, b;
+    };
+    std::vector<Pair> pairs;
+    for (std::int64_t spacing : {std::int64_t{1}, std::int64_t{4}, std::int64_t{16}, std::int64_t{64}, std::int64_t{256}, std::int64_t{1024}})
+        for (int i = 0; i < 300; ++i) {
+            const double reach = static_cast<double>(spacing) * (1.0 + 7.0 * (i % 8) / 7.0), t = turn(rng);
+            const std::array<std::int64_t, 2> a{static_cast<std::int64_t>(across(rng)), static_cast<std::int64_t>(across(rng))};
+            pairs.push_back({spacing, a,
+                             {a[0] + static_cast<std::int64_t>(std::lround(reach * std::cos(t))),
+                              a[1] + static_cast<std::int64_t>(std::lround(reach * std::sin(t)))}});
+            keysAt(static_cast<double>(pairs.back().a[0]), static_cast<double>(pairs.back().a[1]));
+            keysAt(static_cast<double>(pairs.back().b[0]), static_cast<double>(pairs.back().b[1]));
+        }
+    std::sort(all.keys.begin(), all.keys.end());
+    all.keys.erase(std::unique(all.keys.begin(), all.keys.end()), all.keys.end());
+    for (const KeyId& k : all.keys) c.giveKey(k, testDeriver().derive(k));
+    const cartographer::KeyView view(c.keys(), all);
+    Reference ref(view);
+    // The mixes' statistics, and the knee's share.
+    double ss = 0, s2 = 0, rs = 0, r2 = 0, sr = 0;
+    int underKnee = 0, n = 0;
+    const double knee = terra::kDefaultErosion.knee;
+    for (int j = 0; j < kN; ++j)
+        for (int i = 0; i < kN; ++i, ++n) {
+            const auto x = static_cast<std::int64_t>(i * kStep), y = static_cast<std::int64_t>(j * kStep);
+            const double n0 = ref.value(Field::Erosion, 1, x, y), n1 = ref.value(Field::ErosionDetail, 1, x, y);
+            const double s = n0 + 0.5 * n1, r = n1 - 0.5 * n0;
+            ss += s, s2 += s * s, rs += r, r2 += r * r, sr += s * r;
+            underKnee += terra::erosionAt(n0, n1).s <= knee ? 1 : 0;
+        }
+    const double ms = ss / n, mr = rs / n;
+    const double sdS = std::sqrt(s2 / n - ms * ms), sdR = std::sqrt(r2 / n - mr * mr);
+    const double corr = (sr / n - ms * mr) / (sdS * sdR), share = static_cast<double>(underKnee) / n;
+    // (One seed's 64 km square: 0.465 and 0.426, correlation 0.034, 8.1% under
+    // the knee when written.)
+    CHECK(std::abs(sdS - terra::kErosionSigma) < 0.05 && std::abs(sdR - terra::kErosionSigma) < 0.05);
+    CHECK(std::abs(ms) < 0.08 && std::abs(mr) < 0.08 && std::abs(corr) < 0.1 && std::abs(share - knee) < 0.04);
+    std::printf("  erosion fields: s mean %.3f sd %.3f, r mean %.3f sd %.3f (sigma %.2f), correlation %.3f; under the knee %.3f (knee %.2f)\n", ms,
+                sdS, mr, sdR, terra::kErosionSigma, corr, share, knee);
+    // In full at every spacing, and landmass within its omitted amplitude.
+    bool same = true, lodWithin = true, pairWithin = true;
+    double lodWorst = 0.0, pairWorst = 0.0;
+    for (const Pair& p : pairs) {
+        const auto [x, y] = p.a;
+        for (const Field f : {Field::Erosion, Field::ErosionDetail}) same = same && ref.value(f, p.spacing, x, y) == ref.value(f, 1, x, y);
+        const double full = ref.value(Field::Landmass, 1, x, y), coarse = ref.value(Field::Landmass, p.spacing, x, y);
+        const double omitted = terra::omittedAmplitude(Field::Landmass, p.spacing) + 1e-3;
+        lodWithin = lodWithin && std::abs(full - coarse) <= omitted;
+        lodWorst = std::max(lodWorst, std::abs(full - coarse) / omitted);
+        const double d = std::hypot(static_cast<double>(p.b[0] - p.a[0]), static_cast<double>(p.b[1] - p.a[1]));
+        const double moved = std::abs(coarse - static_cast<double>(ref.value(Field::Landmass, p.spacing, p.b[0], p.b[1])));
+        const double bound = terra::betweenSamples(Field::Landmass, p.spacing, d) + 1e-3;
+        pairWithin = pairWithin && moved <= bound;
+        pairWorst = std::max(pairWorst, moved / bound);
+    }
+    CHECK(same && lodWithin && pairWithin);
+    std::printf("  erosion fields: the same at every spacing; %zu points within the omitted amplitude (closest %.0f%%), pairs within "
+                "betweenSamples (closest %.0f%%)\n",
+                pairs.size(), 100.0 * lodWorst, 100.0 * pairWorst);
 }
 
 constexpr std::uint32_t kLandmassId = terra::fieldId(Field::Landmass);
@@ -1301,6 +1460,7 @@ void testSampledRegeneration() {
 
 void runCartographerCompositionTests() {
     testComposition();
+    testErosionFields();
     testTerrain();
     testSampledRegeneration();
 }
@@ -1362,6 +1522,7 @@ void runCartographerTests() {
     testNoise();
     testFieldSampler();
     testOctaves();
+    testErosion();
     testSurfaceAndBias();
     testMaterials();
 }
