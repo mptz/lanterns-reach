@@ -237,6 +237,21 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (std::size_t t = 0; t < sc.gains.size(); ++t)
                 if (sc.gains[t]) tuning.landmassGain[t] = static_cast<float>(*sc.gains[t]);
             if (sc.caveFloor) tuning.caveFloor = *sc.caveFloor;
+            {
+                auto& e = tuning.erosion;
+                auto set = [](double& to, const std::optional<double>& from) {
+                    if (from) to = *from;
+                };
+                set(e.knee, sc.erosionKnee);
+                set(e.far.floor, sc.erosionFarFloor);
+                set(e.far.max, sc.erosionFarMax);
+                set(e.mid.floor, sc.erosionMidFloor);
+                set(e.mid.max, sc.erosionMidMax);
+                set(e.mid.rounds, sc.erosionMidRounds);
+                set(e.near.floor, sc.erosionNearFloor);
+                set(e.near.max, sc.erosionNearMax);
+                set(e.near.rounds, sc.erosionNearRounds);
+            }
             cartographer::terra::tune(tuning);
             terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
             updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);

@@ -624,7 +624,9 @@ void testOctaves() {
         for (const terra::Band& b : terra::bands(f)) {
             CHECK(terra::octavesSampled(b, b.top) == 1 && terra::octavesSampled(b, b.top / 2.0) == std::min(2, b.count));
             CHECK(terra::octavesSampled(b, 1.0) == b.count && terra::octavesSampled(b, 2.0 * b.top) == 0);
-            CHECK(near(terra::bandAmplitude(b, b.count), [&] {
+            // Octaves count at their band's erosion max (landmass, v0.2.15 step h).
+            const double scale = f == Field::Landmass ? terra::erosionMax(b.tier) : 1.0;
+            CHECK(near(terra::bandAmplitude(b, b.count) * scale, [&] {
                 double sum = 0.0;
                 for (const auto& o : oct)
                     if (o.index >= b.first && o.index < b.first + static_cast<std::uint32_t>(b.count)) sum += o.amplitude;
@@ -636,12 +638,13 @@ void testOctaves() {
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // landmass: λ/32 an octave from 65,536 down to 4; above it the
-    // continental tier, under that line, amplitudes falling within it; the
-    // one rise is into the far tier (owner, 2026-12-05).
+    // landmass: λ/32 an octave from 65,536 down to 4 (times its band's
+    // erosion max, as bounds count it); above it the continental tier,
+    // under that line, amplitudes falling within it; the one rise is into
+    // the far tier (owner, 2026-12-05).
     // caves: 512 down to 4, amplitudes summing to 1.
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0));
+        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0 * terra::erosionMax(o.tier)));
         else CHECK(o.amplitude < o.wavelength / 32.0);
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
@@ -730,9 +733,22 @@ public:
     float value(Field f, std::int64_t spacing, std::int64_t x, std::int64_t y, std::int64_t z = 0) {
         cartographer::FieldSampler s(keys_, f);
         const glm::dvec3 p{static_cast<double>(x), static_cast<double>(y), terra::is3D(f) ? static_cast<double>(z) : 0.0};
+        // landmass: its far, mid and near bands each summed apart and
+        // added times their erosion factor, from `erosion` at the point as
+        // a grid stores it (v0.2.15 step h).
+        const double erosion = f == Field::Landmass ? static_cast<double>(value(Field::Erosion, spacing, x, y)) : 0.0;
         double v = 0.0;
-        for (const terra::Band& b : terra::bands(f))
-            if (const int n = terra::octavesSampled(b, terra::finestSampled(spacing)); n > 0) s.addBand(b, n, p, v);
+        for (const terra::Band& b : terra::bands(f)) {
+            const int n = terra::octavesSampled(b, terra::finestSampled(spacing));
+            if (n == 0) continue;
+            if (f == Field::Landmass && b.tier != Tier::Continental) {
+                double t = 0.0;
+                s.addBand(b, n, p, t);
+                v += terra::erosionGain(b.tier, erosion) * t;
+            } else {
+                s.addBand(b, n, p, v);
+            }
+        }
         return static_cast<float>(v);
     }
 

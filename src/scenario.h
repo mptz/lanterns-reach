@@ -79,6 +79,13 @@ struct Scenario {
     // terrain.caveFloor (v0.2.15): the bias's deep floor, caves cutting
     // where the caves field is under −floor; in [−1, 1].
     std::optional<double> caveFloor;
+    // terrain.erosion (v0.2.15 step h, terra::ErosionTuning): knee in
+    // [0, 1), the share of area at each band's max; far, mid and near, each
+    // {floor, max} (mid and near also rounds), floor ≤ max (checked at
+    // tuning); each unset keeps its default.
+    std::optional<double> erosionKnee;
+    std::optional<double> erosionFarFloor, erosionFarMax, erosionMidFloor, erosionMidMax, erosionMidRounds;
+    std::optional<double> erosionNearFloor, erosionNearMax, erosionNearRounds;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

@@ -238,7 +238,48 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion"});
+        if (j["terrain"].contains("erosion")) {
+            const auto& e = j["terrain"]["erosion"];
+            if (!e.is_object()) fail("terrain.erosion", "must be an object of knee, far, mid and near");
+            onlyFields(e, "terrain.erosion", {"knee", "far", "mid", "near"});
+            if (e.contains("knee")) {
+                const auto& v = e["knee"];
+                if (!v.is_number() || v.get<double>() < 0.0 || v.get<double>() >= 1.0) fail("terrain.erosion.knee", "must be a number in [0, 1)");
+                s.erosionKnee = v.get<double>();
+            }
+            // A band: {floor, max, rounds}: max in (0, 10] (far: (0, 1]),
+            // floor positive (at most max: checked at tuning), rounds in
+            // [0, 16] (not far).
+            auto band = [&](const char* name, std::optional<double>& floor, std::optional<double>& max, std::optional<double>* rounds) {
+                if (!e.contains(name)) return;
+                const auto& b = e[name];
+                const std::string at = std::string("terrain.erosion.") + name;
+                if (!b.is_object()) fail(at, rounds ? "must be an object of floor, max and rounds" : "must be an object of floor and max");
+                if (rounds) onlyFields(b, at, {"floor", "max", "rounds"});
+                else onlyFields(b, at, {"floor", "max"});
+                const double maxHi = rounds ? 10.0 : 1.0;
+                if (b.contains("max")) {
+                    const auto& v = b["max"];
+                    if (!v.is_number() || v.get<double>() <= 0.0 || v.get<double>() > maxHi)
+                        fail(at + ".max", rounds ? "must be a number in (0, 10]" : "must be a number in (0, 1]");
+                    max = v.get<double>();
+                }
+                if (b.contains("floor")) {
+                    const auto& v = b["floor"];
+                    if (!v.is_number() || v.get<double>() <= 0.0 || v.get<double>() > maxHi) fail(at + ".floor", "must be a positive number, at most max");
+                    floor = v.get<double>();
+                }
+                if (rounds && b.contains("rounds")) {
+                    const auto& v = b["rounds"];
+                    if (!v.is_number() || v.get<double>() < 0.0 || v.get<double>() > 16.0) fail(at + ".rounds", "must be a number in [0, 16]");
+                    *rounds = v.get<double>();
+                }
+            };
+            band("far", s.erosionFarFloor, s.erosionFarMax, nullptr);
+            band("mid", s.erosionMidFloor, s.erosionMidMax, &s.erosionMidRounds);
+            band("near", s.erosionNearFloor, s.erosionNearMax, &s.erosionNearRounds);
+        }
         if (j["terrain"].contains("gains")) {
             const auto& g = j["terrain"]["gains"];
             if (!g.is_object()) fail("terrain.gains", "must be an object of tier gains");

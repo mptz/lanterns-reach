@@ -1515,3 +1515,39 @@ holds at the close:
 - **Facing on F1's World tab** (owner, 2026-12-05): yaw in degrees from
   east toward north with a compass point, pitch, and the point 100 ahead,
   ready as a scenario's `look`.
+- **h. `erosion`: nonlinear weathering of the bands** (built, being tuned;
+  owner, 2026-12-05: "this actually looks really good"). Two approaches
+  were tried and rolled back first: a per-octave sigmoid steered by
+  `relief` and `reliefScale` fields (scarps along noise contours: "it just
+  looks weird"), and a progressive domain warp held under folding (at 0.5
+  strength no visible change; at the no-fold limit streaked ridges, with a
+  slope bound of about 210 times: "no dice").
+  - **The field:** `erosion` (id 2), 2D, far tier, two octaves from
+    16,384 at gain 0.5. From its value x, the percentile of |x|,
+    u = 2Φ(|x| / 0.44) − 1 (0.44 its measured sd), so u ≤ knee covers
+    `knee` of the area.
+  - **The bands:** each of far, mid and near is summed apart and added
+    times its factor (continental untouched). A band's curve holds its
+    `max` up to the shared knee, then falls by a smoothstep to its `floor`
+    at u = 1. The far band's input is u; mid's and near's are
+    |sin(π · rounds · u)|, so they cycle as u rises (a stopgap for taking
+    three values from one; to replace, owner). Defaults: knee 0.1, far
+    1 → 0.1, mid 2 → 0.2 (3 rounds), near 3 → 0.3 (5 rounds).
+  - **Bounds:** a band's octaves count at its `max` (amplitudes, totals,
+    peaks); `betweenSamples` adds each factor's steepest change
+    (1.5 (max − floor) / (1 − knee) per unit of input, 2φ(0) / σ per unit
+    x, π · rounds for the sine) times the band's unscaled amplitude, never
+    past max − floor. The far max is capped at 1: far tiles store heights
+    in eighths in 16 bits (8,192 of span), and the unscaled far band
+    already spans up to about 8,160 (a ×3 trial overflowed it).
+  - **Tuning:** `terrain.erosion {knee, far {floor, max}, mid {floor, max,
+    rounds}, near {floor, max, rounds}}`, each key optional.
+  - **Tests:** none of its own yet (owner: validate and tweak first). The
+    existing ones follow it: the octave table checks λ/32 times each
+    band's erosion max; the test `Reference` scales each band by its
+    factor as sampling does; `testUnderground`'s deep case picks the
+    nearest unmade planned leaf past 150 (the plan no longer holds one at
+    a fixed 300). Its ground case now plans no leaves under 2D tiles
+    (was 8): the wider bounds lower the surface's guaranteed lowest, so
+    fewer cube nodes are certainly below it; to revisit when the field is
+    locked down. Release and Debug pass 33/33.

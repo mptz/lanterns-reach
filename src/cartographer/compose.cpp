@@ -85,8 +85,27 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             }
     }
     const double finest = terra::finestSampled(spacing);
-    for (const terra::Band& b : terra::bands(field))
-        if (const int octaves = terra::octavesSampled(b, finest); octaves > 0) sampler.addBand(b, octaves, axes, v, zCount);
+    // landmass's far, mid and near bands, scaled per column by `erosion`
+    // (terra::erosionGain): each summed apart, then added times its factor
+    // (as estimateSurface).
+    std::vector<float> gainValue;
+    if (field == terra::Field::Landmass) {
+        const Grid g2 = sampleField(terra::Field::Erosion, region, spacing, keys);
+        gainValue.reserve(count);
+        for (int j = 0; j < n[1]; ++j)
+            for (int i = 0; i < n[0]; ++i) gainValue.push_back(g2.at(i, j));
+    }
+    for (const terra::Band& b : terra::bands(field)) {
+        const int octaves = terra::octavesSampled(b, finest);
+        if (octaves == 0) continue;
+        if (!gainValue.empty() && b.tier != Tier::Continental) {
+            std::vector<double> part(count, 0.0);
+            sampler.addBand(b, octaves, axes, part, zCount);
+            for (std::size_t s = 0; s < count; ++s) v[s] += terra::erosionGain(b.tier, static_cast<double>(gainValue[s])) * part[s];
+        } else {
+            sampler.addBand(b, octaves, axes, v, zCount);
+        }
+    }
     std::vector<float> out;
     out.reserve(count);
     for (std::size_t s = 0; s < count; ++s) out.push_back(static_cast<float>(v[s]));

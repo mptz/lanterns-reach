@@ -1719,18 +1719,41 @@ void testUnderground() {
         CHECK(s.tiles3D().empty());
         int under = 0;
         CHECK(leavesBelow(t, s, &under) && under > 0);
-        // A leaf 300 away, past the eager chunks: wanted when seen, then made.
-        const auto at = [&](double dx) {
-            return t.leafAt(static_cast<std::int64_t>(std::floor(deep.x + dx)), static_cast<std::int64_t>(std::floor(deep.y)),
-                            static_cast<std::int64_t>(std::floor(deep.z)));
-        };
-        CHECK(at(300.0).state == ChunkState::Unmade);
-        CHECK(t.want(static_cast<std::int64_t>(std::floor(deep.x + 300.0)), static_cast<std::int64_t>(std::floor(deep.y)),
-                     static_cast<std::int64_t>(std::floor(deep.z)), Why::Gap, 0.0));
-        (void)t.build();
-        const ChunkState now = at(300.0).state;
-        CHECK(now == ChunkState::Made || now == ChunkState::Solid || now == ChunkState::Air);
-        std::printf("  underground: 1,500 down, %d leaves planned under 2D tiles; one 300 away wanted and made\n", under);
+        // A planned leaf past the eager chunks (the nearest unmade one at
+        // least 150 away; the plan, not a fixed offset, says where one is):
+        // wanted when seen, then made.
+        std::optional<WorldPos> far;
+        double farDist = 0.0;
+        {
+            std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+            while (!stack.empty()) {
+                const TerrainNode& n = t.node(stack.back());
+                stack.pop_back();
+                if (n.detail == Detail::None) continue;
+                if (!n.isLeaf()) {
+                    for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                    continue;
+                }
+                const double half = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 2.0;
+                const WorldPos c{static_cast<double>(n.box.min.x) + half, static_cast<double>(n.box.min.y) + half,
+                                 static_cast<double>(n.box.min.z) + half};
+                const double d = std::hypot(c.x - deep.x, c.y - deep.y, c.z - deep.z);
+                if (n.eager || d < 150.0 || (far && d >= farDist)) continue;
+                if (t.leafAt(static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y), static_cast<std::int64_t>(c.z)).state != ChunkState::Unmade)
+                    continue;
+                far = c;
+                farDist = d;
+            }
+        }
+        CHECK(far.has_value());
+        if (far) {
+            const auto fx = static_cast<std::int64_t>(far->x), fy = static_cast<std::int64_t>(far->y), fz = static_cast<std::int64_t>(far->z);
+            CHECK(t.want(fx, fy, fz, Why::Gap, 0.0));
+            (void)t.build();
+            const ChunkState now = t.leafAt(fx, fy, fz).state;
+            CHECK(now == ChunkState::Made || now == ChunkState::Solid || now == ChunkState::Air);
+        }
+        std::printf("  underground: 1,500 down, %d leaves planned under 2D tiles; one %.0f away wanted and made\n", under, farDist);
     }
 }
 

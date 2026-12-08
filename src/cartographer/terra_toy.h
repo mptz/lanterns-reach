@@ -31,8 +31,8 @@ namespace cartographer::terra {
 
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
-enum class Field : std::uint8_t { Landmass = 0, Caves = 5 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Caves};
+enum class Field : std::uint8_t { Landmass = 0, Erosion = 2, Caves = 5 };
+inline constexpr Field kFields[] = {Field::Landmass, Field::Erosion, Field::Caves};
 inline constexpr int kFieldIdCount = 6;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
@@ -83,6 +83,32 @@ double betweenSamples(Field f, std::int64_t spacing, double reach);
 // The sum of all the field's amplitudes (the field's bound).
 double totalAmplitude(Field f);
 
+// --- erosion (v0.2.15 step h; being tuned, untested) ---------------------------
+// One slow 2D field, `erosion`, weathers `landmass` nonlinearly: it scales
+// the far, mid and near bands per column (owner, 2026-12-05). From its
+// value x, the percentile of |x|, u = 2Φ(|x| / σ) − 1 in [0, 1)
+// (σ = kErosionSigma, measured), so u ≤ knee covers `knee` of the area.
+// Each band's curve: its `max` up to the knee (shared), then down by a
+// smoothstep to its `floor` at 1. The far band's input is u; the mid and
+// near bands' are |sin(π · rounds · u)|, each its own rounds, so they
+// cycle as u rises. Bounds: a band's octaves count `max` times their
+// amplitude; betweenSamples adds each factor's change times its band's
+// unscaled amplitude. (The far band's max stays 1: far tiles' 16-bit span.)
+inline constexpr double kErosionSigma = 0.44;  // the field's sd (measured over 64 km square)
+struct ErosionBand {
+    double floor, max;  // 0 < floor ≤ max
+    double rounds;      // the sine's cycles over u (far: unused)
+};
+struct ErosionTuning {
+    double knee;  // [0, 1)
+    ErosionBand far, mid, near;
+};
+inline constexpr ErosionTuning kDefaultErosion{0.1, {0.1, 1.0, 0.0}, {0.2, 2.0, 3.0}, {0.3, 3.0, 5.0}};
+// The band's factor at the erosion value (1 for continental), and its
+// largest (the factor its octaves' amplitudes count at).
+double erosionGain(Tier tier, double value);
+double erosionMax(Tier tier);
+
 // --- surface ---------------------------------------------------------------
 inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)
 // `surface` from the sampled `landmass` (units).
@@ -110,6 +136,7 @@ inline constexpr BiasProfile kDefaultBias{1.5, 8.0, 40.0, 0.15};
 struct Tuning {
     std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
     double caveFloor;                            // the bias's deep floor (caves cut under −floor)
+    ErosionTuning erosion;                       // `landmass`'s weathering by `erosion`
 };
 Tuning defaultTuning();
 // Fatal once the tables are in use (anything generated or bounded).

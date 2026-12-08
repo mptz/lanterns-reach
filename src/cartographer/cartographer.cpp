@@ -310,22 +310,33 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     const glm::dvec3 at(x, y, 0.0);
     NeedsKeys needs;
-    // As a grid's sample (FieldSampler::addBand's additions), band by band.
-    double v = 0.0;
-    for (const terra::Band& b : terra::bands(terra::Field::Landmass)) {
-        const int octaves = terra::octavesSampled(b, minWavelength);
-        if (octaves == 0) continue;
-        const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
-        for (int k = 0; k < blend.count; ++k) {
-            const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
-            const RegionData* data = keys_.region(region);  // prepared when its key was given
-            if (!data) {
-                if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
-                continue;
+    // As a grid's sample (FieldSampler::addBand's additions), band by band;
+    // `erosion` first, rounded to float as a grid stores it; then the far,
+    // mid and near bands each summed apart and added times their factor.
+    auto sum = [&](terra::Field field, std::uint32_t id, double gainValue) {
+        double v = 0.0;
+        for (const terra::Band& b : terra::bands(field)) {
+            const int octaves = terra::octavesSampled(b, minWavelength);
+            if (octaves == 0) continue;
+            const bool scaled = field == terra::Field::Landmass && b.tier != Tier::Continental;
+            double t = 0.0;
+            double& into = scaled ? t : v;
+            const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
+            for (int k = 0; k < blend.count; ++k) {
+                const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
+                const RegionData* data = keys_.region(region);  // prepared when its key was given
+                if (!data) {
+                    if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
+                    continue;
+                }
+                into += b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at);
             }
-            v += b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[kLandmass].band, octaves, at);
+            if (scaled) v += terra::erosionGain(b.tier, gainValue) * t;
         }
-    }
+        return v;
+    };
+    const double gainValue = static_cast<double>(static_cast<float>(sum(terra::Field::Erosion, terra::fieldId(terra::Field::Erosion), 0.0)));
+    const double v = sum(terra::Field::Landmass, kLandmass, gainValue);
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

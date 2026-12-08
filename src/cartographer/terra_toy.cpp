@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 #include "fatal.h"
@@ -40,6 +41,9 @@ constexpr Band kLandmass[] = {
     {Tier::Mid, 11, 3, 256.0, 8.0, 0.5f},
     {Tier::Near, 14, 4, 32.0, 1.0, 0.5f},
 };
+constexpr Band kErosion[] = {
+    {Tier::Far, 0, 2, 16384.0, 1.0, 0.5f},
+};
 constexpr Band kCaves[] = {
     {Tier::Far, 0, 1, 512.0, 1.0 / kCavesSum, 0.6f},
     {Tier::Mid, 1, 3, 256.0, 0.6 / kCavesSum, 0.6f},
@@ -53,6 +57,9 @@ std::atomic<bool> gBuilt{false};
 struct Table {
     std::array<Band, std::size(kLandmass)> landmass;  // kLandmass with the tuned gains
     BiasProfile bias;
+    std::array<ErosionBand, kTierCount> erosion{};                   // per tier (continental: ×1)
+    std::array<double, kTierCount> gainSlope{}, amplitude{};       // per tier: the factor's steepest per unit x, the band's unscaled amplitude
+    double knee = 0.1;
     std::array<std::vector<Octave>, kFieldIdCount> octaves;
     std::array<double, kFieldIdCount> total{};
 };
@@ -60,6 +67,7 @@ struct Table {
 std::span<const Band> bandsOf(const Table& t, Field f) {
     switch (f) {
         case Field::Landmass: return t.landmass;
+        case Field::Erosion: return kErosion;
         case Field::Caves: return kCaves;
     }
     return {};
@@ -73,13 +81,34 @@ Table build() {
     }
     t.bias = kDefaultBias;
     t.bias.deepFloor = gTuning.caveFloor;
+    t.erosion.fill({1.0, 1.0, 0.0});
+    const ErosionTuning& e = gTuning.erosion;
+    t.erosion[static_cast<std::size_t>(Tier::Far)] = {e.far.floor, e.far.max, 0.0};
+    t.erosion[static_cast<std::size_t>(Tier::Mid)] = e.mid;
+    t.erosion[static_cast<std::size_t>(Tier::Near)] = e.near;
+    t.knee = e.knee;
+    FATAL_UNLESS(t.knee >= 0.0 && t.knee < 1.0, "erosion's knee out of [0, 1)");
+    FATAL_UNLESS(e.far.max <= 1.0, "erosion's far max over 1 (the far tiles' 16-bit span)");
+    // d/dx at most: the smoothstep's 1.5 (max − floor) / (1 − knee) per unit
+    // of its input, u's 2 φ(0) / σ per unit x, and |sin|'s π · rounds.
+    const double du = 2.0 / (kErosionSigma * std::sqrt(2.0 * std::numbers::pi));
+    for (std::size_t i = 0; i < kTierCount; ++i) {
+        const ErosionBand& b = t.erosion[i];
+        FATAL_UNLESS(b.floor > 0.0 && b.floor <= b.max && b.rounds >= 0.0, "an erosion band out of range");
+        const double input = i == static_cast<std::size_t>(Tier::Far) ? 1.0 : std::numbers::pi * b.rounds;
+        t.gainSlope[i] = 1.5 * (b.max - b.floor) / (1.0 - t.knee) * input * du;
+    }
     for (Field f : kFields) {
         auto& out = t.octaves[fieldId(f)];
         for (const Band& b : bandsOf(t, f)) {
             FATAL_UNLESS(b.first == out.size(), "a field's bands out of order");
             double a = b.amplitude;
-            for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain))
-                out.push_back({b.first + static_cast<std::uint32_t>(i), b.top / static_cast<double>(1 << i), a, b.tier});
+            const auto ti = static_cast<std::size_t>(b.tier);
+            for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain)) {
+                const double scale = f == Field::Landmass ? t.erosion[ti].max : 1.0;
+                out.push_back({b.first + static_cast<std::uint32_t>(i), b.top / static_cast<double>(1 << i), a * scale, b.tier});
+                if (f == Field::Landmass) t.amplitude[ti] += a;
+            }
         }
         for (const Octave& o : out) t.total[fieldId(f)] += o.amplitude;
     }
@@ -99,6 +128,7 @@ double lerp(double a, double b, double s) { return a + (b - a) * s; }
 const char* fieldName(Field f) {
     switch (f) {
         case Field::Landmass: return "landmass";
+        case Field::Erosion: return "erosion";
         case Field::Caves: return "caves";
     }
     return "?";
@@ -108,6 +138,7 @@ Tuning defaultTuning() {
     Tuning t{};
     for (const Band& b : kLandmass) t.landmassGain[static_cast<std::size_t>(b.tier)] = b.gain;
     t.caveFloor = kDefaultBias.deepFloor;
+    t.erosion = kDefaultErosion;
     return t;
 }
 
@@ -141,8 +172,30 @@ double omittedAmplitude(Field f, std::int64_t spacing) {
     return sum;
 }
 
+double erosionMax(Tier tier) { return table().erosion[static_cast<std::size_t>(tier)].max; }
+
+double erosionGain(Tier tier, double value) {
+    const Table& t = table();
+    const ErosionBand& b = t.erosion[static_cast<std::size_t>(tier)];
+    if (b.floor == b.max) return b.max;
+    const double u = std::erf(std::abs(value) / (kErosionSigma * std::numbers::sqrt2));  // 2Φ(|x| / σ) − 1
+    const double in = tier == Tier::Far ? u : std::abs(std::sin(std::numbers::pi * b.rounds * u));
+    if (in <= t.knee) return b.max;
+    const double s = std::min((in - t.knee) / (1.0 - t.knee), 1.0);
+    return b.max - (b.max - b.floor) * s * s * (3.0 - 2.0 * s);
+}
+
 double betweenSamples(Field f, std::int64_t spacing, double reach) {
+    const Table& t = table();
     double sum = 0.0;
+    // A scaled band's factor changing over `reach` (never past its range).
+    if (f == Field::Landmass)
+        for (const Band& b : t.landmass) {
+            const auto ti = static_cast<std::size_t>(b.tier);
+            const ErosionBand& e = t.erosion[ti];
+            if (e.floor == e.max || octavesSampled(b, finestSampled(spacing)) == 0) continue;
+            sum += t.amplitude[ti] * std::min(t.gainSlope[ti] * betweenSamples(Field::Erosion, spacing, reach), e.max - e.floor);
+        }
     for (const Octave& o : octaves(f))
         if (o.wavelength >= finestSampled(spacing))
             sum += std::min(kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
