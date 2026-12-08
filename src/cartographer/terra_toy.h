@@ -288,8 +288,9 @@ struct TerraceTuning {
     double spreadF;  // the C/σ it rises over (0, 8]
     double atR;      // R's: the triangle wave there
     double spreadR;  // (0, 2]
+    double gain;     // C's octaves' gain (0, 1]: higher, the finer octaves weigh more in the mixes
 };
-inline constexpr TerraceTuning kDefaultTerraces{0.5, 0.1, 0.7, 0.5, 0.75, 0.2};
+inline constexpr TerraceTuning kDefaultTerraces{0.5, 0.1, 0.7, 0.5, 0.75, 0.2, 0.5};
 bool terracesOn();
 // One octave of the schedule.
 struct Step {

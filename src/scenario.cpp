@@ -242,7 +242,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
-            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR"});
+            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR", "gain"});
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
                 const auto& v = m[name];
@@ -258,6 +258,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             s.terraceSpreadF = number("spreadF", 0.0, true, 8.0);
             s.terraceAtR = number("atR", -1.0, false, 2.0);
             s.terraceSpreadR = number("spreadR", 0.0, true, 2.0);
+            s.terraceGain = number("gain", 0.0, true, 1.0);
         }
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];

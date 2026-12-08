@@ -98,8 +98,8 @@ struct Scenario {
     std::optional<bool> mountainBelts;
     // terrain.terraces (v0.2.15 step h, terra::TerraceTuning; being tuned):
     // k [0, 4] (0: none), riser (0, 1], atF [−8, 8], spreadF (0, 8], atR
-    // [−1, 2], spreadR (0, 2].
-    std::optional<double> terraceK, terraceRiser, terraceAtF, terraceSpreadF, terraceAtR, terraceSpreadR;
+    // [−1, 2], spreadR (0, 2], gain (0, 1] (C's).
+    std::optional<double> terraceK, terraceRiser, terraceAtF, terraceSpreadF, terraceAtR, terraceSpreadR, terraceGain;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

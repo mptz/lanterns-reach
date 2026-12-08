@@ -1865,4 +1865,10 @@ holds at the close:
   left): terraced ground now stands as often above the smooth surface as
   below it: flat-topped mesas and a tall butte standing out of the land,
   stepped cliffs. Release 31/33 as before.
+- **C's gain a setting** (owner, 2026-12-05): `terrain.terraces.gain`
+  (0, 1], 0.5 by default (no change); C's bands' amplitudes follow it
+  (gain^first, the series unbroken across bands), and σ and the bounds
+  with them. At 0.5 the octaves from 8,192 down carry about 12% of C's
+  spread and the mid and near bands 0.4%, so every octave's mix is nearly
+  the same; higher, the finer octaves weigh more. Release 31/33 as before.
 

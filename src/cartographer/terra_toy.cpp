@@ -59,8 +59,9 @@ constexpr Band kRanges[] = {
 constexpr Band kMassifs[] = {
     {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
 };
-// terraces (C, the terrace control): landmass's wavelengths, gain 0.5 on
-// from 1 (relative: only C / σ is read).
+// terraces (C, the terrace control): landmass's wavelengths, from 1 at the
+// top (relative: only C / σ is read); the gain (tuned, 0.5 by default) and
+// each band's amplitude (gain^first, the series unbroken) set at build.
 constexpr Band kTerraces[] = {
     {Tier::Far, 0, 8, 65536.0, 1.0, 0.5f},
     {Tier::Mid, 8, 3, 256.0, 1.0 / 256.0, 0.5f},
@@ -82,7 +83,8 @@ Tuning gTuning = defaultTuning();
 std::atomic<bool> gBuilt{false};
 
 struct Table {
-    std::array<Band, std::size(kLandmass)> landmass;  // kLandmass with the tuned gains
+    std::array<Band, std::size(kLandmass)> landmass;      // kLandmass with the tuned gains
+    std::array<Band, std::size(kTerraces)> terraceBands;  // kTerraces with the tuned gain
     BiasProfile bias;
     std::array<ErosionBand, kTierCount> erosion{};                   // per tier (continental: ×1)
     std::array<double, kTierCount> gainSlope{}, amplitude{};       // per tier: the factor's steepest per unit x, the band's unscaled amplitude
@@ -102,7 +104,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::ErosionDetail: return kErosionDetail;
         case Field::Ranges: return kRanges;
         case Field::Massifs: return kMassifs;
-        case Field::Terraces: return kTerraces;
+        case Field::Terraces: return t.terraceBands;
         case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
     }
@@ -158,8 +160,14 @@ Table build() {
     t.terraces = gTuning.terraces;
     {
         const TerraceTuning& tr = t.terraces;
-        FATAL_UNLESS(tr.k >= 0.0 && tr.riser > 0.0 && tr.riser <= 1.0 && tr.spreadF > 0.0 && tr.spreadR > 0.0,
+        FATAL_UNLESS(tr.k >= 0.0 && tr.riser > 0.0 && tr.riser <= 1.0 && tr.spreadF > 0.0 && tr.spreadR > 0.0 && tr.gain > 0.0 &&
+                         tr.gain <= 1.0,
                      "a terrace tuning out of range");
+        for (std::size_t i = 0; i < t.terraceBands.size(); ++i) {
+            t.terraceBands[i] = kTerraces[i];
+            t.terraceBands[i].gain = static_cast<float>(tr.gain);
+            t.terraceBands[i].amplitude = std::pow(tr.gain, static_cast<double>(kTerraces[i].first));
+        }
     }
     {
         const MountainTuning& m = t.mountains;

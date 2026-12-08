@@ -281,6 +281,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(tr.spreadF, sc.terraceSpreadF);
                 set(tr.atR, sc.terraceAtR);
                 set(tr.spreadR, sc.terraceSpreadR);
+                set(tr.gain, sc.terraceGain);
             }
             cartographer::terra::tune(tuning);
             terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
