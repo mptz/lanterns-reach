@@ -358,20 +358,28 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     };
     const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f), {}))); };
     const terra::ErosionAt erosion = terra::erosionAt(field(terra::Field::Erosion), field(terra::Field::ErosionDetail));
-    double v = sum(terra::Field::Landmass, kLandmass, erosion);
-    if (terra::mountainsOn())
-        v = terra::withMountains(v, field(terra::Field::Ranges), field(terra::Field::Mountains), field(terra::Field::Massifs));
-    if (terra::terracesOn()) {
-        double t = 0.0;
-        for (const terra::Band& b : terra::bands(terra::Field::Terraces)) {
-            const int octaves = terra::octavesSampled(b, minWavelength);
-            if (octaves == 0) continue;
-            double band = 0.0;
-            addBand(b, octaves, terra::fieldId(terra::Field::Terraces), 1.0, band);
-            t += terra::terraceBand(b.tier, band, erosion);
+    // landmass, the mountains and the terrace control by the per-octave
+    // engine, each octave blended over key regions first (as a grid's).
+    terra::ShapeGrid state(1);
+    state.setErosion(0, erosion);
+    for (const terra::Step& step : terra::schedule()) {
+        if (!terra::sampled(step, minWavelength)) continue;
+        const std::uint32_t id = terra::fieldId(step.field);
+        double n = 0.0;
+        const Blend blend = blendAt(step.band.tier, KeyGrid::Column, at);
+        for (int k = 0; k < blend.count; ++k) {
+            const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
+            const RegionData* data = keys_.region(region);
+            if (!data) {
+                if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
+                continue;
+            }
+            n += blend.terms[static_cast<std::size_t>(k)].weight * evaluateOctave(data->fields[id].band, step.octave, at);
         }
-        v = terra::withTerraces(v, t, field(terra::Field::Strata));
+        terra::shape(step, std::span<const double>(&n, 1), state);
     }
+    double v = state.f[0];
+    if (terra::mountainsOn()) v = terra::withMountains(v, field(terra::Field::Ranges), state.r[0], field(terra::Field::Massifs));
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

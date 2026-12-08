@@ -1804,4 +1804,45 @@ holds at the close:
     `cartographer_composition`, `terrain_tree` and `gaps_check` still fail
     as before (the loose bounds and the new terrain). Release 30/33; Debug
     not run.
+- **The per-octave engine** (owner, 2026-12-05; design/worldgen.md,
+  worldgen/terrain-shaping): `landmass` (F), `mountains` (R) and the
+  terrace control `terraces` (C, no longer a height; `strata` gone) are
+  evaluated octave by octave, coarsest first, each octave blended over key
+  regions before it is shaped (`terra::schedule`, `terra::shape`,
+  `FieldSampler::addOctave`, `evaluateOctaveAt`).
+  - **F:** erosion per octave, its curves interpolated in log₂ wavelength:
+    far down to 512 (so no far octave passes the far max of 1, the far
+    tiles' 16-bit span), far to mid by 128, mid to near by 11.
+  - **R:** FastNoise2's ridged weighting (strength 0.5) run across all the
+    octaves rather than restarting per band; u clamped to [0, 1].
+  - **Terracing:** after every far, mid and near octave of F and R, Q(z) =
+    z + m (stair − z) with step k × the octave's amplitude (`k` 0.5,
+    `riser` 0.1): cliffs from the far octaves' hundreds of feet to the mid
+    octaves' few. F's mix from C/σ (`atF` 0.7, `spreadF` 0.5), R's apart
+    from a triangle wave of C/σ (0.75 cycles a σ; `atR` 0.75, `spreadR`
+    0.2); σ C's sd down to the octave. Tuning `terrain.terraces {k,
+    riser, atF, spreadF, atR, spreadR}`.
+  - **Bounds:** walked over the schedule (`shapedBound`): each octave's
+    change, then its quantisation error's, at most min(m × max(1, 1.5 /
+    riser − 1) × the change so far, 2 m step), plus step × the mix's
+    change; omitted octaves at their largest plus m step. The highest and
+    lowest surfaces allow riser × step up and (1 − riser) × step down an
+    octave.
+  - **Speed:** grid, point estimate and the tests' reference run the same
+    arithmetic (bit-identical). Coordinates and blend weights are found
+    once a band and region (`OctavePlan`), each octave's source has
+    feature scale 2⁻ⁱ so FastNoise2 scales positions in its SIMD loop,
+    the shaping loops are one array a quantity (`ShapeGrid`) and
+    branch-free (a vectorisable floor; terracing skipped in blocks of 64
+    with no mix), and R's mix needs no erf. On `--time-cartographer`'s
+    fixed requests (`perf stat`): instructions 2.94e9 against 2.99e9,
+    cycles 1.14× (the 2D sampling about 130 against 110 million cycles;
+    the owner's session ran alongside, so wall times were noisy).
+  - **Looks** (`/tmp/fn2/o_grid.png`): from 3,500, stairstepped cliff
+    bands and plateaus on the uplands, rock promontories and a spire on a
+    ridge; from 12,000, grooved and stepped mountain flanks.
+  - **Tests:** the octave-table checks allow erosion's interpolated max
+    and the shaping's omitted terms. Release 31/33 (`gaps_check` passes
+    again; `cartographer_composition`, `terrain_tree` as before); Debug
+    31/33 in 135 s (was 74; measured with the owner's session running).
 

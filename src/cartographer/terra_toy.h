@@ -34,11 +34,11 @@ namespace cartographer::terra {
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
 enum class Field : std::uint8_t {
-    Landmass = 0, Massifs = 1, Erosion = 2, ErosionDetail = 3, Terraces = 4, Caves = 5, Ranges = 6, Mountains = 7, Strata = 8
+    Landmass = 0, Massifs = 1, Erosion = 2, ErosionDetail = 3, Terraces = 4, Caves = 5, Ranges = 6, Mountains = 7
 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Massifs, Field::Erosion, Field::ErosionDetail, Field::Terraces,
-                                    Field::Caves,    Field::Ranges,  Field::Mountains, Field::Strata};
-inline constexpr int kFieldIdCount = 9;  // ids are below this
+inline constexpr Field kFields[] = {Field::Landmass, Field::Massifs, Field::Erosion, Field::ErosionDetail,
+                                    Field::Terraces, Field::Caves,   Field::Ranges,  Field::Mountains};
+inline constexpr int kFieldIdCount = 8;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Caves; }
@@ -155,8 +155,7 @@ inline double erosionGain(const ErosionCurve& c, const ErosionAt& at) {
 inline double erosionGain(Tier tier, const ErosionAt& at) { return erosionGain(erosionCurve(tier), at); }
 double erosionMax(Tier tier);
 // The erosion fields are sampled in full at every spacing.
-constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail || f == Field::Ranges || f == Field::Massifs ||
-                                          f == Field::Strata; }
+constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail || f == Field::Ranges || f == Field::Massifs; }
 // `mountains` is ridged (cartographer::NoiseField::ridged): each octave's
 // value 1 − 2|noise|, twice the noise's slope.
 constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
@@ -248,43 +247,78 @@ float ridgedWeighting(Field f);
 // `massifs` value.
 double withMountains(double base, double ranges, double ridged, double massifs);
 bool mountainsOn();
-// --- terraces (v0.2.15 step h; being tuned, untested) ------------------------
-// The third kind of terrain (owner, 2026-12-05: fBm, ridged and terraces,
-// each full scale, cross-faded by narrow-band fields): their own fBm field
-// `terraces` (far 65,536 down to 512, mid 256 down to 64, near 32 down to 4,
-// amplitudes λ/32 as landmass's), each band quantised on its own:
-//   - A band's sum x to steps of its `step` (far, mid; the near band left
-//     as it is): flat for 1 − riser of a step, up by a smoothstep over the
-//     rest; mixed into x by m, Q = x + m (stair(x) − x), so a riser is m ×
-//     step tall and a tread keeps 1 − m of the slope. m runs from mixLo to
-//     mixHi with an erosion percentile (the far band's u_r, the mid's u_s):
-//     from gentle benches to flat mesas with cliffs a step tall, a
-//     hodgepodge over the world.
-//   - T = the bands' sum, less P_T = drop × smoothstep((at − n) / spread +
-//     1/2) (n the `strata` field: one octave at 32,768, in full; high where
-//     terraces stand), enters by the smooth max (the talus), over land and
-//     sea alike (rocks out of the water), after the mountains.
-//   - Bounds: a band moves at most min(((1 − m) + 1.5 m / riser) dx, dx + m
-//     step) (m at mixHi), plus step × m's change; T's plus P_T's (1.5 drop
-//     / spread × n's); the max at most the larger of it and the rest's.
-//     Highest: T's amplitude + the steps + talus / 4.
+// --- the per-octave engine (v0.2.15 step h; design/worldgen.md,
+// worldgen/terrain-shaping; being tuned) ------------------------------------
+// `landmass` (F), `mountains` (R) and the terrace control `terraces` (C)
+// evaluated octave by octave, coarsest first (C, then F, then R at a
+// wavelength), each octave blended over key regions before it is shaped:
+//   - F += eᵢ aᵢ nᵢ: eᵢ erosion's factor, its far, mid and near curves
+//     interpolated over the octaves in log₂ wavelength between the bands'
+//     centres (12.5, 7, 3.5); the continental octaves unscaled.
+//   - R: rᵢ = 1 − 2|nᵢ|, wᵢ = wᵢ₋₁ lerp(1, 1 − |nᵢ₋₁|, strength), R += bᵢ wᵢ
+//     rᵢ: FastNoise2's ridged weighting run across all the octaves.
+//   - C += cᵢ nᵢ: never in the height; σᵢ its sd so far (kNoiseSd × the
+//     root of Σ c²). Each octave's terracing mix from C/σ: for F mᶠ =
+//     smoothstep((C/σ − atF) / spreadF + 1/2); for R, apart from F's
+//     (owner, 2026-12-05), from a triangle wave of C/σ (kTriangle cycles
+//     a σ: up and down each two thirds of a σ), mᴿ = smoothstep((tri −
+//     atR) / spreadR + 1/2).
+//   - After each far, mid or near octave, F ← Q(F; k aᵢ) and R ← Q(R; k
+//     bᵢ), Q(z) = z + m (stair(z / step) step − z), the stair flat for 1 −
+//     riser of a step and up by a smoothstep over the rest: a cliff as tall
+//     as its octave allows, levels nesting into strata, risers following
+//     the running sum's contours.
+//   - Bounds (fieldOmitted, fieldBetween for landmass and mountains):
+//     octave by octave, the octave's own change (erosion's at its largest,
+//     plus its factor's change), then its quantisation error's change, at
+//     most min(m max(1, 1.5 / riser − 1) × the change so far, 2 m step),
+//     plus step × the mix's change (from C's): a recursion kept bounded by
+//     the caps. Omitted: each octave's amplitude (at erosion's largest) +
+//     m step. Q raises at most riser × step and lowers at most (1 − riser)
+//     × step an octave: the highest and lowest surfaces allow for it.
+inline constexpr double kNoiseSd = 0.42;
+inline constexpr double kTriangle = 0.75;  // one SuperSimplex octave's sd (measured, a million points)
 struct TerraceTuning {
-    double farStep;  // the far band's step (units; 0: no terraces)
-    double midStep;  // the mid band's step (units)
+    double k;        // a step in its octave's amplitudes (0: no terraces)
     double riser;    // a riser's share of a step (0, 1]
-    double mixLo;    // m at the erosion percentile 0 [0, 1]
-    double mixHi;    // m at 1 [0, 1]
-    double drop;     // P_T where `strata` is low, at most (units)
-    double at;       // `strata` at half the drop
-    double spread;   // the values the drop falls over (0, 4]
+    double atF;      // F's mix at half: C/σ there
+    double spreadF;  // the C/σ it rises over (0, 8]
+    double atR;      // R's: the triangle wave there
+    double spreadR;  // (0, 2]
 };
-inline constexpr TerraceTuning kDefaultTerraces{1000.0, 8.0, 0.05, 0.05, 1.0, 4000.0, 0.0, 0.4};
+inline constexpr TerraceTuning kDefaultTerraces{0.5, 0.1, 0.7, 0.5, 0.75, 0.2};
 bool terracesOn();
-// A band's sum, quantised (the near band and the continental unchanged).
-double terraceBand(Tier tier, double x, const ErosionAt& e);
-// The height with the terraces: h (base and mountains), T (the quantised
-// bands' sum) and `strata`.
-double withTerraces(double h, double t, double strata);
+// One octave of the schedule.
+struct Step {
+    Field field;      // Landmass (F), Mountains (R) or Terraces (C)
+    Band band;        // its band (FieldSampler::addOctave)
+    int octave;       // within the band
+    double wavelength;
+    double amplitude;  // the band's top × gain^octave
+    std::uint8_t ga = 0, gb = 0;  // F: erosion's tiers interpolated between
+    double gt = 0.0;              // and how far toward gb
+    bool terraced = false;        // F and R: quantised after it
+    bool firstR = false;          // R's first octave (no weight from above)
+    double sigma = 0.0;           // C's sd at this wavelength
+};
+// Every octave of the three, in order (mountains' only with the
+// mountains, C's only with the terraces).
+std::span<const Step> schedule();
+// Whether a grid down to `finest` samples it (octavesSampled's rule).
+inline bool sampled(const Step& s, double finest) { return s.wavelength >= finest; }
+// Points' states through the schedule, one array per quantity (so the
+// loops vectorise): F, R, C, R's weight and its last octave's |n|, and
+// erosion's factors per tier (continental 1).
+struct ShapeGrid {
+    explicit ShapeGrid(std::size_t n);
+    void setErosion(std::size_t k, const ErosionAt& e);
+    std::size_t size;
+    std::vector<double> f, r, c, w, prev;
+    std::array<std::vector<double>, kTierCount> gain;
+};
+// The step's octave (blended, unweighted, one value a point) into the
+// states; a lone point as a grid of one, by the same arithmetic.
+void shape(const Step& s, std::span<const double> noise, ShapeGrid& g);
 
 // How far the height at full detail may be from a node's samples anywhere
 // within `reach` of one (omitted and between, as omittedAmplitude +
@@ -325,7 +359,7 @@ struct Tuning {
     double caveFloor;                            // the bias's deep floor (caves cut under −floor)
     ErosionTuning erosion;                       // `landmass`'s weathering by `erosion`
     MountainTuning mountains;                    // the ranges
-    TerraceTuning terraces;                      // the terraces
+    TerraceTuning terraces;                      // the per-octave terracing
 };
 Tuning defaultTuning();
 // Fatal once the tables are in use (anything generated or bounded).

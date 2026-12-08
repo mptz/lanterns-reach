@@ -82,9 +82,113 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const glm::dvec3& 
     });
 }
 
+void FieldSampler::addOctave(const terra::Band& b, int octave, const glm::dvec3& p, double& v) {
+    forEachBlendTerm(b.tier, grid_, p, [&](const KeyId& region, double weight) {
+        v += weight * evaluateOctave(prepared(region), octave, p);
+    });
+}
+
 void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes,
                            std::span<double> v, std::span<const int> zCount, std::span<const double> factor) {
-    const Tier tier = b.tier;
+    add(b.tier, b.amplitude, octaves, -1, axes, v, zCount, factor);
+}
+
+void FieldSampler::addOctave(const terra::Band& b, int octave, const std::array<std::vector<double>, 3>& axes, std::span<double> v) {
+    FATAL_UNLESS(grid_ == KeyGrid::Column && axes[2].size() == 1, "an octave alone of a 3D field");
+    const std::size_t nx = axes[0].size(), ny = axes[1].size();
+    FATAL_UNLESS(nx * ny == v.size(), "an octave added to a grid of another size");
+    const OctavePlan& plan = octavePlan(b.tier, axes);
+    thread_local ScratchBuffer<float> outBuf;
+    for (const OctavePlan::Part& part : plan.parts) {
+        const std::span<float> out = outBuf.take(part.index.size());
+        {
+            ZoneScopedN("sample.noise");
+            evaluateOctaveAt(prepared(part.region), octave, part.tx, part.ty, out);
+        }
+        // As addBand's terms with amplitude and factor 1: 1 × (1 × w × n)
+        // is w × n, and with one region 1 × (1 × n) is n.
+        if (part.weight.empty() && part.index.size() == v.size())
+            for (std::size_t k = 0; k < out.size(); ++k) v[k] += static_cast<double>(out[k]);  // one region: every point, in order
+        else if (part.weight.empty())
+            for (std::size_t k = 0; k < out.size(); ++k) v[part.index[k]] += static_cast<double>(out[k]);
+        else
+            for (std::size_t k = 0; k < out.size(); ++k) v[part.index[k]] += part.weight[k] * static_cast<double>(out[k]);
+    }
+}
+
+const FieldSampler::OctavePlan& FieldSampler::octavePlan(Tier tier, const std::array<std::vector<double>, 3>& axes) {
+    for (const OctavePlan& p : plans_)
+        if (p.tier == tier && p.xs == axes[0] && p.ys == axes[1]) return p;
+    OctavePlan plan;
+    plan.tier = tier;
+    plan.xs = axes[0];
+    plan.ys = axes[1];
+    const std::size_t nx = axes[0].size(), ny = axes[1].size();
+    std::array<std::vector<AxisBlend>, 2> blend;
+    for (std::size_t a = 0; a < 2; ++a)
+        for (const double c : axes[a]) blend[a].push_back(axisBlend(tier, c));
+    bool one = true;
+    for (std::size_t a = 0; a < 2 && one; ++a)
+        for (const AxisBlend& ab : blend[a]) one = one && ab.count == 1 && ab.index[0] == blend[a][0].index[0];
+    if (one) {
+        OctavePlan::Part part;
+        part.region = KeyId{tier, grid_, blend[0][0].index[0], blend[1][0].index[0], 0};
+        part.tx.resize(nx * ny);
+        part.ty.resize(nx * ny);
+        octaveCoordinates(prepared(part.region), axes[0], axes[1], part.tx, part.ty);
+        for (std::uint32_t k = 0; k < nx * ny; ++k) part.index.push_back(k);
+        plan.parts.push_back(std::move(part));
+    } else {
+        // Per axis, the region indices its coordinates blend, ascending, x's
+        // outermost (blendAt's order of a point's terms, as addBand).
+        struct Use {
+            std::uint32_t coord;
+            std::uint8_t term;
+        };
+        std::array<std::vector<std::pair<std::int64_t, std::vector<Use>>>, 2> uses;
+        for (std::size_t a = 0; a < 2; ++a) {
+            for (std::size_t t = 0; t < blend[a].size(); ++t)
+                for (int k = 0; k < blend[a][t].count; ++k) {
+                    const std::int64_t r = blend[a][t].index[k];
+                    auto it = std::find_if(uses[a].begin(), uses[a].end(), [r](const auto& u) { return u.first == r; });
+                    if (it == uses[a].end()) it = uses[a].insert(uses[a].end(), {r, {}});
+                    it->second.push_back({static_cast<std::uint32_t>(t), static_cast<std::uint8_t>(k)});
+                }
+            std::sort(uses[a].begin(), uses[a].end(), [](const auto& l, const auto& r) { return l.first < r.first; });
+        }
+        std::vector<double> xs, ys;
+        for (const auto& [rx, ux] : uses[0])
+            for (const auto& [ry, uy] : uses[1]) {
+                OctavePlan::Part part;
+                part.region = KeyId{tier, grid_, rx, ry, 0};
+                xs.clear();
+                ys.clear();
+                for (const Use& x : ux) xs.push_back(axes[0][x.coord]);
+                for (const Use& y : uy) ys.push_back(axes[1][y.coord]);
+                part.tx.resize(xs.size() * ys.size());
+                part.ty.resize(xs.size() * ys.size());
+                octaveCoordinates(prepared(part.region), xs, ys, part.tx, part.ty);
+                for (const Use& y : uy)
+                    for (const Use& x : ux) {
+                        part.index.push_back(static_cast<std::uint32_t>(x.coord + nx * y.coord));
+                        // (wx × wy) × wz, wz 1 in 2D: as forEachBlendTerm's.
+                        part.weight.push_back(blend[0][x.coord].weight[x.term] * blend[1][y.coord].weight[y.term] * 1.0);
+                    }
+                plan.parts.push_back(std::move(part));
+            }
+    }
+    plans_.push_back(std::move(plan));
+    return plans_.back();
+}
+
+void FieldSampler::add(Tier tier, double amplitude, int octaves, int single, const std::array<std::vector<double>, 3>& axes,
+                       std::span<double> v, std::span<const int> zCount, std::span<const double> factor) {
+    const terra::Band b{tier, 0, 0, 0.0, amplitude, 0.0f};  // only its tier and amplitude are read
+    // The band's octaves, or the one octave alone.
+    const auto noise = [&](const NoiseField& f, std::span<const double> xs, std::span<const double> ys, std::span<const double> zs,
+                           std::span<const int> counts, std::span<float> out) {
+        return single >= 0 ? evaluateOctave(f, single, xs, ys, zs, counts, out) : evaluate(f, octaves, xs, ys, zs, counts, out);
+    };
     // Scratch kept per thread: the noise's values for a region's points.
     thread_local ScratchBuffer<float> outBuf;
     const std::size_t nx = axes[0].size(), ny = axes[1].size(), nz = axes[2].size();
@@ -115,7 +219,7 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
         const std::span<float> out = outBuf.take(v.size());
         {
             ZoneScopedN("sample.noise");
-            (void)evaluate(prepared(region), octaves, axes[0], axes[1], axes[2], zCount, out);
+            (void)noise(prepared(region), axes[0], axes[1], axes[2], zCount, out);
         }
         // Weight 1: amplitude × 1 × value, the same bits as below.
         std::size_t at = 0;
@@ -167,7 +271,7 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
                 const std::span<float> out = outBuf.take(ux.size() * uy.size() * uz.size());
                 {
                     ZoneScopedN("sample.noise");
-                    (void)evaluate(prepared(region), octaves, coords[0], coords[1], coords[2], subCount, out);
+                    (void)noise(prepared(region), coords[0], coords[1], coords[2], subCount, out);
                 }
                 std::size_t at = 0;
                 for (const Use& z : uz)

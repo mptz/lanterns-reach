@@ -606,6 +606,59 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     (rock forms, how regions vary, what lies underground). Noise-made
     novelty that reads only as noise, alike at every scale, is the
     failure to avoid.
+- Decision (owner, 2026-12-05): **three kinds of terrain, each a
+  full-scale field, cross-faded by narrow-band fields.** fBm (`landmass`,
+  weathered by erosion) for rolling, classic fractal terrain; ridged
+  (`mountains`) for knife-edges and points, the highest ground and the
+  steepest slopes short of cliffs; and terraces, cliffs at every scale
+  from 1,000 feet and more down to a few, as a flavour mixed into the
+  other two rather than a third surface in the max. Narrow-band fields
+  (one octave each, sampled in full) only decide how the three combine.
+  Escape hatches for the cost of the fine octaves exist (Wang tiles of
+  pregenerated noise, cheaper noise for the near band), so three full-scale
+  fields are affordable.
+- Design (owner, 2026-12-05; v0.2.15 step h, being built): **one
+  per-octave engine for the three.**
+  - **The engine:** octave by octave, coarsest first, for `landmass` (F),
+    `mountains` (R) and the terrace control (C): per key region, the
+    octave's positions (frame × (p − centre) × 2ⁱ + offset) in one
+    vectorised loop and one single-octave FastNoise2 call (seed + i, as
+    its fractals do), blended over regions by weight before any nonlinear
+    step; then the three running states updated in vectorised loops. The
+    noise work equals FastNoise2's fractal nodes'; the extra is a pass over
+    the running sums per octave (a grid's fit in L2). The grid sample, the
+    point estimate and the tests' reference all run the engine, so they
+    stay bit-identical; level of detail is where the loop stops. The
+    narrow-band fields and the 3D caves stay on FastNoise2's nodes.
+  - **F:** F += eᵢ aᵢ nᵢ, eᵢ erosion's factor for octave i, its curves
+    interpolated over the octaves in log wavelength (no steps at band
+    edges).
+  - **R:** rᵢ = 1 − 2|nᵢ|, wᵢ = wᵢ₋₁ lerp(1, 1 − |nᵢ₋₁|, strength), R += bᵢ
+    wᵢ rᵢ: FastNoise2's weighting, run across all the octaves.
+  - **C:** a running sum C += cᵢ nᵢ, never part of the height; each
+    octave's terracing mix from it, mᵢ = smoothstep((C − t) / w), so the
+    patches nest: coarse octaves set regions, finer ones vary within
+    them. **F and R take separate mixes** (owner, 2026-12-05), so mesa
+    country and ledged mountains don't always coincide.
+  - **Terracing:** after each octave, F ← Q(F; kᵢ aᵢ, riser, mᵢᶠ) and R ←
+    Q(R; kᵢ bᵢ, riser, mᵢᴿ), Q(z) = z + m (stair(z / step) step − z). A
+    cliff is as tall as its octave's amplitude allows (hundreds of feet
+    from the far octaves, a foot or two from the mid), the levels nest
+    (each coarse level is a fine one: horizontal strata, stairstepped
+    mesas where the coarse mixes are high, shelves and ledges where the
+    fine ones are), and a riser follows the running sum's contour, which
+    already holds the coarser detail, so it wanders rather than running
+    straight.
+  - **Bounds:** octave i's quantisation error eᵢ = Q(z) − z has |eᵢ| ≤ mᵢ kᵢ
+    aᵢ, and its change over a reach at most min(mᵢ 1.5 / riser × Δzᵢ, 2 mᵢ
+    kᵢ aᵢ), Δzᵢ including the coarser octaves' error changes: a recursion
+    kept bounded by the caps, tabulated per spacing (not the product of
+    slopes, which explodes); plus kᵢ aᵢ × the mix's change. Too loose, and
+    local margins from a node's own C samples tighten it.
+  - **Order:** the engine with today's behaviour (erosion per band,
+    weighting restarting per band) and its timing; per-octave erosion;
+    weighting across all octaves; per-octave terracing with C (the
+    terraces-as-height field and `strata` then go).
 - **Kin:** `worldgen/field-driven-features` (features read combinations of
   fields directly, no categories) is the same preference applied to what
   sits on the terrain; `worldgen/dimension-profiles` keeps the form of the

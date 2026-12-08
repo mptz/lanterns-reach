@@ -242,7 +242,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
-            onlyFields(m, "terrain.terraces", {"farStep", "midStep", "riser", "mixLo", "mixHi", "drop", "at", "spread"});
+            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR"});
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
                 const auto& v = m[name];
@@ -252,14 +252,12 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                          std::string("must be a number in ") + (open ? "(" : "[") + std::to_string(lo) + ", " + std::to_string(hi) + "]");
                 return v.get<double>();
             };
-            s.terraceFarStep = number("farStep", 0.0, false, 5000.0);
-            s.terraceMidStep = number("midStep", 0.0, true, 500.0);
+            s.terraceK = number("k", 0.0, false, 4.0);
             s.terraceRiser = number("riser", 0.0, true, 1.0);
-            s.terraceMixLo = number("mixLo", 0.0, false, 1.0);
-            s.terraceMixHi = number("mixHi", 0.0, false, 1.0);
-            s.terraceDrop = number("drop", 0.0, false, 20000.0);
-            s.terraceAt = number("at", -1.0, false, 1.0);
-            s.terraceSpread = number("spread", 0.0, true, 4.0);
+            s.terraceAtF = number("atF", -8.0, false, 8.0);
+            s.terraceSpreadF = number("spreadF", 0.0, true, 8.0);
+            s.terraceAtR = number("atR", -1.0, false, 2.0);
+            s.terraceSpreadR = number("spreadR", 0.0, true, 2.0);
         }
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];

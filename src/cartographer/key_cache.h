@@ -12,6 +12,7 @@
 // unordered_map's elements don't move when it rehashes).
 
 #include <array>
+#include <deque>
 #include <cstdint>
 #include <mutex>
 #include <optional>
@@ -104,8 +105,31 @@ public:
     // scaled by its factor, as the lone point's.
     void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
                  std::span<const int> zCount = {}, std::span<const double> factor = {});
+    // The band's octave `octave` alone, unweighted, blended over key
+    // regions: v += weight × noise (the per-octave engine, terra_toy.h),
+    // at a point and over a 2D grid by the same additions.
+    void addOctave(const terra::Band& b, int octave, const glm::dvec3& p, double& v);
+    void addOctave(const terra::Band& b, int octave, const std::array<std::vector<double>, 3>& axes, std::span<double> v);
 
 private:
+    // A 2D grid's octaves alone, per tier: each key region's points, their
+    // noise coordinates (found once for all the band's octaves) and their
+    // blend weights (none with one region).
+    struct OctavePlan {
+        Tier tier;
+        std::vector<double> xs, ys;
+        struct Part {
+            KeyId region;
+            std::vector<float> tx, ty;
+            std::vector<std::uint32_t> index;
+            std::vector<double> weight;
+        };
+        std::vector<Part> parts;
+    };
+    const OctavePlan& octavePlan(Tier tier, const std::array<std::vector<double>, 3>& axes);
+    std::deque<OctavePlan> plans_;  // a deque: references stay valid as plans are added
+    void add(Tier tier, double amplitude, int octaves, int single, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
+             std::span<const int> zCount, std::span<const double> factor);
     const NoiseField& prepared(const KeyId& region);
 
     const KeyView& keys_;

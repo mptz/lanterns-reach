@@ -696,19 +696,25 @@ void testOctaves() {
         for (const terra::Band& b : terra::bands(f)) {
             CHECK(terra::octavesSampled(b, b.top) == 1 && terra::octavesSampled(b, b.top / 2.0) == std::min(2, b.count));
             CHECK(terra::octavesSampled(b, 1.0) == b.count && terra::octavesSampled(b, 2.0 * b.top) == 0);
-            // Octaves count at their band's erosion max (landmass, v0.2.15 step h).
+            // Octaves count at erosion's max (landmass, v0.2.15 step h; per
+            // octave, the larger of the curves it is interpolated between:
+            // at least its band's).
             const double scale = f == Field::Landmass ? terra::erosionMax(b.tier) : 1.0;
-            CHECK(near(terra::bandAmplitude(b, b.count) * scale, [&] {
-                double sum = 0.0;
+            const double sum = [&] {
+                double total = 0.0;
                 for (const auto& o : oct)
-                    if (o.index >= b.first && o.index < b.first + static_cast<std::uint32_t>(b.count)) sum += o.amplitude;
-                return sum;
-            }()));
+                    if (o.index >= b.first && o.index < b.first + static_cast<std::uint32_t>(b.count)) total += o.amplitude;
+                return total;
+            }();
+            if (f == Field::Landmass) CHECK(sum >= terra::bandAmplitude(b, b.count) * scale * (1.0 - 1e-12));
+            else CHECK(near(terra::bandAmplitude(b, b.count) * scale, sum));
         }
         CHECK(terra::omittedAmplitude(f, 1) == 0.0);  // chunks sample every octave
         // (The erosion fields are sampled in full: nothing omitted.)
-        // (landmass with the mountains: at least its own, the mountains' terms on top.)
-        if (f == Field::Landmass && terra::mountainsOn()) CHECK(terra::omittedAmplitude(f, std::int64_t{1} << 30) >= terra::totalAmplitude(f));
+        // (landmass with the mountains, and landmass and the mountains with
+        // the terraces: at least their own, the shaping's terms on top.)
+        if ((f == Field::Landmass && terra::mountainsOn()) || ((f == Field::Landmass || f == Field::Mountains) && terra::terracesOn()))
+            CHECK(terra::omittedAmplitude(f, std::int64_t{1} << 30) >= terra::totalAmplitude(f) * (1.0 - 1e-12));
         else CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::sampledInFull(f) ? 0.0 : terra::totalAmplitude(f)));
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
@@ -719,7 +725,7 @@ void testOctaves() {
     // the far tier (owner, 2026-12-05).
     // caves: 512 down to 4, amplitudes summing to 1.
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0 * terra::erosionMax(o.tier)));
+        if (o.wavelength <= 65536.0) CHECK(o.amplitude >= o.wavelength / 32.0 * terra::erosionMax(o.tier) * (1.0 - 1e-12));
         else CHECK(o.amplitude < o.wavelength / 32.0);
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
@@ -817,28 +823,29 @@ public:
                                                                                     static_cast<double>(value(Field::ErosionDetail, 1, x, y)))
                                                               : terra::ErosionAt{};
         double v = 0.0;
-        for (const terra::Band& b : terra::bands(f)) {
-            const int n = terra::octavesSampled(b, terra::finestSampled(spacing));
-            if (n == 0) continue;
-            s.addBand(b, n, p, v, f == Field::Landmass && b.tier != Tier::Continental ? terra::erosionGain(b.tier, erosion) : 1.0);
-        }
-        // The mountain ranges (`ranges` in full, `mountains` at this spacing).
-        if (f == Field::Landmass && terra::mountainsOn())
-            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), static_cast<double>(value(Field::Mountains, spacing, x, y)),
-                                     static_cast<double>(value(Field::Massifs, 1, x, y)));
-        // The terraces (each band quantised on its own, `strata` in full).
-        if (f == Field::Landmass && terra::terracesOn()) {
-            cartographer::FieldSampler ts(keys_, Field::Terraces);
-            double t = 0.0;
-            for (const terra::Band& b : terra::bands(Field::Terraces)) {
+        if (f != Field::Landmass) {
+            for (const terra::Band& b : terra::bands(f)) {
                 const int n = terra::octavesSampled(b, terra::finestSampled(spacing));
                 if (n == 0) continue;
-                double band = 0.0;
-                ts.addBand(b, n, p, band);
-                t += terra::terraceBand(b.tier, band, erosion);
+                s.addBand(b, n, p, v);
             }
-            v = terra::withTerraces(v, t, static_cast<double>(value(Field::Strata, 1, x, y)));
+            return static_cast<float>(v);
         }
+        // landmass: the per-octave engine, each octave blended first
+        // (`mountains` and the terrace control with it).
+        cartographer::FieldSampler mountains(keys_, Field::Mountains), control(keys_, Field::Terraces);
+        terra::ShapeGrid state(1);
+        state.setErosion(0, erosion);
+        for (const terra::Step& step : terra::schedule()) {
+            if (!terra::sampled(step, terra::finestSampled(spacing))) continue;
+            double n = 0.0;
+            (step.field == Field::Landmass ? s : step.field == Field::Mountains ? mountains : control).addOctave(step.band, step.octave, p, n);
+            terra::shape(step, std::span<const double>(&n, 1), state);
+        }
+        v = state.f[0];
+        // The mountain ranges (`ranges` and `massifs` in full).
+        if (terra::mountainsOn())
+            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), state.r[0], static_cast<double>(value(Field::Massifs, 1, x, y)));
         return static_cast<float>(v);
     }
 

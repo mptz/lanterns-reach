@@ -85,12 +85,9 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             }
     }
     const double finest = terra::finestSampled(spacing);
-    // landmass's far, mid and near bands, scaled per column by the erosion
-    // fields (terra::erosionGain), each term as it is added (as
-    // estimateSurface): the percentiles once a column, the factors once a
-    // band and column.
+    // landmass's erosion: the percentiles once a column (the factors per
+    // octave in terra::shape).
     std::vector<terra::ErosionAt> erosion;
-    std::vector<double> factor;
     if (field == terra::Field::Landmass) {
         TracyCZoneN(fields, "sample.erosionFields", 1);
         const Grid g0 = sampleField(terra::Field::Erosion, region, spacing, keys);
@@ -100,55 +97,47 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         erosion.reserve(count);
         for (int j = 0; j < n[1]; ++j)
             for (int i = 0; i < n[0]; ++i) erosion.push_back(terra::erosionAt(static_cast<double>(g0.at(i, j)), static_cast<double>(g1.at(i, j))));
-        factor.resize(count);
     }
-    for (const terra::Band& b : terra::bands(field)) {
-        const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : finest);
-        if (octaves == 0) continue;
-        const bool scaled = !erosion.empty() && b.tier != Tier::Continental;
-        if (scaled) {
-            ZoneScopedN("sample.erosionFactors");
-            const terra::ErosionCurve curve = terra::erosionCurve(b.tier);
-            for (std::size_t s = 0; s < count; ++s) factor[s] = terra::erosionGain(curve, erosion[s]);
-        }
-        ZoneScopedN("sample.band");
-        sampler.addBand(b, octaves, axes, v, zCount, scaled ? std::span<const double>(factor) : std::span<const double>());
-    }
-    // The mountain ranges over the base (terra::withMountains), from
-    // `ranges` (in full) and `mountains` (its octaves this spacing samples),
-    // as estimateSurface.
-    if (field == terra::Field::Landmass && terra::mountainsOn()) {
-        TracyCZoneN(fields, "sample.mountainFields", 1);
-        const Grid q = sampleField(terra::Field::Ranges, region, spacing, keys);
-        const Grid m = sampleField(terra::Field::Mountains, region, spacing, keys);
-        const Grid pv = sampleField(terra::Field::Massifs, region, spacing, keys);
-        TracyCZoneEnd(fields);
-        ZoneScopedN("sample.mountains");
-        std::size_t s = 0;
-        for (int j = 0; j < n[1]; ++j)
-            for (int i = 0; i < n[0]; ++i, ++s) v[s] = terra::withMountains(v[s], static_cast<double>(q.at(i, j)), static_cast<double>(m.at(i, j)),
-                                                                        static_cast<double>(pv.at(i, j)));
-    }
-    // The terraces (terra::withTerraces): each band of `terraces` summed on
-    // its own and quantised (terra::terraceBand), then by the smooth max
-    // with `strata`'s offset, as estimateSurface.
-    if (field == terra::Field::Landmass && terra::terracesOn()) {
-        TracyCZoneN(fields, "sample.terraceFields", 1);
-        std::vector<double> t(count, 0.0), band(count);
-        FieldSampler ts(keys, terra::Field::Terraces);
-        for (const terra::Band& b : terra::bands(terra::Field::Terraces)) {
-            const int octaves = terra::octavesSampled(b, finest);
+    if (field != terra::Field::Landmass) {
+        for (const terra::Band& b : terra::bands(field)) {
+            const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : finest);
             if (octaves == 0) continue;
-            std::fill(band.begin(), band.end(), 0.0);
-            ts.addBand(b, octaves, axes, band);
-            for (std::size_t s = 0; s < count; ++s) t[s] += terra::terraceBand(b.tier, band[s], erosion[s]);
+            ZoneScopedN("sample.band");
+            sampler.addBand(b, octaves, axes, v, zCount);
         }
-        const Grid st = sampleField(terra::Field::Strata, region, spacing, keys);
-        TracyCZoneEnd(fields);
-        ZoneScopedN("sample.terraces");
-        std::size_t s = 0;
-        for (int j = 0; j < n[1]; ++j)
-            for (int i = 0; i < n[0]; ++i, ++s) v[s] = terra::withTerraces(v[s], t[s], static_cast<double>(st.at(i, j)));
+    } else {
+        // landmass, the mountains and the terrace control by the per-octave
+        // engine (terra::schedule, terra::shape), each octave blended over
+        // key regions first, as estimateSurface.
+        terra::ShapeGrid state(count);
+        for (std::size_t s = 0; s < count; ++s) state.setErosion(s, erosion[s]);
+        std::vector<double> noise(count);
+        FieldSampler mountains(keys, terra::Field::Mountains), control(keys, terra::Field::Terraces);
+        for (const terra::Step& step : terra::schedule()) {
+            if (!terra::sampled(step, finest)) continue;
+            FieldSampler& from = step.field == terra::Field::Landmass ? sampler : step.field == terra::Field::Mountains ? mountains : control;
+            std::fill(noise.begin(), noise.end(), 0.0);
+            {
+                ZoneScopedN("sample.octave");
+                from.addOctave(step.band, step.octave, axes, noise);
+            }
+            ZoneScopedN("sample.shape");
+            terra::shape(step, noise, state);
+        }
+        for (std::size_t s = 0; s < count; ++s) v[s] = state.f[s];
+        // The mountain ranges over the base (terra::withMountains), from
+        // `ranges` and `massifs` (in full) and R, as estimateSurface.
+        if (terra::mountainsOn()) {
+            TracyCZoneN(fields, "sample.mountainFields", 1);
+            const Grid q = sampleField(terra::Field::Ranges, region, spacing, keys);
+            const Grid pv = sampleField(terra::Field::Massifs, region, spacing, keys);
+            TracyCZoneEnd(fields);
+            ZoneScopedN("sample.mountains");
+            std::size_t s = 0;
+            for (int j = 0; j < n[1]; ++j)
+                for (int i = 0; i < n[0]; ++i, ++s)
+                    v[s] = terra::withMountains(v[s], static_cast<double>(q.at(i, j)), state.r[s], static_cast<double>(pv.at(i, j)));
+        }
     }
     std::vector<float> out;
     out.reserve(count);

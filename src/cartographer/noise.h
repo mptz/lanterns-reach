@@ -66,6 +66,22 @@ void evaluate(const NoiseField& f, int octaves, std::span<const glm::dvec3> poin
               SimdLevel level = SimdLevel::Best);
 // One point, by the same path (so its bits are a batch's).
 double evaluate(const NoiseField& f, int octaves, const glm::dvec3& p);
+// Octave `octave` alone (0 the band's top), unweighted, as FastNoise2's
+// fractals take it: positions × 2^octave, seed + octave (v0.2.15 step h:
+// the per-octave engine, design/worldgen.md). A grid's points as the grid
+// evaluate below; one point by the same path (a grid of one).
+std::size_t evaluateOctave(const NoiseField& f, int octave, std::span<const double> xs, std::span<const double> ys,
+                           std::span<const double> zs, std::span<const int> zCount, std::span<float> out,
+                           SimdLevel level = SimdLevel::Best);
+double evaluateOctave(const NoiseField& f, int octave, const glm::dvec3& p);
+// The two halves of a 2D grid's evaluateOctave, so a band's coordinates
+// are found once for all its octaves: the noise coordinates of the
+// product of xs and ys (x fastest; floats, as evaluate takes them), and
+// octave `octave` at them (each × 2^octave, exact) into `out`.
+void octaveCoordinates(const NoiseField& f, std::span<const double> xs, std::span<const double> ys, std::span<float> tx,
+                       std::span<float> ty);
+void evaluateOctaveAt(const NoiseField& f, int octave, std::span<const float> tx, std::span<const float> ty, std::span<float> out,
+                      SimdLevel level = SimdLevel::Best);
 // At every point of the product of per-axis coordinates (x fastest, then
 // y, then z; one z for 2D), each point's bits as evaluated alone.
 void evaluate(const NoiseField& f, int octaves, std::span<const double> xs, std::span<const double> ys,
