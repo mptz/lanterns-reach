@@ -274,6 +274,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(m.at, sc.mountainAt);
                 set(m.spread, sc.mountainSpread);
                 if (sc.mountainBelts) m.belts = *sc.mountainBelts;
+                auto& tr = tuning.terraces;
+                set(tr.farStep, sc.terraceFarStep);
+                set(tr.midStep, sc.terraceMidStep);
+                set(tr.riser, sc.terraceRiser);
+                set(tr.mixLo, sc.terraceMixLo);
+                set(tr.mixHi, sc.terraceMixHi);
+                set(tr.drop, sc.terraceDrop);
+                set(tr.at, sc.terraceAt);
+                set(tr.spread, sc.terraceSpread);
             }
             cartographer::terra::tune(tuning);
             terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's

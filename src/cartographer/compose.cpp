@@ -129,6 +129,27 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             for (int i = 0; i < n[0]; ++i, ++s) v[s] = terra::withMountains(v[s], static_cast<double>(q.at(i, j)), static_cast<double>(m.at(i, j)),
                                                                         static_cast<double>(pv.at(i, j)));
     }
+    // The terraces (terra::withTerraces): each band of `terraces` summed on
+    // its own and quantised (terra::terraceBand), then by the smooth max
+    // with `strata`'s offset, as estimateSurface.
+    if (field == terra::Field::Landmass && terra::terracesOn()) {
+        TracyCZoneN(fields, "sample.terraceFields", 1);
+        std::vector<double> t(count, 0.0), band(count);
+        FieldSampler ts(keys, terra::Field::Terraces);
+        for (const terra::Band& b : terra::bands(terra::Field::Terraces)) {
+            const int octaves = terra::octavesSampled(b, finest);
+            if (octaves == 0) continue;
+            std::fill(band.begin(), band.end(), 0.0);
+            ts.addBand(b, octaves, axes, band);
+            for (std::size_t s = 0; s < count; ++s) t[s] += terra::terraceBand(b.tier, band[s], erosion[s]);
+        }
+        const Grid st = sampleField(terra::Field::Strata, region, spacing, keys);
+        TracyCZoneEnd(fields);
+        ZoneScopedN("sample.terraces");
+        std::size_t s = 0;
+        for (int j = 0; j < n[1]; ++j)
+            for (int i = 0; i < n[0]; ++i, ++s) v[s] = terra::withTerraces(v[s], t[s], static_cast<double>(st.at(i, j)));
+    }
     std::vector<float> out;
     out.reserve(count);
     for (std::size_t s = 0; s < count; ++s) out.push_back(static_cast<float>(v[s]));

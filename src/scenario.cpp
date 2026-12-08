@@ -238,7 +238,29 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
+        if (j["terrain"].contains("terraces")) {
+            const auto& m = j["terrain"]["terraces"];
+            if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
+            onlyFields(m, "terrain.terraces", {"farStep", "midStep", "riser", "mixLo", "mixHi", "drop", "at", "spread"});
+            auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
+                if (!m.contains(name)) return std::nullopt;
+                const auto& v = m[name];
+                const bool ok = v.is_number() && (open ? v.get<double>() > lo : v.get<double>() >= lo) && v.get<double>() <= hi;
+                if (!ok)
+                    fail(std::string("terrain.terraces.") + name,
+                         std::string("must be a number in ") + (open ? "(" : "[") + std::to_string(lo) + ", " + std::to_string(hi) + "]");
+                return v.get<double>();
+            };
+            s.terraceFarStep = number("farStep", 0.0, false, 5000.0);
+            s.terraceMidStep = number("midStep", 0.0, true, 500.0);
+            s.terraceRiser = number("riser", 0.0, true, 1.0);
+            s.terraceMixLo = number("mixLo", 0.0, false, 1.0);
+            s.terraceMixHi = number("mixHi", 0.0, false, 1.0);
+            s.terraceDrop = number("drop", 0.0, false, 20000.0);
+            s.terraceAt = number("at", -1.0, false, 1.0);
+            s.terraceSpread = number("spread", 0.0, true, 4.0);
+        }
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];
             if (!m.is_object()) fail("terrain.mountains", "must be an object of mountain tunings");

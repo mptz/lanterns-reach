@@ -1778,4 +1778,30 @@ holds at the close:
     (no open sea found, the sky above 16,384 not certain air), the far
     tolerance and octree checks, water boxes, reveal, and gaps_check (the
     signals don't go quiet in 22 s). Release 29/33; Debug not run.
+- **Ridged to a few feet, M purely ridged, a terraces field** (owner,
+  2026-12-05: three kinds of terrain, each full scale: fBm, ridged and
+  terraces; a checkpoint).
+  - `mountains` gains a near band (32 down to 4); M's terrace mix is 0 by
+    default (the belts' code keeps it), which also tightens M's bounds.
+  - `terraces` (id 4): fBm with landmass's bands and λ/32 amplitudes (no
+    continental tier), each band quantised on its own
+    (`terra::terraceBand`: far steps 1,000, mid 8, near as it is; risers
+    5% of a step), mixed in by 0.05 to 1 from an erosion percentile (far
+    u_r, mid u_s), so riser heights vary over the world. T less P_T
+    (`strata`, id 8, one octave at 32,768, in full) enters by the smooth
+    max after the mountains, over land and sea. Tuning
+    `terrain.terraces {farStep, midStep, riser, mixLo, mixHi, drop, at,
+    spread}`. Grid, point estimate and the tests' reference agree to the
+    bit.
+  - **Looks** (`/tmp/fn2/t_grid.png`, `lo_grid.png` from 3,500): T wins
+    the max at about 29% of samples, mostly in low ground: flat treads
+    fill valleys (a lake, a fjord covered) rather than mesas standing up;
+    long low walls (the mid band's 8-unit steps, 3–4 blocks) run for
+    hundreds of blocks and look artificial. Terraces as a separate kind in
+    the max isn't the answer (owner, 2026-12-05): next, a flavour mixed
+    into the other two.
+  - **Tests:** `beacon_tests` passes again (M's tighter bounds);
+    `cartographer_composition`, `terrain_tree` and `gaps_check` still fail
+    as before (the loose bounds and the new terrain). Release 30/33; Debug
+    not run.
 

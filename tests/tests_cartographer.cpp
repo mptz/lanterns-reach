@@ -826,6 +826,19 @@ public:
         if (f == Field::Landmass && terra::mountainsOn())
             v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), static_cast<double>(value(Field::Mountains, spacing, x, y)),
                                      static_cast<double>(value(Field::Massifs, 1, x, y)));
+        // The terraces (each band quantised on its own, `strata` in full).
+        if (f == Field::Landmass && terra::terracesOn()) {
+            cartographer::FieldSampler ts(keys_, Field::Terraces);
+            double t = 0.0;
+            for (const terra::Band& b : terra::bands(Field::Terraces)) {
+                const int n = terra::octavesSampled(b, terra::finestSampled(spacing));
+                if (n == 0) continue;
+                double band = 0.0;
+                ts.addBand(b, n, p, band);
+                t += terra::terraceBand(b.tier, band, erosion);
+            }
+            v = terra::withTerraces(v, t, static_cast<double>(value(Field::Strata, 1, x, y)));
+        }
         return static_cast<float>(v);
     }
 

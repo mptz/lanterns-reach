@@ -333,23 +333,26 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     // the erosion fields first (in full), rounded to float as a grid stores
     // them; then each term of the far, mid and near bands scaled by its
     // band's factor as it is added.
+    // One band's first `octaves` octaves added to v (FieldSampler::addBand's).
+    auto addBand = [&](const terra::Band& b, int octaves, std::uint32_t id, double factor, double& v) {
+        const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
+        for (int k = 0; k < blend.count; ++k) {
+            const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
+            const RegionData* data = keys_.region(region);  // prepared when its key was given
+            if (!data) {
+                if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
+                continue;
+            }
+            v += factor * (b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at));
+        }
+    };
     auto sum = [&](terra::Field field, std::uint32_t id, const terra::ErosionAt& erosion) {
         double v = 0.0;
         for (const terra::Band& b : terra::bands(field)) {
             const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : minWavelength);
             if (octaves == 0) continue;
             const bool scaled = field == terra::Field::Landmass && b.tier != Tier::Continental;
-            const double factor = scaled ? terra::erosionGain(b.tier, erosion) : 1.0;
-            const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
-            for (int k = 0; k < blend.count; ++k) {
-                const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
-                const RegionData* data = keys_.region(region);  // prepared when its key was given
-                if (!data) {
-                    if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
-                    continue;
-                }
-                v += factor * (b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at));
-            }
+            addBand(b, octaves, id, scaled ? terra::erosionGain(b.tier, erosion) : 1.0, v);
         }
         return v;
     };
@@ -358,6 +361,17 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     double v = sum(terra::Field::Landmass, kLandmass, erosion);
     if (terra::mountainsOn())
         v = terra::withMountains(v, field(terra::Field::Ranges), field(terra::Field::Mountains), field(terra::Field::Massifs));
+    if (terra::terracesOn()) {
+        double t = 0.0;
+        for (const terra::Band& b : terra::bands(terra::Field::Terraces)) {
+            const int octaves = terra::octavesSampled(b, minWavelength);
+            if (octaves == 0) continue;
+            double band = 0.0;
+            addBand(b, octaves, terra::fieldId(terra::Field::Terraces), 1.0, band);
+            t += terra::terraceBand(b.tier, band, erosion);
+        }
+        v = terra::withTerraces(v, t, field(terra::Field::Strata));
+    }
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }
