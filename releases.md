@@ -1871,4 +1871,33 @@ holds at the close:
   with them. At 0.5 the octaves from 8,192 down carry about 12% of C's
   spread and the mid and near bands 0.4%, so every octave's mix is nearly
   the same; higher, the finer octaves weigh more. Release 31/33 as before.
+- **Per-octave quantisation, erosion as a field, C's decay** (owner,
+  2026-12-05):
+  - **Quantisation:** each far, mid and near octave's own contribution is
+    quantised before it is added (F += eᵢ Q(aᵢ nᵢ), R += Q(bᵢ wᵢ rᵢ)), not
+    the running sum: no strict strata, and no octave re-quantising a
+    coarser one's cliffs. A cliff is m × step tall along its octave's
+    contour. Looks (`/tmp/fn2/p8_grid.png`, cumulative on the left): a
+    mix, eroded and rugged clifftops rather than mesas, and cliffs whose
+    height varies only slowly along the contour.
+  - **E:** `erosion` (id 2) is a full-scale field at landmass's far, mid
+    and near wavelengths, each octave weighing 1, read as a decaying sum
+    Eᵢ = decay × Eᵢ₋₁ + nᵢ (`decay` 0.6). Each landmass octave, after its
+    terracing, is scaled by floorᵢ + (maxᵢ − floorᵢ) × smoothstep((Eᵢ/σᵢ −
+    at) / spread + ½) (`at` 0, `spread` 2.5; far {0.1, 1}, mid {0.2, 2},
+    near {0.3, 3}, interpolated in log₂ wavelength as before). Gone:
+    `erosionDetail` (id 3 unused), the percentiles, erf, the triangle
+    waves, `knee` and `rounds`. Tuning `terrain.erosion {decay, at,
+    spread, far/mid/near {floor, max}}`.
+  - **C:** a decaying sum Cᵢ = decay × Cᵢ₋₁ + nᵢ (`terrain.terraces.decay`
+    0.6) in place of the gain; σ = 0.42 × √(Σ decay²ʲ).
+  - **Looks** (`/tmp/fn2/e2_grid.png`, p8 on the left): a sheer tower
+    becomes a rugged massif with short cliff bands at several heights;
+    plateau cliffs vary in height along their length and fade into
+    slopes. The mesa look is gone. Ridged peaks unchanged (E is on
+    landmass only).
+  - **Tests:** `testErosion` rewritten, `testShapedBounds` in place of
+    `testErosionFields`, the scenario parsing updated. Release 31/33 and
+    Debug 31/33 in 188 s (was 135; `cartographer_composition`,
+    `terrain_tree` as before).
 

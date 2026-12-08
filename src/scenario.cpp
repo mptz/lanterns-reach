@@ -242,7 +242,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
-            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR", "gain"});
+            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR", "decay"});
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
                 const auto& v = m[name];
@@ -258,7 +258,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             s.terraceSpreadF = number("spreadF", 0.0, true, 8.0);
             s.terraceAtR = number("atR", -1.0, false, 2.0);
             s.terraceSpreadR = number("spreadR", 0.0, true, 2.0);
-            s.terraceGain = number("gain", 0.0, true, 1.0);
+            s.terraceDecay = number("decay", 0.0, false, 0.999);
         }
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];
@@ -300,28 +300,33 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
         if (j["terrain"].contains("erosion")) {
             const auto& e = j["terrain"]["erosion"];
-            if (!e.is_object()) fail("terrain.erosion", "must be an object of knee, far, mid and near");
-            onlyFields(e, "terrain.erosion", {"knee", "far", "mid", "near"});
-            if (e.contains("knee")) {
-                const auto& v = e["knee"];
-                if (!v.is_number() || v.get<double>() < 0.0 || v.get<double>() >= 1.0) fail("terrain.erosion.knee", "must be a number in [0, 1)");
-                s.erosionKnee = v.get<double>();
-            }
-            // A band: {floor, max, rounds}: max in (0, 10] (far: (0, 1]),
-            // floor positive (at most max: checked at tuning), rounds in
-            // [0, 16] (not far).
-            auto band = [&](const char* name, std::optional<double>& floor, std::optional<double>& max, std::optional<double>* rounds) {
+            if (!e.is_object()) fail("terrain.erosion", "must be an object of decay, at, spread, far, mid and near");
+            onlyFields(e, "terrain.erosion", {"decay", "at", "spread", "far", "mid", "near"});
+            auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
+                if (!e.contains(name)) return std::nullopt;
+                const auto& v = e[name];
+                const bool ok = v.is_number() && (open ? v.get<double>() > lo : v.get<double>() >= lo) && v.get<double>() <= hi;
+                if (!ok)
+                    fail(std::string("terrain.erosion.") + name,
+                         std::string("must be a number in ") + (open ? "(" : "[") + std::to_string(lo) + ", " + std::to_string(hi) + "]");
+                return v.get<double>();
+            };
+            s.erosionDecay = number("decay", 0.0, false, 0.999);
+            s.erosionAt = number("at", -8.0, false, 8.0);
+            s.erosionSpread = number("spread", 0.0, true, 8.0);
+            // A band: {floor, max}: max in (0, 10] (far: (0, 1]), floor
+            // positive (at most max: checked at tuning).
+            auto band = [&](const char* name, std::optional<double>& floor, std::optional<double>& max, bool far) {
                 if (!e.contains(name)) return;
                 const auto& b = e[name];
                 const std::string at = std::string("terrain.erosion.") + name;
-                if (!b.is_object()) fail(at, rounds ? "must be an object of floor, max and rounds" : "must be an object of floor and max");
-                if (rounds) onlyFields(b, at, {"floor", "max", "rounds"});
-                else onlyFields(b, at, {"floor", "max"});
-                const double maxHi = rounds ? 10.0 : 1.0;
+                if (!b.is_object()) fail(at, "must be an object of floor and max");
+                onlyFields(b, at, {"floor", "max"});
+                const double maxHi = far ? 1.0 : 10.0;
                 if (b.contains("max")) {
                     const auto& v = b["max"];
                     if (!v.is_number() || v.get<double>() <= 0.0 || v.get<double>() > maxHi)
-                        fail(at + ".max", rounds ? "must be a number in (0, 10]" : "must be a number in (0, 1]");
+                        fail(at + ".max", far ? "must be a number in (0, 1]" : "must be a number in (0, 10]");
                     max = v.get<double>();
                 }
                 if (b.contains("floor")) {
@@ -329,15 +334,10 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                     if (!v.is_number() || v.get<double>() <= 0.0 || v.get<double>() > maxHi) fail(at + ".floor", "must be a positive number, at most max");
                     floor = v.get<double>();
                 }
-                if (rounds && b.contains("rounds")) {
-                    const auto& v = b["rounds"];
-                    if (!v.is_number() || v.get<double>() < 0.0 || v.get<double>() > 16.0) fail(at + ".rounds", "must be a number in [0, 16]");
-                    *rounds = v.get<double>();
-                }
             };
-            band("far", s.erosionFarFloor, s.erosionFarMax, nullptr);
-            band("mid", s.erosionMidFloor, s.erosionMidMax, &s.erosionMidRounds);
-            band("near", s.erosionNearFloor, s.erosionNearMax, &s.erosionNearRounds);
+            band("far", s.erosionFarFloor, s.erosionFarMax, true);
+            band("mid", s.erosionMidFloor, s.erosionMidMax, false);
+            band("near", s.erosionNearFloor, s.erosionNearMax, false);
         }
         if (j["terrain"].contains("gains")) {
             const auto& g = j["terrain"]["gains"];

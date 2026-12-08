@@ -245,15 +245,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 auto set = [](double& to, const std::optional<double>& from) {
                     if (from) to = *from;
                 };
-                set(e.knee, sc.erosionKnee);
+                set(e.decay, sc.erosionDecay);
+                set(e.at, sc.erosionAt);
+                set(e.spread, sc.erosionSpread);
                 set(e.far.floor, sc.erosionFarFloor);
                 set(e.far.max, sc.erosionFarMax);
                 set(e.mid.floor, sc.erosionMidFloor);
                 set(e.mid.max, sc.erosionMidMax);
-                set(e.mid.rounds, sc.erosionMidRounds);
                 set(e.near.floor, sc.erosionNearFloor);
                 set(e.near.max, sc.erosionNearMax);
-                set(e.near.rounds, sc.erosionNearRounds);
                 auto& m = tuning.mountains;
                 set(m.height, sc.mountainHeight);
                 set(m.width, sc.mountainWidth);
@@ -281,7 +281,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(tr.spreadF, sc.terraceSpreadF);
                 set(tr.atR, sc.terraceAtR);
                 set(tr.spreadR, sc.terraceSpreadR);
-                set(tr.gain, sc.terraceGain);
+                set(tr.decay, sc.terraceDecay);
             }
             cartographer::terra::tune(tuning);
             terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's

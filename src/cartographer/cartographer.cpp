@@ -329,11 +329,10 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     const glm::dvec3 at(x, y, 0.0);
     NeedsKeys needs;
-    // As a grid's sample (FieldSampler::addBand's additions), band by band;
-    // the erosion fields first (in full), rounded to float as a grid stores
-    // them; then each term of the far, mid and near bands scaled by its
-    // band's factor as it is added.
-    // One band's first `octaves` octaves added to v (FieldSampler::addBand's).
+    // As a grid's sample: the narrow-band fields (in full) band by band
+    // (FieldSampler::addBand's additions), rounded to float as a grid
+    // stores them; the rest by the per-octave engine.
+    // One band's first `octaves` octaves added to v.
     auto addBand = [&](const terra::Band& b, int octaves, std::uint32_t id, double factor, double& v) {
         const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
         for (int k = 0; k < blend.count; ++k) {
@@ -346,22 +345,20 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
             v += factor * (b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at));
         }
     };
-    auto sum = [&](terra::Field field, std::uint32_t id, const terra::ErosionAt& erosion) {
+    auto sum = [&](terra::Field field, std::uint32_t id) {
         double v = 0.0;
         for (const terra::Band& b : terra::bands(field)) {
             const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : minWavelength);
             if (octaves == 0) continue;
-            const bool scaled = field == terra::Field::Landmass && b.tier != Tier::Continental;
-            addBand(b, octaves, id, scaled ? terra::erosionGain(b.tier, erosion) : 1.0, v);
+            addBand(b, octaves, id, 1.0, v);
         }
         return v;
     };
-    const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f), {}))); };
-    const terra::ErosionAt erosion = terra::erosionAt(field(terra::Field::Erosion), field(terra::Field::ErosionDetail));
-    // landmass, the mountains and the terrace control by the per-octave
-    // engine, each octave blended over key regions first (as a grid's).
+    const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f)))); };
+    // landmass, the mountains, the terrace control and erosion by the
+    // per-octave engine, each octave blended over key regions first (as a
+    // grid's).
     terra::ShapeGrid state(1);
-    state.setErosion(0, erosion);
     for (const terra::Step& step : terra::schedule()) {
         if (!terra::sampled(step, minWavelength)) continue;
         const std::uint32_t id = terra::fieldId(step.field);

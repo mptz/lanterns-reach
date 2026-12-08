@@ -79,13 +79,12 @@ struct Scenario {
     // terrain.caveFloor (v0.2.15): the bias's deep floor, caves cutting
     // where the caves field is under −floor; in [−1, 1].
     std::optional<double> caveFloor;
-    // terrain.erosion (v0.2.15 step h, terra::ErosionTuning): knee in
-    // [0, 1), the share of area at each band's max; far, mid and near, each
-    // {floor, max} (mid and near also rounds), floor ≤ max (checked at
-    // tuning); each unset keeps its default.
-    std::optional<double> erosionKnee;
-    std::optional<double> erosionFarFloor, erosionFarMax, erosionMidFloor, erosionMidMax, erosionMidRounds;
-    std::optional<double> erosionNearFloor, erosionNearMax, erosionNearRounds;
+    // terrain.erosion (v0.2.15 step h, terra::ErosionTuning): decay [0,
+    // 0.999], at [−8, 8], spread (0, 8]; far, mid and near, each {floor,
+    // max}, floor ≤ max (checked at tuning; far's max at most 1); each unset
+    // keeps its default.
+    std::optional<double> erosionDecay, erosionAt, erosionSpread;
+    std::optional<double> erosionFarFloor, erosionFarMax, erosionMidFloor, erosionMidMax, erosionNearFloor, erosionNearMax;
     // terrain.mountains (v0.2.15 step h, terra::MountainTuning; being tuned):
     // height [0, 20000] (0: none), width and edge (0, 1], talus [0, 5000],
     // cliffCap [0, 20000], step (0, 5000], riser (0, 1], terrace [0, 1],
@@ -98,8 +97,8 @@ struct Scenario {
     std::optional<bool> mountainBelts;
     // terrain.terraces (v0.2.15 step h, terra::TerraceTuning; being tuned):
     // k [0, 4] (0: none), riser (0, 1], atF [−8, 8], spreadF (0, 8], atR
-    // [−1, 2], spreadR (0, 2], gain (0, 1] (C's).
-    std::optional<double> terraceK, terraceRiser, terraceAtF, terraceSpreadF, terraceAtR, terraceSpreadR, terraceGain;
+    // [−1, 2], spreadR (0, 2], decay [0, 0.999] (C's).
+    std::optional<double> terraceK, terraceRiser, terraceAtF, terraceSpreadF, terraceAtR, terraceSpreadR, terraceDecay;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

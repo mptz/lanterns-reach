@@ -633,15 +633,27 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   - **F:** F += eᵢ aᵢ nᵢ, eᵢ erosion's factor for octave i, its curves
     interpolated over the octaves in log wavelength (no steps at band
     edges).
+  - **E** (owner, 2026-12-05: erosion as a full-scale field read per
+    octave, kept apart from C so the two don't couple): `erosion`'s own
+    octaves at landmass's wavelengths, a decaying sum Eᵢ = decay Eᵢ₋₁ + nᵢ,
+    and eᵢ = floorᵢ + (maxᵢ − floorᵢ) smoothstep((Eᵢ/σᵢ − at) / spread +
+    ½), applied after the octave's terracing, so it varies cliff heights
+    too. Landmass only for now; `erosionDetail` and the percentile
+    machinery are gone.
   - **R:** rᵢ = 1 − 2|nᵢ|, wᵢ = wᵢ₋₁ lerp(1, 1 − |nᵢ₋₁|, strength), R += bᵢ
     wᵢ rᵢ: FastNoise2's weighting, run across all the octaves.
-  - **C:** a running sum C += cᵢ nᵢ, never part of the height; each
+  - **C:** a decaying sum Cᵢ = decay Cᵢ₋₁ + nᵢ (owner, 2026-12-05: decay,
+    as E's, in place of a gain), never part of the height; each
     octave's terracing mix from it, mᵢ = smoothstep((C − t) / w), so the
     patches nest: coarse octaves set regions, finer ones vary within
     them. **F and R take separate mixes** (owner, 2026-12-05), so mesa
     country and ledged mountains don't always coincide.
   - **Terracing:** after each octave, F ← Q(F; kᵢ aᵢ, riser, mᵢᶠ) and R ←
-    Q(R; kᵢ bᵢ, riser, mᵢᴿ), Q(z) = z + m (stair(z / step) step − z). A
+    Q(R; kᵢ bᵢ, riser, mᵢᴿ), Q(z) = z + m (stair(z / step) step − z).
+    Revised (owner, 2026-12-05): each octave's own contribution is
+    quantised before it is added (F += eᵢ Q(aᵢ nᵢ), R += Q(bᵢ wᵢ rᵢ)), for
+    less strict strata and more lenticular cliffs; the description below
+    is of the first, cumulative version. A
     cliff is as tall as its octave's amplitude allows (hundreds of feet
     from the far octaves, a foot or two from the mid), the levels nest
     (each coarse level is a fine one: horizontal strata, stairstepped

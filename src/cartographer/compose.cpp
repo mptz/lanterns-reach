@@ -85,19 +85,6 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             }
     }
     const double finest = terra::finestSampled(spacing);
-    // landmass's erosion: the percentiles once a column (the factors per
-    // octave in terra::shape).
-    std::vector<terra::ErosionAt> erosion;
-    if (field == terra::Field::Landmass) {
-        TracyCZoneN(fields, "sample.erosionFields", 1);
-        const Grid g0 = sampleField(terra::Field::Erosion, region, spacing, keys);
-        const Grid g1 = sampleField(terra::Field::ErosionDetail, region, spacing, keys);
-        TracyCZoneEnd(fields);
-        ZoneScopedN("sample.erosionPercentiles");
-        erosion.reserve(count);
-        for (int j = 0; j < n[1]; ++j)
-            for (int i = 0; i < n[0]; ++i) erosion.push_back(terra::erosionAt(static_cast<double>(g0.at(i, j)), static_cast<double>(g1.at(i, j))));
-    }
     if (field != terra::Field::Landmass) {
         for (const terra::Band& b : terra::bands(field)) {
             const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : finest);
@@ -106,16 +93,18 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             sampler.addBand(b, octaves, axes, v, zCount);
         }
     } else {
-        // landmass, the mountains and the terrace control by the per-octave
-        // engine (terra::schedule, terra::shape), each octave blended over
-        // key regions first, as estimateSurface.
+        // landmass, the mountains, the terrace control and erosion by the
+        // per-octave engine (terra::schedule, terra::shape), each octave
+        // blended over key regions first, as estimateSurface.
         terra::ShapeGrid state(count);
-        for (std::size_t s = 0; s < count; ++s) state.setErosion(s, erosion[s]);
         std::vector<double> noise(count);
-        FieldSampler mountains(keys, terra::Field::Mountains), control(keys, terra::Field::Terraces);
+        FieldSampler mountains(keys, terra::Field::Mountains), control(keys, terra::Field::Terraces), erosion(keys, terra::Field::Erosion);
         for (const terra::Step& step : terra::schedule()) {
             if (!terra::sampled(step, finest)) continue;
-            FieldSampler& from = step.field == terra::Field::Landmass ? sampler : step.field == terra::Field::Mountains ? mountains : control;
+            FieldSampler& from = step.field == terra::Field::Landmass    ? sampler
+                                 : step.field == terra::Field::Mountains ? mountains
+                                 : step.field == terra::Field::Erosion   ? erosion
+                                                                          : control;
             std::fill(noise.begin(), noise.end(), 0.0);
             {
                 ZoneScopedN("sample.octave");
