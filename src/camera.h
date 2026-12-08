@@ -24,10 +24,9 @@ public:
 
     void update(const CameraInput& in, double dt);
     void lookAt(const WorldPos& target);
-    // J: move `distance` horizontally along the facing (yaw) direction,
-    // keeping height and view, to reach new terrain quickly.
-    void jumpAhead(double distance);
-    static constexpr double kJumpDistance = 50000.0;  // owner, 2026-12-05
+    // ?: a random (x, y), uniform within ±this of the origin: the world's
+    // bounds (owner, 2026-12-05).
+    static constexpr double kTeleportReach = 1e9;
     // L: set down with the eye this far above the ground (5 feet at
     // `world/voxel-scale`; owner, 2026-12-05, until a player has one).
     static constexpr double kEyeHeight = 5.0;

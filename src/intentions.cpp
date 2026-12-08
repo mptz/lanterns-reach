@@ -23,7 +23,8 @@ std::string describe(const Intention& i) {
         case IntentionKind::Bare: return "bare(" + hand() + ")";
         case IntentionKind::SwapHotbars: return "swap_hotbars";
         case IntentionKind::PickBlock: return "pick_block";
-        case IntentionKind::JumpAhead: return "jump_ahead";
+        case IntentionKind::JumpToAim: return "jump_to_aim";
+        case IntentionKind::Teleport: return "teleport";
         case IntentionKind::Land: return "land";
         case IntentionKind::ToggleLamp: return "toggle_lamp";
         case IntentionKind::ToggleScreen: return "toggle_screen(F" + std::to_string(i.arg) + ")";

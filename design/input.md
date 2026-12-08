@@ -245,7 +245,8 @@ differently. The decisions below remove the overload structurally instead.
   | W A S D | Move | hold | — |
   | C / V | Ascend / descend (flight: along the camera's up; swimming, fluids, ropes per medium) | hold | `input/vertical-movement` |
   | Space | Jump; kick while swimming | press | `input/vertical-movement` |
-  | J | Jump ahead: move 50,000 horizontally in the facing direction, keeping height (exploring terrain; owner, 2026-12-05) | press | — |
+  | J | Jump to the terrain under the crosshairs, eye height above it; nothing if no terrain is hit within the view radius (exploring terrain; owner, 2026-12-05) | press | — |
+  | ? (Shift + /) | Teleport to a random point, x and y uniform within ±1,000,000,000, as high above the new ground as above the old (owner, 2026-12-05) | press | — |
   | L | Land: set the camera down 5 above the surface below it (the sea's top over water), to judge terrain from the ground (owner, 2026-12-05) | press | — |
   | Shift | Crouch; modifier: off-hand hotbar, Shift+F2 cycles backward | hold | `input/hotbars` |
   | Caps Lock (the physical key), Right Ctrl | Sprint | hold | — |

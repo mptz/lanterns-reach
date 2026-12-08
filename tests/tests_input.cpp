@@ -89,21 +89,21 @@ void testCameraRelativeAscend() {
     CHECK(glm::length(cam.up() - glm::dvec3(0, 0, 1)) < 1e-12);
 }
 
-void testJumpAhead() {
-    Camera cam;
-    cam.yaw = 0.5;
-    cam.pitch = -1.0;  // looking down: the jump stays horizontal
-    const WorldPos start = cam.position;
-    cam.jumpAhead(Camera::kJumpDistance);
-    const glm::dvec3 d = cam.position - start;
-    CHECK(std::abs(d.z) < 1e-12 && std::abs(glm::length(d) - Camera::kJumpDistance) < 1e-6);
-    CHECK(std::abs(d.y / d.x - std::tan(0.5)) < 1e-12);
-
+void testTravelKeys() {
+    // J jumps to the aim (TerrainView::groundAlong, tests_terrain_tree);
+    // ? is Shift + / only.
     IntentionLayer layer(Hand::Right);
     layer.push({Device::Key, GLFW_KEY_J, true, false});
     const IntentionFrame f = layer.process({});
-    CHECK(f.fired.size() == 1 && f.fired[0].kind == IntentionKind::JumpAhead);
+    CHECK(f.fired.size() == 1 && f.fired[0].kind == IntentionKind::JumpToAim);
     layer.push({Device::Key, GLFW_KEY_J, false, false});
+    layer.push({Device::Key, GLFW_KEY_SLASH, true, true});
+    const IntentionFrame q = layer.process({});
+    CHECK(q.fired.size() == 1 && q.fired[0].kind == IntentionKind::Teleport);
+    layer.push({Device::Key, GLFW_KEY_SLASH, false, true});
+    layer.push({Device::Key, GLFW_KEY_SLASH, true, false});
+    CHECK(layer.process({}).fired.empty());  // plain /: nothing
+    layer.push({Device::Key, GLFW_KEY_SLASH, false, false});
     layer.push({Device::Key, GLFW_KEY_EQUAL, true, false});
     const IntentionFrame l = layer.process({});
     CHECK(l.fired.size() == 1 && l.fired[0].kind == IntentionKind::Land);
@@ -285,7 +285,7 @@ void runInputTests() {
     testUseRepeater();
     testSwapKey();
     testCameraRelativeAscend();
-    testJumpAhead();
+    testTravelKeys();
     testIntentions();
     testDevViewKeys();
     testDevViewTable();

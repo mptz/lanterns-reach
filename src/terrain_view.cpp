@@ -396,3 +396,35 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     }
     return out;
 }
+
+std::optional<WorldPos> TerrainView::groundAlong(const WorldPos& from, const glm::dvec3& dir) {
+    const double len = glm::length(dir);
+    if (!(len > 0.0)) return std::nullopt;
+    const glm::dvec3 d = dir / len;
+    const auto at = [&](double t) { return WorldPos{from.x + t * d.x, from.y + t * d.y, from.z + t * d.z}; };
+    const auto above = [&](double t) {
+        const WorldPos p = at(t);
+        return p.z - standingHeight(p.x, p.y);
+    };
+    double t = 0.0, clear = above(0.0);
+    if (clear <= 0.0) return std::nullopt;
+    const double horizontal = std::hypot(d.x, d.y), reach = static_cast<double>(std::int64_t{1} << cartographer::kRootLog2);
+    const double lowest = cartographer::terra::lowestSurface();
+    for (;;) {
+        const double next = t + std::max({2.0, 0.002 * t, 0.25 * clear});
+        if (horizontal * next > reach || next > 4.0 * reach) return std::nullopt;  // out of the view (or straight up)
+        if (at(next).z < lowest) return std::nullopt;  // below anything (cannot happen past the surface)
+        const double c = above(next);
+        if (c <= 0.0) {
+            double lo = t, hi = next;  // above at lo, at or below at hi
+            for (int i = 0; i < 32 && hi - lo > 0.01; ++i) {
+                const double mid = 0.5 * (lo + hi);
+                (above(mid) > 0.0 ? lo : hi) = mid;
+            }
+            const WorldPos p = at(hi);
+            return WorldPos{p.x, p.y, standingHeight(p.x, p.y)};
+        }
+        t = next;
+        clear = c;
+    }
+}

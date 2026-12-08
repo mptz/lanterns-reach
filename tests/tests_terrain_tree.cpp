@@ -979,6 +979,37 @@ void testView() {
 // No 2D below the surface's lowest point (versions.md v0.2.13 step b,
 // acceptance 6): from just below TerrainView::lowest2DTop no column node is
 // drawn; just above (no replan, within kReplanDistance) they are again.
+// J's aim (TerrainView::groundAlong): straight down lands on the ground
+// below; a slanting ray's hit is on the ray and on the ground, with the ray
+// above the ground before it; nothing upward, nor from under the ground.
+void testGroundAlong() {
+    SurveyorRules rules;
+    TerrainView view("aim test", registry(), 1, rules);
+    const double x = 1000.0, y = 2000.0, g = view.standingHeight(x, y);
+    const auto down = view.groundAlong({x, y, g + 3000.0}, {0.0, 0.0, -1.0});
+    CHECK(down && std::abs(down->x - x) < 1e-9 && std::abs(down->y - y) < 1e-9 && std::abs(down->z - g) < 1e-9);
+    const WorldPos from{x, y, g + 2000.0};
+    const glm::dvec3 dir = glm::normalize(glm::dvec3{0.6, 0.8, -0.35});
+    const auto start = std::chrono::steady_clock::now();
+    const auto hit = view.groundAlong(from, dir);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    CHECK(hit.has_value());
+    bool clear = true;
+    double along = 0.0;
+    if (hit) {
+        along = glm::dot(glm::dvec3{hit->x - from.x, hit->y - from.y, hit->z - from.z}, dir);
+        const WorldPos on{from.x + along * dir.x, from.y + along * dir.y, from.z + along * dir.z};
+        CHECK(std::abs(on.x - hit->x) < 0.1 && std::abs(on.y - hit->y) < 0.1 && std::abs(on.z - hit->z) < 0.1);
+        CHECK(std::abs(view.standingHeight(hit->x, hit->y) - hit->z) < 1e-9);
+        for (double t = 0.0; t < along - 1.0; t += 25.0)
+            clear = clear && from.z + t * dir.z > view.standingHeight(from.x + t * dir.x, from.y + t * dir.y);
+        CHECK(clear);
+    }
+    CHECK(!view.groundAlong(from, {0.3, 0.2, 1.0}));
+    CHECK(!view.groundAlong({x, y, g - 50.0}, {1.0, 0.0, 0.0}));
+    std::printf("  aim: a ray 2,000 up meets the ground %.0f along, above it before (%s), %.1f ms\n", along, clear ? "yes" : "no", ms);
+}
+
 void testBelow2D() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;
@@ -1859,6 +1890,7 @@ void runTerrainTreeTests() {
     testSlopeNormals();
     testOctree();
     testView();
+    testGroundAlong();
     testBelow2D();
     testSignals();
     testProbes();

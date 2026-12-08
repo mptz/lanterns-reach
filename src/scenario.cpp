@@ -555,6 +555,7 @@ EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector
 std::optional<int> keyFromName(std::string_view k) {
     if (k == "right_alt") return GLFW_KEY_RIGHT_ALT;  // the developer features' modifier
     if (k == "=") return GLFW_KEY_EQUAL;              // land
+    if (k == "/") return GLFW_KEY_SLASH;              // with shift: teleport
     if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') return GLFW_KEY_A + (k[0] - 'a');
     if (k.size() == 1 && k[0] >= 'A' && k[0] <= 'Z') return GLFW_KEY_A + (k[0] - 'A');
     if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') return GLFW_KEY_0 + (k[0] - '0');

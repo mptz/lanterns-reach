@@ -22,8 +22,11 @@ constexpr Binding kBindings[] = {
     {D::Key, GLFW_KEY_A, S::Any, K::Move, H::None, 3},  // right −
     {D::Key, GLFW_KEY_C, S::Any, K::Ascend},
     {D::Key, GLFW_KEY_V, S::Any, K::Descend},
-    // J: jump 50,000 horizontally in the facing direction, to explore (owner, 2026-12-05).
-    {D::Key, GLFW_KEY_J, S::Any, K::JumpAhead},
+    // J: jump to the terrain under the crosshairs, nothing if none is hit;
+    // ? (Shift + /, by position: the US layout's): teleport to a random point
+    // of the world, to explore (owner, 2026-12-05).
+    {D::Key, GLFW_KEY_J, S::Any, K::JumpToAim},
+    {D::Key, GLFW_KEY_SLASH, S::With, K::Teleport},
     // =: land, eye height above the surface, to judge terrain from the ground (owner, 2026-12-05).
     {D::Key, GLFW_KEY_EQUAL, S::Any, K::Land},
     // L: a lamp at the camera, to judge caves (owner, 2026-12-05).

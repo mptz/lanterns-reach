@@ -1718,3 +1718,29 @@ holds at the close:
   - **Looks** (`/tmp/fn2/m_grid.png`, four views from 12,000): massifs
     behind sheer escarpments, jagged crests, plateaus with cliff edges.
   Release and Debug pass 33/33 (Debug 74 s, was 58).
+- **Travel keys** (owner, 2026-12-05):
+  - **J** now jumps to the terrain under the crosshairs: the camera goes
+    to eye height above the point the view ray first meets the standing
+    surface (the ground, or the sea's top), keeping its view. Nothing
+    happens if the ray meets nothing within the view radius (2¹⁷ across)
+    or starts at or below the surface. `TerrainView::groundAlong`
+    marches the ray against `Terrain::heightAt` in steps of a quarter of
+    its height above the surface (at least 2 units and 0.2% of the
+    distance), then bisects, so it stands in for the drawn meshes; the
+    3D (caves, overhangs) is not tested. The old 50,000-unit jump ahead
+    is gone.
+  - **?** (Shift + /, by key position, so the US layout's) teleports to
+    a random x and y, uniform within ±1,000,000,000, as high above the
+    new ground as the camera was above the old (at least eye height).
+    Each run differs; a run with scripted events uses a fixed seed. Both
+    keys log where they went. Scenario key name `"/"` (with
+    `"shift": true`).
+  - **Tests:** the input test checks J, Shift + / and that plain / does
+    nothing; `testGroundAlong` checks straight down, a slanting ray (on
+    the ray, on the ground, clear of the ground before it; 0.2 ms),
+    upward rays and rays from under the ground.
+  - **By hand** (lavapipe, from the 12,000-up mountain view): J landed at
+    (64000, 68544, 587) on the slope under the crosshairs; ? went to
+    (−126923000, 609076755) at the same height above the ground.
+  Release and Debug pass 33/33.
+

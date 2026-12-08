@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <deque>
 #include <optional>
+#include <random>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -196,6 +197,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         double poolSampledAt = -1.0;
         std::vector<PointLight> lights;
         bool lampOn = false;  // L: the camera's lamp
+        // ?: random each run; a scripted run's the same every time.
+        std::mt19937_64 teleportRng(sc.events.empty() ? std::random_device{}() : 2026120501u);
         FiredLog firedLog;
 
         Camera camera;
@@ -358,7 +361,25 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         case IntentionKind::Bare: bar.setBare(); break;
                         case IntentionKind::SwapHotbars: game.hands.swapHotbars(); break;
                         case IntentionKind::PickBlock: pick = true; break;
-                        case IntentionKind::JumpAhead: camera.jumpAhead(Camera::kJumpDistance); break;
+                        case IntentionKind::JumpToAim:  // eye height over the ground hit; nothing hit, nothing done
+                            if (terrainView)
+                                if (const auto p = terrainView->groundAlong(camera.position, camera.forward())) {
+                                    camera.position = {p->x, p->y, p->z + Camera::kEyeHeight};
+                                    LOG_INFO(Engine, "jumped to %.1f %.1f %.1f", p->x, p->y, camera.position.z);
+                                }
+                            break;
+                        case IntentionKind::Teleport:  // as high over the new ground as over the old
+                            if (terrainView) {
+                                const double over =
+                                    std::max(camera.position.z - terrainView->standingHeight(camera.position.x, camera.position.y),
+                                             Camera::kEyeHeight);
+                                std::uniform_real_distribution<double> anywhere(-Camera::kTeleportReach, Camera::kTeleportReach);
+                                camera.position.x = anywhere(teleportRng);
+                                camera.position.y = anywhere(teleportRng);
+                                camera.position.z = terrainView->standingHeight(camera.position.x, camera.position.y) + over;
+                                LOG_INFO(Engine, "teleported to %.1f %.1f %.1f", camera.position.x, camera.position.y, camera.position.z);
+                            }
+                            break;
                         case IntentionKind::ToggleLamp: lampOn = !lampOn; break;
                         case IntentionKind::Land:  // the terrain's surface; nothing to land on in a chunk world
                             if (terrainView)

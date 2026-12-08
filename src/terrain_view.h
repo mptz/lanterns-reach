@@ -170,6 +170,15 @@ public:
     double standingHeight(double x, double y) {
         return std::max(terrain_.heightAt(x, y), cartographer::terra::kSeaLevel);
     }
+    // Where a ray from `from` along `dir` first meets that standing surface
+    // (the ground, or the sea's top), within the view radius (2¹⁷
+    // across): J, to go where the crosshairs are (owner, 2026-12-05).
+    // Marched in steps of a quarter of the ray's height above the surface
+    // (at least 2 units and 0.2% of the distance), then bisected; nothing
+    // from at or below the surface, or a ray that leaves the view.
+    // The surface is Terrain::heightAt's, so it stands in for the drawn
+    // meshes (the 3D is not tested).
+    std::optional<WorldPos> groundAlong(const WorldPos& from, const glm::dvec3& dir);
     // Nothing left to build for the last plan.
     bool settled() const { return terrain_.idle(); }
     // For tests: a live node's render items, and each item's latest version.
