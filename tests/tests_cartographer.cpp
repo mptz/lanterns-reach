@@ -734,23 +734,18 @@ public:
     float value(Field f, std::int64_t spacing, std::int64_t x, std::int64_t y, std::int64_t z = 0) {
         cartographer::FieldSampler s(keys_, f);
         const glm::dvec3 p{static_cast<double>(x), static_cast<double>(y), terra::is3D(f) ? static_cast<double>(z) : 0.0};
-        // landmass: its far, mid and near bands each summed apart and
-        // added times their erosion factor, from the erosion fields at the point as
-        // a grid stores it (v0.2.15 step h).
-        // (The erosion fields in full at every spacing: spacing 1.)
-        const double e0 = f == Field::Landmass ? static_cast<double>(value(Field::Erosion, 1, x, y)) : 0.0;
-        const double e1 = f == Field::Landmass ? static_cast<double>(value(Field::ErosionDetail, 1, x, y)) : 0.0;
+        // landmass: each term of its far, mid and near bands scaled by the
+        // band's erosion factor, from the erosion fields at the point as a
+        // grid stores them (v0.2.15 step h; in full at every spacing:
+        // spacing 1).
+        const terra::ErosionAt erosion = f == Field::Landmass ? terra::erosionAt(static_cast<double>(value(Field::Erosion, 1, x, y)),
+                                                                                    static_cast<double>(value(Field::ErosionDetail, 1, x, y)))
+                                                              : terra::ErosionAt{};
         double v = 0.0;
         for (const terra::Band& b : terra::bands(f)) {
             const int n = terra::octavesSampled(b, terra::finestSampled(spacing));
             if (n == 0) continue;
-            if (f == Field::Landmass && b.tier != Tier::Continental) {
-                double t = 0.0;
-                s.addBand(b, n, p, t);
-                v += terra::erosionGain(b.tier, e0, e1) * t;
-            } else {
-                s.addBand(b, n, p, v);
-            }
+            s.addBand(b, n, p, v, f == Field::Landmass && b.tier != Tier::Continental ? terra::erosionGain(b.tier, erosion) : 1.0);
         }
         return static_cast<float>(v);
     }

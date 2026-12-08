@@ -312,16 +312,15 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     NeedsKeys needs;
     // As a grid's sample (FieldSampler::addBand's additions), band by band;
     // the erosion fields first (in full), rounded to float as a grid stores
-    // them; then the far, mid and near bands each summed apart and added
-    // times their factor.
-    auto sum = [&](terra::Field field, std::uint32_t id, double e0, double e1) {
+    // them; then each term of the far, mid and near bands scaled by its
+    // band's factor as it is added.
+    auto sum = [&](terra::Field field, std::uint32_t id, const terra::ErosionAt& erosion) {
         double v = 0.0;
         for (const terra::Band& b : terra::bands(field)) {
             const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : minWavelength);
             if (octaves == 0) continue;
             const bool scaled = field == terra::Field::Landmass && b.tier != Tier::Continental;
-            double t = 0.0;
-            double& into = scaled ? t : v;
+            const double factor = scaled ? terra::erosionGain(b.tier, erosion) : 1.0;
             const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
             for (int k = 0; k < blend.count; ++k) {
                 const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
@@ -330,15 +329,14 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
                     if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
                     continue;
                 }
-                into += b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at);
+                v += factor * (b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at));
             }
-            if (scaled) v += terra::erosionGain(b.tier, e0, e1) * t;
         }
         return v;
     };
-    const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f), 0.0, 0.0))); };
-    const double e0 = field(terra::Field::Erosion), e1 = field(terra::Field::ErosionDetail);
-    const double v = sum(terra::Field::Landmass, kLandmass, e0, e1);
+    const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f), {}))); };
+    const terra::ErosionAt erosion = terra::erosionAt(field(terra::Field::Erosion), field(terra::Field::ErosionDetail));
+    const double v = sum(terra::Field::Landmass, kLandmass, erosion);
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

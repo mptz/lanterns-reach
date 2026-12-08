@@ -1614,3 +1614,14 @@ holds at the close:
   on what 2D was made. `testUnderground` plans 224 leaves under 2D tiles at
   the ground (0 before) and 817 1,500 down (37); the rung test expects no
   None nodes. Release and Debug pass 33/33.
+- **Erosion's sampling, simplified** (owner, 2026-12-05: cleanups,
+  whatever they save). The two percentiles (u_s for the far band, u_r for
+  mid and near) are computed once a column (`terra::erosionAt`), not once
+  a band; `erosionGain` applies a band's curve to them. Each band's terms
+  are scaled by its factor as they are added (`FieldSampler::addBand`'s
+  per-column factor, the lone point's the same), so no band is summed
+  apart into a temporary and added again; the sums differ from before only
+  by rounding. Measured on the way: a plan probes the surface 424–596
+  times (`Terrain::heightAt`, about 10–11 µs each: 5–6.5 ms of its 8);
+  walking, 97–99% of probes repeat a point an earlier plan probed.
+  Release and Debug pass 33/33.

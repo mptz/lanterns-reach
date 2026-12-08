@@ -183,16 +183,19 @@ double omittedAmplitude(Field f, std::int64_t spacing) {
 
 double erosionMax(Tier tier) { return table().erosion[static_cast<std::size_t>(tier)].max; }
 
-double erosionGain(Tier tier, double n0, double n1) {
+ErosionAt erosionAt(double n0, double n1) {
+    // 2Φ(|v| / σ) − 1 for each mix.
+    constexpr double k = 1.0 / (kErosionSigma * std::numbers::sqrt2);
+    return {std::erf(std::abs(n0 + 0.5 * n1) * k), std::erf(std::abs(n1 - 0.5 * n0) * k)};
+}
+
+double erosionGain(Tier tier, const ErosionAt& at) {
     const Table& t = table();
     const ErosionBand& b = t.erosion[static_cast<std::size_t>(tier)];
     if (b.floor == b.max) return b.max;
-    const bool far = tier == Tier::Far;
-    const double v = far ? n0 + 0.5 * n1 : n1 - 0.5 * n0;
-    const double u = std::erf(std::abs(v) / (kErosionSigma * std::numbers::sqrt2));  // 2Φ(|v| / σ) − 1
-    double in = u;
-    if (!far) {
-        const double c = b.rounds * u;
+    double in = at.s;
+    if (tier != Tier::Far) {
+        const double c = b.rounds * at.r;
         in = 1.0 - std::abs(2.0 * (c - std::floor(c)) - 1.0);
     }
     if (in <= t.knee) return b.max;

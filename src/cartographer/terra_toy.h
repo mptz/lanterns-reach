@@ -114,10 +114,16 @@ struct ErosionTuning {
     ErosionBand far, mid, near;
 };
 inline constexpr ErosionTuning kDefaultErosion{0.1, {0.1, 1.0, 0.0}, {0.2, 2.0, 3.0}, {0.3, 3.0, 5.0}};
-// The band's factor at the two fields' values n₀ and n₁ (1 for
-// continental), and its largest (the factor its octaves' amplitudes count
-// at).
-double erosionGain(Tier tier, double n0, double n1);
+// A column's erosion from the two fields' values n₀ and n₁: the two
+// mixes' percentiles, u_s (the far band's) and u_r (the mid and near
+// bands'), computed once a sample.
+struct ErosionAt {
+    double s = 0.0, r = 0.0;
+};
+ErosionAt erosionAt(double n0, double n1);
+// The band's factor there (its max for continental, which is 1), and its
+// largest (the factor its octaves' amplitudes count at).
+double erosionGain(Tier tier, const ErosionAt& at);
 double erosionMax(Tier tier);
 // The erosion fields are sampled in full at every spacing.
 constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail; }

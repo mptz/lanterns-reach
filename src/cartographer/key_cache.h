@@ -89,9 +89,10 @@ public:
     FieldSampler(const KeyView& keys, terra::Field field) : keys_(keys), field_(field), grid_(terra::grid(field)) {}
 
     // Adds the band's first `octaves` octaves at p (z ignored for 2D
-    // fields) to v: per region, in blendAt's order, v += amplitude × weight
-    // × FBm, where amplitude is the top octave's.
-    void addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v);
+    // fields) to v: per region, in blendAt's order, v += factor ×
+    // (amplitude × weight × FBm), where amplitude is the top octave's and
+    // factor scales the band there (erosion's; 1 by default).
+    void addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v, double factor = 1.0);
     // The same at every point of a grid, given by its coordinates per axis
     // (one for z in 2D; v indexed x fastest): the blend per axis computed
     // once a coordinate, one noise call per key region over the points it
@@ -99,8 +100,10 @@ public:
     // point's bits don't depend on its grid.
     // With zCount (one per column, x fastest), only each column's first
     // zCount z coordinates are sampled and added to; the rest of v is left.
+    // With factor (one per column, x fastest; 2D), each column's terms are
+    // scaled by its factor, as the lone point's.
     void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
-                 std::span<const int> zCount = {});
+                 std::span<const int> zCount = {}, std::span<const double> factor = {});
 
 private:
     const NoiseField& prepared(const KeyId& region);

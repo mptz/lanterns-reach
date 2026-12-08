@@ -86,31 +86,26 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
     }
     const double finest = terra::finestSampled(spacing);
     // landmass's far, mid and near bands, scaled per column by the erosion
-    // fields (terra::erosionGain): each summed apart, then added times its
-    // factor (as estimateSurface).
-    std::vector<float> n0, n1;
+    // fields (terra::erosionGain), each term as it is added (as
+    // estimateSurface): the percentiles once a column, the factors once a
+    // band and column.
+    std::vector<terra::ErosionAt> erosion;
+    std::vector<double> factor;
     if (field == terra::Field::Landmass) {
         const Grid g0 = sampleField(terra::Field::Erosion, region, spacing, keys);
         const Grid g1 = sampleField(terra::Field::ErosionDetail, region, spacing, keys);
-        n0.reserve(count);
-        n1.reserve(count);
+        erosion.reserve(count);
         for (int j = 0; j < n[1]; ++j)
-            for (int i = 0; i < n[0]; ++i) {
-                n0.push_back(g0.at(i, j));
-                n1.push_back(g1.at(i, j));
-            }
+            for (int i = 0; i < n[0]; ++i) erosion.push_back(terra::erosionAt(static_cast<double>(g0.at(i, j)), static_cast<double>(g1.at(i, j))));
+        factor.resize(count);
     }
     for (const terra::Band& b : terra::bands(field)) {
         const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : finest);
         if (octaves == 0) continue;
-        if (!n0.empty() && b.tier != Tier::Continental) {
-            std::vector<double> part(count, 0.0);
-            sampler.addBand(b, octaves, axes, part, zCount);
-            for (std::size_t s = 0; s < count; ++s)
-                v[s] += terra::erosionGain(b.tier, static_cast<double>(n0[s]), static_cast<double>(n1[s])) * part[s];
-        } else {
-            sampler.addBand(b, octaves, axes, v, zCount);
-        }
+        const bool scaled = !erosion.empty() && b.tier != Tier::Continental;
+        if (scaled)
+            for (std::size_t s = 0; s < count; ++s) factor[s] = terra::erosionGain(b.tier, erosion[s]);
+        sampler.addBand(b, octaves, axes, v, zCount, scaled ? std::span<const double>(factor) : std::span<const double>());
     }
     std::vector<float> out;
     out.reserve(count);

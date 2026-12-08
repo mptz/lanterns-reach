@@ -74,20 +74,23 @@ const RegionData& KeyView::region(const KeyId& id) const {
     return *r;
 }
 
-void FieldSampler::addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v) {
+void FieldSampler::addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v, double factor) {
     forEachBlendTerm(b.tier, grid_, p, [&](const KeyId& region, double weight) {
-        v += b.amplitude * weight * evaluate(prepared(region), octaves, p);
+        v += factor * (b.amplitude * weight * evaluate(prepared(region), octaves, p));
     });
 }
 
 void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes,
-                           std::span<double> v, std::span<const int> zCount) {
+                           std::span<double> v, std::span<const int> zCount, std::span<const double> factor) {
     const Tier tier = b.tier;
     // Scratch kept per thread: the noise's values for a region's points.
     thread_local ScratchBuffer<float> outBuf;
     const std::size_t nx = axes[0].size(), ny = axes[1].size(), nz = axes[2].size();
     FATAL_UNLESS(nx * ny * nz == v.size() && (grid_ == KeyGrid::Cell || nz == 1), "an octave added to a grid of another size");
     FATAL_UNLESS(zCount.empty() || zCount.size() == nx * ny, "a z count per column of another grid");
+    FATAL_UNLESS(factor.empty() || (factor.size() == nx * ny && grid_ == KeyGrid::Column), "a factor per column of another grid, or of a 3D one");
+    // The column's factor (1 without).
+    auto scale = [&](std::size_t i, std::size_t j) { return factor.empty() ? 1.0 : factor[i + nx * j]; };
     // Whether the point (i, j, k) is sampled: all, or the first zCount of its column.
     auto kept = [&](std::size_t i, std::size_t j, std::size_t k) {
         return zCount.empty() || static_cast<int>(k) < zCount[i + nx * j];
@@ -114,7 +117,7 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
         for (std::size_t k = 0; k < nz; ++k)
             for (std::size_t j = 0; j < ny; ++j)
                 for (std::size_t i = 0; i < nx; ++i)
-                    if (kept(i, j, k)) v[i + nx * (j + ny * k)] += b.amplitude * static_cast<double>(out[at++]);
+                    if (kept(i, j, k)) v[i + nx * (j + ny * k)] += scale(i, j) * (b.amplitude * static_cast<double>(out[at++]));
         return;
     }
     // Per axis, the region indices its coordinates blend, and per index the
@@ -165,7 +168,7 @@ void FieldSampler::addBand(const terra::Band& b, int octaves, const std::array<s
                             if (!kept(x.coord, y.coord, z.coord)) continue;
                             const double w = blend[0][x.coord].weight[x.term] * blend[1][y.coord].weight[y.term] *
                                              blend[2][z.coord].weight[z.term];
-                            v[x.coord + nx * (y.coord + ny * z.coord)] += b.amplitude * w * static_cast<double>(out[at++]);
+                            v[x.coord + nx * (y.coord + ny * z.coord)] += scale(x.coord, y.coord) * (b.amplitude * w * static_cast<double>(out[at++]));
                         }
             }
 }
