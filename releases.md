@@ -1625,3 +1625,20 @@ holds at the close:
   times (`Terrain::heightAt`, about 10–11 µs each: 5–6.5 ms of its 8);
   walking, 97–99% of probes repeat a point an earlier plan probed.
   Release and Debug pass 33/33.
+- **The Surveyor's probe cache** (owner, 2026-12-05: a wrapped 2D array,
+  no hashing). A plan probes the surface at tile centres, 424–596 times
+  (`Terrain::heightAt`, about 10 µs each); 94–99% repeat a tile an
+  earlier plan probed. `Surveyor::groundAt` keeps, per tile size (2^7 to
+  2^17), a 64 × 64 array indexed by the tile's coordinates modulo 64 (a
+  clipmap), each slot tagged with its tile, about 720 KiB at most: no
+  hashing, no eviction (new tiles overwrite old ones as the viewpoint
+  moves), and the values `heightAt`'s own, so plans stay a pure function
+  of the viewpoint. `PlanStats` counts probes and hits; the benchmarks
+  print them.
+  - **Measured:** the same plan again takes every probe from the cache
+    (no tile size overflows 64 within a plan); walking and flying, 99.9%
+    of probes hit. Marking out: 0.72–0.85 ms a plan on average along the
+    walks, 1.7 ms at worst (was 7.6–8.3 ms at worst); a first plan still
+    8.5–10.5 ms. Busy frames' medians barely move (26–34 ms): building
+    dominates them.
+  Release and Debug pass 33/33.

@@ -1907,6 +1907,10 @@ void timeFarField() {
         std::printf("  %zu roots, %d nodes; marking out %.2f ms; building %.0f ms in %d requests; tree memory %.1f KiB (%zu B a node)\n",
                     t.roots().size(), nodeCount(t, NodeKind::Column), st.milliseconds, b.milliseconds, b.requests,
                     static_cast<double>(t.bytes()) / 1024.0, sizeof(TerrainNode));
+        // The same plan again: every probe from the cache.
+        const PlanStats again = s.plan();
+        std::printf("  probes: %d, %d from the cache (again: %d, %d from the cache, marking out %.2f ms)\n", st.probes, st.probeHits,
+                    again.probes, again.probeHits, again.milliseconds);
         std::printf("  node size  requests  ms/request\n");
         for (auto it = b.bySize.rbegin(); it != b.bySize.rend(); ++it)
             std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
@@ -2221,7 +2225,8 @@ void timeReplan() {
         const int frames = static_cast<int>(seconds * 60.0);
         int busy = 0, plans = 0, requests = 0, merges = 0, unsettled = 0;
         std::size_t meshes = 0, retired = 0;
-        double total = 0, worst = 0, worstPlan = 0;
+        double total = 0, worst = 0, worstPlan = 0, planMs = 0;
+        long probes = 0, probeHits = 0;
         std::vector<double> times;
         for (int f = 0; f < frames; ++f) {
             vp.x += sp.unitsPerSecond / 60.0;
@@ -2243,7 +2248,12 @@ void timeReplan() {
             retired += st.retired;
             total += ms;
             worst = std::max(worst, ms);
-            if (st.planned) worstPlan = std::max(worstPlan, st.plan.milliseconds);
+            if (st.planned) {
+                worstPlan = std::max(worstPlan, st.plan.milliseconds);
+                planMs += st.plan.milliseconds;
+                probes += st.plan.probes;
+                probeHits += st.plan.probeHits;
+            }
             times.push_back(ms);
         }
         std::sort(times.begin(), times.end());
@@ -2253,6 +2263,8 @@ void timeReplan() {
                     busy, plans, unsettled, requests, merges, meshes, retired);
         std::printf("  update(): median %.2f ms, worst %.2f ms, mean over all frames %.3f ms; marking out at worst %.2f ms\n", median,
                     worst, total / frames, worstPlan);
+        std::printf("  marking out: %.2f ms a plan on average; probes %ld, %ld from the cache (%.1f%%)\n", plans > 0 ? planMs / plans : 0.0,
+                    probes, probeHits, probes > 0 ? 100.0 * static_cast<double>(probeHits) / static_cast<double>(probes) : 0.0);
     }
 }
 

@@ -41,10 +41,29 @@ double Surveyor::distanceTo2D(std::int64_t x, std::int64_t y, int log2) const {
     return boxDistance(viewpoint_, x0, y0, 0.0, x0 + s, y0 + s, 0.0);
 }
 
+double Surveyor::groundAt(std::int64_t x, std::int64_t y, int log2) const {
+    const double s = static_cast<double>(std::int64_t{1} << log2);
+    auto probe = [&] { return t_.heightAt(static_cast<double>(x) + s / 2, static_cast<double>(y) + s / 2); };
+    const int level = log2 - cartographer::kChunkLog2 - 1;
+    ++probeCount_;
+    if (level < 0 || level >= kProbeLevels) return probe();  // not a cached size
+    constexpr std::int64_t kN = std::int64_t{1} << kProbeLog2N, kMask = kN - 1;
+    std::vector<ProbeSlot>& slots = probes_[static_cast<std::size_t>(level)];
+    if (slots.empty()) slots.resize(static_cast<std::size_t>(kN * kN));
+    const std::int64_t tx = x >> log2, ty = y >> log2;  // floor division (arithmetic shift)
+    ProbeSlot& slot = slots[static_cast<std::size_t>((tx & kMask) + kN * (ty & kMask))];
+    if (slot.tx == tx && slot.ty == ty) {
+        ++probeHits_;
+        return slot.z;
+    }
+    slot = {tx, ty, probe()};
+    return slot.z;
+}
+
 double Surveyor::distanceToGround(std::int64_t x, std::int64_t y, int log2) const {
     const double s = static_cast<double>(std::int64_t{1} << log2);
     const double x0 = static_cast<double>(x), y0 = static_cast<double>(y);
-    const double z = t_.heightAt(x0 + s / 2, y0 + s / 2);
+    const double z = groundAt(x, y, log2);
     return boxDistance(viewpoint_, x0, y0, z, x0 + s, y0 + s, z);
 }
 
@@ -216,7 +235,7 @@ void Surveyor::markTiles() {
             // 3D if the ground at its centre is within the handover.
             const double h = static_cast<double>(std::int64_t{1} << capLog2) / 2;
             const double cx = static_cast<double>(n.box.min.x) + h, cy = static_cast<double>(n.box.min.y) + h;
-            const glm::dvec3 d = glm::dvec3(cx, cy, t_.heightAt(cx, cy)) - glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
+            const glm::dvec3 d = glm::dvec3(cx, cy, groundAt(n.box.min.x, n.box.min.y, capLog2)) - glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
             const bool threeD = std::sqrt(glm::dot(d, d)) < rules_.handover;
             if (threeD) tiles3D_.insert({n.box.min.x, n.box.min.y});
             t_.setIntent(id, threeD ? Detail::None : Detail::Full, false);
@@ -373,6 +392,7 @@ PlanStats Surveyor::plan() {
     ZoneScopedN("surveyor.plan");
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
+    probeCount_ = probeHits_ = 0;  // this plan's (tests may probe between plans)
     t_.setFocus(viewpoint_);  // nearest-first is around it
     const std::vector<NodeBox> cubes = markRoots(stats);
     const std::vector<Tile> tiles = plan2D();
@@ -380,6 +400,9 @@ PlanStats Surveyor::plan() {
     mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
     markTiles();
     markCubes(cubes, stats);
+    stats.probes = probeCount_;
+    stats.probeHits = probeHits_;
+    probeCount_ = probeHits_ = 0;
     stats.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     return stats;
 }
