@@ -42,12 +42,13 @@ struct FbmKey {
     NoiseKind kind;
     float gain;
     int octaves;
+    bool ridged = false;
     bool operator==(const FbmKey&) const = default;
 };
 const FastNoise::Generator& fbm(const FbmKey& k) {
     struct Entry {
         FbmKey key;
-        FastNoise::SmartNode<FastNoise::FractalFBm> node;
+        FastNoise::SmartNode<FastNoise::Generator> node;
     };
     thread_local std::vector<Entry> made;
     for (const Entry& e : made)
@@ -64,6 +65,16 @@ const FastNoise::Generator& fbm(const FbmKey& k) {
         FATAL_UNLESS(n, "FastNoise2 has no generator for a SIMD level");
         n->SetScale(1.0f);
         source = n;
+    }
+    if (k.ridged) {
+        auto f = FastNoise::New<FastNoise::FractalRidged>(fs);
+        FATAL_UNLESS(f, "FastNoise2 has no generator for a SIMD level");
+        f->SetSource(source);
+        f->SetOctaveCount(k.octaves);
+        f->SetLacunarity(2.0f);
+        f->SetGain(k.gain);
+        made.push_back({k, f});
+        return *made.back().node;
     }
     auto f = FastNoise::New<FastNoise::FractalFBm>(fs);
     FATAL_UNLESS(f, "FastNoise2 has no generator for a SIMD level");
@@ -82,7 +93,7 @@ struct Scratch {
 
 }  // namespace
 
-NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain) {
+NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain, bool ridged) {
     const std::uint64_t h = splitmix(region.seed);
     const bool twoD = id.grid == KeyGrid::Column;
     NoiseField f;
@@ -95,6 +106,7 @@ NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWa
     f.kind = kind;
     f.twoD = twoD;
     f.gain = gain;
+    f.ridged = ridged;
     return f;
 }
 
@@ -125,7 +137,7 @@ glm::vec3 noiseCoordinates(const NoiseField& f, const glm::dvec3& p) {
 
 void generate(const NoiseField& f, int octaves, std::span<const float> tx, std::span<const float> ty,
               std::span<const float> tz, std::span<float> out, SimdLevel level) {
-    const FastNoise::Generator& g = fbm({level, f.kind, f.gain, octaves});
+    const FastNoise::Generator& g = fbm({level, f.kind, f.gain, octaves, f.ridged});
     const int count = static_cast<int>(out.size());
     if (f.twoD) g.GenPositionArray2D(out.data(), count, tx.data(), ty.data(), 0.0f, 0.0f, f.seed);
     else g.GenPositionArray3D(out.data(), count, tx.data(), ty.data(), tz.data(), 0.0f, 0.0f, 0.0f, f.seed);

@@ -830,7 +830,11 @@ void testView() {
                 const bool d = on.count(id) > 0, over = chunkOver(n) || tileIn(n);
                 if (d && under) overlaps = true;
                 if (d) area += sizeOf(n) * sizeOf(n);
-                underChunks = underChunks || (d && over);  // the 2D never drawn under a drawn chunk, nor over a 3D tile
+                // The 2D never drawn over a 3D tile; under a drawn chunk it may be
+                // (owner, 2026-12-05: where both exist both are drawn, deferred;
+                // steep ground can leave the eager chunks over a 2D tile). Without
+                // tiles, never under a drawn chunk.
+                underChunks = underChunks || (d && (view.surveyor().rules().tiles ? tileIn(n) : over));
                 if (n.detail == Detail::None) ++tileNodes;
                 // Hidden whole under the 3D: its area is the 3D's (and the
                 // gap around it).

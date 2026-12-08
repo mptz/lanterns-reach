@@ -1682,3 +1682,39 @@ holds at the close:
   - Scenario: `terrain.erosion` parsed, each key optional; out-of-range
     and unknown keys named in the error.
   Release and Debug pass 33/33 (Debug 58 s, was 54).
+- **Mountain ranges** (built, being tuned; owner, 2026-12-05: ranges about
+  6 miles apart, their own ridged crests, a max of the terrain and the
+  mountains rather than an uplift, cliffs from the start, "adventurous").
+  - **Fields:** `ranges` (id 6, one octave at 65,536, sampled in full) and
+    `mountains` (id 7, ridged: FastNoise2's FractalRidged, 1 − 2|n| an
+    octave; 32,768 to 512 in the far tier, 256 to 64 in the mid);
+    `kFieldIdCount` 8.
+  - **The height:** h = base + b × min(f(M − base), cliffCap). b, the
+    belt, is 1 within `width` of `ranges`' zero lines and falls by a
+    smoothstep over `edge`: a narrow edge is an escarpment. M is the ridged
+    sum shaped to (r / A + 1)² / 4 × height (sharp crests, concave flanks),
+    then terraced (steps of `step`, risers a `riser` of a step, mixed in by
+    `terrace`): cliff bands. f is a smooth ramp, the max of base and M
+    with a concave apron `talus` wide at the foot. Defaults (bold): height
+    8,000, width 0.12, edge 0.01, talus 300, cliffCap 6,000, step 250,
+    riser 0.1, terrace 0.7. Peaks stay within height + terrace × step.
+  - **Bounds:** h's sensitivities to base and M are each in [0, 1] and sum
+    to at most 1, so h moves at most max(base's, M's) plus cliffCap times
+    b's change. M's change: the smaller of the terrace's steepest (10.8)
+    × R's and R's + terrace × step. Globally (`omittedAmplitude`,
+    `betweenSamples`) a belt edge is assumed anywhere; a node's own bounds
+    are local (`terra::localSurfaceMargin`, from its `ranges` values,
+    sampled in `composeNodes`): the base's alone outside belts, and the
+    escarpment term only where they meet an edge. The global bound alone
+    widened every column node's bounds by up to 6,000 (the sky above
+    16,384 no longer certain air, no open sea).
+  - **Tests adjusted:** the view test's 2D may now be drawn under the
+    eager chunks (a steep face near the camera can leave its tile 2D; the
+    overlap is the deferred one), never over a 3D tile. The existing
+    checks of landmass against its bounds at every spacing pass with the
+    mountains (closest 65% and 33%).
+  - **Tuning:** `terrain.mountains {height, width, edge, talus, cliffCap,
+    step, riser, terrace}`, each optional (height 0: none).
+  - **Looks** (`/tmp/fn2/m_grid.png`, four views from 12,000): massifs
+    behind sheer escarpments, jagged crests, plateaus with cliff edges.
+  Release and Debug pass 33/33 (Debug 74 s, was 58).

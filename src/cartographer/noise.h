@@ -42,8 +42,13 @@ struct NoiseField {
     NoiseKind kind = NoiseKind::Simplex;
     bool twoD = true;
     float gain = 0.5f;
+    // Ridged (v0.2.15 step h, `mountains`): FastNoise2's FractalRidged, each
+    // octave 1 − 2|noise| (in [−1, 1], a sharp crest along the noise's zero
+    // line, twice its slope), summed like FBm; none weighted.
+    bool ridged = false;
 };
-NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain);
+NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain,
+                        bool ridged = false);
 
 // The SIMD level FastNoise2 may use: the best this CPU has, or at most the
 // one named (tests: every level gives the same bits).

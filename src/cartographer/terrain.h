@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <limits>
 #include <vector>
 
 
@@ -32,6 +33,9 @@ std::uint64_t worldgenDigestTerm(const WorldgenMaterial& m);
 struct TerrainInputs {
     const NodeBox& box;
     const std::vector<FieldGrid>& fields;  // its 2D fields, and 3D noise for a cube node
+    // The node's `ranges` values' range, when known: its surface margin is
+    // then local (terra::localSurfaceMargin), else the global bound.
+    double rangesLo = std::numeric_limits<double>::quiet_NaN(), rangesHi = std::numeric_limits<double>::quiet_NaN();
     const Grid* field(std::uint32_t id) const;
 };
 // `surface` at a sample of the node's 2D grids.

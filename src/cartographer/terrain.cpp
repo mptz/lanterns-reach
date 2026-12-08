@@ -47,6 +47,11 @@ double surfaceMargin(std::int64_t spacing) {
     return terra::omittedAmplitude(Field::Landmass, spacing) +
            terra::betweenSamples(Field::Landmass, spacing, 0.5 * std::sqrt(2.0) * static_cast<double>(spacing));
 }
+// The same for a node, local where its `ranges` values are known.
+double surfaceMargin(const TerrainInputs& in, std::int64_t spacing) {
+    if (std::isnan(in.rangesLo)) return surfaceMargin(spacing);
+    return terra::localSurfaceMargin(spacing, 0.5 * std::sqrt(2.0) * static_cast<double>(spacing), in.rangesLo, in.rangesHi);
+}
 
 // The same for the 3D noise, within half a cube's diagonal.
 double cavesMargin(std::int64_t spacing) {
@@ -110,7 +115,7 @@ double surfaceStillToCome(int log2) { return terra::omittedAmplitude(Field::Land
 SurfaceBounds surfaceBounds(const TerrainInputs& in) {
     const Columns c = columns(in);
     const auto [lo, hi] = std::minmax_element(c.surface.begin(), c.surface.end());
-    const double margin = surfaceMargin(required(in, kLandmass).spacing());
+    const double margin = surfaceMargin(in, required(in, kLandmass).spacing());
     return {*lo - margin, *hi + margin};
 }
 
@@ -120,7 +125,7 @@ Certainty classify(const TerrainInputs& in) {
     const Grid& caves = required(in, kCaves);
     const auto [sl, sh] = std::minmax_element(c.surface.begin(), c.surface.end());
     const std::int64_t spacing = caves.spacing();
-    const double sMargin = surfaceMargin(spacing), cMargin = cavesMargin(spacing);
+    const double sMargin = surfaceMargin(in, spacing), cMargin = cavesMargin(spacing);
     const double half = 0.5 * static_cast<double>(spacing);  // a cell's z is within half a spacing of a sample's
     const terra::BiasProfile& p = terra::biasProfile();
     const double cavesBound = terra::totalAmplitude(Field::Caves);  // |caves| never exceeds it

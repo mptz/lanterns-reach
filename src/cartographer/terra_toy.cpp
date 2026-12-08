@@ -49,6 +49,16 @@ constexpr Band kErosion[] = {
 constexpr Band kErosionDetail[] = {
     {Tier::Far, 0, 1, 8192.0, 1.0, 0.5f},
 };
+// ranges: one octave at 65,536 (its zero lines about 6 miles apart);
+// mountains: ridged, 32,768 down to 512 in the far tier and 256 down to 64
+// in the mid, gain 0.5 throughout (amplitudes relative: the height scales).
+constexpr Band kRanges[] = {
+    {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
+};
+constexpr Band kMountains[] = {
+    {Tier::Far, 0, 7, 32768.0, 1.0, 0.5f},
+    {Tier::Mid, 7, 3, 256.0, 1.0 / 128.0, 0.5f},
+};
 constexpr Band kCaves[] = {
     {Tier::Far, 0, 1, 512.0, 1.0 / kCavesSum, 0.6f},
     {Tier::Mid, 1, 3, 256.0, 0.6 / kCavesSum, 0.6f},
@@ -65,6 +75,8 @@ struct Table {
     std::array<ErosionBand, kTierCount> erosion{};                   // per tier (continental: ×1)
     std::array<double, kTierCount> gainSlope{}, amplitude{};       // per tier: the factor's steepest per unit x, the band's unscaled amplitude
     double knee = 0.1;
+    MountainTuning mountains;
+    double terraceSlope = 1.0;  // the terrace mix's steepest per unit of R
     std::array<std::vector<Octave>, kFieldIdCount> octaves;
     std::array<double, kFieldIdCount> total{};
 };
@@ -74,6 +86,8 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::Landmass: return t.landmass;
         case Field::Erosion: return kErosion;
         case Field::ErosionDetail: return kErosionDetail;
+        case Field::Ranges: return kRanges;
+        case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
     }
     return {};
@@ -104,6 +118,14 @@ Table build() {
         FATAL_UNLESS(b.floor > 0.0 && b.floor <= b.max && b.rounds >= 0.0, "an erosion band out of range");
         const double input = i == static_cast<std::size_t>(Tier::Far) ? 1.0 : 2.0 * b.rounds;
         t.gainSlope[i] = 1.5 * (b.max - b.floor) / (1.0 - t.knee) * input * du;
+    }
+    t.mountains = gTuning.mountains;
+    {
+        const MountainTuning& m = t.mountains;
+        FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.step > 0.0 &&
+                         m.riser > 0.0 && m.riser <= 1.0 && m.terrace >= 0.0 && m.terrace <= 1.0,
+                     "a mountain tuning out of range");
+        t.terraceSlope = (1.0 - m.terrace) + 1.5 * m.terrace / m.riser;
     }
     for (Field f : kFields) {
         auto& out = t.octaves[fieldId(f)];
@@ -137,6 +159,8 @@ const char* fieldName(Field f) {
         case Field::Landmass: return "landmass";
         case Field::Erosion: return "erosion";
         case Field::ErosionDetail: return "erosionDetail";
+        case Field::Ranges: return "ranges";
+        case Field::Mountains: return "mountains";
         case Field::Caves: return "caves";
     }
     return "?";
@@ -147,6 +171,7 @@ Tuning defaultTuning() {
     for (const Band& b : kLandmass) t.landmassGain[static_cast<std::size_t>(b.tier)] = b.gain;
     t.caveFloor = kDefaultBias.deepFloor;
     t.erosion = kDefaultErosion;
+    t.mountains = kDefaultMountains;
     return t;
 }
 
@@ -173,12 +198,55 @@ double bandAmplitude(const Band& b, int n) {
 
 std::span<const Octave> octaves(Field f) { return table().octaves[fieldId(f)]; }
 
-double omittedAmplitude(Field f, std::int64_t spacing) {
+namespace {
+
+double fieldOmitted(Field f, std::int64_t spacing) {
     double sum = 0.0;
     if (sampledInFull(f)) return 0.0;
     for (const Octave& o : octaves(f))
         if (o.wavelength < finestSampled(spacing)) sum += o.amplitude;
     return sum;
+}
+
+// R's change per unit of the ridged sum, at most: height / A (R's steepest
+// in r / A is the height: ((r / A + 1) / 2) ≤ 1).
+double mountainScale() {
+    const Table& t = table();
+    return t.mountains.height / t.total[fieldId(Field::Mountains)];
+}
+
+// M's range: [−terrace × step, height + terrace × step].
+double mountainRange() {
+    const MountainTuning& m = table().mountains;
+    return m.height + 2.0 * m.terrace * m.step;
+}
+
+// M's change for R's change dr: the terrace's steepest times it, or dr
+// plus terrace × step (a stair moves at most a step more than R), never
+// past M's range.
+double mountainDelta(double dr) {
+    const Table& t = table();
+    return std::min(std::min(t.terraceSlope * dr, dr + t.mountains.terrace * t.mountains.step), mountainRange());
+}
+
+// The belt at |q|.
+double beltAt(double a, const MountainTuning& m) {
+    if (a <= m.width) return 1.0;
+    if (a >= m.width + m.edge) return 0.0;
+    const double x = 1.0 - (a - m.width) / m.edge;
+    return x * x * (3.0 - 2.0 * x);
+}
+
+}  // namespace
+
+bool mountainsOn() { return table().mountains.height > 0.0; }
+
+double omittedAmplitude(Field f, std::int64_t spacing) {
+    const double base = fieldOmitted(f, spacing);
+    if (f != Field::Landmass || !mountainsOn()) return base;
+    // The belt is the same at every spacing (ranges in full): max of base's
+    // and M's.
+    return std::max(base, mountainDelta(mountainScale() * fieldOmitted(Field::Mountains, spacing)));
 }
 
 double erosionMax(Tier tier) { return table().erosion[static_cast<std::size_t>(tier)].max; }
@@ -206,7 +274,25 @@ ErosionCurve erosionCurve(Tier tier) {
     return {b.floor, b.max, b.rounds, t.knee, tier == Tier::Far};
 }
 
+namespace {
+
+double fieldBetween(Field f, std::int64_t spacing, double reach);
+
+}  // namespace
+
 double betweenSamples(Field f, std::int64_t spacing, double reach) {
+    const double base = fieldBetween(f, spacing, reach);
+    if (f != Field::Landmass || !mountainsOn()) return base;
+    const Table& t = table();
+    const double m = mountainDelta(mountainScale() * fieldBetween(Field::Mountains, spacing, reach));
+    // b's change: the smoothstep's steepest 1.5 / edge per unit of q.
+    const double db = std::min(1.5 / t.mountains.edge * fieldBetween(Field::Ranges, spacing, reach), 1.0);
+    return std::max(base, m) + t.mountains.cliffCap * db;
+}
+
+namespace {
+
+double fieldBetween(Field f, std::int64_t spacing, double reach) {
     const Table& t = table();
     double sum = 0.0;
     // A scaled band's factor changing over `reach` (never past its range).
@@ -221,10 +307,55 @@ double betweenSamples(Field f, std::int64_t spacing, double reach) {
             sum += t.amplitude[ti] * std::min(t.gainSlope[ti] * dv, e.max - e.floor);
         }
     const double finest = sampledInFull(f) ? 0.0 : finestSampled(spacing);
+    const double ridged = ridgedField(f) ? 2.0 : 1.0;  // 1 − 2|n|: twice the noise's slope
     for (const Octave& o : octaves(f))
         if (o.wavelength >= finest)
-            sum += std::min(kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
+            sum += std::min(ridged * kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
     return sum;
+}
+
+}  // namespace
+
+double localSurfaceMargin(std::int64_t spacing, double reach, double qLo, double qHi) {
+    const double base = fieldOmitted(Field::Landmass, spacing) + fieldBetween(Field::Landmass, spacing, reach);
+    if (!mountainsOn()) return base;
+    const MountainTuning& m = table().mountains;
+    // q anywhere in the node: its sampled range widened by its own change
+    // over the reach (in full: nothing omitted); b falls with |q|.
+    const double mq = fieldBetween(Field::Ranges, spacing, reach), lo = qLo - mq, hi = qHi + mq;
+    const double aMin = lo <= 0.0 && hi >= 0.0 ? 0.0 : std::min(std::abs(lo), std::abs(hi)), aMax = std::max(std::abs(lo), std::abs(hi));
+    if (beltAt(aMin, m) == 0.0) return base;  // no range here: the base alone
+    const double mountain =
+        mountainDelta(mountainScale() * (fieldOmitted(Field::Mountains, spacing) + fieldBetween(Field::Mountains, spacing, reach)));
+    // b's change from a sample to a point within reach (the samples hold b
+    // itself), only where the widened |q| meets the edge.
+    const bool edge = aMin < m.width + m.edge && aMax > m.width;
+    const double db = edge ? std::min(1.5 / m.edge * mq, 1.0) : 0.0;
+    return std::max(base, mountain) + m.cliffCap * db;
+}
+
+double withMountains(double base, double q, double ridged) {
+    const Table& t = table();
+    const MountainTuning& m = t.mountains;
+    if (m.height <= 0.0) return base;
+    // The belt.
+    const double b = beltAt(std::abs(q), m);
+    if (b == 0.0) return base;
+    // The ridged surface, then its cliff bands.
+    const double u = 0.5 * (ridged / t.total[fieldId(Field::Mountains)] + 1.0);
+    const double r = m.height * u * u;
+    const double steps = r / m.step;
+    const double i = std::floor(steps), fr = steps - i;
+    double up = 0.0;
+    if (fr > 1.0 - m.riser) {
+        const double x = (fr - (1.0 - m.riser)) / m.riser;
+        up = x * x * (3.0 - 2.0 * x);
+    }
+    const double mountain = r + m.terrace * (m.step * (i + up) - r);
+    // The smooth ramp over the base (the talus at the foot), capped.
+    const double x = mountain - base, k = m.talus;
+    const double ramp = x >= k ? x : x <= -k ? 0.0 : (x + k) * (x + k) / (4.0 * k);
+    return base + b * std::min(ramp, m.cliffCap);
 }
 
 double totalAmplitude(Field f) { return table().total[fieldId(f)]; }

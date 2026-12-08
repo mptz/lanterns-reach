@@ -166,8 +166,9 @@ std::int64_t gridSpacing(const NodeBox& b) {
 
 // A node's content from its grids (bounds, and its top or its certainty and
 // Brick).
-NodeContent contentOf(const Request& request, const NodeBox& b, const std::vector<FieldGrid>& grids, bool& flagOnly) {
-    const TerrainInputs in{b, grids};
+NodeContent contentOf(const Request& request, const NodeBox& b, const std::vector<FieldGrid>& grids, bool& flagOnly, double rangesLo,
+                      double rangesHi) {
+    const TerrainInputs in{b, grids, rangesLo, rangesHi};
     NodeContent content;
     {
         ZoneScopedN("content.bounds");
@@ -210,6 +211,10 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     const Grid landmass = sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
     std::optional<Grid> caves;
     if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass);
+    // `ranges` over the same columns, for each box's local surface margin
+    // (terra::localSurfaceMargin: no escarpment term away from belt edges).
+    std::optional<Grid> ranges;
+    if (terra::mountainsOn()) ranges = sampleField(terra::Field::Ranges, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
 
     std::vector<NodeData> out;
     const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;
@@ -222,8 +227,15 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
             const std::array<int, 3> at3{at2[0], at2[1], static_cast<int>((b.min.z - kApronSamples * s - caves->origin()[2]) / s)};
             grids.push_back({kCaves, caves->block(at3, {n, n, n})});
         }
+        double qLo = std::numeric_limits<double>::quiet_NaN(), qHi = qLo;
+        if (ranges) {
+            const Grid q = ranges->block(at2, {n, n, 1});
+            const auto [mn, mx] = std::minmax_element(q.values().begin(), q.values().end());
+            qLo = static_cast<double>(*mn);
+            qHi = static_cast<double>(*mx);
+        }
         bool flagOnly = false;
-        NodeContent content = contentOf(request, b, grids, flagOnly);
+        NodeContent content = contentOf(request, b, grids, flagOnly, qLo, qHi);
         if (flagOnly) grids.clear();
         out.emplace_back(b, std::move(grids), std::move(content));
     }
@@ -343,7 +355,9 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
     };
     const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f), {}))); };
     const terra::ErosionAt erosion = terra::erosionAt(field(terra::Field::Erosion), field(terra::Field::ErosionDetail));
-    const double v = sum(terra::Field::Landmass, kLandmass, erosion);
+    double v = sum(terra::Field::Landmass, kLandmass, erosion);
+    if (terra::mountainsOn())
+        v = terra::withMountains(v, field(terra::Field::Ranges), field(terra::Field::Mountains));
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

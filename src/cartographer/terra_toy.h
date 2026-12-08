@@ -33,9 +33,9 @@ namespace cartographer::terra {
 
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
-enum class Field : std::uint8_t { Landmass = 0, Erosion = 2, ErosionDetail = 3, Caves = 5 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Erosion, Field::ErosionDetail, Field::Caves};
-inline constexpr int kFieldIdCount = 6;  // ids are below this
+enum class Field : std::uint8_t { Landmass = 0, Erosion = 2, ErosionDetail = 3, Caves = 5, Ranges = 6, Mountains = 7 };
+inline constexpr Field kFields[] = {Field::Landmass, Field::Erosion, Field::ErosionDetail, Field::Caves, Field::Ranges, Field::Mountains};
+inline constexpr int kFieldIdCount = 8;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Caves; }
@@ -152,7 +152,55 @@ inline double erosionGain(const ErosionCurve& c, const ErosionAt& at) {
 inline double erosionGain(Tier tier, const ErosionAt& at) { return erosionGain(erosionCurve(tier), at); }
 double erosionMax(Tier tier);
 // The erosion fields are sampled in full at every spacing.
-constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail; }
+constexpr bool sampledInFull(Field f) { return f == Field::Erosion || f == Field::ErosionDetail || f == Field::Ranges; }
+// `mountains` is ridged (cartographer::NoiseField::ridged): each octave's
+// value 1 − 2|noise|, twice the noise's slope.
+constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
+
+// --- mountain ranges (v0.2.15 step h; being tuned, untested) ------------------
+// Ranges stand in belts along the zero lines of `ranges` (one octave at
+// 65,536, sampled in full: belts about 6 miles apart), and rise as their
+// own ridged surface, `mountains` (32,768 down to 64), so their crests are
+// sharp and uneroded (owner, 2026-12-05: sharp, cresty terrain first; a
+// max of the terrain and the mountains, not an uplift; adventurous).
+//   - The belt b(q): 1 within `width` of the zero line (|q| ≤ width), 0
+//     past width + edge, a smoothstep between: a narrow edge makes an
+//     escarpment, the range's whole height over the edge's width.
+//   - The mountain surface M: the ridged sum r over its total amplitude A,
+//     R = height × ((r / A + 1) / 2)², crests sharp and flanks concave;
+//     then terraced, stepped every `step` with risers `riser` of a step
+//     and treads flat, mixed into R by `terrace`: cliff bands on its faces.
+//   - The height: h = base + b × min(f(M − base), cliffCap), f the smooth
+//     ramp (0 below −talus, (x + talus)² / (4 talus) within, x above): the
+//     max of base and M where b is 1, a concave apron `talus` wide at the
+//     foot (talus or scree), the escarpment no higher than cliffCap.
+//   - Bounds: h's sensitivities to base and M are each in [0, 1] and sum to
+//     at most 1, so h moves at most max(base's, M's) plus cliffCap times
+//     b's change; base's omitted and between-sample bounds stand away from
+//     the edges. M's: height / A × the terrace's steepest, (1 − terrace) +
+//     1.5 terrace / riser, times the ridged sum's. Peaks: max(base's, height
+//     + terrace × step).
+struct MountainTuning {
+    double height;    // the mountains' highest (units; 0: none)
+    double width;     // the belt's half-width in the ranges field's value
+    double edge;      // the belt's edge in that value (escarpments)
+    double talus;     // the apron's width at the foot (units)
+    double cliffCap;  // the most a range stands above the base (units)
+    double step;      // the cliff bands' height (units)
+    double riser;     // a riser's share of a step (0, 1]
+    double terrace;   // the bands' mix into the surface [0, 1]
+};
+inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.7};
+// A column's height with the mountains: from its base (landmass with
+// erosion), its `ranges` value and its `mountains` ridged sum.
+double withMountains(double base, double ranges, double ridged);
+bool mountainsOn();
+// How far the height at full detail may be from a node's samples anywhere
+// within `reach` of one (omitted and between, as omittedAmplitude +
+// betweenSamples for `landmass`), given the node's `ranges` values lie in
+// [qLo, qHi]: away from belt edges no escarpment term, and outside belts
+// the base's alone (the global bounds assume a belt edge anywhere).
+double localSurfaceMargin(std::int64_t spacing, double reach, double qLo, double qHi);
 
 // --- surface ---------------------------------------------------------------
 inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)
@@ -182,6 +230,7 @@ struct Tuning {
     std::array<float, kTierCount> landmassGain;  // each tier's band's gain, in Tier's order
     double caveFloor;                            // the bias's deep floor (caves cut under −floor)
     ErosionTuning erosion;                       // `landmass`'s weathering by `erosion`
+    MountainTuning mountains;                    // the ranges
 };
 Tuning defaultTuning();
 // Fatal once the tables are in use (anything generated or bounded).

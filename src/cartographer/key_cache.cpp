@@ -20,7 +20,7 @@ RegionData deriveRegion(const KeyId& id, const Key& key) {
         d.params = fieldParams(key, terra::fieldId(field), id.grid);  // the region's one BLAKE3 per field
         for (const terra::Band& b : terra::bands(field)) {
             if (b.tier != id.tier) continue;  // another tier's regions carry it
-            d.band = prepareField(d.params, id, b.top, terra::noiseKind(field), b.gain);
+            d.band = prepareField(d.params, id, b.top, terra::noiseKind(field), b.gain, terra::ridgedField(field));
             d.prepared = true;
         }
     }

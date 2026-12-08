@@ -819,6 +819,9 @@ public:
             if (n == 0) continue;
             s.addBand(b, n, p, v, f == Field::Landmass && b.tier != Tier::Continental ? terra::erosionGain(b.tier, erosion) : 1.0);
         }
+        // The mountain ranges (`ranges` in full, `mountains` at this spacing).
+        if (f == Field::Landmass && terra::mountainsOn())
+            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), static_cast<double>(value(Field::Mountains, spacing, x, y)));
         return static_cast<float>(v);
     }
 

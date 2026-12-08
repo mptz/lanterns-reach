@@ -114,6 +114,19 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         ZoneScopedN("sample.band");
         sampler.addBand(b, octaves, axes, v, zCount, scaled ? std::span<const double>(factor) : std::span<const double>());
     }
+    // The mountain ranges over the base (terra::withMountains), from
+    // `ranges` (in full) and `mountains` (its octaves this spacing samples),
+    // as estimateSurface.
+    if (field == terra::Field::Landmass && terra::mountainsOn()) {
+        TracyCZoneN(fields, "sample.mountainFields", 1);
+        const Grid q = sampleField(terra::Field::Ranges, region, spacing, keys);
+        const Grid m = sampleField(terra::Field::Mountains, region, spacing, keys);
+        TracyCZoneEnd(fields);
+        ZoneScopedN("sample.mountains");
+        std::size_t s = 0;
+        for (int j = 0; j < n[1]; ++j)
+            for (int i = 0; i < n[0]; ++i, ++s) v[s] = terra::withMountains(v[s], static_cast<double>(q.at(i, j)), static_cast<double>(m.at(i, j)));
+    }
     std::vector<float> out;
     out.reserve(count);
     for (std::size_t s = 0; s < count; ++s) out.push_back(static_cast<float>(v[s]));

@@ -238,7 +238,30 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains"});
+        if (j["terrain"].contains("mountains")) {
+            const auto& m = j["terrain"]["mountains"];
+            if (!m.is_object()) fail("terrain.mountains", "must be an object of mountain tunings");
+            onlyFields(m, "terrain.mountains", {"height", "width", "edge", "talus", "cliffCap", "step", "riser", "terrace"});
+            // name, lowest, whether the lowest is excluded, highest.
+            auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
+                if (!m.contains(name)) return std::nullopt;
+                const auto& v = m[name];
+                const bool ok = v.is_number() && (open ? v.get<double>() > lo : v.get<double>() >= lo) && v.get<double>() <= hi;
+                if (!ok)
+                    fail(std::string("terrain.mountains.") + name,
+                         std::string("must be a number in ") + (open ? "(" : "[") + std::to_string(lo) + ", " + std::to_string(hi) + "]");
+                return v.get<double>();
+            };
+            s.mountainHeight = number("height", 0.0, false, 20000.0);
+            s.mountainWidth = number("width", 0.0, true, 1.0);
+            s.mountainEdge = number("edge", 0.0, true, 1.0);
+            s.mountainTalus = number("talus", 0.0, false, 5000.0);
+            s.mountainCliffCap = number("cliffCap", 0.0, false, 20000.0);
+            s.mountainStep = number("step", 0.0, true, 5000.0);
+            s.mountainRiser = number("riser", 0.0, true, 1.0);
+            s.mountainTerrace = number("terrace", 0.0, false, 1.0);
+        }
         if (j["terrain"].contains("erosion")) {
             const auto& e = j["terrain"]["erosion"];
             if (!e.is_object()) fail("terrain.erosion", "must be an object of knee, far, mid and near");

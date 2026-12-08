@@ -86,6 +86,11 @@ struct Scenario {
     std::optional<double> erosionKnee;
     std::optional<double> erosionFarFloor, erosionFarMax, erosionMidFloor, erosionMidMax, erosionMidRounds;
     std::optional<double> erosionNearFloor, erosionNearMax, erosionNearRounds;
+    // terrain.mountains (v0.2.15 step h, terra::MountainTuning; being tuned):
+    // height [0, 20000] (0: none), width and edge (0, 1], talus [0, 5000],
+    // cliffCap [0, 20000], step (0, 5000], riser (0, 1], terrace [0, 1].
+    std::optional<double> mountainHeight, mountainWidth, mountainEdge, mountainTalus, mountainCliffCap, mountainStep, mountainRiser,
+        mountainTerrace;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)
