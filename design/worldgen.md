@@ -104,6 +104,12 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   rotated by a rotation derived from the key, so the bias points a
   different way in each region and octave and no mountain ranges line up
   across the world (`worldgen/seed-keys`).
+  **As built (v0.2.15 steps f to h):** not yet. A field's octaves in a
+  key region share one rotation, lacunarity exactly 2 and no offset (owner,
+  2026-12-05: the region offset dropped, since one offset can't separate
+  nesting lattices), so the lattices nest; the per-octave offset (under
+  one of the octave's cells, free in FastNoise2) and rotation are the fix,
+  held until the artifact shows (`worldgen/seed-keys`).
 - **The finest octave is where amplitude reaches a voxel:** with gain 0.5
   and spacing roughly halving, an octave's amplitude is about A₀·λ/λ₀, and
   octaves below about one voxel of amplitude flip almost no cells. Fine

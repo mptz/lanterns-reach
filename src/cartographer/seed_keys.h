@@ -26,15 +26,16 @@
 
 namespace cartographer {
 
-// Release tiers (worldgen/seed-keys' placeholder table): octaves grouped by
-// band, each tier with its own grid of key regions. The continental tier
-// (owner, 2026-12-05; v0.2.15 step f) holds the octaves coarser than the far
-// tier's key spacing: one region holds the whole world, so nothing blends
-// across them (f32 holds at that scale without keys, and the continents'
-// layout is fine to leak).
-enum class Tier : std::uint8_t { Near, Mid, Far, Continental };
-inline constexpr int kTierCount = 4;
-inline constexpr Tier kAllTiers[kTierCount] = {Tier::Near, Tier::Mid, Tier::Far, Tier::Continental};
+// Release tiers (worldgen/seed-keys): octaves grouped by wavelength, each
+// tier with its own grid of key regions (owner, 2026-12-05: two tiers, no
+// mid and no world-wide continental key): near, octaves of 512 and finer,
+// what is seen nearby (the caves' coarsest octave and the surface's fine
+// detail), released within about 31 × 512 ≈ 16,000 units (the level rule,
+// below); far, octaves of 1,024 up to the top's 262,144, seen across the
+// whole view, so released across it.
+enum class Tier : std::uint8_t { Near, Far };
+inline constexpr int kTierCount = 2;
+inline constexpr Tier kAllTiers[kTierCount] = {Tier::Near, Tier::Far};
 const char* tierName(Tier t);
 
 // 2D fields are keyed by columns (every height), 3D fields by cells.
@@ -44,16 +45,20 @@ struct TierSpec {
     int log2Spacing;      // a key region's edge, 2^log2Spacing units
     std::int64_t offset;  // the grid's offset on every axis (units)
 };
-// Placeholders. Spacings from worldgen/seed-keys (2¹⁰, 2¹³, 2¹⁷). Offsets are
-// odd and differ modulo each finer spacing, so no two tiers' region
-// boundaries coincide, and none lies on a node boundary. The continental
-// tier's one region, 2⁴⁰ across and centred on the origin, holds every
-// point of the ±10⁹ world, with its boundaries far outside it.
+// Spacings (owner, 2026-12-05; worldgen/seed-keys): near 2¹³, the least a
+// 2¹³ cube node (which samples the 512 octave) allows, so no box spans more
+// than 3 regions an axis; far 2²⁰, 4 of the top octave's wavelengths, so
+// its blending is gentle (wider than the far release radius: the larger
+// leak accepted). Noise coordinates stay within about 0.5625 × the spacing
+// of a region's centre, so f32 holds them to about spacing × 2⁻²⁴ (0.0005
+// and 0.06 units). Offsets are odd and differ modulo the near spacing, so
+// the tiers' region boundaries never coincide, and none lies on a node
+// boundary; the far one, 2¹⁹ + 1, puts the origin mid-region, clear of
+// the far blend bands (65,536 to either side of a boundary: inside one, a
+// point evaluates every far octave for two or four regions).
 inline constexpr TierSpec kTierSpecs[kTierCount] = {
-    {10, 379},
     {13, 3011},
-    {17, 48611},
-    {40, -(std::int64_t{1} << 39)},
+    {20, (std::int64_t{1} << 19) + 1},
 };
 constexpr const TierSpec& spec(Tier t) { return kTierSpecs[static_cast<int>(t)]; }
 constexpr std::int64_t spacing(Tier t) { return std::int64_t{1} << spec(t).log2Spacing; }

@@ -93,13 +93,13 @@ double totalAmplitude(Field f);
 // octaves at landmass's far, mid and near wavelengths, read as a decaying
 // sum Eᵢ = decay × Eᵢ₋₁ + nᵢ (so each octave's factor varies mostly at its
 // own scale, the current octave 1 − decay² of the spread), σᵢ its sd.
-// Each far, mid and near octave of landmass, after its terracing, is
-// scaled by eᵢ = floorᵢ + (maxᵢ − floorᵢ) × smoothstep((Eᵢ/σᵢ − at) /
-// spread + 1/2), so it varies cliff heights too; floorᵢ and maxᵢ the far,
-// mid and near bands' interpolated over the octaves in log₂ wavelength (far
-// down to 512, so no far octave passes the far max of 1, the far tiles'
-// 16-bit span; far to mid by 128, mid to near by 11). The continental
-// octaves unscaled. Bounds: an octave counts maxᵢ times its amplitude, and
+// Each octave of landmass, after its terracing, is scaled by
+// eᵢ = floorᵢ + (maxᵢ − floorᵢ) × smoothstep((Eᵢ/σᵢ − at) / spread + 1/2),
+// so it varies cliff heights too; floorᵢ and maxᵢ interpolated over the
+// octaves in log₂ wavelength between three curve points, far, mid and near
+// (scales of shaping, not key tiers: far down to 512, so no octave from
+// 512 up passes the far max of 1, the far tiles' 16-bit span; far to mid
+// by 128, mid to near by 11). Bounds: an octave counts maxᵢ times its amplitude, and
 // (maxᵢ − floorᵢ) × the factor's change (smoothstep's 1.5 / spread × E's
 // change / σ, E's change decaying as E does) times its largest.
 struct ErosionBand {
@@ -112,7 +112,6 @@ struct ErosionTuning {
     ErosionBand far, mid, near;
 };
 inline constexpr ErosionTuning kDefaultErosion{0.6, 0.0, 2.5, {0.1, 1.0}, {0.2, 2.0}, {0.3, 3.0}};
-double erosionMax(Tier tier);
 // A landmass octave's largest factor at its wavelength (the interpolation).
 double erosionMaxAt(double wavelength);
 // The narrow-band fields sampled in full at every spacing.
@@ -214,8 +213,7 @@ bool mountainsOn();
 // `erosion` (E) evaluated octave by octave, coarsest first (C, E, F, then R
 // at a wavelength), each octave blended over key regions before it is
 // shaped:
-//   - F += eᵢ aᵢ nᵢ: eᵢ erosion's factor from E (see erosion above); the
-//     continental octaves unscaled.
+//   - F += eᵢ aᵢ nᵢ: eᵢ erosion's factor from E (see erosion above).
 //   - R: rᵢ = 1 − 2|nᵢ|, wᵢ = wᵢ₋₁ lerp(1, 1 − |nᵢ₋₁|, strength), R += bᵢ wᵢ
 //     rᵢ: FastNoise2's ridged weighting run across all the octaves.
 //   - Cᵢ = decay × Cᵢ₋₁ + nᵢ (owner, 2026-12-05: a decaying sum, as E's):
@@ -261,7 +259,7 @@ struct Step {
     int octave;       // within the band
     double wavelength;
     double amplitude;  // the band's top × gain^octave (C's and E's: 1, their sums decay)
-    double floor = 1.0, max = 1.0;  // F: erosion's factor's range (continental: 1)
+    double floor = 1.0, max = 1.0;  // F: erosion's factor's range
     bool terraced = false;          // F and R: quantised
     bool firstR = false;            // R's first octave (no weight from above)
     double sigma = 0.0;             // C's sd at this wavelength

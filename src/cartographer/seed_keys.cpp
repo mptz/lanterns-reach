@@ -75,9 +75,7 @@ double unit(const std::uint8_t* b) {  // [0, 1) from 8 bytes, 53 bits
 const char* tierName(Tier t) {
     switch (t) {
         case Tier::Near: return "near";
-        case Tier::Mid: return "mid";
         case Tier::Far: return "far";
-        case Tier::Continental: return "continental";
     }
     return "?";
 }

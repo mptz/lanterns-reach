@@ -78,6 +78,39 @@ only the keys for what it may generate.
   world-wide key, not blended (blending across the far tier's 2¹⁷ key
   grid would put ridges along it). f32 holds there without regional keys,
   and the continents' layout is fine to leak.
+
+  **Superseded in v0.2.15 step h (owner, 2026-12-05): two tiers, no
+  global key.** The continental tier failed f32 away from the origin: its
+  one region's coordinates reached about 2,400 top wavelengths at 10⁹,
+  where a float steps 128 and 32 units, so its octaves were constant over
+  rotated 128 × 32 rectangles, steps of a few units between them (straight
+  lines in the terrain). Precision is set by a region's size, not its
+  wavelengths: coordinates stay within about 0.5625 × the spacing of the
+  centre, so f32 holds them to about spacing × 2⁻²⁴. Since step f every
+  node samples all octaves of at least 4 times its spacing, so an
+  octave's release radius is the level rule's (about 31λ beyond the
+  handover, at least 1,024), not the amplitude rule above. Release only
+  matters below the view radius (octaves from about 4,096 up are sampled
+  everywhere in view), so:
+
+  | Tier | Octaves, every field | Release radius | Key spacing |
+  |---|---|---|---|
+  | near | 512 down to 4 | about 31 × 512 ≈ 16,000 ft | 2¹³ |
+  | far | 262,144 (the top, owner: continents about 25 miles across) down to 1,024 | the view radius | 2²⁰ |
+
+  Near is 2¹³ because a 2¹³ cube node samples the 512 octave (the caves'
+  coarsest), and a box may be no larger than the key spacing of the
+  coarsest tier it holds. Far is 2²⁰ for blending (4 top wavelengths a
+  region), wider than its release radius: a far key lets a client compute
+  the far band, from 1,024 up, over a 200-mile square (owner: accepted;
+  the far octaves tell little, and the global key goes). Splitting by
+  dimension instead (all 2D in far, the 3D in near) was rejected: it would
+  release the full-detail surface across a far key; 2D and 3D stay
+  separate by the two key grids. Grid offsets: near 3,011, far 2¹⁹ + 1
+  (the origin mid-region, clear of the far blend bands). Precision: about
+  0.0005 units near, 0.06 far. Measured blend dip: within 16,000 of a far
+  boundary landmass's sd is 0.72 of mid-region's, about a third where both
+  axes' bands cross (not seen by eye on an 800-mile map).
 - **Two key grids per tier: cells for 3D fields, columns for 2D fields.**
   3D fields are keyed on a 3D grid of key cells, each covering a cube of
   the world, labelled (x, y, z) and released by 3D distance (at most
@@ -120,6 +153,14 @@ only the keys for what it may generate.
   by 1 an octave and offsets nothing, so a tier's sum is 0 at the
   vertices of its coarsest lattice; the tiers are separate frames, so that
   shouldn't show, and a per-octave offset is the fix if it does.
+  **v0.2.15 step h (owner, 2026-12-05):** no region offset either (each
+  region's seed and rotation make regions independent, and one offset for
+  all of a band's octaves can't keep their lattices apart: 2ⁱ scaling is
+  exact, so every coarse vertex is a vertex of each finer octave wherever
+  the lattice sits); rotations kept (each region its own grain, none
+  aligned with the voxel grid). If the stacked zeros or a grain within a
+  region ever show, the fix is a per-octave offset under one of the
+  octave's cells (free: FastNoise2 takes it) and a per-octave rotation.
 - **Blended fields across key regions.** Each key point i has its octave
   call's output nᵢ and a smooth weight wᵢ with a plateau over its region
   that falls off in a transition band near the edges; the weights sum to 1
@@ -262,7 +303,7 @@ only the keys for what it may generate.
 - **Release:** a client receives, per tier, the key cells and key columns
   touched by its generation radius for that tier, widened by the transition
   width and the warp amplitude (columns by horizontal distance alone):
-  near-tier regions within about 2¹³ ft, mid-tier within about 2¹⁵ ft,
+  near-tier regions within about 2¹⁴ ft (v0.2.15 step h: two tiers),
   far-tier across the view radius of 2¹⁷ ft. It can predict at most about one key spacing
   beyond what it may generate. Secrets stay on server-only branches
   regardless.

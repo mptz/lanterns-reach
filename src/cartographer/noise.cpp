@@ -16,14 +16,6 @@ namespace cartographer {
 
 namespace {
 
-std::uint64_t splitmix(std::uint64_t x) {
-    x += 0x9E3779B97F4A7C15ull;
-    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
-    x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
-    return x ^ (x >> 31);
-}
-double unit(std::uint64_t h) { return static_cast<double>(h >> 11) * 0x1.0p-53; }  // [0, 1)
-
 FastSIMD::FeatureSet featureSet(SimdLevel l) {
     switch (l) {
         case SimdLevel::SSE2: return FastSIMD::FeatureSet::SSE2;
@@ -96,14 +88,12 @@ struct Scratch {
 }  // namespace
 
 NoiseField prepareField(const FieldParams& region, const KeyId& id, double topWavelength, NoiseKind kind, float gain, bool ridged, float weighted) {
-    const std::uint64_t h = splitmix(region.seed);
     const bool twoD = id.grid == KeyGrid::Column;
     NoiseField f;
     const double s = static_cast<double>(spacing(id.tier)), off = static_cast<double>(spec(id.tier).offset);
     f.centre = {off + (static_cast<double>(id.x) + 0.5) * s, off + (static_cast<double>(id.y) + 0.5) * s,
                 twoD ? 0.0 : off + (static_cast<double>(id.z) + 0.5) * s};
     f.frame = glm::transpose(region.rotation) / topWavelength;  // world → the region's axes, in top wavelengths
-    for (int a = 0; a < 3; ++a) f.offset[a] = twoD && a == 2 ? 0.0 : 16.0 * unit(splitmix(h ^ (1 + static_cast<std::uint64_t>(a))));
     f.seed = static_cast<std::int32_t>(region.seed);
     f.kind = kind;
     f.twoD = twoD;
@@ -122,19 +112,18 @@ bool simdLevelAvailable(SimdLevel level) {
 
 namespace {
 
-// A point's noise coordinates, frame × (p − centre) + offset, as one
-// column of the frame per axis: ((x's + y's) + z's) + offset, glm's own
-// order for frame × d, so a grid can take each axis's column once a
+// A point's noise coordinates, frame × (p − centre), as one column of the
+// frame per axis: (x's + y's) + z's, glm's own order for frame × d, so a grid can take each axis's column once a
 // coordinate and give every point the same bits as a lone point.
 glm::dvec3 axisTerm(const NoiseField& f, int axis, double p) {
     const double d = f.twoD && axis == 2 ? 0.0 : p - f.centre[axis];
     return f.frame[axis] * d;
 }
-glm::dvec3 combine(const NoiseField& f, const glm::dvec3& x, const glm::dvec3& y, const glm::dvec3& z) {
-    return x + y + z + f.offset;
+glm::dvec3 combine(const glm::dvec3& x, const glm::dvec3& y, const glm::dvec3& z) {
+    return x + y + z;
 }
 glm::vec3 noiseCoordinates(const NoiseField& f, const glm::dvec3& p) {
-    const glm::dvec3 q = combine(f, axisTerm(f, 0, p.x), axisTerm(f, 1, p.y), axisTerm(f, 2, p.z));
+    const glm::dvec3 q = combine(axisTerm(f, 0, p.x), axisTerm(f, 1, p.y), axisTerm(f, 2, p.z));
     return {static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
 }
 
@@ -227,7 +216,7 @@ std::size_t evaluateGrid(const NoiseField& f, int octaves, std::span<const doubl
         for (std::size_t j = 0; j < ys.size(); ++j)
             for (std::size_t h = 0; h < xs.size(); ++h) {
                 if (!zCount.empty() && static_cast<int>(k) >= zCount[h + xs.size() * j]) continue;
-                const glm::dvec3 q = combine(f, cx[h], cy[j], cz[k]);
+                const glm::dvec3 q = combine(cx[h], cy[j], cz[k]);
                 tx[m] = static_cast<float>(q.x);
                 ty[m] = static_cast<float>(q.y);
                 if (!f.twoD) tz[m] = static_cast<float>(q.z);
@@ -267,7 +256,7 @@ void octaveCoordinates(const NoiseField& f, std::span<const double> xs, std::spa
                        std::span<float> ty) {
     FATAL_UNLESS(f.twoD && tx.size() == xs.size() * ys.size() && ty.size() == tx.size(), "octave coordinates for a 3D field, or the wrong count");
     // As evaluateGrid: each axis's frame column once a coordinate, then
-    // ((x's + y's) + z's) + offset per point, z's the 2D zero.
+    // (x's + y's) + z's per point, z's the 2D zero.
     thread_local std::vector<glm::dvec3> columns;
     columns.clear();
     for (const double x : xs) columns.push_back(axisTerm(f, 0, x));
@@ -276,7 +265,7 @@ void octaveCoordinates(const NoiseField& f, std::span<const double> xs, std::spa
     std::size_t m = 0;
     for (std::size_t j = 0; j < ys.size(); ++j)
         for (std::size_t h = 0; h < xs.size(); ++h, ++m) {
-            const glm::dvec3 q = combine(f, columns[h], columns[xs.size() + j], cz);
+            const glm::dvec3 q = combine(columns[h], columns[xs.size() + j], cz);
             tx[m] = static_cast<float>(q.x);
             ty[m] = static_cast<float>(q.y);
         }

@@ -1656,13 +1656,14 @@ void testMotion() {
 void testWaterBoxes() {
     TerrainView view("lantern", registry(), 1);
     Terrain& t = const_cast<Terrain&>(view.terrain());
-    // Deep sea near the coast at (79362, 31911): the nearest point (on a
-    // 512-unit grid) with the floor more than 200 down, so the chunks under
+    // Deep sea near (79362, 31911): the nearest point (on a 2,048-unit
+    // grid) with the floor more than 200 down, so the chunks under
     // the surface are certain water (the classifier's margins).
     WorldPos vp{79362.0, 31911.0, 20.0};
     bool deep = false;
-    for (double r = 0; r < 40000 && !deep; r += 512)
-        for (double a = 0; a < 6.283 && !deep; a += 512.0 / std::max(r, 512.0)) {
+    // (Out to 400,000: land and sea areas are tens of miles across.)
+    for (double r = 0; r < 400000 && !deep; r += 2048)
+        for (double a = 0; a < 6.283 && !deep; a += 2048.0 / std::max(r, 2048.0)) {
             const WorldPos p{79362.0 + r * std::cos(a), 31911.0 + r * std::sin(a), 20.0};
             if (t.heightAt(p.x, p.y) < -200.0) vp = p, deep = true;
         }
@@ -1764,11 +1765,12 @@ void testUnderground() {
         std::printf("  underground: at the ground, %d leaves planned under 2D tiles\n", under);
     }
     {
-        // 1,500 below the ground: no 3D tile (the surface is beyond the
-        // handover), the 2D's tiles everywhere.
+        // 3,000 below the ground: no 3D tile (the surface is beyond the
+        // handover, even under the steep ground beside it), the 2D's tiles
+        // everywhere.
         Terrain t("cave test");
         Surveyor s(t, rules);
-        const WorldPos deep{ground.x, ground.y, ground.z - 1500.0};
+        const WorldPos deep{ground.x, ground.y, ground.z - 3000.0};
         s.setViewpoint(deep);
         (void)planAndBuild(t, s);
         CHECK(s.tiles3D().empty());

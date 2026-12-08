@@ -7,7 +7,9 @@
 // region are one stock FBm field, seeded with the region's field seed (FBm
 // adds one per octave), evaluated in the region's own frame: a point's
 // offset from the region's centre, turned by the region's rotation, over
-// the band's top wavelength, plus an offset. Each octave's values are in
+// the band's top wavelength (no offset, owner 2026-12-05: the region's
+// seed and rotation make regions independent, and one offset for all of a
+// band's octaves can't keep their lattices apart). Each octave's values are in
 // [−1, 1] (FastNoise2's documented range for both), so a band's sum is
 // within its amplitudes' sum. Evaluated directly at the points asked for,
 // in batches, never cached.
@@ -37,7 +39,6 @@ inline constexpr double kNoiseSlope = 11.2;
 struct NoiseField {
     glm::dvec3 centre{0.0};  // the region's centre (z 0 for columns)
     glm::dmat3 frame{1.0};   // world offset → noise coordinates: the turn over the top wavelength
-    glm::dvec3 offset{0.0};  // in noise coordinates
     std::int32_t seed = 0;
     NoiseKind kind = NoiseKind::Simplex;
     bool twoD = true;

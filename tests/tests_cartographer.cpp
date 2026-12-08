@@ -253,15 +253,15 @@ void testSeedsAndKeys() {
 
     const cartographer::KeyDeriver a(*WorldSeed::fromString("a"), cartographer::Dimension::Terra);
     const cartographer::KeyDeriver b(*WorldSeed::fromString("b"), cartographer::Dimension::Terra);
-    const KeyId k{Tier::Mid, KeyGrid::Cell, -3, 7, 1};
+    const KeyId k{Tier::Near, KeyGrid::Cell, -3, 7, 1};
     CHECK(a.derive(k) == a.derive(k));
     CHECK(a.derive(k) != b.derive(k));
     std::set<std::array<std::uint8_t, 32>> distinct;
-    for (Tier t : {Tier::Near, Tier::Mid, Tier::Far})
+    for (Tier t : cartographer::kAllTiers)
         for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell})
             for (std::int64_t x : {-1, 0, 1})
                 for (std::int64_t z : {0, 1}) distinct.insert(a.derive({t, g, x, 0, z}).bytes);
-    CHECK(distinct.size() == 3 * 2 * 3 * 2);
+    CHECK(distinct.size() == 2 * 2 * 3 * 2);
 }
 
 void testRegionsAndBlends() {
@@ -270,7 +270,7 @@ void testRegionsAndBlends() {
     using cartographer::spacing;
     using cartographer::spec;
     // Region boundaries sit at offset + i·spacing; floor below zero.
-    for (Tier t : {Tier::Near, Tier::Mid, Tier::Far}) {
+    for (Tier t : cartographer::kAllTiers) {
         const double o = static_cast<double>(spec(t).offset), s = static_cast<double>(spacing(t));
         CHECK(regionAt(t, KeyGrid::Column, {o, o, 0}).x == 0);
         CHECK(regionAt(t, KeyGrid::Column, {o - 0.5, o, 0}).x == -1);
@@ -278,19 +278,17 @@ void testRegionsAndBlends() {
         CHECK(regionAt(t, KeyGrid::Cell, {o + s, o, o - s}).z == -1);
         CHECK(regionAt(t, KeyGrid::Column, {o, o, 1e9}).z == 0);  // columns ignore height
     }
-    // No two tiers' boundaries coincide, and none lies on a node boundary:
-    // the offsets differ modulo every finer spacing, and are odd.
-    CHECK(spec(Tier::Mid).offset % spacing(Tier::Near) != spec(Tier::Near).offset % spacing(Tier::Near));
+    // The tiers' boundaries never coincide, and none lies on a node
+    // boundary: the offsets differ modulo the near spacing, and are odd.
     CHECK(spec(Tier::Far).offset % spacing(Tier::Near) != spec(Tier::Near).offset % spacing(Tier::Near));
-    CHECK(spec(Tier::Far).offset % spacing(Tier::Mid) != spec(Tier::Mid).offset % spacing(Tier::Mid));
-    for (Tier t : {Tier::Near, Tier::Mid, Tier::Far}) CHECK(spec(t).offset % 2 == 1);
+    for (Tier t : cartographer::kAllTiers) CHECK(spec(t).offset % 2 == 1);
 
     std::mt19937_64 rng(2026112901);
     std::uniform_real_distribution<double> coord(-400000.0, 400000.0);
     int interiorSeen = 0, bandSeen = 0;
     for (int i = 0; i < 20000; ++i) {
-        const Tier t = static_cast<Tier>(i % 3);
-        const KeyGrid g = (i / 3) % 2 ? KeyGrid::Cell : KeyGrid::Column;
+        const Tier t = static_cast<Tier>(i % cartographer::kTierCount);
+        const KeyGrid g = (i / cartographer::kTierCount) % 2 ? KeyGrid::Cell : KeyGrid::Column;
         const glm::dvec3 p{coord(rng), coord(rng), coord(rng)};
         const auto bl = blendAt(t, g, p);
         double sum = 0;
@@ -376,15 +374,12 @@ void testRequiredKeys() {
             maxColumns[t] = std::max(maxColumns[t], columns[t]);
             maxCells[t] = std::max(maxCells[t], cells[t]);
         }
-        // landmass: continental and far always; mid once 256 is sampled
-        // (spacing 64: 2¹²), near once 32 is (spacing 8: 2⁹). caves: far
-        // cells for every cube node (512 is sampled at the ceiling's spacing,
-        // 128), mid and near on the landmass rule; none continental.
+        // landmass: far always; near once 512 is sampled (spacing 128: 2¹³).
+        // caves: near cells for every cube node (512 is sampled at the
+        // ceiling's spacing, 128); no far cells.
         const bool cube = kind == NodeKind::Cube;
-        CHECK(columns[3] == 1 && columns[2] > 0);
-        CHECK((columns[1] > 0) == (log2 <= 12) && (columns[0] > 0) == (log2 <= 9));
-        CHECK((cells[2] > 0) == cube && (cells[1] > 0) == (cube && log2 <= 12) && (cells[0] > 0) == (cube && log2 <= 9));
-        CHECK(cells[3] == 0);
+        CHECK(columns[1] > 0 && (columns[0] > 0) == (log2 <= 13));
+        CHECK((cells[0] > 0) == cube && cells[1] == 0);
         // Points across the box's grid: the apron below, the far edge and the
         // apron above.
         const std::int64_t size = std::int64_t{1} << log2;
@@ -434,7 +429,9 @@ void testKeyCacheAndAudit() {
     // A request with keys missing says which, and runs once they are given.
     Cartographer cart;
     const EntryScope turn;
-    const Request rootReq = nodeRequest(rootBox(-131072, 0));
+    // (A root reaching into the blend band of the far boundary at 2¹⁹ + 1 on
+    // both axes, so it needs several keys.)
+    const Request rootReq = nodeRequest(rootBox(393216, 393216));
     const auto need0 = cartographer::requiredKeys(rootReq);
     auto first = cart.generate(rootReq);
     CHECK(std::holds_alternative<cartographer::NeedsKeys>(first));
@@ -492,8 +489,10 @@ void testNoise() {
                 double sum = 0.0, sumSq = 0.0;
                 bool bounded = true, fbmBounded = true;
                 for (int i = 0; i < kN; ++i) {
-                    // Wavelengths to a sixteenth of the region (many features, for the mean).
-                    const double lambda = 4.0 * std::pow(2.0, static_cast<double>(i % (tier == Tier::Near ? 4 : 12)));
+                    // The tier's own wavelengths (near 4 to 512, far 1,024 up), to a
+                    // sixteenth of the region (many features, for the mean).
+                    const double lambda = tier == Tier::Near ? 4.0 * std::pow(2.0, static_cast<double>(i % 8))
+                                                             : 1024.0 * std::pow(2.0, static_cast<double>(i % 7));
                     const auto f = cartographer::prepareField(params, id, lambda, kind, 0.5f);
                     const glm::dvec3& p = pts[static_cast<std::size_t>(i)];
                     const double v = cartographer::evaluate(f, 1, p);
@@ -542,7 +541,7 @@ void testNoise() {
 // adds to each point exactly what a lone point's addBand does; keys are looked up only through the
 // request's view.
 void testFieldSampler() {
-    for (Tier tier : {Tier::Near, Tier::Mid, Tier::Far}) {
+    for (Tier tier : cartographer::kAllTiers) {
         const terra::Band* band = nullptr;
         for (const terra::Band& b : terra::bands(Field::Landmass))
             if (b.tier == tier) band = &b;
@@ -553,7 +552,9 @@ void testFieldSampler() {
         const double o = static_cast<double>(cartographer::spec(tier).offset);
         const double w = cartographer::transitionWidth(tier);
         const double stepLen = w / 400.0;
-        auto at = [&](int i) { return glm::dvec3{o - w + stepLen * i, 10.0, 0.0}; };
+        // (y mid-region, clear of the other axis's bands.)
+        const double y = o + 0.5 * static_cast<double>(cartographer::spacing(tier));
+        auto at = [&](int i) { return glm::dvec3{o - w + stepLen * i, y, 0.0}; };
         cartographer::KeySet declared;
         for (int i = 0; i <= 800; ++i) {
             const auto bl = cartographer::blendAt(tier, KeyGrid::Column, at(i));
@@ -589,7 +590,7 @@ void testFieldSampler() {
         // A grid across the boundary adds to each point exactly what a lone point's addBand does.
         std::array<std::vector<double>, 3> axes;
         for (int i = 0; i <= 800; i += 7) axes[0].push_back(at(i).x);
-        for (int j = 0; j < 5; ++j) axes[1].push_back(10.0 + stepLen * 3.0 * j);
+        for (int j = 0; j < 5; ++j) axes[1].push_back(y + stepLen * 3.0 * j);
         axes[2] = {0.0};
         std::vector<double> sum(axes[0].size() * axes[1].size(), 0.5);
         s.addBand(*band, octaves, axes, sum);
@@ -606,8 +607,8 @@ void testFieldSampler() {
 }
 
 // The octave table (v0.2.15 step f): each field's bands halve their
-// wavelengths and meet without a gap; tiers by wavelength (near up to 32,
-// mid to 256, far to 65,536, continental above); a grid samples the octaves
+// wavelengths and meet without a gap; tiers by wavelength (near up to 512,
+// far above); a grid samples the octaves
 // of at least 4 samples a wavelength; the omitted amplitude falls to zero
 // at full detail.
 // Erosion's pure parts (v0.2.15 step h; owner, 2026-12-05: a per-octave
@@ -620,8 +621,8 @@ void testErosion() {
     const terra::ErosionTuning& d = terra::kDefaultErosion;
     CHECK(d.decay == 0.6 && d.at == 0.0 && d.spread == 2.5);
     CHECK(d.far.floor == 0.1 && d.far.max == 1.0 && d.mid.floor == 0.2 && d.mid.max == 2.0 && d.near.floor == 0.3 && d.near.max == 3.0);
-    CHECK(terra::erosionMax(Tier::Continental) == 1.0 && terra::erosionMax(Tier::Far) == 1.0 && terra::erosionMax(Tier::Mid) == 2.0 &&
-          terra::erosionMax(Tier::Near) == 3.0);
+    CHECK(terra::erosionMaxAt(262144.0) == 1.0 && terra::erosionMaxAt(512.0) == 1.0 && terra::erosionMaxAt(128.0) == 2.0 &&
+          terra::erosionMaxAt(4.0) == 3.0);
     bool ranged = true, ordered = true, sigmas = true, farCapped = true;
     double lastMax = 0.0, varE = 0.0, varC = 0.0, lastWavelength = 1e300;
     int lastOrder = -1;
@@ -633,7 +634,7 @@ void testErosion() {
         if (s.field == Field::Erosion) varE = d.decay * d.decay * varE + 1.0;
         if (s.field == Field::Terraces) varC = terra::kDefaultTerraces.decay * terra::kDefaultTerraces.decay * varC + 1.0;
         sigmas = sigmas && std::abs(s.sigmaE - terra::kNoiseSd * std::sqrt(varE)) < 1e-12 && std::abs(s.sigma - terra::kNoiseSd * std::sqrt(varC)) < 1e-12;
-        if (s.field != Field::Landmass || s.band.tier == Tier::Continental) continue;
+        if (s.field != Field::Landmass) continue;
         ranged = ranged && s.floor > 0.0 && s.floor <= s.max && std::abs(s.max - terra::erosionMaxAt(s.wavelength)) < 1e-12;
         if (s.wavelength >= 512.0) farCapped = farCapped && s.max == 1.0 && s.floor == d.far.floor;
         ordered = ordered && s.max >= lastMax;
@@ -651,23 +652,19 @@ void testOctaves() {
             CHECK(oct[i].index == i);
             if (i > 0) CHECK(oct[i].wavelength == oct[i - 1].wavelength / 2.0);
             const double l = oct[i].wavelength;
-            const Tier t = l <= 32.0 ? Tier::Near : l <= 256.0 ? Tier::Mid : l <= 65536.0 ? Tier::Far : Tier::Continental;
+            const Tier t = l <= 512.0 ? Tier::Near : Tier::Far;
             CHECK(oct[i].tier == t);
         }
         for (const terra::Band& b : terra::bands(f)) {
             CHECK(terra::octavesSampled(b, b.top) == 1 && terra::octavesSampled(b, b.top / 2.0) == std::min(2, b.count));
             CHECK(terra::octavesSampled(b, 1.0) == b.count && terra::octavesSampled(b, 2.0 * b.top) == 0);
-            // Octaves count at erosion's max (landmass, v0.2.15 step h; per
-            // octave, the larger of the curves it is interpolated between:
-            // at least its band's).
-            const double scale = f == Field::Landmass ? terra::erosionMax(b.tier) : 1.0;
             const double sum = [&] {
                 double total = 0.0;
                 for (const auto& o : oct)
                     if (o.index >= b.first && o.index < b.first + static_cast<std::uint32_t>(b.count)) total += o.amplitude;
                 return total;
             }();
-            if (f != Field::Landmass) CHECK(near(terra::bandAmplitude(b, b.count) * scale, sum));  // (landmass: per octave, below)
+            if (f != Field::Landmass) CHECK(near(terra::bandAmplitude(b, b.count), sum));  // (landmass: per octave, below)
         }
         CHECK(terra::omittedAmplitude(f, 1) == 0.0);  // chunks sample every octave
         // (The erosion fields are sampled in full: nothing omitted.)
@@ -679,14 +676,14 @@ void testOctaves() {
         for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
             CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
-    // landmass: λ/32 an octave from 65,536 down to 4 (times its band's
-    // erosion max, as bounds count it); above it the continental tier,
-    // under that line, amplitudes falling within it; the one rise is into
-    // the far tier (owner, 2026-12-05).
+    // landmass: one series at gain ½ from 262,144 down to 4, an octave's
+    // amplitude a fixed fraction of its wavelength (times its erosion max,
+    // as bounds count it; owner, 2026-12-05).
     // caves: 512 down to 4, amplitudes summing to 1.
+    const auto& top = terra::octaves(Field::Landmass).front();
+    CHECK(top.wavelength == 262144.0);
     for (const auto& o : terra::octaves(Field::Landmass))
-        if (o.wavelength <= 65536.0) CHECK(near(o.amplitude, o.wavelength / 32.0 * terra::erosionMaxAt(o.wavelength)));
-        else CHECK(o.amplitude < o.wavelength / 32.0);
+        CHECK(near(o.amplitude / (o.wavelength * terra::erosionMaxAt(o.wavelength)), top.amplitude / (top.wavelength * terra::erosionMaxAt(top.wavelength))));
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
         if (terra::octaves(Field::Landmass)[i].tier == terra::octaves(Field::Landmass)[i - 1].tier)
@@ -1260,7 +1257,8 @@ void testBounds(TerrainFixture& f) {
     std::uniform_int_distribution<std::int64_t> pick(0, 127);
     bool haveSea = false, haveLand = false;
     for (int tries = 0; tries < 400 && !(haveSea && haveLand && spots.size() >= 3); ++tries) {
-        const Spot s{pick(rng) * 1024, pick(rng) * 1024};
+        // (Over about 2 million units: land and sea areas are tens of miles across.)
+        const Spot s{pick(rng) * 16384, pick(rng) * 16384};
         const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
         // The surface itself (the top grid holds the water's top at sea).
         const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);

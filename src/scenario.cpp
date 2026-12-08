@@ -342,9 +342,9 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("gains")) {
             const auto& g = j["terrain"]["gains"];
             if (!g.is_object()) fail("terrain.gains", "must be an object of tier gains");
-            onlyFields(g, "terrain.gains", {"near", "mid", "far", "continental"});
-            const char* const names[4] = {"near", "mid", "far", "continental"};  // Tier's order
-            for (std::size_t t = 0; t < 4; ++t) {
+            onlyFields(g, "terrain.gains", {"near", "far"});
+            const char* const names[2] = {"near", "far"};  // Tier's order
+            for (std::size_t t = 0; t < 2; ++t) {
                 if (!g.contains(names[t])) continue;
                 const auto& v = g[names[t]];
                 if (!v.is_number() || !(v.get<double>() > 0.0 && v.get<double>() <= 1.0))

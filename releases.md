@@ -1900,4 +1900,41 @@ holds at the close:
     `testErosionFields`, the scenario parsing updated. Release 31/33 and
     Debug 31/33 in 188 s (was 135; `cartographer_composition`,
     `terrain_tree` as before).
+- **Two key tiers, 262,144 the top octave** (owner, 2026-12-05; found by
+  straight lines in the terrain at (963283176, 904476677)):
+  - **The cause:** the continental tier's one region, centred on the
+    origin, gave its octaves coordinates of about 2,400 top wavelengths
+    there, where a float steps 128 and 32 units: its octaves were constant
+    over rotated 128 × 32 rectangles, a few units' steps between them.
+  - **Tiers:** near (2¹³, octaves 512 down to 4, every field) and far
+    (2²⁰, 262,144 down to 1,024); mid and continental gone. A region's
+    coordinates stay within about 0.5625 × its spacing of the centre, so
+    f32 holds them to about spacing × 2⁻²⁴: 0.0005 near, 0.06 far. Near is
+    the least a 2¹³ cube node allows (it samples the 512 octave); far is 4
+    top wavelengths a region, wider than its release radius (accepted).
+    Grid offsets: near 3,011, far 2¹⁹ + 1 (48,611 first: the origin inside
+    a far blend band on both axes, every far octave evaluated four times,
+    column requests there about twice as slow).
+  - **Noise frames:** no region offset (regions are independent by seed and
+    rotation; one offset for all of a band's octaves can't keep nesting
+    lattices apart); rotations kept.
+  - **Bands:** landmass one series at gain ½ from 262,144 (top 2,000)
+    down to 4; the 524,288 octave and the 0.6 continental series gone.
+    erosion and terraces from 262,144 too, every octave shaped by one rule
+    (owner: E and C on the top octaves as on the rest). mountains and
+    caves regrouped, amplitudes unchanged; all of caves in near.
+  - **Settings:** erosion's far, mid and near are curve points by
+    wavelength, not tiers (unchanged); `terrain.gains` is {near, far}.
+  - **Tests:** tier lists, the key rule (near columns once 512 is sampled,
+    near cells for every cube node, no far cells), offsets; `testNoise`
+    probes each tier's own wavelengths (the far tier's down to 1,024: 4 in
+    a 2²⁰ region was 1.5% of a wavelength a float step, inflating its
+    slope); the field sampler walks mid-region in y; the key test's root
+    straddles a far boundary; the land and sea search widened (areas tens
+    of miles across); the deep-viewpoint check 3,000 down (steep ground
+    beside the old spot). Release 31/33, `cartographer_composition` and
+    `terrain_tree` failing only checks that failed before.
+  - **Measured** (1024² samples at 4,096 spacing, octaves to 16,384; seed
+    "lantern"): with the far offset at 48,611, landmass alone peaked at
+    2,692 (0.67 of its summed amplitude), land 50%.
 
