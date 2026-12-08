@@ -20,13 +20,14 @@ namespace {
 //   to 4 (owner, 2026-12-05: the top octave 262,144, continents about 25
 //   miles across; height to come from the ridged mountains, so landmass's
 //   own relief gentle, peaking near 4,000), its top amplitude kLandmassTop:
-//   every octave's steepest slope the same, a quarter of the λ/32 line's
-//   0.28.
+//   every octave's steepest slope the same, about 0.36 of the λ/32 line's
+//   0.28. Peaks (1024² samples at 4,096 spacing, seed "lantern"): 4,237,
+//   lowest −4,521 (0.70 of the summed amplitude, about 6,000).
 //   caves, the 3D field that carves: 512 down to 4 (owner, 2026-12-05: 512
 //   added for bigger chambers), gain 0.6, normalised so the amplitudes sum
 //   to 1.
 // Tiers by wavelength (seed_keys.h): near up to 512, far from 1,024.
-constexpr double kLandmassTop = 2000.0;
+constexpr double kLandmassTop = 3000.0;
 constexpr double kCavesSum = 2.4580096;  // Σ 0.6^i, i = 0..7
 constexpr Band kLandmass[] = {
     {Tier::Far, 0, 9, 262144.0, kLandmassTop, 0.5f},

@@ -1937,4 +1937,19 @@ holds at the close:
   - **Measured** (1024² samples at 4,096 spacing, octaves to 16,384; seed
     "lantern"): with the far offset at 48,611, landmass alone peaked at
     2,692 (0.67 of its summed amplitude), land 50%.
+- **Landmass peaking near 4,000** (owner, 2026-12-05: height from the
+  ridged mountains): the top amplitude 3,000 (from 2,000). Measured as
+  above, on the final grid: landmass alone 4,237 at most, −4,521 at least,
+  land 49.8%; with the mountains, the highest 6,898 (the mountains set the
+  peaks), land 53.1%, deeper than 200 37.5%: no change to sea level or the
+  massifs. The land and sea areas: lobes about 15 to 30 miles across,
+  joined irregularly. Looks (`/tmp/fn3/t3_grid.png`, last round's terrain
+  on the left): from 3,500, broad gentle lowland near sea level with rugged
+  mountains on the horizon; from 12,000, mountain country more broken up.
+  Speed (`--time-cartographer`, `perf stat`; not like for like, the
+  terrain differs): 0.62 × 10⁹ cycles against 1.42 × 10⁹ before the
+  tiers, most of it the 3D requests (the caves blend one tier's regions,
+  not three).
+  Release 31/33 and Debug 31/33 in 90 s (was 188; `cartographer_composition`
+  and `terrain_tree` failing only checks that failed before).
 
