@@ -233,12 +233,12 @@ struct MountainTuning {
     double exponent;  // R's power of u [1, 16]
     double shelf;     // [a]'s damping to the shore, in the base's height or depth (units)
     double trench;    // [a]'s mirror of M under the sea, its scale [0, 2]
-    double drop;      // the offset off the mountains where `massifs` is low, at most (units)
+    double drop;      // the offset off the mountains where `massifs` is low, at most (units; owner, 2026-12-05: drop 8,000 = height, at 0.25)
     double at;        // the `massifs` value at half the drop
     double spread;    // the values the drop rises over (0, 4]
     bool belts;       // the belts (and cliffCap) instead of everywhere
 };
-inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.0, 0.25, 2000.0, 2000.0, 0.3, 2.0, 1000.0, 0.5, 6000.0, 0.0, 0.4, false};
+inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.0, 0.25, 2000.0, 2000.0, 0.3, 2.0, 1000.0, 0.5, 8000.0, 0.25, 0.4, false};
 // (terrace 0: M purely ridged, the terraces their own field; owner, 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).
 float ridgedWeighting(Field f);

@@ -1849,4 +1849,11 @@ holds at the close:
   than 0.5: peaks less needle-like). Release 30/33: `gaps_check` fails
   again on this terrain (the signals don't go quiet in 22 s), with
   `cartographer_composition` and `terrain_tree` as before.
+- **Less of the world mountains** (owner, 2026-12-05): `massifs`' `drop`
+  8,000 (the mountains' height, so where the drop is full no mountain
+  shows) and `at` 0.25 (about 14% of the world full mountain country, 31%
+  between, 55% without; `massifs` sd 0.42, `spread` 0.4). Looks
+  (`/tmp/fn2/d_grid.png`): fewer ranges, the base's own land and water
+  between them; where mountains had stood on low ground, sea or lakes now.
+  Release 31/33 (`cartographer_composition`, `terrain_tree` as before).
 
