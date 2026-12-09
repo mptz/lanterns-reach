@@ -84,28 +84,36 @@ double totalAmplitude(Field f);
 // `erosion` (E) weathers `landmass` octave by octave (owner, 2026-12-05: a
 // full-scale field read per octave, like the terrace control, in place of
 // two one-octave fields and their percentiles and triangle waves): its own
-// octaves at landmass's far, mid and near wavelengths, read as a decaying
-// sum Eᵢ = decay × Eᵢ₋₁ + nᵢ (so each octave's factor varies mostly at its
-// own scale, the current octave 1 − decay² of the spread), σᵢ its sd.
+// octaves at landmass's wavelengths from 262,144 down to 1,024, read as a
+// decaying sum Eᵢ = decay × Eᵢ₋₁ + nᵢ (so each of those octaves' factor
+// varies mostly at its own scale, the current octave 1 − decay² of the
+// spread), σᵢ its sd; the finer landmass octaves read E as it stands at
+// 1,024.
 // Each octave of landmass, after its terracing, is scaled by
-// eᵢ = floorᵢ + (maxᵢ − floorᵢ) × smoothstep((Eᵢ/σᵢ − at) / spread + 1/2),
-// so it varies cliff heights too; floorᵢ and maxᵢ interpolated over the
-// octaves in log₂ wavelength between three curve points, far, mid and near
-// (scales of shaping, not key tiers: far down to 512, so no octave from
-// 512 up passes the far max of 1, the far tiles' 16-bit span; far to mid
-// by 128, mid to near by 11).
-struct ErosionBand {
-    double floor, max;  // 0 < floor ≤ max
-};
+// eᵢ = (1 − dᵢ) + 2dᵢ × smoothstep((Eᵢ/σᵢ − at) / spread + 1/2),
+// so it varies cliff heights too. dᵢ, the octave's contrast, is a table by
+// octave (owner, 2026-12-05: in place of three curve points, far, mid and
+// near, whose floor and max were interpolated): the factor runs from 1 − d
+// to 1 + d, and with `at` 0 its mean is 1, so each octave keeps its listed
+// relief on average and erosion only moves it around (flat where E is low,
+// rough where high). The octave's mean height is untouched either way (its
+// noise averages zero, E a separate field). The defaults: the continental
+// octaves left alone, 65,536 ramping into the hills, which peak from 32,768
+// to 4,096 (one octave below the ridged mountains' top), and the finer
+// octaves rough in patches too (owner, 2026-12-05: rougher in some places
+// than others): 0.9 from 512 down, the near tier's gain 0.65 so the rough
+// patches show, E stopping at 1,024 so the patches are regions.
+inline constexpr int kLandmassOctaves = 17;  // 262,144 down to 4
 struct ErosionTuning {
     double decay;   // E's decay [0, 1)
     double at;      // E/σ at the factor's middle
     double spread;  // the E/σ it rises over (0, 8]
-    ErosionBand far, mid, near;
+    std::array<double, kLandmassOctaves> contrast;  // dᵢ [0, 1), coarsest first
 };
-inline constexpr ErosionTuning kDefaultErosion{0.6, 0.0, 2.5, {0.1, 1.0}, {0.2, 2.0}, {0.3, 3.0}};
-// A landmass octave's largest factor at its wavelength (the interpolation).
-double erosionMaxAt(double wavelength);
+inline constexpr ErosionTuning kDefaultErosion{
+    0.6, 0.0, 2.5,
+    //  262K 131K 64K  32K   16K   8K    4K    2K    1K   512  256  128  64   32   16   8    4
+    {0.0, 0.0, 0.5, 0.86, 0.86, 0.86, 0.86, 0.75, 0.7, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9}};
 // The narrow-band fields sampled in full at every spacing.
 constexpr bool sampledInFull(Field f) { return f == Field::Ranges || f == Field::Trigger; }
 // `mountains` is ridged (cartographer::NoiseField::ridged): each octave's
@@ -187,7 +195,7 @@ struct MountainTuning {
     bool belts;       // the belts (and cliffCap) instead of everywhere
     int lift;         // landmass's first octaves in M too [0, 9] (owner, 2026-12-05: 2, inland ranges standing higher)
 };
-inline constexpr MountainTuning kDefaultMountains{5500.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 3000.0, 0.8, 4.0, 1100.0, false, 2};
+inline constexpr MountainTuning kDefaultMountains{5500.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 3000.0, 0.8, 4.0, 1025.0, false, 2};
 // (M purely ridged: its terracing is the engine's, per octave; the cliff
 // bands on M gone, owner 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).

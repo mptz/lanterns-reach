@@ -19,25 +19,31 @@ namespace {
 //   landmass, the height in units: one series at gain ½ from 262,144 down
 //   to 4 (owner, 2026-12-05: the top octave 262,144, continents about 25
 //   miles across; height to come from the ridged mountains, so landmass's
-//   own relief gentle, peaking near 4,000), its top amplitude kLandmassTop:
-//   every octave's steepest slope the same, about 0.36 of the λ/32 line's
-//   0.28. Peaks (1024² samples at 4,096 spacing, seed "lantern"): 4,237,
-//   lowest −4,521 (0.70 of the summed amplitude, about 6,000).
+//   own relief gentle), its top amplitude kLandmassTop (owner, 2026-12-05:
+//   2,800, from 3,000, to keep the mountains clear of the ceiling once
+//   erosion's contrast left the continental octaves at full amplitude):
+//   every octave's steepest slope the same. Peaks (1024² samples at 4,096
+//   spacing, seed "lantern"): 4,736, lowest −4,831 (0.86 of the summed
+//   amplitude, about 5,600).
 //   caves, the 3D field that carves: 512 down to 4 (owner, 2026-12-05: 512
 //   added for bigger chambers), gain 0.6, normalised so the amplitudes sum
 //   to 1.
 // Tiers by wavelength (seed_keys.h): near up to 512, far from 1,024.
-constexpr double kLandmassTop = 3000.0;
+constexpr double kLandmassTop = 2800.0;
 constexpr double kCavesSum = 2.4580096;  // Σ 0.6^i, i = 0..7
 constexpr Band kLandmass[] = {
     {Tier::Far, 0, 9, 262144.0, kLandmassTop, 0.5f},
-    {Tier::Near, 9, 8, 512.0, kLandmassTop / 512.0, 0.5f},
+    {Tier::Near, 9, 8, 512.0, kLandmassTop / 512.0, 0.65f},
 };
-// erosion (E): landmass's wavelengths, each octave weighing 1 (its sum
-// decays: terra_toy.h).
+static_assert(9 + 8 == kLandmassOctaves, "erosion's contrast, one a landmass octave");
+// erosion (E): landmass's wavelengths down to 1,024, each octave weighing 1
+// (its sum decays: terra_toy.h). None finer (owner, 2026-12-05): the finer
+// landmass octaves read E as it stands at 1,024, so their roughness varies
+// by patches of ground hundreds of feet to miles across, not at their own
+// scale (with E's own octaves there, about 64% of each one's spread was
+// its own octave's: a texture, no rough or smooth places).
 constexpr Band kErosion[] = {
     {Tier::Far, 0, 9, 262144.0, 1.0, 1.0f},
-    {Tier::Near, 9, 8, 512.0, 1.0, 1.0f},
 };
 // ranges: one octave at 65,536 (its zero lines about 6 miles apart);
 // trigger (T): 65,536 and 32,768, the ranges along its zero lines;
@@ -92,14 +98,6 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
     return {};
 }
 
-// Erosion's curves for an octave of landmass (terra_toy.h): the far curve
-// down to the far band's finest (512, so no far octave exceeds its max:
-// the far tiles' 16-bit span), then far to mid by 128 (log₂ 7, the mid
-// band's centre) and mid to near by 11 (log₂ 3.5, the near band's), in
-// log₂ wavelength.
-struct Table;
-ErosionBand erosionRange(const Table& t, double wavelength);
-
 Table build() {
     Table t;
     for (std::size_t i = 0; i < t.landmass.size(); ++i) {
@@ -111,8 +109,7 @@ Table build() {
     const ErosionTuning& e = gTuning.erosion;
     t.erosionTuning = e;
     FATAL_UNLESS(e.decay >= 0.0 && e.decay < 1.0 && e.spread > 0.0, "erosion's decay out of [0, 1), or its spread not positive");
-    FATAL_UNLESS(e.far.max <= 1.0, "erosion's far max over 1 (the far tiles' 16-bit span)");
-    for (const ErosionBand& b : {e.far, e.mid, e.near}) FATAL_UNLESS(b.floor > 0.0 && b.floor <= b.max, "an erosion band out of range");
+    for (const double d : e.contrast) FATAL_UNLESS(d >= 0.0 && d < 1.0, "an erosion contrast out of [0, 1)");
     t.mountains = gTuning.mountains;
     t.terraces = gTuning.terraces;
     {
@@ -152,9 +149,9 @@ Table build() {
                     if (f == Field::Mountains) s.amplitude *= t.mountains.height / t.total[fieldId(Field::Mountains)];
                     s.lifts = f == Field::Landmass && t.mountains.height > 0.0 && b.first + static_cast<std::uint32_t>(i) + 1 == static_cast<std::uint32_t>(t.mountains.lift);
                     if (f == Field::Landmass) {
-                        const ErosionBand r = erosionRange(t, s.wavelength);
-                        s.floor = r.floor;
-                        s.max = r.max;
+                        const double d = t.erosionTuning.contrast[b.first + static_cast<std::uint32_t>(i)];
+                        s.floor = 1.0 - d;
+                        s.max = 1.0 + d;
                     }
                     s.terraced = t.terraces.k > 0.0 && (f == Field::Landmass || f == Field::Mountains);
                     t.schedule.push_back(s);
@@ -190,20 +187,6 @@ Table build() {
 const Table& table() {
     static const Table t = build();
     return t;
-}
-
-ErosionBand erosionRange(const Table& t, double wavelength) {
-    const ErosionBand& far = t.erosionTuning.far;
-    const ErosionBand& mid = t.erosionTuning.mid;
-    const ErosionBand& near = t.erosionTuning.near;
-    const auto mix = [](const ErosionBand& a, const ErosionBand& b, double s) {
-        return ErosionBand{a.floor + (b.floor - a.floor) * s, a.max + (b.max - a.max) * s};
-    };
-    const double l = std::log2(wavelength);
-    if (l >= 9.0) return far;
-    if (l >= 7.0) return mix(far, mid, (9.0 - l) / 2.0);
-    if (l > 3.5) return mix(mid, near, (7.0 - l) / 3.5);
-    return near;
 }
 
 double lerp(double a, double b, double s) { return a + (b - a) * s; }
@@ -277,7 +260,6 @@ double beltAt(double a, const MountainTuning& m) {
 
 bool mountainsOn() { return table().mountains.height > 0.0; }
 
-double erosionMaxAt(double wavelength) { return erosionRange(table(), wavelength).max; }
 
 double withMountains(double base, double q, double mountain, double trigger, double lifted) {
     const Table& t = table();

@@ -613,18 +613,16 @@ void testFieldSampler() {
 // at full detail.
 // Erosion's pure parts (v0.2.15 step h; owner, 2026-12-05: a per-octave
 // field, its sum decaying): the defaults; each landmass octave's factor
-// range interpolated between the bands' (far down to 512, so no far octave
-// passes 1), its floor below its max, rising toward the finer bands'; E's
-// and C's σ the decaying sums' (0.42 √(Σ decay²ʲ)), C and E before F, F
-// before R, at each wavelength.
+// range 1 ∓ its contrast (owner, 2026-12-05: a table by octave), so its
+// mean is 1 with `at` 0; E's and C's σ the decaying sums' (0.42 √(Σ
+// decay²ʲ)), C and E before F, F before R, at each wavelength.
 void testErosion() {
     const terra::ErosionTuning& d = terra::kDefaultErosion;
     CHECK(d.decay == 0.6 && d.at == 0.0 && d.spread == 2.5);
-    CHECK(d.far.floor == 0.1 && d.far.max == 1.0 && d.mid.floor == 0.2 && d.mid.max == 2.0 && d.near.floor == 0.3 && d.near.max == 3.0);
-    CHECK(terra::erosionMaxAt(262144.0) == 1.0 && terra::erosionMaxAt(512.0) == 1.0 && terra::erosionMaxAt(128.0) == 2.0 &&
-          terra::erosionMaxAt(4.0) == 3.0);
-    bool ranged = true, ordered = true, sigmas = true, farCapped = true;
-    double lastMax = 0.0, varE = 0.0, varC = 0.0, lastWavelength = 1e300;
+    for (const double c : d.contrast) CHECK(c >= 0.0 && c < 1.0);
+    bool ranged = true, ordered = true, sigmas = true;
+    std::size_t landmassOctave = 0;
+    double varE = 0.0, varC = 0.0, lastWavelength = 1e300;
     int lastOrder = -1;
     const auto order = [](Field f) { return f == Field::Terraces ? 0 : f == Field::Erosion ? 1 : f == Field::Landmass ? 2 : 3; };
     for (const terra::Step& s : terra::schedule()) {
@@ -635,13 +633,11 @@ void testErosion() {
         if (s.field == Field::Terraces) varC = terra::kDefaultTerraces.decay * terra::kDefaultTerraces.decay * varC + 1.0;
         sigmas = sigmas && std::abs(s.sigmaE - terra::kNoiseSd * std::sqrt(varE)) < 1e-12 && std::abs(s.sigma - terra::kNoiseSd * std::sqrt(varC)) < 1e-12;
         if (s.field != Field::Landmass) continue;
-        ranged = ranged && s.floor > 0.0 && s.floor <= s.max && std::abs(s.max - terra::erosionMaxAt(s.wavelength)) < 1e-12;
-        if (s.wavelength >= 512.0) farCapped = farCapped && s.max == 1.0 && s.floor == d.far.floor;
-        ordered = ordered && s.max >= lastMax;
-        lastMax = s.max;
+        const double c = d.contrast[landmassOctave++];
+        ranged = ranged && s.floor == 1.0 - c && s.max == 1.0 + c;
     }
-    CHECK(ranged && ordered && sigmas && farCapped);
-    std::printf("  erosion: per octave, factors within their interpolated ranges (far ones at most 1); the decaying sums' sds\n");
+    CHECK(ranged && ordered && sigmas && landmassOctave == d.contrast.size());
+    std::printf("  erosion: per octave, factors 1 ∓ the octave's contrast; the decaying sums' sds\n");
 }
 
 void testOctaves() {
@@ -667,12 +663,15 @@ void testOctaves() {
             CHECK(near(terra::bandAmplitude(b, b.count), sum));
         }
     }
-    // landmass: one series at gain ½ from 262,144 down to 4, an octave's
-    // amplitude a fixed fraction of its wavelength (owner, 2026-12-05).
-    // caves: 512 down to 4, amplitudes summing to 1.
+    // landmass: 262,144 down to 4, the far octaves' amplitude a fixed
+    // fraction of their wavelength (owner, 2026-12-05), the near band
+    // starting on that line at 512 and falling by its own gain (owner,
+    // 2026-12-05: rougher fine octaves). caves: 512 down to 4, amplitudes
+    // summing to 1.
     const auto& top = terra::octaves(Field::Landmass).front();
     CHECK(top.wavelength == 262144.0);
-    for (const auto& o : terra::octaves(Field::Landmass)) CHECK(near(o.amplitude / o.wavelength, top.amplitude / top.wavelength));
+    for (const auto& o : terra::octaves(Field::Landmass))
+        if (o.tier == Tier::Far || o.wavelength == 512.0) CHECK(near(o.amplitude / o.wavelength, top.amplitude / top.wavelength));
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
         if (terra::octaves(Field::Landmass)[i].tier == terra::octaves(Field::Landmass)[i - 1].tier)
@@ -1371,11 +1370,7 @@ void runClassificationTuned(std::uint64_t seed) {
     t.erosion.decay = u(0.0, 0.9);
     t.erosion.at = u(-1.0, 1.0);
     t.erosion.spread = u(0.5, 4.0);
-    t.erosion.far.floor = u(0.05, 1.0);
-    for (terra::ErosionBand* b : {&t.erosion.mid, &t.erosion.near}) {
-        b->floor = u(0.05, 1.0);
-        b->max = b->floor + u(0.0, 3.0);
-    }
+    for (double& c : t.erosion.contrast) c = u(0.0, 0.95);
     terra::tune(t);
     std::printf("  tuning %llu: gains %.2f %.2f, mountains %.0f (strength %.2f, trigger %.0f), terraces k %.2f riser %.2f\n",
                 static_cast<unsigned long long>(seed), static_cast<double>(t.landmassGain[0]), static_cast<double>(t.landmassGain[1]),

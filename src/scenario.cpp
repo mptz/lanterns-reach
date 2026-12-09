@@ -302,8 +302,8 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
         if (j["terrain"].contains("erosion")) {
             const auto& e = j["terrain"]["erosion"];
-            if (!e.is_object()) fail("terrain.erosion", "must be an object of decay, at, spread, far, mid and near");
-            onlyFields(e, "terrain.erosion", {"decay", "at", "spread", "far", "mid", "near"});
+            if (!e.is_object()) fail("terrain.erosion", "must be an object of decay, at, spread and contrast");
+            onlyFields(e, "terrain.erosion", {"decay", "at", "spread", "contrast"});
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!e.contains(name)) return std::nullopt;
                 const auto& v = e[name];
@@ -316,30 +316,25 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             s.erosionDecay = number("decay", 0.0, false, 0.999);
             s.erosionAt = number("at", -8.0, false, 8.0);
             s.erosionSpread = number("spread", 0.0, true, 8.0);
-            // A band: {floor, max}: max in (0, 10] (far: (0, 1]), floor
-            // positive (at most max: checked at tuning).
-            auto band = [&](const char* name, std::optional<double>& floor, std::optional<double>& max, bool far) {
-                if (!e.contains(name)) return;
-                const auto& b = e[name];
-                const std::string at = std::string("terrain.erosion.") + name;
-                if (!b.is_object()) fail(at, "must be an object of floor and max");
-                onlyFields(b, at, {"floor", "max"});
-                const double maxHi = far ? 1.0 : 10.0;
-                if (b.contains("max")) {
-                    const auto& v = b["max"];
-                    if (!v.is_number() || v.get<double>() <= 0.0 || v.get<double>() > maxHi)
-                        fail(at + ".max", far ? "must be a number in (0, 1]" : "must be a number in (0, 10]");
-                    max = v.get<double>();
+            // contrast: {"<wavelength>": d}, a landmass octave's (262,144
+            // down to 4, powers of two), d in [0, 1); each optional.
+            if (e.contains("contrast")) {
+                const auto& c = e["contrast"];
+                if (!c.is_object()) fail("terrain.erosion.contrast", "must be an object of landmass wavelengths (\"262144\" down to \"4\") to contrasts");
+                for (const auto& [key, v] : c.items()) {
+                    const std::string at = "terrain.erosion.contrast." + key;
+                    std::size_t index = 0;
+                    bool found = false;
+                    for (std::uint64_t w = 262144; w >= 4; w /= 2, ++index)
+                        if (key == std::to_string(w)) {
+                            found = true;
+                            break;
+                        }
+                    if (!found) fail(at, "is not a landmass wavelength (a power of two from 4 to 262144)");
+                    if (!v.is_number() || v.get<double>() < 0.0 || v.get<double>() >= 1.0) fail(at, "must be a number in [0, 1)");
+                    s.erosionContrast[index] = v.get<double>();
                 }
-                if (b.contains("floor")) {
-                    const auto& v = b["floor"];
-                    if (!v.is_number() || v.get<double>() <= 0.0 || v.get<double>() > maxHi) fail(at + ".floor", "must be a positive number, at most max");
-                    floor = v.get<double>();
-                }
-            };
-            band("far", s.erosionFarFloor, s.erosionFarMax, true);
-            band("mid", s.erosionMidFloor, s.erosionMidMax, false);
-            band("near", s.erosionNearFloor, s.erosionNearMax, false);
+            }
         }
         if (j["terrain"].contains("gains")) {
             const auto& g = j["terrain"]["gains"];

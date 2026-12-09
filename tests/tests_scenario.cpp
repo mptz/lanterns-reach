@@ -83,17 +83,17 @@ void testScenarioParse() {
     CHECK(!parseScenario(R"({"terrain": {"gains": {"mid": 0.5}}})", ".", err) && err.find("terrain.gains") != std::string::npos);
     CHECK(!parseScenario(R"({"terrain": {"caveFloor": 2}})", ".", err) && err.find("terrain.caveFloor") != std::string::npos);
     struct Bad { const char* text; const char* where; };
-    // terrain.erosion (v0.2.15 step h): decay, at and spread, each band's
-    // floor and max (far's max at most 1); each optional.
-    const auto er = parseScenario(
-        R"({"terrain": {"erosion": {"decay": 0.4, "spread": 2, "far": {"floor": 0.3}, "mid": {"max": 4}, "near": {"floor": 0.5, "max": 2}}}})", ".", err);
-    CHECK(er && er->erosionDecay == 0.4 && er->erosionSpread == 2.0 && !er->erosionAt && er->erosionFarFloor == 0.3 && !er->erosionFarMax &&
-          er->erosionMidMax == 4.0 && !er->erosionMidFloor && er->erosionNearFloor == 0.5 && er->erosionNearMax == 2.0);
-    CHECK(!def->erosionDecay && !def->erosionFarFloor && !def->erosionNearMax);
+    // terrain.erosion (v0.2.15 step h): decay, at and spread, and each
+    // landmass octave's contrast by wavelength; each optional.
+    const auto er = parseScenario(R"({"terrain": {"erosion": {"decay": 0.4, "spread": 2, "contrast": {"262144": 0.1, "32768": 0.9, "4": 0}}}})", ".", err);
+    CHECK(er && er->erosionDecay == 0.4 && er->erosionSpread == 2.0 && !er->erosionAt && er->erosionContrast[0] == 0.1 &&
+          er->erosionContrast[3] == 0.9 && er->erosionContrast[16] == 0.0 && !er->erosionContrast[1]);
+    CHECK(!def->erosionDecay && !def->erosionContrast[0] && !def->erosionContrast[16]);
     for (const Bad& b : {Bad{R"({"terrain": {"erosion": {"decay": 1}}})", "terrain.erosion.decay"},
-                         Bad{R"({"terrain": {"erosion": {"far": {"max": 1.5}}}})", "terrain.erosion.far.max"},
-                         Bad{R"({"terrain": {"erosion": {"far": {"rounds": 2}}}})", "terrain.erosion.far"},
-                         Bad{R"({"terrain": {"erosion": {"mid": {"floor": 0}}}})", "terrain.erosion.mid.floor"},
+                         Bad{R"({"terrain": {"erosion": {"contrast": {"32768": 1}}}})", "terrain.erosion.contrast.32768"},
+                         Bad{R"({"terrain": {"erosion": {"contrast": {"3000": 0.5}}}})", "terrain.erosion.contrast.3000"},
+                         Bad{R"({"terrain": {"erosion": {"contrast": [0.5]}}})", "terrain.erosion.contrast"},
+                         Bad{R"({"terrain": {"erosion": {"far": {"max": 1}}}})", "terrain.erosion"},
                          Bad{R"({"terrain": {"erosion": {"knee": 0.1}}})", "terrain.erosion"},
                          Bad{R"({"terrain": {"erosion": {"fine": {}}}})", "terrain.erosion"},
                          Bad{R"({"terrain": {"erosion": 3}})", "terrain.erosion"}})

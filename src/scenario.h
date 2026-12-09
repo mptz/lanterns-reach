@@ -84,7 +84,9 @@ struct Scenario {
     // max}, floor ≤ max (checked at tuning; far's max at most 1); each unset
     // keeps its default.
     std::optional<double> erosionDecay, erosionAt, erosionSpread;
-    std::optional<double> erosionFarFloor, erosionFarMax, erosionMidFloor, erosionMidMax, erosionNearFloor, erosionNearMax;
+    // contrast: an object keyed by landmass wavelength ("262144" down to
+    // "4"), each d in [0, 1), coarsest first (index log₂(262144 / λ)).
+    std::array<std::optional<double>, 17> erosionContrast;
     // terrain.mountains (v0.2.15 step h, terra::MountainTuning; being tuned):
     // height [0, 20000] (0: none), width and edge (0, 1], talus [0, 5000],
     // cliffCap [0, 20000], strength [0, 1], depth [0, 20000], fade (0,

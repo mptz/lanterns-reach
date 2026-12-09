@@ -2077,3 +2077,34 @@ holds at the close:
       mountainous overall). Scenario keys `terrain.mountains.continentGain`
       [0, 20] and `continentLevel` [−20,000, 20,000]. Release and Debug
       36/36.
+- **j. Terrain tuning: the landmass** (owner, 2026-12-05):
+  - **Erosion's contrast by octave** in place of the far, mid and near curve
+    points: each landmass octave's factor runs from 1 − dᵢ to 1 + dᵢ along
+    the same smoothstep of E, so with `at` 0 its mean is 1 and erosion
+    moves relief around without changing its amount. The old far point
+    (0.1 to 1) averaged 0.55, halving every octave from 512 up, the
+    continental ones too: most of the flattening seen since the retiering.
+    Defaults: 0 at 262,144 and 131,072 (untouched), 0.5 at 65,536, 0.86
+    from 32,768 to 4,096 (the hills, one octave below the ridged
+    mountains' top), 0.75 at 2,048, 0.7 at 1,024, 0.9 from 512 down.
+    Scenario: `terrain.erosion.contrast {"<wavelength>": d}`, d in [0, 1);
+    the `far`, `mid` and `near` keys gone, and with them the far max's cap
+    of 1 (the far tiles clamp now).
+  - **Landmass top 2,800** (from 3,000; owner: a bit of clamping allowed),
+    the continental mountains' level 1,025 (from 1,100, scaled with it).
+    Measured (1024² samples at 4,096 spacing, octaves to 16,384, seed
+    "lantern"; before the contrast, at a1dab01, in brackets): without
+    mountains land 49.6% (49.8), above 1,000 24.0% (11.9), above 3,000
+    0.8% (0.2), median land 967 (470), 99th percentile 2,927 (2,424);
+    with them land 50.5% (51.5), above 1,000 30.9% (18.5), above 3,000
+    9.3% (4.3), 99th 5,154 (4,517), 3 samples of 1,048,576 at the ceiling
+    (0). The mountains raise 53.0% of land (41.8%), L₂ being larger.
+  - **Rough in places** (owner, 2026-12-05: rougher in some places than
+    others): E stops at 1,024 (its near band gone, 8 fewer octaves), so
+    the finer octaves read E as it stands there and vary by patches, not
+    at their own scale; the near tier's gain 0.65 (from 0.5) so the rough
+    patches show. Measured (8 spacing, 3 sites of 1024², no mountains):
+    octaves 512 to 32 per 512-foot block, sd 0.96 at the 10th percentile,
+    3.18 median, 5.20 at the 90th, 5.4× (before: 1.81, 2.70, 3.72, 2.1×).
+    The octave table's test now holds the far octaves (and the near band's
+    first) to the fixed slope. Release and Debug 36/36.

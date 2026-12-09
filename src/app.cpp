@@ -248,12 +248,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(e.decay, sc.erosionDecay);
                 set(e.at, sc.erosionAt);
                 set(e.spread, sc.erosionSpread);
-                set(e.far.floor, sc.erosionFarFloor);
-                set(e.far.max, sc.erosionFarMax);
-                set(e.mid.floor, sc.erosionMidFloor);
-                set(e.mid.max, sc.erosionMidMax);
-                set(e.near.floor, sc.erosionNearFloor);
-                set(e.near.max, sc.erosionNearMax);
+                static_assert(std::tuple_size_v<decltype(sc.erosionContrast)> == cartographer::terra::kLandmassOctaves);
+                for (std::size_t i = 0; i < e.contrast.size(); ++i) set(e.contrast[i], sc.erosionContrast[i]);
                 auto& m = tuning.mountains;
                 set(m.height, sc.mountainHeight);
                 set(m.width, sc.mountainWidth);
