@@ -369,12 +369,9 @@ docs.
   lag showing as coarser terrain. *Claim: refinement and coarsening never
   show a gap or a half-applied swap, and terrain keeps up at walking speed
   single-threaded* (sprinting and flight are arc 4's). `world/surveyor`,
-  `engine/frame-thread`. Also to revisit, not urgent (owner, 2026-12-05):
-  `columnTop`, which rounds a 2D node's tops and picks its materials
-  inside the Cartographer's generation, should sit between noise
-  generation and the meshers. Each node stores four arrays per sample
-  while its mesher reads two, and the unrounded surface copies the
-  `landmass` grid the node already holds.
+  `engine/frame-thread`. Specified 2026-12-09 (below): also the 2D and
+  3D's overlap, the cost of near water, and the Cartographer's material
+  selection given a structure of its own.
 - **v0.2.17 The sky and joining** (was .15): the sky tier chosen from the
   viewpoint and one coarse sample (in Terra, black below `surface`), haze
   (v0.2.15) reconciled with the sky, the joining cascade the player waits for.
@@ -1611,11 +1608,7 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   cells known to be empty and cells not represented (straddling or
   retiring nodes, unsplit leaves off a drawn rung); a walk passes both,
   and doesn't reveal a solid chunk behind either.
-- **Erosion's factor bound is loose.** `betweenSamples` takes each band's
-  factor as able to move its whole range over a reach, times the band's
-  whole amplitude, everywhere (about 3,700 on the far band at a
-  kilometre). The planner's margins carry it: more Mixed nodes. To tighten
-  with the factor's local range when the field is locked down.
+
 
 
 ### Out of scope
@@ -1648,6 +1641,119 @@ Recorded in `releases.md`: the haze's GPU time; the far field's quads
 (b) against its triangles (d), VRAM and frame time by pass; build time
 per node; far CPU bytes; option 2's assessment (e); triangles against
 blocks between 1,024 and 2,048.
+
+## v0.2.16 — Motion
+- Status: **specified 2026-12-09** (with the owner), not yet built; each
+  step agreed with the owner before it is built.
+- **The aim** (owner, 2026-12-09): moving through the terrain shows no
+  mesh swapping, no gaps and no half-applied swaps. Coarser terrain
+  stays drawn until the finer terrain that replaces it is ready, and the
+  other way round. Lag shows as coarser terrain, never as a hole.
+- **Care with the 2D and the 3D** (owner, 2026-12-09): their overlap has
+  been one of the main sources of bugs, with many tricky cases, so it is
+  changed only after its cases are written down and tested one by one.
+
+### Scope
+- **a. Hysteresis** (first, while the swapping is plain to see). Today a
+  node splits and merges at the same distance, so a viewer moving back
+  and forth across a boundary swaps meshes each time; `retireMargin`
+  exists and is 0.
+  - A margin between splitting and merging for cube nodes (each rung's
+    radius) and for column nodes (the level rule), so a node that split
+    stays split until the viewer is that margin further away.
+    Placeholder margins, tuned by eye on `walk.json`.
+  - Measured: swaps per 100 units walked, and at a standstill none, on
+    the "beacon" viewpoints.
+  - A dithered crossfade at the rung steps only if the steps still show
+    once the swapping is gone (owner: hysteresis first).
+- **b. Hold until the replacement is drawn** (owner, 2026-12-09:
+  revising v0.2.14's "no holding until the replacement is drawn" between
+  rungs). The 2D already holds a parent until all its children are
+  installed; the 3D doesn't: an upgrade releases a coarse leaf's meshes
+  as it splits, and a downgrade retires the finer leaves before the
+  coarse one is made.
+  - Upgrade: the coarse leaf stays drawn until every finer leaf under it
+    is installed (or certain), then all swap in one frame, as the 2D
+    does.
+  - Downgrade: the finer leaves stay drawn until the coarse leaf is made
+    and installed.
+  - The signals (gap walks) and Terrain::release follow: a held node is
+    drawn but no longer wanted, and is released only once its
+    replacement is drawn. The memory held while both exist is measured.
+- **c. The 2D and the 3D, case by case** (owner, 2026-12-09: in the same
+  framework as b, with great care).
+  - First, a catalogue of the cases, each with a test before any
+    change: a 3D tile beside a 2D tile; a column node over a footprint
+    partly 3D; a coarse 2D node waiting for its children over 3D; cube
+    nodes under 2D tiles (planned by distance alone, so a leaf and a 2D
+    mesh can both draw one volume); the viewpoint below the 2D's lowest
+    top; retiring and held nodes on either side; a gap walk passing
+    cells outside the octree (below).
+  - Then the holding rule of b across the 2D and 3D boundary, and the
+    fix noted in v0.2.15 for volumes drawn twice: hide a made 3D leaf
+    under 2D tiles whose top lies above the 2D's lowest sample over its
+    footprint, if the cases show it holds.
+  - **Gap walks and cells outside the octree** (v0.2.15, noted): a walk
+    passes every cell `leafAt` calls Outside, which covers both cells
+    known empty and cells not represented (retiring nodes, nodes under
+    2D tiles, unsplit leaves off a drawn rung), and a ray that passed one
+    may not reveal a solid chunk behind it. The catalogue tells the two
+    apart.
+- **d. Near water's cost, evaluated** (owner, 2026-12-09: not a
+  commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
+  translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
+  geometry through the moment-based OIT's two passes, not the
+  single-layer water pass `render/deferred-pipeline` plans.
+  - Measure where the time goes (fragments, overdraw, quads).
+  - Options to measure, not to build yet: the single-layer water pass;
+    water at reduced resolution; a nearer translucency limit for water
+    than `kOitFar`; fewer, larger water quads. A short report with each
+    option's cost and look, for the owner to choose.
+- **e. The Cartographer's material selection, structured** (owner,
+  2026-12-09: material selection stays in the Cartographer, whose job is
+  to build the world; more of it is coming, and it should be carefully
+  and deliberately intermingled with the noise code, not haphazardly).
+  Today `terra::material` and the water bands sit in `terra_toy` beside
+  the noise and shaping, and `columnTop` and the Brick build call them.
+  - An audit of where materials are chosen, and a proposal for a module
+    of its own: what it takes in (the surface, depth, fields), what it
+    gives (a material per cell or column top), and where it is allowed
+    to reach into the noise.
+  - Considered with it: each column node stores four arrays per sample
+    (tops, materials, the materials beneath and the unrounded surface)
+    while a mesher reads two, and the unrounded surface copies the
+    `landmass` grid the node already holds.
+  - Built only once the owner agrees the proposal.
+- **f. The claim check and measurements** (below).
+
+### Out of scope
+Sprinting and flight (arc 4); the generation off the frame thread (the
+Dispenser); the sky and joining (v0.2.17); the spires from ridged
+terracing (v0.2.15, noted).
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings. No expensive checks in Debug.
+2. **Hysteresis** (unit test): a viewpoint moved back and forth across
+   any split boundary by less than the margin swaps nothing.
+3. **Holding** (unit tests): during an upgrade or a downgrade, every
+   point that was drawn stays drawn by the old or the new node, never
+   neither, and never both once the swap is done.
+4. **The 2D and 3D cases** (unit tests): each catalogued case has a test,
+   and passes.
+5. `gaps_check` passes; `walk.json` shows no gap pixel attributable to a
+   swap (the gap telemetry while walking).
+
+Display-required:
+6. Debug stays playable.
+7. The owner judges the motion on the HD 620: walking, turning and
+   standing at the "beacon" viewpoints.
+
+### Measurements
+Recorded in `releases.md`: swaps per 100 units walked before and after;
+the memory held during swaps; frame time while walking on the HD 620;
+near water's options (d); the material audit (e).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
