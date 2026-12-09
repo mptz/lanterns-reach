@@ -1666,40 +1666,44 @@ blocks between 1,024 and 2,048.
     the "beacon" viewpoints.
   - A dithered crossfade at the rung steps only if the steps still show
     once the swapping is gone (owner: hysteresis first).
-- **b. Hold until the replacement is drawn** (owner, 2026-12-09:
-  revising v0.2.14's "no holding until the replacement is drawn" between
-  rungs). The 2D already holds a parent until all its children are
-  installed; the 3D doesn't: an upgrade releases a coarse leaf's meshes
-  as it splits, and a downgrade retires the finer leaves before the
-  coarse one is made.
-  - Upgrade: the coarse leaf stays drawn until every finer leaf under it
-    is installed (or certain), then all swap in one frame, as the 2D
-    does.
-  - Downgrade: the finer leaves stay drawn until the coarse leaf is made
-    and installed.
-  - The signals (gap walks) and Terrain::release follow: a held node is
-    drawn but no longer wanted, and is released only once its
-    replacement is drawn. The memory held while both exist is measured.
-- **c. The 2D and the 3D, case by case** (owner, 2026-12-09: in the same
-  framework as b, with great care).
-  - First, a catalogue of the cases, each with a test before any
-    change: a 3D tile beside a 2D tile; a column node over a footprint
-    partly 3D; a coarse 2D node waiting for its children over 3D; cube
-    nodes under 2D tiles (planned by distance alone, so a leaf and a 2D
-    mesh can both draw one volume); the viewpoint below the 2D's lowest
-    top; retiring and held nodes on either side; a gap walk passing
-    cells outside the octree (below).
-  - Then the holding rule of b across the 2D and 3D boundary, and the
-    fix noted in v0.2.15 for volumes drawn twice: hide a made 3D leaf
-    under 2D tiles whose top lies above the 2D's lowest sample over its
-    footprint, if the cases show it holds.
-  - **Gap walks and cells outside the octree** (v0.2.15, noted): a walk
-    passes every cell `leafAt` calls Outside, which covers both cells
-    known empty and cells not represented (retiring nodes, nodes under
-    2D tiles, unsplit leaves off a drawn rung), and a ray that passed one
-    may not reveal a solid chunk behind it. The catalogue tells the two
-    apart.
-- **d. Near water's cost, evaluated** (owner, 2026-12-09: not a
+- **b. The trees' states, and the draw rule over them** (owner,
+  2026-12-09: in one framework, with great care; the 2D and 3D's overlap
+  has been a main source of bugs).
+  - **States.** Each node's states and legal transitions written down for
+    both trees, as a table: planned, made, installed and drawn, held
+    (drawn, no longer wanted, waiting for its replacement), retiring,
+    released, and the certain ones (air, water, solid). Today `leafAt`'s
+    Outside merges truly empty, not to be made (under 2D tiles, or
+    retiring) and not represented at this level (an unsplit leaf off a
+    drawn rung), so a gap walk passes them all, and a ray that passed one
+    may not reveal a solid chunk behind it (v0.2.15, noted); those become
+    states of their own, and each consumer (the gap walks, reveal,
+    release, the planner) acts on the ones it means.
+  - **The draw rule.** Which tree draws a volume, as one function of the
+    two trees' states, in place of rules spread through the view (2D and
+    3D by tile, a column node hidden under drawn 3D, no 2D below the
+    lowest top, cube nodes under 2D tiles planned by distance alone).
+  - **The cases, as tests first:** a catalogue of the tricky cases, each
+    a test of the draw rule and the transitions before any behaviour
+    changes: a 3D tile beside a 2D tile; a column node over a footprint
+    partly 3D; a coarse 2D node waiting for its children over 3D; a 3D
+    leaf and a 2D mesh drawing one volume under 2D tiles; the viewpoint
+    below the 2D's lowest top; retiring and held nodes on either side of
+    the boundary; a gap walk through cells not represented.
+  - **Then holding** (owner, 2026-12-09: revising v0.2.14's "no holding
+    until the replacement is drawn" between rungs), as transitions of the
+    table. The 2D already holds a parent until all its children are
+    installed; the 3D doesn't: an upgrade releases a coarse leaf's meshes
+    as it splits, and a downgrade retires the finer leaves before the
+    coarse one is made. Upgrade: the coarse leaf held until every finer
+    leaf under it is installed (or certain), then all swap in one frame.
+    Downgrade: the finer leaves held until the coarse leaf is installed.
+    Across the 2D and 3D boundary the same. The memory held while both
+    exist is measured.
+  - **Then the volumes drawn twice:** the fix noted in v0.2.15 (hide a
+    made 3D leaf under 2D tiles whose top lies above the 2D's lowest
+    sample over its footprint), if the cases show it holds.
+- **c. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
   translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
   geometry through the moment-based OIT's two passes, not the
@@ -1709,7 +1713,7 @@ blocks between 1,024 and 2,048.
     water at reduced resolution; a nearer translucency limit for water
     than `kOitFar`; fewer, larger water quads. A short report with each
     option's cost and look, for the owner to choose.
-- **e. The Cartographer's material selection, structured** (owner,
+- **d. The Cartographer's material selection, structured** (owner,
   2026-12-09: material selection stays in the Cartographer, whose job is
   to build the world; more of it is coming, and it should be carefully
   and deliberately intermingled with the noise code, not haphazardly).
@@ -1724,7 +1728,9 @@ blocks between 1,024 and 2,048.
     while a mesher reads two, and the unrounded surface copies the
     `landmass` grid the node already holds.
   - Built only once the owner agrees the proposal.
-- **f. The claim check and measurements** (below).
+- **e. The claim check and measurements** (below), with an audit of
+  the state transition table: every transition in the code is in the
+  table and every one in the table is tested (owner, 2026-12-09).
 
 ### Out of scope
 Sprinting and flight (arc 4); the generation off the frame thread (the
@@ -1737,11 +1743,14 @@ Headless:
    warnings. No expensive checks in Debug.
 2. **Hysteresis** (unit test): a viewpoint moved back and forth across
    any split boundary by less than the margin swaps nothing.
-3. **Holding** (unit tests): during an upgrade or a downgrade, every
-   point that was drawn stays drawn by the old or the new node, never
-   neither, and never both once the swap is done.
-4. **The 2D and 3D cases** (unit tests): each catalogued case has a test,
-   and passes.
+3. **The state table** (audit and unit tests): every state and
+   transition the code has is in the table, and each transition in the
+   table has a test; no transition outside it occurs (checked in
+   Release).
+4. **The draw rule** (unit tests): each catalogued case has a test, and
+   passes; during an upgrade or a downgrade every point that was drawn
+   stays drawn by the old or the new node, never neither, and never both
+   once the swap is done.
 5. `gaps_check` passes; `walk.json` shows no gap pixel attributable to a
    swap (the gap telemetry while walking).
 
@@ -1753,7 +1762,7 @@ Display-required:
 ### Measurements
 Recorded in `releases.md`: swaps per 100 units walked before and after;
 the memory held during swaps; frame time while walking on the HD 620;
-near water's options (d); the material audit (e).
+near water's options (c); the material audit (d).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
