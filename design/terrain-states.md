@@ -1,17 +1,20 @@
 # world/terrain-states (draft) — The terrain trees' states, invariants, transitions and draw rule
 
-The quadtree (column nodes, the 2D) and the octree (cube nodes, the 3D)
-are kept by three parts: `Terrain` holds the trees and their made data,
-the `Surveyor` marks out its intent on them, and the `TerrainView` holds
-the meshes and decides what is drawn. Their overlap, and the 2D and the
+Three parts work on the quadtree (column nodes, the 2D) and the octree
+(cube nodes, the 3D): `Terrain` holds the trees and their made data, the
+`Surveyor` decides what should exist at what detail, and the
+`TerrainView` holds the meshes and decides what is drawn. Their overlap, and the 2D and the
 3D's especially, has been a main source of bugs (owner, 2026-12-09). This
 file writes the model down so states, transitions and the draw rule can be
 checked one by one (`versions.md` v0.2.16 step b).
 
-**Status:** a first draft describing the code as it is at v0.2.16 step a,
-for the owner's review. Nothing here changes behaviour yet. Where today's
-behaviour is a known problem, it is marked **(noted)**; proposals are
-marked **(proposed)**.
+**Status:** a working draft for v0.2.16, describing the code as it is at
+step a, for the owner's review. Nothing here changes behaviour yet. Where
+today's behaviour is a known problem, it is marked **(noted)**; proposals
+are marked **(proposed)**. Design docs record intent, not implementation
+(owner, 2026-12-09): before v0.2.16 closes, this file is cut down to the
+design (the states, invariants and draw rule as intended), and the
+implementation detail moves to the code's own comments.
 
 ## The state of a node
 
@@ -35,9 +38,26 @@ A node's state is a few fields in three places.
   their latest version, and the draw flag computed each frame.
 
 Derived predicates used everywhere: `uniform()` (made and not Mixed),
-`certain()` (uniform and proven), `atLeafRung()` (a cube leaf at a drawn
-rung: a chunk at Full, or a coarse leaf), `drawable()` (at a leaf rung and
-not uniform), `waterBox()` (an unsplit uniform water cube node at Full).
+`certain()` (uniform and proven), `atLeafRung()`, `drawable()` and
+`waterBox()` (an unsplit uniform water cube node at Full).
+
+**Naming (owner, 2026-12-09; to fix in step b).** Two of today's names
+mislead:
+- `atLeafRung()` is true for a cube leaf whose size is the one its rung
+  draws as one mesh: a chunk (64) at Full, 128 at the 2-unit rung, 256 at
+  the 4-unit rung, 512 at the 8-unit rung. The code calls those larger ones
+  "coarse leaves", but "coarse" reads as "not a leaf": the node is a leaf of
+  the tree, drawn with coarse cells. **(Proposed:** a **draw node**, a node
+  at its rung's draw size, with cells of 1, 2, 4 or 8 units;
+  `atDrawSize()`.)
+- `drawable()` is "at its draw size and not uniform", which doesn't follow
+  from the name: a uniform node can be drawn (an unsplit water box, a
+  revealed solid chunk), and the exclusion comes from uniform nodes being
+  made without a Brick to mesh, so there is nothing for a gap walk to ask
+  for. What it really means is "a draw node that may still need making".
+  **(Proposed:** drop it for `atDrawSize() && !uniform()` where that is
+  meant, or a name for that meaning, such as `wantsMaking()`, once the
+  states are settled; Solid nodes may become directly drawable later.)
 
 ## The states
 
@@ -66,10 +86,20 @@ Named states, as combinations of those fields.
 | Unmade | not made | no |
 | Made, meshes pending | made; items not all installed | no |
 | Ready leaf | made; items installed | yes, if in view, not under 3D, not hidden by the developer features |
-| Ready inner | children; its own items installed (a parent keeps its mesh) | yes, while its children aren't all ready |
+| Ready inner | children; its own items installed (a parent keeps its mesh) | yes, while its children aren't all ready (see below) |
 | Inside a 3D tile | detail None | no; released at once |
 | Beyond the view radius | a leaf | counted as covered, not drawn |
 | Root | made, never meshed | no |
+
+**Draw state from the children (noted).** Whether a ready inner column
+node is drawn depends on whether its children all cover their areas, and
+`TerrainView::drawFlags` works that out by walking both trees in full
+every frame, building a set and a map as it goes. **(Proposed,** owner,
+2026-12-09: the draw pass at 60 fps stays cheap): each node keeps its
+drawn state (and whether its area is covered) as part of its state,
+updated by the events that change it (an install, a retire, a split, a
+merge, a tile flip), so the per-frame pass only reads flags, or nothing
+when nothing changed.
 
 **What `leafAt` answers** (for the gap walks, the signals and reveal):
 Outside, Unmade, Made, Air or Solid. **Outside means four different things
@@ -83,8 +113,12 @@ each consumer acting on the ones it means.)
 
 ## Invariants (proposed)
 
-States that must never exist. Checked after each update in tests, and
-cheap ones as fatal checks in Release (no expensive checks in Debug).
+State combinations that must never exist (owner, 2026-12-09: the focus is
+invalid combinations of state, not the trees' structure, which is checked
+only where nodes are moved between parents). Cheap ones are fatal checks
+in every build, Debug and Release alike, at the transition that could
+break them; whole-tree walks run in tests only (no expensive checks in
+Debug).
 
 **Tree**
 1. A node with children is neither certain nor chunk-sized (exists:
@@ -93,8 +127,11 @@ cheap ones as fatal checks in Release (no expensive checks in Debug).
    chunk.
 3. A node with detail None has only descendants with detail None.
 4. `eager` implies a chunk-sized leaf with detail Full.
-5. Sibling sets: every child's parent is the set's parent; a live set's
-   nodes are live; no node is reachable twice.
+5. **Nothing solid above the surface** (owner, 2026-12-09;
+   `kNothingSolidAboveSurface`): if one of a cube node's four lower
+   children is Certain Air, the child above it is Certain Air too, once
+   made. More generally, a made node directly above a Certain Air node of
+   its size is Certain Air.
 6. Cube roots lie over loaded column roots.
 
 **View**
@@ -184,6 +221,26 @@ behaviour changes:
 14. A column leaf beyond the view radius: covered, not drawn, so its
     parent gives way.
 15. An eager chunk inside a retiring subtree: held, never released.
+
+## The interface between planning and making (open)
+
+Today the Surveyor doesn't only decide: it carries out structural changes
+itself, splitting (`addChildren`), merging (`merge`), removing roots and
+retiring subtrees, choosing at once between "merge now" and "retire" by
+whether anything under a node is made (`anyLeafMade`). Feedback flows the
+other way in three channels: the Surveyor reads the trees' made state and
+certainty (and now what is split, for the hysteresis); the view asks
+`Terrain` to make what a ray saw (`want`, `reveal`); and `Terrain::release`
+takes a "held" callback from the view, which today always answers "not
+held". Nothing tells the Surveyor or `Terrain` what is drawn or installed.
+
+**(Proposed):** the Surveyor writes intent only (each node's wanted
+detail, and which nodes should be split); `Terrain` carries out the
+structural changes when it is safe, which with holding means once the view
+reports that the replacement is drawn; and the view's feedback (installed,
+drawn) reaches `Terrain` through one interface, of which `release`'s held
+callback is the start. Then a swap is one transition owned by one part,
+and the invariants have one place to be checked.
 
 ## Open
 

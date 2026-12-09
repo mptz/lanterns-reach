@@ -1732,7 +1732,9 @@ blocks between 1,024 and 2,048.
   - Built only once the owner agrees the proposal.
 - **e. The claim check and measurements** (below), with an audit of
   the state transition table: every transition in the code is in the
-  table and every one in the table is tested (owner, 2026-12-09).
+  table and every one in the table is tested (owner, 2026-12-09); and
+  `design/terrain-states.md` cut down to design intent, its
+  implementation detail moved into code comments (owner, 2026-12-09).
 
 ### Out of scope
 Sprinting and flight (arc 4); the generation off the frame thread (the
@@ -1747,8 +1749,9 @@ Headless:
    any split boundary by less than the margin swaps nothing.
 3. **The state table** (audit and unit tests): every state and
    transition the code has is in the table, and each transition in the
-   table has a test; no transition outside it occurs (checked in
-   Release).
+   table has a test; no transition outside it occurs, and no invalid
+   state combination exists (the invariants: cheap ones as fatal checks
+   in every build, whole-tree walks in tests).
 4. **The draw rule** (unit tests): each catalogued case has a test, and
    passes; during an upgrade or a downgrade every point that was drawn
    stays drawn by the old or the new node, never neither, and never both
