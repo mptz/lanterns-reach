@@ -34,20 +34,20 @@ Clear winners, no contest; VMA and Vulkan-Hpp are effectively the standard.
 
 **As integrated (v0.2.15 step e2, owner, 2026-12-05):** FastNoise2 v1.1.1
 and the FastSIMD commit it pins, vendored unmodified (`third_party/`,
-`deps/acquisition`), with `FASTNOISE2_STRICT_FP` on. Strict floating point
-makes every SIMD level give the same bits; `testNoise` checks that at each
-level the CPU has (SSE2, SSE4.1 and AVX2 on the development machine;
-AVX-512 and NEON untested so far). It cost a few percent of build time
-here, against the 10–30% expected. So the last-bit hazard described below
-doesn't arise between x86 SIMD levels, and no quantised read is needed for
-it yet. The toy noise it replaced is gone, with no toggle (owner,
+`deps/acquisition`), with `FASTNOISE2_STRICT_FP` on. The goal is
+same-machine determinism only (owner, 2026-12-09;
+`invariant/cartographer/same-machine-determinism`): a world needn't
+generate bit for bit the same on another machine. Strict floating point
+happens to give the same bits at every SIMD level today (`testNoise`
+checks the levels the CPU has: SSE2, SSE4.1 and AVX2 here), at a few
+percent of build time; that is the current state, not a requirement, and
+may be given up for speed. The toy noise it replaced is gone, with no toggle (owner,
 2026-12-05). SuperSimplex makes every 2D field and Simplex makes `caves`,
 the 3D one (owner), keyed by blending fields as below. Only
 `src/cartographer/noise.cpp` includes FastNoise2's headers. Since step f,
 each tier of a field is one FastNoise2 FBm node (lacunarity 2) per key,
-sampled at the node's grid points. The terrain's bounds assume each
-octave stays within [−1, 1], which FastNoise2 documents and `testNoise`
-checks.
+sampled at the node's grid points. Each octave stays within [−1, 1],
+which FastNoise2 documents and `testNoise` checks.
 
 **Pick: [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
 keyed by blending fields** (below; a fork is the fallback) — modular node-graph noise, SIMD-fused across the whole graph (not
@@ -58,6 +58,12 @@ SIMD-accelerated noise generation is a baseline capability we want available —
 it is NOT a differentiating part of the engine, so we take the best off-the-shelf
 accelerated library and do not over-invest in a bespoke one.** Short- or even
 long-term compromises in exchange for keeping that acceleration are acceptable.
+
+**Superseded in part (owner, 2026-12-09):** with same-machine determinism
+the goal, worlds aren't expected to match across machines, so the
+cross-machine hazard and the gate below (ignoring or quantising the low
+bits) are not required. They stay as the analysis and the option if
+cross-machine matching is ever wanted.
 
 **Run FastNoise2 at full runtime SIMD dispatch across the ENTIRE noise
 workload.** The reproducibility requirement (`core/worldgen-integer-domain`) does
@@ -559,7 +565,7 @@ Clear winner; the de facto standard for in-engine tool UI.
 | SQL store | **Yes** | SQLite | uncontested for embedded transactional SQL |
 | Windowing/input | **Yes** | GLFW | keyboard+mouse primary; weak/no gamepad fine for Linux/desktop v1 |
 | Bulk store | **Lean** | LMDB *or* own region format | crash-safe; NOT LevelDB (Bedrock's, the fragile one); or SQLite-only to start |
-| Noise | **Yes** | FastNoise2 (full SIMD, whole field) | built with exact floating point (v0.2.15), so every SIMD level gives the same bits; fastest SIMD path |
+| Noise | **Yes** | FastNoise2 (full SIMD, whole field) | same-machine determinism is enough (owner); built with exact floating point (v0.2.15), which happens to give the same bits at every SIMD level; fastest SIMD path |
 | Job scheduler | **Yes** | in-house (the Dispenser) | `sim/concurrency-model`; TBB / Taskflow set aside |
 | Compiler | **Yes** | Clang (`clang-cl` on Windows) | analyses fit the actor convention; one compiler on every platform |
 | Profiler | **Yes** | Tracy | the common choice in games; CPU and Vulkan GPU zones, locks; compiled out when off |

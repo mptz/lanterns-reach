@@ -172,18 +172,19 @@ only the keys for what it may generate.
   all of a band's octaves can't keep their lattices apart: 2ⁱ scaling is
   exact, so every coarse vertex is a vertex of each finer octave wherever
   the lattice sits); rotations kept (each region its own grain, none
-  aligned with the voxel grid). If the stacked zeros or a grain within a
-  region ever show, the fix is a per-octave offset under one of the
-  octave's cells (free: FastNoise2 takes it) and a per-octave rotation.
+  aligned with the voxel grid). No offsets (owner, 2026-12-09); if a grain
+  within a region ever shows, a per-octave rotation is a possible fix,
+  though it is not expected to be needed.
   The noise is stock FastNoise2 (SuperSimplex for the coarse 2D fields,
   Simplex for the 3D caves), replacing the earlier hand-written toy
-  noise, with exact floating point so every SIMD level gives the same
-  bits (same-machine determinism is what is required;
+  noise, with exact floating point, which happens to give the same bits at
+  every SIMD level (same-machine determinism is what is required;
   `invariant/cartographer/same-machine-determinism`).
 - **Blended fields across key regions.** (As built at v0.2.15: the
   weight is a linear ramp across a transition band of an eighth of the
-  tier's spacing, centred on the boundary, with no boundary warp yet;
-  the smooth plateau and the warp below remain the intent.) Each key point i has its octave
+  tier's spacing, centred on the boundary, with no boundary warp. The
+  smooth plateau weights and the boundary warp below are a deferred
+  decision, which may or may not be built; owner, 2026-12-09.) Each key point i has its octave
   call's output nᵢ and a smooth weight wᵢ with a plateau over its region
   that falls off in a transition band near the edges; the weights sum to 1
   everywhere. A weight is a product of 1D weights, one per axis: at q's
@@ -211,8 +212,9 @@ only the keys for what it may generate.
 - **Local frames and rotations:** (v0.2.15 built one rotation per region
   and field, not per octave: a tier's octaves share a frame, the point's
   offset from the region's centre, turned by the region's rotation, over
-  the top wavelength. Per-octave rotation stays the fix if a shared grain
-  shows.) Each octave of each field is evaluated in
+  the top wavelength. Per-octave rotation is a possible fix if a shared
+  grain shows, though unlikely to be needed; no offsets, owner,
+  2026-12-09.) Each octave of each field is evaluated in
   its key point's frame through one affine transform per octave,
   `fⱼRᵢⱼ · (p − originᵢ) + offsetⱼ`, folding its rotation Rᵢⱼ (derived from
   the key, per field and octave), its frequency fⱼ and its lattice offset
@@ -234,7 +236,8 @@ only the keys for what it may generate.
   bias may rotate freely, the bias itself (a function of depth below `surface`) not being
   rotated; a field with a meaningful axis (a vertical gradient, anything a
   profile shapes by height) rotates only about that axis, or not at all.
-- **Warped boundaries:** the weights are evaluated at a warped position,
+- **Warped boundaries** (a deferred decision: may or may not be built;
+  owner, 2026-12-09): the weights are evaluated at a warped position,
   wᵢ(p + W(p)), with W a smooth, low-frequency displacement. Every weight
   is evaluated at the same warped point, so they still sum to 1 exactly and
   the normalisation still applies. Transition zones then follow no straight

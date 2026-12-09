@@ -66,9 +66,9 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   data, if any).** (v0.2.15 step f: no request carries ancestor data yet.
   Every node samples its own grid points with all the octaves its spacing
   allows, so regenerating a node and refining one are the same request,
-  and only the roots' fields stay resident. The ancestor path below is
-  the design's intent if sampling the coarse octaves again ever costs too
-  much.) The ancestor's data is the Cartographer's own earlier
+  and only the roots' fields stay resident. Neither direct sampling nor
+  the ancestor path below is committed long-term (owner, 2026-12-09):
+  whichever performs better, possibly both by level, is the intent.) The ancestor's data is the Cartographer's own earlier
   output, const and opaque to callers, from which refinement starts: a
   root's fields, which stay resident (`world/surveyor`, owner
   2026-11-29), when one request composes every level from the root down,
@@ -92,7 +92,8 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   only it can answer. (v0.2.15: for each field of the node's grid, the
   regions of every tier that holds one of the octaves its spacing samples,
   over the box widened by the grid's apron and half the tier's transition
-  band; there is no boundary warp yet.) The World uses it to plan: which keys to release to
+  band; there is no boundary warp, a deferred decision that may or may not
+  be built, owner, 2026-12-09.) The World uses it to plan: which keys to release to
   a client, and which to prefetch so that a miss is rare.
 - **The Cartographer keeps every key it is given,** until restart, in a
   cache shared across worker threads. Keys never change, so holding one
@@ -174,8 +175,9 @@ These mechanisms check the invariants below; each invariant's
     path is used, at least for now (revising the "pin the SIMD level per
     world" idea in `deps/noise` and `core/worldgen-integer-domain`).
     v0.2.15 builds FastNoise2 with exact floating point (owner,
-    2026-12-05), so every SIMD level gives the same bits on a machine, at
-    a cost of a few percent.
+    2026-12-05), which happens to give the same bits at every SIMD level,
+    at a cost of a few percent; that goes beyond the invariant and may be
+    given up for speed (owner, 2026-12-09).
 - **`invariant/cartographer/never-reads-world`** — The Cartographer never
   reads the world: no Surveyor, chunk, Vicinity or edited state; it
   generates the baseline only, and saved edits are applied by the chunk on

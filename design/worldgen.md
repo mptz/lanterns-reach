@@ -77,7 +77,10 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   point query (the planning probe) takes the same sum as a grid and is
   exact. Keys, and the one-grid-per-node cost model, stay. The interpolation
   and reconstruction notes below describe the pyramid design
-  (`world/octave-pyramid`), which remains the long-term intent.
+  (`world/octave-pyramid`). Neither is the committed long-term approach
+  (owner, 2026-12-09): the intent is a pragmatic setup chosen for
+  performance, composing from a parent's data where that pays and
+  sampling directly where it doesn't.
   - **Reconstruction:** trilinear at about two samples per cell for coarse
     octaves (two samples per cell is the Nyquist floor; gradient noise is
     zero at its own lattice points, so sampling on the lattice shows
@@ -119,9 +122,9 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   regular frequency bands). A field's octaves in a key region share one
   rotation, lacunarity is exactly 2 and there is no offset (owner,
   2026-12-05: the region offset dropped, since one offset can't separate
-  nesting lattices), so the lattices nest; the per-octave offset (under
-  one of the octave's cells, free in FastNoise2) and rotation are the fix,
-  held until the artifact shows (`worldgen/seed-keys`).
+  nesting lattices), so the lattices nest. No offsets (owner,
+  2026-12-09); a per-octave rotation is a possible fix if a grain shows,
+  though not expected to be needed (`worldgen/seed-keys`).
 - **The finest octave is where amplitude reaches a voxel:** with gain 0.5
   and spacing roughly halving, an octave's amplitude is about A₀·λ/λ₀, and
   octaves below about one voxel of amplitude flip almost no cells. Fine
@@ -226,23 +229,23 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
       (`erosion` for smooth or rugged, `uplift` for mountain detail).
     So `surface = S(landmass, uplift, erosion) + detail`, and only the
     detail is a sum of octaves that composes level by level.
-    - **Scale** (preliminary, to be tuned by feel): mountains up to about
-      10,000 ft above sea level (rarely reached) and oceans of
-      corresponding depth. **Landmasses about 6–12 miles across**
-      (`landmass` lattice spacings of about 32–64k ft, a feature being
-      roughly half a cell to one cell across), so the middle of a landmass
-      is a few miles from the sea, about 20–40 minutes' run, with an
-      occasional larger one from the noise's tail; a fantasy world, not
-      Earth. **Two kinds of mountain:** bulky ones, with slopes mostly
-      below about 45° (a 10,000 ft peak on a base 20,000 ft or more
-      across, mountain octaves of about 16–32k ft), and really steep ones,
-      up to about 60–70° at the steepest (a base near 1:1 with the height,
-      octaves of about 8–16k ft), where cliffs and overhangs from the 3D
-      noise come naturally. Which kind rises where is set by the fields
-      (for example `erosion` low for sharp peaks, high for bulky ones;
-      open). All of these octaves are coarser than about 1,000 ft, so they
-      are drawn everywhere in view (`world/octave-pyramid`), and from any
-      high point a view usually includes coastline and sea.
+    - **Scale** (owner, 2026-12-09: the earlier figures, peaks to 10,000 ft
+      and landmasses 6–12 miles across, were guesses; these are the scale
+      tuned by eye in v0.2.15, still to be tuned by feel): **landmasses
+      about 15–30 miles across** (`landmass`'s coarsest octave 262,144 ft,
+      continents about 25 miles), so the middle of a large one is ten or so
+      miles from the sea, with smaller islands and larger lobes from the
+      noise. The land itself mostly under about 3,000 ft. **Mountains
+      mostly to about 5,000–6,000 ft**, rarely higher, up to the declared
+      ceiling of 8,192 ft, where the rare peak clamps; sea depths to match,
+      down to −8,192 ft. **Two kinds of mountain:** broad massifs on the
+      continents' high ground, and narrower, winding ranges that cross the
+      land and meet the sea in headlands and islands; their crests are
+      sharp and their sides cut by terraced cliffs in places. Where each
+      kind rises is set by the fields (open). The coarse octaves (about
+      1,000 ft and longer) are drawn everywhere in view
+      (`world/octave-pyramid`), and from any high point a view usually
+      includes coastline and sea.
     - **Coast profile:** a height curve over `landmass` gives deep ocean, a
       steep continental slope, a shallow and flat continental shelf, the
       coast, and lowland plains rising inland.

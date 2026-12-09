@@ -202,6 +202,13 @@ the bounds that skip fine evaluation. This entry owns terrain shape's levels
 of detail; `world/progressive-lod` keeps the stage ladder for materials and
 features, which are not additive.
 
+(Owner, 2026-12-09: neither composing from a parent's interpolated field,
+as defined here, nor v0.2.15's direct sampling at every node's grid points
+is the committed long-term approach; the intent is a pragmatic setup chosen
+for performance. And since v0.2.15 no bounds are derived from the
+generator's formulas, so "the bounds that skip fine evaluation" are the
+declared surface range and sampled extremes, not octave amplitudes.)
+
 - **Definition (normative), recursive, per field.** A node at tree
   level k holds the field's **composed field** `Pₖ` on its grid `Gₖ`:
   - `Pₖ = Iₖ(Pₖ₋₁) + Σⱼ∈Bₖ Sⱼ(Gₖ)` below a root: the parent's composed

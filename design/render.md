@@ -109,20 +109,24 @@ bandwidth where it buys material richness and image quality.
 - **The look: real blocks near, coarse blocks to the handover, a
   block-shaded surface beyond** (the first version,
   "A′"). Blocks are drawn in rungs that double in size outwards, real
-  1-unit blocks, then 2-unit, then 4-unit coarse blocks, and beyond a
-  **handover radius** every node, column or cube, is drawn as a surface
-  with face-weighted shading (below), which gives the average look of many
-  blocks per pixel. **Placeholders, tuned by eye:** real blocks to about
-  250 units, 2-unit blocks to about 500, 4-unit blocks to about 1,000 (the
-  handover). A block of width w at distance d covers about 1,600 w / d
+  1-unit blocks, then 2-, 4- and 8-unit coarse blocks, and beyond a
+  **handover radius** the 2D (column nodes) is drawn as a surface. The 3D
+  (cube nodes) stays blocks out to the 8-unit rung's edge (v0.2.14), past
+  the handover. **Placeholders, tuned by eye:** real blocks to about 250
+  units, 2-unit blocks to about 500, 4-unit blocks to about 1,000 (the
+  handover), 8-unit blocks to about 2,048. Since v0.2.15 the surface is
+  plainly smooth-shaded triangles from the handover on; face-weighted
+  shading (below) is not built. A block of width w at distance d covers about 1,600 w / d
   pixels at 2560 px across 90° (1,200 at 1920 px, 2,400 at 3840 px), so
   with these radii blocks are about 6.5 px at each band's outer edge and
   about 13 px just past each step, where block size doubles.
   - **Why coarse blocks inside the handover:** a unit is about a foot
     (`world/voxel-scale`), so 1,000 units is about 305 m, about twice
     vanilla Minecraft's maximum render distance in blocks, and a 4-unit
-    block (about 1.2 m) is about a Minecraft block. Blocks 8 units and
-    wider read as giant blocks, so the rungs stop at 4. Against
+    block (about 1.2 m) is about a Minecraft block. 8-unit blocks would
+    read as giant blocks near the viewer, but from 1,024 to 2,048 they
+    are a few pixels across, so v0.2.14 added an 8-unit rung there for the
+    3D, and the 2D beyond the handover is triangles. Against
     real blocks out to the handover (the comparison, "A"), the rungs cut
     the cells drawn inside 1,000 units from about 3.1 million columns to
     about 0.5 million (about 196,000 + 147,000 + 147,000), so roughly 6×
