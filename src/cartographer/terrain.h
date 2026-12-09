@@ -1,6 +1,7 @@
 #pragma once
 // Terra's terrain from sampled fields (versions.md v0.2.11 step e; v0.2.15
-// step f): the density at a sample, bounds and classification, a column
+// steps f and i): the density at a sample, the sampled surface's range and
+// classification, a column
 // node's topmost-solid height field, and Bricks at a cube node's spacing.
 //
 //   solid where z < surface and bias(surface − z) + caves > 0
@@ -14,7 +15,6 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <limits>
 #include <vector>
 
 
@@ -33,9 +33,6 @@ std::uint64_t worldgenDigestTerm(const WorldgenMaterial& m);
 struct TerrainInputs {
     const NodeBox& box;
     const std::vector<FieldGrid>& fields;  // its 2D fields, and 3D noise for a cube node
-    // The node's `ranges` values' range, when known: its surface margin is
-    // then local (terra::localSurfaceMargin), else the global bound.
-    double rangesLo = std::numeric_limits<double>::quiet_NaN(), rangesHi = std::numeric_limits<double>::quiet_NaN();
     const Grid* field(std::uint32_t id) const;
 };
 // `surface` at a sample of the node's 2D grids.
@@ -43,24 +40,23 @@ double surfaceAt(const TerrainInputs& in, int i, int j);
 // The density at a sample of a cube node's 3D grid: bias + caves below
 // `surface`, and −crust above it (air; the caves field isn't read there).
 double densityAt(const TerrainInputs& in, int i, int j, int k);
-// The surface's bounds over the node's footprint at full detail: its
-// samples' range widened by the octaves its spacing omits and by the
-// sampled octaves' change between samples (kNoiseSlope).
+// The surface's range over the node's footprint as sampled (its own cells'
+// columns), exact at spacing 1 (world/octave-pyramid's decision: no bounds
+// from the generator's formulas).
 SurfaceBounds surfaceBounds(const TerrainInputs& in);
-// How far `surface` may still move, anywhere, below a node of size 2^log2:
-// the octaves its spacing omits (from the octave table alone, no noise: the
-// Surveyor's early stop, v0.2.15 step d).
-double surfaceStillToCome(int log2);
-// A cube node's certainty: certainly air above sea level or in a cavern
-// deeper than the crust under the surface (where water doesn't reach);
-// water where certainly air, below sea level and above the surface
-// everywhere; solid (chunks only); or mixed. Between samples, the omitted octaves and the
-// sampled ones' slope (kNoiseSlope, measured, not proven) widen the bounds:
-// acceptance 5 checks them against full detail.
-Certainty classify(const TerrainInputs& in);
+// A cube node's materials at its spacing: 64³ cells, each from the sample at
+// its minimum corner, by the topmost-solid rule (terra_toy.h).
+std::vector<WorldgenMaterial> cellMaterials(const TerrainInputs& in);
+// A cube node's classification from its own cells: air, water, or (chunks
+// only) solid where every cell is, else mixed. Relative to its level, a
+// statement about what it sampled, except where exact (`certain`): at chunk
+// size, whose cells are the voxels, and air above the declared ceiling.
+Classification classify(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells);
+// The same without keeping the cells (stops at the first that rules out every
+// uniform kind).
+Classification classify(const TerrainInputs& in);
 ColumnTop columnTop(const TerrainInputs& in);
-// The node's Brick at its spacing: 64³ cells, each from the sample at its
-// minimum corner; materials by the topmost-solid rule (terra_toy.h).
-std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const TerrainInputs& in);
+// The node's Brick from its cells (cellMaterials).
+std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells);
 
 }  // namespace cartographer

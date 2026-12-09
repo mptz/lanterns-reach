@@ -1563,8 +1563,12 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   `shapedBound`, `localSurfaceMargin`, `highestSurface` and
   `lowestSurface` go; the bounds tests become soundness checks over random
   tunings, with what is classified reported. Expect more far nodes without
-  the early stop's estimate (measured before and after).
-- **j. The claim check and measurements** (below).
+  the early stop's estimate (measured before and after). (Done,
+  releases.md.)
+- **j. Terrain tuning** (owner, 2026-12-05): step h's shaping tuned by eye
+  on the new tiers and amplitudes (erosion's and C's decays and curves,
+  the terraces' k and riser, the mesa look, the mountains' share).
+- **k. The claim check and measurements** (below).
 
 ### Noted for later (owner, 2026-12-05; not being solved now)
 - **The 2D and the 3D may both draw the same volume under 2D tiles.**

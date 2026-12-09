@@ -640,26 +640,27 @@ void testSlopeNormals() {
     CHECK(!quad::slopeNormals(0) && quad::slopeNormals(1));
 }
 
-// Far surfaces' tolerance (far_tolerance.h; v0.2.15 step d): growing with
-// distance and node size; a node drawn no nearer than the level rule or the
-// early stop allows; the early stop never for nodes whose children are
-// blocks; the haze 0 at the eye and 1 from its full distance.
+// Far surfaces' tolerance (far_tolerance.h; v0.2.15 steps d and i): growing
+// with distance and node size; a node drawn no nearer than the level rule or
+// the early stop allows; the early stop by density and haze alone (the level
+// rule's spacing over the haze's contrast), never for nodes whose children
+// are blocks; the haze 0 at the eye and 1 from its full distance.
 void testFarTolerance() {
     namespace ft = far_tolerance;
     const double k = SurveyorRules{}.levelK, px = SurveyorRules{}.farPixels;
     CHECK(ft::haze(0.0) == 0.0 && ft::haze(1e9) == 1.0 && ft::at(1000.0, px) < ft::at(2000.0, px));
     CHECK(ft::at(1000.0, 2.0 * px) == 2.0 * ft::at(1000.0, px));
+    CHECK(ft::contrast(0.0) == 1.0 && ft::contrast(1e9) == ft::kMinContrast);
     double prev = 0.0;
     bool grows = true, bounded = true;
     for (int log2 = 9; log2 < cartographer::kRootLog2; ++log2) {  // far surfaces from 512 units (spacing 8)
-        const double level = k * static_cast<double>(std::int64_t{1} << log2) / 64.0;
-        const double near = ft::nearestDrawn(log2, k, px);
+        const double spacing = static_cast<double>(std::int64_t{1} << log2) / 64.0, level = k * spacing;
+        const double near = ft::nearestDrawn(log2, k);
         bounded = bounded && near <= level && near > 0.0;
-        // At its nearest it either stops or is the level rule's.
-        bounded = bounded && (near == level || ft::stops(log2, near * 1.0001, px));
-        // Growing among the nodes that may stop early (from 1,024: 512-unit
-        // nodes split into blocks, so theirs is the level rule's, which may
-        // exceed an early stop's where little surface is still to come).
+        // At its nearest it either stops or is the level rule's, and there
+        // the spacing is the level rule's over the contrast.
+        bounded = bounded && (near == level || (ft::stops(log2, near * 1.0001, k) && !ft::stops(log2, near * 0.999, k)));
+        if (near < level) bounded = bounded && std::abs(spacing - near / (k * ft::contrast(near))) < 1e-6 * spacing;
         if (log2 > 10) grows = grows && ft::forNode(log2, k, px) > prev;
         prev = ft::forNode(log2, k, px);
     }
@@ -667,10 +668,12 @@ void testFarTolerance() {
     // Triangles from the handover (the default, blockSpacingMax 4):
     // 1,024-unit nodes' children are surfaces, so they may stop; 512-unit
     // ones split into blocks, so never.
-    CHECK(ft::stops(10, 1e9, px) && !ft::stops(9, 1e9, px) && ft::nearestDrawn(9, k, px) == k * 8.0);
-    CHECK(ft::stops(15, 1e5, px));
+    CHECK(ft::stops(10, 1e9, k) && !ft::stops(9, 1e9, k) && ft::nearestDrawn(9, k) == k * 8.0);
+    // Without haze (near), only the level rule: a 2¹⁵ node (spacing 512)
+    // not at half the level rule's distance.
+    CHECK(!ft::stops(15, 0.5 * k * 512.0, k));
     // Blocks to the 8-unit rung (8): 1,024-unit nodes split into blocks.
-    CHECK(!ft::stops(10, 1e9, px, 8) && ft::nearestDrawn(10, k, px, 8) == k * 16.0);
+    CHECK(!ft::stops(10, 1e9, k, 8) && ft::nearestDrawn(10, k, 8) == k * 16.0);
 }
 
 
@@ -1035,7 +1038,7 @@ void testBelow2D() {
     for (const TerrainView::Upload& u : view.update({0.0, 0.0, z + 1.0})) installed[u.item] = std::max(installed[u.item], u.version);
     CHECK(!view.stats().planned);
     CHECK(columnsDrawn() > 0);
-    std::printf("  no 2D below z = %.0f (the lowest surface %.0f)\n", z, cartographer::terra::lowestSurface());
+    std::printf("  no 2D below z = %.0f (the declared floor %.0f)\n", z, cartographer::terra::kSurfaceFloor);
 }
 
 // The signals' side of the tree (versions.md v0.2.13 step d, acceptance 5):
@@ -2058,7 +2061,7 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     for (const auto& [log2, nq] : bySize)
         std::printf("  %9lld %6d %10zu %10zu %9.1f %9.0f %9.2f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first,
                     nq.second.quads, nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first,
-                    far_tolerance::nearestDrawn(log2, k, px, blockSpacingMax), far_tolerance::forNode(log2, k, px, blockSpacingMax));
+                    far_tolerance::nearestDrawn(log2, k, blockSpacingMax), far_tolerance::forNode(log2, k, px, blockSpacingMax));
 }
 
 // beacon_tests --assess-on-demand (Release; v0.2.15 step e, an assessment,

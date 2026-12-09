@@ -1961,4 +1961,51 @@ holds at the close:
   118 s, the machine loaded; `cartographer_composition`'s sky check fails
   again with landmass at 3,000, as it did before the tiers: its bounds are
   loose).
+- **i. No bounds derived from the generator's formulas** (owner,
+  2026-12-05; `world/octave-pyramid`'s decision, built):
+  - **Declared surface range:** `surface` is clamped to −8,192 to 8,192
+    (`terra::kSurfaceFloor`, `kSurfaceCeiling`), with the contract that
+    nothing is solid above it (`kNothingSolidAboveSurface`). The view's gap
+    walk and the 2D tiles' lowest top read the floor.
+  - **Classification from samples:** a cube node is air, water or (chunks
+    only) solid when all its own cells are, the same cells its Brick is
+    made from, walked with an early stop where no Brick is wanted. It is
+    `certain` (proven) at chunk size, where cells are voxels, and as air
+    above the ceiling. A node uniform but unproven carries a flag and no
+    data, isn't drawn, and splits by distance (`TerrainNode::uniform` and
+    `certain`; `leafAt` answers with the nearest uniform ancestor where
+    nothing finer is made; water boxes only on unsplit water nodes).
+  - **Certain Air from the surface's exact extremes:** a node's sampled
+    surface range is exact at spacing 1; chunk-sized nodes record theirs
+    per 64-unit square, and a square's extremes, once its four quarters'
+    are known, go up to 2¹³. A uniform cube node wholly above the highest
+    surface over its footprint is proven air (water, wholly below sea
+    level) when made and as the Surveyor plans. Kept for the session.
+  - **The early stop by density and haze:** a far surface node stops where
+    its spacing is within the level rule's (d / 128) over the haze's
+    contrast at its distance; `surfaceStillToCome` gone.
+  - **Removed:** `surfaceMargin`, `cavesMargin`, `omittedAmplitude`,
+    `betweenSamples`, `shapedBound`, `localSurfaceMargin`, `highestSurface`,
+    `lowestSurface`, the terrace slope, the octave table's erosion-max
+    scaling, `ranges` sampled for margins, `testShapedBounds`.
+  - **Tests:** `testBounds` became `testClassification`: a node's flag is
+    its own cells', a chunk's is its Brick's and proven, nothing coarser is
+    proven but air above the ceiling, guesses against full detail reported
+    (0 wrong of 62). It also runs under three random tunings
+    (`classification_tuning_1` to `3`, `--classification-tuning=N`: gains,
+    caves floor, mountains to 9,000 past the ceiling, terraces, erosion); 0
+    wrong guesses in each. `testFarTolerance` for the new stop. Release and
+    Debug 36/36 (Debug 86 s, the machine loaded): `cartographer_composition`
+    and `terrain_tree` pass in full for the first time since step h began.
+  - **Measured** (against the previous commit): the drawn far field
+    (`--time-drawn-far-field`) 253 nodes beyond 2,048 against 384, 105,719
+    triangles against 119,234, 1.04 MiB against 1.18 (large nodes drawn
+    nearer, small ones fewer); `--time-3d` at `ground-3d.json`: 2D 721 ms
+    in 112 requests against 1,040 in 159, 3D 198 ms in 24 against 247 in
+    24 (from 1,500 up: 23 chunks made against 27). Captures
+    (`/tmp/fn3/i_grid.png`): the same views, the far field's triangles a
+    little different.
+  - **Noted:** whether a node is proven now depends on what was made
+    before (remembered extremes), not on the viewpoint alone; the extremes
+    aren't evicted yet.
 

@@ -164,11 +164,10 @@ std::int64_t gridSpacing(const NodeBox& b) {
     return b.log2Size == kRootLog2 ? kRoot2DSpacing : (std::int64_t{1} << b.log2Size) / kGridSamples;
 }
 
-// A node's content from its grids (bounds, and its top or its certainty and
-// Brick).
-NodeContent contentOf(const Request& request, const NodeBox& b, const std::vector<FieldGrid>& grids, bool& flagOnly, double rangesLo,
-                      double rangesHi) {
-    const TerrainInputs in{b, grids, rangesLo, rangesHi};
+// A node's content from its grids (its sampled surface range, and its top
+// or its classification and Brick).
+NodeContent contentOf(const Request& request, const NodeBox& b, const std::vector<FieldGrid>& grids, bool& flagOnly) {
+    const TerrainInputs in{b, grids};
     NodeContent content;
     {
         ZoneScopedN("content.bounds");
@@ -180,17 +179,29 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
         content.top = columnTop(in);
         return content;
     }
+    // Bricks only where they are drawn: chunks (owner, 2026-12-03: full
+    // detail first; coarse cube nodes' Bricks come with their meshes). The
+    // cells are kept only where a Brick may be made from them.
+    const bool brick = b.log2Size == kChunkLog2 || request.coarseBricks;
+    std::vector<WorldgenMaterial> cells;
     {
         ZoneScopedN("content.classify");
-        content.certainty = classify(in);
+        Classification c;
+        if (brick && request.produce == Produce::Node) {
+            cells = cellMaterials(in);
+            c = classify(in, cells);
+        } else {
+            c = classify(in);
+            if (brick && c.certainty == Certainty::Mixed) cells = cellMaterials(in);
+        }
+        content.certainty = c.certainty;
+        content.certain = c.certain;
     }
     if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
         flagOnly = true;  // the flag is its data
         return content;
     }
-    // Bricks only where they are drawn: chunks (owner, 2026-12-03: full
-    // detail first; coarse cube nodes' Bricks come with their meshes).
-    if (b.log2Size == kChunkLog2 || request.coarseBricks) content.brick = buildBrick(in);
+    if (brick) content.brick = buildBrick(cells);
     if (b.log2Size == kChunkLog2) content.digest = content.brick->fullDigest(worldgenDigestTerm);
     return content;
 }
@@ -211,10 +222,6 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
     const Grid landmass = sampleField(terra::Field::Landmass, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
     std::optional<Grid> caves;
     if (cubes) caves = sampleField(terra::Field::Caves, {lo, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}}, s, keys, &landmass);
-    // `ranges` over the same columns, for each box's local surface margin
-    // (terra::localSurfaceMargin: no escarpment term away from belt edges).
-    std::optional<Grid> ranges;
-    if (terra::mountainsOn()) ranges = sampleField(terra::Field::Ranges, {{lo[0], lo[1], 0}, {hi[0] - lo[0], hi[1] - lo[1], 0}}, s, keys);
 
     std::vector<NodeData> out;
     const int n = static_cast<int>(outSize / s) + 1 + 2 * kApronSamples;
@@ -227,15 +234,8 @@ std::vector<NodeData> composeNodes(const Request& request, const KeyView& keys) 
             const std::array<int, 3> at3{at2[0], at2[1], static_cast<int>((b.min.z - kApronSamples * s - caves->origin()[2]) / s)};
             grids.push_back({kCaves, caves->block(at3, {n, n, n})});
         }
-        double qLo = std::numeric_limits<double>::quiet_NaN(), qHi = qLo;
-        if (ranges) {
-            const Grid q = ranges->block(at2, {n, n, 1});
-            const auto [mn, mx] = std::minmax_element(q.values().begin(), q.values().end());
-            qLo = static_cast<double>(*mn);
-            qHi = static_cast<double>(*mx);
-        }
         bool flagOnly = false;
-        NodeContent content = contentOf(request, b, grids, flagOnly, qLo, qHi);
+        NodeContent content = contentOf(request, b, grids, flagOnly);
         if (flagOnly) grids.clear();
         out.emplace_back(b, std::move(grids), std::move(content));
     }
@@ -256,8 +256,10 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
         hashValue(h, n.box().min.z);
         hashValue(h, n.box().log2Size);
         hashValue(h, n.certainty());
+        hashValue(h, n.certain());
         hashValue(h, n.surface().low);
         hashValue(h, n.surface().high);
+        hashValue(h, n.surface().exact);
         for (const FieldGrid& f : n.fields()) {
             hashValue(h, f.field);
             hashGrid(h, f.grid);

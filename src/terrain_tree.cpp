@@ -85,6 +85,47 @@ double Terrain::heightAt(double x, double y) {
     fatal("the Cartographer still needs keys after they were given");
 }
 
+std::size_t Terrain::SquareHash::operator()(const Square& q) const {
+    const std::uint64_t h = (static_cast<std::uint64_t>(q.x) * 0x9E3779B97F4A7C15ull) ^ static_cast<std::uint64_t>(q.y);
+    return static_cast<std::size_t>(h ^ (h >> 31));
+}
+
+void Terrain::recordExtremes(const NodeBox& b, const cartographer::SurfaceBounds& s) {
+    if (!s.exact || b.log2Size != kChunkLog2) return;
+    Square q{b.min.x >> kChunkLog2, b.min.y >> kChunkLog2};
+    if (!extremes_[0].emplace(q, Extremes{s.low, s.high}).second) return;  // known (the same at every height)
+    for (std::size_t level = 1; level < extremes_.size(); ++level) {
+        const Square up{q.x >> 1, q.y >> 1};
+        Extremes e{std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()};
+        for (std::int64_t j = 0; j < 2; ++j)
+            for (std::int64_t i = 0; i < 2; ++i) {
+                const auto it = extremes_[level - 1].find({2 * up.x + i, 2 * up.y + j});
+                if (it == extremes_[level - 1].end()) return;  // a quarter still unknown
+                e = {std::min(e.lo, it->second.lo), std::max(e.hi, it->second.hi)};
+            }
+        extremes_[level][up] = e;
+        q = up;
+    }
+}
+
+void Terrain::certify(TerrainNodeId id) {
+    TerrainNode& n = nodes_[id];
+    if (!n.uniform() || n.proven || n.box.kind != NodeKind::Cube || !cartographer::terra::kNothingSolidAboveSurface) return;
+    const int level = n.box.log2Size - kChunkLog2;
+    if (level < 0 || level >= static_cast<int>(extremes_.size())) return;
+    const auto it = extremes_[static_cast<std::size_t>(level)].find({n.box.min.x >> n.box.log2Size, n.box.min.y >> n.box.log2Size});
+    if (it == extremes_[static_cast<std::size_t>(level)].end()) return;
+    // A cell is solid only below the surface at its column, so a box whose
+    // bottom is at or above the footprint's highest surface holds none:
+    // air above sea level, water wholly below it.
+    const double z0 = static_cast<double>(n.box.min.z), z1 = z0 + static_cast<double>(std::int64_t{1} << n.box.log2Size);
+    if (z0 < it->second.hi) return;
+    if (z0 >= cartographer::terra::kSeaLevel) n.certainty = cartographer::Certainty::Air;
+    else if (z1 <= cartographer::terra::kSeaLevel) n.certainty = cartographer::Certainty::Water;
+    else return;
+    n.proven = true;
+}
+
 TerrainNodeId Terrain::allocNode() {
     TerrainNodeId id;
     if (!freeNodes_.empty()) {
@@ -336,16 +377,25 @@ LeafAt Terrain::leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
     for (TerrainNodeId r : cubeRoots_) {
         if (!cubeContains(nodes_[r].box, at)) continue;
         TerrainNodeId id = r;
+        // The nearest uniform ancestor's answer (v0.2.15 step i): its
+        // level's best guess, given where nothing finer is made yet.
+        LeafAt guess{};
         for (;;) {
             const TerrainNode& n = nodes_[id];
             if (n.detail == Detail::None) return {};  // retiring, or under 2D tiles reaching the surface: not to be made
-            if (n.certain()) return {n.certainty == cartographer::Certainty::Solid ? ChunkState::Solid : ChunkState::Air, n.box};
-            if (n.drawable()) return {n.made ? ChunkState::Made : ChunkState::Unmade, n.box};
-            if (n.isLeaf()) return {};  // not split and not drawn
+            if (n.uniform()) {
+                guess = {n.certainty == cartographer::Certainty::Solid ? ChunkState::Solid : ChunkState::Air, n.box};
+                if (n.certain() || n.isLeaf()) return guess;
+            } else if (n.drawable()) {
+                return {n.made ? ChunkState::Made : ChunkState::Unmade, n.box};
+            } else if (n.isLeaf()) {
+                return guess;  // not split and not drawn
+            }
             TerrainNodeId next = kNoTerrainNode;
             for (TerrainNodeId c : sets_[n.children].nodes)
                 if (cubeContains(nodes_[c].box, at)) next = c;
-            if (next == kNoTerrainNode) return {};
+            if (next == kNoTerrainNode) return guess;
+            if (!nodes_[next].made && guess.state != ChunkState::Outside) return guess;
             id = next;
         }
     }
@@ -461,10 +511,13 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.made = true;
     n.leafData = n.atLeafRung();
     n.certainty = d.certainty();
-    if (n.seen && n.certainty == cartographer::Certainty::Solid) n.certainty = cartographer::Certainty::Mixed;
+    n.proven = d.certain();
+    if (n.seen && n.certainty == cartographer::Certainty::Solid) n.certainty = cartographer::Certainty::Mixed, n.proven = false;
     n.surface = d.surface();
+    recordExtremes(n.box, n.surface);
+    certify(c);
     // Found certain: nothing under it is made, so no want under it can be
-    // served (leafAt reads them certain now). Dropped, not left to expire.
+    // served (leafAt reads it now). Dropped, not left to expire.
     if (n.certain())
         for (auto it = wanted_.begin(); it != wanted_.end();) {
             const auto& [x, y, z, log2] = it->first;

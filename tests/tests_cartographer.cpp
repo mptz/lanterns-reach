@@ -664,26 +664,15 @@ void testOctaves() {
                     if (o.index >= b.first && o.index < b.first + static_cast<std::uint32_t>(b.count)) total += o.amplitude;
                 return total;
             }();
-            if (f != Field::Landmass) CHECK(near(terra::bandAmplitude(b, b.count), sum));  // (landmass: per octave, below)
+            CHECK(near(terra::bandAmplitude(b, b.count), sum));
         }
-        CHECK(terra::omittedAmplitude(f, 1) == 0.0);  // chunks sample every octave
-        // (The erosion fields are sampled in full: nothing omitted.)
-        // (landmass with the mountains, and landmass and the mountains with
-        // the terraces: at least their own, the shaping's terms on top.)
-        if ((f == Field::Landmass && terra::mountainsOn()) || ((f == Field::Landmass || f == Field::Mountains) && terra::terracesOn()))
-            CHECK(terra::omittedAmplitude(f, std::int64_t{1} << 30) >= terra::totalAmplitude(f) * (1.0 - 1e-12));
-        else CHECK(near(terra::omittedAmplitude(f, std::int64_t{1} << 30), terra::sampledInFull(f) ? 0.0 : terra::totalAmplitude(f)));
-        for (std::int64_t sp = 1; sp < (std::int64_t{1} << 20); sp *= 2)
-            CHECK(terra::omittedAmplitude(f, sp) <= terra::omittedAmplitude(f, 2 * sp));
     }
     // landmass: one series at gain ½ from 262,144 down to 4, an octave's
-    // amplitude a fixed fraction of its wavelength (times its erosion max,
-    // as bounds count it; owner, 2026-12-05).
+    // amplitude a fixed fraction of its wavelength (owner, 2026-12-05).
     // caves: 512 down to 4, amplitudes summing to 1.
     const auto& top = terra::octaves(Field::Landmass).front();
     CHECK(top.wavelength == 262144.0);
-    for (const auto& o : terra::octaves(Field::Landmass))
-        CHECK(near(o.amplitude / (o.wavelength * terra::erosionMaxAt(o.wavelength)), top.amplitude / (top.wavelength * terra::erosionMaxAt(top.wavelength))));
+    for (const auto& o : terra::octaves(Field::Landmass)) CHECK(near(o.amplitude / o.wavelength, top.amplitude / top.wavelength));
     CHECK(terra::octaves(Field::Landmass).back().wavelength == 4.0);
     for (std::size_t i = 1; i < terra::octaves(Field::Landmass).size(); ++i)
         if (terra::octaves(Field::Landmass)[i].tier == terra::octaves(Field::Landmass)[i - 1].tier)
@@ -694,14 +683,15 @@ void testOctaves() {
     // cube ceiling's spacing, the finest at a chunk's.
     const std::int64_t ceilingSpacing = (std::int64_t{1} << cartographer::kCubeCeilingLog2) / cartographer::kGridSamples;
     CHECK(terra::octaves(Field::Caves).front().wavelength >= terra::finestSampled(ceilingSpacing));
-    CHECK(terra::omittedAmplitude(Field::Caves, 1) == 0.0);
+    CHECK(terra::octaves(Field::Caves).back().wavelength >= terra::finestSampled(1));  // chunks sample every octave
 }
 
 void testSurfaceAndBias() {
-    // The height is `landmass` itself, symmetric about sea level.
+    // The height is `landmass` itself, within the declared range (v0.2.15
+    // step i: −8,192 to 8,192, clamped).
     CHECK(terra::surface(-123.5) == -123.5 && terra::surface(0.0) == terra::kSeaLevel);
-    // (the mountains' trenches may go deeper than the base.)
-    CHECK(terra::lowestSurface() <= terra::kSeaLevel - terra::totalAmplitude(Field::Landmass));
+    CHECK(terra::kSurfaceFloor == -8192.0 && terra::kSurfaceCeiling == 8192.0);
+    CHECK(terra::surface(1e6) == terra::kSurfaceCeiling && terra::surface(-1e6) == terra::kSurfaceFloor);
 
     // The caves only carve (v0.2.15 step g): nothing solid above the
     // surface whatever the field; below it the crust, falling to the floor.
@@ -827,64 +817,6 @@ bool sameBits(const NodeData& a, const NodeData& b) {
     }
     if (a.top() && !(sameBits(a.top()->top, b.top()->top) && a.top()->material == b.top()->material)) return false;
     return true;
-}
-
-// The engine's bounds (v0.2.15 step h): `landmass` at a spacing stays
-// within its omitted amplitude of full detail, and moves between samples
-// within betweenSamples (erosion's factors, the terracing and the mountains
-// included).
-void testShapedBounds() {
-    Cartographer c;
-    std::mt19937_64 rng(2026120506);
-    cartographer::KeySet all;
-    auto keysAt = [&](double x, double y) {
-        for (const Field f : terra::kFields) {
-            if (terra::is3D(f)) continue;
-            for (const terra::Band& b : terra::bands(f)) {
-                const auto bl = cartographer::blendAt(b.tier, KeyGrid::Column, {x, y, 0.0});
-                for (int k = 0; k < bl.count; ++k) all.keys.push_back(bl.terms[static_cast<std::size_t>(k)].region);
-            }
-        }
-    };
-    constexpr double kSide = 64000.0;
-    std::uniform_real_distribution<double> across(0.0, kSide), turn(0.0, 6.283185307179586);
-    struct Pair {
-        std::int64_t spacing;
-        std::array<std::int64_t, 2> a, b;
-    };
-    std::vector<Pair> pairs;
-    for (std::int64_t spacing : {std::int64_t{1}, std::int64_t{4}, std::int64_t{16}, std::int64_t{64}, std::int64_t{256}, std::int64_t{1024}})
-        for (int i = 0; i < 300; ++i) {
-            const double reach = static_cast<double>(spacing) * (1.0 + 7.0 * (i % 8) / 7.0), t = turn(rng);
-            const std::array<std::int64_t, 2> a{static_cast<std::int64_t>(across(rng)), static_cast<std::int64_t>(across(rng))};
-            pairs.push_back({spacing, a,
-                             {a[0] + static_cast<std::int64_t>(std::lround(reach * std::cos(t))),
-                              a[1] + static_cast<std::int64_t>(std::lround(reach * std::sin(t)))}});
-            keysAt(static_cast<double>(pairs.back().a[0]), static_cast<double>(pairs.back().a[1]));
-            keysAt(static_cast<double>(pairs.back().b[0]), static_cast<double>(pairs.back().b[1]));
-        }
-    std::sort(all.keys.begin(), all.keys.end());
-    all.keys.erase(std::unique(all.keys.begin(), all.keys.end()), all.keys.end());
-    for (const KeyId& k : all.keys) c.giveKey(k, testDeriver().derive(k));
-    const cartographer::KeyView view(c.keys(), all);
-    Reference ref(view);
-    bool lodWithin = true, pairWithin = true;
-    double lodWorst = 0.0, pairWorst = 0.0;
-    for (const Pair& p : pairs) {
-        const auto [x, y] = p.a;
-        const double full = ref.value(Field::Landmass, 1, x, y), coarse = ref.value(Field::Landmass, p.spacing, x, y);
-        const double omitted = terra::omittedAmplitude(Field::Landmass, p.spacing) + 1e-3;
-        lodWithin = lodWithin && std::abs(full - coarse) <= omitted;
-        lodWorst = std::max(lodWorst, std::abs(full - coarse) / omitted);
-        const double d = std::hypot(static_cast<double>(p.b[0] - p.a[0]), static_cast<double>(p.b[1] - p.a[1]));
-        const double moved = std::abs(coarse - static_cast<double>(ref.value(Field::Landmass, p.spacing, p.b[0], p.b[1])));
-        const double bound = terra::betweenSamples(Field::Landmass, p.spacing, d) + 1e-3;
-        pairWithin = pairWithin && moved <= bound;
-        pairWorst = std::max(pairWorst, moved / bound);
-    }
-    CHECK(lodWithin && pairWithin);
-    std::printf("  bounds: %zu points within the omitted amplitude (closest %.0f%%), pairs within betweenSamples (closest %.0f%%)\n",
-                pairs.size(), 100.0 * lodWorst, 100.0 * pairWorst);
 }
 
 constexpr std::uint32_t kLandmassId = terra::fieldId(Field::Landmass);
@@ -1104,7 +1036,15 @@ void testShapeAndBricks(TerrainFixture& f, std::mt19937_64& rng) {
                 lo = std::min(lo, ground(i, j));
                 hi = std::max(hi, ground(i, j));
             }
-        CHECK(cn.surface().low <= lo + 0.5 && cn.surface().high >= hi - 0.5);
+        // The surface's range over the footprint (its own cells' columns),
+        // exact at spacing 1 (v0.2.15 step i).
+        double flo = 1e300, fhi = -1e300;
+        for (int j = 0; j < 64; ++j)
+            for (int i = 0; i < 64; ++i) {
+                flo = std::min(flo, cartographer::surfaceAt(cin, i + cartographer::kApronSamples, j + cartographer::kApronSamples));
+                fhi = std::max(fhi, cartographer::surfaceAt(cin, i + cartographer::kApronSamples, j + cartographer::kApronSamples));
+            }
+        CHECK(cn.surface().exact && cn.surface().low == flo && cn.surface().high == fhi);
         const std::int64_t z0 = static_cast<std::int64_t>(std::floor((lo - 24.0) / 64.0)) * 64;
         const std::int64_t z1 = static_cast<std::int64_t>(std::ceil((hi + 2.0) / 64.0)) * 64;
         CHECK((z1 - z0) / 64 <= 40);  // the toy's relief inside one chunk footprint stays modest
@@ -1219,84 +1159,77 @@ void testCoarseBricks(TerrainFixture& f) {
     }
 }
 
-// Acceptance 5: what a level calls certain is so at full detail.
-void testBounds(TerrainFixture& f) {
-    int certain[4] = {0, 0, 0, 0};
-    auto checkChild = [&](const NodeData& child) {
-        ++certain[static_cast<int>(child.certainty())];
-        if (child.certainty() == Certainty::Mixed) return;
-        CHECK(child.fields().empty() && child.brick() == nullptr);
-        // One of its chunk-sized leaves, at alternating corners.
-        const std::int64_t size = std::int64_t{1} << child.box().log2Size;
-        const int seen = certain[1] + certain[2] + certain[3];
-        for (const std::int64_t off : {seen % 2 ? size - 64 : std::int64_t{0}}) {
-            const auto leaf = f.get(nodeRequest({NodeKind::Cube, {child.box().min.x + off, child.box().min.y + off, child.box().min.z + off}, 6}));
-            const NodeData& d = leaf.nodes()[0];
-            bool agrees = true;
-            for (std::uint32_t c = 0; c < kBrickCells; c += 7) {
-                const WorldgenMaterial m = d.brick()->at(c);
-                switch (child.certainty()) {
-                    case Certainty::Air: agrees = agrees && m == cartographer::kWorldgenAir; break;
-                    case Certainty::Water: agrees = agrees && terra::isWater(m); break;
-                    case Certainty::Solid: agrees = agrees && !isAirOrWater(m); break;
-                    case Certainty::Mixed: break;
-                }
-            }
-            CHECK(agrees);
-            CHECK(d.certainty() == child.certainty() || d.certainty() == Certainty::Mixed);
+// Classification (v0.2.15 step i; world/octave-pyramid's decision: no
+// bounds from the generator's formulas), checked against the generated data
+// alone, whatever the tuning: a node's uniform classification is its own
+// cells' (a coarse node's, made alone with its coarse Brick); a chunk's is
+// its Brick's, and proven; nothing coarser is proven but air above the
+// declared ceiling, which is air at full detail; and the surface's range is
+// the footprint's own as sampled. How often a level's guess is wrong at full
+// detail is reported, not checked (it is a guess).
+void testClassification(TerrainFixture& f) {
+    using cartographer::Certainty;
+    int counts[4] = {0, 0, 0, 0}, guessed = 0, wrongGuesses = 0;
+    const auto kindOf = [](const Brick<WorldgenMaterial>& b, Certainty c) {
+        bool all = true;
+        for (std::uint32_t cell = 0; cell < kBrickCells && all; ++cell) {
+            const WorldgenMaterial m = b.at(cell);
+            all = c == Certainty::Air ? m == cartographer::kWorldgenAir : c == Certainty::Water ? terra::isWater(m) : !isAirOrWater(m);
         }
+        return all;
     };
-    // Over land and over sea: children of cubes from far above the surface to
-    // well below it.
-    struct Spot {
-        std::int64_t x, y;
+    // A node made alone: its classification is its cells', and it is proven
+    // only where exact (chunks; air above the ceiling).
+    const auto checkAlone = [&](const NodeBox& box) {
+        Request q = nodeRequest(box);
+        q.coarseBricks = true;
+        const auto r = f.get(q);
+        const NodeData& d = r.nodes()[0];
+        ++counts[static_cast<int>(d.certainty())];
+        CHECK(d.brick() != nullptr);
+        if (!d.brick()) return d.certainty();
+        for (const Certainty c : {Certainty::Air, Certainty::Water})
+            CHECK((d.certainty() == c) == kindOf(*d.brick(), c));
+        const bool chunk = box.log2Size == cartographer::kChunkLog2;
+        if (chunk) CHECK((d.certainty() == Certainty::Solid) == kindOf(*d.brick(), Certainty::Solid));
+        const bool aboveAll = static_cast<double>(box.min.z) >= terra::kSurfaceCeiling;
+        CHECK(d.certain() == (d.certainty() != Certainty::Mixed && (chunk || (aboveAll && d.certainty() == Certainty::Air))));
+        return d.certainty();
     };
-    std::vector<Spot> spots;
-    std::optional<Spot> sea;
+    // Spots over about 2 million units (land and sea areas are tens of miles
+    // across), cubes from above the surface to below it.
     std::mt19937_64 rng(2026112906);
     std::uniform_int_distribution<std::int64_t> pick(0, 127);
-    bool haveSea = false, haveLand = false;
-    for (int tries = 0; tries < 400 && !(haveSea && haveLand && spots.size() >= 3); ++tries) {
-        // (Over about 2 million units: land and sea areas are tens of miles across.)
-        const Spot s{pick(rng) * 16384, pick(rng) * 16384};
-        const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
-        // The surface itself (the top grid holds the water's top at sea).
-        const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
-        // Deep everywhere in the node (its bounds), for the open-water check.
-        if (h < -200.0 && col.nodes()[0].surface().high < -80.0 && !haveSea) {
-            haveSea = true;
-            sea = s;
-            spots.push_back(s);
-        } else if (h > 50.0 && (!haveLand || spots.size() < 2)) {
-            haveLand = true;
-            spots.push_back(s);
-        }
-    }
-    CHECK(haveSea && haveLand);
-    for (const Spot& s : spots) {
-        const auto col = f.get(nodeRequest({NodeKind::Column, {s.x, s.y, 0}, 10}));
+    int spots = 0;
+    for (int tries = 0; tries < 6; ++tries) {
+        const std::int64_t x = pick(rng) * 16384, y = pick(rng) * 16384;
+        const auto col = f.get(nodeRequest({NodeKind::Column, {x, y, 0}, 10}));
         const auto& b = col.nodes()[0].surface();
-        for (const std::int64_t z : {std::int64_t{1024}, std::int64_t{0}, std::int64_t{-2048}}) {
-            const std::int64_t zc = (static_cast<std::int64_t>(std::floor(b.high / 1024.0)) * 1024) + z;
-            const std::int64_t za = zc & ~std::int64_t{1023};
-            const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {s.x, s.y, za}, 10}, Produce::Children});
-            for (const NodeData& k : kids.nodes()) checkChild(k);
+        CHECK(!b.exact && b.low <= b.high);
+        ++spots;
+        for (const std::int64_t dz : {std::int64_t{1024}, std::int64_t{0}, std::int64_t{-2048}}) {
+            const std::int64_t za = (static_cast<std::int64_t>(std::floor(b.high / 1024.0)) * 1024 + dz) & ~std::int64_t{1023};
+            const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {x, y, za}, 10}, Produce::Children});
+            for (const NodeData& k : kids.nodes()) {
+                // The flag a parent's request gives is the node's own.
+                CHECK(checkAlone(k.box()) == k.certainty());
+                if (k.certainty() == Certainty::Mixed) continue;
+                // A level's guess against one chunk of it at full detail.
+                const std::int64_t off = guessed % 2 ? (std::int64_t{1} << k.box().log2Size) - 64 : 0;
+                const NodeBox chunk{NodeKind::Cube, {k.box().min.x + off, k.box().min.y + off, k.box().min.z + off}, cartographer::kChunkLog2};
+                ++guessed;
+                if (checkAlone(chunk) != k.certainty()) ++wrongGuesses;
+            }
         }
     }
-    // Over the sea floor (more than 80 units down across the column node):
-    // the water's top 64 units are open water.
-    if (sea) {
-        const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {sea->x, sea->y, -128}, 7}, Produce::Children});
-        for (const NodeData& k : kids.nodes()) {
-            checkChild(k);
-            if (k.box().min.z == -64) CHECK(k.certainty() == Certainty::Water);
-        }
-    }
-    // Far above everything: the cube ceiling's children are all air.
+    CHECK(spots > 0);
+    // Above the declared ceiling: the cube ceiling's children proven air,
+    // and air at full detail.
     const auto sky = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 16384}, 13}, Produce::Children});
-    for (const NodeData& k : sky.nodes()) CHECK(k.certainty() == Certainty::Air);
-    CHECK(certain[static_cast<int>(Certainty::Air)] > 0 && certain[static_cast<int>(Certainty::Water)] > 0);
-    std::printf("  bounds: %d mixed, %d air, %d water, %d solid children\n", certain[0], certain[1], certain[2], certain[3]);
+    for (const NodeData& k : sky.nodes()) CHECK(k.certainty() == Certainty::Air && k.certain());
+    CHECK(checkAlone({NodeKind::Cube, {0, 0, 16384}, cartographer::kChunkLog2}) == Certainty::Air);
+    std::printf("  classification: %d mixed, %d air, %d water, %d solid made alone; level guesses wrong at full detail %d of %d\n",
+                counts[0], counts[1], counts[2], counts[3], wrongGuesses, guessed);
 }
 
 void testTerrain() {
@@ -1327,7 +1260,7 @@ void testTerrain() {
     }
     testShapeAndBricks(f, rng);
     testCoarseBricks(f);
-    testBounds(f);
+    testClassification(f);
     // A chunk's translated Brick has the same digest however it was reached
     // (at the surface, so the chunk is mixed and has a Brick).
     // On land (the first of a row of column nodes whose corner is), the
@@ -1412,9 +1345,44 @@ void testSampledRegeneration() {
 
 void runCartographerCompositionTests() {
     testComposition();
-    testShapedBounds();
     testTerrain();
     testSampledRegeneration();
+}
+
+// beacon_tests --classification-tuning=N (v0.2.15 step i): the
+// classification checks under a tuning drawn at random from seed N, so they
+// hold whatever the tuning (world/octave-pyramid's decision). One a process:
+// the tuning is set once, before anything is generated.
+void runClassificationTuned(std::uint64_t seed) {
+    std::mt19937_64 rng(seed);
+    const auto u = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(rng); };
+    terra::Tuning t = terra::defaultTuning();
+    for (float& g : t.landmassGain) g = static_cast<float>(u(0.35, 0.65));
+    t.caveFloor = u(-0.2, 0.5);
+    t.mountains.height = u(0.0, 9000.0);  // past the declared ceiling at times: the clamp holds
+    t.mountains.strength = u(0.0, 1.0);
+    t.mountains.exponent = u(1.0, 4.0);
+    t.mountains.drop = u(0.0, 9000.0);
+    t.mountains.at = u(-0.5, 0.5);
+    t.terraces.k = u(0.0, 1.0);
+    t.terraces.riser = u(0.05, 1.0);
+    t.terraces.decay = u(0.0, 0.9);
+    t.erosion.decay = u(0.0, 0.9);
+    t.erosion.at = u(-1.0, 1.0);
+    t.erosion.spread = u(0.5, 4.0);
+    t.erosion.far.floor = u(0.05, 1.0);
+    for (terra::ErosionBand* b : {&t.erosion.mid, &t.erosion.near}) {
+        b->floor = u(0.05, 1.0);
+        b->max = b->floor + u(0.0, 3.0);
+    }
+    terra::tune(t);
+    std::printf("  tuning %llu: gains %.2f %.2f, mountains %.0f (strength %.2f, exponent %.2f, drop %.0f), terraces k %.2f riser %.2f\n",
+                static_cast<unsigned long long>(seed), static_cast<double>(t.landmassGain[0]), static_cast<double>(t.landmassGain[1]),
+                t.mountains.height, t.mountains.strength, t.mountains.exponent, t.mountains.drop, t.terraces.k, t.terraces.riser);
+    const EntryScope turn;
+    TerrainFixture f;
+    initFixture(f);
+    testClassification(f);
 }
 
 // beacon_tests --time-cartographer (Release): one request of each kind, timed

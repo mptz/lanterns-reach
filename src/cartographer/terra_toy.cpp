@@ -72,7 +72,6 @@ struct Table {
     ErosionTuning erosionTuning;  // its far, mid and near curve points by wavelength, not tiers
     MountainTuning mountains;
     TerraceTuning terraces;
-    double terraceSlope = 1.0;  // the terrace mix's steepest per unit of R
     std::vector<Step> schedule;  // the per-octave engine's (terra_toy.h)
     std::array<std::vector<Octave>, kFieldIdCount> octaves;
     std::array<double, kFieldIdCount> total{};
@@ -127,7 +126,6 @@ Table build() {
                          m.strength <= 1.0 && m.depth >= 0.0 && m.fade > 0.0 && m.coast > 0.0 && m.coast <= 1.0 &&
                          m.exponent >= 1.0 && m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0,
                      "a mountain tuning out of range");
-        t.terraceSlope = (1.0 - m.terrace) + 1.5 * m.terrace / m.riser;
     }
     for (Field f : kFields) {
         auto& out = t.octaves[fieldId(f)];
@@ -135,10 +133,7 @@ Table build() {
             FATAL_UNLESS(b.first == out.size(), "a field's bands out of order");
             double a = b.amplitude;
             for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain)) {
-                const double wavelength = b.top / static_cast<double>(1 << i);
-                // landmass at erosion's largest for the octave.
-                const double scale = f == Field::Landmass ? erosionRange(t, wavelength).max : 1.0;
-                out.push_back({b.first + static_cast<std::uint32_t>(i), wavelength, a * scale, b.tier});
+                out.push_back({b.first + static_cast<std::uint32_t>(i), b.top / static_cast<double>(1 << i), a, b.tier});
             }
         }
         for (const Octave& o : out) t.total[fieldId(f)] += o.amplitude;
@@ -258,64 +253,11 @@ std::span<const Octave> octaves(Field f) { return table().octaves[fieldId(f)]; }
 
 namespace {
 
-double shapedBound(Field f, std::int64_t spacing, double reach, bool between);
-
-double fieldOmitted(Field f, std::int64_t spacing) {
-    double sum = 0.0;
-    if (sampledInFull(f)) return 0.0;
-    if (f == Field::Landmass || f == Field::Mountains) return shapedBound(f, spacing, 0.0, false);
-    for (const Octave& o : octaves(f))
-        if (o.wavelength < finestSampled(spacing)) sum += o.amplitude;
-    return sum;
-}
-
-// R's change per unit of the ridged sum, at most: height × p / (2A) (R =
-// height × u^p, u = (r / A + 1) / 2 ≤ 1).
-double mountainScale() {
-    const Table& t = table();
-    return t.mountains.height * t.mountains.exponent / (2.0 * t.total[fieldId(Field::Mountains)]);
-}
-
-// M's range: [−terrace × step, height + terrace × step].
-double mountainRange() {
-    const MountainTuning& m = table().mountains;
-    return m.height + 2.0 * m.terrace * m.step;
-}
-
-// M's change for R's change dr: the terrace's steepest times it, or dr
-// plus terrace × step (a stair moves at most a step more than R), never
-// past M's range.
-double mountainDelta(double dr) {
-    const Table& t = table();
-    return std::min(std::min(t.terraceSlope * dr, dr + t.mountains.terrace * t.mountains.step), mountainRange());
-}
-
 // smoothstep on [0, 1], clamped.
 double smooth01(double x) {
     if (x <= 0.0) return 0.0;
     if (x >= 1.0) return 1.0;
     return x * x * (3.0 - 2.0 * x);
-}
-
-// Without belts, h's change for base's db, M's dm and q's dq (terra_toy.h),
-// never past h's whole range.
-double everywhereDelta(double db, double dm, double dq, double dn) {
-    const Table& t = table();
-    const MountainTuning& m = t.mountains;
-    const double amplitude = t.total[fieldId(Field::Landmass)];
-    const double top = m.height + m.terrace * m.step, k = 0.25 * m.talus;
-    const double dw = 1.5 / (2.0 * m.coast) * dq;  // w's change
-    dm += 1.5 * m.drop / m.spread * dn;            // M − P's: P's steepest on the massifs field's change
-    // [a]: g's steepest 1.5 / shelf times the ramp (at most top + talus /
-    // 4 on land, trench × top + talus / 4 under the sea) on base's.
-    const double a = (1.0 + 1.5 * (std::max(1.0, m.trench) * top + k) / m.shelf) * db + std::max(1.0, m.trench) * dm;
-    // [b]: within a fade the ramp is at most fade + the base's amplitude +
-    // talus / 4; M' moves with M and with w × depth.
-    const double l = 1.0 + 1.5 * (m.fade + amplitude + k) / m.fade;
-    const double b = db + l * dm + l * m.depth * dw;
-    // The mix: the larger, and the two apart (at most h's range) times w's.
-    const double range = highestSurface() - lowestSurface();
-    return std::min(std::max(a, b) + range * dw, range);
 }
 
 // The belt at |q|.
@@ -330,152 +272,7 @@ double beltAt(double a, const MountainTuning& m) {
 
 bool mountainsOn() { return table().mountains.height > 0.0; }
 
-namespace {
-
-double fieldBetween(Field f, std::int64_t spacing, double reach);
-double withMountainsOmitted(std::int64_t spacing);
-double withMountainsBetween(std::int64_t spacing, double reach);
-
-}  // namespace
-
-double omittedAmplitude(Field f, std::int64_t spacing) {
-    return f == Field::Landmass ? withMountainsOmitted(spacing) : fieldOmitted(f, spacing);
-}
-
-double betweenSamples(Field f, std::int64_t spacing, double reach) {
-    return f == Field::Landmass ? withMountainsBetween(spacing, reach) : fieldBetween(f, spacing, reach);
-}
-
-namespace {
-
-double withMountainsOmitted(std::int64_t spacing) {
-    const Field f = Field::Landmass;
-    const double base = fieldOmitted(f, spacing);
-    if (!mountainsOn()) return base;
-    const double m = mountainDelta(mountainScale() * fieldOmitted(Field::Mountains, spacing));
-    // Everywhere: q is in full, so only base's and M's (terra_toy.h).
-    if (!table().mountains.belts) return everywhereDelta(base, m, 0.0, 0.0);
-    // The belt is the same at every spacing (ranges in full): max of base's
-    // and M's.
-    return std::max(base, m);
-}
-
-}  // namespace
-
-
 double erosionMaxAt(double wavelength) { return erosionRange(table(), wavelength).max; }
-
-
-namespace {
-
-double fieldBetween(Field f, std::int64_t spacing, double reach);
-
-}  // namespace
-
-namespace {
-
-double withMountainsBetween(std::int64_t spacing, double reach) {
-    const Field f = Field::Landmass;
-    const double base = fieldBetween(f, spacing, reach);
-    if (!mountainsOn()) return base;
-    const Table& t = table();
-    const double m = mountainDelta(mountainScale() * fieldBetween(Field::Mountains, spacing, reach));
-    if (!t.mountains.belts) return everywhereDelta(base, m, fieldBetween(Field::Ranges, spacing, reach), fieldBetween(Field::Massifs, spacing, reach));
-    // b's change: the smoothstep's steepest 1.5 / edge per unit of q.
-    const double db = std::min(1.5 / t.mountains.edge * fieldBetween(Field::Ranges, spacing, reach), 1.0);
-    return std::max(base, m) + t.mountains.cliffCap * db;
-}
-
-}  // namespace
-
-namespace {
-
-double fieldBetween(Field f, std::int64_t spacing, double reach) {
-    if (f == Field::Landmass || f == Field::Mountains) return shapedBound(f, spacing, reach, true);
-    double sum = 0.0;
-    const double finest = sampledInFull(f) ? 0.0 : finestSampled(spacing);
-    for (const Octave& o : octaves(f))
-        if (o.wavelength >= finest) sum += std::min(kNoiseSlope * o.amplitude / o.wavelength * reach, 2.0 * o.amplitude);  // never past its range
-    return sum;
-}
-
-// F's or R's bound from the engine (terra_toy.h): between samples (reach)
-// or what a spacing omits, walking the schedule.
-double shapedBound(Field f, std::int64_t spacing, double reach, bool between) {
-    const Table& t = table();
-    const TerraceTuning& tr = t.terraces;
-    const double finest = finestSampled(spacing);
-    const double errSlope = std::max(1.0, 1.5 / tr.riser);  // Q's steepest per unit of its input
-    const double strength = t.mountains.strength;
-    const ErosionTuning& et = t.erosionTuning;
-    double d = 0.0, dc = 0.0, de = 0.0, above = 0.0;
-    for (const Step& s : t.schedule) {
-        if (s.field != f && s.field != Field::Terraces && s.field != Field::Erosion) continue;
-        const double step = tr.k * s.amplitude;
-        if (!sampled(s, finest)) {
-            // Omitted: the octave at its largest and its quantisation's error.
-            if (between || s.field != f) continue;
-            d += (s.amplitude + (s.terraced ? step : 0.0)) * s.max;
-            continue;
-        }
-        if (!between) continue;
-        const double dn = std::min(kNoiseSlope / s.wavelength * reach, 2.0);
-        // The control sums' changes decay as the sums do.
-        if (s.field == Field::Terraces) {
-            dc = tr.decay * dc + dn;
-            continue;
-        }
-        if (s.field == Field::Erosion) {
-            de = et.decay * de + dn;
-            continue;
-        }
-        // The octave's own contribution's change: the noise's (ridged: twice
-        // it, and its weight's: each factor above moves at most strength ×
-        // that octave's |noise| change, the product of factors in [0, 1]).
-        double dx = f == Field::Landmass ? std::min(dn * s.amplitude, 2.0 * s.amplitude)
-                                         : std::min(2.0 * dn * s.amplitude + strength * above * s.amplitude, 2.0 * s.amplitude);
-        if (f == Field::Mountains) above += dn;
-        double mostly = s.amplitude;  // the contribution's largest
-        if (s.terraced && s.sigma > 0.0) {
-            // Quantised: at most the stair's steepest × it, or it + a step's
-            // error either way; and the mix's change (smoothstep's 1.5 /
-            // spread, and for R the triangle's 2 kTriangle, per unit C/σ).
-            const double dm = f == Field::Landmass ? 1.5 / tr.spreadF * dc / s.sigma : 1.5 / tr.spreadR * 2.0 * kTriangle * dc / s.sigma;
-            dx = std::min(errSlope * dx, dx + 2.0 * step) + step * std::min(dm, 1.0);
-            mostly += step;
-        }
-        if (f == Field::Landmass) {
-            // Erosion's factor: at most max, and its change (smoothstep's 1.5 / spread per unit E/σ).
-            const double dg = s.max == s.floor || s.sigmaE <= 0.0 ? 0.0 : (s.max - s.floor) * std::min(1.5 / et.spread * de / s.sigmaE, 1.0);
-            d += s.max * dx + mostly * dg;
-        } else {
-            d += dx;
-        }
-    }
-    return d;
-}
-
-}  // namespace
-
-double localSurfaceMargin(std::int64_t spacing, double reach, double qLo, double qHi) {
-    const double base = fieldOmitted(Field::Landmass, spacing) + fieldBetween(Field::Landmass, spacing, reach);
-    if (!mountainsOn()) return base;
-    const MountainTuning& m = table().mountains;
-    // Everywhere: the global bound (q's span only matters at belt edges).
-    if (!m.belts) return omittedAmplitude(Field::Landmass, spacing) + betweenSamples(Field::Landmass, spacing, reach);
-    // q anywhere in the node: its sampled range widened by its own change
-    // over the reach (in full: nothing omitted); b falls with |q|.
-    const double mq = fieldBetween(Field::Ranges, spacing, reach), lo = qLo - mq, hi = qHi + mq;
-    const double aMin = lo <= 0.0 && hi >= 0.0 ? 0.0 : std::min(std::abs(lo), std::abs(hi)), aMax = std::max(std::abs(lo), std::abs(hi));
-    if (beltAt(aMin, m) == 0.0) return base;  // no range here: the base alone
-    const double mountain =
-        mountainDelta(mountainScale() * (fieldOmitted(Field::Mountains, spacing) + fieldBetween(Field::Mountains, spacing, reach)));
-    // b's change from a sample to a point within reach (the samples hold b
-    // itself), only where the widened |q| meets the edge.
-    const bool edge = aMin < m.width + m.edge && aMax > m.width;
-    const double db = edge ? std::min(1.5 / m.edge * mq, 1.0) : 0.0;
-    return std::max(base, mountain) + m.cliffCap * db;
-}
 
 double withMountains(double base, double q, double ridged, double massifs) {
     const Table& t = table();
@@ -666,45 +463,6 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
 }
 
 double totalAmplitude(Field f) { return table().total[fieldId(f)]; }
-
-namespace {
-
-// F's terracing at most raises an octave's contribution by (1 + riser) / 2
-// × step, and lowers it by (1 − riser) / 2 × step (the stair centred on
-// it), times erosion's largest factor (terra_toy.h).
-double terracing(bool raise) {
-    const Table& t = table();
-    double sum = 0.0;
-    const double share = raise ? 0.5 * (1.0 + t.terraces.riser) : 0.5 * (1.0 - t.terraces.riser);
-    for (const Step& s : t.schedule)
-        if (s.field == Field::Landmass && s.terraced)
-            sum += t.terraces.k * s.amplitude * share * s.max;
-    return sum;
-}
-
-}  // namespace
-
-double highestSurface() {
-    const Table& t = table();
-    const MountainTuning& m = t.mountains;
-    const double base = t.total[fieldId(Field::Landmass)] + terracing(true);
-    if (!mountainsOn()) return kSeaLevel + base;
-    // h ≤ max(base, M) + talus / 4 (the ramp's most over the max); in
-    // belts also ≤ base + cliffCap.
-    const double top = m.height + m.terrace * m.step;
-    const double h = std::max(base, top) + 0.25 * m.talus;
-    return kSeaLevel + (m.belts ? std::min(h, base + m.cliffCap) : h);
-}
-
-double lowestSurface() {
-    const MountainTuning& m = table().mountains;
-    const double base = totalAmplitude(Field::Landmass) + terracing(false);
-    if (!mountainsOn() || m.belts) return kSeaLevel - base;
-    // Trenches: [a]'s at most trench × M's top, [b]'s M' at least −(depth +
-    // terrace × step), each less talus / 4.
-    const double trench = std::max(m.trench * (m.height + m.terrace * m.step), m.depth + m.terrace * m.step);
-    return kSeaLevel - std::max(base, trench) - 0.25 * m.talus;
-}
 
 float ridgedWeighting(Field f) { return ridgedField(f) ? static_cast<float>(table().mountains.strength) : 0.0f; }
 

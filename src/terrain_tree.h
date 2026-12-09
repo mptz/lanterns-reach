@@ -63,9 +63,14 @@ inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coa
 
 struct TerrainNode {
     cartographer::NodeBox box;
+    // Its classification (cube nodes, v0.2.15 step i): uniform by its own
+    // samples, relative to its level, and `proven` where that holds at full
+    // detail (the Cartographer's exact cases, or Terrain's exact surface
+    // extremes under it).
     cartographer::Certainty certainty = cartographer::Certainty::Mixed;
-    cartographer::SurfaceBounds surface;  // the surface's reach over the footprint, at full detail (made nodes)
-    bool made = false;                    // has had its request: certainty and bounds are known
+    bool proven = false;
+    cartographer::SurfaceBounds surface;  // the surface's range over the footprint as sampled (made nodes)
+    bool made = false;                    // has had its request: classification and surface are known
     // Made as a drawable leaf: its data went to the visitor as one, so the
     // view may hold meshes for it (v0.2.14 step d). A node made as an inner
     // node that becomes a drawable leaf is unmade, to be made as one.
@@ -86,23 +91,25 @@ struct TerrainNode {
 
     bool isRoot() const { return parent == kNoTerrainNode; }
     bool isLeaf() const { return children == kNoSiblingSet; }
-    // Made and certainly air, water or solid: nothing below it to make.
-    bool certain() const { return made && certainty != cartographer::Certainty::Mixed; }
+    // Made and uniform (air, water or solid) at its level: nothing to draw
+    // there, but it still splits by distance.
+    bool uniform() const { return made && certainty != cartographer::Certainty::Mixed; }
+    // Uniform at full detail too: nothing below it to make.
+    bool certain() const { return uniform() && proven; }
     // A cube leaf at a drawn rung (v0.2.14): a chunk at Full, or a coarse
     // rung's leaf.
     bool atLeafRung() const {
         return box.kind == cartographer::NodeKind::Cube && isLeaf() &&
                ((detail == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail));
     }
-    // One the 3D makes and signals: not a certain one (a certain solid leaf's
+    // One the 3D makes and signals: not a uniform one (a certain solid leaf's
     // mesh, if it has a Brick, is still drawn: a cave's wall beside it).
-    bool drawable() const { return atLeafRung() && !certain(); }
-    // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): a cube
-    // node certain to be water, drawn as a box of water so a ray through
-    // deep sea absorbs down to the floor. (Nothing under a certain node is
-    // made; its children, if any, go at the next plan.)
+    bool drawable() const { return atLeafRung() && !uniform(); }
+    // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): an
+    // unsplit cube node of water, drawn as a box of water so a ray through
+    // deep sea absorbs down to the floor.
     bool waterBox() const {
-        return box.kind == cartographer::NodeKind::Cube && certain() && certainty == cartographer::Certainty::Water &&
+        return box.kind == cartographer::NodeKind::Cube && uniform() && isLeaf() && certainty == cartographer::Certainty::Water &&
                detail == Detail::Full;
     }
 };
@@ -173,6 +180,10 @@ public:
     // drawable leaf that wasn't made as one is unmade (v0.2.14 step d).
     void merge(TerrainNodeId id);
     // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
+    // Proves a made, unproven uniform cube node air or water by the
+    // surface's exact extremes, where they cover its footprint (the
+    // Surveyor asks before deciding whether it splits).
+    void certify(TerrainNodeId id);
     void setIntent(TerrainNodeId id, Detail detail, bool eager);
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
@@ -271,6 +282,27 @@ private:
     // A seen node is made by a request of its own (a Brick despite its
     // certainty), never as part of its siblings'.
     void makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats);
+
+    // The surface's exact extremes (v0.2.15 step i): from chunk-sized nodes
+    // sampled at full detail, per footprint, level ℓ holding 2^(6 + ℓ)
+    // squares, a square's once its four quarters' are known. A cube box
+    // wholly above the maximum over its footprint is certainly air (or
+    // water, below sea level): nothing is solid above the surface
+    // (terra::kNothingSolidAboveSurface). Kept as the viewpoint moves on
+    // (two floats a square).
+    struct Square {
+        std::int64_t x, y;
+        bool operator==(const Square&) const = default;
+    };
+    struct SquareHash {
+        std::size_t operator()(const Square& s) const;
+    };
+    struct Extremes {
+        double lo, hi;
+    };
+    static constexpr int kExtremeLevels = cartographer::kCubeCeilingLog2 - cartographer::kChunkLog2 + 1;
+    std::array<std::unordered_map<Square, Extremes, SquareHash>, kExtremeLevels> extremes_;
+    void recordExtremes(const cartographer::NodeBox& b, const cartographer::SurfaceBounds& s);
 
     cartographer::Cartographer cart_;
     cartographer::KeyDeriver deriver_;

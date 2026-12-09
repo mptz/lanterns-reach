@@ -30,9 +30,10 @@ namespace cartographer {
 // (owner, 2026-12-05; the generator picks per field).
 enum class NoiseKind : std::uint8_t { Simplex, SuperSimplex };
 
-// The steepest change of one octave per wavelength the bounds assume:
-// testNoise's measured 8.93, a quarter more as margin (a placeholder, checked
-// by testNoise, not proven).
+// The steepest change of one octave per wavelength, for the tests' checks
+// of the noise and of blending's continuity: testNoise's measured 8.93, a
+// quarter more as margin (nothing at run time depends on it since v0.2.15
+// step i).
 inline constexpr double kNoiseSlope = 11.2;
 
 // One field's band of octaves in one key region, prepared once.

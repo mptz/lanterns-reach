@@ -97,11 +97,11 @@ bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
     if (log2 <= kChunkLog2) return false;
     const double spacing = static_cast<double>(std::int64_t{1} << log2) / kGridSamples;
     const double d = distanceToGround(x, y, log2);
-    // The early stop (v0.2.15 step d): a far surface node (never a root,
-    // which isn't drawn) whose surface still to come is within the
-    // tolerance at its distance has nothing more to show.
+    // The early stop (v0.2.15 steps d and i): a far surface node (never a
+    // root, which isn't drawn) fine enough for its distance once the haze's
+    // contrast is counted (far_tolerance::stops: density and haze alone).
     if (spacing > static_cast<double>(rules_.blockSpacingMax) && log2 < kRootLog2 &&
-        far_tolerance::stops(log2, d, rules_.farPixels, rules_.blockSpacingMax))
+        far_tolerance::stops(log2, d, rules_.levelK, rules_.blockSpacingMax))
         return false;
     return spacing > std::max(allowedSpacing(d), capSpacing());
 }
@@ -320,6 +320,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
         while (!stack.empty()) {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
+            t_.certify(id);  // proven air or water by the surface's known extremes: it stops splitting
             const TerrainNode& n = t_.node(id);
             const bool eagerHere = meetsEager(n.box);
             // Under 2D tiles too, a node is planned by distance like any
@@ -342,9 +343,9 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
             if (!splits) {
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
-                // A certain node (air, water, solid: nothing to split) takes
-                // the rung at its centre (v0.2.14 step f: open sea at full
-                // detail is drawn), not its size's.
+                // A certain node (air, water, solid at full detail: nothing
+                // to split) takes the rung at its centre (v0.2.14 step f:
+                // open sea at full detail is drawn), not its size's.
                 t_.setIntent(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager);
                 if (!n.isLeaf()) {  // its children are no longer wanted
                     if (!t_.anyLeafMade(id)) {

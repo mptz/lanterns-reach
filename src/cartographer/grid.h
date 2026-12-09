@@ -67,12 +67,20 @@ struct FieldGrid {
 enum class Certainty : std::uint8_t { Mixed, Air, Water, Solid };
 const char* certaintyName(Certainty c);
 
-// The surface's bounds over a node's footprint at full detail: the lowest and
-// highest it can be. Nothing is solid above it (caves only carve), so a
-// planner asks for cube nodes over [low − the crust's reach, high]
-// (world/surveyor).
+// The surface's range over a node's footprint as sampled: exact (the
+// voxels' columns) at spacing 1, else what its level saw (v0.2.15 step i:
+// no bounds from the generator's formulas).
 struct SurfaceBounds {
     double low = 0.0, high = 0.0;
+    bool exact = false;
+};
+// A cube node's classification: uniform (air, water, solid) by its own
+// cells, relative to its level; `certain` where that holds at full detail
+// too (chunks; air above the declared ceiling). Only a certain node has
+// nothing below it to make.
+struct Classification {
+    Certainty certainty = Certainty::Mixed;
+    bool certain = false;
 };
 
 // A column node's top, per sample of its 2D grids: on land the top face's
@@ -96,6 +104,7 @@ struct ColumnTop {
 // What a node holds besides its sampled fields (step e).
 struct NodeContent {
     Certainty certainty = Certainty::Mixed;
+    bool certain = false;  // the certainty holds at full detail
     SurfaceBounds surface;
     std::optional<ColumnTop> top;                     // column nodes and roots
     std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
@@ -104,8 +113,9 @@ struct NodeContent {
 
 // A node's sampled fields and content. A root holds its 2D field at a
 // spacing of 1,024; a node below holds the 2D field at its spacing on its
-// footprint, and a cube node the 3D noise on its box too. A certainly air, water or solid child of a
-// sibling set holds no grids and no Brick: its flag is its data.
+// footprint, and a cube node the 3D noise on its box too. A uniform (air,
+// water or solid) child of a sibling set holds no grids and no Brick: its
+// flag is its data.
 class NodeData {
 public:
     NodeData(NodeBox box, std::vector<FieldGrid> fields, NodeContent content = {})
@@ -123,6 +133,7 @@ public:
         return nullptr;
     }
     Certainty certainty() const { return content_.certainty; }
+    bool certain() const { return content_.certain; }
     const SurfaceBounds& surface() const { return content_.surface; }
     const ColumnTop* top() const { return content_.top ? &*content_.top : nullptr; }
     const Brick<WorldgenMaterial>* brick() const { return content_.brick.get(); }

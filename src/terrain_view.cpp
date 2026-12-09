@@ -122,7 +122,7 @@ std::uint32_t TerrainView::takeItem() {
 }
 
 double TerrainView::lowest2DTop() {
-    static const double top = cartographer::terra::lowestSurface() -
+    static const double top = cartographer::terra::kSurfaceFloor -
                               0.5 * static_cast<double>((std::int64_t{1} << cartographer::kRootLog2) / cartographer::kGridSamples);
     return top;
 }
@@ -237,12 +237,11 @@ void TerrainView::syncWaterBoxes() {
         const TerrainNodeId id = stack.back();
         stack.pop_back();
         const TerrainNode& n = terrain_.node(id);
-        if (!n.certain()) {
-            if (!n.isLeaf())
-                for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
-            continue;
-        }
-        if (n.certainty != cartographer::Certainty::Water) continue;
+        // (Water nodes now split by distance, v0.2.15 step i: a box only on
+        // an unsplit one, waterBox's rule, and none left on one split since.)
+        if (!n.isLeaf())
+            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
+        if (!n.uniform() || n.certainty != cartographer::Certainty::Water) continue;
         const bool have = items_.count(id) > 0;
         if (n.waterBox() && !have) {
             WorldMesh m;
@@ -409,7 +408,7 @@ std::optional<WorldPos> TerrainView::groundAlong(const WorldPos& from, const glm
     double t = 0.0, clear = above(0.0);
     if (clear <= 0.0) return std::nullopt;
     const double horizontal = std::hypot(d.x, d.y), reach = static_cast<double>(std::int64_t{1} << cartographer::kRootLog2);
-    const double lowest = cartographer::terra::lowestSurface();
+    const double lowest = cartographer::terra::kSurfaceFloor;  // the declared floor
     for (;;) {
         const double next = t + std::max({2.0, 0.002 * t, 0.25 * clear});
         if (horizontal * next > reach || next > 4.0 * reach) return std::nullopt;  // out of the view (or straight up)

@@ -82,7 +82,7 @@ public:
     // plan (a placeholder).
     static constexpr double kReplanDistance = 16.0;
     // The lowest top the 2D can draw (units): the lowest the surface can be
-    // (terra::lowestSurface), less half the coarsest column spacing (a top
+    // (terra::kSurfaceFloor, declared), less half the coarsest column spacing (a top
     // is rounded to its node's spacing; a root's is 2¹⁷ / 64).
     static double lowest2DTop();
     // The slope (drop per unit across) below which a view ray from `z` is a

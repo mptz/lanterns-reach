@@ -2,10 +2,13 @@
 // How far a far surface may stray from the terrain it stands for
 // (versions.md v0.2.15 step d; render/terrain, "Far: a simplified surface"):
 // a tolerance in pixels at the reference screen, growing as the haze hides
-// detail, turned into units at a distance. It decides both where a column
-// node beyond the 8-unit rung stops splitting (the Surveyor's early stop:
-// the surface still to come below it is within the tolerance) and how far
-// its triangles may stray from its grid (right-triangle bisection).
+// detail, turned into units at a distance: how far its triangles may stray
+// from its grid (right-triangle bisection). The haze also sets where a
+// column node beyond the 8-unit rung stops splitting (the Surveyor's early
+// stop; owner, 2026-12-05: by sample density and haze alone, nothing about
+// the terrain: the level rule's spacing, d / levelK, over the haze's
+// contrast at d, so each doubling of density counts as a doubling of
+// detail, and as less where the haze hides it).
 //
 // Placeholders (to be tuned by eye with the owner):
 //   - SurveyorRules::farPixels (4, owner 2026-12-05: about 2 pixels at
@@ -34,21 +37,24 @@ inline constexpr double kMinContrast = 0.05;
 
 // The default haze's amount at distance d (haze_settings.h's h).
 double haze(double d);
+// The default haze's contrast at distance d: 1 − tint · h, floored at
+// kMinContrast.
+double contrast(double d);
 // The tolerance at distance d, in units, for `pixels` at the reference.
 double at(double d, double pixels);
 // Whether a far surface column node of size 2^log2, nearest `distance`
-// away, has nothing left to show: the surface still to come below it
-// within the tolerance there. Only where its children would be far
+// away, is fine enough there: its spacing within the level rule's (d /
+// levelK) over the haze's contrast. Only where its children would be far
 // surfaces too (a spacing above `blockSpacingMax`), so the blocks keep
 // their reach.
-bool stops(int log2, double distance, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax);
+bool stops(int log2, double distance, double levelK, std::int64_t blockSpacingMax = kBlockSpacingMax);
 // The nearest a far surface node of size 2^log2 is drawn: where the level
 // rule (spacing × levelK) or the early stop first lets it stand. Its
 // triangles may stray by the tolerance there.
-double nearestDrawn(int log2, double levelK, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax);
+double nearestDrawn(int log2, double levelK, std::int64_t blockSpacingMax = kBlockSpacingMax);
 // The tolerance a far surface node of size 2^log2 is meshed to (units).
 inline double forNode(int log2, double levelK, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax) {
-    return at(nearestDrawn(log2, levelK, pixels, blockSpacingMax), pixels);
+    return at(nearestDrawn(log2, levelK, blockSpacingMax), pixels);
 }
 
 }  // namespace far_tolerance

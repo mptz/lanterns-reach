@@ -413,6 +413,11 @@ add_test(NAME beacon_tests COMMAND beacon_tests --skip-equivalence)
 add_test(NAME beacon_equivalence COMMAND beacon_tests --only-equivalence)
 add_test(NAME cartographer_composition COMMAND beacon_tests --only-composition)
 add_test(NAME terrain_tree COMMAND beacon_tests --only-terrain-tree)
+# The classification under random tunings (v0.2.15 step i): checked against
+# the generated data, whatever the tuning; one tuning a process.
+foreach(n 1 2 3)
+  add_test(NAME classification_tuning_${n} COMMAND beacon_tests --classification-tuning=${n})
+endforeach()
 # The mesh equivalence cases (versions.md v0.2.3 acceptance 3 and 4) one per
 # entry, so `ctest -j` spreads them. A timeout on each: a hang fails, not waits.
 set(MESH_EQUIVALENCE_CASES 1 2 3 4 5 6 7 8)

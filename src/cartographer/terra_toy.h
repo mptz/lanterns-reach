@@ -76,14 +76,8 @@ struct Octave {
 };
 // A field's octaves, coarsest first (its bands' in turn).
 std::span<const Octave> octaves(Field f);
-// The amplitude of the field's octaves a grid at `spacing` doesn't sample
-// (bounds: how far full detail may still move).
-double omittedAmplitude(Field f, std::int64_t spacing);
-// How far the sampled octaves may move from a sample to any point within
-// `reach` of it: each at most kNoiseSlope × its amplitude per wavelength,
-// and never more than its range (twice its amplitude).
-double betweenSamples(Field f, std::int64_t spacing, double reach);
-// The sum of all the field's amplitudes (the field's bound).
+// The sum of all the field's amplitudes (|field| ≤ it; the ridged sum's
+// normalisation).
 double totalAmplitude(Field f);
 
 // --- erosion (v0.2.15 step h; being tuned) ----------------------------------
@@ -99,9 +93,7 @@ double totalAmplitude(Field f);
 // octaves in log₂ wavelength between three curve points, far, mid and near
 // (scales of shaping, not key tiers: far down to 512, so no octave from
 // 512 up passes the far max of 1, the far tiles' 16-bit span; far to mid
-// by 128, mid to near by 11). Bounds: an octave counts maxᵢ times its amplitude, and
-// (maxᵢ − floorᵢ) × the factor's change (smoothstep's 1.5 / spread × E's
-// change / σ, E's change decaying as E does) times its largest.
+// by 128, mid to near by 11).
 struct ErosionBand {
     double floor, max;  // 0 < floor ≤ max
 };
@@ -137,12 +129,6 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     ramp (0 below −talus, (x + talus)² / (4 talus) within, x above): the
 //     max of base and M where b is 1, a concave apron `talus` wide at the
 //     foot (talus or scree), the escarpment no higher than cliffCap.
-//   - Bounds: h's sensitivities to base and M are each in [0, 1] and sum to
-//     at most 1, so h moves at most max(base's, M's) plus cliffCap times
-//     b's change; base's omitted and between-sample bounds stand away from
-//     the edges. M's: height / A × the terrace's steepest, (1 − terrace) +
-//     1.5 terrace / riser, times the ridged sum's. Peaks: max(base's, height
-//     + terrace × step).
 // Without belts (owner, 2026-12-05: for now the ridged surface everywhere;
 // belts and cliffCap kept for later, unused), two coasts mixed by w, a
 // smoothstep of the `ranges` value q over [−coast, coast]:
@@ -167,13 +153,6 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     P's own tilt is gentle) and, where P is 0, their height (owner,
 //     2026-12-05). [a] raises by (M − P)⁺; [b] raises by M' − P and still
 //     cuts by M', so P never makes trenches (between the two, the base).
-//   - Bounds: [a] moves at most (1 + 1.5 (max(1, trench) × top + talus /
-//     4) / shelf) × base's + max(1, trench) × M's; [b] base's + L × M's +
-//     L × depth × w's (L = 1 + 1.5 (fade + the base's amplitude + talus /
-//     4) / fade); the mix the larger plus h's range × w's, never past
-//     h's range. Highest: max(base's, height + terrace × step) + talus /
-//     4; lowest: −max(base's, trench × that, depth + terrace × step) −
-//     talus / 4.
 //   - The ridged octaves are weighted (`strength`, FastNoise2's weighted
 //     strength, NoiseField::weighted): each octave's change adds strength
 //     × its amplitude × the change of every octave above it in its band.
@@ -231,14 +210,6 @@ bool mountainsOn();
 //     rest, standing (1 − riser) / 2 of a step above the step's foot so it
 //     averages x (an overlay, no net lowering). A cliff is m × step tall
 //     along its octave's contour, so it tapers where C's mix fades along it.
-//   - Bounds (fieldOmitted, fieldBetween for landmass and mountains): per
-//     octave, the contribution's change through Q, at most min(1.5 / riser
-//     × it, it + 2 step), plus step × the mix's change (from C's), erosion's
-//     largest factor on F's and its factor's change on the contribution's
-//     largest (amplitude + step). Omitted: (amplitude + step) × erosion's
-//     largest. Q raises a contribution at most (1 + riser) / 2 × step and
-//     lowers it at most (1 − riser) / 2 × step: the highest and lowest
-//     surfaces allow for it.
 inline constexpr double kNoiseSd = 0.42;
 inline constexpr double kTriangle = 0.75;  // one SuperSimplex octave's sd (measured, a million points)
 struct TerraceTuning {
@@ -281,22 +252,18 @@ struct ShapeGrid {
 // states; a lone point as a grid of one, by the same arithmetic.
 void shape(const Step& s, std::span<const double> noise, ShapeGrid& g);
 
-// How far the height at full detail may be from a node's samples anywhere
-// within `reach` of one (omitted and between, as omittedAmplitude +
-// betweenSamples for `landmass`), given the node's `ranges` values lie in
-// [qLo, qHi]: away from belt edges no escarpment term, and outside belts
-// the base's alone (the global bounds assume a belt edge anywhere).
-double localSurfaceMargin(std::int64_t spacing, double reach, double qLo, double qHi);
-
 // --- surface ---------------------------------------------------------------
 inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)
-// `surface` from the sampled `landmass` (units).
-inline double surface(double landmass) { return landmass; }
-// The lowest `surface` can be anywhere (units).
-double lowestSurface();
-// The highest it can be anywhere (units): classify and surfaceBounds clamp
-// to it.
-double highestSurface();
+// The generator's declared surface range (owner, 2026-12-05;
+// world/octave-pyramid's decision: no bounds derived from the formulas):
+// `surface` is clamped to it, so whatever needs "below everything" or
+// "above everything" reads these, whatever the tuning.
+inline constexpr double kSurfaceFloor = -8192.0, kSurfaceCeiling = 8192.0;
+// And its contract: nothing solid above the surface (a height field whose
+// caves only carve), so a box above the surface over its footprint is air.
+inline constexpr bool kNothingSolidAboveSurface = true;
+// `surface` from the sampled `landmass` (units), within the declared range.
+inline double surface(double landmass) { return std::clamp(landmass, kSurfaceFloor, kSurfaceCeiling); }
 
 // --- the bias and the caves' rule -------------------------------------------
 struct BiasProfile {
@@ -323,7 +290,7 @@ struct Tuning {
     TerraceTuning terraces;                      // the per-octave terracing
 };
 Tuning defaultTuning();
-// Fatal once the tables are in use (anything generated or bounded).
+// Fatal once the tables are in use (anything generated).
 void tune(const Tuning& t);
 // The bias profile in use (kDefaultBias, or tuned).
 const BiasProfile& biasProfile();

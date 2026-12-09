@@ -7,7 +7,6 @@
 #include <cstdint>
 
 #include "cartographer/grid.h"
-#include "cartographer/terrain.h"
 #include "haze_settings.h"
 
 namespace far_tolerance {
@@ -19,10 +18,9 @@ double haze(double d) {
     return (1.0 - std::exp(-d / L)) / (1.0 - std::exp(-F / L));
 }
 
-double at(double d, double pixels) {
-    const double contrast = std::max(1.0 - HazeSettings{}.tint * haze(d), kMinContrast);
-    return pixels / contrast * d / kPixelsPerRadian;
-}
+double contrast(double d) { return std::max(1.0 - HazeSettings{}.tint * haze(d), kMinContrast); }
+
+double at(double d, double pixels) { return pixels / contrast(d) * d / kPixelsPerRadian; }
 
 namespace {
 // Whether a node may stop early: its children would be far surfaces too
@@ -32,21 +30,22 @@ bool mayStop(int log2, std::int64_t blockSpacingMax) {
 }
 }  // namespace
 
-bool stops(int log2, double distance, double pixels, std::int64_t blockSpacingMax) {
-    return mayStop(log2, blockSpacingMax) && cartographer::surfaceStillToCome(log2) <= at(distance, pixels);
+bool stops(int log2, double distance, double levelK, std::int64_t blockSpacingMax) {
+    const double spacing = static_cast<double>((std::int64_t{1} << log2) / cartographer::kGridSamples);
+    return mayStop(log2, blockSpacingMax) && spacing <= distance / (levelK * contrast(distance));
 }
 
-double nearestDrawn(int log2, double levelK, double pixels, std::int64_t blockSpacingMax) {
-    const double level = levelK * static_cast<double>(std::int64_t{1} << log2) / cartographer::kGridSamples;
-    // The early stop's distance, the nearest where the tolerance covers
-    // the surface still to come (`at` grows with distance, so bisected):
-    // nearer than the level rule's, or the level rule decides.
-    const double need = cartographer::surfaceStillToCome(log2);
-    if (!mayStop(log2, blockSpacingMax) || at(level, pixels) < need) return level;
-    double lo = 0.0, hi = level;  // at(lo) < need ≤ at(hi)
+double nearestDrawn(int log2, double levelK, std::int64_t blockSpacingMax) {
+    const double spacing = static_cast<double>((std::int64_t{1} << log2) / cartographer::kGridSamples);
+    const double level = levelK * spacing;
+    if (!mayStop(log2, blockSpacingMax)) return level;
+    // The nearest the haze lets it stand: d / (levelK × contrast(d)) rises
+    // with d and reaches the spacing by the level rule's distance, so
+    // bisected.
+    double lo = 0.0, hi = level;  // stops at hi, not at lo
     for (int i = 0; i < 60; ++i) {
         const double mid = 0.5 * (lo + hi);
-        (at(mid, pixels) >= need ? hi : lo) = mid;
+        (spacing <= mid / (levelK * contrast(mid)) ? hi : lo) = mid;
     }
     return hi;
 }

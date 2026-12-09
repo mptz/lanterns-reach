@@ -415,7 +415,7 @@ features, which are not additive.
   cell is certainly solid or certainly air at full detail and the finer
   octaves are never evaluated there (`world/progressive-lod`'s bound
   classification, `render/shadows`'s intervals).
-- **Decision (owner, 2026-12-05; v0.2.15, not built yet): no bounds
+- **Decision (owner, 2026-12-05; built in v0.2.15 step i): no bounds
   derived from the generator's formulas.** The bounds above, and the
   margins built on them (`surfaceMargin`, `cavesMargin`, `omittedAmplitude`
   and `betweenSamples` as level-of-detail inputs, `highestSurface` and
@@ -447,7 +447,11 @@ features, which are not additive.
      once (Water likewise from the minimum and sea level). Only Certain
      Air and chunk-sized Solid (exact from the brick) stop splitting.
      Classifying stays within the 3D zone; Certain Air may be remembered
-     outside it (two floats a column node, cached by column). Considered:
+     outside it (as built: two doubles per 64-unit square and per larger
+     square once its quarters are known, kept for the session, not yet
+     evicted). Because they are remembered, whether a node is proven, and
+     so whether it splits, depends on what was made before, not on the
+     viewpoint alone. Considered:
      certifying a box by resampling its bottom four children down to
      chunk size (owner; sound under the same contract, nothing solid above
      the surface, but checking the whole footprint at full detail just the
