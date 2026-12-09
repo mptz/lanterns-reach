@@ -31,10 +31,17 @@ Every other input is a request to the owner of what it changes:
   since it changes shape;
 - a **reveal** (a ray reached a node whose content says there is nothing
   to draw) goes to the node's maker, to make it meshable;
-- a request (a gap walk found a node to generate; `want` in the code
+- a **request** (a gap walk found a node to generate; `want` in the code
   today) goes to the maker's queue.
 
-The draw pass only reads. Invariants that span two owners' fields are
+The draw pass only reads.
+
+**Names** (owner, 2026-12-09): "request" is kept for what is asynchronous,
+answered later; a call that does the work then and there is `make(…)`
+(the Cartographer's call, done synchronously today, is a `make`). Where
+requests need telling apart, the name says what is asked:
+`requestMake`, `requestMesh`. A flag names a status, a transition an
+action: the flag `seen`, the transition `reveal`. Invariants that span two owners' fields are
 checked where they hand over.
 
 ## The state of a node
@@ -62,9 +69,9 @@ split), the Surveyor's **intent**, and a few **flags**.
   - **meshed:** the view holds meshes for its current data;
   - **installed:** the renderer has those meshes at their latest version;
   - **drawn:** the view draws it;
-  - **revealed:** its content says there is nothing to draw (today, a
-    certain solid chunk), but a ray reached it, so it is switched to
-    something meshable and meshed (`seen` in the code);
+  - **seen:** its content says there is nothing to draw (today, a certain
+    solid chunk), but a ray reached it, so it is switched to something
+    meshable and meshed (set by the transition reveal);
   - later, two flags for its Brick (owner, 2026-12-09): **Brick kept**
     (held so it needn't be regenerated, a choice of memory against time)
     and **edited** (it can't be regenerated, so it is always kept, and
@@ -100,7 +107,7 @@ The named states are combinations of shape, intent and flags.
 | Empty | classified Air, nothing to mesh | nothing to draw |
 | Uniform | content Air, Water or Solid at its level, not proven | still splits by distance |
 | Certain | uniform and proven | water: a water box if unsplit at Full; solid: not drawn unless revealed |
-| Revealed | nothing to draw by its content, reached by a ray | made meshable and meshed, then drawn as a draw node |
+| Seen | nothing to draw by its content, reached by a ray | made meshable and meshed, then drawn as a draw node |
 | Retiring | detail None, something under it drawn | no, except held |
 | Eager | a chunk at Full, eager | yes once drawn; never released |
 
@@ -131,7 +138,7 @@ and reveal), one state per meaning:
 |---|---|---|
 | Empty | classified air or water at its level, certain or not | passes |
 | Drawn | a drawn draw node | passes |
-| Solid | certain solid, not revealed | stops; reveals it if the ray was clear |
+| Solid | certain solid, not seen | stops; reveals it if the ray was clear |
 | Pending | planned at a drawn rung, not drawn yet | wants it |
 | Retiring | detail None, being released | passes; not "clear" |
 | NotPlanned | outside every root, or where the 3D isn't planned | passes; not "clear" |
@@ -148,7 +155,7 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies
    installed.
-2. Proven implies uniform; revealed implies a draw node; edited implies
+2. Proven implies uniform; seen implies a draw node; edited implies
    Brick kept.
 3. A split node is neither certain nor chunk-sized.
 
@@ -192,7 +199,7 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
 | classify | maker | planned → classified (and proven, if so) |
 | certify | maker | uniform → certain, from the surface's recorded extremes |
-| reveal | maker, at the view's request | a node with nothing to draw by its content → revealed, made meshable, meshed |
+| reveal | maker, at the view's request | a node with nothing to draw by its content → seen, made meshable, meshed |
 | mesh | view | classified draw node → meshed |
 | install | view, from the renderer | meshed → installed |
 | draw, undraw | view | installed → drawn, and back; reported to the owner |
@@ -212,34 +219,47 @@ of rules spread through the view, and is tested case by case.
   hidden, and its children don't all cover its area; a node beyond the
   view radius counts as covered and isn't drawn; no 2D below the 2D's
   lowest top.
-- **Between them: the surface is drawn by one tree, everything else by
-  the 3D.** The 2D draws only the ground's surface. A 3D draw node draws
-  everything in its box: the surface where its box meets it, and caves
-  below it, overhangs and arches, and later things floating above.
-  Conflict is only over the surface. So over a footprint, a 3D draw node
-  whose box lies wholly above or below the surface's range there (from the
-  2D's samples) is drawn whatever the 2D does; only where a 3D node's box
-  meets the surface's range do the trees decide who draws the surface, and
-  the 2D is hidden only where the 3D's drawn nodes cover the surface there.
+- **Between them** (owner, 2026-12-09: where both exist, draw both; then
+  find out whether the 3D is drawing the surface, without clipping the
+  2D's mesh against the 3D):
+  - **Draw both by default.** A 3D draw node is always drawn: caves,
+    overhangs, arches and later things floating above are the 3D's alone,
+    and only the ground's surface is drawn by both.
+  - **Whether a 3D node draws the surface** comes from its own state: it
+    does where its box's height range holds the surface's range over its
+    footprint, which its classification already records. A node wholly
+    above or below that range doesn't, and has no bearing on the 2D.
+  - **A column node is hidden only when covered:** every part of its
+    footprint is under drawn 3D draw nodes that draw the surface there.
+    Partly covered, it is drawn. The coverage is part of each node's kept
+    state, updated as 3D nodes are drawn or given back, not worked out
+    each frame.
+  - **Where both are drawn, the 3D wins.** The 2D is drawn sunk below the
+    surface by its own error (half a cell for blocks, its tolerance for a
+    far surface's triangles), or with an equivalent depth bias, so where
+    the two overlap the 3D's surface is the one seen, and the 2D shows only
+    where the 3D isn't drawn. The step this leaves at the 3D's edge is at
+    most that error, and a 3D draw node's outer faces (its cells outside
+    it read as air) stand over it.
+  - **The cost** is the overdraw where both are drawn: bounded by the
+    partly covered column nodes near the 3D's edge, to be measured.
 
-Two problems with today's rules that this must answer (owner, 2026-12-09):
+This answers both of today's problems (owner, 2026-12-09):
 - **A tile is not the 3D's reach.** Today a column node inside a 3D tile
-  counts as covered and isn't drawn. But a tile is 3D because the ground at
-  its centre is within the handover, and a steep slope inside it can rise
-  out of the 3D's reach (the octree is planned within rung8 of the
-  viewpoint, and its nodes are made only as rays see them), leaving much of
-  it in view with nothing drawn. Covered has to come from what the 3D
-  actually draws over the surface, not from the tile.
+  counts as covered and isn't drawn, but a tile is 3D because the ground
+  at its centre is within the handover, and a steep slope inside it can
+  rise out of the 3D's reach (the octree is planned within rung8 of the
+  viewpoint, its nodes made only as rays see them), leaving much of it in
+  view with nothing drawn. Under the rule above, covered comes from what
+  the 3D draws, so the slope's 2D stays.
 - **Hiding a 3D node whose top lies above the 2D's lowest sample** (the
   fix first proposed for volumes drawn twice) would also hide a 3D object
-  standing high above the ground, a floating island or an arch, and leave
-  the ground under it drawn by nobody. Hence the rule above: the 3D is
-  hidden from nothing; only the 2D gives way, and only where the 3D draws
-  the surface.
+  high above the ground and leave the ground under it drawn by nobody.
+  Under the rule above the 3D is never hidden.
 
-How the 2D gives way over part of a footprint, since a column node is one
-mesh, is open: finer 3D areas than tiles; or the 2D's mesh drawn clipped by
-height to where the 3D doesn't draw the surface.
+If the sinking or the bias shows (the step at the 3D's edge, or the 2D
+poking through where its error is large), the fallbacks are finer 3D areas
+than tiles, then clipping the 2D by height.
 
 ## Naming
 
@@ -247,7 +267,7 @@ Two of today's names change (owner, 2026-12-09):
 - "coarse leaf" and `atLeafRung()` become a **draw node** and
   `atDrawSize()`;
 - `drawable()` ("at its draw size and not uniform") goes, since a uniform
-  node can be drawn (a water box, a revealed solid chunk). Where the meaning is
+  node can be drawn (a water box, a seen solid chunk). Where the meaning is
   "a draw node that may still need making", that is written out, or given
   a name for it once the states are settled.
 
@@ -302,7 +322,7 @@ today's behaviour, then against the proposal:
    released and regenerated.
 10. Retiring and held nodes on either side of the 2D and 3D boundary.
 11. A gap walk through each answer of the point query.
-12. A certain solid chunk reached by a ray: revealed, made meshable, drawn.
+12. A certain solid chunk reached by a ray: seen, made meshable, drawn.
 13. Open sea: a water box on an unsplit node, none left on one split
     since.
 14. A column leaf beyond the view radius: covered, not drawn, so its
