@@ -52,7 +52,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const auto* brick = d.brick();
         if (!brick || d.box().kind != cartographer::NodeKind::Cube) return;
         const TerrainNode& node = terrain_.node(id);
-        if (d.box().log2Size != cartographer::kChunkLog2 && !node.atLeafRung()) return;
+        if (d.box().log2Size != cartographer::kChunkLog2 && !node.atDrawSize()) return;
         const auto t0 = std::chrono::steady_clock::now();
         const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
         WorldMesh m;
@@ -172,7 +172,7 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
     ZoneScopedN("terrain.view.signal");
     const auto t0 = std::chrono::steady_clock::now();
     signalStats_ = {};
-    terrain_.expireWanted(now);
+    terrain_.expireRequests(now);
     // Back to every frame when the camera has moved or a chunk was made.
     int made = 0;
     for (int n : terrain_.madeBy()) made += n;
@@ -210,7 +210,7 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
         if (!e) continue;
         const ChunkMin& c = e->at;
         if (e->state == ChunkState::Unmade) {
-            if (terrain_.want(c.x + 32, c.y + 32, c.z + 32, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
+            if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
         } else if (!p.face && e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) {
             // A gap's ray saw a solid node through empty cells alone (a
             // face's ray may run past its face, so it proves nothing):
@@ -241,7 +241,7 @@ void TerrainView::syncWaterBoxes() {
         // an unsplit one, waterBox's rule, and none left on one split since.)
         if (!n.isLeaf())
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
-        if (!n.uniform() || n.certainty != cartographer::Certainty::Water) continue;
+        if (!n.uniform() || n.content != cartographer::Content::Water) continue;
         const bool have = items_.count(id) > 0;
         if (n.waterBox() && !have) {
             WorldMesh m;
@@ -311,7 +311,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     std::set<Column> covered;
     for (const auto& [col, ids] : chunks_)
         for (TerrainNodeId id : ids) {
-            const bool on = ready(id) && (terrain_.node(id).atLeafRung() || terrain_.node(id).waterBox());
+            const bool on = ready(id) && (terrain_.node(id).atDrawSize() || terrain_.node(id).waterBox());
             if (drawnNodes) nodeOn[id] = on;
             for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
             if (on) covered.insert(col);

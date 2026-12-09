@@ -46,12 +46,12 @@ Columns columns(const TerrainInputs& in) {
 
 }  // namespace
 
-const char* certaintyName(Certainty c) {
+const char* contentName(Content c) {
     switch (c) {
-        case Certainty::Mixed: return "mixed";
-        case Certainty::Air: return "air";
-        case Certainty::Water: return "water";
-        case Certainty::Solid: return "solid";
+        case Content::Mixed: return "mixed";
+        case Content::Air: return "air";
+        case Content::Water: return "water";
+        case Content::Solid: return "solid";
     }
     return "?";
 }
@@ -176,15 +176,15 @@ struct Kinds {
 Classification classifyKinds(const NodeBox& box, const Kinds& k) {
     const bool chunk = box.log2Size == kChunkLog2;
     Classification c;
-    if (k.air) c.certainty = Certainty::Air;
-    else if (k.water) c.certainty = Certainty::Water;
+    if (k.air) c.content = Content::Air;
+    else if (k.water) c.content = Content::Water;
     // Solid only at chunk size (owner, 2026-12-05): a coarse node's rock
     // stays Mixed, so its faces beside air are drawn.
-    else if (chunk && k.solid) c.certainty = Certainty::Solid;
+    else if (chunk && k.solid) c.content = Content::Solid;
     // Exact at chunk size (its cells are the voxels); and air at any size
     // above the declared ceiling (nothing solid above the surface).
     const bool aboveAll = terra::kNothingSolidAboveSurface && static_cast<double>(box.min.z) >= terra::kSurfaceCeiling;
-    c.certain = c.certainty != Certainty::Mixed && (chunk || (aboveAll && c.certainty == Certainty::Air));
+    c.certain = c.content != Content::Mixed && (chunk || (aboveAll && c.content == Content::Air));
     return c;
 }
 

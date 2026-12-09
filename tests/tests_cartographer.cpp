@@ -814,8 +814,8 @@ bool sameBits(const Grid& a, const Grid& b) {
 // sibling set holds only its flag, so against a node made alone only the
 // flags compare.
 bool sameBits(const NodeData& a, const NodeData& b) {
-    if (!(a.box() == b.box()) || a.certainty() != b.certainty()) return false;
-    if (a.fields().empty() || b.fields().empty()) return a.certainty() != cartographer::Certainty::Mixed;
+    if (!(a.box() == b.box()) || a.content() != b.content()) return false;
+    if (a.fields().empty() || b.fields().empty()) return a.content() != cartographer::Content::Mixed;
     if (a.fields().size() != b.fields().size()) return false;
     for (std::size_t i = 0; i < a.fields().size(); ++i)
         if (a.fields()[i].field != b.fields()[i].field || !sameBits(a.fields()[i].grid, b.fields()[i].grid)) return false;
@@ -958,7 +958,7 @@ void testComposition() {
                 if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
             const auto made = generate(c, q);
             const NodeData& n = made.nodes()[0];
-            if (n.certainty() != cartographer::Certainty::Mixed) continue;
+            if (n.content() != cartographer::Content::Mixed) continue;
             const Request whole{cartographer::Dimension::Terra, n.box(), Produce::Children};
             for (const KeyId& k : cartographer::requiredKeys(whole).keys)
                 if (!c.keys().find(k)) c.giveKey(k, testDeriver().derive(k));
@@ -1001,7 +1001,7 @@ void testComposition() {
 
 // --- step e: bounds, heights and Bricks ----------------------------------------
 
-using cartographer::Certainty;
+using cartographer::Content;
 
 struct TerrainFixture {
     Cartographer c;
@@ -1178,13 +1178,13 @@ void testCoarseBricks(TerrainFixture& f) {
 // the footprint's own as sampled. How often a level's guess is wrong at full
 // detail is reported, not checked (it is a guess).
 void testClassification(TerrainFixture& f) {
-    using cartographer::Certainty;
+    using cartographer::Content;
     int counts[4] = {0, 0, 0, 0}, guessed = 0, wrongGuesses = 0;
-    const auto kindOf = [](const Brick<WorldgenMaterial>& b, Certainty c) {
+    const auto kindOf = [](const Brick<WorldgenMaterial>& b, Content c) {
         bool all = true;
         for (std::uint32_t cell = 0; cell < kBrickCells && all; ++cell) {
             const WorldgenMaterial m = b.at(cell);
-            all = c == Certainty::Air ? m == cartographer::kWorldgenAir : c == Certainty::Water ? terra::isWater(m) : !isAirOrWater(m);
+            all = c == Content::Air ? m == cartographer::kWorldgenAir : c == Content::Water ? terra::isWater(m) : !isAirOrWater(m);
         }
         return all;
     };
@@ -1195,16 +1195,16 @@ void testClassification(TerrainFixture& f) {
         q.coarseBricks = true;
         const auto r = f.get(q);
         const NodeData& d = r.nodes()[0];
-        ++counts[static_cast<int>(d.certainty())];
+        ++counts[static_cast<int>(d.content())];
         CHECK(d.brick() != nullptr);
-        if (!d.brick()) return d.certainty();
-        for (const Certainty c : {Certainty::Air, Certainty::Water})
-            CHECK((d.certainty() == c) == kindOf(*d.brick(), c));
+        if (!d.brick()) return d.content();
+        for (const Content c : {Content::Air, Content::Water})
+            CHECK((d.content() == c) == kindOf(*d.brick(), c));
         const bool chunk = box.log2Size == cartographer::kChunkLog2;
-        if (chunk) CHECK((d.certainty() == Certainty::Solid) == kindOf(*d.brick(), Certainty::Solid));
+        if (chunk) CHECK((d.content() == Content::Solid) == kindOf(*d.brick(), Content::Solid));
         const bool aboveAll = static_cast<double>(box.min.z) >= terra::kSurfaceCeiling;
-        CHECK(d.certain() == (d.certainty() != Certainty::Mixed && (chunk || (aboveAll && d.certainty() == Certainty::Air))));
-        return d.certainty();
+        CHECK(d.certain() == (d.content() != Content::Mixed && (chunk || (aboveAll && d.content() == Content::Air))));
+        return d.content();
     };
     // Spots over about 2 million units (land and sea areas are tens of miles
     // across), cubes from above the surface to below it.
@@ -1222,13 +1222,13 @@ void testClassification(TerrainFixture& f) {
             const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {x, y, za}, 10}, Produce::Children});
             for (const NodeData& k : kids.nodes()) {
                 // The flag a parent's request gives is the node's own.
-                CHECK(checkAlone(k.box()) == k.certainty());
-                if (k.certainty() == Certainty::Mixed) continue;
+                CHECK(checkAlone(k.box()) == k.content());
+                if (k.content() == Content::Mixed) continue;
                 // A level's guess against one chunk of it at full detail.
                 const std::int64_t off = guessed % 2 ? (std::int64_t{1} << k.box().log2Size) - 64 : 0;
                 const NodeBox chunk{NodeKind::Cube, {k.box().min.x + off, k.box().min.y + off, k.box().min.z + off}, cartographer::kChunkLog2};
                 ++guessed;
-                if (checkAlone(chunk) != k.certainty()) ++wrongGuesses;
+                if (checkAlone(chunk) != k.content()) ++wrongGuesses;
             }
         }
     }
@@ -1236,8 +1236,8 @@ void testClassification(TerrainFixture& f) {
     // Above the declared ceiling: the cube ceiling's children proven air,
     // and air at full detail.
     const auto sky = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {0, 0, 16384}, 13}, Produce::Children});
-    for (const NodeData& k : sky.nodes()) CHECK(k.certainty() == Certainty::Air && k.certain());
-    CHECK(checkAlone({NodeKind::Cube, {0, 0, 16384}, cartographer::kChunkLog2}) == Certainty::Air);
+    for (const NodeData& k : sky.nodes()) CHECK(k.content() == Content::Air && k.certain());
+    CHECK(checkAlone({NodeKind::Cube, {0, 0, 16384}, cartographer::kChunkLog2}) == Content::Air);
     std::printf("  classification: %d mixed, %d air, %d water, %d solid made alone; level guesses wrong at full detail %d of %d\n",
                 counts[0], counts[1], counts[2], counts[3], wrongGuesses, guessed);
 }

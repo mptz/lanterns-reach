@@ -64,8 +64,8 @@ struct FieldGrid {
 
 // What bounds say of a cube node's box (terrain.h): nothing, or the same at
 // every cell at full detail.
-enum class Certainty : std::uint8_t { Mixed, Air, Water, Solid };
-const char* certaintyName(Certainty c);
+enum class Content : std::uint8_t { Mixed, Air, Water, Solid };
+const char* contentName(Content c);
 
 // The surface's range over a node's footprint as sampled: exact (the
 // voxels' columns) at spacing 1, else what its level saw (v0.2.15 step i:
@@ -79,7 +79,7 @@ struct SurfaceBounds {
 // too (chunks; air above the declared ceiling). Only a certain node has
 // nothing below it to make.
 struct Classification {
-    Certainty certainty = Certainty::Mixed;
+    Content content = Content::Mixed;
     bool certain = false;
 };
 
@@ -103,7 +103,7 @@ struct ColumnTop {
 
 // What a node holds besides its sampled fields (step e).
 struct NodeContent {
-    Certainty certainty = Certainty::Mixed;
+    Content content = Content::Mixed;
     bool certain = false;  // the certainty holds at full detail
     SurfaceBounds surface;
     std::optional<ColumnTop> top;                     // column nodes and roots
@@ -132,7 +132,7 @@ public:
             if (f.field == id) return &f.grid;
         return nullptr;
     }
-    Certainty certainty() const { return content_.certainty; }
+    Content content() const { return content_.content; }
     bool certain() const { return content_.certain; }
     const SurfaceBounds& surface() const { return content_.surface; }
     const ColumnTop* top() const { return content_.top ? &*content_.top : nullptr; }

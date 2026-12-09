@@ -278,12 +278,14 @@ Two of today's names change (owner, 2026-12-09):
 ## Today, and what changes
 
 How the code at step a differs from the above:
-- **"Made" bundles two things.** `made` means the node's request has run
-  and its result is installed. It keeps the classification, but the data
-  went to the view to be meshed and was dropped, so "unmade" throws away
-  both, and a node that only needs meshing again (merged back to its draw
-  size, case 8) is regenerated in full. It becomes the flags classified
-  and meshed. `leafData` (made at its draw size) goes with it.
+- **"Made" bundled two things** (renamed in b2, behaviour unchanged):
+  `made` became `classified` and `leafData` became `meshed`, `Certainty`
+  became `Content`, `atLeafRung` became `atDrawSize`, `drawable()` was
+  written out as `atDrawSize() && !uniform()`, `want` became `request`, and
+  `unmake` became `discard`. A discard still throws away both the
+  classification and the meshes, so a node that only needs meshing again
+  (merged back to its draw size, case 8) is regenerated in full, until
+  b4.
 - **No back channel.** Nothing tells the Surveyor or `Terrain` what is
   installed or drawn: `Terrain::release` takes a "held" callback from the
   view, which always answers "not held". Holding needs those reports, and
@@ -323,7 +325,7 @@ if it starts to hold, so it is made a plain check there.
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
 | 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | fails until b4: all 225 points of the node drawn by nobody the frame after the split |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | fails until b4: likewise |
-| 8. Merged back to its draw size, still classified | `testStatesMergeBack` | fails until b2 |
+| 8. Merged back to its draw size, still classified | `testStatesMergeBack` | fails until b4 |
 | 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | fails until b4: 4 of 10 tiles not drawn at once |
 | 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | fails until b4: 336 of 676 points drawn by nobody the frame after moving |
 | 11. The point query tells retiring from outside | `testStatesPointQuery` | fails until b6 |

@@ -192,12 +192,12 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
             c = classify(in, cells);
         } else {
             c = classify(in);
-            if (brick && c.certainty == Certainty::Mixed) cells = cellMaterials(in);
+            if (brick && c.content == Content::Mixed) cells = cellMaterials(in);
         }
-        content.certainty = c.certainty;
+        content.content = c.content;
         content.certain = c.certain;
     }
-    if (request.produce != Produce::Node && content.certainty != Certainty::Mixed) {
+    if (request.produce != Produce::Node && content.content != Content::Mixed) {
         flagOnly = true;  // the flag is its data
         return content;
     }
@@ -255,7 +255,7 @@ Cartographer::Fingerprint fingerprint(const std::vector<NodeData>& nodes) {
         hashValue(h, n.box().min.y);
         hashValue(h, n.box().min.z);
         hashValue(h, n.box().log2Size);
-        hashValue(h, n.certainty());
+        hashValue(h, n.content());
         hashValue(h, n.certain());
         hashValue(h, n.surface().low);
         hashValue(h, n.surface().high);

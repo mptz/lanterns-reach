@@ -119,7 +119,7 @@ void GapsCheck::frame(const TerrainView& view, double now) {
             ++quietBatches_;
         }
     }
-    if (quietBatches_ > 0 && now - lastFound_ >= kQuiet && view.terrain().wantedCount() == 0 && view.settled()) {
+    if (quietBatches_ > 0 && now - lastFound_ >= kQuiet && view.terrain().requestCount() == 0 && view.settled()) {
         quietAt_ = now;
         return;
     }
@@ -150,7 +150,7 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
                 for (TerrainNodeId c : t.siblings(nd.children).nodes) stack.push_back(c);
                 continue;
             }
-            if (nd.made && nd.drawable()) ++byRung[static_cast<std::size_t>(nd.detail)];
+            if (nd.classified && (nd.atDrawSize() && !nd.uniform())) ++byRung[static_cast<std::size_t>(nd.detail)];
         }
         LOG_INFO(World, "gaps check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit",
                  byRung[static_cast<std::size_t>(Detail::Full)], byRung[static_cast<std::size_t>(Detail::Coarse2)],

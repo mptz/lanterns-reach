@@ -32,7 +32,7 @@
 
 namespace {
 
-using cartographer::Certainty;
+using cartographer::Content;
 using cartographer::NodeBox;
 using cartographer::NodeKind;
 
@@ -105,7 +105,7 @@ WorldPos landViewpoint(Terrain& t) {
             for (int rx = -ring; rx <= ring; ++rx) {
                 if (std::max(std::abs(rx), std::abs(ry)) != ring) continue;
                 const TerrainNodeId r = t.addColumnRoot(rx * kRootEdge, ry * kRootEdge);
-                if (!t.node(r).made) (void)t.build();
+                if (!t.node(r).classified) (void)t.build();
                 const auto& top = t.rootData(r).top()->top;
                 // In the root's middle half (so all nine roots are in view,
                 // and no step takes the next root into it): the sample
@@ -212,8 +212,8 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
     for (const auto& [id, under] : chunkLeaves(t)) {
         const TerrainNode& n = t.node(id);
         const bool wanted = n.detail == Detail::Full && n.eager;
-        if (!under && wanted) wantedMade = wantedMade && n.made;
-        if (n.made) {
+        if (!under && wanted) wantedMade = wantedMade && n.classified;
+        if (n.classified) {
             ++made;
             onlyWanted = onlyWanted && (walked || n.eager);
         }
@@ -225,22 +225,22 @@ void checkOctree(const Terrain& t, int* madeOut = nullptr, bool walked = false) 
 void testTree() {
     Terrain t("tree test");
     const TerrainNodeId r = t.addColumnRoot(0, 0);
-    CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).made);  // added once, a box
+    CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).classified);  // added once, a box
     CHECK(fires([&] { (void)t.addColumnRoot(5, 0); }));                                   // off the grid
     CHECK(fires([&] { (void)t.addCubeRoot({NodeKind::Cube, {kRoot, 0, 0}, 10}); }));     // no column root under it
     BuildStats b = t.build();
-    CHECK(t.node(r).made && t.idle() && b.requests == 1 && b.columnRequests == 1);
+    CHECK(t.node(r).classified && t.idle() && b.requests == 1 && b.columnRequests == 1);
     CHECK(t.rootData(r).fields().size() > 0 && t.node(r).surface.high >= t.node(r).surface.low);
     // Children as boxes, then built by one request.
     const SiblingSetId s = t.addChildren(r);
     CHECK(fires([&] { (void)t.addChildren(r); }));  // already has them
     CHECK(t.siblings(s).nodes.size() == 4 && !t.idle());
-    for (TerrainNodeId c : t.siblings(s).nodes) CHECK(!t.node(c).made && t.node(c).box.log2Size == cartographer::kRootLog2 - 1);
+    for (TerrainNodeId c : t.siblings(s).nodes) CHECK(!t.node(c).classified && t.node(c).box.log2Size == cartographer::kRootLog2 - 1);
     b = t.build();
     CHECK(b.requests == 1 && b.nodesMade == 4 && t.idle());
     for (TerrainNodeId c : t.siblings(s).nodes) {
         const TerrainNode& n = t.node(c);
-        CHECK(n.made && n.surface.low >= t.node(r).surface.low - 1e-6 && n.surface.high <= t.node(r).surface.high + 1e-6);
+        CHECK(n.classified && n.surface.low >= t.node(r).surface.low - 1e-6 && n.surface.high <= t.node(r).surface.high + 1e-6);
     }
     // Two levels marked out at once: built coarse to fine, a level per request.
     const TerrainNodeId c0 = t.siblings(s).nodes.front();
@@ -255,7 +255,7 @@ void testTree() {
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
     (void)t.addChildren(cr);
     b = t.build();
-    CHECK(b.requests == 0 && !t.node(cr).made && t.idle());
+    CHECK(b.requests == 0 && !t.node(cr).classified && t.idle());
     CHECK(fires([&] { t.removeRoot(r); }));  // a cube root still over it
     t.removeRoot(cr);
     t.merge(r);
@@ -275,7 +275,7 @@ void checkQuadtree(const Terrain& t, const Surveyor& s) {
         stack.pop_back();
         const TerrainNode& n = t.node(id);
         // Made, or inside a 3D tile (None: never made; v0.2.14).
-        kinds = kinds && n.box.kind == NodeKind::Column && (n.made || n.detail == Detail::None);
+        kinds = kinds && n.box.kind == NodeKind::Column && (n.classified || n.detail == Detail::None);
         if (!n.isRoot()) links = links && t.node(n.parent).live && n.box.log2Size == t.node(n.parent).box.log2Size - 1;
         fine = fine && (n.isLeaf() || static_cast<double>(sizeOf(n)) / cartographer::kGridSamples > s.capSpacing());
         if (n.isLeaf()) leaves.push_back(id);
@@ -916,7 +916,7 @@ void testView() {
                 if (!n.isLeaf())
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, under || d});
             }
-            if (t.node(r).made && area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
+            if (t.node(r).classified && area != static_cast<double>(kRoot) * static_cast<double>(kRoot)) gaps = true;
         }
         // Retiring (v0.2.13; owner, 2026-12-04: released at once): a
         // retiring chunk is never drawn.
@@ -1137,24 +1137,24 @@ void testSignals() {
     CHECK(target.has_value());
     if (!target) return;
     const auto [x, y, z] = *target;
-    CHECK(!t.want(cx, cy, cz, Why::Gap, 0.0));  // made (or certain): not wanted
-    CHECK(t.want(x, y, z, Why::Gap, 0.0) && t.wantedCount() == 1);
-    CHECK(t.want(x, y, z, Why::Face, 1.0) && t.wantedCount() == 1);  // renewed, not added
-    t.expireWanted(3.5);  // seen at 1.0: kept
-    CHECK(t.wantedCount() == 1);
+    CHECK(!t.request(cx, cy, cz, Why::Gap, 0.0));  // made (or certain): not wanted
+    CHECK(t.request(x, y, z, Why::Gap, 0.0) && t.requestCount() == 1);
+    CHECK(t.request(x, y, z, Why::Face, 1.0) && t.requestCount() == 1);  // renewed, not added
+    t.expireRequests(3.5);  // seen at 1.0: kept
+    CHECK(t.requestCount() == 1);
     const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
-    CHECK(view.settled() && t.wantedCount() == 0);
+    CHECK(view.settled() && t.requestCount() == 0);
     // Made (or found certain air or solid: a wanted chunk may be).
     CHECK(chunkState(x, y, z) != ChunkState::Unmade && chunkState(x, y, z) != ChunkState::Outside);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1);  // tagged by the first reason
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
-    // Expiry: a chunk wanted and not renewed for more than kWantedExpiry.
+    // Expiry: a chunk wanted and not renewed for more than kRequestExpiry.
     const std::optional<std::array<std::int64_t, 3>> other = unmadeNear(target);
     if (other) {
-        CHECK(t.want((*other)[0], (*other)[1], (*other)[2], Why::Gap, 10.0) && t.wantedCount() == 1);
-        t.expireWanted(10.0 + Terrain::kWantedExpiry + 0.1);
-        CHECK(t.wantedCount() == 0);
+        CHECK(t.request((*other)[0], (*other)[1], (*other)[2], Why::Gap, 10.0) && t.requestCount() == 1);
+        t.expireRequests(10.0 + Terrain::kRequestExpiry + 0.1);
+        CHECK(t.requestCount() == 0);
     }
     // The masks: each item of the made chunk is flagged a chunk, its side
     // toward each neighbour known (not unmade) as such.
@@ -1358,7 +1358,7 @@ void testTiles() {
             classRight = classRight && is3D == (d < rules.handover) && (n.detail == Detail::None) == is3D;
             if (is3D) {
                 ++threeD;
-                notMade = notMade && !n.made && !on.count(id);
+                notMade = notMade && !n.classified && !on.count(id);
             }
             continue;
         }
@@ -1538,23 +1538,23 @@ void testCoarseSignals() {
     for (const auto& rung : leaves) candidates.insert(candidates.end(), rung.begin(), rung.end());
     for (const auto& rung : coarseLeaves(t, vp, 4, &t)) candidates.insert(candidates.end(), rung.begin(), rung.end());
     for (TerrainNodeId id : candidates) {
-        if (target != kNoTerrainNode || t.node(id).made) continue;
+        if (target != kNoTerrainNode || t.node(id).classified) continue;
         const NodeBox b = t.node(id).box;
         const std::int64_t bs = std::int64_t{1} << b.log2Size;
         if (t.leafAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).state != ChunkState::Unmade) continue;
-        CHECK(t.want(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Gap, 0.0) && t.wantedCount() == 1);
-        CHECK(t.want(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Face, 0.5) && t.wantedCount() == 1);  // the same leaf
+        CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Gap, 0.0) && t.requestCount() == 1);
+        CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Face, 0.5) && t.requestCount() == 1);  // the same leaf
         const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
-        CHECK(view.settled() && t.wantedCount() == 0);
+        CHECK(view.settled() && t.requestCount() == 0);
         CHECK(t.leafAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).state != ChunkState::Unmade);  // made, or found certain
-        if (t.node(id).made) {
+        if (t.node(id).classified) {
             CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 &&
                   t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
             target = id;
         } else {
             ++foundCertain;
-            dropped = dropped && t.wantedCount() == 0;
+            dropped = dropped && t.requestCount() == 0;
         }
     }
     CHECK(target != kNoTerrainNode && dropped);
@@ -1630,7 +1630,7 @@ void testMotion() {
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
                     continue;
                 }
-                if (n.drawable() && !n.made) by[n.box.log2Size].push_back({centreDistance(n.box, p), id});
+                if ((n.atDrawSize() && !n.uniform()) && !n.classified) by[n.box.log2Size].push_back({centreDistance(n.box, p), id});
             }
         }
         std::vector<NodeBox> out;
@@ -1649,7 +1649,7 @@ void testMotion() {
         now += 0.1;
         for (const NodeBox& box : nearest(p, 1)) {
             const std::int64_t h = (std::int64_t{1} << box.log2Size) / 2;
-            (void)t.want(box.min.x + h, box.min.y + h, box.min.z + h, Why::Gap, now);
+            (void)t.request(box.min.x + h, box.min.y + h, box.min.z + h, Why::Gap, now);
         }
         settle(vp);
     };
@@ -1664,7 +1664,7 @@ void testMotion() {
                 const TerrainNode& n = t.node(id);
                 if (!n.isLeaf())
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
-                else if (n.drawable() && n.made && !n.certain())
+                else if ((n.atDrawSize() && !n.uniform()) && n.classified && !n.certain())
                     out.insert({n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
             }
         }
@@ -1675,14 +1675,14 @@ void testMotion() {
         std::vector<TerrainNodeId> drawn;
         (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); }, &drawn);
         for (TerrainNodeId id : drawn)
-            if (t.node(id).box.kind == NodeKind::Cube && !t.node(id).drawable()) drawnOff = true;
+            if (t.node(id).box.kind == NodeKind::Cube && !(t.node(id).atDrawSize() && !t.node(id).uniform())) drawnOff = true;
         for (TerrainNodeId r : t.cubeRoots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
                 const TerrainNodeId id = stack.back();
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
-                if (n.drawable() && n.made && !n.certain() && !n.leafData) notAsLeaf = true;  // a certain node has nothing to draw
+                if ((n.atDrawSize() && !n.uniform()) && n.classified && !n.certain() && !n.meshed) notAsLeaf = true;  // a certain node has nothing to draw
                 if (n.isLeaf()) continue;
                 if (!view.itemsOf(id).empty()) splitHolds = true;
                 bool allNone = true;
@@ -1761,7 +1761,7 @@ void testWaterBoxes() {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t.node(id);
-            if (n.certain() && n.certainty == cartographer::Certainty::Water) {
+            if (n.certain() && n.content == cartographer::Content::Water) {
                 const std::vector<std::uint32_t> items = view.itemsOf(id);
                 if (n.detail != Detail::Full) {
                     wrong += items.empty() ? 0 : 1;
@@ -1879,7 +1879,7 @@ void testUnderground() {
         CHECK(far.has_value());
         if (far) {
             const auto fx = static_cast<std::int64_t>(far->x), fy = static_cast<std::int64_t>(far->y), fz = static_cast<std::int64_t>(far->z);
-            CHECK(t.want(fx, fy, fz, Why::Gap, 0.0));
+            CHECK(t.request(fx, fy, fz, Why::Gap, 0.0));
             (void)t.build();
             const ChunkState now = t.leafAt(fx, fy, fz).state;
             CHECK(now == ChunkState::Made || now == ChunkState::Solid || now == ChunkState::Air);
@@ -1911,7 +1911,7 @@ void testReveal() {
     constexpr std::int64_t kReach = 256;
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
-            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.want(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
     (void)t.build();
     // Certain solid: chunks only, and one of them in the block.
     int solidChunks = 0;
@@ -1922,7 +1922,7 @@ void testReveal() {
             const TerrainNode& n = t.node(stack.back());
             stack.pop_back();
             if (n.certain()) {
-                if (n.certainty == cartographer::Certainty::Solid) {
+                if (n.content == cartographer::Content::Solid) {
                     onlyChunks = onlyChunks && n.box.log2Size == cartographer::kChunkLog2;
                     ++solidChunks;
                 }
@@ -1959,8 +1959,8 @@ void testReveal() {
 
 // --- v0.2.16 step b: the trees' states, case by case ---------------------------
 // The cases of design/terrain-states.md, each the behaviour wanted: those
-// that don't hold yet are EXPECT_UNTIL the sub-step that fixes them (b2 the
-// flags, b4 holding, b5 the draw rule between the trees, b6 the point
+// that don't hold yet are EXPECT_UNTIL the sub-step that fixes them (b4
+// holding and merging, b5 the draw rule between the trees, b6 the point
 // query), so the fix shows as one turning into a CHECK.
 
 namespace {
@@ -2021,7 +2021,7 @@ struct Rig {
             }
             int asked = 0;
             for (const auto& p : asks) {
-                if (terrain().want(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+                if (terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
                                    static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, now))
                     ++asked;
                 if (asked >= 200) break;
@@ -2035,7 +2035,7 @@ struct Rig {
     void fillAt(const std::vector<std::array<double, 3>>& points, const WorldPos& vp) {
         for (std::size_t k = 0; k < points.size(); k += 200) {
             for (std::size_t i = k; i < std::min(points.size(), k + 200); ++i)
-                (void)terrain().want(static_cast<std::int64_t>(std::floor(points[i][0])), static_cast<std::int64_t>(std::floor(points[i][1])),
+                (void)terrain().request(static_cast<std::int64_t>(std::floor(points[i][0])), static_cast<std::int64_t>(std::floor(points[i][1])),
                                      static_cast<std::int64_t>(std::floor(points[i][2])), Why::Gap, now);
             settle(vp);
         }
@@ -2084,7 +2084,7 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
     for (double d = distance; d < distance + 512.0; d += 32.0) {
         const double x = vp.x + d, y = vp.y;
         const double z = rig.view.standingHeight(x, y) - 0.5;
-        (void)rig.terrain().want(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
+        (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
                                  static_cast<std::int64_t>(std::floor(z)), Why::Gap, rig.now);
         rig.settle(vp);
         for (TerrainNodeId id : rig.drawnNodes) {
@@ -2197,7 +2197,7 @@ void testStatesUpgradeDowngrade() {
     rig.settle(near);
     // Every chunk under it made (the signals' work), then drawn.
     for (const auto& p : points)
-        (void)rig.terrain().want(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+        (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
                                  static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, rig.now);
     rig.settle(near);
     CHECK(rig.undrawn(points) == 0);
@@ -2241,7 +2241,7 @@ void testStatesMergeBack() {
         }
     }
     CHECK(again.has_value());
-    if (again) EXPECT_UNTIL("b2", rig.view.terrain().node(*again).made);  // unmade at the merge today
+    if (again) EXPECT_UNTIL("b4", rig.view.terrain().node(*again).classified);  // discarded at the merge today
 }
 
 // Cases 9 and 19: a 3D tile given back to the 2D: its column node drawn at
@@ -2381,10 +2381,10 @@ void testStatesAirAbove() {
     for (int pass = 0; pass < 4; ++pass) {
         for (const auto& [key, id] : byBox) {
             const TerrainNode& n = t.node(id);
-            if (!n.certain() || n.certainty != Certainty::Air) continue;
+            if (!n.certain() || n.content != Content::Air) continue;
             const auto& [x, y, z, l] = key;
             const std::int64_t h = std::int64_t{1} << (l - 1);
-            (void)rig.terrain().want(x + h, y + h, z + 3 * h, Why::Gap, rig.now);
+            (void)rig.terrain().request(x + h, y + h, z + 3 * h, Why::Gap, rig.now);
         }
         rig.settle(vp);
         byBox.clear();
@@ -2402,13 +2402,13 @@ void testStatesAirAbove() {
     int pairs = 0, bad = 0, unproven = 0;
     for (const auto& [key, id] : byBox) {
         const TerrainNode& n = t.node(id);
-        if (!n.certain() || n.certainty != Certainty::Air) continue;
+        if (!n.certain() || n.content != Content::Air) continue;
         const auto& [x, y, z, l] = key;
         const auto above = byBox.find({x, y, z + (std::int64_t{1} << l), l});
-        if (above == byBox.end() || !t.node(above->second).made) continue;
+        if (above == byBox.end() || !t.node(above->second).classified) continue;
         ++pairs;
         const TerrainNode& a = t.node(above->second);
-        if (a.certainty != Certainty::Air) ++bad;
+        if (a.content != Content::Air) ++bad;
         else if (!a.proven) ++unproven;
     }
     CHECK(pairs > 0 && bad == 0);
@@ -2600,7 +2600,7 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
                 mib(all2D.bytes), view.stats().meshMs);
     std::size_t rootBytes = 0;
     for (TerrainNodeId r : view.terrain().roots())
-        if (view.terrain().node(r).made) rootBytes += view.terrain().rootData(r).bytes();
+        if (view.terrain().node(r).classified) rootBytes += view.terrain().rootData(r).bytes();
     std::printf("  CPU: the tree %.2f MiB, of which the %zu column roots' data %.2f MiB\n", mib(view.terrain().bytes()),
                 view.terrain().roots().size(), mib(rootBytes));
     std::printf("  2D beyond 2,048 by node size (a far surface's tolerance from its nearest drawn distance):\n"
@@ -2913,7 +2913,7 @@ void timeSwaps(double hysteresis) {
 void seamReport(const Terrain& t) {
     std::map<std::pair<std::int64_t, std::int64_t>, std::set<std::int64_t>> chunkZ;
     for (const auto& [id, under] : chunkLeaves(t))
-        if (t.node(id).made) chunkZ[{t.node(id).box.min.x, t.node(id).box.min.y}].insert(t.node(id).box.min.z);
+        if (t.node(id).classified) chunkZ[{t.node(id).box.min.x, t.node(id).box.min.y}].insert(t.node(id).box.min.z);
     int same = 0, higher = 0, lower = 0, none = 0;
     for (const auto& [xy, zs] : chunkZ)
         for (const std::int64_t z : zs)
@@ -2978,7 +2978,7 @@ void time3D() {
                 for (const TerrainView::Upload& u : view.makeLeaf(id)) quads += u.mesh.quads.size() + u.mesh.translucentQuads.size();
                 requests += view.stats().build.requests;
                 ms += view.stats().build.milliseconds;
-                made += view.terrain().node(id).made && !view.itemsOf(id).empty();
+                made += view.terrain().node(id).classified && !view.itemsOf(id).empty();
             }
             std::printf("  %-7s %2zu (%2d drawn)  %8d  %6.0f  %7.1f  %7zu  %10.0f\n", names[r], leaves[r].size(), made, requests, ms,
                         made ? ms / made : 0.0, quads, made ? static_cast<double>(quads) / made : 0.0);
@@ -3029,7 +3029,7 @@ void diag3D() {
         // Per chunk column: cell columns with no surface in any made chunk of it.
         std::map<std::pair<std::int64_t, std::int64_t>, std::vector<const Chunk3*>> byColumn;
         for (const auto& [id, c] : chunks)
-            if (t.node(id).live && t.node(id).made && t.node(id).box == c.box) byColumn[{c.box.min.x, c.box.min.y}].push_back(&c);
+            if (t.node(id).live && t.node(id).classified && t.node(id).box == c.box) byColumn[{c.box.min.x, c.box.min.y}].push_back(&c);
         int columns = 0, chunksLive = 0;
         for (const auto& [xy, cs] : byColumn) {
             ++columns;

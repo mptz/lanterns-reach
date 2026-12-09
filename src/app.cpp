@@ -538,7 +538,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     }
                     for (const auto& [item, flags] : terrainView->signalFlags()) renderer.setSignal(item, flags);
                     if (opt.checkGaps) gapsCheck.frame(*terrainView, glfwGetTime());
-                    reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().wantedCount()));
+                    reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                 }
                 if (sc.moveEvery > 0 && frame % sc.moveEvery == 0) renderer.requestMove(0);  // render.moveEvery (tests)

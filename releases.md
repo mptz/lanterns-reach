@@ -2300,3 +2300,14 @@ holds at the close:
     reach cut to the handover). Found: a certain eager chunk beyond the
     real blocks takes a coarse detail (invariant 5, to decide). Release
     and Debug 37/37.
+  - **b2, renames and flags** (no change of behaviour: every number the
+    states tests print is the same): the Cartographer's `Certainty`
+    became `Content` (`contentName`, `.content`, `content()`); a node's
+    `made` became `classified` and `leafData` `meshed`; `atLeafRung`
+    became `atDrawSize` (a draw node); `drawable()` was written out as
+    `atDrawSize() && !uniform()` where it was used; `Terrain::want` became
+    `request` (its queue `requests_`, `kMaxRequests`, `kRequestExpiry`,
+    `requestCount`, `expireRequests`, its record `MakeRequest`, since
+    `Request` is the Cartographer's); `unmake` became `discard`. Case 8 (a
+    node merged back keeps its classification) moved to b4, since keeping
+    it changes what the build makes. Release and Debug 37/37.

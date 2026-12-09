@@ -63,26 +63,29 @@ inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coa
 
 struct TerrainNode {
     cartographer::NodeBox box;
-    // Its classification (cube nodes, v0.2.15 step i): uniform by its own
-    // samples, relative to its level, and `proven` where that holds at full
-    // detail (the Cartographer's exact cases, or Terrain's exact surface
-    // extremes under it).
-    cartographer::Certainty certainty = cartographer::Certainty::Mixed;
+    // Its classification (design/terrain-states.md): `classified` once its
+    // maker's request has run and the result is installed; then its
+    // content, uniform by its own samples, relative to its level (cube
+    // nodes, v0.2.15 step i), and `proven` where that holds at full detail
+    // (the Cartographer's exact cases, or Terrain's exact surface extremes
+    // under it); and the surface's range over its footprint as sampled.
+    bool classified = false;
+    cartographer::Content content = cartographer::Content::Mixed;
     bool proven = false;
-    cartographer::SurfaceBounds surface;  // the surface's range over the footprint as sampled (made nodes)
-    bool made = false;                    // has had its request: classification and surface are known
-    // Made as a drawable leaf: its data went to the visitor as one, so the
-    // view may hold meshes for it (v0.2.14 step d). A node made as an inner
-    // node that becomes a drawable leaf is unmade, to be made as one.
-    bool leafData = false;
-    // Seen by a ray though classified solid (Terrain::reveal; v0.2.15): its
-    // classification is right but it was taken as never seen, so never
-    // drawn. Kept Mixed when made again, and made by a request of its own
-    // so it gets its Brick (a chunk: only chunks are certain solid).
+    cartographer::SurfaceBounds surface;
+    // Its data went to the view's visitor at its draw size, so the view may
+    // hold meshes for it (v0.2.14 step d). A node classified as an inner
+    // node that becomes a draw node is discarded, to be classified and
+    // meshed again as one (until b4).
+    bool meshed = false;
+    // Seen by a ray though its content says there is nothing to draw (a
+    // certain solid chunk, today; Terrain::reveal, v0.2.15): kept Mixed
+    // when classified again, and made by a request of its own so it gets
+    // its Brick (a chunk: only chunks are certain solid).
     bool seen = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
-    // eager (wanted as soon as possible, released last: the chunks around
-    // the viewpoint's).
+    // eager (a priority: make it first; today the chunks around the
+    // viewpoint's).
     Detail detail = Detail::Full;
     bool eager = false;
     TerrainNodeId parent = kNoTerrainNode;
@@ -91,25 +94,23 @@ struct TerrainNode {
 
     bool isRoot() const { return parent == kNoTerrainNode; }
     bool isLeaf() const { return children == kNoSiblingSet; }
-    // Made and uniform (air, water or solid) at its level: nothing to draw
-    // there, but it still splits by distance.
-    bool uniform() const { return made && certainty != cartographer::Certainty::Mixed; }
+    // Classified and uniform (air, water or solid) at its level: nothing to
+    // draw there, but it still splits by distance.
+    bool uniform() const { return classified && content != cartographer::Content::Mixed; }
     // Uniform at full detail too: nothing below it to make.
     bool certain() const { return uniform() && proven; }
-    // A cube leaf at a drawn rung (v0.2.14): a chunk at Full, or a coarse
-    // rung's leaf.
-    bool atLeafRung() const {
+    // A draw node (design/terrain-states.md): a cube node not split further
+    // whose size is the one its rung draws as one mesh, a chunk at Full or a
+    // coarse rung's leaf (v0.2.14).
+    bool atDrawSize() const {
         return box.kind == cartographer::NodeKind::Cube && isLeaf() &&
                ((detail == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail));
     }
-    // One the 3D makes and signals: not a uniform one (a certain solid leaf's
-    // mesh, if it has a Brick, is still drawn: a cave's wall beside it).
-    bool drawable() const { return atLeafRung() && !uniform(); }
     // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): an
     // unsplit cube node of water, drawn as a box of water so a ray through
     // deep sea absorbs down to the floor.
     bool waterBox() const {
-        return box.kind == cartographer::NodeKind::Cube && uniform() && isLeaf() && certainty == cartographer::Certainty::Water &&
+        return box.kind == cartographer::NodeKind::Cube && uniform() && isLeaf() && content == cartographer::Content::Water &&
                detail == Detail::Full;
     }
 };
@@ -222,18 +223,18 @@ public:
     // Wants the leaf at that point made, for `why`, as of `now` (seconds):
     // added to the wanted set, or its time renewed. False, and nothing
     // wanted, unless it is Unmade, or if the set is full.
-    bool want(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
+    bool request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // A gap's ray reached the certain solid node holding the point through
     // made and air cells alone: it is seen, so it must be drawn. It is
     // reclassified (TerrainNode::seen), unmade and wanted, for `why`, as of
     // `now` (only chunks are certain solid, and a chunk is a drawable leaf).
     // False unless such a node holds the point.
     bool reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
-    // Drops what no signal has named for kWantedExpiry (owner, 2026-12-04).
-    void expireWanted(double now);
-    std::size_t wantedCount() const { return wanted_.size(); }
-    static constexpr double kWantedExpiry = 3.0;      // seconds (a placeholder)
-    static constexpr std::size_t kMaxWanted = 256;    // a placeholder
+    // Drops what no signal has named for kRequestExpiry (owner, 2026-12-04).
+    void expireRequests(double now);
+    std::size_t requestCount() const { return requests_.size(); }
+    static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
+    static constexpr std::size_t kMaxRequests = 256;    // a placeholder
     // Drawable leaves made so far, by what wanted them.
     const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
     // Drawable leaves made where the same leaf was made before (the claim
@@ -273,7 +274,7 @@ private:
     void makeSeen(TerrainNodeId id, BuildStats& stats);
     void makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats);
     void install(TerrainNodeId c, cartographer::NodeData& d, BuildStats& stats);
-    void unmake(TerrainNodeId chunk);  // a retiring chunk back to a box
+    void discard(TerrainNodeId chunk);  // a retiring chunk back to a box
     // One step of each kind; false if there was nothing to do.
     bool step2D(BuildStats& stats);
     bool step3D(BuildStats& stats);
@@ -311,11 +312,11 @@ private:
     WorldPos focus_{};
     bool idle_ = false;
     bool retiring_ = false;  // something may be retiring (release has work)
-    struct Wanted {
+    struct MakeRequest {
         Why why;
         double seen;  // when a signal last named it (seconds)
     };
-    std::map<Key, Wanted> wanted_;
+    std::map<Key, MakeRequest> requests_;
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> madeEver_;
     int remade_ = 0;
