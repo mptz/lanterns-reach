@@ -33,8 +33,8 @@ namespace cartographer::terra {
 
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
-enum class Field : std::uint8_t { Landmass = 0, Massifs = 1, Erosion = 2, Terraces = 4, Caves = 5, Ranges = 6, Mountains = 7 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Massifs, Field::Erosion, Field::Terraces,
+enum class Field : std::uint8_t { Landmass = 0, Trigger = 1, Erosion = 2, Terraces = 4, Caves = 5, Ranges = 6, Mountains = 7 };
+inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger, Field::Erosion, Field::Terraces,
                                     Field::Caves,    Field::Ranges,  Field::Mountains};
 inline constexpr int kFieldIdCount = 8;  // ids are below this
 const char* fieldName(Field f);
@@ -107,7 +107,7 @@ inline constexpr ErosionTuning kDefaultErosion{0.6, 0.0, 2.5, {0.1, 1.0}, {0.2, 
 // A landmass octave's largest factor at its wavelength (the interpolation).
 double erosionMaxAt(double wavelength);
 // The narrow-band fields sampled in full at every spacing.
-constexpr bool sampledInFull(Field f) { return f == Field::Ranges || f == Field::Massifs; }
+constexpr bool sampledInFull(Field f) { return f == Field::Ranges || f == Field::Trigger; }
 // `mountains` is ridged (cartographer::NoiseField::ridged): each octave's
 // value 1 − 2|noise|, twice the noise's slope.
 constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
@@ -146,16 +146,25 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     so inland ranges stand higher than coastal ones; they still shape the
 //     base too). Linear (owner: no exponent; u² concentrated the relief at
 //     the peaks and flattened the ground below, and 4 made spires), so the
-//     engine accumulates M itself, coarsest first: from height / 2, plus L
-//     once landmass's `lift`th octave is in, plus each ridged octave at
-//     height / 2A of its own (its terracing in those units).
-//   - Massifs (where they stand): the offset P = drop × smoothstep((at −
-//     n) / spread + 1/2), n the `massifs` field (one octave at 65,536, in
-//     full; high where the mountains stand), takes P off M: less of the world is
-//     mountains, and those left keep their slopes (an offset changes none;
-//     P's own tilt is gentle) and, where P is 0, their height (owner,
-//     2026-12-05). [a] raises by (M − P)⁺; [b] raises by M' − P and still
-//     cuts by M', so P never makes trenches (between the two, the base).
+//     engine accumulates M itself, coarsest first: L once landmass's
+//     `lift`th octave is in, plus each ridged octave at height / A of its
+//     own (its terracing in those units), the ridged sum centred (no +1/2).
+//   - Where they stand (owner, 2026-12-05: no filter that fades them in;
+//     mountains where M, offset, stands above the base, so their edges are
+//     a contour of a many-octave sum, ragged at every scale like a
+//     coastline): the ranges' trigger D = (1 − 2|T|) − triggerLevel, T the
+//     `trigger` field (131,072 and 65,536, in full), highest along T's
+//     winding zero lines, adds triggerHeight × D to M where it raises: [a]
+//     raises by (M + βD)⁺; [b] raises by M' + βD and still cuts by M', so
+//     the offset never makes trenches (between the two, the base).
+//   - The continental trigger (owner, 2026-12-05: heights of land, bigger
+//     than the ranges): γ min(L − continentLevel, 0), L landmass's first
+//     `lift` octaves, so mountains stand on the high ground, buried below
+//     it; never raised, as an unbounded raise lifted the high ground's
+//     peaks to the ceiling (γ 2: 0.17% of the map clamped). Each trigger is off
+//     at 0 (triggerHeight, continentGain); the offset is the larger of
+//     those on (either kind of mountain stands), none when both are off
+//     (owner, 2026-12-05: both together not too mountainous).
 //   - The ridged octaves are weighted (`strength`, FastNoise2's weighted
 //     strength, NoiseField::weighted): each octave's change adds strength
 //     × its amplitude × the change of every octave above it in its band.
@@ -171,21 +180,22 @@ struct MountainTuning {
     double coast;     // q's half-width for w: [a] below −coast, [b] above (0, 1]
     double shelf;     // [a]'s damping to the shore, in the base's height or depth (units)
     double trench;    // [a]'s mirror of M under the sea, its scale [0, 2]
-    double drop;      // the offset off the mountains where `massifs` is low, at most (units; owner, 2026-12-05: drop 8,000 = height, at 0.25)
-    double at;        // the `massifs` value at half the drop
-    double spread;    // the values the drop rises over (0, 4]
+    double triggerHeight;  // β: D's offset to M per unit (units)
+    double triggerLevel;   // D's level: D = (1 − 2|T|) − it, positive within (1 − it) / 2 of T's zero lines
+    double continentGain;   // γ: the continental offset per unit of L below continentLevel (0: off)
+    double continentLevel;  // L's level for the continental mountains (units)
     bool belts;       // the belts (and cliffCap) instead of everywhere
     int lift;         // landmass's first octaves in M too [0, 9] (owner, 2026-12-05: 2, inland ranges standing higher)
 };
-inline constexpr MountainTuning kDefaultMountains{5500.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 8000.0, 0.25, 0.4, false, 2};
+inline constexpr MountainTuning kDefaultMountains{5500.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 3000.0, 0.8, 4.0, 1100.0, false, 2};
 // (M purely ridged: its terracing is the engine's, per octave; the cliff
 // bands on M gone, owner 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).
 float ridgedWeighting(Field f);
 // A column's height with the mountains: from its base (landmass with
-// erosion), its `ranges` value, its `mountains` ridged sum and its
-// `massifs` value.
-double withMountains(double base, double ranges, double mountain, double massifs);
+// erosion), its `ranges` value, M as the engine made it and its `trigger`
+// value, and L (ShapeGrid::l).
+double withMountains(double base, double ranges, double mountain, double trigger, double lifted);
 bool mountainsOn();
 // --- the per-octave engine (v0.2.15 step h; design/worldgen.md,
 // worldgen/terrain-shaping; being tuned) ------------------------------------
@@ -250,6 +260,7 @@ struct ShapeGrid {
     explicit ShapeGrid(std::size_t n);
     std::size_t size;
     std::vector<double> f, r, c, e, w, prev;
+    std::vector<double> l;  // L, landmass's first `lift` octaves (the continental trigger's)
 };
 // The step's octave (blended, unweighted, one value a point) into the
 // states; a lone point as a grid of one, by the same arithmetic.

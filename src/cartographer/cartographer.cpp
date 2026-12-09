@@ -378,7 +378,7 @@ std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y
         terra::shape(step, std::span<const double>(&n, 1), state);
     }
     double v = state.f[0];
-    if (terra::mountainsOn()) v = terra::withMountains(v, field(terra::Field::Ranges), state.r[0], field(terra::Field::Massifs));
+    if (terra::mountainsOn()) v = terra::withMountains(v, field(terra::Field::Ranges), state.r[0], field(terra::Field::Trigger), state.l[0]);
     if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }

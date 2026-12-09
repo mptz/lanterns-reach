@@ -88,11 +88,13 @@ struct Scenario {
     // terrain.mountains (v0.2.15 step h, terra::MountainTuning; being tuned):
     // height [0, 20000] (0: none), width and edge (0, 1], talus [0, 5000],
     // cliffCap [0, 20000], strength [0, 1], depth [0, 20000], fade (0,
-    // 20000], coast (0, 1], shelf (0, 20000], trench [0, 2], drop [0,
-    // 20000], at [−1, 1], spread (0, 4]; belts true or false; lift an
-    // integer in [0, 9].
+    // 20000], coast (0, 1], shelf (0, 20000], trench [0, 2],
+    // triggerHeight [0, 20000], triggerLevel [−1, 1], continentGain [0,
+    // 20], continentLevel [−20000, 20000]; belts true or false;
+    // lift an integer in [0, 9].
     std::optional<double> mountainHeight, mountainWidth, mountainEdge, mountainTalus, mountainCliffCap, mountainStrength, mountainDepth,
-        mountainFade, mountainCoast, mountainShelf, mountainTrench, mountainDrop, mountainAt, mountainSpread;
+        mountainFade, mountainCoast, mountainShelf, mountainTrench, mountainTriggerHeight, mountainTriggerLevel,
+        mountainContinentGain, mountainContinentLevel;
     std::optional<bool> mountainBelts;
     std::optional<int> mountainLift;  // landmass's first octaves in M too, [0, 9]
     // terrain.terraces (v0.2.15 step h, terra::TerraceTuning; being tuned):

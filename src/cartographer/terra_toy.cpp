@@ -40,13 +40,15 @@ constexpr Band kErosion[] = {
     {Tier::Near, 9, 8, 512.0, 1.0, 1.0f},
 };
 // ranges: one octave at 65,536 (its zero lines about 6 miles apart);
-// mountains: ridged, 32,768 down to 4 (owner, 2026-12-05: knife-edges to a
-// few feet), gain 0.5 throughout (amplitudes relative: the height scales).
+// trigger (T): 65,536 and 32,768, the ranges along its zero lines;
+// mountains: ridged, 65,536 down to 4 (owner, 2026-12-05: features at the
+// trigger's scale, knife-edges to a few feet), gain 0.5 throughout
+// (amplitudes relative: the height scales).
 constexpr Band kRanges[] = {
     {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
 };
-constexpr Band kMassifs[] = {
-    {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
+constexpr Band kTrigger[] = {
+    {Tier::Far, 0, 2, 131072.0, 1.0, 0.5f},
 };
 // terraces (C, the terrace control): as erosion's, each octave weighing 1
 // (its sum decays).
@@ -55,8 +57,8 @@ constexpr Band kTerraces[] = {
     {Tier::Near, 9, 8, 512.0, 1.0, 1.0f},
 };
 constexpr Band kMountains[] = {
-    {Tier::Far, 0, 6, 32768.0, 1.0, 0.5f},
-    {Tier::Near, 6, 8, 512.0, 1.0 / 64.0, 0.5f},
+    {Tier::Far, 0, 7, 65536.0, 1.0, 0.5f},
+    {Tier::Near, 7, 8, 512.0, 1.0 / 128.0, 0.5f},
 };
 constexpr Band kCaves[] = {
     {Tier::Near, 0, 8, 512.0, 1.0 / kCavesSum, 0.6f},
@@ -82,7 +84,7 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::Landmass: return t.landmass;
         case Field::Erosion: return kErosion;
         case Field::Ranges: return kRanges;
-        case Field::Massifs: return kMassifs;
+        case Field::Trigger: return kTrigger;
         case Field::Terraces: return kTerraces;
         case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
@@ -123,7 +125,7 @@ Table build() {
         const MountainTuning& m = t.mountains;
         FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.strength >= 0.0 &&
                          m.strength <= 1.0 && m.depth >= 0.0 && m.fade > 0.0 && m.coast > 0.0 && m.coast <= 1.0 &&
-                         m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0 && m.lift >= 0 && m.lift <= 9,
+                         m.shelf > 0.0 && m.trench >= 0.0 && m.triggerLevel <= 1.0 && m.continentGain >= 0.0 && m.lift >= 0 && m.lift <= 9,
                      "a mountain tuning out of range");
     }
     for (Field f : kFields) {
@@ -145,9 +147,9 @@ Table build() {
                 double a = b.amplitude;
                 for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain)) {
                     Step s{f, b, i, b.top / static_cast<double>(1 << i), a};
-                    // R's octaves in M's units: M = height × (R / A + 1) / 2
-                    // + the lift, so each octave adds height / 2A × its own.
-                    if (f == Field::Mountains) s.amplitude *= t.mountains.height / (2.0 * t.total[fieldId(Field::Mountains)]);
+                    // R's octaves in M's units: M = height × R / A + the lift
+                    // (+ the trigger's offset), so each adds height / A × its own.
+                    if (f == Field::Mountains) s.amplitude *= t.mountains.height / t.total[fieldId(Field::Mountains)];
                     s.lifts = f == Field::Landmass && t.mountains.height > 0.0 && b.first + static_cast<std::uint32_t>(i) + 1 == static_cast<std::uint32_t>(t.mountains.lift);
                     if (f == Field::Landmass) {
                         const ErosionBand r = erosionRange(t, s.wavelength);
@@ -213,7 +215,7 @@ const char* fieldName(Field f) {
         case Field::Landmass: return "landmass";
         case Field::Erosion: return "erosion";
         case Field::Ranges: return "ranges";
-        case Field::Massifs: return "massifs";
+        case Field::Trigger: return "trigger";
         case Field::Terraces: return "terraces";
         case Field::Mountains: return "mountains";
         case Field::Caves: return "caves";
@@ -277,7 +279,7 @@ bool mountainsOn() { return table().mountains.height > 0.0; }
 
 double erosionMaxAt(double wavelength) { return erosionRange(table(), wavelength).max; }
 
-double withMountains(double base, double q, double mountain, double massifs) {
+double withMountains(double base, double q, double mountain, double trigger, double lifted) {
     const Table& t = table();
     const MountainTuning& m = t.mountains;
     if (m.height <= 0.0) return base;
@@ -287,19 +289,31 @@ double withMountains(double base, double q, double mountain, double massifs) {
         // Everywhere (terra_toy.h): [a] the base's coast, [b] M's, mixed
         // by w.
         const double w = smooth01((q + m.coast) / (2.0 * m.coast));
-        const double p = m.drop * smooth01((m.at - massifs) / m.spread + 0.5);
+        // The triggers' offset, on the raising only (P = −the larger of
+        // βD and γ min(L − level, 0), those on; none with both off).
+        const bool ranges = m.triggerHeight > 0.0, continental = m.continentGain > 0.0;
+        const double dr = m.triggerHeight * ((1.0 - 2.0 * std::abs(trigger)) - m.triggerLevel);
+        // The continental one only buries (below the level), so M on the
+        // high ground stands as it is, the rare peak not lifted past it.
+        const double dc = m.continentGain * std::min(lifted - m.continentLevel, 0.0);
+        const double p = ranges && continental ? -std::max(dr, dc) : ranges ? -dr : continental ? -dc : 0.0;
+        // The cuts (the trench, [b]'s min) from M as it stood before it was
+        // centred, M + height / 2, so the coasts stay close to as they were
+        // (the same M shifted, not a second one; to be redone with the
+        // continental trigger).
+        const double cutting = mountain + 0.5 * m.height;
         double a = 0.0, b = 0.0;
         if (w < 1.0) {
             // M less P over the land, M's mirror under the sea, each damped
             // to nothing at the shore.
             if (base >= 0.0) a = base + smooth01(base / m.shelf) * ramp(std::max(mountain - p, 0.0) - base);
-            else a = base - smooth01(-base / m.shelf) * ramp(base + m.trench * mountain);
+            else a = base - smooth01(-base / m.shelf) * ramp(base + m.trench * cutting);
         }
         if (w > 0.0) {
             // M less w × depth: above sea level the max, below the min,
             // each faded in from 0.
             // P off the raising only.
-            const double mp = mountain - w * m.depth, up = mp - p;
+            const double mp = cutting - w * m.depth, up = mountain - w * m.depth - p;
             b = up >= 0.0  ? base + smooth01(up / m.fade) * ramp(up - base)
                 : mp < 0.0 ? base - smooth01(-mp / m.fade) * ramp(base - mp)
                            : base;
@@ -317,9 +331,7 @@ bool terracesOn() { return table().terraces.k > 0.0; }
 
 std::span<const Step> schedule() { return table().schedule; }
 
-// M starts at height / 2 (u's +1/2).
-ShapeGrid::ShapeGrid(std::size_t n)
-    : size(n), f(n, 0.0), r(n, 0.5 * table().mountains.height), c(n, 0.0), e(n, 0.0), w(n, 1.0), prev(n, 0.0) {}
+ShapeGrid::ShapeGrid(std::size_t n) : size(n), f(n, 0.0), r(n, 0.0), c(n, 0.0), e(n, 0.0), w(n, 1.0), prev(n, 0.0), l(n, 0.0) {}
 
 namespace {
 
@@ -452,7 +464,10 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
     // Landmass's first `lift` octaves go into M too (owner, 2026-12-05):
     // added to it once they are all in.
     if (s.lifts)
-        for (std::size_t k = 0; k < n; ++k) g.r[k] += g.f[k];
+        for (std::size_t k = 0; k < n; ++k) {
+            g.r[k] += g.f[k];
+            g.l[k] = g.f[k];
+        }
 }
 
 double totalAmplitude(Field f) { return table().total[fieldId(f)]; }

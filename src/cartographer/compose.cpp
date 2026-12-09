@@ -115,17 +115,17 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         }
         for (std::size_t s = 0; s < count; ++s) v[s] = state.f[s];
         // The mountain ranges over the base (terra::withMountains), from
-        // `ranges` and `massifs` (in full) and R, as estimateSurface.
+        // `ranges` and `trigger` (in full) and M, as estimateSurface.
         if (terra::mountainsOn()) {
             TracyCZoneN(fields, "sample.mountainFields", 1);
             const Grid q = sampleField(terra::Field::Ranges, region, spacing, keys);
-            const Grid pv = sampleField(terra::Field::Massifs, region, spacing, keys);
+            const Grid pv = sampleField(terra::Field::Trigger, region, spacing, keys);
             TracyCZoneEnd(fields);
             ZoneScopedN("sample.mountains");
             std::size_t s = 0;
             for (int j = 0; j < n[1]; ++j)
                 for (int i = 0; i < n[0]; ++i, ++s)
-                    v[s] = terra::withMountains(v[s], static_cast<double>(q.at(i, j)), state.r[s], static_cast<double>(pv.at(i, j)));
+                    v[s] = terra::withMountains(v[s], static_cast<double>(q.at(i, j)), state.r[s], static_cast<double>(pv.at(i, j)), state.l[s]);
         }
     }
     std::vector<float> out;

@@ -786,9 +786,9 @@ public:
             terra::shape(step, std::span<const double>(&n, 1), state);
         }
         v = state.f[0];
-        // The mountain ranges (`ranges` and `massifs` in full).
+        // The mountain ranges (`ranges` and `trigger` in full).
         if (terra::mountainsOn())
-            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), state.r[0], static_cast<double>(value(Field::Massifs, 1, x, y)));
+            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), state.r[0], static_cast<double>(value(Field::Trigger, 1, x, y)), state.l[0]);
         return static_cast<float>(v);
     }
 
@@ -1361,8 +1361,10 @@ void runClassificationTuned(std::uint64_t seed) {
     t.caveFloor = u(-0.2, 0.5);
     t.mountains.height = u(0.0, 9000.0);  // past the declared ceiling at times: the clamp holds
     t.mountains.strength = u(0.0, 1.0);
-    t.mountains.drop = u(0.0, 9000.0);
-    t.mountains.at = u(-0.5, 0.5);
+    t.mountains.triggerHeight = u(0.0, 6000.0);
+    t.mountains.triggerLevel = u(0.0, 1.0);
+    t.mountains.continentGain = u(0.0, 4.0);
+    t.mountains.continentLevel = u(-1000.0, 3000.0);
     t.terraces.k = u(0.0, 1.0);
     t.terraces.riser = u(0.05, 1.0);
     t.terraces.decay = u(0.0, 0.9);
@@ -1375,9 +1377,9 @@ void runClassificationTuned(std::uint64_t seed) {
         b->max = b->floor + u(0.0, 3.0);
     }
     terra::tune(t);
-    std::printf("  tuning %llu: gains %.2f %.2f, mountains %.0f (strength %.2f, drop %.0f), terraces k %.2f riser %.2f\n",
+    std::printf("  tuning %llu: gains %.2f %.2f, mountains %.0f (strength %.2f, trigger %.0f), terraces k %.2f riser %.2f\n",
                 static_cast<unsigned long long>(seed), static_cast<double>(t.landmassGain[0]), static_cast<double>(t.landmassGain[1]),
-                t.mountains.height, t.mountains.strength, t.mountains.drop, t.terraces.k, t.terraces.riser);
+                t.mountains.height, t.mountains.strength, t.mountains.triggerHeight, t.terraces.k, t.terraces.riser);
     const EntryScope turn;
     TerrainFixture f;
     initFixture(f);

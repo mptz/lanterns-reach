@@ -2045,3 +2045,35 @@ holds at the close:
     fatal, and now keeps its top and clamps its lowest up (checked by
     `testColumnSurface`). Release 36/36.
 
+  - **Two triggers in place of the massifs** (owner, 2026-12-05: two kinds
+    of mountain; no filter fading them in, their edges a contour of a
+    many-octave sum). The `massifs` filter (and P, `drop`, `at`, `spread`)
+    gone. The ridged sum gains the 65,536 octave and is centred (no height
+    / 2 start), and an offset on M's raising only decides where mountains
+    stand: the larger of the triggers on (0 turns one off; both off, M
+    unoffset).
+    - **Ranges:** βD, D = (1 − 2|T|) − `triggerLevel`, T the `trigger`
+      field (Field id 1, renamed from `massifs`): 2 octaves at 131,072 and
+      65,536 (owner, 2026-12-05: up an octave from 65,536 and 32,768, the
+      same coverage gathered in bands about twice as far apart). β
+      `triggerHeight` 3,000, level 0.8; D's raise is at most β(1 − level),
+      600.
+    - **Continental:** γ min(L − `continentLevel`, 0), L landmass's first
+      `lift` octaves (`ShapeGrid::l`), so mountains stand on the high
+      ground and are buried below it. γ `continentGain` 4, level 1,100
+      (about L's 80th percentile on land). Never raised: γ(L − level)
+      unbounded lifted the high ground's peaks to the ceiling (γ 2, level
+      1,100: 1,656 samples clamped of 1,048,576).
+    - The coasts' cuts (the trench, [b]'s min) from M + height / 2, M as it
+      stood before it was centred, so the coasts stay close to as they
+      were (the agent's choice; to be redone).
+    - Measured as above (the share of land raised more than 50 over the
+      map without mountains, above 1,000, above 3,000, 99th percentile,
+      samples at the ceiling): no mountains: land 49.8%, 11.9% above
+      1,000, 99th 2,424; ranges only (β 3,000, level 0.8): 32.8%, 17.4%,
+      2.3%, 3,782, 0 (level 0.7: 38.0%; β 2,000: 39.0%); continental only
+      (γ 4, level 1,100): 24.0%, 14.8%, 3.8%, 4,418, 0 (γ 2: 35.0%);
+      **both: 41.8%, 18.5%, 4.3%, 4,517, 0** (owner, 2026-12-05: not too
+      mountainous overall). Scenario keys `terrain.mountains.continentGain`
+      [0, 20] and `continentLevel` [−20,000, 20,000]. Release and Debug
+      36/36.

@@ -266,9 +266,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(m.coast, sc.mountainCoast);
                 set(m.shelf, sc.mountainShelf);
                 set(m.trench, sc.mountainTrench);
-                set(m.drop, sc.mountainDrop);
-                set(m.at, sc.mountainAt);
-                set(m.spread, sc.mountainSpread);
+                set(m.triggerHeight, sc.mountainTriggerHeight);
+                set(m.triggerLevel, sc.mountainTriggerLevel);
+                set(m.continentGain, sc.mountainContinentGain);
+                set(m.continentLevel, sc.mountainContinentLevel);
                 if (sc.mountainBelts) m.belts = *sc.mountainBelts;
                 if (sc.mountainLift) m.lift = *sc.mountainLift;
                 auto& tr = tuning.terraces;
