@@ -770,6 +770,49 @@ void testOctree() {
     for (TerrainNodeId r : t.cubeRoots()) CHECK(centreDistance(t.node(r).box, {vp.x + static_cast<double>(kRoot), vp.y, vp.z}) < rules.rung8);
 }
 
+// Hysteresis (v0.2.16 step a; acceptance 2): a viewpoint moved back and
+// forth across a split boundary by less than the margin changes nothing.
+// The spot: the first chunk centre along x (from the ground's) where the
+// same motion with no hysteresis does change the plan (a boundary is
+// crossed), so the test can't pass vacuously; the motion stays inside one
+// chunk, so the eager chunks don't move. Planning alone (nothing built).
+void testHysteresis() {
+    constexpr double kSwing = 12.0;  // under every margin at h = 1/8 (the nearest boundary, 256, keeps 32)
+    const WorldPos ground = groundViewpoint("hysteresis test");
+    const auto churn = [&](double h, const WorldPos& at) {
+        SurveyorRules rules;
+        rules.hysteresis = h;
+        Terrain t("hysteresis test");
+        Surveyor s(t, rules);
+        s.setViewpoint(at);
+        (void)s.plan();
+        for (double dx : {kSwing, -kSwing}) {  // the first swing to each end may split what wasn't (then it is kept)
+            s.setViewpoint({at.x + dx, at.y, at.z});
+            (void)s.plan();
+        }
+        int changes = 0;
+        for (int i = 0; i < 4; ++i)
+            for (double dx : {-kSwing, kSwing}) {
+                s.setViewpoint({at.x + dx, at.y, at.z});
+                const PlanStats p = s.plan();
+                changes += p.merges + p.childrenAdded + p.rootsAdded + p.rootsRemoved;
+            }
+        return changes;
+    };
+    const double x0 = std::floor(ground.x / 64.0) * 64.0 + 32.0;
+    WorldPos at{x0, ground.y, ground.z};
+    int without = 0;
+    for (int k = 0; k < 64 && without == 0; ++k) {
+        at = {x0 + 64.0 * k, ground.y, ground.z};
+        without = churn(0.0, at);
+    }
+    CHECK(without > 0);
+    const int with = churn(SurveyorRules{}.hysteresis, at);
+    CHECK(SurveyorRules{}.hysteresis > 0.0 && with == 0);
+    std::printf("  hysteresis: swinging ±%.0f at (%.0f, %.0f): %d plan changes without, %d with h = %.3f\n", kSwing, at.x, at.y,
+                without, with, SurveyorRules{}.hysteresis);
+}
+
 // The view as the viewpoint moves (v0.2.12): walked in steps, built within
 // a small budget a frame, with uploads installed late. Every frame: no
 // drawn column node has a drawn ancestor, each root is covered once by
@@ -781,6 +824,10 @@ void testView() {
     const std::string seed = "replan test";
     SurveyorRules rules;
     rules.realBlocks = 96.0;  // a small sphere: the test's cost
+    // No hysteresis: the shape at the end is compared with a fresh plan's,
+    // which only a plan that is a pure function of the viewpoint matches
+    // (the hysteresis's own test is testHysteresis).
+    rules.hysteresis = 0.0;
     TerrainView view(seed, registry(), 1, rules);
     std::map<std::uint32_t, std::uint64_t> installed;  // the renderer's side
     std::map<std::uint32_t, bool> drawn;
@@ -1208,6 +1255,7 @@ void testProbes() {
 void testRungs() {
     SurveyorRules rules;
     rules.tiles = true;
+    rules.hysteresis = 0.0;  // a re-plan is compared with a fresh plan's shape (testHysteresis has its own)
     Terrain t("rung test");
     const WorldPos vp = groundViewpoint("rung test");
     Surveyor s(t, rules);
@@ -1917,6 +1965,7 @@ void runTerrainTreeTests() {
     testFarTolerance();
     testSlopeNormals();
     testOctree();
+    testHysteresis();
     testView();
     testGroundAlong();
     testBelow2D();
@@ -2329,6 +2378,56 @@ void timeReplan() {
                     worst, total / frames, worstPlan);
         std::printf("  marking out: %.2f ms a plan on average; probes %ld, %ld from the cache (%.1f%%)\n", plans > 0 ? planMs / plans : 0.0,
                     probes, probeHits, probes > 0 ? 100.0 * static_cast<double>(probeHits) / static_cast<double>(probes) : 0.0);
+    }
+}
+
+// beacon_tests --time-swaps [h] (Release; v0.2.16 step a): mesh swapping
+// from motion. At ground-3d.json's camera (seed "beacon"), the view built
+// and settled, then walked back and forth along x at 4 units a second,
+// each trip of `span` units out and back, settling at each end; the
+// meshes made and retired per round trip after the first (a viewer who
+// keeps crossing the same boundaries), for spans either side of the
+// replanning distance. With h ≥ 0, SurveyorRules::hysteresis is set to it.
+void timeSwaps(double hysteresis) {
+    const WorldPos start{-915149978.7, 60146484.5, 1750.8};
+    for (const double span : {24.0, 48.0, 96.0, 192.0}) {
+        SurveyorRules rules;
+        if (hysteresis >= 0.0) rules.hysteresis = hysteresis;
+        TerrainView view("beacon", registry(), 1, rules);
+        WorldPos vp = start;
+        std::size_t made = 0, retired = 0;
+        int merges = 0, splits = 0;
+        bool counting = false;
+        const auto step = [&] {
+            (void)view.update(vp);
+            if (!counting) return;
+            made += view.stats().items;
+            retired += view.stats().retired;
+            merges += view.stats().plan.merges;
+            splits += view.stats().plan.childrenAdded;
+        };
+        const auto settle = [&] {
+            for (int i = 0; i < 400 && !view.settled(); ++i) step();
+        };
+        step();
+        settle();
+        constexpr int kTrips = 6;
+        for (int trip = 0; trip < kTrips; ++trip) {
+            for (int dir : {+1, -1}) {
+                const int frames = static_cast<int>(span / 4.0 * 60.0);
+                counting = trip > 0;
+                for (int f = 0; f < frames; ++f) {
+                    vp.x += dir * 4.0 / 60.0;
+                    step();
+                }
+                settle();
+            }
+        }
+        const double n = kTrips - 1;
+        const std::size_t nodes = view.terrain().liveNodes();
+        std::printf("span %5.0f: per round trip %6.1f meshes made, %6.1f retired; %5.1f merges, %5.1f splits; at the end %zu nodes, %.0f KiB\n",
+                    span, static_cast<double>(made) / n, static_cast<double>(retired) / n, merges / n, splits / n, nodes,
+                    static_cast<double>(view.terrain().bytes()) / 1024.0);
     }
 }
 

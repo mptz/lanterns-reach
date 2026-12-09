@@ -8,6 +8,7 @@
 #include <limits>
 #include <optional>
 #include <set>
+#include <tuple>
 
 #include "cartographer/terrain.h"
 #include "far_tolerance.h"
@@ -93,10 +94,12 @@ bool Surveyor::inView2D(const NodeBox& column) const {
     return distanceTo2D(column.min.x, column.min.y, column.log2Size) < static_cast<double>(kRootSize);
 }
 
-bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
+bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2, bool split) const {
     if (log2 <= kChunkLog2) return false;
     const double spacing = static_cast<double>(std::int64_t{1} << log2) / kGridSamples;
-    const double d = distanceToGround(x, y, log2);
+    // Split now: judged as if (1 + h) times nearer, so it stays split until
+    // (1 + h) times the distance it split at.
+    const double d = distanceToGround(x, y, log2) / (split ? 1.0 + rules_.hysteresis : 1.0);
     // The early stop (v0.2.15 steps d and i): a far surface node (never a
     // root, which isn't drawn) fine enough for its distance once the haze's
     // contrast is counted (far_tolerance::stops: density and haze alone).
@@ -107,13 +110,25 @@ bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const {
 }
 
 std::vector<Surveyor::Tile> Surveyor::plan2D() const {
+    // The column nodes split now (for the hysteresis).
+    std::set<Tile> was;
+    if (rules_.hysteresis > 0.0) {
+        std::vector<TerrainNodeId> stack(t_.roots().begin(), t_.roots().end());
+        while (!stack.empty()) {
+            const TerrainNode& n = t_.node(stack.back());
+            stack.pop_back();
+            if (n.isLeaf()) continue;
+            was.insert({n.box.min.x, n.box.min.y, n.box.log2Size});
+            for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
+        }
+    }
     std::set<Tile> split;
     auto grow = [&](const Tile& from) {
         std::vector<Tile> stack{from};
         while (!stack.empty()) {
             const Tile t = stack.back();
             stack.pop_back();
-            if (split.count(t) || !wantsSplit2D(t.x, t.y, t.log2)) continue;
+            if (split.count(t) || !wantsSplit2D(t.x, t.y, t.log2, was.count(t) > 0)) continue;
             split.insert(t);
             const std::int64_t h = std::int64_t{1} << (t.log2 - 1);
             for (int k = 0; k < 4; ++k) stack.push_back({t.x + (k & 1) * h, t.y + (k >> 1) * h, t.log2 - 1});
@@ -171,14 +186,20 @@ std::vector<Surveyor::Tile> Surveyor::plan2D() const {
 std::vector<NodeBox> Surveyor::cubeRootsWanted() const {
     std::vector<NodeBox> out;
     if (!rules_.threeD) return out;
-    // Roots whose centres are within the outermost rung (they split).
+    // Roots whose centres are within the outermost rung (they split); a
+    // root there now, within (1 + h) times it.
     const std::int64_t c = std::int64_t{1} << rules_.cubeRootLog2;
-    const double r = rules_.rung8;
+    const double r = rules_.rung8, kept = r * (1.0 + rules_.hysteresis);
+    std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t>> loaded;
+    for (TerrainNodeId id : t_.cubeRoots()) {
+        const NodeBox& b = t_.node(id).box;
+        if (t_.node(id).detail != Detail::None && centreDistance(b) < kept) out.push_back(b), loaded.insert({b.min.x, b.min.y, b.min.z});
+    }
     for (std::int64_t z = floorTo(viewpoint_.z - r, c); z <= floorTo(viewpoint_.z + r, c); z += c)
         for (std::int64_t y = floorTo(viewpoint_.y - r, c); y <= floorTo(viewpoint_.y + r, c); y += c)
             for (std::int64_t x = floorTo(viewpoint_.x - r, c); x <= floorTo(viewpoint_.x + r, c); x += c) {
                 const NodeBox b{NodeKind::Cube, {x, y, z}, rules_.cubeRootLog2};
-                if (centreDistance(b) < r) out.push_back(b);
+                if (!loaded.count({x, y, z}) && centreDistance(b) < r) out.push_back(b);
             }
     return out;
 }
@@ -222,6 +243,7 @@ std::vector<NodeBox> Surveyor::markRoots(PlanStats& stats) {
 }
 
 void Surveyor::markTiles() {
+    const std::set<std::pair<std::int64_t, std::int64_t>> was = std::move(tiles3D_);  // 3D now (for the hysteresis)
     tiles3D_.clear();
     const double cap = capSpacing();
     if (!rules_.tiles || cap <= 0) return;
@@ -232,11 +254,13 @@ void Surveyor::markTiles() {
         stack.pop_back();
         const TerrainNode& n = t_.node(id);
         if (n.box.log2Size == capLog2) {
-            // 3D if the ground at its centre is within the handover.
+            // 3D if the ground at its centre is within the handover (a tile
+            // 3D now, within (1 + h) times it).
             const double h = static_cast<double>(std::int64_t{1} << capLog2) / 2;
             const double cx = static_cast<double>(n.box.min.x) + h, cy = static_cast<double>(n.box.min.y) + h;
             const glm::dvec3 d = glm::dvec3(cx, cy, groundAt(n.box.min.x, n.box.min.y, capLog2)) - glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
-            const bool threeD = std::sqrt(glm::dot(d, d)) < rules_.handover;
+            const double reach = rules_.handover * (was.count({n.box.min.x, n.box.min.y}) ? 1.0 + rules_.hysteresis : 1.0);
+            const bool threeD = std::sqrt(glm::dot(d, d)) < reach;
             if (threeD) tiles3D_.insert({n.box.min.x, n.box.min.y});
             t_.setIntent(id, threeD ? Detail::None : Detail::Full, false);
             continue;
@@ -337,9 +361,9 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 continue;
             }
             // Splits while its centre is within its size's radius (kept to
-            // radius + retireMargin once split), or toward the eager chunks.
+            // (1 + h) × the radius once split), or toward the eager chunks.
             const double d = centreDistance(n.box);
-            const double rad = radius(n.box.log2Size) + (n.isLeaf() ? 0.0 : rules_.retireMargin);
+            const double rad = radius(n.box.log2Size) * (n.isLeaf() ? 1.0 : 1.0 + rules_.hysteresis);
             const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
             if (!splits) {
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;

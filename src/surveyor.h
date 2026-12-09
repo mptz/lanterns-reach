@@ -40,7 +40,7 @@
 //   - A made node that is certain (air, water, solid) gets no children.
 //   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
 //     detail (TerrainNode::detail) is Full while it meets the sphere (kept
-//     to realBlocks + retireMargin), else None; a node no longer wanted is
+//     to realBlocks × (1 + hysteresis)), else None; a node no longer wanted is
 //     merged at once only if no chunk under it is made, else marked None
 //     (retiring) for the tree to release once nothing under it is drawn.
 //     Coming back into range restores Full with nothing remade.
@@ -49,7 +49,7 @@
 //     recomputed each plan; the tree makes them first and never releases
 //     them.
 //
-// Stand-ins (versions.md): one viewpoint until v0.2.14; no hysteresis.
+// Stand-ins (versions.md): one viewpoint until v0.2.14.
 
 #include <array>
 #include <cstdint>
@@ -73,9 +73,14 @@ struct SurveyorRules {
     double rung8 = 2048.0;
     bool threeD = true;         // false: the quadtree alone, uncapped
     int cubeRootLog2 = 10;      // the octree's roots: 1,024 (placeholder)
-    // Hysteresis: a cube node with Full detail keeps it until this much past
-    // realBlocks (owner, 2026-12-04: 0 for now, tuned in v0.2.16).
-    double retireMargin = 0.0;
+    // Hysteresis (v0.2.16 step a): a node that split stays split until the
+    // viewpoint is (1 + hysteresis) times the distance it split at: cube
+    // nodes at each rung's radius, cube roots at rung8, column nodes under
+    // the level rule (and its early stop), and 3D tiles at the handover. So
+    // a viewer moving back and forth across a boundary doesn't swap meshes
+    // each time. The plan then depends on what is split, not on the
+    // viewpoint alone.
+    double hysteresis = 0.125;  // a placeholder, to tune by eye on walk.json
     // 3D and 2D by tile (versions.md v0.2.14; on from step c, once coarse
     // 3D is made). Off: the 2D everywhere, hidden under drawn 3D leaves.
     bool tiles = true;
@@ -122,9 +127,10 @@ public:
     // nearer than 2¹⁷): beyond it, nothing is drawn.
     bool inView2D(const cartographer::NodeBox& column) const;
     // For tests: the distance to a cube's box; whether a column node wants
-    // to split by distance and the cap (before balance).
+    // to split by distance and the cap (before balance), `split` if it is
+    // split now (the hysteresis keeps it to (1 + h) × the distance).
     double distanceTo(const cartographer::NodeBox& cube) const;
-    bool wantsSplit2D(std::int64_t x, std::int64_t y, int log2) const;
+    bool wantsSplit2D(std::int64_t x, std::int64_t y, int log2, bool split = false) const;
 
 private:
     // A column node by (x, y, log2).

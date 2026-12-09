@@ -65,6 +65,10 @@ int main(int argc, char** argv) {
         time3D();
         return 0;
     }
+    if (arg == "--time-swaps") {  // optional: the hysteresis (SurveyorRules::hysteresis)
+        timeSwaps(argc > 2 ? std::atof(argv[2]) : -1.0);
+        return 0;
+    }
     if (arg == "--time-replan") {
         timeReplan();
         return 0;

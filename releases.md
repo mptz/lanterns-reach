@@ -2238,3 +2238,37 @@ holds at the close:
     chunk 2.6, cube 2⁹ 17, cube chunk 23, 8 cube chunks 186.
   - **Closed** (owner, 2026-12-09): `project(beacon VERSION 0.2.15)`;
     the spire from ridged terracing deferred (versions.md).
+
+## v0.2.16: motion (in progress)
+- **a. Hysteresis** (owner, 2026-12-09: first, while the swapping is
+  plain to see).
+  - **`SurveyorRules::hysteresis`** (h, a fraction, replacing the absolute
+    `retireMargin`, which was 0): a node that split stays split until the
+    viewpoint is (1 + h) times the distance it split at. It applies to
+    every distance decision the plan makes: cube nodes at each rung's
+    radius, cube roots at rung8, column nodes under the level rule and its
+    early stop (judged as if (1 + h) times nearer while split), and 3D
+    tiles at the handover. Default h = 1/8, a placeholder to tune by eye.
+    The plan now depends on what is split, not on the viewpoint alone.
+  - **Measured** (`beacon_tests --time-swaps [h]`, new: ground-3d.json's
+    camera on "beacon", walked back and forth along x at 4 units a
+    second, settling at each end; per round trip after the first, nodes
+    merged and split; headless the 3D is made only by the GPU's signals,
+    so few chunks are made and this is the plan's churn, not every mesh):
+
+    | span of the trip | h 0 | h 1/16 | h 1/8 | h 1/4 |
+    |---|---|---|---|---|
+    | 24 | 7 / 7 | 0 | 0 | 0 |
+    | 48 | 20 / 20 | 6 / 6 | 1 / 1 | 0 |
+    | 96 | 34 / 37 | 19 / 19 | 10 / 10 | 2 / 2 |
+    | 192 | 64 / 72 | 45 / 46 | 32 / 32 | 22 / 22 |
+
+    The cost: live nodes at the end 1,536–1,552 at h 0, 1,592–1,723 at
+    1/8 (3–12% more), the tree's bytes unchanged (2,422–2,432 KiB).
+  - **Tests:** `testHysteresis` (acceptance 2): swinging ±12 inside one
+    chunk at the first spot where it changes the plan with no hysteresis
+    (62 changes there), after one swing to each end, changes nothing with
+    the default. `testView` and `testRungs` compare a re-planned tree with
+    a fresh plan's shape, which holds only for a plan that is a pure
+    function of the viewpoint, so they run with h 0. Release and Debug
+    36/36.

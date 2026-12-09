@@ -146,6 +146,7 @@ void timeFarField();         // beacon_tests --time-far-field
 void timeDrawnFarField(std::int64_t blockSpacingMax);
 void assessOnDemand();          // beacon_tests --assess-on-demand    // beacon_tests --time-drawn-far-field
 void timeReplan();           // beacon_tests --time-replan
+void timeSwaps(double hysteresis);  // beacon_tests --time-swaps [h]
 void time3D();               // beacon_tests --time-3d
 void diag3D();               // beacon_tests --diag-3d
 void timeCartographer();  // beacon_tests --time-cartographer
