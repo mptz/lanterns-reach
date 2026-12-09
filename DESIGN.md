@@ -344,6 +344,9 @@ the history). Open issues stay conversational, and may say who raised what.
 ### `design/progression.md` — progression dimensions (design-check catalog, not a tech tree)
 - catalog of ~40 capability axes (survival, spatial security, mobility, extraction, creation, knowledge/access, social/economy, temporal, character/internal growth) mapped to engine hook vs. gap; records scope boundaries (Minecraft-flavored not colony-sim; colony mechanics parked; no meta-progression); finds reality-stabilization is the hub axis and diegetic-cost its signature move; crop/tree growth is closed-form everywhere, so the continuous-sim resource buys only STEPPED production (actuators, transfers, mob farms, sealed machines); decay interacts only emergently
 
+### `design/mobility.md` — mobility (getting around a large world; a brainstorm)
+- `mobility/*` (brainstorm) — ways to cross a large world faster, none decided: personal (gliders on updrafts, powered flight, balloons, parachutes, a stack of spawn points abandoned last-in-first-out on death), line of sight (thrown, shot or dropped items that teleport, rewinding a breadcrumb trail, a fire or smoke column in sight, a telescope, astral projection, shadow stepping), infrastructure (railways, node chains, sailboats, cable cars, tubeways, trebuchets, zip lines, cultivated mycelium networks, ley lines at liminal spots, Enigma's public transit), portals (the Aether, random, glyph-programmed or coded portals, activated landmarks, chalk and bell mark-and-recall, the nearest lantern, a model and its original, a return-to-base item), and wrinkles (travel while asleep, automatic not instant, distance limits from lanterns, timed visits, restarting or a new character in the same world, a minimum spacing between portals); `progression.md`'s diegetic-travel stance stands
+
 ### `design/open-questions.md` — open & resolved tracking
 
 ## Index: entity design docs
