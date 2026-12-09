@@ -967,7 +967,7 @@ holds at the close:
   `xghost` match v0.2.13's exactly. The buffer views (albedo, depth,
   normal) are identical.
 
-## v0.2.15: far surfaces (in progress)
+## v0.2.15: far surfaces (closed 2026-12-09)
 - **a. Haze.**
   - **In present** (`present.frag`), after the translucency composite
     and before tone mapping: `h = (1 − e^(−r/L)) / (1 − e^(−F/L))`, 1 from
@@ -2217,3 +2217,24 @@ holds at the close:
     with the sky's own pixels and blends toward it set aside, what is left
     is the sky seen through glass and the translucent HUD panels (red
     glass dark red before, purple now).
+  - **On the HD 620** (Release, 1280×720, 900 frames each, the GPU's mean
+    over the last 780, the machine idle; `--gpu-report`,
+    `--dump-telemetry`):
+
+    | view | all passes | G-buffer | lighting | absorbance + translucent | haze blur | present | frame p50 / p99 |
+    |---|---|---|---|---|---|---|---|
+    | far field | 9.9 ms | 6.4 | 1.5 | 0.05 | 0.65 | 1.3 | 16.6 / 20.2 ms |
+    | mountains | 10.8 ms | 7.1 | 1.6 | 0.06 | 0.75 | 1.3 | 16.6 / 19.7 ms |
+    | coast | 23.8 ms | 6.2 | 1.5 | 13.4 | 0.71 | 2.0 | 24.8 / 27.9 ms |
+    | ground | 9.3 ms | 5.8 | 1.4 | 0.05 | 0.74 | 1.3 | 16.6 / 20.2 ms |
+
+    Device memory 302 MiB in each (budget 7.3 GiB), the mesh pool 8 to
+    17% occupied. Vsync holds the frame at 16.6 ms except at the coast,
+    where near water costs 13.4 ms (noted for later in `versions.md`).
+  - **Headless measurements** (this machine, Release, at
+    `far-field.json`'s camera): the 2D 135,482 triangles (1.34 MiB), the
+    eager 3D 91,509 quads; the tree 2.64 MiB on the CPU (the column roots'
+    data 2.43); 2D meshing 258 ms; requests: column 2¹⁰ 2.2 ms, column
+    chunk 2.6, cube 2⁹ 17, cube chunk 23, 8 cube chunks 186.
+  - **Closed** (owner, 2026-12-09): `project(beacon VERSION 0.2.15)`;
+    the spire from ridged terracing deferred (versions.md).

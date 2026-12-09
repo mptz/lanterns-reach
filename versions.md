@@ -1268,8 +1268,14 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
 2026-12-04: dropped, full detail that far is too costly to want).
 
 ## v0.2.15 — Far surfaces
-- Status: **planned 2026-12-05**, to be specified with the owner step by
-  step before each is built.
+- Status: **CLOSED 2026-12-09** (criteria 1–5 pass; 6 and 7 judged by
+  the owner: Debug playable, the haze and the far field good; the full
+  headless check run by agreement, every run passing, 45 of 58 captures
+  differing visibly, all from step a's daytime sky). Steps h to j grew
+  into the terrain's shaping and tuning (the per-octave engine, erosion's
+  contrast, the mountains and their triggers, winding terracing by
+  style, coasts from the mountains); the viewpoints moved to seed
+  "beacon". The choices and measurements are in `releases.md`.
 - **The aim** (owner, 2026-12-05): the far field gives an accurate
   impression of the world out to the horizon, not precise detail, at as
   few triangles as will do: we are fighting to keep 60 fps with much
@@ -1568,9 +1574,23 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
 - **j. Terrain tuning** (owner, 2026-12-05): step h's shaping tuned by eye
   on the new tiers and amplitudes (erosion's and C's decays and curves,
   the terraces' k and riser, the mesa look, the mountains' share).
-- **k. The claim check and measurements** (below).
+- **k. The claim check and measurements** (below; done, releases.md).
 
 ### Noted for later (owner, 2026-12-05; not being solved now)
+- **Spires from ridged terracing** (owner, 2026-12-09: deferred). A
+  lowering-only stair without jumps meets the surface at every step
+  boundary, so a ridged summit whose value falls in a riser's band (the
+  top 10% of a step) keeps its height while its flanks are cut by most
+  of a step: at seed "01M9DWBQ03EVAVEWWAS3A5KYB6" (300332007,
+  −818194845) a column about 1,150 tall over 120 units, 18:1, mostly
+  from the 32,768 octave (its surroundings 625 against 1,265 without
+  ridged terracing). Winding doesn't prevent it. To cap: a finer top for
+  the ridged octaves (8,192: fins of about 100–150) or a smaller k on the
+  coarse ones; or accept rare ones as hoodoos.
+- **Water close to the eye is expensive on the HD 620.** At `coast.json`
+  (10 above the sea, looking over it) the absorbance and translucent
+  passes take 8.7 and 4.6 ms, all passes 23.8 ms, the frame 24.8 ms p50
+  (against about 10 ms of GPU time and the 16.6 ms vsync elsewhere).
 - **The 2D and the 3D may both draw the same volume under 2D tiles.**
   Cube nodes there are planned by distance, knowing nothing of the
   surface (the plan a pure function of the viewpoint), and made when a
