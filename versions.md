@@ -1669,7 +1669,9 @@ blocks between 1,024 and 2,048.
 - **b. The trees' states, and the draw rule over them** (owner,
   2026-12-09: in one framework, with great care; the 2D and 3D's overlap
   has been a main source of bugs).
-  - **States.** Each node's states and legal transitions written down for
+  - **States** (drafted in `design/terrain-states.md`, with the trees'
+    invariants: owner, 2026-12-09, invalid states as well as invalid
+    transitions). Each node's states and legal transitions written down for
     both trees, as a table: planned, made, installed and drawn, held
     (drawn, no longer wanted, waiting for its replacement), retiring,
     released, and the certain ones (air, water, solid). Today `leafAt`'s
