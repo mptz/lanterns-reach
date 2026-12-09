@@ -2108,3 +2108,41 @@ holds at the close:
     3.18 median, 5.20 at the 90th, 5.4× (before: 1.81, 2.70, 3.72, 2.1×).
     The octave table's test now holds the far octaves (and the near band's
     first) to the fixed slope. Release and Debug 36/36.
+- **j. Terrain tuning: terracing** (owner, 2026-12-05):
+  - **The stair only takes away:** its tread at the step's foot (the
+    centred overlay's lips stood half a step above the surface past every
+    riser, so walls marched along the step contours). Rising above the
+    smooth surface only in a sliver at a riser's top. Terracing from
+    `terraces.top` down (65,536; owner): with every octave terraced the
+    lowering took land from 49.6% to 41.5% of the map (mean −316); from
+    65,536, 47.7% (mean −68), measured at 4,096 spacing without mountains.
+  - **Winding** (owner: cliffs' size from their octave, their line from
+    finer ones, so they don't run long and straight): an octave's stair is
+    taken of its contribution plus the next `winding` finer octaves' of its
+    field (landmass and ridged apart), so the cliff follows that sum's
+    contour; its step still its own. In the one pass each terraced octave
+    waits in a ring for those octaves; `terra::finish` settles what waits
+    for octaves not sampled at the spacing (compose, the point estimate and
+    the tests' reference call it). Winding 0 matches the earlier terracing
+    to float rounding (8 of 1,048,576 samples). At a mountainous spot
+    (64 spacing) ridged terracing at winding 0 left straight blades and
+    streaks (the shark fins: a crest's V top in a riser's band); winding
+    2 bent most into curved, connected lines, the cliffs steeper (3.3% of
+    the area past 2:1, from 2.4%).
+  - **Styles** (owner: cliffs and winding not everywhere, one style mostly
+    in view): two independent fields, `landStyle` and `ridgeStyle` (ids 3
+    and 8; 262,144 and 131,072, gain ½), scheduled first. Landmass winds by
+    thirds of its style (`windingF` [0, 2, 3]); the ridged octaves are
+    untraced below their style's median and wind by `windingR` [0, 1] over
+    the quarters above; borders mixed linearly over ±`blend` (0.1σ), so no
+    seam. The borders are the style's measured quantiles (S/σ ±0.484 and
+    0.756: a million points over 400 far regions, sd 1.016; the normal's
+    gave 35/30/35% and 23/27%). Regions about 20 to 60 miles across. Cost
+    within the timings' noise. Scenario: `terrain.terraces.top`,
+    `windingF`, `windingR`, `blend` (`winding` gone).
+  - **Tests:** the octave order holds each field's place (the styles
+    first); scenario parsing of the new keys; the coarse-signals test's
+    "touching" check skips a certain ancestor holding the leaf (made, it
+    proved its 256 parent air, which then answered across its faces).
+    Release and Debug 36/36. Flats by truncation designed, not built
+    (design/worldgen.md).

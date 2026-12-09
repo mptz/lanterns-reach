@@ -1527,6 +1527,15 @@ void testCoarseSignals() {
         const LeafAt l = t.leafAt(across[f][0], across[f][1], across[f][2]);
         if (l.state != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
         if (l.state == ChunkState::Outside) continue;
+        // A certain ancestor holding the target (proven air by the extremes
+        // its making recorded) covers the face from outside it: no leaf
+        // across to touch.
+        const auto holds = [&](const cartographer::NodeBox& o) {
+            const std::int64_t os = std::int64_t{1} << o.log2Size;
+            return o.log2Size > tb.log2Size && x >= o.min.x && x < o.min.x + os && y >= o.min.y && y < o.min.y + os && z >= o.min.z &&
+                   z < o.min.z + os;
+        };
+        if (l.state != ChunkState::Made && holds(l.box)) continue;
         acrossSizes.insert(l.box.log2Size);
         const int a = f / 2;
         const std::int64_t lo = a == 0 ? l.box.min.x : a == 1 ? l.box.min.y : l.box.min.z, ls = std::int64_t{1} << l.box.log2Size;

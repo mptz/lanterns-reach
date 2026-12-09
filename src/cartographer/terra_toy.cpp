@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <cstdlib>
 #include <numbers>
 #include <vector>
 
@@ -58,6 +59,10 @@ constexpr Band kTrigger[] = {
 };
 // terraces (C, the terrace control): as erosion's, each octave weighing 1
 // (its sum decays).
+// landStyle, ridgeStyle: the styles' fields (terra_toy.h), continental.
+constexpr Band kStyle[] = {
+    {Tier::Far, 0, 2, 262144.0, 1.0, 0.5f},
+};
 constexpr Band kTerraces[] = {
     {Tier::Far, 0, 9, 262144.0, 1.0, 1.0f},
     {Tier::Near, 9, 8, 512.0, 1.0, 1.0f},
@@ -92,6 +97,8 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
         case Field::Ranges: return kRanges;
         case Field::Trigger: return kTrigger;
         case Field::Terraces: return kTerraces;
+        case Field::LandStyle:
+        case Field::RidgeStyle: return kStyle;
         case Field::Mountains: return kMountains;
         case Field::Caves: return kCaves;
     }
@@ -115,8 +122,10 @@ Table build() {
     {
         const TerraceTuning& tr = t.terraces;
         FATAL_UNLESS(tr.k >= 0.0 && tr.riser > 0.0 && tr.riser <= 1.0 && tr.spreadF > 0.0 && tr.spreadR > 0.0 && tr.decay >= 0.0 &&
-                         tr.decay < 1.0,
+                         tr.decay < 1.0 && tr.top > 0.0 && tr.blend > 0.0,
                      "a terrace tuning out of range");
+        for (const int w : t.terraces.windingF) FATAL_UNLESS(w >= 0 && w <= ShapeGrid::kMaxWinding, "a landmass winding out of [0, 3]");
+        for (const int w : t.terraces.windingR) FATAL_UNLESS(w >= 0 && w <= ShapeGrid::kMaxWinding, "a ridged winding out of [0, 3]");
     }
     {
         const MountainTuning& m = t.mountains;
@@ -153,16 +162,27 @@ Table build() {
                         s.floor = 1.0 - d;
                         s.max = 1.0 + d;
                     }
-                    s.terraced = t.terraces.k > 0.0 && (f == Field::Landmass || f == Field::Mountains);
+                    s.terraced = t.terraces.k > 0.0 && (f == Field::Landmass || f == Field::Mountains) && s.wavelength <= t.terraces.top;
                     t.schedule.push_back(s);
                 }
             }
         };
-        if (t.terraces.k > 0.0) add(Field::Terraces);
+        if (t.terraces.k > 0.0) {
+            add(Field::Terraces);
+            add(Field::LandStyle);
+            if (t.mountains.height > 0.0) add(Field::RidgeStyle);
+        }
         add(Field::Erosion);
         add(Field::Landmass);
         if (t.mountains.height > 0.0) add(Field::Mountains);
-        const auto order = [](Field f) { return f == Field::Terraces ? 0 : f == Field::Erosion ? 1 : f == Field::Landmass ? 2 : 3; };
+        const auto order = [](Field f) {
+            return f == Field::Terraces     ? 0
+               : f == Field::LandStyle  ? 1
+               : f == Field::RidgeStyle ? 2
+               : f == Field::Erosion    ? 3
+               : f == Field::Landmass   ? 4
+                                        : 5;
+        };
         std::stable_sort(t.schedule.begin(), t.schedule.end(), [&](const Step& l, const Step& r) {
             return l.wavelength != r.wavelength ? l.wavelength > r.wavelength : order(l.field) < order(r.field);
         });
@@ -200,6 +220,8 @@ const char* fieldName(Field f) {
         case Field::Ranges: return "ranges";
         case Field::Trigger: return "trigger";
         case Field::Terraces: return "terraces";
+        case Field::LandStyle: return "landStyle";
+        case Field::RidgeStyle: return "ridgeStyle";
         case Field::Mountains: return "mountains";
         case Field::Caves: return "caves";
     }
@@ -313,11 +335,20 @@ bool terracesOn() { return table().terraces.k > 0.0; }
 
 std::span<const Step> schedule() { return table().schedule; }
 
-ShapeGrid::ShapeGrid(std::size_t n) : size(n), f(n, 0.0), r(n, 0.0), c(n, 0.0), e(n, 0.0), w(n, 1.0), prev(n, 0.0), l(n, 0.0) {}
+ShapeGrid::ShapeGrid(std::size_t n)
+    : size(n), f(n, 0.0), r(n, 0.0), c(n, 0.0), e(n, 0.0), w(n, 1.0), prev(n, 0.0), l(n, 0.0), styleF(n, 0.0), styleR(n, 0.0), v(n, 0.0) {
+    for (Ring* ring : {&ringF, &ringR}) {
+        for (auto& x : ring->sum) x.assign(n, 0.0);
+        for (auto& x : ring->weight) x.assign(n, 0.0);
+        ring->a.assign(n, kNever);
+        ring->b.assign(n, kNever);
+        ring->ca.assign(n, 0.0);
+        ring->cb.assign(n, 0.0);
+    }
+}
 
 namespace {
 
-constexpr std::size_t kShapeBlock = 64;  // points a terracing pass tests at once
 
 // floor, branch-free and without the library call (SSE2 has no rounding
 // instruction), so the loops vectorise: round to nearest by the 2⁵² + 2⁵¹
@@ -335,18 +366,120 @@ inline double smoothClamped(double x) {
 }
 
 // Q (terra_toy.h): z to steps of `step` (its reciprocal given), mixed in by
-// m (m 0: z exactly, z + 0 × y). The stair stands (1 − riser) / 2 of a
-// step above its step's foot, so over a step it averages z (the tread's
-// −fr and the riser's smoothstep, mean riser / 2 − 1/2, made up): an
-// overlay that neither lowers nor raises the land (owner, 2026-12-05).
+// m (m 0: z exactly, z + 0 × y). The tread at its step's foot, so the stair
+// only takes away (owner, 2026-12-05: the centred stair, an overlay half a
+// step above z past each riser, raised walls along every step contour,
+// the ridged octaves' crests worst): up to (1 − riser) of a step, riser /
+// 2 − 1/2 of one on average, and above z only in a sliver at the riser's
+// top (the smoothstep's flat end).
 inline double quantise(double z, double step, double perStep, double riser, double perRiser, double m) {
     const double steps = z * perStep;
     const double i = fastFloor(steps), fr = steps - i;
     const double up = smoothClamped((fr - (1.0 - riser)) * perRiser);
-    return z + m * (step * (i + up + 0.5 * (1.0 - riser)) - z);
+    return z + m * (step * (i + up) - z);
 }
 
 }  // namespace
+
+namespace {
+
+// The style's σ (its two octaves, amplitudes 1 and ½).
+constexpr double kStyleSd = kNoiseSd * 1.118033988749895;  // √1.25
+// The style's measured tercile and upper quartile in S/σ, its borders (a
+// million points over 400 far regions: sd 1.016, flatter than a normal,
+// whose 0.43 and 0.67 gave thirds of 35, 30 and 35% and quarters of 23 and
+// 27%).
+constexpr double kTercile = 0.484, kQuartile = 0.756;
+
+// Each point's windings from its style (once, before its field's first
+// stair): two of them, mixed over ±blend of the border nearer.
+void chooseWindings(ShapeGrid::Ring& ring, const std::vector<double>& style, bool ridged, const TerraceTuning& tr) {
+    const double toS = 1.0 / kStyleSd, perBand = 1.0 / (2.0 * tr.blend);
+    const auto u8 = [](int w) { return static_cast<std::uint8_t>(w); };
+    ring.longest = 0;
+    for (std::size_t k = 0; k < ring.a.size(); ++k) {
+        const double x = style[k] * toS;
+        std::uint8_t a = 0, b = 0;
+        double border = 0.0;
+        if (!ridged) {
+            // thirds: windingF[0] | [1] | [2]
+            if (x < 0.0) a = u8(tr.windingF[0]), b = u8(tr.windingF[1]), border = -kTercile;
+            else a = u8(tr.windingF[1]), b = u8(tr.windingF[2]), border = kTercile;
+        } else {
+            // halves, the upper in quarters: none | windingR[0] | [1]
+            if (x < 0.5 * kQuartile) a = ShapeGrid::kNever, b = u8(tr.windingR[0]), border = 0.0;
+            else a = u8(tr.windingR[0]), b = u8(tr.windingR[1]), border = kQuartile;
+        }
+        const double phi = clamp01((x - border) * perBand + 0.5);
+        ring.a[k] = phi < 1.0 ? a : ShapeGrid::kNever;
+        ring.b[k] = phi > 0.0 ? b : ShapeGrid::kNever;
+        ring.ca[k] = 1.0 - phi;
+        ring.cb[k] = phi;
+        if (ring.a[k] != ShapeGrid::kNever) ring.longest = std::max(ring.longest, static_cast<int>(ring.a[k]));
+        if (ring.b[k] != ShapeGrid::kNever) ring.longest = std::max(ring.longest, static_cast<int>(ring.b[k]));
+    }
+    ring.chosen = true;
+}
+// A pending octave's stairs for the points whose windings it has reached
+// (`exact`: those at its count; else, at the pass's end, any not yet
+// settled), added to `out` (F or R): weight × c × (stair(Σ) − Σ).
+void settle(ShapeGrid::Ring& ring, std::size_t slot, bool exact, double* __restrict out, std::size_t n, const TerraceTuning& tr) {
+    const ShapeGrid::Ring::Pending p = ring.pending[slot];
+    const double riser = tr.riser, perRiser = 1.0 / riser;
+    const double* __restrict sum = ring.sum[slot].data();
+    const double* __restrict weight = ring.weight[slot].data();
+    const std::uint8_t* __restrict a = ring.a.data();
+    const std::uint8_t* __restrict b = ring.b.data();
+    const int count = p.count;
+    for (std::size_t k = 0; k < n; ++k) {
+        if (weight[k] == 0.0) continue;
+        const bool atA = a[k] != ShapeGrid::kNever && (exact ? a[k] == count : a[k] > count);
+        const bool atB = b[k] != ShapeGrid::kNever && (exact ? b[k] == count : b[k] > count);
+        if (!atA && !atB) continue;
+        const double c = (atA ? ring.ca[k] : 0.0) + (atB ? ring.cb[k] : 0.0);
+        out[k] += weight[k] * c * (quantise(sum[k], p.step, p.perStep, riser, perRiser, 1.0) - sum[k]);
+    }
+}
+// An octave's contributions into the sums of its field's pending octaves,
+// each settling the points whose windings it reaches.
+void addToPending(ShapeGrid::Ring& ring, const double* __restrict v, double* out, std::size_t n, const TerraceTuning& tr) {
+    for (int p = 0; p < ring.count; ++p) {
+        const std::size_t slot = static_cast<std::size_t>(ring.slot(p));
+        double* __restrict sum = ring.sum[slot].data();
+        for (std::size_t k = 0; k < n; ++k) sum[k] += v[k];
+        ++ring.pending[slot].count;
+        settle(ring, slot, true, out, n, tr);
+    }
+    // The oldest freed once every point has settled it.
+    while (ring.count > 0 && ring.pending[static_cast<std::size_t>(ring.head)].count >= ring.longest) {
+        ring.head = (ring.head + 1) % ShapeGrid::kSlots;
+        --ring.count;
+    }
+}
+// A new pending octave at the ring's tail (its sum and weights to fill).
+std::size_t pushPending(ShapeGrid::Ring& ring, double step) {
+    const std::size_t slot = static_cast<std::size_t>(ring.slot(ring.count++));
+    ring.pending[slot] = {step, 1.0 / step, 0};
+    return slot;
+}
+// After a new octave's sum and weights are in: the points that wind by 0.
+void settleNew(ShapeGrid::Ring& ring, std::size_t slot, double* out, std::size_t n, const TerraceTuning& tr) {
+    settle(ring, slot, true, out, n, tr);
+    if (ring.longest == 0) {
+        ring.head = (ring.head + 1) % ShapeGrid::kSlots;
+        --ring.count;
+    }
+}
+
+}  // namespace
+
+void finish(ShapeGrid& g) {
+    const TerraceTuning& tr = table().terraces;
+    for (auto [ring, out] : {std::pair{&g.ringF, g.f.data()}, std::pair{&g.ringR, g.r.data()}}) {
+        for (int p = 0; p < ring->count; ++p) settle(*ring, static_cast<std::size_t>(ring->slot(p)), false, out, g.size, tr);
+        ring->count = 0;
+    }
+}
 
 void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
     const Table& t = table();
@@ -360,6 +493,12 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
         case Field::Terraces: {
             const double decay = tr.decay;
             for (std::size_t k = 0; k < n; ++k) c[k] = decay * c[k] + nv[k];
+            return;
+        }
+        case Field::LandStyle:
+        case Field::RidgeStyle: {
+            double* __restrict style = (s.field == Field::LandStyle ? g.styleF : g.styleR).data();
+            for (std::size_t k = 0; k < n; ++k) style[k] += amp * nv[k];
             return;
         }
         case Field::Erosion: {
@@ -376,27 +515,29 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
             const double eScale = s.sigmaE > 0.0 ? 1.0 / (s.sigmaE * t.erosionTuning.spread) : 0.0;
             const double eShift = 0.5 - t.erosionTuning.at / t.erosionTuning.spread;
             const auto factor = [&](std::size_t k) { return floor + range * smoothClamped(e[k] * eScale + eShift); };
+            // The octave in full, and into the sums of the terraced octaves
+            // still pending (their cliff lines' contours).
+            double* __restrict v = g.v.data();
+            for (std::size_t k = 0; k < n; ++k) v[k] = amp * nv[k];
+            addToPending(g.ringF, v, f, n, tr);
             if (!s.terraced || s.sigma <= 0.0) {
-                for (std::size_t k = 0; k < n; ++k) f[k] += factor(k) * (amp * nv[k]);
-                break;
-            }
-            // The octave's own contribution quantised, then weathered and added.
-            const double step = tr.k * amp, perStep = 1.0 / step, riser = tr.riser, perRiser = 1.0 / riser;
-            // smoothstep((C/σ − atF) / spreadF + 1/2) = smoothstep(C × scale + shift)
-            const double scale = 1.0 / (s.sigma * tr.spreadF), shift = 0.5 - tr.atF / tr.spreadF;
-            // In blocks: where no point of one is terraced (most), the octave as it is.
-            double m[kShapeBlock];
-            for (std::size_t k0 = 0; k0 < n; k0 += kShapeBlock) {
-                const std::size_t k1 = std::min(n, k0 + kShapeBlock);
-                bool any = false;
-                for (std::size_t k = k0; k < k1; ++k) {
-                    m[k - k0] = smoothClamped(c[k] * scale + shift);
-                    any = any || m[k - k0] > 0.0;
+                for (std::size_t k = 0; k < n; ++k) f[k] += factor(k) * v[k];
+            } else {
+                if (!g.ringF.chosen) chooseWindings(g.ringF, g.styleF, false, tr);
+                // This octave pending: its own contribution starts the sum,
+                // its weight erosion's factor × C's mix.
+                const std::size_t slot = pushPending(g.ringF, tr.k * amp);
+                double* __restrict sum = g.ringF.sum[slot].data();
+                double* __restrict weight = g.ringF.weight[slot].data();
+                // smoothstep((C/σ − atF) / spreadF + 1/2) = smoothstep(C × scale + shift)
+                const double scale = 1.0 / (s.sigma * tr.spreadF), shift = 0.5 - tr.atF / tr.spreadF;
+                for (std::size_t k = 0; k < n; ++k) {
+                    const double fac = factor(k);
+                    f[k] += fac * v[k];
+                    sum[k] = v[k];
+                    weight[k] = fac * smoothClamped(c[k] * scale + shift);
                 }
-                if (any)
-                    for (std::size_t k = k0; k < k1; ++k) f[k] += factor(k) * quantise(amp * nv[k], step, perStep, riser, perRiser, m[k - k0]);
-                else
-                    for (std::size_t k = k0; k < k1; ++k) f[k] += factor(k) * (amp * nv[k]);
+                settleNew(g.ringF, slot, f, n, tr);
             }
             break;
         }
@@ -408,36 +549,33 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
             // lerp(1, 1 − |n| above, strength), none on the first octave
             if (!s.firstR)
                 for (std::size_t k = 0; k < n; ++k) w[k] *= 1.0 - prev[k] * strength;
-            if (!s.terraced || s.sigma <= 0.0) {
-                for (std::size_t k = 0; k < n; ++k) {
-                    const double a = nv[k] < 0.0 ? -nv[k] : nv[k];
-                    r[k] += amp * w[k] * (1.0 - 2.0 * a);
-                    prev[k] = a;
-                }
-                return;
+            // The octave's (weighted) contributions, in full, and into the
+            // sums of R's pending terraced octaves (winding, as F's).
+            double* __restrict v = g.v.data();
+            for (std::size_t k = 0; k < n; ++k) {
+                const double a = nv[k] < 0.0 ? -nv[k] : nv[k];
+                v[k] = amp * w[k] * (1.0 - 2.0 * a);
+                r[k] += v[k];
+                prev[k] = a;
             }
-            // The octave's own (weighted) contribution quantised, then added.
-            const double step = tr.k * amp, perStep = 1.0 / step, riser = tr.riser, perRiser = 1.0 / riser;
-            // tri(kTriangle × C/σ), then smoothstep((tri − atR) / spreadR + 1/2).
-            const double toX = kTriangle / s.sigma;
-            const double perSpread = 1.0 / tr.spreadR, shift = 0.5 - tr.atR / tr.spreadR;
-            double m[kShapeBlock];
-            for (std::size_t k0 = 0; k0 < n; k0 += kShapeBlock) {
-                const std::size_t k1 = std::min(n, k0 + kShapeBlock);
-                bool any = false;
-                for (std::size_t k = k0; k < k1; ++k) {
+            addToPending(g.ringR, v, r, n, tr);
+            if (s.terraced && s.sigma > 0.0) {
+                if (!g.ringR.chosen) chooseWindings(g.ringR, g.styleR, true, tr);
+                // This octave pending, weighted by C's mix for R:
+                // tri(kTriangle × C/σ), then smoothstep((tri − atR) / spreadR + 1/2).
+                const std::size_t slot = pushPending(g.ringR, tr.k * amp);
+                double* __restrict sum = g.ringR.sum[slot].data();
+                double* __restrict weight = g.ringR.weight[slot].data();
+                const double toX = kTriangle / s.sigma;
+                const double perSpread = 1.0 / tr.spreadR, shift = 0.5 - tr.atR / tr.spreadR;
+                for (std::size_t k = 0; k < n; ++k) {
                     const double x = c[k] * toX;
                     const double d = 2.0 * (x - fastFloor(x)) - 1.0;
                     const double tri = 1.0 - (d < 0.0 ? -d : d);
-                    m[k - k0] = smoothClamped(tri * perSpread + shift);
-                    any = any || m[k - k0] > 0.0;
+                    sum[k] = v[k];
+                    weight[k] = smoothClamped(tri * perSpread + shift);
                 }
-                for (std::size_t k = k0; k < k1; ++k) {
-                    const double a = nv[k] < 0.0 ? -nv[k] : nv[k];
-                    const double v = amp * w[k] * (1.0 - 2.0 * a);
-                    r[k] += any ? quantise(v, step, perStep, riser, perRiser, m[k - k0]) : v;
-                    prev[k] = a;
-                }
+                settleNew(g.ringR, slot, r, n, tr);
             }
             return;
         }

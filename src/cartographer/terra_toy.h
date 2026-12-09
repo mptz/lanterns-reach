@@ -33,10 +33,20 @@ namespace cartographer::terra {
 
 // A field's id seeds its noise: ids are fixed (those of fields set aside
 // since stay unused).
-enum class Field : std::uint8_t { Landmass = 0, Trigger = 1, Erosion = 2, Terraces = 4, Caves = 5, Ranges = 6, Mountains = 7 };
-inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger, Field::Erosion, Field::Terraces,
-                                    Field::Caves,    Field::Ranges,  Field::Mountains};
-inline constexpr int kFieldIdCount = 8;  // ids are below this
+enum class Field : std::uint8_t {
+    Landmass = 0,
+    Trigger = 1,
+    Erosion = 2,
+    LandStyle = 3,
+    Terraces = 4,
+    Caves = 5,
+    Ranges = 6,
+    Mountains = 7,
+    RidgeStyle = 8
+};
+inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger, Field::Erosion, Field::LandStyle, Field::Terraces,
+                                    Field::Caves,    Field::Ranges,  Field::Mountains, Field::RidgeStyle};
+inline constexpr int kFieldIdCount = 9;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
 constexpr bool is3D(Field f) { return f == Field::Caves; }
@@ -226,9 +236,32 @@ bool mountainsOn();
 //     and no octave re-quantising another's cliffs): F += eᵢ Q(aᵢ nᵢ; k aᵢ),
 //     R += Q(bᵢ wᵢ rᵢ; k bᵢ), Q(x) = x + m (stair(x / step) step − x), the
 //     stair flat for 1 − riser of a step and up by a smoothstep over the
-//     rest, standing (1 − riser) / 2 of a step above the step's foot so it
-//     averages x (an overlay, no net lowering). A cliff is m × step tall
+//     rest, the tread at the step's foot so it only takes away (owner,
+//     2026-12-05: in place of the centred overlay, whose lips stood as
+//     walls along the step contours). A cliff is m × step tall
 //     along its octave's contour, so it tapers where C's mix fades along it.
+//   - Winding (owner, 2026-12-05: the cliffs' size from their octave, their
+//     line from finer ones, so they don't run long and straight): an
+//     octave's stair is taken of its contribution plus the next `winding`
+//     finer octaves' of its field (F: aⱼnⱼ, unweathered, F += eᵢ mᵢ
+//     (stair(Σ) − Σ); R: bⱼwⱼrⱼ, R += mᵢ (stair(Σ) − Σ)), so the cliff
+//     follows that sum's contour and the treads are flat in it; its step
+//     still k aᵢ (or k bᵢ). In the one pass, each terraced octave
+//     waits for those octaves (ShapeGrid's pending ring), and `finish`
+//     settles what waits for octaves not sampled at the spacing. Winding 0
+//     is the octave's own contour, as before. Terracing from `top` down
+//     (65,536), so the lift (L, landmass's first two) takes no stair.
+//   - Styles (owner, 2026-12-05: cliffs and winding not everywhere, one
+//     style mostly in view, varying at continental scale): two independent
+//     fields, `landStyle` and `ridgeStyle`, 262,144 and 131,072 (gain ½),
+//     read as S/σ. Landmass: winding windingF[0], [1], [2] by thirds (S/σ
+//     below −0.484, between, above 0.484, measured). Ridged: untraced below
+//     S's median, windingR[0] up to its 75th percentile (0.756), windingR[1]
+//     above. At
+//     each border, within ±blend of it, the two stairs are mixed linearly
+//     (the cliffs of both, each the weaker toward the other side), so no
+//     seam. Each point settles an octave's stair at its own windings; the
+//     octave's slot frees once every point has (`longest`).
 inline constexpr double kNoiseSd = 0.42;
 inline constexpr double kTriangle = 0.75;  // one SuperSimplex octave's sd (measured, a million points)
 struct TerraceTuning {
@@ -239,8 +272,19 @@ struct TerraceTuning {
     double atR;      // R's: the triangle wave there
     double spreadR;  // (0, 2]
     double decay;    // C's decay [0, 1): Cᵢ = decay × Cᵢ₋₁ + nᵢ (owner, 2026-12-05: decay, as E)
+    double top;      // the coarsest wavelength terraced (owner, 2026-12-05: 65,536)
+    // The windings by style (the finer octaves in a cliff line's contour,
+    // [0, 3]; 0: its own octave's): landmass's by thirds of LandStyle; the
+    // ridged octaves' in RidgeStyle's upper quarters (its lower half
+    // untraced). blend: the borders' half-width in the style's σ.
+    std::array<int, 3> windingF;
+    std::array<int, 2> windingR;
+    double blend;
 };
-inline constexpr TerraceTuning kDefaultTerraces{0.5, 0.1, 0.7, 0.5, 0.75, 0.2, 0.6};
+// (owner, 2026-12-05: the ridged octaves' stairs of their own octave left
+// shark fins along the crests, a V's top in a riser's band; with winding,
+// to be judged.)
+inline constexpr TerraceTuning kDefaultTerraces{0.5, 0.1, 0.7, 0.5, 0.75, 0.2, 0.6, 65536.0, {0, 2, 3}, {0, 1}, 0.1};
 bool terracesOn();
 // One octave of the schedule.
 struct Step {
@@ -269,10 +313,38 @@ struct ShapeGrid {
     std::size_t size;
     std::vector<double> f, r, c, e, w, prev;
     std::vector<double> l;  // L, landmass's first `lift` octaves (the continental trigger's)
+    // The style fields' sums (LandStyle, RidgeStyle): each point's windings.
+    std::vector<double> styleF, styleR;
+    // The terraced octaves whose stairs wait for finer octaves of their
+    // field, oldest first, in a ring: F's and R's apart. Each point settles
+    // an octave's stair at its own windings, two blended (a style's border):
+    // after `a` finer octaves by `ca`, after `b` by `cb` (kNever: none).
+    static constexpr int kMaxWinding = 3, kSlots = kMaxWinding + 1;
+    static constexpr std::uint8_t kNever = 0xff;
+    struct Ring {
+        struct Pending {
+            double step, perStep;  // its stair's step
+            int count;             // finer octaves added to its sum
+        };
+        std::array<Pending, kSlots> pending{};
+        std::array<std::vector<double>, kSlots> sum, weight;  // a point's sum; its stair's weight (F: erosion's factor × C's mix; R: C's mix)
+        int head = 0, count = 0;
+        int slot(int i) const { return (head + i) % kSlots; }
+        bool chosen = false;  // the windings below set (from the style, once it is in)
+        int longest = 0;      // the most finer octaves any point waits for
+        std::vector<std::uint8_t> a, b;
+        std::vector<double> ca, cb;
+    };
+    Ring ringF, ringR;
+    std::vector<double> v;  // scratch: an octave's contributions
 };
 // The step's octave (blended, unweighted, one value a point) into the
 // states; a lone point as a grid of one, by the same arithmetic.
 void shape(const Step& s, std::span<const double> noise, ShapeGrid& g);
+// After the last octave sampled: the terraced octaves still pending (their
+// finer octaves not sampled at this spacing) take their stairs from what
+// is in. F is final only after it.
+void finish(ShapeGrid& g);
 
 // --- surface ---------------------------------------------------------------
 inline constexpr double kSeaLevel = 0.0;  // z of the sea's surface (units)

@@ -98,6 +98,18 @@ void testScenarioParse() {
                          Bad{R"({"terrain": {"erosion": {"fine": {}}}})", "terrain.erosion"},
                          Bad{R"({"terrain": {"erosion": 3}})", "terrain.erosion"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
+    // terrain.terraces' styles (v0.2.15 step j): windingF three integers,
+    // windingR two, each in [0, 3]; blend (0, 1]; top [4, 262144].
+    const auto tw = parseScenario(R"({"terrain": {"terraces": {"windingF": [1, 2, 3], "windingR": [0, 2], "blend": 0.2, "top": 32768}}})", ".", err);
+    CHECK(tw && tw->terraceWindingF == std::array<int, 3>{1, 2, 3} && tw->terraceWindingR == std::array<int, 2>{0, 2} &&
+          tw->terraceBlend == 0.2 && tw->terraceTop == 32768.0);
+    CHECK(!def->terraceWindingF && !def->terraceWindingR && !def->terraceBlend && !def->terraceTop);
+    for (const Bad& b : {Bad{R"({"terrain": {"terraces": {"windingF": [0, 2]}}})", "terrain.terraces.windingF"},
+                         Bad{R"({"terrain": {"terraces": {"windingR": [0, 4]}}})", "terrain.terraces.windingR"},
+                         Bad{R"({"terrain": {"terraces": {"windingF": [0, 1.5, 2]}}})", "terrain.terraces.windingF"},
+                         Bad{R"({"terrain": {"terraces": {"blend": 0}}})", "terrain.terraces.blend"},
+                         Bad{R"({"terrain": {"terraces": {"winding": 2}}})", "terrain.terraces"}})
+        CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},
                          Bad{R"({"bogus": 1})", "bogus"},

@@ -624,7 +624,14 @@ void testErosion() {
     std::size_t landmassOctave = 0;
     double varE = 0.0, varC = 0.0, lastWavelength = 1e300;
     int lastOrder = -1;
-    const auto order = [](Field f) { return f == Field::Terraces ? 0 : f == Field::Erosion ? 1 : f == Field::Landmass ? 2 : 3; };
+    const auto order = [](Field f) {
+        return f == Field::Terraces     ? 0
+               : f == Field::LandStyle  ? 1
+               : f == Field::RidgeStyle ? 2
+               : f == Field::Erosion    ? 3
+               : f == Field::Landmass   ? 4
+                                        : 5;
+    };
     for (const terra::Step& s : terra::schedule()) {
         ordered = ordered && (s.wavelength < lastWavelength || (s.wavelength == lastWavelength && order(s.field) > lastOrder));
         lastWavelength = s.wavelength;
@@ -773,6 +780,7 @@ public:
         // landmass: the per-octave engine, each octave blended first
         // (`mountains`, the terrace control and erosion with it).
         cartographer::FieldSampler mountains(keys_, Field::Mountains), control(keys_, Field::Terraces), erosion(keys_, Field::Erosion);
+        cartographer::FieldSampler landStyle(keys_, Field::LandStyle), ridgeStyle(keys_, Field::RidgeStyle);
         terra::ShapeGrid state(1);
         for (const terra::Step& step : terra::schedule()) {
             if (!terra::sampled(step, terra::finestSampled(spacing))) continue;
@@ -780,10 +788,13 @@ public:
             cartographer::FieldSampler& from = step.field == Field::Landmass    ? s
                                                : step.field == Field::Mountains ? mountains
                                                : step.field == Field::Erosion   ? erosion
+                                               : step.field == Field::LandStyle ? landStyle
+                                               : step.field == Field::RidgeStyle ? ridgeStyle
                                                                                 : control;
             from.addOctave(step.band, step.octave, p, n);
             terra::shape(step, std::span<const double>(&n, 1), state);
         }
+        terra::finish(state);
         v = state.f[0];
         // The mountain ranges (`ranges` and `trigger` in full).
         if (terra::mountainsOn())

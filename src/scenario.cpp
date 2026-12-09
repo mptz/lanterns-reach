@@ -242,7 +242,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
-            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR", "decay"});
+            onlyFields(m, "terrain.terraces", {"k", "riser", "atF", "spreadF", "atR", "spreadR", "decay", "top", "windingF", "windingR", "blend"});
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
                 const auto& v = m[name];
@@ -259,6 +259,22 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             s.terraceAtR = number("atR", -1.0, false, 2.0);
             s.terraceSpreadR = number("spreadR", 0.0, true, 2.0);
             s.terraceDecay = number("decay", 0.0, false, 0.999);
+            s.terraceTop = number("top", 4.0, false, 262144.0);
+            s.terraceBlend = number("blend", 0.0, true, 1.0);
+            // windingF, windingR: lists of 3 and 2 integers in [0, 3].
+            const auto windings = [&](const char* name, std::size_t count, int* out) -> bool {
+                if (!m.contains(name)) return false;
+                const auto& v = m[name];
+                const std::string at = std::string("terrain.terraces.") + name;
+                if (!v.is_array() || v.size() != count) fail(at, "must be a list of " + std::to_string(count) + " integers in [0, 3]");
+                for (std::size_t i = 0; i < count; ++i) {
+                    if (!v[i].is_number_integer() || v[i].get<int>() < 0 || v[i].get<int>() > 3) fail(at, "must be a list of " + std::to_string(count) + " integers in [0, 3]");
+                    out[i] = v[i].get<int>();
+                }
+                return true;
+            };
+            if (std::array<int, 3> w{}; windings("windingF", 3, w.data())) s.terraceWindingF = w;
+            if (std::array<int, 2> w{}; windings("windingR", 2, w.data())) s.terraceWindingR = w;
         }
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];

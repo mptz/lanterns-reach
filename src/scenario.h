@@ -101,8 +101,13 @@ struct Scenario {
     std::optional<int> mountainLift;  // landmass's first octaves in M too, [0, 9]
     // terrain.terraces (v0.2.15 step h, terra::TerraceTuning; being tuned):
     // k [0, 4] (0: none), riser (0, 1], atF [−8, 8], spreadF (0, 8], atR
-    // [−1, 2], spreadR (0, 2], decay [0, 0.999] (C's).
-    std::optional<double> terraceK, terraceRiser, terraceAtF, terraceSpreadF, terraceAtR, terraceSpreadR, terraceDecay;
+    // [−1, 2], spreadR (0, 2], decay [0, 0.999] (C's), top [4, 262144] (the
+    // coarsest wavelength terraced), windingF three integers in [0, 3]
+    // (landmass's thirds), windingR two (the ridged quarters), blend (0, 1]
+    // (the styles' borders, in σ).
+    std::optional<double> terraceK, terraceRiser, terraceAtF, terraceSpreadF, terraceAtR, terraceSpreadR, terraceDecay, terraceTop, terraceBlend;
+    std::optional<std::array<int, 3>> terraceWindingF;
+    std::optional<std::array<int, 2>> terraceWindingR;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)

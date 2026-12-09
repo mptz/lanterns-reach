@@ -667,6 +667,23 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     fine ones are), and a riser follows the running sum's contour, which
     already holds the coarser detail, so it wanders rather than running
     straight.
+    Revised again (owner, 2026-12-05, step j): the stair only takes away
+    (its tread at the step's foot; the centred one's lips stood as walls
+    along every step contour); terracing from 65,536 down; a cliff's line
+    from its octave plus the next few finer octaves of its field
+    (winding), its height still its octave's, settled in the one pass as
+    those octaves arrive; and the windings by style, two continental
+    fields (landmass by thirds 0, 2, 3; ridged untraced over half, 0 and
+    1 over the quarters above), borders blended.
+  - **Flats by truncation (planned; owner, 2026-12-05):** one lowering-
+    only stair of the landmass sum itself, absolute levels Δ apart, after a
+    truncation octave λₜ, so treads are true flats (mesa tops, benches)
+    with edges the sum's contours, never re-quantised; the finer octaves
+    added after, damped on treads. Δ and λₜ by region (λₜ 16,384 to 4,096
+    to start). The tread at 0 cuts down to sea level and never fills;
+    swamps, lakes and the sea's edge wait for water's own levels. Whether
+    per-octave terracing stays (landmass only, if so) to be decided with
+    it.
   - **Bounds:** octave i's quantisation error eᵢ = Q(z) − z has |eᵢ| ≤ mᵢ kᵢ
     aᵢ, and its change over a reach at most min(mᵢ 1.5 / riser × Δzᵢ, 2 mᵢ
     kᵢ aᵢ), Δzᵢ including the coarser octaves' error changes: a recursion

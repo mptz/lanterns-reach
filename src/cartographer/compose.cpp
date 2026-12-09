@@ -99,11 +99,14 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
         terra::ShapeGrid state(count);
         std::vector<double> noise(count);
         FieldSampler mountains(keys, terra::Field::Mountains), control(keys, terra::Field::Terraces), erosion(keys, terra::Field::Erosion);
+        FieldSampler landStyle(keys, terra::Field::LandStyle), ridgeStyle(keys, terra::Field::RidgeStyle);
         for (const terra::Step& step : terra::schedule()) {
             if (!terra::sampled(step, finest)) continue;
             FieldSampler& from = step.field == terra::Field::Landmass    ? sampler
                                  : step.field == terra::Field::Mountains ? mountains
                                  : step.field == terra::Field::Erosion   ? erosion
+                                 : step.field == terra::Field::LandStyle ? landStyle
+                                 : step.field == terra::Field::RidgeStyle ? ridgeStyle
                                                                           : control;
             std::fill(noise.begin(), noise.end(), 0.0);
             {
@@ -113,6 +116,7 @@ Grid sampleField(terra::Field field, const Region& region, std::int64_t spacing,
             ZoneScopedN("sample.shape");
             terra::shape(step, noise, state);
         }
+        terra::finish(state);
         for (std::size_t s = 0; s < count; ++s) v[s] = state.f[s];
         // The mountain ranges over the base (terra::withMountains), from
         // `ranges` and `trigger` (in full) and M, as estimateSurface.
