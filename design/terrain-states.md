@@ -34,6 +34,15 @@ A node's state is a few fields in three places.
   - **The Surveyor's intent** (cube nodes; column nodes use `detail` only
     for 3D tiles): `detail` (Full, Coarse2, Coarse4, Coarse8, None) and
     `eager`.
+- **"Made" bundles two things (noted; owner, 2026-12-09):** a lasting
+  fact, the node's classification, and a hand-off that happened once, its
+  data meshed by the view and dropped. "Unmade" throws both away, so a node
+  that only needs meshing again (merged back to its draw size, case 8) is
+  regenerated in full. **(Proposed):** track them apart: **classified**
+  (certainty and surface known), **meshed** (the view holds meshes for its
+  current data, at a version), **installed** and **drawn** (the view's
+  reports), and later **data kept** (an edited chunk's Brick, as live chunk
+  storage), none of them a meaning of "made".
 - **In the plan** (`Surveyor`): the set of 3D tiles (`tiles3D_`), and the
   hysteresis, which reads what is split now.
 - **In the view** (`TerrainView`): a node's items (`items_`; meshes, each
@@ -228,23 +237,25 @@ behaviour changes:
 
 ## The interface between planning, making and drawing
 
-**One writer** (owner, 2026-12-09: no two writers to one structure, for
-when the work is multithreaded). The Surveyor editing the tree is right:
-it creates the subdivisions and may put metadata on them. Today the tree
-has four writers:
-- the Surveyor: its shape (split, merge, roots), intent, `certify`;
-- the build: installing generated results (made, certainty, surface,
-  extremes), on the same thread as generation today;
-- `Terrain::release`, called by the view each update: merges and unmakes
-  retiring subtrees;
-- `reveal`, from the view's gap signals: sets `seen` and unmakes a node
-  (`want` only queues a request, it doesn't touch the nodes).
+**Owners, by field** (owner, 2026-12-09: no two writers to one
+structure, for when the work is multithreaded). The Surveyor owns the
+trees' shape and intent: it creates the subdivisions and may put metadata
+on them. Each node's generated state (classified, its surface, its data
+handed to the view) is written by what makes it: today the build, which
+installs a request's results into its nodes; later the actors the
+Surveyor installs on nodes, which call the Cartographer and write their
+own node's results. That is partitioned ownership, not two writers of one
+field, so install-by-maker stays. Invariants that span the two owners'
+fields (detail None means nothing under it is drawn) are checked where
+they hand over.
 
-None of them needs the draw pass or the workers to write. **(Proposed):**
-one writer, the trees' owner (the Surveyor's turn). Workers only produce
-data (the Cartographer's requests are pure) and the owner installs it; the
-draw pass only reads; signals, reveals and releases are requests to the
-owner.
+What changes now, to last: **the view's inputs become requests to the
+owner of what they change.** Today `Terrain::release`, called by the view,
+merges and unmakes retiring subtrees, and `reveal`, from the gap signals,
+sets `seen` and unmakes a node. **(Proposed):** a release is a request to
+the Surveyor (it changes structure); a reveal is a request to the node's
+maker to make it again (it changes generated state); `want` is already
+only a request. The draw pass only reads.
 
 **The back channel** (owner, 2026-12-09: what's missing). Nothing tells the
 Surveyor or `Terrain` what is installed or drawn: `release`'s "held"
