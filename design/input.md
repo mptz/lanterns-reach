@@ -219,6 +219,10 @@ differently. The decisions below remove the overload structurally instead.
   | Right Alt + I | Input readout |
   | Right Alt + E | Edit set & tools (a text panel) |
   | Right Alt + B | Bounds |
+  | Right Alt + N | Terrain nodes: each drawn node's boundary |
+  | Right Alt + G | Gap candidates: pixels where nothing was drawn, in magenta |
+  | Right Alt + F | No far 2D: the 2D is not drawn beyond the 8-unit rung, for A/B comparison (owner, 2026-12-05) |
+  | Right Alt + D | No 2D: the 2D is not drawn at all (owner, 2026-12-05) |
 
   Mnemonics are first letters where they can be, unique, and listed in the
   legend and the launcher; new features take a free letter.

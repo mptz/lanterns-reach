@@ -82,7 +82,10 @@ chunk voxel data.
   The remaining octaves' amplitude bounds which cells a later stage can still
   flip between solid and air, so large structures never change: the shape
   form of "stone never resolves into a lake". `render/shadows` uses the same
-  octave-bounded intervals.
+  octave-bounded intervals. (v0.2.15, owner, 2026-12-05: terrain
+  classification no longer uses octave-derived amplitude bounds; see the
+  decision in `world/octave-pyramid`. Whether shadows keep intervals is
+  theirs to settle.)
 - **The ladder is ordered by what is visible from a distance:** shape octaves,
   coarse to fine; then materials by superclass (stone → rock family →
   specific rock, `geology/no-generic-stone`; the same for soils); then
@@ -337,7 +340,10 @@ features, which are not additive.
   **Aerial perspective follows the setting:** spherical atmospheric haze
   around the viewer is scaled with the chosen view radius, so terrain fades
   out exactly where drawing stops and the limit always reads as atmosphere,
-  never as an edge. So octaves coarser
+  never as an edge. (v0.2.15 built it: haze is a tint toward the sky
+  colour and a dual-Kawase blur, by distance from the depth buffer, in
+  present after the translucency composite; it is full at 1.25 × 2¹⁷, a
+  bit beyond the view radius, and tunable.) So octaves coarser
   than about 1,000 units are drawn everywhere in view. Level selection follows
   this screen-space error, with hysteresis bands (`world/chunk-scheduling`),
   measured at the Euclidean distance from the viewer to the nearest point of
@@ -346,7 +352,9 @@ features, which are not additive.
   grid spacing of d / K beyond the handover, K = 128 (owner, 2026-12-05;
   first 125, from the 125 λ above, now a power of two so every switch
   distance is one); with 4 samples a wavelength, an octave is sampled out
-  to 32 λ (512 to 2¹⁴).
+  to 32 λ (512 to 2¹⁴). The 2D stops refining by sample density and the
+  haze's contrast alone: spacing at most d / (K × contrast(d)), where
+  contrast is the haze's 1 − tint · h, floored at 5% (v0.2.15).
 - **Storage is cumulative, per field:** a box at level k holds the
   composed field `Pₖ` of each field whose octaves reach its level, on its
   node-sized grid with its apron; a terrain node's content at level k is exactly that
@@ -391,12 +399,16 @@ features, which are not additive.
      level Terra's terrain is that height field;
   5. **bounds:** with the unevaluated octaves' amplitude A, below
      `surface − A` is certainly solid and above `surface + A` certainly
-     air, so most of the 6-mile-tall box is classified without evaluation;
+     air, so most of the 6-mile-tall box is classified without evaluation
+     (replaced in v0.2.15 by the declared surface range and sample-based
+     classification, the decision below);
   6. **coarse materials** from the stage ladder (water below sea level,
      rock or soil from coarse fields, `world/progressive-lod`);
   7. **output:** the composed fields, the `surface` grid, bounds and
      materials, meshed by a mesh goal actor as a smooth, face-weighted surface
-     with skirts (`render/terrain`). This far node is a column node
+     with skirts (`render/terrain`; v0.2.15 builds far column nodes as
+     right-triangle-bisection meshes within a pixel tolerance, plainly
+     smooth-shaded, owner, 2026-12-05). This far node is a column node
      (`world/surveyor`), so once its mesh is uploaded it keeps only
      metadata; refining later regenerates these composed fields from the
      root and adds the next level's octaves.
@@ -414,7 +426,9 @@ features, which are not additive.
   ± Σⱼ<ₖ Aⱼ. Where that interval doesn't straddle the threshold, the
   cell is certainly solid or certainly air at full detail and the finer
   octaves are never evaluated there (`world/progressive-lod`'s bound
-  classification, `render/shadows`'s intervals).
+  classification, `render/shadows`'s intervals). **Replaced in v0.2.15 for
+  terrain classification by the decision below;** it stands as the idea,
+  not as built.
 - **Decision (owner, 2026-12-05; built in v0.2.15 step i): no bounds
   derived from the generator's formulas.** The bounds above, and the
   margins built on them (`surfaceMargin`, `cavesMargin`, `omittedAmplitude`

@@ -69,6 +69,15 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   Prior art: Minecraft evaluates density at coarse cell corners and
   interpolates, choosing granularity per component of its density graph;
   one grid per level of octaves is a Laplacian pyramid.
+  **Superseded in v0.2.15 step f (owner, 2026-12-05): direct sampling.**
+  The first version doesn't compose levels. Every node samples its own grid
+  points, apron included, with every octave of wavelength at least 4 times
+  its spacing (2, the Nyquist limit, aliases Simplex noise, which isn't
+  band-limited), so there is no parent data and no interpolation, and a
+  point query (the planning probe) takes the same sum as a grid and is
+  exact. Keys, and the one-grid-per-node cost model, stay. The interpolation
+  and reconstruction notes below describe the pyramid design
+  (`world/octave-pyramid`), which remains the long-term intent.
   - **Reconstruction:** trilinear at about two samples per cell for coarse
     octaves (two samples per cell is the Nyquist floor; gradient noise is
     zero at its own lattice points, so sampling on the lattice shows
@@ -104,8 +113,11 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   rotated by a rotation derived from the key, so the bias points a
   different way in each region and octave and no mountain ranges line up
   across the world (`worldgen/seed-keys`).
-  **As built (v0.2.15 steps f to h):** not yet. A field's octaves in a
-  key region share one rotation, lacunarity exactly 2 and no offset (owner,
+  **As built (v0.2.15):** not yet. The noise is FastNoise2 (`deps/noise`),
+  SuperSimplex for the coarse 2D fields and Simplex for the caves, which
+  replaced the first toy noise (its sinusoids showed artifacts at 120° and
+  regular frequency bands). A field's octaves in a key region share one
+  rotation, lacunarity is exactly 2 and there is no offset (owner,
   2026-12-05: the region offset dropped, since one offset can't separate
   nesting lattices), so the lattices nest; the per-octave offset (under
   one of the octave's cells, free in FastNoise2) and rotation are the fix,
@@ -131,6 +143,14 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   | `overhang` | ~16k ft | ~2k ft | ~4 | patches of a few to tens of kilometres; the ramp's width needs no finer detail |
   | regional fields | ~64k ft | ~4–8k ft | 2–4 | climate varies over miles |
   | cave fields | ~256 ft | ~2–4 ft | ~6–7 | down to voxel scale |
+
+  **v0.2.15 builds one set of octave ranges that differs from these:** two
+  key tiers (near, octaves 512 down to 4; far, 262,144 down to 1,024), and
+  `landmass` is one series of 17 octaves from 262,144 down to 4, not a
+  coarse field apart from `surface`'s detail. `erosion` runs 262,144 down
+  to 1,024. The ranges above stay the intent for the full field set; the
+  built ones are tuning of Terra's toy generator (see "As built" under the
+  primary fields).
 
 - **Interpolation rule (preserves `core/worldgen-integer-domain`):** the one hard
   ban is **never linearly blend a categorical's IDs** — averaging category indices
@@ -260,6 +280,23 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   - The regional gameplay fields (`weirdness`, `alignment`, `yield`,
     `liminality`, `savagery`, `habitation`, `antiquity`) are
     `worldgen/regional-fields` (`design/regions.md`).
+  - **As built (v0.2.15, Terra's toy generator; a first version, with
+    placeholder numbers):** the surface is not yet `S(landmass, uplift,
+    erosion) + detail`. One per-octave engine (`worldgen/terrain-shaping`)
+    builds the height from `landmass` (one series from 262,144 ft down to
+    4, so the 2D height reaches the 3D with no separate `detail`),
+    ridged `mountains`, a terrace control and `erosion`, plus two style
+    fields. `erosion` is a full-scale field that moves relief around
+    rather than a separate smooth-or-rugged mask. The mountains' two
+    triggers (a field of ranges and the continental high ground) stand in
+    for `uplift`'s rare drama, and no coast profile, shelf or trench is
+    built: coasts come from where mountains meet the sea. `uplift`,
+    `overhang`, `weirdness` and `detail` are off (the crust is
+    impenetrable, so no true 3D terrain yet; `overhang` returns when it can
+    be made to work). Height is declared to −8,192 to 8,192 ft and
+    clamped. The coast profile, `uplift`'s rarity and trenches, and the
+    two kinds of mountain above remain the design intent, to be revisited
+    when the toy generator is replaced.
   (Note: the former `openness` field is just the zero-bias case of the unified
   density model (`worldgen/dimension-profiles`), not a separate field.)
 
@@ -574,11 +611,12 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   quality is central to the game, and the multifractals that matter for
   it (ridged, hybrid, heterogeneous, derivative-damped) are all defined
   per octave; the octave table already reasons per octave (tiers, keys,
-  omitted amplitude, which octaves a level of detail samples).
-  - Cost measured (v0.2.15 step h, Release `-O3`): a 2D node's 18
-    `landmass` octaves per octave, with one shared `k` field and a
-    sigmoid per octave, take 1.07–1.17× the fBm-per-band time; at `-O2`,
-    where the sigmoid loop wasn't vectorised, 1.53×.
+  which octaves a level of detail samples).
+  - Cost measured (v0.2.15 step h, Release `-O3`, with the first shaping,
+    a sigmoid per octave on 18 `landmass` octaves): 1.07–1.17× the
+    fBm-per-band time; at `-O2`, where the sigmoid loop wasn't vectorised,
+    1.53×. The engine since built (below) was not re-measured at this
+    level.
   - We own the speed: our loops rely on the compiler vectorising them at
     the SSE2 baseline; FastSIMD, which FastNoise2 itself uses, is the
     fallback if a loop grows past that. Debug must stay playable, so
@@ -590,14 +628,19 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     notice), so these loops take whatever floating-point flags are
     fastest; `-ffp-contract=off` measured no faster or slower anyway
     (clang 19, `-O3`, with and without `-march=native`).
-- Rule: **every shaping states its bound.** A transformation of an
-  octave, or between octaves (feedback such as Musgrave's hybrid
-  weighting), comes with how far it can move a value and how steep it can
-  make it, so the surface margins (`omittedAmplitude`, `probeReach`,
-  `surfaceMargin`) stay correct. The per-octave sigmoid, for example,
-  keeps |f(n)| ≤ 1 for |n| ≤ 1, so each octave's amplitude bound stands;
-  its steepest slope (1 + k for k > 0, 1/(1 + k) for k < 0) scales the
-  margins between samples. No shaping without a stated bound.
+- Rule (owner, 2026-12-05; v0.2.15 step i, revising an earlier rule that
+  every shaping state how far it can move and steepen a value):
+  **no bounds are derived from the generator's formulas.** The formula
+  bounds (`omittedAmplitude`, `probeReach`, `surfaceMargin`, `shapedBound`)
+  grew loose as shapings multiplied, and coupled the 3D to how the surface
+  is generated. Instead the surface has a **declared range**, −8,192 to
+  8,192 ft, clamped, with the contract that nothing solid lies above it
+  (`world/octave-pyramid`), and nodes are classified from their own
+  samples. Rare extremes clamp and are never fatal: a far
+  surface tile spanning more than its 16-bit heights hold keeps its top and
+  clamps its lowest up. A tuning that pushes many places to the range is
+  detected by measurement (the share of samples at the ceiling), not by a
+  proof.
 - Decision (owner, 2026-12-05): **novelty within an overall-realistic
   landscape**, not pure realism as a goal. For a game, legibility and
   wonder count for more than geological accuracy, and pure realism tends
@@ -623,80 +666,96 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   Escape hatches for the cost of the fine octaves exist (Wang tiles of
   pregenerated noise, cheaper noise for the near band), so three full-scale
   fields are affordable.
-- Design (owner, 2026-12-05; v0.2.15 step h, being built): **one
-  per-octave engine for the three.**
-  - **The engine:** octave by octave, coarsest first, for `landmass` (F),
-    `mountains` (R) and the terrace control (C): per key region, the
-    octave's positions (frame × (p − centre) × 2ⁱ + offset) in one
-    vectorised loop and one single-octave FastNoise2 call (seed + i, as
+  As built in v0.2.15: the three share one engine (below), and the
+  narrow-band fields are the trigger field (sampled in full) and the style
+  fields; where mountains stand is decided by triggers on a ridged sum
+  rather than by a cross-fade.
+- Design (owner, 2026-12-05; built in v0.2.15 steps h and j for Terra's toy
+  generator, tuned by eye, so the tunings are placeholders but the shape
+  of the engine is the design): **one per-octave engine for the three.**
+  - **The engine:** one pass, coarsest octave first, with no intermediate
+    fields and no revisiting, for `landmass` (F), `mountains` (R), the
+    terrace control (C) and `erosion` (E), after the two style fields. Per
+    key region, the octave's positions in the region's frame go through
+    one vectorised loop and one single-octave FastNoise2 call (seed + i, as
     its fractals do), blended over regions by weight before any nonlinear
-    step; then the three running states updated in vectorised loops. The
+    step; then the running states are updated in vectorised loops. The
     noise work equals FastNoise2's fractal nodes'; the extra is a pass over
-    the running sums per octave (a grid's fit in L2). The grid sample, the
-    point estimate and the tests' reference all run the engine, so they
-    stay bit-identical; level of detail is where the loop stops. The
-    narrow-band fields and the 3D caves stay on FastNoise2's nodes.
-  - **F:** F += eᵢ aᵢ nᵢ, eᵢ erosion's factor for octave i, its curves
-    interpolated over the octaves in log wavelength (no steps at band
-    edges).
+    the running sums per octave. The grid sample, the point estimate and
+    the tests' reference all run the engine, so they stay bit-identical;
+    level of detail is where the loop stops. The trigger field and the 3D
+    caves stay on FastNoise2's nodes. Noise tiers: near (octaves 512 down
+    to 4) and far (262,144 down to 1,024), with no continental or mid tier.
+  - **F:** F is `landmass`, one series at gain 0.5 from 262,144 (top
+    amplitude about 2,800 ft) down to 4 (the near tier's gain is 0.65, so
+    the rough patches show). Each octave is added after its erosion factor
+    and terracing.
   - **E** (owner, 2026-12-05: erosion as a full-scale field read per
-    octave, kept apart from C so the two don't couple): `erosion`'s own
-    octaves at landmass's wavelengths, a decaying sum Eᵢ = decay Eᵢ₋₁ + nᵢ,
-    and eᵢ = floorᵢ + (maxᵢ − floorᵢ) smoothstep((Eᵢ/σᵢ − at) / spread +
-    ½), applied after the octave's terracing, so it varies cliff heights
-    too. Landmass only for now; `erosionDetail` and the percentile
-    machinery are gone.
-  - **R:** rᵢ = 1 − 2|nᵢ|, wᵢ = wᵢ₋₁ lerp(1, 1 − |nᵢ₋₁|, strength), R += bᵢ
-    wᵢ rᵢ: FastNoise2's weighting, run across all the octaves.
+    octave, kept apart from C so the two don't couple): a decaying sum
+    Eᵢ = decay Eᵢ₋₁ + nᵢ over the octaves from 262,144 to 1,024 only, so
+    the finer octaves read E as it stands there and vary by patches, not
+    at their own scale (rougher in some places than others). Each landmass
+    octave is scaled by 1 − dᵢ to 1 + dᵢ along a smoothstep of Eᵢ/σᵢ, dᵢ a
+    per-octave contrast table (0 for the two coarsest octaves, rising
+    through the hills to about 0.9 for the finest), applied after the
+    octave's terracing, so it varies cliff heights too. The mean factor is
+    1: erosion moves relief around and doesn't change its amount. (The
+    first version's far, mid and near curve points averaged 0.55,
+    flattening the terrain; they are gone, as are `erosionDetail` and the
+    percentile machinery.)
+  - **R and the mountains:** R is a ridged sum, rᵢ = 1 − 2|nᵢ|, weighted
+    across octaves (FastNoise2's weighting, run across all of them), from
+    65,536 down to 4, linear (no exponent), centred. M = height × R / A + L,
+    A the ridged octaves' summed amplitude and L `landmass`'s first two
+    octaves (the lift, so inland ranges stand higher than coastal ones).
+    Where mountains stand is decided by **two triggers**, combined as the
+    larger: *ranges*, β·D + γ·min(L, 0), D from a trigger field T at
+    262,144 and 131,072 (D is highest along T's winding zero lines), buried below sea
+    level at the continental rate γ; and *continental*, γ·min(L − level,
+    0), so mountains stand on high ground and are buried below it. The
+    triggers only offset M: the height is the base plus the smooth soft
+    excess of M over the base, land and sea alike. Mountain edges are a
+    contour of a many-octave sum, ragged at every scale like a coastline.
   - **C:** a decaying sum Cᵢ = decay Cᵢ₋₁ + nᵢ (owner, 2026-12-05: decay,
     as E's, in place of a gain), never part of the height; each
     octave's terracing mix from it, mᵢ = smoothstep((C − t) / w), so the
     patches nest: coarse octaves set regions, finer ones vary within
     them. **F and R take separate mixes** (owner, 2026-12-05), so mesa
     country and ledged mountains don't always coincide.
-  - **Terracing:** after each octave, F ← Q(F; kᵢ aᵢ, riser, mᵢᶠ) and R ←
-    Q(R; kᵢ bᵢ, riser, mᵢᴿ), Q(z) = z + m (stair(z / step) step − z).
-    Revised (owner, 2026-12-05): each octave's own contribution is
-    quantised before it is added (F += eᵢ Q(aᵢ nᵢ), R += Q(bᵢ wᵢ rᵢ)), for
-    less strict strata and more lenticular cliffs; the description below
-    is of the first, cumulative version. A
-    cliff is as tall as its octave's amplitude allows (hundreds of feet
-    from the far octaves, a foot or two from the mid), the levels nest
-    (each coarse level is a fine one: horizontal strata, stairstepped
-    mesas where the coarse mixes are high, shelves and ledges where the
-    fine ones are), and a riser follows the running sum's contour, which
-    already holds the coarser detail, so it wanders rather than running
-    straight.
-    Revised again (owner, 2026-12-05, step j): the stair only takes away
-    (its tread at the step's foot; the centred one's lips stood as walls
-    along every step contour); terracing from 65,536 down; a cliff's line
-    from its octave plus the next few finer octaves of its field
-    (winding), its height still its octave's, settled in the one pass as
-    those octaves arrive; and the windings by style, two continental
-    fields (landmass by thirds 0, 2, 3; ridged untraced over half, 0 and
-    1 over the quarters above), borders blended.
+  - **Terracing:** each octave's own contribution is quantised before it
+    is added (owner, 2026-12-05: not the running sum, for less strict
+    strata and more lenticular cliffs), from the 65,536 octave down, by a
+    stair that only lowers (its tread at the step's foot; a centred one's
+    lips stood as walls along every step contour). A cliff is as tall as
+    its octave's amplitude allows (hundreds of feet from the far octaves, a
+    foot or two from the finest), so the levels nest: horizontal strata,
+    ledges and shelves, and mesas where the coarse mixes are high.
+  - **Winding** (owner, 2026-12-05): a cliff's size comes from its octave
+    and its line from finer ones, so cliffs don't run long and straight:
+    an octave's stair is taken of its contribution plus that of the next W
+    finer octaves of its field, so the cliff follows that sum's contour
+    while the step stays the octave's. W varies by place from two
+    continental **style fields** (`landStyle` and `ridgeStyle`, regions
+    tens of miles across): landmass winds by thirds of its style (0, 2, 3
+    finer octaves); the ridged octaves are untraced over the lower half of
+    theirs and wind by 0 and 1 in the quarters above; borders are blended,
+    so there is no seam. One style is mostly in view at a time.
   - **Flats by truncation: dropped** (owner, 2026-12-05): designed (one
     lowering-only stair of the landmass sum at absolute levels after a
     truncation octave), not built; winding and the styles gave the
     variety it was for, steppe-like ground included.
-  - **Coasts from the mountains** (owner, 2026-12-05): no coast rule. The
-    height is the max of the base and the triggered mountains, land and
-    sea alike, so plain coasts are where no trigger raises them, and
-    mountainous ones (headlands, islands, drowned valleys) where a range
-    meets the sea; the ranges are buried where landmass's first octaves
-    are below sea level, at the continental rate. In place of two coasts
-    mixed by a `ranges` field, a shelf's smoothstep damping, trenches and
-    cuts.
-  - **Bounds:** octave i's quantisation error eᵢ = Q(z) − z has |eᵢ| ≤ mᵢ kᵢ
-    aᵢ, and its change over a reach at most min(mᵢ 1.5 / riser × Δzᵢ, 2 mᵢ
-    kᵢ aᵢ), Δzᵢ including the coarser octaves' error changes: a recursion
-    kept bounded by the caps, tabulated per spacing (not the product of
-    slopes, which explodes); plus kᵢ aᵢ × the mix's change. Too loose, and
-    local margins from a node's own C samples tighten it.
-  - **Order:** the engine with today's behaviour (erosion per band,
-    weighting restarting per band) and its timing; per-octave erosion;
-    weighting across all octaves; per-octave terracing with C (the
-    terraces-as-height field and `strata` then go).
+  - **Coasts from the mountains** (owner, 2026-12-05): no coast rule. Plain
+    coasts are where no trigger raises the base, and mountainous ones
+    (headlands, islands, drowned valleys) where a range meets the sea. In
+    place of two coasts mixed by a `ranges` field, belts, a shelf's
+    smoothstep damping, trenches and cuts, all gone.
+  - **Known issue, deferred** (owner, 2026-12-09): **spires** from ridged
+    terracing. A lowering-only stair meets the surface at every step
+    boundary, so a ridged summit whose value falls in a riser's band keeps
+    its height while its flanks are cut by most of a step. Winding doesn't
+    prevent it. Options are a finer top octave for the terraced ridged
+    ones, a smaller step on the coarse ones, or accepting rare ones as
+    hoodoos.
 - **Kin:** `worldgen/field-driven-features` (features read combinations of
   fields directly, no categories) is the same preference applied to what
   sits on the terrain; `worldgen/dimension-profiles` keeps the form of the

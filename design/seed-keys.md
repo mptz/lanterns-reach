@@ -31,6 +31,9 @@ only the keys for what it may generate.
   Upgrading Unicode only accepts more strings; seeds that were already
   accepted keep their canonical form, since NFC doesn't change for assigned
   characters. The steps are listed in `cartographer/seed_keys.cpp`.
+  A scenario's `world.randomSeed` makes a new seed each run by using a
+  ULID's text as the seed string (v0.2.15), so it goes through the same
+  canonical form and hash.
 - **Sub-seeds by one-way derivation**: the server derives sub-seeds
   (keys) for regions of space with BLAKE3's key derivation (one-way),
   so a client can generate chunks near the player (at a server-confirmed
@@ -72,7 +75,11 @@ only the keys for what it may generate.
   Each tier's key grid is offset from the others', so their transition
   lines never coincide.
 
-  **As built (v0.2.15 step f, owner, 2026-12-05):** near (key spacing
+  The tiers above are the long-term placeholders. v0.2.15 built two, near
+  and far (below), and the next paragraphs record how it got there.
+
+  **As built at v0.2.15 step f (owner, 2026-12-05; since superseded, see
+  step h below):** near (key spacing
   2¹⁰), mid (2¹³) and far (2¹⁷), plus a **continental tier** above the
   far one: octaves from 524,288 to 131,072, one field from a single
   world-wide key, not blended (blending across the far tier's 2¹⁷ key
@@ -121,7 +128,13 @@ only the keys for what it may generate.
   natural unit; using the z = 0 slice of the 3D grid instead would hand a
   player deep underground keys named for a height they never visit, and
   tie 2D secrecy to 3D release.
-- **Which fields a tier holds.** In Terra the far tier holds the octaves of
+- **Which fields a tier holds.** (v0.2.15 built these fields: `landmass`,
+  `terraces` and `mountains` have octaves in both tiers; `erosion`,
+  `trigger`, `landStyle` and `ridgeStyle` are far only; `caves` is near
+  only and the one 3D field. An octave's tier is chosen by its wavelength
+  alone, and 2D and 3D stay apart by the column and cell grids. Field ids
+  are fixed, and an id set aside, like 6 (`ranges`, removed), stays
+  unused.) In Terra the far tier holds the octaves of
   `landmass` and `uplift` and the low octaves of `surface` and `erosion`,
   keyed by column, and the coarse octaves of the regional fields
   (`temperature`, `moisture`, `weirdness` and the rest), which are 3D,
@@ -133,7 +146,8 @@ only the keys for what it may generate.
   noise at large scale, so their far-tier terrain shape is 3D too.
 - **One call per key, field and octave.** For each key point (a key
   region's centre) and field, a 32-bit **field seed** is derived from the
-  key; octave j of that field is one FastNoise2 call, a graph of that
+  key (v0.2.15: one BLAKE3 per field id, so adding a field changes no
+  other field's seed or rotation); octave j of that field is one FastNoise2 call, a graph of that
   octave and its domain warps, with seed `field seed + j` (as FastNoise2's
   own fractal node would seed it internally), and the warp nodes taking
   seed offsets the same way. One call per octave, rather than one graph
@@ -161,7 +175,15 @@ only the keys for what it may generate.
   aligned with the voxel grid). If the stacked zeros or a grain within a
   region ever show, the fix is a per-octave offset under one of the
   octave's cells (free: FastNoise2 takes it) and a per-octave rotation.
-- **Blended fields across key regions.** Each key point i has its octave
+  The noise is stock FastNoise2 (SuperSimplex for the coarse 2D fields,
+  Simplex for the 3D caves), replacing the earlier hand-written toy
+  noise, with exact floating point so every SIMD level gives the same
+  bits (same-machine determinism is what is required;
+  `invariant/cartographer/same-machine-determinism`).
+- **Blended fields across key regions.** (As built at v0.2.15: the
+  weight is a linear ramp across a transition band of an eighth of the
+  tier's spacing, centred on the boundary, with no boundary warp yet;
+  the smooth plateau and the warp below remain the intent.) Each key point i has its octave
   call's output nᵢ and a smooth weight wᵢ with a plateau over its region
   that falls off in a transition band near the edges; the weights sum to 1
   everywhere. A weight is a product of 1D weights, one per axis: at q's
@@ -186,7 +208,11 @@ only the keys for what it may generate.
   smooth and never zero, f is smooth, with no seams. At any point at most
   2^d keys (4 in 2D, 8 in 3D) have a nonzero weight. Seeds themselves can't
   be blended (a hash input has no "between"); fields can.
-- **Local frames and rotations:** each octave of each field is evaluated in
+- **Local frames and rotations:** (v0.2.15 built one rotation per region
+  and field, not per octave: a tier's octaves share a frame, the point's
+  offset from the region's centre, turned by the region's rotation, over
+  the top wavelength. Per-octave rotation stays the fix if a shared grain
+  shows.) Each octave of each field is evaluated in
   its key point's frame through one affine transform per octave,
   `fⱼRᵢⱼ · (p − originᵢ) + offsetⱼ`, folding its rotation Rᵢⱼ (derived from
   the key, per field and octave), its frequency fⱼ and its lattice offset
@@ -312,6 +338,6 @@ only the keys for what it may generate.
   the nearest feature point, would show doubled cells where fields
   overlap), the fallback is the fork that hashes each lattice corner with
   its owner region's seed and region-local index, giving one true field.
-- Open: the number of tiers and their spacings; transition width and
+- Open: the number of tiers beyond v0.2.15's two, and their spacings; transition width and
   plateau shape per tier; how cellular noise is keyed; the derivation
   function; whether client generation is used at all (`net/replication`).

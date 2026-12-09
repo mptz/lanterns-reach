@@ -40,13 +40,14 @@ level the CPU has (SSE2, SSE4.1 and AVX2 on the development machine;
 AVX-512 and NEON untested so far). It cost a few percent of build time
 here, against the 10–30% expected. So the last-bit hazard described below
 doesn't arise between x86 SIMD levels, and no quantised read is needed for
-it yet. SuperSimplex makes the coarse 2D-style fields (`landmass`,
-`uplift`, `erosion`, `overhang`, `weirdness`) and Simplex the finer ones
-(`detail`, `caves`), keyed by blending fields as below. Only
+it yet. The toy noise it replaced is gone, with no toggle (owner,
+2026-12-05). SuperSimplex makes every 2D field and Simplex makes `caves`,
+the 3D one (owner), keyed by blending fields as below. Only
 `src/cartographer/noise.cpp` includes FastNoise2's headers. Since step f,
 each tier of a field is one FastNoise2 FBm node (lacunarity 2) per key,
-sampled at the node's grid points; `landmass` and `caves` are the only
-fields on.
+sampled at the node's grid points. The terrain's bounds assume each
+octave stays within [−1, 1], which FastNoise2 documents and `testNoise`
+checks.
 
 **Pick: [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
 keyed by blending fields** (below; a fork is the fallback) — modular node-graph noise, SIMD-fused across the whole graph (not
@@ -513,8 +514,9 @@ Clear winner; the de facto standard for in-engine tool UI.
   (a small fraction of the libraries' whole size). The pruning is
   the manifest's keep list, so a re-import applies it again and an upgrade
   has nothing to merge by hand.
-- **Only GLFW's own CMake runs** (its platform detection and Wayland
-  protocol generation). The others get the targets their upstream CMake
+- **Only GLFW's and FastNoise2's own CMake run** (GLFW's platform detection
+  and Wayland protocol generation; FastNoise2's, with its fetch of FastSIMD
+  pointed at the vendored copy so configuring needs no network). The others get the targets their upstream CMake
   would define (`glm::glm`, `nlohmann_json::nlohmann_json`,
   `GPUOpen::VulkanMemoryAllocator`, `vk-bootstrap::vk-bootstrap`), written in
   our `CMakeLists.txt` from the kept files, so less third-party code runs at
@@ -557,7 +559,7 @@ Clear winner; the de facto standard for in-engine tool UI.
 | SQL store | **Yes** | SQLite | uncontested for embedded transactional SQL |
 | Windowing/input | **Yes** | GLFW | keyboard+mouse primary; weak/no gamepad fine for Linux/desktop v1 |
 | Bulk store | **Lean** | LMDB *or* own region format | crash-safe; NOT LevelDB (Bedrock's, the fragile one); or SQLite-only to start |
-| Noise | **Yes** | FastNoise2 (full SIMD, whole field) | same-machine determinism is enough; fastest SIMD path |
+| Noise | **Yes** | FastNoise2 (full SIMD, whole field) | built with exact floating point (v0.2.15), so every SIMD level gives the same bits; fastest SIMD path |
 | Job scheduler | **Yes** | in-house (the Dispenser) | `sim/concurrency-model`; TBB / Taskflow set aside |
 | Compiler | **Yes** | Clang (`clang-cl` on Windows) | analyses fit the actor convention; one compiler on every platform |
 | Profiler | **Yes** | Tracy | the common choice in games; CPU and Vulkan GPU zones, locks; compiled out when off |

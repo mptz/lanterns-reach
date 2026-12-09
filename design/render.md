@@ -26,7 +26,9 @@ bandwidth where it buys material richness and image quality.
      accumulated into the HDR target.
   4. **Translucency** — MBOIT, two passes over translucent geometry only.
   5. **Water surface** — single-layer forward pass (tint/absorption + SSR).
-  6. **Resolve** — TAA (`render/anti-aliasing`), then tonemap → swapchain.
+  6. **Resolve** — haze (`render/haze`), TAA (`render/anti-aliasing`), then
+     tonemap → swapchain. Built in v0.2.15: the haze runs in the present
+     pass after translucency and before tonemapping; TAA is not built.
 - Rationale:
   - **Many small dynamic lights are the expected case.** `pressure/light` puts
     consumable torches, carried lights, glowing materials and lava everywhere,
@@ -206,6 +208,37 @@ bandwidth where it buys material richness and image quality.
   choice. A smooth mesh needs perhaps a tenth of the triangles of
   pixel-sized cubes (which greedy meshing can't merge on slopes, leaving
   about one quad per 1–4 px).
+  - **Built in v0.2.15** (owner, 2026-12-05): column nodes are triangle
+    meshes from the handover on by default (`terrain.blockSpacingMax`; the
+    3D stays blocks out to the 8-unit rung at 2,048). The owner judged the
+    triangles better looking than the blocks and cheaper, about 0.8 ms less
+    of the HD 620's G-buffer pass. The triangle format sits in the mesh pool
+    beside packed quads, with its own pipeline into the G-buffer. The
+    simplification is right-triangle bisection of the node's grid with an
+    exact error bound, and the tolerance, in pixels at the reference
+    screen, comes from the node's size alone, so a mesh doesn't depend on
+    the viewpoint; the default is 4 pixels (`terrain.farPixels`). The
+    simplification is meant to be hidden by the haze, so the tolerance
+    grows as the haze thickens. Materials don't split triangles: a vertex
+    keeps its sample's material and the colour is interpolated. Shading is
+    ordinary, a smooth normal through the lighting pass; face-weighted
+    shading is not built, since the owner found the smooth shading good
+    (owner, 2026-12-05), and stays the intent if the plain look stops
+    serving. The CPU keeps only the column roots' data; the far field's
+    own metadata is about 0.2 MiB.
+  - **Slope normals for coarse blocks** (v0.2.15, owner, 2026-12-05):
+    coarse blocks darkened as they coarsened, since their big side faces
+    were lit by axis normals, and met the triangles' smooth shading
+    starkly. In every mesh coarser than 1 unit, a quad carries a
+    low-resolution normal of the terrain's slope, and the G-buffer pass
+    blends the lighting normal from the face's axis toward it over a
+    distance ramp (runtime settings, 256 to 1,024 units by default);
+    textures keep the face's axes. Normals never split a merge. Chosen over
+    rebuilding the slope from the depth buffer, since shadows and more
+    lights are coming and every lighting term should see one stable
+    normal. Full-detail blocks keep their own.
+  - **Seams** between far nodes, at the handover and against the coarse 3D
+    are not treated up front, but handled as they show (owner, 2026-12-05).
   - **Considered:** a 16-bit height tile per node drawn on one shared grid
     mesh: fixed size and easy to blend between levels without a pop, but
     no fewer bytes on flat terrain and a second drawing path; the
@@ -251,6 +284,37 @@ bandwidth where it buys material richness and image quality.
     superclasses at 2- and 4-unit spacing (`world/progressive-lod`).
   - The joint between a column node and a cube node beside it (skirts, or
     a matched edge).
+
+## render/haze — Distance haze: tint toward the sky and blur, from the depth buffer
+
+- Decision (owner, 2026-12-05; built in v0.2.15): **haze is a screen-space
+  effect in the present pass**, after translucency and before tonemapping,
+  from the depth buffer. It exists so that the far field needs to be only an
+  accurate impression of the world, not precise detail (nothing is drawn
+  that the haze hides, and the far surfaces' tolerance follows it), and so
+  that terrain fades out where drawing stops (`render/terrain`).
+  - **One haze amount** by distance alone, no thinning with altitude:
+    h = (1 − e^(−r/L)) / (1 − e^(−F/L)), r the distance along the view ray,
+    h = 1 from F on. The image mixes toward a blurred copy by h times the
+    blur strength, then toward the sky colour by h times the tint strength.
+    Sky pixels are left alone, being the haze colour already. Water and glass
+    are hazed by the opaque depth behind them; translucency only draws up
+    close, where h is near 0, so the blur is of the opaque lit image.
+  - **The blur is dual-Kawase**: down to half and quarter resolution and back
+    up to half, never a per-pixel depth-of-field blur, and no passes run when
+    its strength is 0.
+  - **F and L follow the view radius**: F a bit beyond it (1.25 times) and L
+    so that h is about half at a third of it, then tuned by eye; both,
+    and the strengths, are runtime settings (F3), and scenarios set them.
+  - **The haze colour is the sky's.** Until the sky has tiers
+    (`world/surveyor`'s first tier, planned for v0.2.17) it is the one flat
+    daytime blue, and the haze is reconciled with the sky then.
+  - **Cost** on the HD 620 is under 1 ms (about 0.7 ms) for the blur. The
+    GPU time of the blur and of all the passes are separate counters, so the
+    haze's price stays visible.
+- Open: water under the blue sky looks near-black, since a constant ambient
+  and no sky reflection light it (deferred, owner, 2026-12-05); whether the
+  haze pays for itself depends on how much simpler the far geometry gets.
 
 ## render/gbuffer-layout — Thin per-pixel G-buffer + per-material table
 - **Open:** exact formats, to tune.

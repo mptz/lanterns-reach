@@ -7,7 +7,11 @@ view, `world/surveyor`) and a level of detail, and
 is returned ownership of its content in *generated baseline* form:
 the world as it would be if nobody had touched it. It encapsulates the
 whole noise schedule (fields, octaves, levels, sample grids, lattice
-offsets, the composite `surface`): no caller knows there are octaves. The Cartographer is called only from goal actors' and function actors'
+offsets, the composite `surface`): no caller knows there are octaves.
+(v0.2.15: the fields are `landmass`, `trigger`, `erosion`, `landStyle`,
+`terraces`, `caves`, `mountains` and `ridgeStyle`, sampled by FastNoise2
+and shaped octave by octave into `surface`; `design/worldgen.md` has what
+they do.) The Cartographer is called only from goal actors' and function actors'
 turns, which run on the Dispenser's worker threads. It knows nothing about
 who wants the chunk or why, and plays no role in post-worldgen chunk
 evolution or persistence. Callers see it as pure functional; internally
@@ -59,7 +63,12 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
 
 ## Requests and keys
 - **A request is (dimension, box, level of detail, and an ancestor's node
-  data, if any).** The ancestor's data is the Cartographer's own earlier
+  data, if any).** (v0.2.15 step f: no request carries ancestor data yet.
+  Every node samples its own grid points with all the octaves its spacing
+  allows, so regenerating a node and refining one are the same request,
+  and only the roots' fields stay resident. The ancestor path below is
+  the design's intent if sampling the coarse octaves again ever costs too
+  much.) The ancestor's data is the Cartographer's own earlier
   output, const and opaque to callers, from which refinement starts: a
   root's fields, which stay resident (`world/surveyor`, owner
   2026-11-29), when one request composes every level from the root down,
@@ -80,7 +89,10 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   own prediction of the key regions the request will touch, per release
   tier of the requested level: the box widened by the blend's transition
   width and the boundary warp's amplitude (`worldgen/seed-keys`). Only the Cartographer knows the octave schedule, so
-  only it can answer. The World uses it to plan: which keys to release to
+  only it can answer. (v0.2.15: for each field of the node's grid, the
+  regions of every tier that holds one of the octaves its spacing samples,
+  over the box widened by the grid's apron and half the tier's transition
+  band; there is no boundary warp yet.) The World uses it to plan: which keys to release to
   a client, and which to prefetch so that a miss is rare.
 - **The Cartographer keeps every key it is given,** until restart, in a
   cache shared across worker threads. Keys never change, so holding one
@@ -161,6 +173,9 @@ These mechanisms check the invariants below; each invariant's
     fine, like any other non-authoritative client data; so the fastest SIMD
     path is used, at least for now (revising the "pin the SIMD level per
     world" idea in `deps/noise` and `core/worldgen-integer-domain`).
+    v0.2.15 builds FastNoise2 with exact floating point (owner,
+    2026-12-05), so every SIMD level gives the same bits on a machine, at
+    a cost of a few percent.
 - **`invariant/cartographer/never-reads-world`** — The Cartographer never
   reads the world: no Surveyor, chunk, Vicinity or edited state; it
   generates the baseline only, and saved edits are applied by the chunk on
@@ -250,7 +265,13 @@ commutative so the untouched world stays order-independent.
   share them through the tree; the Dispenser bundles cheap requests into
   batches.
 - **Refinement is hierarchical:** terrain nodes form a sparse tree of column and cube nodes
-  (`world/surveyor`), and a node's request generates only the octaves of
+  (`world/surveyor`). (v0.2.15 step f: a node's request samples its own
+  grid points, apron included, with every octave of wavelength at least 4
+  times its spacing, in one pass coarsest to finest, and no parent data is
+  used. A request for several boxes samples each field once over their
+  union and cuts each box's block from it. A point estimate
+  (`estimateSurface`, for planning) adds the same octaves in the same
+  order, so it equals a grid's sample.) In the design, a node's request generates only the octaves of
   that node's own bin; the coarser octaves come from its parent's composed
   field, generated once. The request carries the ancestor's node data and
   the Cartographer composes the node's field from it
@@ -273,7 +294,14 @@ commutative so the untouched world stays order-independent.
   (Superseded, owner 2026-12-05: no bounds derived from the generator's
   formulas; a box's classification is from its own samples, relative to its
   level, Certain Air from exact full-detail surface extremes and the
-  generator's declared surface range; `world/octave-pyramid`.)
+  generator's declared surface range; `world/octave-pyramid`. As built in
+  v0.2.15: `surface` is clamped to a declared range of −8,192 to 8,192, with
+  nothing solid above it; a node is air, water or (chunks only) solid when
+  all its own cells are, and is proven only at chunk size or as air above
+  the ceiling. Chunk-sized nodes record their exact surface extremes per
+  64-unit square, and the extremes are propagated up and cached, so a
+  uniform node wholly above the highest surface under it is proven air.
+  Whether a node is proven therefore depends on what was made before.)
 - **Edited chunks are loaded, not generated:** their detail comes from
   their chunk blob, and their coarse view is projected up from their content.
 
