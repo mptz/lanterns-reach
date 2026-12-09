@@ -270,6 +270,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(m.at, sc.mountainAt);
                 set(m.spread, sc.mountainSpread);
                 if (sc.mountainBelts) m.belts = *sc.mountainBelts;
+                if (sc.mountainLift) m.lift = *sc.mountainLift;
                 auto& tr = tuning.terraces;
                 set(tr.k, sc.terraceK);
                 set(tr.riser, sc.terraceRiser);

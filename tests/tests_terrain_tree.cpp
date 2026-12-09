@@ -575,6 +575,20 @@ void testColumnSurface() {
     const cartographer::ColumnTop open{Grid(origin, s, {n, n, 1}, flat), sea, sea, flat};
     const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0);
     CHECK(f.surfaceIndices.size() == 6 && f.surfaceVertices.size() == 4 && f.origin.z == 0.0);
+    // A tile spanning more than 16 bits of eighths (the sea at 0 and a peak
+    // at the 8,192 ceiling): no failure; the top kept, the lowest clamped up
+    // (owner, 2026-12-05).
+    std::vector<float> tall(static_cast<std::size_t>(n * n), 0.0f);
+    for (int j = 0; j < n; ++j)
+        for (int i = n / 2; i < n; ++i) tall[static_cast<std::size_t>(i + n * j)] = static_cast<float>(terra::kSurfaceCeiling);
+    const cartographer::ColumnTop peak{Grid(origin, s, {n, n, 1}, tall), sea, sea, tall};
+    const WorldMesh c = meshColumnSurface(box, peak, tr, testStates(), 0.0);
+    std::uint32_t top = 0, bottom = surface::kMaxHeight;
+    for (const std::uint64_t w : c.surfaceVertices) {
+        top = std::max(top, surface::unpack(w).height);
+        bottom = std::min(bottom, surface::unpack(w).height);
+    }
+    CHECK(c.origin.z + top * surface::kHeightStep == terra::kSurfaceCeiling && bottom == 0 && c.origin.z > 0.0);
 }
 
 // Slope normals for coarse blocks (slope_normal.h; v0.2.15 step d2): the

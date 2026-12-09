@@ -123,7 +123,7 @@ Table build() {
         const MountainTuning& m = t.mountains;
         FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.strength >= 0.0 &&
                          m.strength <= 1.0 && m.depth >= 0.0 && m.fade > 0.0 && m.coast > 0.0 && m.coast <= 1.0 &&
-                         m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0,
+                         m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0 && m.lift >= 0 && m.lift <= 9,
                      "a mountain tuning out of range");
     }
     for (Field f : kFields) {
@@ -145,6 +145,10 @@ Table build() {
                 double a = b.amplitude;
                 for (int i = 0; i < b.count; ++i, a *= static_cast<double>(b.gain)) {
                     Step s{f, b, i, b.top / static_cast<double>(1 << i), a};
+                    // R's octaves in M's units: M = height × (R / A + 1) / 2
+                    // + the lift, so each octave adds height / 2A × its own.
+                    if (f == Field::Mountains) s.amplitude *= t.mountains.height / (2.0 * t.total[fieldId(Field::Mountains)]);
+                    s.lifts = f == Field::Landmass && t.mountains.height > 0.0 && b.first + static_cast<std::uint32_t>(i) + 1 == static_cast<std::uint32_t>(t.mountains.lift);
                     if (f == Field::Landmass) {
                         const ErosionBand r = erosionRange(t, s.wavelength);
                         s.floor = r.floor;
@@ -273,22 +277,15 @@ bool mountainsOn() { return table().mountains.height > 0.0; }
 
 double erosionMaxAt(double wavelength) { return erosionRange(table(), wavelength).max; }
 
-double withMountains(double base, double q, double ridged, double massifs) {
+double withMountains(double base, double q, double mountain, double massifs) {
     const Table& t = table();
     const MountainTuning& m = t.mountains;
     if (m.height <= 0.0) return base;
-    // The ridged surface: M = height × u (terra_toy.h).
-    const auto mountainAt = [&] {
-        // u clamped to [0, 1]: the terraced sum may stand a step past ±A.
-        const double u = std::clamp(0.5 * (ridged / t.total[fieldId(Field::Mountains)] + 1.0), 0.0, 1.0);
-        return m.height * u;
-    };
     // The smooth ramp (the talus at the foot).
     const auto ramp = [k = m.talus](double x) { return x >= k ? x : x <= -k ? 0.0 : (x + k) * (x + k) / (4.0 * k); };
     if (!m.belts) {
         // Everywhere (terra_toy.h): [a] the base's coast, [b] M's, mixed
         // by w.
-        const double mountain = mountainAt();
         const double w = smooth01((q + m.coast) / (2.0 * m.coast));
         const double p = m.drop * smooth01((m.at - massifs) / m.spread + 0.5);
         double a = 0.0, b = 0.0;
@@ -313,14 +310,16 @@ double withMountains(double base, double q, double ridged, double massifs) {
     const double b = beltAt(std::abs(q), m);
     if (b == 0.0) return base;
     // Over the base, capped.
-    return base + b * std::min(ramp(mountainAt() - base), m.cliffCap);
+    return base + b * std::min(ramp(mountain - base), m.cliffCap);
 }
 
 bool terracesOn() { return table().terraces.k > 0.0; }
 
 std::span<const Step> schedule() { return table().schedule; }
 
-ShapeGrid::ShapeGrid(std::size_t n) : size(n), f(n, 0.0), r(n, 0.0), c(n, 0.0), e(n, 0.0), w(n, 1.0), prev(n, 0.0) {}
+// M starts at height / 2 (u's +1/2).
+ShapeGrid::ShapeGrid(std::size_t n)
+    : size(n), f(n, 0.0), r(n, 0.5 * table().mountains.height), c(n, 0.0), e(n, 0.0), w(n, 1.0), prev(n, 0.0) {}
 
 namespace {
 
@@ -385,7 +384,7 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
             const auto factor = [&](std::size_t k) { return floor + range * smoothClamped(e[k] * eScale + eShift); };
             if (!s.terraced || s.sigma <= 0.0) {
                 for (std::size_t k = 0; k < n; ++k) f[k] += factor(k) * (amp * nv[k]);
-                return;
+                break;
             }
             // The octave's own contribution quantised, then weathered and added.
             const double step = tr.k * amp, perStep = 1.0 / step, riser = tr.riser, perRiser = 1.0 / riser;
@@ -405,7 +404,7 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
                 else
                     for (std::size_t k = k0; k < k1; ++k) f[k] += factor(k) * (amp * nv[k]);
             }
-            return;
+            break;
         }
         case Field::Mountains: {
             double* __restrict r = g.r.data();
@@ -450,6 +449,10 @@ void shape(const Step& s, std::span<const double> noise, ShapeGrid& g) {
         }
         default: return;
     }
+    // Landmass's first `lift` octaves go into M too (owner, 2026-12-05):
+    // added to it once they are all in.
+    if (s.lifts)
+        for (std::size_t k = 0; k < n; ++k) g.r[k] += g.f[k];
 }
 
 double totalAmplitude(Field f) { return table().total[fieldId(f)]; }

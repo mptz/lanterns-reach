@@ -136,8 +136,11 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
             lo = std::min(lo, z(k % kSide, k / kSide));
             hi = std::max(hi, z(k % kSide, k / kSide));
         }
-    const double base = std::floor(lo);
-    FATAL_UNLESS((hi - base) / surface::kHeightStep <= surface::kMaxHeight, "a far surface's heights span more than 16 bits hold");
+    // Heights in 16 bits above the base: a span past what they hold (rare:
+    // the declared range is twice it) keeps the top and clamps the lowest
+    // up (owner, 2026-12-05: clamp, never fail, on rare extremes).
+    const double maxSpan = surface::kMaxHeight * surface::kHeightStep;
+    const double base = std::max(std::floor(lo), std::ceil(hi - maxSpan));
 
     WorldMesh m;
     m.origin = {static_cast<double>(box.min.x), static_cast<double>(box.min.y), base};
@@ -159,7 +162,8 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
         // apron holds the edge samples' neighbours).
         const glm::dvec3 normal(-(z(i + 1, j) - z(i - 1, j)) / twoS, -(z(i, j + 1) - z(i, j - 1)) / twoS, 1.0);
         surface::Vertex v{.x = i, .y = j, .material = it->second,
-                          .height = static_cast<std::uint32_t>(std::lround((z(i, j) - base) / surface::kHeightStep))};
+                          .height = static_cast<std::uint32_t>(
+                              std::clamp(std::lround((z(i, j) - base) / surface::kHeightStep), 0L, static_cast<long>(surface::kMaxHeight)))};
         surface::encodeNormal(normal, v.nx, v.ny);
         m.surfaceVertices.push_back(surface::pack(v));
     }

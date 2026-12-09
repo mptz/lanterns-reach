@@ -264,7 +264,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             const auto& m = j["terrain"]["mountains"];
             if (!m.is_object()) fail("terrain.mountains", "must be an object of mountain tunings");
             onlyFields(m, "terrain.mountains", {"height", "width", "edge", "talus", "cliffCap", "strength", "depth", "fade", "coast", "shelf",
-                                                    "trench", "drop", "at", "spread", "belts"});
+                                                    "trench", "drop", "at", "spread", "belts", "lift"});
             // name, lowest, whether the lowest is excluded, highest.
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
@@ -289,6 +289,11 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             s.mountainDrop = number("drop", 0.0, false, 20000.0);
             s.mountainAt = number("at", -1.0, false, 1.0);
             s.mountainSpread = number("spread", 0.0, true, 4.0);
+            if (m.contains("lift")) {
+                const auto& v = m["lift"];
+                if (!v.is_number_integer() || v.get<int>() < 0 || v.get<int>() > 9) fail("terrain.mountains.lift", "must be an integer in [0, 9]");
+                s.mountainLift = v.get<int>();
+            }
             if (m.contains("belts")) {
                 if (!m["belts"].is_boolean()) fail("terrain.mountains.belts", "must be true or false");
                 s.mountainBelts = m["belts"].get<bool>();

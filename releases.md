@@ -2024,4 +2024,24 @@ holds at the close:
   - **The cliff bands on M gone** (`step`, `riser`, `terrace` from
     `terrain.mountains`; inactive since the engine's per-octave terracing,
     `terrace` 0). Release 36/36.
+  - **Inland ranges higher** (owner, 2026-12-05): M = height × (R / A + 1) /
+    2 + landmass's first `lift` octaves (`terrain.mountains.lift`, 2: the
+    262,144 and 131,072 octaves, amplitudes 3,000 and 1,500), which still
+    shape the base too. Linear, so the engine accumulates M itself coarsest
+    first, with no intermediate: it starts at height / 2, gains F once
+    landmass's `lift`th octave is in, and each ridged octave adds height /
+    2A of its own (terraced in those units); `withMountains` takes M as it
+    is (u's clamp gone). `height` 5,500 (from 8,000; owner). Measured as
+    above (height and lift: land, above 1,000, above 3,000, 99th, 99.9th
+    percentile, samples at the ceiling of 1,048,576): 8,000 / 0: 57.4%,
+    25.7%, 7.4%, 4,850, 6,180, 0; 8,000 / 2: 56.3%, 24.9%, 8.3%, 6,180,
+    7,923, 627; 6,000 / 2: 54.2%, 20.6%, 4.0%, 4,873, 6,429, 11; **5,500 /
+    2: 53.5%, 19.3%, 3.3%, 4,551, 6,066, 3**; 5,000 / 2: 52.7%, 17.9%,
+    2.8%, 4,233, 5,702, 0 (highest 8,015).
+  - **Clamped, never fatal** (owner, 2026-12-05: rare statistical extremes
+    mustn't crash the game): the surface was already clamped to the
+    declared range; a far surface tile spanning more than its 16-bit
+    heights hold (8,191.875: the sea at 0 and a peak at the ceiling) was
+    fatal, and now keeps its top and clamps its lowest up (checked by
+    `testColumnSurface`). Release 36/36.
 

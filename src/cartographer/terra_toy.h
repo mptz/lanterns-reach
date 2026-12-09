@@ -141,10 +141,14 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     the min below, each faded in from M' = 0 over `fade`.
 //   - h = [a] + w × ([b] − [a]); depth moving with w tilts [b]'s waterline
 //     across the mix (owner, 2026-12-05).
-//   - M = height × u, u = (R / A + 1) / 2 clamped to [0, 1], A the ridged
-//     octaves' summed amplitude: the ridged sum as it is, rescaled (owner,
-//     2026-12-05: no exponent; u² concentrated the relief at the peaks and
-//     flattened the ground below, and 4 made spires).
+//   - M = height × (R / A + 1) / 2 + L, A the ridged octaves' summed
+//     amplitude, L landmass's first `lift` octaves (owner, 2026-12-05: 2,
+//     so inland ranges stand higher than coastal ones; they still shape the
+//     base too). Linear (owner: no exponent; u² concentrated the relief at
+//     the peaks and flattened the ground below, and 4 made spires), so the
+//     engine accumulates M itself, coarsest first: from height / 2, plus L
+//     once landmass's `lift`th octave is in, plus each ridged octave at
+//     height / 2A of its own (its terracing in those units).
 //   - Massifs (where they stand): the offset P = drop × smoothstep((at −
 //     n) / spread + 1/2), n the `massifs` field (one octave at 65,536, in
 //     full; high where the mountains stand), takes P off M: less of the world is
@@ -156,7 +160,7 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     strength, NoiseField::weighted): each octave's change adds strength
 //     × its amplitude × the change of every octave above it in its band.
 struct MountainTuning {
-    double height;    // the mountains' highest (units; 0: none)
+    double height;    // the ridged part's highest (units; 0: none; owner, 2026-12-05: 5,500 with the lift; the rare peak past the ceiling clamped)
     double width;     // the belt's half-width in the ranges field's value
     double edge;      // the belt's edge in that value (escarpments)
     double talus;     // the apron's width at the foot (units)
@@ -171,8 +175,9 @@ struct MountainTuning {
     double at;        // the `massifs` value at half the drop
     double spread;    // the values the drop rises over (0, 4]
     bool belts;       // the belts (and cliffCap) instead of everywhere
+    int lift;         // landmass's first octaves in M too [0, 9] (owner, 2026-12-05: 2, inland ranges standing higher)
 };
-inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 8000.0, 0.25, 0.4, false};
+inline constexpr MountainTuning kDefaultMountains{5500.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 8000.0, 0.25, 0.4, false, 2};
 // (M purely ridged: its terracing is the engine's, per octave; the cliff
 // bands on M gone, owner 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).
@@ -180,7 +185,7 @@ float ridgedWeighting(Field f);
 // A column's height with the mountains: from its base (landmass with
 // erosion), its `ranges` value, its `mountains` ridged sum and its
 // `massifs` value.
-double withMountains(double base, double ranges, double ridged, double massifs);
+double withMountains(double base, double ranges, double mountain, double massifs);
 bool mountainsOn();
 // --- the per-octave engine (v0.2.15 step h; design/worldgen.md,
 // worldgen/terrain-shaping; being tuned) ------------------------------------
@@ -225,10 +230,11 @@ struct Step {
     Band band;        // its band (FieldSampler::addOctave)
     int octave;       // within the band
     double wavelength;
-    double amplitude;  // the band's top × gain^octave (C's and E's: 1, their sums decay)
+    double amplitude;  // the band's top × gain^octave (C's and E's: 1, their sums decay; R's in M's units)
     double floor = 1.0, max = 1.0;  // F: erosion's factor's range
     bool terraced = false;          // F and R: quantised
     bool firstR = false;            // R's first octave (no weight from above)
+    bool lifts = false;             // F's `lift`th octave: F goes into M after it
     double sigma = 0.0;             // C's sd at this wavelength
     double sigmaE = 0.0;            // E's
 };
@@ -238,7 +244,8 @@ std::span<const Step> schedule();
 // Whether a grid down to `finest` samples it (octavesSampled's rule).
 inline bool sampled(const Step& s, double finest) { return s.wavelength >= finest; }
 // Points' states through the schedule, one array per quantity (so the
-// loops vectorise): F, R, C, E, R's weight and its last octave's |n|.
+// loops vectorise): F, M (`r`, the mountains in height units), C, E, R's
+// weight and its last octave's |n|.
 struct ShapeGrid {
     explicit ShapeGrid(std::size_t n);
     std::size_t size;
