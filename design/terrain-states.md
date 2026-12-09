@@ -247,7 +247,7 @@ Two of today's names change (owner, 2026-12-09):
 - "coarse leaf" and `atLeafRung()` become a **draw node** and
   `atDrawSize()`;
 - `drawable()` ("at its draw size and not uniform") goes, since a uniform
-  node can be drawn (a water box, a seen solid chunk). Where the meaning is
+  node can be drawn (a water box, a revealed solid chunk). Where the meaning is
   "a draw node that may still need making", that is written out, or given
   a name for it once the states are settled.
 
@@ -302,7 +302,7 @@ today's behaviour, then against the proposal:
    released and regenerated.
 10. Retiring and held nodes on either side of the 2D and 3D boundary.
 11. A gap walk through each answer of the point query.
-12. A certain solid chunk seen by a ray: revealed, regenerated, drawn.
+12. A certain solid chunk reached by a ray: revealed, made meshable, drawn.
 13. Open sea: a water box on an unsplit node, none left on one split
     since.
 14. A column leaf beyond the view radius: covered, not drawn, so its
