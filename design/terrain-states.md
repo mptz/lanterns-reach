@@ -162,7 +162,9 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 **Intent**
 
 4. A node with detail None has only descendants with detail None.
-5. Eager implies a chunk at Full that isn't split.
+5. Eager implies a chunk that isn't split, at Full. (Today a certain
+   eager chunk takes the rung at its centre instead, so an eager chunk
+   beyond the real blocks can be Coarse2; to decide which is right.)
 6. A drawn node is wanted (its detail isn't None) or held.
 
 **Terrain**
@@ -182,9 +184,9 @@ whole-tree walks run in tests only (no expensive checks in Debug).
     once nothing is held.
 11. The 3D: only draw nodes and water boxes are drawn, and held nodes
     while their replacement isn't.
-12. Between the trees: no column node is drawn where the 3D draws, and
-    once the volumes drawn twice are fixed (below), no stretch of the
-    surface is drawn by both trees.
+12. Between the trees: no column node is drawn whose whole footprint the
+    3D's drawn nodes cover where they draw the surface (partly covered, both
+    are drawn, and the 3D wins by depth; the draw rule, below).
 13. **The claim:** during a swap every point that was drawn stays drawn by
     some node, and once the swap is done, by exactly one.
 
@@ -305,37 +307,31 @@ How the code at step a differs from the above:
 
 ## Cases to test
 
-Each becomes a test of the draw rule or the transitions, first against
-today's behaviour, then against the proposal:
+Each is a test of the behaviour wanted (`beacon_tests
+--only-terrain-states`, ctest `terrain_states`); one that doesn't hold yet
+is an expected failure until the sub-step that fixes it, and fails the run
+if it starts to hold, so it is made a plain check there.
 
-1. A 3D tile beside a 2D tile: no gap and no overlap along their edge.
-2. A column node over a footprint partly in a 3D tile.
-3. A column node waiting for its children, over 3D: never drawn over the
-   3D.
-4. A 3D draw node and a 2D mesh both drawing one volume under 2D tiles.
-5. The viewpoint below the 2D's lowest top: no 2D drawn.
-6. An upgrade in the 3D: no gap.
-7. A downgrade in the 3D: no gap.
-8. A node split, then merged back to its draw size: meshed again, not
-   regenerated.
-9. A 3D tile flipping to 2D and back: the 2D hidden and shown, not
-   released and regenerated.
-10. Retiring and held nodes on either side of the 2D and 3D boundary.
-11. A gap walk through each answer of the point query.
-12. A certain solid chunk reached by a ray: seen, made meshable, drawn.
-13. Open sea: a water box on an unsplit node, none left on one split
-    since.
-14. A column leaf beyond the view radius: covered, not drawn, so its
-    parent gives way.
-15. An eager chunk inside a retiring subtree: held, never released.
-16. Nothing solid above the surface: a Certain Air node with an
-    unclassified node above it, then classified.
-17. A steep slope inside a 3D tile rising out of the 3D's reach: the part
-    the 3D doesn't draw is drawn by the 2D.
-18. A 3D object high above the ground (an arch, later a floating island)
-    over 2D: both drawn, and the ground under it too.
-19. A column node hidden by the 3D, then given back: drawn again at once
-    from its kept mesh.
+| Case | Test | Today |
+|---|---|---|
+| 1. A 3D tile beside a 2D tile: the ground drawn everywhere | `testStatesTiles` | holds |
+| 2. A column node over a footprint partly 3D | with b5's draw rule | — |
+| 3. No column node drawn over a 3D tile | `testStatesTiles` | holds |
+| 4. A 3D draw node and a 2D mesh drawing one volume | with b5's draw rule | — |
+| 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
+| 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | fails until b4: all 225 points of the node drawn by nobody the frame after the split |
+| 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | fails until b4: likewise |
+| 8. Merged back to its draw size, still classified | `testStatesMergeBack` | fails until b2 |
+| 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | fails until b4: 4 of 10 tiles not drawn at once |
+| 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | fails until b4: 336 of 676 points drawn by nobody the frame after moving |
+| 11. The point query tells retiring from outside | `testStatesPointQuery` | fails until b6 |
+| 12. A certain solid chunk reached by a ray | `testReveal` | holds |
+| 13. Open sea's water box | `testWaterBoxes` | holds |
+| 14. A column leaf beyond the view radius | `testView` | holds |
+| 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds (with eager's detail as today: invariant 5) |
+| 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
+| 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | fails until b5: among mountains with the 3D's reach cut to the handover, 1,024 points in 3D tiles outside every cube root, all drawn by nobody |
+| 18. A 3D object high above the ground | with b5's draw rule | — |
 
 ## Open
 

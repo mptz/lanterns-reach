@@ -89,6 +89,10 @@ int main(int argc, char** argv) {
         runMeshEquivalenceTests(false, std::stoi(arg.substr(12)));
         return check::failures() == 0 ? 0 : 1;
     }
+    if (arg == "--only-terrain-states") {  // v0.2.16 step b: its own ctest entry
+        runTerrainStatesTests();
+        return check::failures() == 0 ? 0 : 1;
+    }
     if (arg == "--only-terrain-tree") {  // the terrain tree (v0.2.12 step a): its own ctest entry
         runTerrainTreeTests();
         return check::failures() == 0 ? 0 : 1;
@@ -129,6 +133,7 @@ int main(int argc, char** argv) {
         runCartographerTests();
         if (!skipEquivalence) runCartographerCompositionTests();  // under ctest, its own entry
         if (!skipEquivalence) runTerrainTreeTests();              // likewise
+        if (!skipEquivalence) runTerrainStatesTests();            // likewise
     }
     if (!skipEquivalence) {
         runEquivalenceTests(arg == "--long");

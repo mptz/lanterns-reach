@@ -2272,3 +2272,31 @@ holds at the close:
     a fresh plan's shape, which holds only for a plan that is a pure
     function of the viewpoint, so they run with h 0. Release and Debug
     36/36.
+- **b. The trees' states** (owner, 2026-12-09: one model for both trees
+  and the draw rule over them, with great care; seven sub-steps, b1 to b7).
+  - **The model:** `design/terrain-states.md` (a working draft, to be cut
+    to design intent before the release closes): owners by field (the
+    Surveyor shape and intent, a node's maker its generated state, the view
+    its meshes); "made" decomposed into flags (classified, proven, meshed,
+    installed, drawn, seen; later Brick kept and edited); hidden column
+    nodes keeping their meshes; the point query's answers one per meaning;
+    invariants as invalid state combinations; transitions with holding;
+    the draw rule (draw both; the 3D draws the surface where its box holds
+    the surface's range; a column node hidden only when covered; the 2D
+    sunk by its error so the 3D wins); "request" for what is asynchronous,
+    `make` for what isn't.
+  - **b1, the cases as tests** (owner: tests of the behaviour wanted,
+    expected failures until fixed): `EXPECT_UNTIL(step, …)` in `check.h`,
+    an expected failure that fails the run once it holds; a `Rig` driving
+    the view by hand (updates, installs, draw flags, the 3D asked for where
+    the GPU's signals would). `beacon_tests --only-terrain-states`, ctest
+    `terrain_states` (71 s Release, 83 s Debug). Holding today: cases 1, 3,
+    5, 15, 16 (and 12 to 14 in existing tests). Expected failures (7): the
+    upgrade and downgrade gaps (b4: every point of the split node drawn by
+    nobody the frame after), a node merged back unmade (b2), tiles given
+    back not drawn at once (b4: 4 of 10), retiring leaving gaps (b4: 336 of
+    676 points), the point query (b6), ground in 3D tiles outside every
+    cube root drawn by nobody (b5: 1,024 points among mountains with the
+    reach cut to the handover). Found: a certain eager chunk beyond the
+    real blocks takes a coarse detail (invariant 5, to decide). Release
+    and Debug 37/37.

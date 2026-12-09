@@ -413,6 +413,7 @@ add_test(NAME beacon_tests COMMAND beacon_tests --skip-equivalence)
 add_test(NAME beacon_equivalence COMMAND beacon_tests --only-equivalence)
 add_test(NAME cartographer_composition COMMAND beacon_tests --only-composition)
 add_test(NAME terrain_tree COMMAND beacon_tests --only-terrain-tree)
+add_test(NAME terrain_states COMMAND beacon_tests --only-terrain-states)
 # The classification under random tunings (v0.2.15 step i): checked against
 # the generated data, whatever the tuning; one tuning a process.
 foreach(n 1 2 3)

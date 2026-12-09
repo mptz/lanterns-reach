@@ -142,6 +142,7 @@ void runCartographerTests();
 void runCartographerCompositionTests();  // the long one: its own ctest entry
 void runClassificationTuned(std::uint64_t seed);  // the classification under a random tuning (one a process)
 void runTerrainTreeTests();  // its own ctest entry
+void runTerrainStatesTests();  // v0.2.16 step b: the trees' states, case by case (its own ctest entry)
 void timeFarField();         // beacon_tests --time-far-field
 void timeDrawnFarField(std::int64_t blockSpacingMax);
 void assessOnDemand();          // beacon_tests --assess-on-demand    // beacon_tests --time-drawn-far-field
