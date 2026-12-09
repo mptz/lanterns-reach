@@ -115,16 +115,13 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 // --- mountain ranges (v0.2.15 step h; being tuned, untested) ------------------
 // Ranges stand in belts along the zero lines of `ranges` (one octave at
 // 65,536, sampled in full: belts about 6 miles apart), and rise as their
-// own ridged surface, `mountains` (32,768 down to 64), so their crests are
+// own ridged surface, `mountains` (32,768 down to 4), so their crests are
 // sharp and uneroded (owner, 2026-12-05: sharp, cresty terrain first; a
 // max of the terrain and the mountains, not an uplift; adventurous).
 //   - The belt b(q): 1 within `width` of the zero line (|q| ≤ width), 0
 //     past width + edge, a smoothstep between: a narrow edge makes an
 //     escarpment, the range's whole height over the edge's width.
-//   - The mountain surface M: the ridged sum r over its total amplitude A,
-//     R = height × ((r / A + 1) / 2)², crests sharp and flanks concave;
-//     then terraced, stepped every `step` with risers `riser` of a step
-//     and treads flat, mixed into R by `terrace`: cliff bands on its faces.
+//   - The mountain surface M from the ridged sum (below).
 //   - The height: h = base + b × min(f(M − base), cliffCap), f the smooth
 //     ramp (0 below −talus, (x + talus)² / (4 talus) within, x above): the
 //     max of base and M where b is 1, a concave apron `talus` wide at the
@@ -144,8 +141,10 @@ constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 //     the min below, each faded in from M' = 0 over `fade`.
 //   - h = [a] + w × ([b] − [a]); depth moving with w tilts [b]'s waterline
 //     across the mix (owner, 2026-12-05).
-//   - R = height × u^exponent (u = (r / A + 1) / 2); 2 keeps the slopes
-//     (owner, 2026-12-05: a higher exponent made spires).
+//   - M = height × u, u = (R / A + 1) / 2 clamped to [0, 1], A the ridged
+//     octaves' summed amplitude: the ridged sum as it is, rescaled (owner,
+//     2026-12-05: no exponent; u² concentrated the relief at the peaks and
+//     flattened the ground below, and 4 made spires).
 //   - Massifs (where they stand): the offset P = drop × smoothstep((at −
 //     n) / spread + 1/2), n the `massifs` field (one octave at 65,536, in
 //     full; high where the mountains stand), takes P off M: less of the world is
@@ -162,14 +161,10 @@ struct MountainTuning {
     double edge;      // the belt's edge in that value (escarpments)
     double talus;     // the apron's width at the foot (units)
     double cliffCap;  // the most a range stands above the base (units)
-    double step;      // the cliff bands' height (units)
-    double riser;     // a riser's share of a step (0, 1]
-    double terrace;   // the bands' mix into the surface [0, 1]
     double strength;  // the ridged octaves' weighting [0, 1] (owner, 2026-12-05: 0.25, less needle-like than 0.5)
     double depth;     // M's zero level: M less this is above or below sea level (units)
     double fade;      // the max's and the min's fade from M' = 0 (units)
     double coast;     // q's half-width for w: [a] below −coast, [b] above (0, 1]
-    double exponent;  // R's power of u [1, 16]
     double shelf;     // [a]'s damping to the shore, in the base's height or depth (units)
     double trench;    // [a]'s mirror of M under the sea, its scale [0, 2]
     double drop;      // the offset off the mountains where `massifs` is low, at most (units; owner, 2026-12-05: drop 8,000 = height, at 0.25)
@@ -177,8 +172,9 @@ struct MountainTuning {
     double spread;    // the values the drop rises over (0, 4]
     bool belts;       // the belts (and cliffCap) instead of everywhere
 };
-inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 250.0, 0.1, 0.0, 0.25, 2000.0, 2000.0, 0.3, 2.0, 1000.0, 0.5, 8000.0, 0.25, 0.4, false};
-// (terrace 0: M purely ridged, the terraces their own field; owner, 2026-12-05.)
+inline constexpr MountainTuning kDefaultMountains{8000.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 8000.0, 0.25, 0.4, false};
+// (M purely ridged: its terracing is the engine's, per octave; the cliff
+// bands on M gone, owner 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).
 float ridgedWeighting(Field f);
 // A column's height with the mountains: from its base (landmass with

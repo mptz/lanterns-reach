@@ -260,14 +260,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 set(m.edge, sc.mountainEdge);
                 set(m.talus, sc.mountainTalus);
                 set(m.cliffCap, sc.mountainCliffCap);
-                set(m.step, sc.mountainStep);
-                set(m.riser, sc.mountainRiser);
-                set(m.terrace, sc.mountainTerrace);
                 set(m.strength, sc.mountainStrength);
                 set(m.depth, sc.mountainDepth);
                 set(m.fade, sc.mountainFade);
                 set(m.coast, sc.mountainCoast);
-                set(m.exponent, sc.mountainExponent);
                 set(m.shelf, sc.mountainShelf);
                 set(m.trench, sc.mountainTrench);
                 set(m.drop, sc.mountainDrop);

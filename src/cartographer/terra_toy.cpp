@@ -121,10 +121,9 @@ Table build() {
     }
     {
         const MountainTuning& m = t.mountains;
-        FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.step > 0.0 &&
-                         m.riser > 0.0 && m.riser <= 1.0 && m.terrace >= 0.0 && m.terrace <= 1.0 && m.strength >= 0.0 &&
+        FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.strength >= 0.0 &&
                          m.strength <= 1.0 && m.depth >= 0.0 && m.fade > 0.0 && m.coast > 0.0 && m.coast <= 1.0 &&
-                         m.exponent >= 1.0 && m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0,
+                         m.shelf > 0.0 && m.trench >= 0.0 && m.drop >= 0.0 && m.spread > 0.0,
                      "a mountain tuning out of range");
     }
     for (Field f : kFields) {
@@ -278,20 +277,11 @@ double withMountains(double base, double q, double ridged, double massifs) {
     const Table& t = table();
     const MountainTuning& m = t.mountains;
     if (m.height <= 0.0) return base;
-    // The ridged surface, then its cliff bands.
+    // The ridged surface: M = height × u (terra_toy.h).
     const auto mountainAt = [&] {
         // u clamped to [0, 1]: the terraced sum may stand a step past ±A.
         const double u = std::clamp(0.5 * (ridged / t.total[fieldId(Field::Mountains)] + 1.0), 0.0, 1.0);
-        const double r = m.height * (m.exponent == 2.0 ? u * u : std::pow(std::max(u, 0.0), m.exponent));
-        if (m.terrace == 0.0) return r;
-        const double steps = r / m.step;
-        const double i = std::floor(steps), fr = steps - i;
-        double up = 0.0;
-        if (fr > 1.0 - m.riser) {
-            const double x = (fr - (1.0 - m.riser)) / m.riser;
-            up = x * x * (3.0 - 2.0 * x);
-        }
-        return r + m.terrace * (m.step * (i + up) - r);
+        return m.height * u;
     };
     // The smooth ramp (the talus at the foot).
     const auto ramp = [k = m.talus](double x) { return x >= k ? x : x <= -k ? 0.0 : (x + k) * (x + k) / (4.0 * k); };

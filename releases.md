@@ -2013,4 +2013,15 @@ holds at the close:
   now a box from its surface's lowest to its highest over the footprint (as
   sampled), up to sea level where any of it is under the sea, in place of a
   square at the top; thin slabs over plains, tall boxes in the mountains.
+- **j. Terrain tuning: the ridged mountains** (owner, 2026-12-05):
+  - **No exponent:** M = height × u (u = (R / A + 1) / 2, A the ridged
+    octaves' summed amplitude), in place of height × u² (owner: it looks
+    better). Measured (1024² samples at 4,096 spacing, octaves to 16,384,
+    seed "lantern"; u² in brackets): land 57.4% (53.1), above 1,000 25.7%
+    (18.2), above 3,000 7.4% (1.8); median 139 (52), 90th percentile 2,572
+    (1,633), 99th 4,850 (3,413), highest 7,420 (6,898), under the declared
+    ceiling.
+  - **The cliff bands on M gone** (`step`, `riser`, `terrace` from
+    `terrain.mountains`; inactive since the engine's per-octave terracing,
+    `terrace` 0). Release 36/36.
 

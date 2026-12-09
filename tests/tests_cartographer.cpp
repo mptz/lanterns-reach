@@ -1361,7 +1361,6 @@ void runClassificationTuned(std::uint64_t seed) {
     t.caveFloor = u(-0.2, 0.5);
     t.mountains.height = u(0.0, 9000.0);  // past the declared ceiling at times: the clamp holds
     t.mountains.strength = u(0.0, 1.0);
-    t.mountains.exponent = u(1.0, 4.0);
     t.mountains.drop = u(0.0, 9000.0);
     t.mountains.at = u(-0.5, 0.5);
     t.terraces.k = u(0.0, 1.0);
@@ -1376,9 +1375,9 @@ void runClassificationTuned(std::uint64_t seed) {
         b->max = b->floor + u(0.0, 3.0);
     }
     terra::tune(t);
-    std::printf("  tuning %llu: gains %.2f %.2f, mountains %.0f (strength %.2f, exponent %.2f, drop %.0f), terraces k %.2f riser %.2f\n",
+    std::printf("  tuning %llu: gains %.2f %.2f, mountains %.0f (strength %.2f, drop %.0f), terraces k %.2f riser %.2f\n",
                 static_cast<unsigned long long>(seed), static_cast<double>(t.landmassGain[0]), static_cast<double>(t.landmassGain[1]),
-                t.mountains.height, t.mountains.strength, t.mountains.exponent, t.mountains.drop, t.terraces.k, t.terraces.riser);
+                t.mountains.height, t.mountains.strength, t.mountains.drop, t.terraces.k, t.terraces.riser);
     const EntryScope turn;
     TerrainFixture f;
     initFixture(f);

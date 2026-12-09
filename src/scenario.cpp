@@ -263,8 +263,8 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];
             if (!m.is_object()) fail("terrain.mountains", "must be an object of mountain tunings");
-            onlyFields(m, "terrain.mountains", {"height", "width", "edge", "talus", "cliffCap", "step", "riser", "terrace", "strength", "depth",
-                                                    "fade", "coast", "exponent", "shelf", "trench", "drop", "at", "spread", "belts"});
+            onlyFields(m, "terrain.mountains", {"height", "width", "edge", "talus", "cliffCap", "strength", "depth", "fade", "coast", "shelf",
+                                                    "trench", "drop", "at", "spread", "belts"});
             // name, lowest, whether the lowest is excluded, highest.
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
@@ -280,14 +280,10 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             s.mountainEdge = number("edge", 0.0, true, 1.0);
             s.mountainTalus = number("talus", 0.0, false, 5000.0);
             s.mountainCliffCap = number("cliffCap", 0.0, false, 20000.0);
-            s.mountainStep = number("step", 0.0, true, 5000.0);
-            s.mountainRiser = number("riser", 0.0, true, 1.0);
-            s.mountainTerrace = number("terrace", 0.0, false, 1.0);
             s.mountainStrength = number("strength", 0.0, false, 1.0);
             s.mountainDepth = number("depth", 0.0, false, 20000.0);
             s.mountainFade = number("fade", 0.0, true, 20000.0);
             s.mountainCoast = number("coast", 0.0, true, 1.0);
-            s.mountainExponent = number("exponent", 1.0, false, 16.0);
             s.mountainShelf = number("shelf", 0.0, true, 20000.0);
             s.mountainTrench = number("trench", 0.0, false, 2.0);
             s.mountainDrop = number("drop", 0.0, false, 20000.0);

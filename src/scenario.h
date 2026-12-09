@@ -87,13 +87,11 @@ struct Scenario {
     std::optional<double> erosionFarFloor, erosionFarMax, erosionMidFloor, erosionMidMax, erosionNearFloor, erosionNearMax;
     // terrain.mountains (v0.2.15 step h, terra::MountainTuning; being tuned):
     // height [0, 20000] (0: none), width and edge (0, 1], talus [0, 5000],
-    // cliffCap [0, 20000], step (0, 5000], riser (0, 1], terrace [0, 1],
-    // strength [0, 1], depth [0, 20000], fade (0, 20000], coast (0, 1],
-    // exponent [1, 16], shelf (0, 20000], trench [0, 2], drop [0, 20000],
-    // at [−1, 1], spread (0, 4]; belts true or false.
-    std::optional<double> mountainHeight, mountainWidth, mountainEdge, mountainTalus, mountainCliffCap, mountainStep, mountainRiser,
-        mountainTerrace, mountainStrength, mountainDepth, mountainFade, mountainCoast,
-        mountainExponent, mountainShelf, mountainTrench, mountainDrop, mountainAt, mountainSpread;
+    // cliffCap [0, 20000], strength [0, 1], depth [0, 20000], fade (0,
+    // 20000], coast (0, 1], shelf (0, 20000], trench [0, 2], drop [0,
+    // 20000], at [−1, 1], spread (0, 4]; belts true or false.
+    std::optional<double> mountainHeight, mountainWidth, mountainEdge, mountainTalus, mountainCliffCap, mountainStrength, mountainDepth,
+        mountainFade, mountainCoast, mountainShelf, mountainTrench, mountainDrop, mountainAt, mountainSpread;
     std::optional<bool> mountainBelts;
     // terrain.terraces (v0.2.15 step h, terra::TerraceTuning; being tuned):
     // k [0, 4] (0: none), riser (0, 1], atF [−8, 8], spreadF (0, 8], atR
