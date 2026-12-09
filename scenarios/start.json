@@ -1,0 +1,5 @@
+{
+  "world": {"generator": "toy", "randomSeed": true},
+  "camera": {"pos": [0.0, 0.0, 0.0], "look": [200.0, 50.0, -40.0], "teleport": true},
+  "window": {"size": [1280, 720]}
+}

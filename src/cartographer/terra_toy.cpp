@@ -46,16 +46,14 @@ static_assert(9 + 8 == kLandmassOctaves, "erosion's contrast, one a landmass oct
 constexpr Band kErosion[] = {
     {Tier::Far, 0, 9, 262144.0, 1.0, 1.0f},
 };
-// ranges: one octave at 65,536 (its zero lines about 6 miles apart);
-// trigger (T): 65,536 and 32,768, the ranges along its zero lines;
+// trigger (T): 262,144 and 131,072, the ranges along its zero lines (owner,
+// 2026-12-05: up from 131,072 and 65,536 with triggerLevel 0.9 and β
+// 6,000, about half as many ranges, each about as wide and tall);
 // mountains: ridged, 65,536 down to 4 (owner, 2026-12-05: features at the
 // trigger's scale, knife-edges to a few feet), gain 0.5 throughout
 // (amplitudes relative: the height scales).
-constexpr Band kRanges[] = {
-    {Tier::Far, 0, 1, 65536.0, 1.0, 0.5f},
-};
 constexpr Band kTrigger[] = {
-    {Tier::Far, 0, 2, 131072.0, 1.0, 0.5f},
+    {Tier::Far, 0, 2, 262144.0, 1.0, 0.5f},
 };
 // terraces (C, the terrace control): as erosion's, each octave weighing 1
 // (its sum decays).
@@ -94,7 +92,6 @@ std::span<const Band> bandsOf(const Table& t, Field f) {
     switch (f) {
         case Field::Landmass: return t.landmass;
         case Field::Erosion: return kErosion;
-        case Field::Ranges: return kRanges;
         case Field::Trigger: return kTrigger;
         case Field::Terraces: return kTerraces;
         case Field::LandStyle:
@@ -129,9 +126,8 @@ Table build() {
     }
     {
         const MountainTuning& m = t.mountains;
-        FATAL_UNLESS(m.height >= 0.0 && m.width > 0.0 && m.edge > 0.0 && m.talus >= 0.0 && m.cliffCap >= 0.0 && m.strength >= 0.0 &&
-                         m.strength <= 1.0 && m.depth >= 0.0 && m.fade > 0.0 && m.coast > 0.0 && m.coast <= 1.0 &&
-                         m.shelf > 0.0 && m.trench >= 0.0 && m.triggerLevel <= 1.0 && m.continentGain >= 0.0 && m.lift >= 0 && m.lift <= 9,
+        FATAL_UNLESS(m.height >= 0.0 && m.talus >= 0.0 && m.strength >= 0.0 && m.strength <= 1.0 && m.triggerHeight >= 0.0 &&
+                         m.triggerLevel <= 1.0 && m.continentGain >= 0.0 && m.lift >= 0 && m.lift <= 9,
                      "a mountain tuning out of range");
     }
     for (Field f : kFields) {
@@ -217,7 +213,6 @@ const char* fieldName(Field f) {
     switch (f) {
         case Field::Landmass: return "landmass";
         case Field::Erosion: return "erosion";
-        case Field::Ranges: return "ranges";
         case Field::Trigger: return "trigger";
         case Field::Terraces: return "terraces";
         case Field::LandStyle: return "landStyle";
@@ -261,74 +256,27 @@ double bandAmplitude(const Band& b, int n) {
 
 std::span<const Octave> octaves(Field f) { return table().octaves[fieldId(f)]; }
 
-namespace {
-
-// smoothstep on [0, 1], clamped.
-double smooth01(double x) {
-    if (x <= 0.0) return 0.0;
-    if (x >= 1.0) return 1.0;
-    return x * x * (3.0 - 2.0 * x);
-}
-
-// The belt at |q|.
-double beltAt(double a, const MountainTuning& m) {
-    if (a <= m.width) return 1.0;
-    if (a >= m.width + m.edge) return 0.0;
-    const double x = 1.0 - (a - m.width) / m.edge;
-    return x * x * (3.0 - 2.0 * x);
-}
-
-}  // namespace
-
 bool mountainsOn() { return table().mountains.height > 0.0; }
 
 
-double withMountains(double base, double q, double mountain, double trigger, double lifted) {
+double withMountains(double base, double mountain, double trigger, double lifted) {
     const Table& t = table();
     const MountainTuning& m = t.mountains;
     if (m.height <= 0.0) return base;
     // The smooth ramp (the talus at the foot).
     const auto ramp = [k = m.talus](double x) { return x >= k ? x : x <= -k ? 0.0 : (x + k) * (x + k) / (4.0 * k); };
-    if (!m.belts) {
-        // Everywhere (terra_toy.h): [a] the base's coast, [b] M's, mixed
-        // by w.
-        const double w = smooth01((q + m.coast) / (2.0 * m.coast));
-        // The triggers' offset, on the raising only (P = −the larger of
-        // βD and γ min(L − level, 0), those on; none with both off).
-        const bool ranges = m.triggerHeight > 0.0, continental = m.continentGain > 0.0;
-        const double dr = m.triggerHeight * ((1.0 - 2.0 * std::abs(trigger)) - m.triggerLevel);
-        // The continental one only buries (below the level), so M on the
-        // high ground stands as it is, the rare peak not lifted past it.
-        const double dc = m.continentGain * std::min(lifted - m.continentLevel, 0.0);
-        const double p = ranges && continental ? -std::max(dr, dc) : ranges ? -dr : continental ? -dc : 0.0;
-        // The cuts (the trench, [b]'s min) from M as it stood before it was
-        // centred, M + height / 2, so the coasts stay close to as they were
-        // (the same M shifted, not a second one; to be redone with the
-        // continental trigger).
-        const double cutting = mountain + 0.5 * m.height;
-        double a = 0.0, b = 0.0;
-        if (w < 1.0) {
-            // M less P over the land, M's mirror under the sea, each damped
-            // to nothing at the shore.
-            if (base >= 0.0) a = base + smooth01(base / m.shelf) * ramp(std::max(mountain - p, 0.0) - base);
-            else a = base - smooth01(-base / m.shelf) * ramp(base + m.trench * cutting);
-        }
-        if (w > 0.0) {
-            // M less w × depth: above sea level the max, below the min,
-            // each faded in from 0.
-            // P off the raising only.
-            const double mp = cutting - w * m.depth, up = mountain - w * m.depth - p;
-            b = up >= 0.0  ? base + smooth01(up / m.fade) * ramp(up - base)
-                : mp < 0.0 ? base - smooth01(-mp / m.fade) * ramp(base - mp)
-                           : base;
-        }
-        return a + w * (b - a);
-    }
-    // The belt.
-    const double b = beltAt(std::abs(q), m);
-    if (b == 0.0) return base;
-    // Over the base, capped.
-    return base + b * std::min(ramp(mountain - base), m.cliffCap);
+    // The triggers' offset (P = −the larger of βD + γ min(L, 0) and γ
+    // min(L − level, 0), those on; none with both off). The continental one
+    // only buries (below the level), so M on the high ground stands as it
+    // is; the ranges are buried too where L is below sea level, at the same
+    // rate, so they drown off the coasts rather than rise from the sea
+    // floor everywhere.
+    const bool ranges = m.triggerHeight > 0.0, continental = m.continentGain > 0.0;
+    const double dr = m.triggerHeight * ((1.0 - 2.0 * std::abs(trigger)) - m.triggerLevel) + m.continentGain * std::min(lifted, 0.0);
+    const double dc = m.continentGain * std::min(lifted - m.continentLevel, 0.0);
+    const double p = ranges && continental ? -std::max(dr, dc) : ranges ? -dr : continental ? -dc : 0.0;
+    // The max of the base and M − P, land and sea alike (terra_toy.h).
+    return base + ramp(mountain - p - base);
 }
 
 bool terracesOn() { return table().terraces.k > 0.0; }

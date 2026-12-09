@@ -2146,3 +2146,43 @@ holds at the close:
     proved its 256 parent air, which then answered across its faces).
     Release and Debug 36/36. Flats by truncation designed, not built
     (design/worldgen.md).
+- **j. Terrain tuning: coasts from the mountains** (owner, 2026-12-05):
+  - **One rule:** h = base + ramp(M − P − base), land and sea alike, ramp
+    the talus-wide soft max. Gone: the two coasts mixed by the `ranges`
+    field (and the field, id 6 unused), the shelf's smoothstep damping,
+    trenches, `depth`, `fade` and the cuts' M + height / 2; the belt mode
+    with them. `terrain.mountains` keeps height, talus, strength,
+    triggerHeight, triggerLevel, continentGain, continentLevel, lift.
+  - **The ranges buried at sea:** with the sea floor taking the max, the
+    ranges' offset (at most 2,400 below M then) left them standing over it
+    as often as over land; their offset now adds γ min(L, 0), the
+    continental rate below sea level, so they drown off the coasts.
+  - **Fewer ranges** (owner: fewer, not lower): T at 262,144 and 131,072
+    (from 131,072 and 65,536), triggerLevel 0.9 (from 0.8), β 6,000 (from
+    3,000; β(1 − level) still 600). **The continental level 2,000** (from
+    1,025; the shelf fade had been holding them off the coasts).
+  - Measured (1024² samples at 1,024 spacing, about 200 miles, seed
+    "lantern"; land, land raised more than 50 ft by mountains, above
+    1,000, above 3,000, coastline with mountains raised 200 ft within
+    2,048 ft, islands of at most 15 sq mi per 1,000 sq mi of sea): the old
+    coasts 48.9%, 54.4%, 29.9%, 8.3%, 37.6%, 26; one rule unburied 64.7%
+    land, 81.2% mountainous coast, 49 islands; buried 54.0%, 74.4%, 39.4%,
+    15.8%, 63.3%, 22; fewer ranges 51.2%, 67.5%, 35.4%, 14.5%, 46.0%, 18
+    (the continental ones alone 61.4% raised); **level 2,000: 50.6%,
+    42.0%, 29.4%, 8.0%, 33.6%, 18** (alone 21.1%; 1,500: 53.9% raised,
+    11.2% above 3,000). The 99th percentile 5,278, one sample at the
+    ceiling.
+- **The default start** (owner, 2026-12-05): `beacon` without
+  `--scenario` runs `scenarios/start.json`, the toy terrain from a new seed
+  each run (`world.randomSeed`: a ULID, its text the seed, logged as
+  `terrain seed "…"`) and teleported to a random spot standing on it
+  (`camera.teleport`: as `?`, logged as `started at x y z`; open sea about
+  half the time, standing on the water). The v0.1 scene is
+  `--scenario scenarios/v0.1-scene.json`, as the tests and headless checks
+  already name it.
+- **`.`, "here"** (owner, 2026-12-05): logs the seed and the camera's
+  position and look (100 ahead, as F1's) as a scenario's `world` and
+  `camera` fields, to paste (checked on lavapipe: the line parses as JSON
+  in braces); only the camera in the v0.1 world. `design/input.md`'s key
+  table also had Land on L: it is `=` (L the lamp). Release and Debug
+  36/36.

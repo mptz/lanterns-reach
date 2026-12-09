@@ -29,6 +29,8 @@ constexpr Binding kBindings[] = {
     {D::Key, GLFW_KEY_SLASH, S::With, K::Teleport},
     // =: land, eye height above the surface, to judge terrain from the ground (owner, 2026-12-05).
     {D::Key, GLFW_KEY_EQUAL, S::Any, K::Land},
+    // .: "here", the seed and the camera logged for pasting into a scenario (owner, 2026-12-05).
+    {D::Key, GLFW_KEY_PERIOD, S::Any, K::Here},
     // L: a lamp at the camera, to judge caves (owner, 2026-12-05).
     {D::Key, GLFW_KEY_L, S::Any, K::ToggleLamp},
     // Fast: the physical Caps Lock key (GLFW reports keys by position, so

@@ -10,7 +10,8 @@
 // run length and checks. main() only parses the command line, loads the
 // block definitions and the scenario, and runs it (app.cpp).
 //
-//   --scenario PATH      the scenario (default: scenarios/v0.1-scene.json),
+//   --scenario PATH      the scenario (default: scenarios/start.json, the
+//                        terrain from a new seed each run, a random start),
 //                        interactive unless it sets `frames` or --capture
 //   --capture FILE.png   write the final image and exit (the run length is
 //                        the scenario's `frames`, or 20 frames past its last
@@ -76,7 +77,7 @@ namespace {
 
 struct CommandLine {
     RunOptions run;
-    std::string scenario = BEACON_SCENARIO_DIR "/v0.1-scene.json";
+    std::string scenario = BEACON_SCENARIO_DIR "/start.json";
     std::string blocksDir = BEACON_ASSET_DIR "/blocks";
     std::string logFile;
     bool checkBlocks = false;

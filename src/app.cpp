@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <deque>
 #include <optional>
@@ -36,6 +38,27 @@
 #include "vk_context.h"
 
 namespace {
+
+// A ULID (ulid/spec): 48 bits of Unix milliseconds then 80 random bits, as
+// 26 Crockford base-32 characters, most significant first. world.randomSeed's
+// seed text (the seed is derived from the string, as from any other).
+std::string ulid() {
+    const auto ms = static_cast<std::uint64_t>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+    std::random_device rd;
+    const auto r32 = [&] { return static_cast<std::uint64_t>(rd()); };
+    // 128 bits as hi:lo, timestamp in hi's top 48.
+    std::uint64_t hi = (ms & 0xffffffffffffull) << 16 | (r32() & 0xffffu);
+    std::uint64_t lo = r32() << 32 | r32();
+    static constexpr char kAlphabet[] = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    std::string out(26, '0');
+    for (int i = 25; i >= 0; --i) {  // 5 bits a character from the bottom; the first takes the top 3
+        out[static_cast<std::size_t>(i)] = kAlphabet[lo & 31u];
+        lo = lo >> 5 | (hi & 31u) << 59;
+        hi >>= 5;
+    }
+    return out;
+}
 
 constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by eye (rebindable sensitivity later)
 
@@ -214,6 +237,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // (terrain_view.h).
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
+        std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
         SurveyorRules terrainRules;  // terrain.rungs, then the F3 Terrain tab
         std::deque<TerrainView::Upload> terrainQueue;
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
@@ -252,21 +276,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 for (std::size_t i = 0; i < e.contrast.size(); ++i) set(e.contrast[i], sc.erosionContrast[i]);
                 auto& m = tuning.mountains;
                 set(m.height, sc.mountainHeight);
-                set(m.width, sc.mountainWidth);
-                set(m.edge, sc.mountainEdge);
                 set(m.talus, sc.mountainTalus);
-                set(m.cliffCap, sc.mountainCliffCap);
                 set(m.strength, sc.mountainStrength);
-                set(m.depth, sc.mountainDepth);
-                set(m.fade, sc.mountainFade);
-                set(m.coast, sc.mountainCoast);
-                set(m.shelf, sc.mountainShelf);
-                set(m.trench, sc.mountainTrench);
                 set(m.triggerHeight, sc.mountainTriggerHeight);
                 set(m.triggerLevel, sc.mountainTriggerLevel);
                 set(m.continentGain, sc.mountainContinentGain);
                 set(m.continentLevel, sc.mountainContinentLevel);
-                if (sc.mountainBelts) m.belts = *sc.mountainBelts;
                 if (sc.mountainLift) m.lift = *sc.mountainLift;
                 auto& tr = tuning.terraces;
                 set(tr.k, sc.terraceK);
@@ -282,7 +297,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (sc.terraceWindingR) tr.windingR = *sc.terraceWindingR;
             }
             cartographer::terra::tune(tuning);
-            terrainView.emplace(sc.seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
+            // world.randomSeed: a new one each run (a ULID), logged to repeat it with.
+            const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
+            LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
+            terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
+            // camera.teleport: to a random spot, standing on it, as ? does.
+            if (sc.teleport) {
+                std::uniform_real_distribution<double> anywhere(-Camera::kTeleportReach, Camera::kTeleportReach);
+                camera.position.x = anywhere(teleportRng);
+                camera.position.y = anywhere(teleportRng);
+                camera.position.z = terrainView->standingHeight(camera.position.x, camera.position.y) + Camera::kEyeHeight;
+                LOG_INFO(Engine, "started at %.1f %.1f %.1f", camera.position.x, camera.position.y, camera.position.z);
+            }
             updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);
         }
 
@@ -398,6 +424,16 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                             }
                             break;
                         case IntentionKind::ToggleLamp: lampOn = !lampOn; break;
+                        case IntentionKind::Here: {  // as a scenario's fields, to paste (the look 100 ahead, as F1's)
+                            const WorldPos& p = camera.position;
+                            const WorldPos look = p + camera.forward() * 100.0;
+                            if (terrainView)
+                                LOG_INFO(Engine, "here: \"world\": {\"generator\": \"toy\", \"seed\": \"%s\"}, \"camera\": {\"pos\": [%.1f, %.1f, %.1f], \"look\": [%.1f, %.1f, %.1f]}",
+                                         worldSeed.c_str(), p.x, p.y, p.z, look.x, look.y, look.z);
+                            else
+                                LOG_INFO(Engine, "here: \"camera\": {\"pos\": [%.4f, %.4f, %.4f], \"look\": [%.4f, %.4f, %.4f]}", p.x, p.y, p.z, look.x, look.y, look.z);
+                            break;
+                        }
                         case IntentionKind::Land:  // the terrain's surface; nothing to land on in a chunk world
                             if (terrainView)
                                 camera.position.z = terrainView->standingHeight(camera.position.x, camera.position.y) + Camera::kEyeHeight;

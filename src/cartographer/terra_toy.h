@@ -40,12 +40,12 @@ enum class Field : std::uint8_t {
     LandStyle = 3,
     Terraces = 4,
     Caves = 5,
-    Ranges = 6,
+    // 6: `ranges`, the belts' and coasts' (gone, step j)
     Mountains = 7,
     RidgeStyle = 8
 };
 inline constexpr Field kFields[] = {Field::Landmass, Field::Trigger, Field::Erosion, Field::LandStyle, Field::Terraces,
-                                    Field::Caves,    Field::Ranges,  Field::Mountains, Field::RidgeStyle};
+                                    Field::Caves,    Field::Mountains, Field::RidgeStyle};
 inline constexpr int kFieldIdCount = 9;  // ids are below this
 const char* fieldName(Field f);
 constexpr std::uint32_t fieldId(Field f) { return static_cast<std::uint32_t>(f); }
@@ -125,95 +125,75 @@ inline constexpr ErosionTuning kDefaultErosion{
     //  262K 131K 64K  32K   16K   8K    4K    2K    1K   512  256  128  64   32   16   8    4
     {0.0, 0.0, 0.5, 0.86, 0.86, 0.86, 0.86, 0.75, 0.7, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9}};
 // The narrow-band fields sampled in full at every spacing.
-constexpr bool sampledInFull(Field f) { return f == Field::Ranges || f == Field::Trigger; }
+constexpr bool sampledInFull(Field f) { return f == Field::Trigger; }
 // `mountains` is ridged (cartographer::NoiseField::ridged): each octave's
 // value 1 − 2|noise|, twice the noise's slope.
 constexpr bool ridgedField(Field f) { return f == Field::Mountains; }
 
-// --- mountain ranges (v0.2.15 step h; being tuned, untested) ------------------
-// Ranges stand in belts along the zero lines of `ranges` (one octave at
-// 65,536, sampled in full: belts about 6 miles apart), and rise as their
-// own ridged surface, `mountains` (32,768 down to 4), so their crests are
-// sharp and uneroded (owner, 2026-12-05: sharp, cresty terrain first; a
-// max of the terrain and the mountains, not an uplift; adventurous).
-//   - The belt b(q): 1 within `width` of the zero line (|q| ≤ width), 0
-//     past width + edge, a smoothstep between: a narrow edge makes an
-//     escarpment, the range's whole height over the edge's width.
-//   - The mountain surface M from the ridged sum (below).
-//   - The height: h = base + b × min(f(M − base), cliffCap), f the smooth
-//     ramp (0 below −talus, (x + talus)² / (4 talus) within, x above): the
-//     max of base and M where b is 1, a concave apron `talus` wide at the
-//     foot (talus or scree), the escarpment no higher than cliffCap.
-// Without belts (owner, 2026-12-05: for now the ridged surface everywhere;
-// belts and cliffCap kept for later, unused), two coasts mixed by w, a
-// smoothstep of the `ranges` value q over [−coast, coast]:
-//   - [a] The base makes the coast (shelves and coastal plains): on land h
-//     = base + g(base) × f(M − base), the max of base and M; under the sea
-//     h = base − g(−base) × f(base + trench × M), the min of base and M's
-//     mirror (its crests trench lines). g = smoothstep(x / shelf): nothing
-//     at the shore, full `shelf` above or below it.
-//   - [b] M makes the coast (fjords, cliffs into the water): M' = M − w ×
-//     depth, the valleys' floors below the waterline; h = base + s(M' /
-//     fade) × f(M' − base) where M' ≥ 0, else base − s(−M' / fade) ×
-//     f(base − M'), s the smoothstep on [0, 1]: the max above sea level,
-//     the min below, each faded in from M' = 0 over `fade`.
-//   - h = [a] + w × ([b] − [a]); depth moving with w tilts [b]'s waterline
-//     across the mix (owner, 2026-12-05).
-//   - M = height × (R / A + 1) / 2 + L, A the ridged octaves' summed
-//     amplitude, L landmass's first `lift` octaves (owner, 2026-12-05: 2,
-//     so inland ranges stand higher than coastal ones; they still shape the
+// --- mountains (v0.2.15 steps h and j) -----------------------------------------
+// A ridged surface M, `mountains` (65,536 down to 4), sharp-crested and
+// uneroded (owner, 2026-12-05: sharp, cresty terrain first; a max of the
+// terrain and the mountains, not an uplift), standing where the triggers
+// let it rise above the base.
+//   - The height, land and sea alike (owner, 2026-12-05: the coasts from
+//     the mountains themselves, no fade, no coast rule): h = base +
+//     f(M − P − base), f the smooth ramp (0 below −talus, (x + talus)² /
+//     (4 talus) within, x above): the max of base and M − P, a concave
+//     apron `talus` wide at the foot. Where no trigger lets M rise, the
+//     base makes the coast (plains, gentle shores); where a range meets the
+//     sea its ridges stand out of the water as headlands and islands, and
+//     its valleys below sea level stay under it (fjords, sounds); far out
+//     at sea, L deep, only a range's strongest crests break the surface.
+//     (In place of two coasts mixed by a `ranges` field, with a shelf's
+//     smoothstep damping and cuts; belts, likewise, gone.)
+//   - M = height × R / A + L, A the ridged octaves' summed amplitude, R
+//     centred, L landmass's first `lift` octaves (owner, 2026-12-05: 2, so
+//     inland ranges stand higher than coastal ones; they still shape the
 //     base too). Linear (owner: no exponent; u² concentrated the relief at
 //     the peaks and flattened the ground below, and 4 made spires), so the
 //     engine accumulates M itself, coarsest first: L once landmass's
 //     `lift`th octave is in, plus each ridged octave at height / A of its
-//     own (its terracing in those units), the ridged sum centred (no +1/2).
+//     own (its terracing in those units).
 //   - Where they stand (owner, 2026-12-05: no filter that fades them in;
 //     mountains where M, offset, stands above the base, so their edges are
 //     a contour of a many-octave sum, ragged at every scale like a
-//     coastline): the ranges' trigger D = (1 − 2|T|) − triggerLevel, T the
-//     `trigger` field (131,072 and 65,536, in full), highest along T's
-//     winding zero lines, adds triggerHeight × D to M where it raises: [a]
-//     raises by (M + βD)⁺; [b] raises by M' + βD and still cuts by M', so
-//     the offset never makes trenches (between the two, the base).
-//   - The continental trigger (owner, 2026-12-05: heights of land, bigger
-//     than the ranges): γ min(L − continentLevel, 0), L landmass's first
-//     `lift` octaves, so mountains stand on the high ground, buried below
-//     it; never raised, as an unbounded raise lifted the high ground's
-//     peaks to the ceiling (γ 2: 0.17% of the map clamped). Each trigger is off
-//     at 0 (triggerHeight, continentGain); the offset is the larger of
-//     those on (either kind of mountain stands), none when both are off
+//     coastline): P = −the larger of the triggers on.
+//       - The ranges': βD + γ min(L, 0), D = (1 − 2|T|) − triggerLevel, T
+//         the `trigger` field (262,144 and 131,072, in full), highest along
+//         T's winding zero lines (β triggerHeight); buried where L is below
+//         sea level at the continental rate (owner, 2026-12-05: with the
+//         sea floor taking the max too, unburied ranges stood over it as
+//         often as over land: land 64.7% of the map, from 48.9%; γ 4 at
+//         sea level, 54.0%, islands 22 per 1,000 square miles of sea, from
+//         26).
+//       - The continental: γ min(L − continentLevel, 0), so mountains
+//         stand on the high ground, buried below it; never raised, as an
+//         unbounded raise lifted the high ground's peaks to the ceiling (γ
+//         2: 0.17% of the map clamped).
+//     Each is off at 0 (triggerHeight, continentGain); none on, P is 0
 //     (owner, 2026-12-05: both together not too mountainous).
 //   - The ridged octaves are weighted (`strength`, FastNoise2's weighted
 //     strength, NoiseField::weighted): each octave's change adds strength
 //     × its amplitude × the change of every octave above it in its band.
 struct MountainTuning {
-    double height;    // the ridged part's highest (units; 0: none; owner, 2026-12-05: 5,500 with the lift; the rare peak past the ceiling clamped)
-    double width;     // the belt's half-width in the ranges field's value
-    double edge;      // the belt's edge in that value (escarpments)
-    double talus;     // the apron's width at the foot (units)
-    double cliffCap;  // the most a range stands above the base (units)
-    double strength;  // the ridged octaves' weighting [0, 1] (owner, 2026-12-05: 0.25, less needle-like than 0.5)
-    double depth;     // M's zero level: M less this is above or below sea level (units)
-    double fade;      // the max's and the min's fade from M' = 0 (units)
-    double coast;     // q's half-width for w: [a] below −coast, [b] above (0, 1]
-    double shelf;     // [a]'s damping to the shore, in the base's height or depth (units)
-    double trench;    // [a]'s mirror of M under the sea, its scale [0, 2]
-    double triggerHeight;  // β: D's offset to M per unit (units)
-    double triggerLevel;   // D's level: D = (1 − 2|T|) − it, positive within (1 − it) / 2 of T's zero lines
+    double height;          // the ridged part's highest (units; 0: none; owner, 2026-12-05: 5,500 with the lift; the rare peak past the ceiling clamped)
+    double talus;           // the apron's width at the foot (units)
+    double strength;        // the ridged octaves' weighting [0, 1] (owner, 2026-12-05: 0.25, less needle-like than 0.5)
+    double triggerHeight;   // β: D's offset to M per unit (units; 0: off)
+    double triggerLevel;    // D's level: D = (1 − 2|T|) − it, positive within (1 − it) / 2 of T's zero lines
     double continentGain;   // γ: the continental offset per unit of L below continentLevel (0: off)
-    double continentLevel;  // L's level for the continental mountains (units)
-    bool belts;       // the belts (and cliffCap) instead of everywhere
-    int lift;         // landmass's first octaves in M too [0, 9] (owner, 2026-12-05: 2, inland ranges standing higher)
+    double continentLevel;  // L's level for the continental mountains (units; owner, 2026-12-05: 2,000, from 1,025, once the shelf fade was gone)
+    int lift;               // landmass's first octaves in M too [0, 9] (owner, 2026-12-05: 2, inland ranges standing higher)
 };
-inline constexpr MountainTuning kDefaultMountains{5500.0, 0.12, 0.01, 300.0, 6000.0, 0.25, 2000.0, 2000.0, 0.3, 1000.0, 0.5, 3000.0, 0.8, 4.0, 1025.0, false, 2};
+inline constexpr MountainTuning kDefaultMountains{5500.0, 300.0, 0.25, 6000.0, 0.9, 4.0, 2000.0, 2};
 // (M purely ridged: its terracing is the engine's, per octave; the cliff
 // bands on M gone, owner 2026-12-05.)
 // The weighted strength of a ridged field's octaves (0 for others).
 float ridgedWeighting(Field f);
 // A column's height with the mountains: from its base (landmass with
-// erosion), its `ranges` value, M as the engine made it and its `trigger`
-// value, and L (ShapeGrid::l).
-double withMountains(double base, double ranges, double mountain, double trigger, double lifted);
+// erosion), M as the engine made it, its `trigger` value and L
+// (ShapeGrid::l).
+double withMountains(double base, double mountain, double trigger, double lifted);
 bool mountainsOn();
 // --- the per-octave engine (v0.2.15 step h; design/worldgen.md,
 // worldgen/terrain-shaping; being tuned) ------------------------------------

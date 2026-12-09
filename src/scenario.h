@@ -65,6 +65,10 @@ struct Scenario {
     // "toy": Terra's toy terrain around the camera (v0.2.12; 2D everywhere,
     // drawn as blocks at each tile's spacing), from this seed (ASCII)
     std::string seed = "lantern";
+    // world.randomSeed: a new seed each run, in place of `seed` (a ULID,
+    // logged at the start so the run can be repeated with it; the default
+    // start).
+    bool randomSeed = false;
     // terrain.rungs (v0.2.14): the rung radii, [realBlocks, rung2, handover,
     // rung8] (surveyor.h), each at least the one before; unset: the defaults
     std::optional<std::array<double, 4>> rungs;
@@ -87,17 +91,12 @@ struct Scenario {
     // contrast: an object keyed by landmass wavelength ("262144" down to
     // "4"), each d in [0, 1), coarsest first (index log₂(262144 / λ)).
     std::array<std::optional<double>, 17> erosionContrast;
-    // terrain.mountains (v0.2.15 step h, terra::MountainTuning; being tuned):
-    // height [0, 20000] (0: none), width and edge (0, 1], talus [0, 5000],
-    // cliffCap [0, 20000], strength [0, 1], depth [0, 20000], fade (0,
-    // 20000], coast (0, 1], shelf (0, 20000], trench [0, 2],
+    // terrain.mountains (v0.2.15 steps h and j, terra::MountainTuning):
+    // height [0, 20000] (0: none), talus [0, 5000], strength [0, 1],
     // triggerHeight [0, 20000], triggerLevel [−1, 1], continentGain [0,
-    // 20], continentLevel [−20000, 20000]; belts true or false;
-    // lift an integer in [0, 9].
-    std::optional<double> mountainHeight, mountainWidth, mountainEdge, mountainTalus, mountainCliffCap, mountainStrength, mountainDepth,
-        mountainFade, mountainCoast, mountainShelf, mountainTrench, mountainTriggerHeight, mountainTriggerLevel,
+    // 20], continentLevel [−20000, 20000]; lift an integer in [0, 9].
+    std::optional<double> mountainHeight, mountainTalus, mountainStrength, mountainTriggerHeight, mountainTriggerLevel,
         mountainContinentGain, mountainContinentLevel;
-    std::optional<bool> mountainBelts;
     std::optional<int> mountainLift;  // landmass's first octaves in M too, [0, 9]
     // terrain.terraces (v0.2.15 step h, terra::TerraceTuning; being tuned):
     // k [0, 4] (0: none), riser (0, 1], atF [−8, 8], spreadF (0, 8], atR
@@ -113,6 +112,10 @@ struct Scenario {
     // camera (the v0.1 start view: within reach of the surface, about 9 blocks)
     WorldPos camera{10.0, 10.0, 19.0};
     WorldPos look{16.0, 16.0, 15.0};
+    // camera.teleport: to start, teleported as ? does (a random x and y
+    // within Camera::kTeleportReach, on the standing surface at eye height;
+    // the look's direction kept), not at pos.
+    bool teleport = false;
     // window
     int width = 1280, height = 720;
     std::optional<long> resizeFrame;

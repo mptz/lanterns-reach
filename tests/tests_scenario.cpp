@@ -98,6 +98,14 @@ void testScenarioParse() {
                          Bad{R"({"terrain": {"erosion": {"fine": {}}}})", "terrain.erosion"},
                          Bad{R"({"terrain": {"erosion": 3}})", "terrain.erosion"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
+    // The default start (owner, 2026-12-05): the toy terrain from a new seed
+    // each run, teleported to a random spot; both flags booleans.
+    const auto st = loadScenario(BEACON_SCENARIO_DIR "/start.json", err);
+    CHECK(st && st->generator == "toy" && st->randomSeed && st->teleport);
+    CHECK(!def->randomSeed && !def->teleport);
+    for (const Bad& b : {Bad{R"({"world": {"randomSeed": 1}})", "world.randomSeed"}, Bad{R"({"camera": {"teleport": "yes"}})", "camera.teleport"},
+                         Bad{R"({"camera": {"land": true}})", "camera"}})
+        CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
     // terrain.terraces' styles (v0.2.15 step j): windingF three integers,
     // windingR two, each in [0, 3]; blend (0, 1]; top [4, 262144].
     const auto tw = parseScenario(R"({"terrain": {"terraces": {"windingF": [1, 2, 3], "windingR": [0, 2], "blend": 0.2, "top": 32768}}})", ".", err);

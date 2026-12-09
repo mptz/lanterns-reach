@@ -279,8 +279,8 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (j["terrain"].contains("mountains")) {
             const auto& m = j["terrain"]["mountains"];
             if (!m.is_object()) fail("terrain.mountains", "must be an object of mountain tunings");
-            onlyFields(m, "terrain.mountains", {"height", "width", "edge", "talus", "cliffCap", "strength", "depth", "fade", "coast", "shelf",
-                                                    "trench", "triggerHeight", "triggerLevel", "continentGain", "continentLevel", "belts", "lift"});
+            onlyFields(m, "terrain.mountains",
+                       {"height", "talus", "strength", "triggerHeight", "triggerLevel", "continentGain", "continentLevel", "lift"});
             // name, lowest, whether the lowest is excluded, highest.
             auto number = [&](const char* name, double lo, bool open, double hi) -> std::optional<double> {
                 if (!m.contains(name)) return std::nullopt;
@@ -292,16 +292,8 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                 return v.get<double>();
             };
             s.mountainHeight = number("height", 0.0, false, 20000.0);
-            s.mountainWidth = number("width", 0.0, true, 1.0);
-            s.mountainEdge = number("edge", 0.0, true, 1.0);
             s.mountainTalus = number("talus", 0.0, false, 5000.0);
-            s.mountainCliffCap = number("cliffCap", 0.0, false, 20000.0);
             s.mountainStrength = number("strength", 0.0, false, 1.0);
-            s.mountainDepth = number("depth", 0.0, false, 20000.0);
-            s.mountainFade = number("fade", 0.0, true, 20000.0);
-            s.mountainCoast = number("coast", 0.0, true, 1.0);
-            s.mountainShelf = number("shelf", 0.0, true, 20000.0);
-            s.mountainTrench = number("trench", 0.0, false, 2.0);
             s.mountainTriggerHeight = number("triggerHeight", 0.0, false, 20000.0);
             s.mountainTriggerLevel = number("triggerLevel", -1.0, false, 1.0);
             s.mountainContinentGain = number("continentGain", 0.0, false, 20.0);
@@ -310,10 +302,6 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                 const auto& v = m["lift"];
                 if (!v.is_number_integer() || v.get<int>() < 0 || v.get<int>() > 9) fail("terrain.mountains.lift", "must be an integer in [0, 9]");
                 s.mountainLift = v.get<int>();
-            }
-            if (m.contains("belts")) {
-                if (!m["belts"].is_boolean()) fail("terrain.mountains.belts", "must be true or false");
-                s.mountainBelts = m["belts"].get<bool>();
             }
         }
         if (j["terrain"].contains("erosion")) {
@@ -396,7 +384,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     if (j.contains("world")) {
         if (j["world"].is_object() && j["world"].contains("grid"))
             fail("world.grid", "removed in v0.2.1 (the world is a 64³ chunk); use world.generator");
-        onlyFields(j["world"], "world", {"generator", "seed"});
+        onlyFields(j["world"], "world", {"generator", "seed", "randomSeed"});
         if (j["world"].contains("generator")) {
             s.generator = string(j["world"]["generator"], "world.generator");
             if (s.generator != "empty" && s.generator != "toy") fail("world.generator", "must be \"empty\" or \"toy\"");
@@ -406,13 +394,21 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             for (char c : s.seed)
                 if (static_cast<unsigned char>(c) >= 0x80) fail("world.seed", "must be ASCII (normalisation is undecided)");
         }
+        if (j["world"].contains("randomSeed")) {
+            if (!j["world"]["randomSeed"].is_boolean()) fail("world.randomSeed", "must be true or false");
+            s.randomSeed = j["world"]["randomSeed"].get<bool>();
+        }
     }
     if (j.contains("scene")) parseScene(j["scene"], s);
     if (j.contains("camera")) {
         const json& c = j["camera"];
-        onlyFields(c, "camera", {"pos", "look"});
+        onlyFields(c, "camera", {"pos", "look", "teleport"});
         if (c.contains("pos")) s.camera = vec3(c["pos"], "camera.pos");
         if (c.contains("look")) s.look = vec3(c["look"], "camera.look");
+        if (c.contains("teleport")) {
+            if (!c["teleport"].is_boolean()) fail("camera.teleport", "must be true or false");
+            s.teleport = c["teleport"].get<bool>();
+        }
     }
     if (j.contains("window")) {
         const json& w = j["window"];
@@ -604,6 +600,7 @@ EditSet sceneEdits(const Scenario& s, const BlockRegistry& registry, std::vector
 std::optional<int> keyFromName(std::string_view k) {
     if (k == "right_alt") return GLFW_KEY_RIGHT_ALT;  // the developer features' modifier
     if (k == "=") return GLFW_KEY_EQUAL;              // land
+    if (k == ".") return GLFW_KEY_PERIOD;             // here: log the seed and camera
     if (k == "/") return GLFW_KEY_SLASH;              // with shift: teleport
     if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') return GLFW_KEY_A + (k[0] - 'a');
     if (k.size() == 1 && k[0] >= 'A' && k[0] <= 'Z') return GLFW_KEY_A + (k[0] - 'A');

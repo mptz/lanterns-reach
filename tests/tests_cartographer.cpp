@@ -798,7 +798,7 @@ public:
         v = state.f[0];
         // The mountain ranges (`ranges` and `trigger` in full).
         if (terra::mountainsOn())
-            v = terra::withMountains(v, static_cast<double>(value(Field::Ranges, 1, x, y)), state.r[0], static_cast<double>(value(Field::Trigger, 1, x, y)), state.l[0]);
+            v = terra::withMountains(v, state.r[0], static_cast<double>(value(Field::Trigger, 1, x, y)), state.l[0]);
         return static_cast<float>(v);
     }
 

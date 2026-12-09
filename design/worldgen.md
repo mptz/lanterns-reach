@@ -675,15 +675,18 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
     those octaves arrive; and the windings by style, two continental
     fields (landmass by thirds 0, 2, 3; ridged untraced over half, 0 and
     1 over the quarters above), borders blended.
-  - **Flats by truncation (planned; owner, 2026-12-05):** one lowering-
-    only stair of the landmass sum itself, absolute levels Δ apart, after a
-    truncation octave λₜ, so treads are true flats (mesa tops, benches)
-    with edges the sum's contours, never re-quantised; the finer octaves
-    added after, damped on treads. Δ and λₜ by region (λₜ 16,384 to 4,096
-    to start). The tread at 0 cuts down to sea level and never fills;
-    swamps, lakes and the sea's edge wait for water's own levels. Whether
-    per-octave terracing stays (landmass only, if so) to be decided with
-    it.
+  - **Flats by truncation: dropped** (owner, 2026-12-05): designed (one
+    lowering-only stair of the landmass sum at absolute levels after a
+    truncation octave), not built; winding and the styles gave the
+    variety it was for, steppe-like ground included.
+  - **Coasts from the mountains** (owner, 2026-12-05): no coast rule. The
+    height is the max of the base and the triggered mountains, land and
+    sea alike, so plain coasts are where no trigger raises them, and
+    mountainous ones (headlands, islands, drowned valleys) where a range
+    meets the sea; the ranges are buried where landmass's first octaves
+    are below sea level, at the continental rate. In place of two coasts
+    mixed by a `ranges` field, a shelf's smoothstep damping, trenches and
+    cuts.
   - **Bounds:** octave i's quantisation error eᵢ = Q(z) − z has |eᵢ| ≤ mᵢ kᵢ
     aᵢ, and its change over a reach at most min(mᵢ 1.5 / riser × Δzᵢ, 2 mᵢ
     kᵢ aᵢ), Δzᵢ including the coarser octaves' error changes: a recursion

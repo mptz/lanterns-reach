@@ -11,7 +11,10 @@ build-debug/beacon --scenario scenarios/perf-1080p.json --gpu-report
 build-debug/beacon --scenario scenarios/v0.1-scene.json --check-absorbance
 ```
 
-Without `--scenario`, `scenarios/v0.1-scene.json` runs. The remaining flags
+Without `--scenario`, `scenarios/start.json` runs: the terrain from a new
+seed each run (a ULID, logged as `terrain seed "…"`; put it in `world.seed`
+to go back), teleported to a random spot and standing on it (logged as
+`started at x y z`). The remaining flags
 are `--scenario`, `--capture`, `--gpu-report`, `--check-absorbance`,
 `--check-quads`, `--log FILE`, `--dump-telemetry FILE`, `--inject-fault NAME` (tests), `--blocks`
 and `--check-blocks` (`src/main.cpp` describes each); every older flag is rejected with the name
@@ -21,6 +24,7 @@ of the field below that replaced it.
 message (`events[3].key: unknown key "Q1"`), as in block definitions.
 
 ## Files
+- `start.json`: the default start (`world.randomSeed`, `camera.teleport`).
 - `v0.1-scene.json`: the v0.1 test world (was `src/scene.cpp`), the start
   view, and the `--check-absorbance` cases.
 - `headless/*.json`: one per `tools/headless_check.sh` shot; each includes
@@ -51,6 +55,7 @@ All optional. Coordinates are world cells or positions (z up).
 | Field | Meaning | Default |
 |---|---|---|
 | `include` | a scenario (path relative to this file) whose fields are the defaults; see below | — |
+| `world.randomSeed` | the toy terrain: a new seed each run in place of `world.seed`, a ULID (its text is the seed), logged as `terrain seed "…"` | false |
 | `world.generator` | how the world's chunk is filled: `empty` (air; `scene` is applied on top). The world is one 64³ chunk, cells 0–63. `world.grid` (v0.1's dense grid) is rejected | `empty` |
 | `terrain.rungs` | the rung radii `[realBlocks, rung2, handover, rung8]` (v0.2.14, `surveyor.h`): a cube node of 128, 256, 512 or 1,024 units splits while its centre is within the matching radius; each at least the one before. Also on F3's Terrain tab | [256, 512, 1024, 2048] |
 | `render.slopeNormals` | `[start, end]`: coarse blocks' lighting normal blended from each face's axis toward the terrain's slope, none at `start` units, fully at `end` (v0.2.15 step d2). Also on F3's lighting tab | [256, 1024] |
@@ -58,6 +63,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `terrain.blockSpacingMax` | column nodes with a grid spacing above this are far surfaces, the rest blocks (v0.2.15, `far_tolerance.h`): 4, triangles from the handover (1,024; owner, 2026-12-05); 8, blocks to the 8-unit rung (2,048); read as nodes are made | 4 |
 | `scene` | a list of operations, applied in order as one edit set: `{"fill": type, "from": [x,y,z], "to": [x,y,z]}` (inclusive box) or `{"place": type, "at": [x,y,z], "rotation": r}` (`r` the rotation index 0–23, canonicalized; default 0). Type `"air"` clears. A missing block type is skipped with one warning | empty |
 | `camera.pos`, `camera.look` | eye position and look-at point | (10, 10, 19), (16, 16, 15) |
+| `camera.teleport` | the toy terrain: start teleported as `?` does (a random x and y within ±10⁹, standing on the surface at eye height; the look's direction from `pos` to `look` kept), logged as `started at x y z` | false |
 | `window.size` | `[width, height]` at start | [1280, 720] |
 | `window.resize` | `{"frame": n, "size": [w, h]}`: resize at frame n | — |
 | `view.buffer` | the F2 view: `lit`, `albedo`, `normal`, `depth`, `roughmetal`, `material`, `variant` | `lit` |
