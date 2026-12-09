@@ -56,8 +56,9 @@ split), the Surveyor's **intent**, and a few **flags**.
     its area instead, so it keeps its mesh, not drawn, and is drawn again
     at once when the 3D gives the area back (unlike None, which releases
     it);
-  - **eager:** wanted as soon as possible and released last (the chunks
-    around the viewpoint's).
+  - **eager:** a priority, make it first (owner, 2026-12-09); any node may
+    be eager, though today only the chunks around the viewpoint are. Their
+    full detail comes separately, from the Surveyor splitting toward them.
 - **Flags:**
   - **classified:** its **content** (Mixed, Air, Water or Solid, as its
     own samples show at its level) and the surface's range over its
@@ -162,9 +163,10 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 **Intent**
 
 4. A node with detail None has only descendants with detail None.
-5. Eager implies a chunk that isn't split, at Full. (Today a certain
-   eager chunk takes the rung at its centre instead, so an eager chunk
-   beyond the real blocks can be Coarse2; to decide which is right.)
+5. Eager implies wanted (its detail isn't None). Eager is a priority,
+   "make this first" (owner, 2026-12-09), not a shape or a detail: any node
+   may be eager, though today only the chunks around the viewpoint are; a
+   node can't be first to make and on its way to release.
 6. A drawn node is wanted (its detail isn't None) or held.
 
 **Terrain**
@@ -328,7 +330,7 @@ if it starts to hold, so it is made a plain check there.
 | 12. A certain solid chunk reached by a ray | `testReveal` | holds |
 | 13. Open sea's water box | `testWaterBoxes` | holds |
 | 14. A column leaf beyond the view radius | `testView` | holds |
-| 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds (with eager's detail as today: invariant 5) |
+| 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds |
 | 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
 | 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | fails until b5: among mountains with the 3D's reach cut to the handover, 1,024 points in 3D tiles outside every cube root, all drawn by nobody |
 | 18. A 3D object high above the ground | with b5's draw rule | — |

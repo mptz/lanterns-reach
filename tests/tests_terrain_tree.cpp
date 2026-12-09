@@ -2322,7 +2322,7 @@ void testStatesPointQuery() {
 }
 
 // Case 15 and invariants 4 and 5 (intent): no node is both eager and not
-// wanted; eager means a chunk at Full that isn't split; a node with detail
+// wanted (eager is a priority); a node with detail
 // None has only None under it. Checked settled at a spot and after moves.
 void testStatesIntent() {
     Rig rig("states test", stateRules());
@@ -2337,11 +2337,9 @@ void testStatesIntent() {
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
                 ++checked;
-                // Eager: a chunk, not split, at Full unless certain (a certain
-                // node takes the rung at its centre: markCubes; owner to
-                // decide whether the invariant or the code is right).
-                if (n.eager && (n.box.log2Size != cartographer::kChunkLog2 || !n.isLeaf() || (n.detail != Detail::Full && !n.certain())))
-                    ++bad;
+                // Eager is a priority (owner, 2026-12-09): it implies wanted,
+                // nothing about its shape or detail.
+                if (n.eager && n.detail == Detail::None) ++bad;
                 if (noneAbove && n.detail != Detail::None) ++bad;
                 if (!n.isLeaf())
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, noneAbove || n.detail == Detail::None});
