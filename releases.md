@@ -2007,5 +2007,10 @@ holds at the close:
     little different.
   - **Noted:** whether a node is proven now depends on what was made
     before (remembered extremes), not on the viewpoint alone; the extremes
-    aren't evicted yet.
+    aren't evicted yet (owner, 2026-12-05: remembering is fine; to be
+    invalidated where a chunk is altered).
+- **Right Alt+N's 2D boxes** (owner, 2026-12-05): a column node's outline is
+  now a box from its surface's lowest to its highest over the footprint (as
+  sampled), up to sea level where any of it is under the sea, in place of a
+  square at the top; thin slabs over plains, tall boxes in the mountains.
 

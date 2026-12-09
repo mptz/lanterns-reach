@@ -590,19 +590,22 @@ void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target,
     lines.push_back({ea[best] + nd * 0.01, eb[best] + nd * 0.01, pick});
 }
 
-// The 12 edges of the axis-aligned cube [lo, lo + size]³.
 namespace {
 
-void boxEdges(const WorldPos& lo, double size, const glm::vec3& color, std::vector<DebugLine>& lines) {
+// The 12 edges of the axis-aligned box [lo, lo + extent].
+void boxEdges(const WorldPos& lo, const glm::dvec3& extent, const glm::vec3& color, std::vector<DebugLine>& lines) {
     for (int axis = 0; axis < 3; ++axis)
         for (int a = 0; a < 2; ++a)
             for (int b = 0; b < 2; ++b) {
                 glm::dvec3 p(0.0), q(0.0);
-                p[(axis + 1) % 3] = q[(axis + 1) % 3] = a * size;
-                p[(axis + 2) % 3] = q[(axis + 2) % 3] = b * size;
-                q[axis] = size;
+                p[(axis + 1) % 3] = q[(axis + 1) % 3] = a * extent[(axis + 1) % 3];
+                p[(axis + 2) % 3] = q[(axis + 2) % 3] = b * extent[(axis + 2) % 3];
+                q[axis] = extent[axis];
                 lines.push_back({lo + p, lo + q, color});
             }
+}
+void boxEdges(const WorldPos& lo, double size, const glm::vec3& color, std::vector<DebugLine>& lines) {
+    boxEdges(lo, glm::dvec3(size), color, lines);
 }
 
 }  // namespace
@@ -622,10 +625,12 @@ void terrainNodesOverlay(const TerrainView& view, const std::vector<TerrainNodeI
             boxEdges(lo, size, {0.9f, 0.2f, 0.9f}, lines);
             continue;
         }
-        const double z = n.surface.high;  // at the surface's top
-        const glm::vec3 color{0.2f, 0.9f, 1.0f};
-        const WorldPos c[4] = {{lo.x, lo.y, z}, {lo.x + size, lo.y, z}, {lo.x + size, lo.y + size, z}, {lo.x, lo.y + size, z}};
-        for (int k = 0; k < 4; ++k) lines.push_back({c[k], c[(k + 1) % 4], color});
+        // A box from the surface's lowest to its highest over the footprint
+        // (as sampled), up to sea level where any of it is under the sea
+        // (the 2D draws the water's top there).
+        const double bottom = n.surface.low;
+        const double top = bottom < cartographer::terra::kSeaLevel ? std::max(n.surface.high, cartographer::terra::kSeaLevel) : n.surface.high;
+        boxEdges({lo.x, lo.y, bottom}, {size, size, top - bottom}, {0.2f, 0.9f, 1.0f}, lines);
     }
 }
 

@@ -59,8 +59,9 @@ void orientationOverlay(const RayHit& target, const BlockRegistry& registry, con
 void targetingOverlay(const Camera& camera, const std::optional<RayHit>& target, std::vector<DebugLine>& lines);
 void boundsOverlay(const ChunkId& chunk, std::vector<DebugLine>& lines);
 // Right Alt+N: the drawn terrain nodes' boundaries (the quadtree and, with
-// 3D, the octree): a column node's square at its surface's top in cyan, a
-// drawn cube node's box in magenta.
+// 3D, the octree): a column node's box from its surface's lowest to its
+// highest (to sea level where under it) in cyan, a drawn cube node's box in
+// magenta.
 void terrainNodesOverlay(const TerrainView& view, const std::vector<TerrainNodeId>& drawn, std::vector<DebugLine>& lines);
 // The preview outline: a cell's 12 edges, just outside its faces.
 void outlineCell(const CellPos& c, const glm::vec3& color, std::vector<DebugLine>& lines);
