@@ -1,5 +1,5 @@
 {
-  "world": {"generator": "toy", "seed": "lantern"},
-  "camera": {"pos": [79390.0, 31939.0, 55.0], "look": [79079.0, 31628.0, 20.0]},
+  "world": {"generator": "toy", "seed": "beacon"},
+  "camera": {"pos": [-43327984.3, 822851912.9, 9.6], "look": [-43328077.4, 822851949.4, 9.9]},
   "window": {"size": [1280, 720]}
 }

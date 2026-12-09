@@ -2196,3 +2196,24 @@ holds at the close:
   the random start); `start.json` is the seed and the window. The start
   position is logged on terrain whichever way it came. Release and Debug
   36/36.
+- **k. The claim check** (owner, 2026-12-05):
+  - **Viewpoints on seed "beacon"** (owner: testing the engine, not the
+    game; found with `.`): `far-field.json` (and `gaps.json`), `coast.json`,
+    `ground-3d.json` (and `walk.json`), and a new `mountains.json`; the
+    measurement tools (`--time-drawn-far-field`, `--time-3d`, the on-demand
+    assessment, `--diag-3d`) at those cameras. The old cameras on
+    "lantern" had terrain grown up around them (`far-field.json`'s against
+    a mountain). ctest's own tests stay on "lantern" (they find their
+    spots).
+  - **Criteria:** 1, ctest 36/36 in both builds, no warnings; 2, haze
+    (full at 2,000 from a camera 5,000 up): 716,728 of 716,800 pixels
+    above the HUD the sky's exact colour, the rest the crosshair; 3 and 4,
+    the mesh and far-memory unit tests; 5, `gaps_check` (on the new view);
+    6 and 7, the owner (Debug playable; haze and far field good).
+  - **The full headless check** (Debug, by agreement): every run passes
+    (78). `tools/compare_captures.sh` against v0.2.14's set
+    (`build-debug/cap-0214`) finds 12 identical, 1 invisible and 45
+    visible (`build-debug/cap-0215`), all from step a's daytime sky:
+    with the sky's own pixels and blends toward it set aside, what is left
+    is the sky seen through glass and the translucent HUD panels (red
+    glass dark red before, purple now).
