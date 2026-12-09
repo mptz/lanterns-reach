@@ -31,7 +31,7 @@ Every other input is a request to the owner of what it changes:
   since it changes shape;
 - a reveal (a ray saw a node classified solid) goes to the node's maker,
   to make it again;
-- a want (a gap walk found a node to make) goes to the maker's queue.
+- a want (a gap walk found a node to generate) goes to the maker's queue.
 
 The draw pass only reads. Invariants that span two owners' fields are
 checked where they hand over.
@@ -51,7 +51,7 @@ split), the Surveyor's **intent**, and a few **flags**.
     surface's range over its footprint are known, from its maker's
     request;
   - **proven:** the certainty holds at full detail (so nothing under it
-    need be made);
+    need be generated);
   - **meshed:** the view holds meshes for its current data;
   - **installed:** the renderer has those meshes at their latest version;
   - **drawn:** the view draws it;
@@ -82,14 +82,14 @@ The named states are combinations of shape, intent and flags.
 |---|---|---|
 | Planned | exists; not classified | no |
 | Classified inner | split; classified | no |
-| Classified draw node | a draw node; classified; not meshed | no; to mesh, or to make again if its data is gone |
+| Classified draw node | a draw node; classified; not meshed | no; to mesh, or to regenerate if its data is gone |
 | Meshed | a draw node; meshed; not installed | no |
 | Drawn | a draw node; installed and drawn | yes |
 | Held | drawn, being replaced | yes, until the replacement is drawn |
 | Empty | classified Air, nothing to mesh | nothing to draw |
 | Uniform | classified Air, Water or Solid at its level, not proven | still splits by distance |
 | Certain | uniform and proven | water: a water box if unsplit at Full; solid: not drawn unless seen |
-| Seen | a certain solid chunk a ray saw | made again, drawn as a draw node |
+| Seen | a certain solid chunk a ray saw | regenerated with its Brick, drawn as a draw node |
 | Retiring | detail None, something under it drawn | no, except held |
 | Eager | a chunk at Full, eager | yes once drawn; never released |
 
@@ -122,7 +122,7 @@ and reveal), one state per meaning:
 | Pending | planned at a drawn rung, not drawn yet | wants it |
 | Retiring | detail None, being released | passes; not "clear" |
 | NotPlanned | outside every root, or inside a 2D tile where the 3D isn't planned | passes; not "clear" |
-| NotRepresented | a node above its draw size not split here, not uniform | asks the Surveyor (a split it hasn't made) |
+| NotRepresented | a node above its draw size not split here, not uniform | asks the Surveyor (a split it hasn't planned) |
 
 ## Invariants
 
@@ -173,12 +173,12 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 |---|---|---|
 | plan | Surveyor | a node created with its intent; or its intent changed |
 | split (upgrade) | Surveyor | a draw node gets children; it is held, drawn, until every child is drawn (or empty or certain), then it stops being drawn and its meshes are dropped |
-| merge (downgrade) | Surveyor | children no longer wanted; they are held until their parent is drawn as a draw node (meshed from its own data, made again only if that is gone), then freed |
+| merge (downgrade) | Surveyor | children no longer wanted; they are held until their parent is drawn as a draw node (meshed from its own data, regenerated only if that is gone), then freed |
 | retire | Surveyor | detail None; held while drawn and not yet replaced, released once nothing under it is drawn |
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
 | classify | maker | planned → classified (and proven, if so) |
 | certify | maker | uniform → certain, from the surface's recorded extremes |
-| reveal | maker, at the view's request | a certain solid chunk → seen, made again |
+| reveal | maker, at the view's request | a certain solid chunk → seen, regenerated |
 | mesh | view | classified draw node → meshed |
 | install | view, from the renderer | meshed → installed |
 | draw, undraw | view | installed → drawn, and back; reported to the owner |
@@ -260,7 +260,7 @@ today's behaviour, then against the proposal:
 9. A 3D tile flipping to 2D and back.
 10. Retiring and held nodes on either side of the 2D and 3D boundary.
 11. A gap walk through each answer of the point query.
-12. A certain solid chunk seen by a ray: revealed, made, drawn.
+12. A certain solid chunk seen by a ray: revealed, regenerated, drawn.
 13. Open sea: a water box on an unsplit node, none left on one split
     since.
 14. A column leaf beyond the view radius: covered, not drawn, so its
