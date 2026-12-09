@@ -27,11 +27,12 @@ The work will become multithreaded, so no field has two writers (owner,
 - **The view** owns the meshes and reports what happens to them.
 
 Every other input is a request to the owner of what it changes:
-- a release (a retiring subtree is no longer drawn) goes to the Surveyor,
+- a **release** (a retiring subtree is no longer drawn) goes to the Surveyor,
   since it changes shape;
-- a reveal (a ray saw a node classified solid) goes to the node's maker,
-  to make it again;
-- a want (a gap walk found a node to generate) goes to the maker's queue.
+- a **reveal** (a ray reached a node whose content says there is nothing
+  to draw) goes to the node's maker, to make it meshable;
+- a request (a gap walk found a node to generate; `want` in the code
+  today) goes to the maker's queue.
 
 The draw pass only reads. Invariants that span two owners' fields are
 checked where they hand over.
@@ -43,23 +44,33 @@ split), the Surveyor's **intent**, and a few **flags**.
 
 - **Intent:**
   - **detail:** the rung it is drawn at (Full, or 2-, 4- or 8-unit cells),
-    or None (not wanted: retiring, or a column node inside a 3D tile);
+    or None (not wanted: retiring, to be released);
+  - **hidden** (column nodes; owner, 2026-12-09): wanted, but the 3D draws
+    its area instead, so it keeps its mesh, not drawn, and is drawn again
+    at once when the 3D gives the area back (unlike None, which releases
+    it);
   - **eager:** wanted as soon as possible and released last (the chunks
     around the viewpoint's).
 - **Flags:**
-  - **classified:** its certainty (Mixed, Air, Water, Solid) and the
-    surface's range over its footprint are known, from its maker's
-    request;
-  - **proven:** the certainty holds at full detail (so nothing under it
-    need be generated);
+  - **classified:** its **content** (Mixed, Air, Water or Solid, as its
+    own samples show at its level) and the surface's range over its
+    footprint are known, from its maker's request. A content is not a
+    certainty (owner, 2026-12-09): an Air node may still hold ground its
+    samples missed; the code's `Certainty` becomes `Content`;
+  - **proven:** its content holds at full detail too, so nothing under it
+    need be generated; a proven node is **certain**;
   - **meshed:** the view holds meshes for its current data;
   - **installed:** the renderer has those meshes at their latest version;
   - **drawn:** the view draws it;
-  - **seen:** classified solid, but a ray saw it, so it is to be drawn;
-  - later, **data kept:** its Brick is kept as live chunk storage (an
-    edited chunk).
+  - **revealed:** its content says there is nothing to draw (today, a
+    certain solid chunk), but a ray reached it, so it is switched to
+    something meshable and meshed (`seen` in the code);
+  - later, two flags for its Brick (owner, 2026-12-09): **Brick kept**
+    (held so it needn't be regenerated, a choice of memory against time)
+    and **edited** (it can't be regenerated, so it is always kept, and
+    saved).
 - **Derived:**
-  - **uniform:** classified and not Mixed;
+  - **uniform:** classified, its content not Mixed;
   - **certain:** uniform and proven;
   - a **draw node:** a cube node not split further whose size is the one
     its rung draws as one mesh: a chunk (64) with 1-unit cells, 128 with
@@ -87,9 +98,9 @@ The named states are combinations of shape, intent and flags.
 | Drawn | a draw node; installed and drawn | yes |
 | Held | drawn, being replaced | yes, until the replacement is drawn |
 | Empty | classified Air, nothing to mesh | nothing to draw |
-| Uniform | classified Air, Water or Solid at its level, not proven | still splits by distance |
-| Certain | uniform and proven | water: a water box if unsplit at Full; solid: not drawn unless seen |
-| Seen | a certain solid chunk a ray saw | regenerated with its Brick, drawn as a draw node |
+| Uniform | content Air, Water or Solid at its level, not proven | still splits by distance |
+| Certain | uniform and proven | water: a water box if unsplit at Full; solid: not drawn unless revealed |
+| Revealed | nothing to draw by its content, reached by a ray | made meshable and meshed, then drawn as a draw node |
 | Retiring | detail None, something under it drawn | no, except held |
 | Eager | a chunk at Full, eager | yes once drawn; never released |
 
@@ -101,15 +112,17 @@ The named states are combinations of shape, intent and flags.
 | Meshed | classified; meshed; not installed | no |
 | Drawn | installed, drawn | yes, if in view, not inside a 3D tile, not hidden by the developer features |
 | Held | split; drawn until all its children are drawn | yes |
-| Inside a 3D tile | detail None | no |
+| Hidden | wanted; the 3D draws its area | no; keeps its mesh, drawn again at once when the 3D gives the area back |
+| Not wanted | detail None | no; released |
 | Beyond the view radius | a leaf | no; counts as covered, so its parent can give way |
 | Root | classified, never meshed | no |
 
 **Kept per node, not worked out each frame** (owner, 2026-12-09: the draw
 pass at 60 fps stays cheap). Each node's drawn flag, and whether its area
 is covered, are updated by the events that change them: an install, a
-retire, a split, a merge, a tile flipping. The draw pass then only reads
-the flags, or does nothing when nothing changed.
+retire, a split, a merge, the 3D taking an area or giving it back. The
+draw pass still runs every frame, making the draw list (and installing
+whatever has arrived), but it checks flags rather than computing them.
 
 **What a point query answers** (`leafAt`, for the gap walks, the signals
 and reveal), one state per meaning:
@@ -118,10 +131,10 @@ and reveal), one state per meaning:
 |---|---|---|
 | Empty | classified air or water at its level, certain or not | passes |
 | Drawn | a drawn draw node | passes |
-| Solid | certain solid, not seen | stops; reveals it if the ray was clear |
+| Solid | certain solid, not revealed | stops; reveals it if the ray was clear |
 | Pending | planned at a drawn rung, not drawn yet | wants it |
 | Retiring | detail None, being released | passes; not "clear" |
-| NotPlanned | outside every root, or inside a 2D tile where the 3D isn't planned | passes; not "clear" |
+| NotPlanned | outside every root, or where the 3D isn't planned | passes; not "clear" |
 | NotRepresented | a node above its draw size not split here, not uniform | asks the Surveyor (a split it hasn't planned) |
 
 ## Invariants
@@ -135,7 +148,8 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies
    installed.
-2. Proven implies uniform; seen implies a chunk.
+2. Proven implies uniform; revealed implies a draw node; edited implies
+   Brick kept.
 3. A split node is neither certain nor chunk-sized.
 
 **Intent**
@@ -161,9 +175,9 @@ whole-tree walks run in tests only (no expensive checks in Debug).
     once nothing is held.
 11. The 3D: only draw nodes and water boxes are drawn, and held nodes
     while their replacement isn't.
-12. Between the trees: no column node is drawn inside a 3D tile, and once
-    the volumes drawn twice are fixed (below), no volume is drawn by both
-    trees.
+12. Between the trees: no column node is drawn where the 3D draws, and
+    once the volumes drawn twice are fixed (below), no stretch of the
+    surface is drawn by both trees.
 13. **The claim:** during a swap every point that was drawn stays drawn by
     some node, and once the swap is done, by exactly one.
 
@@ -178,11 +192,11 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
 | classify | maker | planned → classified (and proven, if so) |
 | certify | maker | uniform → certain, from the surface's recorded extremes |
-| reveal | maker, at the view's request | a certain solid chunk → seen, regenerated |
+| reveal | maker, at the view's request | a node with nothing to draw by its content → revealed, made meshable, meshed |
 | mesh | view | classified draw node → meshed |
 | install | view, from the renderer | meshed → installed |
 | draw, undraw | view | installed → drawn, and back; reported to the owner |
-| tile flip | Surveyor | a 3D tile becomes 2D or back; the 2D inside it is retired, or planned again |
+| hide, show | Surveyor | the 3D takes a column node's area (hidden, its mesh kept) or gives it back (drawn again) |
 
 The 2D already behaves like this: a column node stays drawn until all its
 children are drawn. The proposal gives the 3D the same rule, and makes the
@@ -190,18 +204,42 @@ rule across the 2D and 3D boundary the same too.
 
 ## The draw rule
 
-One function of the two trees' states answers "who draws this volume",
-in place of rules spread through the view, and is tested case by case:
+One function of the two trees' states answers "who draws this", in place
+of rules spread through the view, and is tested case by case.
 - **3D:** a draw node or water box is drawn once installed, and a held
   node until its replacement is drawn.
-- **2D:** from each root down, a node is drawn if it is installed and its
-  children don't all cover its area; a node inside a 3D tile, or beyond
-  the view radius, counts as covered and isn't drawn; no 2D below the
-  2D's lowest top, or over a 3D tile.
-- **Between them:** the volumes drawn twice (a 3D draw node and the 2D
-  under 2D tiles) are resolved by hiding a drawn 3D node whose top lies
-  above the 2D's lowest sample over its footprint, if the cases show this
-  holds.
+- **2D:** from each root down, a node is drawn if it is installed, not
+  hidden, and its children don't all cover its area; a node beyond the
+  view radius counts as covered and isn't drawn; no 2D below the 2D's
+  lowest top.
+- **Between them: the surface is drawn by one tree, everything else by
+  the 3D.** The 2D draws only the ground's surface. A 3D draw node draws
+  everything in its box: the surface where its box meets it, and caves
+  below it, overhangs and arches, and later things floating above.
+  Conflict is only over the surface. So over a footprint, a 3D draw node
+  whose box lies wholly above or below the surface's range there (from the
+  2D's samples) is drawn whatever the 2D does; only where a 3D node's box
+  meets the surface's range do the trees decide who draws the surface, and
+  the 2D is hidden only where the 3D's drawn nodes cover the surface there.
+
+Two problems with today's rules that this must answer (owner, 2026-12-09):
+- **A tile is not the 3D's reach.** Today a column node inside a 3D tile
+  counts as covered and isn't drawn. But a tile is 3D because the ground at
+  its centre is within the handover, and a steep slope inside it can rise
+  out of the 3D's reach (the octree is planned within rung8 of the
+  viewpoint, and its nodes are made only as rays see them), leaving much of
+  it in view with nothing drawn. Covered has to come from what the 3D
+  actually draws over the surface, not from the tile.
+- **Hiding a 3D node whose top lies above the 2D's lowest sample** (the
+  fix first proposed for volumes drawn twice) would also hide a 3D object
+  standing high above the ground, a floating island or an arch, and leave
+  the ground under it drawn by nobody. Hence the rule above: the 3D is
+  hidden from nothing; only the 2D gives way, and only where the 3D draws
+  the surface.
+
+How the 2D gives way over part of a footprint, since a column node is one
+mesh, is open: finer 3D areas than tiles; or the 2D's mesh drawn clipped by
+height to where the 3D doesn't draw the surface.
 
 ## Naming
 
@@ -239,8 +277,11 @@ How the code at step a differs from the above:
   solid chunk behind it isn't revealed.
 - **The draw pass walks both trees every frame**, building a set and a
   map as it goes (`TerrainView::drawFlags`).
-- **Column nodes inside a 3D tile are released at once,** so when a tile
-  flips back to 2D they come back unmade (case 9).
+- **Column nodes inside a 3D tile are released at once** (detail None),
+  so when a tile flips back to 2D they come back unmade (case 9); they
+  become hidden instead.
+- **The content is called a certainty** (`Certainty`), though a node's
+  Air may be wrong below its level; only proven is certain.
 
 ## Cases to test
 
@@ -257,7 +298,8 @@ today's behaviour, then against the proposal:
 7. A downgrade in the 3D: no gap.
 8. A node split, then merged back to its draw size: meshed again, not
    regenerated.
-9. A 3D tile flipping to 2D and back.
+9. A 3D tile flipping to 2D and back: the 2D hidden and shown, not
+   released and regenerated.
 10. Retiring and held nodes on either side of the 2D and 3D boundary.
 11. A gap walk through each answer of the point query.
 12. A certain solid chunk seen by a ray: revealed, regenerated, drawn.
@@ -268,6 +310,12 @@ today's behaviour, then against the proposal:
 15. An eager chunk inside a retiring subtree: held, never released.
 16. Nothing solid above the surface: a Certain Air node with an
     unclassified node above it, then classified.
+17. A steep slope inside a 3D tile rising out of the 3D's reach: the part
+    the 3D doesn't draw is drawn by the 2D.
+18. A 3D object high above the ground (an arch, later a floating island)
+    over 2D: both drawn, and the ground under it too.
+19. A column node hidden by the 3D, then given back: drawn again at once
+    from its kept mesh.
 
 ## Open
 
