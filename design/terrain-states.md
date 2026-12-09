@@ -38,11 +38,15 @@ A node's state is a few fields in three places.
   fact, the node's classification, and a hand-off that happened once, its
   data meshed by the view and dropped. "Unmade" throws both away, so a node
   that only needs meshing again (merged back to its draw size, case 8) is
-  regenerated in full. **(Proposed):** track them apart: **classified**
-  (certainty and surface known), **meshed** (the view holds meshes for its
-  current data, at a version), **installed** and **drawn** (the view's
-  reports), and later **data kept** (an edited chunk's Brick, as live chunk
-  storage), none of them a meaning of "made".
+  regenerated in full. **(Proposed;** owner, 2026-12-09: flags, not
+  independent states**):** decompose it into bits of the node's state:
+  **classified** (certainty and surface known), **meshed** (the view holds
+  meshes for its current data), **installed** and **drawn** (from the
+  view's reports), and later **data kept** (an edited chunk's Brick, as
+  live chunk storage). The named states below are combinations of these
+  flags with the node's shape and intent, and the invariants say which
+  combinations are invalid (meshed without classified, drawn without
+  installed, and so on).
 - **In the plan** (`Surveyor`): the set of 3D tiles (`tiles3D_`), and the
   hysteresis, which reads what is split now.
 - **In the view** (`TerrainView`): a node's items (`items_`; meshes, each
