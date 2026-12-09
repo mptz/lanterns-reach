@@ -2,6 +2,9 @@
 
 #include "test_support.h"
 
+#include <filesystem>
+#include <fstream>
+
 namespace {
 
 using namespace orient;
@@ -32,7 +35,7 @@ void testScenarioParse() {
     CHECK(s.has_value());
     if (!s) return;
     CHECK(s->generator == "empty" && s->scene.size() == 2 && s->scene[1].rotation == 8 && s->scene[1].from == CellPos{3, 4, 5});
-    CHECK(s->camera.z == 3.5 && s->look.y == 5.0 && s->width == 800 && s->resizeFrame == 40L && s->resizeWidth == 640);
+    CHECK(s->camera.z == 3.5 && s->look && s->look->y == 5.0 && s->width == 800 && s->resizeFrame == 40L && s->resizeWidth == 640);
     CHECK(s->bufferView == 7 && s->screens.test(static_cast<std::size_t>(Screen::Stats)) &&
           s->screens.test(static_cast<std::size_t>(Screen::Launcher)) && s->screens.count() == 2);
     CHECK(s->features.test(static_cast<std::size_t>(Feature::EditSet)) && s->features.count() == 1);
@@ -99,13 +102,19 @@ void testScenarioParse() {
                          Bad{R"({"terrain": {"erosion": 3}})", "terrain.erosion"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
     // The default start (owner, 2026-12-05): the toy terrain from a new seed
-    // each run, teleported to a random spot; both flags booleans.
+    // each run, no camera (a random start). No default view: a chunk-world
+    // file without camera.pos fails to load.
     const auto st = loadScenario(BEACON_SCENARIO_DIR "/start.json", err);
-    CHECK(st && st->generator == "toy" && st->randomSeed && st->teleport);
-    CHECK(!def->randomSeed && !def->teleport);
-    for (const Bad& b : {Bad{R"({"world": {"randomSeed": 1}})", "world.randomSeed"}, Bad{R"({"camera": {"teleport": "yes"}})", "camera.teleport"},
-                         Bad{R"({"camera": {"land": true}})", "camera"}})
+    CHECK(st && st->generator == "toy" && st->randomSeed && !st->cameraPosSet && !st->look);
+    CHECK(!def->randomSeed && !def->cameraPosSet && !def->look);
+    for (const Bad& b : {Bad{R"({"world": {"randomSeed": 1}})", "world.randomSeed"}, Bad{R"({"camera": {"teleport": true}})", "camera"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
+    {
+        const std::string path = (std::filesystem::temp_directory_path() / "beacon_no_camera.json").string();
+        std::ofstream(path) << R"({"window": {"size": [640, 360]}})";
+        CHECK(!loadScenario(path, err) && err.find("camera.pos") != std::string::npos);
+        std::filesystem::remove(path);
+    }
     // terrain.terraces' styles (v0.2.15 step j): windingF three integers,
     // windingR two, each in [0, 3]; blend (0, 1]; top [4, 262144].
     const auto tw = parseScenario(R"({"terrain": {"terraces": {"windingF": [1, 2, 3], "windingR": [0, 2], "blend": 0.2, "top": 32768}}})", ".", err);

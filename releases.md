@@ -2186,3 +2186,13 @@ holds at the close:
   in braces); only the camera in the v0.1 world. `design/input.md`'s key
   table also had Land on L: it is `=` (L the lamp). Release and Debug
   36/36.
+- **No default camera** (owner, 2026-12-05): a scenario without
+  `camera.pos` used to get the v0.1 start view, (10, 10, 19), under the
+  ground on the terrain. Now on the toy terrain it starts at random,
+  teleported as `?` does, east and level (a scripted run, one with events,
+  the same each run, as `?`'s); the chunk world requires `camera.pos` (a
+  file without it fails to load, naming it; `v0.1-scene.json` and every
+  scenario including it give it). `camera.teleport` is gone (no camera is
+  the random start); `start.json` is the seed and the window. The start
+  position is logged on terrain whichever way it came. Release and Debug
+  36/36.

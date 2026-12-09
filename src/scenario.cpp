@@ -402,13 +402,12 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
     if (j.contains("scene")) parseScene(j["scene"], s);
     if (j.contains("camera")) {
         const json& c = j["camera"];
-        onlyFields(c, "camera", {"pos", "look", "teleport"});
-        if (c.contains("pos")) s.camera = vec3(c["pos"], "camera.pos");
-        if (c.contains("look")) s.look = vec3(c["look"], "camera.look");
-        if (c.contains("teleport")) {
-            if (!c["teleport"].is_boolean()) fail("camera.teleport", "must be true or false");
-            s.teleport = c["teleport"].get<bool>();
+        onlyFields(c, "camera", {"pos", "look"});
+        if (c.contains("pos")) {
+            s.camera = vec3(c["pos"], "camera.pos");
+            s.cameraPosSet = true;
         }
+        if (c.contains("look")) s.look = vec3(c["look"], "camera.look");
     }
     if (j.contains("window")) {
         const json& w = j["window"];
@@ -572,6 +571,10 @@ std::optional<Scenario> loadScenario(const std::string& path, std::string& error
     std::stringstream text;
     text << in.rdbuf();
     auto s = parseScenario(text.str(), fs::path(path).parent_path().string(), error);
+    if (s && s->generator == "empty" && !s->cameraPosSet) {
+        error = "camera.pos: the chunk world has no default view; give camera.pos (and look), or include v0.1-scene.json";
+        s.reset();
+    }
     if (!s) error = path + ": " + error;
     return s;
 }

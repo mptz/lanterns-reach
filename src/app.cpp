@@ -226,7 +226,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
         Camera camera;
         camera.position = sc.camera;
-        camera.lookAt(sc.look);
+        camera.lookAt(sc.look ? *sc.look : sc.camera + glm::dvec3{100.0, 0.0, 0.0});  // without a look: east, level
 
         // Terra's toy terrain (world.generator "toy", v0.2.12): marked out
         // around the camera, its 2D built in full before the first frame and
@@ -301,14 +301,16 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
-            // camera.teleport: to a random spot, standing on it, as ? does.
-            if (sc.teleport) {
+            // Without camera.pos, a random start, standing on it, as ? does
+            // (owner, 2026-12-05). Logged either way.
+            if (!sc.cameraPosSet) {
                 std::uniform_real_distribution<double> anywhere(-Camera::kTeleportReach, Camera::kTeleportReach);
                 camera.position.x = anywhere(teleportRng);
                 camera.position.y = anywhere(teleportRng);
                 camera.position.z = terrainView->standingHeight(camera.position.x, camera.position.y) + Camera::kEyeHeight;
-                LOG_INFO(Engine, "started at %.1f %.1f %.1f", camera.position.x, camera.position.y, camera.position.z);
+                camera.lookAt(camera.position + glm::dvec3{100.0, 0.0, 0.0});  // east, level
             }
+            LOG_INFO(Engine, "started at %.1f %.1f %.1f", camera.position.x, camera.position.y, camera.position.z);
             updateTerrain(std::numeric_limits<double>::infinity(), kTerrainBudgetMs);
         }
 

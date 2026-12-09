@@ -24,7 +24,7 @@ of the field below that replaced it.
 message (`events[3].key: unknown key "Q1"`), as in block definitions.
 
 ## Files
-- `start.json`: the default start (`world.randomSeed`, `camera.teleport`).
+- `start.json`: the default start (`world.randomSeed`, no camera: a random start).
 - `v0.1-scene.json`: the v0.1 test world (was `src/scene.cpp`), the start
   view, and the `--check-absorbance` cases.
 - `headless/*.json`: one per `tools/headless_check.sh` shot; each includes
@@ -62,8 +62,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `terrain.farPixels` | far surfaces' tolerance in pixels at the reference screen (v0.2.15, `far_tolerance.h`): where the 2D beyond the 8-unit rung stops splitting, and how far its triangles may stray from its grid; read as nodes are made | 4 |
 | `terrain.blockSpacingMax` | column nodes with a grid spacing above this are far surfaces, the rest blocks (v0.2.15, `far_tolerance.h`): 4, triangles from the handover (1,024; owner, 2026-12-05); 8, blocks to the 8-unit rung (2,048); read as nodes are made | 4 |
 | `scene` | a list of operations, applied in order as one edit set: `{"fill": type, "from": [x,y,z], "to": [x,y,z]}` (inclusive box) or `{"place": type, "at": [x,y,z], "rotation": r}` (`r` the rotation index 0–23, canonicalized; default 0). Type `"air"` clears. A missing block type is skipped with one warning | empty |
-| `camera.pos`, `camera.look` | eye position and look-at point | (10, 10, 19), (16, 16, 15) |
-| `camera.teleport` | the toy terrain: start teleported as `?` does (a random x and y within ±10⁹, standing on the surface at eye height; the look's direction from `pos` to `look` kept), logged as `started at x y z` | false |
+| `camera.pos`, `camera.look` | eye position and look-at point. No default view: the chunk world requires `pos` (a file without it fails to load; `v0.1-scene.json` gives the v0.1 start view, (10, 10, 19) looking at (16, 16, 15)); on the toy terrain without `pos` the start is random, as `?` teleports (x and y within ±10⁹, standing on the surface at eye height). Without `look`, east and level. On terrain the start position is logged as `started at x y z` | — |
 | `window.size` | `[width, height]` at start | [1280, 720] |
 | `window.resize` | `{"frame": n, "size": [w, h]}`: resize at frame n | — |
 | `view.buffer` | the F2 view: `lit`, `albedo`, `normal`, `depth`, `roughmetal`, `material`, `variant` | `lit` |

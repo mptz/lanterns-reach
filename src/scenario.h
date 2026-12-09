@@ -109,13 +109,15 @@ struct Scenario {
     std::optional<std::array<int, 2>> terraceWindingR;
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
-    // camera (the v0.1 start view: within reach of the surface, about 9 blocks)
-    WorldPos camera{10.0, 10.0, 19.0};
-    WorldPos look{16.0, 16.0, 15.0};
-    // camera.teleport: to start, teleported as ? does (a random x and y
-    // within Camera::kTeleportReach, on the standing surface at eye height;
-    // the look's direction kept), not at pos.
-    bool teleport = false;
+    // camera: no default view (owner, 2026-12-05). The chunk world needs
+    // `camera.pos` (loadScenario fails without it; v0.1-scene.json gives
+    // the v0.1 start view); on the toy terrain without it the start is
+    // random, teleported as ? does (a random x and y within
+    // Camera::kTeleportReach, standing on the surface at eye height).
+    // Without `look`, it faces east, level.
+    WorldPos camera{0.0, 0.0, 0.0};
+    std::optional<WorldPos> look;
+    bool cameraPosSet = false;  // camera.pos given (here or in an include)
     // window
     int width = 1280, height = 720;
     std::optional<long> resizeFrame;
