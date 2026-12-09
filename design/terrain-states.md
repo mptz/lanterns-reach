@@ -23,8 +23,11 @@ A node's state is a few fields in three places.
 - **In the tree** (`TerrainNode`, `terrain_tree.h`):
   - `live`: the slab slot is in use.
   - **Shape:** `children` (none: a leaf; else an inner node), `parent`.
-  - **Made data:** `made` (its request has run: classification and
-    surface are known), `leafData` (made as a drawable leaf, so the view
+  - **Made data:** `made` (generated and classified: the request that
+    makes it, its parent's request for its children, has run and the result
+    is installed; it keeps its classification and the surface's range over
+    its footprint, and the data itself went to the view, so only roots hold
+    any; being made says nothing about meshes), `leafData` (made as a drawable leaf, so the view
     may hold meshes for it), `certainty` (Mixed, Air, Water, Solid) and
     `proven` (the certainty holds at full detail), `seen` (revealed: a
     ray saw it though it is solid).
@@ -43,11 +46,12 @@ Derived predicates used everywhere: `uniform()` (made and not Mixed),
 
 **Naming (owner, 2026-12-09; to fix in step b).** Two of today's names
 mislead:
-- `atLeafRung()` is true for a cube leaf whose size is the one its rung
-  draws as one mesh: a chunk (64) at Full, 128 at the 2-unit rung, 256 at
-  the 4-unit rung, 512 at the 8-unit rung. The code calls those larger ones
-  "coarse leaves", but "coarse" reads as "not a leaf": the node is a leaf of
-  the tree, drawn with coarse cells. **(Proposed:** a **draw node**, a node
+- `atLeafRung()` is true for a cube node, not split further, whose size is
+  the one its rung draws as one mesh: a chunk (64) at Full, 128 at the
+  2-unit rung, 256 at the 4-unit rung, 512 at the 8-unit rung. The code calls
+  those larger ones "coarse leaves", but there is one octree: the same 512
+  node is an inner node when the viewer is near and a leaf drawn with
+  8-unit cells when far, "leaf" being only the tree's current shape. **(Proposed:** a **draw node**, a node
   at its rung's draw size, with cells of 1, 2, 4 or 8 units;
   `atDrawSize()`.)
 - `drawable()` is "at its draw size and not uniform", which doesn't follow
@@ -222,25 +226,33 @@ behaviour changes:
     parent gives way.
 15. An eager chunk inside a retiring subtree: held, never released.
 
-## The interface between planning and making (open)
+## The interface between planning, making and drawing
 
-Today the Surveyor doesn't only decide: it carries out structural changes
-itself, splitting (`addChildren`), merging (`merge`), removing roots and
-retiring subtrees, choosing at once between "merge now" and "retire" by
-whether anything under a node is made (`anyLeafMade`). Feedback flows the
-other way in three channels: the Surveyor reads the trees' made state and
-certainty (and now what is split, for the hysteresis); the view asks
-`Terrain` to make what a ray saw (`want`, `reveal`); and `Terrain::release`
-takes a "held" callback from the view, which today always answers "not
-held". Nothing tells the Surveyor or `Terrain` what is drawn or installed.
+**One writer** (owner, 2026-12-09: no two writers to one structure, for
+when the work is multithreaded). The Surveyor editing the tree is right:
+it creates the subdivisions and may put metadata on them. Today the tree
+has four writers:
+- the Surveyor: its shape (split, merge, roots), intent, `certify`;
+- the build: installing generated results (made, certainty, surface,
+  extremes), on the same thread as generation today;
+- `Terrain::release`, called by the view each update: merges and unmakes
+  retiring subtrees;
+- `reveal`, from the view's gap signals: sets `seen` and unmakes a node
+  (`want` only queues a request, it doesn't touch the nodes).
 
-**(Proposed):** the Surveyor writes intent only (each node's wanted
-detail, and which nodes should be split); `Terrain` carries out the
-structural changes when it is safe, which with holding means once the view
-reports that the replacement is drawn; and the view's feedback (installed,
-drawn) reaches `Terrain` through one interface, of which `release`'s held
-callback is the start. Then a swap is one transition owned by one part,
-and the invariants have one place to be checked.
+None of them needs the draw pass or the workers to write. **(Proposed):**
+one writer, the trees' owner (the Surveyor's turn). Workers only produce
+data (the Cartographer's requests are pure) and the owner installs it; the
+draw pass only reads; signals, reveals and releases are requests to the
+owner.
+
+**The back channel** (owner, 2026-12-09: what's missing). Nothing tells the
+Surveyor or `Terrain` what is installed or drawn: `release`'s "held"
+callback always answers "not held". **(Proposed):** the view reports
+per-node events (installed, drawn, no longer drawn) to the trees' owner,
+which records them in the node's state, so the Surveyor reads them like
+any other field. Holding needs exactly this, and the per-node draw state
+(above) comes from the same events.
 
 ## Open
 
