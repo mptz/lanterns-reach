@@ -270,6 +270,10 @@ commutative so the untouched world stays order-independent.
   bound on the remaining octaves' amplitude (`world/octave-pyramid`) show, before any fine
   evaluation, which parts of a box are certainly solid or certainly air,
   so the finest octaves run only near the threshold.
+  (Superseded, owner 2026-12-05: no bounds derived from the generator's
+  formulas; a box's classification is from its own samples, relative to its
+  level, Certain Air from exact full-detail surface extremes and the
+  generator's declared surface range; `world/octave-pyramid`.)
 - **Edited chunks are loaded, not generated:** their detail comes from
   their chunk blob, and their coarse view is projected up from their content.
 

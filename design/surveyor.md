@@ -265,7 +265,10 @@ contracts, invariants and open questions.
   cleanup. Nodes classified as certainly solid or
   certainly air have no children and no data, so most of the world's
   vertical extent is never subdivided; the same tree serves Terra and
-  cave worlds.
+  cave worlds. (Revised, owner 2026-12-05, `world/octave-pyramid`'s
+  decision: only Certain Air, from exact full-detail surface extremes or
+  the declared ceiling, and chunk-sized Solid stop splitting; a node Air
+  by its own samples carries no data but splits by distance.)
 - **Residency centres on the mosaic.** The **mosaic** is the set of tree
   nodes currently drawn: a boundary across the tree such that every
   point in view is covered by exactly one node, fine near the viewer and

@@ -135,6 +135,9 @@ chunk voxel data.
   - **bounds:** when a stage's remaining octaves can't move any cell across
     the threshold, the chunk is certainly solid or certainly air at full
     detail and needs no fine evaluation.
+    (Superseded, owner 2026-12-05: classification from samples, relative to
+    the level, and Certain Air from exact full-detail surface extremes;
+    `world/octave-pyramid`'s decision.)
 - **Errors are transient and self-correcting, not forbidden**: players
   forgive pop-in and approximation; they don't forgive
   stuck voids or persistent terrain glitches. Answers are level-triggered, so
@@ -412,6 +415,54 @@ features, which are not additive.
   cell is certainly solid or certainly air at full detail and the finer
   octaves are never evaluated there (`world/progressive-lod`'s bound
   classification, `render/shadows`'s intervals).
+- **Decision (owner, 2026-12-05; v0.2.15, not built yet): no bounds
+  derived from the generator's formulas.** The bounds above, and the
+  margins built on them (`surfaceMargin`, `cavesMargin`, `omittedAmplitude`
+  and `betweenSamples` as level-of-detail inputs, `highestSurface` and
+  `lowestSurface`), mirror every formula and parameter of the generator:
+  they break or go loose whenever it changes, and runtime or player tuning
+  would make them unmanageable. They had gone loose: through the mountain
+  and coast shaping, the surface's change between samples was bounded at
+  3,105 units across 0.7 at spacing 1, and at the whole 15,506-unit range
+  from spacing 8, so not even a box above 16,384 could be called air. In
+  their place:
+  1. **A declared surface range** (a generator contract): every generator
+     declares its surface's floor and ceiling and clamps to them (Terra:
+     −8,192 to 8,192), and whether anything solid may lie above the
+     surface (Terra: no; a height field whose caves only carve). Whatever
+     needs "below everything" or "above everything" (the view's gap walk,
+     the 2D tiles' lowest top, the 3D's sky) reads the declared values.
+  2. **3D classification from samples, relative to the level.** A cube
+     node is Air (or Water) when its own samples find nothing else there:
+     a statement about its level, not a promise about full detail. It
+     carries a flag and no brick or mesh, and keeps splitting by distance
+     like any other node; a finer level that samples something there
+     corrects it, as any level of detail is corrected (errors are
+     transient, above). **Certain Air** is a box wholly above the exact
+     full-detail surface over its footprint, or above the declared
+     ceiling: a column node sampled at full detail (spacing 1) knows its
+     surface's maximum and minimum exactly, a column node's extremes are its
+     children's, so they propagate up the quadtree, and any cube box above
+     the known maximum over its footprint is Certain Air at every height at
+     once (Water likewise from the minimum and sea level). Only Certain
+     Air and chunk-sized Solid (exact from the brick) stop splitting.
+     Classifying stays within the 3D zone; Certain Air may be remembered
+     outside it (two floats a column node, cached by column). Considered:
+     certifying a box by resampling its bottom four children down to
+     chunk size (owner; sound under the same contract, nothing solid above
+     the surface, but checking the whole footprint at full detail just the
+     same, about 0.5 µs a column: 9 s for a 2¹² box), so the column
+     extremes carry it instead.
+  3. **The 2D's early stop by sample density alone:** each doubling of a
+     far node's sample density is taken to double its detail, whatever the
+     terrain holds there, so whether to refine depends only on the sample
+     spacing and the distance to the surface already seen, not on an
+     estimate of the surface still to come (`render/terrain`'s far
+     tolerance, in pixels, stays as the mesh simplification's).
+  Tests check soundness (Certain Air never holds anything solid at full
+  detail; a chunk's classification is its brick's; a level's Air agrees
+  with its samples), over tunings drawn at random rather than fixed spots
+  that suit one tuning; how much is classified is reported, not asserted.
 - **Drawing is `render/terrain`'s:** the target look, the ways of drawing
   by distance, skirts and the one lighting model. A level's surface is
   extracted from that level's partial sum (density is additive, meshes are

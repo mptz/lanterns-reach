@@ -551,6 +551,9 @@ bandwidth where it buys material richness and image quality.
      bounds the error), classifying a sample as definitely solid, definitely
      air, or uncertain — refine only the uncertain ones. Deep rock resolves
      from one or two octaves; the answer is conservative by construction.
+     (Revised, owner 2026-12-05: no intervals from the generator's
+     formulas; the declared surface range and exact full-detail surface
+     extremes where known, `world/octave-pyramid`'s decision.)
   3. **Corrections where chunks differ from baseline:** edited (persisted)
      chunks publish a small exposure summary that overrides the generator;
      unedited chunks need none.

@@ -1551,7 +1551,20 @@ out to the handover (`render/terrain`'s comparison "A"; owner,
   compiler's vectorizing is reproducible; hand-written AVX2 only if it
   shows in a profile. FastNoise2 nodes (Abs, Add, Divide, Multiply, with
   sources as parameters) are the alternative.
-- **i. The claim check and measurements** (below).
+- **i. No bounds derived from the generator's formulas** (owner,
+  2026-12-05; `world/octave-pyramid`'s decision): the surface's declared
+  range, −8,192 to 8,192, clamped, and the contract that nothing solid lies
+  above it; cube nodes classified from their own samples, relative to their
+  level (Air carries no data but splits by distance), Certain Air from
+  exact full-detail surface extremes kept on column nodes and propagated up
+  the quadtree, remembered outside the 3D zone; the far surfaces' early
+  stop by sample density alone. `surfaceMargin`, `cavesMargin`'s use,
+  `omittedAmplitude` and `betweenSamples` as level-of-detail inputs,
+  `shapedBound`, `localSurfaceMargin`, `highestSurface` and
+  `lowestSurface` go; the bounds tests become soundness checks over random
+  tunings, with what is classified reported. Expect more far nodes without
+  the early stop's estimate (measured before and after).
+- **j. The claim check and measurements** (below).
 
 ### Noted for later (owner, 2026-12-05; not being solved now)
 - **The 2D and the 3D may both draw the same volume under 2D tiles.**
