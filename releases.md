@@ -2442,13 +2442,24 @@ holds at the close:
       children, the longest 246 ms after the first plan (Tracy, Debug: up
       to 370).
     - **Guesses:** a cube node above chunk size, classified, also gives a
-      content guess per child (`ChildGuesses`, outputBoxes' order), from
-      its own cells over each octant: the cells it classifies anyway, one
-      pass that stops once the node and every octant are known mixed
-      (later than the whole node's early stop). Kept on the node
-      (`TerrainNode::guessed`, `guesses`).
+      guess per child (`cartographer::Guess`: mixed, air, water, buried;
+      `ChildGuesses`, outputBoxes' order; `childGuesses`) from the surface
+      over the child's columns alone, by `forEachCell`'s rule: air or water
+      (by height) where every cell lies above the surface, buried where
+      every cell lies below it, else mixed. Kept on the node
+      (`TerrainNode::guessed`, `guesses`). First built from the cells
+      (one pass over each octant), which read every cell of a surface node
+      (an octant all air never ends the pass) and, for a node with a
+      Brick, read them twice; replaced the same day (owner: nothing is
+      solid above the surface, the `overhang` field carving, built and
+      floating things apart from worldgen). Measured (`--time-3d`, three
+      runs each, the coarse rungs at far-field.json's camera: 4-unit and
+      8-unit leaves made directly, ms): before b6 218–228 and 224–240;
+      from the cells 247–257 and 248–253; from the surface 210–219 and
+      217–234. The three viewpoints' 3D and `--time-cartographer` within
+      run-to-run noise in all three.
     - **Candidates** (`Terrain::swapCandidate`): an unmade child at its draw
-      size under a held node, whose guess isn't air or solid, whose z range
+      size under a held node, whose guess isn't air or buried, whose z range
       meets the visible opaque surface's range over the smallest
       classified column node holding its footprint (above chunk size the
       higher of the ground and sea level; at chunk size the ground, water
@@ -2472,7 +2483,8 @@ holds at the close:
       children and candidates drawn by the 3D: 4 of 8 children made, all
       1,024 points drawn), 20 (a child left unmade, seen, pulled in by a
       gap's request), 21 (one rung a plan), 22 (guesses on every cube node
-      above chunk size made; 167 of 167 made children agree on air).
+      above chunk size made; 9 of 9 made children guessed air or water
+      are, none of 20 guessed buried is air).
     - **Measured** (walk on the HD 620, Release, `makeChildren` timed by a
       temporary log line; after the first plan is staged): b4 11 requests,
       828 ms, longest 182 ms, four of 8 children; b6 18 requests, 868 ms,

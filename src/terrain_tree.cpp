@@ -605,8 +605,9 @@ bool Terrain::swapCandidate(TerrainNodeId id) const {
     // size it is transparent, so the ground, and water is like air.
     const bool transparent = n.box.log2Size == kChunkLog2;
     auto airLike = [&](Content c) { return c == Content::Air || (transparent && c == Content::Water); };
-    const Content guess = p.guesses[k];
-    if (airLike(guess) || guess == Content::Solid) return false;
+    auto airGuess = [&](Guess g) { return g == Guess::Air || (transparent && g == Guess::Water); };
+    const Guess guess = p.guesses[k];
+    if (airGuess(guess) || guess == Guess::Buried) return false;
     // The visible opaque surface's range over a footprint, from the
     // smallest classified column node holding it (none: unknown).
     auto surfaceOver = [&](const NodeBox& b) -> std::optional<std::pair<double, double>> {
@@ -653,7 +654,7 @@ bool Terrain::swapCandidate(TerrainNodeId id) const {
         const bool positive = f[a] >= hi;
         const bool upper = ((k >> a) & 1u) != 0;  // in the parent's upper half along this axis
         if (positive != upper) {  // inside the parent: the sibling across
-            if (airLike(p.guesses[k ^ (std::size_t{1} << a)])) return true;
+            if (airGuess(p.guesses[k ^ (std::size_t{1} << a)])) return true;
             continue;
         }
         NodeBox across = n.box;

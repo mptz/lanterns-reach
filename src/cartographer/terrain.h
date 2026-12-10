@@ -55,11 +55,9 @@ Classification classify(const TerrainInputs& in, const std::vector<WorldgenMater
 // The same without keeping the cells (stops at the first that rules out every
 // uniform kind).
 Classification classify(const TerrainInputs& in);
-// Both, with its children's guesses (a cube node above chunk size, v0.2.16
-// b6): from the cells, or (none given) by one pass over them that stops
-// once the node and every octant are known to be mixed.
-Classification classify(const TerrainInputs& in, ChildGuesses& guesses);
-Classification classify(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells, ChildGuesses& guesses);
+// Its children's guesses (a cube node above chunk size, v0.2.16 b6), from
+// the surface over each octant's columns alone.
+ChildGuesses childGuesses(const TerrainInputs& in);
 ColumnTop columnTop(const TerrainInputs& in);
 // The node's Brick from its cells (cellMaterials).
 std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells);

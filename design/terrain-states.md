@@ -230,7 +230,7 @@ stalls the frame and makes nodes that may never be seen, so only the
 children likely seen are made for the swap:
 - **A candidate** is a child at its draw size that may hold the surface
   and has a face toward the viewpoint that borders air.
-- **May hold the surface:** its content guess isn't air or solid, and
+- **May hold the surface:** its guess isn't air or buried, and
   its z range meets the range of the world's visible opaque surface over
   the column nodes corresponding to its footprint (under it, above it, or
   spanning it).
@@ -246,9 +246,13 @@ children likely seen are made for the swap:
 - **One rung at a time:** a drawn node split by distance goes one level
   per plan (owner, 2026-12-09); other mechanisms, the eager chunks among
   them, aren't refinement.
-- **Content guesses:** a cube node, made, also gives a content guess for
-  each of its 8 children from the samples it already took. A wrong guess
-  costs a gap or a child made in vain, never a wrong draw.
+- **Guesses:** a cube node, made, also gives a guess for each of its 8
+  children from the surface over the child's columns, which it already
+  sampled: air or water where every cell lies above the surface (nothing
+  is solid above it; built and floating things come into the octree apart
+  from worldgen), buried where every cell lies below it (rock or caves),
+  else mixed. A wrong guess costs a gap or a child made in vain, never a
+  wrong draw.
 - **Nothing sampled for the decision:** only bounds, classifications and
   guesses the trees already hold.
 - **Made one per request,** nearest first, so a frame's budget spreads
@@ -404,7 +408,7 @@ if it starts to hold, so it is made a plain check there.
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
 | 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after) |
 | 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
-| 22. A cube node above chunk size, made, holds its children's content guesses | `testStatesGuesses` | holds (b6: 141 nodes, all guessed; 167 of 167 made children agree on air) |
+| 22. A cube node above chunk size, made, holds its children's guesses | `testStatesGuesses` | holds (b6: 141 nodes, all guessed; of 9 made children guessed air or water, 9 are; of 20 guessed buried, none air) |
 
 ## Open
 

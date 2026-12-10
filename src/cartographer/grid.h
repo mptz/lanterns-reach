@@ -82,11 +82,13 @@ struct Classification {
     Content content = Content::Mixed;
     bool certain = false;
 };
-// A content guess for each of a cube node's 8 children (v0.2.16 b6; in
-// outputBoxes' order, x fastest, then y, then z), from the node's own
-// cells over each child's octant: air, water or solid where every cell
-// there is, else mixed. A guess: a child's own, finer samples may differ.
-using ChildGuesses = std::array<Content, 8>;
+// A guess at what each of a cube node's 8 children holds (v0.2.16 b6; in
+// outputBoxes' order, x fastest, then y, then z), from the surface over the
+// child's columns: air or water where every cell lies above the surface (by
+// height: water below sea level), buried where every cell lies below it
+// (rock, or caves: not known), else mixed.
+enum class Guess : std::uint8_t { Mixed, Air, Water, Buried };
+using ChildGuesses = std::array<Guess, 8>;
 
 // A column node's top, per sample of its 2D grids: on land the top face's
 // height at the node's spacing s (s · round(surface / s)) and the top's

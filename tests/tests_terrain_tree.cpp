@@ -2575,16 +2575,17 @@ void testStatesOneRung() {
     std::printf("  states, one rung: %d children split by distance in the first plan, %d after the next\n", splitByDistance, splitNext);
 }
 
-// Case 22 (b6): a cube node above chunk size, made, holds a content guess
-// for each child, from its own cells: all air where it is air; and how often
-// the guesses agree with the children's own classification.
+// Case 22 (b6): a cube node above chunk size, made, holds a guess for each
+// child, from the surface over its columns; and how often a child guessed air
+// or water is so by its own, finer samples (a guess: they may differ where
+// the surface between the parent's samples rises higher).
 void testStatesGuesses() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
     rig.fill3D(vp);
     const Terrain& t = rig.view.terrain();
-    int nodes = 0, unguessed = 0, airWrong = 0, compared = 0, agreed = 0;
+    int nodes = 0, unguessed = 0, guessedOpen = 0, agreed = 0, buriedOpen = 0, buried = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
@@ -2594,24 +2595,30 @@ void testStatesGuesses() {
             if (n.classified && n.box.log2Size > cartographer::kChunkLog2) {
                 ++nodes;
                 unguessed += n.guessed ? 0 : 1;
-                if (n.guessed && n.content == cartographer::Content::Air)
-                    for (const auto g : n.guesses) airWrong += g == cartographer::Content::Air ? 0 : 1;
             }
             if (n.isLeaf()) continue;
             const auto& kids = t.siblings(n.children).nodes;
             for (std::size_t k = 0; k < kids.size(); ++k) {
                 const TerrainNode& c = t.node(kids[k]);
                 if (n.guessed && c.classified) {
-                    ++compared;
-                    agreed += (n.guesses[k] == cartographer::Content::Air) == (c.content == cartographer::Content::Air) ? 1 : 0;
+                    const cartographer::Guess g = n.guesses[k];
+                    if (g == cartographer::Guess::Air || g == cartographer::Guess::Water) {
+                        ++guessedOpen;
+                        agreed += c.content == (g == cartographer::Guess::Air ? cartographer::Content::Air : cartographer::Content::Water) ? 1 : 0;
+                    }
+                    if (g == cartographer::Guess::Buried) {
+                        ++buried;
+                        buriedOpen += c.content == cartographer::Content::Air ? 1 : 0;
+                    }
                 }
                 stack.push_back(kids[k]);
             }
         }
     }
-    CHECK(nodes > 0 && unguessed == 0 && airWrong == 0);
-    std::printf("  states, guesses: %d cube nodes above chunk size made, %d without guesses; of %d made children, %d agree on air\n", nodes,
-                unguessed, compared, agreed);
+    CHECK(nodes > 0 && unguessed == 0);
+    std::printf("  states, guesses: %d cube nodes above chunk size made, %d without guesses; of %d made children guessed air or water, %d "
+                "are; of %d guessed buried, %d air\n",
+                nodes, unguessed, guessedOpen, agreed, buried, buriedOpen);
 }
 
 // Case 8: a node split and merged back to its draw size keeps its

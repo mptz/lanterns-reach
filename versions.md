@@ -1718,8 +1718,8 @@ blocks between 1,024 and 2,048.
       feedback pulls it in.
     - **A candidate** is a child at its draw size that may hold the
       surface and has a face toward the viewpoint that borders air.
-      - **May hold the surface:** its content guess (below) isn't air or
-        solid, and its z range meets the range of the world's visible
+      - **May hold the surface:** its guess (below) isn't air or buried,
+        and its z range meets the range of the world's visible
         opaque surface over the column nodes corresponding to its
         footprint (under it, above it, or spanning it).
       - **The visible opaque surface** (owner, 2026-12-09): outside the
@@ -1746,11 +1746,15 @@ blocks between 1,024 and 2,048.
       2026-12-09), so a viewer standing still still reaches fine detail;
       later, racing generation on other threads, too short a wait costs
       only a plan over data not ready yet.
-    - **Content guesses:** a cube node, when made, also gives a content
-      guess for each of its 8 children from the samples it already took.
-      A guess may be wrong where a child's own, finer samples would
-      differ; a wrong guess costs a gap or one child made in vain, never
-      a wrong draw.
+    - **Content guesses:** a cube node, when made, also gives a guess for
+      each of its 8 children from the surface over the child's columns,
+      which it already sampled (owner, 2026-12-09): air or water where
+      every cell lies above the surface (nothing is solid above it:
+      worldgen carves below the surface, and built or floating things come
+      into the octree apart from worldgen), buried where every cell lies
+      below it (rock or caves, not known), else mixed. A guess may be
+      wrong where a child's own, finer samples differ; a wrong guess costs
+      a gap or one child made in vain, never a wrong draw.
     - **No sampling for the decision:** only bounds, classifications and
       guesses already in the trees (owner, 2026-12-09).
     - **One candidate per request,** nearest first, so the frame's

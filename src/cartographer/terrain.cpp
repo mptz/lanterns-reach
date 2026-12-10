@@ -209,48 +209,6 @@ Classification classify(const TerrainInputs& in) {
     return classifyKinds(in.box, k);
 }
 
-namespace {
-
-// A child's guess from the kinds its octant's cells allow (no chunk-size
-// rule: a coarse child guessed solid is buried rock).
-Content guessOf(const Kinds& k) {
-    return k.air ? Content::Air : k.water ? Content::Water : k.solid ? Content::Solid : Content::Mixed;
-}
-// The child (outputBoxes' order) whose octant holds a Brick cell.
-std::size_t octantOf(std::size_t cell) {
-    constexpr std::size_t n = static_cast<std::size_t>(kChunkSize), half = n / 2;
-    const std::size_t x = cell % n, y = cell / n % n, z = cell / (n * n);
-    return (x >= half ? 1u : 0u) + (y >= half ? 2u : 0u) + (z >= half ? 4u : 0u);
-}
-
-}  // namespace
-
-Classification classify(const TerrainInputs& in, ChildGuesses& guesses) {
-    FATAL_UNLESS(in.box.kind == NodeKind::Cube && in.box.log2Size > kChunkLog2, "guessing the children of a column node or a chunk");
-    Kinds k;
-    std::array<Kinds, 8> per;
-    forEachCell(in, [&](std::size_t at, WorldgenMaterial m) {
-        k.add(m);
-        Kinds& o = per[octantOf(at)];
-        if (!o.any()) return true;  // known mixed; others may still be open
-        o.add(m);
-        for (const Kinds& p : per)
-            if (p.any()) return true;
-        return k.any();
-    });
-    for (std::size_t c = 0; c < 8; ++c) guesses[c] = guessOf(per[c]);
-    return classifyKinds(in.box, k);
-}
-
-Classification classify(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells, ChildGuesses& guesses) {
-    FATAL_UNLESS(in.box.kind == NodeKind::Cube && in.box.log2Size > kChunkLog2, "guessing the children of a column node or a chunk");
-    FATAL_UNLESS(cells.size() == kBrickCells, "classifying from other than a Brick's cells");
-    std::array<Kinds, 8> per;
-    for (std::size_t at = 0; at < cells.size(); ++at) per[octantOf(at)].add(cells[at]);
-    for (std::size_t c = 0; c < 8; ++c) guesses[c] = guessOf(per[c]);
-    return classify(in, cells);
-}
-
 Classification classify(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells) {
     FATAL_UNLESS(in.box.kind == NodeKind::Cube, "classifying a column node");
     FATAL_UNLESS(cells.size() == kBrickCells, "classifying from other than a Brick's cells");
@@ -280,6 +238,41 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMa
         b->setIndex(cell, lastIndex);
     }
     return b;
+}
+
+ChildGuesses childGuesses(const TerrainInputs& in) {
+    FATAL_UNLESS(in.box.kind == NodeKind::Cube && in.box.log2Size > kChunkLog2, "guessing the children of a column node or a chunk");
+    // Nothing is solid above the surface (worldgen carves below it; built
+    // and floating things come into the octree apart from worldgen), so a
+    // cell wholly above its column's surface is air or water by height
+    // alone: forEachCell's rule, read from the columns, no cell evaluated.
+    static_assert(terra::kNothingSolidAboveSurface, "the guesses read only the surface");
+    const Grid& g = required(in, kLandmass);
+    const double s = static_cast<double>(g.spacing()), z0 = static_cast<double>(in.box.min.z);
+    constexpr int half = kChunkSize / 2;
+    ChildGuesses out{};
+    for (int c = 0; c < 8; ++c) {
+        const int i0 = (c & 1) ? half : 0, j0 = (c & 2) ? half : 0, k0 = (c & 4) ? half : 0;
+        double lo = std::numeric_limits<double>::infinity(), hi = -lo;
+        for (int j = j0; j < j0 + half; ++j)
+            for (int i = i0; i < i0 + half; ++i) {
+                const double v = surfaceAt(in, i + kApronSamples, j + kApronSamples);  // a cell column's, as forEachCell reads it
+                lo = std::min(lo, v);
+                hi = std::max(hi, v);
+            }
+        const double zLow = z0 + k0 * s, zHigh = zLow + (half - 1) * s;  // the octant's cells' lowest and highest minimum corners
+        if (zLow >= hi) {
+            // Every cell above the surface: water where its top point is
+            // below sea level, else air.
+            const double topLow = zLow + s - 0.5, topHigh = zHigh + s - 0.5;
+            out[static_cast<std::size_t>(c)] = topLow >= terra::kSeaLevel ? Guess::Air : topHigh < terra::kSeaLevel ? Guess::Water : Guess::Mixed;
+        } else if (zHigh + s <= lo) {
+            out[static_cast<std::size_t>(c)] = Guess::Buried;  // every cell below the surface: rock, or caves
+        } else {
+            out[static_cast<std::size_t>(c)] = Guess::Mixed;
+        }
+    }
+    return out;
 }
 
 }  // namespace cartographer
