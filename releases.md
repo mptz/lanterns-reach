@@ -2458,6 +2458,12 @@ holds at the close:
       from the cells 247–257 and 248–253; from the surface 210–219 and
       217–234. The three viewpoints' 3D and `--time-cartographer` within
       run-to-run noise in all three.
+- **The trees' dev features** (owner, 2026-12-09): Right Alt + 2 hides the
+  2D and Right Alt + 3 the 3D (`no2D`, `no3D`), replacing v0.2.15's "no far
+  2D" (F) and "no 2D" (D), whose near/far distinction is gone. Only what
+  reaches the renderer changes: the trees, their reports and what is made
+  go on as if both were drawn; a hidden 3D covers none of the 2D. With
+  either hidden, no gap candidates (sky below the horizon is by design).
     - **Candidates** (`Terrain::swapCandidate`): an unmade child at its draw
       size under a held node, whose guess isn't air or buried, whose z range
       meets the visible opaque surface's range over the smallest

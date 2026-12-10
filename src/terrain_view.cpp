@@ -408,10 +408,12 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // no replacement above isn't drawn. A node covers its area when drawn,
     // when it has nothing to draw (uniform, or meshed empty), or when its
     // children all do.
+    // "No 3D" changes only what reaches the renderer: the nodes' state and
+    // reports stay as if drawn.
     auto set3 = [&](TerrainNodeId id, bool on) {
         nodeOn[id] = {ready(id), on};
         if (const auto* items = itemsOf(id))
-            for (std::uint32_t item : *items) out.emplace_back(item, on);
+            for (std::uint32_t item : *items) out.emplace_back(item, on && shown3D_);
     };
     auto hide3 = [&](TerrainNodeId id, auto&& self) -> void {
         const TerrainNode& n = terrain_.node(id);
@@ -466,7 +468,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // column under one that does is covered.
     std::set<Column> covered;
     for (const auto& [id, d] : nodeOn) {
-        if (!d.drawn) continue;
+        if (!d.drawn || !shown3D_) continue;  // a hidden 3D covers nothing
         const TerrainNode& n = terrain_.node(id);
         if (n.box.kind != cartographer::NodeKind::Cube || !n.classified) continue;
         const cartographer::NodeBox& b = n.box;
@@ -498,20 +500,10 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // sunk by its own error, so where both are drawn the 3D's surface is the
     // one seen. The 3D tiles no longer decide what is drawn, only what is
     // made: a tile whose 3D isn't drawn yet, or doesn't reach, shows its 2D.
-    // A column node shown by the dev features: its square's nearest point
-    // within rung8 of the viewpoint (in x and y).
-    auto shown = [&](const cartographer::NodeBox& b) {
-        if (shown2D_ == Shown2D::All) return true;
-        if (shown2D_ == Shown2D::None) return false;
-        const double size = static_cast<double>(std::int64_t{1} << b.log2Size);
-        const double dx = std::max({0.0, static_cast<double>(b.min.x) - viewpoint_.x, viewpoint_.x - static_cast<double>(b.min.x) - size});
-        const double dy = std::max({0.0, static_cast<double>(b.min.y) - viewpoint_.y, viewpoint_.y - static_cast<double>(b.min.y) - size});
-        return dx * dx + dy * dy < surveyor_.rules().rung8 * surveyor_.rules().rung8;
-    };
     auto set = [&](TerrainNodeId id, bool on) {
         const cartographer::NodeBox& b = terrain_.node(id).box;
         const auto [cov, total] = coverage(b);
-        on = on && !below2D_ && cov < total && shown(b);
+        on = on && !below2D_ && cov < total && shown2D_;
         nodeOn[id] = {ready(id), on};
         if (const auto* items = itemsOf(id))
             for (std::uint32_t item : *items) {

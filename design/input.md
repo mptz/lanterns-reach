@@ -221,11 +221,12 @@ differently. The decisions below remove the overload structurally instead.
   | Right Alt + B | Bounds |
   | Right Alt + N | Terrain nodes: each drawn node's boundary |
   | Right Alt + G | Gap candidates: pixels where nothing was drawn, in magenta |
-  | Right Alt + F | No far 2D: the 2D is not drawn beyond the 8-unit rung, for A/B comparison (owner, 2026-12-05) |
-  | Right Alt + D | No 2D: the 2D is not drawn at all (owner, 2026-12-05) |
+  | Right Alt + 2 | No 2D: the 2D is not drawn (owner, 2026-12-09: replacing 2026-12-05's "no far 2D" on F and "no 2D" on D) |
+  | Right Alt + 3 | No 3D: the 3D is not drawn (owner, 2026-12-09) |
 
-  Mnemonics are first letters where they can be, unique, and listed in the
-  legend and the launcher; new features take a free letter.
+  Mnemonics are first letters where they can be (or a digit, for the
+  trees: 2 and 3), unique, and listed in the legend and the launcher; new
+  features take a free letter.
 - **Scenarios open screens and features by name** (the scenario's `view`
   field), so captures and bug reports reproduce what was on screen without
   depending on keys.

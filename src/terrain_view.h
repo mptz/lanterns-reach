@@ -153,13 +153,14 @@ public:
     // crossing the 2D's lowest top. Each node's installed and drawn go
     // back to the tree: Terrain::reportDraw.)
     using Installed = std::function<std::uint64_t(std::uint32_t item)>;
-    // Which of the 2D is drawn (the dev features "no far 2D" and "no 2D",
-    // v0.2.15 step b): all, only nodes reaching within the 8-unit rung
-    // (rung8) of the last viewpoint, or none.
-    enum class Shown2D : std::uint8_t { All, WithinRung8, None };
-    void setShown2D(Shown2D s) {
-        if (s != shown2D_) drawDirty_ = true;
-        shown2D_ = s;
+    // Whether each tree is drawn (the dev features "no 2D" and "no 3D"):
+    // only what reaches the renderer changes; the trees, their reports and
+    // what is made go on as if both were (the 3D hidden covers nothing, so
+    // the 2D is drawn whole).
+    void setShown(bool twoD, bool threeD) {
+        if (twoD != shown2D_ || threeD != shown3D_) drawDirty_ = true;
+        shown2D_ = twoD;
+        shown3D_ = threeD;
     }
     // `sinks`: the items whose sink changed (Renderer::setSink; b5: a column
     // node partly under the 3D drawn sunk by its own error).
@@ -240,7 +241,7 @@ private:
     std::optional<double> plannedTime_;  // when, if the update was given the time
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's
-    Shown2D shown2D_ = Shown2D::All;
+    bool shown2D_ = true, shown3D_ = true;
     // Signals.
     SignalStats signalStats_;
     int interval_ = 1, skip_ = 0;

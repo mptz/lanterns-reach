@@ -522,9 +522,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         terrainStaged = true;
                     }
                     ZoneScopedN("terrain draw flags");
-                    terrainView->setShown2D(views.on(Feature::No2D)      ? TerrainView::Shown2D::None
-                                            : views.on(Feature::NoFar2D) ? TerrainView::Shown2D::WithinRung8
-                                                                         : TerrainView::Shown2D::All);
+                    terrainView->setShown(!views.on(Feature::No2D), !views.on(Feature::No3D));
                     std::vector<std::pair<std::uint32_t, float>> sinks;
                     for (const auto& [item, drawn] : terrainView->drawFlags(
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
@@ -591,11 +589,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 frameOpts.heatmap = views.on(Feature::Heatmap);
                 frameOpts.gaps = views.on(Feature::Gaps);
                 frameOpts.gapSlope = terrainView ? static_cast<float>(TerrainView::gapSlope(camera.position.z)) : 0.0f;
-                // With the 2D hidden (the A/B features), sky shows below the
-                // horizon by design: no gap candidates (their atomics would
-                // load the lighting pass, and the signals have nothing to find).
-                if (views.on(Feature::NoFar2D) || views.on(Feature::No2D)) frameOpts.gapSlope = 1e30f;
-                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Gaps, Feature::NoFar2D, Feature::No2D})
+                // With either tree hidden (the dev features), sky shows below
+                // the horizon by design: no gap candidates (their atomics would
+                // load the lighting pass, and the signals would ask for what is
+                // hidden, not missing).
+                if (views.on(Feature::No2D) || views.on(Feature::No3D)) frameOpts.gapSlope = 1e30f;
+                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Gaps, Feature::No2D, Feature::No3D})
                     if (views.on(f)) views.drawn(f);  // the renderer draws them (the last two: the terrain's draw flags)
                 if (views.on(Feature::Orientation) && target) {
                     orientationOverlay(*target, registry, renderer, camera, lines);
