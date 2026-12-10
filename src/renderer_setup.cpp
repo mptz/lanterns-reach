@@ -305,7 +305,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
     metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);
     metrics_.gpuTotal = reg.histogram("render.gpu.all_passes_us", "us", telemetry::kMicrosecondsMax, 16);
-    metrics_.gpuBlur = reg.histogram("render.gpu.haze_blur_us", "us", telemetry::kMicrosecondsMax, 16);
+    metrics_.gpuBlur = reg.histogram("render.gpu.blur_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes

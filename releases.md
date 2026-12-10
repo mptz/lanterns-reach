@@ -2518,6 +2518,13 @@ holds at the close:
       and the draw pass within run-to-run noise. Release and Debug 37/37;
       `walk.json` and `mountains.json` on lavapipe in Debug, no fatal
       check fired, validation clean.
+- **GPU pass metrics** (owner, 2026-12-09): the haze's blur passes are one
+  metric, `render.gpu.blur_us` (was `render.gpu.haze_blur_us`, beside one
+  metric per blur pass, which are gone). `--gpu-report`'s total had
+  counted every pass twice since v0.2.15 step a (it summed the per-pass
+  metrics and the two sums the renderer records beside them); it is now
+  the passes' sum alone. Earlier tables quote `all_passes`, which was
+  right.
 - **The trees' dev features** (owner, 2026-12-09): Right Alt + 2 hides the
   2D and Right Alt + 3 the 3D (`no2D`, `no3D`), replacing v0.2.15's "no far
   2D" (F) and "no 2D" (D), whose near/far distinction is gone. Only what

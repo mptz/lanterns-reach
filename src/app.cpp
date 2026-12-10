@@ -105,7 +105,9 @@ void gpuReport() {
     bool first = true;
     for (std::uint32_t i = 0; i < reg.size(); ++i) {
         const std::string& name = reg.name(i);
-        if (name.rfind("render.gpu.", 0) != 0) continue;
+        // Each pass (the blur's as one), summed; not the sum the renderer
+        // also records (render.gpu.all_passes_us), which would count twice.
+        if (name.rfind("render.gpu.", 0) != 0 || name == "render.gpu.all_passes_us") continue;
         const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, telemetry::Window::Run);
         if (first) LOG_INFO(Render, "gpu report: mean over %llu frames (after %ld warm-up)", static_cast<unsigned long long>(h.count()),
                             telemetry::kRunWarmupFrames);

@@ -311,15 +311,16 @@ void Renderer::readTimestamps(Frame& f) {
         vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
     if (result == vk::Result::eSuccess) {
         const std::uint64_t mask = ctx_.timestampBits >= 64 ? ~0ull : (1ull << ctx_.timestampBits) - 1;
-        // Besides each pass: the sum of every pass, and of the haze's blur
-        // passes (owner, 2026-12-05: one number to read).
+        // Each pass, the haze's blur passes as one (owner, 2026-12-09:
+        // render.gpu.blur_us, not one metric per blur pass), and the sum of
+        // every pass.
         double all = 0.0, blur = 0.0;
         for (std::uint32_t i = 0; i < n; ++i) {
             const std::uint64_t dt = (ticks[2 * i + 1] - ticks[2 * i]) & mask;
             const double seconds = static_cast<double>(dt) * ctx_.timestampPeriod * 1e-9;
-            telemetry::registry().record(gpuPassMetric(f.timedPasses[i]), telemetry::microseconds(seconds));
             all += seconds;
             if (f.timedPasses[i].rfind("blur", 0) == 0) blur += seconds;
+            else telemetry::registry().record(gpuPassMetric(f.timedPasses[i]), telemetry::microseconds(seconds));
         }
         telemetry::registry().record(metrics_.gpuTotal, telemetry::microseconds(all));
         if (blur > 0.0) telemetry::registry().record(metrics_.gpuBlur, telemetry::microseconds(blur));
