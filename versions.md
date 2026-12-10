@@ -1751,7 +1751,35 @@ blocks between 1,024 and 2,048.
   Hi-Z occlusion; specified with the owner before they are built.
 - **d. A worldwide noise field** (owner, 2026-12-09: after GPU-driven
   draws, before water's cost): the blended noise fields made one
-  worldwide field, still secure. The owner's plan, to be specified.
+  worldwide field, still secure. Each octave's skewed lattice cell is
+  found in f64 and its integer base added to the lattice indices, so f32
+  holds only offsets within a cell anywhere in the world; each lattice
+  corner is hashed with the seed of the key region it belongs to, so
+  regional keys stay secret without blending. Specified with the owner
+  before it is built.
+  - **First, a deep dive on the key regions' shape** (owner, 2026-12-09):
+    which key region a lattice corner belongs to, decided exactly so that
+    every chunk agrees (else a seam). Either regions in lattice space (an
+    integer test, cheapest, but skewed in world space by the simplex
+    skew: parallelograms in 2D, slanted in z for 3D fields), or today's
+    axis-aligned regions, a corner assigned by its unskewed position
+    (exactly in f64 from the global integers, or in integers, the
+    comparison being of the form a + b√3 < c). Assessed for security
+    (what a key reveals beyond its region, the border bands) and for
+    future-proofing (key release, the box-to-keys lookup, the Surveyor's
+    geometry, other noise kinds), with each option's cost per corner.
+  - **Decided** (owner, 2026-12-09): regional keys in every tier, no
+    worldwide key; border bands of corners shared by neighbouring regions,
+    as wide as each kernel's reach (SuperSimplex 2D reads −1 to +2 cells
+    from its base, Simplex 3D only its simplex's corners); no rotations;
+    our own Simplex and SuperSimplex for this model (unrotated, the
+    lattice base and per-corner seeds as inputs), plain Simplex for the
+    less visible fields, for speed.
+  - **Then measured before anything is built:** the noise's cost per field
+    and octave on the Cartographer's real requests (`--time-cartographer`,
+    `--time-3d`) and the share of evaluations in blend bands; Simplex
+    against SuperSimplex per sample, 2D and 3D, at each SIMD level; the
+    position-array path today against a uniform grid of the same points.
 - **e. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
   translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
