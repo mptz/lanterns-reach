@@ -3003,6 +3003,91 @@ void timeDrawPass() {
     time("walking, kept", true, false);
 }
 
+// beacon_tests --time-held (Release; v0.2.16 b4): what holding costs in
+// mesh bytes (as the mesh pool stores them: 8 a quad, a far surface's
+// vertices 8, indices 2, appearances 4). At ground-3d.json's camera (seed
+// "beacon"), settled, then walked 300 units at 8 a second, every upload
+// installed each frame, the draw pass each frame. Per frame: the bytes of
+// every live item, of those drawn, of hidden column nodes (kept for when a
+// tile is 2D again), and of the meshes that only exist because of a swap
+// in progress (a split node still holding its own, and retiring nodes
+// still drawn); the standing figures, and the walk's peaks.
+void timeHeld() {
+    const WorldPos start{-915149978.7, 60146484.5, 1750.8};
+    TerrainView view("beacon", registry(), 1);
+    std::map<std::uint32_t, std::uint64_t> installed;
+    std::map<std::uint32_t, std::size_t> bytes;  // each item's latest mesh
+    const TerrainView::Installed inst = [&](std::uint32_t item) {
+        const auto it = installed.find(item);
+        return it == installed.end() ? std::uint64_t{0} : it->second;
+    };
+    WorldPos vp = start;
+    std::vector<TerrainNodeId> drawn;
+    auto frame = [&] {
+        for (const TerrainView::Upload& u : view.update(vp)) {
+            installed[u.item] = std::max(installed[u.item], u.version);
+            const WorldMesh& m = u.mesh;
+            bytes[u.item] = 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()) + 8 * m.surfaceVertices.size() +
+                            2 * m.surfaceIndices.size() + 4 * m.surfaceAppearances.size();
+        }
+        (void)view.drawFlags(inst, &drawn);
+    };
+    struct Tally {
+        double all = 0, drawn = 0, hidden = 0, swapping = 0;
+    };
+    auto tally = [&] {
+        Tally t;
+        const Terrain& tr = view.terrain();
+        const std::set<TerrainNodeId> on(drawn.begin(), drawn.end());
+        auto sizeOfItems = [&](TerrainNodeId id) {
+            double b = 0;
+            for (std::uint32_t item : view.itemsOf(id)) b += static_cast<double>(bytes[item]);
+            return b;
+        };
+        auto walk = [&](const std::vector<TerrainNodeId>& roots) {
+            std::vector<TerrainNodeId> stack(roots.begin(), roots.end());
+            while (!stack.empty()) {
+                const TerrainNodeId id = stack.back();
+                stack.pop_back();
+                const TerrainNode& n = tr.node(id);
+                const double b = sizeOfItems(id);
+                t.all += b;
+                if (on.count(id)) t.drawn += b;
+                if (n.box.kind == NodeKind::Column && n.hidden) t.hidden += b;
+                if (n.box.kind == NodeKind::Cube && ((!n.isLeaf() && b > 0) || (n.detail == Detail::None && on.count(id)))) t.swapping += b;
+                if (!n.isLeaf())
+                    for (TerrainNodeId c : tr.siblings(n.children).nodes) stack.push_back(c);
+            }
+        };
+        walk(tr.roots());
+        walk(tr.cubeRoots());
+        return t;
+    };
+    for (int i = 0; i < 4000; ++i) {
+        frame();
+        if (view.settled()) break;
+    }
+    for (int i = 0; i < 8; ++i) frame();
+    const Tally still = tally();
+    const auto kib = [](double b) { return b / 1024.0; };
+    std::printf("held meshes at ground-3d.json's camera (KiB): all %.0f, drawn %.0f, hidden column nodes %.0f, a swap's %.0f\n",
+                kib(still.all), kib(still.drawn), kib(still.hidden), kib(still.swapping));
+    Tally peak;
+    int swapFrames = 0;
+    for (int f = 0; f < 2250; ++f) {
+        vp.x += 8.0 / 60.0;
+        frame();
+        const Tally t = tally();
+        peak.all = std::max(peak.all, t.all);
+        peak.drawn = std::max(peak.drawn, t.drawn);
+        peak.hidden = std::max(peak.hidden, t.hidden);
+        peak.swapping = std::max(peak.swapping, t.swapping);
+        swapFrames += t.swapping > 0 ? 1 : 0;
+    }
+    std::printf("walking 300 units, peaks (KiB): all %.0f, drawn %.0f, hidden column nodes %.0f, a swap's %.0f (%d of 2250 frames with a swap in progress)\n",
+                kib(peak.all), kib(peak.drawn), kib(peak.hidden), kib(peak.swapping), swapFrames);
+}
+
 // How each made chunk's four sides meet the chunk column beside it: its
 // highest made chunk at the same height, higher, lower, or no chunk there.
 // A measurement for the seams.

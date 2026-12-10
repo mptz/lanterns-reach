@@ -65,6 +65,10 @@ int main(int argc, char** argv) {
         time3D();
         return 0;
     }
+    if (arg == "--time-held") {
+        timeHeld();
+        return 0;
+    }
     if (arg == "--time-draw-pass") {
         timeDrawPass();
         return 0;

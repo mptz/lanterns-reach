@@ -2375,3 +2375,11 @@ holds at the close:
     `--time-swaps` unchanged; the draw pass's full working-out 234 µs (from
     179: it now walks every cube node), kept 0.0 standing and 3.1 walking.
     Release and Debug 37/37.
+  - **What holding costs** (`beacon_tests --time-held`, new: mesh bytes as
+    the pool stores them, at ground-3d.json's camera on "beacon"): standing,
+    all live meshes 5,439 KiB, drawn 4,046, hidden column nodes 154 (about
+    3%), a swap's 0; walking 300 units at 8 a second, peaks 5,863, 4,333,
+    179 and 62 (a swap in progress on 4 of 2,250 frames). Not new: about
+    1.2 MiB more is live but undrawn, mostly 2D inner nodes keeping their
+    own meshes while their children are drawn (since v0.2.12, so a merge
+    draws the parent at once).
