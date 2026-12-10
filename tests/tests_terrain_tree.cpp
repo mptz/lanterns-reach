@@ -946,7 +946,20 @@ void testView() {
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
                     continue;
                 }
-                if (n.detail == Detail::None && on.count(id)) ++retiringDrawn;
+                // Retiring and drawn only while held (v0.2.16 b4): a
+                // replacement above (a node at its rung's size whose children
+                // all retire) not drawn yet.
+                if (n.detail == Detail::None && on.count(id)) {
+                    bool replacement = false;
+                    for (TerrainNodeId p = n.parent; p != kNoTerrainNode && !replacement; p = t.node(p).parent) {
+                        const TerrainNode& a = t.node(p);
+                        bool allNone = !a.isLeaf();
+                        if (!a.isLeaf())
+                            for (TerrainNodeId c : t.siblings(a.children).nodes) allNone = allNone && t.node(c).detail == Detail::None;
+                        replacement = a.detail != Detail::None && a.atRungSize() && allNone && !on.count(p);
+                    }
+                    if (!replacement) ++retiringDrawn;
+                }
             }
         }
     };
@@ -1372,10 +1385,12 @@ void testTiles() {
             const double h = t.heightAt(cx, cy);
             const double d = std::sqrt((cx - vp.x) * (cx - vp.x) + (cy - vp.y) * (cy - vp.y) + (h - vp.z) * (h - vp.z));
             const bool is3D = view.surveyor().tiles3D().count({n.box.min.x, n.box.min.y}) > 0;
-            classRight = classRight && is3D == (d < rules.handover) && (n.detail == Detail::None) == is3D;
+            // Hidden, not released (v0.2.16 b4): it may be made (and keep its
+            // mesh), but is never drawn.
+            classRight = classRight && is3D == (d < rules.handover) && n.hidden == is3D && n.detail == Detail::Full;
             if (is3D) {
                 ++threeD;
-                notMade = notMade && !n.classified && !on.count(id);
+                notMade = notMade && !on.count(id);
             }
             continue;
         }
@@ -1657,10 +1672,16 @@ void testMotion() {
         }
         return out;
     };
+    // Every update followed by the draw pass, everything installed, as each
+    // frame is (v0.2.16 b4: a swap completes through the view's reports).
+    auto frame = [&](const WorldPos& vp) {
+        (void)view.update(vp);
+        (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
+    };
     auto settle = [&](const WorldPos& vp) {
-        (void)view.update(vp);  // the plan, if it moved
-        for (int i = 0; i < 200 && !view.settled(); ++i) (void)view.update(vp);
-        (void)view.update(vp);  // the releases after the plan
+        frame(vp);  // the plan, if it moved
+        for (int i = 0; i < 200 && !view.settled(); ++i) frame(vp);
+        for (int i = 0; i < 4; ++i) frame(vp);  // the releases and swaps after the build
     };
     auto wantNear = [&](const WorldPos& vp, const WorldPos& p) {
         now += 0.1;
@@ -1699,7 +1720,14 @@ void testMotion() {
                 const TerrainNodeId id = stack.back();
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
-                if ((n.atDrawSize() && !n.uniform()) && n.classified && !n.certain() && !n.meshed) notAsLeaf = true;  // a certain node has nothing to draw
+                // A draw node classified but not meshed (merged back: b4 keeps
+                // its classification) waits to be meshed as any unmade one
+                // does: not drawn, and the point query asks for it.
+                if ((n.atDrawSize() && !n.uniform()) && n.classified && !n.certain() && !n.meshed) {
+                    const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
+                    const LeafAt l = t.leafAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h);
+                    if (n.drawn || l.state != ChunkState::Unmade) notAsLeaf = true;
+                }
                 if (n.isLeaf()) continue;
                 if (!view.itemsOf(id).empty()) splitHolds = true;
                 bool allNone = true;
@@ -2210,7 +2238,7 @@ void testStatesUpgradeDowngrade() {
     rig.update(near);  // plans: it splits
     rig.flags();
     const int upgradeGap = rig.undrawn(points);
-    EXPECT_UNTIL("b4", upgradeGap == 0);  // case 6: its meshes go as it splits
+    CHECK(upgradeGap == 0);  // case 6 (b4: held until its children cover it)
     rig.settle(near);
     // Every chunk under it made (the signals' work), then drawn.
     for (const auto& p : points)
@@ -2223,7 +2251,7 @@ void testStatesUpgradeDowngrade() {
     rig.update(vp);  // the next update releases them
     rig.flags();
     const int downgradeGap = rig.undrawn(points);
-    EXPECT_UNTIL("b4", downgradeGap == 0);  // case 7: the chunks go before the coarse node is made
+    CHECK(downgradeGap == 0);  // case 7 (b4: the chunks held until the coarse node is drawn)
     std::printf("  states, upgrade and downgrade: of %zu ground points, %d drawn by nobody on the upgrade, %d on the downgrade\n",
                 points.size(), upgradeGap, downgradeGap);
 }
@@ -2258,7 +2286,7 @@ void testStatesMergeBack() {
         }
     }
     CHECK(again.has_value());
-    if (again) EXPECT_UNTIL("b4", rig.view.terrain().node(*again).classified);  // discarded at the merge today
+    if (again) CHECK(rig.view.terrain().node(*again).classified);  // case 8 (b4)
 }
 
 // Cases 9 and 19: a 3D tile given back to the 2D: its column node drawn at
@@ -2298,7 +2326,7 @@ void testStatesTileBack() {
         const double x = static_cast<double>(tx) + 256.0, y = static_cast<double>(ty) + 256.0;
         gaps += rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5).first > 0 ? 0 : 1;
     }
-    EXPECT_UNTIL("b4", gaps == 0);  // released inside a 3D tile today, so made again
+    CHECK(gaps == 0);  // cases 9 and 19 (b4: hidden, its mesh kept)
     std::printf("  states, tiles given back: %zu flipped, %d not drawn at once\n", flipped.size(), gaps);
 }
 
@@ -2318,7 +2346,7 @@ void testStatesRetiring() {
     rig.flags();
     const int after = rig.undrawn(points);
     CHECK(before == 0);
-    EXPECT_UNTIL("b4", after == 0);  // retiring 3D isn't drawn, and nothing replaces it yet
+    CHECK(after == 0);  // case 10 (b4)
     std::printf("  states, retiring: of %zu ground points, %d drawn by nobody before moving, %d the frame after\n", points.size(),
                 before, after);
 }

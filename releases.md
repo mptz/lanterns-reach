@@ -2332,3 +2332,46 @@ holds at the close:
     every frame 179 µs a frame standing (worst 1.2 ms) and 178 walking
     (worst 1.5 ms); kept, 0.0 standing and 2.6 walking (worst 0.34 ms, a
     frame with an event). Release and Debug 37/37.
+  - **b4, holding** (the 3D as the 2D: what was drawn stays drawn until its
+    replacement is):
+    - **Upgrade:** a split keeps the node's meshes; the view draws it, its
+      descendants hidden, until its children all cover its area (drawn, or
+      nothing to draw), then swaps in one frame and drops its meshes
+      (`Terrain::reportUnmeshed`).
+    - **Downgrade:** a node at its rung's size whose children all retire
+      is a replacement: meshed while they are still drawn (a Node request
+      for its own Brick at its cell size, `Terrain::makeMesh`); until it is
+      drawn its retiring descendants stay drawn, and `release` frees them
+      only once the view reports them not drawn (its "held" callback, which
+      used to answer "not held" always).
+    - **Merged back** to its draw size, a node keeps its classification;
+      only its mesh is made again (the point query answers Unmade for it,
+      so a signal asks; `makeMesh`), and a re-mesh isn't counted as a second
+      making.
+    - **Completing a swap:** a held node draws its area, so no signal finds
+      a gap under it; the build itself makes the draw nodes under a held
+      node and a downgrade's replacement, recorded as `Why::Swap` (a new
+      reason, in telemetry and `gaps_check`). Found by `testMotion`: without
+      it an upgrade never finished.
+    - **Hidden column nodes:** a 3D tile marks its column node hidden, not
+      None; it is made, keeps its mesh, and is drawn again at once when the
+      tile is 2D again.
+    - `TerrainNode::atRungSize()` (its size the one its detail draws), so
+      a replacement is meshed before it is a leaf; `atDrawSize()` is a leaf
+      at its rung's size.
+  - **Cases:** 6, 7, 8, 9/19 and 10 now hold, as checks: no ground point of
+    the split node drawn by nobody on the upgrade or the downgrade (225 of
+    225 before), every tile given back drawn at once (4 of 10 weren't), and
+    none of 676 ground points drawn by nobody the frame after moving (336
+    were). Expected failures left: case 11 (b6) and 17 (b5).
+  - **Tests changed** to the holding rules: `testMotion` runs the draw pass
+    every frame, as the game does (a swap completes through the view's
+    reports), and allows a draw node classified but not meshed if it isn't
+    drawn and the point query asks for it; `testView` allows a retiring node
+    drawn while a replacement above isn't; `testTiles` checks hidden, not
+    None. `testMotion`: 9 upgrades and 33 downgrades (1 and 33 before).
+  - **Checked:** `gaps_check` (27 eager, 69 gap, 0 swap, 0 untagged, none
+    made twice); `walk.json` on lavapipe in Debug, validation clean;
+    `--time-swaps` unchanged; the draw pass's full working-out 234 µs (from
+    179: it now walks every cube node), kept 0.0 standing and 3.1 walking.
+    Release and Debug 37/37.

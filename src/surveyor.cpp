@@ -262,10 +262,14 @@ void Surveyor::markTiles() {
             const double reach = rules_.handover * (was.count({n.box.min.x, n.box.min.y}) ? 1.0 + rules_.hysteresis : 1.0);
             const bool threeD = std::sqrt(glm::dot(d, d)) < reach;
             if (threeD) tiles3D_.insert({n.box.min.x, n.box.min.y});
-            t_.setIntent(id, threeD ? Detail::None : Detail::Full, false);
+            // Hidden, not released (v0.2.16 b4): it keeps its mesh, drawn
+            // again at once when the tile is 2D again.
+            t_.setIntent(id, Detail::Full, false);
+            t_.setHidden(id, threeD);
             continue;
         }
         t_.setIntent(id, Detail::Full, false);
+        t_.setHidden(id, false);
         if (!n.isLeaf())
             for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
     }

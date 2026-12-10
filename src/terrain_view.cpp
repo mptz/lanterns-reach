@@ -52,7 +52,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const auto* brick = d.brick();
         if (!brick || d.box().kind != cartographer::NodeKind::Cube) return;
         const TerrainNode& node = terrain_.node(id);
-        if (d.box().log2Size != cartographer::kChunkLog2 && !node.atDrawSize()) return;
+        if (d.box().log2Size != cartographer::kChunkLog2 && !node.atRungSize()) return;  // a draw node, or a downgrade's replacement
         const auto t0 = std::chrono::steady_clock::now();
         const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
         WorldMesh m;
@@ -143,9 +143,9 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     viewpoint_ = viewpoint;
     made_.clear();
     stats_ = {};
-    // Retiring nodes go first, none held (owner, 2026-12-04: released at
-    // once, the gap accepted until v0.2.14's coarse 3D replaces them).
-    stats_.released = terrain_.release([](TerrainNodeId) { return false; });
+    // Retiring nodes go first, except those still drawn (v0.2.16 b4: held
+    // until what replaces them is drawn; the view's report).
+    stats_.released = terrain_.release([this](TerrainNodeId id) { return terrain_.node(id).drawn; });
     bool moved = !plannedAt_;
     if (plannedAt_) {
         const glm::dvec3 d = viewpoint - *plannedAt_;
@@ -311,8 +311,9 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     if (drawDirty_) {
         drawDirty_ = false;
         std::map<TerrainNodeId, NodeDraw> nodes;
+        std::vector<TerrainNodeId> drop;
         std::map<std::uint32_t, bool> now;
-        for (const auto& [item, on] : computeDrawFlags(installed, &nodes)) now[item] = on;  // the last setting wins
+        for (const auto& [item, on] : computeDrawFlags(installed, &nodes, &drop)) now[item] = on;  // the last setting wins
         for (const auto& [item, on] : now) {
             const auto it = drawnItems_.find(item);
             if (it == drawnItems_.end() || it->second != on) changed.emplace_back(item, on);
@@ -328,6 +329,20 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
         for (TerrainNodeId id : reported_)  // reported before, not seen now (evicted, or its items gone)
             if (!nodes.count(id)) terrain_.reportDraw(id, false, false);
         reported_ = std::move(reported);
+        // Upgrades done (b4): a split node's meshes, held until its children
+        // covered it, dropped (they are hidden already).
+        for (TerrainNodeId id : drop) {
+            const TerrainNode& n = terrain_.node(id);
+            if (const auto c = chunks_.find({n.box.min.x, n.box.min.y}); c != chunks_.end()) {
+                c->second.erase(id);
+                if (c->second.empty()) chunks_.erase(c);
+            }
+            if (const auto it = items_.find(id); it != items_.end()) {
+                for (std::uint32_t item : it->second) retire(item);
+                items_.erase(it);
+            }
+            terrain_.reportUnmeshed(id);
+        }
     }
     if (drawnNodes) *drawnNodes = drawnNodes_;
     return changed;
@@ -336,7 +351,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlagsFull(const Installed& installed,
                                                                        std::vector<TerrainNodeId>* drawnNodes) const {
     std::map<TerrainNodeId, NodeDraw> nodes;
-    auto out = computeDrawFlags(installed, &nodes);
+    auto out = computeDrawFlags(installed, &nodes, nullptr);
     if (drawnNodes) {
         drawnNodes->clear();
         for (const auto& [id, d] : nodes)
@@ -346,7 +361,8 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlagsFull(const Ins
 }
 
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const Installed& installed,
-                                                                          std::map<TerrainNodeId, NodeDraw>* nodeState) const {
+                                                                          std::map<TerrainNodeId, NodeDraw>* nodeState,
+                                                                          std::vector<TerrainNodeId>* drop) const {
     std::vector<std::pair<std::uint32_t, bool>> out;
     std::map<TerrainNodeId, NodeDraw>& nodeOn = *nodeState;  // the last setting wins, as with the items
     auto itemsOf = [&](TerrainNodeId id) -> const std::vector<std::uint32_t>* {
@@ -362,17 +378,71 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
             if (installed(item) < versions_.at(item)) return false;
         return true;
     };
-    // The 3D: each drawable leaf (a chunk or a coarse rung's leaf) drawn
-    // once installed. A retiring one isn't (it is released at the next
-    // update), nor one split since it was made (v0.2.14 step d). A chunk
-    // column is covered while one of its leaves is drawn.
+    // The 3D (v0.2.16 b4, holding, as the 2D does): from each cube root
+    // down, a draw node or water box is drawn once installed. A split node
+    // still holding its meshes (an upgrade) is drawn, its descendants
+    // hidden, until its children all cover its area; then it isn't, and its
+    // meshes are dropped. A downgrade's replacement (a node at its rung's
+    // size whose children all retire) is drawn once installed, its
+    // descendants hidden; until then its retiring descendants stay drawn
+    // (held), and release frees them once they aren't. A retiring node with
+    // no replacement above isn't drawn. A node covers its area when drawn,
+    // when it has nothing to draw (uniform, or meshed empty), or when its
+    // children all do.
+    auto set3 = [&](TerrainNodeId id, bool on) {
+        nodeOn[id] = {ready(id), on};
+        if (const auto* items = itemsOf(id))
+            for (std::uint32_t item : *items) out.emplace_back(item, on);
+    };
+    auto hide3 = [&](TerrainNodeId id, auto&& self) -> void {
+        const TerrainNode& n = terrain_.node(id);
+        if (itemsOf(id)) set3(id, false);
+        if (!n.isLeaf())
+            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) self(c, self);
+    };
+    auto cover3 = [&](TerrainNodeId id, bool replacementAbove, auto&& self) -> bool {
+        const TerrainNode& n = terrain_.node(id);
+        const auto* items = itemsOf(id);
+        const bool has = items && !items->empty();
+        if (n.isLeaf()) {
+            const bool on = n.detail == Detail::None ? replacementAbove && ready(id) : ready(id) && (n.atDrawSize() || n.waterBox());
+            if (items) set3(id, on);
+            const bool nothing = n.detail != Detail::None && n.classified && (n.uniform() || (n.meshed && !has));
+            return on || nothing;
+        }
+        bool retiringBelow = true;
+        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail == Detail::None;
+        const bool replacement = n.detail != Detail::None && n.atRungSize() && retiringBelow;
+        if (replacement && ready(id)) {  // a downgrade's replacement, drawn
+            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
+            set3(id, true);
+            return true;
+        }
+        const bool pending = replacementAbove || (replacement && !n.uniform());
+        bool all = true;
+        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, pending, self) && all;
+        if (all) {
+            if (items) set3(id, false);
+            if (has && !replacement && drop) drop->push_back(id);  // an upgrade done
+            return true;
+        }
+        if (ready(id) && !replacement) {  // an upgrade held: drawn until its children cover it
+            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
+            set3(id, true);
+            return true;
+        }
+        if (items) set3(id, false);
+        return false;
+    };
+    for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, cover3);
+    // A chunk column is covered while a 3D node over it is drawn.
     std::set<Column> covered;
-    for (const auto& [col, ids] : chunks_)
-        for (TerrainNodeId id : ids) {
-            const bool on = ready(id) && (terrain_.node(id).atDrawSize() || terrain_.node(id).waterBox());
-            nodeOn[id] = {ready(id), on};
-            for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
-            if (on) covered.insert(col);
+    for (const auto& [id, d] : nodeOn)
+        if (d.drawn) {
+            const cartographer::NodeBox& b = terrain_.node(id).box;
+            const std::int64_t s = std::int64_t{1} << b.log2Size;
+            for (std::int64_t y = b.min.y; y < b.min.y + s; y += 64)
+                for (std::int64_t x = b.min.x; x < b.min.x + s; x += 64) covered.insert({x, y});
         }
     // Sets a column node's items drawn or not. With tiles (v0.2.14 step c),
     // the tiles decide: a node whose footprint holds a 3D tile is hidden
@@ -417,8 +487,9 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // then undrawn, so nothing overlaps); else not.
     auto cover = [&](TerrainNodeId id, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
-        // Inside a 3D tile (v0.2.14): covered by the 3D, never drawn.
-        if (n.detail == Detail::None) {
+        // Inside a 3D tile (v0.2.14): covered by the 3D, never drawn; hidden
+        // (b4), it keeps its mesh for when the tile is 2D again.
+        if (n.detail == Detail::None || n.hidden) {
             set(id, false);
             return true;
         }

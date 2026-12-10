@@ -290,9 +290,16 @@ How the code at step a differs from the above:
   installed or drawn: `Terrain::release` takes a "held" callback from the
   view, which always answers "not held". Holding needs those reports, and
   so does the per-node drawn flag.
-- **The gaps.** A split evicts a 3D draw node's meshes before its children
-  are drawn (the upgrade gap); a downgrade releases the finer nodes before
-  the coarse one is made (the downgrade gap). The 2D has neither.
+- **The gaps** (fixed in b4). A split evicted a 3D draw node's meshes
+  before its children were drawn (the upgrade gap); a downgrade released
+  the finer nodes before the coarse one was made (the downgrade gap). Now
+  the 3D holds as the 2D does: a split node keeps its meshes and is drawn,
+  its descendants hidden, until its children cover its area, then its
+  meshes go; a downgrade's replacement (a node at its rung's size whose
+  children retire) is meshed while they are still drawn, and release frees
+  them only once they aren't. Since a held node draws its area, no signal
+  finds a gap there, so the build itself makes what completes a swap (the
+  draw nodes under a held node, and a replacement): `Why::Swap`.
 - **The view writes the tree.** `release`, called by the view each update,
   merges and unmakes retiring subtrees; `reveal`, from the gap signals,
   sets `seen` and unmakes a node. Both become requests to their owners.
@@ -309,9 +316,9 @@ How the code at step a differs from the above:
   (`Terrain::reportDraw`). The working-out is still a walk of both trees
   when it happens; making it local to what changed can follow if it
   shows.
-- **Column nodes inside a 3D tile are released at once** (detail None),
-  so when a tile flips back to 2D they come back unmade (case 9); they
-  become hidden instead.
+- **Column nodes inside a 3D tile were released at once** (detail None),
+  so when a tile flipped back to 2D they came back unmade (case 9). Since
+  b4 they are hidden: made, their meshes kept, drawn again at once.
 - **The content is called a certainty** (`Certainty`), though a node's
   Air may be wrong below its level; only proven is certain.
 
@@ -329,11 +336,11 @@ if it starts to hold, so it is made a plain check there.
 | 3. No column node drawn over a 3D tile | `testStatesTiles` | holds |
 | 4. A 3D draw node and a 2D mesh drawing one volume | with b5's draw rule | — |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
-| 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | fails until b4: all 225 points of the node drawn by nobody the frame after the split |
-| 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | fails until b4: likewise |
-| 8. Merged back to its draw size, still classified | `testStatesMergeBack` | fails until b4 |
-| 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | fails until b4: 4 of 10 tiles not drawn at once |
-| 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | fails until b4: 336 of 676 points drawn by nobody the frame after moving |
+| 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, all 225 points of the node drawn by nobody the frame after the split) |
+| 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |
+| 8. Merged back to its draw size, still classified | `testStatesMergeBack` | holds (b4) |
+| 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | holds (b4; before, 4 of 10 tiles not drawn at once) |
+| 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | holds (b4; before, 336 of 676 points drawn by nobody the frame after moving) |
 | 11. The point query tells retiring from outside | `testStatesPointQuery` | fails until b6 |
 | 12. A certain solid chunk reached by a ray | `testReveal` | holds |
 | 13. Open sea's water box | `testWaterBoxes` | holds |

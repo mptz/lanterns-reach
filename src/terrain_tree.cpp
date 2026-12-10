@@ -224,10 +224,8 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     FATAL_UNLESS(n.live && n.isLeaf(), "adding children to a node that has them");
     FATAL_UNLESS(n.box.log2Size > kChunkLog2 && !n.certain(), "adding children to a certain node or a chunk-sized leaf");
     const NodeBox box = n.box;
-    if (n.meshed) {  // its meshes go; it stays made, as its children's parent
-        if (evicted_) evicted_(id);
-        nodes_[id].meshed = false;
-    }
+    // Its meshes stay (v0.2.16 b4: held): the view draws it until its
+    // children cover its area, then drops them (reportUnmeshed).
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
     for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
@@ -253,9 +251,8 @@ void Terrain::merge(TerrainNodeId id) {
     freeSets_.push_back(set);
     --liveSets_;
     nodes_[id].children = kNoSiblingSet;
-    // Made as an inner node, now a drawable leaf: made again as one.
-    const TerrainNode& n = nodes_[id];
-    if (n.classified && !n.certain() && !n.meshed && (n.atDrawSize() && !n.uniform())) discard(id);
+    // A draw node again: it keeps its classification (v0.2.16 b4); if it
+    // has no meshes, the build meshes it (makeMesh).
 }
 
 void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager) {
@@ -387,7 +384,8 @@ LeafAt Terrain::leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
                 guess = {n.content == cartographer::Content::Solid ? ChunkState::Solid : ChunkState::Air, n.box};
                 if (n.certain() || n.isLeaf()) return guess;
             } else if ((n.atDrawSize() && !n.uniform())) {
-                return {n.classified ? ChunkState::Made : ChunkState::Unmade, n.box};
+                // Classified without meshes (merged back): to be meshed.
+                return {n.classified && n.meshed ? ChunkState::Made : ChunkState::Unmade, n.box};
             } else if (n.isLeaf()) {
                 return guess;  // not split and not drawn
             }
@@ -476,6 +474,18 @@ void Terrain::makeSeen(TerrainNodeId id, BuildStats& stats) {
     countRequest(stats, box, t0);
 }
 
+void Terrain::makeMesh(TerrainNodeId id, BuildStats& stats) {
+    ZoneScopedN("terrain.makeMesh");
+    const auto t0 = std::chrono::steady_clock::now();
+    const NodeBox box = nodes_[id].box;
+    FATAL_UNLESS(nodes_[id].classified && nodes_[id].atRungSize() && !nodes_[id].meshed, "meshing a node not classified at its rung's size, or meshed");
+    Request q{Dimension::Terra, box, Produce::Node};
+    q.coarseBricks = isCoarse(nodes_[id].detail);
+    std::vector<NodeData> data = generate(q).release();
+    install(id, data[0], stats);
+    countRequest(stats, box, t0);
+}
+
 void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats) {
     ZoneScopedN("terrain.makeChildren");
     const auto t0 = std::chrono::steady_clock::now();
@@ -508,8 +518,9 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
 
 void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     TerrainNode& n = nodes_[c];
+    const bool remesh = n.classified;  // meshed again (makeMesh): not a second making
     n.classified = true;
-    n.meshed = n.atDrawSize();
+    n.meshed = n.atRungSize();  // its data goes to the view at its rung's size
     n.content = d.content();
     n.proven = d.certain();
     if (n.seen && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
@@ -525,11 +536,13 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
             it = under ? requests_.erase(it) : std::next(it);
         }
     ++stats.nodesMade;
+    if (remesh) requests_.erase(key(n.box));
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
-    if (n.atDrawSize()) {
+    if (n.atDrawSize() && !remesh) {
         // What wanted it (the claim check: every leaf made has a reason).
         const auto w = requests_.find(key(n.box));
-        const Why why = n.eager ? Why::Eager : w != requests_.end() ? w->second.why : Why::Untagged;
+        const Why why = n.eager ? Why::Eager : w != requests_.end() ? w->second.why : swapping_.count(key(n.box)) ? Why::Swap : Why::Untagged;
+        swapping_.erase(key(n.box));
         ++madeBy_[static_cast<std::size_t>(why)];
         if (!madeEver_.insert(key(n.box)).second) ++remade_;
         if (w != requests_.end()) requests_.erase(w);
@@ -578,25 +591,47 @@ bool Terrain::step3D(BuildStats& stats) {
     // The leaves wanted: unmade drawable leaves of any rung that are eager,
     // or that a guess or a signal wants, not under a certain node; the
     // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
+    // Also wanted (v0.2.16 b4): what completes a swap, since a held node
+    // draws its area, so no signal finds a gap there: the unmade draw nodes
+    // under a split node still holding its meshes (an upgrade), and a
+    // downgrade's replacement (below).
     std::vector<TerrainNodeId> wanted;
     bool anyEager = false;
-    std::vector<TerrainNodeId> stack;
+    std::vector<std::pair<TerrainNodeId, bool>> stack;  // and whether a split node above holds its meshes
     for (TerrainNodeId r : cubeRoots_) {
         const TerrainNodeId col = columnRootOver(nodes_[r].box);
         if (col == kNoTerrainNode || !nodes_[col].classified) continue;  // its column root first (the 2D's)
-        stack.push_back(r);
+        stack.push_back({r, false});
     }
     while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
+        const auto [id, heldAbove] = stack.back();
         stack.pop_back();
         const TerrainNode& n = nodes_[id];
         if (n.certain() || n.detail == Detail::None) continue;
         if (!n.isLeaf()) {
-            for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back(c);
+            // A downgrade's replacement (v0.2.16 b4): at its rung's size,
+            // its children all retiring and some of them drawn; meshed now,
+            // so they are held until it is drawn.
+            if (n.atRungSize() && n.classified && !n.meshed && !n.uniform()) {
+                bool retiring = true, drawnBelow = false;
+                std::vector<TerrainNodeId> below(sets_[n.children].nodes.begin(), sets_[n.children].nodes.end());
+                for (TerrainNodeId c : sets_[n.children].nodes) retiring = retiring && nodes_[c].detail == Detail::None;
+                while (retiring && !drawnBelow && !below.empty()) {
+                    const TerrainNode& b = nodes_[below.back()];
+                    below.pop_back();
+                    drawnBelow = b.drawn;
+                    if (!b.isLeaf())
+                        for (TerrainNodeId c : sets_[b.children].nodes) below.push_back(c);
+                }
+                if (retiring && drawnBelow) wanted.push_back(id);
+            }
+            for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back({c, heldAbove || n.meshed});
             continue;
         }
-        if (n.classified || !(n.atDrawSize() && !n.uniform())) continue;
-        if (n.eager || requests_.count(key(n.box))) {
+        if (!(n.atDrawSize() && !n.uniform())) continue;
+        if (n.classified && n.meshed) continue;  // classified without meshes: merged back, to mesh
+        if (n.eager || requests_.count(key(n.box)) || heldAbove) {
+            if (heldAbove && !n.eager && !requests_.count(key(n.box))) swapping_.insert(key(n.box));
             wanted.push_back(id);
             anyEager = anyEager || n.eager;
         }
@@ -609,7 +644,8 @@ bool Terrain::step3D(BuildStats& stats) {
         const double d = boxDistance(focus_, nodes_[id].box, false);
         if (d < bestD) best = id, bestD = d;
     }
-    makeToward(best, wanted, stats);
+    if (nodes_[best].classified) makeMesh(best, stats);
+    else makeToward(best, wanted, stats);
     return true;
 }
 

@@ -88,6 +88,10 @@ struct TerrainNode {
     // viewpoint's).
     Detail detail = Detail::Full;
     bool eager = false;
+    // Column nodes (v0.2.16 b4): wanted, but the 3D draws its area (a 3D
+    // tile), so not drawn; it keeps its mesh, drawn again at once when the
+    // tile is 2D again (detail None instead releases a node).
+    bool hidden = false;
     // The view's reports (v0.2.16 step b3, the back channel): its meshes
     // all installed at their latest version, and whether it is drawn.
     bool installed = false;
@@ -103,13 +107,17 @@ struct TerrainNode {
     bool uniform() const { return classified && content != cartographer::Content::Mixed; }
     // Uniform at full detail too: nothing below it to make.
     bool certain() const { return uniform() && proven; }
-    // A draw node (design/terrain-states.md): a cube node not split further
-    // whose size is the one its rung draws as one mesh, a chunk at Full or a
-    // coarse rung's leaf (v0.2.14).
-    bool atDrawSize() const {
-        return box.kind == cartographer::NodeKind::Cube && isLeaf() &&
+    // At its rung's size: a cube node whose size is the one its detail draws
+    // as one mesh, a chunk at Full or a coarse node at its coarse detail
+    // (the Surveyor sets a coarse detail only on a node of that size). A
+    // draw node (design/terrain-states.md) is one not split further; one
+    // still split is a downgrade's replacement, meshed while its children
+    // retire (v0.2.16 b4).
+    bool atRungSize() const {
+        return box.kind == cartographer::NodeKind::Cube &&
                ((detail == Detail::Full && box.log2Size == cartographer::kChunkLog2) || isCoarse(detail));
     }
+    bool atDrawSize() const { return isLeaf() && atRungSize(); }
     // Open sea at full detail (v0.2.14 step f; owner, 2026-12-05): an
     // unsplit cube node of water, drawn as a box of water so a ray through
     // deep sea absorbs down to the floor.
@@ -141,8 +149,10 @@ struct LeafAt {
 // What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
 // marking (the 3×3×3 seed), a gap pick, a boundary-face pick; Untagged,
 // none (the claim check counts these: there should be none).
-enum class Why : std::uint8_t { Eager, Gap, Face, Untagged };
-inline constexpr std::size_t kWhyCount = 4;
+// Swap (v0.2.16 b4): made to complete a swap (under a held node, whose
+// area no signal sees as a gap).
+enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Untagged };
+inline constexpr std::size_t kWhyCount = 5;
 
 // What a build call did.
 struct BuildStats {
@@ -190,6 +200,13 @@ public:
     // Surveyor asks before deciding whether it splits).
     void certify(TerrainNodeId id);
     void setIntent(TerrainNodeId id, Detail detail, bool eager);
+    // A column node hidden or shown (TerrainNode::hidden; v0.2.16 b4).
+    void setHidden(TerrainNodeId id, bool hidden) { nodes_[id].hidden = hidden; }
+    // The view dropped a node's meshes (an upgrade done: its children
+    // cover it; v0.2.16 b4): no longer meshed, still classified.
+    void reportUnmeshed(TerrainNodeId id) {
+        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false;
+    }
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
     bool anyLeafMade(TerrainNodeId id) const;
@@ -283,6 +300,10 @@ private:
     // One request: a root by itself, or `mask` of a made node's children.
     void makeRoot(TerrainNodeId id, BuildStats& stats);
     void makeSeen(TerrainNodeId id, BuildStats& stats);
+    // A classified node at its rung's size meshed again (a Node request for
+    // its Brick; v0.2.16 b4): merged back to its draw size, or a
+    // downgrade's replacement while its children retire.
+    void makeMesh(TerrainNodeId id, BuildStats& stats);
     void makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats);
     void install(TerrainNodeId c, cartographer::NodeData& d, BuildStats& stats);
     void discard(TerrainNodeId chunk);  // a retiring chunk back to a box
@@ -329,6 +350,7 @@ private:
     };
     std::map<Key, MakeRequest> requests_;
     std::array<int, kWhyCount> madeBy_{};
+    std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
     std::set<Key> madeEver_;
     int remade_ = 0;
 

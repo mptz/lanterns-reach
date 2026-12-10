@@ -241,8 +241,11 @@ private:
     struct NodeDraw {
         bool installed = false, drawn = false;
     };
+    // `drop`: split nodes whose children now cover them, their meshes to go
+    // (none asked: nothing is changed, as drawFlagsFull).
     std::vector<std::pair<std::uint32_t, bool>> computeDrawFlags(const Installed& installed,
-                                                                 std::map<TerrainNodeId, NodeDraw>* nodes) const;
+                                                                 std::map<TerrainNodeId, NodeDraw>* nodes,
+                                                                 std::vector<TerrainNodeId>* drop) const;
     std::set<std::uint32_t> inFlight_;            // items with a version not yet installed
     std::map<std::uint32_t, bool> drawnItems_;    // each item's drawn state as last given
     std::vector<TerrainNodeId> drawnNodes_;       // the nodes drawn, as last worked out
