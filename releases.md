@@ -2390,10 +2390,11 @@ holds at the close:
   - **b5, the draw rule between the trees** (owner, 2026-12-09: draw both,
     then find out whether the 3D draws the surface, without clipping the
     2D):
-    - **Covered:** a chunk column is covered when the drawn cube nodes over
-      it, stacked in z, hold in one run the range of its visible top (the
-      ground, or the sea's surface over water), taken from those nodes'
-      surface ranges. A column node is hidden only when its whole footprint
+    - **Covered:** a drawn 3D node draws the surface over its footprint when
+      its box's height range holds its surface's range there (its visible
+      top: the ground, or the sea's surface over water), each node judged on
+      its own, as the design has it; a chunk column under one that does is
+      covered. A column node is hidden only when its whole footprint
       is covered; partly covered, it is drawn sunk by its own error (half a
       cell at block spacing, `far_tolerance::forNode` for a far surface),
       `Renderer::setSink`, so the 3D's surface wins the depth test. The 3D
@@ -2408,8 +2409,8 @@ holds at the close:
       alpha 7, from `surface.frag` and `gbuffer_body.glsl`), not counted as
       gaps. `gaps_check`: 27 eager, 68 gap, 0 face (69 gap before).
     - **Cases:** 2, 3 (restated: no column node drawn whose whole footprint
-      the 3D covers), 4, 17 and 18 hold. `testStatesBoth` (2, 4): 6 column
-      nodes partly covered, each sunk by its error; 2,478 ground points
+      the 3D covers), 4, 17 and 18 hold. `testStatesBoth` (2, 4): 9 column
+      nodes partly covered, each sunk by its error; 3,549 ground points
       drawn by both, each one's 2D sunk. `testStatesAboveGround` (18;
       nothing floats today, so a cliff's chunks among mountains): 199 chunk
       columns with a drawn 3D node above their ground, every ground drawn.
@@ -2421,8 +2422,16 @@ holds at the close:
       partly covered, and that the kept sinks equal the full working-out's;
       `testStatesTileBack` counts a tile drawn by either tree.
     - **Checked:** the draw pass's full working-out 305 µs (from 234), kept
-      0.0 standing and 3.8 walking (worst 0.46 ms, an event's frame);
+      0.0 standing and 3.6 walking (worst 0.46 ms, an event's frame);
       `walk.json`, `ground-3d.json` and `mountains.json` on lavapipe in
       Debug, validation clean, mountains 2,300 of 921,600 pixels different
       from b4, no step or fighting seen at the 3D's edge. Not measured: the
       overdraw. Release and Debug 37/37.
+    - **Stacking reverted** (owner, 2026-12-09: the rule as planned; raise
+      going off script, the 2D against the 3D needing great care): the
+      first version let 3D nodes stacked in z cover a column together (their
+      spans sorted and joined per column), which the plan didn't have. Per
+      node, at the states tests' viewpoint: 705 chunk columns covered (889
+      stacked), 9 column nodes partly covered (6), 3,549 ground points drawn
+      by both (2,478); every case still holds. The full working-out 296 µs
+      (305 stacked): the sorts were not where the time went.

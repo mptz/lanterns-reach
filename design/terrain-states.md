@@ -344,9 +344,9 @@ if it starts to hold, so it is made a plain check there.
 | Case | Test | Today |
 |---|---|---|
 | 1. A 3D tile beside a 2D tile: the ground drawn everywhere | `testStatesTiles` | holds |
-| 2. A column node over a footprint partly 3D: drawn, sunk by its error | `testStatesBoth` | holds (b5: 6 partly covered, each sunk) |
+| 2. A column node over a footprint partly 3D: drawn, sunk by its error | `testStatesBoth` | holds (b5: 9 partly covered, each sunk) |
 | 3. No column node drawn whose whole footprint the 3D covers | `testStatesTiles` | holds (b5; before, none over a 3D tile) |
-| 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 2,478 points drawn by both, every one's 2D sunk) |
+| 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 3,549 points drawn by both, every one's 2D sunk) |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
 | 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, all 225 points of the node drawn by nobody the frame after the split) |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |

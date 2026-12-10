@@ -456,47 +456,23 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         return false;
     };
     for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, cover3);
-    // Where the 3D draws the surface (v0.2.16 b5): a chunk column is
-    // covered when the drawn 3D nodes over it, stacked in z, hold the range
-    // of its visible top (the ground, or the sea's surface over water),
-    // that range taken from those nodes' own surface ranges (each over its
-    // footprint, as its mesh was made: conservative where a larger node's
-    // range is wider).
-    struct Over {
-        std::vector<std::pair<double, double>> spans;
-        double lo = std::numeric_limits<double>::infinity(), hi = -std::numeric_limits<double>::infinity();
-    };
-    std::map<Column, Over> over;
+    // Where the 3D draws the surface (v0.2.16 b5; design/terrain-states.md,
+    // the draw rule): a drawn 3D node draws it over its whole footprint when
+    // its box's height range holds its surface's range there (its visible
+    // top: the ground, or the sea's surface over water), which its
+    // classification records. Each node is judged on its own; a chunk
+    // column under one that does is covered.
+    std::set<Column> covered;
     for (const auto& [id, d] : nodeOn) {
         if (!d.drawn) continue;
         const TerrainNode& n = terrain_.node(id);
-        if (n.box.kind != cartographer::NodeKind::Cube) continue;
+        if (n.box.kind != cartographer::NodeKind::Cube || !n.classified) continue;
         const cartographer::NodeBox& b = n.box;
         const std::int64_t s = std::int64_t{1} << b.log2Size;
-        const double z0 = static_cast<double>(b.min.z), z1 = z0 + static_cast<double>(s);
         const double lo = std::max(n.surface.low, cartographer::terra::kSeaLevel), hi = std::max(n.surface.high, cartographer::terra::kSeaLevel);
+        if (!(static_cast<double>(b.min.z) <= lo && hi < static_cast<double>(b.min.z + s))) continue;
         for (std::int64_t y = b.min.y; y < b.min.y + s; y += 64)
-            for (std::int64_t x = b.min.x; x < b.min.x + s; x += 64) {
-                Over& o = over[{x, y}];
-                o.spans.emplace_back(z0, z1);
-                if (n.classified) o.lo = std::min(o.lo, lo), o.hi = std::max(o.hi, hi);
-            }
-    }
-    std::set<Column> covered;
-    for (auto& [c, o] : over) {
-        if (!(o.lo <= o.hi)) continue;
-        std::sort(o.spans.begin(), o.spans.end());
-        double from = o.spans.front().first, to = o.spans.front().second;
-        bool holds = false;
-        for (std::size_t k = 0; k <= o.spans.size(); ++k) {
-            if (k < o.spans.size() && o.spans[k].first <= to) {
-                to = std::max(to, o.spans[k].second);
-                continue;
-            }
-            holds = holds || (from <= o.lo && to > o.hi);  // one run of spans, the top's range inside it
-            if (k < o.spans.size()) from = o.spans[k].first, to = o.spans[k].second;
-        }
-        if (holds) covered.insert(c);
+            for (std::int64_t x = b.min.x; x < b.min.x + s; x += 64) covered.insert({x, y});
     }
     // Of a column node's chunk columns, how many are covered.
     auto coverage = [&](const cartographer::NodeBox& b) {

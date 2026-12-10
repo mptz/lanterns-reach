@@ -57,10 +57,10 @@ bool fires(F&& f) {
 double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1} << n.box.log2Size); }
 
 // The draw rule's coverage between the trees (design/terrain-states.md, v0.2.16
-// b5), worked out here from the tree alone: a chunk column is covered when
-// the drawn cube nodes over it, stacked in z, hold in one run the range of
-// its visible top, taken from those nodes' surface ranges (clamped up to
-// sea level).
+// b5), worked out here from the tree alone: a drawn cube node draws the
+// surface over its footprint when its box's height range holds its surface's
+// range (clamped up to sea level), each node judged on its own; a chunk
+// column under one that does is covered.
 struct Coverage {
     std::set<std::pair<std::int64_t, std::int64_t>> columns;
     // Of a column node's chunk columns, how many are covered, of how many.
@@ -77,40 +77,16 @@ struct Coverage {
     }
 };
 Coverage coverageOf(const Terrain& t, const std::vector<TerrainNodeId>& drawn) {
-    struct Over {
-        std::vector<std::pair<double, double>> spans;
-        double lo = std::numeric_limits<double>::infinity(), hi = -std::numeric_limits<double>::infinity();
-    };
-    std::map<std::pair<std::int64_t, std::int64_t>, Over> over;
     const double sea = cartographer::terra::kSeaLevel;
+    Coverage c;
     for (TerrainNodeId id : drawn) {
         const TerrainNode& n = t.node(id);
-        if (n.box.kind != NodeKind::Cube) continue;
+        if (n.box.kind != NodeKind::Cube || !n.classified) continue;
         const std::int64_t s = std::int64_t{1} << n.box.log2Size;
+        const double lo = std::max(n.surface.low, sea), hi = std::max(n.surface.high, sea);
+        if (!(static_cast<double>(n.box.min.z) <= lo && hi < static_cast<double>(n.box.min.z + s))) continue;
         for (std::int64_t y = n.box.min.y; y < n.box.min.y + s; y += 64)
-            for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += 64) {
-                Over& o = over[{x, y}];
-                o.spans.emplace_back(static_cast<double>(n.box.min.z), static_cast<double>(n.box.min.z + s));
-                if (n.classified) o.lo = std::min(o.lo, std::max(n.surface.low, sea)), o.hi = std::max(o.hi, std::max(n.surface.high, sea));
-            }
-    }
-    Coverage c;
-    for (auto& [col, o] : over) {
-        if (!(o.lo <= o.hi)) continue;
-        std::sort(o.spans.begin(), o.spans.end());
-        // The run of touching spans holding lo, if any, must reach past hi.
-        double from = 0, to = 0;
-        bool open = false, holds = false;
-        for (const auto& [a, b] : o.spans) {
-            if (open && a <= to) {
-                to = std::max(to, b);
-                continue;
-            }
-            holds = holds || (open && from <= o.lo && to > o.hi);
-            from = a, to = b, open = true;
-        }
-        holds = holds || (open && from <= o.lo && to > o.hi);
-        if (holds) c.columns.insert(col);
+            for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += 64) c.columns.insert({x, y});
     }
     return c;
 }
