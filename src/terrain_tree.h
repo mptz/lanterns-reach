@@ -42,6 +42,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "chunk_walk.h"
 #include "cartographer/cartographer.h"
 #include "coords.h"
 
@@ -139,16 +140,18 @@ struct SiblingSet {
     bool live = false;
 };
 
-// What the 3D is at a point (versions.md v0.2.13 step d; v0.2.14 step c:
-// the drawable leaf there, of any rung): not in the octree (beyond the
-// outermost rung, retiring, or not marked out); a drawable leaf marked out
-// and unmade; made; or under a certain node (air or water; or solid).
-enum class ChunkState : std::uint8_t { Outside, Unmade, Made, Air, Solid };
-// The state at a point, and the node it comes from (a drawable leaf, a
-// certain node, or none when Outside).
-struct LeafAt {
-    ChunkState state = ChunkState::Outside;
-    cartographer::NodeBox box{};
+// What the plan wants at a point (v0.2.16 b7, design/terrain-states.md):
+// the node the current plan means to draw there and its state, by intent
+// and classification alone (nodes below it, retiring or made ahead, never
+// change it): Drawn (meshed: drawn, or installing), Pending (not made, or
+// classified without meshes), Empty (air or water at its level), Solid
+// (certain solid, not seen), NotRepresented (the plan stops above draw size
+// there, nothing uniform above), NotPlanned (no wanted node holds it).
+enum class PlannedAnswer : std::uint8_t { Drawn, Pending, Empty, Solid, NotRepresented, NotPlanned };
+struct PlannedAt {
+    PlannedAnswer answer = PlannedAnswer::NotPlanned;
+    cartographer::NodeBox box{};              // the node that answers (none: NotPlanned outside every root)
+    TerrainNodeId node = kNoTerrainNode;
 };
 
 // What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
@@ -254,11 +257,21 @@ public:
     static constexpr double kProbeWavelength = 16.0;  // 8-unit 2D blocks sample it twice
     // ---- Signals (versions.md v0.2.13 step d; v0.2.14 step c: leaves of
     // any rung).
-    // The 3D at the point (x, y, z): the drawable leaf holding it.
-    LeafAt leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
-    // Wants the leaf at that point made, for `why`, as of `now` (seconds):
-    // added to the wanted set, or its time renewed. False, and nothing
-    // wanted, unless it is Unmade, or if the set is full.
+    // The 3D at the point (x, y, z), two questions (v0.2.16 b7): what the
+    // plan wants there; and the node drawn there now, if any (the view's
+    // reports: the plan's, a held parent, a replacement, a retiring node).
+    PlannedAt plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    TerrainNodeId drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) const;
+    // Along a view ray within `reach`, 64-unit cell by cell (chunk_walk.h):
+    // the first cell the plan wants made (Pending), or the first certain
+    // solid, and whether the ray was clear up to it: a cell keeps it clear
+    // if the plan's answer there is Empty or Drawn, or something is drawn
+    // there (the ray saw nothing in it); NotPlanned and NotRepresented with
+    // nothing drawn are passed, the ray no longer clear.
+    std::optional<WalkEnd> firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
+    // Wants the node the plan means at that point made, for `why`, as of
+    // `now` (seconds): added to the wanted set, or its time renewed. False,
+    // and nothing wanted, unless it is Pending, or if the set is full.
     bool request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // The view's report on a live node (v0.2.16 step b3): its meshes
     // installed, and whether it is drawn (TerrainNode::installed, drawn).

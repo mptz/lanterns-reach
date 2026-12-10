@@ -2458,6 +2458,38 @@ holds at the close:
       from the cells 247–257 and 248–253; from the surface 210–219 and
       217–234. The three viewpoints' 3D and `--time-cartographer` within
       run-to-run noise in all three.
+  - **b7, what the trees answer about a point and along a ray** (owner,
+    2026-12-09: two questions, two queries, defined by meaning, not by the
+    octree's shape):
+    - **`Terrain::plannedAt`** (replacing `leafAt` and `ChunkState`): the
+      node the current plan means to draw at a point, down the wanted
+      path to the first node at its rung's size (a draw node, or a
+      downgrade's replacement) or uniform at its level, and its answer
+      (`PlannedAnswer`): Drawn (meshed, drawn or installing), Pending,
+      Empty, Solid, NotRepresented, NotPlanned. Nodes below it never change
+      it. A child missing on the way down is a fatal check.
+    - **`Terrain::drawnAt`:** the node drawn at a point now, by the view's
+      reports, whatever the plan wants (a held parent, a replacement, a
+      retiring node still held).
+    - **`Terrain::firstAlong`:** callers pass the ray. The first cell the
+      plan wants made, or the first certain solid, and whether the ray was
+      clear: a cell keeps it clear if the plan's answer is Empty or Drawn
+      or something is drawn there; NotPlanned and NotRepresented with
+      nothing drawn are passed, not clear (asking the Surveyor is for
+      later). Built on the two point queries a cell at a time;
+      `chunk_walk.h` is now a grid walk over the caller's `CellPass`
+      (Clear, Unclear, Want, Solid).
+    - **Callers:** `request` on Pending only, for that node; `reveal` on
+      Solid only; a boundary face signalled only where its neighbour is
+      Pending.
+    - **The one change in behaviour:** inside a drawn downgrade's
+      replacement the plan's answer is the replacement (Drawn or Pending),
+      not Outside from a retiring child.
+    - **Case 11** holds, restated (in a downgrade, 225 of 225 ground points
+      drawn by retiring chunks: the plan's answer the coarse node, the
+      drawn one finer; outside every root, nothing planned or drawn). No
+      expected failures left. `gaps_check` as in b6 (27 eager, 48 gap, 14
+      face, quiet at 6.4 s). Release and Debug 37/37.
 - **The trees' dev features** (owner, 2026-12-09): Right Alt + 2 hides the
   2D and Right Alt + 3 the 3D (`no2D`, `no3D`), replacing v0.2.15's "no far
   2D" (F) and "no 2D" (D), whose near/far distinction is gone. Only what

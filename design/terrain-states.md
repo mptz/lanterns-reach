@@ -132,18 +132,42 @@ retire, a split, a merge, the 3D taking an area or giving it back. The
 draw pass still runs every frame, making the draw list (and installing
 whatever has arrived), but it checks flags rather than computing them.
 
-**What a point query answers** (`leafAt`, for the gap walks, the signals
-and reveal), one state per meaning:
+**What the trees answer about a point, and along a ray** (owner,
+2026-12-09: two questions, two queries, each defined by what it means,
+never by the octree's shape: nodes below the one that answers, made earlier
+or by the Surveyor ahead of need, don't change an answer):
+- **What the plan wants here** (`Terrain::plannedAt`): the node the current
+  plan means to draw at the point, followed down the wanted path (detail
+  not None) to the first node at its rung's size (a draw node, or a
+  downgrade's replacement) or uniform at its level, and its state:
 
-| Answer | Meaning | A gap walk |
-|---|---|---|
-| Empty | classified air or water at its level, certain or not | passes |
-| Drawn | a drawn draw node | passes |
-| Solid | certain solid, not seen | stops; reveals it if the ray was clear |
-| Pending | planned at a drawn rung, not drawn yet | wants it |
-| Retiring | detail None, being released | passes; not "clear" |
-| NotPlanned | outside every root, or where the 3D isn't planned | passes; not "clear" |
-| NotRepresented | a node above its draw size not split here, not uniform | asks the Surveyor (a split it hasn't planned) |
+  | Answer | Meaning |
+  |---|---|
+  | Drawn | meshed: drawn, or its meshes installing |
+  | Pending | not made, or classified without meshes (merged back) |
+  | Empty | air or water by its classification, certain or not |
+  | Solid | certain solid, not seen |
+  | NotRepresented | the plan stops above draw size here, nothing uniform above |
+  | NotPlanned | no wanted node holds the point (outside every root, or not wanted) |
+
+- **What is drawn here now** (`Terrain::drawnAt`): the node drawn at the
+  point, if any, by the view's reports, whatever the plan wants: the
+  plan's node, a held parent, a downgrade's replacement, or a retiring
+  node still held. Retiring is no answer of its own: it is the plan
+  wanting nothing (or another node) where something is still drawn.
+- **Along a ray** (`Terrain::firstAlong`, for the gap walks; callers pass
+  the ray, owner 2026-12-09): the first cell on it the plan wants made
+  (Pending), or the first certain solid, and whether the ray was clear up
+  to it. A cell keeps the ray clear if the plan's answer is Empty or Drawn,
+  or something is drawn there (a pick's ray saw nothing, so what is drawn
+  there holds nothing on the ray); NotPlanned and NotRepresented with
+  nothing drawn are passed but leave the ray not clear (asking the
+  Surveyor for a split it hasn't planned is for later). Built on the two
+  point queries, a 64-unit cell at a time; a traversal of the octree's
+  nodes can replace it if its cost shows, without changing callers.
+- **Callers:** a request is made only where the plan's answer is Pending,
+  for that node; a reveal only where it is Solid, after a clear ray; a
+  chunk's boundary face is signalled only where its neighbour is Pending.
 
 ## Invariants
 
@@ -354,11 +378,14 @@ How the code at step a differs from the above:
 - **The view writes the tree.** `release`, called by the view each update,
   merges and unmakes retiring subtrees; `reveal`, from the gap signals,
   sets `seen` and unmakes a node. Both become requests to their owners.
-- **Outside means four things.** `leafAt` answers Outside for a point
-  outside every root, a node with detail None, an unsplit node above its
-  draw size with no uniform ancestor, and a child missing on the way down.
-  A gap walk passes all four, and a ray that passed one isn't clear, so a
-  solid chunk behind it isn't revealed.
+- **Outside meant four things** (fixed in b7). `leafAt` answered Outside
+  for a point outside every root, a node with detail None, an unsplit
+  node above its draw size with no uniform ancestor, and a child missing
+  on the way down; and it took the deepest node holding the point, so
+  inside a drawn downgrade's replacement it answered Outside (from a
+  retiring child). It is replaced by `plannedAt` and `drawnAt` (above),
+  and the gap walk by `firstAlong`; a child missing on the way down is a
+  fatal check (it can't happen: a node's children tile it).
 - **The draw pass walked both trees every frame** (`TerrainView::drawFlags`),
   building a set and a map as it went. Since b3 the state is kept: only
   the items in flight are checked for installs, the state is worked out
@@ -398,7 +425,7 @@ if it starts to hold, so it is made a plain check there.
 | 8. Merged back to its draw size, still classified | `testStatesMergeBack` | holds (b4) |
 | 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | holds (b4; before, 4 of 10 tiles not drawn at once) |
 | 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | holds (b4; before, 336 of 676 points drawn by nobody the frame after moving) |
-| 11. The point query tells retiring from outside | `testStatesPointQuery` | fails until b7 |
+| 11. The two point queries: in a downgrade, the plan's answer the coarse node, the drawn one a retiring chunk; outside every root, neither | `testStatesPointQuery` | holds (b7: 225 of 225 ground points; before, a retiring node and a point outside every root both answered Outside) |
 | 12. A certain solid chunk reached by a ray | `testReveal` | holds |
 | 13. Open sea's water box | `testWaterBoxes` | holds |
 | 14. A column leaf beyond the view radius | `testView` | holds |

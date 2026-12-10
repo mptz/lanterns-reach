@@ -369,7 +369,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
     return released;
 }
 
-LeafAt Terrain::leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
+PlannedAt Terrain::plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
     // The unit cell at the point, as a box, to find the nodes holding it.
     const NodeBox at{NodeKind::Cube, {x, y, z}, 0};
     for (TerrainNodeId r : cubeRoots_) {
@@ -377,34 +377,74 @@ LeafAt Terrain::leafAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
         TerrainNodeId id = r;
         // The nearest uniform ancestor's answer (v0.2.15 step i): its
         // level's best guess, given where nothing finer is made yet.
-        LeafAt guess{};
+        std::optional<PlannedAt> guess;
         for (;;) {
             const TerrainNode& n = nodes_[id];
-            if (n.detail == Detail::None) return {};  // retiring, or under 2D tiles reaching the surface: not to be made
+            // Down the wanted path only: a node not wanted (retiring, or
+            // beyond the rungs) and whatever lies under it isn't the plan's.
+            if (n.detail == Detail::None) return {PlannedAnswer::NotPlanned, n.box, id};
             if (n.uniform()) {
-                guess = {n.content == cartographer::Content::Solid ? ChunkState::Solid : ChunkState::Air, n.box};
-                if (n.certain() || n.isLeaf()) return guess;
-            } else if ((n.atDrawSize() && !n.uniform())) {
-                // Classified without meshes (merged back): to be meshed.
-                return {n.classified && n.meshed ? ChunkState::Made : ChunkState::Unmade, n.box};
+                const PlannedAt g{n.content == cartographer::Content::Solid ? PlannedAnswer::Solid : PlannedAnswer::Empty, n.box, id};
+                if (n.certain() || n.isLeaf() || n.atRungSize()) return g;
+                guess = g;
+            } else if (n.atRungSize()) {
+                // A draw node, or a downgrade's replacement (split, its
+                // children retiring): the node the plan draws here.
+                return {n.classified && n.meshed ? PlannedAnswer::Drawn : PlannedAnswer::Pending, n.box, id};
             } else if (n.isLeaf()) {
-                return guess;  // not split and not drawn
+                return guess ? *guess : PlannedAt{PlannedAnswer::NotRepresented, n.box, id};  // not split, not drawn
             }
             TerrainNodeId next = kNoTerrainNode;
             for (TerrainNodeId c : sets_[n.children].nodes)
                 if (cubeContains(nodes_[c].box, at)) next = c;
-            if (next == kNoTerrainNode) return guess;
-            if (!nodes_[next].classified && guess.state != ChunkState::Outside) return guess;
+            FATAL_UNLESS(next != kNoTerrainNode, "plannedAt: no child holds a point inside its parent");
+            if (!nodes_[next].classified && guess) return *guess;
             id = next;
         }
     }
     return {};
 }
 
+TerrainNodeId Terrain::drawnAt(std::int64_t x, std::int64_t y, std::int64_t z) const {
+    const NodeBox at{NodeKind::Cube, {x, y, z}, 0};
+    for (TerrainNodeId r : cubeRoots_) {
+        if (!cubeContains(nodes_[r].box, at)) continue;
+        for (TerrainNodeId id = r; id != kNoTerrainNode;) {
+            const TerrainNode& n = nodes_[id];
+            if (n.drawn) return id;
+            TerrainNodeId next = kNoTerrainNode;
+            if (!n.isLeaf())
+                for (TerrainNodeId c : sets_[n.children].nodes)
+                    if (cubeContains(nodes_[c].box, at)) next = c;
+            id = next;
+        }
+    }
+    return kNoTerrainNode;
+}
+
+std::optional<WalkEnd> Terrain::firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const {
+    // Built on the two point queries, at each cell's centre (every 64-unit
+    // cell lies wholly in one node at or above chunk size); a traversal of
+    // the nodes may replace it if its cost shows (owner, 2026-12-09).
+    return walkRay(from, dir, reach, [&](const ChunkMin& c) {
+        const std::int64_t cx = c.x + 32, cy = c.y + 32, cz = c.z + 32;
+        switch (plannedAt(cx, cy, cz).answer) {
+            case PlannedAnswer::Pending: return CellPass::Want;
+            case PlannedAnswer::Solid: return CellPass::Solid;
+            case PlannedAnswer::Empty:
+            case PlannedAnswer::Drawn: return CellPass::Clear;
+            case PlannedAnswer::NotRepresented:
+            case PlannedAnswer::NotPlanned: break;
+        }
+        // Something drawn there saw nothing on the ray, whatever the plan wants.
+        return drawnAt(cx, cy, cz) != kNoTerrainNode ? CellPass::Clear : CellPass::Unclear;
+    });
+}
+
 bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
-    const LeafAt leaf = leafAt(x, y, z);
-    if (leaf.state != ChunkState::Unmade) return false;
-    const Key k = key(leaf.box);
+    const PlannedAt p = plannedAt(x, y, z);
+    if (p.answer != PlannedAnswer::Pending) return false;
+    const Key k = key(p.box);
     if (auto it = requests_.find(k); it != requests_.end()) {
         it->second.seen = now;
         return true;
@@ -416,28 +456,19 @@ bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, d
 }
 
 bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
-    const LeafAt leaf = leafAt(x, y, z);
-    if (leaf.state != ChunkState::Solid) return false;
-    const NodeBox at{NodeKind::Cube, {x, y, z}, 0};
-    TerrainNodeId id = kNoTerrainNode;
-    for (TerrainNodeId r : cubeRoots_)
-        if (cubeContains(nodes_[r].box, at)) id = r;
-    while (id != kNoTerrainNode && nodes_[id].box != leaf.box) {
-        TerrainNodeId next = kNoTerrainNode;
-        for (TerrainNodeId c : sets_[nodes_[id].children].nodes)
-            if (cubeContains(nodes_[c].box, at)) next = c;
-        id = next;
-    }
-    FATAL_UNLESS(id != kNoTerrainNode, "a solid node leafAt found but reveal didn't");
+    const PlannedAt p = plannedAt(x, y, z);
+    if (p.answer != PlannedAnswer::Solid) return false;
+    const TerrainNodeId id = p.node;
+    const NodeBox box = p.box;
     // Only chunks are ever certain solid (cartographer::classify), and a
     // chunk is a drawable leaf: made again by a request of its own.
     FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2, "a certain solid node larger than a chunk");
     nodes_[id].seen = true;
     // Its flag wasn't a drawn leaf: made again, it isn't a remake.
-    madeEver_.erase(key(leaf.box));
+    madeEver_.erase(key(box));
     discard(id);
     idle_ = false;
-    if (requests_.size() < kMaxRequests) requests_[key(leaf.box)] = MakeRequest{why, now};
+    if (requests_.size() < kMaxRequests) requests_[key(box)] = MakeRequest{why, now};
     return true;
 }
 
@@ -531,7 +562,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     recordExtremes(n.box, n.surface);
     certify(c);
     // Found certain: nothing under it is made, so no want under it can be
-    // served (leafAt reads it now). Dropped, not left to expire.
+    // served (plannedAt reads it now). Dropped, not left to expire.
     if (n.certain())
         for (auto it = requests_.begin(); it != requests_.end();) {
             const auto& [x, y, z, log2] = it->first;

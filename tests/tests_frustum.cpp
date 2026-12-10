@@ -72,38 +72,38 @@ void testGapKeys() {
     CHECK(key(159, 119, tw, true, 1, 0) > key(0, 0, tw, false, 0, 0) && key(0, 0, tw, false, 2, 0) > key(159, 119, tw, true, 1, 0));
 }
 
-// The ray walk (chunk_walk.h): through made and air chunks to the first
-// unmade one; stopped by solid and by its reach.
+// The ray walk (chunk_walk.h): through clear cells to the first wanted one;
+// stopped by solid and by its reach.
 void testChunkWalk() {
-    // A row of chunks along +x from the origin's: made, air, unmade, ...
-    auto row = [](std::initializer_list<ChunkState> states) {
-        std::vector<ChunkState> v(states);
+    // A row of cells along +x from the origin's: clear, clear, wanted, ...
+    auto row = [](std::initializer_list<CellPass> passes) {
+        std::vector<CellPass> v(passes);
         return [v](const ChunkMin& c) {
-            if (c.y != 0 || c.z != 0 || c.x < 0 || c.x / 64 >= static_cast<std::int64_t>(v.size())) return ChunkState::Outside;
+            if (c.y != 0 || c.z != 0 || c.x < 0 || c.x / 64 >= static_cast<std::int64_t>(v.size())) return CellPass::Unclear;
             return v[static_cast<std::size_t>(c.x / 64)];
         };
     };
-    using S = ChunkState;
+    using S = CellPass;
     const WorldPos from{10, 20, 30};
     const glm::dvec3 east{1, 0, 0};
-    CHECK(walkToUnmade(from, east, 256, row({S::Made, S::Air, S::Unmade, S::Unmade})) == (ChunkMin{128, 0, 0}));
-    CHECK(walkToUnmade(from, east, 256, row({S::Unmade})) == (ChunkMin{0, 0, 0}));     // the camera's own chunk
-    CHECK(!walkToUnmade(from, east, 256, row({S::Made, S::Solid, S::Unmade})));        // solid hides what's behind
-    CHECK(!walkToUnmade(from, east, 100, row({S::Made, S::Air, S::Unmade})));          // 128 is past its reach
-    CHECK(!walkToUnmade(from, glm::dvec3{-1, 0, 0}, 256, row({S::Made, S::Unmade})));  // the other way: outside
+    CHECK(walkToWanted(from, east, 256, row({S::Clear, S::Clear, S::Want, S::Want})) == (ChunkMin{128, 0, 0}));
+    CHECK(walkToWanted(from, east, 256, row({S::Want})) == (ChunkMin{0, 0, 0}));      // the camera's own cell
+    CHECK(!walkToWanted(from, east, 256, row({S::Clear, S::Solid, S::Want})));        // solid hides what's behind
+    CHECK(!walkToWanted(from, east, 100, row({S::Clear, S::Clear, S::Want})));        // 128 is past its reach
+    CHECK(!walkToWanted(from, glm::dvec3{-1, 0, 0}, 256, row({S::Clear, S::Want})));  // the other way: nothing known
     // Where it ends, and whether the ray was empty up to there (v0.2.15:
-    // a solid node seen through made and air cells is revealed).
-    const auto solid = walkRay(from, east, 256, row({S::Made, S::Air, S::Solid}));
+    // a solid node seen through clear cells is revealed).
+    const auto solid = walkRay(from, east, 256, row({S::Clear, S::Clear, S::Solid}));
     CHECK(solid && solid->state == S::Solid && solid->clear && solid->at == (ChunkMin{128, 0, 0}));
-    const auto hidden = walkRay(from, east, 256, row({S::Made, S::Outside, S::Solid}));
-    CHECK(hidden && hidden->state == S::Solid && !hidden->clear);  // not known empty through the unmarked cell
+    const auto hidden = walkRay(from, east, 256, row({S::Clear, S::Unclear, S::Solid}));
+    CHECK(hidden && hidden->state == S::Solid && !hidden->clear);  // not known empty through the unclear cell
     const auto inside = walkRay(from, east, 256, row({S::Solid}));
     CHECK(inside && inside->state == S::Solid && !inside->clear);  // the camera's own node: not seen from outside
-    // Diagonally down: every chunk the ray crosses, in order.
+    // Diagonally down: every cell the ray crosses, in order.
     std::vector<ChunkMin> seen;
-    (void)walkToUnmade(WorldPos{1, 1, 127}, glm::dvec3{1, 1, -1}, 200, [&](const ChunkMin& c) {
+    (void)walkToWanted(WorldPos{1, 1, 127}, glm::dvec3{1, 1, -1}, 200, [&](const ChunkMin& c) {
         seen.push_back(c);
-        return ChunkState::Made;
+        return CellPass::Clear;
     });
     CHECK(seen.size() >= 4 && seen[0] == (ChunkMin{0, 0, 64}));
     for (std::size_t i = 1; i < seen.size(); ++i) {

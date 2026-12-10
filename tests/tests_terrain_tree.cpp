@@ -56,6 +56,10 @@ bool fires(F&& f) {
 
 double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1} << n.box.log2Size); }
 
+// Not answered by a wanted node at its draw size (what leafAt called
+// Outside, before v0.2.16 b7).
+bool outsidePlan(PlannedAnswer a) { return a == PlannedAnswer::NotPlanned || a == PlannedAnswer::NotRepresented; }
+
 // The draw rule's coverage between the trees (design/terrain-states.md, v0.2.16
 // b5), worked out here from the tree alone: a drawn cube node draws the
 // surface over its footprint when its box's height range holds its surface's
@@ -1190,9 +1194,9 @@ void testSignals() {
     const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
     // The state of the chunk at (x, y, z) (its minimum corner): the leaf at
     // its centre.
-    auto chunkState = [&](std::int64_t x, std::int64_t y, std::int64_t z) { return t.leafAt(x + 32, y + 32, z + 32).state; };
-    CHECK(chunkState(cx, cy, cz) != ChunkState::Unmade && chunkState(cx, cy, cz) != ChunkState::Outside);  // the seed's
-    CHECK(chunkState(cx + 64 * 60, cy, cz) == ChunkState::Outside);  // far beyond the outermost rung
+    auto chunkState = [&](std::int64_t x, std::int64_t y, std::int64_t z) { return t.plannedAt(x + 32, y + 32, z + 32).answer; };
+    CHECK(chunkState(cx, cy, cz) != PlannedAnswer::Pending && !outsidePlan(chunkState(cx, cy, cz)));  // the seed's
+    CHECK(outsidePlan(chunkState(cx + 64 * 60, cy, cz)));  // far beyond the outermost rung
     // Unmade chunks near the viewpoint's (the seed's ±1 are made).
     auto unmadeNear = [&](std::optional<std::array<std::int64_t, 3>> besides) {
         std::optional<std::array<std::int64_t, 3>> out;
@@ -1200,8 +1204,8 @@ void testSignals() {
             for (int dy = -2; dy <= 2 && !out; ++dy)
                 for (int dx = -2; dx <= 2 && !out; ++dx) {
                     const std::array<std::int64_t, 3> c{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
-                    const LeafAt l = t.leafAt(c[0] + 32, c[1] + 32, c[2] + 32);
-                    if (l.state == ChunkState::Unmade && l.box.log2Size == cartographer::kChunkLog2 && c != besides) out = c;
+                    const PlannedAt l = t.plannedAt(c[0] + 32, c[1] + 32, c[2] + 32);
+                    if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2 && c != besides) out = c;
                 }
         return out;
     };
@@ -1218,7 +1222,7 @@ void testSignals() {
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.requestCount() == 0);
     // Made (or found certain air or solid: a wanted chunk may be).
-    CHECK(chunkState(x, y, z) != ChunkState::Unmade && chunkState(x, y, z) != ChunkState::Outside);
+    CHECK(chunkState(x, y, z) != PlannedAnswer::Pending && !outsidePlan(chunkState(x, y, z)));
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1);  // tagged by the first reason
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Expiry: a chunk wanted and not renewed for more than kRequestExpiry.
@@ -1236,7 +1240,7 @@ void testSignals() {
     CHECK(view.signalFlags().empty());  // nothing changed since
     std::uint8_t want = 1;
     for (int f = 0; f < 6; ++f)
-        if (chunkState(x + kStep[f][0], y + kStep[f][1], z + kStep[f][2]) != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
+        if (chunkState(x + kStep[f][0], y + kStep[f][1], z + kStep[f][2]) != PlannedAnswer::Pending) want = static_cast<std::uint8_t>(want | (2u << f));
     int checked = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
@@ -1564,7 +1568,6 @@ void testCoarseSignals() {
     (void)view.update(vp);
     CHECK(view.settled());  // the eager chunks and nothing else
     Terrain& t = const_cast<Terrain&>(view.terrain());
-    auto state = [&](const ChunkMin& c) { return t.leafAt(c.x + 32, c.y + 32, c.z + 32).state; };
     const double reach = rules.rung8;
     // Rays toward the nearest unmade coarse leaves of each rung.
     const auto leaves = coarseLeaves(t, vp, 4);
@@ -1578,10 +1581,11 @@ void testCoarseSignals() {
             const glm::dvec3 dir = glm::dvec3(static_cast<double>(b.min.x) + h, static_cast<double>(b.min.y) + h, static_cast<double>(b.min.z) + h) -
                                    glm::dvec3(vp.x, vp.y, vp.z);
             ++rays;
-            const std::optional<ChunkMin> hit = walkToUnmade(vp, dir, reach, state);
+            const std::optional<WalkEnd> end = t.firstAlong(vp, dir, reach);
+            const std::optional<ChunkMin> hit = end && end->state == CellPass::Want ? std::optional<ChunkMin>(end->at) : std::nullopt;
             if (!hit) continue;
-            const LeafAt l = t.leafAt(hit->x + 32, hit->y + 32, hit->z + 32);
-            unmade = unmade && l.state == ChunkState::Unmade;
+            const PlannedAt l = t.plannedAt(hit->x + 32, hit->y + 32, hit->z + 32);
+            unmade = unmade && l.answer == PlannedAnswer::Pending;
             foundSizes.insert(l.box.log2Size);
             // Nothing unmade or solid on the ray before the hit's cell (by
             // half-unit steps up to where the ray enters it).
@@ -1594,10 +1598,10 @@ void testCoarseSignals() {
             }
             for (double s = 0.0; s < enter - 0.5; s += 0.5) {
                 const glm::dvec3 p = glm::dvec3(vp.x, vp.y, vp.z) + u * s;
-                const ChunkState st = t.leafAt(static_cast<std::int64_t>(std::floor(p.x)), static_cast<std::int64_t>(std::floor(p.y)),
+                const PlannedAnswer st = t.plannedAt(static_cast<std::int64_t>(std::floor(p.x)), static_cast<std::int64_t>(std::floor(p.y)),
                                                static_cast<std::int64_t>(std::floor(p.z)))
-                                          .state;
-                first = first && st != ChunkState::Unmade && st != ChunkState::Solid;
+                                          .answer;
+                first = first && st != PlannedAnswer::Pending && st != PlannedAnswer::Solid;
             }
         }
     CHECK(unmade && first && rays > 0);
@@ -1618,13 +1622,13 @@ void testCoarseSignals() {
         if (target != kNoTerrainNode || t.node(id).classified) continue;
         const NodeBox b = t.node(id).box;
         const std::int64_t bs = std::int64_t{1} << b.log2Size;
-        if (t.leafAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).state != ChunkState::Unmade) continue;
+        if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
         CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Gap, 0.0) && t.requestCount() == 1);
         CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Face, 0.5) && t.requestCount() == 1);  // the same leaf
         const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
-        CHECK(t.leafAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).state != ChunkState::Unmade);  // made, or found certain
+        CHECK(t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending);  // made, or found certain
         if (t.node(id).classified) {
             CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 &&
                   t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
@@ -1649,9 +1653,9 @@ void testCoarseSignals() {
     bool touching = true;
     std::set<int> acrossSizes;
     for (int f = 0; f < 6; ++f) {
-        const LeafAt l = t.leafAt(across[f][0], across[f][1], across[f][2]);
-        if (l.state != ChunkState::Unmade) want = static_cast<std::uint8_t>(want | (2u << f));
-        if (l.state == ChunkState::Outside) continue;
+        const PlannedAt l = t.plannedAt(across[f][0], across[f][1], across[f][2]);
+        if (l.answer != PlannedAnswer::Pending) want = static_cast<std::uint8_t>(want | (2u << f));
+        if (outsidePlan(l.answer)) continue;
         // A certain ancestor holding the target (proven air by the extremes
         // its making recorded) covers the face from outside it: no leaf
         // across to touch.
@@ -1660,7 +1664,7 @@ void testCoarseSignals() {
             return o.log2Size > tb.log2Size && x >= o.min.x && x < o.min.x + os && y >= o.min.y && y < o.min.y + os && z >= o.min.z &&
                    z < o.min.z + os;
         };
-        if (l.state != ChunkState::Made && holds(l.box)) continue;
+        if (l.answer != PlannedAnswer::Drawn && holds(l.box)) continue;
         acrossSizes.insert(l.box.log2Size);
         const int a = f / 2;
         const std::int64_t lo = a == 0 ? l.box.min.x : a == 1 ? l.box.min.y : l.box.min.z, ls = std::int64_t{1} << l.box.log2Size;
@@ -1770,8 +1774,8 @@ void testMotion() {
                 // does: not drawn, and the point query asks for it.
                 if ((n.atDrawSize() && !n.uniform()) && n.classified && !n.certain() && !n.meshed) {
                     const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
-                    const LeafAt l = t.leafAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h);
-                    if (n.drawn || l.state != ChunkState::Unmade) notAsLeaf = true;
+                    const PlannedAt l = t.plannedAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h);
+                    if (n.drawn || l.answer != PlannedAnswer::Pending) notAsLeaf = true;
                 }
                 if (n.isLeaf()) continue;
                 if (!view.itemsOf(id).empty()) splitHolds = true;
@@ -1789,8 +1793,8 @@ void testMotion() {
     int upgrades = 0, downgrades = 0;
     auto transitions = [&](const std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t, int>>& before) {
         for (const auto& [x, y, z, log2] : before) {
-            const LeafAt l = t.leafAt(x, y, z);
-            if (l.state == ChunkState::Outside) continue;
+            const PlannedAt l = t.plannedAt(x, y, z);
+            if (outsidePlan(l.answer)) continue;
             if (l.box.log2Size < log2) ++upgrades;
             if (l.box.log2Size > log2) ++downgrades;
         }
@@ -1960,7 +1964,7 @@ void testUnderground() {
                                  static_cast<double>(n.box.min.z) + half};
                 const double d = std::hypot(c.x - deep.x, c.y - deep.y, c.z - deep.z);
                 if (n.eager || d < 150.0 || (far && d >= farDist)) continue;
-                if (t.leafAt(static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y), static_cast<std::int64_t>(c.z)).state != ChunkState::Unmade)
+                if (t.plannedAt(static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y), static_cast<std::int64_t>(c.z)).answer != PlannedAnswer::Pending)
                     continue;
                 far = c;
                 farDist = d;
@@ -1971,8 +1975,8 @@ void testUnderground() {
             const auto fx = static_cast<std::int64_t>(far->x), fy = static_cast<std::int64_t>(far->y), fz = static_cast<std::int64_t>(far->z);
             CHECK(t.request(fx, fy, fz, Why::Gap, 0.0));
             (void)t.build();
-            const ChunkState now = t.leafAt(fx, fy, fz).state;
-            CHECK(now == ChunkState::Made || now == ChunkState::Solid || now == ChunkState::Air);
+            const PlannedAnswer now = t.plannedAt(fx, fy, fz).answer;
+            CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Solid || now == PlannedAnswer::Empty);
         }
         std::printf("  underground: 1,500 down, %d leaves planned under 2D tiles; one %.0f away wanted and made\n", under, farDist);
     }
@@ -2027,11 +2031,11 @@ void testReveal() {
     for (std::int64_t dz = -kReach; dz <= kReach && !chunkAt; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach && !chunkAt; dy += 64)
             for (std::int64_t dx = -kReach; dx <= kReach && !chunkAt; dx += 64)
-                if (t.leafAt(x0 + dx, y0 + dy, z0 + dz).state == ChunkState::Solid) chunkAt = {x0 + dx, y0 + dy, z0 + dz};
+                if (t.plannedAt(x0 + dx, y0 + dy, z0 + dz).answer == PlannedAnswer::Solid) chunkAt = {x0 + dx, y0 + dy, z0 + dz};
     CHECK(chunkAt.has_value());
     if (!chunkAt) return;
-    auto at = [&](const std::array<std::int64_t, 3>& p) { return t.leafAt(p[0], p[1], p[2]); };
-    auto brickOf = [&](const LeafAt& l) {
+    auto at = [&](const std::array<std::int64_t, 3>& p) { return t.plannedAt(p[0], p[1], p[2]); };
+    auto brickOf = [&](const PlannedAt& l) {
         const auto it = bricks.find({l.box.min.x, l.box.min.y, l.box.min.z, l.box.log2Size});
         return it != bricks.end() && it->second;
     };
@@ -2039,9 +2043,9 @@ void testReveal() {
     const auto [cx, cy, cz] = *chunkAt;
     CHECK(at(*chunkAt).box.log2Size == cartographer::kChunkLog2);
     CHECK(t.reveal(cx, cy, cz, Why::Gap, 0.0));
-    CHECK(at(*chunkAt).state == ChunkState::Unmade);
+    CHECK(at(*chunkAt).answer == PlannedAnswer::Pending);
     (void)t.build();
-    CHECK(at(*chunkAt).state == ChunkState::Made && brickOf(at(*chunkAt)));
+    CHECK(at(*chunkAt).answer == PlannedAnswer::Drawn && brickOf(at(*chunkAt)));
     CHECK(!t.reveal(cx, cy, cz, Why::Gap, 0.0));  // made: nothing to reveal
     CHECK(t.remade() == 0);
     std::printf("  reveal: %d certain solid nodes, all chunks; one revealed and made with its Brick\n", solidChunks);
@@ -2724,19 +2728,50 @@ void testStatesRetiring() {
                 before, after);
 }
 
-// Case 11: the point query tells apart what a gap walk must: a point
-// outside every root, and one in a retiring node, are different answers.
+// Case 11 (b7): the trees answer two questions about a point, what the plan
+// wants there and what is drawn there now, and a gap walk needs both. In a
+// downgrade, while the finer nodes retire still drawn (held until the
+// coarser one is): the plan's answer is the coarser node, what is drawn a
+// retiring one. Outside every root: nothing planned and nothing drawn.
 void testStatesPointQuery() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
     Terrain& t = rig.terrain();
-    const LeafAt outside = t.leafAt(static_cast<std::int64_t>(vp.x) + 100000, static_cast<std::int64_t>(vp.y), 0);
-    // A retiring node: moved away, before the release.
-    rig.update({vp.x + 3000.0, vp.y, vp.z});
-    const LeafAt retiring = t.leafAt(static_cast<std::int64_t>(vp.x), static_cast<std::int64_t>(vp.y), static_cast<std::int64_t>(vp.z) - 3);
-    CHECK(outside.state == ChunkState::Outside);
-    EXPECT_UNTIL("b7", retiring.state != outside.state);
+    const auto ix = static_cast<std::int64_t>(vp.x), iy = static_cast<std::int64_t>(vp.y);
+    const PlannedAt outside = t.plannedAt(ix + 100000, iy, 0);
+    CHECK(outside.answer == PlannedAnswer::NotPlanned && t.drawnAt(ix + 100000, iy, 0) == kNoTerrainNode);
+    // A 2-unit draw node beyond the real blocks: the viewpoint moved over it
+    // (it splits, its chunks made), then back (they retire, held).
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 200.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    const NodeBox box = t.node(*coarse).box;
+    const double cx = static_cast<double>(box.min.x) + 64.0, cy = static_cast<double>(box.min.y) + 64.0;
+    const WorldPos near{cx, cy, rig.view.standingHeight(cx, cy) + 5.0};
+    const auto points = rig.surface({cx, cy, 0.0}, 56.0, 8.0);
+    rig.settle(near);
+    for (const auto& p : points)
+        (void)t.request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+                        static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, rig.now);
+    rig.settle(near);
+    rig.update(vp);  // back: the chunks retire for it
+    rig.flags();
+    int asked = 0, plannedCoarse = 0, drawnRetiring = 0;
+    for (const auto& p : points) {
+        const auto px = static_cast<std::int64_t>(std::floor(p[0])), py = static_cast<std::int64_t>(std::floor(p[1])),
+                   pz = static_cast<std::int64_t>(std::floor(p[2]));
+        const TerrainNodeId drawn = t.drawnAt(px, py, pz);
+        if (drawn == kNoTerrainNode || t.node(drawn).detail != Detail::None) continue;
+        ++asked;
+        const PlannedAt planned = t.plannedAt(px, py, pz);
+        plannedCoarse += planned.box == box && (planned.answer == PlannedAnswer::Pending || planned.answer == PlannedAnswer::Drawn) ? 1 : 0;
+        drawnRetiring += t.node(drawn).box.log2Size < box.log2Size ? 1 : 0;
+    }
+    CHECK(asked > 0 && plannedCoarse == asked && drawnRetiring == asked);
+    std::printf("  states, point query: %d ground points drawn by retiring chunks in a downgrade, the plan's answer the coarse node at %d, "
+                "the drawn one finer at %d\n",
+                asked, plannedCoarse, drawnRetiring);
 }
 
 // Case 15 and invariants 4 and 5 (intent): no node is both eager and not
