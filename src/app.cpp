@@ -245,7 +245,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
         auto updateTerrain = [&](double budgetMs, double budget3DMs) {
-            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs))
+            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, glfwGetTime()))
                 terrainQueue.push_back(std::move(u));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;

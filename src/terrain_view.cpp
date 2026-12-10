@@ -135,7 +135,8 @@ double TerrainView::gapSlope(double z) {
     return std::max(0.0, (z - lowest2DTop()) / static_cast<double>(std::int64_t{1} << cartographer::kRootLog2));
 }
 
-std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs) {
+std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs,
+                                                    std::optional<double> now) {
     ZoneScopedN("terrain.view.update");
     const bool below = viewpoint.z < lowest2DTop();
     if (below != below2D_) drawDirty_ = true;
@@ -151,11 +152,14 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         const glm::dvec3 d = viewpoint - *plannedAt_;
         moved = std::sqrt(glm::dot(d, d)) >= kReplanDistance;
     }
+    // Refinement left by the last plan: again once kRefineWait has passed.
+    if (surveyor_.refinementLeft()) moved = moved || !now || !plannedTime_ || *now - *plannedTime_ >= kRefineWait;
     if (moved) {
         surveyor_.setViewpoint(viewpoint);
         stats_.plan = surveyor_.plan();
         stats_.planned = true;
         plannedAt_ = viewpoint;
+        plannedTime_ = now;
     }
     if (stats_.planned || !terrain_.idle()) {
         terrain_.setFocus(viewpoint);
@@ -415,7 +419,8 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         if (!n.isLeaf())
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) self(c, self);
     };
-    auto cover3 = [&](TerrainNodeId id, bool replacementAbove, auto&& self) -> bool {
+    // `heldAbove`: under a split node still holding its meshes (an upgrade held).
+    auto cover3 = [&](TerrainNodeId id, bool replacementAbove, bool heldAbove, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
         const auto* items = itemsOf(id);
         const bool has = items && !items->empty();
@@ -423,7 +428,11 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
             const bool on = n.detail == Detail::None ? replacementAbove && ready(id) : ready(id) && (n.atDrawSize() || n.waterBox());
             if (items) set3(id, on);
             const bool nothing = n.detail != Detail::None && n.classified && (n.uniform() || (n.meshed && !has));
-            return on || nothing;
+            // Under a held node, an unmade draw node the swap doesn't wait
+            // for (v0.2.16 b6: neither eager nor a candidate) is left to the
+            // visibility feedback: it doesn't keep the held node drawn.
+            const bool left = heldAbove && !n.classified && n.detail != Detail::None && n.atDrawSize() && !terrain_.swapWants(id);
+            return on || nothing || left;
         }
         bool retiringBelow = true;
         for (TerrainNodeId c : terrain_.siblings(n.children).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail == Detail::None;
@@ -435,7 +444,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         }
         const bool pending = replacementAbove || (replacement && !n.uniform());
         bool all = true;
-        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, pending, self) && all;
+        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, pending, heldAbove || n.meshed, self) && all;
         if (all) {
             if (items) set3(id, false);
             if (has && !replacement && drop) drop->push_back(id);  // an upgrade done
@@ -449,7 +458,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         if (items) set3(id, false);
         return false;
     };
-    for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, cover3);
+    for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, false, cover3);
     // Where the 3D draws the surface (v0.2.16 b5; design/terrain-states.md,
     // the draw rule): a drawn 3D node draws it over its whole footprint when
     // its box's height range holds its surface's range there, which its

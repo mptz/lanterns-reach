@@ -342,11 +342,16 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
         t_.setIntent(id, Detail::None, false);
         return true;
     };
+    // Refinement one rung at a time (v0.2.16 b6; owner, 2026-12-09): a
+    // drawn node split by distance goes one level this plan, its new
+    // children not split by distance until a later plan (toward the eager
+    // chunks they still are: that isn't refinement). An unmade leaf, with
+    // nothing drawn, splits as far as the distance asks.
     const std::vector<TerrainNodeId> roots = t_.cubeRoots();
     for (TerrainNodeId r : roots) {
-        std::vector<TerrainNodeId> stack{r};
+        std::vector<std::pair<TerrainNodeId, bool>> stack{{r, false}};  // and whether just refined from a drawn node
         while (!stack.empty()) {
-            const TerrainNodeId id = stack.back();
+            const auto [id, refinedAbove] = stack.back();
             stack.pop_back();
             t_.certify(id);  // proven air or water by the surface's known extremes: it stops splitting
             const TerrainNode& n = t_.node(id);
@@ -368,7 +373,10 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             // (1 + h) × the radius once split), or toward the eager chunks.
             const double d = centreDistance(n.box);
             const double rad = radius(n.box.log2Size) * (n.isLeaf() ? 1.0 : 1.0 + rules_.hysteresis);
-            const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && (d < rad || eagerHere);
+            const bool byDistance = !n.certain() && n.box.log2Size > kChunkLog2 && d < rad;
+            const bool held = refinedAbove && byDistance && !eagerHere;
+            if (held) ++stats.refinementLeft;
+            const bool splits = !n.certain() && n.box.log2Size > kChunkLog2 && ((d < rad && !held) || eagerHere);
             if (!splits) {
                 const bool eager = n.box.log2Size == kChunkLog2 && eagerHere;
                 // A certain node (air, water, solid at full detail: nothing
@@ -386,11 +394,14 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 continue;
             }
             t_.setIntent(id, Detail::Full, false);
+            bool refining = false;
             if (n.isLeaf()) {
+                refining = n.meshed && !eagerHere;  // a drawn node refined
+                stats.refined += refining ? 1 : 0;
                 (void)t_.addChildren(id);
                 ++stats.childrenAdded;
             }
-            for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) stack.push_back(c);
+            for (TerrainNodeId c : t_.siblings(t_.node(id).children).nodes) stack.push_back({c, refining});
         }
     }
 }
@@ -429,6 +440,7 @@ PlanStats Surveyor::plan() {
     mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
     markTiles();
     markCubes(cubes, stats);
+    refinementLeft_ = stats.refinementLeft > 0;
     stats.probes = probeCount_;
     stats.probeHits = probeHits_;
     probeCount_ = probeHits_ = 0;

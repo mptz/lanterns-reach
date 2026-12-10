@@ -209,6 +209,48 @@ Classification classify(const TerrainInputs& in) {
     return classifyKinds(in.box, k);
 }
 
+namespace {
+
+// A child's guess from the kinds its octant's cells allow (no chunk-size
+// rule: a coarse child guessed solid is buried rock).
+Content guessOf(const Kinds& k) {
+    return k.air ? Content::Air : k.water ? Content::Water : k.solid ? Content::Solid : Content::Mixed;
+}
+// The child (outputBoxes' order) whose octant holds a Brick cell.
+std::size_t octantOf(std::size_t cell) {
+    constexpr std::size_t n = static_cast<std::size_t>(kChunkSize), half = n / 2;
+    const std::size_t x = cell % n, y = cell / n % n, z = cell / (n * n);
+    return (x >= half ? 1u : 0u) + (y >= half ? 2u : 0u) + (z >= half ? 4u : 0u);
+}
+
+}  // namespace
+
+Classification classify(const TerrainInputs& in, ChildGuesses& guesses) {
+    FATAL_UNLESS(in.box.kind == NodeKind::Cube && in.box.log2Size > kChunkLog2, "guessing the children of a column node or a chunk");
+    Kinds k;
+    std::array<Kinds, 8> per;
+    forEachCell(in, [&](std::size_t at, WorldgenMaterial m) {
+        k.add(m);
+        Kinds& o = per[octantOf(at)];
+        if (!o.any()) return true;  // known mixed; others may still be open
+        o.add(m);
+        for (const Kinds& p : per)
+            if (p.any()) return true;
+        return k.any();
+    });
+    for (std::size_t c = 0; c < 8; ++c) guesses[c] = guessOf(per[c]);
+    return classifyKinds(in.box, k);
+}
+
+Classification classify(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells, ChildGuesses& guesses) {
+    FATAL_UNLESS(in.box.kind == NodeKind::Cube && in.box.log2Size > kChunkLog2, "guessing the children of a column node or a chunk");
+    FATAL_UNLESS(cells.size() == kBrickCells, "classifying from other than a Brick's cells");
+    std::array<Kinds, 8> per;
+    for (std::size_t at = 0; at < cells.size(); ++at) per[octantOf(at)].add(cells[at]);
+    for (std::size_t c = 0; c < 8; ++c) guesses[c] = guessOf(per[c]);
+    return classify(in, cells);
+}
+
 Classification classify(const TerrainInputs& in, const std::vector<WorldgenMaterial>& cells) {
     FATAL_UNLESS(in.box.kind == NodeKind::Cube, "classifying a column node");
     FATAL_UNLESS(cells.size() == kBrickCells, "classifying from other than a Brick's cells");

@@ -231,13 +231,21 @@ children likely seen are made for the swap:
 - **A candidate** is a child at its draw size that may hold the surface
   and has a face toward the viewpoint that borders air.
 - **May hold the surface:** its content guess isn't air or solid, and
-  its z range meets the surface range of the column nodes corresponding
-  to its footprint (under it, above it, or spanning it).
+  its z range meets the range of the world's visible opaque surface over
+  the column nodes corresponding to its footprint (under it, above it, or
+  spanning it).
+- **The visible opaque surface** (owner, 2026-12-09): where water is drawn
+  opaque (above chunk size), the higher of the ground and sea level; at
+  chunk size, where water is transparent, the ground, and water is like
+  air.
 - **Borders air:** across the parent's boundary, a classified neighbour
-  whose content is air, or a region the 2D puts above the ground; inside
-  the parent, a sibling guessed air. The child farthest from the
-  viewpoint has no viewpoint-facing face on the parent's boundary, so it
-  is a candidate only through a sibling guessed air.
+  whose content is air, or a region the 2D puts above the visible opaque
+  surface; inside the parent, a sibling guessed air. The child farthest
+  from the viewpoint has no viewpoint-facing face on the parent's
+  boundary, so it is a candidate only through a sibling guessed air.
+- **One rung at a time:** a drawn node split by distance goes one level
+  per plan (owner, 2026-12-09); other mechanisms, the eager chunks among
+  them, aren't refinement.
 - **Content guesses:** a cube node, made, also gives a content guess for
   each of its 8 children from the samples it already took. A wrong guess
   costs a gap or a child made in vain, never a wrong draw.
@@ -334,7 +342,7 @@ How the code at step a differs from the above:
   them only once they aren't. Since a held node draws its area, no signal
   finds a gap there, so the build itself makes what completes a swap (the
   draw nodes under a held node, and a replacement): `Why::Swap`.
-- **An upgrade made every child** (b4, changed in b6). The draw nodes
+- **An upgrade made every child** (b4, fixed in b6). The draw nodes
   under a held node were all wanted, seen or not, and `makeToward` puts
   every wanted sibling into one Cartographer request: on the walk, stalls
   of 150 to 250 ms in Release (up to 370 in Debug). b6 makes the
@@ -381,7 +389,7 @@ if it starts to hold, so it is made a plain check there.
 | 3. No column node drawn whose whole footprint the 3D covers | `testStatesTiles` | holds (b5; before, none over a 3D tile) |
 | 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 3,549 points drawn by both, every one's 2D sunk) |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
-| 6. An upgrade in the 3D leaves no gap in its candidates | `testStatesUpgradeDowngrade` | holds for every child (b4; before, all 225 points of the node drawn by nobody the frame after the split); to be restated for candidates in b6 |
+| 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, every ground point in its eager children and candidates drawn by the 3D | `testStatesUpgradeDowngrade`, `testStatesUpgradeCandidates` | holds (b4: before, all 225 points of the node drawn by nobody the frame after the split; b6: 4 of 8 children made, the candidates, 1,024 points in them all drawn) |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |
 | 8. Merged back to its draw size, still classified | `testStatesMergeBack` | holds (b4) |
 | 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | holds (b4; before, 4 of 10 tiles not drawn at once) |
@@ -394,6 +402,9 @@ if it starts to hold, so it is made a plain check there.
 | 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
 | 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | holds (b5; before, among mountains with the 3D's reach cut to the handover, all 1,024 points in 3D tiles outside every cube root drawn by nobody) |
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
+| 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after) |
+| 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
+| 22. A cube node above chunk size, made, holds its children's content guesses | `testStatesGuesses` | holds (b6: 141 nodes, all guessed; 167 of 167 made children agree on air) |
 
 ## Open
 

@@ -2434,3 +2434,52 @@ holds at the close:
       stacked), 9 column nodes partly covered (6), 3,549 ground points drawn
       by both (2,478); every case still holds. The full working-out 296 µs
       (305 stacked): the sorts were not where the time went.
+  - **b6, the upgrade's candidates** (owner, 2026-12-09: swap finer for
+    coarser meshes without a seam, not defeat the visibility feedback):
+    - **Why:** b4's holding made every unmade draw node under a held node,
+      seen or not, in one Cartographer request (`makeToward` batches every
+      wanted sibling): on the walk in Release, five requests of all 8
+      children, the longest 246 ms after the first plan (Tracy, Debug: up
+      to 370).
+    - **Guesses:** a cube node above chunk size, classified, also gives a
+      content guess per child (`ChildGuesses`, outputBoxes' order), from
+      its own cells over each octant: the cells it classifies anyway, one
+      pass that stops once the node and every octant are known mixed
+      (later than the whole node's early stop). Kept on the node
+      (`TerrainNode::guessed`, `guesses`).
+    - **Candidates** (`Terrain::swapCandidate`): an unmade child at its draw
+      size under a held node, whose guess isn't air or solid, whose z range
+      meets the visible opaque surface's range over the smallest
+      classified column node holding its footprint (above chunk size the
+      higher of the ground and sea level; at chunk size the ground, water
+      like air), and that has a face toward the focus bordering air (a
+      sibling guessed air inside the parent; across its boundary a
+      classified cube node of air, or above the visible opaque surface).
+      Nothing is sampled for it.
+    - **The swap waits for candidates and eager chunks only**
+      (`swapWants`): the build makes those (`Why::Swap`), each alone; the
+      view counts an unmade draw node under a held node that the swap
+      doesn't want as covering, so the held node is dropped once the
+      others are drawn.
+    - **Refinement one rung at a time** (owner): `markCubes` splits a
+      drawn node by distance one level a plan (`PlanStats::refined`,
+      `refinementLeft`); toward the eager chunks it still splits as far
+      as needed. The view plans again `kRefineWait` (0.5 s, owner) after a
+      plan that left refinement (`update`'s new `now`, the app's frame
+      time; none given, as tests do: at the next update), and isn't
+      settled until none is left.
+    - **Cases:** 6 restated (once swapped, every ground point in the eager
+      children and candidates drawn by the 3D: 4 of 8 children made, all
+      1,024 points drawn), 20 (a child left unmade, seen, pulled in by a
+      gap's request), 21 (one rung a plan), 22 (guesses on every cube node
+      above chunk size made; 167 of 167 made children agree on air).
+    - **Measured** (walk on the HD 620, Release, `makeChildren` timed by a
+      temporary log line; after the first plan is staged): b4 11 requests,
+      828 ms, longest 182 ms, four of 8 children; b6 18 requests, 868 ms,
+      longest 142 ms, none of 8. Swap-made chunks 6 (b4 26); face-made 64
+      (52): the feedback pulling in what is seen. The longest requests
+      left are signals' and eager batches of 5 children (unchanged since
+      v0.2.14). `gaps_check`: 27 eager, 48 gap, 14 face (68 gap, 0 face
+      before), quiet at 6.1 s (5.8). The draw pass's full working-out
+      294 µs, kept 3.6 walking (unchanged). `walk.json` on lavapipe in
+      Debug, validation clean. Release and Debug 37/37.

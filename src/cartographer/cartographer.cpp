@@ -187,13 +187,18 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
     {
         ZoneScopedN("content.classify");
         Classification c;
+        // Above chunk size, with its children's guesses (v0.2.16 b6: from
+        // the cells it classifies, nothing sampled for them).
+        const bool guess = b.log2Size > kChunkLog2;
+        ChildGuesses guesses{};
         if (brick && request.produce == Produce::Node) {
             cells = cellMaterials(in);
-            c = classify(in, cells);
+            c = guess ? classify(in, cells, guesses) : classify(in, cells);
         } else {
-            c = classify(in);
+            c = guess ? classify(in, guesses) : classify(in);
             if (brick && c.content == Content::Mixed) cells = cellMaterials(in);
         }
+        if (guess) content.guesses = guesses;
         content.content = c.content;
         content.certain = c.certain;
     }

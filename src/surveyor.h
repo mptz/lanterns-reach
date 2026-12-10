@@ -102,6 +102,10 @@ struct PlanStats {
     int merges = 0;
     int rootsAdded = 0, rootsRemoved = 0;  // column roots
     int probes = 0, probeHits = 0;          // tile centres probed, and found in the probe cache
+    // Drawn cube nodes refined this plan, and of their new children, those
+    // the distance would split too, left to a later plan (v0.2.16 b6: one
+    // rung at a time).
+    int refined = 0, refinementLeft = 0;
     double milliseconds = 0;
 };
 
@@ -123,6 +127,9 @@ public:
     // The tiles (the cap's column nodes, by minimum corner) the last plan
     // classed 3D (with rules.tiles).
     const std::set<std::pair<std::int64_t, std::int64_t>>& tiles3D() const { return tiles3D_; }
+    // Whether the last plan left refinement for a later one (one rung at a
+    // time, v0.2.16 b6): the view plans again soon, not only on a move.
+    bool refinementLeft() const { return refinementLeft_; }
     // Whether a column node is within the view radius (its square at z = 0
     // nearer than 2¹⁷): beyond it, nothing is drawn.
     bool inView2D(const cartographer::NodeBox& column) const;
@@ -175,6 +182,7 @@ private:
     mutable int probeCount_ = 0, probeHits_ = 0;
 
     Terrain& t_;
+    bool refinementLeft_ = false;
     std::set<std::pair<std::int64_t, std::int64_t>> tiles3D_;
     SurveyorRules rules_;
     WorldPos viewpoint_;

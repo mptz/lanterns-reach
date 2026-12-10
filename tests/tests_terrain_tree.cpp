@@ -2410,6 +2410,210 @@ void testStatesUpgradeDowngrade() {
                 points.size(), upgradeGap, downgradeGap);
 }
 
+// An upgrade's setting for cases 6 (restated in b6) and 20: a drawn 2-unit
+// draw node (128) beyond the real blocks, the viewpoint moved over it, so
+// it splits into chunks; then built with no signal asking, so only what the
+// swap wants is made (the eager chunks and the candidates).
+namespace {
+struct Upgrade {
+    NodeBox box;
+    TerrainNodeId parent = kNoTerrainNode;
+    std::vector<TerrainNodeId> children, candidates, eager;
+    WorldPos near;
+    int made = 0;  // children classified once settled
+};
+// The real blocks out to 200 (the states tests' 96 is less than a 128 node's
+// reach from above its eager chunks).
+SurveyorRules upgradeRules() {
+    SurveyorRules r = stateRules();
+    r.realBlocks = 200.0;
+    return r;
+}
+// Just above a node's top: within its children's split radius, clear of
+// the eager chunks (they lie wholly above it), so its split is refinement.
+WorldPos overTop(const NodeBox& b) {
+    const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
+    return {static_cast<double>(b.min.x) + s / 2.0, static_cast<double>(b.min.y) + s / 2.0, static_cast<double>(b.min.z) + s + 80.0};
+}
+// Beside a node at the height of its lower half, clear of its eager chunks
+// along x: a child holding ground behind a sibling holding ground is no
+// candidate from here.
+WorldPos beside(const NodeBox& b) {
+    const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
+    return {static_cast<double>(b.min.x) + s + 80.0, static_cast<double>(b.min.y) + s / 2.0, static_cast<double>(b.min.z) + s / 4.0 + 8.0};
+}
+std::optional<Upgrade> upgradeBySwapAlone(Rig& rig, const WorldPos& vp, WorldPos (*from)(const NodeBox&) = overTop) {
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    if (!coarse) return std::nullopt;
+    Upgrade u;
+    u.parent = *coarse;
+    u.box = rig.view.terrain().node(*coarse).box;
+    u.near = from(u.box);
+    // Plans (it splits) and builds nothing yet, so its candidates are seen
+    // as the build will judge them.
+    for (TerrainView::Upload& up : rig.view.update(u.near, 0.0)) rig.pending.push_back(std::move(up));
+    rig.now += 1.0 / 60.0;
+    const TerrainNode& n = rig.view.terrain().node(u.parent);
+    if (n.isLeaf()) return std::nullopt;
+    for (TerrainNodeId c : rig.view.terrain().siblings(n.children).nodes) {
+        u.children.push_back(c);
+        if (rig.view.terrain().node(c).eager) u.eager.push_back(c);
+        else if (rig.view.terrain().swapCandidate(c)) u.candidates.push_back(c);
+    }
+    rig.settle(u.near);
+    for (TerrainNodeId c : u.children) u.made += rig.view.terrain().node(c).classified ? 1 : 0;
+    return u;
+}
+
+// Ground points over a node's footprint lying inside it.
+std::vector<std::array<double, 3>> groundIn(Rig& rig, const NodeBox& b) {
+    std::vector<std::array<double, 3>> out;
+    const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
+    for (double y = static_cast<double>(b.min.y) + 2.0; y < static_cast<double>(b.min.y) + s; y += 4.0)
+        for (double x = static_cast<double>(b.min.x) + 2.0; x < static_cast<double>(b.min.x) + s; x += 4.0) {
+            const double z = rig.view.standingHeight(x, y) - 0.5;
+            if (z >= static_cast<double>(b.min.z) && z < static_cast<double>(b.min.z) + s) out.push_back({x, y, z});
+        }
+    return out;
+}
+
+}  // namespace
+
+// Case 6, restated (v0.2.16 b6): an upgrade makes only what its swap waits
+// for, the eager chunks and the candidates, each alone; once they are drawn
+// the held node isn't, and no ground point in them is drawn by nobody.
+void testStatesUpgradeCandidates() {
+    Rig rig("states test", upgradeRules());
+    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
+    CHECK(u.has_value());
+    if (!u) return;
+    CHECK(!rig.drawn(u->parent));  // the swap is done
+    int points = 0, undrawn = 0;
+    for (const std::vector<TerrainNodeId>* set : {&u->candidates, &u->eager})
+        for (TerrainNodeId c : *set)
+            for (const auto& p : groundIn(rig, rig.view.terrain().node(c).box)) {
+                ++points;
+                undrawn += rig.drawers(p[0], p[1], p[2]).second == 0 ? 1 : 0;  // by the 3D
+            }
+    CHECK(undrawn == 0);
+    CHECK(u->made < static_cast<int>(u->children.size()));
+    std::printf("  states, upgrade by candidates: %zu children, %zu eager, %zu candidates, %d made; of %d ground points in them, %d "
+                "not drawn by the 3D\n",
+                u->children.size(), u->eager.size(), u->candidates.size(), u->made, points, undrawn);
+}
+
+// Case 20 (b6): a child the upgrade left unmade, seen once the held node
+// isn't drawn, is pulled in by the visibility feedback (a gap's request).
+void testStatesLeftToFeedback() {
+    Rig rig("states test", upgradeRules());
+    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"), beside);
+    CHECK(u.has_value());
+    if (!u) return;
+    std::optional<TerrainNodeId> left;
+    std::vector<std::array<double, 3>> points;
+    for (TerrainNodeId c : u->children)
+        if (!rig.view.terrain().node(c).classified && !left) {
+            points = groundIn(rig, rig.view.terrain().node(c).box);
+            if (!points.empty()) left = c;
+        }
+    CHECK(left.has_value());
+    if (!left) return;
+    // By the 3D (the 2D draws the ground here too).
+    auto undrawn3D = [&] {
+        int n = 0;
+        for (const auto& q : points) n += rig.drawers(q[0], q[1], q[2]).second == 0 ? 1 : 0;
+        return n;
+    };
+    const int before = undrawn3D();
+    const auto& p = points.front();
+    (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
+                                static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, rig.now);
+    rig.settle(u->near);
+    const int after = undrawn3D();
+    CHECK(before > 0 && after == 0);
+    std::printf("  states, left to the feedback: %zu candidates, %d made; of %zu ground points in an unmade child, %d not drawn by the "
+                "3D before a gap's request, %d after\n",
+                u->candidates.size(), u->made, points.size(), before, after);
+}
+
+// Case 21 (b6): refinement one rung at a time. A drawn 4-unit draw node
+// (256) the viewpoint moves over splits one level by the plan, its children
+// not split by distance until the next plan (toward the eager chunks they
+// may be); the next plan goes on.
+void testStatesOneRung() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 2, 600.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    const WorldPos over = overTop(rig.view.terrain().node(*coarse).box);
+    rig.update(over);
+    const Terrain& t = rig.view.terrain();
+    CHECK(!t.node(*coarse).isLeaf());
+    int splitByDistance = 0;
+    for (TerrainNodeId c : t.siblings(t.node(*coarse).children).nodes) {
+        const TerrainNode& n = t.node(c);
+        bool eagerBelow = false;
+        std::vector<TerrainNodeId> stack{c};
+        while (!stack.empty()) {
+            const TerrainNode& m = t.node(stack.back());
+            stack.pop_back();
+            eagerBelow = eagerBelow || m.eager;
+            if (!m.isLeaf())
+                for (TerrainNodeId k : t.siblings(m.children).nodes) stack.push_back(k);
+        }
+        splitByDistance += !n.isLeaf() && !eagerBelow ? 1 : 0;
+    }
+    const bool left = rig.view.surveyor().refinementLeft();
+    rig.update(over);  // the next plan (no time given: at once)
+    int splitNext = 0;
+    for (TerrainNodeId c : t.siblings(t.node(*coarse).children).nodes) splitNext += t.node(c).isLeaf() ? 0 : 1;
+    CHECK(splitByDistance == 0 && left);
+    CHECK(splitNext > 0);
+    std::printf("  states, one rung: %d children split by distance in the first plan, %d after the next\n", splitByDistance, splitNext);
+}
+
+// Case 22 (b6): a cube node above chunk size, made, holds a content guess
+// for each child, from its own cells: all air where it is air; and how often
+// the guesses agree with the children's own classification.
+void testStatesGuesses() {
+    Rig rig("states test", stateRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    rig.fill3D(vp);
+    const Terrain& t = rig.view.terrain();
+    int nodes = 0, unguessed = 0, airWrong = 0, compared = 0, agreed = 0;
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (n.classified && n.box.log2Size > cartographer::kChunkLog2) {
+                ++nodes;
+                unguessed += n.guessed ? 0 : 1;
+                if (n.guessed && n.content == cartographer::Content::Air)
+                    for (const auto g : n.guesses) airWrong += g == cartographer::Content::Air ? 0 : 1;
+            }
+            if (n.isLeaf()) continue;
+            const auto& kids = t.siblings(n.children).nodes;
+            for (std::size_t k = 0; k < kids.size(); ++k) {
+                const TerrainNode& c = t.node(kids[k]);
+                if (n.guessed && c.classified) {
+                    ++compared;
+                    agreed += (n.guesses[k] == cartographer::Content::Air) == (c.content == cartographer::Content::Air) ? 1 : 0;
+                }
+                stack.push_back(kids[k]);
+            }
+        }
+    }
+    CHECK(nodes > 0 && unguessed == 0 && airWrong == 0);
+    std::printf("  states, guesses: %d cube nodes above chunk size made, %d without guesses; of %d made children, %d agree on air\n", nodes,
+                unguessed, compared, agreed);
+}
+
 // Case 8: a node split and merged back to its draw size keeps its
 // classification (only its Brick, to mesh, is generated again unless kept),
 // and its children stay drawn until it is (case 7's holding).
@@ -2495,7 +2699,13 @@ void testStatesRetiring() {
     rig.fill3D(vp);
     const auto points = rig.surface(vp, 200.0, 16.0);
     rig.fillAt(points, vp);
-    const int before = rig.undrawn(points);
+    // By the 3D (the 2D draws the ground here too).
+    auto undrawn3D = [&] {
+        int n = 0;
+        for (const auto& q : points) n += rig.drawers(q[0], q[1], q[2]).second == 0 ? 1 : 0;
+        return n;
+    };
+    const int before = undrawn3D();
     rig.update({vp.x + 300.0, vp.y, vp.z});
     rig.flags();
     rig.update({vp.x + 300.0, vp.y, vp.z});
@@ -2626,6 +2836,10 @@ void runTerrainStatesTests() {
     testStatesBeyondReach();
     testStatesBelow2D();
     testStatesUpgradeDowngrade();
+    testStatesUpgradeCandidates();
+    testStatesLeftToFeedback();
+    testStatesOneRung();
+    testStatesGuesses();
     testStatesMergeBack();
     testStatesTileBack();
     testStatesRetiring();

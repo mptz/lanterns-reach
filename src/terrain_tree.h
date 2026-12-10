@@ -73,6 +73,11 @@ struct TerrainNode {
     cartographer::Content content = cartographer::Content::Mixed;
     bool proven = false;
     cartographer::SurfaceBounds surface;
+    // A content guess for each child (cube nodes above chunk size, from the
+    // same classification; v0.2.16 b6): what an upgrade's candidates are
+    // judged by before the children are made.
+    bool guessed = false;
+    cartographer::ChildGuesses guesses{};
     // Its data went to the view's visitor at its draw size, so the view may
     // hold meshes for it (v0.2.14 step d). A node classified as an inner
     // node that becomes a draw node is discarded, to be classified and
@@ -214,6 +219,16 @@ public:
     // ---- Building (the tree's).
     // Nearest first, to here.
     void setFocus(const WorldPos& p) { focus_ = p; }
+    // An upgrade's candidate (v0.2.16 b6, design/terrain-states.md): an
+    // unmade child, at its draw size, of a split node still holding its
+    // meshes, that may hold the world's visible opaque surface and has a
+    // face toward the focus that borders air; judged by the parent's
+    // guesses and what the trees already hold, nothing sampled. The build
+    // makes these (Why::Swap), and the held node waits for them alone.
+    bool swapCandidate(TerrainNodeId child) const;
+    // What a held node's swap waits for: an unmade draw node under it that
+    // is eager or a candidate.
+    bool swapWants(TerrainNodeId child) const { return nodes_[child].eager || swapCandidate(child); }
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.

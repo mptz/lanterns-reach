@@ -81,6 +81,9 @@ public:
     // Mark out again when the viewpoint has moved this far since the last
     // plan (a placeholder).
     static constexpr double kReplanDistance = 16.0;
+    // Or this long after a plan that left refinement for later (v0.2.16 b6:
+    // one rung at a time; owner, 2026-12-09: a placeholder).
+    static constexpr double kRefineWait = 0.5;  // seconds
     // The lowest top the 2D can draw (units): the lowest the surface can be
     // (terra::kSurfaceFloor, declared), less half the coarsest column spacing (a top
     // is rounded to its node's spacing; a root's is 2¹⁷ / 64).
@@ -133,10 +136,13 @@ public:
     // call; else nothing.
     std::vector<std::pair<std::uint32_t, std::uint8_t>> signalFlags();
 
-    // Marks out again if the viewpoint moved, then builds within `budgetMs`
-    // (the 3D within `budget3DMs` of it too); returns the uploads this made.
+    // Marks out again if the viewpoint moved, or kRefineWait after a plan
+    // that left refinement for later (`now`, seconds; none given, as tests
+    // do: at the next update), then builds within `budgetMs` (the 3D within
+    // `budget3DMs` of it too); returns the uploads this made.
     std::vector<Upload> update(const WorldPos& viewpoint, double budgetMs = std::numeric_limits<double>::infinity(),
-                               double budget3DMs = std::numeric_limits<double>::infinity());
+                               double budget3DMs = std::numeric_limits<double>::infinity(),
+                               std::optional<double> now = std::nullopt);
     // Which items' drawn state changed, given what is installed (the
     // renderer keeps each item's state); and, if asked, the nodes drawn.
     // (v0.2.16 step b3: kept, not worked out each frame. Only the items in
@@ -198,7 +204,7 @@ public:
     // meshes (the 3D is not tested).
     std::optional<WorldPos> groundAlong(const WorldPos& from, const glm::dvec3& dir);
     // Nothing left to build for the last plan.
-    bool settled() const { return terrain_.idle(); }
+    bool settled() const { return terrain_.idle() && !surveyor_.refinementLeft(); }
     // For tests: a live node's render items, and each item's latest version.
     std::vector<std::uint32_t> itemsOf(TerrainNodeId id) const {
         const auto it = items_.find(id);
@@ -231,6 +237,7 @@ private:
     std::vector<Upload> made_;
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
+    std::optional<double> plannedTime_;  // when, if the update was given the time
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's
     Shown2D shown2D_ = Shown2D::All;

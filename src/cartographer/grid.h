@@ -82,6 +82,11 @@ struct Classification {
     Content content = Content::Mixed;
     bool certain = false;
 };
+// A content guess for each of a cube node's 8 children (v0.2.16 b6; in
+// outputBoxes' order, x fastest, then y, then z), from the node's own
+// cells over each child's octant: air, water or solid where every cell
+// there is, else mixed. A guess: a child's own, finer samples may differ.
+using ChildGuesses = std::array<Content, 8>;
 
 // A column node's top, per sample of its 2D grids: on land the top face's
 // height at the node's spacing s (s · round(surface / s)) and the top's
@@ -109,6 +114,7 @@ struct NodeContent {
     std::optional<ColumnTop> top;                     // column nodes and roots
     std::unique_ptr<Brick<WorldgenMaterial>> brick;   // cube nodes: 64³ cells at their spacing
     std::optional<std::uint64_t> digest;              // chunk-sized leaves: the Brick's content digest
+    std::optional<ChildGuesses> guesses;              // cube nodes above chunk size (v0.2.16 b6)
 };
 
 // A node's sampled fields and content. A root holds its 2D field at a
@@ -138,6 +144,7 @@ public:
     const ColumnTop* top() const { return content_.top ? &*content_.top : nullptr; }
     const Brick<WorldgenMaterial>* brick() const { return content_.brick.get(); }
     std::optional<std::uint64_t> digest() const { return content_.digest; }
+    const std::optional<ChildGuesses>& guesses() const { return content_.guesses; }
     std::size_t bytes() const;
 
 private:

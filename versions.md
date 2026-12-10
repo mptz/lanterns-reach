@@ -1719,15 +1719,30 @@ blocks between 1,024 and 2,048.
     - **A candidate** is a child at its draw size that may hold the
       surface and has a face toward the viewpoint that borders air.
       - **May hold the surface:** its content guess (below) isn't air or
-        solid, and its z range meets the surface range of the column
-        nodes corresponding to its footprint (under it, above it, or
-        spanning it).
+        solid, and its z range meets the range of the world's visible
+        opaque surface over the column nodes corresponding to its
+        footprint (under it, above it, or spanning it).
+      - **The visible opaque surface** (owner, 2026-12-09): outside the
+        transparent water's range (above chunk size, where water is drawn
+        opaque), the higher of the ground and sea level; water there is
+        no special case, it is flat ground at sea level for this. At
+        chunk size, where water is transparent, the ground, and water
+        counts as air (a guess of water is like air, and water borders
+        like air).
       - **Borders air:** across the parent's boundary, a classified
         neighbour whose content is air, or a region the 2D puts above the
-        ground; inside the parent, a sibling guessed air. So the child
-        farthest from the viewpoint, whose viewpoint-facing faces are all
-        inside the parent, is a candidate only through a sibling guessed
-        air.
+        visible opaque surface; inside the parent, a sibling guessed air.
+        So the child farthest from the viewpoint, whose viewpoint-facing
+        faces are all inside the parent, is a candidate only through a
+        sibling guessed air. A child holding the viewpoint needs no rule:
+        it lies over the eager chunks, wanted at full detail anyway.
+    - **Refinement one rung at a time** (owner, 2026-12-09): a split of a
+      drawn node by distance goes one level per plan; the next plan goes
+      on. Other mechanisms that make several levels at once (the eager
+      chunks, a fresh root) are not refinement and are unchanged. The
+      Cartographer needn't reach the end state in one pass; waiting lets
+      more information surface. A timed replan (every 5 s or so) beside
+      the distance-based one is noted, not built.
     - **Content guesses:** a cube node, when made, also gives a content
       guess for each of its 8 children from the samples it already took.
       A guess may be wrong where a child's own, finer samples would
