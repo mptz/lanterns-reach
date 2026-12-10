@@ -3,7 +3,9 @@
 // kGapTilesX × kGapTilesY tiles (owner, 2026-12-04: a few more than the CPU
 // walks; step d walks at most 16 a frame, rotating, so 48 are served every 3
 // frames). Per tile and frame the lighting pass keeps one pick among its gap
-// candidates and unmasked boundary faces (step d) by atomic max over a key
+// candidates, unmasked boundary faces (step d) and the 2D's pixels in a 3D
+// tile (v0.2.16 b5: gap candidates, uncounted, as the gap the unmade 3D
+// would leave where the 2D was hidden there) by atomic max over a key
 // whose high bits are a per-pixel random number, so the pick is a uniform
 // choice. shaders/lighting.frag mirrors this file.
 //
@@ -27,6 +29,9 @@ inline constexpr std::uint32_t kIndexMask = (1u << kIndexBits) - 1u;
 inline constexpr std::uint32_t kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1);
 inline constexpr std::uint32_t kRandomShift = kIndexBits + 2;  // 12 random bits
 inline constexpr std::uint32_t kHeaderWords = 4;
+// A render item's signal flag (Renderer::setSignal): its pixels are pick
+// sources, as gap candidates (the 2D drawn in a 3D tile, v0.2.16 b5).
+inline constexpr std::uint8_t kSignalPickSource = 0x80;
 inline constexpr std::uint64_t kBufferBytes = 4ull * (kHeaderWords + 2ull * kGapTiles);
 
 struct Pick {

@@ -2387,3 +2387,42 @@ holds at the close:
     it is): about 4/3 of the drawn 2D's memory, for a mesh already made and
     a merge drawn at once; the 3D, where memory needs much more care, drops
     a split node's meshes once its children cover it.
+  - **b5, the draw rule between the trees** (owner, 2026-12-09: draw both,
+    then find out whether the 3D draws the surface, without clipping the
+    2D):
+    - **Covered:** a chunk column is covered when the drawn cube nodes over
+      it, stacked in z, hold in one run the range of its visible top (the
+      ground, or the sea's surface over water), taken from those nodes'
+      surface ranges. A column node is hidden only when its whole footprint
+      is covered; partly covered, it is drawn sunk by its own error (half a
+      cell at block spacing, `far_tolerance::forNode` for a far surface),
+      `Renderer::setSink`, so the 3D's surface wins the depth test. The 3D
+      is never hidden. Worked out with the rest of the kept draw state, on
+      events; `drawFlags` returns the sinks that changed.
+    - **Tiles decide only what is made.** A column node in a 3D tile is
+      still hidden (its mesh kept), but drawn where the 3D doesn't cover it.
+    - **The signals:** the 3D in a tile beyond the eager chunks is made only
+      when a gap pick sees it, and the 2D drawn there now hides that gap.
+      A hidden column node's items carry a signal flag
+      (`gap::kSignalPickSource`): their pixels are offered as gap picks (GB2
+      alpha 7, from `surface.frag` and `gbuffer_body.glsl`), not counted as
+      gaps. `gaps_check`: 27 eager, 68 gap, 0 face (69 gap before).
+    - **Cases:** 2, 3 (restated: no column node drawn whose whole footprint
+      the 3D covers), 4, 17 and 18 hold. `testStatesBoth` (2, 4): 6 column
+      nodes partly covered, each sunk by its error; 2,478 ground points
+      drawn by both, each one's 2D sunk. `testStatesAboveGround` (18;
+      nothing floats today, so a cliff's chunks among mountains): 199 chunk
+      columns with a drawn 3D node above their ground, every ground drawn.
+      Case 17: 0 of 1,024 points drawn by nobody (all before). Expected
+      failure left: case 11 (b6).
+    - **Tests changed:** `testView`, `testTiles` and `testStatesTiles` check
+      coverage (worked out in the test from the tree) instead of tiles;
+      `testView` also checks every drawn column node is sunk exactly when
+      partly covered, and that the kept sinks equal the full working-out's;
+      `testStatesTileBack` counts a tile drawn by either tree.
+    - **Checked:** the draw pass's full working-out 305 µs (from 234), kept
+      0.0 standing and 3.8 walking (worst 0.46 ms, an event's frame);
+      `walk.json`, `ground-3d.json` and `mountains.json` on lavapipe in
+      Debug, validation clean, mountains 2,300 of 921,600 pixels different
+      from b4, no step or fighting seen at the 3D's edge. Not measured: the
+      overdraw. Release and Debug 37/37.

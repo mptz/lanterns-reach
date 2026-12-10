@@ -324,6 +324,13 @@ How the code at step a differs from the above:
 - **Column nodes inside a 3D tile were released at once** (detail None),
   so when a tile flipped back to 2D they came back unmade (case 9). Since
   b4 they are hidden: made, their meshes kept, drawn again at once.
+- **The tiles decided what was drawn** (fixed in b5): a column node with a
+  3D tile in its footprint was hidden whole, drawn or not by the 3D, so
+  ground in a tile the 3D didn't reach was drawn by nobody (case 17). Now
+  the draw rule above decides, and the tiles decide only what is made. A
+  hidden 2D drawn in a 3D tile hides the gap that asked for the tile's
+  3D, so its pixels are offered as gap picks in its place (uncounted as
+  gaps, since nothing is missing from the image).
 - **The content is called a certainty** (`Certainty`), though a node's
   Air may be wrong below its level; only proven is certain.
 
@@ -337,9 +344,9 @@ if it starts to hold, so it is made a plain check there.
 | Case | Test | Today |
 |---|---|---|
 | 1. A 3D tile beside a 2D tile: the ground drawn everywhere | `testStatesTiles` | holds |
-| 2. A column node over a footprint partly 3D | with b5's draw rule | — |
-| 3. No column node drawn over a 3D tile | `testStatesTiles` | holds |
-| 4. A 3D draw node and a 2D mesh drawing one volume | with b5's draw rule | — |
+| 2. A column node over a footprint partly 3D: drawn, sunk by its error | `testStatesBoth` | holds (b5: 6 partly covered, each sunk) |
+| 3. No column node drawn whose whole footprint the 3D covers | `testStatesTiles` | holds (b5; before, none over a 3D tile) |
+| 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 2,478 points drawn by both, every one's 2D sunk) |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
 | 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, all 225 points of the node drawn by nobody the frame after the split) |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |
@@ -352,8 +359,8 @@ if it starts to hold, so it is made a plain check there.
 | 14. A column leaf beyond the view radius | `testView` | holds |
 | 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds |
 | 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
-| 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | fails until b5: among mountains with the 3D's reach cut to the handover, 1,024 points in 3D tiles outside every cube root, all drawn by nobody |
-| 18. A 3D object high above the ground | with b5's draw rule | — |
+| 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | holds (b5; before, among mountains with the 3D's reach cut to the handover, all 1,024 points in 3D tiles outside every cube root drawn by nobody) |
+| 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
 
 ## Open
 

@@ -240,8 +240,10 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, 
         if (spotCheck)  // at most once a second (built-in checks)
             FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
                          "record list: a record naming a dead range, or one not yet uploaded (spot check)");
+        WorldPos origin = it.origin;
+        if (id < sink_.size()) origin.z -= static_cast<double>(sink_[id]);
         if (cull) {
-            const glm::vec3 lo = rebase(it.origin, camera.position).v;
+            const glm::vec3 lo = rebase(origin, camera.position).v;
             const float size = std::ldexp(64.0f, it.cellLog2);
             const glm::vec3 hi = lo + glm::vec3(size, size, it.extentZ > 0.0f ? it.extentZ : size);
             if (outsideFrustum(frustum, lo, hi)) {
@@ -253,11 +255,11 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, 
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
         const std::array<std::uint64_t, 7> words = meshWordOffsets(it.counts);
         DrawRecord r{.counts = it.counts, .buffer = info.buffer, .indexOffset = info.offset + words[5] * 8,
-                     .origin = it.origin, .cellLog2 = it.cellLog2,
+                     .origin = origin, .cellLog2 = it.cellLog2,
                      .signal = id < signal_.size() ? signal_[id] : std::uint8_t{0}};
         for (std::size_t a = 0; a < 6; ++a) r.address[a] = base + words[a] * 8;
         records_.push_back(r);
-        const CellPos cell = cellContaining(it.origin);
+        const CellPos cell = cellContaining(origin);
         gpu.push_back({.address = base, .counts = {it.counts[0], it.counts[1], it.counts[2]},
                        .originCell = {static_cast<std::int32_t>(cell.x), static_cast<std::int32_t>(cell.y), static_cast<std::int32_t>(cell.z)}});
     }
@@ -526,11 +528,13 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         // translation, so texture coordinates (mesh-relative cells) show a
         // block's face once per cell, stretched over a coarse cell.
         // A coarse mesh's quads carry slope normals (packed_quad.h): flag
-        // bit 9.
+        // bit 9. The signal's faces, bits 2-8; its pixels pick sources
+        // (kSignalPickSource), bit 10.
         const float s = std::ldexp(1.0f, r.cellLog2);
         const int slopes = quad::slopeNormals(r.cellLog2) ? 1 << 9 : 0;
+        const int signal = ((r.signal & 0x7f) << 2) | ((r.signal & gap::kSignalPickSource) != 0 ? 1 << 10 : 0);
         return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)) * glm::scale(glm::mat4(1.0f), glm::vec3(s)),
-                           originCellOf(r, viewFlags | (r.signal << 2) | slopes), r.address[array], payloadsAddress,
+                           originCellOf(r, viewFlags | signal | slopes), r.address[array], payloadsAddress,
                            glm::vec4(meshRelOf(r), s), glm::vec2(options.light.slopeStart, options.light.slopeEnd)};
     };
     bool anyOpaque = false, anyTranslucent = false, anyCutout = false, anySurface = false;
@@ -542,8 +546,10 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     }
     const bool hasMesh = anyOpaque || anyCutout || anySurface;
     // A far surface's spacing and height step (surface_mesh.h).
+    // z: 1 if its pixels are pick sources (gap::kSignalPickSource).
     auto surfaceScale = [](const DrawRecord& r) {
-        return glm::vec4(std::ldexp(1.0f, r.cellLog2), static_cast<float>(surface::kHeightStep), 0.0f, 0.0f);
+        return glm::vec4(std::ldexp(1.0f, r.cellLog2), static_cast<float>(surface::kHeightStep),
+                         (r.signal & gap::kSignalPickSource) != 0 ? 1.0f : 0.0f, 0.0f);
     };
     const bool drawEdges = options.wireframe && !records_.empty();
 

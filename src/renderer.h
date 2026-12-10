@@ -145,11 +145,20 @@ public:
     }
     // A render item's boundary-face signal (versions.md v0.2.13 step d): bit 0
     // a 3D terrain chunk, bits 1–6 per face direction (orient::Face) that its
-    // neighbour chunk is known, so its boundary faces there aren't picked.
-    // 0 (the default): not a chunk.
+    // neighbour chunk is known, so its boundary faces there aren't picked;
+    // bit 7 (gap::kSignalPickSource, v0.2.16 b5), every pixel it draws
+    // offered as a gap pick (the 2D drawn in a 3D tile, standing in for the
+    // gap its unmade 3D would leave). 0 (the default): neither.
     void setSignal(std::uint32_t item, std::uint8_t flags) {
         if (item >= signal_.size()) signal_.resize(item + 1, 0);
         signal_[item] = flags;
+    }
+    // A render item drawn this far below its mesh's origin (v0.2.16 b5: the
+    // 2D sunk by its own error where the 3D draws over part of it, so the
+    // 3D's surface wins the depth test). 0, the default: as meshed.
+    void setSink(std::uint32_t item, float units) {
+        if (item >= sink_.size()) sink_.resize(item + 1, 0.0f);
+        sink_[item] = units;
     }
     // The pool's health (walks the allocator's statistics: call rarely).
     MeshPool::Health poolHealth() const { return pool_->health(); }
@@ -320,6 +329,7 @@ private:
     std::vector<DrawRecord> records_;        // this frame's drawable items
     std::vector<char> hidden_;               // by render item: resident but not drawn
     std::vector<std::uint8_t> signal_;       // by render item: setSignal's flags
+    std::vector<float> sink_;                // by render item: setSink's depth
     std::vector<std::uint32_t> moveRequests_;
     struct MoveCopy {
         std::uint32_t srcBuffer, dstBuffer;

@@ -155,12 +155,16 @@ public:
         if (s != shown2D_) drawDirty_ = true;
         shown2D_ = s;
     }
+    // `sinks`: the items whose sink changed (Renderer::setSink; b5: a column
+    // node partly under the 3D drawn sunk by its own error).
     std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed,
-                                                          std::vector<TerrainNodeId>* drawnNodes = nullptr);
+                                                          std::vector<TerrainNodeId>* drawnNodes = nullptr,
+                                                          std::vector<std::pair<std::uint32_t, float>>* sinks = nullptr);
     // The draw state worked out in full, every item (tests: the kept state
-    // must always equal it).
+    // must always equal it); `sinks`, every item's.
     std::vector<std::pair<std::uint32_t, bool>> drawFlagsFull(const Installed& installed,
-                                                              std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
+                                                              std::vector<TerrainNodeId>* drawnNodes = nullptr,
+                                                              std::map<std::uint32_t, float>* sinks = nullptr) const;
 
     const Stats& stats() const { return stats_; }
     const Surveyor& surveyor() const { return surveyor_; }
@@ -245,9 +249,12 @@ private:
     // (none asked: nothing is changed, as drawFlagsFull).
     std::vector<std::pair<std::uint32_t, bool>> computeDrawFlags(const Installed& installed,
                                                                  std::map<TerrainNodeId, NodeDraw>* nodes,
-                                                                 std::vector<TerrainNodeId>* drop) const;
+                                                                 std::vector<TerrainNodeId>* drop,
+                                                                 std::map<std::uint32_t, float>* sinks) const;
     std::set<std::uint32_t> inFlight_;            // items with a version not yet installed
     std::map<std::uint32_t, bool> drawnItems_;    // each item's drawn state as last given
+    std::map<std::uint32_t, float> sunkItems_;    // each item's sink as last given (b5)
+    std::vector<std::pair<std::uint32_t, float>> sunkChanged_;  // sinks changed, not yet given
     std::vector<TerrainNodeId> drawnNodes_;       // the nodes drawn, as last worked out
     std::set<TerrainNodeId> reported_;            // nodes last reported installed or drawn
     bool drawDirty_ = true;

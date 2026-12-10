@@ -17,6 +17,7 @@
 
 #include "cartographer/terra_toy.h"
 #include "chunk_walk.h"
+#include "far_tolerance.h"
 #include "cartographer/terrain.h"
 #include "packed_quad.h"
 #include "staging.h"
@@ -54,6 +55,65 @@ bool fires(F&& f) {
 }
 
 double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1} << n.box.log2Size); }
+
+// The draw rule's coverage between the trees (design/terrain-states.md, v0.2.16
+// b5), worked out here from the tree alone: a chunk column is covered when
+// the drawn cube nodes over it, stacked in z, hold in one run the range of
+// its visible top, taken from those nodes' surface ranges (clamped up to
+// sea level).
+struct Coverage {
+    std::set<std::pair<std::int64_t, std::int64_t>> columns;
+    // Of a column node's chunk columns, how many are covered, of how many.
+    std::pair<std::int64_t, std::int64_t> of(const TerrainNode& n) const {
+        const std::int64_t s = std::int64_t{1} << n.box.log2Size, side = std::max<std::int64_t>(1, s / 64);
+        std::int64_t c = 0;
+        for (auto it = columns.lower_bound({n.box.min.x, n.box.min.y}); it != columns.end() && it->first < n.box.min.x + s; ++it)
+            if (it->second >= n.box.min.y && it->second < n.box.min.y + s) ++c;
+        return {c, side * side};
+    }
+    bool whole(const TerrainNode& n) const {
+        const auto [c, total] = of(n);
+        return c == total;
+    }
+};
+Coverage coverageOf(const Terrain& t, const std::vector<TerrainNodeId>& drawn) {
+    struct Over {
+        std::vector<std::pair<double, double>> spans;
+        double lo = std::numeric_limits<double>::infinity(), hi = -std::numeric_limits<double>::infinity();
+    };
+    std::map<std::pair<std::int64_t, std::int64_t>, Over> over;
+    const double sea = cartographer::terra::kSeaLevel;
+    for (TerrainNodeId id : drawn) {
+        const TerrainNode& n = t.node(id);
+        if (n.box.kind != NodeKind::Cube) continue;
+        const std::int64_t s = std::int64_t{1} << n.box.log2Size;
+        for (std::int64_t y = n.box.min.y; y < n.box.min.y + s; y += 64)
+            for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += 64) {
+                Over& o = over[{x, y}];
+                o.spans.emplace_back(static_cast<double>(n.box.min.z), static_cast<double>(n.box.min.z + s));
+                if (n.classified) o.lo = std::min(o.lo, std::max(n.surface.low, sea)), o.hi = std::max(o.hi, std::max(n.surface.high, sea));
+            }
+    }
+    Coverage c;
+    for (auto& [col, o] : over) {
+        if (!(o.lo <= o.hi)) continue;
+        std::sort(o.spans.begin(), o.spans.end());
+        // The run of touching spans holding lo, if any, must reach past hi.
+        double from = 0, to = 0;
+        bool open = false, holds = false;
+        for (const auto& [a, b] : o.spans) {
+            if (open && a <= to) {
+                to = std::max(to, b);
+                continue;
+            }
+            holds = holds || (open && from <= o.lo && to > o.hi);
+            from = a, to = b, open = true;
+        }
+        holds = holds || (open && from <= o.lo && to > o.hi);
+        if (holds) c.columns.insert(col);
+    }
+    return c;
+}
 
 // The column leaf over (x, y) in the quadtree, or none outside the roots.
 TerrainNodeId columnLeafAt(const Terrain& t, double x, double y) {
@@ -831,6 +891,7 @@ void testView() {
     TerrainView view(seed, registry(), 1, rules);
     std::map<std::uint32_t, std::uint64_t> installed;  // the renderer's side
     std::map<std::uint32_t, bool> drawn;
+    std::map<std::uint32_t, float> sunk;  // the renderer's sinks (b5)
     std::vector<TerrainNodeId> drawnNodes;
     std::vector<TerrainView::Upload> queue;
     auto installSome = [&](std::size_t n) {
@@ -847,16 +908,23 @@ void testView() {
             const auto it = installed.find(item);
             return it == installed.end() ? std::uint64_t{0} : it->second;
         };
-        for (const auto& [item, d] : view.drawFlags(inst, &drawnNodes)) drawn[item] = d;
+        std::vector<std::pair<std::uint32_t, float>> sinkChanges;
+        for (const auto& [item, d] : view.drawFlags(inst, &drawnNodes, &sinkChanges)) drawn[item] = d;
+        for (const auto& [item, units] : sinkChanges) sunk[item] = units;
         // The kept state (v0.2.16 step b3) equals the state worked out in
-        // full: every item's, and the nodes drawn.
+        // full: every item's, its sink (b5), and the nodes drawn.
         std::vector<TerrainNodeId> fullNodes;
         std::map<std::uint32_t, bool> full;
-        for (const auto& [item, d] : view.drawFlagsFull(inst, &fullNodes)) full[item] = d;
+        std::map<std::uint32_t, float> fullSinks;
+        for (const auto& [item, d] : view.drawFlagsFull(inst, &fullNodes, &fullSinks)) full[item] = d;
         ++keptChecks;
         for (const auto& [item, d] : full) {
             const auto it = drawn.find(item);
             if (it == drawn.end() || it->second != d) ++keptWrong;
+        }
+        for (const auto& [item, units] : fullSinks) {
+            const auto it = sunk.find(item);
+            if ((it == sunk.end() ? 0.0f : it->second) != units) ++keptWrong;
         }
         std::vector<TerrainNodeId> a = drawnNodes, b2 = fullNodes;
         std::sort(a.begin(), a.end());
@@ -869,7 +937,8 @@ void testView() {
     bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false;
     int retiringDrawn = 0;
     int released = 0;
-    int hiddenNodes = 0, beyondLeaves = 0, tileNodes = 0;
+    int hiddenNodes = 0, beyondLeaves = 0, sunkNodes = 0;
+    bool wrongSinks = false;
     WorldPos vp = groundViewpoint(seed);
     // Whether a column node's square at z = 0 is past the view radius (the
     // view plans at vp: every step moves past kReplanDistance).
@@ -881,18 +950,8 @@ void testView() {
     auto check = [&] {
         const Terrain& t = view.terrain();
         const std::set<TerrainNodeId> on(drawnNodes.begin(), drawnNodes.end());
-        std::set<std::pair<std::int64_t, std::int64_t>> covered;
-        for (TerrainNodeId id : on)
-            if (t.node(id).box.kind == NodeKind::Cube) covered.insert({t.node(id).box.min.x, t.node(id).box.min.y});
-        auto within = [](const TerrainNode& n, const std::set<std::pair<std::int64_t, std::int64_t>>& points) {
-            const std::int64_t s = std::int64_t{1} << n.box.log2Size;
-            for (const auto& [x, y] : points)
-                if (x >= n.box.min.x && x < n.box.min.x + s && y >= n.box.min.y && y < n.box.min.y + s) return true;
-            return false;
-        };
-        // A drawn 3D leaf over it; or (tiles, v0.2.14) a 3D tile in it.
-        auto chunkOver = [&](const TerrainNode& n) { return within(n, covered); };
-        auto tileIn = [&](const TerrainNode& n) { return within(n, view.surveyor().tiles3D()); };
+        // Where the drawn 3D draws the surface (v0.2.16 b5's draw rule).
+        const Coverage covered = coverageOf(t, drawnNodes);
         auto drawnBelow = [&](TerrainNodeId id, auto&& self) -> bool {
             const TerrainNode& n = t.node(id);
             if (n.isLeaf()) return false;
@@ -907,15 +966,21 @@ void testView() {
                 const auto [id, under] = stack.back();
                 stack.pop_back();
                 const TerrainNode& n = t.node(id);
-                const bool d = on.count(id) > 0, over = chunkOver(n) || tileIn(n);
+                const auto [cov, total] = covered.of(n);
+                const bool d = on.count(id) > 0, over = cov == total;
                 if (d && under) overlaps = true;
                 if (d) area += sizeOf(n) * sizeOf(n);
-                // The 2D never drawn over a 3D tile; under a drawn chunk it may be
-                // (owner, 2026-12-05: where both exist both are drawn, deferred;
-                // steep ground can leave the eager chunks over a 2D tile). Without
-                // tiles, never under a drawn chunk.
-                underChunks = underChunks || (d && (view.surveyor().rules().tiles ? tileIn(n) : over));
-                if (n.detail == Detail::None) ++tileNodes;
+                // Never drawn where the 3D draws its whole footprint's
+                // surface; partly covered, drawn sunk by its error, else not
+                // sunk (b5).
+                underChunks = underChunks || (d && over);
+                if (d)
+                    for (std::uint32_t item : view.itemsOf(id)) {
+                        const auto it = sunk.find(item);
+                        const bool isSunk = it != sunk.end() && it->second > 0.0f;
+                        if (isSunk != (cov > 0)) wrongSinks = true;
+                        sunkNodes += isSunk ? 1 : 0;
+                    }
                 // Hidden whole under the 3D: its area is the 3D's (and the
                 // gap around it).
                 if (!d && !under && over && !drawnBelow(id, drawnBelow)) {
@@ -1026,7 +1091,10 @@ void testView() {
     CHECK(!gaps);
     CHECK(!underChunks);
     CHECK(!beyondDrawn && beyondLeaves > 0);  // the far edge is round
-    CHECK(hiddenNodes > 0 || tileNodes > 0);  // the 3D's area: under drawn chunks, or 3D tiles
+    // The 3D's area: column nodes hidden whole under it, or drawn sunk where
+    // it covers part of them (b5).
+    CHECK(hiddenNodes > 0 || sunkNodes > 0);
+    CHECK(!wrongSinks);
     CHECK(requests > 0 && merges > 0 && retired > 0);
     // The same shape as marked out fresh there; the octree as it should be.
     Terrain fresh(seed);
@@ -1358,8 +1426,9 @@ void testRungs() {
 
 // Tiles (versions.md v0.2.14 step a, acceptance 3): a tile is 3D exactly
 // when the ground at its centre is within the handover; its column node is
-// None, never made or drawn; from 3,000 above the ground every tile is 2D
-// and nothing 3D is made.
+// hidden (v0.2.16 b4), and drawn only where the 3D doesn't draw its whole
+// footprint's surface (b5); from 3,000 above the ground every tile is 2D and
+// nothing 3D is made.
 void testTiles() {
     SurveyorRules rules;
     rules.tiles = true;
@@ -1372,8 +1441,9 @@ void testTiles() {
     std::vector<TerrainNodeId> drawn;
     (void)view.drawFlags([&](std::uint32_t item) { return installed.count(item) ? installed[item] : 0; }, &drawn);
     const std::set<TerrainNodeId> on(drawn.begin(), drawn.end());
-    int tiles = 0, threeD = 0;
-    bool classRight = true, notMade = true;
+    const Coverage covered = coverageOf(t, drawn);
+    int tiles = 0, threeD = 0, tilesDrawn = 0;
+    bool classRight = true, notCovered = true;
     std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
     while (!stack.empty()) {
         const TerrainNodeId id = stack.back();
@@ -1385,20 +1455,21 @@ void testTiles() {
             const double h = t.heightAt(cx, cy);
             const double d = std::sqrt((cx - vp.x) * (cx - vp.x) + (cy - vp.y) * (cy - vp.y) + (h - vp.z) * (h - vp.z));
             const bool is3D = view.surveyor().tiles3D().count({n.box.min.x, n.box.min.y}) > 0;
-            // Hidden, not released (v0.2.16 b4): it may be made (and keep its
-            // mesh), but is never drawn.
+            // Hidden, not released (v0.2.16 b4): made, its mesh kept; drawn
+            // unless the 3D covers it (b5).
             classRight = classRight && is3D == (d < rules.handover) && n.hidden == is3D && n.detail == Detail::Full;
             if (is3D) {
                 ++threeD;
-                notMade = notMade && !on.count(id);
+                notCovered = notCovered && !(on.count(id) && covered.whole(n));
+                tilesDrawn += on.count(id) ? 1 : 0;
             }
             continue;
         }
         if (!n.isLeaf())
             for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
     }
-    CHECK(classRight && notMade && tiles > 0 && threeD > 0);
-    std::printf("  tiles: %d of %d 3D near the ground\n", threeD, tiles);
+    CHECK(classRight && notCovered && tiles > 0 && threeD > 0);
+    std::printf("  tiles: %d of %d 3D near the ground, %d of them drawn by the 2D\n", threeD, tiles, tilesDrawn);
     // From 3,000 above the ground, every tile is 2D and nothing 3D is made.
     const double ground = t.heightAt(vp.x, vp.y);
     const WorldPos high{vp.x, vp.y, ground + 3000.0};
@@ -2115,6 +2186,17 @@ struct Rig {
         return n;
     }
     bool drawn(TerrainNodeId id) const { return std::find(drawnNodes.begin(), drawnNodes.end(), id) != drawnNodes.end(); }
+    // Every item's sink (b5), worked out in full.
+    std::map<std::uint32_t, float> sinks() const {
+        std::map<std::uint32_t, float> out;
+        (void)view.drawFlagsFull(
+            [&](std::uint32_t item) {
+                const auto it = installed.find(item);
+                return it == installed.end() ? std::uint64_t{0} : it->second;
+            },
+            nullptr, &out);
+        return out;
+    }
 };
 
 SurveyorRules stateRules() {
@@ -2147,7 +2229,8 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
 
 // Cases 1 and 3 (the 2D and 3D by tile): with the 3D made over the 3D tiles,
 // the ground near the viewpoint is drawn everywhere, and no column node is
-// drawn over a 3D tile.
+// drawn whose whole footprint's surface the drawn 3D draws (b5; before, none
+// over a 3D tile).
 void testStatesTiles() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
@@ -2156,26 +2239,29 @@ void testStatesTiles() {
     const auto points = rig.surface(vp, 900.0, 24.0);
     rig.fillAt(points, vp);
     const int none = rig.undrawn(points);
-    int overTile = 0;
+    const Coverage covered = coverageOf(rig.view.terrain(), rig.drawnNodes);
+    int overCovered = 0, partly = 0;
     for (TerrainNodeId id : rig.drawnNodes) {
         const TerrainNode& n = rig.view.terrain().node(id);
         if (n.box.kind != NodeKind::Column) continue;
-        const std::int64_t s = std::int64_t{1} << n.box.log2Size;
-        for (const auto& [tx, ty] : rig.view.surveyor().tiles3D())
-            if (tx >= n.box.min.x && tx < n.box.min.x + s && ty >= n.box.min.y && ty < n.box.min.y + s) ++overTile;
+        const auto [cov, total] = covered.of(n);
+        overCovered += cov == total ? 1 : 0;
+        partly += cov > 0 && cov < total ? 1 : 0;
     }
     CHECK(!rig.view.surveyor().tiles3D().empty());
-    CHECK(overTile == 0);  // case 3
-    CHECK(none == 0);      // case 1
-    std::printf("  states, tiles: %zu 3D tiles; of %zu ground points within 900, %d drawn by nobody\n",
-                rig.view.surveyor().tiles3D().size(), points.size(), none);
+    CHECK(!covered.columns.empty());
+    CHECK(overCovered == 0);  // case 3 (b5: where the 3D draws a column node's whole surface)
+    CHECK(none == 0);         // case 1
+    std::printf("  states, tiles: %zu 3D tiles, %zu chunk columns the 3D covers; %d column nodes drawn partly covered; "
+                "of %zu ground points within 900, %d drawn by nobody\n",
+                rig.view.surveyor().tiles3D().size(), covered.columns.size(), partly, points.size(), none);
 }
 
 // Case 17: a 3D tile reaching past the 3D: a tile is 3D when the ground at
 // its centre is within the handover, so with the 3D's reach (rung8) cut to
-// the handover, ground in a 3D tile beyond it is drawn by nobody today; the
-// 2D is to draw what the 3D doesn't (b5). The same as a steep slope rising
-// out of the 3D's reach.
+// the handover, ground in a 3D tile beyond it was drawn by nobody before
+// b5; the 2D draws what the 3D doesn't. The same as a steep slope rising out
+// of the 3D's reach.
 void testStatesBeyondReach() {
     SurveyorRules rules = stateRules();
     rules.rung8 = rules.handover;
@@ -2203,8 +2289,102 @@ void testStatesBeyondReach() {
     rig.fillAt(beyond, vp);
     const int none = rig.undrawn(beyond);
     CHECK(!beyond.empty());
-    EXPECT_UNTIL("b5", none == 0);
+    CHECK(none == 0);  // case 17 (b5: the 2D draws what the 3D doesn't)
     std::printf("  states, beyond the 3D's reach: %zu ground points in 3D tiles outside every cube root, %d drawn by nobody\n", beyond.size(), none);
+}
+
+// Cases 2 and 4 (b5): a column node partly under the drawn 3D is drawn,
+// sunk by its own error (half a cell at block spacing, a far surface's
+// tolerance), and one not under it
+// at all isn't sunk; where both trees draw one point of the ground, the 2D
+// there is sunk, so the 3D's surface wins the depth test.
+void testStatesBoth() {
+    Rig rig("states test", stateRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    rig.fill3D(vp);
+    const Coverage covered = coverageOf(rig.view.terrain(), rig.drawnNodes);
+    const std::map<std::uint32_t, float> sinks = rig.sinks();
+    auto sinkOf = [&](TerrainNodeId id) {
+        float most = 0.0f;
+        for (std::uint32_t item : rig.view.itemsOf(id)) {
+            const auto it = sinks.find(item);
+            most = std::max(most, it == sinks.end() ? 0.0f : it->second);
+        }
+        return most;
+    };
+    int partly = 0, partlyWrong = 0, clearSunk = 0;
+    for (TerrainNodeId id : rig.drawnNodes) {
+        const TerrainNode& n = rig.view.terrain().node(id);
+        if (n.box.kind != NodeKind::Column) continue;
+        const auto [cov, total] = covered.of(n);
+        const float sink = sinkOf(id);
+        if (cov > 0 && cov < total) {
+            ++partly;
+            // At block spacing (a node's grid is kGridSamples a side), half
+            // a cell; coarser, a far surface, its tolerance.
+            const SurveyorRules& r = rig.view.surveyor().rules();
+            const double spacing = sizeOf(n) / static_cast<double>(cartographer::kGridSamples);
+            const double error = spacing > static_cast<double>(r.blockSpacingMax)
+                                     ? far_tolerance::forNode(n.box.log2Size, r.levelK, r.farPixels, r.blockSpacingMax)
+                                     : spacing / 2.0;
+            if (!(error > 0.0 && std::abs(static_cast<double>(sink) - error) < 1e-3)) ++partlyWrong;
+        } else if (cov == 0 && sink != 0.0f) {
+            ++clearSunk;
+        }
+    }
+    CHECK(partly > 0 && partlyWrong == 0);  // case 2
+    CHECK(clearSunk == 0);
+    // Case 4: ground points drawn by both, each one's 2D sunk.
+    int both = 0, bothUnsunk = 0;
+    for (const auto& p : rig.surface(vp, 900.0, 24.0)) {
+        const auto [twoD, threeD] = rig.drawers(p[0], p[1], p[2]);
+        if (twoD == 0 || threeD == 0) continue;
+        ++both;
+        for (TerrainNodeId id : rig.drawnNodes) {
+            const TerrainNode& n = rig.view.terrain().node(id);
+            const double x0 = static_cast<double>(n.box.min.x), y0 = static_cast<double>(n.box.min.y);
+            if (n.box.kind == NodeKind::Column && p[0] >= x0 && p[0] < x0 + sizeOf(n) && p[1] >= y0 && p[1] < y0 + sizeOf(n) && sinkOf(id) <= 0.0f)
+                ++bothUnsunk;
+        }
+    }
+    CHECK(both > 0 && bothUnsunk == 0);  // case 4
+    std::printf("  states, both drawn: %d column nodes partly covered (%d not sunk by their error), %d uncovered sunk; "
+                "%d ground points drawn by both, %d of those with the 2D not sunk\n",
+                partly, partlyWrong, clearSunk, both, bothUnsunk);
+}
+
+// Case 18 (b5): a 3D node above the ground is drawn, and so is the ground
+// under it. Today's terrain has nothing floating (invariant 7), so the
+// nearest real case: among steep mountains, drawn cube nodes over chunk
+// columns whose ground lies below them (a cliff's chunks, beside the
+// ground's), the ground there drawn by some node. Hiding the 3D where it
+// rises above the 2D, or counting any 3D over a column as covering it,
+// would fail it.
+void testStatesAboveGround() {
+    Rig rig("beacon", stateRules());
+    const WorldPos vp{235663252.5, 561651198.7, 2219.4};  // mountains.json
+    rig.settle(vp);
+    rig.fill3D(vp);
+    int above = 0, undrawnBelow = 0;
+    std::set<std::pair<std::int64_t, std::int64_t>> seen;
+    for (TerrainNodeId id : rig.drawnNodes) {
+        const TerrainNode& n = rig.view.terrain().node(id);
+        if (n.box.kind != NodeKind::Cube) continue;
+        const std::int64_t s = std::int64_t{1} << n.box.log2Size;
+        for (std::int64_t y = n.box.min.y; y < n.box.min.y + s; y += 64)
+            for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += 64) {
+                const double cx = static_cast<double>(x) + 32.0, cy = static_cast<double>(y) + 32.0;
+                const double ground = std::max(rig.view.standingHeight(cx, cy), cartographer::terra::kSeaLevel);
+                if (ground >= static_cast<double>(n.box.min.z) || !seen.insert({x, y}).second) continue;
+                ++above;
+                const auto [twoD, threeD] = rig.drawers(cx, cy, ground - 0.5);
+                undrawnBelow += twoD + threeD == 0 ? 1 : 0;
+            }
+    }
+    CHECK(above > 0 && undrawnBelow == 0);  // case 18
+    std::printf("  states, above the ground: %d chunk columns with a drawn 3D node above their ground, %d of those grounds drawn by nobody\n",
+                above, undrawnBelow);
 }
 
 // Case 5: from below the 2D's lowest top, no 2D is drawn.
@@ -2313,7 +2493,8 @@ void testStatesTileBack() {
     int drawnAtOnce = 0;
     for (const auto& [tx, ty] : flipped) {
         const double x = static_cast<double>(tx) + 256.0, y = static_cast<double>(ty) + 256.0;
-        drawnAtOnce += rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5).first > 0 ? 1 : 0;
+        const auto [twoD, threeD] = rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5);
+        drawnAtOnce += twoD + threeD > 0 ? 1 : 0;
     }
     CHECK(drawnAtOnce == static_cast<int>(flipped.size()));  // settled at far: drawn
     // The flip itself: from the 3D side to the 2D side with nothing new
@@ -2324,7 +2505,8 @@ void testStatesTileBack() {
     int gaps = 0;
     for (const auto& [tx, ty] : flipped) {
         const double x = static_cast<double>(tx) + 256.0, y = static_cast<double>(ty) + 256.0;
-        gaps += rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5).first > 0 ? 0 : 1;
+        const auto [twoD, threeD] = rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5);
+        gaps += twoD + threeD > 0 ? 0 : 1;
     }
     CHECK(gaps == 0);  // cases 9 and 19 (b4: hidden, its mesh kept)
     std::printf("  states, tiles given back: %zu flipped, %d not drawn at once\n", flipped.size(), gaps);
@@ -2462,10 +2644,11 @@ void testStatesAirAbove() {
 }
 
 void runTerrainStatesTests() {
-    // Covered elsewhere: case 2 and 4 and 18 by b5's draw rule (synthetic
-    // states, written with it); 12 by testReveal; 13 by testWaterBoxes;
-    // 14 by testView (beyondDrawn).
+    // Covered elsewhere: 12 by testReveal; 13 by testWaterBoxes; 14 by
+    // testView (beyondDrawn).
     testStatesTiles();
+    testStatesBoth();
+    testStatesAboveGround();
     testStatesBeyondReach();
     testStatesBelow2D();
     testStatesUpgradeDowngrade();

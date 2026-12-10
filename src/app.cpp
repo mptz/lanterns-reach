@@ -525,10 +525,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     terrainView->setShown2D(views.on(Feature::No2D)      ? TerrainView::Shown2D::None
                                             : views.on(Feature::NoFar2D) ? TerrainView::Shown2D::WithinRung8
                                                                          : TerrainView::Shown2D::All);
+                    std::vector<std::pair<std::uint32_t, float>> sinks;
                     for (const auto& [item, drawn] : terrainView->drawFlags(
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
-                             views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
+                             views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr, &sinks))
                         renderer.setDrawn(item, drawn);
+                    for (const auto& [item, units] : sinks) renderer.setSink(item, units);
                     // The signals (v0.2.13 step d): the latest gap picks walked
                     // and wanted (within the backoff), and the chunks' masks.
                     if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks()) {
