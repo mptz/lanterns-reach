@@ -60,6 +60,78 @@ double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1}
 // Outside, before v0.2.16 b7).
 bool outsidePlan(PlannedAnswer a) { return a == PlannedAnswer::NotPlanned || a == PlannedAnswer::NotRepresented; }
 
+// The trees' invariants a walk can check (design/terrain-states.md; v0.2.16
+// b8): the ones too costly for a fatal check at their transitions, and the
+// cheap ones again, over every node. Called after updates in tests only.
+// Returns the violations, printing the first few.
+int checkInvariants(const Terrain& t) {
+    int bad = 0;
+    auto fail = [&](const char* what, const TerrainNode& n) {
+        if (bad++ < 3)
+            std::printf("  invariant broken: %s (node log2 %d at %lld %lld %lld)\n", what, n.box.log2Size, static_cast<long long>(n.box.min.x),
+                        static_cast<long long>(n.box.min.y), static_cast<long long>(n.box.min.z));
+    };
+    auto walk = [&](TerrainNodeId root) {
+        std::vector<std::pair<TerrainNodeId, bool>> stack{{root, false}};  // and whether an ancestor is not wanted
+        while (!stack.empty()) {
+            const auto [id, noneAbove] = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            const bool cube = n.box.kind == NodeKind::Cube;
+            // 1. drawn => installed => meshed => classified.
+            if ((n.drawn && !n.installed) || (n.installed && !n.meshed) || (n.meshed && !n.classified)) fail("1: drawn, installed, meshed, classified", n);
+            // 2. proven => uniform; seen => a chunk-sized leaf.
+            if (n.proven && !n.uniform()) fail("2: proven but not uniform", n);
+            if (n.seen && !(n.isLeaf() && n.box.log2Size == cartographer::kChunkLog2)) fail("2: seen but not a chunk-sized leaf", n);
+            // 3. a split node isn't chunk-sized. (Not certain either, but a
+            // split node the build finds certain stays split until the next
+            // plan merges it: not checked here; to decide.)
+            if (!n.isLeaf() && n.box.log2Size <= cartographer::kChunkLog2) fail("3: a split node chunk-sized", n);
+            // 4. under detail None, only None; 5. eager => wanted.
+            if (noneAbove && n.detail != Detail::None) fail("4: wanted under not wanted", n);
+            if (n.eager && n.detail == Detail::None) fail("5: eager but not wanted", n);
+            if (cube) {
+                // 6. a drawn node is wanted, or held: a retiring node drawn
+                // only under a downgrade's replacement not drawn yet.
+                if (n.drawn && n.detail == Detail::None) {
+                    bool replacement = false;
+                    for (TerrainNodeId a = n.parent; a != kNoTerrainNode && !replacement; a = t.node(a).parent) {
+                        const TerrainNode& p = t.node(a);
+                        bool allNone = !p.isLeaf();
+                        if (!p.isLeaf())
+                            for (TerrainNodeId c : t.siblings(p.children).nodes) allNone = allNone && t.node(c).detail == Detail::None;
+                        replacement = p.detail != Detail::None && p.atRungSize() && allNone && !p.drawn;
+                    }
+                    if (!replacement) fail("6: drawn, neither wanted nor held", n);
+                }
+                // 7. nothing solid above the surface.
+                if (n.classified && static_cast<double>(n.box.min.z) >= n.surface.high && n.content != cartographer::Content::Air &&
+                    n.content != cartographer::Content::Water)
+                    fail("7: above the surface, neither air nor water", n);
+                // 9. meshed only at its rung's size (a draw node or a
+                // replacement), a water box, held (split), or retiring.
+                if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
+            }
+            if (!n.isLeaf())
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, noneAbove || n.detail == Detail::None});
+        }
+    };
+    for (TerrainNodeId r : t.roots()) walk(r);
+    for (TerrainNodeId r : t.cubeRoots()) {
+        walk(r);
+        // 8. cube roots lie over loaded column roots.
+        const NodeBox& b = t.node(r).box;
+        bool over = false;
+        for (TerrainNodeId c : t.roots()) {
+            const NodeBox& cb = t.node(c).box;
+            const std::int64_t cs = std::int64_t{1} << cb.log2Size;
+            over = over || (b.min.x >= cb.min.x && b.min.x < cb.min.x + cs && b.min.y >= cb.min.y && b.min.y < cb.min.y + cs);
+        }
+        if (!over) fail("8: a cube root over no column root", t.node(r));
+    }
+    return bad;
+}
+
 // The draw rule's coverage between the trees (design/terrain-states.md, v0.2.16
 // b5), worked out here from the tree alone: a drawn cube node draws the
 // surface over its footprint when its box's height range holds its surface's
@@ -925,8 +997,10 @@ void testView() {
         const double dx = std::max({x0 - vp.x, 0.0, vp.x - x0 - s}), dy = std::max({y0 - vp.y, 0.0, vp.y - y0 - s});
         return std::sqrt(dx * dx + dy * dy + vp.z * vp.z) >= static_cast<double>(kRoot);
     };
+    int invariantsBroken = 0;
     auto check = [&] {
         const Terrain& t = view.terrain();
+        invariantsBroken += checkInvariants(t);  // v0.2.16 b8
         const std::set<TerrainNodeId> on(drawnNodes.begin(), drawnNodes.end());
         // Where the drawn 3D draws the surface (v0.2.16 b5's draw rule).
         const Coverage covered = coverageOf(t, drawnNodes);
@@ -1064,6 +1138,7 @@ void testView() {
     }
     (void)stay;
     CHECK(keptChecks > 0 && keptWrong == 0);  // v0.2.16 step b3
+    CHECK(invariantsBroken == 0);             // b8
     CHECK(retiringDrawn == 0);
     CHECK(!overlaps);
     CHECK(!gaps);
@@ -2072,6 +2147,8 @@ struct Rig {
 
     Rig(const std::string& seed, const SurveyorRules& rules) : view(seed, registry(), 1, rules) {}
     Terrain& terrain() { return const_cast<Terrain&>(view.terrain()); }
+    int violations = 0;  // the trees' invariants broken, over every update (b8)
+    ~Rig() { CHECK(violations == 0); }
     void update(const WorldPos& vp) {
         for (TerrainView::Upload& u : view.update(vp)) pending.push_back(std::move(u));
         requests += view.stats().build.requests;
@@ -2085,6 +2162,10 @@ struct Rig {
         pending.clear();
     }
     void flags() {
+        struct Check {  // after the reports the draw flags send back
+            Rig& r;
+            ~Check() { r.violations += checkInvariants(r.view.terrain()); }
+        } check{*this};
         (void)view.drawFlags(
             [&](std::uint32_t item) {
                 const auto it = installed.find(item);

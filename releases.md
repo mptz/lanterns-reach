@@ -2490,6 +2490,33 @@ holds at the close:
       drawn one finer; outside every root, nothing planned or drawn). No
       expected failures left. `gaps_check` as in b6 (27 eager, 48 gap, 14
       face, quiet at 6.4 s). Release and Debug 37/37.
+  - **b8, the invariants as checks:**
+    - **Fatal in every build, at their transitions** (each O(1)):
+      drawn ⇒ installed ⇒ meshed ⇒ classified (`reportDraw`); proven ⇒
+      uniform (`install`); seen ⇒ a chunk-sized leaf (`reveal`); no
+      children for a node not wanted, nor a wanted node under one not
+      wanted, nor eager and not wanted (`setIntent`, `addChildren`);
+      nothing solid above the surface (`install`). The chunk-sized split
+      and the cube roots' column roots were fatal already.
+    - **Tests walk both trees after every update** (`checkInvariants`, in
+      the `Rig` and `testView`): invariants 1 to 9 over every node.
+    - **Found and fixed:** a discard left `proven` set on a node no longer
+      classified; a column node was never `meshed`, though installed and
+      drawn (now meshed when its data goes to the view); a node whose
+      meshes went (an upgrade done, an eviction) stayed reported installed
+      and drawn until the next draw pass (the view now reports it neither
+      at once).
+    - **Restated, the code's facts against the doc:** invariant 7 ("a node
+      above Certain Air is Certain Air") is false in caves (a chunk wholly
+      in a cave is Certain Air, rock above it), so it is now "a cube node
+      wholly above its footprint's surface is air or water", which is the
+      rule itself; invariant 3 holds for certainty only once the Surveyor
+      has planned (the build can find a split node certain; the next plan
+      merges it); invariant 9 allows a retiring node until its release.
+    - **Measured** (three runs each, interleaved with b7's): `--time-3d`
+      and the draw pass within run-to-run noise. Release and Debug 37/37;
+      `walk.json` and `mountains.json` on lavapipe in Debug, no fatal
+      check fired, validation clean.
 - **The trees' dev features** (owner, 2026-12-09): Right Alt + 2 hides the
   2D and Right Alt + 3 the 3D (`no2D`, `no3D`), replacing v0.2.15's "no far
   2D" (F) and "no 2D" (D), whose near/far distinction is gone. Only what

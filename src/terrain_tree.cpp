@@ -123,8 +123,9 @@ void Terrain::certify(TerrainNodeId id) {
     if (z0 >= cartographer::terra::kSeaLevel) n.content = cartographer::Content::Air;
     else if (z1 <= cartographer::terra::kSeaLevel) n.content = cartographer::Content::Water;
     else return;
-    n.proven = true;
+    n.proven = true;  // uniform by the branch above (invariant 2)
 }
+
 
 TerrainNodeId Terrain::allocNode() {
     TerrainNodeId id;
@@ -223,6 +224,7 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     const TerrainNode& n = nodes_[id];
     FATAL_UNLESS(n.live && n.isLeaf(), "adding children to a node that has them");
     FATAL_UNLESS(n.box.log2Size > kChunkLog2 && !n.certain(), "adding children to a certain node or a chunk-sized leaf");
+    FATAL_UNLESS(n.detail != Detail::None, "invariant 4: children for a node not wanted");
     const NodeBox box = n.box;
     // Its meshes stay (v0.2.16 b4: held): the view draws it until its
     // children cover its area, then drops them (reportUnmeshed).
@@ -257,6 +259,9 @@ void Terrain::merge(TerrainNodeId id) {
 
 void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager) {
     TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(!eager || detail != Detail::None, "invariant 5: eager but not wanted");
+    FATAL_UNLESS(detail == Detail::None || n.isRoot() || nodes_[n.parent].detail != Detail::None,
+                 "invariant 4: a wanted node under one not wanted");
     if (detail == Detail::None && n.detail != Detail::None) retiring_ = true;
     n.detail = detail;
     n.eager = eager;
@@ -281,6 +286,7 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     n.classified = false;
     n.meshed = false;
     n.content = cartographer::Content::Mixed;
+    n.proven = false;  // invariant 2: proven only while classified uniform (v0.2.16 b8)
     n.surface = {};
     n.guessed = false;
 }
@@ -462,7 +468,7 @@ bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, do
     const NodeBox box = p.box;
     // Only chunks are ever certain solid (cartographer::classify), and a
     // chunk is a drawable leaf: made again by a request of its own.
-    FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2, "a certain solid node larger than a chunk");
+    FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2 && nodes_[id].isLeaf(), "invariant 2: seen, but not a chunk-sized leaf");
     nodes_[id].seen = true;
     // Its flag wasn't a drawn leaf: made again, it isn't a remake.
     madeEver_.erase(key(box));
@@ -552,13 +558,23 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     TerrainNode& n = nodes_[c];
     const bool remesh = n.classified;  // meshed again (makeMesh): not a second making
     n.classified = true;
-    n.meshed = n.atRungSize();  // its data goes to the view at its rung's size
+    // Its data goes to the view: a column node's always, a cube node's at
+    // its rung's size (v0.2.16 b8: column nodes too, so meshed means what
+    // it says).
+    n.meshed = n.box.kind == NodeKind::Column || n.atRungSize();
     n.content = d.content();
     n.proven = d.certain();
+    FATAL_UNLESS(!n.proven || n.content != cartographer::Content::Mixed, "invariant 2: a proven node that isn't uniform");
     if (n.seen && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
     n.surface = d.surface();
     n.guessed = d.guesses().has_value();
     if (n.guessed) n.guesses = *d.guesses();
+    // Invariant 7 (v0.2.16 b8): nothing solid above the surface, so a cube
+    // node wholly above its footprint's surface (as its own samples have
+    // it) is air or water.
+    FATAL_UNLESS(n.box.kind != NodeKind::Cube || static_cast<double>(n.box.min.z) < n.surface.high ||
+                     n.content == cartographer::Content::Air || n.content == cartographer::Content::Water,
+                 "invariant 7: a cube node above the surface that isn't air or water");
     recordExtremes(n.box, n.surface);
     certify(c);
     // Found certain: nothing under it is made, so no want under it can be

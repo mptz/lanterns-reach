@@ -45,6 +45,7 @@
 #include "chunk_walk.h"
 #include "cartographer/cartographer.h"
 #include "coords.h"
+#include "fatal.h"
 
 using TerrainNodeId = std::uint32_t;
 inline constexpr TerrainNodeId kNoTerrainNode = std::numeric_limits<TerrainNodeId>::max();
@@ -277,6 +278,9 @@ public:
     // installed, and whether it is drawn (TerrainNode::installed, drawn).
     void reportDraw(TerrainNodeId id, bool installed, bool drawn) {
         if (id >= nodes_.size() || !nodes_[id].live) return;
+        // Invariant 1 (v0.2.16 b8): drawn ⇒ installed ⇒ meshed ⇒ classified.
+        FATAL_UNLESS(!drawn || installed, "invariant 1: drawn but not installed");
+        FATAL_UNLESS(!installed || (nodes_[id].meshed && nodes_[id].classified), "invariant 1: installed but not meshed");
         nodes_[id].installed = installed;
         nodes_[id].drawn = drawn;
     }

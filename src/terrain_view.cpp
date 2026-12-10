@@ -93,6 +93,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         if (it == items_.end()) return;
         for (std::uint32_t item : it->second) retire(item);
         items_.erase(it);
+        // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
+        // invariant 1; the view writes these).
+        terrain_.reportDraw(id, false, false);
+        reported_.erase(id);
     });
 }
 
@@ -351,6 +355,8 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
                 for (std::uint32_t item : it->second) retire(item);
                 items_.erase(it);
             }
+            terrain_.reportDraw(id, false, false);  // invariant 1: its meshes gone
+            reported_.erase(id);
             terrain_.reportUnmeshed(id);
         }
     }

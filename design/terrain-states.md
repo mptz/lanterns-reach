@@ -175,14 +175,25 @@ State combinations that must never exist (owner, 2026-12-09: invalid
 combinations of state, not the trees' structure, which is checked only
 where nodes move between parents). Cheap ones are fatal checks in every
 build, Debug and Release alike, at the transition that could break them;
-whole-tree walks run in tests only (no expensive checks in Debug).
+whole-tree walks run in tests only (no expensive checks in Debug). Since
+b8: fatal at their transitions, 1 (`reportDraw`), 2 (`install`, `reveal`),
+3's chunk-sized half (`addChildren`), 4 and 5 (`setIntent`,
+`addChildren`), 7 (`install`) and 8 (`addCubeRoot`, `removeRoot`); the
+tests walk both trees after every update for 1 to 9 (`checkInvariants`),
+and 10 to 13 are their own cases.
 
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies
-   installed.
-2. Proven implies uniform; seen implies a draw node; edited implies
-   Brick kept.
-3. A split node is neither certain nor chunk-sized.
+   installed. For column nodes too: a column node is meshed when its data
+   goes to the view (v0.2.16 b8). The view writes installed and drawn, so
+   a node whose meshes go is reported neither at once.
+2. Proven implies uniform (a discard clears both); seen implies a
+   chunk-sized leaf (owner, 2026-12-09: not "a draw node", which a seen
+   chunk that retires no longer is); edited implies Brick kept (once
+   those flags exist).
+3. A split node isn't chunk-sized, and isn't certain once the Surveyor
+   has planned (it certifies a node before deciding whether it splits;
+   the build may find a split node certain, which the next plan merges).
 
 **Intent**
 
@@ -196,15 +207,17 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 **Terrain**
 
 7. Nothing solid above the surface (owner, 2026-12-09;
-   `kNothingSolidAboveSurface`): if one of a cube node's four lower
-   children is Certain Air, the child above it is Certain Air too, once
-   classified. More generally, a classified node directly above a Certain
-   Air node of its size is Certain Air.
+   `kNothingSolidAboveSurface`): a classified cube node wholly above its
+   footprint's surface, as its own samples have it, is air or water.
+   (First written as "a node above Certain Air is Certain Air", which caves
+   break: a chunk wholly inside a cave is Certain Air with rock above it.)
 8. Cube roots lie over loaded column roots.
 
 **Drawing**
 
-9. A cube node is meshed only if it is a draw node, a water box, or held.
+9. A cube node is meshed only if it is a draw node, a water box, held
+   (split, an upgrade waiting for its children; or a downgrade's
+   replacement), or retiring (until its release).
 10. The 2D: no drawn column node has a drawn ancestor except a held one,
     and each root's area is covered by drawn column nodes exactly once
     once nothing is held.
