@@ -1705,7 +1705,54 @@ blocks between 1,024 and 2,048.
   - **Then the volumes drawn twice:** the fix noted in v0.2.15 (hide a
     made 3D leaf under 2D tiles whose top lies above the 2D's lowest
     sample over its footprint), if the cases show it holds.
-- **c. Near water's cost, evaluated** (owner, 2026-12-09: not a
+  - **Then an upgrade makes only the children likely seen** (owner,
+    2026-12-09; b6). Holding as first built (b4) made every unmade draw
+    node under a held node, seen or not, in one Cartographer request:
+    stalls of 150 to 250 ms in Release on the walk (up to 370 in Debug),
+    and nodes made that may never be seen. The aim is to swap finer for
+    coarser meshes without a seam, not to defeat the visibility feedback,
+    which pulls in what is seen.
+    - **The swap waits for the candidates:** a held node is dropped once
+      every child that is to have a mesh has one and is drawn. The other
+      children stay unmade; one that is seen shows as a gap until the
+      feedback pulls it in.
+    - **A candidate** is a child at its draw size that may hold the
+      surface and has a face toward the viewpoint that borders air.
+      - **May hold the surface:** its content guess (below) isn't air or
+        solid, and its z range meets the surface range of the column
+        nodes corresponding to its footprint (under it, above it, or
+        spanning it).
+      - **Borders air:** across the parent's boundary, a classified
+        neighbour whose content is air, or a region the 2D puts above the
+        ground; inside the parent, a sibling guessed air. So the child
+        farthest from the viewpoint, whose viewpoint-facing faces are all
+        inside the parent, is a candidate only through a sibling guessed
+        air.
+    - **Content guesses:** a cube node, when made, also gives a content
+      guess for each of its 8 children from the samples it already took.
+      A guess may be wrong where a child's own, finer samples would
+      differ; a wrong guess costs a gap or one child made in vain, never
+      a wrong draw.
+    - **No sampling for the decision:** only bounds, classifications and
+      guesses already in the trees (owner, 2026-12-09).
+    - **One candidate per request,** nearest first, so the frame's
+      budget spreads them over frames.
+    - **Downgrades unchanged:** they make one node, the replacement.
+    - **Measured:** children made per upgrade (of 8), the longest
+      build stall on the walk, and the gaps the feedback fills after a
+      swap.
+- **c. GPU-driven draws** (owner, 2026-12-09: in this release, before
+  water's cost; revising 2026-12-04's move out of arc 2). Today each item
+  is recorded on the CPU every frame (push constants and a draw per item
+  and pass): 10 to 12 ms a frame in Debug, with the validation layers,
+  about 2 ms in Release. `render/gpu-driven`: resident items, culled by
+  a compute pass, one indirect-count draw per pass. Several steps,
+  starting with indirect draws and no culling, then adding culling, then
+  Hi-Z occlusion; specified with the owner before they are built.
+- **d. A worldwide noise field** (owner, 2026-12-09: after GPU-driven
+  draws, before water's cost): the blended noise fields made one
+  worldwide field, still secure. The owner's plan, to be specified.
+- **e. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
   translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
   geometry through the moment-based OIT's two passes, not the
@@ -1715,7 +1762,7 @@ blocks between 1,024 and 2,048.
     water at reduced resolution; a nearer translucency limit for water
     than `kOitFar`; fewer, larger water quads. A short report with each
     option's cost and look, for the owner to choose.
-- **d. The Cartographer's material selection, structured** (owner,
+- **f. The Cartographer's material selection, structured** (owner,
   2026-12-09: material selection stays in the Cartographer, whose job is
   to build the world; more of it is coming, and it should be carefully
   and deliberately intermingled with the noise code, not haphazardly).
@@ -1730,7 +1777,7 @@ blocks between 1,024 and 2,048.
     while a mesher reads two, and the unrounded surface copies the
     `landmass` grid the node already holds.
   - Built only once the owner agrees the proposal.
-- **e. The claim check and measurements** (below), with an audit of
+- **g. The claim check and measurements** (below), with an audit of
   the state transition table: every transition in the code is in the
   table and every one in the table is tested (owner, 2026-12-09); and
   `design/terrain-states.md` cut down to design intent, its
@@ -1753,9 +1800,10 @@ Headless:
    state combination exists (the invariants: cheap ones as fatal checks
    in every build, whole-tree walks in tests).
 4. **The draw rule** (unit tests): each catalogued case has a test, and
-   passes; during an upgrade or a downgrade every point that was drawn
-   stays drawn by the old or the new node, never neither, and never both
-   once the swap is done.
+   passes; during a downgrade every point that was drawn stays drawn by
+   the old or the new node, never neither, and never both once the swap
+   is done; during an upgrade the same for every point in a candidate
+   child (b6).
 5. `gaps_check` passes; `walk.json` shows no gap pixel attributable to a
    swap (the gap telemetry while walking).
 
@@ -1767,7 +1815,8 @@ Display-required:
 ### Measurements
 Recorded in `releases.md`: swaps per 100 units walked before and after;
 the memory held during swaps; frame time while walking on the HD 620;
-near water's options (c); the material audit (d).
+the recording and GPU cost per frame before and after GPU-driven draws (c);
+near water's options (e); the material audit (f).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

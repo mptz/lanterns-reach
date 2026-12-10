@@ -190,14 +190,17 @@ whole-tree walks run in tests only (no expensive checks in Debug).
     3D's drawn nodes cover where they draw the surface (partly covered, both
     are drawn, and the 3D wins by depth; the draw rule, below).
 13. **The claim:** during a swap every point that was drawn stays drawn by
-    some node, and once the swap is done, by exactly one.
+    some node, and once the swap is done, by exactly one; for an upgrade,
+    every point in a candidate child (below; owner, 2026-12-09).
+    Elsewhere a child seen once the parent is dropped shows as a gap until
+    the visibility feedback pulls it in.
 
 ## Transitions
 
 | Transition | Owner | From → to |
 |---|---|---|
 | plan | Surveyor | a node created with its intent; or its intent changed |
-| split (upgrade) | Surveyor | a draw node gets children; it is held, drawn, until every child is drawn (or empty or certain), then it stops being drawn and its meshes are dropped |
+| split (upgrade) | Surveyor | a draw node gets children; it is held, drawn, until every candidate child (the upgrade's candidates, below) is drawn, then it stops being drawn and its meshes are dropped; the other children are left to the visibility feedback |
 | merge (downgrade) | Surveyor | children no longer wanted; they are held until their parent is drawn as a draw node (meshed from its own data, regenerated only if that is gone), then freed |
 | retire | Surveyor | detail None; held while drawn and not yet replaced, released once nothing under it is drawn |
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
@@ -217,6 +220,32 @@ every size, and a quadtree has about one inner node for three leaves),
 for a computation already done; memory is watched far more closely in the
 3D, which drops a split node's meshes once its children cover it. The proposal gives the 3D the same rule, and makes the
 rule across the 2D and 3D boundary the same too.
+
+## The upgrade's candidates
+
+An upgrade swaps finer meshes in for a coarser one without a seam; it
+doesn't defeat the visibility feedback, which pulls in what is seen
+(owner, 2026-12-09). Making every child of a split node, seen or not,
+stalls the frame and makes nodes that may never be seen, so only the
+children likely seen are made for the swap:
+- **A candidate** is a child at its draw size that may hold the surface
+  and has a face toward the viewpoint that borders air.
+- **May hold the surface:** its content guess isn't air or solid, and
+  its z range meets the surface range of the column nodes corresponding
+  to its footprint (under it, above it, or spanning it).
+- **Borders air:** across the parent's boundary, a classified neighbour
+  whose content is air, or a region the 2D puts above the ground; inside
+  the parent, a sibling guessed air. The child farthest from the
+  viewpoint has no viewpoint-facing face on the parent's boundary, so it
+  is a candidate only through a sibling guessed air.
+- **Content guesses:** a cube node, made, also gives a content guess for
+  each of its 8 children from the samples it already took. A wrong guess
+  costs a gap or a child made in vain, never a wrong draw.
+- **Nothing sampled for the decision:** only bounds, classifications and
+  guesses the trees already hold.
+- **Made one per request,** nearest first, so a frame's budget spreads
+  them.
+- **Downgrades** make one node, the replacement, and are unchanged.
 
 ## The draw rule
 
@@ -305,6 +334,11 @@ How the code at step a differs from the above:
   them only once they aren't. Since a held node draws its area, no signal
   finds a gap there, so the build itself makes what completes a swap (the
   draw nodes under a held node, and a replacement): `Why::Swap`.
+- **An upgrade made every child** (b4, changed in b6). The draw nodes
+  under a held node were all wanted, seen or not, and `makeToward` puts
+  every wanted sibling into one Cartographer request: on the walk, stalls
+  of 150 to 250 ms in Release (up to 370 in Debug). b6 makes the
+  candidates only, one per request.
 - **The view writes the tree.** `release`, called by the view each update,
   merges and unmakes retiring subtrees; `reveal`, from the gap signals,
   sets `seen` and unmakes a node. Both become requests to their owners.
@@ -347,12 +381,12 @@ if it starts to hold, so it is made a plain check there.
 | 3. No column node drawn whose whole footprint the 3D covers | `testStatesTiles` | holds (b5; before, none over a 3D tile) |
 | 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 3,549 points drawn by both, every one's 2D sunk) |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
-| 6. An upgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, all 225 points of the node drawn by nobody the frame after the split) |
+| 6. An upgrade in the 3D leaves no gap in its candidates | `testStatesUpgradeDowngrade` | holds for every child (b4; before, all 225 points of the node drawn by nobody the frame after the split); to be restated for candidates in b6 |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |
 | 8. Merged back to its draw size, still classified | `testStatesMergeBack` | holds (b4) |
 | 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | holds (b4; before, 4 of 10 tiles not drawn at once) |
 | 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | holds (b4; before, 336 of 676 points drawn by nobody the frame after moving) |
-| 11. The point query tells retiring from outside | `testStatesPointQuery` | fails until b6 |
+| 11. The point query tells retiring from outside | `testStatesPointQuery` | fails until b7 |
 | 12. A certain solid chunk reached by a ray | `testReveal` | holds |
 | 13. Open sea's water box | `testWaterBoxes` | holds |
 | 14. A column leaf beyond the view radius | `testView` | holds |

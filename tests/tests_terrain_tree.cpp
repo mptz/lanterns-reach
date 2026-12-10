@@ -2050,7 +2050,7 @@ void testReveal() {
 // --- v0.2.16 step b: the trees' states, case by case ---------------------------
 // The cases of design/terrain-states.md, each the behaviour wanted: those
 // that don't hold yet are EXPECT_UNTIL the sub-step that fixes them (b4
-// holding and merging, b5 the draw rule between the trees, b6 the point
+// holding and merging, b5 the draw rule between the trees, b7 the point
 // query), so the fix shows as one turning into a CHECK.
 
 namespace {
@@ -2519,7 +2519,7 @@ void testStatesPointQuery() {
     rig.update({vp.x + 3000.0, vp.y, vp.z});
     const LeafAt retiring = t.leafAt(static_cast<std::int64_t>(vp.x), static_cast<std::int64_t>(vp.y), static_cast<std::int64_t>(vp.z) - 3);
     CHECK(outside.state == ChunkState::Outside);
-    EXPECT_UNTIL("b6", retiring.state != outside.state);
+    EXPECT_UNTIL("b7", retiring.state != outside.state);
 }
 
 // Case 15 and invariants 4 and 5 (intent): no node is both eager and not

@@ -2273,7 +2273,8 @@ holds at the close:
     function of the viewpoint, so they run with h 0. Release and Debug
     36/36.
 - **b. The trees' states** (owner, 2026-12-09: one model for both trees
-  and the draw rule over them, with great care; seven sub-steps, b1 to b7).
+  and the draw rule over them, with great care; eight sub-steps, b1 to
+  b8, with b6, the upgrade's candidates, added by the owner on 2026-12-09).
   - **The model:** `design/terrain-states.md` (a working draft, to be cut
     to design intent before the release closes): owners by field (the
     Surveyor shape and intent, a node's maker its generated state, the view
