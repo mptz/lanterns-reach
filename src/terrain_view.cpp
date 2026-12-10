@@ -103,12 +103,16 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
         items.push_back(item);
         ++stats_.items;
         made_.push_back({item, ++versions_[item], std::move(m)});
+        inFlight_.insert(item);
     }
+    drawDirty_ = true;
 }
 
 void TerrainView::retire(std::uint32_t item) {
     made_.push_back({item, ++versions_[item], WorldMesh{}});  // an empty mesh
     freeItems_.push_back(item);
+    inFlight_.erase(item);  // hidden at once; its empty mesh needn't be watched
+    drawDirty_ = true;
     ++stats_.retired;
 }
 
@@ -133,7 +137,9 @@ double TerrainView::gapSlope(double z) {
 
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.view.update");
-    below2D_ = viewpoint.z < lowest2DTop();
+    const bool below = viewpoint.z < lowest2DTop();
+    if (below != below2D_) drawDirty_ = true;
+    below2D_ = below;
     viewpoint_ = viewpoint;
     made_.clear();
     stats_ = {};
@@ -158,8 +164,10 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         stats_.build.idle = true;
     }
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.released > 0) syncWaterBoxes();
-    if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0)
+    if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0) {
         signalDirty_ = true;
+        drawDirty_ = true;  // the view radius and "within rung8" follow the viewpoint as it plans
+    }
     if (stats_.build.requests > 0 || stats_.plan.merges > 0)
         LOG_DEBUG(World, "terrain: %d requests (%d nodes, %d chunks), %d merges, %zu meshes made, %zu retired, %.1f ms%s",
                   stats_.build.requests, stats_.build.nodesMade, stats_.build.chunksMade, stats_.plan.merges, stats_.items,
@@ -288,9 +296,59 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
     return out;
 }
 
-std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) const {
+std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) {
+    ZoneScopedN("terrain.view.drawFlags");
+    // Installs: only the items in flight.
+    for (auto it = inFlight_.begin(); it != inFlight_.end();) {
+        if (installed(*it) >= versions_.at(*it)) {
+            it = inFlight_.erase(it);
+            drawDirty_ = true;
+        } else {
+            ++it;
+        }
+    }
+    std::vector<std::pair<std::uint32_t, bool>> changed;
+    if (drawDirty_) {
+        drawDirty_ = false;
+        std::map<TerrainNodeId, NodeDraw> nodes;
+        std::map<std::uint32_t, bool> now;
+        for (const auto& [item, on] : computeDrawFlags(installed, &nodes)) now[item] = on;  // the last setting wins
+        for (const auto& [item, on] : now) {
+            const auto it = drawnItems_.find(item);
+            if (it == drawnItems_.end() || it->second != on) changed.emplace_back(item, on);
+            drawnItems_[item] = on;
+        }
+        drawnNodes_.clear();
+        std::set<TerrainNodeId> reported;
+        for (const auto& [id, d] : nodes) {
+            if (d.drawn) drawnNodes_.push_back(id);
+            terrain_.reportDraw(id, d.installed, d.drawn);
+            if (d.installed || d.drawn) reported.insert(id);
+        }
+        for (TerrainNodeId id : reported_)  // reported before, not seen now (evicted, or its items gone)
+            if (!nodes.count(id)) terrain_.reportDraw(id, false, false);
+        reported_ = std::move(reported);
+    }
+    if (drawnNodes) *drawnNodes = drawnNodes_;
+    return changed;
+}
+
+std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlagsFull(const Installed& installed,
+                                                                       std::vector<TerrainNodeId>* drawnNodes) const {
+    std::map<TerrainNodeId, NodeDraw> nodes;
+    auto out = computeDrawFlags(installed, &nodes);
+    if (drawnNodes) {
+        drawnNodes->clear();
+        for (const auto& [id, d] : nodes)
+            if (d.drawn) drawnNodes->push_back(id);
+    }
+    return out;
+}
+
+std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const Installed& installed,
+                                                                          std::map<TerrainNodeId, NodeDraw>* nodeState) const {
     std::vector<std::pair<std::uint32_t, bool>> out;
-    std::map<TerrainNodeId, bool> nodeOn;  // the last setting wins, as with the items
+    std::map<TerrainNodeId, NodeDraw>& nodeOn = *nodeState;  // the last setting wins, as with the items
     auto itemsOf = [&](TerrainNodeId id) -> const std::vector<std::uint32_t>* {
         const auto it = items_.find(id);
         return it == items_.end() ? nullptr : &it->second;
@@ -312,7 +370,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     for (const auto& [col, ids] : chunks_)
         for (TerrainNodeId id : ids) {
             const bool on = ready(id) && (terrain_.node(id).atDrawSize() || terrain_.node(id).waterBox());
-            if (drawnNodes) nodeOn[id] = on;
+            nodeOn[id] = {ready(id), on};
             for (std::uint32_t item : *itemsOf(id)) out.emplace_back(item, on);
             if (on) covered.insert(col);
         }
@@ -344,7 +402,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     };
     auto set = [&](TerrainNodeId id, bool on) {
         on = on && !below2D_ && !underChunk(terrain_.node(id).box) && shown(terrain_.node(id).box);
-        if (drawnNodes) nodeOn[id] = on;
+        nodeOn[id] = {ready(id), on};
         if (const auto* items = itemsOf(id))
             for (std::uint32_t item : *items) out.emplace_back(item, on);
     };
@@ -388,11 +446,6 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
     // Retired items are hidden at once, before their empty meshes install.
     for (std::uint32_t item : freeItems_) out.emplace_back(item, false);
     for (TerrainNodeId r : terrain_.roots()) (void)cover(r, cover);
-    if (drawnNodes) {
-        drawnNodes->clear();
-        for (const auto& [id, on] : nodeOn)
-            if (on) drawnNodes->push_back(id);
-    }
     return out;
 }
 

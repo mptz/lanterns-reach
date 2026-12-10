@@ -841,14 +841,30 @@ void testView() {
         }
         queue.erase(queue.begin(), queue.begin() + static_cast<std::ptrdiff_t>(k));
     };
+    int keptChecks = 0, keptWrong = 0;
     auto applyFlags = [&] {
-        for (const auto& [item, d] : view.drawFlags(
-                 [&](std::uint32_t item) {
-                     const auto it = installed.find(item);
-                     return it == installed.end() ? std::uint64_t{0} : it->second;
-                 },
-                 &drawnNodes))
-            drawn[item] = d;
+        const TerrainView::Installed inst = [&](std::uint32_t item) {
+            const auto it = installed.find(item);
+            return it == installed.end() ? std::uint64_t{0} : it->second;
+        };
+        for (const auto& [item, d] : view.drawFlags(inst, &drawnNodes)) drawn[item] = d;
+        // The kept state (v0.2.16 step b3) equals the state worked out in
+        // full: every item's, and the nodes drawn.
+        std::vector<TerrainNodeId> fullNodes;
+        std::map<std::uint32_t, bool> full;
+        for (const auto& [item, d] : view.drawFlagsFull(inst, &fullNodes)) full[item] = d;
+        ++keptChecks;
+        for (const auto& [item, d] : full) {
+            const auto it = drawn.find(item);
+            if (it == drawn.end() || it->second != d) ++keptWrong;
+        }
+        std::vector<TerrainNodeId> a = drawnNodes, b2 = fullNodes;
+        std::sort(a.begin(), a.end());
+        std::sort(b2.begin(), b2.end());
+        if (a != b2) ++keptWrong;
+        // And the tree holds the same: a node's drawn flag as reported.
+        for (TerrainNodeId id : drawnNodes)
+            if (!view.terrain().node(id).drawn) ++keptWrong;
     };
     bool overlaps = false, gaps = false, underChunks = false, beyondDrawn = false;
     int retiringDrawn = 0;
@@ -991,6 +1007,7 @@ void testView() {
         check();
     }
     (void)stay;
+    CHECK(keptChecks > 0 && keptWrong == 0);  // v0.2.16 step b3
     CHECK(retiringDrawn == 0);
     CHECK(!overlaps);
     CHECK(!gaps);
@@ -2905,6 +2922,57 @@ void timeSwaps(double hysteresis) {
                     span, static_cast<double>(made) / n, static_cast<double>(retired) / n, merges / n, splits / n, nodes,
                     static_cast<double>(view.terrain().bytes()) / 1024.0);
     }
+}
+
+// beacon_tests --time-draw-pass (Release; v0.2.16 step b3): the draw pass
+// at ground-3d.json's camera (seed "beacon"), settled with everything
+// installed, then standing still and walking at 4 units a second (an
+// update and every upload installed each frame): drawFlags (the kept
+// state) against drawFlagsFull (the state worked out every frame, as
+// before b3), in microseconds a frame.
+void timeDrawPass() {
+    const WorldPos start{-915149978.7, 60146484.5, 1750.8};
+    TerrainView view("beacon", registry(), 1);
+    std::map<std::uint32_t, std::uint64_t> installed;
+    const TerrainView::Installed inst = [&](std::uint32_t item) {
+        const auto it = installed.find(item);
+        return it == installed.end() ? std::uint64_t{0} : it->second;
+    };
+    WorldPos vp = start;
+    auto step = [&] {
+        for (const TerrainView::Upload& u : view.update(vp)) installed[u.item] = std::max(installed[u.item], u.version);
+    };
+    for (int i = 0; i < 4000; ++i) {
+        step();
+        if (view.settled()) break;
+    }
+    (void)view.drawFlags(inst);
+    std::vector<TerrainNodeId> drawn;
+    (void)view.drawFlagsFull(inst, &drawn);
+    std::size_t items = 0;
+    for (TerrainNodeId id : drawn) items += view.itemsOf(id).size();
+    auto time = [&](const char* what, bool walking, bool full) {
+        double total = 0.0, worst = 0.0;
+        constexpr int kFrames = 600;
+        for (int f = 0; f < kFrames; ++f) {
+            if (walking) {
+                vp.x += 4.0 / 60.0;
+                step();
+            }
+            const auto t0 = std::chrono::steady_clock::now();
+            if (full) (void)view.drawFlagsFull(inst);
+            else (void)view.drawFlags(inst);
+            const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+            total += us;
+            worst = std::max(worst, us);
+        }
+        std::printf("  %-34s mean %8.1f us, worst %8.1f us\n", what, total / kFrames, worst);
+    };
+    std::printf("draw pass at ground-3d.json's camera: %zu nodes drawn, %zu items\n", drawn.size(), items);
+    time("standing, worked out every frame", false, true);
+    time("standing, kept", false, false);
+    time("walking, worked out every frame", true, true);
+    time("walking, kept", true, false);
 }
 
 // How each made chunk's four sides meet the chunk column beside it: its

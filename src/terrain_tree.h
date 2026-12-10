@@ -88,6 +88,10 @@ struct TerrainNode {
     // viewpoint's).
     Detail detail = Detail::Full;
     bool eager = false;
+    // The view's reports (v0.2.16 step b3, the back channel): its meshes
+    // all installed at their latest version, and whether it is drawn.
+    bool installed = false;
+    bool drawn = false;
     TerrainNodeId parent = kNoTerrainNode;
     SiblingSetId children = kNoSiblingSet;  // half-size nodes of its kind
     bool live = false;                      // in the slab's use
@@ -224,6 +228,13 @@ public:
     // added to the wanted set, or its time renewed. False, and nothing
     // wanted, unless it is Unmade, or if the set is full.
     bool request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
+    // The view's report on a live node (v0.2.16 step b3): its meshes
+    // installed, and whether it is drawn (TerrainNode::installed, drawn).
+    void reportDraw(TerrainNodeId id, bool installed, bool drawn) {
+        if (id >= nodes_.size() || !nodes_[id].live) return;
+        nodes_[id].installed = installed;
+        nodes_[id].drawn = drawn;
+    }
     // A gap's ray reached the certain solid node holding the point through
     // made and air cells alone: it is seen, so it must be drawn. It is
     // reclassified (TerrainNode::seen), unmade and wanted, for `why`, as of

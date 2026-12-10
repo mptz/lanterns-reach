@@ -2311,3 +2311,24 @@ holds at the close:
     `Request` is the Cartographer's); `unmake` became `discard`. Case 8 (a
     node merged back keeps its classification) moved to b4, since keeping
     it changes what the build makes. Release and Debug 37/37.
+  - **b3, the back channel and the kept draw state:**
+    `TerrainView::drawFlags` keeps each item's drawn state and returns only
+    the changes (the renderer keeps its own); it checks for installs only
+    among the items in flight (a version not yet installed), and works the
+    state out again only after an event that changes it (an install, an
+    item made or retired, a plan, a build or release that changed the
+    trees, the developer features, the viewpoint crossing the 2D's lowest
+    top). The view radius and the "within rung8" filter follow the
+    viewpoint as it plans (every 16 units), not every frame. Each node's
+    installed and drawn are reported back to the tree
+    (`Terrain::reportDraw`, `TerrainNode::installed`, `drawn`), which holding
+    (b4) needs. `drawFlagsFull` keeps the old working-out; `testView` checks
+    every frame that the kept state equals it (179 frames, partial
+    installs) and that the tree's drawn flags agree. No other change:
+    `testView`'s, `testMotion`'s and the coarse signals' output identical
+    to b2's; the states tests' too.
+  - **Measured** (`beacon_tests --time-draw-pass`, new: ground-3d.json's
+    camera on "beacon", 356 nodes drawn, 600 frames each): worked out
+    every frame 179 µs a frame standing (worst 1.2 ms) and 178 walking
+    (worst 1.5 ms); kept, 0.0 standing and 2.6 walking (worst 0.34 ms, a
+    frame with an event). Release and Debug 37/37.

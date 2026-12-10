@@ -301,8 +301,14 @@ How the code at step a differs from the above:
   draw size with no uniform ancestor, and a child missing on the way down.
   A gap walk passes all four, and a ray that passed one isn't clear, so a
   solid chunk behind it isn't revealed.
-- **The draw pass walks both trees every frame**, building a set and a
-  map as it goes (`TerrainView::drawFlags`).
+- **The draw pass walked both trees every frame** (`TerrainView::drawFlags`),
+  building a set and a map as it went. Since b3 the state is kept: only
+  the items in flight are checked for installs, the state is worked out
+  again only after an event that changes it, only changes go to the
+  renderer, and each node's installed and drawn go back to the tree
+  (`Terrain::reportDraw`). The working-out is still a walk of both trees
+  when it happens; making it local to what changed can follow if it
+  shows.
 - **Column nodes inside a 3D tile are released at once** (detail None),
   so when a tile flips back to 2D they come back unmade (case 9); they
   become hidden instead.

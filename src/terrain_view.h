@@ -137,16 +137,30 @@ public:
     // (the 3D within `budget3DMs` of it too); returns the uploads this made.
     std::vector<Upload> update(const WorldPos& viewpoint, double budgetMs = std::numeric_limits<double>::infinity(),
                                double budget3DMs = std::numeric_limits<double>::infinity());
-    // Whether each live item is drawn now, given what is installed; and,
-    // if asked, the nodes drawn.
+    // Which items' drawn state changed, given what is installed (the
+    // renderer keeps each item's state); and, if asked, the nodes drawn.
+    // (v0.2.16 step b3: kept, not worked out each frame. Only the items in
+    // flight, with a version the renderer hasn't installed, are checked;
+    // the draw state is worked out again only after an event that changes
+    // it: an install, an item made or retired, a plan, a build or release
+    // that changed the trees, the developer features, or the viewpoint
+    // crossing the 2D's lowest top. Each node's installed and drawn go
+    // back to the tree: Terrain::reportDraw.)
     using Installed = std::function<std::uint64_t(std::uint32_t item)>;
     // Which of the 2D is drawn (the dev features "no far 2D" and "no 2D",
     // v0.2.15 step b): all, only nodes reaching within the 8-unit rung
     // (rung8) of the last viewpoint, or none.
     enum class Shown2D : std::uint8_t { All, WithinRung8, None };
-    void setShown2D(Shown2D s) { shown2D_ = s; }
+    void setShown2D(Shown2D s) {
+        if (s != shown2D_) drawDirty_ = true;
+        shown2D_ = s;
+    }
     std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed,
-                                                          std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
+                                                          std::vector<TerrainNodeId>* drawnNodes = nullptr);
+    // The draw state worked out in full, every item (tests: the kept state
+    // must always equal it).
+    std::vector<std::pair<std::uint32_t, bool>> drawFlagsFull(const Installed& installed,
+                                                              std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
     const Surveyor& surveyor() const { return surveyor_; }
@@ -223,4 +237,15 @@ private:
     std::optional<WorldPos> signalledAt_;
     int madeSeen_ = 0;           // chunks made when last signalled
     bool signalDirty_ = true;    // the tree or the items changed since signalFlags
+    // The kept draw state (step b3).
+    struct NodeDraw {
+        bool installed = false, drawn = false;
+    };
+    std::vector<std::pair<std::uint32_t, bool>> computeDrawFlags(const Installed& installed,
+                                                                 std::map<TerrainNodeId, NodeDraw>* nodes) const;
+    std::set<std::uint32_t> inFlight_;            // items with a version not yet installed
+    std::map<std::uint32_t, bool> drawnItems_;    // each item's drawn state as last given
+    std::vector<TerrainNodeId> drawnNodes_;       // the nodes drawn, as last worked out
+    std::set<TerrainNodeId> reported_;            // nodes last reported installed or drawn
+    bool drawDirty_ = true;
 };
