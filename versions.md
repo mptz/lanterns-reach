@@ -1768,9 +1768,42 @@ blocks between 1,024 and 2,048.
   is recorded on the CPU every frame (push constants and a draw per item
   and pass): 10 to 12 ms a frame in Debug, with the validation layers,
   about 2 ms in Release. `render/gpu-driven`: resident items, culled by
-  a compute pass, one indirect-count draw per pass. Several steps,
-  starting with indirect draws and no culling, then adding culling, then
-  Hi-Z occlusion; specified with the owner before they are built.
+  a compute pass, one indirect-count draw per pass. Built in steps, each
+  measured on the HD 620 (Debug and Release, ground-3d standing and
+  walking: Tracy's `recording`, `record list` and `submit`, GPU time by
+  pass, the share of late frames), against a baseline taken first.
+  - **Coordinates** (owner, 2026-12-09): an item's origin is kept as its
+    integer cell (origins lie on the lattice; ±10⁹ fits 32 bits), set
+    when it is installed. Once a frame the CPU splits the camera's f64
+    position into its integer cell and its f32 fraction, pushed once a
+    pass with the view-projection. The vertex shader makes the f32
+    camera-relative position: (item cell − camera cell) as floats, exact
+    within 16.7 million units, plus the vertex's local position at its
+    cell size, less the camera's fraction and the sink.
+  - **Far surfaces' indices** (owner, 2026-12-09): each surface's 16-bit
+    indices stay in its pool buffer, drawn with one indexed indirect draw
+    per pool buffer, which keeps the vertex reuse indexed drawing gives (a
+    surface grid shares a vertex among about 6 triangles). Reading
+    indices in the shader, unindexed, would shade about 6 times as many
+    vertices: not viable on this hardware. Fallback if bucketing by pool
+    buffer gets in the way: one shared index buffer for every surface's
+    indices.
+  - **The debug line views** (wireframe, quad and surface edges) stay
+    recorded per item (developer only).
+  - **c1. Indirect draws from the CPU's list:** each item's draw data
+    (its arrays' addresses, origin cell, cell size, flags, sink) in a
+    buffer the shaders read by draw index, nothing pushed per item; the
+    CPU still builds the list every frame with its frustum test, written
+    as indirect commands; one indirect draw per pass and kind (surfaces:
+    per pool buffer).
+  - **c2. The list resident and built on the GPU:** the item table kept
+    across frames and changed only by installs, retires and flags
+    (O(changes) on the CPU); a compute pass writes the indirect commands
+    and their counts; drawn with `drawIndexedIndirectCount`. No culling.
+  - **c3. Frustum culling in the compute pass,** replacing the CPU's.
+  - **c4. Hi-Z occlusion:** a depth pyramid from the last frame's depth,
+    each item's box tested against it; visibility bits read back a frame
+    or two late (for b6's candidates, later, in place of "faces air").
 - **d. A worldwide noise field** (owner, 2026-12-09: after GPU-driven
   draws, before water's cost): the blended noise fields made one
   worldwide field, still secure. Each octave's skewed lattice cell is
@@ -1865,7 +1898,8 @@ Display-required:
 ### Measurements
 Recorded in `releases.md`: swaps per 100 units walked before and after;
 the memory held during swaps; frame time while walking on the HD 620;
-the recording and GPU cost per frame before and after GPU-driven draws (c);
+the recording and GPU cost per frame before and after each of GPU-driven
+draws' steps (c);
 near water's options (e); the material audit (f).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
