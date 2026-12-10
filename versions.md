@@ -1741,8 +1741,11 @@ blocks between 1,024 and 2,048.
       on. Other mechanisms that make several levels at once (the eager
       chunks, a fresh root) are not refinement and are unchanged. The
       Cartographer needn't reach the end state in one pass; waiting lets
-      more information surface. A timed replan (every 5 s or so) beside
-      the distance-based one is noted, not built.
+      more information surface. The Surveyor flags a plan that left
+      refinement, and the view plans again 0.5 s later (owner,
+      2026-12-09), so a viewer standing still still reaches fine detail;
+      later, racing generation on other threads, too short a wait costs
+      only a plan over data not ready yet.
     - **Content guesses:** a cube node, when made, also gives a content
       guess for each of its 8 children from the samples it already took.
       A guess may be wrong where a child's own, finer samples would
