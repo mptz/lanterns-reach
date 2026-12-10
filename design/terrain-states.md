@@ -191,9 +191,12 @@ and 10 to 13 are their own cases.
    chunk-sized leaf (owner, 2026-12-09: not "a draw node", which a seen
    chunk that retires no longer is); edited implies Brick kept (once
    those flags exist).
-3. A split node isn't chunk-sized, and isn't certain once the Surveyor
-   has planned (it certifies a node before deciding whether it splits;
-   the build may find a split node certain, which the next plan merges).
+3. A split node isn't chunk-sized. A split node may be certain (owner,
+   2026-12-09: a valid, consistent state, not an error): the build may
+   find it so; nothing under it is made or drawn, the point query answers
+   from it, and the next plan, whenever it comes (a move, or refinement
+   left), merges its children or retires them. Tests check for invalid
+   state, not for configurations the planning happens not to produce.
 
 **Intent**
 

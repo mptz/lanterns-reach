@@ -2510,9 +2510,10 @@ holds at the close:
       above Certain Air is Certain Air") is false in caves (a chunk wholly
       in a cave is Certain Air, rock above it), so it is now "a cube node
       wholly above its footprint's surface is air or water", which is the
-      rule itself; invariant 3 holds for certainty only once the Surveyor
-      has planned (the build can find a split node certain; the next plan
-      merges it); invariant 9 allows a retiring node until its release.
+      rule itself; a split node found certain by the build is a valid state
+      (owner: the next plan merges it; the tests check for invalid state,
+      not for configurations the planning doesn't produce); invariant 9
+      allows a retiring node until its release.
     - **Measured** (three runs each, interleaved with b7's): `--time-3d`
       and the draw pass within run-to-run noise. Release and Debug 37/37;
       `walk.json` and `mountains.json` on lavapipe in Debug, no fatal

@@ -83,9 +83,11 @@ int checkInvariants(const Terrain& t) {
             // 2. proven => uniform; seen => a chunk-sized leaf.
             if (n.proven && !n.uniform()) fail("2: proven but not uniform", n);
             if (n.seen && !(n.isLeaf() && n.box.log2Size == cartographer::kChunkLog2)) fail("2: seen but not a chunk-sized leaf", n);
-            // 3. a split node isn't chunk-sized. (Not certain either, but a
-            // split node the build finds certain stays split until the next
-            // plan merges it: not checked here; to decide.)
+            // 3. a split node isn't chunk-sized. A split node the build finds
+            // certain is a valid state (owner, 2026-12-09): nothing under it
+            // is made or drawn, the point query answers from it, and the
+            // next plan merges it. The walk checks for invalid state only,
+            // not for configurations the planning happens not to produce.
             if (!n.isLeaf() && n.box.log2Size <= cartographer::kChunkLog2) fail("3: a split node chunk-sized", n);
             // 4. under detail None, only None; 5. eager => wanted.
             if (noneAbove && n.detail != Detail::None) fail("4: wanted under not wanted", n);
