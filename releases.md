@@ -2383,3 +2383,7 @@ holds at the close:
     1.2 MiB more is live but undrawn, mostly 2D inner nodes keeping their
     own meshes while their children are drawn (since v0.2.12, so a merge
     draws the parent at once).
+  - **The 2D keeps its inner nodes' meshes** (owner, 2026-12-09: left as
+    it is): about 4/3 of the drawn 2D's memory, for a mesh already made and
+    a merge drawn at once; the 3D, where memory needs much more care, drops
+    a split node's meshes once its children cover it.

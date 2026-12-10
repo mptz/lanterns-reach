@@ -210,7 +210,12 @@ whole-tree walks run in tests only (no expensive checks in Debug).
 | hide, show | Surveyor | the 3D takes a column node's area (hidden, its mesh kept) or gives it back (drawn again) |
 
 The 2D already behaves like this: a column node stays drawn until all its
-children are drawn. The proposal gives the 3D the same rule, and makes the
+children are drawn. And it keeps its mesh while they are (owner,
+2026-12-09: kept): a merge then draws it again at once, and the cost is
+about a third more than the drawn 2D (a column node's grid is the same at
+every size, and a quadtree has about one inner node for three leaves),
+for a computation already done; memory is watched far more closely in the
+3D, which drops a split node's meshes once its children cover it. The proposal gives the 3D the same rule, and makes the
 rule across the 2D and 3D boundary the same too.
 
 ## The draw rule
