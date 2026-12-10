@@ -327,10 +327,9 @@ How the code at step a differs from the above:
 - **The tiles decided what was drawn** (fixed in b5): a column node with a
   3D tile in its footprint was hidden whole, drawn or not by the 3D, so
   ground in a tile the 3D didn't reach was drawn by nobody (case 17). Now
-  the draw rule above decides, and the tiles decide only what is made. A
-  hidden 2D drawn in a 3D tile hides the gap that asked for the tile's
-  3D, so its pixels are offered as gap picks in its place (uncounted as
-  gaps, since nothing is missing from the image).
+  the draw rule above decides, and the tiles decide only what is made.
+  Open: a hidden 2D drawn in a 3D tile hides the gap that asked for the
+  tile's 3D.
 - **The content is called a certainty** (`Certainty`), though a node's
   Air may be wrong below its level; only proven is certain.
 

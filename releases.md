@@ -2391,9 +2391,8 @@ holds at the close:
     then find out whether the 3D draws the surface, without clipping the
     2D):
     - **Covered:** a drawn 3D node draws the surface over its footprint when
-      its box's height range holds its surface's range there (its visible
-      top: the ground, or the sea's surface over water), each node judged on
-      its own, as the design has it; a chunk column under one that does is
+      its box's height range holds its surface's range there, each node
+      judged on its own, as the design has it; a chunk column under one that does is
       covered. A column node is hidden only when its whole footprint
       is covered; partly covered, it is drawn sunk by its own error (half a
       cell at block spacing, `far_tolerance::forNode` for a far surface),
@@ -2402,12 +2401,11 @@ holds at the close:
       events; `drawFlags` returns the sinks that changed.
     - **Tiles decide only what is made.** A column node in a 3D tile is
       still hidden (its mesh kept), but drawn where the 3D doesn't cover it.
-    - **The signals:** the 3D in a tile beyond the eager chunks is made only
-      when a gap pick sees it, and the 2D drawn there now hides that gap.
-      A hidden column node's items carry a signal flag
-      (`gap::kSignalPickSource`): their pixels are offered as gap picks (GB2
-      alpha 7, from `surface.frag` and `gbuffer_body.glsl`), not counted as
-      gaps. `gaps_check`: 27 eager, 68 gap, 0 face (69 gap before).
+    - **Off the plan, reverted** (owner, 2026-12-09): the 2D in a 3D tile
+      offered as gap picks (a signal flag and shader changes), and the
+      surface's range clamped up to sea level. Open: the 3D in a tile
+      beyond the eager chunks is made only when a gap pick sees it, and the
+      2D drawn there now hides that gap.
     - **Cases:** 2, 3 (restated: no column node drawn whose whole footprint
       the 3D covers), 4, 17 and 18 hold. `testStatesBoth` (2, 4): 9 column
       nodes partly covered, each sunk by its error; 3,549 ground points

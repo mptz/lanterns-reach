@@ -109,13 +109,8 @@ void main() {
     vec3 albedo = texelFetch(gb0, px, 0).rgb;
     vec3 n = octDecode(texelFetch(gb1, px, 0).rg);
     vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance, A: boundary face (gbuffer_body.glsl)
-    // 1-6, a boundary face, picked as a face; 7, the 2D drawn in a 3D tile
-    // (v0.2.16 b5), picked as the gap its unmade 3D would leave (not
-    // counted: nothing is missing from the image).
-    uint code = uint(m.a * 255.0 + 0.5);
-    bool boundary = code >= 1u && code <= 6u;
+    bool boundary = m.a > 0.5 / 255.0;
     if (boundary) offerPick(px, true);
-    if (code == 7u) offerPick(px, false);
     vec4 p = pc.invViewProj * vec4(ndc, d, 1.0);
     vec3 pos = p.xyz / p.w;  // camera at the origin
     vec3 v = normalize(-pos);

@@ -289,12 +289,6 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
             for (int f = 0; f < 6; ++f)
                 if (terrain_.leafAt(across[f][0], across[f][1], across[f][2]).state != ChunkState::Unmade)
                     flags = static_cast<std::uint8_t>(flags | (2u << f));
-        } else if (n.hidden) {
-            // A column node in a 3D tile (v0.2.16 b5): drawn where the 3D
-            // doesn't cover it, its pixels picked as the gap the unmade 3D
-            // would leave (else nothing would ask for the tile's 3D beyond
-            // the eager chunks).
-            flags = gap::kSignalPickSource;
         }
         for (std::uint32_t item : items) out.emplace_back(item, flags);
     }
@@ -458,8 +452,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, cover3);
     // Where the 3D draws the surface (v0.2.16 b5; design/terrain-states.md,
     // the draw rule): a drawn 3D node draws it over its whole footprint when
-    // its box's height range holds its surface's range there (its visible
-    // top: the ground, or the sea's surface over water), which its
+    // its box's height range holds its surface's range there, which its
     // classification records. Each node is judged on its own; a chunk
     // column under one that does is covered.
     std::set<Column> covered;
@@ -469,8 +462,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         if (n.box.kind != cartographer::NodeKind::Cube || !n.classified) continue;
         const cartographer::NodeBox& b = n.box;
         const std::int64_t s = std::int64_t{1} << b.log2Size;
-        const double lo = std::max(n.surface.low, cartographer::terra::kSeaLevel), hi = std::max(n.surface.high, cartographer::terra::kSeaLevel);
-        if (!(static_cast<double>(b.min.z) <= lo && hi < static_cast<double>(b.min.z + s))) continue;
+        if (!(static_cast<double>(b.min.z) <= n.surface.low && n.surface.high < static_cast<double>(b.min.z + s))) continue;
         for (std::int64_t y = b.min.y; y < b.min.y + s; y += 64)
             for (std::int64_t x = b.min.x; x < b.min.x + s; x += 64) covered.insert({x, y});
     }

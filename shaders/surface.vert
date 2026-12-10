@@ -16,7 +16,7 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Pa
 
 layout(push_constant) uniform Push {
     mat4 mvp;     // proj * view * translate(camera-relative mesh origin)
-    vec4 scale;   // x: the node's spacing; y: the height step; z: 1 if a pick source
+    vec4 scale;   // x: the node's spacing; y: the height step
     SurfaceVertices vertices;
     SurfaceWords appearances;
     Payloads payloads;
@@ -25,7 +25,6 @@ layout(push_constant) uniform Push {
 layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec3 outAlbedo;
 layout(location = 2) flat out uint outMaterial;
-layout(location = 3) flat out uint outPick;
 
 void main() {
     SurfaceVertex v = unpackSurfaceVertex(pc.vertices.vertices[gl_VertexIndex], pc.scale.xy);
@@ -33,6 +32,5 @@ void main() {
     outNormal = v.normal;
     outAlbedo = textureLod(blockTextures, vec3(0.5, 0.5, float(p.x)), 32.0).rgb;
     outMaterial = p.y;
-    outPick = pc.scale.z > 0.5 ? 1u : 0u;
     gl_Position = pc.mvp * vec4(v.pos, 1.0);
 }

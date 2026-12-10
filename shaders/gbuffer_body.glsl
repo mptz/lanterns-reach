@@ -91,8 +91,6 @@ void main() {
         bool positive = (q.face & 1u) == 0u;
         if (q.cell[axis] == (positive ? 63 : 0)) boundary = q.face + 1u;
     }
-    // The 2D drawn in a 3D tile (v0.2.16 b5): every pixel a gap pick, 7.
-    if ((w & 1024u) != 0u) boundary = 7u;
     outGB2 = vec4(m.pbr.xyz, float(boundary) / 255.0);
     outGB3 = inMaterial;
     // No emission here: the lighting pass computes it from the material id

@@ -528,13 +528,11 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         // translation, so texture coordinates (mesh-relative cells) show a
         // block's face once per cell, stretched over a coarse cell.
         // A coarse mesh's quads carry slope normals (packed_quad.h): flag
-        // bit 9. The signal's faces, bits 2-8; its pixels pick sources
-        // (kSignalPickSource), bit 10.
+        // bit 9.
         const float s = std::ldexp(1.0f, r.cellLog2);
         const int slopes = quad::slopeNormals(r.cellLog2) ? 1 << 9 : 0;
-        const int signal = ((r.signal & 0x7f) << 2) | ((r.signal & gap::kSignalPickSource) != 0 ? 1 << 10 : 0);
         return GBufferPush{viewProj * glm::translate(glm::mat4(1.0f), meshRelOf(r)) * glm::scale(glm::mat4(1.0f), glm::vec3(s)),
-                           originCellOf(r, viewFlags | signal | slopes), r.address[array], payloadsAddress,
+                           originCellOf(r, viewFlags | (r.signal << 2) | slopes), r.address[array], payloadsAddress,
                            glm::vec4(meshRelOf(r), s), glm::vec2(options.light.slopeStart, options.light.slopeEnd)};
     };
     bool anyOpaque = false, anyTranslucent = false, anyCutout = false, anySurface = false;
@@ -546,10 +544,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     }
     const bool hasMesh = anyOpaque || anyCutout || anySurface;
     // A far surface's spacing and height step (surface_mesh.h).
-    // z: 1 if its pixels are pick sources (gap::kSignalPickSource).
     auto surfaceScale = [](const DrawRecord& r) {
-        return glm::vec4(std::ldexp(1.0f, r.cellLog2), static_cast<float>(surface::kHeightStep),
-                         (r.signal & gap::kSignalPickSource) != 0 ? 1.0f : 0.0f, 0.0f);
+        return glm::vec4(std::ldexp(1.0f, r.cellLog2), static_cast<float>(surface::kHeightStep), 0.0f, 0.0f);
     };
     const bool drawEdges = options.wireframe && !records_.empty();
 

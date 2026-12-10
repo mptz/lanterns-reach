@@ -59,7 +59,7 @@ double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1}
 // The draw rule's coverage between the trees (design/terrain-states.md, v0.2.16
 // b5), worked out here from the tree alone: a drawn cube node draws the
 // surface over its footprint when its box's height range holds its surface's
-// range (clamped up to sea level), each node judged on its own; a chunk
+// range, each node judged on its own; a chunk
 // column under one that does is covered.
 struct Coverage {
     std::set<std::pair<std::int64_t, std::int64_t>> columns;
@@ -77,14 +77,12 @@ struct Coverage {
     }
 };
 Coverage coverageOf(const Terrain& t, const std::vector<TerrainNodeId>& drawn) {
-    const double sea = cartographer::terra::kSeaLevel;
     Coverage c;
     for (TerrainNodeId id : drawn) {
         const TerrainNode& n = t.node(id);
         if (n.box.kind != NodeKind::Cube || !n.classified) continue;
         const std::int64_t s = std::int64_t{1} << n.box.log2Size;
-        const double lo = std::max(n.surface.low, sea), hi = std::max(n.surface.high, sea);
-        if (!(static_cast<double>(n.box.min.z) <= lo && hi < static_cast<double>(n.box.min.z + s))) continue;
+        if (!(static_cast<double>(n.box.min.z) <= n.surface.low && n.surface.high < static_cast<double>(n.box.min.z + s))) continue;
         for (std::int64_t y = n.box.min.y; y < n.box.min.y + s; y += 64)
             for (std::int64_t x = n.box.min.x; x < n.box.min.x + s; x += 64) c.columns.insert({x, y});
     }

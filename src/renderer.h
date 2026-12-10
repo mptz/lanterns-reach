@@ -145,10 +145,8 @@ public:
     }
     // A render item's boundary-face signal (versions.md v0.2.13 step d): bit 0
     // a 3D terrain chunk, bits 1–6 per face direction (orient::Face) that its
-    // neighbour chunk is known, so its boundary faces there aren't picked;
-    // bit 7 (gap::kSignalPickSource, v0.2.16 b5), every pixel it draws
-    // offered as a gap pick (the 2D drawn in a 3D tile, standing in for the
-    // gap its unmade 3D would leave). 0 (the default): neither.
+    // neighbour chunk is known, so its boundary faces there aren't picked.
+    // 0 (the default): not a chunk.
     void setSignal(std::uint32_t item, std::uint8_t flags) {
         if (item >= signal_.size()) signal_.resize(item + 1, 0);
         signal_[item] = flags;
