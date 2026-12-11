@@ -1,7 +1,7 @@
 # Plant candidates: middle-east-central-asia. Fields per design/plants.md.
-# Total: 78; tiers: 1: 17, 2: 33, 3: 28
-# Inclusion: well-known 22, folklore 7, cultural 27, striking 14, flowers 17, edible 36, poisonous 10, psychoactive 3, medicinal 21, product 33, ecological 21, lookalike 8
-# Groups: shrub 23, graminoid 8, forb 46, moss 1
+# Total: 79; tiers: 1: 17, 2: 33, 3: 29
+# Inclusion: well-known 22, folklore 7, cultural 28, striking 14, flowers 17, edible 37, poisonous 10, psychoactive 3, medicinal 22, product 33, ecological 21, lookalike 8
+# Groups: shrub 23, graminoid 8, forb 47, moss 1
 # Genera with 5+ entries: none
 
 - id: alfalfa
@@ -172,7 +172,7 @@
   scientific: Berberis vulgaris
   rank: species
   stands_for:
-  - 'the seedless barberries of South Khorasan, Iran: zereshk'
+  - 'Berberis integerrima: the seedless (bidaneh) barberry of South Khorasan, the main source of zereshk'
   distinct_from:
   - 'gooseberry: gooseberry has single thorns and big hairy fruit'
   lookalikes: []
@@ -186,9 +186,9 @@
   - cultural
   group: shrub
   region: middle-east-central-asia
-  why: Spiny hedge shrub with yellow wood, dangling yellow flowers and scarlet sour berries; in Iran the dried
-    berries of the seedless barberry of South Khorasan are zereshk, scattered over zereshk polo, and in Europe
-    they were jams and comfits. As the alternate host of wheat stem rust it was grubbed out of farmland and
+  why: Spiny hedge shrub with yellow wood, dangling yellow flowers and scarlet sour berries; Iran is the largest
+    producer of zereshk, the dried berries, mostly of the seedless barberry grown around Qaen and Birjand in
+    South Khorasan and scattered over zereshk polo; in Europe they were jams and comfits. As the alternate host of wheat stem rust it was grubbed out of farmland and
     is still banned in Canada and parts of the United States.
 - id: barley
   names:
@@ -388,6 +388,8 @@
   stands_for: []
   distinct_from:
   - 'wild-carrot: its wild ancestor, with a thin white root and Queen Anne''s lace flowers'
+  - 'poison-hemlock: confused with carrots (en.wikipedia Conium maculatum); hemlock has a smooth purple-blotched
+    stem, a mousy smell and no hairs'
   lookalikes: []
   split_from: wild-carrot
   tier: 1
@@ -398,8 +400,8 @@
   group: forb
   region: middle-east-central-asia
   why: 'The cultivated carrot: the feathery leaves of wild carrot over a thick, sweet coloured root. It was
-    domesticated in Afghanistan and Iran, where the first carrots were purple and yellow; the orange carrot
-    was bred much later in the Netherlands.'
+    domesticated in Iran and Afghanistan, where the early carrots were purple or yellow; the orange carrot
+    was bred much later by Dutch growers.'
 - id: chickpea
   names:
   - chickpea
@@ -1022,6 +1024,7 @@
   names:
   - mallow
   - khubeiza
+  - khubeza
   - panirak
   - ebegümeci
   scientific: Malva sylvestris
@@ -1041,7 +1044,8 @@
   group: forb
   region: middle-east-central-asia
   why: Weedy roundish-leaved herb with pink-mauve flowers and cheese-wheel fruits on every waste patch; khubeiza
-    is cooked as a winter green across the Levant, and was what besieged Jerusalem foraged in 1948.
+    is cooked as a winter green, in patties and stuffed across the Levant, and is foraged in hungry times, as in
+    Gaza during the war.
 - id: mediterranean-saltbush
   names:
   - Mediterranean saltbush
@@ -1121,11 +1125,9 @@
   names:
   - oats
   - common oat
-  - wild red oat
   scientific: Avena sativa
   rank: species
-  stands_for:
-  - 'Avena sterilis: wild red oat, the Fertile Crescent ancestor'
+  stands_for: []
   distinct_from:
   - 'wheat: oats bear loose panicles of hanging spikelets'
   lookalikes:
@@ -1140,8 +1142,9 @@
   - lookalike
   group: graminoid
   region: middle-east-central-asia
-  why: Cereal with loose nodding panicles of hanging spikelets, which came out of the Near East as a weed in
-    wheat and barley fields and was later grown for itself in the cool north; horse fodder and porridge.
+  why: Cereal with loose nodding panicles of hanging spikelets, domesticated from the wild oat Avena sterilis
+    (in wild-oat); it came out of the Near East as a weed in wheat and barley fields and was later grown for
+    itself in the cool north. Horse fodder and porridge.
 - id: onion
   names:
   - onion
@@ -1370,11 +1373,11 @@
   names:
   - rhazya
   - harmal (Arabia)
-  - harmel
   scientific: Rhazya stricta
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'syrian-rue: also called harmal; a bushy herb with white flowers and round seed capsules'
   lookalikes: []
   split_from: null
   tier: 3
@@ -1485,10 +1488,8 @@
   group: forb
   region: middle-east-central-asia
   why: Lilac autumn crocus whose three long red stigmas, picked by hand, are saffron, the costliest spice;
-    Iran grows about 90% of the world's crop, for saffron rice and sholeh zard, and Kashmir's Pampore saffron
-    is famous in India. A sterile triploid bred from a wild Greek crocus, it was gathered in the Minoan frescoes
-    of Akrotiri, scented Greek and Roman rooms and baths and colours Spanish paella, and the poisonous autumn
-    crocus looks like it.
+    Iran grows about 90% of the crop, for saffron rice and sholeh zard. A sterile triploid from a wild Greek
+    crocus, it is gathered in the frescoes of Akrotiri, and the poisonous autumn crocus looks like it.
 - id: senna
   names:
   - senna
@@ -1576,6 +1577,31 @@
   region: middle-east-central-asia
   why: Small grey subshrubs and annuals of desert and steppe with fleeting yellow five-petalled flowers; the
     desert truffles grow joined to their roots, and Bedouin truffle hunters look for them.
+- id: syrian-rhubarb
+  names:
+  - Syrian rhubarb
+  - currant-fruited rhubarb
+  - rivas
+  - rêwas
+  - ışgın
+  scientific: Rheum ribes
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chinese-rhubarb: the Chinese medicinal and garden rhubarbs, with palmate leaves'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Rhubarb of stony mountain slopes from Turkey and the Levant to Afghanistan, with big warty reddish-green
+    leaves and a thick solid flowering stem; the stem is peeled and eaten raw in spring or stewed as khoresh
+    rivas in Iran, and the root is a folk medicine.
 - id: syrian-rue
   names:
   - Syrian rue
@@ -1585,7 +1611,8 @@
   scientific: Peganum harmala
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'rhazya: the Arabian harmal, a leathery-leaved shrub'
   lookalikes: []
   split_from: null
   tier: 1

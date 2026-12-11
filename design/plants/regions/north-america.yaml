@@ -1,7 +1,7 @@
 # Plant candidates: north-america. Fields per design/plants.md.
-# Total: 102; tiers: 1: 28, 2: 54, 3: 20
-# Inclusion: well-known 19, folklore 1, cultural 44, striking 33, flowers 27, edible 42, poisonous 25, psychoactive 2, medicinal 24, product 36, ecological 41, lookalike 11
-# Groups: shrub 32, graminoid 11, forb 55, fern 4
+# Total: 109; tiers: 1: 29, 2: 59, 3: 21
+# Inclusion: well-known 19, folklore 1, cultural 51, striking 34, flowers 30, edible 44, poisonous 27, psychoactive 2, medicinal 25, product 39, ecological 42, lookalike 11
+# Groups: shrub 33, graminoid 12, forb 60, fern 4
 # Genera with 5+ entries: none
 
 - id: american-grape
@@ -150,7 +150,7 @@
   rank: group
   stands_for:
   - 'Ferocactus cylindraceus: California barrel cactus'
-  - 'Echinocactus grusonii: golden barrel'
+  - 'Ferocactus emoryi: Emory''s barrel of Sonora and Arizona'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -337,6 +337,30 @@
   why: Pink starry flowers lying flat on dry rocky ground after the succulent leaves have withered; the
     bitter roots were a staple of the Salish and Shoshone and gave the Bitterroot valley its name. Montana's
     state flower, and a dried specimen of Lewis's that grew again when planted gave it the name rediviva.
+- id: black-cohosh
+  names:
+  - black cohosh
+  - black snakeroot
+  - bugbane
+  - fairy candles
+  scientific: Actaea racemosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dolls-eyes: the same genus; a short plant with white berries, not a tall candle spire'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  - product
+  group: forb
+  region: north-america
+  why: Big ferny-leaved plant of eastern woods that sends up tall wands of fluffy white flowers smelling
+    rank enough to drive off bugs (bugbane); its knotted root was a Native and Eclectic remedy, Lydia
+    Pinkham's tonic, and is now sold worldwide for menopause, mostly dug from the wild in Appalachia.
 - id: black-eyed-susan
   names:
   - black-eyed Susan
@@ -1010,6 +1034,74 @@
   why: Small woodland plant with one big lobed leaf and a single raspberry-like red fruit, and a knotted
     bright yellow root; the root was a Cherokee medicine and yellow dye and is one of the best-selling
     herbal remedies, so dug from the wild that it is now protected in trade.
+- id: groundnut
+  names:
+  - groundnut
+  - potato bean
+  - Indian potato
+  - hopniss
+  scientific: Apios americana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'prairie-turnip: a single egg-sized root, not a string of tubers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  region: north-america
+  why: Twining vine of eastern thickets and stream banks with clusters of maroon-brown pea flowers that smell
+    of violets, over strings of nutty tubers like beads on a rhizome; a staple of eastern Native peoples,
+    and said to have fed the Pilgrims through their first winters.
+- id: hemp-dogbane
+  names:
+  - Indian hemp
+  - hemp dogbane
+  - dogbane
+  scientific: Apocynum cannabinum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'milkweed: broad leaves, round flower clusters, warty pods'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - poisonous
+  - cultural
+  group: forb
+  region: north-america
+  why: Upright reddish-stemmed plant of field edges with milky sap, small white bell flowers and long thin paired
+    pods; its stem fibre was the main cordage of Native North America, spun into nets, bowstrings and bags,
+    and the sap carries heart poisons that kill stock.
+- id: indian-grass
+  names:
+  - Indian grass
+  - yellow Indiangrass
+  scientific: Sorghastrum nutans
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'big-bluestem: three-fingered purplish heads, not one golden plume'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  group: graminoid
+  region: north-america
+  why: Tall tallgrass-prairie grass with a narrow plume of golden-bronze, hairy seed heads in autumn, one of
+    the big four of the tallgrass with big and little bluestem and switchgrass; state grass of Oklahoma and
+    South Carolina.
 - id: indian-paintbrush
   names:
   - Indian paintbrush
@@ -1183,10 +1275,12 @@
   inclusion:
   - ecological
   - striking
+  - cultural
   group: graminoid
   region: north-america
   why: Knee-high bunchgrass of the mixed-grass prairie and the Flint Hills that turns copper-red in autumn
-    and sets fluffy silver seed; one of the most widespread native grasses of the continent.
+    and sets fluffy silver seed; one of the most widespread native grasses of the continent, and the state
+    grass of Kansas and Nebraska.
 - id: locoweed
   names:
   - locoweed
@@ -1210,8 +1304,8 @@
   group: forb
   region: north-america
   why: Low legumes of the western range with feathery grey leaves and purple pea flowers; horses and cattle
-    that eat it grow addicted and go "loco", staggering and wild-eyed, from the alkaloid swainsonine,
-    which gave Spanish and English the word.
+    that eat it grow addicted and go "loco", staggering and wild-eyed, from the alkaloid swainsonine;
+    the name is the Spanish loco, 'crazy'.
 - id: lupine
   names:
   - lupine
@@ -1360,6 +1454,29 @@
   region: north-america
   why: Small succulent leaves, each round leaf pierced through the middle by the flower stem, in shady
     western woods in spring; eaten by California peoples, and by Gold Rush miners to keep off scurvy.
+- id: mock-orange
+  names:
+  - Lewis's mock orange
+  - syringa
+  - mock orange
+  - Indian arrowwood
+  scientific: Philadelphus lewisii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - product
+  group: shrub
+  region: north-america
+  why: Arching shrub of the interior Northwest covered in early summer with white four-petalled flowers that
+    smell of orange blossom; named for Meriwether Lewis, Idaho's state flower, its straight shoots made arrows
+    and pipe stems, and the crushed leaves and flowers lather into soap.
 - id: moonseed
   names:
   - Canada moonseed
@@ -1492,7 +1609,7 @@
   distinct_from: []
   lookalikes: []
   split_from: null
-  tier: 2
+  tier: 1
   status: extant
   inclusion:
   - cultural
@@ -1709,7 +1826,6 @@
   names:
   - ramps
   - wild leek
-  - ramson
   - ail des bois
   scientific: Allium tricoccum
   rank: species
@@ -1785,7 +1901,7 @@
   scientific: Datura wrightii
   rank: group
   stands_for:
-  - 'Datura inoxia: downy thornapple of Mexico and Texas'
+  - 'Datura innoxia: downy thornapple of Mexico and the Southwest'
   distinct_from:
   - 'jimsonweed: smaller upright trumpets, a rank weed'
   lookalikes: []
@@ -2054,7 +2170,7 @@
   region: north-america
   why: Tall coarse plants with a huge yellow head that follows the sun while young; domesticated by Native
     Americans for seed and oil, Kansas's state flower, and a crop that became the oil of Russia and Ukraine,
-    whose national flower it is.
+    where it is a national symbol.
 - id: sweet-clover
   names:
   - sweet clover
@@ -2305,6 +2421,28 @@
   why: Shrub of the coastal sage scrub of southern California and Baja with chalk-white aromatic leaves
     and tall wands of pale flowers worked by bees; Cahuilla, Chumash and others burn and steep it, and
     smudge-stick demand has driven poaching from the wild.
+- id: white-snakeroot
+  names:
+  - white snakeroot
+  - richweed
+  - tall boneset
+  scientific: Ageratina altissima
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'goldenrod: yellow plumes, not flat white heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - cultural
+  group: forb
+  region: north-america
+  why: Ordinary-looking woodland weed with toothed leaves and flat clusters of small fuzzy white heads in
+    late summer; cattle that eat it pass its tremetol into their milk, and the milk sickness it caused killed
+    thousands of frontier settlers in the Ohio valley, Abraham Lincoln's mother Nancy Hanks among them.
 - id: wild-bergamot
   names:
   - wild bergamot
@@ -2408,6 +2546,29 @@
   why: Low creeping subshrub of eastern woods with glossy oval leaves and red berries that last into winter;
     every part tastes of oil of wintergreen (methyl salicylate), the flavour of teaberry gum and liniments,
     and a spoonful of the oil can kill a child.
+- id: wood-lily
+  names:
+  - wood lily
+  - western red lily
+  - prairie lily
+  - Philadelphia lily
+  scientific: Lilium philadelphicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - edible
+  group: forb
+  region: north-america
+  why: Upward-facing orange-red cups spotted dark purple at the throat, one or a few on a stem, in prairie,
+    aspen parkland and open woods; the floral emblem of Saskatchewan, now protected there, and its bulbs were
+    eaten by Native peoples.
 - id: yampa
   names:
   - yampa

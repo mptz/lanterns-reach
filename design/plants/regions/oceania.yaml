@@ -1,7 +1,7 @@
 # Plant candidates: oceania. Fields per design/plants.md.
-# Total: 89; tiers: 1: 21, 2: 50, 3: 18
-# Inclusion: well-known 16, folklore 4, cultural 33, striking 20, flowers 27, edible 33, poisonous 11, psychoactive 3, medicinal 15, product 21, ecological 21, lookalike 4
-# Groups: shrub 33, graminoid 11, forb 40, fern 4, moss 1
+# Total: 95; tiers: 1: 21, 2: 54, 3: 20
+# Inclusion: well-known 16, folklore 4, cultural 35, striking 21, flowers 29, edible 37, poisonous 12, psychoactive 3, medicinal 14, product 22, ecological 23, lookalike 4
+# Groups: shrub 38, graminoid 11, forb 40, fern 5, moss 1
 # Genera with 5+ entries: none
 
 - id: aalii
@@ -26,6 +26,29 @@
   why: Sticky-leaved shrub of dry slopes and lava with papery winged seed capsules, red, pink or yellow;
     in Hawaiʻi the capsules are strung into lei and the plant stands for toughness in the saying "I am an
     ʻaʻaliʻi, no wind can topple me". Australian settlers tried the capsules in place of hops.
+- id: aibika
+  names:
+  - aibika
+  - bele
+  - slippery cabbage
+  - sunset hibiscus
+  scientific: Abelmoschus manihot
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'okra: the same genus, grown for its pods, not its leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: shrub
+  region: oceania
+  why: Soft-stemmed hibiscus shrub of village gardens with big lobed leaves and pale yellow flowers with a
+    maroon eye; its slimy leaves, boiled in coconut milk, are the main green vegetable of Melanesia, as bele
+    in Fiji and aibika in Papua New Guinea.
 - id: albany-pitcher-plant
   names:
   - Albany pitcher plant
@@ -353,6 +376,31 @@
   why: Epiphytic and rock orchids with cane-like pseudobulbs and arching sprays of flowers, lilac-purple in
     the Cooktown orchid, the floral emblem of Queensland; New Guinea is one of the world's richest orchid
     regions, and Dendrobium its largest genus there.
+- id: coprosma
+  names:
+  - coprosma
+  - karamū
+  - mingimingi
+  - looking-glass bush
+  scientific: Coprosma robusta
+  rank: group
+  stands_for:
+  - 'Coprosma repens: taupata, mirror bush, with glossy leaves'
+  - 'Coprosma propinqua and the small-leaved divaricating coprosmas'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - product
+  group: shrub
+  region: oceania
+  why: Shrubs of the coffee family, from glossy-leaved karamū to wiry tangled mingimingi, with juicy orange,
+    red or blue berries eaten by birds and people; among the commonest shrubs of New Zealand scrub, and the
+    bark gave Māori a yellow dye.
 - id: corkwood
   names:
   - corkwood
@@ -559,8 +607,9 @@
     leaching. People who mistake it for taro suffer burning mouths and swollen throats.
 - id: giant-water-lily
   names:
-  - giant water lily
+  - Australian giant water lily
   - blue water lily
+  - giant water lily
   scientific: Nymphaea gigantea
   rank: group
   stands_for:
@@ -692,7 +741,7 @@
   stands_for:
   - 'Hakea laurina: pincushion hakea'
   - 'Hakea sericea: needlebush, invasive in South Africa'
-  - 'Hakea lorea: corkbark of the inland'
+  - 'Hakea lorea, Hakea divaricata: corkwoods of the inland'
   distinct_from:
   - 'grevillea: softer flowers; hakeas keep hard woody fruit like a beak'
   lookalikes: []
@@ -702,12 +751,12 @@
   inclusion:
   - ecological
   - flowers
-  - medicinal
+  - edible
   group: shrub
   region: oceania
   why: Stiff protea-family shrubs, many armed with needle leaves, with hard two-valved woody fruits that
-    stay shut until fire; the corky inland species were burned for ash to treat burns and their flowers
-    soaked for a sweet drink.
+    stay shut until fire; the corky-barked inland species were sucked for nectar and their flowers soaked
+    for a sweet drink.
 - id: hammer-orchid
   names:
   - hammer orchid
@@ -754,8 +803,33 @@
   group: forb
   region: oceania
   why: Fans of tough sword leaves to three metres with tall dark stalks of red flowers loved by tūī; Māori
-    weave its leaves into kete and mats, scrape them for muka fibre for cloaks and cordage, and its loss is
-    the theme of the proverb "Hutia te rito o te harakeke". A colonial flax-fibre industry grew on it.
+    weave its leaves into kete and mats and scrape them for muka fibre for cloaks and cordage, and the proverb
+    "Hutia te rito o te harakeke" asks where the bellbird would sing if its heart were torn out. A colonial
+    flax-fibre industry grew on it.
+- id: hawaiian-lobelia
+  names:
+  - Hawaiian lobelia
+  - ʻōhā wai
+  - hāhā
+  scientific: Clermontia
+  rank: group
+  stands_for:
+  - 'Clermontia: ʻōhā wai, branched shrubs with big curved flowers'
+  - 'Cyanea: hāhā, palm-like unbranched stems with a crown of leaves'
+  distinct_from:
+  - 'brighamia: the cabbage-on-a-stick of sea cliffs'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: shrub
+  region: oceania
+  why: Shrubs and palm-like treelets of Hawaiian rainforest with long curved tubular flowers, purple, white
+    or green, shaped to the curved bills of the honeycreepers that pollinated them; the largest plant radiation
+    on any island group, and many species are now extinct or nearly so.
 - id: ilima
   names:
   - ʻilima
@@ -937,6 +1011,25 @@
   why: Shrub of northern New Zealand gumland with wrinkled leaves and fluffy heads of pale yellow flowers in
     spring; the flowers lather in water, giving it the name gumdigger's soap, and a leaf brew is a Māori
     remedy for chest complaints.
+- id: lignum
+  names:
+  - lignum
+  - tangled lignum
+  scientific: Duma florulenta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: shrub
+  region: oceania
+  why: Tangled, nearly leafless thickets of grey-green wiry stems that fill the floodplain swamps of the
+    Murray–Darling and the Channel Country; when the floods come, ibis, spoonbills and other waterbirds nest
+    in it by the thousand.
 - id: lomandra
   names:
   - spiny-headed mat-rush
@@ -1128,8 +1221,8 @@
   group: fern
   region: oceania
   why: Water fern of inland swamps and claypans with four-leaved clover fronds and hard spore cases that
-    were ground into flour; it carries thiaminase, which Aboriginal preparation destroyed, and Burke and
-    Wills, eating it unprepared in 1861, starved on full stomachs.
+    were ground into flour; it carries thiaminase, which Aboriginal roasting destroys, and it poisoned the
+    leaders of the Burke and Wills expedition, who lived on it before they died in 1861.
 - id: native-millet
   names:
   - native millet
@@ -1357,6 +1450,26 @@
   why: Succulent mat of three-sided fleshy leaves over coastal dunes with big magenta daisy-like flowers;
     the purple fruits taste of salty fig and were eaten in season, and the leaf juice was rubbed on stings
     and burns.
+- id: pikopiko
+  names:
+  - pikopiko
+  - hen and chicken fern
+  - mouku
+  scientific: Asplenium bulbiferum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: fern
+  region: oceania
+  why: Soft lacy fern of New Zealand forest floors that grows little plantlets on its fronds, which drop off
+    and root; its young coiled fronds are eaten as pikopiko, a Māori green now sold to restaurants.
 - id: pili-grass
   names:
   - pili grass
@@ -1378,6 +1491,29 @@
   why: Tropical tussock grass whose seeds carry long twisted dark awns that tangle together and drill into
     skin and fleece; Hawaiians thatched their hale with it, and it dominates the black speargrass country of
     Queensland.
+- id: pimelea
+  names:
+  - rice flower
+  - pimelea
+  - poison rice-flower
+  scientific: Pimelea
+  rank: group
+  stands_for:
+  - 'Pimelea trichostachya, Pimelea simplex, Pimelea elongata: the inland poison species'
+  - 'Pimelea ferruginea, Pimelea linifolia: the showy coastal rice flowers'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - flowers
+  group: shrub
+  region: oceania
+  why: Small shrubs and annual herbs with domed heads of white or pink tubular flowers like grains of rice;
+    the inland species poison cattle, horses and sheep with no known cure, swelling them under the jaw in what
+    Queensland called St George disease.
 - id: pingao
   names:
   - pīngao
@@ -1443,7 +1579,7 @@
   region: oceania
   why: Shrub of sandhill country with narrow leaves and white bell flowers; its nicotine-rich leaves, cured
     and chewed with wood ash, were a valued trade good of inland Aboriginal Australia, the strongest from the
-    Mulligan River, and other plants of it were used to stun game for hunting.
+    Mulligan River, and its leaves were put in waterholes to stupefy emus for hunting.
 - id: pohuehue
   names:
   - pōhuehue
@@ -1725,7 +1861,6 @@
 - id: sturts-desert-pea
   names:
   - Sturt's desert pea
-  - kaka beak of the desert
   scientific: Swainsona formosa
   rank: species
   stands_for: []
@@ -1943,8 +2078,8 @@
   - striking
   group: forb
   region: oceania
-  why: Dense woolly grey cushions up to two metres across on South Island scree and fell-field, packed so
-    tight they feel like rock; from a distance shepherds took them for sheep.
+  why: Dense woolly grey cushions on South Island scree and fell-field, packed so tight they feel like
+    rock; from a distance they look like resting sheep.
 - id: warrigal-greens
   names:
   - warrigal greens
@@ -1970,12 +2105,12 @@
 - id: water-ribbons
   names:
   - water ribbons
-  - cumbungi of the creeks
   - yawa
-  scientific: Triglochin procera
+  scientific: Cycnogeton procerum
   rank: group
   stands_for:
-  - 'Cycnogeton: the related water ribbons, now often split off'
+  - 'Triglochin procera: the older name, under which most sources give it'
+  - 'the other Cycnogeton water ribbons of southern Australia'
   distinct_from:
   - 'cattail: brown sausage heads, not spikes of small green flowers'
   lookalikes: []

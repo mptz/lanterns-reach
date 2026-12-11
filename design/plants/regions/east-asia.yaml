@@ -1,7 +1,7 @@
 # Plant candidates: east-asia. Fields per design/plants.md.
-# Total: 92; tiers: 1: 20, 2: 58, 3: 14
-# Inclusion: well-known 17, folklore 11, cultural 59, striking 23, flowers 34, edible 43, poisonous 17, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 5
-# Groups: shrub 31, graminoid 10, forb 47, fern 3, moss 1
+# Total: 95; tiers: 1: 21, 2: 58, 3: 16
+# Inclusion: well-known 17, folklore 11, cultural 61, striking 24, flowers 37, edible 43, poisonous 18, psychoactive 2, medicinal 34, product 33, ecological 18, lookalike 7
+# Groups: shrub 31, graminoid 10, forb 50, fern 3, moss 1
 # Genera with 5+ entries: none
 
 - id: adonis
@@ -139,6 +139,30 @@
   why: Buds that swell like blue balloons and pop open into five-pointed violet stars, one of the seven autumn
     flowers; the white root is Korean doraji, eaten as namul and sung of in the folk song Doraji taryeong,
     and kikyō was the crest of Akechi Mitsuhide.
+- id: bleeding-heart
+  names:
+  - bleeding heart
+  - hébāo mǔdān
+  - kemansō
+  - Asian bleeding heart
+  - lady in the bath
+  scientific: Lamprocapnos spectabilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Arching stems hung with rows of pink and white heart-shaped lockets, a woodland herb of northern China,
+    Korea and the Far East; China calls it the 'purse peony', Japan the keman, after the Buddhist altar pendant,
+    and Robert Fortune brought it to British gardens in the 1840s. Its alkaloids are mildly poisonous.
 - id: buckwheat
   names:
   - buckwheat
@@ -308,7 +332,7 @@
   - 'tree-peony: woody, keeps its stems through winter'
   lookalikes: []
   split_from: null
-  tier: 3
+  tier: 2
   status: extant
   inclusion:
   - flowers
@@ -333,6 +357,7 @@
   - '''Rheum rhabarbarum: garden rhubarb, from Siberia and north China, with edible stalks and poisonous leaves'''
   distinct_from:
   - 'noble-rhubarb: the Himalayan glasshouse rhubarb, a tower of cream bracts'
+  - 'syrian-rhubarb: Rheum ribes of stony western slopes, with warty leaves and a thick stem peeled and eaten raw'
   lookalikes: []
   split_from: null
   tier: 1
@@ -657,7 +682,8 @@
   rank: species
   stands_for:
   - '''Dianthus chinensis: China pink, sekichiku'''
-  distinct_from: []
+  distinct_from:
+  - 'carnation: the Mediterranean clove pink, with broad toothed petals'
   lookalikes: []
   split_from: null
   tier: 2
@@ -671,6 +697,30 @@
   why: Pale pink flowers with petals cut into a deep fringe, on riverbanks; one of Japan's seven autumn flowers,
     Yamato nadeshiko names the ideal of Japanese womanhood and Japan's national women's football team, and
     qúmài is a Chinese diuretic.
+- id: fujibakama
+  names:
+  - fujibakama
+  - thoroughwort
+  - pèilán
+  - lán
+  scientific: Eupatorium japonicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'patrinia: yellow flat-topped heads; fujibakama has pale purple-pink fuzzy ones'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - product
+  group: forb
+  region: east-asia
+  why: Tall daisy-family herb with fuzzy dull pink flower heads in autumn, one of the seven autumn flowers;
+    scentless fresh, the half-dried stems smell of sakura-mochi from coumarin, and Heian women scented their
+    clothes with it. A chapter of the Tale of Genji is named for it, and it is now rare in the wild in Japan.
 - id: gardenia
   names:
   - gardenia
@@ -714,8 +764,8 @@
   - striking
   group: forb
   region: east-asia
-  why: Leafless orange-brown orchid stalk that rises from a buried tuber in summer woods; it lives entirely
-    on honey fungus, which feeds it, and the tuber, tiānmá, is a prized Chinese medicine for headache and dizziness,
+  why: Leafless orange-brown orchid stalk that rises from a buried tuber in summer woods; it lives on
+    honey fungus, which feeds it, and the tuber, tiānmá, is a prized Chinese medicine for headache and dizziness,
     now farmed on logs inoculated with the fungus.
 - id: giant-lily
   names:
@@ -851,7 +901,8 @@
   stands_for: []
   distinct_from:
   - 'carolina-jessamine: the American Gelsemium, with larger trumpets and its own story'
-  lookalikes: []
+  lookalikes:
+  - japanese-honeysuckle
   split_from: null
   tier: 2
   status: extant
@@ -859,12 +910,13 @@
   - poisonous
   - folklore
   - cultural
+  - lookalike
   group: shrub
   region: east-asia
   why: Twining evergreen vine of the hill scrub of southern China and its neighbours, with clusters of small
     yellow trumpet flowers like the Carolina jessamine's; its gelsemine alkaloids are said to have killed Shennong,
     the divine farmer who tasted every herb, and leaves crumbled into food killed the timber magnate Long Liyuan
-    in 2011.
+    in 2011. Hikers in Guangdong pick it for honeysuckle and brew it as tea.
 - id: hosta
   names:
   - hosta
@@ -980,7 +1032,8 @@
   distinct_from:
   - 'honeysuckle: Europe''s woodbine is deciduous, with whorled flower heads; this is half-evergreen with paired
     flowers'
-  lookalikes: []
+  lookalikes:
+  - heartbreak-grass
   split_from: null
   tier: 2
   status: extant
@@ -988,11 +1041,12 @@
   - medicinal
   - flowers
   - ecological
+  - lookalike
   group: shrub
   region: east-asia
   why: Twining vine whose paired fragrant flowers open white and age to yellow, hence 'gold and silver flower';
     the buds are among the most used Chinese medicines for fevers, and in North America it smothers woodland
-    edges.
+    edges. Deadly heartbreak grass, a twining vine with yellow trumpets, is picked for it.
 - id: japanese-iris
   names:
   - Japanese iris
@@ -1189,9 +1243,9 @@
   - striking
   group: forb
   region: east-asia
-  why: Nodding bells of near-black purple that smell faintly of rot, in coastal meadows from Hokkaido and Kamchatka
+  why: Nodding bells of near-black purple with a foul smell, in coastal meadows from Hokkaido and Kamchatka
     to Alaska; Ainu, Itelmen and Pacific Northwest peoples ate the bulbs, clustered with rice-like bulblets,
-    and in Toyama a wronged woman's curse on the Sassa clan is told by the black lilies of Mount Hakusan.
+    and in Toyama the black lily is bound up with the curse of Sayuri, the wronged concubine of Sassa Narimasa.
 - id: kerria
   names:
   - kerria
@@ -1495,6 +1549,7 @@
   stands_for: []
   distinct_from:
   - 'cabbage: Europe''s round-headed Brassica oleracea'
+  - 'indian-mustard: the oilseed Brassica rapa sarsons, tall branching plants grown for seed'
   lookalikes: []
   split_from: null
   tier: 1
@@ -1531,6 +1586,31 @@
   region: east-asia
   why: Grey-green succulent rosettes that grow on rocks and old roof tiles and send up pagoda-like spires of
     white flowers before dying; the Korean wasong, 'roof-tile pine', is a folk medicine.
+- id: patrinia
+  names:
+  - patrinia
+  - ominaeshi
+  - golden lace
+  - bàijiàngcǎo
+  - maeteuk
+  scientific: Patrinia scabiosifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fujibakama: pale pink fuzzy heads'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - medicinal
+  group: forb
+  region: east-asia
+  why: Slender stems with flat sprays of tiny yellow flowers over autumn grassland, ominaeshi, one of the seven
+    autumn flowers and the subject of the Noh play Ominameshi; the dried plant smells of spoiled soy sauce,
+    whence the Chinese bàijiàngcǎo, 'rotten-sauce herb', a medicine for abscesses.
 - id: perilla
   names:
   - perilla
@@ -1616,13 +1696,13 @@
   scientific: Raphanus sativus
   rank: species
   stands_for:
-  - 'Raphanus sativus var. longipinnatus: daikon, the long white radish of East Asia'
+  - '''Raphanus sativus var. longipinnatus: daikon, the long white radish of East Asia'''
   - '''Sakurajima daikon: the giant round daikon of Kagoshima'''
-  - the small red and white radishes of Europe and the Americas
+  - '''the small red and white radishes of Europe and the Americas'''
   distinct_from: []
   lookalikes: []
   split_from: null
-  tier: 2
+  tier: 1
   status: extant
   inclusion:
   - edible
@@ -1630,11 +1710,10 @@
   - well-known
   group: forb
   region: east-asia
-  why: Crucifer with a swollen peppery root, from small red globes to the huge white daikon up to half a metre
-    long that China developed and Japan made famous; daikon is pickled yellow as takuan, cubed into Korean
-    kkakdugi, grated beside grilled fish, and is suzushiro, one of the seven herbs of the New Year rice porridge.
-    Probably first grown in Southeast Asia; Oaxaca carves giant radishes for its Night of the Radishes, and
-    Bavarians eat spiral-cut Radi with beer.
+  why: Crucifer with a swollen peppery root, from small red globes to the long white daikon of China and
+    Japan; daikon is pickled yellow as takuan, cubed into Korean kkakdugi, grated beside grilled fish, and
+    is suzushiro, one of the seven herbs of the New Year porridge. Oaxaca carves giant radishes for its
+    Night of the Radishes, and Bavarians eat spiral-cut Radi with beer.
 - id: ramie
   names:
   - ramie
@@ -1882,6 +1961,7 @@
   stands_for: []
   distinct_from:
   - 'feather-grass: Stipa tussocks of the drier steppe'
+  - 'lyme-grass: the broad-leaved dune Leymus of northern coasts'
   lookalikes: []
   split_from: null
   tier: 2
@@ -2088,8 +2168,8 @@
   scientific: Diplopterygium glaucum
   rank: group
   stands_for:
-  - 'Dicranopteris linearis: uluhe, the false staghorn fern, endlessly forking low tangles'
-  - 'Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'
+  - '''Dicranopteris linearis: uluhe, the false staghorn fern, endlessly forking low tangles'''
+  - '''Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'''
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -2100,10 +2180,10 @@
   - ecological
   group: fern
   region: east-asia
-  why: Ferns whose fronds fork in pairs again and again into thickets head-high or metres deep, the first green
-    over cut-over slopes, landslips and Hawaiian lava, where uluhe is the commonest ground cover of the wet
-    forest; urajiro ('white behind', white beneath) decorates the kagami mochi at the Japanese New Year as
-    a sign of a long marriage.
+  why: Ferns whose fronds fork in pairs again and again into tangles head-high or metres deep, the first
+    green over cut-over slopes, landslips and Hawaiian lava, where uluhe is the commonest cover of the wet
+    forest; paired urajiro fronds, 'white behind', decorate the Japanese New Year kagami mochi as a sign of
+    a long marriage.
 - id: victory-onion
   names:
   - victory onion

@@ -1,7 +1,7 @@
 # Plant candidates: cosmopolitan. Fields per design/plants.md.
-# Total: 103; tiers: 1: 29, 2: 54, 3: 20
-# Inclusion: well-known 28, folklore 18, cultural 21, striking 22, flowers 21, edible 40, poisonous 18, psychoactive 3, medicinal 33, product 40, ecological 40, lookalike 20
-# Groups: shrub 17, graminoid 13, forb 62, fern 8, moss 3
+# Total: 107; tiers: 1: 29, 2: 56, 3: 22
+# Inclusion: well-known 28, folklore 18, cultural 22, striking 22, flowers 22, edible 44, poisonous 18, psychoactive 3, medicinal 34, product 42, ecological 42, lookalike 20
+# Groups: shrub 17, graminoid 14, forb 65, fern 8, moss 3
 # Genera with 5+ entries: none
 
 - id: angelica
@@ -31,6 +31,32 @@
   why: Two-metre umbellifer with ribbed hollow stems and great balls of greenish flowers by northern rivers;
     Norse and Sámi ate the stems as a vegetable, they are candied in Europe, and the roots flavour gin
     and Chartreuse. It is easily confused with deadly water hemlock.
+- id: arctic-bramble
+  names:
+  - arctic bramble
+  - arctic raspberry
+  - nagoonberry
+  - mesimarja
+  - åkerbär
+  scientific: Rubus arcticus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cloudberry: one white flower and one amber berry per stem, on bogs'
+  - 'raspberry: tall woody canes with white flowers'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  region: cosmopolitan
+  why: Ankle-high herbaceous bramble of damp northern meadows and bog edges with three-part leaves, deep-pink
+    flowers and dark-red berries of strong aroma; the mesimarja of Finnish liqueur, the provincial flower of
+    Norrbotten as åkerbär, and the nagoonberry of Alaska.
 - id: arctic-willow
   names:
   - arctic willow
@@ -56,8 +82,8 @@
   group: shrub
   region: cosmopolitan
   why: Willows a few centimetres tall that creep along the ground of tundra and snowbeds, often called
-    the smallest woody plants; Inuit ate the young leaves and used the catkin fluff as wicks for the qulliq,
-    the seal-oil lamp.
+    the smallest woody plants; Inuit ate the young shoots and mixed the old flower heads with moss for the
+    wick of the qulliq, the seal-oil lamp.
 - id: arrowhead
   names:
   - arrowhead
@@ -91,7 +117,8 @@
   scientific: Echinochloa crus-galli
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'kodo-millet: the Indian barnyard millet (sanwa), a crop, is in its stands_for'
   lookalikes:
   - rice
   split_from: null
@@ -126,7 +153,7 @@
   region: cosmopolitan
   why: Low evergreen mat of glossy leaves and mealy red berries on sand and rock right round the north;
     the leaves were smoked in kinnikinnick mixtures in North America, used against urinary infections
-    in Europe and to tan leather in Scandinavia and Russia.
+    in Europe and give a yellow-to-black dye in Sweden.
 - id: bermuda-grass
   names:
   - Bermuda grass
@@ -239,6 +266,7 @@
   - 'Vaccinium uliginosum: bog bilberry, circumboreal'
   - 'Vaccinium corymbosum: highbush blueberry, the cultivated berry'
   - 'Vaccinium angustifolium: lowbush blueberry, the wild blueberry of Maine and eastern Canada'
+  - 'Vaccinium membranaceum and Vaccinium ovatum: the western huckleberries'
   distinct_from:
   - 'crowberry: crowberry has needle-like leaves and shiny black berries'
   - 'bog-rosemary: bog rosemary has no berries'
@@ -319,8 +347,8 @@
   group: forb
   region: cosmopolitan
   why: Marsh plant with bean-like three-part leaves and spikes of white flowers fringed with white hairs;
-    intensely bitter, it was a tonic, a hop substitute in Scandinavian beer and, from its rhizomes, a
-    famine bread.
+    intensely bitter, it was a tonic and a hop substitute in Swedish beer, and its rootstock was ground
+    into an emergency flour.
 - id: bracken
   names:
   - bracken
@@ -574,7 +602,8 @@
   scientific: Allium schoenoprasum
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'chinese-chives: flat leaves, white flowers and a garlic smell'
   lookalikes:
   - death-camas
   split_from: null
@@ -1127,6 +1156,34 @@
   why: Tall spires of magenta flowers that fill burns and clearings right round the north, then silky
     seed; it covered London's bombsites in the war, was fermented as Ivan-chai (Koporye tea) in Russia,
     and is Yukon's floral emblem.
+- id: glasswort
+  names:
+  - glasswort
+  - marsh samphire
+  - sea asparagus
+  - sea beans
+  - pickleweed
+  scientific: Salicornia europaea
+  rank: group
+  stands_for:
+  - 'Salicornia europaea: common glasswort, marsh samphire of Europe'
+  - 'Salicornia bigelovii and Salicornia depressa: the North American glassworts'
+  - 'Salicornia brachiata: umari keerai of India'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Leafless jointed green stems like tiny cacti, turning red in autumn, that carpet salt marshes and salty
+    inland flats across the Northern Hemisphere and southern Africa; eaten as samphire in Britain and sea
+    asparagus or beach asparagus in North America, and its ash was a soda source for glass and soap until
+    the 19th century.
 - id: haircap-moss
   names:
   - haircap moss
@@ -1148,7 +1205,7 @@
   group: moss
   region: cosmopolitan
   why: Tall dark-green moss like little fir trees, carpeting wet woods and moor edges, with capsules on
-    red wiry stalks; the stems were made into brooms, rope and baskets, and stuffed into mattresses.
+    red wiry stalks; the stems were made into brooms and baskets, and stuffed into mattresses.
 - id: harebell
   names:
   - harebell
@@ -1228,6 +1285,8 @@
   stands_for: []
   distinct_from:
   - 'sacred-datura: a sprawling perennial with larger flowers, of the American southwest'
+  - 'datura-metel: the Asian thornapple, with bigger, often doubled or purple trumpets and knobbly
+    short-spined capsules; the same alkaloids'
   lookalikes: []
   split_from: null
   tier: 1
@@ -1305,6 +1364,8 @@
   stands_for: []
   distinct_from:
   - 'bearberry: bearberry berries are dry and mealy, its leaves undotted'
+  - 'partridgeberry: also called partridgeberry; a creeping herb with paired white flowers and one red
+    berry from two'
   lookalikes: []
   split_from: null
   tier: 1
@@ -1319,6 +1380,33 @@
   why: Low evergreen of boreal forest floors with small glossy leaves dotted beneath and clusters of sour
     red berries; the berries keep raw through winter, are eaten with meatballs in Sweden and are called
     partridgeberries in Newfoundland.
+- id: lyme-grass
+  names:
+  - lyme grass
+  - sea lyme grass
+  - dune wild rye
+  - beach wild rye
+  - melgresi
+  scientific: Leymus arenarius
+  rank: group
+  stands_for:
+  - 'Leymus mollis: American dune grass, beach rye, of the North Pacific and Arctic coasts'
+  distinct_from:
+  - 'marram-grass: tightly rolled grey-green leaves; lyme grass has broad flat blue-grey ones'
+  - 'sheepgrass: Leymus chinensis, the hay grass of the inland steppe'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - edible
+  group: graminoid
+  region: cosmopolitan
+  why: Tall blue-grey grass of northern dunes and beaches that builds and binds the sand; Icelanders harvested
+    its seed as a wild grain by the 12th century, and Yupik and Inuit weave the leaves into baskets, mats and
+    fish-drying rope.
 - id: male-fern
   names:
   - male fern
@@ -1387,8 +1475,8 @@
   group: forb
   region: cosmopolitan
   why: Big glossy buttercups on fleshy plants in marshes and wet woods round the north in early spring;
-    raw it blisters the mouth, and in Ireland it was strewn on doorsteps on May Eve against fairies and
-    witches.
+    raw it blisters the mouth, and in Gaelic lands it was laid at doors and windows at Beltane with
+    the other yellow May flowers.
 - id: meadow-grass
   names:
   - meadow-grass
@@ -1766,6 +1854,7 @@
   rank: species
   stands_for:
   - 'Rubus idaeus subsp. strigosus: American red raspberry'
+  - 'Rubus occidentalis: black raspberry, eastern North America'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1849,6 +1938,29 @@
   why: Rosette of narrow ribbed leaves with short black flower heads on wiry stalks, which children knock
     against each other in a game of soldiers; its pollen in old sediments marks where the first farmers
     cleared the forest.
+- id: roseroot
+  names:
+  - roseroot
+  - golden root
+  - arctic root
+  - king's crown
+  scientific: Rhodiola rosea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Fleshy blue-green stems of toothed succulent leaves with flat heads of yellow flowers, on sea cliffs and
+    mountains round the north; the cut rootstock smells of roses, the shoots are cooked like spinach, and as
+    golden root it is sold in Russia and eastern Europe as a remedy and flavours vodka, though no good trial
+    shows it works.
 - id: round-leaved-sundew
   names:
   - round-leaved sundew

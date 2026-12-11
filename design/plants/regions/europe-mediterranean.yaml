@@ -1,7 +1,7 @@
 # Plant candidates: europe-mediterranean. Fields per design/plants.md.
-# Total: 111; tiers: 1: 31, 2: 60, 3: 20
-# Inclusion: well-known 29, folklore 40, cultural 33, striking 25, flowers 35, edible 35, poisonous 28, psychoactive 4, medicinal 42, product 48, ecological 33, lookalike 20
-# Groups: shrub 32, graminoid 12, forb 63, fern 4
+# Total: 117; tiers: 1: 31, 2: 67, 3: 19
+# Inclusion: well-known 29, folklore 44, cultural 36, striking 28, flowers 38, edible 36, poisonous 29, psychoactive 4, medicinal 43, product 51, ecological 35, lookalike 20
+# Groups: shrub 32, graminoid 12, forb 69, fern 4
 # Genera with 5+ entries: none
 
 - id: acanthus
@@ -228,9 +228,9 @@
   - product
   group: forb
   region: europe-mediterranean
-  why: Nodding one-sided spikes of scented violet-blue bells that carpet Atlantic woods in May; about
-    half the world's bluebells grow in Britain, the bulbs are poisonous, and their sap was glue for bookbinding
-    and fletching arrows.
+  why: Nodding one-sided spikes of scented violet-blue bells that carpet Atlantic woods in May; a quarter
+    to a half of the world's bluebells grow in Britain and Ireland, the bulbs are poisonous, and their
+    starchy mucilage was glue for bookbinding.
 - id: bramble
   names:
   - bramble
@@ -386,6 +386,31 @@
   why: Sprawling grey-green bush growing out of walls and cliffs round the Mediterranean, with big white
     flowers carrying a brush of long purple stamens; the pickled flower buds are capers and the fruit
     caper berries.
+- id: carnation
+  names:
+  - carnation
+  - clove pink
+  - gillyflower
+  - clavel
+  - cravo
+  scientific: Dianthus caryophyllus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fringed-pink: the East Asian Dianthus superbus, with deeply cut petals'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Grey-leaved tufts with stiff stems of frilled, clove-scented pink flowers, wild on Mediterranean
+    rocks; the clavel of Spain, flavouring for medieval wine as sops-in-wine, and the red carnations put
+    in soldiers' rifles in Portugal's Carnation Revolution of 1974.
 - id: cauliflower
   names:
   - cauliflower
@@ -401,7 +426,7 @@
   - 'cabbage: the same species, eaten for its leaves, not a flower head'
   lookalikes: []
   split_from: null
-  tier: 3
+  tier: 2
   status: extant
   inclusion:
   - edible
@@ -409,8 +434,8 @@
   group: forb
   region: europe-mediterranean
   why: 'Cabbage bred for its massed flower buds: a dense white curd in cauliflower, looser green heads
-    in broccoli, which came out of Italy, and spiralled green cones in Romanesco; Mark Twain called cauliflower
-    cabbage with a college education.'
+    in broccoli, and spiralled green cones whose curds grow as fractals in Romanesco; it arose in the
+    Mediterranean, probably from broccoli.'
 - id: chamomile
   names:
   - chamomile
@@ -782,8 +807,8 @@
   - flowers
   group: shrub
   region: europe-mediterranean
-  why: Low thornless shrub of rough meadows with spikes of golden pea flowers; it was the dyer's yellow,
-    and dyed over woad it gave Kendal green, the cloth of Lincoln green outlaws.
+  why: Low thornless shrub of rough meadows with spikes of golden pea flowers; it was a dyer's yellow,
+    and woad-blue wool overdyed with it or weld gave Lincoln green, the cloth of Robin Hood's outlaws.
 - id: early-purple-orchid
   names:
   - early purple orchid
@@ -948,6 +973,31 @@
   why: Creeping umbellifer of streams and ditches with shiny pinnate leaves that grows among watercress
     and is gathered with it; harmless itself, but its leaves resemble the dangerous water dropworts that
     grow in the same places, so it teaches the foraging lesson.
+- id: forget-me-not
+  names:
+  - forget-me-not
+  - scorpion grass
+  - Vergissmeinnicht
+  scientific: Myosotis
+  rank: genus
+  stands_for:
+  - 'Myosotis scorpioides: water forget-me-not of stream banks'
+  - 'Myosotis sylvatica: wood forget-me-not, the garden form'
+  - 'Myosotis arvensis: field forget-me-not'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - flowers
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Small sky-blue flowers with a yellow eye on coiled sprays uncurling like a scorpion's tail, by
+    streams and in woods; a German legend has a knight drown picking them for his lady, crying 'forget
+    me not', and it is a flower of remembrance and Alaska's state flower.
 - id: foxglove
   names:
   - foxglove
@@ -1025,6 +1075,31 @@
   why: The big red cultivated strawberry, a hybrid that arose in Brittany in the 18th century after Frézier
     brought the Chilean strawberry to France in 1714 and it crossed with the Virginian; the fruit of Wimbledon
     and summer markets everywhere.
+- id: giant-fennel
+  names:
+  - giant fennel
+  - narthex
+  - ferula
+  scientific: Ferula communis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fennel: common fennel is smaller and smells of aniseed'
+  - 'silphium: the lost Ferula of Cyrene'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - poisonous
+  - product
+  - striking
+  group: forb
+  region: europe-mediterranean
+  why: Huge feathery umbellifer whose hollow stalks rise up to three metres with yellow umbels; Prometheus
+    brought fire to mortals hidden in its pith, the thyrsus of Dionysus's followers was made of it, its
+    stalks were schoolmasters' rods, and some forms poison sheep, goats and cattle.
 - id: giant-reed
   names:
   - giant reed
@@ -1448,9 +1523,9 @@
   - cultural
   group: forb
   region: europe-mediterranean
-  why: 'Cabbage that never heads: a stout stem of curled or crinkled blue-green leaves that stands through
-    frost and sweetens in it; the kail of the Scottish cottage kailyard, the Grünkohl of north German
-    winter walks (Kohlfahrt), Dutch boerenkool stamppot and Portuguese caldo verde.'
+  why: 'Cabbage that never heads: a stout stem of curled or blistered blue-green leaves that stands through
+    frost and is sweeter after it; the kail of the Scottish kailyard, eaten on north German Kohlfahrt
+    winter hikes, mashed into Dutch boerenkoolstamppot, and sliced fine into Portuguese caldo verde.'
 - id: lavender
   names:
   - lavender
@@ -1624,6 +1699,28 @@
   why: Scrambling plant with rough whorled leaves, small yellow flowers and long red roots that dye cloth
     with alizarin; madder made Turkey red, the British redcoat and the red trousers of the French army,
     and its trade collapsed after synthetic alizarin in 1869.
+- id: madonna-lily
+  names:
+  - Madonna lily
+  - white lily
+  - Lilium candidum
+  scientific: Lilium candidum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Pure-white scented trumpets on a leafy metre-high stem, from a scaly bulb, wild in the eastern
+    Mediterranean; painted in Minoan frescoes, grown for three thousand years, and the lily of the Virgin
+    carried by Gabriel in paintings of the Annunciation.
 - id: maidenhair-fern
   names:
   - maidenhair fern
@@ -1745,6 +1842,31 @@
   why: Small shrub of woodland that flowers in late winter, scented pink stars all along the bare stems
     before the leaves, then scarlet berries; every part blisters and poisons, and a few berries can kill
     a child.
+- id: milk-thistle
+  names:
+  - milk thistle
+  - Mary thistle
+  - St Mary's thistle
+  - Lady's thistle
+  scientific: Silybum marianum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'spear-thistle: spear thistle has plain green leaves and smaller heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  - ecological
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Big thistle of Mediterranean waste ground with glossy leaves marbled with white veins, said to
+    be where the Virgin's milk fell; its seed extract silymarin is a liver remedy, and silibinin from
+    it is given in Europe against death-cap poisoning.
 - id: mistletoe
   names:
   - mistletoe
@@ -1824,9 +1946,12 @@
   - emborrachacabras
   scientific: Coriaria myrtifolia
   rank: species
-  stands_for: []
+  stands_for:
+  - 'Coriaria japonica: dokuutsugi, one of Japan''s three great poison plants'
   distinct_from:
   - 'sumac: the tanner''s sumac is a small tree with pinnate leaves and red fruit'
+  - 'tutu: the New Zealand Coriaria, a tall shrub or small tree with its own Maori and honey-poisoning
+    lore'
   lookalikes:
   - bramble
   split_from: null
@@ -2088,6 +2213,34 @@
     cinnabar caterpillars; its alkaloids destroy horses' and cattle's livers, it is listed under the UK
     Weeds Act, invasive in New Zealand and Australia, and the Isle of Man's national flower, on which
     fairies were said to ride.
+- id: rapeseed
+  names:
+  - rapeseed
+  - oilseed rape
+  - rape
+  - colza
+  - canola
+  scientific: Brassica napus
+  rank: species
+  stands_for:
+  - 'Brassica napus var. napobrassica: swede or rutabaga, the root form'
+  distinct_from:
+  - 'indian-mustard: mustards have stalked, bristly lower leaves and smaller pods'
+  - 'cabbage: the cole crops are grey-green and seldom grown as a sheet of flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - edible
+  - striking
+  group: forb
+  region: europe-mediterranean
+  why: Blue-green clasping leaves and spikes of bright yellow four-petalled flowers that turn whole European
+    landscapes yellow in April and May; a cross of cabbage and turnip, pressed for lamp oil and later
+    for cooking oil, canola in its low-erucic Canadian form, and the swede is its root form.
 - id: redcurrant
   names:
   - redcurrant
@@ -2448,7 +2601,7 @@
   group: graminoid
   region: europe-mediterranean
   why: Early-flowering meadow grass with short spiky heads whose coumarin gives new-mown hay its sweet
-    smell; an early cause of hay fever.
+    smell; its pollen is a cause of hay fever.
 - id: thyme
   names:
   - thyme
@@ -2610,7 +2763,8 @@
   scientific: Avena fatua
   rank: group
   stands_for:
-  - 'Avena sterilis: winter wild oat of the Mediterranean'
+  - 'Avena sterilis: winter wild oat or wild red oat of the Mediterranean and Near East, the ancestor
+    of the oat crop'
   distinct_from: []
   lookalikes:
   - oats
@@ -2623,8 +2777,9 @@
   group: graminoid
   region: europe-mediterranean
   why: Tall weed grass of cereal fields with hanging spikelets, whose seeds have twisted bristly awns
-    that bend with moisture and drill into the soil; it mimics the oat crop and is one of the worst weeds
-    of grain fields worldwide.
+    that bend with moisture and drill into the soil and shatter as they ripen; it mimics the oat crop
+    and is one of the worst weeds of grain fields worldwide, and the Mediterranean winter wild oat is
+    the wild ancestor of the crop.
 - id: wild-parsnip
   names:
   - wild parsnip

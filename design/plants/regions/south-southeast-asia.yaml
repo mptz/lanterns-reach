@@ -1,9 +1,35 @@
 # Plant candidates: south-southeast-asia. Fields per design/plants.md.
-# Total: 108; tiers: 1: 24, 2: 50, 3: 34
-# Inclusion: well-known 26, folklore 9, cultural 37, striking 30, flowers 25, edible 46, poisonous 14, psychoactive 3, medicinal 39, product 47, ecological 23, lookalike 3
-# Groups: shrub 35, graminoid 12, forb 56, fern 5
+# Total: 111; tiers: 1: 25, 2: 50, 3: 36
+# Inclusion: well-known 26, folklore 11, cultural 39, striking 31, flowers 26, edible 48, poisonous 14, psychoactive 3, medicinal 38, product 47, ecological 23, lookalike 3
+# Groups: shrub 36, graminoid 12, forb 58, fern 5
 # Genera with 5+ entries: none
 
+- id: ash-gourd
+  names:
+  - ash gourd
+  - wax gourd
+  - winter melon
+  - petha
+  - kushmanda
+  - kundur
+  scientific: Benincasa hispida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bottle-gourd: a hard-shelled gourd dried into vessels, without the waxy bloom'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: forb
+  region: south-southeast-asia
+  why: Coarsely hairy trailing cucurbit with golden flowers and huge oblong gourds that ripen under a chalky
+    white wax and keep for up to a year; candied into the petha of north India, and offered and cut by Hindus in
+    place of an animal sacrifice.
 - id: ashwagandha
   names:
   - ashwagandha
@@ -514,14 +540,13 @@
   - kecubung
   scientific: Datura metel
   rank: species
-  stands_for:
-  - 'Datura innoxia: downy thornapple'
+  stands_for: []
   distinct_from:
   - 'jimsonweed: the American thornapple, with erect smaller flowers and spiny capsules'
-  - 'sacred-datura: the American Datura wrightii'
+  - 'sacred-datura: the American Datura wrightii and D. innoxia'
   lookalikes: []
   split_from: null
-  tier: 2
+  tier: 1
   status: extant
   inclusion:
   - poisonous
@@ -531,8 +556,8 @@
   group: forb
   region: south-southeast-asia
   why: Shrubby herb with huge upward-facing white or purple trumpets, often doubled, and knobbly spined fruit; offered
-    to Shiva and smoked by sadhus, and its seeds, all tropane alkaloids, were slipped into food by the thugs and
-    robbers of Indian roads to stupefy travellers.
+    to Shiva and smoked by sadhus, and its seeds, rich in tropane alkaloids, were slipped into food and drink by
+    poisoners on Indian roads to stupefy and rob travellers.
 - id: eggplant
   names:
   - eggplant
@@ -895,7 +920,6 @@
   stands_for:
   - 'Rhododendron lepidotum: scaly rhododendron'
   - 'Rhododendron nivale: snow rhododendron, the highest woody plant'
-  - 'Rhododendron campanulatum: bell rhododendron of the treeline'
   distinct_from:
   - 'tree-rhododendron: the red-flowered tree of lower slopes'
   - 'alpenrose: the Alpine dwarf rhododendron'
@@ -1013,10 +1037,12 @@
   scientific: Brassica juncea
   rank: group
   stands_for:
-  - 'Brassica rapa: yellow sarson and field mustard'
+  - 'Brassica rapa oilseed forms: yellow and brown sarson, toria'
   - 'Brassica nigra: black mustard'
   distinct_from:
   - 'cabbage: the Mediterranean Brassica oleracea'
+  - 'napa-cabbage: the heading Brassica rapa of China and Korea'
+  - 'rapeseed: the European Brassica napus, blue-green clasping leaves'
   lookalikes:
   - argemone
   split_from: null
@@ -1313,6 +1339,7 @@
   distinct_from:
   - 'finger-millet: hand-shaped heads'
   - 'pearl-millet: a tall spike'
+  - 'barnyard-grass: the weedy wild Echinochloa of paddies'
   lookalikes: []
   split_from: null
   tier: 3
@@ -1535,8 +1562,9 @@
   - edible
   group: fern
   region: south-southeast-asia
-  why: Huge coarse fern of mangrove edges and tidal swamps, fronds up to three metres, the only fern that thrives
-    in salt water; it fills gaps in cut mangroves, and the red young fronds are eaten as a vegetable.
+  why: Huge coarse fern of mangrove edges and tidal swamps, fronds up to three metres, one of the very few ferns
+    that tolerate salt water; it fills gaps in cut mangroves, and the red young fronds are eaten as a
+    vegetable.
 - id: mat-sedge
   names:
   - mat sedge
@@ -1612,7 +1640,7 @@
   - anggrek bulan
   - mariposa
   scientific: Phalaenopsis amabilis
-  rank: genus
+  rank: group
   stands_for:
   - Phalaenopsis aphrodite
   - 'Phalaenopsis schilleriana: the Philippine mottled-leaved moth orchid'
@@ -1712,8 +1740,7 @@
   - chuka
   scientific: Rheum nobile
   rank: species
-  stands_for:
-  - 'Rheum australe: Himalayan rhubarb, the medicinal root'
+  stands_for: []
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1722,12 +1749,11 @@
   inclusion:
   - striking
   - edible
-  - medicinal
   group: forb
   region: south-southeast-asia
-  why: 'Glasshouse plant of the high screes: a metre-high tower of cream translucent overlapping bracts that shelter
-    the flowers from cold and ultraviolet; the sour stems are eaten in Sikkim, and the roots of its relatives are
-    a purgative.'
+  why: 'Glasshouse plant of the high screes: a tower up to two metres high of cream translucent overlapping bracts that shelter
+    the flowers from cold and ultraviolet; the pleasantly sour stems are eaten by the people of the high valleys,
+    who call it chuka.'
 - id: nut-grass
   names:
   - nut grass
@@ -1771,7 +1797,7 @@
   region: south-southeast-asia
   why: Bushy soft-leaved mint that smells of damp earth; its distilled oil scented Indian shawls in the nineteenth
     century to keep moths off, so Europe learned it as the smell of genuine Kashmir, and it became the perfume of
-    the 1960s. Sulawesi now grows most of it.
+    the 1960s. Indonesia now grows most of it.
 - id: phalsa
   names:
   - phalsa
@@ -1843,7 +1869,6 @@
   - rafflesia
   - corpse lily
   - bunga patma
-  - padma
   scientific: Rafflesia arnoldii
   rank: group
   stands_for:
@@ -2086,8 +2111,8 @@
   group: forb
   region: south-southeast-asia
   why: Upright annual with white foxglove-like flowers and four-sided capsules that burst open when ripe, scattering
-    seed, hence 'open sesame'; domesticated in India by Harappan times, its oil is the cooking and lamp oil of the
-    south, and black til is offered to the ancestors in Hindu rites for the dead.
+    seed, perhaps the source of 'open sesame'; domesticated in India by Harappan times, its oil is the cooking
+    and lamp oil of the south, and black til is offered to the ancestors in Hindu rites for the dead.
 - id: shatavari
   names:
   - shatavari
@@ -2108,6 +2133,28 @@
   region: south-southeast-asia
   why: Climbing asparagus with feathery needle-like cladodes, small hooked spines and clusters of fleshy tuberous
     roots; 'she who has a hundred husbands', the Ayurvedic tonic for women, and the tubers are candied.
+- id: shirui-lily
+  names:
+  - Shirui lily
+  - Siroi lily
+  - Kashong Timrawon
+  scientific: Lilium mackliniae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - folklore
+  group: forb
+  region: south-southeast-asia
+  why: Knee-high lily with nodding bells, pale pink outside and ivory within, found only on the upper slopes
+    of the Shirui hills of Manipur; the state flower, named by Frank Kingdon-Ward for his wife, and said in Ukhrul
+    to grow from the grave of a princess who died waiting for her lover.
 - id: siam-weed
   names:
   - Siam weed
@@ -2128,7 +2175,7 @@
   - ecological
   - poisonous
   - medicinal
-  group: forb
+  group: shrub
   region: south-southeast-asia
   why: Scrambling aromatic daisy with triangular leaves and pale mauve tufted heads, from the Americas, which took
     over cleared land across Southeast and South Asia and Africa in the twentieth century; it chokes plantations
@@ -2526,6 +2573,29 @@
   why: Stiff clumping grass whose dense fragrant roots reach several metres down; woven into khus screens that were
     wetted to cool houses in the north Indian summer, distilled for an earthy perfume oil, and planted in hedges
     across the tropics to stop erosion.
+- id: vietnamese-coriander
+  names:
+  - Vietnamese coriander
+  - laksa leaf
+  - rau răm
+  - daun kesum
+  - phak phai
+  scientific: Persicaria odorata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  group: forb
+  region: south-southeast-asia
+  why: Sprawling knotweed of wet ground with jointed stems and narrow leaves blotched chestnut above and red
+    below, tasting of coriander; essential in laksa and eaten raw with Vietnamese salads and balut, and said in
+    Vietnam to quell desire, so that Buddhist monks grow it to help them stay celibate.
 - id: water-spinach
   names:
   - water spinach

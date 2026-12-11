@@ -1,7 +1,7 @@
 # Plant candidates: sub-saharan-africa. Fields per design/plants.md.
-# Total: 96; tiers: 1: 24, 2: 53, 3: 19
-# Inclusion: well-known 25, cultural 37, striking 23, flowers 31, edible 29, poisonous 15, psychoactive 5, medicinal 24, product 40, ecological 19, lookalike 5
-# Groups: shrub 34, graminoid 12, forb 48, fern 2
+# Total: 101; tiers: 1: 24, 2: 54, 3: 23
+# Inclusion: well-known 25, cultural 40, striking 25, flowers 33, edible 31, poisonous 15, psychoactive 5, medicinal 24, product 41, ecological 22, lookalike 5
+# Groups: shrub 34, graminoid 14, forb 51, fern 2
 # Genera with 5+ entries: none
 
 - id: african-dream-root
@@ -24,6 +24,29 @@
   region: sub-saharan-africa
   why: Campion of Eastern Cape grassland with white night-opening flowers; Xhosa diviners drink a froth of
     its root, 'white paths', to bring vivid dreams in which the ancestors speak.
+- id: african-eggplant
+  names:
+  - African eggplant
+  - garden egg
+  - scarlet eggplant
+  - gilo
+  - anara
+  scientific: Solanum aethiopicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tomato: the American relative, with soft red fruit'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Bushy nightshade with small round or egg-shaped fruits, white, green or orange-red, eaten raw or in stews
+    across West Africa; in Igbo custom garden eggs are set before guests with kola nuts.
 - id: african-potato
   names:
   - African potato
@@ -315,7 +338,7 @@
   group: forb
   region: sub-saharan-africa
   why: Succulent-stemmed herb of moist East African forest with flat flowers in every colour and seed pods
-    that burst at a touch; the bedding plant of shady gardens, wiped out in Britain by downy mildew in 2011.
+    that burst at a touch; the bedding plant of shady gardens, devastated in Britain by downy mildew from 2011.
 - id: calabar-bean
   names:
   - Calabar bean
@@ -338,7 +361,7 @@
   region: sub-saharan-africa
   why: Woody leguminous climber of the Niger delta with purplish flowers and dark kidney-shaped beans; the
     Efik of Calabar used the bean in trials by ordeal, and its alkaloid physostigmine became a drug for glaucoma
-    and nerve-agent poisoning.
+    and the antidote to atropine poisoning.
 - id: cancer-bush
   names:
   - cancer bush
@@ -736,6 +759,29 @@
   why: Low cereal whose head splays into four to six curled fingers of tiny seeds, domesticated in the East
     African highlands; porridge, Ugandan millet bread, and brewing in East and southern Africa. Its seed keeps
     for years in store.
+- id: fire-lily
+  names:
+  - fire lily
+  - Cyrtanthus
+  - vuurlelie
+  scientific: Cyrtanthus ventricosus
+  rank: group
+  stands_for:
+  - 'Cyrtanthus contractus: fire lily of the highveld'
+  - the other Cyrtanthus of the Cape and grasslands
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - ecological
+  group: forb
+  region: sub-saharan-africa
+  why: Small bulb of the Cape mountains that flowers only after fire, red nodding trumpets rising from the black
+    ash days after a burn, before any leaf appears.
 - id: fish-poison-bean
   names:
   - fish poison bean
@@ -881,7 +927,7 @@
   group: shrub
   region: sub-saharan-africa
   why: Ankle-high shrub of the northern bushveld, mostly underground, that puts out glossy green leaves before
-    the grass greens in spring; the leaves hold fluoroacetate and are the most notorious stock poison in South
+    the grass greens in spring; the leaves hold fluoroacetate and are one of the worst stock poisons in South
     Africa.
 - id: gladiolus
   names:
@@ -905,8 +951,8 @@
   - well-known
   group: forb
   region: sub-saharan-africa
-  why: Corm plants with sword-shaped leaves and one-sided spikes of flaring flowers; most of the 300 species
-    are southern African, and the garden gladioli bred from them are a world cut flower. The name means a little
+  why: Corm plants with sword-shaped leaves and one-sided spikes of flaring flowers; most of the 300 or so species
+    are African, about half of them southern African, and the garden gladioli bred from them are a world cut flower. The name means a little
     sword.
 - id: gloriosa-lily
   names:
@@ -1026,7 +1072,7 @@
   group: forb
   region: sub-saharan-africa
   why: Spiny grey-green stapeliad with saucer-shaped flesh-pink flowers that smell of carrion; San hunters
-    chewed it to stave off hunger and thirst, and its patenting as a diet drug led to the first benefit-sharing
+    chewed it to stave off hunger and thirst, and its patenting as a diet drug led to a landmark benefit-sharing
     agreement with the San. Diet products were often other succulents.
 - id: hook-thorn
   names:
@@ -1109,7 +1155,8 @@
   scientific: Corchorus olitorius
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'jute: the same species sown thick as tall unbranched tossa jute for fibre, in Bengal'
   lookalikes: []
   split_from: null
   tier: 2
@@ -1121,7 +1168,7 @@
   group: forb
   region: sub-saharan-africa
   why: 'Upright annual with toothed leaves and small yellow flowers whose leaves cook to a slimy green sauce:
-    ewedu with Yoruba amala, Egyptian molokhia, Malian lalo; the stems are a source of jute fibre.'
+    ewedu with Yoruba amala, Egyptian molokhia, Malian lalo. Grown tall for fibre it is tossa jute.'
 - id: kalanchoe
   names:
   - kalanchoe
@@ -1236,6 +1283,26 @@
   region: sub-saharan-africa
   why: Arrowroot-family herb of the West African forest floor with big paddle leaves used to wrap food for
     steaming, and red fruits whose arils hold thaumatin, a protein thousands of times sweeter than sugar.
+- id: kikuyu-grass
+  names:
+  - kikuyu grass
+  - kikuyu
+  scientific: Cenchrus clandestinus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: sub-saharan-africa
+  why: Creeping mat grass of the highlands of Kenya, named for the Kikuyu people, spreading by thick runners;
+    the lawn and dairy pasture grass of South Africa and Australia, and a noxious weed that smothers other
+    plants where it escapes.
 - id: king-protea
   names:
   - king protea
@@ -1314,7 +1381,7 @@
   rank: group
   stands_for:
   - 'Aloe maculata: soap aloe, stemless'
-  - 'Aloe marlothii: mountain aloe'
+  - 'Aloe polyphylla: spiral aloe, the national plant of Lesotho'
   - the other rosette and shrubby aloes of southern Africa
   distinct_from:
   - 'bitter-aloe: a single-stemmed tree aloe tapped for bitter sap'
@@ -1350,7 +1417,7 @@
   group: fern
   region: sub-saharan-africa
   why: Tough glossy triangular fern of Cape forest and rocks, also in South America and Australasia; its fronds
-    last weeks in a vase and are the greenery of the world's florists, harvested wild in the Knysna forests.
+    last weeks in a vase and are the greenery of the world's florists.
 - id: lithops
   names:
   - living stones
@@ -1395,8 +1462,8 @@
   group: forb
   region: sub-saharan-africa
   why: Small glossy-leaved plant with flat five-petalled pink or white flowers with a darker eye, from Madagascar
-    and now a pantropical bedding plant; the source of vinblastine and vincristine, which made childhood leukaemia
-    survivable.
+    and now a pantropical bedding plant; the source of vinblastine and vincristine, the drugs that made
+    childhood leukaemia mostly survivable.
 - id: namaqualand-daisy
   names:
   - Namaqualand daisy
@@ -1703,7 +1770,7 @@
   group: shrub
   region: sub-saharan-africa
   why: Grey, cypress-like daisy shrub that dominates renosterveld, the fertile shrubland between fynbos and
-    Karoo now mostly turned to wheat; named for the black rhinos that once grazed there, and used by the Khoi
+    Karoo now mostly turned to wheat; named, it is said, for the rhinos that once grazed there, and used by the Khoi
     and settlers as a tonic.
 - id: resurrection-bush
   names:
@@ -1723,9 +1790,9 @@
   - medicinal
   group: shrub
   region: sub-saharan-africa
-  why: Small shrub of rock outcrops that dries to a dead grey-brown in the dry season and turns green within
-    a day of rain; its Shona name means 'I am dead but I shall rise', and its leaves are brewed as tea and
-    medicine.
+  why: Small shrub of rock outcrops that dries to a dead grey-brown in the dry season and turns green again
+    when the rains come; its Shona name, mufandichimuka, is said to mean 'I am dead but I shall rise', and its
+    leaves are brewed as tea and medicine.
 - id: rooibos
   names:
   - rooibos
@@ -2059,7 +2126,7 @@
   - cultural
   group: graminoid
   region: sub-saharan-africa
-  why: Fine lovegrass with an airy panicle of the world's smallest cereal grains, domesticated in Ethiopia
+  why: Fine lovegrass with an airy panicle of tiny grains, among the smallest of any cereal, domesticated in Ethiopia
     and Eritrea; its fermented batter is injera, the spongy flatbread under every Ethiopian meal.
 - id: thatching-grass
   names:
@@ -2134,6 +2201,31 @@
   why: Trailing vine with lobed leaves and round or long melons, domesticated in north-east Africa and painted
     in Egyptian tombs; the wild tsamma is a water store for San and animals in the Kalahari, and egusi seeds
     thicken West African soup. Its bitter, purging cousin the colocynth looks the same.
+- id: tiger-nut
+  names:
+  - tiger nut
+  - chufa
+  - yellow nutsedge
+  - aya
+  - ofio
+  scientific: Cyperus esculentus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'papyrus: the giant sedge of the Nile swamps'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: graminoid
+  region: sub-saharan-africa
+  why: Grass-like sedge with yellow-brown flower spikelets and small wrinkled tubers on its roots, sweet and nutty;
+    found in Egyptian tombs, chewed raw in West Africa (aya in Hausa) and made into horchata de chufa in
+    Valencia, while as yellow nutsedge it is one of the world's worst crop weeds.
 - id: welwitschia
   names:
   - welwitschia
@@ -2226,3 +2318,25 @@
   why: Mint-family shrub with tiers of velvety orange tubular flowers ringed round the stem, fed on by sunbirds;
     Khoikhoi and later settlers smoked the leaves, mildly intoxicating, and used them for coughs, snakebite
     and fevers.
+- id: yellow-trumpet
+  names:
+  - yellow trumpet
+  - spectacular costus
+  - Nigeria's national flower
+  scientific: Costus spectabilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  region: sub-saharan-africa
+  why: Stemless relative of the gingers whose four fleshy paddle leaves lie flat on the ground like lily pads, with a big
+    yellow flower opening at the centre one at a time; of wooded grassland across tropical Africa, and the
+    national flower of Nigeria, on its coat of arms.

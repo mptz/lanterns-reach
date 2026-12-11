@@ -1,7 +1,7 @@
 # Plant candidates: prehistoric. Fields per design/plants.md.
-# Total: 13; tiers: 1: 4, 2: 7, 3: 2
-# Inclusion: well-known 4, striking 5, flowers 2, ecological 3, lookalike 2, prehistoric 13
-# Groups: shrub 1, graminoid 1, forb 4, fern 6, moss 1
+# Total: 14; tiers: 1: 4, 2: 8, 3: 2
+# Inclusion: well-known 4, striking 6, flowers 2, ecological 3, lookalike 2, prehistoric 14
+# Groups: shrub 2, graminoid 1, forb 4, fern 6, moss 1
 # Genera with 5+ entries: none
 
 - id: aethophyllum
@@ -13,7 +13,7 @@
   stands_for: []
   distinct_from:
   - 'voltzia: woody conifer of the same Vosges sandstone'
-  - 'calamites: Aethophyllum was long mistaken for a horsetail'
+  - 'calamites: Aethophyllum was once taken for a horsetail (Schizoneura, 1891)'
   lookalikes: []
   split_from: null
   tier: 2
@@ -49,7 +49,7 @@
   region: prehistoric
   why: Early Devonian (Pragian, about 407 Ma) of the Rhynie chert, Scotland; leafless forked green stems
     about 15 cm tall, creeping and rising by a silica hot spring, tipped with spore capsules. Its stems
-    hold the oldest known mycorrhizal fungi, and it is a plant on the threshold of vascular.
+    hold some of the oldest known mycorrhizal fungi, and it is a plant on the threshold of vascular.
 - id: archaefructus
   names:
   - Archaefructus
@@ -83,7 +83,7 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'baragwanathia: its leaves carry a vein; Asteroxylon''s scales do not'
+  - 'baragwanathia: its vein runs into each leaf; Asteroxylon''s stops at the base of each scale'
   - 'paleopyrenomycites: the fungus found in its stems'
   lookalikes: []
   split_from: null
@@ -104,9 +104,10 @@
   rank: genus
   stands_for:
   - 'Baragwanathia longifolia: the Victorian type species'
-  - 'Baragwanathia brevifolia: Silurian of Canada, grew with its feet in the sea'
+  - 'Baragwanathia abitibiensis: Early Devonian (Emsian) of northern Ontario'
+  - 'Baragwanathia brevifolia: Silurian, about 422 Ma, grew with its feet in the sea'
   distinct_from:
-  - 'asteroxylon: smaller, with veinless scales'
+  - 'asteroxylon: smaller, its scales unveined, the vein stopping at their base'
   - 'lepidodendron: a later lycopsid grown to a tree'
   lookalikes: []
   split_from: null
@@ -120,6 +121,30 @@
   why: Late Silurian to Early Devonian (about 427-393 Ma), first found by the Thomson River in Victoria,
     Australia; one of the oldest clubmosses, arching stems metres long, a few centimetres thick and
     shaggy with spiral leaves about 4 cm long, giant beside the other land plants of its day.
+- id: caytonia
+  names:
+  - Caytonia
+  - Sagenopteris (leaves)
+  scientific: Caytonia
+  rank: genus
+  stands_for:
+  - 'the other Caytoniales, with Caytonanthus pollen organs on the same plants'
+  distinct_from:
+  - 'lyginopteris: Paleozoic seed fern with feathery fronds, not hand-shaped leaves'
+  - 'archaefructus: a true flowering plant'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: shrub
+  region: prehistoric
+  why: Middle Triassic to Late Cretaceous (about 245-75 Ma), first found in the Middle Jurassic of Cayton
+    Bay, Yorkshire; a deciduous seed-fern shrub or small tree with leaves of four leaflets like a hand and seeds in fleshy
+    cups like small blueberries. Thomas took it for an early flowering plant in 1925, until Harris found
+    pollen inside the seeds in 1933; it is still argued a near relative of the flowering plants.
 - id: cooksonia
   names:
   - Cooksonia
@@ -127,7 +152,7 @@
   rank: genus
   stands_for:
   - 'Cooksonia pertoni: the classic Welsh Borderland species'
-  - 'Cooksonia barrandei: Bohemia, about 432 Ma'
+  - 'Cooksonia barrandei: Bohemia, about 432 Ma, among the oldest land-plant megafossils'
   distinct_from:
   - 'rhynia: later, larger, with side branches'
   lookalikes: []
@@ -141,7 +166,8 @@
   region: prehistoric
   why: Silurian to Early Devonian (about 433-393 Ma), worldwide, first described from Britain in 1937;
     a few centimetres of leafless, rootless green stem, forked a few times, each tip a trumpet-shaped
-    spore capsule. The textbook first vascular plant, a stubble on the shores of the first land.
+    spore capsule. The textbook early land plant, often called the first vascular plant (though only one species
+    shows water-conducting tissue), a stubble on the shores of the first land.
 - id: cretaceous-grasses
   names:
   - Cretaceous grasses
@@ -184,8 +210,8 @@
   group: forb
   region: prehistoric
   why: Paleocene (about 66-56 Ma) of Alberta and Saskatchewan, also Russia and the Czech Miocene; a floating
-    aroid, rosettes of up to four round leaves about 4 cm across with dangling rootlets, linked by runners
-    some bearing flowers; an early relative of the duckweeds, just after the dinosaurs.
+    aroid, rosettes of up to four round leaves about 4 cm across with dangling rootlets, linked by runners,
+    a few with flowers; an early relative of the duckweeds, just after the dinosaurs.
 - id: lyginopteris
   names:
   - Lyginopteris
@@ -207,8 +233,8 @@
   - well-known
   group: shrub
   region: prehistoric
-  why: Carboniferous (about 359-299 Ma) seed fern that scrambled and climbed through the coal-swamp
-    understorey, slender stems with feathery fern-like fronds and small seeds in cups. In 1904 Oliver and
+  why: Late Carboniferous (about 323-299 Ma) seed fern that probably scrambled through the coal-swamp
+    understorey, slender stems to about 4 cm thick with feathery fern-like fronds and small seeds in cups. In 1904 Oliver and
     Scott matched the glandular hairs on its fronds and seeds and so discovered the seed ferns.
 - id: metzgeriothallus
   names:
@@ -250,14 +276,14 @@
   region: prehistoric
   why: Early Cretaceous (Barremian, about 130 Ma) of the lake limestones of Spain; a submerged water plant
     like the living hornworts, branching leafy shoots under water, and perhaps the oldest known flowering
-    plant fossil, one of the 'first flowers' of the 2015 news.
+    plant macrofossil, one of the 'first flowers' of the 2015 news.
 - id: rhynia
   names:
   - Rhynia
   scientific: Rhynia gwynne-vaughanii
   rank: species
   stands_for:
-  - 'Horneophyton and the other small rhyniophytes of the chert'
+  - 'Horneophyton and the other small leafless forked plants of the chert'
   distinct_from:
   - 'cooksonia: older and smaller, without side branches'
   lookalikes:

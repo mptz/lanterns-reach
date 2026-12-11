@@ -1,7 +1,7 @@
 # Plant candidates: central-south-america. Fields per design/plants.md.
-# Total: 120; tiers: 1: 28, 2: 57, 3: 35
-# Inclusion: well-known 22, folklore 6, cultural 46, striking 29, flowers 33, edible 50, poisonous 24, psychoactive 7, medicinal 24, product 48, ecological 22, lookalike 4
-# Groups: shrub 38, graminoid 12, forb 66, fern 4
+# Total: 122; tiers: 1: 28, 2: 58, 3: 36
+# Inclusion: well-known 22, folklore 6, cultural 48, striking 29, flowers 33, edible 52, poisonous 24, psychoactive 7, medicinal 24, product 49, ecological 22, lookalike 4
+# Groups: shrub 38, graminoid 12, forb 68, fern 4
 # Genera with 5+ entries: none
 
 - id: achira
@@ -455,6 +455,7 @@
   - 'Cattleya trianae: national flower of Colombia'
   - Cattleya labiata
   - 'Cattleya mossiae: national flower of Venezuela'
+  - 'Guarianthe skinneri: guaria morada, national flower of Costa Rica'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -679,6 +680,32 @@
   why: Twining evergreen climber of the southern Chilean forest with waxy crimson bells as long as a finger,
     the national flower of Chile and in Mapuche legend born of the tears of lovers; the sweet berries
     are eaten.
+- id: culantro
+  names:
+  - culantro
+  - recao
+  - shado beni
+  - long coriander
+  - sawtooth coriander
+  - ngò gai
+  scientific: Eryngium foetidum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'coriander: the Old World herb, with lacy leaves and a different flower'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Low rosette of long, saw-toothed leaves smelling like coriander but stronger, with small spiny
+    green flower heads; native from Mexico to South America, it is the recao of Puerto Rican sofrito and
+    the shado beni of Trinidad, and it went on to Vietnamese and Thai cooking.
 - id: curare
   names:
   - curare vine
@@ -745,12 +772,12 @@
   group: shrub
   region: central-south-america
   why: Small aromatic shrub of Mexican scrub with yellow flowers, a reputed aphrodisiac made into a Mexican
-    liqueur sold in a bottle shaped like a woman, and said to have gone into the first margaritas.
+    liqueur sold in a bottle shaped like a pregnant woman, and used in place of triple sec in margaritas.
 - id: dieffenbachia
   names:
   - dumb cane
   - dieffenbachia
-  - mother-in-law's tongue
+  - comigo-ninguém-pode
   scientific: Dieffenbachia seguine
   rank: group
   stands_for:
@@ -808,8 +835,8 @@
   group: forb
   region: central-south-america
   why: Square-stemmed sage of the Mazatec cloud forest of Oaxaca, hardly ever setting seed and kept alive
-    as cuttings; Mazatec curers chew the leaves for visions, and salvinorin A is the strongest natural
-    psychedelic by dose.
+    as cuttings; Mazatec curers chew the leaves for visions, and salvinorin A is the most potent natural
+    hallucinogen known.
 - id: dracula-orchid
   names:
   - Dracula orchid
@@ -1441,6 +1468,24 @@
   region: central-south-america
   why: Woolly, prickly nightshade shrub of the Cerrado with purple flowers and green fruits the size of
     an orange, a staple of the maned wolf, which disperses its seeds.
+- id: loroco
+  names:
+  - loroco
+  scientific: Fernaldia pandurata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Herbaceous vine of Central American scrub with clusters of small white flowers, greenish outside;
+    the buds and flowers are a staple of Guatemala, Honduras and El Salvador, where they fill pupusas.
 - id: maca
   names:
   - maca
@@ -2027,11 +2072,9 @@
   - striking
   group: forb
   region: central-south-america
-  why: Small spineless blue-green button cactus with tufts of white wool and a pink flower, growing half-buried
-    in the Chihuahuan Desert of northern Mexico and Texas; it holds mescaline. The Wixárika (Huichol)
-    walk each year to Wirikuta in San Luis Potosí to hunt hikuri in a sacred deer-hunt pilgrimage, peyotl
-    is its Nahuatl name, recorded by Sahagún, and the Native American Church of the United States and
-    Canada takes it as a sacrament and medicine.
+  why: Small spineless blue-green button cactus with tufts of white wool, half-buried in the Chihuahuan
+    Desert, holding mescaline; the Wixárika walk each year to Wirikuta to hunt hikuri, and the Native
+    American Church takes it as a sacrament.
 - id: pincushion-cactus
   names:
   - pincushion cactus
@@ -2318,7 +2361,6 @@
   - sisal
   - henequen
   - sisal hemp
-  - green gold
   scientific: Agave sisalana
   rank: group
   stands_for:
@@ -2334,9 +2376,9 @@
   - cultural
   group: forb
   region: central-south-america
-  why: Agave of straight, narrow sword leaves on a short trunk, grown in rows for the fibre in them; named
-    for the Yucatán port of Sisal it was shipped from, where henequen haciendas made the 'green gold'
-    of binder twine. Brazil and Tanzania now lead the crop, for rope, agricultural twine and dartboards.
+  why: Agave of straight, narrow sword leaves on a short trunk, grown in rows for their fibre and named for
+    the Yucatán port of Sisal it was shipped from; grey-green henequen fills the Yucatán haciendas. The
+    fibre was the leading binder twine, and Brazil now grows the most, for rope, twine and dartboards.
 - id: squash
   names:
   - squash
