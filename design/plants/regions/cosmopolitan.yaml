@@ -1,0 +1,2481 @@
+# Plant candidates: cosmopolitan. Fields per design/plants.md.
+# Total: 103; tiers: 1: 29, 2: 54, 3: 20
+# Inclusion: well-known 28, folklore 18, cultural 21, striking 22, flowers 21, edible 40, poisonous 18, psychoactive 3, medicinal 33, product 40, ecological 40, lookalike 20
+# Groups: shrub 17, graminoid 13, forb 62, fern 8, moss 3
+# Genera with 5+ entries: none
+
+- id: angelica
+  names:
+  - angelica
+  - garden angelica
+  - wild celery
+  - kvann
+  scientific: Angelica archangelica
+  rank: group
+  stands_for:
+  - 'Angelica sylvestris: wild angelica, Eurasia'
+  - 'Angelica atropurpurea: purple-stem angelica, North America'
+  distinct_from: []
+  lookalikes:
+  - water-hemlock
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Two-metre umbellifer with ribbed hollow stems and great balls of greenish flowers by northern rivers;
+    Norse and Sámi ate the stems as a vegetable, they are candied in Europe, and the roots flavour gin
+    and Chartreuse. It is easily confused with deadly water hemlock.
+- id: arctic-willow
+  names:
+  - arctic willow
+  - dwarf willow
+  - least willow
+  - snowbed willow
+  scientific: Salix herbacea
+  rank: group
+  stands_for:
+  - 'Salix arctica: arctic willow'
+  - 'Salix polaris: polar willow'
+  - 'Salix reticulata: net-leaved willow'
+  distinct_from:
+  - 'white-willow: a tree; these are mat-forming dwarf shrubs'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - product
+  group: shrub
+  region: cosmopolitan
+  why: Willows a few centimetres tall that creep along the ground of tundra and snowbeds, often called
+    the smallest woody plants; Inuit ate the young leaves and used the catkin fluff as wicks for the qulliq,
+    the seal-oil lamp.
+- id: arrowhead
+  names:
+  - arrowhead
+  - wapato
+  - duck potato
+  - cí gū
+  scientific: Sagittaria sagittifolia
+  rank: group
+  stands_for:
+  - 'Sagittaria latifolia: broadleaf arrowhead, wapato, North America'
+  - 'Sagittaria trifolia: Asian arrowhead'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: forb
+  region: cosmopolitan
+  why: Marsh plant with arrow-shaped leaves standing out of shallow water and white three-petalled flowers;
+    its tubers are eaten at Chinese New Year and were wapato, a staple of the Chinook trading peoples,
+    dug by women wading in the mud.
+- id: barnyard-grass
+  names:
+  - barnyard grass
+  - cockspur grass
+  - barnyard millet
+  scientific: Echinochloa crus-galli
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - rice
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  group: graminoid
+  region: cosmopolitan
+  why: Coarse annual grass with bristly purple-tinged heads, the worst weed of rice paddies worldwide;
+    weeding by hand has bred forms that mimic rice seedlings, a textbook case of crop mimicry.
+- id: bearberry
+  names:
+  - bearberry
+  - kinnikinnick
+  - uva-ursi
+  scientific: Arctostaphylos uva-ursi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lingonberry: lingonberry leaves have dark dots beneath and the berries are juicy and sour'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - edible
+  group: shrub
+  region: cosmopolitan
+  why: Low evergreen mat of glossy leaves and mealy red berries on sand and rock right round the north;
+    the leaves were smoked in kinnikinnick mixtures in North America, used against urinary infections
+    in Europe and to tan leather in Scandinavia and Russia.
+- id: bermuda-grass
+  names:
+  - Bermuda grass
+  - couch grass
+  - dūrvā
+  - dog's tooth grass
+  scientific: Cynodon dactylon
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'couch-grass: couch has one spike, not a hand of fingers, and grows in cooler climates'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  - medicinal
+  group: graminoid
+  region: cosmopolitan
+  why: Wiry creeping grass with finger-like heads that carpets warm lawns, sports fields and roadsides
+    on every continent; in India it is dūrvā, offered to Ganesha in bundles of blades.
+- id: bittersweet-nightshade
+  names:
+  - bittersweet nightshade
+  - woody nightshade
+  - bittersweet
+  - felonwood
+  scientific: Solanum dulcamara
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-nightshade: an upright annual with white flowers and black berries'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - flowers
+  group: shrub
+  region: cosmopolitan
+  why: Scrambling woody climber of hedges and ditches with purple flowers around a yellow cone and hanging
+    clusters of shiny red berries containing solanine; it was an old herbal remedy for skin complaints
+    and is a common weed in North America.
+- id: black-nightshade
+  names:
+  - black nightshade
+  - garden huckleberry
+  - managu
+  - makoy
+  scientific: Solanum nigrum
+  rank: group
+  stands_for:
+  - Solanum americanum
+  - Solanum ptychanthum
+  - 'Solanum scabrum: garden huckleberry, cultivated in Africa'
+  distinct_from:
+  - 'bittersweet-nightshade: a woody climber with purple flowers and red berries'
+  lookalikes:
+  - deadly-nightshade
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Weedy annual of gardens and fields worldwide with small white star flowers and clusters of dull
+    black berries; leaves are a cooked green in East Africa, India and Greece and ripe berries are eaten,
+    but unripe green berries carry solanine.
+- id: bladderwort
+  names:
+  - bladderwort
+  - greater bladderwort
+  scientific: Utricularia
+  rank: group
+  stands_for:
+  - Utricularia vulgaris
+  - Utricularia macrorhiza
+  - 'Utricularia minor: lesser bladderwort'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: cosmopolitan
+  why: Rootless water plant of feathery submerged stems hung with tiny bladders that suck in water fleas
+    in under a millisecond, one of the fastest traps in nature; yellow snapdragon flowers stand above
+    the water.
+- id: blueberry
+  names:
+  - bilberry
+  - blueberry
+  - blaeberry
+  - whortleberry
+  - bog bilberry
+  scientific: Vaccinium
+  rank: group
+  stands_for:
+  - 'Vaccinium myrtillus: bilberry, Europe and northern Asia'
+  - 'Vaccinium uliginosum: bog bilberry, circumboreal'
+  - 'Vaccinium corymbosum: highbush blueberry, the cultivated berry'
+  - 'Vaccinium angustifolium: lowbush blueberry, the wild blueberry of Maine and eastern Canada'
+  distinct_from:
+  - 'crowberry: crowberry has needle-like leaves and shiny black berries'
+  - 'bog-rosemary: bog rosemary has no berries'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - ecological
+  group: shrub
+  region: cosmopolitan
+  why: Knee-high shrubs of acid woods, moors and bogs that cover whole forest floors with dusty blue-black
+    berries in late summer; the berries stain mouths and cloth purple and are picked across Europe, northern
+    Asia and North America.
+- id: bog-myrtle
+  names:
+  - bog myrtle
+  - sweet gale
+  - gale
+  scientific: Myrica gale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  region: cosmopolitan
+  why: Resin-scented shrub of wet heaths and bogs round the north, with orange-brown catkins on bare twigs
+    in spring; it flavoured gruit ale before hops took over, and its crushed leaves are rubbed on as a
+    repellent against Scottish midges.
+- id: bog-rosemary
+  names:
+  - bog rosemary
+  - marsh andromeda
+  scientific: Andromeda polifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - labrador-tea
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - folklore
+  group: shrub
+  region: cosmopolitan
+  why: Low bog shrub with narrow leathery leaves, white with wax beneath, and nodding pink bells, containing
+    grayanotoxins; Linnaeus named it after Andromeda chained on her rock, for the plant on its hummock
+    in the bog. It grows among Labrador tea and is gathered in error.
+- id: bogbean
+  names:
+  - bogbean
+  - buckbean
+  - marsh trefoil
+  scientific: Menyanthes trifoliata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Marsh plant with bean-like three-part leaves and spikes of white flowers fringed with white hairs;
+    intensely bitter, it was a tonic, a hop substitute in Scandinavian beer and, from its rhizomes, a
+    famine bread.
+- id: bracken
+  names:
+  - bracken
+  - brake
+  - warabi
+  - gosari
+  scientific: Pteridium aquilinum
+  rank: group
+  stands_for:
+  - the regional subspecies and segregate species of Pteridium
+  distinct_from: []
+  lookalikes:
+  - ostrich-fern
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - poisonous
+  - edible
+  - folklore
+  - product
+  group: fern
+  region: cosmopolitan
+  why: Head-high fern on every continent but Antarctica that turns hillsides rust-red in autumn and spreads
+    by rhizome to choke grazing; its fiddleheads are eaten in Japan and Korea although it contains the
+    carcinogen ptaquiloside, its 'seed' gathered on Midsummer Eve made one invisible, and it was bedding
+    and potash for glass and soap.
+- id: broad-leaved-dock
+  names:
+  - broad-leaved dock
+  - curled dock
+  - dock
+  scientific: Rumex obtusifolius
+  rank: group
+  stands_for:
+  - 'Rumex crispus: curled dock'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Big coarse weed of field edges with broad leaves and spires of rusty seeds; rubbed on nettle stings
+    with the charm 'nettle in, dock out', which Chaucer already quoted.
+- id: broadleaf-plantain
+  names:
+  - broadleaf plantain
+  - greater plantain
+  - waybread
+  - white man's footprint
+  scientific: Plantago major
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ribwort-plantain: narrow upright leaves and short black flower heads'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - folklore
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Flat rosette of broad ribbed leaves with rat-tail seed spikes that grows in trodden paths and survives
+    being walked on; waybread of the Anglo-Saxon Nine Herbs Charm, a poultice for wounds and stings, and
+    called white man's footprint in North America, where it followed the settlers.
+- id: bunchberry
+  names:
+  - bunchberry
+  - dwarf cornel
+  - creeping dogwood
+  scientific: Cornus canadensis
+  rank: group
+  stands_for:
+  - 'Cornus suecica: dwarf cornel, of bogs; hybridises with it in Alaska, Labrador and Greenland'
+  distinct_from:
+  - 'red-osier-dogwood: a shrub'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Ankle-high dogwood of boreal forest floors with four white bracts like a flower and then a tight
+    bunch of red berries; its stamens catapult pollen in under half a millisecond, one of the fastest
+    movements known in plants.
+- id: burdock
+  names:
+  - burdock
+  - greater burdock
+  - lesser burdock
+  - gobō
+  scientific: Arctium lappa
+  rank: group
+  stands_for:
+  - 'Arctium minus: lesser burdock'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  group: forb
+  region: cosmopolitan
+  why: Big-leaved weed of waste ground whose hooked burrs cling to fur and clothes and gave George de
+    Mestral the idea for Velcro; the long taproot is the vegetable gobō in Japan and went into dandelion
+    and burdock in Britain.
+- id: buttercup
+  names:
+  - buttercup
+  - meadow buttercup
+  - creeping buttercup
+  - crowfoot
+  scientific: Ranunculus acris
+  rank: group
+  stands_for:
+  - 'Ranunculus repens: creeping buttercup'
+  - 'Ranunculus bulbosus: bulbous buttercup'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - flowers
+  group: forb
+  region: cosmopolitan
+  why: Glossy yellow cup flowers held over hayfields and lawns, whose sap releases blistering protoanemonin,
+    so stock leave them standing; children hold one under the chin to see who likes butter.
+- id: butterwort
+  names:
+  - butterwort
+  - common butterwort
+  - bog violet
+  scientific: Pinguicula vulgaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: forb
+  region: cosmopolitan
+  why: Star of greasy yellow-green leaves on wet rock and bog that catches small insects on its sticky
+    surface, with violet flowers on stalks; the leaves were used in Scandinavia to curdle milk into the
+    stringy long milk, tätmjölk.
+- id: cannabis
+  names:
+  - cannabis
+  - hemp
+  - marijuana
+  - bhang
+  - ganja
+  scientific: Cannabis sativa
+  rank: species
+  stands_for:
+  - 'Cannabis indica and ruderalis forms: collapsed into the one species'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - psychoactive
+  - product
+  - medicinal
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Tall annual with palmate leaves of narrow toothed leaflets and resinous female flower heads, from
+    Central or East Asia; the oldest fibre crop of China and the rope and sailcloth of European navies,
+    and as bhang, hashish and marijuana a drug across Asia, Africa and the Americas.
+- id: cats-ear
+  names:
+  - cat's-ear
+  - false dandelion
+  - flatweed
+  scientific: Hypochaeris radicata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - dandelion
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Lawn and roadside weed with a rosette of hairy leaves and dandelion-like flowers on branched, solid
+    stems, spread worldwide from Europe; harmless to people, and the cause of stringhalt in horses in
+    Australia.
+- id: cattail
+  names:
+  - cattail
+  - bulrush
+  - reedmace
+  - raupō
+  scientific: Typha latifolia
+  rank: group
+  stands_for:
+  - 'Typha angustifolia: lesser bulrush'
+  - 'Typha domingensis: southern cattail'
+  - 'Typha orientalis: raupō of New Zealand and Australia'
+  distinct_from:
+  - 'common-club-rush: also called bulrush; round leafless stems'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - ecological
+  group: graminoid
+  region: cosmopolitan
+  why: Flat-leaved marsh plants with a brown velvet sausage of flowers on a tall stem that bursts into
+    fluff in winter; rhizomes, shoots and pollen are all food, and the leaves are woven into mats and
+    chair seats.
+- id: chives
+  names:
+  - chives
+  - wild chives
+  scientific: Allium schoenoprasum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - death-camas
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Clumps of hollow tube leaves smelling of onion with round mauve flower heads, the only Allium native
+    to both the Old World and the New; wild on river gravels and mountain meadows round the north and
+    grown in every herb garden.
+- id: cleavers
+  names:
+  - cleavers
+  - goosegrass
+  - sticky willy
+  - catchweed
+  scientific: Galium aparine
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  region: cosmopolitan
+  why: Scrambling weed whose whorled leaves, stems and round seeds are covered in tiny hooks, so it sticks
+    to clothes and fur; it was used as a sieve to strain milk, and the seeds were roasted as a coffee
+    substitute.
+- id: cloudberry
+  names:
+  - cloudberry
+  - bakeapple
+  - lakka
+  - akpik
+  scientific: Rubus chamaemorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  group: forb
+  region: cosmopolitan
+  why: Low herbaceous bramble of bogs and tundra, one white flower and one amber raspberry per stem; prized
+    in Finland, where it is on the two-euro coin, made into Lakka liqueur, and called bakeapple in Newfoundland
+    and Labrador.
+- id: common-chickweed
+  names:
+  - common chickweed
+  - chickweed
+  - chickenwort
+  scientific: Stellaria media
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - scarlet-pimpernel
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Sprawling weed of gardens everywhere with tiny white flowers whose five petals are split so deep
+    they look like ten, and a single line of hairs down the stem; a salad green and food for hens and
+    cage birds.
+- id: common-club-rush
+  names:
+  - common club-rush
+  - bulrush
+  - tule
+  - totora
+  scientific: Schoenoplectus lacustris
+  rank: group
+  stands_for:
+  - 'Schoenoplectus tabernaemontani: grey club-rush'
+  - 'Schoenoplectus acutus: hardstem tule'
+  - 'Schoenoplectus californicus: totora and California bulrush'
+  distinct_from:
+  - 'cattail: cattail has flat leaves and a brown sausage head; both are called bulrush'
+  - 'soft-rush: soft rush grows in clumps on wet ground, not standing in open water'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - cultural
+  group: graminoid
+  region: cosmopolitan
+  why: Tall round leafless green stems standing in lake shallows with brown flower tufts near the top;
+    cut for chair seats and mats in Europe, and woven into tule boats and houses in California and the
+    totora reed islands and boats of Lake Titicaca.
+- id: common-liverwort
+  names:
+  - common liverwort
+  - umbrella liverwort
+  scientific: Marchantia polymorpha
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - ecological
+  group: moss
+  region: cosmopolitan
+  why: Flat green lobed ribbons on wet ground, bonfire sites and greenhouse pots, with little cups of
+    splash-dispersed buds and tiny umbrella-like stalks; its liver-shaped lobes made it a liver remedy
+    under the doctrine of signatures.
+- id: common-reed
+  names:
+  - common reed
+  - reed
+  - Norfolk reed
+  scientific: Phragmites australis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'giant-reed: giant reed is thicker, bluer and grows on drier banks'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - ecological
+  group: graminoid
+  region: cosmopolitan
+  why: Reed four metres tall with plumed purple heads that forms the reed beds of lakes and estuaries
+    on every continent but Antarctica; the stems are the best thatch, and a European strain is overrunning
+    North American marshes.
+- id: cotton
+  names:
+  - cotton
+  - upland cotton
+  - Egyptian cotton
+  - Sea Island cotton
+  - tree cotton
+  scientific: Gossypium
+  rank: group
+  stands_for:
+  - 'Gossypium hirsutum: upland cotton, from Mexico, most of the world crop'
+  - 'Gossypium barbadense: Egyptian, Pima and Sea Island cotton, from Peru'
+  - 'Gossypium arboreum: tree cotton of India and Pakistan'
+  - 'Gossypium herbaceum: Levant cotton, from Africa or Arabia'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - cultural
+  - striking
+  group: shrub
+  region: cosmopolitan
+  why: Shrubs with hibiscus-like flowers whose seed bolls burst into white fibre; four species were domesticated
+    separately in India, Africa or Arabia, Mexico and Peru, and the fibre runs through the history of
+    the Indus cities, Atlantic slavery, the Aral Sea and Gandhi's homespun cloth.
+- id: cotton-grass
+  names:
+  - cotton-grass
+  - bog cotton
+  - hare's-tail
+  scientific: Eriophorum
+  rank: group
+  stands_for:
+  - 'Eriophorum angustifolium: common cotton-grass, several drooping heads'
+  - 'Eriophorum vaginatum: hare''s-tail cotton-grass, one head, tussocks'
+  - 'Eriophorum scheuchzeri: arctic cotton-grass'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: graminoid
+  region: cosmopolitan
+  why: Sedges whose seed heads are tufts of white cotton, nodding in hundreds over bogs and tundra in
+    early summer and marking the wettest ground; the fluff was gathered for wicks and stuffing.
+- id: couch-grass
+  names:
+  - couch grass
+  - quackgrass
+  - twitch
+  - dog grass
+  scientific: Elymus repens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  group: graminoid
+  region: cosmopolitan
+  why: Blue-green grass with a single flat spike whose white wiry rhizomes run through every garden and
+    field in the temperate world, regrowing from each broken piece; dogs chew it, and the rhizome was
+    a diuretic remedy.
+- id: cranberry
+  names:
+  - cranberry
+  - bog cranberry
+  - mossberry
+  - klyukva
+  scientific: Vaccinium oxycoccos
+  rank: group
+  stands_for:
+  - 'Vaccinium macrocarpon: American cranberry, the cultivated berry'
+  - 'Vaccinium microcarpum: small-fruited bog cranberry'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: shrub
+  region: cosmopolitan
+  why: Thread-thin creeping stems over sphagnum with tiny leaves, nodding pink flowers like shooting stars
+    and red berries far too big for the plant; picked from bogs in Russia and northern Europe and grown
+    in flooded beds in North America, where the harvest floats the berries to the surface.
+- id: creeping-thistle
+  names:
+  - creeping thistle
+  - Canada thistle
+  - field thistle
+  scientific: Cirsium arvense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'spear-thistle: spear thistle grows as single big plants with large heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  group: forb
+  region: cosmopolitan
+  why: Prickly patches of thistle with small mauve heads and fluffy seed, spreading by roots that run
+    metres through fields; a listed noxious weed across North America, where it is called Canada thistle
+    although it came from Europe.
+- id: crowberry
+  names:
+  - crowberry
+  - black crowberry
+  - mossberry
+  - paurngaq
+  scientific: Empetrum nigrum
+  rank: group
+  stands_for:
+  - 'Empetrum rubrum: red crowberry of southern South America'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: shrub
+  region: cosmopolitan
+  why: Heather-like mat of needle leaves that covers tundra and moorland with shiny black watery berries,
+    a staple fruit of Inuit and Sámi, eaten with fat or fish; red-berried crowberry grows at the far end
+    of the world in Tierra del Fuego and the Falklands.
+- id: dandelion
+  names:
+  - dandelion
+  - common dandelion
+  - lion's tooth
+  - pissenlit
+  - pú gōng yīng
+  scientific: Taraxacum officinale
+  rank: group
+  stands_for:
+  - the hundreds of apomictic microspecies of Taraxacum
+  - 'Taraxacum mongolicum: pú gōng yīng of Chinese medicine'
+  distinct_from: []
+  lookalikes:
+  - cats-ear
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  - folklore
+  group: forb
+  region: cosmopolitan
+  why: Rosette of jagged leaves and yellow flower heads on hollow milky stems, then the seed clocks that
+    children blow to tell the time; leaves are salad, roots a coffee substitute and diuretic, and it flowers
+    on every lawn of the temperate world.
+- id: dead-nettle
+  names:
+  - dead-nettle
+  - white dead-nettle
+  - red dead-nettle
+  - bee nettle
+  scientific: Lamium album
+  rank: group
+  stands_for:
+  - 'Lamium purpureum: red dead-nettle'
+  - 'Lamium amplexicaule: henbit'
+  distinct_from: []
+  lookalikes:
+  - stinging-nettle
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Nettle-leaved weeds with square stems and hooded white or purple flowers that children suck for
+    nectar; they look like stinging nettle but have no stinging hairs.
+- id: dodder
+  names:
+  - dodder
+  - strangleweed
+  - love vine
+  - devil's guts
+  scientific: Cuscuta
+  rank: group
+  stands_for:
+  - 'Cuscuta europaea: greater dodder'
+  - 'Cuscuta epithymum: common dodder'
+  - 'Cuscuta campestris: field dodder'
+  - Cuscuta chinensis
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Leafless parasite like tangled orange or yellow string that coils over other plants and sinks suckers
+    into them; seedlings find hosts by smell, and it is a pest of clover and alfalfa fields; its seeds
+    are a Chinese medicine.
+- id: duckweed
+  names:
+  - duckweed
+  - water lentil
+  - watermeal
+  - khai-nam
+  scientific: Lemna
+  rank: group
+  stands_for:
+  - 'Lemna minor: common duckweed'
+  - 'Spirodela polyrhiza: greater duckweed'
+  - 'Wolffia: watermeal, the smallest flowering plants'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Floating green specks, each a leaf-like frond with a dangling root, that can cover a pond completely
+    in summer; watermeal is the smallest flowering plant, eaten in Thailand and Laos as khai-nam, water
+    eggs.
+- id: dwarf-birch
+  names:
+  - dwarf birch
+  - arctic dwarf birch
+  scientific: Betula nana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'birch: a tree'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  region: cosmopolitan
+  why: Knee-high birch with round, coin-sized toothed leaves that turn red in autumn, a dominant shrub
+    of the tundra right round the pole; in Greenland and Lapland it was gathered for fuel where nothing
+    else burns.
+- id: false-hellebore
+  names:
+  - false hellebore
+  - white hellebore
+  - corn lily
+  - Indian poke
+  scientific: Veratrum album
+  rank: group
+  stands_for:
+  - 'Veratrum viride: green false hellebore, North America'
+  - 'Veratrum californicum: corn lily, the source of cyclopamine'
+  - Veratrum nigrum
+  distinct_from: []
+  lookalikes:
+  - wild-garlic
+  - yellow-gentian
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Stout plant of mountain meadows with big pleated leaves spiralling up the stem and spikes of greenish
+    flowers, every part a heart poison; its cyclopamine caused one-eyed lambs in Idaho and led to a cancer
+    drug, and its spring leaves are mistaken for wild garlic and its root for gentian.
+- id: fat-hen
+  names:
+  - fat-hen
+  - lamb's quarters
+  - goosefoot
+  - bathua
+  scientific: Chenopodium album
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'quinoa: the Andean grain relative'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Mealy grey-green weed of manured ground with goose-foot leaves and dense spikes of tiny green flowers;
+    eaten as a green in India and wild in Europe and North America, and its seeds were a grain in prehistoric
+    Europe.
+- id: field-bindweed
+  names:
+  - field bindweed
+  - bindweed
+  - creeping jenny
+  - possession vine
+  scientific: Convolvulus arvensis
+  rank: group
+  stands_for:
+  - 'Calystegia sepium: hedge bindweed, larger white trumpets'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - well-known
+  group: forb
+  region: cosmopolitan
+  why: Twining weed with arrow leaves and white or pink trumpets that strangles crops and fences, regrowing
+    from roots several metres deep; one of the most hated weeds of gardens and fields worldwide.
+- id: field-horsetail
+  names:
+  - field horsetail
+  - common horsetail
+  - tsukushi
+  scientific: Equisetum arvense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'calamites: a tree-sized fossil relative'
+  - 'scouring-rush: unbranched evergreen stems'
+  lookalikes:
+  - marsh-horsetail
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - lookalike
+  group: fern
+  region: cosmopolitan
+  why: Bottlebrush whorls of green jointed stems on damp ground everywhere, after pale brown spore cones
+    in spring, which are eaten in Japan as tsukushi; a silica-rich herbal tea, and a small living relative
+    of the Carboniferous Calamites.
+- id: fireweed
+  names:
+  - fireweed
+  - rosebay willowherb
+  - Ivan-chai
+  - bombweed
+  scientific: Chamaenerion angustifolium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - product
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Tall spires of magenta flowers that fill burns and clearings right round the north, then silky
+    seed; it covered London's bombsites in the war, was fermented as Ivan-chai (Koporye tea) in Russia,
+    and is Yukon's floral emblem.
+- id: haircap-moss
+  names:
+  - haircap moss
+  - common haircap
+  - hair moss
+  scientific: Polytrichum commune
+  rank: group
+  stands_for:
+  - 'Polytrichum juniperinum: juniper haircap'
+  - 'Polytrichum formosum: bank haircap'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: moss
+  region: cosmopolitan
+  why: Tall dark-green moss like little fir trees, carpeting wet woods and moor edges, with capsules on
+    red wiry stalks; the stems were made into brooms, rope and baskets, and stuffed into mattresses.
+- id: harebell
+  names:
+  - harebell
+  - bluebell (Scotland)
+  - witches' thimbles
+  - bluebell bellflower
+  scientific: Campanula rotundifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - folklore
+  group: forb
+  region: cosmopolitan
+  why: Slender plant of dry grassland and rock round the north with nodding pale-blue bells on thread
+    stems; the bluebell of Scotland, tied in folklore to witches and fairies.
+- id: hogweed
+  names:
+  - hogweed
+  - cow parsnip
+  - pushki
+  - barszcz
+  scientific: Heracleum sphondylium
+  rank: group
+  stands_for:
+  - 'Heracleum maximum: cow parsnip, North America, pushki in Alaska'
+  distinct_from: []
+  lookalikes:
+  - giant-hogweed
+  - water-hemlock
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Coarse hairy umbellifer of verges with broad lobed leaves and flat white umbels; its sap burns
+    skin in sunlight like a milder giant hogweed, yet its stems are eaten, and borscht began as a soup
+    of pickled hogweed.
+- id: hops
+  names:
+  - hops
+  - common hop
+  scientific: Humulus lupulus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - well-known
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Climbing bine that twines clockwise up hedges and wires, with papery green cones full of bitter
+    yellow resin; the bittering and preservative of beer, native to Europe, western Asia and North America,
+    and stuffed into pillows for sleep.
+- id: jimsonweed
+  names:
+  - jimsonweed
+  - thorn apple
+  - devil's trumpet
+  - dhatura
+  scientific: Datura stramonium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sacred-datura: a sprawling perennial with larger flowers, of the American southwest'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - striking
+  - folklore
+  group: forb
+  region: cosmopolitan
+  why: Rank weed with long white or violet trumpets that open at night and spiny seed capsules; full of
+    tropane alkaloids that cause delirium and death; soldiers at Jamestown in 1676 went mad for eleven
+    days on it, and in India it is offered to Shiva.
+- id: labrador-tea
+  names:
+  - Labrador tea
+  - marsh Labrador tea
+  - wild rosemary
+  - Porst
+  scientific: Rhododendron groenlandicum
+  rank: group
+  stands_for:
+  - 'Rhododendron tomentosum (Ledum palustre): marsh Labrador tea, Eurasia'
+  - 'Rhododendron columbianum: western Labrador tea'
+  distinct_from: []
+  lookalikes:
+  - bog-rosemary
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - poisonous
+  - lookalike
+  group: shrub
+  region: cosmopolitan
+  why: Bog shrub with white flower clusters and leathery leaves rolled under, felted rusty beneath, smelling
+    of resin; drunk as a tea by Cree and Dene, it once flavoured northern European beer, and strong doses
+    are toxic.
+- id: ladys-slipper
+  names:
+  - lady's slipper
+  - moccasin flower
+  - showy lady's slipper
+  scientific: Cypripedium calceolus
+  rank: group
+  stands_for:
+  - 'Cypripedium acaule: pink lady''s slipper'
+  - 'Cypripedium reginae: showy lady''s slipper'
+  - 'Cypripedium parviflorum: yellow lady''s slipper'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - striking
+  group: forb
+  region: cosmopolitan
+  why: Woodland orchids with a pouched lip like a slipper under twisted petals, of the north temperate
+    world; Minnesota's state flower and Prince Edward Island's provincial flower, and in Britain the last
+    wild plant was guarded at a secret site for decades.
+- id: lingonberry
+  names:
+  - lingonberry
+  - cowberry
+  - partridgeberry
+  - foxberry
+  scientific: Vaccinium vitis-idaea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bearberry: bearberry berries are dry and mealy, its leaves undotted'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - ecological
+  group: shrub
+  region: cosmopolitan
+  why: Low evergreen of boreal forest floors with small glossy leaves dotted beneath and clusters of sour
+    red berries; the berries keep raw through winter, are eaten with meatballs in Sweden and are called
+    partridgeberries in Newfoundland.
+- id: male-fern
+  names:
+  - male fern
+  - lady fern
+  - buckler fern
+  - wood fern
+  scientific: Dryopteris filix-mas
+  rank: group
+  stands_for:
+  - 'Athyrium filix-femina: lady fern, lacier'
+  - 'Dryopteris dilatata: broad buckler-fern'
+  - 'Dryopteris carthusiana: narrow buckler-fern'
+  distinct_from:
+  - 'ostrich-fern: shuttlecock with separate brown fertile fronds; the edible fiddlehead'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - folklore
+  group: fern
+  region: cosmopolitan
+  why: The shuttlecock ferns of temperate woods, a vase of feathery fronds from a scaly crown, uncurling
+    from fiddleheads in spring; male-fern rhizome was the standard tapeworm cure for two thousand years,
+    and overdoses blinded; ferns' invisible seed was sought on Midsummer Eve.
+- id: marsh-horsetail
+  names:
+  - marsh horsetail
+  scientific: Equisetum palustre
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - field-horsetail
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: fern
+  region: cosmopolitan
+  why: Horsetail of wet meadows and marshes that looks like field horsetail but carries its spore cones
+    on green stems, with fewer, looser branches; poisonous to cattle and horses in hay.
+- id: marsh-marigold
+  names:
+  - marsh marigold
+  - kingcup
+  - May blobs
+  - cowslip (America)
+  scientific: Caltha palustris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'buttercup: smaller flowers on dry grassland'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  - folklore
+  group: forb
+  region: cosmopolitan
+  why: Big glossy buttercups on fleshy plants in marshes and wet woods round the north in early spring;
+    raw it blisters the mouth, and in Ireland it was strewn on doorsteps on May Eve against fairies and
+    witches.
+- id: meadow-grass
+  names:
+  - meadow-grass
+  - Kentucky bluegrass
+  - annual meadow-grass
+  - bluegrass
+  scientific: Poa
+  rank: group
+  stands_for:
+  - 'Poa pratensis: Kentucky bluegrass, smooth meadow-grass'
+  - 'Poa annua: annual meadow-grass'
+  - 'Poa trivialis: rough meadow-grass'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - well-known
+  group: graminoid
+  region: cosmopolitan
+  why: Soft fine-leaved grasses with boat-tipped leaves and open airy heads that make the lawns, pastures
+    and trampled path edges of the whole temperate world; annual meadow-grass is one of the most widespread
+    plants on earth and has reached Antarctica.
+- id: mint
+  names:
+  - mint
+  - spearmint
+  - peppermint
+  - water mint
+  - corn mint
+  scientific: Mentha
+  rank: group
+  stands_for:
+  - 'Mentha spicata: spearmint'
+  - 'Mentha × piperita: peppermint'
+  - 'Mentha aquatica: water mint'
+  - 'Mentha arvensis: corn mint, the menthol crop'
+  - 'Mentha longifolia: horse mint'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Creeping herbs of wet ground with square stems, toothed paired leaves and whorls of lilac flowers,
+    all smelling strongly of mint; the source of menthol, the herb of Moroccan tea and mint sauce, and
+    in Greek myth the nymph Minthe.
+- id: mock-strawberry
+  names:
+  - mock strawberry
+  - Indian strawberry
+  - false strawberry
+  scientific: Potentilla indica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - wild-strawberry
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Creeping weed from Asia, now on lawns worldwide, with strawberry leaves and red fruit held upward;
+    the flowers are yellow, not white, and the fruit is dry and tasteless but harmless.
+- id: monkshood
+  names:
+  - monkshood
+  - aconite
+  - wolfsbane
+  - fùzǐ
+  scientific: Aconitum napellus
+  rank: group
+  stands_for:
+  - 'Aconitum carmichaelii: Chinese aconite, fùzǐ'
+  - 'Aconitum ferox: bikh of the Himalaya'
+  - 'Aconitum columbianum: western monkshood'
+  - 'Aconitum lycoctonum: wolfsbane, yellow-flowered'
+  distinct_from: []
+  lookalikes:
+  - horseradish
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - folklore
+  - medicinal
+  - flowers
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Tall spikes of hooded deep-blue flowers in mountain meadows and gardens across the north; aconitine
+    stops the heart, and it was a wolf and arrow poison from Europe to the Ainu and the Himalaya, Hecate's
+    plant from Cerberus' spit, and a processed medicine in China. Its root has been eaten in mistake for
+    horseradish.
+- id: mosquito-fern
+  names:
+  - mosquito fern
+  - water fern
+  - azolla
+  scientific: Azolla
+  rank: group
+  stands_for:
+  - Azolla filiculoides
+  - Azolla pinnata
+  - Azolla caroliniana
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - striking
+  group: fern
+  region: cosmopolitan
+  why: Tiny floating fern like red-green moss covering still water, living with nitrogen-fixing cyanobacteria
+    in its leaves; grown in rice paddies in China and Vietnam for centuries as green manure, and an Arctic
+    bloom of it 49 million years ago is thought to have cooled the world.
+- id: mountain-avens
+  names:
+  - mountain avens
+  - white dryas
+  - holtasóley
+  scientific: Dryas octopetala
+  rank: species
+  stands_for:
+  - 'Dryas integrifolia: entire-leaved mountain avens, the territorial flower of the Northwest Territories'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - ecological
+  group: shrub
+  region: cosmopolitan
+  why: Mat-forming arctic and alpine subshrub with oak-like leaves and white eight-petalled flowers that
+    turn to feathery seed heads; its pollen in lake sediments names the Oldest, Older and Younger Dryas
+    cold periods, and it is Iceland's national flower.
+- id: mugwort
+  names:
+  - mugwort
+  - common wormwood
+  - yomogi
+  - ssuk
+  - St John's plant
+  scientific: Artemisia vulgaris
+  rank: group
+  stands_for:
+  - 'Artemisia argyi: Chinese mugwort, moxa'
+  - 'Artemisia princeps: yomogi, ssuk'
+  distinct_from:
+  - 'wormwood: wormwood is silver all over and intensely bitter'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Tall silvery-backed aromatic weed of waysides; in Europe St John's girdle at Midsummer and a herb
+    of the Nine Herbs Charm, in East Asia the moxa burned on the skin and the green in Korean and Japanese
+    rice cakes, and once a flavouring of ale.
+- id: opium-poppy
+  names:
+  - opium poppy
+  - breadseed poppy
+  - papaver
+  scientific: Papaver somniferum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'corn-poppy: smaller scarlet field poppy with hairy leaves'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - edible
+  - flowers
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Waxy blue-grey poppy with big white, pink or purple flowers and a rounded seed capsule whose cut
+    latex is opium, the source of morphine and codeine; grown for seed, medicine and drug from the ancient
+    Mediterranean to Mughal India, the Opium Wars, Afghanistan and the licensed fields of Tasmania.
+- id: ostrich-fern
+  names:
+  - ostrich fern
+  - fiddlehead fern
+  - shuttlecock fern
+  scientific: Matteuccia struthiopteris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - bracken
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  group: fern
+  region: cosmopolitan
+  why: Tall perfect shuttlecocks of fronds on river floodplains round the north, with stiff brown fertile
+    fronds standing in the middle in winter; its fiddleheads, smooth with a groove inside the stem, are
+    the spring vegetable of New Brunswick and Maine, and poison people when undercooked.
+- id: petty-spurge
+  names:
+  - petty spurge
+  - radium weed
+  - sun spurge
+  scientific: Euphorbia peplus
+  rank: group
+  stands_for:
+  - 'Euphorbia helioscopia: sun spurge'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Small upright garden weed of yellow-green cup-like flowers whose milky sap burns skin and eyes;
+    a folk remedy for warts, its ingenol mebutate became a licensed treatment for sun-damaged skin in
+    2012.
+- id: pineappleweed
+  names:
+  - pineappleweed
+  - wild chamomile
+  - disc mayweed
+  scientific: Matricaria discoidea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chamomile: chamomile has white rays'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Low weed of trampled gateways and tracks with feathery leaves and rayless green-yellow cones that
+    smell of pineapple when crushed; native to northeast Asia and northwest America, it spread round the
+    world in mud on wheels and boots and is brewed as a tea.
+- id: pondweed
+  names:
+  - pondweed
+  - broad-leaved pondweed
+  - curled pondweed
+  scientific: Potamogeton
+  rank: group
+  stands_for:
+  - 'Potamogeton natans: broad-leaved pondweed'
+  - 'Potamogeton crispus: curled pondweed'
+  - 'Potamogeton pectinatus (Stuckenia): fennel pondweed'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Water plants with oval floating leaves and submerged ones like translucent ribbons, with stubby
+    green flower spikes above the water; they fill still and slow water everywhere and feed ducks, swans
+    and fish.
+- id: purple-loosestrife
+  names:
+  - purple loosestrife
+  - spiked loosestrife
+  scientific: Lythrum salicaria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fireweed: fireweed has four-petalled flowers and alternate leaves, on dry burned ground'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Waist-high spikes of magenta flowers along ditches and lake shores, native from Europe to Japan
+    and perhaps Australia; in North America it overruns marshes and is fought with imported Galerucella
+    leaf beetles.
+- id: purple-saxifrage
+  names:
+  - purple saxifrage
+  - purple mountain saxifrage
+  - aupilaktunnguat
+  scientific: Saxifraga oppositifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Tight cushions of tiny paired leaves smothered in purple flowers as the snow melts, one of the
+    northernmost flowering plants and high in the Alps; the floral emblem of Nunavut, and Inuit eat the
+    flowers.
+- id: purslane
+  names:
+  - purslane
+  - common purslane
+  - pigweed
+  - verdolaga
+  scientific: Portulaca oleracea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - spotted-spurge
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Sprawling succulent weed of hot gardens and pavement cracks with fleshy red stems and paddle leaves,
+    eaten in Mexico as verdolagas, in Greek salads and in Indian curries, and unusually rich in omega-3
+    oils.
+- id: raspberry
+  names:
+  - raspberry
+  - red raspberry
+  - wild raspberry
+  scientific: Rubus idaeus
+  rank: species
+  stands_for:
+  - 'Rubus idaeus subsp. strigosus: American red raspberry'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  group: shrub
+  region: cosmopolitan
+  why: Upright bristly canes of clearings and forest edges round the north whose red berries pull off
+    their core like a thimble; the leaf tea is an old remedy taken in pregnancy.
+- id: red-clover
+  names:
+  - red clover
+  - purple clover
+  scientific: Trifolium pratense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'white-clover: creeping, white heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - ecological
+  - medicinal
+  group: forb
+  region: cosmopolitan
+  why: Upright clover with pink-purple globular heads loved by bumblebees, a fodder and hay crop and soil
+    improver everywhere; the state flower of Vermont, and its isoflavones are sold as a menopause remedy.
+- id: red-osier-dogwood
+  names:
+  - red osier dogwood
+  - red-barked dogwood
+  - Siberian dogwood
+  - red willow
+  scientific: Cornus sericea
+  rank: group
+  stands_for:
+  - 'Cornus alba: Siberian dogwood, often treated as the same species'
+  distinct_from:
+  - 'flowering-dogwood: a tree with big white bracts'
+  - 'bunchberry: a herbaceous dogwood of the forest floor'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: shrub
+  region: cosmopolitan
+  why: Thicket-forming shrub of riverbanks with blood-red bare stems in winter and white berries; the
+    inner bark went into North American kinnikinnick smoking mixtures and the stems into baskets.
+- id: ribwort-plantain
+  names:
+  - ribwort plantain
+  - narrowleaf plantain
+  - English plantain
+  - soldiers
+  scientific: Plantago lanceolata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'broadleaf-plantain: broad oval leaves and long green spikes'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Rosette of narrow ribbed leaves with short black flower heads on wiry stalks, which children knock
+    against each other in a game of soldiers; its pollen in old sediments marks where the first farmers
+    cleared the forest.
+- id: round-leaved-sundew
+  names:
+  - round-leaved sundew
+  - common sundew
+  - ros solis
+  scientific: Drosera rotundifolia
+  rank: species
+  stands_for:
+  - 'Drosera anglica: great sundew'
+  - 'Drosera intermedia: oblong-leaved sundew'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - product
+  group: forb
+  region: cosmopolitan
+  why: Tiny red rosettes on bog moss whose round leaves bristle with glistening sticky tentacles that
+    bend over trapped insects; Darwin studied it for his Insectivorous Plants, it went into cough medicines
+    and the Italian liqueur rosolio.
+- id: ryegrass
+  names:
+  - ryegrass
+  - perennial ryegrass
+  - Italian ryegrass
+  scientific: Lolium perenne
+  rank: group
+  stands_for:
+  - 'Lolium multiflorum: Italian ryegrass'
+  distinct_from:
+  - 'darnel: darnel is an annual weed of grain with poisonous seed'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: cosmopolitan
+  why: Glossy dark-green grass with flat spikes of spikelets set edge-on to the stem, the sown grass of
+    pastures, lawns and sports pitches from Europe to New Zealand, where it feeds the dairy herds.
+- id: scarlet-pimpernel
+  names:
+  - scarlet pimpernel
+  - poor man's weatherglass
+  - shepherd's clock
+  scientific: Lysimachia arvensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - common-chickweed
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - poisonous
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Small sprawling weed of arable fields with tiny scarlet flowers that close in dull weather, the
+    poor man's weatherglass, and the emblem of Baroness Orczy's hero; it contains saponins, and out of
+    flower it is mistaken for chickweed.
+- id: scouring-rush
+  names:
+  - scouring rush
+  - rough horsetail
+  - Dutch rush
+  - tokusa
+  scientific: Equisetum hyemale
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'field-horsetail: summer stems with whorled branches'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - striking
+  group: fern
+  region: cosmopolitan
+  why: Unbranched evergreen horsetail stems, ringed black and grey and gritty with silica, standing in
+    dense stands by water; used to scour pots and polish pewter and wood, and as tokusa by Japanese woodworkers.
+- id: self-heal
+  names:
+  - self-heal
+  - heal-all
+  - xià kū cǎo
+  scientific: Prunella vulgaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  group: forb
+  region: cosmopolitan
+  why: Low lawn and meadow plant round the north with squat heads of purple hooded flowers; a wound herb
+    in European tradition and, as the dried heads, a cooling medicine in China.
+- id: shepherds-purse
+  names:
+  - shepherd's purse
+  - pickpocket
+  - jì cài
+  scientific: Capsella bursa-pastoris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - well-known
+  group: forb
+  region: cosmopolitan
+  why: Small weed of every garden with a rosette of lobed leaves and heart-shaped seed pods like old leather
+    purses; a herb for stopping bleeding in Europe and a prized green in Shanghai dumplings and wontons.
+- id: shrubby-cinquefoil
+  names:
+  - shrubby cinquefoil
+  - Kuril tea
+  - golden hardhack
+  scientific: Dasiphora fruticosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  group: shrub
+  region: cosmopolitan
+  why: Small shrub of fens, limestone and tundra round the north, with five-fingered leaves and buttercup-yellow
+    flowers all summer; its leaves are brewed as Kuril tea in Siberia and Mongolia, and it is a common
+    hedge plant.
+- id: silverweed
+  names:
+  - silverweed
+  - goose grass
+  - droma
+  scientific: Argentina anserina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Creeping plant of damp grassland and shores across the north with feathery leaves silvery beneath
+    and yellow flowers; its roots were ground with meal for bannocks in Scotland and are cooked with butter
+    and sugar for the New Year in Tibet.
+- id: soft-rush
+  names:
+  - soft rush
+  - common rush
+  - igusa
+  scientific: Juncus effusus
+  rank: group
+  stands_for:
+  - 'Juncus conglomeratus: compact rush'
+  - 'Juncus inflexus: hard rush'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: cosmopolitan
+  why: Dense clumps of smooth leafless green stems with a brown flower cluster bursting from one side,
+    marking wet pasture everywhere; peeled pith dipped in fat made rushlights, and the stems are woven
+    into tatami mats in Japan.
+- id: sow-thistle
+  names:
+  - sow-thistle
+  - smooth sow-thistle
+  - hare's lettuce
+  - pūhā
+  scientific: Sonchus oleraceus
+  rank: group
+  stands_for:
+  - 'Sonchus asper: prickly sow-thistle'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Soft weed of gardens worldwide with milky sap, clasping lobed leaves and small dandelion flowers
+    in clusters; a cooked green from the Mediterranean to New Zealand, where it is pūhā, eaten with pork
+    and potatoes by Māori.
+- id: sphagnum
+  names:
+  - sphagnum
+  - peat moss
+  - bog moss
+  scientific: Sphagnum
+  rank: group
+  stands_for:
+  - the bog-forming species, told apart by colour and form only by specialists
+  distinct_from:
+  - 'iceland-moss: a lichen'
+  - 'reindeer-lichen: a lichen'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - medicinal
+  - striking
+  group: moss
+  region: cosmopolitan
+  why: Soft red, green and gold moss that builds the raised bogs of the north, holding twenty times its
+    weight in water and turning to peat below; peat fuel and whisky smoke, wound dressings in the First
+    World War, nappies in North America, and the acid that preserves bog bodies.
+- id: spotted-spurge
+  names:
+  - spotted spurge
+  - prostrate spurge
+  - milk purslane
+  scientific: Euphorbia maculata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - purslane
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Flat mat of thread-like red stems and small leaves with a dark blotch, in pavement cracks and gardens
+    worldwide; it looks like purslane but bleeds a white irritant milk when broken.
+- id: stags-horn-clubmoss
+  names:
+  - stag's-horn clubmoss
+  - running clubmoss
+  - wolf's-claw
+  scientific: Lycopodium clavatum
+  rank: group
+  stands_for:
+  - 'Lycopodium annotinum: interrupted clubmoss'
+  - 'Diphasiastrum: the flat-branched clubmosses'
+  distinct_from:
+  - 'lepidodendron: the tree-sized fossil relative'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - folklore
+  group: fern
+  region: cosmopolitan
+  why: Trailing evergreen stems like green pipe-cleaners across heaths and conifer woods, with paired
+    spore cones on stalks; the yellow spores, lycopodium powder, flare when blown into a flame and made
+    flash powder for stage magic and early photography, and fingerprint powder.
+- id: stinging-nettle
+  names:
+  - stinging nettle
+  - common nettle
+  - nettle
+  scientific: Urtica dioica
+  rank: species
+  stands_for:
+  - 'Urtica urens: small nettle'
+  - 'Urtica dioica subsp. gracilis: American stinging nettle'
+  distinct_from: []
+  lookalikes:
+  - dead-nettle
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - edible
+  - product
+  - medicinal
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Dark-green patches of toothed leaves covered in hollow stinging hairs that inject histamine and
+    acids, on rich soil everywhere people have been; eaten as nettle soup, spun into nettle cloth (the
+    German army used it in the First World War), and the shirts in Andersen's Wild Swans.
+- id: sweetgrass
+  names:
+  - sweetgrass
+  - holy grass
+  - bison grass
+  - vanilla grass
+  scientific: Anthoxanthum nitens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sweet-vernal-grass: a spring meadow grass with the same new-hay smell'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - folklore
+  group: graminoid
+  region: cosmopolitan
+  why: Shiny grass of wet meadows round the north that smells of vanilla from coumarin when dried; braided
+    and burned in North American Indigenous ceremony, strewn before church doors on saints' days in northern
+    Europe, and steeped in Polish Żubrówka vodka.
+- id: timothy
+  names:
+  - timothy
+  - timothy-grass
+  - cat's-tail
+  scientific: Phleum pratense
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: cosmopolitan
+  why: Tall hay grass with dense cylindrical heads like bottle brushes, the standard horse hay of the
+    temperate world; it is named after Timothy Hanson, who promoted it in the American colonies in the
+    1700s.
+- id: tussock-sedge
+  names:
+  - tussock sedge
+  - greater tussock-sedge
+  scientific: Carex paniculata
+  rank: group
+  stands_for:
+  - 'Carex stricta: tussock sedge of North America'
+  - 'Carex appropinquata: fibrous tussock-sedge'
+  - 'Carex elata: tufted sedge'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: graminoid
+  region: cosmopolitan
+  why: Big sedges that build tussocks up to a metre tall in fens and swamp woods, their sharp-edged leaves
+    arching from a trunk of old roots, stepping stones across ground too wet to stand on.
+- id: twinflower
+  names:
+  - twinflower
+  - Linnaea
+  scientific: Linnaea borealis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: shrub
+  region: cosmopolitan
+  why: Thread-like creeping subshrub of boreal moss carpets with paired pink bells on forked stalks, smelling
+    of almonds; named for Linnaeus, who chose it as his emblem and was painted holding it.
+- id: violet
+  names:
+  - violet
+  - sweet violet
+  - dog violet
+  - common blue violet
+  scientific: Viola odorata
+  rank: group
+  stands_for:
+  - 'Viola riviniana: common dog violet, unscented'
+  - 'Viola sororia: common blue violet'
+  - 'Viola canina: heath dog violet'
+  distinct_from:
+  - 'heartsease: pansy-faced flowers in three colours'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - edible
+  - product
+  group: forb
+  region: cosmopolitan
+  why: Low heart-leaved plants of woods and hedgebanks with spurred purple flowers in early spring; sweet
+    violet's scent (which numbs the nose after a sniff) went into perfume and candied flowers, it was
+    Napoleon's emblem, and the common blue violet is the state flower of four US states.
+- id: water-hemlock
+  names:
+  - water hemlock
+  - cowbane
+  - beaver poison
+  scientific: Cicuta virosa
+  rank: group
+  stands_for:
+  - 'Cicuta maculata: spotted water hemlock'
+  - 'Cicuta douglasii: western water hemlock'
+  - 'Cicuta bulbifera: bulblet water hemlock'
+  distinct_from:
+  - 'poison-hemlock: a dry-ground plant with purple-blotched stems and a mousy smell'
+  lookalikes:
+  - angelica
+  - hogweed
+  - wild-carrot
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - well-known
+  group: forb
+  region: cosmopolitan
+  why: Tall umbellifer of marshes and stream banks whose rootstock, cut open, has hollow chambers oozing
+    yellow oily juice; cicutoxin causes violent seizures and kills within hours, and it is reckoned the
+    most toxic plant in North America.
+- id: watercress
+  names:
+  - watercress
+  - cress
+  - xī yáng cài
+  scientific: Nasturtium officinale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - product
+  group: forb
+  region: cosmopolitan
+  why: Dark-green peppery leaves rooting in clear running water, grown in cress beds and picked wild worldwide
+    from its European and Asian home; wild cress from streams below sheep pasture can carry liver fluke.
+- id: white-clover
+  names:
+  - white clover
+  - Dutch clover
+  - shamrock
+  scientific: Trifolium repens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wood-sorrel: also a shamrock; heart-shaped leaflets that fold at night'
+  - 'red-clover: upright with pink-purple heads'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - product
+  - ecological
+  group: forb
+  region: cosmopolitan
+  why: Creeping clover of lawns and pastures with three-part leaves marked with a pale chevron and round
+    white heads; a four-leaved one brings luck, it is one of the plants worn as Ireland's shamrock, and
+    it feeds the grazing herds and fixes nitrogen worldwide.
+- id: white-water-lily
+  names:
+  - white water-lily
+  - fragrant water-lily
+  - nenuphar
+  scientific: Nymphaea alba
+  rank: group
+  stands_for:
+  - 'Nymphaea odorata: fragrant water-lily, North America'
+  - 'Nymphaea tetragona: pygmy water-lily, circumboreal'
+  - Nymphaea candida
+  distinct_from:
+  - 'yellow-water-lily: yellow cup flowers'
+  - 'sacred-lotus: leaves and flowers stand above the water'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - folklore
+  - striking
+  group: forb
+  region: cosmopolitan
+  why: Round floating leaves and big many-petalled white flowers that open in the morning on still temperate
+    water; named for the water nymphs, it was a medieval anaphrodisiac for monks, and its rhizome was
+    eaten in famines.
+- id: wild-strawberry
+  names:
+  - wild strawberry
+  - woodland strawberry
+  - alpine strawberry
+  - smultron
+  scientific: Fragaria vesca
+  rank: group
+  stands_for:
+  - 'Fragaria virginiana: Virginia strawberry, one parent of the garden strawberry'
+  - 'Fragaria viridis: green strawberry'
+  distinct_from: []
+  lookalikes:
+  - mock-strawberry
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Runners of three-toothed leaves on woodland banks with white flowers and tiny fragrant red berries
+    that nod downward; picked round the north, and the Swedish smultronställe, a wild-strawberry patch,
+    means a cherished hidden place.
+- id: wood-sorrel
+  names:
+  - wood sorrel
+  - common wood sorrel
+  - shamrock
+  - alleluia
+  scientific: Oxalis acetosella
+  rank: group
+  stands_for:
+  - 'Oxalis montana: mountain wood sorrel of North America'
+  distinct_from:
+  - 'white-clover: rounded leaflets that stay open; also a shamrock'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - edible
+  group: forb
+  region: cosmopolitan
+  why: Delicate plant of shady woods with clover-like leaves of three heart-shaped leaflets that fold
+    down at night and white flowers veined lilac, flowering around Easter; the leaves are lemon-sour from
+    oxalic acid and are one candidate for St Patrick's shamrock.
+- id: yarrow
+  names:
+  - yarrow
+  - milfoil
+  - soldier's woundwort
+  - nosebleed
+  scientific: Achillea millefolium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - folklore
+  - cultural
+  group: forb
+  region: cosmopolitan
+  why: Feathery-leaved, aromatic plant of grasslands round the north with flat heads of small white or
+    pink flowers; Achilles' wound herb in Greek myth, the stalks counted to cast the I Ching, and traces
+    of it were found in a Neanderthal's tooth tartar at El Sidrón.
+- id: yellow-water-lily
+  names:
+  - yellow water-lily
+  - brandy-bottle
+  - spatterdock
+  - wokas
+  scientific: Nuphar lutea
+  rank: group
+  stands_for:
+  - Nuphar variegata
+  - 'Nuphar polysepala: Rocky Mountain pond-lily, wokas'
+  - 'Nuphar pumila: least water-lily'
+  distinct_from:
+  - 'white-water-lily: white many-petalled flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - striking
+  group: forb
+  region: cosmopolitan
+  why: Leathery floating leaves and cup-shaped yellow flowers smelling of stale alcohol, followed by bottle-shaped
+    fruits; the seeds, popped like popcorn, were wokas, a staple of the Klamath people.
