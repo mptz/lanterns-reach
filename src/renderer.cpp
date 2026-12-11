@@ -797,15 +797,21 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                     c.drawIndexedIndirect(frame.indirect->get(), offsetOf(g.commands), g.commands.count, kStride);
                 }
             };
-            drawQuads(opaque);
-            if (anyCutout) {
-                c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
-                drawQuads(cutout);
+            {
+                // Profiling builds time the pass's two parts apart (Tracy GPU
+                // zones: the quads, the far surfaces).
+                TracyVkNamedZone(gpuProfiler_, quadsZone, static_cast<VkCommandBuffer>(c), "gbuffer quads", gpuProfiler_ != nullptr);
+                drawQuads(opaque);
+                if (anyCutout) {
+                    c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
+                    drawQuads(cutout);
+                }
             }
             // Far surfaces last (v0.2.15 step c): mostly behind what is
             // already drawn, so early depth testing rejects them. One
             // indirect draw per pool buffer, its indices bound.
             if (anySurface) {
+                TracyVkNamedZone(gpuProfiler_, surfacesZone, static_cast<VkCommandBuffer>(c), "gbuffer surfaces", gpuProfiler_ != nullptr);
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
                 c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
                 SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), itemsAddress,
