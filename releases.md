@@ -2827,6 +2827,17 @@ holds at the close:
   for every other node, and the checks that only roots held data are gone
   with the data. The comments saying a root's fields are kept, or that
   cube requests read them, now say what is so.
+- **A held upgrade no longer outlives its retirement** (owner,
+  2026-12-11): a split node still holding its meshes (an upgrade held, b4)
+  was drawn whether or not it was retiring; retired with nothing above to
+  replace it (a teleport, or an area left before its upgrade completed),
+  its children never covered it, so it stayed drawn and `release` never
+  freed it, nor its cube root, nor the column root under that. Now a
+  retiring held node is drawn only as a retiring leaf is, under a
+  replacement still to come. Found by reading the draw rule; a teleport
+  test, and a second possible leak, are in the owner's octree plan.
+  Release and Debug 37/37; ground-3d, coast and mountains captures
+  identical.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

@@ -410,7 +410,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // size whose children all retire) is drawn once installed, its
     // descendants hidden; until then its retiring descendants stay drawn
     // (held), and release frees them once they aren't. A retiring node with
-    // no replacement above isn't drawn. A node covers its area when drawn,
+    // no replacement above isn't drawn, a held split node included. A node covers its area when drawn,
     // when it has nothing to draw (uniform, or meshed empty), or when its
     // children all do.
     // "No 3D" changes only what reaches the renderer: the nodes' state and
@@ -457,7 +457,11 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
             if (has && !replacement && drop) drop->push_back(id);  // an upgrade done
             return true;
         }
-        if (ready(id) && !replacement) {  // an upgrade held: drawn until its children cover it
+        // An upgrade held: drawn until its children cover it. Retiring, only
+        // as a retiring leaf is, under a replacement still to come (owner,
+        // 2026-12-11: else, with nothing above to replace it, as after a
+        // teleport, it stayed drawn and release never freed it).
+        if (ready(id) && !replacement && (n.detail != Detail::None || replacementAbove)) {
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
             set3(id, true);
             return true;
