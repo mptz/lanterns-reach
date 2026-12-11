@@ -68,6 +68,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `view.buffer` | the F2 view: `lit`, `albedo`, `normal`, `depth`, `roughmetal`, `material`, `variant` | `lit` |
 | `view.screens` | developer screens open at start (`src/dev_views.h`): `stats` (F1), `tuning` (F3), `inspector` (F4), `launcher` (F5) | none |
 | `view.features` | developer features on at start (Right Alt + the letter): `wireframe` (W), `orientation` (O), `lightGizmos` (L), `heatmap` (H), `targeting` (T), `input` (I), `editSet` (E), `bounds` (B). Only `input` and `editSet` are text panels | none |
+| `view.tabs` | a tab to show per open screen, selected once at the start: `{"stats": "GPU performance"}`. Each screen's tabs are `src/dev_views.cpp`'s list: `stats`: `frame`, `GPU performance`, `meshes & pool`, `world`, `input`; `tuning`: `lighting`, `haze`, `translucency`, `terrain`. The run fails if the tab was never drawn | none |
 | `view.preview` | preview mode (Q) | false |
 | `render.anisotropy` | cap on the block sampler's anisotropy (1 = off) | the device's, ≤ 16 |
 | `render.variants` | random/matched tiles (false: tile 0, for timing) | true |

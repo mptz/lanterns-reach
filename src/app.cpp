@@ -146,6 +146,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     // The developer views (dev_views.h): the scenario's screens and features
     // at the start; the keys and the launcher toggle them after.
     DevViews views{.screens = sc.screens, .features = sc.features};
+    views.pendingTab = sc.tabs;
     frameOpts.variants = sc.variants;
     frameOpts.cull = sc.cull;
     frameOpts.oit.glassFrames = sc.glassFrames;
@@ -720,6 +721,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         for (std::size_t i = 0; i < kFeatureCount; ++i)
             if (sc.features.test(i) && !views.drawnFeatures.test(i)) {
                 LOG_ERROR(Engine, "the scenario turned on feature %s, but it was never drawn", info(static_cast<Feature>(i)).name);
+                rc = 1;
+            }
+        for (std::size_t i = 0; i < kScreenCount; ++i)
+            if (sc.tabs[i] && !views.tabDrawn[i]) {
+                LOG_ERROR(Engine, "the scenario selected tab \"%s\" of screen %s, but it was never drawn",
+                          tabsOf(static_cast<Screen>(i))[*sc.tabs[i]], info(static_cast<Screen>(i)).name);
                 rc = 1;
             }
     }

@@ -2803,6 +2803,21 @@ holds at the close:
   and size at a coarse cell, surface vertices, an empty mesh). The frustum
   culls a little more (mountains: 237 items culled against 231); from the
   ground almost nothing is occluded still.
+- **F1's GPU performance tab** (owner, 2026-12-11): the frame tab
+  ("frame & GPU" before) keeps the frame's metrics and the GPU's total; a
+  new "GPU performance" tab shows each pass's time in the pipeline's order
+  (`render.gpu.*`) and the draws (`render.records_*`, `render.drawn.*`,
+  `render.occluded.*`). The number columns have fixed widths and the
+  numbers are right-aligned at a fixed width, whole gauges in full, and
+  the names' column is as wide as the longest registered name, so no
+  column moves as values change and every table lines up.
+- **Scenarios select tabs** (owner, 2026-12-11): `view.tabs`, a screen's
+  tab to show, e.g. `{"stats": "GPU performance"}`, selected once at the
+  start. Each screen's tabs are one list (`dev_views.cpp tabsOf`), which
+  the screens draw by and the parser checks against (an unknown screen or
+  tab, a screen with no tabs or not in `view.screens`: an error naming the
+  field); the run fails if the tab was never drawn, as for screens and
+  features (the tuning screen's terrain tab without a terrain).
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

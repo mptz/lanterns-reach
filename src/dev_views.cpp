@@ -26,7 +26,25 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
     {"no3D", "no 3D", '3', true, "the 3D isn't drawn"},
 };
 
+constexpr const char* kStatsTabs[] = {"frame", "GPU performance", "meshes & pool", "world", "input"};
+constexpr const char* kTuningTabs[] = {"lighting", "haze", "translucency", "terrain"};
+
 }  // namespace
+
+std::span<const char* const> tabsOf(Screen s) {
+    switch (s) {
+        case Screen::Stats: return kStatsTabs;
+        case Screen::Tuning: return kTuningTabs;
+        default: return {};
+    }
+}
+
+std::optional<std::size_t> tabNamed(Screen s, std::string_view name) {
+    const std::span<const char* const> tabs = tabsOf(s);
+    for (std::size_t i = 0; i < tabs.size(); ++i)
+        if (name == tabs[i]) return i;
+    return std::nullopt;
+}
 
 const ScreenInfo& info(Screen s) { return kScreens[static_cast<std::size_t>(s)]; }
 const FeatureInfo& info(Feature f) { return kFeatures[static_cast<std::size_t>(f)]; }

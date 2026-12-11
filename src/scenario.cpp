@@ -434,7 +434,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
                                       ") and view.features (" + featureNames() + ")" +
                                       (replacement.empty() ? "" : "; for these: " + replacement));
         }
-        onlyFields(v, "view", {"buffer", "screens", "features", "preview"});
+        onlyFields(v, "view", {"buffer", "screens", "features", "tabs", "preview"});
         if (v.contains("buffer")) {
             const std::string name = string(v["buffer"], "view.buffer");
             const auto it = std::find_if(std::begin(kBufferViews), std::end(kBufferViews),
@@ -448,6 +448,26 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (v.contains("features"))
             s.features = namesList<kFeatureCount>(v["features"], "view.features", featureNamed, featureNames());
         if (v.contains("preview")) s.preview = boolean(v["preview"], "view.preview");
+        // A screen's tab to show (owner, 2026-12-11): {"stats": "GPU
+        // performance"}; the screen must be open.
+        if (v.contains("tabs")) {
+            const json& t = v["tabs"];
+            if (!t.is_object()) fail("view.tabs", "an object of screen to tab, e.g. {\"stats\": \"GPU performance\"}");
+            for (const auto& [screenName, tab] : t.items()) {
+                const std::string field = "view.tabs." + screenName;
+                const std::optional<Screen> screen = screenNamed(screenName);
+                if (!screen) fail(field, "unknown screen (" + screenNames() + ")");
+                const std::span<const char* const> tabs = tabsOf(*screen);
+                std::string known;
+                for (const char* n : tabs) known += std::string(known.empty() ? "" : ", ") + n;
+                if (tabs.empty()) fail(field, "the screen has no tabs");
+                const std::string name = string(tab, field);
+                const std::optional<std::size_t> k = tabNamed(*screen, name);
+                if (!k) fail(field, "unknown tab \"" + name + "\" (" + known + ")");
+                if (!s.screens.test(static_cast<std::size_t>(*screen))) fail(field, "the screen isn't in view.screens");
+                s.tabs[static_cast<std::size_t>(*screen)] = k;
+            }
+        }
     }
     if (j.contains("render")) {
         const json& r = j["render"];

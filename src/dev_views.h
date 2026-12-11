@@ -10,6 +10,7 @@
 #include <bitset>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string_view>
 
 enum class Screen : std::uint8_t { Stats, Tuning, Inspector, Launcher };
@@ -42,6 +43,10 @@ std::optional<Feature> featureNamed(std::string_view name);
 // The screen on a fixed function key (F1, F3, F4, F5); F2 is the buffer
 // view's cycle, F6–F10 are favourites.
 std::optional<Screen> screenOnKey(int fkey);
+// Each screen's tabs, in order: the names the screen draws them by and a
+// scenario's `view.tabs` selects (owner, 2026-12-11). Empty: none.
+std::span<const char* const> tabsOf(Screen s);
+std::optional<std::size_t> tabNamed(Screen s, std::string_view name);
 inline constexpr int kFirstFavouriteKey = 6, kFavouriteCount = 5;  // F6..F10
 
 struct DevViews {
@@ -63,4 +68,9 @@ struct DevViews {
     std::bitset<kFeatureCount> drawnFeatures;
     void drawn(Screen s) { drawnScreens.set(static_cast<std::size_t>(s)); }
     void drawn(Feature f) { drawnFeatures.set(static_cast<std::size_t>(f)); }
+
+    // A tab to select per screen (a scenario's `view.tabs`), held until the
+    // screen has drawn it, and whether it has.
+    std::array<std::optional<std::size_t>, kScreenCount> pendingTab{};
+    std::array<bool, kScreenCount> tabDrawn{};
 };

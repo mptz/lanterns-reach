@@ -8,6 +8,7 @@
 #include <imgui.h>
 
 #include "dev_ui.h"
+#include "fatal.h"
 #include "placement.h"
 #include "telemetry.h"
 
@@ -184,6 +185,25 @@ namespace {
 
 constexpr ImGuiWindowFlags kPanelFlags = ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing;
 
+// The characters a number column holds: room for a counter's or a
+// histogram's largest values (e.g. 123456789, 12345.678).
+constexpr int kNumberChars = 10;
+
+// A tab of a screen's (dev_views.h tabsOf), selected while a scenario's
+// `view.tabs` asks for it, until it has been drawn (owner, 2026-12-11).
+bool tabItem(DevViews& views, Screen screen, const char* name) {
+    const std::optional<std::size_t> k = tabNamed(screen, name);
+    FATAL_UNLESS(k.has_value(), "dev views: a tab missing from its screen's list (dev_views.cpp)");
+    const auto s = static_cast<std::size_t>(screen);
+    const bool asked = views.pendingTab[s] == k;
+    const bool open = ImGui::BeginTabItem(name, nullptr, asked ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None);
+    if (open && asked) {
+        views.pendingTab[s].reset();
+        views.tabDrawn[s] = true;
+    }
+    return open;
+}
+
 // A metric's row in the F1 dashboard: its value now (a histogram's mean this
 // frame, a counter's total, a gauge's value) and, for histograms, the last
 // second's p50, p90 and p99. Microseconds are shown in milliseconds.
@@ -198,18 +218,27 @@ void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
     ImGui::TableNextColumn();
     ImGui::TextUnformatted(reg.name(i).c_str());
     ImGui::TableNextColumn();
+    // Numbers right-aligned at a fixed width (the font is monospace), so a
+    // column stays put as magnitudes change (owner, 2026-12-11).
     switch (reg.kind(i)) {
-        case Kind::Counter: ImGui::Text("%llu", static_cast<unsigned long long>(reg.total(telemetry::CounterId{i}))); break;
-        case Kind::Gauge: ImGui::Text("%.3g", reg.value(telemetry::GaugeId{i})); break;
+        case Kind::Counter: ImGui::Text("%*llu", kNumberChars, static_cast<unsigned long long>(reg.total(telemetry::CounterId{i}))); break;
+        case Kind::Gauge: {
+            // Whole values (counts, bytes) in full while they fit; others in
+            // four significant digits.
+            const double v = reg.value(telemetry::GaugeId{i});
+            if (v == std::floor(v) && std::abs(v) < 1e9) ImGui::Text("%*.0f", kNumberChars, v);
+            else ImGui::Text("%*.4g", kNumberChars, v);
+            break;
+        }
         case Kind::Histogram: {
             const telemetry::Histogram& f = reg.window(telemetry::HistogramId{i}, Window::Frame);
-            if (f.count() > 0) ImGui::Text("%.3f", f.mean() * scale);
-            else ImGui::TextDisabled("-");
+            if (f.count() > 0) ImGui::Text("%*.3f", kNumberChars, f.mean() * scale);
+            else ImGui::TextDisabled("%*s", kNumberChars, "-");
             const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, Window::Second);
             for (double q : {0.5, 0.9, 0.99}) {
                 ImGui::TableNextColumn();
-                if (h.count() > 0) ImGui::Text("%.3f", static_cast<double>(h.valueAt(q)) * scale);
-                else ImGui::TextDisabled("-");
+                if (h.count() > 0) ImGui::Text("%*.3f", kNumberChars, static_cast<double>(h.valueAt(q)) * scale);
+                else ImGui::TextDisabled("%*s", kNumberChars, "-");
             }
             break;
         }
@@ -218,20 +247,37 @@ void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
     ImGui::TextUnformatted(shown);
 }
 
-// Every metric whose name starts with one of `prefixes`, in a table.
-void metricTable(const char* id, std::initializer_list<const char*> prefixes) {
+// Every metric whose name starts with one of `prefixes` and with none of
+// `excluded` (unless it is one of `kept`), in a table, in the order they
+// were registered. The number columns have fixed widths.
+void metricTable(const char* id, std::initializer_list<const char*> prefixes, std::initializer_list<const char*> excluded = {},
+                 std::initializer_list<const char*> kept = {}) {
     const telemetry::Registry& reg = telemetry::registry();
     if (!ImGui::BeginTable(id, 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) return;
-    for (const char* h : {"metric", "now", "p50", "p90", "p99", "unit"}) ImGui::TableSetupColumn(h);
+    const float number = ImGui::CalcTextSize(std::string(static_cast<std::size_t>(kNumberChars), '0').c_str()).x;
+    // The names' column as wide as the longest name registered, so every
+    // table's columns line up, in every tab.
+    float names = 0.0f;
+    for (std::uint32_t i = 0; i < reg.size(); ++i) names = std::max(names, ImGui::CalcTextSize(reg.name(i).c_str()).x);
+    ImGui::TableSetupColumn("metric", ImGuiTableColumnFlags_WidthFixed, names);
+    for (const char* h : {"now", "p50", "p90", "p99"}) ImGui::TableSetupColumn(h, ImGuiTableColumnFlags_WidthFixed, number);
+    ImGui::TableSetupColumn("unit");
     ImGui::TableHeadersRow();
+    auto starts = [&](std::uint32_t i, std::initializer_list<const char*> list) {
+        for (const char* p : list)
+            if (reg.name(i).rfind(p, 0) == 0) return true;
+        return false;
+    };
+    auto named = [&](std::uint32_t i) {
+        for (const char* n : kept)
+            if (reg.name(i) == n) return true;
+        return false;
+    };
     for (std::uint32_t i = 0; i < reg.size(); ++i)
-        for (const char* p : prefixes)
-            if (reg.name(i).rfind(p, 0) == 0) {
-                metricRow(reg, i);
-                break;
-            }
+        if (starts(i, prefixes) && (!starts(i, excluded) || named(i))) metricRow(reg, i);
     ImGui::EndTable();
 }
+
 
 }  // namespace
 
@@ -254,15 +300,28 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
         }
         ImGui::TextDisabled("now: this frame; p50, p90, p99: the last second");
         if (ImGui::BeginTabBar("stats tabs")) {
-            if (ImGui::BeginTabItem("frame & GPU")) {
-                metricTable("frame", {"engine.", "render.", "telemetry."});
+            if (tabItem(views, Screen::Stats, "frame")) {
+                // The GPU's total here; its passes in the next tab.
+                metricTable("frame", {"engine.", "render.", "telemetry."},
+                            {"render.gpu.", "render.records_", "render.drawn.", "render.occluded."}, {"render.gpu.all_passes_us"});
                 ImGui::EndTabItem();
             }
-            if (ImGui::BeginTabItem("meshes & pool")) {
+            // The GPU's fine-grained metrics (owner, 2026-12-11: their own tab,
+            // out of the frame tab, which keeps their total): each pass's
+            // time, in the pipeline's order, and what was drawn, culled and
+            // occluded.
+            if (tabItem(views, Screen::Stats, "GPU performance")) {
+                ImGui::SeparatorText("passes (GPU time, the pipeline's order)");
+                metricTable("gpu passes", {"render.gpu."});
+                ImGui::SeparatorText("draws (items and geometry)");
+                metricTable("gpu draws", {"render.records_", "render.drawn.", "render.occluded."});
+                ImGui::EndTabItem();
+            }
+            if (tabItem(views, Screen::Stats, "meshes & pool")) {
                 metricTable("meshes", {"mesh.", "pool.", "soak."});
                 ImGui::EndTabItem();
             }
-            if (ImGui::BeginTabItem("world")) {
+            if (tabItem(views, Screen::Stats, "world")) {
                 const WorldPos& p = camera.position;
                 ImGui::Text("camera (f64)  %.4f  %.4f  %.4f", p.x, p.y, p.z);
                 // Facing (owner, 2026-12-05): yaw from east (+x) toward north
@@ -284,7 +343,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
                 ImGui::Text("features on: %s", on.empty() ? "none" : on.c_str());
                 ImGui::EndTabItem();
             }
-            if (ImGui::BeginTabItem("input")) {
+            if (tabItem(views, Screen::Stats, "input")) {
                 std::string stack;
                 for (const std::string& c : input.contexts) stack += (stack.empty() ? "" : " > ") + c;
                 ImGui::Text("contexts: %s", stack.c_str());
@@ -308,7 +367,7 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
         return;
     }
     if (ImGui::BeginTabBar("tuning tabs")) {
-        if (ImGui::BeginTabItem("lighting")) {
+        if (tabItem(views, Screen::Tuning, "lighting")) {
             ImGui::SliderFloat("exposure (EV)", &ls.exposureEv, -6.0f, 6.0f, "%+.2f");
             ImGui::SliderFloat("sun", &ls.sun, 0.0f, 3.0f, "%.2f");
             ImGui::SliderFloat("ambient", &ls.ambient, 0.0f, 0.5f, "%.3f");
@@ -339,7 +398,7 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
             }
             ImGui::EndTabItem();
         }
-        if (ImGui::BeginTabItem("haze")) {
+        if (tabItem(views, Screen::Tuning, "haze")) {
             // v0.2.15 step a: h = (1 − e^(−r/L)) / (1 − e^(−F/L)), 1 from F
             // on; the view radius is 2¹⁷ (131,072).
             ImGui::SliderFloat("full at F", &haze.full, 1000.0f, 2.0f * HazeSettings::kViewRadius, "%.0f",
@@ -355,7 +414,7 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
             if (ImGui::Button("defaults")) haze = HazeSettings{};
             ImGui::EndTabItem();
         }
-        if (ImGui::BeginTabItem("translucency")) {
+        if (tabItem(views, Screen::Tuning, "translucency")) {
             ImGui::RadioButton("image", &oit.view, 0);
             ImGui::SameLine();
             ImGui::RadioButton("absorbance", &oit.view, 1);
@@ -382,7 +441,7 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
         // 256, 512 or 1,024 units splits while its centre is within the
         // matching radius. Applied on release (a re-plan), each kept at least
         // the one inside it.
-        if (terrain && ImGui::BeginTabItem("terrain")) {
+        if (terrain && tabItem(views, Screen::Tuning, "terrain")) {
             double* radii[] = {&terrain->realBlocks, &terrain->rung2, &terrain->handover, &terrain->rung8};
             const char* labels[] = {"real blocks (1 unit)", "2-unit rung", "handover (4-unit)", "8-unit rung"};
             const double lo = 32.0, hi = 8192.0;

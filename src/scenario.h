@@ -127,6 +127,7 @@ struct Scenario {
     int bufferView = 1;
     std::bitset<kScreenCount> screens;
     std::bitset<kFeatureCount> features;
+    std::array<std::optional<std::size_t>, kScreenCount> tabs{};  // view.tabs: a screen's tab to select (dev_views.h tabsOf)
     bool preview = false;
     // render
     std::optional<float> anisotropy;  // cap on the block sampler's (1 = off)

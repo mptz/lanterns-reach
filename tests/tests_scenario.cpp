@@ -24,7 +24,8 @@ void testScenarioParse() {
         "scene": [{"fill": "stone", "from": [0,0,0], "to": [1,1,0]}, {"place": "log", "at": [3,4,5], "rotation": 8}],
         "camera": {"pos": [1, 2, 3.5], "look": [4, 5, 6]},
         "window": {"size": [800, 600], "resize": {"frame": 40, "size": [640, 480]}},
-        "view": {"buffer": "variant", "screens": ["stats", "launcher"], "features": ["editSet"], "preview": true},
+        "view": {"buffer": "variant", "screens": ["stats", "launcher"], "features": ["editSet"], "preview": true,
+                 "tabs": {"stats": "GPU performance"}},
         "render": {"anisotropy": 4, "variants": false, "glassFrames": false, "momentBias": 1e-3,
                    "faceOrder": "shuffle:7", "oitView": 2, "mesher": "unmerged"},
         "tools": {"patch": 3, "consume": true},
@@ -38,6 +39,8 @@ void testScenarioParse() {
     CHECK(s->camera.z == 3.5 && s->look && s->look->y == 5.0 && s->width == 800 && s->resizeFrame == 40L && s->resizeWidth == 640);
     CHECK(s->bufferView == 7 && s->screens.test(static_cast<std::size_t>(Screen::Stats)) &&
           s->screens.test(static_cast<std::size_t>(Screen::Launcher)) && s->screens.count() == 2);
+    CHECK(s->tabs[static_cast<std::size_t>(Screen::Stats)] == tabNamed(Screen::Stats, "GPU performance") &&
+          !s->tabs[static_cast<std::size_t>(Screen::Launcher)]);
     CHECK(s->features.test(static_cast<std::size_t>(Feature::EditSet)) && s->features.count() == 1);
     CHECK(s->preview && s->anisotropy == 4.0f && !s->variants && !s->glassFrames && s->oitView == 2 && s->mesher == Mesher::Unmerged);
     CHECK(s->faceOrder.kind == FaceOrder::Kind::Shuffle && s->faceOrder.seed == 7 && s->patch == 3 && s->consume);
@@ -136,6 +139,10 @@ void testScenarioParse() {
                          Bad{R"({"view": {"screens": ["stats", "f12"]}})", "view.screens[1]"},
                          Bad{R"({"view": {"features": ["stats"]}})", "view.features[0]"},
                          Bad{R"({"view": {"overlays": ["stats"]}})", "view.overlays"},
+                         Bad{R"({"view": {"screens": ["stats"], "tabs": {"stats": "gpu"}}})", "view.tabs.stats"},
+                         Bad{R"({"view": {"screens": ["stats"], "tabs": {"f12": "frame"}}})", "view.tabs.f12"},
+                         Bad{R"({"view": {"screens": ["launcher"], "tabs": {"launcher": "frame"}}})", "view.tabs.launcher"},
+                         Bad{R"({"view": {"tabs": {"tuning": "haze"}}})", "view.tabs.tuning"},
                          Bad{R"({"render": {"faceOrder": "sideways"}})", "render.faceOrder"},
                          Bad{R"({"scene": [{"fill": "stone", "from": [0,0,0]}]})", "scene[0]"},
                          Bad{R"({"scene": [{"place": "log", "at": [0,0,0], "rotation": 24}]})", "scene[0].rotation"},
