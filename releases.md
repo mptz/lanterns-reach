@@ -2557,6 +2557,34 @@ holds at the close:
     left of `recording` (about 2 ms in Release) is the rest of the frame's
     recording (lights, ghosts, the dev UI, the other passes). The
     G-buffer pass costs about 0.1 to 1.1 ms more on the GPU (single runs).
+  - **The G-buffer pass's extra GPU cost, chased** (owner, 2026-12-09:
+    before c2; Release, ground-3d, three interleaved runs of each, the
+    G-buffer pass standing / walking, ms): before c1 5.9 / 6.1; c1 7.1 /
+    7.3. The causes tried, one at a time:
+    - **Kept:** each field of the item read alone (6.9 / 7.1, from loading
+      the whole 80-byte item); the item's origin and arrays as per-instance
+      vertex attributes, fetched by the vertex fetch with each command's
+      firstInstance (6.6 / 6.8); the quads and the surfaces' vertices found
+      through their pool buffer's address, pushed once a draw, and each
+      command's vertexOffset, not through the item (no change measured,
+      kept: one dependent read fewer); surfaces drawn in the records' order,
+      a draw per run in one pool buffer (no change measured, kept: the
+      order early depth testing saw before).
+    - **Not the cause:** indirect drawing itself (direct draws of the same
+      shaders: about 0.1 ms less); host-cached memory for the items (no
+      change); `gl_BaseInstance` instead of `gl_InstanceIndex` (no change;
+      now used only by the preview ghosts); the fragment shaders' register
+      use (`INTEL_DEBUG=fs`: the same instructions and SIMD16 as before);
+      reading the item in the fragment shader instead of passing it (0.2 ms
+      worse).
+    - **What is left:** about 0.6 ms in the G-buffer pass (GPU total 10.1 /
+      10.4, from 9.5 / 9.7; c1 10.6 / 10.9), mostly in the 2D (with the 2D
+      hidden: 2.49 against 2.41) and about half of it per pixel (at a
+      quarter of the pixels the difference is 0.6 of 0.95). Eight flat
+      values passed to the fragment shader cost about 0.47 ms here
+      (measured by adding eight more); the G-buffer's fragment shader now
+      takes eight (its origin cell and flags, its camera-relative origin and
+      cell size), which before c1 came from push constants.
 - **GPU pass metrics** (owner, 2026-12-09): the haze's blur passes are one
   metric, `render.gpu.blur_us` (was `render.gpu.haze_blur_us`, beside one
   metric per blur pass, which are gone). `--gpu-report`'s total had

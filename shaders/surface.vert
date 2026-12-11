@@ -4,9 +4,10 @@
 #extension GL_EXT_buffer_reference_uvec2 : require
 // Geometry pass over a far surface (src/surface_mesh.h), drawn indexed (its
 // pool buffer bound as the index buffer, the mesh's 16-bit indices at the
-// command's firstIndex; v0.2.16 c1: one indirect draw per pool buffer), its
-// vertex pulled by gl_VertexIndex from the item's (gl_InstanceIndex)
-// vertices; its block's top face from the appearance payloads, the face's
+// command's firstIndex; v0.2.16 c1: a draw per run of surfaces in one pool
+// buffer), its vertex pulled by gl_VertexIndex from that buffer (pc.vertices,
+// each command's vertexOffset at its own), its origin and appearances from
+// the item's per-instance attributes; its block's top face from the appearance payloads, the face's
 // average colour (its texture's coarsest mip) interpolated across the
 // triangle, the material id from the provoking vertex.
 #include "common.glsl"
@@ -24,20 +25,24 @@ layout(push_constant) uniform Push {
     vec4 cameraFrac;   // xyz: the camera's offset within its cell; w: the height step
     DrawItems items;
     Payloads payloads;
+    SurfaceVertices vertices;  // the pool buffer the draw's surfaces lie in (each command's vertexOffset at its own)
 } pc;
 
+layout(location = 8) in ivec4 inItemCell;  // the draw item (per instance: renderer_setup.cpp)
+layout(location = 9) in vec4 inItemFrac;
+layout(location = 11) in uvec2 inItemAppearances;
 layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec3 outAlbedo;
 layout(location = 2) flat out uint outMaterial;
 
 void main() {
-    DrawItem it = pc.items.items[gl_InstanceIndex];
-    SurfaceVertices vertices = SurfaceVertices(it.address[4]);
-    SurfaceWords appearances = SurfaceWords(it.address[3]);
-    SurfaceVertex v = unpackSurfaceVertex(vertices.vertices[gl_VertexIndex], vec2(it.frac.w, pc.cameraFrac.w));
+    const ivec4 cell = inItemCell;
+    const vec4 frac = inItemFrac;
+    SurfaceWords appearances = SurfaceWords(inItemAppearances);
+    SurfaceVertex v = unpackSurfaceVertex(pc.vertices.vertices[gl_VertexIndex], vec2(frac.w, pc.cameraFrac.w));
     uvec4 p = pc.payloads.payloads[appearances.words[v.material]];
     outNormal = v.normal;
     outAlbedo = textureLod(blockTextures, vec3(0.5, 0.5, float(p.x)), 32.0).rgb;
     outMaterial = p.y;
-    gl_Position = pc.viewProj * vec4(itemOrigin(it, pc.cameraCell, pc.cameraFrac) + v.pos, 1.0);
+    gl_Position = pc.viewProj * vec4(itemOrigin(cell, frac, pc.cameraCell, pc.cameraFrac) + v.pos, 1.0);
 }

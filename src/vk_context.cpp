@@ -84,6 +84,13 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
 
     // Buffer device addresses: the mesh shaders pull packed quads and
     // appearance payloads through pointers in push constants (v0.2.5).
+    // Draw parameters (v0.2.16 c1): an indirect command's item read at
+    // gl_BaseInstance, uniform over the draw, so it is loaded once a draw,
+    // not once a vertex.
+    VkPhysicalDeviceVulkan11Features f11{};
+    f11.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES;
+    f11.shaderDrawParameters = VK_TRUE;
+
     VkPhysicalDeviceVulkan12Features f12{};
     f12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     f12.bufferDeviceAddress = VK_TRUE;
@@ -99,7 +106,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     f10.drawIndirectFirstInstance = VK_TRUE;
 
     vkb::PhysicalDeviceSelector selector(vkbInstance, *surface);
-    selector.set_minimum_version(1, 3).set_required_features(f10).set_required_features_12(f12).set_required_features_13(f13);
+    selector.set_minimum_version(1, 3).set_required_features(f10).set_required_features_11(f11).set_required_features_12(f12).set_required_features_13(f13);
     // The device: of those that meet the requirements and can present to
     // the window, a discrete GPU before an integrated one, a virtual one,
     // then a CPU implementation, each kind in the order Vulkan lists them;

@@ -173,8 +173,22 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
         {.location = 0, .binding = 0, .format = vk::Format::eR32G32B32Sfloat, .offset = offsetof(LineVertex, pos)},
         {.location = 1, .binding = 0, .format = vk::Format::eR32G32B32Sfloat, .offset = offsetof(LineVertex, color)},
     };
+    // The draw items as per-instance attributes (v0.2.16 c1): each indirect
+    // command's firstInstance selects its item, fetched by the vertex
+    // fetch, not loaded by the shader.
+    const vk::VertexInputBindingDescription itemBinding{
+        .binding = 0, .stride = sizeof(GpuItem), .inputRate = vk::VertexInputRate::eInstance};
+    const vk::VertexInputAttributeDescription itemAttrs[] = {
+        {.location = 8, .binding = 0, .format = F::eR32G32B32A32Sint, .offset = offsetof(GpuItem, cell)},
+        {.location = 9, .binding = 0, .format = F::eR32G32B32A32Sfloat, .offset = offsetof(GpuItem, frac)},
+        {.location = 10, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 1 * 8},  // translucent quads
+        {.location = 11, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 3 * 8},  // surface appearances
+    };
     vk::PipelineVertexInputStateCreateInfo vertexInput{};
-    if (d.geometry == Geometry::Ghost) {
+    if (d.geometry == Geometry::Mesh) {
+        vertexInput.setVertexBindingDescriptions(itemBinding);
+        vertexInput.setVertexAttributeDescriptions(itemAttrs);
+    } else if (d.geometry == Geometry::Ghost) {
         vertexInput.setVertexBindingDescriptions(meshBinding);
         vertexInput.setVertexAttributeDescriptions(meshAttrs);
     } else if (d.geometry == Geometry::Lines) {
@@ -541,7 +555,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         f.lightSet = std::move(vk::raii::DescriptorSets(dev, vk::DescriptorSetAllocateInfo{
             .descriptorPool = *descriptorPool_, .descriptorSetCount = 1, .pSetLayouts = &layout})[0]);
         f.items = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem) * (kMaxRecords + 1),
-                                               vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
+                                               vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                                                   vk::BufferUsageFlagBits::eVertexBuffer,
                                                HostAccess::SequentialWrite);
         f.indirect = std::make_unique<HostBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kIndirectRegions * kMaxRecords,
                                                   vk::BufferUsageFlagBits::eIndirectBuffer, HostAccess::SequentialWrite);

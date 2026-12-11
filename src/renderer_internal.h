@@ -42,7 +42,7 @@ struct GBufferPush {  // once a pass (shaders/gbuffer_push.glsl)
     std::uint64_t items = 0;     // the frame's GpuItems
     std::uint64_t payloads = 0;  // the appearance table
     glm::vec2 slopeRamp{0.0f};   // slope normals' blend (v0.2.15 step d2): start and end distances
-    std::uint32_t quadArray = 0;  // the items' quads: 0 opaque, 2 cutout
+    std::uint64_t quads = 0;     // the pool buffer the draw's quads lie in (each command's vertexOffset places its own)
 };
 static_assert(sizeof(GBufferPush) <= 128, "push constants must fit the guaranteed minimum");
 // A far surface's G-buffer draw (surface.vert).
@@ -52,6 +52,7 @@ struct SurfacePush {  // once a pass (shaders/surface.vert)
     glm::vec4 cameraFrac;    // xyz: the camera's offset within its cell; w: the height step
     std::uint64_t items = 0;
     std::uint64_t payloads = 0;  // the appearance table
+    std::uint64_t vertices = 0;  // the pool buffer the draw's surfaces lie in (each command's vertexOffset places its own)
 };
 static_assert(sizeof(SurfacePush) <= 128, "push constants must fit the guaranteed minimum");
 struct LightingPush {

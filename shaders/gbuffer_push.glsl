@@ -8,5 +8,5 @@ layout(push_constant) uniform Push {
     DrawItems items;
     Payloads payloads;  // the appearance table
     vec2 slopeRamp;     // the slope normal's blend: start and end distances
-    uint quadArray;     // the item's quads: address 0 (opaque faces) or 2 (cutout), pushed before each draw
+    Quads quads;        // the pool buffer the draw's quads are in (each command's vertexOffset finds its own)
 } pc;

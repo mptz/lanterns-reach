@@ -662,7 +662,33 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         g.count = static_cast<std::uint32_t>(indirect_.size()) - g.first;
         return g;
     };
-    const Region opaque = region(0), cutout = region(2), translucent = region(1);
+    const Region translucent = region(1);
+    // The G-buffer's quads by pool buffer (v0.2.16 c1): a draw per buffer, its
+    // address pushed, each command's vertexOffset at its quads, so a vertex
+    // finds its quad from gl_VertexIndex alone (its read not waiting on the
+    // item's). Offsets in vertices, 4 a quad, 8 bytes a quad.
+    struct QuadGroup {
+        std::uint32_t buffer = 0;
+        Region commands;
+    };
+    auto quadGroups = [&](std::size_t array) {
+        std::vector<QuadGroup> out;
+        for (std::uint32_t buffer = 0; buffer < poolBuffers_.size(); ++buffer) {
+            QuadGroup g{buffer, {static_cast<std::uint32_t>(indirect_.size()), 0}};
+            const std::uint64_t base = poolBuffers_[buffer].address();
+            for (std::size_t i = 0; i < records_.size(); ++i) {
+                const DrawRecord& r = records_[i];
+                if (r.counts[array] == 0 || r.buffer != buffer) continue;
+                indirect_.push_back({.indexCount = 6 * r.counts[array], .instanceCount = 1, .firstIndex = 0,
+                                     .vertexOffset = static_cast<std::int32_t>((r.address[array] - base) / 8 * 4),
+                                     .firstInstance = static_cast<std::uint32_t>(i)});
+            }
+            g.commands.count = static_cast<std::uint32_t>(indirect_.size()) - g.commands.first;
+            if (g.commands.count > 0) out.push_back(g);
+        }
+        return out;
+    };
+    const std::vector<QuadGroup> opaque = quadGroups(0), cutout = quadGroups(2);
     // Far surfaces, by pool buffer: each surface's 16-bit indices are in its
     // own pool buffer (owner, 2026-12-09: indexed, for vertex reuse).
     struct SurfaceGroup {
@@ -670,16 +696,17 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         Region commands;
     };
     std::vector<SurfaceGroup> surfaces;
-    for (std::uint32_t buffer = 0; buffer < poolBuffers_.size(); ++buffer) {
-        SurfaceGroup g{buffer, {static_cast<std::uint32_t>(indirect_.size()), 0}};
-        for (std::size_t i = 0; i < records_.size(); ++i) {
-            const DrawRecord& r = records_[i];
-            if (r.counts[5] == 0 || r.buffer != buffer) continue;
-            indirect_.push_back({.indexCount = r.counts[5], .instanceCount = 1, .firstIndex = static_cast<std::uint32_t>(r.indexOffset / 2),
-                                 .vertexOffset = 0, .firstInstance = static_cast<std::uint32_t>(i)});
-        }
-        g.commands.count = static_cast<std::uint32_t>(indirect_.size()) - g.commands.first;
-        if (g.commands.count > 0) surfaces.push_back(g);
+    // In the records' order (so early depth testing sees what it saw), a
+    // draw per run of surfaces in one pool buffer.
+    for (std::size_t i = 0; i < records_.size(); ++i) {
+        const DrawRecord& r = records_[i];
+        if (r.counts[5] == 0) continue;
+        if (surfaces.empty() || surfaces.back().buffer != r.buffer)
+            surfaces.push_back(SurfaceGroup{r.buffer, {static_cast<std::uint32_t>(indirect_.size()), 0}});
+        indirect_.push_back({.indexCount = r.counts[5], .instanceCount = 1, .firstIndex = static_cast<std::uint32_t>(r.indexOffset / 2),
+                             .vertexOffset = static_cast<std::int32_t>((r.address[4] - poolBuffers_[r.buffer].address()) / 8),
+                             .firstInstance = static_cast<std::uint32_t>(i)});
+        ++surfaces.back().commands.count;
     }
     FATAL_UNLESS(indirect_.size() <= kIndirectRegions * kMaxRecords, "indirect commands: more than their buffer holds");
     // This frame's buffers: no submission still reading them (its slot's last
@@ -732,18 +759,23 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             if (!hasMesh) return;
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
             if (quadIndices_) c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);  // none until a quad is installed
+            c.bindVertexBuffers(0, frame.items->get(), vk::DeviceSize{0});  // the items, per instance
             const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
             // One indirect draw a kind (v0.2.16 c1): opaque faces, then
             // cutout faces, alpha-tested (the same items, their other quads).
             GBufferPush push{viewProj, cam.cell, cam.frac, itemsAddress, payloadsAddress,
                              glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
-            c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-            if (opaque.count > 0) c.drawIndexedIndirect(frame.indirect->get(), offsetOf(opaque), opaque.count, kStride);
+            auto drawQuads = [&](const std::vector<QuadGroup>& groups) {
+                for (const QuadGroup& g : groups) {
+                    push.quads = poolBuffers_[g.buffer].address();
+                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                    c.drawIndexedIndirect(frame.indirect->get(), offsetOf(g.commands), g.commands.count, kStride);
+                }
+            };
+            drawQuads(opaque);
             if (anyCutout) {
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
-                push.quadArray = 2;
-                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                c.drawIndexedIndirect(frame.indirect->get(), offsetOf(cutout), cutout.count, kStride);
+                drawQuads(cutout);
             }
             // Far surfaces last (v0.2.15 step c): mostly behind what is
             // already drawn, so early depth testing rejects them. One
@@ -751,10 +783,11 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             if (anySurface) {
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
                 c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
-                const SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), itemsAddress,
-                                     payloadsAddress};
-                c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
+                SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), itemsAddress,
+                               payloadsAddress, 0};
                 for (const SurfaceGroup& g : surfaces) {
+                    sp.vertices = poolBuffers_[g.buffer].address();
+                    c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
                     c.bindIndexBuffer(poolBuffers_[g.buffer].get(), 0, vk::IndexType::eUint16);
                     c.drawIndexedIndirect(frame.indirect->get(), offsetOf(g.commands), g.commands.count, kStride);
                 }
@@ -782,6 +815,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         if (anyTranslucent) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, world);
             c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
+            c.bindVertexBuffers(0, frame.items->get(), vk::DeviceSize{0});  // the items, per instance
             c.pushConstants(layout, stages, 0, sizeof(TranslucentPush), &translucentPush);
             c.drawIndexedIndirect(frame.indirect->get(), offsetOf(translucent), translucent.count, kStride);
         }
