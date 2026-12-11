@@ -2585,6 +2585,12 @@ holds at the close:
       (measured by adding eight more); the G-buffer's fragment shader now
       takes eight (its origin cell and flags, its camera-relative origin and
       cell size), which before c1 came from push constants.
+    - **Packing them into three** (owner, 2026-12-09: tried): the origin
+      cell less the camera's in 16 bits an axis, the flags and the cell
+      size's log2 above, the sink's offset in z: 6.6 / 6.9, no better than
+      eight (6.6 / 6.8); the unpacking per pixel costs about what the
+      fewer inputs save, so eight more inputs' 0.47 ms was not the inputs
+      alone. Not kept.
 - **GPU pass metrics** (owner, 2026-12-09): the haze's blur passes are one
   metric, `render.gpu.blur_us` (was `render.gpu.haze_blur_us`, beside one
   metric per blur pass, which are gone). `--gpu-report`'s total had
