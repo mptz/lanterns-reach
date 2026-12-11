@@ -188,6 +188,16 @@ goes to the region it came from, where its lore is (wheat and barley to
 Middle East–Central Asia, maize and potato to Central–South America);
 when its origin and its story are in different regions, the story wins,
 and cosmopolitan takes it when the lore spans several regions.
+The catalogue is not a model of real ranges, so culture and lore are the
+primary signal whenever cosmopolitan and a region compete: a plant native
+on several continents whose lore is mostly one region's goes to that
+region (St John's wort, ragwort, poison hemlock and wild carrot to
+Europe–Mediterranean), while one with lore everywhere stays cosmopolitan
+(dandelion, plantain, nettle; cannabis, opium poppy and cotton among the
+crops). An **invasive** plant stays in its home region, since "invasive"
+is true only somewhere; it goes to the region it invades only when its
+cultural prominence there strongly outweighs its prominence at home.
+Either way the other region adds its lore to the entry.
 Prehistoric plants have their own `prehistoric.yaml`.
 
 ## Record schema
