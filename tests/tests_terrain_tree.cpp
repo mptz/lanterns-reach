@@ -210,7 +210,25 @@ bool unbalanced(const Terrain& t, const TerrainNode& leaf) {
 
 // A land column: in the root at the origin, else the nearest root out that
 // has land (the roots made, if they aren't).
-WorldPos landViewpoint(Terrain& t) {
+// A made column root's samples, as the tree hands them to its visitor (it
+// keeps none; v0.2.16, owner, 2026-12-11).
+struct RootSamples {
+    cartographer::NodeBox box{};
+    std::vector<cartographer::FieldGrid> fields;
+    std::optional<cartographer::Grid> top;
+};
+// `samples`: each root this made, its samples (for the tests that read a
+// root's fields).
+WorldPos landViewpoint(Terrain& t, std::map<TerrainNodeId, RootSamples>* samples = nullptr) {
+    std::map<TerrainNodeId, RootSamples> made;
+    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
+        if (d.box().kind == NodeKind::Column && d.box().log2Size == cartographer::kRootLog2 && d.top())
+            made[id] = RootSamples{d.box(), d.fields(), d.top()->top};
+    });
+    struct Restore {
+        Terrain& t;
+        ~Restore() { t.setVisitor({}); }
+    } restore{t};
     constexpr std::int64_t kRootEdge = std::int64_t{1} << cartographer::kRootLog2;
     for (int ring = 0; ring < 4; ++ring)
         for (int ry = -ring; ry <= ring; ++ry)
@@ -218,7 +236,10 @@ WorldPos landViewpoint(Terrain& t) {
                 if (std::max(std::abs(rx), std::abs(ry)) != ring) continue;
                 const TerrainNodeId r = t.addColumnRoot(rx * kRootEdge, ry * kRootEdge);
                 if (!t.node(r).classified) (void)t.build();
-                const auto& top = t.rootData(r).top()->top;
+                CHECK(made.count(r) == 1);  // made here: a fresh tree's
+                if (!made.count(r)) continue;
+                if (samples) *samples = made;
+                const cartographer::Grid& top = *made[r].top;
                 // In the root's middle half (so all nine roots are in view,
                 // and no step takes the next root into it): the sample
                 // nearest its centre on land at least 100 up, else its
@@ -340,9 +361,12 @@ void testTree() {
     CHECK(t.addColumnRoot(0, 0) == r && t.roots().size() == 1 && !t.node(r).classified);  // added once, a box
     CHECK(fires([&] { (void)t.addColumnRoot(5, 0); }));                                   // off the grid
     CHECK(fires([&] { (void)t.addCubeRoot({NodeKind::Cube, {kRoot, 0, 0}, 10}); }));     // no column root under it
+    bool rootFields = false;
+    t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) { rootFields = rootFields || (id == r && !d.fields().empty()); });
     BuildStats b = t.build();
+    t.setVisitor({});
     CHECK(t.node(r).classified && t.idle() && b.requests == 1 && b.columnRequests == 1);
-    CHECK(t.rootData(r).fields().size() > 0 && t.node(r).surface.high >= t.node(r).surface.low);
+    CHECK(rootFields && t.node(r).surface.high >= t.node(r).surface.low);
     // Children as boxes, then built by one request.
     const SiblingSetId s = t.addChildren(r);
     CHECK(fires([&] { (void)t.addChildren(r); }));  // already has them
@@ -360,8 +384,6 @@ void testTree() {
     (void)t.addChildren(t.siblings(s1).nodes.front());
     b = t.build();
     CHECK(b.requests == 2 && b.nodesMade == 8 && t.idle());
-    // Idle, only the root holds data.
-    CHECK(TerrainTestAccess::nodesHoldingData(t) == std::vector<TerrainNodeId>{r});
     // A cube root over it: made only for chunks it may show (none wanted
     // here: no estimate reaches it, far above the ground).
     const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
@@ -421,7 +443,6 @@ void testQuadtree() {
         (void)planAndBuild(t, s, &b);
         CHECK(t.roots().size() == 9 && t.cubeRoots().empty() && nodeCount(t, NodeKind::Cube) == 0);
         checkQuadtree(t, s);
-        CHECK(TerrainTestAccess::nodesHoldingData(t).size() == t.roots().size());  // the roots' alone
         const int columns = nodeCount(t, NodeKind::Column);
         std::printf("  quadtree: %d nodes, %d requests, %.0f ms\n", columns, b.requests, b.milliseconds);
         // Marking out again changes nothing; nothing to build.
@@ -1181,15 +1202,6 @@ void testView() {
     for (const auto& [item, d] : drawn)
         if (d) onlyLive = onlyLive && live.count(item) && installed[item] == view.latestVersion(item);
     CHECK(onlyLive && chunks > 0);
-    // Far memory (versions.md v0.2.15 acceptance 4): settled, no column
-    // node's data is kept once meshed; only the column roots hold any.
-    {
-        const Terrain& t = view.terrain();
-        bool rootsOnly = true;
-        for (TerrainNodeId id : TerrainTestAccess::nodesHoldingData(t))
-            rootsOnly = rootsOnly && std::find(t.roots().begin(), t.roots().end(), id) != t.roots().end();
-        CHECK(rootsOnly);
-    }
     std::printf("  view: %d frames, %d requests, %d merges, %zu items retired; %d chunks made, %d column nodes hidden under them;"
                 " %d retiring nodes released\n",
                 frames, requests, merges, retired, chunks, hiddenNodes, released);
@@ -3012,13 +3024,14 @@ void timeFarField() {
         WorldPos at;
     };
     Terrain probe("lantern");
-    const WorldPos land = landViewpoint(probe);
+    std::map<TerrainNodeId, RootSamples> rootSamples;
+    const WorldPos land = landViewpoint(probe, &rootSamples);
     // A coast: a root sample on land next to one at sea.
     WorldPos coast = land;
     {
-        const cartographer::NodeData& rd = probe.rootData(probe.roots().front());
-        const cartographer::TerrainInputs in{rd.box(), rd.fields()};
-        const auto& top = rd.top()->top;
+        const RootSamples& rd = rootSamples.at(probe.roots().front());
+        const cartographer::TerrainInputs in{rd.box, rd.fields};
+        const cartographer::Grid& top = *rd.top;
         bool found = false;
         for (int j = 20; j < 110 && !found; ++j)
             for (int i = 20; i < 110 && !found; ++i)
@@ -3142,11 +3155,7 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     std::printf("  %-20s %6d %10zu %10zu %9.2f\n", "3D (eager)", nodes3D, size3D.quads, size3D.triangles, mib(size3D.bytes));
     std::printf("  2D in all: %zu quads, %zu triangles, %.2f MiB; 2D meshing %.0f ms\n", all2D.quads, all2D.triangles,
                 mib(all2D.bytes), view.stats().meshMs);
-    std::size_t rootBytes = 0;
-    for (TerrainNodeId r : view.terrain().roots())
-        if (view.terrain().node(r).classified) rootBytes += view.terrain().rootData(r).bytes();
-    std::printf("  CPU: the tree %.2f MiB, of which the %zu column roots' data %.2f MiB\n", mib(view.terrain().bytes()),
-                view.terrain().roots().size(), mib(rootBytes));
+    std::printf("  CPU: the tree %.2f MiB (%zu column roots)\n", mib(view.terrain().bytes()), view.terrain().roots().size());
     std::printf("  2D beyond 2,048 by node size (a far surface's tolerance from its nearest drawn distance):\n"
                 "  %9s %6s %10s %10s %9s %9s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node", "nearest", "tolerance");
     const double k = view.surveyor().rules().levelK, px = view.surveyor().rules().farPixels;

@@ -21,9 +21,10 @@
 //         masked to the children leading to wanted leaves. The rest of the
 //         octree stays boxes.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
-//     Its data is handed to a visitor and dropped, except a root's fields
-//     (kept while it is loaded). No request needs another node's data: each
-//     samples its own (v0.2.15 step f).
+//     Its data is handed to a visitor and dropped, a root's too (v0.2.16;
+//     owner, 2026-12-11: nothing read a root's kept fields since each
+//     request samples its own, v0.2.15 step f). No request needs another
+//     node's data.
 //   - Nodes and sibling sets (a node's children) live in slabs. A node is
 //     never evicted while it has children: merging evicts the deepest first.
 //
@@ -312,15 +313,12 @@ public:
     // ---- Reading.
     const TerrainNode& node(TerrainNodeId id) const { return nodes_[id]; }
     const SiblingSet& siblings(SiblingSetId id) const { return sets_[id]; }
-    // A made column root's data (its fields, top and bounds).
-    const cartographer::NodeData& rootData(TerrainNodeId root) const;
     std::size_t liveNodes() const { return liveNodes_; }
     std::size_t liveSets() const { return liveSets_; }
-    // The tree's own memory: the slabs and the roots' data.
+    // The tree's own memory: its slabs.
     std::size_t bytes() const;
 
 private:
-    friend struct TerrainTestAccess;
     // A cube node's place and size.
     using Key = std::tuple<std::int64_t, std::int64_t, std::int64_t, int>;
     static Key key(const cartographer::NodeBox& b) { return {b.min.x, b.min.y, b.min.z, b.log2Size}; }
@@ -392,13 +390,5 @@ private:
     std::vector<SiblingSetId> freeSets_;
     std::size_t liveNodes_ = 0, liveSets_ = 0;
     std::vector<TerrainNodeId> roots_, cubeRoots_;
-    // Each made column root's data, by root node id.
-    std::vector<std::pair<TerrainNodeId, cartographer::Result>> rootData_;
 };
 
-// Test-only access (versions.md: called out in releases.md).
-struct TerrainTestAccess {
-    // Nodes holding sampled fields or a Brick between builds: made column
-    // roots.
-    static std::vector<TerrainNodeId> nodesHoldingData(const Terrain& t);
-};

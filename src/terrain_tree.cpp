@@ -205,19 +205,11 @@ void Terrain::removeRoot(TerrainNodeId root) {
     merge(root);
     if (box.kind == NodeKind::Column) {
         for (TerrainNodeId c : cubeRoots_) FATAL_UNLESS(!footprintContains(box, nodes_[c].box), "removing a column root under a cube root");
-        rootData_.erase(std::remove_if(rootData_.begin(), rootData_.end(), [&](const auto& e) { return e.first == root; }),
-                        rootData_.end());
         roots_.erase(std::remove(roots_.begin(), roots_.end(), root), roots_.end());
     } else {
         cubeRoots_.erase(std::remove(cubeRoots_.begin(), cubeRoots_.end(), root), cubeRoots_.end());
     }
     freeNode(root);
-}
-
-const NodeData& Terrain::rootData(TerrainNodeId root) const {
-    for (const auto& [id, r] : rootData_)
-        if (id == root) return r.nodes()[0];
-    fatal("rootData: not a made column root");
 }
 
 SiblingSetId Terrain::addChildren(TerrainNodeId id) {
@@ -493,7 +485,6 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
         n.classified = true;
         n.surface = data.nodes()[0].surface();
         if (visitor_) visitor_(id, data.nodes()[0]);
-        rootData_.emplace_back(id, std::move(data));
     } else {
         std::vector<NodeData> data = generate({Dimension::Terra, box}).release();
         install(id, data[0], stats);
@@ -783,7 +774,8 @@ bool Terrain::step3D(BuildStats& stats) {
 }
 
 void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& wanted, BuildStats& stats) {
-    // The column root under it first (cube requests read its fields).
+    // The column root under it first (the cube work waits for the 2D's
+    // root: its surface bounds).
     if (const TerrainNodeId col = columnRootOver(nodes_[leaf].box); col != kNoTerrainNode && !nodes_[col].classified) {
         makeRoot(col, stats);
         return;
@@ -856,12 +848,6 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
 std::size_t Terrain::bytes() const {
     std::size_t b = nodes_.capacity() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
     for (const SiblingSet& s : sets_) b += s.nodes.capacity() * sizeof(TerrainNodeId);
-    for (const auto& [id, r] : rootData_) b += r.nodes()[0].bytes();
     return b;
 }
 
-std::vector<TerrainNodeId> TerrainTestAccess::nodesHoldingData(const Terrain& t) {
-    std::vector<TerrainNodeId> out;
-    for (const auto& [id, r] : t.rootData_) out.push_back(id);
-    return out;
-}

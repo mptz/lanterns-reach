@@ -2818,6 +2818,15 @@ holds at the close:
   tab, a screen with no tabs or not in `view.screens`: an error naming the
   field); the run fails if the tab was never drawn, as for screens and
   features (the tuning screen's terrain tab without a terrain).
+- **Column roots keep no data** (owner, 2026-12-11): `Terrain` kept each
+  made column root's whole Cartographer result (`rootData_`) while it was
+  loaded, for the composition chain that v0.2.15 step f removed; nothing
+  but tests and the memory count read it since. Gone, with `rootData` and
+  `TerrainTestAccess::nodesHoldingData` (which listed only those); the
+  tests that read a root's fields take them from the tree's visitor, as
+  for every other node, and the checks that only roots held data are gone
+  with the data. The comments saying a root's fields are kept, or that
+  cube requests read them, now say what is so.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d
