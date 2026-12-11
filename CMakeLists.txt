@@ -116,6 +116,7 @@ set(SHADER_SOURCES
   shaders/surface.frag
   shaders/surface_lines.vert
   shaders/quad_check.comp
+  shaders/draw_list.comp
   shaders/absorbance.frag
   shaders/translucent.frag)
 set(SHADER_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/shaders)

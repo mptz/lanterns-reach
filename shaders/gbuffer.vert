@@ -11,10 +11,9 @@
 // camera-relative here from integer cells (draw_items.glsl), so the GPU only
 // ever sees small f32 values. The fragment shader derives texel positions
 // from the mesh-relative position (block_texture.glsl), so there is no UV.
-// Opaque and cutout faces share it. A draw's quads all lie in one pool
-// buffer (pc.quads), each command's vertexOffset at its own (v0.2.16 c1:
-// the quad is found from gl_VertexIndex alone, not through the item, so its
-// read doesn't wait on the item's).
+// Opaque and cutout faces share it: the item's opaque quads, or its cutout
+// quads (pc.quadArray), both per-instance attributes (v0.2.16 c2: not by
+// pool buffer, so the draw list is one array a kind).
 #include "variants.glsl"
 #include "quad.glsl"
 #include "draw_items.glsl"
@@ -22,6 +21,8 @@
 
 layout(location = 8) in ivec4 inItemCell;  // the draw item (per instance: renderer_setup.cpp)
 layout(location = 9) in vec4 inItemFrac;
+layout(location = 12) in uvec2 inItemOpaque;  // its quads' addresses
+layout(location = 13) in uvec2 inItemCutout;
 layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec3 outMeshPos;
 layout(location = 2) flat out uint outLayer;
@@ -35,7 +36,8 @@ void main() {
     const ivec4 cell = inItemCell;
     const vec4 frac = inItemFrac;
     vec3 origin = itemOrigin(cell, frac, pc.cameraCell, pc.cameraFrac);
-    uvec2 raw = pc.quads.quads[gl_VertexIndex / 4];
+    Quads quads = Quads(pc.quadArray == 2u ? inItemCutout : inItemOpaque);
+    uvec2 raw = quads.quads[gl_VertexIndex / 4];
     Quad q = unpackQuad(raw);
     uvec4 p = pc.payloads.payloads[q.appearance];
     vec3 pos = quadCorner(q, uint(gl_VertexIndex % 4));

@@ -20,6 +20,9 @@ namespace {
 using namespace renderer_detail;
 
 // SPIR-V compiled at build time (glslc -mfmt=num).
+const std::uint32_t kDrawListComp[] = {
+#include "draw_list.comp.spv.inc"
+};
 const std::uint32_t kGBufferVert[] = {
 #include "gbuffer.vert.spv.inc"
 };
@@ -183,6 +186,8 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
         {.location = 9, .binding = 0, .format = F::eR32G32B32A32Sfloat, .offset = offsetof(GpuItem, frac)},
         {.location = 10, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 1 * 8},  // translucent quads
         {.location = 11, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 3 * 8},  // surface appearances
+        {.location = 12, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 0 * 8},  // opaque quads
+        {.location = 13, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 2 * 8},  // cutout quads
     };
     vk::PipelineVertexInputStateCreateInfo vertexInput{};
     if (d.geometry == Geometry::Mesh) {
@@ -329,7 +334,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // The GPU's passes, together and in the frame's order (owner,
     // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
     // listed (a capture's, a probe's) is added after them when first seen.
-    for (const char* pass : {"gbuffer", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
+    for (const char* pass : {"draws", "gbuffer", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
         const telemetry::HistogramId id =
             reg.histogram(("render.gpu." + std::string(pass) + "_us").c_str(), "us", telemetry::kMicrosecondsMax, 16);
         if (std::string(pass) == "blur") metrics_.gpuBlur = id;
@@ -470,6 +475,20 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
               .layout = *surfacePipelineLayout_,
               .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
               .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh});
+    // The draw list (v0.2.16 c2): its compute pipeline, the resident item
+    // table and the command arrays it writes.
+    {
+        const vk::PushConstantRange range{.stageFlags = vk::ShaderStageFlagBits::eCompute, .offset = 0, .size = sizeof(DrawListPush)};
+        drawListLayout_ = vk::raii::PipelineLayout(dev, vk::PipelineLayoutCreateInfo{.pushConstantRangeCount = 1, .pPushConstantRanges = &range});
+        const vk::raii::ShaderModule module = makeShader(dev, std::span<const std::uint32_t>(kDrawListComp));
+        drawListPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
+            .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *module, .pName = "main"}, .layout = *drawListLayout_});
+        using U = vk::BufferUsageFlagBits;
+        itemTable_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(GpuItem) * kMaxItems,
+                                                    U::eStorageBuffer | U::eShaderDeviceAddress | U::eVertexBuffer | U::eTransferDst);
+        drawCommands_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kCommandArrays * kMaxItems,
+                                                       U::eStorageBuffer | U::eShaderDeviceAddress | U::eIndirectBuffer);
+    }
     lightingPipeline_ = makePipeline(dev, {.vert = kFullscreenVert, .frag = kLightingFrag,
                                            .layout = *lightingPipelineLayout_,
                                            .colorFormats = {GBuffer::kHDR}});
@@ -524,8 +543,10 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // allocates nothing (invariant/concurrency/mesh-path-no-allocation).
     items_.reserve(kMaxRecords);
     records_.reserve(kMaxRecords);
-    gpuItems_.reserve(kMaxRecords + 1);
-    indirect_.reserve(kIndirectRegions * kMaxRecords);
+    itemShadow_.reserve(kMaxItems);
+    itemDirty_.reserve(kMaxItems);
+    dirtyItems_.reserve(kMaxItems);
+    tableCopies_.reserve(kMaxItems);
     waiting_.reserve(kMaxRecords);
     taken_.reserve(kMaxRecords);
     copies_.reserve(kMaxRecords);
@@ -561,12 +582,14 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         const vk::DescriptorSetLayout layout = *lightsLayout_;
         f.lightSet = std::move(vk::raii::DescriptorSets(dev, vk::DescriptorSetAllocateInfo{
             .descriptorPool = *descriptorPool_, .descriptorSetCount = 1, .pSetLayouts = &layout})[0]);
-        f.items = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem) * (kMaxRecords + 1),
-                                               vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress |
-                                                   vk::BufferUsageFlagBits::eVertexBuffer,
-                                               HostAccess::SequentialWrite);
-        f.indirect = std::make_unique<HostBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kIndirectRegions * kMaxRecords,
-                                                  vk::BufferUsageFlagBits::eIndirectBuffer, HostAccess::SequentialWrite);
+        f.itemChanges = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem) * kMaxItems, vk::BufferUsageFlagBits::eTransferSrc,
+                                                     HostAccess::SequentialWrite);
+        f.ghostItem = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem),
+                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
+                                                   HostAccess::SequentialWrite);
+        f.drawStats = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t) * kDrawStats,
+                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                                                       vk::BufferUsageFlagBits::eTransferDst);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
         f.gaps = std::make_unique<HostBuffer>(ctx_, gap::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);

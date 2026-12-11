@@ -1,5 +1,5 @@
-// The frame's draw items (v0.2.16 c1; src/renderer_internal.h's GpuItem,
-// which defines the layout): one per item drawn, each indirect command's
+// The draw items (v0.2.16 c1, c2; src/renderer.h's GpuItem, which defines
+// the layout): one per render item, each indirect command's
 // firstInstance naming its item, so nothing is pushed per item. The mesh
 // pipelines take its fields as per-instance vertex attributes (fetched by
 // the vertex fetch, measured cheaper on the HD 620 than loading them);
@@ -11,7 +11,9 @@
 struct DrawItem {
     ivec4 cell;        // xyz: the mesh origin's cell; w: the item's flags (gbuffer_body.glsl)
     vec4 frac;         // xyz: the origin's offset within that cell (its sink included); w: the cell size, units
-    uvec2 address[6];  // its arrays (opaque, translucent, cutout quads; surface appearances, vertices; unused)
+    uvec2 address[6];  // its arrays (opaque, translucent, cutout quads; surface appearances, vertices, indices)
+    uvec4 counts;      // the draw list's (draw_list.comp), and the rest of the entry
+    uint rest[8];
 };
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer DrawItems { DrawItem items[]; };
 

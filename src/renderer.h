@@ -104,23 +104,36 @@ struct DebugLine {
     glm::vec3 color{1.0f};
 };
 
-// One item drawn this frame, as the shaders read it (shaders/draw_items.glsl;
-// v0.2.16 c1): at gl_InstanceIndex, each indirect command's firstInstance.
-// Its origin as an integer cell and the offset within it (the sink
-// included): the camera's cell is subtracted in integers on the GPU, so no
-// f64 reaches it and no f32 holds a large coordinate.
+// A render item as the GPU reads it (v0.2.16 c1, c2): an entry of the
+// resident item table, kept across frames and written only when the item
+// changes (installed, moved, shown or hidden, sunk, signalled). The draw
+// list's compute pass (shaders/draw_list.comp) makes each id's commands from
+// it; the mesh pipelines take its first fields as per-instance vertex
+// attributes (renderer_setup.cpp), each command's firstInstance its id. Its
+// origin as an integer cell and the offset within it (the sink included):
+// the camera's cell is subtracted in integers on the GPU, so no f64 reaches
+// it and no f32 holds a large coordinate.
 struct GpuItem {
     glm::ivec4 cell{0};   // xyz: the origin's cell; w: the item's flags (gbuffer_body.glsl, bits 2-9)
     glm::vec4 frac{0.0f}; // xyz: the origin's offset within its cell; w: its cell size, units
-    std::uint64_t address[6] = {0, 0, 0, 0, 0, 0};  // opaque, translucent, cutout quads; surface appearances, vertices; unused
+    std::uint64_t address[6] = {0, 0, 0, 0, 0, 0};  // opaque, translucent, cutout quads; surface appearances, vertices, indices
+    std::uint32_t counts[4] = {0, 0, 0, 0};         // opaque, translucent, cutout quads; surface indices
+    std::uint32_t surfaceVertices = 0;
+    std::uint32_t firstIndex = 0;           // the surface's indices in its pool buffer (16-bit units)
+    std::int32_t surfaceVertexOffset = 0;   // its vertices in its pool buffer (vertices)
+    std::uint32_t buffer = 0;               // its pool buffer
+    std::uint32_t flags = 0;                // bit 0 drawable, bit 1 3D terrain
+    std::uint32_t pad[3] = {0, 0, 0};
 };
-static_assert(sizeof(GpuItem) == 80, "shaders/draw_items.glsl's layout");
+static_assert(sizeof(GpuItem) == 128, "shaders/draw_list.comp's and draw_items.glsl's layout");
 // The camera's f64 position split once a frame: its cell, and its offset
 // within it in f32.
 struct CameraCell {
     glm::ivec4 cell{0};
     glm::vec4 frac{0.0f};
 };
+// A position split into its cell (w: `w`) and the offset within it (w: `fw`).
+CameraCell splitIntoCell(const WorldPos& p, int w, float fw);
 class Renderer {
 public:
     // Capacity of the per-frame light buffer; the lighting pass loops over
@@ -160,7 +173,9 @@ public:
     // the item's mesh is installed.
     void setDrawn(std::uint32_t item, bool drawn) {
         if (item >= hidden_.size()) hidden_.resize(item + 1, 0);
-        hidden_[item] = drawn ? 0 : 1;
+        const char h = drawn ? 0 : 1;
+        if (hidden_[item] != h) markItem(item);
+        hidden_[item] = h;
     }
     // A render item's boundary-face signal (versions.md v0.2.13 step d): bit 0
     // a 3D terrain chunk, bits 1–6 per face direction (orient::Face) that its
@@ -168,6 +183,7 @@ public:
     // 0 (the default): not a chunk.
     void setSignal(std::uint32_t item, std::uint8_t flags) {
         if (item >= signal_.size()) signal_.resize(item + 1, 0);
+        if (signal_[item] != flags) markItem(item);
         signal_[item] = flags;
     }
     // A render item drawn this far below its mesh's origin (v0.2.16 b5: the
@@ -175,6 +191,7 @@ public:
     // 3D's surface wins the depth test). 0, the default: as meshed.
     void setSink(std::uint32_t item, float units) {
         if (item >= sink_.size()) sink_.resize(item + 1, 0.0f);
+        if (sink_[item] != units) markItem(item);
         sink_[item] = units;
     }
     // The pool's health (walks the allocator's statistics: call rarely).
@@ -257,10 +274,13 @@ private:
         int cellLog2 = 0;
         std::uint8_t signal = 0;  // setSignal's flags
     };
-    static constexpr std::size_t kMaxRecords = 4096;  // per frame (a placeholder)
-    // The indirect commands' regions (v0.2.16 c1), kMaxRecords each: opaque
-    // quads, cutout quads, translucent quads, far surfaces (by pool buffer).
-    static constexpr std::size_t kIndirectRegions = 4;
+    static constexpr std::size_t kMaxRecords = 4096;  // the debug lines' list, per frame (a placeholder)
+    // The resident item table and the draw list (v0.2.16 c2): render-item
+    // ids up to kMaxItems; the command arrays, kMaxItems slots each, are
+    // opaque, cutout and translucent quads, then far surfaces per pool
+    // buffer (kMaxPoolBuffers, below).
+    static constexpr std::size_t kMaxItems = 16384;      // a placeholder
+    static constexpr std::size_t kDrawStats = 8;         // draw_list.comp's counters
 
     struct Frame {
         vk::raii::CommandPool pool = nullptr;
@@ -276,8 +296,10 @@ private:
         // A readback recorded into this frame: copied out after its fence.
         std::unique_ptr<HostBuffer> captureBuffer, probeBuffer;
         std::unique_ptr<HostBuffer> ghostVertices, ghostIndices;  // rebuilt each frame from the preview
-        std::unique_ptr<HostBuffer> items;     // the frame's GpuItems, rewritten each frame (invariant/concurrency/record-buffer-not-shared)
-        std::unique_ptr<HostBuffer> indirect;  // the frame's indirect commands (kIndirectRegions regions)
+        std::unique_ptr<HostBuffer> itemChanges;  // the table's changed entries, staged for this frame's copy (record-buffer-not-shared)
+        std::unique_ptr<HostBuffer> ghostItem;    // the preview ghosts' origin, an item of its own
+        std::unique_ptr<HostBuffer> drawStats;    // draw_list.comp's counters, read back once the frame's fence signals
+        bool drawStatsWritten = false;
         // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
         // b, c): read, then reset with the latest picks as `shown`, once the
         // slot's last frame has completed; and what its picks were drawn from.
@@ -308,6 +330,7 @@ private:
     static constexpr std::uint64_t kPoolBufferBytes = 64ull << 20;  // a placeholder (the default)
     void makeMeshPool(std::uint64_t bufferBytes);
     static constexpr std::uint32_t kMaxPoolBuffers = 8;             // 512 MB (a placeholder)
+    static constexpr std::size_t kCommandArrays = 3 + kMaxPoolBuffers;  // the draw list's (v0.2.16 c2)
     static constexpr std::uint64_t kUploadBudget = 4ull << 20;      // copy bytes per frame (a placeholder)
     // A pool buffer: device-local, or (the A/B) host-visible.
     struct PoolBuffer {
@@ -340,8 +363,29 @@ private:
     GpuProfiler gpuProfiler_ = nullptr;  // Tracy's GPU zones (profiling builds)
     std::vector<std::pair<std::string, telemetry::HistogramId>> gpuPassMetrics_;  // by timed pass, registered on first sight
     telemetry::HistogramId gpuPassMetric(const std::string& pass);
-    std::vector<GpuItem> gpuItems_;      // this frame's draw items, before their upload (v0.2.16 c1)
-    std::vector<vk::DrawIndexedIndirectCommand> indirect_;  // this frame's commands, a region after another
+    // The resident item table (v0.2.16 c2): on the GPU, and its CPU copy;
+    // the ids changed since the last frame's upload; and, of the drawable
+    // items, how many have each kind (opaque, translucent, cutout quads,
+    // surfaces), so a pass with none of a kind skips its draw.
+    std::unique_ptr<DeviceBuffer> itemTable_;
+    std::unique_ptr<DeviceBuffer> drawCommands_;  // kCommandArrays × kMaxItems commands, written by the draw list's pass
+    std::vector<GpuItem> itemShadow_;
+    std::vector<char> itemDirty_;
+    std::vector<std::uint32_t> dirtyItems_;
+    std::array<std::uint32_t, 4> kindCount_{};
+    std::vector<vk::BufferCopy> tableCopies_;
+    vk::raii::PipelineLayout drawListLayout_ = nullptr;
+    vk::raii::Pipeline drawListPipeline_ = nullptr;
+    void markItem(std::uint32_t id) {
+        if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);
+        if (!itemDirty_[id]) dirtyItems_.push_back(id);
+        itemDirty_[id] = 1;
+    }
+    // The table entry for an item as it stands (a freed or hidden one: not drawable).
+    GpuItem tableEntry(std::uint32_t id) const;
+    // Stages the changed entries and records their copy into the table.
+    void recordTableChanges(Frame& frame, vk::CommandBuffer cmd);
+    void readDrawStats(Frame& f);
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items
@@ -389,7 +433,9 @@ private:
     // less (with `cull`) those whose mesh box is wholly outside the view
     // frustum (frustum.h). A mesh's box is its 64 cells a side from its
     // origin, at its cell size: packed quads can't reach past it.
-    void buildRecords(Frame& frame, bool spotCheck, const Camera& camera, bool cull);
+    // The spot check of the drawable items; and, with `lines`, the debug
+    // lines' list (records_).
+    void buildRecords(bool spotCheck, const Camera& camera, bool cull, bool lines);
     void recordCopies(vk::CommandBuffer cmd);
     static constexpr std::uint64_t kWaitTimeoutNs = 2'000'000'000;  // a wait past it is fatal (a placeholder)
     void waitTimeline(std::uint64_t value);

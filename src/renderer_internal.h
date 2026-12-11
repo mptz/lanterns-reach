@@ -42,7 +42,7 @@ struct GBufferPush {  // once a pass (shaders/gbuffer_push.glsl)
     std::uint64_t items = 0;     // the frame's GpuItems
     std::uint64_t payloads = 0;  // the appearance table
     glm::vec2 slopeRamp{0.0f};   // slope normals' blend (v0.2.15 step d2): start and end distances
-    std::uint64_t quads = 0;     // the pool buffer the draw's quads lie in (each command's vertexOffset places its own)
+    std::uint32_t quadArray = 0;  // the items' quads: 0 opaque, 2 cutout
 };
 static_assert(sizeof(GBufferPush) <= 128, "push constants must fit the guaranteed minimum");
 // A far surface's G-buffer draw (surface.vert).
@@ -82,6 +82,10 @@ struct PresentPush {
     glm::vec2 tanHalfFov;  // horizontal, vertical
 };
 static_assert(sizeof(PresentPush) == 64, "present.frag's push block (std430)");
+struct DrawListPush {  // shaders/draw_list.comp
+    std::uint64_t items = 0, commands = 0, stats = 0;
+    std::uint32_t itemCount = 0, capacity = 0, poolBuffers = 0;
+};
 struct BlurPush {
     glm::vec2 texel;  // one source texel, in UV
 };

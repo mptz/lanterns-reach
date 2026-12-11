@@ -1,0 +1,81 @@
+#version 460
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference_uvec2 : require
+// The frame's draw list (v0.2.16 c2), built on the GPU from the resident
+// item table: one thread per render-item id writes that id's command slot in
+// every array (owner, 2026-12-09: fixed slots, no compaction): opaque,
+// cutout and translucent quads, then far surfaces per pool buffer. A slot
+// whose item doesn't draw that kind there is an empty command (instance
+// count 0), so each array is drawn whole, in item-id order, by one indirect
+// draw. And it counts what is drawn, for the stats (read back once the
+// frame's fence has signalled). No culling yet (c3).
+
+layout(local_size_x = 64) in;
+
+// src/renderer.h GpuItem, which defines the layout.
+struct Item {
+    ivec4 cell;
+    vec4 frac;
+    uvec2 address[6];
+    uvec4 counts;  // opaque, translucent, cutout quads; surface indices
+    uint surfaceVertices;
+    uint firstIndex;           // the surface's indices in its pool buffer (16-bit units)
+    int surfaceVertexOffset;   // its vertices in its pool buffer (vertices)
+    uint poolBuffer;           // its pool buffer
+    uint flags;                // bit 0 drawable, bit 1 3D terrain
+    uint pad0, pad1, pad2;
+};
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Items { Item items[]; };
+struct Command {
+    uint indexCount, instanceCount, firstIndex;
+    int vertexOffset;
+    uint firstInstance;
+};
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Commands { Command commands[]; };
+// 0 items drawn, 1 3D items, 2 3D quads, 3 other items, 4 other quads,
+// 5 surface items, 6 surface indices, 7 surface vertices.
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer Stats { uint s[]; };
+
+layout(push_constant) uniform Push {
+    Items items;
+    Commands commands;
+    Stats stats;
+    uint itemCount;    // the ids in use
+    uint capacity;     // each array's length (slots)
+    uint poolBuffers;  // the surface arrays, one per pool buffer
+} pc;
+
+void main() {
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.itemCount) return;
+    const uvec4 counts = pc.items.items[i].counts;
+    const uint flags = pc.items.items[i].flags;
+    const bool drawable = (flags & 1u) != 0u;
+    // Quads: opaque (array 0), cutout (1), translucent (2).
+    const uint quads[3] = uint[3](counts.x, counts.z, counts.y);
+    for (uint k = 0u; k < 3u; ++k)
+        pc.commands.commands[k * pc.capacity + i] = Command(6u * quads[k], drawable && quads[k] > 0u ? 1u : 0u, 0u, 0, i);
+    // Surfaces: the array of their pool buffer (its indices bound).
+    const uint pool = pc.items.items[i].poolBuffer;
+    const uint firstIndex = pc.items.items[i].firstIndex;
+    const int vertexOffset = pc.items.items[i].surfaceVertexOffset;
+    for (uint b = 0u; b < pc.poolBuffers; ++b) {
+        const bool on = drawable && counts.w > 0u && pool == b;
+        pc.commands.commands[(3u + b) * pc.capacity + i] = Command(counts.w, on ? 1u : 0u, firstIndex, vertexOffset, i);
+    }
+    if (!drawable) return;
+    const uint q = counts.x + counts.y + counts.z;
+    if (q == 0u && counts.w == 0u) return;
+    atomicAdd(pc.stats.s[0], 1u);
+    if (counts.w > 0u) {
+        atomicAdd(pc.stats.s[5], 1u);
+        atomicAdd(pc.stats.s[6], counts.w);
+        atomicAdd(pc.stats.s[7], pc.items.items[i].surfaceVertices);
+    } else if ((flags & 2u) != 0u) {
+        atomicAdd(pc.stats.s[1], 1u);
+        atomicAdd(pc.stats.s[2], q);
+    } else {
+        atomicAdd(pc.stats.s[3], 1u);
+        atomicAdd(pc.stats.s[4], q);
+    }
+}

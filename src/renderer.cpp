@@ -88,7 +88,10 @@ void Renderer::installMeshes() {
     bool stop = false;
     for (std::size_t i = 0; i < waiting_.size(); ++i) {
         MeshDescriptor& d = waiting_[i];
-        if (d.item >= items_.size()) items_.resize(d.item + 1);
+        if (d.item >= items_.size()) {
+            for (std::size_t id = items_.size(); id <= d.item; ++id) markItem(static_cast<std::uint32_t>(id));  // new ids: their entries written
+            items_.resize(d.item + 1);
+        }
         RenderItem& item = items_[d.item];
         if (d.version <= item.version && fault_ != Fault::OlderDescriptor) {  // outdated
             superseded_.insert(superseded_.end(), d.chain.begin(), d.chain.end());
@@ -118,6 +121,7 @@ void Renderer::installMeshes() {
         if (item.range.valid()) rangeRelease_.retire(submitted_, item.range);
         item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin,
                           .cellLog2 = d.cellLog2, .extentZ = d.extentZ, .version = d.version, .uploadValue = submitted_ + 1};
+        markItem(d.item);
         for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
         staging_->inFlight(d.chain);
         if (range) {
@@ -146,6 +150,7 @@ void Renderer::installMeshes() {
         moves_.push_back({from.buffer, info.buffer, from.offset, info.offset, from.size, item.range});
         item.range = *to;
         item.uploadValue = submitted_ + 1;
+        markItem(id);
         frameCopyBytes_ += from.size;
         ++frameCopies_;
     }
@@ -227,27 +232,112 @@ void Renderer::recordCopies(vk::CommandBuffer cmd) {
     cmd.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &barrier});
 }
 
-void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, bool cull) {
+CameraCell splitIntoCell(const WorldPos& p, int w, float fw) {
+    const CellPos c = cellContaining(p);
+    return CameraCell{glm::ivec4(static_cast<int>(c.x), static_cast<int>(c.y), static_cast<int>(c.z), w),
+                      glm::vec4(static_cast<float>(p.x - static_cast<double>(c.x)), static_cast<float>(p.y - static_cast<double>(c.y)),
+                                static_cast<float>(p.z - static_cast<double>(c.z)), fw)};
+}
+
+GpuItem Renderer::tableEntry(std::uint32_t id) const {
+    GpuItem e;
+    if (id >= items_.size()) return e;
+    const RenderItem& it = items_[id];
+    if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) return e;  // not drawable
+    WorldPos origin = it.origin;
+    if (id < sink_.size()) origin.z -= static_cast<double>(sink_[id]);
+    const std::uint8_t signal = id < signal_.size() ? signal_[id] : std::uint8_t{0};
+    const int slopes = quad::slopeNormals(it.cellLog2) ? 1 << 9 : 0;  // the quads carry slope normals (packed_quad.h)
+    const CameraCell o = splitIntoCell(origin, (signal << 2) | slopes, std::ldexp(1.0f, it.cellLog2));
+    e.cell = o.cell;
+    e.frac = o.frac;
+    const RangeInfo& info = pool_->info(it.range);
+    const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
+    const std::array<std::uint64_t, 7> words = meshWordOffsets(it.counts);
+    for (std::size_t a = 0; a < 6; ++a) e.address[a] = base + words[a] * 8;
+    e.counts[0] = it.counts[0];
+    e.counts[1] = it.counts[1];
+    e.counts[2] = it.counts[2];
+    e.counts[3] = it.counts[5];
+    e.surfaceVertices = it.counts[4];
+    e.firstIndex = static_cast<std::uint32_t>((info.offset + words[5] * 8) / 2);
+    e.surfaceVertexOffset = static_cast<std::int32_t>((info.offset + words[4] * 8) / 8);
+    e.buffer = info.buffer;
+    e.flags = 1u | ((signal & 1u) != 0 ? 2u : 0u);
+    return e;
+}
+
+void Renderer::recordTableChanges(Frame& frame, vk::CommandBuffer cmd) {
+    // This frame's staging: no submission still reading it (its slot's last
+    // value has completed; invariant/concurrency/record-buffer-not-shared).
+    FATAL_UNLESS(frame.value == 0 || timeline_.getCounterValue() >= frame.value, "item table: staged while the GPU may read it");
+    FATAL_UNLESS(items_.size() <= kMaxItems, "item table: more render items than it holds");
+    if (itemShadow_.size() < items_.size()) itemShadow_.resize(items_.size());
+    auto* staged = static_cast<GpuItem*>(frame.itemChanges->mapped());
+    tableCopies_.clear();
+    auto kinds = [](const GpuItem& e) {
+        const bool d = (e.flags & 1u) != 0;
+        return std::array<std::uint32_t, 4>{d && e.counts[0] > 0, d && e.counts[1] > 0, d && e.counts[2] > 0, d && e.counts[3] > 0};
+    };
+    for (const std::uint32_t id : dirtyItems_) {
+        itemDirty_[id] = 0;
+        if (id >= items_.size()) continue;
+        const GpuItem e = tableEntry(id);
+        const auto was = kinds(itemShadow_[id]), now = kinds(e);
+        for (std::size_t k = 0; k < 4; ++k) kindCount_[k] = kindCount_[k] - was[k] + now[k];
+        itemShadow_[id] = e;
+        const std::size_t n = tableCopies_.size();
+        staged[n] = e;
+        tableCopies_.push_back({.srcOffset = n * sizeof(GpuItem), .dstOffset = vk::DeviceSize{id} * sizeof(GpuItem), .size = sizeof(GpuItem)});
+    }
+    dirtyItems_.clear();
+    if (tableCopies_.empty()) return;
+    frame.itemChanges->flush(tableCopies_.size() * sizeof(GpuItem));
+    cmd.copyBuffer(frame.itemChanges->get(), itemTable_->get(), tableCopies_);
+}
+
+void Renderer::readDrawStats(Frame& f) {
+    if (!f.drawStatsWritten) return;
+    std::uint32_t s[kDrawStats] = {};
+    f.drawStats->read(s, sizeof s);  // the slot's fence has signalled
+    telemetry::Registry& reg = telemetry::registry();
+    reg.set(metrics_.recordsDrawn, s[0]);
+    reg.set(metrics_.items3D, s[1]);
+    reg.set(metrics_.quads3D, s[2]);
+    reg.set(metrics_.itemsOther, s[3]);
+    reg.set(metrics_.quadsOther, s[4]);
+    reg.set(metrics_.itemsSurface, s[5]);
+    reg.set(metrics_.surfaceTriangles, s[6] / 3.0);
+    reg.set(metrics_.surfaceVertices, s[7]);
+    reg.set(metrics_.recordsCulled, 0.0);  // nothing culled yet (c3)
+}
+
+void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, bool lines) {
     const alloc_count::Scope meshPath;  // invariant/concurrency/mesh-path-no-allocation
     records_.clear();
+    // The drawable items' ranges live, and uploaded (built-in checks: at most
+    // once a second).
+    if (spotCheck)
+        for (std::size_t id = 0; id < items_.size(); ++id) {
+            const RenderItem& it = items_[id];
+            if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) continue;
+            FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
+                         "record list: a record naming a dead range, or one not yet uploaded (spot check)");
+        }
+    // Since v0.2.16 c2 the GPU builds the draw list; this list is only the
+    // debug lines' (wireframe), drawn per item, with the frustum test.
+    if (!lines) return;
     const Frustum frustum = frustumOf(viewProjection(camera));
-    std::size_t culled = 0;
     for (std::size_t id = 0; id < items_.size(); ++id) {
         const RenderItem& it = items_[id];
         if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) continue;
-        if (spotCheck)  // at most once a second (built-in checks)
-            FATAL_UNLESS(pool_->live(it.range) && it.uploadValue <= submitted_ + 1,
-                         "record list: a record naming a dead range, or one not yet uploaded (spot check)");
         WorldPos origin = it.origin;
         if (id < sink_.size()) origin.z -= static_cast<double>(sink_[id]);
         if (cull) {
             const glm::vec3 lo = rebase(origin, camera.position).v;
             const float size = std::ldexp(64.0f, it.cellLog2);
             const glm::vec3 hi = lo + glm::vec3(size, size, it.extentZ > 0.0f ? it.extentZ : size);
-            if (outsideFrustum(frustum, lo, hi)) {
-                ++culled;
-                continue;
-            }
+            if (outsideFrustum(frustum, lo, hi)) continue;
         }
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;
@@ -256,37 +346,8 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, 
                      .origin = origin, .cellLog2 = it.cellLog2,
                      .signal = id < signal_.size() ? signal_[id] : std::uint8_t{0}};
         for (std::size_t a = 0; a < 6; ++a) r.address[a] = base + words[a] * 8;
-        records_.push_back(r);
+        if (records_.size() < kMaxRecords) records_.push_back(r);
     }
-    FATAL_UNLESS(records_.size() <= kMaxRecords, "record list: more drawable items than its buffer holds");
-    telemetry::registry().set(metrics_.recordsDrawn, static_cast<double>(records_.size()));
-    {
-        double items3D = 0, quads3D = 0, itemsOther = 0, quadsOther = 0, itemsSurface = 0, triangles = 0, vertices = 0;
-        for (const DrawRecord& r : records_) {
-            const double quads = static_cast<double>(r.counts[0]) + r.counts[1] + r.counts[2];
-            if (r.counts[5] > 0) {
-                ++itemsSurface;
-                triangles += r.counts[5] / 3.0;
-                vertices += r.counts[4];
-            } else if ((r.signal & 1u) != 0) {
-                ++items3D;
-                quads3D += quads;
-            } else {
-                ++itemsOther;
-                quadsOther += quads;
-            }
-        }
-        auto& reg = telemetry::registry();
-        reg.set(metrics_.items3D, items3D);
-        reg.set(metrics_.quads3D, quads3D);
-        reg.set(metrics_.itemsOther, itemsOther);
-        reg.set(metrics_.quadsOther, quadsOther);
-        reg.set(metrics_.itemsSurface, itemsSurface);
-        reg.set(metrics_.surfaceTriangles, triangles);
-        reg.set(metrics_.surfaceVertices, vertices);
-    }
-    telemetry::registry().set(metrics_.recordsCulled, static_cast<double>(culled));
-    (void)frame;
 }
 
 void Renderer::waitTimeline(std::uint64_t value) {
@@ -355,6 +416,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         waitTimeline(f.value);  // this slot's previous frame has completed
     }
     readTimestamps(f);
+    readDrawStats(f);
     // Readbacks recorded into this frame are complete now.
     if (f.captureBuffer) {
         const vk::Extent2D e = f.captureExtent;
@@ -446,7 +508,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     }
     {
         ZoneScopedN("record list");
-        buildRecords(f, spot, camera, options.cull);
+        buildRecords(spot, camera, options.cull, options.wireframe);
     }
     telemetry::registry().record(metrics_.installUs, telemetry::microseconds(glfwGetTime() - installStart));
     f.pool.reset();
@@ -537,15 +599,9 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // block_mesh.cpp resolvePositional.)
     const int viewFlags = (options.view == DebugView::Variant ? 1 : 0) | (options.variants ? 0 : 2);
     const std::uint64_t payloadsAddress = payloads_ ? payloads_->address() : 0;
+    // A position split into its cell and the offset within it (v0.2.16 c1).
+    auto splitCell = [](const WorldPos& p, int w, float fw) { return splitIntoCell(p, w, fw); };
     auto meshRelOf = [&](const DrawRecord& r) { return rebase(r.origin, camera.position).v; };
-    bool anyOpaque = false, anyTranslucent = false, anyCutout = false, anySurface = false;
-    for (const DrawRecord& r : records_) {
-        anyOpaque = anyOpaque || r.counts[0] > 0;
-        anyTranslucent = anyTranslucent || r.counts[1] > 0;
-        anyCutout = anyCutout || r.counts[2] > 0;
-        anySurface = anySurface || r.counts[5] > 0;
-    }
-    const bool hasMesh = anyOpaque || anyCutout || anySurface;
     const bool drawEdges = options.wireframe && !records_.empty();
 
     std::vector<LineVertex> lines;
@@ -654,96 +710,24 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // record (and one for the preview ghosts' origin), each array's
     // commands naming it by firstInstance, so a pass records one draw a
     // kind (far surfaces: one per pool buffer, whose indices it binds).
-    auto splitCell = [](const WorldPos& p, int w, float fw) {
-        const CellPos c = cellContaining(p);
-        return CameraCell{glm::ivec4(static_cast<int>(c.x), static_cast<int>(c.y), static_cast<int>(c.z), w),
-                          glm::vec4(static_cast<float>(p.x - static_cast<double>(c.x)), static_cast<float>(p.y - static_cast<double>(c.y)),
-                                    static_cast<float>(p.z - static_cast<double>(c.z)), fw)};
-    };
     const CameraCell cam = splitCell(camera.position, viewFlags, 0.0f);
-    gpuItems_.clear();
-    for (const DrawRecord& r : records_) {
-        const int slopes = quad::slopeNormals(r.cellLog2) ? 1 << 9 : 0;  // the quads carry slope normals (packed_quad.h)
-        const CameraCell o = splitCell(r.origin, (r.signal << 2) | slopes, std::ldexp(1.0f, r.cellLog2));
-        GpuItem it{o.cell, o.frac};
-        for (std::size_t k = 0; k < 6; ++k) it.address[k] = r.address[k];
-        gpuItems_.push_back(it);
-    }
-    const auto ghostItem = static_cast<std::uint32_t>(gpuItems_.size());
+    // The preview ghosts' origin: an item of its own, this frame's.
     {
         const CameraCell o = splitCell(ghostOrigin, 0, 1.0f);
-        gpuItems_.push_back(GpuItem{glm::ivec4(o.cell.x, o.cell.y, o.cell.z, 0), o.frac});
+        const GpuItem ghost{glm::ivec4(o.cell.x, o.cell.y, o.cell.z, 0), o.frac};
+        frame.ghostItem->write(&ghost, sizeof ghost);
     }
-    indirect_.clear();
-    struct Region {
-        std::uint32_t first = 0, count = 0;  // commands
-    };
-    auto region = [&](std::size_t array) {
-        Region g{static_cast<std::uint32_t>(indirect_.size()), 0};
-        for (std::size_t i = 0; i < records_.size(); ++i)
-            if (const std::uint32_t n = records_[i].counts[array]; n > 0)
-                indirect_.push_back({.indexCount = 6 * n, .instanceCount = 1, .firstIndex = 0, .vertexOffset = 0,
-                                     .firstInstance = static_cast<std::uint32_t>(i)});
-        g.count = static_cast<std::uint32_t>(indirect_.size()) - g.first;
-        return g;
-    };
-    const Region translucent = region(1);
-    // The G-buffer's quads by pool buffer (v0.2.16 c1): a draw per buffer, its
-    // address pushed, each command's vertexOffset at its quads, so a vertex
-    // finds its quad from gl_VertexIndex alone (its read not waiting on the
-    // item's). Offsets in vertices, 4 a quad, 8 bytes a quad.
-    struct QuadGroup {
-        std::uint32_t buffer = 0;
-        Region commands;
-    };
-    auto quadGroups = [&](std::size_t array) {
-        std::vector<QuadGroup> out;
-        for (std::uint32_t buffer = 0; buffer < poolBuffers_.size(); ++buffer) {
-            QuadGroup g{buffer, {static_cast<std::uint32_t>(indirect_.size()), 0}};
-            const std::uint64_t base = poolBuffers_[buffer].address();
-            for (std::size_t i = 0; i < records_.size(); ++i) {
-                const DrawRecord& r = records_[i];
-                if (r.counts[array] == 0 || r.buffer != buffer) continue;
-                indirect_.push_back({.indexCount = 6 * r.counts[array], .instanceCount = 1, .firstIndex = 0,
-                                     .vertexOffset = static_cast<std::int32_t>((r.address[array] - base) / 8 * 4),
-                                     .firstInstance = static_cast<std::uint32_t>(i)});
-            }
-            g.commands.count = static_cast<std::uint32_t>(indirect_.size()) - g.commands.first;
-            if (g.commands.count > 0) out.push_back(g);
-        }
-        return out;
-    };
-    const std::vector<QuadGroup> opaque = quadGroups(0), cutout = quadGroups(2);
-    // Far surfaces, by pool buffer: each surface's 16-bit indices are in its
-    // own pool buffer (owner, 2026-12-09: indexed, for vertex reuse).
-    struct SurfaceGroup {
-        std::uint32_t buffer = 0;
-        Region commands;
-    };
-    std::vector<SurfaceGroup> surfaces;
-    // In the records' order (so early depth testing sees what it saw), a
-    // draw per run of surfaces in one pool buffer.
-    for (std::size_t i = 0; i < records_.size(); ++i) {
-        const DrawRecord& r = records_[i];
-        if (r.counts[5] == 0) continue;
-        if (surfaces.empty() || surfaces.back().buffer != r.buffer)
-            surfaces.push_back(SurfaceGroup{r.buffer, {static_cast<std::uint32_t>(indirect_.size()), 0}});
-        indirect_.push_back({.indexCount = r.counts[5], .instanceCount = 1, .firstIndex = static_cast<std::uint32_t>(r.indexOffset / 2),
-                             .vertexOffset = static_cast<std::int32_t>((r.address[4] - poolBuffers_[r.buffer].address()) / 8),
-                             .firstInstance = static_cast<std::uint32_t>(i)});
-        ++surfaces.back().commands.count;
-    }
-    FATAL_UNLESS(indirect_.size() <= kIndirectRegions * kMaxRecords, "indirect commands: more than their buffer holds");
-    // This frame's buffers: no submission still reading them (its slot's last
-    // value has completed; invariant/concurrency/record-buffer-not-shared).
-    FATAL_UNLESS(frame.value == 0 || timeline_.getCounterValue() >= frame.value, "draw items: written while the GPU may read them");
-    frame.items->write(gpuItems_.data(), sizeof(GpuItem) * gpuItems_.size());
-    if (!indirect_.empty()) frame.indirect->write(indirect_.data(), sizeof(vk::DrawIndexedIndirectCommand) * indirect_.size());
-    const std::uint64_t itemsAddress = frame.items->address();
+    // The draw list (v0.2.16 c2): each array drawn whole, item-id order, one
+    // indirect draw (far surfaces: one per pool buffer, whose indices it
+    // binds); its empty slots skipped by the GPU.
+    const auto itemCount = static_cast<std::uint32_t>(items_.size());
     constexpr auto kStride = static_cast<std::uint32_t>(sizeof(vk::DrawIndexedIndirectCommand));
-    auto offsetOf = [](const Region& g) { return vk::DeviceSize{g.first} * sizeof(vk::DrawIndexedIndirectCommand); };
-    const TranslucentPush translucentPush{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), ls.ambient), itemsAddress, payloadsAddress};
-    const bool hasTranslucent = anyTranslucent || ghostIndexCount > 0;
+    auto arrayOffset = [](std::size_t array) { return vk::DeviceSize{array} * kMaxItems * sizeof(vk::DrawIndexedIndirectCommand); };
+    const bool anyOpaque = kindCount_[0] > 0, anyTranslucent = kindCount_[1] > 0, anyCutout = kindCount_[2] > 0, anySurface = kindCount_[3] > 0;
+    const bool hasMesh = itemCount > 0 && ((quadIndices_ && (anyOpaque || anyCutout)) || anySurface);
+    const TranslucentPush translucentPush{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), ls.ambient), frame.ghostItem->address(),
+                                          payloadsAddress};
+    const bool hasTranslucent = (anyTranslucent && quadIndices_ != nullptr) || ghostIndexCount > 0;
     const LinesPush linesPush{viewProj, glm::vec4(0.0f, 0.0f, 0.0f, kLineBias)};  // already camera-relative
 
 
@@ -770,6 +754,40 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     const ResourceId oitMoments = graph.importImage(gb.oitMoments.graphImage());
     const ResourceId oitAccum = graph.importImage(gb.oitAccum.graphImage());
 
+    // The draw list (v0.2.16 c2): the table's changes copied in, then the
+    // compute pass writes every array's slots and the counts; the draws read
+    // them as indirect commands, the vertex fetch the table.
+    graph.addPass(PassDesc{
+        .name = "draws",
+        .record = [&](vk::CommandBuffer c) {
+            using S2 = vk::PipelineStageFlagBits2;
+            using A2 = vk::AccessFlagBits2;
+            // Earlier frames' reads of the table and the commands before this
+            // frame's writes (a barrier's first scope is every earlier command).
+            const vk::MemoryBarrier2 before{.srcStageMask = S2::eVertexAttributeInput | S2::eDrawIndirect | S2::eComputeShader,
+                                            .dstStageMask = S2::eCopy | S2::eClear | S2::eComputeShader,
+                                            .dstAccessMask = A2::eTransferWrite | A2::eShaderStorageWrite};
+            c.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &before});
+            recordTableChanges(frame, c);
+            c.fillBuffer(frame.drawStats->get(), 0, sizeof(std::uint32_t) * kDrawStats, 0);
+            const vk::MemoryBarrier2 toCompute{.srcStageMask = S2::eCopy | S2::eClear, .srcAccessMask = A2::eTransferWrite,
+                                               .dstStageMask = S2::eComputeShader,
+                                               .dstAccessMask = A2::eShaderStorageRead | A2::eShaderStorageWrite};
+            c.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &toCompute});
+            frame.drawStatsWritten = itemCount > 0;
+            if (itemCount > 0) {
+                c.bindPipeline(vk::PipelineBindPoint::eCompute, *drawListPipeline_);
+                const DrawListPush push{itemTable_->address(), drawCommands_->address(), frame.drawStats->address(), itemCount,
+                                        static_cast<std::uint32_t>(kMaxItems), static_cast<std::uint32_t>(poolBuffers_.size())};
+                c.pushConstants(*drawListLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(DrawListPush), &push);
+                c.dispatch((itemCount + 63) / 64, 1, 1);
+            }
+            const vk::MemoryBarrier2 after{.srcStageMask = S2::eComputeShader | S2::eCopy, .srcAccessMask = A2::eShaderStorageWrite | A2::eTransferWrite,
+                                           .dstStageMask = S2::eDrawIndirect | S2::eVertexAttributeInput | S2::eHost,
+                                           .dstAccessMask = A2::eIndirectCommandRead | A2::eVertexAttributeRead | A2::eHostRead};
+            c.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &after});
+        },
+    });
     graph.addPass(PassDesc{
         .name = "gbuffer",
         .colors = {{.id = gb0, .clear = vk::ClearColorValue{0.0f, 0.0f, 0.0f, 0.0f}},
@@ -783,28 +801,25 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
             if (!hasMesh) return;
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
-            if (quadIndices_) c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);  // none until a quad is installed
-            c.bindVertexBuffers(0, frame.items->get(), vk::DeviceSize{0});  // the items, per instance
+            c.bindVertexBuffers(0, itemTable_->get(), vk::DeviceSize{0});  // the items, per instance
             const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
-            // One indirect draw a kind (v0.2.16 c1): opaque faces, then
-            // cutout faces, alpha-tested (the same items, their other quads).
-            GBufferPush push{viewProj, cam.cell, cam.frac, itemsAddress, payloadsAddress,
-                             glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
-            auto drawQuads = [&](const std::vector<QuadGroup>& groups) {
-                for (const QuadGroup& g : groups) {
-                    push.quads = poolBuffers_[g.buffer].address();
-                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                    c.drawIndexedIndirect(frame.indirect->get(), offsetOf(g.commands), g.commands.count, kStride);
-                }
-            };
-            {
+            // The draw list's arrays (v0.2.16 c2): opaque faces, then cutout
+            // faces, alpha-tested (the same items, their other quads).
+            GBufferPush push{viewProj, cam.cell, cam.frac, 0, payloadsAddress, glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
+            if (quadIndices_ && (anyOpaque || anyCutout)) {
                 // Profiling builds time the pass's two parts apart (Tracy GPU
                 // zones: the quads, the far surfaces).
                 TracyVkNamedZone(gpuProfiler_, quadsZone, static_cast<VkCommandBuffer>(c), "gbuffer quads", gpuProfiler_ != nullptr);
-                drawQuads(opaque);
+                c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
+                if (anyOpaque) {
+                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(0), itemCount, kStride);
+                }
                 if (anyCutout) {
                     c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
-                    drawQuads(cutout);
+                    push.quadArray = 2;
+                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(1), itemCount, kStride);
                 }
             }
             // Far surfaces last (v0.2.15 step c): mostly behind what is
@@ -814,13 +829,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 TracyVkNamedZone(gpuProfiler_, surfacesZone, static_cast<VkCommandBuffer>(c), "gbuffer surfaces", gpuProfiler_ != nullptr);
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
                 c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
-                SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), itemsAddress,
-                               payloadsAddress, 0};
-                for (const SurfaceGroup& g : surfaces) {
-                    sp.vertices = poolBuffers_[g.buffer].address();
+                SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), 0, payloadsAddress, 0};
+                for (std::size_t b = 0; b < poolBuffers_.size(); ++b) {
+                    sp.vertices = poolBuffers_[b].address();
                     c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
-                    c.bindIndexBuffer(poolBuffers_[g.buffer].get(), 0, vk::IndexType::eUint16);
-                    c.drawIndexedIndirect(frame.indirect->get(), offsetOf(g.commands), g.commands.count, kStride);
+                    c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
+                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(3 + b), itemCount, kStride);
                 }
             }
         },
@@ -843,19 +857,19 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // mesh, then the preview ghosts (order doesn't matter: both passes sum).
     auto drawTranslucent = [&](vk::CommandBuffer c, vk::PipelineLayout layout, vk::Pipeline world, vk::Pipeline ghost) {
         const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
-        if (anyTranslucent) {
+        if (anyTranslucent && quadIndices_) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, world);
             c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
-            c.bindVertexBuffers(0, frame.items->get(), vk::DeviceSize{0});  // the items, per instance
+            c.bindVertexBuffers(0, itemTable_->get(), vk::DeviceSize{0});  // the items, per instance
             c.pushConstants(layout, stages, 0, sizeof(TranslucentPush), &translucentPush);
-            c.drawIndexedIndirect(frame.indirect->get(), offsetOf(translucent), translucent.count, kStride);
+            c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(2), itemCount, kStride);
         }
         if (ghostIndexCount > 0) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, ghost);
             c.bindVertexBuffers(0, frame.ghostVertices->get(), vk::DeviceSize{0});
             c.bindIndexBuffer(frame.ghostIndices->get(), 0, vk::IndexType::eUint32);
             c.pushConstants(layout, stages, 0, sizeof(TranslucentPush), &translucentPush);
-            c.drawIndexed(ghostIndexCount, 1, 0, 0, ghostItem);  // the ghosts' origin: its own item
+            c.drawIndexed(ghostIndexCount, 1, 0, 0, 0);  // the ghosts' origin: their own item (push items)
         }
     };
 
