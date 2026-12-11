@@ -1,0 +1,2719 @@
+# Plant candidates: europe-mediterranean. Fields per design/plants.md.
+# Total: 110; tiers: 1: 32, 2: 60, 3: 18
+# Inclusion: well-known 28, folklore 40, cultural 33, striking 25, flowers 35, edible 34, poisonous 28, psychoactive 4, medicinal 42, product 49, ecological 34, lookalike 21
+# Groups: shrub 33, graminoid 12, forb 61, fern 4
+# Genera with 5+ entries: none
+
+- id: acanthus
+  names:
+  - acanthus
+  - bear's breeches
+  - bear's breech
+  scientific: Acanthus mollis
+  rank: group
+  stands_for:
+  - 'Acanthus spinosus: spiny bear''s breeches, the Greek model'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Big glossy deeply cut leaves under tall spikes of white flowers hooded in purple bracts; Vitruvius
+    tells how Callimachus saw acanthus growing round a basket on a girl's grave and carved the Corinthian
+    capital from it.
+- id: alpenrose
+  names:
+  - alpenrose
+  - rusty-leaved alpenrose
+  - Alpine rose
+  - Almrausch
+  scientific: Rhododendron ferrugineum
+  rank: group
+  stands_for:
+  - 'Rhododendron hirsutum: hairy alpenrose, on limestone'
+  distinct_from:
+  - 'heather: heather has tiny scale leaves and spikes of small bells'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  group: shrub
+  region: europe-mediterranean
+  why: Low evergreen rhododendron covering Alpine slopes above the treeline with rose-red bells in early
+    summer, the leaves rust-brown beneath; an emblem of the Alps and, like its relatives, toxic with grayanotoxins.
+- id: artichoke
+  names:
+  - artichoke
+  - globe artichoke
+  - cardoon
+  - carciofo
+  scientific: Cynara cardunculus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'spear-thistle: spear thistle is smaller, green and has small heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Huge silver thistle with spiny divided leaves and great purple heads whose unopened buds are artichokes
+    and whose blanched stalks are cardoons; escaped cardoons covered miles of the Argentine pampas by
+    Darwin's day.
+- id: asphodel
+  names:
+  - asphodel
+  - white asphodel
+  - asphodelus
+  scientific: Asphodelus ramosus
+  rank: group
+  stands_for:
+  - 'Asphodelus albus: white asphodel of mountains'
+  - 'Asphodelus fistulosus: onionweed'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - flowers
+  - ecological
+  - edible
+  group: forb
+  region: europe-mediterranean
+  why: Clumps of grassy leaves with branched spikes of white star flowers, each petal with a brown stripe,
+    thick on overgrazed Mediterranean hills since stock leave it; the flower of the Asphodel Meadows where
+    the ordinary dead wander, its roots eaten in famine.
+- id: autumn-crocus
+  names:
+  - autumn crocus
+  - meadow saffron
+  - naked ladies
+  - colchicum
+  scientific: Colchicum autumnale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - saffron-crocus
+  - wild-garlic
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - flowers
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Pale lilac crocus-like flowers rising leafless from meadows in autumn, the broad glossy leaves
+    coming in spring; source of colchicine, the gout drug, it kills foragers who take the leaves for wild
+    garlic, and the flowers are mistaken for saffron.
+- id: barberry
+  names:
+  - barberry
+  - common barberry
+  - pipperidge
+  - Berberitze
+  scientific: Berberis vulgaris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'gooseberry: gooseberry has single thorns and big hairy fruit'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Spiny hedge shrub with yellow wood, dangling yellow flowers and scarlet sour berries once made
+    into jams and comfits; as the alternate host of wheat stem rust it was grubbed out of farmland and
+    is still banned in Canada and parts of the United States.
+- id: bee-orchid
+  names:
+  - bee orchid
+  - Ophrys
+  - fly orchid
+  - mirror orchid
+  scientific: Ophrys apifera
+  rank: group
+  stands_for:
+  - 'Ophrys insectifera: fly orchid'
+  - 'Ophrys speculum: mirror orchid of the Mediterranean'
+  - 'Ophrys sphegodes: early spider orchid'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Orchids of dry grassland whose furry lip mimics a female bee or wasp in shape, colour and scent,
+    so males try to mate with it and carry off pollen; the British bee orchid has given up on bees and
+    pollinates itself.
+- id: beet
+  names:
+  - beet
+  - beetroot
+  - chard
+  - sugar beet
+  - sea beet
+  scientific: Beta vulgaris
+  rank: group
+  stands_for:
+  - 'Beta vulgaris subsp. maritima: sea beet, the wild ancestor'
+  - leaf beet and chard
+  - beetroot, the red borscht beet
+  - sugar beet and mangel-wurzel
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Sea beet of shingle and cliffs, a glossy-leaved coastal plant, was bred into chard, red beetroot
+    and the white sugar beet; Marggraf found sugar in it in 1747 and Napoleon's beet sugar answered the
+    British blockade of cane.
+- id: blackcurrant
+  names:
+  - blackcurrant
+  - cassis
+  - quinsy berry
+  scientific: Ribes nigrum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'redcurrant: redcurrant lacks the smell and has translucent red berries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - well-known
+  group: shrub
+  region: europe-mediterranean
+  why: Bush whose leaves and buds smell pungently of cat and resin, with strings of glossy black vitamin-rich
+    berries; the fruit of crème de cassis and Ribena, it was banned in much of the United States as a
+    host of white pine blister rust.
+- id: bluebell
+  names:
+  - bluebell
+  - common bluebell
+  - wild hyacinth
+  - English bluebell
+  scientific: Hyacinthoides non-scripta
+  rank: species
+  stands_for:
+  - 'Hyacinthoides hispanica: Spanish bluebell, upright, now hybridising with it'
+  distinct_from:
+  - 'harebell: the Scottish bluebell, a thread-stemmed bellflower of grassland'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - flowers
+  - poisonous
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Nodding one-sided spikes of scented violet-blue bells that carpet Atlantic woods in May; about
+    half the world's bluebells grow in Britain, the bulbs are poisonous, and their sap was glue for bookbinding
+    and fletching arrows.
+- id: bramble
+  names:
+  - bramble
+  - blackberry
+  - dewberry
+  - brambleberry
+  scientific: Rubus fruticosus
+  rank: group
+  stands_for:
+  - the hundreds of apomictic microspecies of the Rubus fruticosus aggregate, told apart only by specialists
+  - 'Rubus caesius: dewberry, with a waxy bloom on fewer, larger drupelets'
+  distinct_from:
+  - 'raspberry: raspberry fruit comes off its core like a thimble'
+  lookalikes:
+  - myrtle-leaved-sumac
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - folklore
+  - ecological
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Arching prickly canes that root at the tip and swallow hedges, clearings and waste ground, with
+    white or pink flowers and black berries picked by everyone in late summer; folklore says not to pick
+    them after Michaelmas, when the Devil spits on them.
+- id: broad-bean
+  names:
+  - broad bean
+  - fava bean
+  - faba bean
+  - field bean
+  scientific: Vicia faba
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Upright square-stemmed bean with black-blotched white flowers and fat pods of big flat seeds; a
+    staple from the Bronze Age, it causes favism, a sudden anaemia, in people with an inherited enzyme
+    lack common round the Mediterranean, Pythagoras forbade beans, and Romans threw black beans to the
+    ghosts at the Lemuria.
+- id: broom
+  names:
+  - broom
+  - common broom
+  - Scotch broom
+  - planta genista
+  - Spanish broom
+  scientific: Cytisus scoparius
+  rank: group
+  stands_for:
+  - 'Spartium junceum: Spanish broom, rush-like stems of the Mediterranean, retted for fibre'
+  distinct_from:
+  - 'gorse: gorse is spiny all over'
+  - 'dyers-greenweed: greenweed is low, leafy and thornless'
+  - 'etna-broom: a small tree of Etna lava'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - product
+  - ecological
+  group: shrub
+  region: europe-mediterranean
+  why: Shrub of almost leafless green whippy twigs that turn the heaths gold with pea flowers in May,
+    bound into brooms and once used for thatch; as planta genista it gave the Plantagenets their name,
+    and it is an invasive pest in North America, Chile and Australasia.
+- id: butchers-broom
+  names:
+  - butcher's broom
+  - knee holly
+  - box holly
+  - pettigree
+  scientific: Ruscus aculeatus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Stiff dark-green evergreen of dry woods whose 'leaves' are flattened spine-tipped stems carrying
+    a tiny flower and then a red berry in their centre; bundles were used by butchers to scrub their blocks,
+    and the root is a herbal remedy for veins.
+- id: cabbage
+  names:
+  - cabbage
+  - wild cabbage
+  - sea cabbage
+  - Kohl
+  scientific: Brassica oleracea
+  rank: species
+  stands_for:
+  - 'Brassica oleracea var. oleracea: wild cabbage of chalk and limestone cliffs, the ancestor of all
+    the cole crops'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Wild cabbage of sea cliffs is a grey-green leafy plant with yellow four-petalled flowers; its headed
+    form, the cabbage, was Cato's cure-all, became the sauerkraut that kept sailors from scurvy, and fed
+    northern Europe through every winter.
+- id: caper
+  names:
+  - caper
+  - caper bush
+  - kápari
+  - cappero
+  scientific: Capparis spinosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - striking
+  group: shrub
+  region: europe-mediterranean
+  why: Sprawling grey-green bush growing out of walls and cliffs round the Mediterranean, with big white
+    flowers carrying a brush of long purple stamens; the pickled flower buds are capers and the fruit
+    caper berries.
+- id: chamomile
+  names:
+  - chamomile
+  - German chamomile
+  - Roman chamomile
+  - camomile
+  scientific: Matricaria chamomilla
+  rank: group
+  stands_for:
+  - 'Chamaemelum nobile: Roman chamomile, the low perennial of lawns'
+  distinct_from:
+  - 'pineappleweed: pineappleweed has no white rays'
+  - 'common-daisy: the daisy has a flat centre and no feathery leaves'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Feathery-leaved annual of fields and waysides with white-rayed daisies around a hollow conical
+    yellow centre smelling of apples; the tea of the world's cupboards, Peter Rabbit's dose, and the lawn
+    herb of Elizabethan gardens.
+- id: chicory
+  names:
+  - chicory
+  - wild chicory
+  - succory
+  - endive
+  - radicchio
+  - witloof
+  scientific: Cichorium intybus
+  rank: species
+  stands_for:
+  - 'Cichorium endivia: endive and escarole'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - flowers
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Stiff roadside weed with sky-blue flowers that open in the morning and close by noon; the roasted
+    root is the coffee substitute of wartime and New Orleans, and forced leaves are Belgian witloof and
+    Italian radicchio.
+- id: cocksfoot
+  names:
+  - cocksfoot
+  - orchard grass
+  - dactylis
+  scientific: Dactylis glomerata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: europe-mediterranean
+  why: Coarse tussocky grass with one-sided clustered heads like a bird's foot, a staple of hay meadows
+    and sown pasture across Europe and now the world.
+- id: coltsfoot
+  names:
+  - coltsfoot
+  - son-before-father
+  - tussilago
+  - coughwort
+  scientific: Tussilago farfara
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Dandelion-like yellow flowers on scaly stalks that appear on bare clay and spoil heaps in early
+    spring, long before the hoof-shaped leaves; smoked and brewed as a cough cure for two thousand years,
+    it carries liver-toxic pyrrolizidine alkaloids.
+- id: comfrey
+  names:
+  - comfrey
+  - knitbone
+  - boneset
+  - consound
+  scientific: Symphytum officinale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - foxglove
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - lookalike
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Coarse bristly plant of riverbanks with big rough leaves and curled clusters of cream or purple
+    bells; poulticed on breaks as knitbone and grown as fertiliser, its pyrrolizidine alkaloids damage
+    the liver, and its spring leaves have been confused with foxglove's.
+- id: common-cord-grass
+  names:
+  - common cord-grass
+  - English cord-grass
+  - spartina
+  scientific: Spartina anglica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: graminoid
+  region: europe-mediterranean
+  why: Stiff grass forming dense swards on tidal mudflats; a new species that arose around Southampton
+    about 1890 when an American cord-grass crossed with the native one and doubled its chromosomes, then
+    planted worldwide to stabilise mud and now an invasive.
+- id: common-daisy
+  names:
+  - daisy
+  - common daisy
+  - lawn daisy
+  - day's eye
+  - bruisewort
+  scientific: Bellis perennis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chamomile: chamomile has feathery leaves and a domed centre'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Small white daisy with a yellow eye on a leafless stalk over a rosette, in every lawn; the 'day's
+    eye' closes at night, children make daisy chains and pluck it to 'loves me, loves me not', and the
+    ox-eye daisy is its tall meadow cousin.
+- id: corn-poppy
+  names:
+  - corn poppy
+  - field poppy
+  - Flanders poppy
+  - red poppy
+  - coquelicot
+  scientific: Papaver rhoeas
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'opium-poppy: the opium poppy is waxy blue-grey with big pale flowers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - flowers
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Scarlet four-petalled poppy with a black centre that floods disturbed cornfields; it bloomed over
+    the battlefields of Flanders, McCrae's 'In Flanders Fields' made it the flower of remembrance, and
+    Demeter was crowned with it.
+- id: cornflower
+  names:
+  - cornflower
+  - bachelor's button
+  - bluebottle
+  - Kornblume
+  - rukkilill
+  scientific: Centaurea cyanus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Intense blue ragged flowers once common in rye and wheat fields, now rare where herbicides are
+    used; garlands of it lay in Tutankhamun's tomb, Queen Louise of Prussia hid her children in a cornfield
+    and wove them wreaths of it, and it is the national flower of Estonia.
+- id: cow-parsley
+  names:
+  - cow parsley
+  - Queen Anne's lace
+  - wild chervil
+  - mother-die
+  - keck
+  scientific: Anthriscus sylvestris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - poison-hemlock
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Frothy white umbels on hollow ridged stems that line every European verge in May; picking it was
+    said to kill one's mother, and it is easily mistaken for poison hemlock, which has purple-blotched
+    hairless stems and smells of mice.
+- id: curry-plant
+  names:
+  - curry plant
+  - immortelle
+  - everlasting
+  - Italian strawflower
+  scientific: Helichrysum italicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - striking
+  group: shrub
+  region: europe-mediterranean
+  why: Silver subshrub of Mediterranean garrigue with clusters of papery yellow everlasting flowers that
+    smells strongly of curry in the heat; distilled in Corsica and the Balkans for immortelle oil.
+- id: daffodil
+  names:
+  - daffodil
+  - wild daffodil
+  - Lent lily
+  - narcissus
+  - cenhinen Pedr
+  scientific: Narcissus pseudonarcissus
+  rank: group
+  stands_for:
+  - 'Narcissus poeticus: poet''s narcissus, white with a red-rimmed cup'
+  - 'Narcissus tazetta: bunch-flowered narcissus, paperwhite'
+  distinct_from: []
+  lookalikes:
+  - onion
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - cultural
+  - poisonous
+  - folklore
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Yellow trumpet flowers over strap leaves in early spring, wild in damp woods and meadows; the national
+    flower of Wales and Wordsworth's host, the white poet's narcissus of the Narcissus myth, and the bulbs,
+    poisonous with lycorine, are mistaken for onions.
+- id: deadly-nightshade
+  names:
+  - deadly nightshade
+  - belladonna
+  - devil's cherries
+  - dwale
+  scientific: Atropa belladonna
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - black-nightshade
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - medicinal
+  - folklore
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Bushy plant of woods on chalk with dull purple bells and shiny black cherries sitting in a green
+    star; source of atropine and hyoscyamine, used by Renaissance women to widen the pupils, named for
+    Atropos who cuts the thread of life, and an ingredient of witches' flying ointments.
+- id: dog-rose
+  names:
+  - dog rose
+  - wild rose
+  - briar
+  - hip tree
+  - sweet briar
+  scientific: Rosa canina
+  rank: group
+  stands_for:
+  - 'Rosa rubiginosa: sweet briar, apple-scented leaves'
+  - 'Rosa spinosissima: burnet rose of dunes, with black hips'
+  - 'Rosa arvensis: field rose, white'
+  distinct_from:
+  - 'gallica-rose: a low suckering rose with deep-pink scented double flowers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - edible
+  - medicinal
+  - folklore
+  group: shrub
+  region: europe-mediterranean
+  why: Arching hooked-prickled briar of hedges with pale-pink five-petalled flowers and scarlet hips;
+    the hips' vitamin C became syrup gathered by British schoolchildren in the Second World War, their
+    hairy seeds are itching powder, and the moss-like galls on its stems were robin's pincushions slipped
+    under pillows as a sleep charm.
+- id: dyers-greenweed
+  names:
+  - dyer's greenweed
+  - dyer's broom
+  - woadwaxen
+  - greenwood
+  scientific: Genista tinctoria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'broom: broom is taller with whippy almost leafless stems'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - flowers
+  group: shrub
+  region: europe-mediterranean
+  why: Low thornless shrub of rough meadows with spikes of golden pea flowers; it was the dyer's yellow,
+    and dyed over woad it gave Kendal green, the cloth of Lincoln green outlaws.
+- id: early-purple-orchid
+  names:
+  - early purple orchid
+  - long purples
+  - dead men's fingers
+  - salep orchid
+  scientific: Orchis mascula
+  rank: group
+  stands_for:
+  - 'Anacamptis morio: green-winged orchid'
+  - Orchis anatolica and other salep orchids of the eastern Mediterranean
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - folklore
+  - edible
+  group: forb
+  region: europe-mediterranean
+  why: Spikes of purple flowers over black-spotted leaves in spring woods and meadows; Ophelia's 'long
+    purples', whose paired root tubers suggested testicles to the herbalists, and with its relatives dug
+    for salep, the starchy flour of a Turkish winter drink and ice cream.
+- id: edelweiss
+  names:
+  - edelweiss
+  - Edelweiß
+  - lion's paw
+  scientific: Leontopodium nivale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: White-woolly star of felted bracts around small yellow heads, on high limestone ledges of the Alps;
+    the national symbol of Austria and Switzerland, badge of the Alpine troops, and a test of a lover's
+    daring on the cliffs.
+- id: esparto
+  names:
+  - esparto
+  - alfa
+  - halfa
+  - esparto grass
+  scientific: Macrochloa tenacissima
+  rank: group
+  stands_for:
+  - 'Lygeum spartum: albardine, false esparto, used alike'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: europe-mediterranean
+  why: Tough tussock grass of the arid steppes of Iberia and North Africa with wiry rolled leaves; plaited
+    into sandals, rope and baskets since Neolithic times, and pulped for fine paper.
+- id: feather-grass
+  names:
+  - feather grass
+  - needle grass
+  - árvalányhaj
+  - kovyl
+  scientific: Stipa pennata
+  rank: group
+  stands_for:
+  - Stipa capillata
+  - Stipa pulcherrima
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  - striking
+  group: graminoid
+  region: europe-mediterranean
+  why: Steppe grasses whose seeds trail long silvery feathered awns that wave over the grassland in early
+    summer; the defining grass of the Pontic and Pannonian steppe, worn as 'orphan girl's hair' on Hungarian
+    hats and sung as kovyl in Ukrainian and Russian song.
+- id: fennel
+  names:
+  - fennel
+  - sweet fennel
+  - Florence fennel
+  - marathon
+  scientific: Foeniculum vulgare
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - medicinal
+  - well-known
+  group: forb
+  region: europe-mediterranean
+  why: Tall feathery blue-green umbellifer of Mediterranean waysides with yellow umbels and an aniseed
+    smell; the bulb is Florence fennel, the seeds flavour sausages and absinthe, and the battlefield of
+    Marathon was named for the fennel growing there.
+- id: fools-parsley
+  names:
+  - fool's parsley
+  - dog parsley
+  - dog poison
+  - lesser hemlock
+  scientific: Aethusa cynapium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - parsley
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Garden and field weed with glossy parsley-like leaves and small white umbels with long hanging
+    green bracts like a beard under each little umbel; poisonous, and a known poisoner of people who took
+    it for parsley.
+- id: fools-watercress
+  names:
+  - fool's watercress
+  - fool's cress
+  - lesser water parsnip
+  scientific: Helosciadium nodiflorum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'watercress: watercress has a peppery taste, rounder end leaflets and white four-petalled flowers'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - edible
+  group: forb
+  region: europe-mediterranean
+  why: Creeping umbellifer of streams and ditches with shiny pinnate leaves that grows among watercress
+    and is gathered with it; harmless itself, but its leaves resemble the dangerous water dropworts that
+    grow in the same places, so it teaches the foraging lesson.
+- id: foxglove
+  names:
+  - foxglove
+  - folk's glove
+  - fairy thimbles
+  - dead men's bells
+  - digitalis
+  scientific: Digitalis purpurea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - comfrey
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - medicinal
+  - flowers
+  - folklore
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Tall one-sided spikes of purple spotted bells over a rosette of soft leaves, on heaths and clearings;
+    William Withering's 1785 account of it gave medicine digitalis for the failing heart, and the leaves,
+    poisonous, are mistaken for comfrey before it flowers.
+- id: gallica-rose
+  names:
+  - gallica rose
+  - French rose
+  - apothecary's rose
+  - red rose of Lancaster
+  - rose of Provins
+  scientific: Rosa gallica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dog-rose: the dog rose is a tall arching briar with pale single flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - product
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Low suckering rose of southern and central Europe with deep-pink, intensely scented flowers; the
+    apothecary's rose of Provins conserves and the red rose of Lancaster, and a parent of most old European
+    garden roses.
+- id: garden-strawberry
+  names:
+  - garden strawberry
+  - strawberry
+  - fraise
+  scientific: Fragaria × ananassa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wild-strawberry: the wild strawberry has tiny fragrant fruit'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: The big red cultivated strawberry, a hybrid that arose in Brittany in the 18th century after Frézier
+    brought the Chilean strawberry to France in 1714 and it crossed with the Virginian; the fruit of Wimbledon
+    and summer markets everywhere.
+- id: giant-reed
+  names:
+  - giant reed
+  - Arundo
+  - cane
+  - canne de Provence
+  scientific: Arundo donax
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'common-reed: common reed is slenderer and stands in water'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: europe-mediterranean
+  why: Bamboo-like cane up to six metres with broad blue-grey leaves and plumed heads along Mediterranean
+    ditches; cut for trellises, roofing and fences and for the vibrating reeds of clarinets, oboes and
+    bagpipes, and a fire-prone invasive in California and Australia.
+- id: gooseberry
+  names:
+  - gooseberry
+  - European gooseberry
+  - goosegog
+  - groseille à maquereau
+  scientific: Ribes uva-crispa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'redcurrant: redcurrant has no spines and berries in strings'
+  - 'barberry: barberry spines come in threes and the berries are small and scarlet'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: shrub
+  region: europe-mediterranean
+  why: Prickly low bush with lobed leaves and big striped green or red berries, sour until ripe; the fruit
+    of gooseberry fool and of the competitive gooseberry shows of Lancashire and Cheshire, and the bush
+    babies are found under.
+- id: gorse
+  names:
+  - gorse
+  - furze
+  - whin
+  - ajonc
+  scientific: Ulex europaeus
+  rank: species
+  stands_for:
+  - 'Ulex gallii: western gorse, autumn-flowering'
+  - 'Ulex minor: dwarf gorse'
+  distinct_from:
+  - 'broom: broom has no spines'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - product
+  - folklore
+  - flowers
+  group: shrub
+  region: europe-mediterranean
+  why: Dense spiny evergreen of heaths and cliffs, gold with coconut-scented flowers in almost every month
+    ('when gorse is out of blossom, kissing's out of fashion'); burnt as fast-flaring fuel for bread ovens
+    and chopped for fodder, and one of the world's worst invasive shrubs in New Zealand, Chile and Hawaii.
+- id: grapevine
+  names:
+  - grapevine
+  - grape
+  - wine grape
+  - wild grape
+  - vigne
+  scientific: Vitis vinifera
+  rank: species
+  stands_for:
+  - 'Vitis vinifera subsp. sylvestris: the wild grape of European and Caucasian riverine woods'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  - folklore
+  group: shrub
+  region: europe-mediterranean
+  why: Woody climber with lobed leaves and tendrils, hanging bunches of grapes and gnarled pruned trunks
+    in vineyards; wild grapes of the woods were domesticated in the South Caucasus some eight thousand
+    years ago, and wine runs through Dionysus and Bacchus, the Eucharist and the whole Mediterranean table.
+- id: ground-elder
+  names:
+  - ground elder
+  - goutweed
+  - bishop's weed
+  - herb Gerard
+  scientific: Aegopodium podagraria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Creeping umbellifer with elder-like leaves in threes and flat white umbels, whose white rhizomes
+    make it the most hated weed of European gardens; a potherb said to have been planted by monks and
+    Romans and an old gout cure.
+- id: harts-tongue-fern
+  names:
+  - hart's-tongue fern
+  - hart's tongue
+  - scolopendrium
+  scientific: Asplenium scolopendrium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: fern
+  region: europe-mediterranean
+  why: Fern with undivided glossy strap-shaped fronds and rows of spore stripes like a centipede's legs
+    beneath, crowding damp walls, wells and shady ravines; once a herbal remedy for the spleen.
+- id: heartsease
+  names:
+  - heartsease
+  - wild pansy
+  - love-in-idleness
+  - Johnny-jump-up
+  - pansy
+  scientific: Viola tricolor
+  rank: group
+  stands_for:
+  - 'Viola × wittrockiana: the garden pansy'
+  - 'Viola arvensis: field pansy'
+  distinct_from:
+  - 'violet: violets are single-coloured with heart-shaped leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - flowers
+  - medicinal
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Small three-coloured violet faces of purple, yellow and white in fields and dunes, the parent of
+    the garden pansy; in A Midsummer Night's Dream its juice, love-in-idleness, makes sleepers dote on
+    the first creature they see.
+- id: heather
+  names:
+  - heather
+  - ling
+  - bell heather
+  - cross-leaved heath
+  - fraoch
+  scientific: Calluna vulgaris
+  rank: group
+  stands_for:
+  - 'Erica cinerea: bell heather, crimson bells on dry heath'
+  - 'Erica tetralix: cross-leaved heath of wet heath'
+  - 'Erica vagans: Cornish heath'
+  distinct_from:
+  - 'tree-heath: a tree heather of the maquis, source of briar pipes'
+  - 'alpenrose: a rhododendron with leathery leaves and big bells'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - product
+  - folklore
+  - cultural
+  group: shrub
+  region: europe-mediterranean
+  why: Low wiry shrubs that clothe moors and heaths with purple in late summer, kept by burning and sheep;
+    used for thatch, bedding, brooms and the Pictish heather ale of legend, with white heather for luck,
+    and invasive in New Zealand.
+- id: hellebore
+  names:
+  - hellebore
+  - Christmas rose
+  - black hellebore
+  - stinking hellebore
+  - Lenten rose
+  scientific: Helleborus niger
+  rank: group
+  stands_for:
+  - 'Helleborus foetidus: stinking hellebore'
+  - 'Helleborus orientalis: Lenten rose'
+  - 'Helleborus cyclophyllus: the Greek hellebore'
+  distinct_from:
+  - 'false-hellebore: the white hellebore of the ancients, a pleated-leaved lily relative'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - folklore
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Leathery-leaved winter-flowering plants with big white, green or plum saucer flowers; the black
+    hellebore of the ancients, a violent purge for madness that Melampus gave the daughters of Proetus,
+    sold at Anticyra, and in legend the Christmas rose sprang from a shepherd girl's tears at Bethlehem.
+- id: hemlock-water-dropwort
+  names:
+  - hemlock water dropwort
+  - dead man's fingers
+  - water hemlock (Britain)
+  - herba sardonica
+  scientific: Oenanthe crocata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - wild-parsnip
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Tall glossy umbellifer of ditches and stream banks whose clustered pale roots look like parsnips;
+    probably the deadliest plant in Britain, it fixes victims in a rictus grin and may be the herba sardonica
+    with which ancient Sardinians killed the old, the origin of the 'sardonic' smile.
+- id: henbane
+  names:
+  - henbane
+  - stinking nightshade
+  - hog's bean
+  - Bilsenkraut
+  scientific: Hyoscyamus niger
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - folklore
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Sticky, foul-smelling plant of waste ground with creamy funnel flowers netted with purple veins
+    and capsules like little lidded pots; a source of hyoscine, a witches' and soothsayers' herb, and
+    a brewing additive in Germany before the beer purity laws.
+- id: honeysuckle
+  names:
+  - honeysuckle
+  - woodbine
+  - common honeysuckle
+  - chèvrefeuille
+  scientific: Lonicera periclymenum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'travellers-joy: traveller''s joy has feathery seed heads and climbs by leaf stalks'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - folklore
+  - striking
+  group: shrub
+  region: europe-mediterranean
+  why: Twining woody climber of hedges and woods with creamy-pink trumpet flowers scenting the evening
+    for moths, then red berries; in Marie de France's lai Chevrefoil it twines round the hazel as Iseult
+    round Tristan, neither able to live apart.
+- id: horseradish
+  names:
+  - horseradish
+  - Kren
+  - chrain
+  - red cole
+  scientific: Armoracia rusticana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - monkshood
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Big dock-like leaves from a thick white taproot that is grated into a fierce sauce; native to southeastern
+    Europe and western Asia, the Kren of Austrian and Jewish tables, and the base of most supermarket
+    wasabi; monkshood root has been eaten in mistake for it.
+- id: houseleek
+  names:
+  - houseleek
+  - hen and chickens
+  - Jupiter's beard
+  - sempervivum
+  scientific: Sempervivum tectorum
+  rank: group
+  stands_for:
+  - Sempervivum montanum and other Alpine houseleeks
+  - 'Jovibarba: the rolling houseleeks'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Tight fleshy rosettes that cluster on roofs, walls and rocks, putting out offsets, with a stalk
+    of starry pink flowers; Charlemagne recommended it be grown on houses, and it was believed to protect
+    a house from lightning and fire.
+- id: hyssop
+  names:
+  - hyssop
+  - herb hyssop
+  scientific: Hyssopus officinalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Small bushy aromatic subshrub of southern European rocks with spikes of blue-violet flowers loved
+    by bees; an ingredient of Chartreuse and absinthe and a medieval strewing herb, though the hyssop
+    of the Bible was probably a different plant.
+- id: ivy
+  names:
+  - ivy
+  - common ivy
+  - English ivy
+  - lierre
+  scientific: Hedera helix
+  rank: group
+  stands_for:
+  - 'Hedera hibernica: Atlantic ivy'
+  - 'Hedera canariensis and Hedera algeriensis: Macaronesian and North African ivies'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - ecological
+  - cultural
+  group: shrub
+  region: europe-mediterranean
+  why: Evergreen climber that clings by rootlets up trees and walls, lobed on the climbing stems and plain
+    on flowering shoots, with late autumn flowers that feed the last insects and black winter berries;
+    sacred to Dionysus, hung as the ivy-bush sign of a tavern, and paired with holly in Christmas carols.
+- id: lavender
+  names:
+  - lavender
+  - true lavender
+  - English lavender
+  - French lavender
+  - lavande
+  scientific: Lavandula angustifolia
+  rank: group
+  stands_for:
+  - 'Lavandula stoechas: French or topped lavender, with purple bracts like rabbit ears'
+  - 'Lavandula latifolia: spike lavender'
+  - 'Lavandula × intermedia: lavandin, the main oil crop'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - flowers
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Grey-leaved aromatic subshrub of dry Mediterranean hills with spikes of violet flowers; the purple
+    fields of Provence are distilled for perfume and soap, and it scented washing and linen presses across
+    Europe.
+- id: leek
+  names:
+  - leek
+  - wild leek
+  - cennin
+  scientific: Allium ampeloprasum
+  rank: species
+  stands_for:
+  - 'Allium ampeloprasum wild forms: wild leek and elephant garlic'
+  distinct_from:
+  - 'wild-garlic: wild garlic has broad soft leaves and white star flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Tall onion with flat folded leaves and a long white shaft; its wild form, with globe heads of pink
+    flowers, grows round the Mediterranean coasts. Welsh soldiers are said to have worn it into battle,
+    and it is Wales's emblem on St David's Day.
+- id: lilac
+  names:
+  - lilac
+  - common lilac
+  - syringa
+  - lila
+  scientific: Syringa vulgaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: europe-mediterranean
+  why: Suckering shrub of Balkan limestone with heart-shaped leaves and dense plumes of scented mauve
+    or white flowers in May; spread through European and American gardens from Ottoman ones, it is New
+    Hampshire's state flower and Whitman's elegy for Lincoln.
+- id: lily-of-the-valley
+  names:
+  - lily of the valley
+  - May lily
+  - muguet
+  - Our Lady's tears
+  scientific: Convallaria majalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - ramps
+  - wild-garlic
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - flowers
+  - cultural
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Paired broad leaves around arching sprays of small scented white bells in shady woods, then red
+    berries; given as muguet on May Day in France, its convallatoxin poisons the heart, and its leaves
+    are the classic deadly double of wild garlic.
+- id: liquorice
+  names:
+  - liquorice
+  - licorice
+  - sweetwood
+  - regolizia
+  scientific: Glycyrrhiza glabra
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Leguminous herb of Mediterranean riverbanks with pinnate leaves and spikes of lilac pea flowers,
+    whose sweet yellow roots hold glycyrrhizin, fifty times sweeter than sugar; chewed as sticks, boiled
+    into Pontefract cakes and Calabrian liquorice, and too much raises blood pressure.
+- id: lords-and-ladies
+  names:
+  - lords-and-ladies
+  - cuckoo-pint
+  - wild arum
+  - jack-in-the-pulpit (Britain)
+  - starchwort
+  scientific: Arum maculatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - wild-garlic
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - product
+  - striking
+  group: forb
+  region: europe-mediterranean
+  why: Arrow-shaped glossy leaves, often black-spotted, with a hooded pale-green spathe around a purple
+    spike, then a stalk of bright orange-red berries; the root starch stiffened Elizabethan ruffs, every
+    part is full of burning oxalate needles, and the young leaves come up among wild garlic.
+- id: madder
+  names:
+  - madder
+  - dyer's madder
+  - garance
+  - Krapp
+  scientific: Rubia tinctorum
+  rank: species
+  stands_for:
+  - 'Rubia peregrina: wild madder of Mediterranean scrub'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Scrambling plant with rough whorled leaves, small yellow flowers and long red roots that dye cloth
+    with alizarin; madder made Turkey red, the British redcoat and the red trousers of the French army,
+    and its trade collapsed after synthetic alizarin in 1869.
+- id: maidenhair-fern
+  names:
+  - maidenhair fern
+  - Venus's hair
+  - southern maidenhair
+  - capillaire
+  scientific: Adiantum capillus-veneris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - product
+  - folklore
+  group: fern
+  region: europe-mediterranean
+  why: Delicate fern of dripping rocks, wells and fountains with fan-shaped leaflets on black hair-thin
+    stalks that shed water; named Venus's hair because Aphrodite rose dry from the sea, and boiled into
+    capillaire, a syrup for coughs and drinks.
+- id: mandrake
+  names:
+  - mandrake
+  - mandragora
+  - Satan's apple
+  - dudaim
+  scientific: Mandragora officinarum
+  rank: species
+  stands_for:
+  - 'Mandragora autumnalis: autumn mandrake, the commoner Mediterranean species'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - poisonous
+  - psychoactive
+  - medicinal
+  - striking
+  group: forb
+  region: europe-mediterranean
+  why: Flat rosette of big crinkled leaves with violet or greenish bells and yellow apples that smell
+    sweet, from a thick forked root that looks like a man; it screamed when pulled and killed the hearer,
+    so a dog was tied to it, it grew under gallows, and its tropane alkaloids made it an anaesthetic and
+    love potion.
+- id: marram-grass
+  names:
+  - marram grass
+  - bent
+  - European beachgrass
+  - oyat
+  scientific: Ammophila arenaria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: europe-mediterranean
+  why: Grey rolled-leaved grass that binds coastal dunes, growing up through each layer of blown sand;
+    pulled for thatch, mats and rope, which loosened dunes such as the Culbin Sands, said to have buried
+    an estate in 1694, and planted against wind-blown sand worldwide.
+- id: meadowsweet
+  names:
+  - meadowsweet
+  - queen of the meadow
+  - bridewort
+  - meadwort
+  scientific: Filipendula ulmaria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - flowers
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Froth of creamy almond-scented flowers over damp meadows and ditches in summer; salicylic acid
+    was first made from it, aspirin is named for its old name Spiraea, and it flavoured mead and was strewn
+    at weddings.
+- id: mezereon
+  names:
+  - mezereon
+  - February daphne
+  - spurge olive
+  - spurge-laurel
+  scientific: Daphne mezereum
+  rank: group
+  stands_for:
+  - 'Daphne laureola: spurge-laurel, evergreen with green flowers and black berries'
+  - 'Daphne gnidium: flax-leaved daphne of the Mediterranean'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - flowers
+  group: shrub
+  region: europe-mediterranean
+  why: Small shrub of woodland that flowers in late winter, scented pink stars all along the bare stems
+    before the leaves, then scarlet berries; every part blisters and poisons, and a few berries can kill
+    a child.
+- id: mistletoe
+  names:
+  - mistletoe
+  - European mistletoe
+  - all-heal
+  - gui
+  scientific: Viscum album
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - cultural
+  - poisonous
+  - medicinal
+  - striking
+  group: shrub
+  region: europe-mediterranean
+  why: Evergreen balls of forked twigs with white sticky berries growing in the crowns of apple, poplar,
+    lime and, rarely, oak; Pliny's druids cut it from oaks with a golden sickle, a dart of it killed Baldr,
+    and people still kiss under it at Christmas.
+- id: moonwort
+  names:
+  - moonwort
+  - common moonwort
+  - unshoe-the-horse
+  scientific: Botrychium lunaria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  group: fern
+  region: europe-mediterranean
+  why: Small fleshy fern of short grassland with one frond of half-moon leaflets and a separate stalk
+    of grape-like spore clusters; it was said to open locks and pull the shoes from horses that trod on
+    it, and alchemists used it to turn mercury to silver.
+- id: mullein
+  names:
+  - mullein
+  - great mullein
+  - Aaron's rod
+  - hag's taper
+  - candlewick
+  scientific: Verbascum thapsus
+  rank: group
+  stands_for:
+  - Verbascum densiflorum and other large yellow mulleins
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - folklore
+  - medicinal
+  - striking
+  group: forb
+  region: europe-mediterranean
+  why: Rosette of thick grey flannel leaves sending up a single two-metre spike of yellow flowers; the
+    dried stalks dipped in tallow were torches (hag's taper), the down was lamp wick, and the leaves are
+    an old cough remedy.
+- id: myrtle-leaved-sumac
+  names:
+  - myrtle-leaved sumac
+  - redoul
+  - emborrachacabras
+  scientific: Coriaria myrtifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sumac: the tanner''s sumac is a small tree with pinnate leaves and red fruit'
+  lookalikes:
+  - bramble
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Arching shrub of western Mediterranean scrub with paired glossy leaves and clusters of black berries
+    looking like blackberries; the berries and leaves hold the convulsant coriamyrtin and poison children
+    who take them for edible fruit, and the leaves were used for tanning.
+- id: oregano
+  names:
+  - oregano
+  - wild marjoram
+  - sweet marjoram
+  - rigani
+  scientific: Origanum vulgare
+  rank: group
+  stands_for:
+  - 'Origanum majorana: sweet marjoram'
+  - 'Origanum vulgare subsp. hirtum: Greek rigani'
+  - 'Origanum onites: pot marjoram'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - medicinal
+  - well-known
+  group: forb
+  region: europe-mediterranean
+  why: Aromatic herb of dry hills with rounded paired leaves and clusters of pink flowers in purple bracts;
+    the oregano of Greek and Italian kitchens, and in Greek lore a plant Aphrodite made fragrant.
+- id: parsley
+  names:
+  - parsley
+  - flat-leaf parsley
+  - curly parsley
+  - petroselinum
+  scientific: Petroselinum crispum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - fools-parsley
+  - poison-hemlock
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Bright-green herb with flat or crisped divided leaves and greenish-yellow umbels in its second
+    year, from the eastern Mediterranean; the most used herb of European kitchens and tabbouleh, it has
+    deadly umbelliferous doubles in fool's parsley and young hemlock.
+- id: pendulous-sedge
+  names:
+  - pendulous sedge
+  - drooping sedge
+  - weeping sedge
+  scientific: Carex pendula
+  rank: group
+  stands_for:
+  - 'Carex sylvatica: wood sedge'
+  - 'Carex remota: remote sedge'
+  distinct_from:
+  - 'tussock-sedge: tussock sedge forms raised pedestals in open fens'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: graminoid
+  region: europe-mediterranean
+  why: The tufted sedge of damp woods, great fountains of broad arching leaves with long catkin-like flower
+    spikes hanging from tall triangular stems.
+- id: periwinkle
+  names:
+  - periwinkle
+  - lesser periwinkle
+  - sorcerer's violet
+  - fiore di morte
+  scientific: Vinca minor
+  rank: group
+  stands_for:
+  - 'Vinca major: greater periwinkle'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - folklore
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Trailing evergreen of woods and churchyards with glossy leaves and blue five-petalled flowers;
+    in Italy it was the flower of death, woven into garlands for dead children, and it is the source of
+    vincamine, a brain-circulation drug.
+- id: poison-hemlock
+  names:
+  - poison hemlock
+  - hemlock
+  - spotted hemlock
+  - conium
+  scientific: Conium maculatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'water-hemlock: water hemlock grows in water and has chambered rootstocks'
+  lookalikes:
+  - biscuitroot
+  - cow-parsley
+  - parsley
+  - wild-carrot
+  - yampa
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - folklore
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Tall branching umbellifer of ditches and waste ground with hairless stems blotched purple, finely
+    cut leaves and a smell of mice; its coniine paralyses from the feet up, it was the state poison of
+    Athens that killed Socrates, and it is mistaken for wild carrot, cow parsley and parsley.
+- id: primrose
+  names:
+  - primrose
+  - common primrose
+  - English primrose
+  - Primula
+  scientific: Primula vulgaris
+  rank: group
+  stands_for:
+  - 'Primula veris: cowslip, nodding clusters on a stalk, made into cowslip wine'
+  - 'Primula elatior: oxlip'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - folklore
+  - edible
+  group: forb
+  region: europe-mediterranean
+  why: Pale-yellow flowers with a darker eye, each on its own stalk among crinkled leaves on woodland
+    banks in early spring; Disraeli's favourite flower gave the Primrose League and Primrose Day, and
+    fairies were said to be seen by those who ate them.
+- id: privet
+  names:
+  - privet
+  - wild privet
+  - common privet
+  scientific: Ligustrum vulgare
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'glossy-privet: a Chinese tree privet'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Half-evergreen shrub of chalk scrub with small paired leaves, plumes of sickly-scented white flowers
+    and poisonous black berries; with its oval-leaved Japanese cousin it is the clipped hedge of the suburbs.
+- id: purple-moor-grass
+  names:
+  - purple moor-grass
+  - flying bent
+  - moor grass
+  scientific: Molinia caerulea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: graminoid
+  region: europe-mediterranean
+  why: Tussock grass that dominates wet moors and heaths, green in summer and bleaching to straw-white
+    'white moor' in winter, its dead leaves blowing about as flying bent; it spreads where moors are burnt
+    and grazed.
+- id: ragwort
+  names:
+  - ragwort
+  - common ragwort
+  - stinking willie
+  - cushag
+  - benweed
+  scientific: Jacobaea vulgaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - ecological
+  - cultural
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Rangy yellow daisy of overgrazed pasture and verges with ragged leaves, crawling with black-and-yellow
+    cinnabar caterpillars; its alkaloids destroy horses' and cattle's livers, it is listed under the UK
+    Weeds Act, invasive in New Zealand and Australia, and the Isle of Man's national flower, on which
+    fairies were said to ride.
+- id: redcurrant
+  names:
+  - redcurrant
+  - whitecurrant
+  - groseille
+  scientific: Ribes rubrum
+  rank: group
+  stands_for:
+  - 'Ribes rubrum white forms: whitecurrant'
+  - 'Ribes spicatum: northern redcurrant'
+  distinct_from:
+  - 'blackcurrant: blackcurrant smells strongly and has black berries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Smooth bush with hanging strings of translucent red or white berries; redcurrant jelly goes with
+    game and lamb, and Bar-le-Duc jam is made from currants seeded by hand with a goose quill.
+- id: rockrose
+  names:
+  - rockrose
+  - cistus
+  - gum cistus
+  - labdanum
+  - jara
+  scientific: Cistus ladanifer
+  rank: group
+  stands_for:
+  - 'Cistus creticus: Cretan rockrose, pink, the labdanum of the Greek islands'
+  - 'Cistus albidus: grey-leaved cistus'
+  - 'Cistus monspeliensis: Montpellier cistus'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - flowers
+  group: shrub
+  region: europe-mediterranean
+  why: Sticky aromatic shrubs that cover burnt Mediterranean hills with crumpled white or pink flowers
+    that last one day; the resin labdanum was combed from the beards of goats that browsed it, as Herodotus
+    records, and is still used in perfume.
+- id: rosemary
+  names:
+  - rosemary
+  - romero
+  - ros marinus
+  scientific: Salvia rosmarinus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - folklore
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Dark needle-leaved aromatic shrub of sea cliffs and garrigue with pale-blue flowers in winter and
+    spring; a kitchen herb, the base of Hungary water, and 'rosemary, that's for remembrance', carried
+    at weddings and funerals.
+- id: royal-fern
+  names:
+  - royal fern
+  - osmunda
+  - flowering fern
+  - Osmund the waterman
+  scientific: Osmunda regalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  - product
+  group: fern
+  region: europe-mediterranean
+  why: Great fern of bogs and streamsides, up to two metres, with rusty flower-like spore spikes atop
+    the fronds; named, the story goes, for Osmund the waterman who hid his family among it from the Danes,
+    and its fibrous roots were sold as osmunda fibre for growing orchids.
+- id: rue
+  names:
+  - rue
+  - common rue
+  - herb of grace
+  - ruta
+  scientific: Ruta graveolens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - folklore
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Blue-grey subshrub with lacy leaves, yellow flowers and a strong bitter smell; Ophelia's herb of
+    grace, an old abortifacient and charm against the evil eye, put into grappa, and its sap burns skin
+    in sunlight.
+- id: rye
+  names:
+  - rye
+  - winter rye
+  - seigle
+  - Roggen
+  scientific: Secale cereale
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wheat: wheat is shorter with plumper ears'
+  - 'oats: oats bear loose panicles'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: graminoid
+  region: europe-mediterranean
+  why: Tall grey-green cereal with long-bearded nodding ears, grown on poor cold soils where wheat fails;
+    the black bread of northern and eastern Europe, rye whiskey and kvass, and the grain whose ergot caused
+    St Anthony's fire.
+- id: saffron-crocus
+  names:
+  - saffron crocus
+  - saffron
+  - zafferano
+  - azafrán
+  scientific: Crocus sativus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - autumn-crocus
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - edible
+  - medicinal
+  - flowers
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Lilac autumn crocus whose three long red stigmas, picked by hand, are saffron, the costliest spice;
+    a sterile triploid bred from a wild Greek crocus, it was gathered in the Minoan frescoes of Akrotiri,
+    and the poisonous autumn crocus looks like it.
+- id: sage
+  names:
+  - sage
+  - common sage
+  - garden sage
+  - salvia
+  scientific: Salvia officinalis
+  rank: species
+  stands_for:
+  - 'Salvia fruticosa: Greek sage, the sage tea of the Aegean'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  - product
+  group: shrub
+  region: europe-mediterranean
+  why: Woolly grey-green aromatic subshrub of Adriatic rocks with spikes of violet flowers; a kitchen
+    herb and the cure-all of medieval medicine, whose name means 'to save' ('why should a man die while
+    sage grows in his garden?', asked the school of Salerno).
+- id: savin
+  names:
+  - savin
+  - savin juniper
+  - sabine
+  scientific: Juniperus sabina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'common-juniper: common juniper has prickly needles in threes'
+  - 'phoenician-juniper: an upright tree juniper of coasts'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Low creeping juniper of mountain rocks with scale leaves that stink when crushed; its oil was a
+    notorious abortifacient that killed many of the women who took it, and gardeners were once asked not
+    to grow it.
+- id: saw-sedge
+  names:
+  - saw-sedge
+  - great fen-sedge
+  - sedge (Norfolk)
+  scientific: Cladium mariscus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'common-reed: reed is a grass with soft leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - striking
+  group: graminoid
+  region: europe-mediterranean
+  why: Two-metre sedge of fens with leaves edged with fine teeth that cut the hand; it forms dense stands
+    in the Norfolk Broads and is cut for the ridges of reed-thatched roofs.
+- id: silphium
+  names:
+  - silphium
+  - silphion
+  - laser
+  - laserpicium
+  scientific: Ferula (unidentified species)
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extinct
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  - edible
+  group: forb
+  region: europe-mediterranean
+  why: A giant fennel of the coast of Cyrene in Libya whose resin was the great spice and medicine of
+    the Greeks and Romans, worth its weight in silver and shown on Cyrene's coins; never cultivated, it
+    was gone by Pliny's day, who says the last stalk was sent to Nero.
+- id: snowdrop
+  names:
+  - snowdrop
+  - common snowdrop
+  - Candlemas bells
+  - galanthus
+  scientific: Galanthus nivalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - poisonous
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Nodding white bells with green-tipped inner petals that push through snow in late winter; the source
+    of galantamine, an Alzheimer's drug developed in the Soviet bloc in the 1950s, a Candlemas flower
+    of purity, and proposed as Homer's moly.
+- id: spear-thistle
+  names:
+  - spear thistle
+  - Scotch thistle
+  - cotton thistle
+  - bull thistle
+  scientific: Cirsium vulgare
+  rank: group
+  stands_for:
+  - 'Onopordum acanthium: cotton thistle, the silvery giant of heraldic Scotch thistles'
+  - 'Carduus nutans: musk thistle, nodding heads'
+  distinct_from:
+  - 'creeping-thistle: creeping thistle forms patches with small heads'
+  - 'artichoke: a silver giant with huge heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - folklore
+  - ecological
+  group: forb
+  region: europe-mediterranean
+  why: Big biennial thistles standing alone in pasture, spiny-winged stems under large purple heads; the
+    thistle of Scotland's emblem and the Order of the Thistle, from the legend that a barefoot Norse raider
+    trod on one and cried out, and a pest of pasture where it has spread.
+- id: squirting-cucumber
+  names:
+  - squirting cucumber
+  - exploding cucumber
+  - elaterium
+  scientific: Ecballium elaterium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Sprawling bristly plant of Mediterranean waste ground with hairy little cucumbers that, when ripe,
+    burst off their stalk and shoot their seeds and slimy juice several metres; the juice, elaterium,
+    was a violent purgative and is poisonous.
+- id: st-johns-wort
+  names:
+  - St John's wort
+  - perforate St John's wort
+  - Klamath weed
+  - chase-devil
+  - Johanniskraut
+  scientific: Hypericum perforatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - poisonous
+  - ecological
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Golden five-petalled flowers around Midsummer, the leaves pricked with translucent dots and the
+    petals bleeding red oil when crushed; hung over doors on St John's Eve against devils, a modern antidepressant,
+    and as Klamath weed a pest whose hypericin burns livestock in sunlight.
+- id: sweet-vernal-grass
+  names:
+  - sweet vernal grass
+  - vanilla grass
+  - spring grass
+  scientific: Anthoxanthum odoratum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sweetgrass: a taller wet-meadow grass braided in ceremony'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: graminoid
+  region: europe-mediterranean
+  why: Early-flowering meadow grass with short spiky heads whose coumarin gives new-mown hay its sweet
+    smell; an early cause of hay fever.
+- id: thyme
+  names:
+  - thyme
+  - garden thyme
+  - wild thyme
+  - creeping thyme
+  - thym
+  scientific: Thymus vulgaris
+  rank: group
+  stands_for:
+  - 'Thymus serpyllum and Thymus praecox: wild creeping thyme of downs and heaths'
+  - 'Thymbra capitata: conehead thyme, the za''atar thyme of the eastern Mediterranean'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - medicinal
+  - ecological
+  group: shrub
+  region: europe-mediterranean
+  why: Tiny-leaved aromatic subshrubs carpeting dry hills and downs with pink flowers alive with bees;
+    a kitchen herb, the honey of Hymettus, the source of thymol, and to the Greeks a herb of courage.
+- id: travellers-joy
+  names:
+  - traveller's joy
+  - old man's beard
+  - beggar's plant
+  - clematis
+  scientific: Clematis vitalba
+  rank: species
+  stands_for:
+  - 'Clematis flammula: fragrant virgin''s bower of the Mediterranean'
+  distinct_from:
+  - 'honeysuckle: honeysuckle has trumpet flowers and red berries'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - folklore
+  - striking
+  group: shrub
+  region: europe-mediterranean
+  why: Woody liana that drapes hedges and woods on chalk, its scented greenish flowers followed by masses
+    of silky grey plumed seeds that make whole hedges look bearded in winter; beggars were said to rub
+    its blistering sap on their skin to raise sores.
+- id: valerian
+  names:
+  - valerian
+  - common valerian
+  - all-heal
+  - garden heliotrope
+  scientific: Valeriana officinalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - folklore
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Tall plant of damp meadows with pinnate leaves and rounded heads of pale-pink scented flowers,
+    from roots that smell of old socks; a sedative since Galen, and cats roll on it as on catnip.
+- id: vervain
+  names:
+  - vervain
+  - common vervain
+  - holy herb
+  - herb of the cross
+  - verbena
+  scientific: Verbena officinalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: Wiry plant of dry waysides with stiff branching stems and slender spikes of tiny lilac flowers;
+    the sacred herb (hierobotane) swept over Roman altars, said to have stanched Christ's wounds on Calvary,
+    and a herb of druids and witch-repelling charms.
+- id: wild-carrot
+  names:
+  - wild carrot
+  - Queen Anne's lace
+  - bird's nest
+  - carrot
+  scientific: Daucus carota
+  rank: species
+  stands_for:
+  - 'Daucus carota subsp. sativus: the cultivated carrot, domesticated in Central Asia and turned orange
+    in the Netherlands'
+  distinct_from: []
+  lookalikes:
+  - poison-hemlock
+  - water-hemlock
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Hairy umbellifer of grassland with lacy white umbels that curl into a bird's nest in seed, often
+    with one dark-purple floret at the centre, and a carrot-scented white root; the ancestor of the cultivated
+    carrot, it is mistaken for poison hemlock and water hemlock, which lack the hairs and the smell.
+- id: wild-garlic
+  names:
+  - wild garlic
+  - ramsons
+  - bear's garlic
+  - Bärlauch
+  - cheremsha
+  scientific: Allium ursinum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - autumn-crocus
+  - false-hellebore
+  - lily-of-the-valley
+  - lords-and-ladies
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Broad bright-green leaves and white star flowers carpeting damp woods in spring, the whole wood
+    smelling of garlic; picked for pesto and soup and said to be eaten by bears waking from hibernation,
+    it has deadly doubles in lily of the valley, autumn crocus, false hellebore and lords-and-ladies.
+- id: wild-oat
+  names:
+  - wild oat
+  - common wild oat
+  - tartarian oat
+  scientific: Avena fatua
+  rank: group
+  stands_for:
+  - 'Avena sterilis: winter wild oat of the Mediterranean'
+  distinct_from: []
+  lookalikes:
+  - oats
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  group: graminoid
+  region: europe-mediterranean
+  why: Tall weed grass of cereal fields with hanging spikelets, whose seeds have twisted bristly awns
+    that bend with moisture and drill into the soil; it mimics the oat crop and is one of the worst weeds
+    of grain fields worldwide.
+- id: wild-parsnip
+  names:
+  - wild parsnip
+  - parsnip
+  - panais
+  scientific: Pastinaca sativa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - hemlock-water-dropwort
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Yellow-flowered umbellifer of chalky verges with ridged stems and a sweet white taproot, the ancestor
+    of the garden parsnip that was Europe's sweetener before cane sugar; its sap blisters skin in sunlight,
+    and hemlock water dropwort's roots are taken for it.
+- id: woad
+  names:
+  - woad
+  - dyer's woad
+  - pastel
+  - glastum
+  scientific: Isatis tinctoria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Rosette plant with blue-green leaves and a mass of tiny yellow flowers then hanging black seeds;
+    its fermented leaves gave Europe's blue dye, Caesar wrote that the Britons painted themselves blue,
+    the pastel trade made Toulouse rich, and indigo displaced it.
+- id: wormwood
+  names:
+  - wormwood
+  - grand wormwood
+  - absinthe
+  - green fairy
+  scientific: Artemisia absinthium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mugwort: mugwort is green above and much less bitter'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - psychoactive
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Silky silver-grey aromatic plant with deeply cut leaves and drooping small yellow heads, intensely
+    bitter; it flavours absinthe and vermouth, its thujone was blamed for the madness that got absinthe
+    banned in France in 1915, and the star in Revelation is named Wormwood.
+- id: yellow-flag
+  names:
+  - yellow flag
+  - yellow iris
+  - fleur-de-lis
+  - flag iris
+  scientific: Iris pseudacorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - ecological
+  - poisonous
+  group: forb
+  region: europe-mediterranean
+  why: Sword-leaved iris of marshes and riversides with big yellow flowers; held to be the model of the
+    fleur-de-lis, from the legend that it showed Clovis a ford across the Rhine, its rhizome is poisonous
+    and gave a black ink, and it is invasive in North America.
+- id: yellow-gentian
+  names:
+  - yellow gentian
+  - great yellow gentian
+  - Enzian
+  - gentiane
+  scientific: Gentiana lutea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - false-hellebore
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Stout mountain-meadow plant with paired ribbed leaves and whorls of yellow star flowers up a metre-high
+    stem; its bitter root makes Enzian schnapps, Suze and the bitter of most aperitifs, and diggers who
+    take the alternate-leaved false hellebore poison themselves.

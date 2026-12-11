@@ -1,0 +1,2740 @@
+# Plant candidates: central-south-america. Fields per design/plants.md.
+# Total: 118; tiers: 1: 27, 2: 56, 3: 35
+# Inclusion: well-known 22, folklore 6, cultural 44, striking 28, flowers 33, edible 50, poisonous 24, psychoactive 6, medicinal 23, product 47, ecological 22, lookalike 3
+# Groups: shrub 38, graminoid 12, forb 64, fern 4
+# Genera with 5+ entries: none
+
+- id: achira
+  names:
+  - achira
+  - canna
+  - Indian shot
+  - sagú
+  scientific: Canna indica
+  rank: species
+  stands_for:
+  - garden cannas
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - product
+  group: forb
+  region: central-south-america
+  why: Banana-leaved herb with red or yellow flowers and rhizomes grown in the Andes for starch and achira
+    biscuits; the round black seeds are hard enough to be used as shot and in rattles.
+- id: air-plant
+  names:
+  - air plant
+  - tillandsia
+  - clavel del aire
+  scientific: Tillandsia
+  rank: group
+  stands_for:
+  - 'Tillandsia recurvata: ball moss'
+  - Tillandsia ionantha
+  - Tillandsia xerographica
+  distinct_from:
+  - 'spanish-moss: the hanging grey Tillandsia usneoides'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: forb
+  region: central-south-america
+  why: Grey, rootless bromeliads that drink rain and fog through silvery scales, perching on branches,
+    cacti and even telephone wires from Mexico to Argentina.
+- id: allamanda
+  names:
+  - golden trumpet
+  - allamanda
+  - alamanda
+  - dedal de oro
+  scientific: Allamanda cathartica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: shrub
+  region: central-south-america
+  why: Scrambling Brazilian vine-shrub with big glossy yellow trumpets, planted round every tropical garden;
+    the milky sap and fruit are purgative and poisonous, hence cathartica.
+- id: alstroemeria
+  names:
+  - alstroemeria
+  - Peruvian lily
+  - lily of the Incas
+  - liuto
+  scientific: Alstroemeria
+  rank: genus
+  stands_for:
+  - Alstroemeria aurea
+  - Alstroemeria ligtu
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  region: central-south-america
+  why: Lilies of Chile and Brazil with streaked and speckled petals and twisted leaves that grow upside
+    down; named by Linnaeus for his friend Alströmer, they are a world cut flower.
+- id: amaranth
+  names:
+  - amaranth
+  - huauhtli
+  - kiwicha
+  - love-lies-bleeding
+  - alegría
+  - callaloo
+  scientific: Amaranthus hypochondriacus
+  rank: group
+  stands_for:
+  - Amaranthus cruentus
+  - 'Amaranthus caudatus: kiwicha of the Andes'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: forb
+  region: central-south-america
+  why: Tall herbs with plume-like crimson seed heads; the Aztecs shaped amaranth dough and honey into
+    figures of their gods, which the Spanish suppressed, and the popped seeds are still sold as alegría
+    bars.
+- id: anil
+  names:
+  - anil
+  - Mesoamerican indigo
+  - wild indigo
+  - xiquilite
+  - jiquilite
+  - añil
+  scientific: Indigofera suffruticosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'indigo: the Asian true indigo, Indigofera tinctoria'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: shrub
+  region: central-south-america
+  why: Pinnate-leaved shrub whose leaves, fermented in vats, give indigo; the Maya bound it to palygorskite
+    clay to make Maya blue, and colonial Guatemala and El Salvador exported xiquilite dye across the Atlantic.
+- id: anthurium
+  names:
+  - anthurium
+  - flamingo flower
+  - tail flower
+  scientific: Anthurium andraeanum
+  rank: group
+  stands_for:
+  - 'Anthurium spp.: hundreds of forest-floor and epiphytic species'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  group: forb
+  region: central-south-america
+  why: Aroids of the Colombian and Ecuadorian forests with a glossy, heart-shaped red spathe round a tail-like
+    spike, grown worldwide as cut flowers and houseplants.
+- id: argemone
+  names:
+  - Mexican prickly poppy
+  - chicalote
+  - cardo santo
+  - satyanashi
+  scientific: Argemone mexicana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  group: forb
+  region: central-south-america
+  why: Thistle-leaved poppy with yellow flowers and yellow latex, a weed throughout the tropics; its black
+    seeds look like mustard seed, and oil adulterated with them causes the epidemic dropsy of India.
+- id: ayahuasca
+  names:
+  - ayahuasca vine
+  - caapi
+  - yagé
+  - soul vine
+  scientific: Banisteriopsis caapi
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - medicinal
+  group: shrub
+  region: central-south-america
+  why: Woody Amazonian liana with twisted, knotted stems, pounded and boiled with chacruna leaves into
+    ayahuasca; its harmala alkaloids let the leaf's DMT act when drunk, and the brew is central to Shipibo,
+    Kichwa and mestizo healing.
+- id: bahia-grass
+  names:
+  - bahia grass
+  - pasto horqueta
+  - grama
+  scientific: Paspalum notatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: central-south-america
+  why: Creeping, tough grass with V-shaped paired flower spikes, a native pasture of the Brazilian and
+    Argentine grasslands and now a lawn and roadside grass across the warm Americas.
+- id: barbasco
+  names:
+  - barbasco
+  - cubé
+  - timbó
+  - fish-poison vine
+  scientific: Lonchocarpus utilis
+  rank: group
+  stands_for:
+  - 'Lonchocarpus urucu: timbó of the Amazon'
+  - 'Deguelia spp.: related fish-poison lianas'
+  distinct_from:
+  - 'fish-poison-bean: the African Tephrosia, a herb-like shrub with the same rotenone use'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  region: central-south-america
+  why: Pea-flowered climbing shrubs whose crushed roots, stirred into a stream, stun fish so they float
+    up to be gathered; the poison is rotenone, which became a world insecticide.
+- id: bougainvillea
+  names:
+  - bougainvillea
+  - paperflower
+  - buganvilla
+  - Santa Rita
+  - primavera
+  scientific: Bougainvillea spectabilis
+  rank: group
+  stands_for:
+  - 'Bougainvillea glabra: lesser bougainvillea'
+  - 'Bougainvillea × buttiana: garden hybrids'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  - flowers
+  group: shrub
+  region: central-south-america
+  why: Thorny Brazilian climber whose papery magenta, orange or white bracts hide tiny white flowers and
+    smother walls throughout the tropics; collected on Bougainville's voyage, probably first by Jeanne
+    Baret, the first woman to circle the globe.
+- id: brunfelsia
+  names:
+  - yesterday-today-and-tomorrow
+  - manacá
+  - chiric sanango
+  - morning-noon-and-night
+  scientific: Brunfelsia pauciflora
+  rank: group
+  stands_for:
+  - 'Brunfelsia grandiflora: chiric sanango of the western Amazon'
+  - 'Brunfelsia americana: lady of the night, Caribbean'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - poisonous
+  group: shrub
+  region: central-south-america
+  why: Shrubs whose flowers open purple and fade to lavender and white over three days, so one bush shows
+    three colours; chiric sanango is an Amazonian healers' plant, and the berries and seeds are poisonous,
+    notably to dogs.
+- id: calafate
+  names:
+  - calafate
+  - box-leaved barberry
+  - michay
+  - Magellan barberry
+  scientific: Berberis microphylla
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - product
+  group: shrub
+  region: central-south-america
+  why: Spiny Patagonian barberry with yellow flowers and blue-black berries made into jam and ice cream;
+    the saying goes that whoever eats calafate will return to Patagonia, and the roots give a yellow dye.
+- id: calaguala
+  names:
+  - calaguala
+  - golden polypody
+  - samambaia
+  scientific: Phlebodium aureum
+  rank: group
+  stands_for:
+  - Polypodium leucotomos (Phlebodium decumanum)
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: fern
+  region: central-south-america
+  why: Epiphytic fern with blue-green fronds on furry golden rhizomes; Andean healers used calaguala,
+    and an extract is now sold as an oral sunscreen.
+- id: cana-brava
+  names:
+  - caña brava
+  - wild cane
+  - caña flecha
+  - arrow cane
+  - uba
+  scientific: Gynerium sagittatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pampas-grass: a tussock with plumes, not a cane'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - ecological
+  group: graminoid
+  region: central-south-america
+  why: Giant river-bank grass up to ten metres with fans of leaves and silky plumes; the flower stalks
+    are Amazonian arrow shafts, and the leaf fibre (caña flecha) is braided into the sombrero vueltiao,
+    Colombia's national symbol.
+- id: cantuta
+  names:
+  - cantuta
+  - kantuta
+  - qantu
+  - sacred flower of the Incas
+  - magic flower
+  scientific: Cantua buxifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: shrub
+  region: central-south-america
+  why: Andean shrub hung with drooping red-and-magenta tubular flowers, sacred to the Incas and the national
+    flower of Peru and of Bolivia, whose flag colours it echoes.
+- id: cassava
+  names:
+  - cassava
+  - manioc
+  - yuca
+  - mandioca
+  - tapioca
+  scientific: Manihot esculenta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - well-known
+  - product
+  group: shrub
+  region: central-south-america
+  why: Knobbly-stemmed shrub with palmate leaves, grown from cuttings for its starchy roots, the staple
+    of the Amazon and now of much of the tropics; bitter kinds are full of cyanogenic glycosides and must
+    be grated, pressed (the tipiti basket press) and cooked into farinha, casabe or tapioca.
+- id: cats-claw
+  names:
+  - cat's claw
+  - uña de gato
+  - savéntaro
+  scientific: Uncaria tomentosa
+  rank: species
+  stands_for:
+  - 'Uncaria guianensis: the other uña de gato'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: central-south-america
+  why: Amazonian liana armed with paired hooked thorns like a cat's claws, used by Asháninka healers and
+    sold worldwide as a bark supplement.
+- id: cattleya
+  names:
+  - cattleya
+  - corsage orchid
+  - flor de mayo
+  scientific: Cattleya
+  rank: genus
+  stands_for:
+  - 'Cattleya trianae: national flower of Colombia'
+  - Cattleya labiata
+  - 'Cattleya mossiae: national flower of Venezuela'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Epiphytic orchids with big frilled, fragrant flowers, the classic corsage orchid; the genus began
+    with plants used as packing for a shipment to William Cattley in 1818.
+- id: chacruna
+  names:
+  - chacruna
+  - chacrona
+  - amyruca
+  scientific: Psychotria viridis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  group: shrub
+  region: central-south-america
+  why: Glossy-leaved understory shrub of the Amazon whose leaves, which hold DMT, are the usual second
+    ingredient of ayahuasca; the leaf undersides carry small pockets (domatia) along the midrib.
+- id: chaya
+  names:
+  - chaya
+  - tree spinach
+  - chaya mansa
+  scientific: Cnidoscolus aconitifolius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - mala-mujer
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  group: shrub
+  region: central-south-america
+  why: Fast-growing Maya garden shrub with big lobed leaves eaten like spinach in Yucatán tamales and
+    drinks; raw leaves hold cyanogenic glycosides and must be boiled, and wild forms carry stinging hairs.
+- id: chayote
+  names:
+  - chayote
+  - christophine
+  - chuchu
+  - mirliton
+  - pear squash
+  scientific: Sechium edule
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: forb
+  region: central-south-america
+  why: Climbing cucurbit with pale green, wrinkled, pear-shaped fruit holding one seed that sprouts while
+    still inside; fruit, shoots and roots are eaten from Mexico to Brazil.
+- id: chia
+  names:
+  - chia
+  - chian
+  scientific: Salvia hispanica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Purple-spiked Mexican sage whose tiny seeds swell into gel in water; the Aztecs took chia in tribute
+    and pressed it for oil.
+- id: chilean-strawberry
+  names:
+  - Chilean strawberry
+  - frutilla
+  - kelleñ
+  - beach strawberry
+  scientific: Fragaria chiloensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wild-strawberry: the small woodland strawberries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Thick-leaved strawberry of Chilean coasts and Andean slopes, grown by the Mapuche and Huilliche
+    for its large white or pink fruit; Frézier took it to France in 1714, where crossed with the Virginian
+    strawberry it gave the garden strawberry.
+- id: chili-pepper
+  names:
+  - chili pepper
+  - ají
+  - chile
+  - habanero
+  - Scotch bonnet
+  - jalapeño
+  - chiltepín
+  scientific: Capsicum annuum
+  rank: group
+  stands_for:
+  - 'Capsicum annuum: bell pepper, jalapeño, cayenne, the wild chiltepín'
+  - 'Capsicum chinense: habanero, Scotch bonnet'
+  - 'Capsicum frutescens: tabasco, malagueta'
+  - 'Capsicum baccatum: ají amarillo'
+  distinct_from:
+  - 'rocoto: hairy leaves, purple flowers, black seeds'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Small bushy nightshades with white flowers and hot pods of every colour, domesticated in Mexico
+    some 6,000 years ago; Columbus called them peppers, and within a century they were in Indian, Chinese
+    and African cooking.
+- id: christmas-cactus
+  names:
+  - Christmas cactus
+  - Schlumbergera
+  - flor-de-maio
+  - holiday cactus
+  scientific: Schlumbergera
+  rank: genus
+  stands_for:
+  - Schlumbergera truncata
+  - Schlumbergera × buckleyi
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  region: central-south-america
+  why: Spineless epiphytic cacti of the Brazilian coastal mountains with flat jointed stems tipped by
+    pink and red flowers, a houseplant that blooms in the northern winter.
+- id: common-bean
+  names:
+  - common bean
+  - frijol
+  - poroto
+  - kidney bean
+  - runner bean
+  - lima bean
+  scientific: Phaseolus vulgaris
+  rank: group
+  stands_for:
+  - 'Phaseolus coccineus: runner bean, scarlet flowers'
+  - 'Phaseolus lunatus: lima bean, wild forms cyanogenic'
+  - 'Phaseolus acutifolius: tepary'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Climbing or bushy beans domesticated separately in Mesoamerica and the Andes, grown in the milpa
+    with maize and squash; raw or undercooked kidney beans are poisonous (phytohaemagglutinin), and wild
+    lima beans carry cyanide.
+- id: copihue
+  names:
+  - copihue
+  - Chilean bellflower
+  - kolkopiw
+  scientific: Lapageria rosea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - edible
+  group: shrub
+  region: central-south-america
+  why: Twining evergreen climber of the southern Chilean forest with waxy crimson bells as long as a finger,
+    the national flower of Chile and in Mapuche legend born of the tears of lovers; the sweet berries
+    are eaten.
+- id: curare
+  names:
+  - curare vine
+  - pareira
+  - ampi
+  scientific: Chondrodendron tomentosum
+  rank: species
+  stands_for:
+  - 'Strychnos toxifera: the other curare source, calabash and tube curare'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  - medicinal
+  group: shrub
+  region: central-south-america
+  why: Rainforest liana whose bark is boiled into curare, the arrow and blowdart poison that kills monkeys
+    by paralysing breathing; its tubocurarine became the first muscle relaxant of surgical anaesthesia
+    in the 1940s.
+- id: dahlia
+  names:
+  - dahlia
+  - acocotli
+  - cocoxochitl
+  scientific: Dahlia
+  rank: genus
+  stands_for:
+  - Dahlia pinnata
+  - Dahlia coccinea
+  - 'Dahlia imperialis: tree dahlia'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - edible
+  group: forb
+  region: central-south-america
+  why: Mexican highland daisies with tuberous roots and showy flowers, the national flower of Mexico;
+    the Aztecs ate the tubers and used the hollow stems of tree dahlias as water pipes.
+- id: damiana
+  names:
+  - damiana
+  - hierba de la pastora
+  - old woman's broom
+  scientific: Turnera diffusa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: central-south-america
+  why: Small aromatic shrub of Mexican scrub with yellow flowers, a reputed aphrodisiac made into a Mexican
+    liqueur sold in a bottle shaped like a woman, and said to have gone into the first margaritas.
+- id: dieffenbachia
+  names:
+  - dumb cane
+  - dieffenbachia
+  - mother-in-law's tongue
+  scientific: Dieffenbachia seguine
+  rank: group
+  stands_for:
+  - Dieffenbachia spp.
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - well-known
+  group: forb
+  region: central-south-america
+  why: Thick-stemmed forest aroid with pale-blotched leaves, a common houseplant; chewing it drives needle-like
+    calcium oxalate crystals into the mouth, which swells so that speech fails, hence dumb cane.
+- id: distichia
+  names:
+  - distichia
+  - bofedal cushion rush
+  - kunkuna
+  scientific: Distichia muscoides
+  rank: group
+  stands_for:
+  - 'Oxychloe andina: hard cushion rush of the bofedales'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: graminoid
+  region: central-south-america
+  why: Rush that grows as firm green cushions, sometimes metres across, building the peaty bofedal bogs
+    of the high Andes where alpacas and vicuñas graze.
+- id: diviners-sage
+  names:
+  - diviner's sage
+  - ska maría pastora
+  - salvia divinorum
+  - leaves of the shepherdess
+  scientific: Salvia divinorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Square-stemmed sage of the Mazatec cloud forest of Oaxaca, hardly ever setting seed and kept alive
+    as cuttings; Mazatec curers chew the leaves for visions, and salvinorin A is the strongest natural
+    psychedelic by dose.
+- id: dracula-orchid
+  names:
+  - Dracula orchid
+  - monkey-face orchid
+  - dragon orchid
+  scientific: Dracula
+  rank: genus
+  stands_for:
+  - Dracula simia
+  - Dracula vampira
+  - Dracula chimaera
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Cloud-forest orchids of Ecuador and Colombia with hanging, tailed flowers that can look like a
+    monkey's face; the lip mimics a mushroom to lure fungus gnats.
+- id: duranta
+  names:
+  - golden dewdrop
+  - pigeon berry
+  - skyflower
+  - espina blanca
+  scientific: Duranta erecta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  - ecological
+  group: shrub
+  region: central-south-america
+  why: Hedge shrub with hanging sprays of lilac flowers and clusters of golden berries that are poisonous
+    to children and pets; spread by birds, it is an invasive weed in Australia and South Africa.
+- id: epazote
+  names:
+  - epazote
+  - paico
+  - wormseed
+  - Mexican tea
+  scientific: Dysphania ambrosioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fat-hen: the mealy goosefoot'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Rank-smelling goosefoot cooked with black beans in Mexico and drunk as paico tea in the Andes against
+    worms; its oil (ascaridole) was a vermifuge and is poisonous in excess.
+- id: floating-meadow-grass
+  names:
+  - floating meadow grass
+  - canarana
+  - membeca
+  - gramalote
+  scientific: Paspalum repens
+  rank: group
+  stands_for:
+  - 'Echinochloa polystachya: canarana, the tall floating grass'
+  - Paspalum fasciculatum
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: central-south-america
+  why: Grasses that root on the várzea mud and float as rafted meadows when the Amazon rises, sheltering
+    fish nurseries and feeding manatees and floodplain cattle.
+- id: four-oclock
+  names:
+  - four o'clock flower
+  - marvel of Peru
+  - maravilla
+  - Mirabilis
+  scientific: Mirabilis jalapa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Bushy herb whose trumpet flowers open in the late afternoon and close by morning, often in several
+    colours on one plant; Correns used it to show non-Mendelian inheritance, and the seeds and roots are
+    poisonous.
+- id: fuchsia
+  names:
+  - fuchsia
+  - lady's eardrops
+  - chilco
+  - hardy fuchsia
+  scientific: Fuchsia magellanica
+  rank: group
+  stands_for:
+  - Fuchsia boliviana
+  - 'Fuchsia triphylla: the first fuchsia described, from Hispaniola'
+  - garden hybrids
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  - edible
+  group: shrub
+  region: central-south-america
+  why: Shrubs hung with dangling red and purple flowers built for hummingbirds, from Patagonian thickets
+    to the Andes and Hispaniola; named by Plumier for Leonhart Fuchs, and the berries are edible.
+- id: giant-horsetail
+  names:
+  - giant horsetail
+  - cola de caballo
+  - Mexican giant horsetail
+  scientific: Equisetum giganteum
+  rank: group
+  stands_for:
+  - 'Equisetum myriochaetum: Mexican giant horsetail'
+  distinct_from:
+  - 'field-horsetail: a knee-high horsetail'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: fern
+  region: central-south-america
+  why: Horsetails leaning on shrubs to five metres or more, the tallest living horsetails, along Andean
+    and Mexican streams; the stems are a diuretic tea in markets.
+- id: golden-grass
+  names:
+  - golden grass
+  - capim-dourado
+  - sedinha
+  scientific: Syngonanthus nitens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - striking
+  group: graminoid
+  region: central-south-america
+  why: Grass-like pipewort of the Cerrado's wet fields whose thin flower stalks shine like gold; the Jalapão
+    quilombolas sew them into bags, hats and jewellery.
+- id: goldenberry
+  names:
+  - goldenberry
+  - Cape gooseberry
+  - uchuva
+  - aguaymanto
+  - Inca berry
+  scientific: Physalis peruviana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tomatillo: a large green husked fruit, cooked'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: forb
+  region: central-south-america
+  why: Soft, sprawling Andean nightshade whose small orange berries ripen inside papery lantern-shaped
+    husks; eaten fresh, dried or on cakes, and named Cape gooseberry where it was grown at the Cape.
+- id: guarana
+  names:
+  - guaraná
+  - waraná
+  scientific: Paullinia cupana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - edible
+  group: shrub
+  region: central-south-america
+  why: Amazonian climbing shrub whose red capsules split to show a black seed in white aril, like an eye;
+    the Sateré-Mawé say it grew from a murdered child's eyes, and the seeds hold about twice coffee's
+    caffeine and flavour Brazil's guaraná sodas.
+- id: guinea-hen-weed
+  names:
+  - guinea hen weed
+  - anamú
+  - mucura
+  - tipi
+  - garlic weed
+  scientific: Petiveria alliacea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - folklore
+  group: forb
+  region: central-south-america
+  why: Garlic-smelling herb of forest edges whose taint gets into the milk of cows that graze it; a cure-all
+    in Caribbean bush medicine and a cleansing plant in Afro-Brazilian and Afro-Cuban religion.
+- id: gunnera
+  names:
+  - nalca
+  - pangue
+  - Chilean rhubarb
+  - giant rhubarb
+  scientific: Gunnera tinctoria
+  rank: group
+  stands_for:
+  - 'Gunnera manicata: Brazilian giant rhubarb'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - ecological
+  group: forb
+  region: central-south-america
+  why: Leaves like umbrellas two metres across on prickly stalks, from wet Chilean slopes; peeled stalks
+    are eaten, the leaves cover the curanto pit, its stem glands hold Nostoc cyanobacteria, and it invades
+    Ireland and New Zealand.
+- id: heliamphora
+  names:
+  - sun pitcher
+  - marsh pitcher
+  - heliamphora
+  scientific: Heliamphora
+  rank: genus
+  stands_for:
+  - Heliamphora nutans
+  - Heliamphora minor
+  distinct_from:
+  - 'pitcher-plant: the North American Sarracenia'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: forb
+  region: central-south-america
+  why: Pitcher plants of the tepuis, the sandstone table mountains of Venezuela and Guyana, whose funnel
+    leaves fill with rain and drown insects; a small spoon at the rim offers nectar.
+- id: heliconia
+  names:
+  - heliconia
+  - lobster claw
+  - false bird-of-paradise
+  - patujú
+  scientific: Heliconia rostrata
+  rank: group
+  stands_for:
+  - 'Heliconia bihai: macaw flower'
+  - Heliconia psittacorum
+  - Heliconia spp.
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Banana-like herbs of the forest edge with zigzag red and yellow bracts, pollinated by hummingbirds;
+    Heliconia rostrata, patujú, is a national flower of Bolivia, and tent-making bats roost under the
+    folded leaves.
+- id: heliotrope
+  names:
+  - heliotrope
+  - cherry pie
+  - heliotropo
+  scientific: Heliotropium arborescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - flowers
+  - poisonous
+  group: shrub
+  region: central-south-america
+  why: Peruvian shrublet with dense heads of purple flowers smelling of vanilla and cherry pie, a Victorian
+    perfume and garden favourite; like its relatives it holds liver-damaging pyrrolizidine alkaloids.
+- id: hippeastrum
+  names:
+  - amaryllis
+  - hippeastrum
+  - Barbados lily
+  scientific: Hippeastrum
+  rank: genus
+  stands_for:
+  - Hippeastrum puniceum
+  - garden amaryllis hybrids
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Bulbs of the Andes and Brazil with a hollow stalk topped by giant red trumpets, the amaryllis forced
+    indoors for Christmas; the bulb is poisonous (lycorine).
+- id: hoja-santa
+  names:
+  - hoja santa
+  - Mexican pepperleaf
+  - yerba santa
+  - acuyo
+  - momo
+  scientific: Piper auritum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: central-south-america
+  why: Soft-wooded pepper shrub with huge heart-shaped leaves smelling of sassafras and anise, used to
+    wrap tamales and fish and to flavour mole verde in southern Mexico.
+- id: holy-ghost-orchid
+  names:
+  - holy ghost orchid
+  - dove orchid
+  - flor del Espíritu Santo
+  scientific: Peristeria elata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Terrestrial orchid with waxy white cups, each holding a small dove-like column, the national flower
+    of Panama; collected near to extinction.
+- id: ichu
+  names:
+  - ichu
+  - paja brava
+  - puna grass
+  - coirón
+  - q'oya
+  scientific: Jarava ichu
+  rank: group
+  stands_for:
+  - 'Festuca dolichophylla: chillihua'
+  - Calamagrostis spp.
+  - 'Festuca pallescens and Pappostipa speciosa: coirón of the Patagonian steppe'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - cultural
+  group: graminoid
+  region: central-south-america
+  why: Stiff golden bunchgrasses that make the puna and Patagonian steppe, grazed by llamas, alpacas and
+    vicuñas; they thatch Andean houses, bind adobe, and are twisted into the rope of the Q'eswachaka bridge,
+    rewoven each year.
+- id: ipecac
+  names:
+  - ipecac
+  - ipecacuanha
+  - poaia
+  scientific: Carapichea ipecacuanha
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  region: central-south-america
+  why: Low understory shrublet of Brazilian and Central American forest whose ringed roots give emetine,
+    the emetic of syrup of ipecac and an old cure for amoebic dysentery; too much poisons the heart.
+- id: jaborandi
+  names:
+  - jaborandi
+  - Maranhão jaborandi
+  scientific: Pilocarpus microphyllus
+  rank: group
+  stands_for:
+  - Pilocarpus jaborandi
+  - Pilocarpus pennatifolius
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: central-south-america
+  why: Brazilian shrubs whose leaves make one sweat and salivate (Tupi jaborandi, 'what makes one slobber');
+    they are the only source of pilocarpine, used for glaucoma and dry mouth, and were overharvested in
+    Maranhão.
+- id: jambu
+  names:
+  - jambu
+  - toothache plant
+  - paracress
+  - buzz button
+  scientific: Acmella oleracea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  group: forb
+  region: central-south-america
+  why: Low herb with yellow-and-red button flowers whose leaves numb and tingle the mouth (spilanthol);
+    in Belém it goes into tacacá soup and jambu cachaça, and it is an old toothache remedy.
+- id: jicama
+  names:
+  - jícama
+  - yam bean
+  - Mexican turnip
+  - xicamatl
+  scientific: Pachyrhizus erosus
+  rank: group
+  stands_for:
+  - 'Pachyrhizus tuberosus: Amazonian yam bean'
+  - 'Pachyrhizus ahipa: ahipa of the Andes'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Climbing bean whose crisp white turnip-shaped root is eaten raw with lime and chili; the pods,
+    seeds and leaves carry rotenone and are poisonous.
+- id: jointed-flatsedge
+  names:
+  - priprioca
+  - piripiri
+  - jointed flatsedge
+  - adrue
+  scientific: Cyperus articulatus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - folklore
+  group: graminoid
+  region: central-south-america
+  why: Tall leafless sedge of Amazonian wetlands whose rhizomes smell sweetly; their oil scents Brazilian
+    perfumes and food, a local medicine, and a legend says it sprang up where the fragrant warrior Piri-Piri
+    vanished.
+- id: jurema
+  names:
+  - jurema preta
+  - jurema
+  - tepezcohuite
+  - Mimosa hostilis
+  scientific: Mimosa tenuiflora
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sensitive-plant: a creeping herb whose leaves fold to the touch'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - medicinal
+  group: shrub
+  region: central-south-america
+  why: Thorny feathery-leaved shrub of the Caatinga whose root bark, rich in DMT, makes the vinho da jurema
+    of northeast Brazil's Jurema religion; in Mexico the bark, tepezcohuite, is applied to burns.
+- id: lantana
+  names:
+  - lantana
+  - wild sage
+  - cuasquito
+  - big-sage
+  - tickberry
+  scientific: Lantana camara
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  - flowers
+  group: shrub
+  region: central-south-america
+  why: Prickly aromatic shrub with flat heads of flowers that turn from yellow to orange and pink; the
+    leaves poison cattle (liver damage, sunburnt skin), and it has become one of the worst weeds of India,
+    Australia and Africa.
+- id: lemon-verbena
+  names:
+  - lemon verbena
+  - cedrón
+  - hierba luisa
+  - lemon beebrush
+  scientific: Aloysia citrodora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - edible
+  group: shrub
+  region: central-south-america
+  why: Rangy Andean shrub whose rough leaves smell intensely of lemon, brewed as cedrón tea in Argentina
+    and Peru and taken to Europe by the Spanish for perfume and liqueurs.
+- id: lobeira
+  names:
+  - wolf apple
+  - lobeira
+  - fruta-do-lobo
+  scientific: Solanum lycocarpum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  group: shrub
+  region: central-south-america
+  why: Woolly, prickly nightshade shrub of the Cerrado with purple flowers and green fruits the size of
+    an orange, a staple of the maned wolf, which disperses its seeds.
+- id: maca
+  names:
+  - maca
+  - Peruvian ginseng
+  - maka
+  scientific: Lepidium meyenii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Tiny rosette cress of the Junín puna above 4,000 metres with a radish-like root that is dried and
+    boiled or ground; long reputed to restore fertility at altitude, now sold worldwide.
+- id: maguey
+  names:
+  - maguey
+  - agave
+  - century plant
+  - blue agave
+  - henequen
+  - sisal
+  - metl
+  scientific: Agave americana
+  rank: group
+  stands_for:
+  - 'Agave salmiana: pulque maguey'
+  - 'Agave tequilana: blue agave, tequila'
+  - 'Agave angustifolia: espadín, mezcal'
+  - 'Agave fourcroydes: henequen'
+  - 'Agave sisalana: sisal'
+  - 'Agave lechuguilla: ixtle fibre'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - product
+  - edible
+  - striking
+  group: forb
+  region: central-south-america
+  why: Huge rosettes of spine-tipped grey leaves that flower once, on a mast like a tree, after decades
+    and then die; the sap ferments into pulque, sacred to Mayahuel, the roasted hearts make mezcal and
+    tequila, and the leaves give henequen and sisal fibre. The sap irritates skin.
+- id: maize
+  names:
+  - maize
+  - corn
+  - milho
+  - ixim
+  - sara
+  - choclo
+  scientific: Zea mays
+  rank: species
+  stands_for:
+  - 'landraces: flint, dent, popcorn, sweetcorn, purple maize'
+  distinct_from: []
+  lookalikes:
+  - teosinte
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - product
+  group: graminoid
+  region: central-south-america
+  why: The giant grass of the Americas, tasselled on top and with silked ears in sheaths, bred from teosinte
+    in Mexico some 9,000 years ago; in the Popol Vuh people are made of maize, and it is eaten nixtamalised
+    with lime, or brewed into chicha.
+- id: mala-mujer
+  names:
+  - mala mujer
+  - bull nettle
+  - tread-softly
+  - ortiga
+  scientific: Cnidoscolus urens
+  rank: group
+  stands_for:
+  - 'Cnidoscolus stimulosus: tread-softly of the southern United States'
+  distinct_from: []
+  lookalikes:
+  - chaya
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: forb
+  region: central-south-america
+  why: Spurge relative with palmate leaves and white flowers, bristling with stinging hairs whose burn
+    lasts for hours, worse than a nettle's; its leaves look like chaya's.
+- id: marigold
+  names:
+  - Mexican marigold
+  - cempasúchil
+  - Aztec marigold
+  - flor de muerto
+  - genda
+  scientific: Tagetes erecta
+  rank: group
+  stands_for:
+  - 'Tagetes patula: French marigold'
+  - 'Tagetes lucida: pericón, Mexican mint marigold'
+  distinct_from:
+  - 'pot-marigold: the European Calendula'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - well-known
+  - product
+  group: forb
+  region: central-south-america
+  why: Strong-smelling Mexican daisy with pom-poms of orange and yellow; its petals are strewn in paths
+    to lead the dead home on the Day of the Dead, it is strung into temple garlands in India, and it colours
+    chicken feed and egg yolks.
+- id: mashua
+  names:
+  - mashua
+  - añu
+  - isaño
+  - tuberous nasturtium
+  scientific: Tropaeolum tuberosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nasturtium: the garden nasturtium, grown for leaves and flowers'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  group: forb
+  region: central-south-america
+  why: Climbing nasturtium of the Andes with orange flowers and peppery, purple-streaked tubers; Cobo
+    wrote that the Incas fed their troops mashua so they would forget their wives.
+- id: mexican-oregano
+  names:
+  - Mexican oregano
+  - orégano
+  - Mexican wild sage
+  scientific: Lippia graveolens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: central-south-america
+  why: Small verbena shrub of dry Mexican and Central American scrub, gathered wild for a sharper oregano
+    than the Mediterranean one, sold dried in every Mexican market.
+- id: mexican-yam
+  names:
+  - Mexican yam
+  - cabeza de negro
+  - barbasco
+  - wild yam
+  scientific: Dioscorea mexicana
+  rank: group
+  stands_for:
+  - 'Dioscorea composita: barbasco'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  region: central-south-america
+  why: Twining yams of Mexican forest with huge woody tubers, some like a tortoise shell above ground;
+    Russell Marker made progesterone from their diosgenin in the 1940s, and Mexican yams fed the first
+    contraceptive pill.
+- id: monstera
+  names:
+  - Swiss cheese plant
+  - monstera
+  - piñanona
+  - ceriman
+  - fruit salad plant
+  scientific: Monstera deliciosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  group: forb
+  region: central-south-america
+  why: Climbing aroid of Mexican and Central American forest whose huge leaves are slashed and holed;
+    the long fruit ripens over a year and tastes of pineapple and banana, but eaten unripe its oxalate
+    crystals burn the mouth.
+- id: morning-glory
+  names:
+  - morning glory
+  - ololiuhqui
+  - tlitliltzin
+  - moonflower
+  - coaxihuitl
+  scientific: Ipomoea tricolor
+  rank: group
+  stands_for:
+  - 'Ipomoea corymbosa (Turbina corymbosa): ololiuhqui, white flowers'
+  - 'Ipomoea purpurea: common morning glory'
+  - 'Ipomoea alba: moonflower'
+  distinct_from:
+  - 'field-bindweed: a small creeping weed'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - flowers
+  - product
+  group: forb
+  region: central-south-america
+  why: Twining vines whose blue or white trumpets open at dawn and shrivel by afternoon; the Aztecs took
+    the seeds (ololiuhqui, tlitliltzin) for visions, and Mesoamericans cured rubber for their ballgame
+    balls with moonflower juice.
+- id: mortino
+  names:
+  - mortiño
+  - Andean blueberry
+  - agraz
+  scientific: Vaccinium floribundum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'blueberry: the northern Vaccinium berries'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: shrub
+  region: central-south-america
+  why: Low páramo shrub with red new leaves and small blue berries gathered wild in Ecuador, where they
+    colour the colada morada drunk on the Day of the Dead.
+- id: muna
+  names:
+  - muña
+  - Andean mint
+  - poleo
+  scientific: Minthostachys mollis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mint: Old World Mentha'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: central-south-america
+  why: Minty Andean shrub brewed for stomach ache and altitude, and layered among stored potatoes to keep
+    insects off them.
+- id: murta
+  names:
+  - murta
+  - Chilean guava
+  - uñi
+  - ugniberry
+  - Tazziberry
+  scientific: Ugni molinae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: central-south-america
+  why: Myrtle shrub of southern Chile with small red berries tasting of strawberry; murtado liqueur and
+    murta con membrillo come from it, and in England it was a favourite fruit of Queen Victoria.
+- id: naranjilla
+  names:
+  - naranjilla
+  - lulo
+  scientific: Solanum quitoense
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: shrub
+  region: central-south-america
+  why: Big spiny Andean nightshade with purple-veined velvety leaves and orange hairy fruit whose green
+    pulp makes the lulo juice of Colombia and Ecuador.
+- id: nasturtium
+  names:
+  - nasturtium
+  - Indian cress
+  - capuchina
+  - mastuerzo
+  scientific: Tropaeolum majus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mashua: the tuber crop'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Trailing Peruvian herb with round shield-shaped leaves and spurred orange flowers, all peppery
+    like cress; the green seeds are pickled as capers.
+- id: needle-grass
+  names:
+  - needle grass
+  - flechilla
+  - serrated tussock
+  - Chilean needle grass
+  scientific: Nassella trichotoma
+  rank: group
+  stands_for:
+  - 'Nassella neesiana: Chilean needle grass'
+  - 'Nassella tenuissima: Mexican feather grass'
+  - Piptochaetium spp.
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: central-south-america
+  why: Tussock grasses with long-awned seeds that dominated the Pampas and the Andean foothills, grazed
+    when young; the sharp seeds pierce sheep's hides, and serrated tussock is a dreaded weed of Australian
+    pasture.
+- id: night-jasmine
+  names:
+  - night-blooming jasmine
+  - dama de noche
+  - lady of the night
+  - palqui
+  scientific: Cestrum nocturnum
+  rank: group
+  stands_for:
+  - 'Cestrum parqui: palqui of Chile, a livestock poison'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - product
+  group: shrub
+  region: central-south-america
+  why: Straggly Caribbean shrub whose small greenish tubular flowers pour out a heavy scent after dark;
+    all parts are poisonous, and its Chilean cousin palqui kills grazing animals.
+- id: oca
+  names:
+  - oca
+  - New Zealand yam
+  - apilla
+  - uqa
+  scientific: Oxalis tuberosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wood-sorrel: the small woodland Oxalis'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Clover-leaved wood-sorrel grown in the Andes for its wrinkled pink, red and yellow tubers, after
+    the potato the main tuber of the highlands; sun-dried oca turns sweet, and freeze-dried it keeps as
+    caya.
+- id: pampas-grass
+  names:
+  - pampas grass
+  - cortadera
+  - carrizo
+  scientific: Cortaderia selloana
+  rank: group
+  stands_for:
+  - 'Cortaderia jubata: purple pampas grass'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - well-known
+  group: graminoid
+  region: central-south-america
+  why: Huge tussocks of saw-edged leaves under silvery plumes three metres high, from the wetter Pampas;
+    planted in gardens worldwide, it now invades Spain, New Zealand and California.
+- id: parthenium
+  names:
+  - parthenium weed
+  - congress grass
+  - famine weed
+  - santa maría
+  - escoba amarga
+  scientific: Parthenium hysterophorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Branching annual with lacy leaves and small white flowerheads from the Gulf of Mexico; its pollen
+    and sap cause dermatitis and asthma, and it has overrun India (congress grass), Australia and Ethiopia.
+- id: passion-fruit
+  names:
+  - passion fruit
+  - maracuyá
+  - granadilla
+  - passionflower
+  - parcha
+  scientific: Passiflora edulis
+  rank: group
+  stands_for:
+  - 'Passiflora ligularis: sweet granadilla'
+  - 'Passiflora quadrangularis: giant granadilla'
+  - 'Passiflora tripartita: banana passionfruit, tumbo'
+  distinct_from:
+  - 'maypop: the North American Passiflora incarnata'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - folklore
+  group: shrub
+  region: central-south-america
+  why: Tendrilled vines with intricate fringed flowers that Spanish missionaries read as the instruments
+    of Christ's Passion (crown of thorns, nails, wounds), and egg-shaped fruit full of tart pulp.
+- id: peacock-flower
+  names:
+  - pride of Barbados
+  - peacock flower
+  - flor de pavo
+  - clavellina
+  scientific: Caesalpinia pulcherrima
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - medicinal
+  - poisonous
+  group: shrub
+  region: central-south-america
+  why: Prickly shrub with flame-red and yellow flowers and long red stamens, the national flower of Barbados;
+    Maria Sibylla Merian recorded that enslaved women in Suriname used its seeds to abort.
+- id: peanut
+  names:
+  - peanut
+  - groundnut
+  - maní
+  - cacahuate
+  - amendoim
+  scientific: Arachis hypogaea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Low clover-like legume of the Bolivian and Argentine lowlands whose yellow flowers, once fertilised,
+    bend down and push their pods into the soil; the Moche lord of Sipán was buried with peanuts of gold
+    and silver.
+- id: petunia
+  names:
+  - petunia
+  - petúnia
+  scientific: Petunia axillaris
+  rank: group
+  stands_for:
+  - Petunia integrifolia
+  - 'Petunia × atkinsiana: garden petunias'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  region: central-south-america
+  why: Sticky-haired nightshade of the southern Brazilian and Argentine grasslands with white or violet
+    trumpets; the name comes through French from a Tupi-Guarani word for tobacco, its relative, and the
+    hybrids fill window boxes worldwide.
+- id: pincushion-cactus
+  names:
+  - pincushion cactus
+  - biznaguita
+  - Mammillaria
+  scientific: Mammillaria
+  rank: genus
+  stands_for:
+  - Mammillaria elongata
+  - 'Mammillaria hahniana: old lady cactus'
+  - Mammillaria spp.
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Small globular cacti, most of them Mexican, with spines in neat starbursts on tubercles and a ring
+    of flowers round the crown like a tiara.
+- id: pineapple
+  names:
+  - pineapple
+  - ananás
+  - piña
+  - nana
+  scientific: Ananas comosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  - product
+  group: forb
+  region: central-south-america
+  why: Terrestrial bromeliad with a rosette of spiny leaves round a fruit made of fused berries topped
+    by a leafy crown; it reached Europe with Columbus, became the luxury symbol carved on gateposts, and
+    its leaf fibre is woven into piña cloth.
+- id: pitahaya
+  names:
+  - pitahaya
+  - dragon fruit
+  - pitaya
+  - queen of the night
+  scientific: Selenicereus undatus
+  rank: group
+  stands_for:
+  - 'Selenicereus megalanthus: yellow pitahaya'
+  - 'Selenicereus grandiflorus: queen of the night'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - striking
+  group: forb
+  region: central-south-america
+  why: Climbing, three-angled cacti that scramble over trees and walls and open huge white scented flowers
+    for one night; the scaly pink fruit is the dragon fruit.
+- id: potato
+  names:
+  - potato
+  - papa
+  - chuño
+  scientific: Solanum tuberosum
+  rank: group
+  stands_for:
+  - Solanum andigenum landraces
+  - wild potatoes, about 100 species
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  - poisonous
+  group: forb
+  region: central-south-america
+  why: Nightshade domesticated around Lake Titicaca some 8,000 years ago in thousands of varieties, freeze-dried
+    on the puna into chuño; it fed industrial Europe and failed in the Irish famine. Green tubers, leaves
+    and the small tomato-like berries hold solanine.
+- id: quinoa
+  names:
+  - quinoa
+  - kinwa
+  - jupha
+  - chisaya mama
+  scientific: Chenopodium quinoa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fat-hen: the weedy goosefoot'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  group: forb
+  region: central-south-america
+  why: Goosefoot of the Altiplano with mealy leaves and dense seed heads in red, gold or purple; the seeds
+    are coated in bitter saponins that must be washed off, and the Incas held it sacred as the mother
+    grain.
+- id: quintral
+  names:
+  - quintral
+  - Chilean mistletoe
+  - liga
+  scientific: Tristerix corymbosus
+  rank: group
+  stands_for:
+  - 'Tristerix aphyllus: a leafless mistletoe that lives inside columnar cacti and shows only its flowers'
+  distinct_from:
+  - 'mistletoe: the European Viscum album'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: shrub
+  region: central-south-america
+  why: Mistletoe of the Chilean forest that hangs red tubular flowers from its host in winter for the
+    firecrown hummingbird, and is spread by the monito del monte, a tiny marsupial; a leafless relative
+    grows inside cacti.
+- id: resurrection-plant
+  names:
+  - resurrection plant
+  - flor de piedra
+  - doradilla
+  - false rose of Jericho
+  scientific: Selaginella lepidophylla
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rose-of-jericho: the true rose of Jericho, a desert crucifer'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  - medicinal
+  group: fern
+  region: central-south-america
+  why: Spikemoss of the Chihuahuan Desert that curls into a dry brown ball for months and unrolls green
+    within hours of water; sold in Mexican markets as a lucky charm and remedy.
+- id: rocoto
+  names:
+  - rocoto
+  - locoto
+  - manzano
+  - chile perón
+  scientific: Capsicum pubescens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chili-pepper: smooth leaves, white flowers, pale seeds'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: central-south-america
+  why: Andean chili with hairy leaves, purple flowers and black seeds in apple-shaped, fiercely hot fruit,
+    the one pepper that likes cool mountain valleys; stuffed rocoto is the dish of Arequipa.
+- id: sacha-inchi
+  names:
+  - sacha inchi
+  - Inca peanut
+  - mountain peanut
+  scientific: Plukenetia volubilis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'peanut: the groundnut, a legume'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: central-south-america
+  why: Amazonian climber with star-shaped green capsules whose roasted seeds are eaten as snacks and pressed
+    for an oil rich in omega-3.
+- id: salvinia
+  names:
+  - giant salvinia
+  - kariba weed
+  - water fern
+  - orelha-de-onça
+  scientific: Salvinia molesta
+  rank: group
+  stands_for:
+  - Salvinia auriculata
+  - Salvinia minima
+  distinct_from:
+  - 'mosquito-fern: a much smaller floating fern'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: fern
+  region: central-south-america
+  why: Floating fern from southern Brazil whose paired leaves carry egg-beater hairs that keep it dry;
+    it doubles in days, choked Lake Kariba and the Sepik, and was beaten by a Brazilian weevil.
+- id: sarsaparilla
+  names:
+  - sarsaparilla
+  - zarzaparrilla
+  - Jamaican sarsaparilla
+  scientific: Smilax ornata
+  rank: group
+  stands_for:
+  - Smilax regelii
+  - 'Smilax aristolochiifolia: Mexican sarsaparilla'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: central-south-america
+  why: Prickly woody vines of Central American forest whose long roots were shipped to Europe in the sixteenth
+    century as a cure for syphilis, and later flavoured sarsaparilla and root beer.
+- id: sensitive-plant
+  names:
+  - sensitive plant
+  - touch-me-not
+  - dormilona
+  - sleepy plant
+  - shame plant
+  scientific: Mimosa pudica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jurema: a thorny shrub of the same genus'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - medicinal
+  group: forb
+  region: central-south-america
+  why: Prickly creeping legume with pink pompom flowers whose feathery leaves fold up and droop within
+    seconds of a touch, and at night; native to tropical America, it is a weed across the tropics.
+- id: squash
+  names:
+  - squash
+  - zapallo
+  - ayote
+  - calabaza
+  - butternut
+  - chilacayote
+  scientific: Cucurbita moschata
+  rank: group
+  stands_for:
+  - 'Cucurbita moschata: butternut and calabaza'
+  - 'Cucurbita maxima: zapallo, the big winter squashes of South America'
+  - 'Cucurbita argyrosperma: pipián, grown for its seeds'
+  - 'Cucurbita ficifolia: figleaf gourd, chilacayote'
+  distinct_from:
+  - 'pumpkin: Cucurbita pepo, the North American entry'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Sprawling vines with big yellow flowers and gourds of every shape, from butternuts to the giant
+    zapallos of Argentina; the third of the milpa's three sisters, eaten for flesh, flowers (flor de calabaza)
+    and seeds (pepitas, pipián).
+- id: stevia
+  names:
+  - stevia
+  - ka'a he'ê
+  - sweetleaf
+  - candyleaf
+  scientific: Stevia rebaudiana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Small herb of the Paraguayan grasslands whose leaves are hundreds of times sweeter than sugar;
+    the Guaraní sweetened mate with it, and its glycosides are now a world sweetener.
+- id: sweet-potato
+  names:
+  - sweet potato
+  - camote
+  - batata
+  - kūmara
+  - boniato
+  scientific: Ipomoea batatas
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Trailing morning-glory vine with lobed leaves and sweet tuberous roots in orange, white and purple;
+    it crossed the Pacific to Polynesia centuries before Columbus, the kūmara of New Zealand.
+- id: tank-bromeliad
+  names:
+  - tank bromeliad
+  - bromeliad
+  - guzmania
+  - vriesea
+  scientific: Guzmania
+  rank: group
+  stands_for:
+  - Guzmania spp.
+  - Vriesea spp.
+  - Aechmea spp.
+  - Neoregelia spp.
+  - 'Brocchinia reducta: carnivorous tank bromeliad'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Rosettes of stiff, often banded leaves that hold a pool of rainwater in their hearts, perched by
+    the thousand on rainforest branches; the pools are ponds in the canopy where frogs raise tadpoles
+    and insects, crabs and bladderworts live.
+- id: tannia
+  names:
+  - tannia
+  - malanga
+  - yautía
+  - ocumo
+  - cocoyam
+  - tiquisque
+  scientific: Xanthosoma sagittifolium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - taro
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  group: forb
+  region: central-south-america
+  why: Big arrow-leaved aroid of the Caribbean and Amazon grown for its corms and leaves, eaten as callaloo;
+    raw, both are full of irritant oxalate crystals, and it is often taken for taro.
+- id: tarwi
+  names:
+  - tarwi
+  - chocho
+  - Andean lupin
+  - pearl lupin
+  scientific: Lupinus mutabilis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lupine: the North American wild lupins, not eaten'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - striking
+  group: forb
+  region: central-south-america
+  why: Andean lupin with blue-and-white flowers that turn purple, whose protein-rich seeds are bitter
+    with alkaloids and must be soaked for days in running water before they are eaten as chochos.
+- id: teosinte
+  names:
+  - teosinte
+  - teocintle
+  - madre de maíz
+  scientific: Zea mays subsp. parviglumis
+  rank: group
+  stands_for:
+  - 'Zea mays subsp. mexicana: highland teosinte'
+  - Zea diploperennis
+  distinct_from: []
+  lookalikes:
+  - maize
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - lookalike
+  group: graminoid
+  region: central-south-america
+  why: Bushy wild grass of western Mexico, maize's ancestor, with many stems and tiny ears of a dozen
+    stone-hard kernels; it grows as a weed in and around maize fields, where young plants are hard to
+    tell from maize.
+- id: tobacco
+  names:
+  - tobacco
+  - mapacho
+  - sayri
+  - picietl
+  - petun
+  scientific: Nicotiana tabacum
+  rank: group
+  stands_for:
+  - 'Nicotiana rustica: mapacho, strong ritual tobacco'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - psychoactive
+  - cultural
+  - poisonous
+  - product
+  group: forb
+  region: central-south-america
+  why: Tall sticky herb with huge leaves and pink trumpets, smoked, chewed, snuffed or drunk by peoples
+    across the Americas, with mapacho central to Amazonian shamanism; Jean Nicot sent it to the French
+    court, and nicotine is a deadly poison.
+- id: tola
+  names:
+  - tola
+  - tolar
+  - chacha
+  scientific: Parastrephia lepidophylla
+  rank: group
+  stands_for:
+  - Baccharis tola
+  - Parastrephia quadrangularis
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  region: central-south-america
+  why: Resinous scale-leaved shrubs that cover the Altiplano between the ichu tussocks in the 'tolar',
+    burned as the fuel of the high plateau.
+- id: tomatillo
+  names:
+  - tomatillo
+  - tomate verde
+  - miltomate
+  - husk tomato
+  scientific: Physalis philadelphica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'goldenberry: small sweet orange berries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: forb
+  region: central-south-america
+  why: Mexican husk tomato whose green fruit fills a papery lantern until it splits, cooked into salsa
+    verde; the Aztec tomatl was this before it was the red tomato.
+- id: tomato
+  names:
+  - tomato
+  - jitomate
+  - xitomatl
+  - pomodoro
+  scientific: Solanum lycopersicum
+  rank: species
+  stands_for:
+  - 'Solanum pimpinellifolium: currant tomato, the wild ancestor'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Hairy, strong-smelling nightshade whose wild ancestor grows in coastal Peru and Ecuador and which
+    was domesticated in Mexico; Europeans grew it for long as a curiosity suspected of poison before it
+    became the sauce of Italy.
+- id: toquilla
+  names:
+  - toquilla straw
+  - Panama hat plant
+  - paja toquilla
+  - jipijapa
+  scientific: Carludovica palmata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Palm-like plant (not a palm) with fan leaves on long stalks; the young leaves are split into the
+    straw woven in Ecuador into the so-called Panama hat, inscribed by UNESCO in 2012.
+- id: trachypogon
+  names:
+  - llanos grass
+  - saeta
+  - paja peluda
+  scientific: Trachypogon spicatus
+  rank: group
+  stands_for:
+  - Axonopus spp.
+  - Andropogon spp.
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: central-south-america
+  why: Wiry bunchgrasses of the llanos and Cerrado savannas, burned every dry season and grazed by the
+    llaneros' cattle.
+- id: tuberose
+  names:
+  - tuberose
+  - omixochitl
+  - nardo
+  - rajnigandha
+  scientific: Polianthes tuberosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct-in-wild
+  inclusion:
+  - product
+  - flowers
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Agave relative with spikes of waxy white flowers whose heavy scent grows stronger at night, a staple
+    of perfumery and Indian wedding garlands; it is no longer found in the wild, probably since the Aztecs
+    domesticated it.
+- id: ulluco
+  names:
+  - ulluco
+  - olluco
+  - papa lisa
+  - melloco
+  scientific: Ullucus tuberosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  group: forb
+  region: central-south-america
+  why: Fleshy-leaved Andean herb with shiny, candy-coloured tubers (yellow, pink, purple-speckled), eaten
+    in olluquito con charqui and Ecuadorian salads.
+- id: vanilla
+  names:
+  - vanilla
+  - tlilxochitl
+  - xanath
+  scientific: Vanilla planifolia
+  rank: species
+  stands_for:
+  - Vanilla pompona
+  - Vanilla tahitensis
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Climbing orchid of the Mexican forest with fleshy leaves and pale green flowers lasting one morning;
+    the cured pods are the spice of the Totonac of Papantla, and the hand-pollination that let it be grown
+    elsewhere was found in 1841 on Réunion by Edmond Albius, a 12-year-old enslaved boy.
+- id: victoria
+  names:
+  - giant water lily
+  - Victoria amazonica
+  - vitória-régia
+  - irupé
+  - yrupe
+  scientific: Victoria amazonica
+  rank: group
+  stands_for:
+  - 'Victoria cruziana: Santa Cruz water lily'
+  - Victoria boliviana
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - flowers
+  group: forb
+  region: central-south-america
+  why: Water lily with rimmed leaves up to three metres across, ribbed and spiny below, that can bear
+    a child's weight; the flowers open white one night and pink the next, and the leaf ribs inspired Paxton's
+    lily house and the Crystal Palace.
+- id: water-hyacinth
+  names:
+  - water hyacinth
+  - camalote
+  - aguapé
+  - jacinto de agua
+  scientific: Pontederia crassipes
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - striking
+  - product
+  group: forb
+  region: central-south-america
+  why: Floating Amazonian herb with glossy leaves on swollen spongy stalks and spikes of lilac flowers
+    with a yellow eye; in the camalote rafts of the Paraná it is native, but it has choked Lake Victoria,
+    the Nile and Bengal, where it is woven into baskets and fed to pigs.
+- id: yareta
+  names:
+  - yareta
+  - llareta
+  - yaretilla
+  scientific: Azorella compacta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - ecological
+  group: forb
+  region: central-south-america
+  why: Bright green cushion of the high Andes so dense it looks like moss-covered rock, some centuries
+    or millennia old; its resinous mass was dug up as fuel for Atacama mines and railways.

@@ -1,0 +1,2053 @@
+# Plant candidates: oceania. Fields per design/plants.md.
+# Total: 91; tiers: 1: 21, 2: 51, 3: 19
+# Inclusion: well-known 16, folklore 4, cultural 33, striking 21, flowers 27, edible 33, poisonous 11, psychoactive 3, medicinal 15, product 21, ecological 23, lookalike 3
+# Groups: shrub 33, graminoid 11, forb 41, fern 5, moss 1
+# Genera with 5+ entries: none
+
+- id: aalii
+  names:
+  - ʻaʻaliʻi
+  - hop bush
+  - sticky hop bush
+  scientific: Dodonaea viscosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - ecological
+  group: shrub
+  region: oceania
+  why: Sticky-leaved shrub of dry slopes and lava with papery winged seed capsules, red, pink or yellow;
+    in Hawaiʻi the capsules are strung into lei and the plant stands for toughness in the saying "I am an
+    ʻaʻaliʻi, no wind can topple me". Australian settlers tried the capsules in place of hops.
+- id: albany-pitcher-plant
+  names:
+  - Albany pitcher plant
+  - western Australian pitcher plant
+  scientific: Cephalotus follicularis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pitcher-plant: the American pitchers are tall trumpets; Cephalotus makes small squat lidded pitchers
+    at ground level'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  group: forb
+  region: oceania
+  why: Tiny carnivorous herb of peaty swamps on the south coast of Western Australia, with squat hairy
+    pitchers a few centimetres long under ribbed lids; the only species in its family, it evolved pitchers
+    separately from the other pitcher plants.
+- id: ant-plant
+  names:
+  - ant plant
+  - ant-house plant
+  scientific: Myrmecodia
+  rank: group
+  stands_for:
+  - 'Myrmecodia beccarii: Queensland'
+  - 'Myrmecodia tuberosa: New Guinea and Malesia'
+  - 'Hydnophytum: smoother tubers, same habit'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: forb
+  region: oceania
+  why: Epiphyte of mangroves and lowland trees whose swollen, spiny grey tuber is honeycombed with chambers
+    where ants nest; the ants' waste feeds the plant. Sold as a cure-all tonic from New Guinea.
+- id: australian-mistletoe
+  names:
+  - Australian mistletoe
+  - box mistletoe
+  - drooping mistletoe
+  scientific: Amyema
+  rank: group
+  stands_for:
+  - 'Amyema pendula: drooping mistletoe on eucalypts'
+  - 'Amyema miquelii: box mistletoe'
+  - 'Dendrophthoe, Lysiana: similar red-flowered mistletoes'
+  distinct_from:
+  - 'mistletoe: the European mistletoe has white berries and paired leaves, and is not a leaf mimic'
+  - 'wa-christmas-tree: a root-parasitic tree of the same family'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: shrub
+  region: oceania
+  why: Hanging clumps of long leaves with red tubular flowers in eucalypts and acacias, the leaves often
+    so like the host's that the plant is hard to see; the mistletoebird eats the berries and wipes the sticky
+    seeds onto branches, and many birds and butterflies depend on it.
+- id: blue-flax-lily
+  names:
+  - blue flax-lily
+  - dianella
+  - tūrutu
+  scientific: Dianella
+  rank: group
+  stands_for:
+  - 'Dianella caerulea: paroo lily, eastern Australia'
+  - 'Dianella revoluta: southern and western Australia'
+  - 'Dianella nigra: tūrutu, New Zealand'
+  distinct_from:
+  - 'harakeke: much larger, with flower stalks well above the fan'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: oceania
+  why: Tufts of strappy leaves with sprays of small blue starry flowers and glossy violet-blue berries;
+    the berries of some species were eaten by Aboriginal peoples and the tough leaves split for string and
+    baskets.
+- id: boronia
+  names:
+  - boronia
+  - brown boronia
+  scientific: Boronia megastigma
+  rank: group
+  stands_for:
+  - 'Boronia heterophylla: red boronia'
+  - 'Boronia pinnata, Boronia serrulata: pink eastern boronias'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  group: shrub
+  region: oceania
+  why: Small aromatic heath shrubs of the citrus family with cup or star flowers; brown boronia of Western
+    Australia, brown outside and yellow within, has so strong a scent that it is grown in Tasmania for a
+    perfume extract.
+- id: bush-banana
+  names:
+  - bush banana
+  - silky pear
+  - bush pear
+  scientific: Marsdenia australis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: oceania
+  why: Twining milkweed-family climber of Central Australian sandplains with green pear-shaped pods; the
+    young pods, flowers, leaves and roots are all eaten, and it is a Dreaming plant of the Western Desert
+    peoples.
+- id: bush-onion
+  names:
+  - bush onion
+  - yalka
+  - nut-grass of the desert
+  scientific: Cyperus bulbosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: graminoid
+  region: oceania
+  why: Small sedge of arid sand and claypans whose underground bulbs, the size of a fingernail, are dug
+    in great numbers, rolled in hot sand and ash to husk them and eaten; a staple of Central Australian
+    peoples.
+- id: bush-potato
+  names:
+  - bush potato
+  - yala
+  - desert yam
+  scientific: Ipomoea costata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sweet-potato: the crop is a creeping vine; the bush potato is a sprawling desert shrub-climber with
+    wild tubers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: oceania
+  why: Morning-glory of red sand country with large mauve trumpet flowers, whose swollen roots are dug
+    up and roasted; Bush Potato Dreaming is one of the best-known subjects of Western Desert painting.
+- id: bush-tomato
+  names:
+  - bush tomato
+  - desert raisin
+  - kutjera
+  - akatjurra
+  scientific: Solanum centrale
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kangaroo-apple: a much larger shrub of moister country with egg-sized orange fruit'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: oceania
+  why: Low prickly grey subshrub with purple potato flowers that springs up after fire in the deserts;
+    the small fruit dry on the bush to brown "raisins" that were ground into paste and stored, and are now
+    a bush-food spice. Unripe fruit, and the fruit of other desert nightshades, are poisonous.
+- id: button-grass
+  names:
+  - buttongrass
+  - button grass
+  scientific: Gymnoschoenus sphaerocephalus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: graminoid
+  region: oceania
+  why: Tussock sedge with round button seed heads on tall stalks that makes the buttongrass moorlands of
+    south-western Tasmania, open wet plains on peat kept open by fire, among the rainforest.
+- id: chatham-island-forget-me-not
+  names:
+  - Chatham Island forget-me-not
+  - kopakopa
+  - giant forget-me-not
+  scientific: Myosotidium hortensia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: oceania
+  why: Megaherb of Chatham Island shores with glossy ribbed leaves the size of rhubarb and domed heads of
+    blue forget-me-not flowers; it grew where seabirds and seals manured the coast and has been grazed out
+    of most of its range by stock.
+- id: christmas-bells
+  names:
+  - Christmas bells
+  scientific: Blandfordia
+  rank: group
+  stands_for:
+  - 'Blandfordia nobilis, Blandfordia grandiflora: New South Wales'
+  - 'Blandfordia punicea: Tasmania'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: oceania
+  why: Grassy-leaved lilies of eastern heaths and swamps with clusters of hanging red bells tipped yellow,
+    which flower around Christmas; once picked in great quantities for Christmas decoration in Sydney.
+- id: common-heath
+  names:
+  - common heath
+  - pink heath
+  - Epacris
+  scientific: Epacris impressa
+  rank: group
+  stands_for:
+  - 'Epacris longiflora: fuchsia heath'
+  - 'Epacris microphylla: coral heath'
+  distinct_from:
+  - 'heather: the European heathers have tiny scale leaves and open bells; Epacris has sharp leaves and
+    long tubes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: oceania
+  why: Wiry heath shrub of south-eastern sandy heaths with short prickly leaves and rows of white, pink or
+    red tubular bells along the stems in winter and spring; the floral emblem of Victoria.
+- id: cooks-scurvy-grass
+  names:
+  - Cook's scurvy grass
+  - nau
+  scientific: Lepidium oleraceum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  group: forb
+  region: oceania
+  why: Fleshy-leaved cress of New Zealand coasts and seabird islands with small white flowers; Cook's crews
+    gathered it against scurvy, and it is now rare, surviving mostly on rat-free islets.
+- id: cooktown-orchid
+  names:
+  - Cooktown orchid
+  - dendrobium
+  scientific: Dendrobium bigibbum
+  rank: group
+  stands_for:
+  - 'Dendrobium speciosum: rock orchid, king orchid'
+  - 'the other epiphytic Dendrobium of Australia, New Guinea and the Pacific'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - well-known
+  group: forb
+  region: oceania
+  why: Epiphytic and rock orchids with cane-like pseudobulbs and arching sprays of flowers, lilac-purple in
+    the Cooktown orchid, the floral emblem of Queensland; New Guinea is one of the world's richest orchid
+    regions, and Dendrobium its largest genus there.
+- id: corkwood
+  names:
+  - corkwood
+  - duboisia
+  - eye-opener
+  scientific: Duboisia myoporoides
+  rank: group
+  stands_for:
+  - 'Duboisia leichhardtii: crossed with myoporoides in plantations'
+  distinct_from:
+  - 'pituri: the desert Duboisia, chewed for nicotine, not tropane alkaloids'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  region: oceania
+  why: Tall shrub or small tree of eastern rainforest margins with corky bark and white flowers; its leaves
+    are rich in hyoscine and atropine, and Queensland plantations of corkwood hybrids grow much of the world's
+    scopolamine.
+- id: darling-pea
+  names:
+  - Darling pea
+  - indigo plant
+  - poison pea of the inland
+  scientific: Swainsona galegifolia
+  rank: group
+  stands_for:
+  - 'Swainsona greyana: hairy Darling pea'
+  - 'Swainsona luteola'
+  distinct_from:
+  - 'locoweed: the North American locoweeds carry the same poison'
+  - 'sturts-desert-pea: the same genus, but a sprawling plant with huge red flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  group: forb
+  region: oceania
+  why: Upright pea herbs of inland floodplains with ferny leaves and spikes of purple, pink or white pea
+    flowers; they contain swainsonine, and stock that graze them become "pea-struck", staggering and wasting.
+- id: dawsonia
+  names:
+  - giant moss
+  - Dawsonia
+  scientific: Dawsonia superba
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'haircap-moss: the same family, a quarter of the height'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  group: moss
+  region: oceania
+  why: The tallest moss in the world, its stiff unbranched stems up to half a metre high like little conifer
+    seedlings, on wet forest banks in New Zealand, south-eastern Australia and New Guinea.
+- id: egg-and-bacon-pea
+  names:
+  - egg-and-bacon pea
+  - bush pea
+  - parrot pea
+  scientific: Dillwynia
+  rank: group
+  stands_for:
+  - 'Dillwynia: parrot peas'
+  - 'Pultenaea: bush peas'
+  - 'Daviesia: bitter peas'
+  distinct_from: []
+  lookalikes:
+  - poison-pea
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - ecological
+  group: shrub
+  region: oceania
+  why: Small heath shrubs of the dry forests and sandplains with needle or wedge leaves, covered in spring
+    in yellow pea flowers splashed red; they carpet the understorey after fire and feed the soil with their
+    root nodules.
+- id: elkhorn-fern
+  names:
+  - elkhorn fern
+  - staghorn fern
+  scientific: Platycerium bifurcatum
+  rank: group
+  stands_for:
+  - 'Platycerium superbum: staghorn fern, larger, single nest'
+  - 'Platycerium hillii'
+  distinct_from:
+  - 'elephant-ear-staghorn: the African staghorn has broad undivided fronds'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  group: fern
+  region: oceania
+  why: Epiphytic fern of eastern Australian rainforest and New Guinea that clasps a trunk with round brown
+    shield fronds and hangs forked green fronds like antlers; a common sight wired to garden trees in
+    Queensland and Sydney.
+- id: emu-bush
+  names:
+  - emu bush
+  - berrigan
+  - eremophila
+  scientific: Eremophila
+  rank: group
+  stands_for:
+  - 'Eremophila longifolia: berrigan, used in smoking ceremonies'
+  - 'Eremophila duttonii, Eremophila alternifolia: medicinal fuchsia bushes'
+  - 'Eremophila maculata: spotted emu bush'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - ecological
+  - flowers
+  group: shrub
+  region: oceania
+  why: Grey or sticky-leaved shrubs of inland Australia with curved tubular flowers in red, mauve or yellow;
+    emus eat the fruit, the leaves are burned in Aboriginal smoking ceremonies and taken as a wash or drink
+    for colds and sores. Over 200 species, most of the arid shrubland.
+- id: flannel-flower
+  names:
+  - flannel flower
+  scientific: Actinotus helianthi
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  group: forb
+  region: oceania
+  why: Soft grey woolly herb of Sydney's sandstone heaths with daisy-like heads whose felted cream bracts
+    are tipped green; an umbellifer despite its look, and a mass bloomer after fire.
+- id: geraldton-wax
+  names:
+  - Geraldton wax
+  - waxflower
+  scientific: Chamelaucium uncinatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  group: shrub
+  region: oceania
+  why: Bushy shrub of Western Australian sandplains with needle leaves smelling of lemon when crushed and
+    masses of waxy white to purple five-petalled flowers; one of Australia's main cut-flower exports.
+- id: giant-taro
+  names:
+  - giant taro
+  - ʻape
+  - cunjevoi
+  - elephant ear
+  - biga
+  scientific: Alocasia macrorrhizos
+  rank: group
+  stands_for:
+  - 'Alocasia brisbanensis: cunjevoi of eastern Australian rainforest'
+  - 'Alocasia odora: night-scented lily, Asia'
+  - 'Alocasia cucullata: Buddha''s hand, Asia'
+  distinct_from: []
+  lookalikes:
+  - taro
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - lookalike
+  group: forb
+  region: oceania
+  why: Huge upright arrow leaves on a thick trunk-like stem, grown from tropical Asia to Polynesia as a
+    famine and feast crop and found wild in Australia as cunjevoi; every part is packed with oxalate needles,
+    far more burning than taro, and it is eaten only after long cooking or, for cunjevoi, pounding and
+    leaching. People who mistake it for taro suffer burning mouths and swollen throats.
+- id: giant-water-lily
+  names:
+  - giant water lily
+  - blue water lily
+  scientific: Nymphaea gigantea
+  rank: group
+  stands_for:
+  - 'Nymphaea violacea: of the tropical north'
+  distinct_from:
+  - 'blue-lotus: the Egyptian blue lily, smaller flowers'
+  - 'white-water-lily: the temperate white water lily'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  group: forb
+  region: oceania
+  why: Water lily of northern Australian and New Guinea billabongs with large blue, mauve or white flowers
+    held above the water; the tubers, stems and seeds were gathered for food, the seeds ground into cakes.
+- id: greater-yam
+  names:
+  - greater yam
+  - water yam
+  - winged yam
+  - purple yam
+  - ube
+  - uhi
+  - ufi
+  scientific: Dioscorea alata
+  rank: species
+  stands_for:
+  - 'Dioscorea esculenta: lesser yam'
+  distinct_from:
+  - 'white-yam: the West African yam, round-stemmed'
+  - 'mexican-yam: the wild yam of Mexico grown for steroids'
+  - 'gloriosa-lily: its tubers are dug and eaten in mistake for yams'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  group: forb
+  region: oceania
+  why: Climbing vine with square winged stems and heart-shaped leaves over tubers that can pass two metres,
+    often violet inside; grown across Melanesia and Polynesia, where yam growing is a matter of prestige,
+    with long yams grown by the Abelam of the Sepik and harvests displayed in Trobriand yam houses, and in
+    the Philippines made into ube desserts.
+- id: greenhood
+  names:
+  - greenhood
+  - Pterostylis
+  scientific: Pterostylis
+  rank: group
+  stands_for:
+  - 'Pterostylis nutans: nodding greenhood'
+  - 'Pterostylis banksii: tutukiwi, New Zealand'
+  - 'Caladenia: spider orchids and fairy orchids, the other common ground orchids'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: oceania
+  why: Small ground orchids of Australian and New Zealand forest floors with green-and-white hooded flowers;
+    a touch-sensitive lip flicks a visiting gnat into the hood, which it can leave only past the pollen.
+- id: grevillea
+  names:
+  - grevillea
+  - spider flower
+  - honey grevillea
+  scientific: Grevillea
+  rank: group
+  stands_for:
+  - 'Grevillea eriostachya: honey grevillea, nectar sucked in the desert'
+  - 'Grevillea juniperina, Grevillea speciosa: eastern spider flowers'
+  - 'Grevillea juncifolia: honeysuckle spider flower'
+  distinct_from:
+  - 'silky-oak: the timber tree Grevillea robusta'
+  - 'banksia: cones of flowers, not open spidery clusters'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - ecological
+  group: shrub
+  region: oceania
+  why: Shrubs of the protea family with needle or holly leaves and curled clusters of red, pink, orange or
+    yellow flowers with long styles like spiders or toothbrushes; Aboriginal people sucked the nectar or
+    soaked the flowers for a sweet drink, and honeyeaters live on them.
+- id: gymea-lily
+  names:
+  - gymea lily
+  - giant lily
+  - spear lily
+  scientific: Doryanthes excelsa
+  rank: species
+  stands_for:
+  - 'Doryanthes palmeri: spear lily, Queensland'
+  distinct_from:
+  - 'grass-tree: grass-trees have a trunk and a spear of tiny cream flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - flowers
+  group: forb
+  region: oceania
+  why: Huge rosette of sword leaves on the sandstone around Sydney, sending up a flower stalk up to six
+    metres tall topped by a ball of crimson flowers; the young stalks and roots were roasted and eaten.
+- id: hakea
+  names:
+  - hakea
+  - needlebush
+  - pincushion hakea
+  scientific: Hakea
+  rank: group
+  stands_for:
+  - 'Hakea laurina: pincushion hakea'
+  - 'Hakea sericea: needlebush, invasive in South Africa'
+  - 'Hakea lorea: corkbark of the inland'
+  distinct_from:
+  - 'grevillea: softer flowers; hakeas keep hard woody fruit like a beak'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - medicinal
+  group: shrub
+  region: oceania
+  why: Stiff protea-family shrubs, many armed with needle leaves, with hard two-valved woody fruits that
+    stay shut until fire; the corky inland species were burned for ash to treat burns and their flowers
+    soaked for a sweet drink.
+- id: hammer-orchid
+  names:
+  - hammer orchid
+  - Drakaea
+  scientific: Drakaea
+  rank: group
+  stands_for:
+  - 'Drakaea glyptodon: king-in-his-carriage'
+  - 'Chiloglottis, Cryptostylis: other wasp-deceiving orchids'
+  distinct_from:
+  - 'bee-orchid: the European bee orchids also deceive insects, but have no hinged lip'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  group: forb
+  region: oceania
+  why: Western Australian ground orchid with one heart leaf and a flower whose lip, shaped and scented like
+    a flightless female wasp, is hinged; a male wasp tries to carry it off and is swung against the pollen.
+- id: harakeke
+  names:
+  - harakeke
+  - New Zealand flax
+  - flax
+  - wharariki
+  scientific: Phormium tenax
+  rank: group
+  stands_for:
+  - 'Phormium colensoi: wharariki, mountain flax'
+  distinct_from:
+  - 'flax: the European flax is a slender annual of a different family'
+  - 'cabbage-tree: a tree with a trunk'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - well-known
+  - medicinal
+  group: forb
+  region: oceania
+  why: Fans of tough sword leaves to three metres with tall dark stalks of red flowers loved by tūī; Māori
+    weave its leaves into kete and mats, scrape them for muka fibre for cloaks and cordage, and its loss is
+    the theme of the proverb "Hutia te rito o te harakeke". A colonial flax-fibre industry grew on it.
+- id: ilima
+  names:
+  - ʻilima
+  - ilima
+  scientific: Sida fallax
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: shrub
+  region: oceania
+  why: Low grey-leaved mallow of Hawaiian beaches and dry slopes with small papery golden-orange flowers;
+    the flower of Oʻahu, strung by the hundreds into lei once reserved for royalty.
+- id: kangaroo-apple
+  names:
+  - kangaroo apple
+  - pōroporo
+  scientific: Solanum laciniatum
+  rank: group
+  stands_for:
+  - 'Solanum aviculare: the smaller pōroporo'
+  distinct_from:
+  - 'bush-tomato: a small desert subshrub'
+  - 'black-nightshade: a low weed with black berries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - medicinal
+  group: shrub
+  region: oceania
+  why: Fast-growing soft shrub of forest edges in New Zealand and south-eastern Australia with lobed leaves,
+    blue-purple potato flowers and egg-sized fruit that turn orange; ripe fruit was eaten, green fruit is
+    poisonous, and it has been farmed in eastern Europe for solasodine to make steroid drugs.
+- id: kangaroo-paw
+  names:
+  - kangaroo paw
+  - red and green kangaroo paw
+  scientific: Anigozanthos manglesii
+  rank: group
+  stands_for:
+  - 'Anigozanthos flavidus: tall kangaroo paw'
+  - 'Macropidia fuliginosa: black kangaroo paw'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - well-known
+  - striking
+  group: forb
+  region: oceania
+  why: Clumps of strappy leaves with felty stems ending in curved woolly tubes like a kangaroo's paw, red
+    and green in the floral emblem of Western Australia; birds pollinate them, perching on the stems.
+- id: kava
+  names:
+  - kava
+  - ʻawa
+  - yaqona
+  - sakau
+  scientific: Piper methysticum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kawakawa: the New Zealand pepper tree, a relative not made into drink'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - well-known
+  - medicinal
+  group: shrub
+  region: oceania
+  why: Pepper shrub with jointed green canes and big heart leaves, sterile and spread by cuttings across
+    the Pacific; its root, chewed or pounded and mixed with water, makes a muddy numbing drink that calms
+    and relaxes, at the centre of ceremony in Fiji, Tonga, Samoa, Vanuatu, Pohnpei and Hawaiʻi.
+- id: kiekie
+  names:
+  - kiekie
+  - ʻieʻie
+  scientific: Freycinetia banksii
+  rank: group
+  stands_for:
+  - 'Freycinetia arborea: ʻieʻie of Hawaiʻi'
+  distinct_from:
+  - 'pandanus: a tree with stilt roots, not a climber'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: shrub
+  region: oceania
+  why: Woody climber of the pandanus family that smothers trees in tufts of long leaves; in New Zealand its
+    sweet fleshy flower bracts (tāwhara) and fruit were eaten and its leaves woven, and in Hawaiʻi ʻieʻie roots
+    formed the frames of feathered god images and fine baskets.
+- id: king-fern
+  names:
+  - king fern
+  - giant fern
+  - para
+  - horseshoe fern
+  scientific: Angiopteris evecta
+  rank: group
+  stands_for:
+  - 'Ptisana salicina: para, the New Zealand king fern'
+  distinct_from:
+  - 'tree-fern: tree ferns have a trunk; the king fern has a huge squat rootstock'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  group: fern
+  region: oceania
+  why: Primitive fern with fronds up to seven metres from a massive knobbly rootstock, in wet gullies from
+    New Guinea and Queensland to Polynesia; Māori cooked the starchy rootstock and the fleshy horseshoe
+    bases of para fronds.
+- id: koromiko
+  names:
+  - koromiko
+  - hebe
+  scientific: Veronica stricta
+  rank: group
+  stands_for:
+  - 'Veronica salicifolia'
+  - 'the other shrubby hebes of New Zealand, from whipcord to broadleaf'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - ecological
+  group: shrub
+  region: oceania
+  why: Shrubs with paired glossy leaves and bottlebrush spikes of white or mauve flowers, the commonest
+    native shrubs of New Zealand scrub and roadsides; Māori chewed the leaf buds as rongoā, and settlers sold
+    its extract as a remedy for diarrhoea.
+- id: kumarahou
+  names:
+  - kūmarahou
+  - gumdigger's soap
+  - golden tainui
+  scientific: Pomaderris kumeraho
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: oceania
+  why: Shrub of northern New Zealand gumland with wrinkled leaves and fluffy heads of pale yellow flowers in
+    spring; the flowers lather in water, giving it the name gumdigger's soap, and a leaf brew is a Māori
+    remedy for chest complaints.
+- id: lomandra
+  names:
+  - spiny-headed mat-rush
+  - lomandra
+  - basket grass
+  scientific: Lomandra longifolia
+  rank: group
+  stands_for:
+  - 'Lomandra multiflora, Lomandra filiformis'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  group: graminoid
+  region: oceania
+  why: Grass-like tussocks of strappy leaves with spiny spikes of small scented cream flowers along creeks
+    and in forest; Aboriginal women split the leaves to weave baskets, dilly bags and nets, and the white
+    leaf bases are chewed.
+- id: maile
+  names:
+  - maile
+  scientific: Alyxia stellata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  group: shrub
+  region: oceania
+  why: Twining shrub of Hawaiian forests with glossy leaves and fragrant bark; open maile lei are worn at
+    weddings and graduations and untied rather than cut at openings, and the vine is sacred to Laka, goddess
+    of hula, on the hula altar.
+- id: mao-hau-hele
+  names:
+  - maʻo hau hele
+  - yellow hibiscus
+  - Hawaiian hibiscus
+  scientific: Hibiscus brackenridgei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'hibiscus: the red Chinese hibiscus of gardens'
+  - 'waru: the yellow-flowered coastal tree hibiscus'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: shrub
+  region: oceania
+  why: Shrub of Hawaiian dry forest with large bright yellow hibiscus flowers with a maroon eye; the state
+    flower of Hawaiʻi, and endangered in the wild.
+- id: mitchell-grass
+  names:
+  - Mitchell grass
+  scientific: Astrebla
+  rank: group
+  stands_for:
+  - 'Astrebla lappacea: curly Mitchell grass'
+  - 'Astrebla pectinata: barley Mitchell grass'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: oceania
+  why: Tough tussock grass that covers the treeless black-soil downs of inland Queensland and the Northern
+    Territory, named for the explorer Thomas Mitchell; drought-hardy and the base of the sheep and cattle
+    stations there.
+- id: mount-cook-lily
+  names:
+  - Mount Cook lily
+  - Mount Cook buttercup
+  - kōpukupuku
+  scientific: Ranunculus lyallii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'buttercup: small and yellow'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: oceania
+  why: The world's largest buttercup, with round glossy leaves like saucers and big white flowers, in alpine
+    meadows of the Southern Alps.
+- id: mountain-pepper
+  names:
+  - mountain pepper
+  - Tasmanian pepperberry
+  scientific: Tasmannia lanceolata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'horopito: the New Zealand pepper tree of the same family'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: oceania
+  why: Shrub of cool wet Tasmanian and south-eastern forests with crimson stems, narrow leaves and glossy
+    black berries; leaves and berries are hot with polygodial, used by settlers as a pepper and now a
+    bush-food spice.
+- id: muntries
+  names:
+  - muntries
+  - emu apple
+  - munthari
+  scientific: Kunzea pomifera
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: shrub
+  region: oceania
+  why: Prostrate myrtle of the coastal dunes of South Australia and Victoria with small berries tasting of
+    spiced apple; the Ngarrindjeri gathered them in quantity, dried them into cakes and traded them.
+- id: murnong
+  names:
+  - murnong
+  - yam daisy
+  scientific: Microseris walteri
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cats-ear: the weedy flatweed that now fills its grasslands; murnong buds nod before they open'
+  - 'dandelion: hollow stems, toothed leaves'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: forb
+  region: oceania
+  why: Dandelion-like daisy of south-eastern grasslands with grassy leaves and sweet milky tubers, dug by
+    women with digging sticks as a staple of the Kulin and other peoples, whose fields of it covered the
+    Victorian plains; sheep grazing wiped them out within a few decades of settlement.
+- id: nardoo
+  names:
+  - nardoo
+  - ngardu
+  scientific: Marsilea drummondii
+  rank: group
+  stands_for:
+  - 'Marsilea hirsuta, Marsilea mutica: other Australian water clovers'
+  distinct_from:
+  - 'white-clover: a flowering legume; nardoo is a fern with four leaflets and no flowers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - well-known
+  - cultural
+  group: fern
+  region: oceania
+  why: Water fern of inland swamps and claypans with four-leaved clover fronds and hard spore cases that
+    were ground into flour; it carries thiaminase, which Aboriginal preparation destroyed, and Burke and
+    Wills, eating it unprepared in 1861, starved on full stomachs.
+- id: native-millet
+  names:
+  - native millet
+  - panic grass
+  scientific: Panicum decompositum
+  rank: group
+  stands_for:
+  - 'Panicum laevinode'
+  - 'Dactyloctenium radulans: button grass of seed grinding'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: graminoid
+  region: oceania
+  why: Tall blue-green tussock grass of inland floodplains with wide open seed heads; its seed was
+    harvested, threshed and ground on grindstones into damper, and explorers on the Darling saw stooks of
+    it stacked for drying.
+- id: native-tobacco
+  names:
+  - native tobacco
+  - mingkulpa
+  - pituri tobacco
+  scientific: Nicotiana gossei
+  rank: group
+  stands_for:
+  - 'Nicotiana benthamiana: also the plant of laboratory biotechnology'
+  - 'Nicotiana excelsior, Nicotiana rosulata'
+  distinct_from:
+  - 'tobacco: the American crop is taller with larger leaves'
+  - 'pituri: a shrub, Duboisia'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  group: forb
+  region: oceania
+  why: Sticky tobacco herbs of desert rocks and gorges with white starry tubular flowers; Central Australian
+    peoples chew the dried leaves mixed with ash. One species, Nicotiana benthamiana, is the workhorse plant
+    of laboratories worldwide.
+- id: naupaka
+  names:
+  - naupaka
+  - naupaka kahakai
+  - beach naupaka
+  scientific: Scaevola taccada
+  rank: group
+  stands_for:
+  - 'Scaevola gaudichaudiana and relatives: mountain naupaka'
+  - 'Scaevola aemula: fan flower of Australia, a low groundcover'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - ecological
+  group: shrub
+  region: oceania
+  why: Bushy beach shrub with fleshy light-green leaves and white flowers that look torn in half, all petals
+    on one side; Hawaiian legend says two parted lovers became the beach and mountain naupaka, each a half
+    flower.
+- id: ohelo
+  names:
+  - ʻōhelo
+  - ohelo berry
+  scientific: Vaccinium reticulatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'blueberry: berries blue-black, not red'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - cultural
+  group: shrub
+  region: oceania
+  why: Low shrub of fresh lava and volcanic ash on Hawaiʻi's volcanoes with leathery leaves and red to yellow
+    juicy berries; the berries are sacred to Pele, and custom was to throw the first of them into Halemaʻumaʻu
+    crater before eating any.
+- id: ongaonga
+  names:
+  - ongaonga
+  - tree nettle
+  scientific: Urtica ferox
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinging-nettle: a soft herb with a mild sting'
+  - 'stinging-tree: the Australian stinging trees and gympie-gympie'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - striking
+  group: shrub
+  region: oceania
+  why: Nettle shrub to three metres of New Zealand forest edges, its leaves and stems bristling with white
+    stinging spines; the sting has killed dogs and horses, and a young man who walked through a thicket in
+    1961 died five hours later.
+- id: paper-daisy
+  names:
+  - paper daisy
+  - everlasting
+  - strawflower
+  scientific: Rhodanthe
+  rank: group
+  stands_for:
+  - 'Rhodanthe chlorocephala: pink and white everlasting'
+  - 'Xerochrysum bracteatum: golden everlasting'
+  - 'Schoenia, Lawrencella: other western everlastings'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - well-known
+  group: forb
+  region: oceania
+  why: Daisies whose heads are ringed with dry, papery, shining bracts that keep their colour when picked;
+    after winter rain they carpet the wheatbelt and mulga of Western Australia in pink, white and yellow.
+- id: parakeelya
+  names:
+  - parakeelya
+  - munyeroo
+  scientific: Calandrinia balonensis
+  rank: group
+  stands_for:
+  - 'Calandrinia remota, Calandrinia polyandra'
+  distinct_from:
+  - 'purslane: smaller yellow flowers, a weed'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  group: forb
+  region: oceania
+  why: Fleshy-leaved desert succulent that covers sand country in magenta flowers after rain; the leaves
+    were eaten raw or cooked and the seed ground, and stock grazing it need little water.
+- id: pattersons-curse
+  names:
+  - Paterson's curse
+  - Salvation Jane
+  - purple viper's-bugloss
+  - Riverina bluebell
+  scientific: Echium plantagineum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - ecological
+  group: forb
+  region: oceania
+  why: Mediterranean weed that turns whole paddocks of south-eastern Australia purple in spring; its
+    pyrrolizidine alkaloids damage the liver of horses and pigs, yet in South Australia it is "Salvation
+    Jane", drought fodder and a heavy honey plant.
+- id: pia
+  names:
+  - pia
+  - Polynesian arrowroot
+  - masoa
+  scientific: Tacca leontopetaloides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  group: forb
+  region: oceania
+  why: Herb with a single deeply cut leaf and a stalk of green flowers among long whiskers, carried across
+    Polynesia for its round tubers; bitter and harmful raw, they are grated and washed for a fine starch,
+    the original thickener of Hawaiian haupia pudding.
+- id: pigface
+  names:
+  - pigface
+  - karkalla
+  - angular sea-fig
+  scientific: Carpobrotus glaucescens
+  rank: group
+  stands_for:
+  - 'Carpobrotus rossii: karkalla of southern coasts'
+  distinct_from:
+  - 'sour-fig: the South African sea fig, now invasive on Australian coasts and hybridising with pigface'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  group: forb
+  region: oceania
+  why: Succulent mat of three-sided fleshy leaves over coastal dunes with big magenta daisy-like flowers;
+    the purple fruits taste of salty fig and were eaten in season, and the leaf juice was rubbed on stings
+    and burns.
+- id: pili-grass
+  names:
+  - pili grass
+  - black speargrass
+  - tanglehead
+  scientific: Heteropogon contortus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: oceania
+  why: Tropical tussock grass whose seeds carry long twisted dark awns that tangle together and drill into
+    skin and fleece; Hawaiians thatched their hale with it, and it dominates the black speargrass country of
+    Queensland.
+- id: pingao
+  names:
+  - pīngao
+  - golden sand sedge
+  scientific: Ficinia spiralis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - folklore
+  - ecological
+  group: graminoid
+  region: oceania
+  why: Sedge of New Zealand foredunes with golden-orange curling leaves that bind the sand; the leaves are
+    prized for weaving and the yellow in tukutuku panels, and in Māori tradition pīngao grew from the eyebrows
+    of Tāne, thrown down in his quarrel with Tangaroa.
+- id: pitpit
+  names:
+  - pitpit
+  - duruka
+  - Fiji asparagus
+  scientific: Saccharum edule
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sugarcane: the same genus, grown for sweet stems'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: graminoid
+  region: oceania
+  why: Cane grass of Melanesian gardens whose flower head never opens; the swollen unopened head inside the
+    leaf sheath is roasted or steamed as a vegetable in New Guinea and Fiji.
+- id: pituri
+  names:
+  - pituri
+  - pitchuri
+  scientific: Duboisia hopwoodii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'corkwood: the eastern Duboisia, rich in tropanes'
+  - 'native-tobacco: the desert tobacco herbs, also chewed'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - poisonous
+  - cultural
+  - product
+  group: shrub
+  region: oceania
+  why: Shrub of sandhill country with narrow leaves and white bell flowers; its nicotine-rich leaves, cured
+    and chewed with wood ash, were a valued trade good of inland Aboriginal Australia, the strongest from the
+    Mulligan River, and other plants of it were used to stun game for hunting.
+- id: pohuehue
+  names:
+  - pōhuehue
+  - beach morning glory
+  - goat's foot
+  scientific: Ipomoea pes-caprae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sweet-potato: the crop morning glory, with tuberous roots'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  group: forb
+  region: oceania
+  why: Morning glory that runs for metres over tropical beaches with notched goat's-foot leaves and pink-purple
+    trumpets, binding the sand; its seeds float between islands, and in northern Australia the crushed leaves
+    are an Aboriginal poultice for stingray and stonefish stings.
+- id: poison-pea
+  names:
+  - poison pea
+  - heart-leaf poison
+  - Gastrolobium
+  scientific: Gastrolobium
+  rank: group
+  stands_for:
+  - 'Gastrolobium bilobum: heart-leaf poison'
+  - 'Gastrolobium grandiflorum: wallflower poison of the north'
+  - 'Gastrolobium calycinum: York Road poison'
+  distinct_from: []
+  lookalikes:
+  - egg-and-bacon-pea
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: shrub
+  region: oceania
+  why: Pea shrubs of Western Australia with orange-and-red pea flowers much like the harmless bush peas;
+    they make sodium fluoroacetate, the poison of 1080 bait, and killed settlers' sheep and cattle by the
+    thousand, while the local animals evolved to tolerate it.
+- id: red-ginger
+  names:
+  - red ginger
+  - teuila
+  - ostrich plume
+  scientific: Alpinia purpurata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'heliconia: lobster-claw bracts in a flat zigzag, not a cone'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: oceania
+  why: Leafy ginger canes topped by long cones of glossy red bracts, native from the Moluccas to the western
+    Pacific; teuila is the national flower of Samoa, which names its yearly festival after it.
+- id: rengarenga
+  names:
+  - rengarenga
+  - New Zealand rock lily
+  scientific: Arthropodium cirratum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  group: forb
+  region: oceania
+  why: Clumping lily of coastal rocks in northern New Zealand with soft broad leaves and airy sprays of white
+    starry flowers; Māori cooked its fleshy roots and planted it near settlements.
+- id: royal-bluebell
+  names:
+  - royal bluebell
+  scientific: Wahlenbergia gloriosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'harebell: hanging bells, not upturned stars'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: oceania
+  why: Small creeping herb of the alpine meadows of the Snowy Mountains with upturned royal-blue star
+    flowers; the floral emblem of the Australian Capital Territory.
+- id: saltbush
+  names:
+  - saltbush
+  - old man saltbush
+  - bluebush
+  scientific: Atriplex nummularia
+  rank: group
+  stands_for:
+  - 'Atriplex vesicaria: bladder saltbush'
+  - 'Maireana sedifolia: pearl bluebush, rounder and bluer'
+  - 'Rhagodia: berry saltbush'
+  distinct_from:
+  - 'four-wing-saltbush: the North American saltbush'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - product
+  group: shrub
+  region: oceania
+  why: Grey, salty-leaved shrubs that make the low shrublands of the Nullarbor and the inland plains; the
+    leaves are eaten as a bush herb and the plains carry sheep through drought, giving saltbush lamb.
+- id: shampoo-ginger
+  names:
+  - shampoo ginger
+  - ʻawapuhi kuahiwi
+  - pinecone ginger
+  scientific: Zingiber zerumbet
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'red-ginger: tall, with open red bracts'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: forb
+  region: oceania
+  why: Ginger brought by the first Polynesian voyagers, with leafy stems and green cones on short stalks that
+    turn red in autumn and fill with slippery fragrant juice; Hawaiians squeeze it onto the hair as shampoo.
+- id: shrub-wattle
+  names:
+  - shrub wattle
+  - wattleseed
+  - elegant wattle
+  - witchetty bush
+  - prickly Moses
+  scientific: Acacia victoriae
+  rank: group
+  stands_for:
+  - 'Acacia victoriae: gundabluey, the main wattleseed'
+  - 'Acacia kempeana: witchetty bush, whose roots hold witchetty grubs'
+  - 'Acacia murrayana, Acacia colei: other seed wattles'
+  - 'Acacia verticillata, Acacia paradoxa: prickly heath wattles of the south-east'
+  distinct_from:
+  - 'golden-wattle: a tree'
+  - 'mulga: a tree'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  group: shrub
+  region: oceania
+  why: Bushy wattles of the dry country with stiff phyllodes and balls or rods of yellow flowers; the seed
+    is roasted and ground into flour (wattleseed), and witchetty grubs are dug from the roots of the witchetty
+    bush. Over 900 species of wattle, most of them shrubs.
+- id: silversword
+  names:
+  - Haleakalā silversword
+  - ʻāhinahina
+  scientific: Argyroxiphium sandwicense
+  rank: group
+  stands_for:
+  - 'Argyroxiphium sandwicense subsp. sandwicense: Mauna Kea silversword'
+  - 'Argyroxiphium grayanum: greensword'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  group: shrub
+  region: oceania
+  why: Globe of curved silver sword-leaves on the bare cinders of Haleakalā crater that grows for decades,
+    then sends up a two-metre spike of hundreds of maroon flower heads and dies; goats and souvenir hunters
+    nearly finished it before the park protected it.
+- id: snow-tussock
+  names:
+  - snow tussock
+  - tussock
+  - red tussock
+  - silver tussock
+  scientific: Chionochloa
+  rank: group
+  stands_for:
+  - 'Chionochloa rubra: red tussock'
+  - 'Chionochloa rigida: narrow-leaved snow tussock'
+  - 'Poa cita: silver tussock, of the lower basins'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  group: graminoid
+  region: oceania
+  why: Big tawny tussocks that clothe the high country of the South Island and the central North Island,
+    golden-brown and red under snow; the sheep stations of the high country were built on them and on
+    burning them.
+- id: spaniard
+  names:
+  - spaniard
+  - speargrass
+  - taramea
+  scientific: Aciphylla
+  rank: group
+  stands_for:
+  - 'Aciphylla aurea: golden spaniard'
+  - 'Aciphylla squarrosa: bayonet grass'
+  - 'Aciphylla horrida'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: forb
+  region: oceania
+  why: Umbellifers of New Zealand tussock land that grow as rosettes of stiff bayonet leaves with sharp tips
+    and spiky golden flower spikes; Māori made a prized perfume, taramea, from their gum.
+- id: spinifex
+  names:
+  - spinifex
+  - hummock grass
+  - porcupine grass
+  - Triodia
+  scientific: Triodia
+  rank: group
+  stands_for:
+  - 'Triodia basedowii: lobed spinifex'
+  - 'Triodia pungens: soft spinifex, the resin species'
+  distinct_from:
+  - 'beach-spinifex: the rolling dune grass of the coasts (Spinifex), a different genus'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - well-known
+  group: graminoid
+  region: oceania
+  why: Domed hummocks of needle-sharp rolled leaves spaced over red sand, the commonest plant cover of
+    Australia, holding about a quarter of the continent; Aboriginal people threshed and heated its resin
+    into a gum for hafting spearheads and tools.
+- id: sturts-desert-pea
+  names:
+  - Sturt's desert pea
+  - kaka beak of the desert
+  scientific: Swainsona formosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'darling-pea: the same genus, poisonous, with small flowers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - cultural
+  - well-known
+  group: forb
+  region: oceania
+  why: Sprawling grey herb of red inland country with clusters of claw-shaped scarlet pea flowers, each with
+    a glossy black boss; the floral emblem of South Australia, first collected by William Dampier in 1699.
+- id: sturts-desert-rose
+  names:
+  - Sturt's desert rose
+  scientific: Gossypium sturtianum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cotton: the crop cottons have white fibre bolls'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: oceania
+  why: Grey-green shrub of rocky desert gorges with large mauve hibiscus flowers with a crimson centre; a
+    wild cotton, and the floral emblem of the Northern Territory.
+- id: supplejack
+  names:
+  - supplejack
+  - kareao
+  scientific: Ripogonum scandens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: oceania
+  why: Woody climber that hangs New Zealand lowland forest with tangles of black, rope-like stems and red
+    berries; the young shoot tips are eaten like asparagus and the stems were used for binding, fish traps
+    and baskets.
+- id: swamp-taro
+  names:
+  - giant swamp taro
+  - pulaka
+  - babai
+  scientific: Cyrtosperma merkusii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'taro: smaller, without prickly stalks'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: oceania
+  why: Giant aroid with prickly stalks and arrow leaves up to six metres high, the staple of the atolls of
+    Kiribati and Tuvalu, grown in pits dug down to the freshwater lens and composted for years; a large corm
+    was a gift of honour.
+- id: tagimoucia
+  names:
+  - tagimoucia
+  scientific: Medinilla waterhousei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'medinilla: the Philippine rose grape, with pink bracts'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - flowers
+  - cultural
+  group: shrub
+  region: oceania
+  why: Climbing shrub found only in the mountains of Taveuni in Fiji, with hanging sprays of red and white
+    flowers; the national flower of Fiji, said in legend to have grown from the tears of a girl who fled a
+    forced marriage.
+- id: taro
+  names:
+  - taro
+  - kalo
+  - dalo
+  - talo
+  - dasheen
+  - arbi
+  - gabi
+  - keladi
+  scientific: Colocasia esculenta
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'swamp-taro: a bigger atoll aroid with prickly stalks'
+  lookalikes:
+  - tannia
+  - giant-taro
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  - lookalike
+  group: forb
+  region: oceania
+  why: Aroid of flooded terraces and wet ground with velvety heart leaves joined to the stalk inside the
+    blade, on which water beads; one of the oldest crops of tropical Asia and New Guinea, carried across the
+    Pacific. In Hawaiʻi the first kalo grew from the stillborn elder brother of Hāloa, ancestor of the people,
+    and the cooked corm is pounded into poi. Raw corms and leaves burn the mouth with oxalate.
+- id: toetoe
+  names:
+  - toetoe
+  - New Zealand pampas grass
+  scientific: Austroderia
+  rank: group
+  stands_for:
+  - 'Austroderia richardii, Austroderia toetoe, Austroderia fulvida'
+  distinct_from:
+  - 'pampas-grass: the South American grass, invasive in New Zealand, with erect white plumes; toetoe plumes
+    droop and flower earlier'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: oceania
+  why: Huge tussocks of saw-edged leaves with drooping creamy plumes on wet ground and stream banks; Māori
+    used the straight flower stems, kākaho, in the lattice of tukutuku panels and for kites and darts, and
+    the leaves for thatch.
+- id: triggerplant
+  names:
+  - triggerplant
+  - Stylidium
+  scientific: Stylidium
+  rank: group
+  stands_for:
+  - 'Stylidium graminifolium: grass triggerplant'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: oceania
+  why: Small herbs, most of them Western Australian, with pink flowers on wiry stems whose fused column
+    lies cocked; when an insect lands it snaps over in a fraction of a second and slaps pollen on the
+    visitor's back.
+- id: tutu
+  names:
+  - tutu
+  - toot
+  scientific: Coriaria arborea
+  rank: group
+  stands_for:
+  - 'Coriaria sarmentosa, Coriaria plumosa: smaller tutu'
+  distinct_from:
+  - 'myrtle-leaved-sumac: the Mediterranean Coriaria, with the same kind of poison'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - cultural
+  - well-known
+  group: shrub
+  region: oceania
+  why: Arching shrub of New Zealand scrub and riverbeds with hanging strings of juicy purple-black berries;
+    everything but the juice holds tutin, a convulsant that left stock "tutu'd", and honey from bees working
+    the honeydew of tutu-feeding insects has killed people. Māori strained the juice through toetoe heads to
+    drink.
+- id: uluhe
+  names:
+  - uluhe
+  - false staghorn fern
+  scientific: Dicranopteris linearis
+  rank: group
+  stands_for:
+  - 'Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: fern
+  region: oceania
+  why: Fern whose fronds fork again and again into tangled thickets metres deep, the first green over
+    Hawaiian lava and landslips and the commonest ground cover of the wet forests; its relatives make the
+    tangle-fern scrub of New Zealand and Australia.
+- id: underground-orchid
+  names:
+  - western underground orchid
+  scientific: Rhizanthella gardneri
+  rank: group
+  stands_for:
+  - 'Rhizanthella slateri: eastern underground orchid'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: forb
+  region: oceania
+  why: Orchid that lives and flowers wholly below ground, its cup of tiny red flowers opening just beneath
+    the soil under broom honey-myrtle, fed by a fungus it shares with the shrub; first found in 1928 by a
+    farmer ploughing in Western Australia.
+- id: vegetable-sheep
+  names:
+  - vegetable sheep
+  scientific: Raoulia eximia
+  rank: group
+  stands_for:
+  - 'Raoulia mammillaris'
+  - 'Haastia pulvinaris'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  group: forb
+  region: oceania
+  why: Dense woolly grey cushions up to two metres across on South Island scree and fell-field, packed so
+    tight they feel like rock; from a distance shepherds took them for sheep.
+- id: warrigal-greens
+  names:
+  - warrigal greens
+  - New Zealand spinach
+  - kōkihi
+  scientific: Tetragonia tetragonioides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - medicinal
+  group: forb
+  region: oceania
+  why: Sprawling fleshy-leaved herb of beaches and salt flats with small yellow flowers; Cook's crew gathered
+    it against scurvy, Banks took it to Kew, and it was grown in Europe as New Zealand spinach. The leaves are
+    blanched first to rid them of oxalate.
+- id: water-ribbons
+  names:
+  - water ribbons
+  - cumbungi of the creeks
+  - yawa
+  scientific: Triglochin procera
+  rank: group
+  stands_for:
+  - 'Cycnogeton: the related water ribbons, now often split off'
+  distinct_from:
+  - 'cattail: brown sausage heads, not spikes of small green flowers'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: forb
+  region: oceania
+  why: Aquatic herb of southern Australian creeks and billabongs with long flat leaves floating in ribbons
+    and green flower spikes above the water; its many small tubers were a staple root, dug from the mud and
+    roasted.
+- id: whisk-fern
+  names:
+  - whisk fern
+  - moa
+  - fork fern
+  scientific: Psilotum nudum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  group: fern
+  region: oceania
+  why: Fern ally of tropical and warm rock crevices and tree bases with no true leaves or roots, only green
+    forking stems dotted with yellow spore cases; Hawaiians called it moa for its chicken-foot stems, used the
+    spores as talc and a purge, and children hooked stems together and pulled in the game moa nahele.

@@ -1,0 +1,297 @@
+# Plant candidates: prehistoric. Fields per design/plants.md.
+# Total: 13; tiers: 1: 4, 2: 7, 3: 2
+# Inclusion: well-known 4, striking 5, flowers 2, ecological 3, lookalike 2, prehistoric 13
+# Groups: shrub 1, graminoid 1, forb 4, fern 6, moss 1
+# Genera with 5+ entries: none
+
+- id: aethophyllum
+  names:
+  - Aethophyllum
+  - herbaceous conifer
+  scientific: Aethophyllum stipulare
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'voltzia: woody conifer of the same Vosges sandstone'
+  - 'calamites: Aethophyllum was long mistaken for a horsetail'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: forb
+  region: prehistoric
+  why: Middle Triassic (Anisian, about 246-237 Ma) of the Grès à Voltzia, Vosges; the only known herbaceous
+    conifer, a sparse stem rarely over 2 m with long strap leaves and every shoot ending in a cone. A fast
+    pioneer of delta floodplains that set seed within a year, between floods.
+- id: aglaophyton
+  names:
+  - Aglaophyton
+  - Rhynia major
+  scientific: Aglaophyton major
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rhynia: same chert, but Aglaophyton lacks true water-conducting tissue'
+  - 'glomites: the mycorrhizal fungus found inside its stems'
+  lookalikes:
+  - rhynia
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  - lookalike
+  group: fern
+  region: prehistoric
+  why: Early Devonian (Pragian, about 407 Ma) of the Rhynie chert, Scotland; leafless forked green stems
+    about 15 cm tall, creeping and rising by a silica hot spring, tipped with spore capsules. Its stems
+    hold the oldest known mycorrhizal fungi, and it is a plant on the threshold of vascular.
+- id: archaefructus
+  names:
+  - Archaefructus
+  - ancient fruit
+  scientific: Archaefructus
+  rank: genus
+  stands_for:
+  - 'Archaefructus liaoningensis'
+  - 'Archaefructus sinensis'
+  - 'Archaefructus eoflora: bisexual flowers'
+  distinct_from:
+  - 'montsechia: older, a submerged hornwort-like plant'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - flowers
+  - well-known
+  group: forb
+  region: prehistoric
+  why: Early Cretaceous (about 125 Ma) of the Yixian Formation, Liaoning, China, among its feathered
+    dinosaurs; an herbaceous water plant whose stamens and carpels sit along long stalks without sepals
+    or petals, hailed as one of the first flowers.
+- id: asteroxylon
+  names:
+  - Asteroxylon
+  - star wood
+  scientific: Asteroxylon mackiei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'baragwanathia: its leaves carry a vein; Asteroxylon''s scales do not'
+  - 'paleopyrenomycites: the fungus found in its stems'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: fern
+  region: prehistoric
+  why: Early Devonian (about 407 Ma) of the Rhynie chert, Scotland; an early clubmoss relative, stems
+    to about 40 cm clothed in small strap-like scales above a rooting rhizome, the most complex plant
+    of the chert, named for its star-shaped core of wood.
+- id: baragwanathia
+  names:
+  - Baragwanathia
+  scientific: Baragwanathia
+  rank: genus
+  stands_for:
+  - 'Baragwanathia longifolia: the Victorian type species'
+  - 'Baragwanathia brevifolia: Silurian of Canada, grew with its feet in the sea'
+  distinct_from:
+  - 'asteroxylon: smaller, with veinless scales'
+  - 'lepidodendron: a later lycopsid grown to a tree'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: fern
+  region: prehistoric
+  why: Late Silurian to Early Devonian (about 427-393 Ma), first found by the Thomson River in Victoria,
+    Australia; one of the oldest clubmosses, arching stems metres long, a few centimetres thick and
+    shaggy with spiral leaves about 4 cm long, giant beside the other land plants of its day.
+- id: cooksonia
+  names:
+  - Cooksonia
+  scientific: Cooksonia
+  rank: genus
+  stands_for:
+  - 'Cooksonia pertoni: the classic Welsh Borderland species'
+  - 'Cooksonia barrandei: Bohemia, about 432 Ma'
+  distinct_from:
+  - 'rhynia: later, larger, with side branches'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - well-known
+  group: fern
+  region: prehistoric
+  why: Silurian to Early Devonian (about 433-393 Ma), worldwide, first described from Britain in 1937;
+    a few centimetres of leafless, rootless green stem, forked a few times, each tip a trumpet-shaped
+    spore capsule. The textbook first vascular plant, a stubble on the shores of the first land.
+- id: cretaceous-grasses
+  names:
+  - Cretaceous grasses
+  - dinosaur grass
+  scientific: Poaceae (Cretaceous fossils)
+  rank: group
+  stands_for:
+  - 'phytoliths from the teeth of the hadrosauroid Equijubus, China, Albian, about 113-100 Ma: the oldest grass fossils'
+  - 'phytoliths in coprolites of the Lameta Formation, India, latest Cretaceous, some of the rice tribe'
+  distinct_from:
+  - 'common-reed: Phragmites fossils from the Late Cretaceous are the living genus'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  group: graminoid
+  region: prehistoric
+  why: The first grasses, known from silica grains in dinosaur teeth and dung of the Cretaceous (about
+    113-66 Ma) of China and India; scattered tufts among ferns and cycads, long before grasslands. Before
+    2005 grasses were thought to be younger than the dinosaurs.
+- id: limnobiophyllum
+  names:
+  - Limnobiophyllum
+  - Lemna scutata
+  scientific: Limnobiophyllum scutatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'duckweed: its living relatives, with smaller fronds'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  group: forb
+  region: prehistoric
+  why: Paleocene (about 66-56 Ma) of Alberta and Saskatchewan, also Russia and the Czech Miocene; a floating
+    aroid, rosettes of up to four round leaves about 4 cm across with dangling rootlets, linked by runners
+    some bearing flowers; an early relative of the duckweeds, just after the dinosaurs.
+- id: lyginopteris
+  names:
+  - Lyginopteris
+  - Lagenostoma (seeds)
+  - Sphenopteris (foliage)
+  scientific: Lyginopteris
+  rank: group
+  stands_for:
+  - 'Lyginopteris oldhamiana: the stems from English coal balls'
+  - 'Mariopteris and other scrambling and climbing lyginopterid seed ferns'
+  distinct_from:
+  - 'medullosa: the upright seed fern of the same swamps'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - well-known
+  group: shrub
+  region: prehistoric
+  why: Carboniferous (about 359-299 Ma) seed fern that scrambled and climbed through the coal-swamp
+    understorey, slender stems with feathery fern-like fronds and small seeds in cups. In 1904 Oliver and
+    Scott matched the glandular hairs on its fronds and seeds and so discovered the seed ferns.
+- id: metzgeriothallus
+  names:
+  - Metzgeriothallus
+  - Devonian liverwort
+  scientific: Metzgeriothallus sharonae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'common-liverwort: living thalloid liverwort'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: moss
+  region: prehistoric
+  why: Middle Devonian (Givetian, about 385 Ma) of eastern New York; the oldest liverwort fossil, a small
+    flat forked ribbon of green with thin wings, peppered with dark oil cells that may have kept off the
+    first plant-eating arthropods.
+- id: montsechia
+  names:
+  - Montsechia
+  scientific: Montsechia vidalii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'archaefructus: younger, with stalked flowers held up from the water'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - flowers
+  group: forb
+  region: prehistoric
+  why: Early Cretaceous (Barremian, about 130 Ma) of the lake limestones of Spain; a submerged water plant
+    like the living hornworts, branching leafy shoots under water, and perhaps the oldest known flowering
+    plant fossil, one of the 'first flowers' of the 2015 news.
+- id: rhynia
+  names:
+  - Rhynia
+  scientific: Rhynia gwynne-vaughanii
+  rank: species
+  stands_for:
+  - 'Horneophyton and the other small rhyniophytes of the chert'
+  distinct_from:
+  - 'cooksonia: older and smaller, without side branches'
+  lookalikes:
+  - aglaophyton
+  split_from: null
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - well-known
+  - lookalike
+  group: fern
+  region: prehistoric
+  why: Early Devonian (about 407 Ma) of the Rhynie chert, Aberdeenshire, where a silica hot spring petrified
+    a whole marsh cell by cell; small leafless green forked stems with spore capsules at the tips, spreading in clonal stands by dropping side branches. Described in 1917.
+- id: sphenophyllum
+  names:
+  - Sphenophyllum
+  - wedge leaf
+  scientific: Sphenophyllum
+  rank: genus
+  stands_for: []
+  distinct_from:
+  - 'calamites: the tree horsetail of the same swamps'
+  - 'field-horsetail: living relative, with leaves reduced to sheaths'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: fern
+  region: prehistoric
+  why: Devonian to Triassic, commonest in the Late Carboniferous and Early Permian; a horsetail relative
+    of the coal-swamp floor, weak jointed ribbed stems under a metre that scrambled and sprawled, with
+    whorls of small wedge-shaped leaves at each joint.

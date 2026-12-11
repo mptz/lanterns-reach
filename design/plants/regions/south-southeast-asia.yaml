@@ -1,0 +1,2551 @@
+# Plant candidates: south-southeast-asia. Fields per design/plants.md.
+# Total: 107; tiers: 1: 24, 2: 50, 3: 33
+# Inclusion: well-known 26, folklore 9, cultural 37, striking 30, flowers 25, edible 46, poisonous 14, psychoactive 3, medicinal 38, product 47, ecological 22, lookalike 3
+# Groups: shrub 35, graminoid 12, forb 55, fern 5
+# Genera with 5+ entries: none
+
+- id: ashwagandha
+  names:
+  - ashwagandha
+  - winter cherry
+  - Indian ginseng
+  - asgandh
+  scientific: Withania somnifera
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - well-known
+  group: shrub
+  region: south-southeast-asia
+  why: Grey-felted subshrub of dry ground whose small red berries sit in papery husks like a cape gooseberry's;
+    the root, named for its smell of horse, is among the most used herbs of Ayurveda and is sold worldwide as a
+    supplement.
+- id: baby-woodrose
+  names:
+  - Hawaiian baby woodrose
+  - elephant creeper
+  - vidhara
+  - samudrasoka
+  scientific: Argyreia nervosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'morning-glory: the American Ipomoea and Turbina, with the same alkaloids'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - striking
+  group: shrub
+  region: south-southeast-asia
+  why: Huge woody morning-glory of India with velvety heart-shaped leaves silvery beneath and mauve trumpets; its
+    seeds hold LSA, an LSD-like ergoline, and are sold in the West as a legal psychedelic, while Ayurveda uses the
+    root as a tonic.
+- id: bat-flower
+  names:
+  - black bat flower
+  - devil flower
+  - cat's whiskers
+  - Tacca
+  scientific: Tacca chantrieri
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  region: south-southeast-asia
+  why: Forest-floor herb of Thailand and Indochina with near-black flowers spread under two batwing bracts and trailing
+    long whisker-like threads; a collector's plant, and its relative Tacca leontopetaloides is the Polynesian arrowroot.
+- id: beach-spinifex
+  names:
+  - beach spinifex
+  - rolling spinifex
+  - ravana's moustache
+  - kuradi
+  scientific: Spinifex littoreus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - folklore
+  group: graminoid
+  region: south-southeast-asia
+  why: Grey, spiky dune grass of Asian beaches whose round seed heads of radiating spines break loose and bowl along
+    the sand in the wind, sowing as they go; it binds the dunes behind the shore, and in Tamil Nadu it is called
+    Ravana's moustache.
+- id: bengal-clockvine
+  names:
+  - Bengal clockvine
+  - blue trumpet vine
+  - skyflower
+  - nil lata
+  scientific: Thunbergia grandiflora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - ecological
+  group: shrub
+  region: south-southeast-asia
+  why: Vigorous woody vine with big pale-blue trumpet flowers and a yellow throat, planted over pergolas across
+    the tropics; escaped in north Queensland, it smothers rainforest canopy and is a declared weed there.
+- id: betel
+  names:
+  - betel
+  - betel leaf
+  - paan
+  - sirih
+  - vettilai
+  scientific: Piper betle
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-pepper: grown for its fruit, with smaller leaves'
+  - 'areca-palm: the tree whose nut is wrapped in this leaf'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - psychoactive
+  - product
+  - well-known
+  group: shrub
+  region: south-southeast-asia
+  why: Glossy heart-leaved vine grown in shaded gardens; the leaf is folded round sliced areca nut and lime into
+    paan, the red-spitting stimulant chew offered to guests and at weddings from India to the Philippines, with
+    its own place in betrothal rites and the Malay sirih pinang.
+- id: bhringraj
+  names:
+  - bhringraj
+  - false daisy
+  - keshraj
+  - karisalankanni
+  scientific: Eclipta prostrata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  region: south-southeast-asia
+  why: Small sprawling daisy of wet fields with white heads and leaves whose juice turns black on exposure; boiled
+    into the hair oil sold to keep hair black and thick, it is the 'king of hair' of Ayurveda.
+- id: birds-nest-fern
+  names:
+  - bird's nest fern
+  - pakis sarang burung
+  - dapo
+  scientific: Asplenium nidus
+  rank: group
+  stands_for:
+  - Asplenium australasicum
+  - Asplenium antiquum
+  distinct_from:
+  - 'harts-tongue-fern: a small fern of European rocks'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - edible
+  group: fern
+  region: south-southeast-asia
+  why: Epiphytic fern whose broad undivided glossy fronds form a giant shuttlecock high on tree trunks, catching
+    leaf litter that rots into a hanging garden of soil; whole communities of insects live in one, and the young
+    fronds are eaten in Taiwan and Malaysia.
+- id: bitter-gourd
+  names:
+  - bitter gourd
+  - bitter melon
+  - karela
+  - ampalaya
+  - pare
+  scientific: Momordica charantia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  group: forb
+  region: south-southeast-asia
+  why: Tendrilled vine with deeply lobed leaves and warty, ridged green fruit that splits orange to show scarlet-coated
+    seeds; eaten for its bitterness from India to Okinawa, and a folk remedy for diabetes.
+- id: black-pepper
+  names:
+  - black pepper
+  - pepper vine
+  - kali mirch
+  - milagu
+  scientific: Piper nigrum
+  rank: species
+  stands_for:
+  - 'Piper longum: long pepper, pippali, with catkin-like fruit spikes'
+  - 'Piper cubeba: cubeb, tailed pepper of Java'
+  distinct_from:
+  - 'betel: the paan vine, with larger heart-shaped leaves chewed, not its fruit'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - edible
+  - medicinal
+  group: shrub
+  region: south-southeast-asia
+  why: Woody climber of the Malabar coast trained up trees and posts, hanging spikes of green berries that dry into
+    peppercorns; the 'black gold' of Muziris that drew Roman ships, Arab traders and Vasco da Gama to Kerala.
+- id: brahma-kamal
+  names:
+  - Brahma kamal
+  - Saussurea obvallata
+  scientific: Saussurea obvallata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'costus-root: the lowland Saussurea, purple flowers and no bracts'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  - flowers
+  group: forb
+  region: south-southeast-asia
+  why: Alpine daisy of the high Himalaya whose purple flower heads are wrapped in big translucent yellow-green bracts
+    like a paper lantern; Uttarakhand's state flower, picked and offered at Kedarnath and Badrinath, and named for
+    the lotus of the god Brahma.
+- id: brahmi
+  names:
+  - brahmi
+  - water hyssop
+  - Bacopa
+  - nirbrahmi
+  scientific: Bacopa monnieri
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - gotu-kola
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - lookalike
+  group: forb
+  region: south-southeast-asia
+  why: Creeping succulent herb of wet ground with small fleshy leaves and white flowers; Ayurveda's herb for memory,
+    and sold as brahmi alongside gotu kola, which also goes by that name in north India.
+- id: broom-grass
+  names:
+  - broom grass
+  - tiger grass
+  - phool jhadu
+  - amliso
+  scientific: Thysanolaena latifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: graminoid
+  region: south-southeast-asia
+  why: Bamboo-like grass of Himalayan and Meghalayan hillsides with huge drooping purple panicles that are cut,
+    dried and bound into the soft brooms of every Indian household; a cash crop of hill farmers from Nepal to Laos.
+- id: butterfly-pea
+  names:
+  - butterfly pea
+  - blue pea
+  - aparajita
+  - bunga telang
+  - anchan
+  scientific: Clitoria ternatea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - cultural
+  - edible
+  group: forb
+  region: south-southeast-asia
+  why: Twining vine with single vivid blue flowers shaped (as the botanical name says) like a vulva; aparajita is
+    offered to Durga and Shiva, and the flowers colour Malay nasi kerabu and Peranakan kuih blue and make a blue
+    tea that turns purple with lemon.
+- id: cardamom
+  names:
+  - cardamom
+  - green cardamom
+  - elaichi
+  - elam
+  scientific: Elettaria cardamomum
+  rank: species
+  stands_for:
+  - 'Amomum subulatum: black cardamom of Sikkim and Nepal, smoked and larger'
+  distinct_from:
+  - 'grains-of-paradise: the West African Aframomum'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - medicinal
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Shade-loving ginger of the Western Ghats' Cardamom Hills with leafy canes to four metres and flower stalks
+    that creep along the ground; its green pods, the 'queen of spices', flavour chai, biryani and Arab coffee.
+- id: chiretta
+  names:
+  - chiretta
+  - chirata
+  - kiraita
+  scientific: Swertia chirayita
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  region: south-southeast-asia
+  why: Gentian of Himalayan meadows with branched stems of small greenish-purple four-petalled flowers and an intensely
+    bitter taste; dried whole and sold in bundles as a fever and liver tonic from Nepal, overharvested in the wild.
+- id: chitrak
+  names:
+  - chitrak
+  - white leadwort
+  - Ceylon leadwort
+  - chitraka
+  scientific: Plumbago zeylanica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  region: south-southeast-asia
+  why: Scrambling subshrub with white phlox-like flowers whose sticky calyxes catch on clothing; the root is a fiery
+    Ayurvedic digestive, but its plumbagin blisters the skin, and it was used to cause abortion.
+- id: climbing-fern
+  names:
+  - climbing fern
+  - nito
+  - ingang
+  scientific: Lygodium circinnatum
+  rank: group
+  stands_for:
+  - 'Lygodium flexuosum: maidenhair creeper'
+  - 'Lygodium microphyllum: Old World climbing fern'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - striking
+  group: fern
+  region: south-southeast-asia
+  why: Fern whose single frond grows on and on as a wiry twining vine many metres long; its stems, glossy and black,
+    are woven into fine baskets, hats and boxes in the Philippines and Borneo, and one species smothers Florida's
+    Everglades tree islands.
+- id: cogon-grass
+  names:
+  - cogon grass
+  - alang-alang
+  - lalang
+  - blady grass
+  - Japanese blood grass
+  scientific: Imperata cylindrica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: south-southeast-asia
+  why: Grass with sharp-edged upright leaves and silky white spikes that takes over burnt and abandoned land in
+    hard, fire-prone swards across tropical Asia; it is the thatch of Philippine and Indonesian houses, and invasive
+    in the American South.
+- id: costus-root
+  names:
+  - costus root
+  - kuth
+  - kushta
+  - putchuk
+  scientific: Saussurea costus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'brahma-kamal: the alpine Saussurea with lantern bracts'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Tall thistle-like perennial of Kashmir's meadows with dark purple heads and a fragrant root; the costus of
+    Roman perfume and incense, burned in Chinese temples as putchuk, now dug to near extinction and protected by
+    CITES.
+- id: crape-jasmine
+  names:
+  - crape jasmine
+  - pinwheel flower
+  - nandiyavattai
+  - tagar
+  scientific: Tabernaemontana divaricata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jasmine: scented, without milky sap'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: south-southeast-asia
+  why: Glossy evergreen shrub with white pinwheel flowers, often doubled, and milky sap; one of the commonest temple
+    and puja flowers of South India, picked fresh every morning.
+- id: cucumber
+  names:
+  - cucumber
+  - kheera
+  - pipino
+  scientific: Cucumis sativus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Trailing, tendrilled cucurbit with rough leaves and yellow flowers, domesticated from bitter wild cucumbers
+    of the Himalayan foothills; raita and kachumber in India, and grown worldwide since antiquity.
+- id: datura-metel
+  names:
+  - devil's trumpet
+  - Indian thornapple
+  - dhatura
+  - kecubung
+  scientific: Datura metel
+  rank: species
+  stands_for:
+  - 'Datura innoxia: downy thornapple'
+  distinct_from:
+  - 'jimsonweed: the American thornapple, with erect smaller flowers and spiny capsules'
+  - 'sacred-datura: the American Datura wrightii'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - cultural
+  - folklore
+  group: forb
+  region: south-southeast-asia
+  why: Shrubby herb with huge upward-facing white or purple trumpets, often doubled, and knobbly spined fruit; offered
+    to Shiva and smoked by sadhus, and its seeds, all tropane alkaloids, were slipped into food by the thugs and
+    robbers of Indian roads to stupefy travellers.
+- id: eggplant
+  names:
+  - eggplant
+  - aubergine
+  - brinjal
+  - baingan
+  - talong
+  scientific: Solanum melongena
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Bushy, often prickly nightshade with purple star flowers and glossy purple, white or green fruit, domesticated
+    in India and Southeast Asia; the brinjal of a thousand curries, and the 'king of vegetables' of Indian cooking.
+- id: elephant-foot-yam
+  names:
+  - elephant foot yam
+  - suran
+  - oal
+  - suweg
+  scientific: Amorphophallus paeoniifolius
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'titan-arum: the giant Sumatran Amorphophallus'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - striking
+  group: forb
+  region: south-southeast-asia
+  why: Aroid with a big brown corm, a single umbrella leaf on a mottled stalk, and a squat stinking purple flower
+    that comes before the leaf; the corm is a staple vegetable of India and Java, but itches and burns unless cooked
+    well with tamarind.
+- id: foxtail-orchid
+  names:
+  - foxtail orchid
+  - kopou phul
+  - Rhynchostylis
+  scientific: Rhynchostylis retusa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'vanda: flat flowers, not a dense foxtail'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Epiphytic orchid whose dense hanging tails of pink-spotted white flowers open in April; Assam's state flower,
+    worn in the hair by women dancing the Bihu at the Assamese new year.
+- id: galangal
+  names:
+  - galangal
+  - greater galangal
+  - Thai ginger
+  - lengkuas
+  - kha
+  scientific: Alpinia galanga
+  rank: species
+  stands_for:
+  - 'Alpinia officinarum: lesser galangal'
+  distinct_from: []
+  lookalikes:
+  - ginger
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - lookalike
+  group: forb
+  region: south-southeast-asia
+  why: Tall ginger with harder, pink-ringed, piny-scented rhizomes, essential in Thai tom kha and Indonesian rendang;
+    sold beside ginger in markets as 'Thai ginger', a harmless confusion, and in medieval Europe it was a prized
+    spice.
+- id: gambier
+  names:
+  - gambier
+  - gambir
+  - pale catechu
+  scientific: Uncaria gambir
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cats-claw: the Amazonian Uncaria, a medicinal liana'
+  - 'khair: the tree that gives black catechu'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: shrub
+  region: south-southeast-asia
+  why: Hooked climbing shrub whose leaves are boiled down into cakes of gambier, chewed in the betel quid and used
+    to tan leather and dye batik; the gambier and pepper plantations of Riau, Singapore and Johor, worked by Teochew
+    settlers, founded much of nineteenth-century Johor.
+- id: giloy
+  names:
+  - giloy
+  - guduchi
+  - amrita
+  - heart-leaved moonseed
+  scientific: Tinospora cordifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - folklore
+  group: shrub
+  region: south-southeast-asia
+  why: Climber with heart-shaped leaves that drops long thread-like aerial roots from the trees it climbs and lives
+    on when cut; its Sanskrit name amrita links it to the nectar of immortality, said to have fallen where drops
+    were spilled, and it is a staple tonic of Ayurveda.
+- id: ginger
+  names:
+  - ginger
+  - adrak
+  - inji
+  - halia
+  scientific: Zingiber officinale
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'turmeric: orange inside'
+  lookalikes:
+  - galangal
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Reed-like herb with narrow leaves on canes and a knobbly pungent rhizome, domesticated in island Southeast
+    Asia and carried to Rome, China and the whole world as a spice and remedy for nausea.
+- id: gotu-kola
+  names:
+  - gotu kola
+  - Indian pennywort
+  - Asiatic pennywort
+  - pegaga
+  - mandukaparni
+  scientific: Centella asiatica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - brahmi
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - lookalike
+  group: forb
+  region: south-southeast-asia
+  why: Creeping herb of damp lawns and paddy bunds with kidney-shaped leaves on long stalks; eaten as the Sri Lankan
+    gotu kola sambol, Malay ulam and Thai bai bua bok juice, and a medicine for memory and wounds, traded under
+    the name brahmi too.
+- id: grass-pea
+  names:
+  - grass pea
+  - khesari
+  - chickling pea
+  - teora
+  scientific: Lathyrus sativus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  group: forb
+  region: south-southeast-asia
+  why: Sprawling pea with narrow grassy leaves and blue, pink or white flowers that survives drought and flood when
+    all else fails; eaten as the main food for months, its neurotoxin causes lathyrism, a permanent paralysis of
+    the legs, and its sale was long banned in much of India.
+- id: guar
+  names:
+  - guar
+  - cluster bean
+  - gavar
+  scientific: Cyamopsis tetragonoloba
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - edible
+  group: forb
+  region: south-southeast-asia
+  why: Stiff upright bean of the Rajasthan desert with pods borne in tight clusters up the stem; eaten as a vegetable,
+    its seed gives guar gum, a thickener in foods and in the fluids of oil and gas fracking, and India grows most
+    of the world's.
+- id: gurmar
+  names:
+  - gurmar
+  - sugar destroyer
+  - Gymnema
+  - madhunashini
+  scientific: Gymnema sylvestre
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  group: shrub
+  region: south-southeast-asia
+  why: Woody climber of the Deccan forests whose leaf, chewed, abolishes the taste of sweetness for an hour or so,
+    so that sugar tastes like sand; its Hindi name means 'sugar destroyer' and it is an Ayurvedic remedy for diabetes.
+- id: hadjod
+  names:
+  - hadjod
+  - veldt grape
+  - bone setter
+  - pirandai
+  scientific: Cissus quadrangularis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - striking
+  group: forb
+  region: south-southeast-asia
+  why: Succulent vine of jointed, four-angled green stems like a chain of fleshy links, nearly leafless; its Sanskrit
+    name means 'that which joins bones', it is bound on fractures, and the young stems are ground into pirandai
+    chutney in Tamil Nadu.
+- id: himalayan-balsam
+  names:
+  - Himalayan balsam
+  - policeman's helmet
+  - touch-me-not
+  - jungli mehendi
+  scientific: Impatiens glandulifera
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - flowers
+  group: forb
+  region: south-southeast-asia
+  why: Tall soft-stemmed annual with pink helmet-shaped flowers whose ripe pods explode at a touch, hurling seed
+    metres away; native to Himalayan stream banks, it is now one of the worst riverbank invaders of Britain and
+    Europe.
+- id: himalayan-blue-poppy
+  names:
+  - Himalayan blue poppy
+  - blue poppy
+  - Meconopsis
+  - euitgel
+  scientific: Meconopsis
+  rank: genus
+  stands_for:
+  - 'Meconopsis gakyidiana: Bhutan''s national flower'
+  - Meconopsis betonicifolia
+  - 'Meconopsis horridula: prickly blue poppy'
+  distinct_from:
+  - 'opium-poppy: a Papaver, not blue'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Bristly poppies of high scree and alpine meadow with nodding sky-blue silky flowers, rare in poppies; Bhutan's
+    national flower, and a prize of plant hunters from Frank Kingdon-Ward on.
+- id: himalayan-cobra-lily
+  names:
+  - Himalayan cobra lily
+  - Arisaema
+  - sarpa makai
+  - banko
+  scientific: Arisaema
+  rank: genus
+  stands_for:
+  - Arisaema griffithii
+  - Arisaema speciosum
+  - 'Arisaema tortuosum: whipcord cobra lily'
+  - Arisaema jacquemontii
+  distinct_from:
+  - 'jack-in-the-pulpit: the American Arisaema'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  group: forb
+  region: south-southeast-asia
+  why: Woodland aroids of the Himalaya whose hooded, striped purple spathes rear like a cobra's head, some with
+    whip-like tails a metre long, ripening to clubs of scarlet berries; like other aroids the corms and berries
+    burn the mouth with oxalate crystals.
+- id: himalayan-dwarf-rhododendron
+  names:
+  - Himalayan dwarf rhododendron
+  - anthopogon
+  - sunpati
+  - sang
+  scientific: Rhododendron anthopogon
+  rank: group
+  stands_for:
+  - 'Rhododendron lepidotum: scaly rhododendron'
+  - 'Rhododendron nivale: snow rhododendron, the highest woody plant'
+  - 'Rhododendron campanulatum: bell rhododendron of the treeline'
+  distinct_from:
+  - 'tree-rhododendron: the red-flowered tree of lower slopes'
+  - 'alpenrose: the Alpine dwarf rhododendron'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - cultural
+  - flowers
+  group: shrub
+  region: south-southeast-asia
+  why: Knee-high aromatic rhododendrons that carpet the Himalaya above the treeline with pink, cream and purple;
+    Sherpas and Tibetans burn the resinous leaves as sang, the incense of offerings, and snow rhododendron grows
+    higher than any other woody plant.
+- id: himalayan-mayapple
+  names:
+  - Himalayan mayapple
+  - papra
+  - bankakri
+  scientific: Sinopodophyllum hexandrum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mayapple: the American Podophyllum'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - edible
+  group: forb
+  region: south-southeast-asia
+  why: Low herb of Himalayan forest floor with two umbrella leaves blotched purple and a single pink cup flower
+    followed by a red egg-shaped fruit, edible ripe; the root is toxic, rich in podophyllotoxin, from which the
+    cancer drug etoposide is made.
+- id: himalayan-nettle
+  names:
+  - Himalayan giant nettle
+  - allo
+  - nilgiri nettle
+  scientific: Girardinia diversifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'stinging-nettle: smaller, with a milder sting'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - poisonous
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Nettle up to three metres tall with lobed leaves and long fierce stinging hairs that hurt for days; its bark
+    gives the allo fibre that Rai and Gurung weavers of Nepal spin into cloth, sacks and coats.
+- id: hisalu
+  names:
+  - hisalu
+  - yellow Himalayan raspberry
+  - golden evergreen raspberry
+  scientific: Rubus ellipticus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'raspberry: red-fruited, without the red-bristled stems'
+  - 'bramble: black-fruited'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  group: shrub
+  region: south-southeast-asia
+  why: Thorny bramble with red-bristled canes and bright yellow-orange berries, picked along Himalayan paths in
+    spring and sung of in Kumaoni folk song; escaped in Hawaii it forms impenetrable thickets and is listed among
+    the world's worst invasive species.
+- id: indian-madder
+  names:
+  - Indian madder
+  - manjistha
+  - manjith
+  scientific: Rubia cordifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'madder: the European Rubia tinctorum, Turkey red'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: forb
+  region: south-southeast-asia
+  why: Scrambling herb with whorled heart-shaped leaves, prickly square stems that cling to clothes, and long red
+    roots; the red of Indian chintz and kalamkari, and Ayurveda's blood purifier manjistha.
+- id: indian-mustard
+  names:
+  - Indian mustard
+  - brown mustard
+  - sarson
+  - rai
+  - mustard greens
+  scientific: Brassica juncea
+  rank: group
+  stands_for:
+  - 'Brassica rapa: yellow sarson and field mustard'
+  - 'Brassica nigra: black mustard'
+  distinct_from:
+  - 'argemone: Mexican prickly poppy, whose seed looks like mustard seed and poisons the oil'
+  - 'cabbage: the Mediterranean Brassica oleracea'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - ecological
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Yellow-flowered crucifer whose fields paint the Punjab and Bengal plains yellow in winter; pungent mustard
+    oil is the cooking oil of the north and east, sarson da saag the Punjabi greens, and seed adulterated with argemone
+    has caused epidemics of dropsy.
+- id: indian-sarsaparilla
+  names:
+  - Indian sarsaparilla
+  - nannari
+  - anantamul
+  scientific: Hemidesmus indicus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sarsaparilla: the American Smilax, a prickly vine'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  group: shrub
+  region: south-southeast-asia
+  why: Slender twining woody vine with milky sap and narrow white-veined leaves; its vanilla-scented roots are boiled
+    into the syrup of nannari sherbet, the street drink of Tamil Nadu and Kerala summers, and into blood-purifying
+    tonics.
+- id: indigo
+  names:
+  - indigo
+  - true indigo
+  - neel
+  - tarum
+  scientific: Indigofera tinctoria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'anil: the American indigo, Indigofera suffruticosa'
+  - 'west-african-indigo: Philenoptera, a different legume'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - well-known
+  group: shrub
+  region: south-southeast-asia
+  why: Small pinnate-leaved legume shrub whose leaves, steeped and beaten in vats, give the blue that named indigo
+    (from Greek indikon, 'of India'); Bengal's planters forced it on tenants until the Indigo Revolt of 1859, and
+    Gandhi's first satyagraha in India, at Champaran in 1917, was for indigo farmers.
+- id: ixora
+  names:
+  - ixora
+  - jungle geranium
+  - flame of the woods
+  - thechi
+  - santan
+  scientific: Ixora coccinea
+  rank: species
+  stands_for:
+  - 'Ixora chinensis and the garden hybrids: orange, pink and yellow forms'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: south-southeast-asia
+  why: Dense evergreen shrub with tight balls of scarlet four-petalled tubular flowers nearly all year, the commonest
+    hedge of tropical Asia; thechi is offered in Kerala's temples and laid in Onam flower carpets, and children
+    suck the nectar from the tubes.
+- id: jasmine
+  names:
+  - jasmine
+  - Arabian jasmine
+  - mogra
+  - sampaguita
+  - melati
+  - malli
+  scientific: Jasminum sambac
+  rank: group
+  stands_for:
+  - 'Jasminum grandiflorum: chameli, Spanish jasmine, the perfume jasmine'
+  - 'Jasminum auriculatum: juhi'
+  - 'Jasminum multiflorum: star jasmine, kunda'
+  distinct_from:
+  - 'parijat: a tree, with orange-tubed night flowers'
+  - 'crape-jasmine: unscented white pinwheels, milky sap'
+  - 'night-jasmine: a Cestrum, greenish tubes, not a true jasmine'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - product
+  - well-known
+  group: shrub
+  region: south-southeast-asia
+  why: Scrambling shrub with waxy white flowers that open at dusk and scent a whole street; strung into the gajra
+    worn in South Indian hair and temple garlands, it is the national flower of the Philippines (sampaguita) and
+    Indonesia (melati putih), and its flowers scent jasmine tea and the absolute of perfumery.
+- id: jatamansi
+  names:
+  - spikenard
+  - nard
+  - jatamansi
+  - sumbul
+  scientific: Nardostachys jatamansi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'valerian: the European cousin, tall with white heads'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  group: forb
+  region: south-southeast-asia
+  why: Small high-Himalayan valerian with pink flower heads whose hairy, shaggy rhizome holds a heavy musky oil;
+    the nard of the Song of Songs and of the ointment Mary poured on Jesus' feet, traded from the Himalaya to Rome,
+    and now endangered by overcollection.
+- id: jobs-tears
+  names:
+  - Job's tears
+  - adlay
+  - coixseed
+  - hato mugi
+  scientific: Coix lacryma-jobi
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - striking
+  group: graminoid
+  region: south-southeast-asia
+  why: Broad-leaved grass whose seeds are held in hard, glossy, pearly grey bead-like cases with a natural hole,
+    strung as rosaries and necklaces across Asia; a soft-shelled cultivated form is a grain eaten in the hills of
+    northeast India and Southeast Asia.
+- id: jute
+  names:
+  - jute
+  - white jute
+  - pat
+  - golden fibre
+  scientific: Corchorus capsularis
+  rank: species
+  stands_for:
+  - 'Corchorus olitorius grown for fibre: tossa jute'
+  distinct_from:
+  - 'jute-mallow: the same genus grown as a leaf vegetable, short and branched'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - well-known
+  - ecological
+  group: forb
+  region: south-southeast-asia
+  why: Tall slender unbranched annual sown thickly in the Bengal delta, cut and retted in ponds until the long golden
+    bast fibre strips away; the 'golden fibre' of Bangladesh, made into hessian, sacking and rope in the mills of
+    Dundee and Calcutta.
+- id: kalmegh
+  names:
+  - kalmegh
+  - king of bitters
+  - Andrographis
+  - fah talai jone
+  - sambiloto
+  scientific: Andrographis paniculata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Square-stemmed little herb with small white-and-purple flowers and leaves of intense bitterness; a staple
+    of Indian and Thai folk medicine for fever and colds, widely sold in Thailand's state herbal programme.
+- id: kans-grass
+  names:
+  - kans grass
+  - wild sugarcane
+  - kash
+  - kaash phool
+  scientific: Saccharum spontaneum
+  rank: group
+  stands_for:
+  - 'Saccharum bengalense: munj, sarkanda, whose leaf sheaths make rope and stools'
+  - 'Saccharum ravennae: ravenna grass'
+  distinct_from:
+  - 'sugarcane: the cultivated cane, thick and sweet'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  - product
+  group: graminoid
+  region: south-southeast-asia
+  why: Tall wild cane whose silvery-white plumes whiten the sandbanks and floodplains of the Ganges and Brahmaputra
+    each autumn, the sign in Bengal that Durga Puja is near; with munj it makes the tall-grass Terai where rhinos
+    and tigers live, and it is thatched and twisted into rope.
+- id: karonda
+  names:
+  - karonda
+  - karanda
+  - Bengal currant
+  - Christ's thorn
+  scientific: Carissa carandas
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'natal-plum: the African Carissa, larger fruit'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: south-southeast-asia
+  why: Thorny shrub with paired spines and milky sap, planted as a stock-proof hedge; its sour purple-black berries
+    are made into pickles and chutney and, candied and dyed, are sold as a cheap stand-in for cherries.
+- id: kencur
+  names:
+  - kencur
+  - aromatic ginger
+  - sand ginger
+  - cekur
+  scientific: Kaempferia galanga
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  group: forb
+  region: south-southeast-asia
+  why: Stemless ginger with two or three round leaves pressed flat on the ground and small white-and-violet flowers;
+    the rhizome flavours Balinese cooking and, with rice, is the jamu drink beras kencur, sold by the jamu gendong
+    women of Java.
+- id: kodo-millet
+  names:
+  - kodo millet
+  - kodra
+  - varagu
+  scientific: Paspalum scrobiculatum
+  rank: species
+  stands_for:
+  - 'Panicum sumatrense: little millet, kutki'
+  - 'Echinochloa frumentacea: Indian barnyard millet, sanwa'
+  distinct_from:
+  - 'finger-millet: hand-shaped heads'
+  - 'pearl-millet: a tall spike'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  group: graminoid
+  region: south-southeast-asia
+  why: Low tufted millet of poor soils, domesticated in India some 3,000 years ago and eaten by tribal farmers of
+    the Deccan; grain spoiled by moulds after rain causes kodo poisoning, with delirium and stupor.
+- id: kusha-grass
+  names:
+  - kusha grass
+  - darbha
+  - halfa grass
+  - big cordgrass
+  scientific: Desmostachya bipinnata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bermuda-grass: durva, the other sacred grass, low and creeping'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - folklore
+  - ecological
+  group: graminoid
+  region: south-southeast-asia
+  why: Tough tussock grass of dry and salty ground with long harsh leaves; the sacred grass of Vedic sacrifice,
+    twisted into rings worn at rites for the dead and spread as a seat for meditation, and the Buddha is said to
+    have sat on a mat of it under the Bodhi tree.
+- id: lemongrass
+  names:
+  - lemongrass
+  - citronella
+  - serai
+  - takrai
+  scientific: Cymbopogon citratus
+  rank: group
+  stands_for:
+  - 'Cymbopogon flexuosus: East Indian lemongrass'
+  - 'Cymbopogon nardus and C. winterianus: citronella grass'
+  - 'Cymbopogon martini: palmarosa, rosha grass'
+  distinct_from:
+  - 'vetiver: earthy-scented, with deep roots'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - well-known
+  - medicinal
+  group: graminoid
+  region: south-southeast-asia
+  why: Clumping grass with bulbous stem bases that smell sharply of lemon when crushed; pounded into Thai and Malay
+    curry pastes and tom yum, and its cousins give citronella oil, the mosquito repellent, and palmarosa, a rose-scented
+    oil.
+- id: lokta
+  names:
+  - lokta
+  - Nepali paper bush
+  - Daphne bholua
+  - kagaj pate
+  scientific: Daphne bholua
+  rank: group
+  stands_for:
+  - 'Daphne papyracea: the other lokta bush'
+  - 'Edgeworthia gardneri: argeli, the yellow-flowered paper shrub'
+  distinct_from:
+  - 'mezereon: the poisonous European Daphne'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - poisonous
+  group: shrub
+  region: south-southeast-asia
+  why: Understorey shrub of the mid-Himalaya with intensely sweet pink winter flowers; its inner bark is boiled
+    and beaten into Nepal's handmade lokta paper, used for official documents and Buddhist texts, and like other
+    daphnes it is poisonous.
+- id: luffa
+  names:
+  - luffa
+  - sponge gourd
+  - ridge gourd
+  - turai
+  - patola
+  scientific: Luffa aegyptiaca
+  rank: group
+  stands_for:
+  - 'Luffa acutangula: angled ridge gourd'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: south-southeast-asia
+  why: Climbing cucurbit with yellow flowers and long gourds eaten young as a vegetable; left to dry on the vine,
+    the fruit becomes a fibrous skeleton that is peeled and sold as the bath sponge, a South Asian domesticate.
+- id: makhana
+  names:
+  - makhana
+  - fox nut
+  - prickly water lily
+  - gorgon plant
+  scientific: Euryale ferox
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sacred-lotus: smooth, leaves held above the water'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Giant water lily with puckered round leaves a metre or more across, purple beneath and spiny all over, and
+    purple flowers; its seeds are popped in hot sand into makhana, the fasting snack and offering of Mithila in
+    Bihar, which grows nearly all of it.
+- id: malabar-nut
+  names:
+  - Malabar nut
+  - adulsa
+  - vasaka
+  - adhatoda
+  scientific: Justicia adhatoda
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - ecological
+  group: shrub
+  region: south-southeast-asia
+  why: Rank-smelling evergreen shrub with white-and-purple-lipped flowers, left uncropped by goats and so common
+    on village waste ground and hedges; its leaves are India's old cough remedy, and their alkaloid vasicine is
+    the parent of the modern cough drugs bromhexine and ambroxol.
+- id: malabar-spinach
+  names:
+  - Malabar spinach
+  - Ceylon spinach
+  - poi
+  - alugbati
+  scientific: Basella alba
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: south-southeast-asia
+  why: Fleshy-leaved twining vine, often red-stemmed, grown on fences across tropical Asia as a slimy summer green;
+    its purple berries give a dye once used as ink and food colouring.
+- id: maloo-creeper
+  names:
+  - maloo creeper
+  - camel's foot climber
+  - mahul
+  - siali
+  scientific: Bauhinia vahlii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'orchid-tree: the tree Bauhinias'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - striking
+  - edible
+  group: shrub
+  region: south-southeast-asia
+  why: Giant liana of central Indian forest with huge two-lobed camel's-foot leaves; the leaves are stitched with
+    twigs into pattal plates and donas cups for feasts and temple food, the bark gives rope, and the seeds are roasted
+    and eaten.
+- id: mangrove-fern
+  names:
+  - mangrove fern
+  - golden leather fern
+  - piai raya
+  scientific: Acrostichum aureum
+  rank: group
+  stands_for:
+  - Acrostichum speciosum
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  group: fern
+  region: south-southeast-asia
+  why: Huge coarse fern of mangrove edges and tidal swamps, fronds up to three metres, the only fern that thrives
+    in salt water; it fills gaps in cut mangroves, and the red young fronds are eaten as a vegetable.
+- id: mat-sedge
+  names:
+  - mat sedge
+  - korai
+  - purun
+  - tikog
+  scientific: Cyperus pangorei
+  rank: group
+  stands_for:
+  - 'Lepironia articulata: purun, grey sedge, woven in Borneo and Sumatra'
+  - 'Fimbristylis: tikog of the Samar banig mats'
+  distinct_from:
+  - 'papyrus: the tall umbrella-headed sedge'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: graminoid
+  region: south-southeast-asia
+  why: 'Tall smooth-stemmed sedges of swamps and paddy edges whose stems are dried, dyed and woven into sleeping
+    mats: the silk-fine Pattamadai mats of Tamil Nadu, given as wedding gifts, and the banig of the Philippines.'
+- id: medinilla
+  names:
+  - medinilla
+  - rose grape
+  - kapa-kapa
+  scientific: Medinilla magnifica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  group: shrub
+  region: south-southeast-asia
+  why: Epiphytic shrub of Philippine forest with great pendant clusters of pink flowers under pink bracts, like
+    hanging grape bunches, now sold as a pot plant worldwide.
+- id: moth-orchid
+  names:
+  - moth orchid
+  - Phalaenopsis
+  - anggrek bulan
+  - mariposa
+  scientific: Phalaenopsis amabilis
+  rank: genus
+  stands_for:
+  - Phalaenopsis aphrodite
+  - 'Phalaenopsis schilleriana: the Philippine mottled-leaved moth orchid'
+  distinct_from:
+  - 'vanda: upright stems with strap leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Epiphytic orchid of lowland forest trunks with broad fleshy leaves and arching sprays of flat white moth-like
+    flowers; Indonesia's puspa pesona, one of its three national flowers, and parent of the most sold pot orchid
+    in the world.
+- id: mung-bean
+  names:
+  - mung bean
+  - green gram
+  - moong
+  - monggo
+  scientific: Vigna radiata
+  rank: group
+  stands_for:
+  - 'Vigna mungo: black gram, urad, the dal of idli and dosa'
+  - 'Vigna aconitifolia: moth bean'
+  distinct_from:
+  - 'pigeon-pea: a woody shrub'
+  - 'cowpea: the African Vigna, longer pods'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Low hairy bean with small yellow flowers and slim pods of olive seeds, domesticated in India; moong dal and
+    khichdi for the sick, the bean sprouts of Chinese and Southeast Asian cooking, and with black gram the dal of
+    the south.
+- id: mussaenda
+  names:
+  - mussaenda
+  - flag bush
+  - Dona Aurora
+  - Buddha's lamp
+  scientific: Mussaenda philippica
+  rank: group
+  stands_for:
+  - 'Mussaenda erythrophylla: red flag bush, of African origin'
+  - 'Mussaenda frondosa: the wild Indian flag bush'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: south-southeast-asia
+  why: Shrub whose small yellow flowers are each backed by one large leaf-like sepal, white, pink or red, so a bush
+    seems hung with flags; Philippine breeders named the white form after the first lady Aurora Quezon, and it is
+    one of the classic shrubs of Asian tropical gardens.
+- id: neelakurinji
+  names:
+  - neelakurinji
+  - kurinji
+  - Strobilanthes
+  scientific: Strobilanthes kunthiana
+  rank: group
+  stands_for:
+  - other Strobilanthes of the Western Ghats with long flowering cycles
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  - cultural
+  - ecological
+  group: shrub
+  region: south-southeast-asia
+  why: Shrub of the Nilgiri and Munnar grassland slopes that flowers all together only once every twelve years,
+    turning whole hills mauve-blue; the Nilgiris, the Blue Mountains, are said to be named for it, and the Tamil
+    Kurinji landscape of Sangam poetry, the hills of lovers' union, takes its name from it.
+- id: noble-rhubarb
+  names:
+  - noble rhubarb
+  - Sikkim rhubarb
+  - chuka
+  scientific: Rheum nobile
+  rank: species
+  stands_for:
+  - 'Rheum australe: Himalayan rhubarb, the medicinal root'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - medicinal
+  group: forb
+  region: south-southeast-asia
+  why: 'Glasshouse plant of the high screes: a metre-high tower of cream translucent overlapping bracts that shelter
+    the flowers from cold and ultraviolet; the sour stems are eaten in Sikkim, and the roots of its relatives are
+    a purgative.'
+- id: nut-grass
+  names:
+  - nut grass
+  - purple nutsedge
+  - musta
+  - nagarmotha
+  scientific: Cyperus rotundus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  - product
+  group: graminoid
+  region: south-southeast-asia
+  why: Small sedge with three-sided stems and red-brown flower heads, spreading by chains of hard tubers that no
+    weeding gets rid of; often called the world's worst weed, it is also musta of Ayurveda, and its scented tubers
+    (nagarmotha) go into incense and perfume.
+- id: patchouli
+  names:
+  - patchouli
+  - patchouly
+  - nilam
+  scientific: Pogostemon cablin
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Bushy soft-leaved mint that smells of damp earth; its distilled oil scented Indian shawls in the nineteenth
+    century to keep moths off, so Europe learned it as the smell of genuine Kashmir, and it became the perfume of
+    the 1960s. Sulawesi now grows most of it.
+- id: phalsa
+  names:
+  - phalsa
+  - falsa
+  scientific: Grewia asiatica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: south-southeast-asia
+  why: Bushy shrub with broad rough leaves and small clustered purple berries, sour-sweet, crushed into the summer
+    sherbet of north India and Pakistan; the stems are cut back each year and the bark gives a rope fibre.
+- id: pigeon-pea
+  names:
+  - pigeon pea
+  - toor
+  - arhar
+  - red gram
+  - gandul
+  scientific: Cajanus cajan
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mung-bean: a low herb, not a woody shrub'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - product
+  group: shrub
+  region: south-southeast-asia
+  why: Woody short-lived legume shrub two metres tall with yellow flowers and flat hairy pods, domesticated in India;
+    the split yellow toor dal is the base of sambar and everyday dal, and the bushes double as fodder, firewood
+    and windbreaks.
+- id: psyllium
+  names:
+  - psyllium
+  - isabgol
+  - blond plantain
+  scientific: Plantago ovata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'broadleaf-plantain: broad-leaved and perennial'
+  - 'ribwort-plantain: long-stalked black heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  region: south-southeast-asia
+  why: Small woolly-leaved plantain of dry ground with short white spikes; the seed husks swell into a mucilage,
+    sold worldwide as the fibre laxative isabgol, and Gujarat and Rajasthan grow nearly all of it.
+- id: rafflesia
+  names:
+  - rafflesia
+  - corpse lily
+  - bunga patma
+  - padma
+  scientific: Rafflesia arnoldii
+  rank: group
+  stands_for:
+  - other Rafflesia of Borneo, Sumatra, the Malay Peninsula and the Philippines
+  - 'Sapria himalayana: the smaller Himalayan cousin'
+  distinct_from:
+  - 'titan-arum: an aroid, also called corpse flower'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - flowers
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Parasite with no leaves, stem or root of its own, living inside Tetrastigma vines and showing only as a cabbage-like
+    bud that opens into the largest single flower in the world, a metre across, red with white warts and smelling
+    of carrion; one of Indonesia's three national flowers.
+- id: rangoon-creeper
+  names:
+  - Rangoon creeper
+  - madhumalti
+  - Chinese honeysuckle
+  - niyog-niyogan
+  scientific: Combretum indicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - medicinal
+  group: shrub
+  region: south-southeast-asia
+  why: Woody climber hung with clusters of long-tubed flowers that open white at dusk and turn pink and then red
+    over two days, so each cluster is three colours at once; its seeds are an old remedy for worms in Philippine
+    and Chinese medicine.
+- id: rattan
+  names:
+  - rattan
+  - cane palm
+  - rotan
+  - lumbo
+  scientific: Calamus
+  rank: group
+  stands_for:
+  - 'Calamus manan: manau, the large furniture cane'
+  - 'Calamus rotang: the Indian rattan'
+  - 'Daemonorops: dragon''s-blood rattans, whose fruit resin is a red dye'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - striking
+  - ecological
+  group: shrub
+  region: south-southeast-asia
+  why: Climbing palms whose spiny stems haul themselves hundreds of metres through the forest canopy on whips armed
+    with backward hooks that snag skin and clothes; split and stripped, the canes are the wicker, furniture, baskets
+    and rope of Southeast Asia, and Indonesia supplies most of the world's.
+- id: rosary-pea
+  names:
+  - rosary pea
+  - jequirity bean
+  - crab's eye
+  - gunja
+  - rati
+  scientific: Abrus precatorius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  - cultural
+  - medicinal
+  group: shrub
+  region: south-southeast-asia
+  why: Slender woody climber with pods that split to show glossy scarlet seeds with a black eye, strung into necklaces
+    and rosaries; the seeds were the rati, the jewellers' weight of India, and each holds abrin, deadly if chewed
+    and among the most toxic plant proteins known.
+- id: sacred-lotus
+  names:
+  - sacred lotus
+  - Indian lotus
+  - padma
+  - kamal
+  - sen
+  scientific: Nelumbo nucifera
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'american-lotus: the yellow North American Nelumbo'
+  - 'blue-lotus: a water lily, flowers and leaves on the water'
+  - 'white-water-lily: a Nymphaea, leaves floating'
+  - 'makhana: the prickly giant water lily'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - folklore
+  - flowers
+  - edible
+  - striking
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Pink lotus rising from mud on stalks above round leaves that shed water in beads; seat of Lakshmi and Brahma
+    and symbol of Buddhist purity, India's and Vietnam's national flower, and grown for its seeds and hollow-chambered
+    root, which are eaten across Asia.
+- id: sanjeevani
+  names:
+  - sanjeevani
+  - sanjivani booti
+  - Selaginella bryopteris
+  scientific: Selaginella bryopteris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'resurrection-plant: the Chihuahuan spikemoss'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  - medicinal
+  group: fern
+  region: south-southeast-asia
+  why: Spikemoss of dry Indian hills that curls into a brown ball in the dry season and unfurls green within hours
+    of water; it has been proposed as the sanjeevani herb that Hanuman fetched, with its whole mountain, to revive
+    Lakshmana in the Ramayana, and is sold as a tonic.
+- id: sarpagandha
+  names:
+  - sarpagandha
+  - Indian snakeroot
+  - rauvolfia
+  - chandrika
+  scientific: Rauvolfia serpentina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  region: south-southeast-asia
+  why: Low shrub of moist forest with whorled glossy leaves, pink-and-white flowers and shining black berries; its
+    root was an Indian remedy for snakebite and madness, and from it came reserpine, one of the first modern drugs
+    for high blood pressure and psychosis. Overdug, it is now scarce in the wild.
+- id: sea-bean
+  names:
+  - sea bean
+  - monkey ladder
+  - St Thomas bean
+  - gugo
+  - garbe
+  scientific: Entada rheedei
+  rank: group
+  stands_for:
+  - 'Entada phaseoloides: gugo, whose bark is a Philippine shampoo'
+  - 'Entada gigas: the Atlantic sea heart'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: shrub
+  region: south-southeast-asia
+  why: Forest liana whose twisted stems hang like ladders and whose woody pods, a metre or more long, are among
+    the longest of any legume; the big brown seeds float across oceans to wash up as sea beans, and the shredded
+    bark lathers as a soap and hair wash.
+- id: senduduk
+  names:
+  - senduduk
+  - Singapore rhododendron
+  - Malabar melastome
+  - putki
+  scientific: Melastoma malabathricum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - medicinal
+  - flowers
+  group: shrub
+  region: south-southeast-asia
+  why: Shrub with three-veined hairy leaves and big mauve five-petalled flowers, the first thing to cover cleared
+    and burnt land across Southeast Asia; its pulpy berries stain the mouth blue-black, the 'black mouth' of the
+    name Melastoma.
+- id: sesame
+  names:
+  - sesame
+  - til
+  - ellu
+  - gingelly
+  scientific: Sesamum indicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Upright annual with white foxglove-like flowers and four-sided capsules that burst open when ripe, scattering
+    seed, hence 'open sesame'; domesticated in India by Harappan times, its oil is the cooking and lamp oil of the
+    south, and black til is offered to the ancestors in Hindu rites for the dead.
+- id: shatavari
+  names:
+  - shatavari
+  - satavar
+  - wild asparagus
+  scientific: Asparagus racemosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  group: forb
+  region: south-southeast-asia
+  why: Climbing asparagus with feathery needle-like cladodes, small hooked spines and clusters of fleshy tuberous
+    roots; 'she who has a hundred husbands', the Ayurvedic tonic for women, and the tubers are candied.
+- id: siam-weed
+  names:
+  - Siam weed
+  - Christmas bush
+  - jack-in-the-bush
+  - kopal
+  - communist weed
+  scientific: Chromolaena odorata
+  rank: species
+  stands_for:
+  - 'Mikania micrantha: mile-a-minute, the invasive Asteraceae vine, a merge by use and story'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  - medicinal
+  group: forb
+  region: south-southeast-asia
+  why: Scrambling aromatic daisy with triangular leaves and pale mauve tufted heads, from the Americas, which took
+    over cleared land across Southeast and South Asia and Africa in the twentieth century; it chokes plantations
+    and fuels fires, poisons cattle, and is a village wound dressing.
+- id: snake-gourd
+  names:
+  - snake gourd
+  - chichinda
+  - padwal
+  - pudalankai
+  scientific: Trichosanthes cucumerina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'luffa: ridged or smooth, dries to a sponge'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - flowers
+  group: forb
+  region: south-southeast-asia
+  why: Climbing cucurbit with white flowers fringed with long lacy threads that open at night, and slender gourds
+    up to two metres that coil like snakes unless a stone is tied to the tip; a common vegetable of south India
+    and Sri Lanka.
+- id: sola-pith
+  names:
+  - sola pith
+  - shola
+  - sholapith
+  - Indian cork
+  scientific: Aeschynomene aspera
+  rank: group
+  stands_for:
+  - 'Aeschynomene indica: the smaller Indian jointvetch'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Leggy aquatic legume of Bengal's marshes and paddies whose spongy stems are a feather-light white pith; carved
+    into the shola crowns and ornaments of Durga Puja idols and brides, it also gave the sola topi, the pith helmet
+    of the tropics.
+- id: sugarcane
+  names:
+  - sugarcane
+  - ganna
+  - ikshu
+  - tebu
+  scientific: Saccharum officinarum
+  rank: group
+  stands_for:
+  - 'Saccharum barberi: the old north Indian canes'
+  - 'Saccharum sinense: Chinese cane'
+  - the modern hybrid canes
+  distinct_from:
+  - 'kans-grass: the wild cane, thin-stemmed and plumed'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  - well-known
+  - folklore
+  group: graminoid
+  region: south-southeast-asia
+  why: Giant grass with thick sweet jointed canes, domesticated in New Guinea and made into crystal sugar first
+    in India, whence the word (Sanskrit sharkara); Kama the god of love carries a sugarcane bow strung with bees,
+    and the cane's spread drove the plantation slavery of the Atlantic world.
+- id: sweet-basil
+  names:
+  - sweet basil
+  - Thai basil
+  - sabja
+  - selasih
+  - horapha
+  scientific: Ocimum basilicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tulsi: the sacred basil, purple-tinged and woody'
+  - 'scent-leaf: the African tree basil'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - product
+  group: forb
+  region: south-southeast-asia
+  why: Soft annual basil with glossy leaves and white flower spikes, the culinary basil of Italian pesto and Thai
+    horapha; its seeds swell in water into the jelly of falooda and Southeast Asian drinks.
+- id: tanners-cassia
+  names:
+  - tanner's cassia
+  - avaram
+  - avarai
+  - tarwar
+  scientific: Senna auriculata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - flowers
+  group: shrub
+  region: south-southeast-asia
+  why: Low shrub of dry south Indian scrub with bright yellow flowers; its bark was the main tanning agent of Madras
+    leather, and its flowers are tied with neem and other herbs in the kappu bundle hung over doors at Pongal.
+- id: telegraph-plant
+  names:
+  - telegraph plant
+  - dancing plant
+  - semaphore plant
+  - gorachand
+  scientific: Codariocalyx motorius
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sensitive-plant: folds when touched; these leaflets move on their own'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  group: shrub
+  region: south-southeast-asia
+  why: Small legume shrub whose tiny side leaflets jerk round on their own in warm sunshine, fast enough to see,
+    like the arms of a semaphore; Jagadish Chandra Bose studied them as evidence of nerve-like signalling in plants.
+- id: titan-arum
+  names:
+  - titan arum
+  - corpse flower
+  - bunga bangkai
+  scientific: Amorphophallus titanum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rafflesia: also called corpse flower, a parasite with no leaves'
+  - 'elephant-foot-yam: the edible Amorphophallus'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - flowers
+  group: forb
+  region: south-southeast-asia
+  why: Sumatran aroid with the largest unbranched inflorescence of any plant, a spike up to three metres tall in
+    a purple-ribbed spathe that blooms for a day or two and reeks of rotting meat to draw carrion beetles; between
+    flowerings it is a single tree-like leaf.
+- id: torch-ginger
+  names:
+  - torch ginger
+  - kantan
+  - kecombrang
+  - bunga siantan
+  scientific: Etlingera elatior
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - flowers
+  group: forb
+  region: south-southeast-asia
+  why: Forest ginger with leafy canes five metres tall and, separately from the ground, waxy pink torch-like flower
+    heads on bare stalks; the sliced bud flavours Penang laksa and Malay and Thai salads.
+- id: tropical-pitcher-plant
+  names:
+  - tropical pitcher plant
+  - monkey cup
+  - Nepenthes
+  - periuk kera
+  scientific: Nepenthes
+  rank: genus
+  stands_for:
+  - 'Nepenthes rajah: giant Bornean pitcher that tree shrews use as a toilet'
+  - 'Nepenthes khasiana: the one Indian species'
+  - 'Nepenthes mirabilis: the common lowland pitcher'
+  - 'Nepenthes madagascariensis: the Madagascan outlier'
+  distinct_from:
+  - 'pitcher-plant: the American Sarracenia, ground rosettes'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Climbing carnivores whose leaf tips swell into lidded pitchers of digestive fluid that drown insects, and
+    in the largest Bornean species even frogs and rats; monkeys are said to drink from them, and Malays and Dayaks
+    cook sticky rice in the pitchers.
+- id: tuba-root
+  names:
+  - tuba root
+  - derris
+  - tuba
+  - jenu
+  scientific: Derris elliptica
+  rank: species
+  stands_for:
+  - Derris malaccensis and other fish-poison Derris
+  distinct_from:
+  - 'fish-poison-bean: the African Tephrosia'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  region: south-southeast-asia
+  why: Woody climber whose roots, pounded and thrown into streams, stun fish so they float up to be gathered; its
+    rotenone was a major insecticide of the twentieth century and is deadly to fish and insects, and the root was
+    also an arrow and suicide poison in Borneo and New Guinea.
+- id: tulsi
+  names:
+  - tulsi
+  - holy basil
+  - tulasi
+  - kaphrao
+  scientific: Ocimum tenuiflorum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'scent-leaf: the African tree basil, larger and coarser'
+  - 'sweet-basil: the culinary basil, annual and soft-leaved'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - folklore
+  - medicinal
+  - edible
+  group: shrub
+  region: south-southeast-asia
+  why: Aromatic purple- or green-leaved subshrub grown in a raised altar, the tulsi vrindavan, in Hindu courtyards
+    and watered and circled each morning; the goddess Tulsi is married to Vishnu each year in Tulsi Vivah, and Vaishnavas
+    wear beads of its stems. Its leaves are an Ayurvedic tea and fry in Thai pad kaphrao.
+- id: turmeric
+  names:
+  - turmeric
+  - haldi
+  - manjal
+  - kunyit
+  scientific: Curcuma longa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ginger: no yellow inside'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - medicinal
+  - cultural
+  - well-known
+  group: forb
+  region: south-southeast-asia
+  why: Ginger-like herb with broad leaves and a pale flower spike whose rhizome is brilliant orange inside; the
+    colour of curry, a dye for monks' robes, and the paste smeared on bride and groom at the haldi ceremony before
+    a Hindu wedding.
+- id: vanda
+  names:
+  - vanda
+  - waling-waling
+  - blue vanda
+  - Vanda Miss Joaquim
+  scientific: Vanda
+  rank: genus
+  stands_for:
+  - 'Vanda sanderiana: waling-waling, the Philippines'' queen of orchids'
+  - 'Vanda coerulea: blue vanda of the Khasi Hills'
+  - 'Papilionanthe Miss Joaquim: Singapore''s national flower, a hybrid'
+  distinct_from:
+  - 'moth-orchid: broad leaves at the base, no upright stem'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: south-southeast-asia
+  why: Sun-loving epiphytic orchids with ladders of strap leaves up an upright stem, long aerial roots hanging free,
+    and flat chequered flowers in pink, blue and tan; the waling-waling is sacred to the Bagobo of Mindanao, and
+    a vanda hybrid is Singapore's national flower.
+- id: vegetable-fern
+  names:
+  - vegetable fern
+  - pako
+  - paku
+  - dhekia
+  - lingru
+  scientific: Diplazium esculentum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ostrich-fern: the temperate fiddlehead'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  group: fern
+  region: south-southeast-asia
+  why: Large fern of wet ditches and stream banks whose fiddleheads are among the most eaten wild vegetables of
+    tropical Asia, sold in bundles in markets and stir-fried with shrimp paste in Malaysia or with mustard oil in
+    Assam.
+- id: velvet-bean
+  names:
+  - velvet bean
+  - cowhage
+  - kapikacchu
+  - itchy bean
+  scientific: Mucuna pruriens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - edible
+  group: forb
+  region: south-southeast-asia
+  why: Climbing bean with dark purple flowers and pods coated in orange hairs that cause furious itching on touch,
+    the itching powder of pranks; the seeds are rich in L-dopa, used in Ayurveda for Parkinsonian tremor, and are
+    eaten after long boiling.
+- id: vetiver
+  names:
+  - vetiver
+  - khus
+  - khus-khus
+  - ramacham
+  scientific: Chrysopogon zizanioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lemongrass: smells of lemon, with a shallow root'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - medicinal
+  group: graminoid
+  region: south-southeast-asia
+  why: Stiff clumping grass whose dense fragrant roots reach several metres down; woven into khus screens that were
+    wetted to cool houses in the north Indian summer, distilled for an earthy perfume oil, and planted in hedges
+    across the tropics to stop erosion.
+- id: water-spinach
+  names:
+  - water spinach
+  - kangkong
+  - morning glory greens
+  - kalmi
+  scientific: Ipomoea aquatica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sweet-potato: a land vine with a tuber'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: forb
+  region: south-southeast-asia
+  why: Floating and creeping morning-glory with hollow stems and arrow leaves that grows in ditches and ponds; stir-fried
+    with chilli and shrimp paste, it is one of the most eaten greens of Southeast Asia, and a banned invader in
+    the United States.
+- id: white-ginger-lily
+  names:
+  - white ginger lily
+  - butterfly ginger
+  - dolanchampa
+  - mariposa
+  scientific: Hedychium coronarium
+  rank: group
+  stands_for:
+  - 'Hedychium flavescens: yellow ginger lily'
+  - 'Hedychium gardnerianum: kahili ginger'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - ecological
+  group: forb
+  region: south-southeast-asia
+  why: Ginger of Himalayan stream banks with white butterfly-shaped flowers of heavy sweet scent at dusk, made into
+    leis and perfume; Cuba's national flower, and with kahili ginger an invader of Hawaiian and Brazilian forest.

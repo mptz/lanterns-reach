@@ -101,7 +101,9 @@ boundary: anything it already holds (hazel, elder, blackthorn, common
 juniper, the bamboos, banana, coffee, tea, wisteria, saguaro, the tree
 ferns) stays there and is cross-referenced here, not duplicated, as
 fungi did with *Prototaxites*. A shrub that sometimes grows into a small
-tree and is not in the tree catalogue comes here. Ids must not collide
+tree and is not in the tree catalogue comes here, and so do the small
+bamboos that stay below head height (sasa ground cover, rivercane), which
+fail the tree test of being much taller than a person. Ids must not collide
 with tree or fungus ids.
 
 **Groups.** `group` records which of the five families of form a plant

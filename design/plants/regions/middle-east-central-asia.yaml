@@ -1,0 +1,1778 @@
+# Plant candidates: middle-east-central-asia. Fields per design/plants.md.
+# Total: 75; tiers: 1: 15, 2: 32, 3: 28
+# Inclusion: well-known 21, folklore 7, cultural 25, striking 14, flowers 16, edible 33, poisonous 10, psychoactive 3, medicinal 20, product 31, ecological 20, lookalike 7
+# Groups: shrub 22, graminoid 8, forb 44, moss 1
+# Genera with 5+ entries: none
+
+- id: alfalfa
+  names:
+  - alfalfa
+  - lucerne
+  - Median grass
+  - yonca
+  - aspast
+  scientific: Medicago sativa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - ecological
+  group: forb
+  region: middle-east-central-asia
+  why: Deep-rooted clover-like herb with purple flower heads and coiled pods, the world's chief hay crop, first
+    grown in Iran; the Greeks called it the Median grass after the Persians who brought it, and 'alfalfa' comes
+    through Arabic from Persian.
+- id: alhagi
+  names:
+  - alhagi
+  - camel thorn
+  - manna plant
+  - Persian manna
+  - khar-e shotor
+  scientific: Alhagi maurorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - edible
+  group: shrub
+  region: middle-east-central-asia
+  why: Spiny green legume subshrub with small red flowers and roots reaching groundwater many metres down;
+    camels browse it, and its sweet exudate, taranjabin, is gathered as manna in Iran and Afghanistan.
+- id: aloe-vera
+  names:
+  - aloe vera
+  - true aloe
+  - Barbados aloe
+  - sabr
+  scientific: Aloe vera
+  rank: species
+  stands_for:
+  - 'Aloe perryi: Socotrine aloe, the bitter purging drug traded from Socotra since antiquity'
+  distinct_from:
+  - 'krantz-aloe: the branching southern African aloes'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Stemless rosette of thick grey-green toothed leaves with a spike of yellow tubes, probably wild in Arabia
+    but grown everywhere; the clear leaf gel soothes burns and the yellow latex under the skin is a strong
+    laxative.
+- id: anabasis
+  names:
+  - leafless anabasis
+  - itsegek
+  - ebelek
+  scientific: Anabasis aphylla
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  region: middle-east-central-asia
+  why: Low leafless subshrub of jointed green stems on the salty clay deserts of Central Asia; the alkaloid
+    anabasine, named after it, is poisonous to people and stock and was made into a Soviet insecticide.
+- id: anise
+  names:
+  - anise
+  - aniseed
+  - yansun
+  - anason
+  scientific: Pimpinella anisum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - medicinal
+  group: forb
+  region: middle-east-central-asia
+  why: Delicate annual umbellifer with feathery upper leaves and white umbels from the eastern Mediterranean
+    and Levant; its liquorice-sweet seed flavours Levantine arak and Turkish raki, which turn milky white with
+    water.
+- id: arfaj
+  names:
+  - arfaj
+  - rhanterium
+  scientific: Rhanterium epapposum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - ecological
+  group: shrub
+  region: middle-east-central-asia
+  why: Rounded grey dwarf shrub that covers the sandy plains of north-eastern Arabia and bursts into small
+    yellow daisies after rain; it is the national flower of Kuwait and grazing and firewood for the Bedouin.
+- id: asafoetida
+  names:
+  - asafoetida
+  - hing
+  - devil's dung
+  - anghuzeh
+  scientific: Ferula assa-foetida
+  rank: group
+  stands_for:
+  - 'Ferula foetida: also tapped for the gum'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Giant umbellifer of the Iranian and Afghan steppe that sends up a thick flowering stem after years as
+    a rosette; the sulphurous gum bled from the cut root is the hing of Indian cooking, which smells foul raw
+    and of onion when fried.
+- id: barley
+  names:
+  - barley
+  - wild barley
+  - jaw
+  - jow
+  scientific: Hordeum vulgare
+  rank: species
+  stands_for:
+  - 'Hordeum vulgare subsp. spontaneum: wild barley, two-rowed, shattering ears'
+  - two-row and six-row barley
+  distinct_from:
+  - 'wheat: barley has long stiff awns and loose hulls stuck to the grain'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: graminoid
+  region: middle-east-central-asia
+  why: Bearded cereal domesticated in the Fertile Crescent about 10,000 years ago from wild barley still growing
+    on its hills; the grain of the first beers and of the poor's bread in Mesopotamia, used as a unit of weight
+    and wages.
+- id: bitter-vetch
+  names:
+  - bitter vetch
+  - ervil
+  - kersannah
+  - burçak
+  scientific: Vicia ervilia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Small vetch with pinnate leaves, pale flowers and beaded pods, one of the eight founder crops of the
+    Fertile Crescent; its bitter seed is now grown mostly as fodder for sheep and cattle.
+- id: black-iris
+  names:
+  - black iris
+  - oncocyclus iris
+  - sawsan
+  scientific: Iris nigricans
+  rank: group
+  stands_for:
+  - 'Iris atropurpurea: coastal Israel'
+  - 'Iris haynei: Gilboa iris'
+  - 'Iris lortetii: Lebanon and Galilee'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  region: middle-east-central-asia
+  why: Desert and hill irises of the Levant with huge single flowers so dark purple they look black, or veined
+    and spotted; the black iris is the national flower of Jordan, and all are scarce and protected.
+- id: black-zira
+  names:
+  - black zira
+  - black caraway
+  - kala jeera
+  - zireh kuhi
+  scientific: Bunium persicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nigella: also sold as black cumin; nigella has blue flowers and angular black seeds'
+  - 'cumin: cumin seed is paler and larger'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Small wild umbellifer of the mountains of Iran, Tajikistan, Afghanistan and Kashmir whose thin dark
+    seeds are gathered and sold as a spice for pulao and biryani.
+- id: blue-fenugreek
+  names:
+  - blue fenugreek
+  - blue melilot
+  - utskho suneli
+  - Zigerklee
+  scientific: Trigonella caerulea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fenugreek: white flowers, long beaked pods'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Upright clover-like annual with heads of pale blue flowers and a strong hay smell when dried; ground
+    as utskho suneli it is a key spice of Georgian khmeli suneli, and it flavours and greens the Swiss Schabziger
+    cheese.
+- id: broomrape
+  names:
+  - broomrape
+  - Egyptian broomrape
+  - orobanche
+  - jalouk
+  scientific: Phelipanche aegyptiaca
+  rank: group
+  stands_for:
+  - 'Orobanche crenata: crenate broomrape, on broad bean and lentil'
+  - 'Orobanche cumana: sunflower broomrape'
+  distinct_from:
+  - 'cistanche: taller, yellow, on desert shrubs'
+  - 'striga: green-leaved, red-flowered, on cereals'
+  - 'dodder: twines above ground'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: forb
+  region: middle-east-central-asia
+  why: Leafless pale or bluish flower spikes that rise from the roots of crops they feed on, with no green
+    at all; they ruin fields of broad bean, lentil, tomato and sunflower across the Middle East and Mediterranean.
+- id: calligonum
+  names:
+  - calligonum
+  - arta
+  - zhuzgun
+  - dzhuzgun
+  scientific: Calligonum comosum
+  rank: group
+  stands_for:
+  - 'Calligonum spp.: the zhuzgun of the Karakum and Kyzylkum'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: shrub
+  region: middle-east-central-asia
+  why: Near-leafless shrubs of the sand deserts from Arabia to Central Asia, a broom of green switch stems
+    with fruits covered in bristles or wings like little burrs; they hold dunes and are cut for firewood.
+- id: camel-grass
+  names:
+  - camel grass
+  - camel hay
+  - squinanth
+  - idhkhir
+  scientific: Cymbopogon schoenanthus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: middle-east-central-asia
+  why: Tufted lemon-scented grass of the Arabian and Saharan desert, the squinanth or camel hay of the old
+    herbals; it was traded for perfume and medicine and grazed by camels.
+- id: chickpea
+  names:
+  - chickpea
+  - garbanzo
+  - hummus
+  - nohut
+  - chana
+  scientific: Cicer arietinum
+  rank: species
+  stands_for:
+  - 'Cicer reticulatum: the wild ancestor, south-eastern Turkey'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: Low hairy annual with small leaflets and puffy pods holding one or two seeds, domesticated in south-eastern
+    Anatolia; hummus and falafel in the Levant, chana in India.
+- id: cistanche
+  names:
+  - cistanche
+  - desert hyacinth
+  - desert ginseng
+  - rou cong rong
+  - dhanun
+  scientific: Cistanche tubulosa
+  rank: group
+  stands_for:
+  - 'Cistanche deserticola: on saxaul in the Gobi and Central Asian deserts'
+  - 'Cistanche phelypaea: Arabia and North Africa'
+  - 'Cynomorium songaricum: suoyang, the red club-shaped desert parasite'
+  distinct_from:
+  - 'broomrape: smaller, on crops'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Leafless parasite that pushes a thick spike of yellow and purple tubular flowers out of the sand from
+    the roots of saxaul, tamarisk and other desert shrubs; dug as rou cong rong, 'desert ginseng', a Chinese
+    tonic, so heavily that it is now farmed on planted saxaul.
+- id: colchian-bladdernut
+  names:
+  - Colchian bladdernut
+  - jonjoli
+  scientific: Staphylea colchica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: shrub
+  region: middle-east-central-asia
+  why: Suckering shrub of western Georgia with clusters of white flowers and papery inflated seed pods; the
+    flower buds are pickled in brine as jonjoli, a common Georgian dish served with onion and oil.
+- id: colocynth
+  names:
+  - colocynth
+  - bitter apple
+  - bitter cucumber
+  - hanzal
+  scientific: Citrullus colocynthis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'melon: melon fruit is sweet and smooth, not striped like a watermelon'
+  lookalikes:
+  - watermelon
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - lookalike
+  group: forb
+  region: middle-east-central-asia
+  why: Trailing desert vine with lobed leaves and orange-sized green-and-yellow striped gourds, the image of
+    a small watermelon; the pulp is violently bitter and a drastic purge, often taken to be the 'death in the
+    pot' wild gourds of 2 Kings.
+- id: coriander
+  names:
+  - coriander
+  - cilantro
+  - kuzbara
+  - geshniz
+  scientific: Coriandrum sativum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Pungent-leaved annual umbellifer with round seeds, grown since the Bronze Age in the Near East; seeds
+    lay in Tutankhamun's tomb, and Exodus says manna was like coriander seed.
+- id: crown-imperial
+  names:
+  - crown imperial
+  - upside-down tulip
+  - laleh-ye vazhgun
+  - ters lale
+  scientific: Fritillaria imperialis
+  rank: species
+  stands_for:
+  - 'Fritillaria persica: Persian lily, dark purple bells'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - folklore
+  - poisonous
+  group: forb
+  region: middle-east-central-asia
+  why: A metre-tall stem crowned with a ring of hanging orange bells under a tuft of leaves, wild in the Zagros
+    and Afghan mountains; drops of nectar inside the bells are told as tears in Christian and Persian legend,
+    and the bulb smells of fox and is poisonous.
+- id: cumin
+  names:
+  - cumin
+  - zireh
+  - kammun
+  - jeera
+  scientific: Cuminum cyminum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-zira: thinner, darker seed, gathered wild'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - medicinal
+  group: forb
+  region: middle-east-central-asia
+  why: Slender annual umbellifer with thread-like leaves and ridged seeds, the spice of Iranian, Arab, Central
+    Asian and Indian food; 'carrying cumin to Kerman' is the Persian for coals to Newcastle.
+- id: damask-rose
+  names:
+  - damask rose
+  - Persian rose
+  - gol-e Mohammadi
+  - Kazanlak rose
+  scientific: Rosa × damascena
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dog-rose: wild single rose'
+  - 'gallica-rose: the European rose, a parent of this one'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - product
+  - cultural
+  group: shrub
+  region: middle-east-central-asia
+  why: Prickly shrub rose with loosely double pink flowers of heavy scent, distilled for rosewater and attar;
+    the Golabgiri rose-water harvest of Kashan and Qamsar in Iran and the Rose Valley of Kazanlak in Bulgaria
+    grow it for perfume.
+- id: darnel
+  names:
+  - darnel
+  - tares
+  - cockle
+  - zawan
+  scientific: Lolium temulentum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ryegrass: the perennial pasture grass, harmless'
+  - 'rye: taller, bearded, bluish'
+  lookalikes:
+  - wheat
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - folklore
+  group: graminoid
+  region: middle-east-central-asia
+  why: Annual grass that grows in wheat and looks like it until the ears form; its seed in flour makes people
+    giddy and sick, probably through a fungus that infects it, and it is the tares sown among the wheat in
+    the parable of Matthew 13.
+- id: desert-bunchgrass
+  names:
+  - desert bunchgrass
+  - thumam
+  - nasi
+  - desert panic grass
+  scientific: Panicum turgidum
+  rank: group
+  stands_for:
+  - 'Stipagrostis plumosa: nasi, feathery-awned'
+  - 'Lasiurus scindicus: sewan, on the Arabian and Thar sands'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: middle-east-central-asia
+  why: Tough bluish bunch grasses of the Arabian and Saharan sands and gravel plains; thumam's woody clumps
+    trap drifting sand, and they are the main grazing for camels between the rains.
+- id: desert-moss
+  names:
+  - desert moss
+  - syntrichia
+  scientific: Syntrichia caninervis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: moss
+  region: middle-east-central-asia
+  why: Dark cushions in the biological crust of cold deserts from Central Asia to the Mojave, dry and black
+    for months and green again soon after dew or rain; in a 2024 experiment dried plants survived a week of
+    simulated Mars conditions and fully regrew.
+- id: ephedra
+  names:
+  - ephedra
+  - joint pine
+  - hom
+  - ma huang
+  - Mormon tea
+  scientific: Ephedra
+  rank: genus
+  stands_for:
+  - 'Ephedra major: Mediterranean to Central Asia'
+  - 'Ephedra intermedia: Iran and Central Asia'
+  - 'Ephedra gerardiana: Afghan and Himalayan'
+  - 'Ephedra sinica: ma huang, Chinese medicine'
+  - 'Ephedra equisetina: Mongolian ephedra'
+  - 'Ephedra distachya: sea grape of the Eurasian steppe'
+  - 'Ephedra nevadensis, E. viridis: Mormon tea of the American deserts'
+  distinct_from:
+  - 'field-horsetail: also jointed green stems, but hollow, not woody, and spore-bearing'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - cultural
+  - ecological
+  group: shrub
+  region: middle-east-central-asia
+  why: Leafless shrubs of jointed green switch stems with small red berry-like cones on steppe and desert from
+    the Levant to the Gobi; the source of ephedrine (isolated by Nagai Nagayoshi in 1885 from ma huang), pounded
+    as hom by Zoroastrian priests in the yasna, and a leading candidate for the haoma and soma of Iranian and
+    Vedic scripture.
+- id: felty-germander
+  names:
+  - felty germander
+  - golden germander
+  - ja'deh
+  - kalpooreh
+  scientific: Teucrium polium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  region: middle-east-central-asia
+  why: Low grey-woolly aromatic subshrub with heads of creamy flowers on dry hills from the Mediterranean to
+    Iran; a bitter folk tea for stomach and fever across the region, it has caused serious liver damage.
+- id: fenugreek
+  names:
+  - fenugreek
+  - hilbeh
+  - shanbalileh
+  - methi
+  scientific: Trigonella foenum-graecum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Clover-like annual with long beaked pods of hard golden seeds that smell of maple syrup; Yemen's frothy
+    hilbeh relish, Iranian ghormeh sabzi greens and Indian methi, and fodder for stock.
+- id: flax
+  names:
+  - flax
+  - linseed
+  - pale flax
+  - kattan
+  scientific: Linum usitatissimum
+  rank: species
+  stands_for:
+  - 'Linum bienne: pale flax, the wild ancestor'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: Slender annual with narrow leaves and sky-blue five-petalled flowers, domesticated in the Fertile Crescent
+    for linen and linseed oil; wild flax fibres, some dyed, from Dzudzuana Cave in Georgia are over 30,000
+    years old.
+- id: foxtail-lily
+  names:
+  - foxtail lily
+  - desert candle
+  - eremurus
+  - shryosh
+  scientific: Eremurus
+  rank: genus
+  stands_for:
+  - 'Eremurus robustus: Tian Shan and Pamir-Alai'
+  - 'Eremurus spectabilis: Anatolia to Iran'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: A rosette of strap leaves sending up a spire one to three metres tall packed with small white, pink
+    or yellow flowers, on the dry mountain slopes of Central Asia and Iran; young leaf rosettes are sold as
+    a vegetable in Armenian markets.
+- id: galbanum
+  names:
+  - galbanum
+  - barijeh
+  - gum ammoniac
+  scientific: Ferula gummosa
+  rank: group
+  stands_for:
+  - 'Dorema ammoniacum: gum ammoniac, a like resin from a like umbellifer'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Tall umbellifer of the Iranian mountains whose cut stems and roots bleed a bitter, green-smelling gum
+    resin; galbanum is one of the four ingredients of the holy incense in Exodus 30, and is still used in perfume.
+- id: garlic
+  names:
+  - garlic
+  - sir
+  - thum
+  scientific: Allium sativum
+  rank: species
+  stands_for:
+  - 'Allium longicuspis: the wild form of Central Asia'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  - folklore
+  group: forb
+  region: middle-east-central-asia
+  why: Flat-leaved Allium with a bulb of cloves and a curling flower stalk topped by bulbils, from Central
+    Asia; among the foods the Israelites missed from Egypt (Numbers 11), it is sir on the Persian New Year
+    table and a ward against evil everywhere.
+- id: giant-hogweed
+  names:
+  - giant hogweed
+  - Sosnowsky's hogweed
+  - borshchevik
+  scientific: Heracleum mantegazzianum
+  rank: group
+  stands_for:
+  - 'Heracleum sosnowskyi: Sosnowsky''s hogweed, a Soviet silage crop now running wild across Russia and the
+    Baltic'
+  distinct_from: []
+  lookalikes:
+  - hogweed
+  - persian-hogweed
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - ecological
+  - lookalike
+  group: forb
+  region: middle-east-central-asia
+  why: Umbellifer of the Caucasus three to five metres tall, with purple-blotched hollow stems and white umbels
+    half a metre wide; its sap makes skin burn and blister in sunlight, and it has taken over riverbanks in
+    Europe and North America.
+- id: goatgrass
+  names:
+  - goatgrass
+  - jointed goatgrass
+  - Tausch's goatgrass
+  scientific: Aegilops
+  rank: genus
+  stands_for:
+  - 'Aegilops tauschii: Tausch''s goatgrass, the D-genome parent of bread wheat'
+  - 'Aegilops cylindrica: jointed goatgrass, a weed of wheat'
+  distinct_from: []
+  lookalikes:
+  - wheat
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  group: graminoid
+  region: middle-east-central-asia
+  why: Wild grasses of the Fertile Crescent and the Caspian steppe with slender jointed spikes; one crossed
+    with a cultivated wheat to give bread wheat, and jointed goatgrass grows among wheat looking like it, its
+    seed hard to clean from the grain.
+- id: gundelia
+  names:
+  - gundelia
+  - akkoub
+  - kenger
+  - tumble thistle
+  scientific: Gundelia tournefortii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Spiny grey thistle of Levantine and Anatolian hills that breaks off and tumbles when dry; the spring
+    shoots and buds are picked, peeled of their thorns and fried with eggs as akkoub, a prized Palestinian
+    and Lebanese food.
+- id: hyacinth
+  names:
+  - hyacinth
+  - Dutch hyacinth
+  - sonbol
+  - sümbül
+  scientific: Hyacinthus orientalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - well-known
+  group: forb
+  region: middle-east-central-asia
+  why: Bulb with a dense spike of waxy, intensely scented bells, wild with fewer flowers on the hills of Turkey,
+    Syria and Lebanon; bred in Ottoman gardens and then in Holland, and the sonbol of the Persian New Year
+    table.
+- id: intoxicating-mint
+  names:
+  - intoxicating mint
+  - lagochilus
+  - bozulbang
+  scientific: Lagochilus inebrians
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  group: shrub
+  region: middle-east-central-asia
+  why: Small globular shrub of white-barked stems and spiny-toothed leaves on the foothills and dry steppes
+    of Uzbekistan, Tajikistan and Turkmenistan; a tea of it is a mild tranquilliser, hence the name inebrians,
+    and folk medicine uses it to stop bleeding.
+- id: johnson-grass
+  names:
+  - Johnson grass
+  - Aleppo grass
+  - Aleppo millet
+  scientific: Sorghum halepense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sorghum: the African cereal, a bigger annual'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  group: graminoid
+  region: middle-east-central-asia
+  why: Tall rhizomatous sorghum named for Aleppo that spreads into dense stands; carried to the Americas in
+    the 19th century, it is one of the world's worst weeds, and stressed or frosted leaves release cyanide
+    that kills grazing stock.
+- id: lentil
+  names:
+  - lentil
+  - adas
+  - mercimek
+  scientific: Lens culinaris
+  rank: species
+  stands_for:
+  - 'Lens orientalis: the wild ancestor'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: Small vetch-like annual with flat two-seeded pods, one of the founder crops of the Fertile Crescent;
+    Esau sold his birthright for a pottage of red lentils, and mujaddara and adasi are still everyday food.
+- id: lettuce
+  names:
+  - lettuce
+  - prickly lettuce
+  - kahu
+  - khass
+  scientific: Lactuca sativa
+  rank: species
+  stands_for:
+  - 'Lactuca serriola: prickly lettuce, the wild ancestor, a roadside weed'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - medicinal
+  group: forb
+  region: middle-east-central-asia
+  why: Leafy herb that bolts into a tall stalk of small yellow flowers and white latex, bred in the Near East
+    from the weedy prickly lettuce; tall lettuce was sacred to Min, the Egyptian god of fertility, and its
+    dried latex was sold as 'lettuce opium', a weak sedative.
+- id: mallow
+  names:
+  - mallow
+  - khubeiza
+  - panirak
+  - ebegümeci
+  scientific: Malva sylvestris
+  rank: group
+  stands_for:
+  - 'Malva parviflora: small-flowered mallow'
+  - Malva nicaeensis
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Weedy roundish-leaved herb with pink-mauve flowers and cheese-wheel fruits on every waste patch; khubeiza
+    is cooked as a winter green across the Levant, and was what besieged Jerusalem foraged in 1948.
+- id: mediterranean-saltbush
+  names:
+  - Mediterranean saltbush
+  - sea orache
+  - maluah
+  - qataf
+  scientific: Atriplex halimus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'four-wing-saltbush: North American, with four-winged fruits'
+  - 'saltbush: the Australian old man saltbush'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  group: shrub
+  region: middle-east-central-asia
+  why: Dense silvery shrub of salty desert edges and coasts from the Mediterranean to Arabia, with salty edible
+    leaves; it is the 'mallows' that the destitute cut among the bushes in Job 30, and planted as fodder in
+    dry country.
+- id: melon
+  names:
+  - melon
+  - muskmelon
+  - Hami melon
+  - kharbuza
+  - qovun
+  scientific: Cucumis melo
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'watermelon: lobed leaves, red flesh'
+  - 'colocynth: small, striped and bitter'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Trailing vine with rough rounded leaves and sweet netted or smooth melons, bred to hundreds of kinds
+    in Iran and Central Asia; Turkmenistan has a national Melon Day each August.
+- id: nigella
+  names:
+  - nigella
+  - black seed
+  - black cumin
+  - habbat al-baraka
+  - siyah daneh
+  scientific: Nigella sativa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-zira: an umbellifer also sold as black cumin'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Annual with thread-like leaves and pale blue flowers that swell into horned pods of angular black seeds;
+    scattered on bread and cheese, found in Tutankhamun's tomb, and called in a hadith a cure for every disease
+    except death.
+- id: oats
+  names:
+  - oats
+  - common oat
+  - wild red oat
+  scientific: Avena sativa
+  rank: species
+  stands_for:
+  - 'Avena sterilis: wild red oat, the Fertile Crescent ancestor'
+  distinct_from:
+  - 'wheat: oats bear loose panicles of hanging spikelets'
+  lookalikes:
+  - wild-oat
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - lookalike
+  group: graminoid
+  region: middle-east-central-asia
+  why: Cereal with loose nodding panicles of hanging spikelets, which came out of the Near East as a weed in
+    wheat and barley fields and was later grown for itself in the cool north; horse fodder and porridge.
+- id: onion
+  names:
+  - onion
+  - piyaz
+  - basal
+  scientific: Allium cepa
+  rank: species
+  stands_for:
+  - shallot (Aggregatum group)
+  distinct_from: []
+  lookalikes:
+  - daffodil
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  group: forb
+  region: middle-east-central-asia
+  why: Hollow-leaved Allium with a layered bulb and a ball of white flowers on a swollen stalk, domesticated
+    in Central Asia; buried with pharaohs and missed by the Israelites in the desert. Daffodil bulbs taken
+    for onions cause poisonings.
+- id: oriental-poppy
+  names:
+  - oriental poppy
+  - Persian poppy
+  - Iranian poppy
+  scientific: Papaver orientale
+  rank: group
+  stands_for:
+  - 'Papaver bracteatum: Iranian poppy, grown as a source of thebaine'
+  distinct_from:
+  - 'opium-poppy: grey-green, smooth, annual'
+  - 'corn-poppy: small annual of cornfields'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - medicinal
+  group: forb
+  region: middle-east-central-asia
+  why: Bristly perennial poppy of the Caucasus, eastern Turkey and northern Iran with huge scarlet flowers
+    blotched black at the base; the related Iranian poppy is grown for thebaine, a raw material for painkillers.
+- id: pea
+  names:
+  - pea
+  - garden pea
+  - field pea
+  - nokhod-farangi
+  scientific: Pisum sativum
+  rank: species
+  stands_for:
+  - Pisum fulvum and wild Pisum sativum subsp. elatius
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: Climbing annual with tendrils, white or purple pea flowers and plump pods, a founder crop of the Fertile
+    Crescent; Mendel's peas founded genetics.
+- id: persian-buttercup
+  names:
+  - Persian buttercup
+  - ranunculus
+  - turban buttercup
+  - shaqa'iq
+  scientific: Ranunculus asiaticus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Buttercup of Levantine and Anatolian hillsides with large red, white or yellow cups; the florist's ranunculus
+    with its many-petalled balls was bred from it and reached Europe from the gardens of Ottoman Istanbul.
+- id: persian-cyclamen
+  names:
+  - Persian cyclamen
+  - florist's cyclamen
+  - rakefet
+  - bukhur maryam
+  scientific: Cyclamen persicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  region: middle-east-central-asia
+  why: Tuber with heart-shaped marbled leaves and white or pink flowers with swept-back petals, growing in
+    rock crevices from southern Turkey to Israel and Jordan, not Persia; the parent of the florist's cyclamen.
+- id: persian-hogweed
+  names:
+  - Persian hogweed
+  - golpar
+  - Tromsø palm
+  scientific: Heracleum persicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - giant-hogweed
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - lookalike
+  group: forb
+  region: middle-east-central-asia
+  why: Tall white-umbelled hogweed of Iran and eastern Turkey whose ground seed, golpar, is sprinkled on pomegranate
+    seeds, beans and pickles; its sap burns skin like giant hogweed's, and it has run wild in northern Norway
+    as the 'Tromsø palm'.
+- id: persian-rose
+  names:
+  - Persian rose
+  - barberry-leaved rose
+  - hulthemia
+  scientific: Rosa persica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'damask-rose: pink, double, pinnate leaves'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: shrub
+  region: middle-east-central-asia
+  why: Low suckering desert rose of Iran and Central Asia with simple unlobed leaves, unlike any other rose,
+    and yellow petals with a red eye; a weed of dry fields.
+- id: persian-shallot
+  names:
+  - Persian shallot
+  - musir
+  - giant onion
+  scientific: Allium stipitatum
+  rank: group
+  stands_for:
+  - 'Allium giganteum: giant onion, purple drumstick heads'
+  - Allium rosenbachianum
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Wild onions of the Iranian and Central Asian mountains with tall stalks topped by purple balls of flowers;
+    musir bulbs are dug, sliced and dried for mast-o-musir, yogurt with shallot.
+- id: persian-yellow-rose
+  names:
+  - Austrian briar
+  - Persian yellow rose
+  - gol-e zard
+  scientific: Rosa foetida
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'damask-rose: pink and sweet-scented'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  group: shrub
+  region: middle-east-central-asia
+  why: Arching briar of the Caucasus, Iran and Central Asia with brilliant yellow or copper-red single flowers
+    that smell unpleasant; its double form 'Persian Yellow' gave modern garden roses their yellows and oranges.
+- id: poppy-anemone
+  names:
+  - poppy anemone
+  - crown anemone
+  - kalanit
+  - shaqa'iq al-nu'man
+  scientific: Anemone coronaria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'corn-poppy: four crinkled petals, a hairy stem, milky sap'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - folklore
+  group: forb
+  region: middle-east-central-asia
+  why: Spring flower of Levantine hills and fields, mostly scarlet but also white, blue and purple, with a
+    dark centre; Israel's national flower, the flower of Adonis's blood in Phoenician and Greek myth, and a
+    candidate for the 'lilies of the field'.
+- id: rhazya
+  names:
+  - rhazya
+  - harmal (Arabia)
+  - harmel
+  scientific: Rhazya stricta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - ecological
+  group: shrub
+  region: middle-east-central-asia
+  why: Upright evergreen shrub with narrow leathery leaves and small white flowers that covers wadis and gravel
+    plains from Arabia to Pakistan where grazing has removed everything else; full of bitter, toxic alkaloids,
+    it is a folk remedy.
+- id: rose-of-jericho
+  names:
+  - rose of Jericho
+  - Mary's hand
+  - kaff Maryam
+  - true rose of Jericho
+  scientific: Anastatica hierochuntica
+  rank: species
+  stands_for:
+  - 'Pallenis hierochuntica: also sold as rose of Jericho'
+  distinct_from:
+  - 'resurrection-plant: the Chihuahuan spikemoss sold as false rose of Jericho'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Small grey desert annual that dies and curls its branches into a tight ball around its seeds, opening
+    again only when wet to let rain splash them out; kept as a relic and set in water during childbirth across
+    the Muslim and Christian Middle East.
+- id: russian-dandelion
+  names:
+  - Russian dandelion
+  - kok-saghyz
+  - Kazakh dandelion
+  - rubber root
+  scientific: Taraxacum kok-saghyz
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dandelion: the common weed, no rubber'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Small dandelion of the Tian Shan valleys of Kazakhstan whose roots bleed a latex of real rubber; found
+    in 1932, it was grown on Soviet fields in the Second World War and is bred again today as a rubber crop.
+- id: safflower
+  names:
+  - safflower
+  - bastard saffron
+  - usfur
+  - golrang
+  scientific: Carthamus tinctorius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - flowers
+  group: forb
+  region: middle-east-central-asia
+  why: Spiny thistle-like annual with orange-yellow flower tufts, domesticated in the Fertile Crescent; the
+    florets give red and yellow dyes and stood in for saffron, and garlands of it were found on Egyptian mummies.
+    Now an oilseed.
+- id: senna
+  names:
+  - senna
+  - Alexandrian senna
+  - senna makki
+  - sana
+  scientific: Senna alexandrina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: middle-east-central-asia
+  why: Low shrub of the deserts of Arabia, Egypt and Sudan with pale pinnate leaves, yellow flowers and flat
+    papery pods; leaf and pod are the purgative senna of the Arab physicians, praised in a hadith and still
+    a standard laxative.
+- id: solomons-lily
+  names:
+  - Solomon's lily
+  - black calla
+  - loof
+  scientific: Arum palaestinum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lords-and-ladies: the green-spathed European arum'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Arum of Levantine hills with arrow-shaped leaves and a black-purple spathe that smells of rot; the leaves
+    are full of needle crystals that burn the mouth raw, but long cooking makes them loof, a Palestinian dish.
+- id: spinach
+  names:
+  - spinach
+  - esfenaj
+  - bocai
+  scientific: Spinacia oleracea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: Leafy annual with arrow-shaped leaves and tiny green flowers, domesticated in Persia; it reached China
+    in the 7th century as the 'Persian vegetable' and Spain with the Arabs.
+- id: sunrose
+  names:
+  - sunrose
+  - rock rose
+  - raqrooq
+  - jarad
+  scientific: Helianthemum lippii
+  rank: group
+  stands_for:
+  - 'Helianthemum ledifolium: annual sunrose'
+  - Helianthemum salicifolium
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  group: shrub
+  region: middle-east-central-asia
+  why: Small grey subshrubs and annuals of desert and steppe with fleeting yellow five-petalled flowers; the
+    desert truffles grow joined to their roots, and Bedouin truffle hunters look for them.
+- id: syrian-rue
+  names:
+  - Syrian rue
+  - harmal
+  - esfand
+  - üzerlik
+  scientific: Peganum harmala
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - folklore
+  - medicinal
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Bushy bright-green herb of overgrazed steppe and roadsides, with white flowers and round capsules of
+    brown seeds that stock won't touch; the seeds are burnt as esfand against the evil eye, give a red dye,
+    and hold harmaline, a hallucinogenic MAO inhibitor once proposed as haoma.
+- id: tarragon
+  names:
+  - tarragon
+  - estragon
+  - tarkhuna
+  - tarkhun
+  scientific: Artemisia dracunculus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'white-wormwood: grey, aromatic, bitter'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  region: middle-east-central-asia
+  why: Narrow-leaved green Artemisia of the steppe from southern Russia to Central Asia with an aniseed taste;
+    eaten fresh with Georgian and Iranian meals, and the flavour of Tarkhuna, the bright green Georgian soda
+    first made in 1887.
+- id: thorny-burnet
+  names:
+  - thorny burnet
+  - prickly burnet
+  - sira
+  - natsh
+  scientific: Sarcopoterium spinosum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: shrub
+  region: middle-east-central-asia
+  why: Dense spiny dwarf shrub that covers the batha, the low scrub of Levantine and east Mediterranean hills;
+    in summer it stands grey and leafless as if dead.
+- id: tragacanth
+  names:
+  - tragacanth
+  - goat's thorn
+  - gavan
+  - kitre
+  scientific: Astragalus gummifer
+  rank: group
+  stands_for:
+  - 'Astragalus adscendens: the main Iranian gum source'
+  - the other cushion milk-vetches of the Iranian and Anatolian mountains
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - striking
+  group: shrub
+  region: middle-east-central-asia
+  why: Hard round cushions of spiny leaf stalks with pea flowers, covering the high mountain slopes of Iran
+    and Turkey; slits in the root ooze ribbons of gum tragacanth, used in sweets, medicines and as the size
+    for Turkish marbled paper.
+- id: tulip
+  names:
+  - tulip
+  - wild tulip
+  - lale
+  - laleh
+  scientific: Tulipa
+  rank: genus
+  stands_for:
+  - 'Tulipa greigii: Tian Shan and Pamir-Alai'
+  - 'Tulipa gesneriana: the garden tulip'
+  - 'Tulipa schrenkii: the steppe tulip of Kazakhstan'
+  - 'Tulipa montana: Iran'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - cultural
+  group: forb
+  region: middle-east-central-asia
+  why: Bulbs with cupped red, yellow or striped flowers that carpet the steppe and mountains of Central Asia
+    for a few spring weeks; emblem of the Ottoman 'Tulip Era' of 1718 to 1730 and of martyrs' blood in Iran,
+    before the Dutch tulip mania.
+- id: ushnan
+  names:
+  - ushnan
+  - saltwort
+  - glasswort
+  - qali
+  scientific: Seidlitzia rosmarinus
+  rank: group
+  stands_for:
+  - 'Salsola spp.: the barilla saltworts'
+  - Halothamnus subaphyllus
+  distinct_from:
+  - 'tumbleweed: the rolling Salsola of the American West'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: shrub
+  region: middle-east-central-asia
+  why: Fleshy-leaved salt-desert shrubs whose ashes, al-qali, give soda for soap and glass; the word alkali
+    comes from it, and ground ushnan was the hand soap of the Arab world.
+- id: wheat
+  names:
+  - wheat
+  - einkorn
+  - emmer
+  - durum
+  - bread wheat
+  - gandom
+  - qamh
+  scientific: Triticum aestivum
+  rank: group
+  stands_for:
+  - 'Triticum monococcum: einkorn, first domesticated near Karacadağ'
+  - 'Triticum dicoccum: emmer, and wild emmer of the Galilee hills'
+  - 'Triticum durum: durum, for bulgur and pasta'
+  - 'Triticum spelta: spelt'
+  distinct_from:
+  - 'barley: long-awned and loose-hulled'
+  lookalikes:
+  - darnel
+  - goatgrass
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - product
+  group: graminoid
+  region: middle-east-central-asia
+  why: Cereal of dense, often bearded ears, domesticated as einkorn and emmer in south-eastern Turkey and the
+    Levant about 10,000 years ago; bread of the world, sprouted as sabzeh and stirred into samanu and sumalak
+    for Nowruz.
+- id: white-broom
+  names:
+  - white broom
+  - retama
+  - rotem
+  - ratam
+  scientific: Retama raetam
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'broom: the yellow European broom'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - ecological
+  - product
+  group: shrub
+  region: middle-east-central-asia
+  why: Silvery near-leafless shrub of desert wadis and dunes with clouds of small white scented pea flowers
+    in early spring; Elijah slept under one in his flight (1 Kings 19, the 'juniper' of older Bibles), and
+    its charcoal burns long.
+- id: white-wormwood
+  names:
+  - white wormwood
+  - desert wormwood
+  - shih
+  - dermene
+  scientific: Artemisia herba-alba
+  rank: group
+  stands_for:
+  - 'Artemisia sieberi: the dominant wormwood of the Iranian steppe'
+  - 'Artemisia terrae-albae: the Kazakh semi-desert'
+  - 'Artemisia cina: Turkestan wormseed, source of santonin, a worm medicine'
+  distinct_from:
+  - 'wormwood: taller, green, European'
+  - 'big-sagebrush: the North American sagebrush'
+  - 'tarragon: green, unscented to bitter'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  - product
+  group: shrub
+  region: middle-east-central-asia
+  why: Low grey aromatic subshrubs that are the main cover of the desert steppes from the Levant and Iran to
+    Kazakhstan; shih tea is a Bedouin remedy, flocks graze it in winter, and Turkestan wormseed gave santonin.
+- id: yellow-azalea
+  names:
+  - yellow azalea
+  - Pontic azalea
+  - sarı ağı
+  - deli bal plant
+  scientific: Rhododendron luteum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pontic-rhododendron: evergreen, purple-flowered, also a mad-honey source'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - flowers
+  - folklore
+  group: shrub
+  region: middle-east-central-asia
+  why: Deciduous shrub of the Black Sea mountains and the Caucasus with clusters of yellow, honey-scented trumpet
+    flowers; its grayanotoxin goes into the 'mad honey' of Pontus that felled Xenophon's soldiers in 401 BC.
+- id: zaatar
+  names:
+  - za'atar
+  - Syrian oregano
+  - Biblical hyssop
+  - ezov
+  scientific: Origanum syriacum
+  rank: species
+  stands_for:
+  - 'Thymbra spicata: za''atar hommar'
+  - 'Satureja thymbra: za''atar rumi'
+  distinct_from:
+  - 'oregano: the European oregano'
+  - 'thyme: the Mediterranean thymes'
+  - 'hyssop: Hyssopus, a different plant'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - medicinal
+  group: shrub
+  region: middle-east-central-asia
+  why: Woody-based grey-green herb with small white flowers on Levantine hills, thought to be the hyssop of
+    the Bible; dried with sumac and sesame it is the za'atar of Levantine breakfasts, and Israel's ban on picking
+    it wild became a symbol for Palestinians.

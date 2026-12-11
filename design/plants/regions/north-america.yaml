@@ -1,0 +1,2408 @@
+# Plant candidates: north-america. Fields per design/plants.md.
+# Total: 101; tiers: 1: 28, 2: 54, 3: 19
+# Inclusion: well-known 19, cultural 44, striking 33, flowers 26, edible 42, poisonous 24, psychoactive 2, medicinal 24, product 36, ecological 41, lookalike 11
+# Groups: shrub 32, graminoid 11, forb 54, fern 4
+# Genera with 5+ entries: none
+
+- id: american-grape
+  names:
+  - wild grape
+  - fox grape
+  - riverbank grape
+  - muscadine
+  - scuppernong
+  - Concord grape
+  scientific: Vitis riparia
+  rank: group
+  stands_for:
+  - 'Vitis labrusca: fox grape, parent of the Concord'
+  - 'Vitis rotundifolia: muscadine and scuppernong of the South'
+  - 'Vitis aestivalis: summer grape'
+  - 'Vitis californica: California wild grape'
+  distinct_from:
+  - 'virginia-creeper: five leaflets, sucker-tipped tendrils'
+  lookalikes:
+  - moonseed
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  - ecological
+  - lookalike
+  group: shrub
+  region: north-america
+  why: Shaggy-barked woody vines hanging from riverside trees with lobed leaves, forked tendrils and clusters
+    of small dark sour grapes; the Norse Vinland was named for wild grapes, the Concord grape came from
+    the fox grape, and American rootstocks saved European vineyards from phylloxera in the 1870s and 80s.
+- id: american-lotus
+  names:
+  - American lotus
+  - yellow lotus
+  - water chinquapin
+  - duck acorn
+  scientific: Nelumbo lutea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sacred-lotus: pink, the Asian species'
+  - 'white-water-lily: leaves floating flat, notched'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - flowers
+  group: forb
+  region: north-america
+  why: Round leaves held above the water like parasols and pale yellow flowers, then flat seed heads like
+    showerheads, in eastern lakes and rivers; Native peoples ate the starchy tubers and the nut-like seeds,
+    and spread it along the rivers.
+- id: american-rhododendron
+  names:
+  - rosebay rhododendron
+  - great laurel
+  - Pacific rhododendron
+  - Catawba rhododendron
+  scientific: Rhododendron maximum
+  rank: group
+  stands_for:
+  - 'Rhododendron macrophyllum: Pacific rhododendron, Washington state flower'
+  - 'Rhododendron catawbiense: Catawba rhododendron, the southern balds'
+  - 'Rhododendron calendulaceum: flame azalea, deciduous, orange'
+  distinct_from:
+  - 'mountain-laurel: smaller leaves, pocketed cup flowers'
+  - 'pontic-rhododendron: the tree-catalogue species of the Black Sea'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - ecological
+  - poisonous
+  group: shrub
+  region: north-america
+  why: Big evergreen shrubs with long leathery leaves and trusses of pink, purple or white flowers that
+    form impenetrable thickets, the "laurel hells" of the southern Appalachians; state flower of West
+    Virginia (great laurel) and Washington (Pacific rhododendron), and as poisonous as mountain laurel.
+- id: balsamroot
+  names:
+  - arrowleaf balsamroot
+  - balsamroot
+  scientific: Balsamorhiza sagittata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - ecological
+  group: forb
+  region: north-america
+  why: Clumps of large silver-felted arrowhead leaves and big yellow sunflower-like heads that colour
+    the dry hills of the interior West in spring; the roots, young shoots and seeds were food for the
+    Plateau peoples.
+- id: banana-yucca
+  names:
+  - banana yucca
+  - datil
+  - soapweed
+  - Adam's needle
+  scientific: Yucca baccata
+  rank: group
+  stands_for:
+  - 'Yucca glauca: soapweed yucca of the plains'
+  - 'Yucca filamentosa: Adam''s needle of the Southeast'
+  distinct_from:
+  - 'soaptree-yucca: the tree-catalogue yucca with a trunk'
+  - 'sotol: thin toothed leaves, no dagger tip'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - cultural
+  - ecological
+  group: forb
+  region: north-america
+  why: Rosettes of stiff dagger leaves with curling white threads, and spikes of creamy bells pollinated
+    only by yucca moths; the roots lather into soap, the leaves give fibre for sandals and cord, and the
+    fleshy fruits were baked by Pueblo and Apache peoples. The yucca flower is New Mexico's state flower.
+- id: barrel-cactus
+  names:
+  - barrel cactus
+  - fishhook barrel
+  - compass barrel
+  - biznaga
+  scientific: Ferocactus wislizeni
+  rank: group
+  stands_for:
+  - 'Ferocactus cylindraceus: California barrel cactus'
+  - 'Echinocactus grusonii: golden barrel'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - well-known
+  group: forb
+  region: north-america
+  why: Squat ribbed barrels armed with hooked spines, which lean south as they age (the compass barrel),
+    with yellow fruits eaten by O'odham; the old tale of drinking water from inside it is mostly false,
+    as the pulp is bitter and can make you sick.
+- id: bayberry
+  names:
+  - bayberry
+  - wax myrtle
+  - candleberry
+  scientific: Morella pensylvanica
+  rank: group
+  stands_for:
+  - 'Morella cerifera: southern wax myrtle'
+  distinct_from:
+  - 'bog-myrtle: a small bog shrub of the same family'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: shrub
+  region: north-america
+  why: Aromatic shrub of sand dunes and coastal thickets with grey wax-coated berries crowded on the stems;
+    colonists boiled the berries for a fragrant green wax and made bayberry candles, still a Christmas
+    tradition in New England.
+- id: beargrass
+  names:
+  - beargrass
+  - Indian basket grass
+  - soap grass
+  scientific: Xerophyllum tenax
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - cultural
+  group: forb
+  region: north-america
+  why: Fountain of wiry grass-like leaves that sends up a tall club of creamy flowers, in the mountain
+    meadows of Glacier National Park; the tough leaves are a main material of basketry from California
+    to the Plateau. It is a lily relative, not a grass.
+- id: beautyberry
+  names:
+  - American beautyberry
+  - beautyberry
+  - French mulberry
+  scientific: Callicarpa americana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - edible
+  group: shrub
+  region: north-america
+  why: Southern shrub with clusters of glossy magenta-purple berries ringing the stems in autumn; the
+    crushed leaves were rubbed on to keep off insects, and US government chemists isolated the repellent,
+    callicarpenal.
+- id: big-bluestem
+  names:
+  - big bluestem
+  - turkeyfoot
+  - bluejoint
+  scientific: Andropogon gerardii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'switchgrass: open airy seed heads'
+  - 'little-bluestem: knee-high, fluffy silver seed'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  - product
+  group: graminoid
+  region: north-america
+  why: The tall grass of the tallgrass prairie, up to two metres or more, with blue-green stems turning
+    bronze in autumn and three-fingered seed heads like a turkey's foot; it fed bison and now cattle,
+    and is Illinois' state prairie grass.
+- id: big-sagebrush
+  names:
+  - big sagebrush
+  - sagebrush
+  - Great Basin sagebrush
+  - sage
+  scientific: Artemisia tridentata
+  rank: group
+  stands_for:
+  - 'Artemisia tridentata subspecies: basin, Wyoming and mountain big sagebrush'
+  - 'Artemisia cana: silver sagebrush of the northern plains'
+  - 'Artemisia nova: black sagebrush'
+  distinct_from:
+  - 'white-sage: a true sage (Salvia), white leaves and spikes of flowers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - cultural
+  - medicinal
+  - product
+  group: shrub
+  region: north-america
+  why: Silver-grey shrub with three-toothed leaf tips that covers the cold deserts of the Great Basin,
+    the sagebrush sea, and smells sharply of turpentine after rain; Nevada's state flower, burned in smudging
+    and sweat lodges, the bark twined into cloth and sandals, and the sage grouse depends on it.
+- id: biscuitroot
+  names:
+  - biscuitroot
+  - cous
+  - desert parsley
+  - lomatium
+  scientific: Lomatium cous
+  rank: group
+  stands_for:
+  - 'Lomatium dissectum: fernleaf biscuitroot, a medicine'
+  - 'Lomatium macrocarpum: bigseed biscuitroot'
+  distinct_from:
+  - 'yampa: white umbels, finger-sized tubers'
+  lookalikes:
+  - poison-hemlock
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - medicinal
+  - lookalike
+  group: forb
+  region: north-america
+  why: Low umbellifers of dry rocky Plateau slopes with ferny leaves and yellow umbels over a thick root;
+    the roots were dried and pounded into cous cakes by the Nez Perce and others and traded to Lewis and
+    Clark, and they must be told apart from the hemlocks of the same family.
+- id: bitterroot
+  names:
+  - bitterroot
+  - rock rose
+  - spatlum
+  scientific: Lewisia rediviva
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  region: north-america
+  why: Pink starry flowers lying flat on dry rocky ground after the succulent leaves have withered; the
+    bitter roots were a staple of the Salish and Shoshone and gave the Bitterroot valley its name. Montana's
+    state flower, and a dried specimen of Lewis's that grew again when planted gave it the name rediviva.
+- id: black-eyed-susan
+  names:
+  - black-eyed Susan
+  - brown-eyed Susan
+  - coneflower
+  scientific: Rudbeckia hirta
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'purple-coneflower: drooping pink rays'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: forb
+  region: north-america
+  why: Golden daisies with a dark brown domed centre on bristly stems, in prairies, fields and roadsides
+    across the continent in summer; Maryland's state flower.
+- id: bloodroot
+  names:
+  - bloodroot
+  - red puccoon
+  - tetterwort
+  scientific: Sanguinaria canadensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - medicinal
+  - poisonous
+  group: forb
+  region: north-america
+  why: White many-petalled flower of eastern woods in early spring, wrapped in a single lobed leaf; the
+    root bleeds orange-red sap used as a dye and face paint, and the black salve made from it burns holes
+    in skin.
+- id: blue-flag-iris
+  names:
+  - blue flag
+  - harlequin blue flag
+  - poison flag
+  scientific: Iris versicolor
+  rank: group
+  stands_for:
+  - 'Iris virginica: southern blue flag'
+  - 'Iris missouriensis: western blue flag'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  - medicinal
+  group: forb
+  region: north-america
+  why: Violet iris of marshes and lakeshores with sword leaves; the floral emblem of Quebec, and the root
+    is poisonous, a strong purge once sold as an herbal medicine.
+- id: blue-grama
+  names:
+  - blue grama
+  - eyelash grass
+  - buffalo grass
+  scientific: Bouteloua gracilis
+  rank: group
+  stands_for:
+  - 'Bouteloua dactyloides: buffalo grass, the sod-forming companion of the shortgrass, merged by look
+    as short curly grass'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  group: graminoid
+  region: north-america
+  why: Ankle-high curly grass of the shortgrass prairie whose seed heads hang sideways like eyebrows;
+    with buffalo grass it made the sod the settlers cut for sod houses, fed the bison herds, and it is
+    the state grass of Colorado and New Mexico.
+- id: bluebunch-wheatgrass
+  names:
+  - bluebunch wheatgrass
+  scientific: Pseudoroegneria spicata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'couch-grass: a sod-forming weed with similar flat spikes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  group: graminoid
+  region: north-america
+  why: Blue-green bunchgrass with slender spikes and spreading awns that once covered the Palouse and
+    the sagebrush steppe of the interior West, the main forage of that country; state grass of Montana
+    and Washington.
+- id: buffaloberry
+  names:
+  - soapberry
+  - buffaloberry
+  - russet buffaloberry
+  - soopolallie
+  - sxusem
+  scientific: Shepherdia canadensis
+  rank: group
+  stands_for:
+  - 'Shepherdia argentea: silver buffaloberry of the plains'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: shrub
+  region: north-america
+  why: Shrub with leaves silvery and rust-flecked beneath and bitter red berries; whipped with water the
+    berries froth into a pink foam, "Indian ice cream", a feast food of the interior peoples of British
+    Columbia and beyond, and silver buffaloberry was eaten with bison meat on the plains.
+- id: california-poppy
+  names:
+  - California poppy
+  - golden poppy
+  - copa de oro
+  scientific: Eschscholzia californica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - well-known
+  - medicinal
+  group: forb
+  region: north-america
+  why: Satiny orange cups on blue-grey feathery leaves that close at night and in cloud, and in wet springs
+    paint whole hillsides orange in superblooms; California's state flower, and a mild sedative in folk
+    medicine.
+- id: camas
+  names:
+  - camas
+  - common camas
+  - quamash
+  - blue camas
+  scientific: Camassia quamash
+  rank: group
+  stands_for:
+  - 'Camassia leichtlinii: great camas'
+  distinct_from: []
+  lookalikes:
+  - death-camas
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  - ecological
+  - lookalike
+  group: forb
+  region: north-america
+  why: Meadows turned blue as a lake by spikes of starry flowers; the bulbs, pit-roasted for days till
+    sweet, were the staple of the Nez Perce, Coast Salish and other western peoples, whose families tended
+    the camas prairies, and the Nez Perce fed them to Lewis and Clark.
+- id: carolina-jessamine
+  names:
+  - Carolina jessamine
+  - yellow jessamine
+  - evening trumpetflower
+  scientific: Gelsemium sempervirens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  group: shrub
+  region: north-america
+  why: Evergreen twining vine that drapes southern fences and trees with fragrant yellow trumpet flowers
+    in late winter; South Carolina's state flower, and every part, nectar included, carries gelsemine,
+    a nerve poison that can kill.
+- id: catclaw-acacia
+  names:
+  - catclaw acacia
+  - wait-a-minute bush
+  - Gregg catclaw
+  - uña de gato
+  scientific: Senegalia greggii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mesquite: a tree with straight thorns and long pods'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: shrub
+  region: north-america
+  why: Thicket shrub of Southwest desert washes with feathery leaves, cream catkins and hooked prickles
+    like a cat's claws that catch clothes and skin, hence wait-a-minute bush; its pale catkins make a
+    prized desert honey.
+- id: ceanothus
+  names:
+  - ceanothus
+  - California lilac
+  - buckbrush
+  - New Jersey tea
+  - soap bush
+  scientific: Ceanothus
+  rank: genus
+  stands_for:
+  - 'Ceanothus americanus: New Jersey tea, eastern prairies and woods'
+  - 'Ceanothus thyrsiflorus: blueblossom'
+  - 'Ceanothus integerrimus: deer brush'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - ecological
+  group: shrub
+  region: north-america
+  why: Shrubs that cloud the California hills with blue, lilac or white flower heads in spring; the flowers
+    rubbed in water lather like soap, and the leaves of New Jersey tea stood in for imported tea during
+    the American Revolution. Their roots fix nitrogen, and deer browse them.
+- id: chamise
+  names:
+  - chamise
+  - greasewood
+  scientific: Adenostoma fasciculatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'creosote-bush: a desert shrub of broader paired leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: shrub
+  region: north-america
+  why: Dense shrub of needle-like leaf clusters and creamy flower sprays, the most widespread plant of
+    the California chaparral; its oily foliage burns fiercely in the wildfires that renew the chaparral,
+    and it resprouts from the root crown afterwards.
+- id: cheatgrass
+  names:
+  - cheatgrass
+  - downy brome
+  - drooping brome
+  scientific: Bromus tectorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  group: graminoid
+  region: north-america
+  why: Soft annual brome from Eurasia whose drooping heads turn purple then straw-dry by early summer;
+    it has taken over millions of hectares of the Great Basin and feeds fires that burn the sagebrush
+    and return every few years, and its awns work into socks and dogs' ears.
+- id: cholla
+  names:
+  - cholla
+  - jumping cholla
+  - teddy bear cholla
+  scientific: Cylindropuntia
+  rank: genus
+  stands_for:
+  - 'Cylindropuntia fulgida: jumping cholla'
+  - 'Cylindropuntia bigelovii: teddy bear cholla'
+  - 'Cylindropuntia imbricata: tree cholla of New Mexico'
+  distinct_from:
+  - 'nopal: flat pads, not cylindrical joints'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - product
+  group: forb
+  region: north-america
+  why: Branching cacti of jointed cylindrical stems so densely spined they glow silver in sunlight, whose
+    joints break off at a touch and stick to passers-by (jumping cholla); the buds are eaten by O'odham
+    people, and the hollow lattice skeletons are sold as cholla wood.
+- id: cinnamon-fern
+  names:
+  - cinnamon fern
+  scientific: Osmundastrum cinnamomeum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ostrich-fern: the fiddlehead of trade; smooth, with a deep U groove, no wool'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - edible
+  group: fern
+  region: north-america
+  why: Big swamp fern whose fertile fronds stand in the middle of the clump like cinnamon sticks; its
+    woolly fiddleheads are picked by mistake for ostrich fern's, and its roots give the fibre that orchid
+    growers called osmunda.
+- id: cobra-lily
+  names:
+  - cobra lily
+  - California pitcher plant
+  scientific: Darlingtonia californica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pitcher-plant: open-mouthed pitchers or trumpets'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: forb
+  region: north-america
+  why: Pitchers twisted like a rearing cobra with a forked red fang-like tongue, in cold seeps of serpentine
+    rock in northern California and Oregon; insects are lured in and confused by translucent spots like
+    windows in the hood.
+- id: colorado-columbine
+  names:
+  - Colorado blue columbine
+  - wild columbine
+  - red columbine
+  scientific: Aquilegia coerulea
+  rank: group
+  stands_for:
+  - 'Aquilegia canadensis: eastern red columbine'
+  - 'Aquilegia formosa: western red columbine'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  region: north-america
+  why: Nodding or upturned flowers with five long straight nectar spurs swept back like a crown, blue
+    and white in the Rockies, red and yellow in the East; Colorado's state flower, protected by state
+    law from being dug up on public land.
+- id: coontie
+  names:
+  - coontie
+  - Florida arrowroot
+  - Seminole bread
+  scientific: Zamia integrifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cycad: a palm-like tree cycad of the tree catalogue'
+  - 'sword-fern: a fern, no cones or seeds'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  - product
+  group: shrub
+  region: north-america
+  why: Low cycad with fern-like leaves and rust-coloured cones from a buried stem, in Florida pine woods;
+    the starchy stem is deadly raw, and Seminole and earlier peoples washed out the toxin to make flour,
+    which was milled as Florida arrowroot in the late 1800s. It feeds the Atala butterfly.
+- id: creosote-bush
+  names:
+  - creosote bush
+  - greasewood
+  - chaparral
+  - gobernadora
+  - hediondilla
+  scientific: Larrea tridentata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - striking
+  - medicinal
+  group: shrub
+  region: north-america
+  why: Evenly spaced olive-green shrubs with small resinous paired leaves and yellow flowers that dominate
+    the Mojave, Sonoran and Chihuahuan deserts; after rain the desert smells of its resin, it was used
+    for ills from colds to wounds as chaparral tea, and the King Clone ring in the Mojave is put at about
+    11,700 years old.
+- id: death-camas
+  names:
+  - death camas
+  - meadow death camas
+  - poison onion
+  scientific: Toxicoscordion venenosum
+  rank: group
+  stands_for:
+  - 'Toxicoscordion paniculatum: foothill death camas'
+  - 'Anticlea elegans: mountain death camas'
+  distinct_from: []
+  lookalikes:
+  - camas
+  - chives
+  - wild-onion
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: forb
+  region: north-america
+  why: Grassy-leaved bulb of western meadows with a short spike of cream star flowers; its bulbs, often
+    growing among camas and wild onions, carry zygacine, which kills sheep in spring and has killed people
+    who dug the wrong bulb. Unlike onions it has no onion smell.
+- id: devils-club
+  names:
+  - devil's club
+  - devil's walking stick
+  - Alaskan ginseng
+  scientific: Oplopanax horridus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  group: shrub
+  region: north-america
+  why: Sprawling stems armed all over with brittle yellow spines, under huge maple-shaped spiny leaves
+    and red berry spikes, in the wettest coastal forests from Oregon to Alaska; Tlingit, Haida and other
+    coastal peoples use it as one of their most important medicines and as a protective charm.
+- id: dolls-eyes
+  names:
+  - doll's eyes
+  - white baneberry
+  - white cohosh
+  scientific: Actaea pachypoda
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  group: forb
+  region: north-america
+  why: Woodland plant whose white berries, each with a black dot, stare from thick red stalks like the
+    china eyes of a doll; the berries are poisonous and act on the heart.
+- id: elodea
+  names:
+  - Canadian waterweed
+  - elodea
+  - Canadian pondweed
+  - ditch moss
+  scientific: Elodea canadensis
+  rank: group
+  stands_for:
+  - 'Elodea nuttallii: western waterweed'
+  distinct_from:
+  - 'pondweed: broader leaves, flowers on spikes'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: forb
+  region: north-america
+  why: Submerged plant of whorled small dark leaves filling still water; it reached Britain about 1840
+    and choked canals and rivers across Europe, and is the pond plant of aquariums and school experiments
+    on photosynthesis.
+- id: four-wing-saltbush
+  names:
+  - four-wing saltbush
+  - chamiso
+  - shadscale
+  scientific: Atriplex canescens
+  rank: group
+  stands_for:
+  - 'Atriplex confertifolia: shadscale of the salt deserts'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - product
+  group: shrub
+  region: north-america
+  why: Grey mealy-leaved shrub of salty and alkaline desert flats with papery four-winged fruits; it is
+    browsed by cattle and pronghorn, and Hopi and other peoples ate the seeds and used its ashes in cooking
+    blue corn.
+- id: fragrant-sumac
+  names:
+  - fragrant sumac
+  - skunkbush
+  - three-leaf sumac
+  - lemonade sumac
+  - basket bush
+  scientific: Rhus aromatica
+  rank: group
+  stands_for:
+  - 'Rhus trilobata: skunkbush, basket sumac of the West'
+  distinct_from:
+  - 'staghorn-sumac: a small tree with long feathery leaves'
+  - 'poison-sumac: a swamp tree, white berries'
+  lookalikes:
+  - poison-ivy
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - lookalike
+  group: shrub
+  region: north-america
+  why: Low thicket shrub with three lobed leaflets like poison ivy's, but sticky red berries in tight
+    clusters and a sharp smell when crushed; the sour berries make a lemonade, and the split stems are
+    the main material of Western Apache, Paiute and other basket weavers.
+- id: ghost-orchid
+  names:
+  - ghost orchid
+  - palm polly
+  - white frog orchid
+  scientific: Dendrophylax lindenii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  group: forb
+  region: north-america
+  why: Leafless orchid of Florida's swamp forests whose roots cling to tree bark and whose white flower,
+    with long trailing tails, seems to float in the air; the subject of Susan Orlean's The Orchid Thief.
+- id: goldenrod
+  names:
+  - goldenrod
+  - Canada goldenrod
+  scientific: Solidago
+  rank: genus
+  stands_for:
+  - 'Solidago canadensis: Canada goldenrod'
+  - 'Solidago gigantea: giant goldenrod'
+  - 'Solidago virgaurea: European goldenrod'
+  distinct_from:
+  - 'ragweed: green spikes, no petals, wind-pollinated'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - ecological
+  - flowers
+  - product
+  group: forb
+  region: north-america
+  why: Plumes of tiny yellow flower heads that turn old fields and roadsides gold in late summer; state
+    flower of Nebraska and Kentucky, blamed for hay fever that is really caused by ragweed, and Thomas
+    Edison bred a goldenrod for rubber.
+- id: goldenseal
+  names:
+  - goldenseal
+  - orangeroot
+  - yellow puccoon
+  scientific: Hydrastis canadensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  region: north-america
+  why: Small woodland plant with one big lobed leaf and a single raspberry-like red fruit, and a knotted
+    bright yellow root; the root was a Cherokee medicine and yellow dye and is one of the best-selling
+    herbal remedies, so dug from the wild that it is now protected in trade.
+- id: indian-paintbrush
+  names:
+  - Indian paintbrush
+  - prairie fire
+  - painted cup
+  scientific: Castilleja
+  rank: genus
+  stands_for:
+  - 'Castilleja linariifolia: Wyoming paintbrush'
+  - 'Castilleja coccinea: scarlet paintbrush of the East'
+  - 'Castilleja miniata: giant red paintbrush'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  region: north-america
+  why: Spikes of scarlet, orange or pink bracts that look like a brush dipped in paint, in western meadows
+    and sagebrush; a hemiparasite that taps the roots of grasses and sage, and Wyoming's state flower,
+    with an origin legend in Plains storytelling.
+- id: indian-pipe
+  names:
+  - Indian pipe
+  - ghost plant
+  - ghost pipe
+  - corpse plant
+  scientific: Monotropa uniflora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: forb
+  region: north-america
+  why: Waxy, ghostly white stems with a nodding bell flower, without a trace of green, in the dark leaf
+    litter of forests; it has no chlorophyll and lives off fungi linked to tree roots, and it turns black
+    when picked.
+- id: indian-ricegrass
+  names:
+  - Indian ricegrass
+  - sand rice grass
+  scientific: Achnatherum hymenoides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: graminoid
+  region: north-america
+  why: Bunchgrass of sandy desert ground with a cloud of fine branches each tipped with a plump black
+    seed; Paiute, Shoshone and other peoples ground the seeds for flour, and it is the state grass of
+    Nevada and Utah.
+- id: indian-tobacco
+  names:
+  - Indian tobacco
+  - pukeweed
+  - lobelia
+  - cardinal flower
+  scientific: Lobelia inflata
+  rank: group
+  stands_for:
+  - 'Lobelia cardinalis: cardinal flower, scarlet, hummingbird-pollinated'
+  - 'Lobelia siphilitica: great blue lobelia'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - psychoactive
+  group: forb
+  region: north-america
+  why: Small weedy plant of open eastern ground with pale blue lipped flowers and inflated seed pods;
+    its lobeline makes people vomit, and it was the chief remedy of the 19th-century Thomsonian movement
+    and smoked as a tobacco substitute. Its relative the cardinal flower is a scarlet spire of stream
+    banks.
+- id: jack-in-the-pulpit
+  names:
+  - jack-in-the-pulpit
+  - Indian turnip
+  - bog onion
+  scientific: Arisaema triphyllum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - edible
+  group: forb
+  region: north-america
+  why: Striped hooded spathe over a club-shaped spadix (the preacher in his pulpit) under three-part leaves,
+    then a cluster of red berries; the raw corm is full of calcium oxalate needles that burn the mouth,
+    but dried and cooked was the Indian turnip. A plant can change sex from year to year.
+- id: jerusalem-artichoke
+  names:
+  - Jerusalem artichoke
+  - sunchoke
+  - earth apple
+  - topinambour
+  scientific: Helianthus tuberosus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sunflower: one huge head, no tubers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: forb
+  region: north-america
+  why: Tall sunflower of wet ground and field edges with many small yellow heads and knobbly tubers that
+    taste nutty and sweet; grown by Native peoples, taken to France in the 1600s, and its inulin makes
+    those who eat it famously windy.
+- id: jojoba
+  names:
+  - jojoba
+  - goat nut
+  - coffeeberry
+  scientific: Simmondsia chinensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  region: north-america
+  why: Grey-green shrub of the Sonoran Desert whose leathery leaves stand edge-on to the sun; its acorn-like
+    seeds hold a liquid wax, used by O'odham people for skin and hair and since the 1970s grown in plantations
+    to replace sperm-whale oil in cosmetics.
+- id: little-bluestem
+  names:
+  - little bluestem
+  - beard grass
+  scientific: Schizachyrium scoparium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'big-bluestem: much taller, three-fingered heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: graminoid
+  region: north-america
+  why: Knee-high bunchgrass of the mixed-grass prairie and the Flint Hills that turns copper-red in autumn
+    and sets fluffy silver seed; one of the most widespread native grasses of the continent.
+- id: locoweed
+  names:
+  - locoweed
+  - loco
+  - crazyweed
+  - milkvetch
+  scientific: Oxytropis lambertii
+  rank: group
+  stands_for:
+  - 'Astragalus mollissimus: woolly locoweed'
+  - 'Astragalus lentiginosus: spotted locoweed'
+  distinct_from:
+  - 'lupine: palmate leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - well-known
+  group: forb
+  region: north-america
+  why: Low legumes of the western range with feathery grey leaves and purple pea flowers; horses and cattle
+    that eat it grow addicted and go "loco", staggering and wild-eyed, from the alkaloid swainsonine,
+    which gave Spanish and English the word.
+- id: lupine
+  names:
+  - lupine
+  - bluebonnet
+  - Texas bluebonnet
+  - Nootka lupine
+  scientific: Lupinus
+  rank: genus
+  stands_for:
+  - 'Lupinus texensis: Texas bluebonnet'
+  - 'Lupinus perennis: sundial lupine of the East'
+  - 'Lupinus nootkatensis: Nootka lupine, invasive in Iceland'
+  - 'Lupinus arcticus: arctic lupine'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  - ecological
+  group: forb
+  region: north-america
+  why: Palmate leaves like spread fingers and dense spikes of pea flowers, blue to purple, that cover
+    Texas roadsides and western mountain meadows; the bluebonnet is Texas's state flower, the wild plants
+    are poisonous to stock, and Nootka lupine sown to bind soil now blankets Iceland.
+- id: manzanita
+  names:
+  - manzanita
+  - little apple
+  scientific: Arctostaphylos
+  rank: genus
+  stands_for:
+  - 'Arctostaphylos glauca: bigberry manzanita'
+  - 'Arctostaphylos patula: greenleaf manzanita'
+  - 'Arctostaphylos manzanita: common manzanita'
+  distinct_from:
+  - 'bearberry: a mat-forming creeper of the same genus'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - ecological
+  group: shrub
+  region: north-america
+  why: Chaparral shrubs with twisting smooth red-mahogany bark that peels in curls, stiff upright leaves,
+    urn-shaped pink flowers and mealy berries like tiny apples (the Spanish name); the berries were eaten
+    and made into cider by California peoples, and many species need fire to germinate.
+- id: mayapple
+  names:
+  - mayapple
+  - American mandrake
+  - umbrella plant
+  scientific: Podophyllum peltatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - striking
+  - edible
+  group: forb
+  region: north-america
+  why: Colonies of umbrella-like leaves on eastern woodland floors, with one nodding white flower under
+    the fork and a lemon-like fruit; only the ripe fruit is edible, the rest is a purge and poison, and
+    its podophyllotoxin led to the cancer drug etoposide.
+- id: maypop
+  names:
+  - maypop
+  - purple passionflower
+  - apricot vine
+  scientific: Passiflora incarnata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  region: north-america
+  why: Herbaceous climber of southern fields and fences with intricate purple fringed passionflowers and
+    hollow egg-sized fruits that pop when stepped on; the pulp is eaten, the herb is a mild sedative,
+    and it is Tennessee's state wildflower.
+- id: milkweed
+  names:
+  - milkweed
+  - common milkweed
+  - butterfly weed
+  - silkweed
+  scientific: Asclepias syriaca
+  rank: group
+  stands_for:
+  - 'Asclepias tuberosa: butterfly weed, orange'
+  - 'Asclepias speciosa: showy milkweed of the West'
+  - 'Asclepias incarnata: swamp milkweed'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  - product
+  - edible
+  - well-known
+  group: forb
+  region: north-america
+  why: Stout plants with milky sap, round pink flower clusters and warty pods that split to release silky-tailed
+    seeds; the only food of monarch caterpillars, which take up its heart poisons, and its floss filled
+    American life jackets in the Second World War.
+- id: miners-lettuce
+  names:
+  - miner's lettuce
+  - winter purslane
+  - Indian lettuce
+  scientific: Claytonia perfoliata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'purslane: fleshy paddle leaves, yellow flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: north-america
+  why: Small succulent leaves, each round leaf pierced through the middle by the flower stem, in shady
+    western woods in spring; eaten by California peoples, and by Gold Rush miners to keep off scurvy.
+- id: moonseed
+  names:
+  - Canada moonseed
+  - moonseed
+  - yellow parilla
+  scientific: Menispermum canadense
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - american-grape
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: shrub
+  region: north-america
+  why: Woody twining vine of eastern stream banks with shallowly lobed leaves and no tendrils, and blue-black
+    berries in grape-like bunches; each berry holds one crescent-moon seed instead of a grape's several,
+    and the fruit has killed foragers who took it for wild grapes.
+- id: mountain-laurel
+  names:
+  - mountain laurel
+  - calico bush
+  - spoonwood
+  - ivy
+  scientific: Kalmia latifolia
+  rank: species
+  stands_for:
+  - 'Kalmia angustifolia: sheep laurel, lambkill, a small shrub of northern bogs and barrens'
+  distinct_from:
+  - 'american-rhododendron: bigger leaves, flowers in loose trusses without pockets'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  - striking
+  group: shrub
+  region: north-america
+  why: Evergreen shrub of Appalachian woods with leathery leaves and clusters of pink-white cup flowers
+    whose stamens, tucked under tension in pockets of the petals, flick pollen onto bees; state flower
+    of Connecticut and Pennsylvania, poisonous to people and stock (grayanotoxins), and the honey from
+    it is toxic.
+- id: northern-maidenhair-fern
+  names:
+  - northern maidenhair fern
+  - five-finger fern
+  - western maidenhair
+  scientific: Adiantum pedatum
+  rank: group
+  stands_for:
+  - 'Adiantum aleuticum: western maidenhair'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - medicinal
+  group: fern
+  region: north-america
+  why: Delicate fern of rich woods whose fronds fan out in a horseshoe of fingers on glossy black stalks;
+    the black stalks are the black pattern in Yurok, Karuk and other California basketry.
+- id: oregon-grape
+  names:
+  - Oregon grape
+  - holly-leaved barberry
+  - mahonia
+  scientific: Berberis aquifolium
+  rank: group
+  stands_for:
+  - 'Berberis nervosa: dull Oregon grape, the forest floor species'
+  distinct_from:
+  - 'salal: smooth oval leaves, pink bells'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - product
+  - medicinal
+  group: shrub
+  region: north-america
+  why: Evergreen shrub with spiny holly-like leaflets, sprays of yellow flowers and sour blue-dusted berries;
+    Oregon's state flower, the berries are made into jelly, and the yellow inner bark and roots, rich
+    in berberine, were a dye and a medicine.
+- id: partridgeberry
+  names:
+  - partridgeberry
+  - twinberry
+  scientific: Mitchella repens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wintergreen: oval leaves, berries tasting of wintergreen'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: shrub
+  region: north-america
+  why: Creeping evergreen of eastern forest floors with small round paired leaves; its white flowers come
+    in pairs, and their two ovaries fuse into one red berry marked with two dimples. It was taken in the
+    last weeks of pregnancy as a folk remedy for childbirth.
+- id: pitcher-plant
+  names:
+  - pitcher plant
+  - purple pitcher plant
+  - trumpet pitcher
+  - huntsman's cup
+  scientific: Sarracenia
+  rank: genus
+  stands_for:
+  - 'Sarracenia purpurea: purple pitcher plant of northern bogs'
+  - 'Sarracenia flava: yellow trumpets of the southern savannas'
+  - 'Sarracenia leucophylla: white-topped pitcher plant'
+  distinct_from:
+  - 'cobra-lily: twisted hood with a forked tongue'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - medicinal
+  group: forb
+  region: north-america
+  why: Leaves rolled into pitchers or tall trumpets, veined red, that drown insects in rainwater and digestive
+    juice, in bogs from Labrador to the Gulf coast; the purple pitcher plant is the floral emblem of Newfoundland
+    and Labrador and was on its penny, and Mi'kmaq used it against smallpox.
+- id: poison-ivy
+  names:
+  - poison ivy
+  - poison oak
+  - leaves of three
+  scientific: Toxicodendron radicans
+  rank: group
+  stands_for:
+  - 'Toxicodendron rydbergii: western poison ivy, a low shrub without a climbing vine'
+  - 'Toxicodendron diversilobum: Pacific poison oak, lobed leaflets, the chaparral and oak woods of California'
+  - 'Toxicodendron pubescens: Atlantic poison oak'
+  distinct_from:
+  - 'poison-sumac: a tree with seven to thirteen leaflets'
+  lookalikes:
+  - fragrant-sumac
+  - virginia-creeper
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - ecological
+  - lookalike
+  group: shrub
+  region: north-america
+  why: Three glossy leaflets on a hairy rope of a vine climbing trees, or a low shrub or ground cover,
+    with greyish-white berries; its urushiol, on the leaves, stems and even smoke from burning it, raises
+    a blistering rash days later in most people. "Leaves of three, let it be" is the rhyme every American
+    child learns.
+- id: pokeweed
+  names:
+  - pokeweed
+  - poke
+  - poke sallet
+  - inkberry
+  scientific: Phytolacca americana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - product
+  - well-known
+  group: forb
+  region: north-america
+  why: Big branching weed with magenta stems and drooping clusters of shiny purple-black berries; young
+    shoots boiled in two changes of water are poke sallet in the Southern spring, but the root and berries
+    are poisonous, and the berry juice was used as ink and dye.
+- id: prairie-crocus
+  names:
+  - prairie crocus
+  - pasque flower
+  - wild crocus
+  scientific: Pulsatilla nuttalliana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pasqueflower: the European species, purple bells'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  group: forb
+  region: north-america
+  why: Silky-haired mauve cups that open on bare prairie as the snow melts, before the grass greens, and
+    go to feathery seed heads; floral emblem of Manitoba and South Dakota, and poisonous fresh.
+- id: prairie-turnip
+  names:
+  - prairie turnip
+  - tipsin
+  - breadroot
+  - pomme blanche
+  scientific: Pediomelum esculentum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: north-america
+  why: Hairy low legume of the high plains with fingered leaves and blue flower spikes over a starchy
+    root the size of an egg; the Lakota and other Plains peoples dug it in early summer, peeled and braided
+    the roots by their tails, and dried them for winter.
+- id: pumpkin
+  names:
+  - pumpkin
+  - field pumpkin
+  - jack-o'-lantern
+  scientific: Cucurbita pepo
+  rank: species
+  stands_for:
+  - 'Cucurbita pepo subsp. ovifera: the eastern North American gourds and acorn squash'
+  distinct_from:
+  - 'squash: the Mesoamerican squashes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  group: forb
+  region: north-america
+  why: Sprawling hairy vines with big lobed leaves, yellow trumpet flowers and huge ribbed orange fruits;
+    one of the Three Sisters of eastern Native farming, carved into jack-o'-lanterns at Halloween (in
+    Ireland they were turnips) and baked in Thanksgiving pie.
+- id: purple-coneflower
+  names:
+  - purple coneflower
+  - echinacea
+  scientific: Echinacea purpurea
+  rank: group
+  stands_for:
+  - 'Echinacea angustifolia: narrow-leaved coneflower, the Plains medicine'
+  - 'Echinacea pallida: pale coneflower'
+  distinct_from:
+  - 'black-eyed-susan: golden rays'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  - well-known
+  group: forb
+  region: north-america
+  why: Drooping pinkish-purple petals round a spiny orange cone, in prairies and open woods; Plains peoples
+    used the root for toothache, snakebite and wounds, and echinacea is now among the best-selling herbal
+    cold remedies in the world.
+- id: rabbitbrush
+  names:
+  - rubber rabbitbrush
+  - rabbitbrush
+  - chamisa
+  scientific: Ericameria nauseosa
+  rank: group
+  stands_for:
+  - 'Chrysothamnus viscidiflorus: yellow rabbitbrush'
+  distinct_from:
+  - 'big-sagebrush: grey leaves, no showy flowers'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - flowers
+  group: shrub
+  region: north-america
+  why: Grey-green broom-like shrub that turns the sagebrush country, roadsides and New Mexico arroyos
+    (as chamisa) bright gold in autumn; its flowers were a yellow dye for Navajo wool and its latex was
+    studied as a rubber source.
+- id: ragweed
+  names:
+  - ragweed
+  - common ragweed
+  - giant ragweed
+  - bitterweed
+  scientific: Ambrosia artemisiifolia
+  rank: group
+  stands_for:
+  - 'Ambrosia trifida: giant ragweed'
+  - 'Ambrosia psilostachya: western ragweed'
+  distinct_from:
+  - 'goldenrod: showy yellow plumes, insect-pollinated'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  group: forb
+  region: north-america
+  why: Weedy plants with deeply cut leaves and spikes of green nodding flower heads that shed clouds of
+    pollen in late summer, the main cause of hay fever in North America; it has spread to Europe, where
+    Hungary and the Rhône valley now suffer it too.
+- id: ramps
+  names:
+  - ramps
+  - wild leek
+  - ramson
+  - ail des bois
+  scientific: Allium tricoccum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - lily-of-the-valley
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  group: forb
+  region: north-america
+  why: Pairs of broad smooth leaves smelling hard of garlic, carpeting eastern woods in early spring before
+    the trees leaf; Appalachian towns hold ramp festivals, the plant probably gave Chicago its name (shikaakwa),
+    and Quebec banned sales after overharvest.
+- id: resurrection-fern
+  names:
+  - resurrection fern
+  - gray polypody
+  scientific: Pleopeltis polypodioides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: fern
+  region: north-america
+  why: Small fern that lines the limbs of southern live oaks; in drought it curls brown and looks dead,
+    and within hours of rain it unrolls green again. It can survive losing up to 97% of its water, where
+    most plants die at about a tenth.
+- id: rivercane
+  names:
+  - rivercane
+  - giant cane
+  - switch cane
+  scientific: Arundinaria gigantea
+  rank: group
+  stands_for:
+  - 'Arundinaria tecta: switch cane'
+  - 'Arundinaria appalachiana: hill cane'
+  distinct_from:
+  - 'bamboo: the Asian timber bamboos of the tree catalogue'
+  - 'common-reed: plumed, not woody'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - product
+  - ecological
+  group: graminoid
+  region: north-america
+  why: North America's native bamboo, woody canes up to several metres in dense canebrakes along southern
+    rivers, now mostly cleared; Cherokee double-weave baskets, blowguns, arrows and mats were made of
+    it.
+- id: sacred-datura
+  names:
+  - sacred datura
+  - toloache
+  - moonflower
+  - sacred thornapple
+  scientific: Datura wrightii
+  rank: group
+  stands_for:
+  - 'Datura inoxia: downy thornapple of Mexico and Texas'
+  distinct_from:
+  - 'jimsonweed: smaller upright trumpets, a rank weed'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - poisonous
+  - cultural
+  - flowers
+  group: forb
+  region: north-america
+  why: Sprawling grey-leaved plant of Southwest deserts with huge white trumpet flowers that open at dusk
+    for hawkmoths and smell sweet; the Chumash and other California peoples drank toloache in initiation
+    and vision rites, and its tropane alkaloids kill careless users.
+- id: salal
+  names:
+  - salal
+  - shallon
+  - lemon leaf
+  scientific: Gaultheria shallon
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'oregon-grape: spiny holly-like leaflets, yellow flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - ecological
+  group: shrub
+  region: north-america
+  why: Evergreen shrub with glossy leathery leaves and rows of pink bell flowers that carpets and tangles
+    the floor of the Pacific Northwest rainforest; its dark berries were dried into cakes by coastal peoples,
+    and the leaves are cut by the ton as florists' greens (lemon leaf).
+- id: salmonberry
+  names:
+  - salmonberry
+  scientific: Rubus spectabilis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'raspberry: red berries, red-bristled canes'
+  - 'thimbleberry: thornless, broad maple-like leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: shrub
+  region: north-america
+  why: Prickly cane thickets of Pacific Northwest stream banks with magenta flowers in early spring and
+    soft raspberry-shaped berries in salmon-orange to red; the shoots and berries were eaten with salmon
+    and oolichan grease, and the berries are among the first of the year.
+- id: sawgrass
+  names:
+  - sawgrass
+  - Jamaica swamp sawgrass
+  scientific: Cladium jamaicense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cattail: flat smooth leaves, brown spikes'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - well-known
+  group: graminoid
+  region: north-america
+  why: Tall sedge with leaves edged and keeled with fine teeth that cut skin, making the endless marsh
+    of the Everglades, the "River of Grass" of Marjory Stoneman Douglas's book.
+- id: sego-lily
+  names:
+  - sego lily
+  - mariposa lily
+  scientific: Calochortus nuttallii
+  rank: group
+  stands_for:
+  - 'Calochortus gunnisonii: Gunnison mariposa lily'
+  - 'Calochortus luteus: yellow mariposa'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - flowers
+  group: forb
+  region: north-america
+  why: Three broad white, cream or lilac petals marked with a dark spot like a butterfly's wing, on dry
+    sagebrush slopes; Utah's state flower, chosen because the bulbs, eaten by Ute and Paiute, kept Mormon
+    settlers alive through the famine years of the 1840s.
+- id: skunk-cabbage
+  names:
+  - skunk cabbage
+  - swamp cabbage
+  - western skunk cabbage
+  - swamp lantern
+  scientific: Symplocarpus foetidus
+  rank: group
+  stands_for:
+  - 'Lysichiton americanus: western skunk cabbage, a yellow spathe'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - product
+  group: forb
+  region: north-america
+  why: Swamp plants that send up a hooded spathe (mottled purple in the East, glowing yellow in the West)
+    before huge cabbage leaves, smelling of skunk to draw flies; the eastern one warms itself enough to
+    melt the snow around it, and the western leaves wrapped food for baking.
+- id: snowberry
+  names:
+  - snowberry
+  - waxberry
+  - ghostberry
+  scientific: Symphoricarpos albus
+  rank: group
+  stands_for:
+  - 'Symphoricarpos orbiculatus: coralberry, red berries'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  group: shrub
+  region: north-america
+  why: Twiggy shrub of thickets and hedges with round leaves and clusters of spongy snow-white berries
+    that hang on through winter; the berries contain saponins and make children sick, and the plant is
+    grown in gardens worldwide.
+- id: sotol
+  names:
+  - sotol
+  - desert spoon
+  - sereque
+  scientific: Dasylirion wheeleri
+  rank: group
+  stands_for:
+  - 'Dasylirion texanum: Texas sotol'
+  - Dasylirion leiophyllum
+  distinct_from:
+  - 'banana-yucca: thick dagger-tipped leaves'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - ecological
+  group: forb
+  region: north-america
+  why: Dense round rosettes of narrow leaves edged with hooked teeth, whose spoon-shaped bases are a desert
+    craft, and tall flower stalks; the pit-roasted hearts were Apache food, and are distilled into sotol,
+    the spirit of Chihuahua, Coahuila and Durango.
+- id: spanish-moss
+  names:
+  - Spanish moss
+  - graybeard
+  - old man's beard
+  scientific: Tillandsia usneoides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sphagnum: a true moss of bogs'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - well-known
+  - ecological
+  group: forb
+  region: north-america
+  why: Grey festoons hanging from live oaks and bald cypresses across the Deep South, a rootless bromeliad,
+    not a moss, which drinks from the air; it was harvested to stuff mattresses, furniture and car seats.
+- id: spartina
+  names:
+  - smooth cordgrass
+  - saltmarsh cordgrass
+  - salt hay
+  scientific: Spartina alterniflora
+  rank: group
+  stands_for:
+  - 'Sporobolus pumilus (Spartina patens): saltmeadow cordgrass, salt hay'
+  distinct_from:
+  - 'common-reed: feathery plumes, freshwater and brackish'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: north-america
+  why: Stiff grass in tidal marshes of the Atlantic and Gulf coasts that grows in the salt water itself
+    and builds the marsh from mud; salt hay was cut for mulch and fodder, and planted abroad it has become
+    an invader of China and the Pacific coast.
+- id: spicebush
+  names:
+  - spicebush
+  - northern spicebush
+  - Benjamin bush
+  scientific: Lindera benzoin
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - ecological
+  group: shrub
+  region: north-america
+  why: Shrub of moist eastern woods that flowers yellow on bare twigs in early spring and smells of spice
+    when a twig is snapped; the red berries were dried as a substitute for allspice during the American
+    Revolution, and it feeds the spicebush swallowtail.
+- id: sunflower
+  names:
+  - sunflower
+  - common sunflower
+  scientific: Helianthus annuus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'jerusalem-artichoke: smaller heads, many per plant, tubers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  - flowers
+  group: forb
+  region: north-america
+  why: Tall coarse plants with a huge yellow head that follows the sun while young; domesticated by Native
+    Americans for seed and oil, Kansas's state flower, and a crop that became the oil of Russia and Ukraine,
+    whose national flower it is.
+- id: sweet-clover
+  names:
+  - sweet clover
+  - yellow sweet clover
+  - white sweet clover
+  - melilot
+  scientific: Melilotus officinalis
+  rank: group
+  stands_for:
+  - 'Melilotus albus: white sweet clover'
+  distinct_from:
+  - 'white-clover: low, three round leaflets, round heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - product
+  - ecological
+  group: forb
+  region: north-america
+  why: Tall sprawling legume of roadsides and prairies with three-leaflet leaves and slim spikes of yellow
+    or white flowers smelling of hay; spoiled sweet-clover hay bled cattle to death on the northern plains
+    in the 1920s, and the anticoagulant found in it at Wisconsin became warfarin.
+- id: switchgrass
+  names:
+  - switchgrass
+  - tall panic grass
+  scientific: Panicum virgatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'big-bluestem: three-fingered heads, not an open panicle'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: north-america
+  why: Tall sod-forming prairie grass with open airy panicles of tiny seeds, of tallgrass prairie and
+    marsh edges; planted for hay and erosion control, and grown since the 1990s as a biofuel crop.
+- id: sword-fern
+  names:
+  - western sword fern
+  - Christmas fern
+  scientific: Polystichum munitum
+  rank: group
+  stands_for:
+  - 'Polystichum acrostichoides: Christmas fern of the East, used as winter greenery'
+  distinct_from:
+  - 'male-fern: soft, deciduous, fronds twice-cut'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - product
+  group: fern
+  region: north-america
+  why: Evergreen ferns with tough once-cut fronds of toothed sword-shaped leaflets, forming the waist-high
+    fern floor of the Pacific Northwest rainforest; the rhizomes were a famine food, the fronds lined
+    pit ovens, and the eastern Christmas fern stays green through Christmas.
+- id: thimbleberry
+  names:
+  - thimbleberry
+  - redcap
+  scientific: Rubus parviflorus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'salmonberry: prickly canes, three leaflets'
+  - 'raspberry: prickly canes, compound leaves'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  group: shrub
+  region: north-america
+  why: Thornless cane with velvety leaves as broad as a hand, like maple leaves, white crinkled flowers
+    and soft flat red berries like a thimble; too soft to ship, picked wild in the West and on Michigan's
+    Upper Peninsula, where thimbleberry jam is a local trade.
+- id: trailing-arbutus
+  names:
+  - trailing arbutus
+  - mayflower
+  - ground laurel
+  scientific: Epigaea repens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: shrub
+  region: north-america
+  why: Creeping evergreen with leathery hairy leaves and clusters of fragrant pink-white flowers that
+    open as the snow goes, in sandy eastern woods; state flower of Massachusetts and the floral emblem
+    of Nova Scotia, said to be named for the Pilgrims' ship.
+- id: trillium
+  names:
+  - trillium
+  - wake-robin
+  - birthroot
+  - stinking Benjamin
+  scientific: Trillium grandiflorum
+  rank: group
+  stands_for:
+  - 'Trillium erectum: red trillium, smelling of carrion'
+  - 'Trillium ovatum: western trillium'
+  - 'Trillium sessile: toadshade'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - medicinal
+  group: forb
+  region: north-america
+  why: Three leaves, three petals and three sepals on one stem, carpeting rich woods in spring; the white
+    trillium is the emblem of Ontario and the state wildflower of Ohio, its seeds are spread by ants,
+    and a picked plant may not flower again for years.
+- id: tumbleweed
+  names:
+  - tumbleweed
+  - Russian thistle
+  - saltwort
+  scientific: Salsola tragus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - ecological
+  group: forb
+  region: north-america
+  why: Bushy spiny annual that dries in autumn, snaps at the base and rolls across the plains on the wind,
+    scattering seed; it arrived in South Dakota in flax seed from Russia in the 1870s and became the emblem
+    of the Western, rolling through "Tumbling Tumbleweeds".
+- id: unicorn-plant
+  names:
+  - devil's claw
+  - unicorn plant
+  - ram's horn
+  - ihug
+  scientific: Proboscidea parviflora
+  rank: group
+  stands_for:
+  - 'Proboscidea louisianica: unicorn plant of the plains'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  - edible
+  group: forb
+  region: north-america
+  why: Sticky sprawling desert annual whose curved pods split into two long hooked claws that clamp onto
+    the legs of passing animals; Tohono O'odham basket makers grow a long-clawed form for the black fibre
+    of their baskets, and the young pods are eaten.
+- id: venus-flytrap
+  names:
+  - Venus flytrap
+  scientific: Dionaea muscipula
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  group: forb
+  region: north-america
+  why: Rosette of hinged, toothed leaf traps that snap shut on an insect when trigger hairs are touched
+    twice; wild only in the wet pine savannas within about 100 km of Wilmington, North Carolina, and poaching
+    it there is a felony.
+- id: virginia-creeper
+  names:
+  - Virginia creeper
+  - woodbine
+  - five-leaved ivy
+  scientific: Parthenocissus quinquefolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'american-grape: lobed simple leaves, edible fruit'
+  lookalikes:
+  - poison-ivy
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - lookalike
+  group: shrub
+  region: north-america
+  why: Woody vine climbing trees and walls by sucker-tipped tendrils, with five toothed leaflets that
+    turn scarlet in autumn and blue-black berries on red stalks; the berries carry oxalate crystals and
+    can poison, and its seedlings are mistaken for poison ivy ("leaflets five, let it thrive").
+- id: white-sage
+  names:
+  - white sage
+  - bee sage
+  - sacred sage
+  scientific: Salvia apiana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'big-sagebrush: a wormwood, grey three-toothed leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - product
+  group: shrub
+  region: north-america
+  why: Shrub of the coastal sage scrub of southern California and Baja with chalk-white aromatic leaves
+    and tall wands of pale flowers worked by bees; Cahuilla, Chumash and others burn and steep it, and
+    smudge-stick demand has driven poaching from the wild.
+- id: wild-bergamot
+  names:
+  - wild bergamot
+  - bee balm
+  - Oswego tea
+  - horsemint
+  scientific: Monarda fistulosa
+  rank: group
+  stands_for:
+  - 'Monarda didyma: scarlet bee balm, Oswego tea'
+  distinct_from:
+  - 'mint: smaller whorled flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - flowers
+  - edible
+  group: forb
+  region: north-america
+  why: Square-stemmed mint with shaggy lilac or scarlet flower heads busy with bees and hummingbirds and
+    a smell of oregano and thyme; full of thymol, a remedy for colds and wounds, and after the Boston
+    Tea Party colonists drank Oswego tea instead of Chinese.
+- id: wild-onion
+  names:
+  - wild onion
+  - nodding onion
+  - meadow garlic
+  - prairie onion
+  scientific: Allium cernuum
+  rank: group
+  stands_for:
+  - 'Allium canadense: meadow garlic, with bulbils in the head'
+  - 'Allium stellatum: prairie onion'
+  - 'Allium acuminatum: tapertip onion of the West'
+  distinct_from:
+  - 'chives: hollow tube leaves, upright heads'
+  lookalikes:
+  - death-camas
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - lookalike
+  group: forb
+  region: north-america
+  why: Onions of prairies, rocky slopes and open woods with flat grassy leaves and pink or white flower
+    umbels, nodding like a shepherd's crook in nodding onion; the bulbs were eaten across the continent,
+    and the onion smell is the test against death camas.
+- id: wild-rice
+  names:
+  - wild rice
+  - manoomin
+  - Canada rice
+  - water oats
+  scientific: Zizania palustris
+  rank: group
+  stands_for:
+  - 'Zizania aquatica: southern wild rice'
+  distinct_from:
+  - 'rice: an Old World paddy cereal, Oryza'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: graminoid
+  region: north-america
+  why: Tall aquatic grass of northern lakes and slow rivers standing out of the water with drooping seed
+    heads; Ojibwe ricers knock the grain into canoes with sticks and parch it, and manoomin is the food
+    their migration story says grows on the water. Minnesota's state grain.
+- id: wintergreen
+  names:
+  - wintergreen
+  - teaberry
+  - checkerberry
+  - boxberry
+  scientific: Gaultheria procumbens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'partridgeberry: paired round leaves, twin flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  - poisonous
+  group: shrub
+  region: north-america
+  why: Low creeping subshrub of eastern woods with glossy oval leaves and red berries that last into winter;
+    every part tastes of oil of wintergreen (methyl salicylate), the flavour of teaberry gum and liniments,
+    and a spoonful of the oil can kill a child.
+- id: yampa
+  names:
+  - yampa
+  - Gairdner's yampah
+  - false caraway
+  scientific: Perideridia gairdneri
+  rank: group
+  stands_for:
+  - Perideridia bolanderi
+  - Perideridia oregana
+  distinct_from:
+  - 'biscuitroot: yellow umbels, thick root'
+  lookalikes:
+  - poison-hemlock
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  group: forb
+  region: north-america
+  why: Slender umbellifer of wet western meadows with a few grass-thin leaves and flat white umbels over
+    sweet finger-sized tubers; a staple of the Shoshone, it named the Yampa River, and it grows where
+    water hemlock and poison hemlock do.

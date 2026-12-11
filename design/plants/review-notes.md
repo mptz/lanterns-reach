@@ -17,3 +17,36 @@
   strongly outweighs that at home; the invaded region adds lore.
 - `group` follows form, not use: cloudberry and bunchberry are `forb` (herbaceous), hops is `forb`
   (a non-woody climber).
+
+## Rulings after step 1 (all ten lists drafted, 905 candidates)
+Owner, 2026-12-11. To be applied in the merge pass.
+- **Placement:** saffron moves to middle-east-central-asia (Iran's crop and Persian cuisine;
+  the Minoan, Greek, Roman and Spanish lore goes with it). Peyote goes to central-south-america
+  (the Chihuahuan Desert is more strongly associated with Mexico). Taro and greater yam stay in
+  oceania; Paterson's curse goes to oceania under the invasives exception; barberry to
+  middle-east-central-asia; damiana stays in central-south-america; sugarcane, tobacco,
+  sunflower, melon and lettuce stay where drafted; papyrus and blue lotus stay in
+  sub-saharan-africa (Egypt as in the tree catalogue); the Levantine plants (poppy anemone,
+  thorny burnet, Persian cyclamen, Persian buttercup, Solomon's lily) stay in
+  middle-east-central-asia.
+- **Boundary:** small bamboos below head height (sasa, rivercane) are plants, not trees.
+- **Additions:** `kale`; `cauliflower` (broccoli folded in); a cultivated `carrot`
+  (middle-east-central-asia; the Afghan and Iranian carrots), apart from `wild-carrot`; `radish`
+  (daikon folded in); `sisal` split from `maguey`; *Gelsemium elegans* (heartbreak grass) apart
+  from `carolina-jessamine`; mile-a-minute split from Siam weed; `pot-marigold`.
+- **Merges and cuts:** prairie crocus into a `pasqueflower` entry; urajiro and uluhe into one
+  forking-fern entry; cardinal flower split from `indian-tobacco`; *Mimosa pigra* as lore on
+  `sensitive-plant`; no dendrobium entry; oceania cuts `underground-orchid` and one of `uluhe`
+  or `whisk-fern` to meet budget.
+- **Groups:** welwitschia, the rosette succulents and the chollas are `forb`; silversword,
+  coontie, tulsi and scent-leaf are `shrub`; fossil spore plants are `fern`; a lookalike pair
+  may span groups (chaya and mala mujer).
+- **Shortfalls accepted:** few ferns and mosses in sub-saharan-africa and europe-mediterranean;
+  low shrub shares in prehistoric and middle-east-central-asia.
+- **Prehistoric:** the phytolith-based `cretaceous-grasses` and `asteroxylon` stay.
+- **Lookalike back-links:** the pairs the drafters could only put in `distinct_from` become
+  two-way lookalikes (false hellebore with ramps, skunk cabbage, victory onion and hosta; water
+  hemlock with yampa, biscuitroot and Japanese parsley; horseradish with wasabi; watercress
+  with fool's watercress; argemone with Indian mustard; murnong with cat's-ear; pigface with
+  sour fig; daffodil with Chinese chives; lily of the valley and autumn crocus with victory
+  onion).

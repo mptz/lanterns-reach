@@ -1,0 +1,2227 @@
+# Plant candidates: sub-saharan-africa. Fields per design/plants.md.
+# Total: 96; tiers: 1: 24, 2: 53, 3: 19
+# Inclusion: well-known 25, cultural 37, striking 23, flowers 31, edible 29, poisonous 15, psychoactive 5, medicinal 24, product 40, ecological 19, lookalike 5
+# Groups: shrub 33, graminoid 12, forb 49, fern 2
+# Genera with 5+ entries: none
+
+- id: african-dream-root
+  names:
+  - African dream root
+  - ubulawu
+  - undlela ziimhlophe
+  scientific: Silene undulata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Campion of Eastern Cape grassland with white night-opening flowers; Xhosa diviners drink a froth of
+    its root, 'white paths', to bring vivid dreams in which the ancestors speak.
+- id: african-potato
+  names:
+  - African potato
+  - star flower
+  - inkomfe
+  scientific: Hypoxis hemerocallidea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  group: forb
+  region: sub-saharan-africa
+  why: Grassland herb with arching strap leaves, yellow star flowers and a black-skinned tuber yellow inside;
+    a traditional medicine, notoriously promoted by a South African health minister in the 2000s as an AIDS
+    treatment instead of antiretrovirals.
+- id: african-rice
+  names:
+  - African rice
+  - red rice
+  - glaberrima
+  scientific: Oryza glaberrima
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rice: Asian rice, a separate domestication, now grown over most of the African rice fields'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Rice domesticated separately from Asian rice, about 3,000 years ago in the inner Niger delta, with red
+    grains and an unbranched panicle; floating varieties ride the Niger flood, and it crossed the Atlantic
+    with enslaved West Africans.
+- id: african-violet
+  names:
+  - African violet
+  - Usambara violet
+  - saintpaulia
+  scientific: Streptocarpus ionanthus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  group: forb
+  region: sub-saharan-africa
+  why: Small rosette of furry dark leaves with violet five-lobed flowers, from shaded rocks of the Usambara
+    Mountains of Tanzania; found by a German colonial official in 1892 and now the commonest windowsill flower.
+- id: african-wormwood
+  names:
+  - African wormwood
+  - wilde als
+  - umhlonyane
+  - lengana
+  scientific: Artemisia afra
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mugwort: green-leaved, not silvery and finely cut'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - cultural
+  group: shrub
+  region: sub-saharan-africa
+  why: 'Silvery, feathery, strongly scented shrub of southern and East African highlands, one of the most-used
+    medicines there: steamed for colds and flu, stuffed into the nose, made into bitter tea; Xhosa umhlonyane,
+    Sotho lengana.'
+- id: agapanthus
+  names:
+  - agapanthus
+  - African lily
+  - lily of the Nile
+  - isicakathi
+  scientific: Agapanthus praecox
+  rank: group
+  stands_for:
+  - Agapanthus africanus
+  - 'Agapanthus inapertus: drooping agapanthus'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - medicinal
+  group: forb
+  region: sub-saharan-africa
+  why: Clumps of strap leaves under round heads of blue or white trumpets on tall stalks, a South African flower
+    planted on roadsides worldwide despite the name lily of the Nile; Xhosa women wore and drank it in pregnancy.
+- id: arum-lily
+  names:
+  - arum lily
+  - calla lily
+  - pig lily
+  - varkoor
+  scientific: Zantedeschia aethiopica
+  rank: group
+  stands_for:
+  - 'Zantedeschia elliottiana: yellow calla'
+  - 'Zantedeschia rehmannii: pink calla'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - poisonous
+  group: forb
+  region: sub-saharan-africa
+  why: Glossy arrowhead leaves and a pure white funnel round a yellow spike, massed in wet Cape ditches; the
+    funeral and wedding lily of the world, irritant raw from its oxalate crystals, and a declared weed in Western
+    Australia. Porcupines and pigs dig the rhizomes.
+- id: bambara-groundnut
+  names:
+  - Bambara groundnut
+  - Bambara bean
+  - jugo bean
+  - nyimo
+  scientific: Vigna subterranea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cowpea: pods above ground'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Low tufted legume that buries its own pods after flowering, like a peanut, each holding one or two hard
+    round seeds; a West African crop for poor soils, boiled or ground to flour, now mostly grown by women farmers.
+- id: blood-lily
+  names:
+  - blood lily
+  - fireball lily
+  - poison root
+  scientific: Scadoxus multiflorus
+  rank: group
+  stands_for:
+  - 'Scadoxus puniceus: paintbrush lily'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: forb
+  region: sub-saharan-africa
+  why: Bulb that sends up a scarlet ball of hundreds of starry flowers on a mottled stalk at the first rains;
+    the bulb is toxic and was used in arrow and fish poisons.
+- id: blue-lotus
+  names:
+  - blue lotus
+  - blue water lily
+  - Egyptian lotus
+  - seshen
+  scientific: Nymphaea caerulea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'white-water-lily: the temperate white water lily'
+  - 'sacred-lotus: the Asian lotus, with leaves and flowers held above the water'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - psychoactive
+  group: forb
+  region: sub-saharan-africa
+  why: Water lily of the Nile and African pools with sky-blue star flowers that open in the morning and close
+    at noon; the sacred lotus of Egyptian art, a symbol of the sun's rebirth, mildly sedative and drunk steeped
+    in wine.
+- id: bottle-gourd
+  names:
+  - bottle gourd
+  - calabash
+  - lauki
+  - opo
+  scientific: Lagenaria siceraria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'calabash-tree: the American tree whose round fruits make similar bowls'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Climbing vine with night-opening white flowers and hard-shelled gourds, one of the first domesticated
+    plants, from Africa; dried gourds are bowls, ladles, water bottles and instrument resonators (the kora,
+    the balafon, the mbira), and young ones are cooked.
+- id: buchu
+  names:
+  - buchu
+  - boegoe
+  - round-leaf buchu
+  scientific: Agathosma betulina
+  rank: group
+  stands_for:
+  - 'Agathosma crenulata: oval-leaf buchu'
+  - the other aromatic Agathosma of the fynbos
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - cultural
+  group: shrub
+  region: sub-saharan-africa
+  why: Small fynbos shrub with dotted leaves that smell of blackcurrant and mint when crushed; the Khoikhoi
+    powdered it as a body perfume and medicine, and it was exported to Europe from the 1800s as a diuretic.
+    Its oil flavours food and liqueurs.
+- id: buffel-grass
+  names:
+  - buffel grass
+  - African foxtail
+  - bloubuffelgras
+  scientific: Cenchrus ciliaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: sub-saharan-africa
+  why: Tufted bottlebrush-headed grass of dry African bush, good fodder in drought; sown for cattle across
+    central Australia and Sonora, where it has turned desert into fire-prone grassland.
+- id: busy-lizzie
+  names:
+  - busy Lizzie
+  - impatiens
+  - patience plant
+  - Zanzibar balsam
+  scientific: Impatiens walleriana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  group: forb
+  region: sub-saharan-africa
+  why: Succulent-stemmed herb of moist East African forest with flat flowers in every colour and seed pods
+    that burst at a touch; the bedding plant of shady gardens, wiped out in Britain by downy mildew in 2011.
+- id: calabar-bean
+  names:
+  - Calabar bean
+  - ordeal bean
+  - esere
+  scientific: Physostigma venenosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ordeal-tree: the sassy-bark tree, a different ordeal poison'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - cultural
+  group: shrub
+  region: sub-saharan-africa
+  why: Woody leguminous climber of the Niger delta with purplish flowers and dark kidney-shaped beans; the
+    Efik of Calabar used the bean in trials by ordeal, and its alkaloid physostigmine became a drug for glaucoma
+    and nerve-agent poisoning.
+- id: cancer-bush
+  names:
+  - cancer bush
+  - kankerbos
+  - balloon pea
+  - unwele
+  scientific: Lessertia frutescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  group: shrub
+  region: sub-saharan-africa
+  why: Grey Karoo shrub with scarlet pea flowers and inflated papery pods; a Khoi and settler bitter for many
+    ills, promoted in the 2000s for AIDS wasting, which trials did not support.
+- id: cape-heath
+  names:
+  - Cape heath
+  - erica
+  - heide
+  scientific: Erica
+  rank: group
+  stands_for:
+  - 'Erica cerinthoides: fire heath, red tubes'
+  - Erica versicolor
+  - 'Erica mammosa: nine-pin heath'
+  - 'Erica plukenetii: hangertjie'
+  - the roughly 690 Cape heaths, by look a needle-leaved shrub with tubes or bells
+  distinct_from:
+  - 'heather: Europe''s moorland heath, with small bells'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - striking
+  group: shrub
+  region: sub-saharan-africa
+  why: Most of the world's Erica grow in the Cape, needle-leaved shrubs covered in tubes, bells or sticky urns
+    of pink, red, white, yellow or green; one of the three pillars of fynbos, each mountain having its own.
+    Long red tubes are for sunbirds.
+- id: cape-reed
+  names:
+  - Cape reed
+  - restio
+  - dekriet
+  - thatching reed
+  scientific: Thamnochortus insignis
+  rank: group
+  stands_for:
+  - 'Elegia capensis: horsetail restio, brush-like whorls'
+  - 'Elegia tectorum: Cape thatching reed'
+  - 'Restio species: the smaller tufted restios'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: sub-saharan-africa
+  why: Leafless rush-like restios with jointed stems and papery brown sheaths, the third pillar of fynbos beside
+    the proteas and heaths; Thamnochortus thatch roofs the Cape Dutch houses.
+- id: castor-bean
+  names:
+  - castor bean
+  - castor oil plant
+  - palma Christi
+  - mbono
+  scientific: Ricinus communis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - product
+  - medicinal
+  group: shrub
+  region: sub-saharan-africa
+  why: Fast fleshy shrub with huge palmate bronze-red leaves and spiny seed capsules, from north-east Africa
+    and now a weed of the tropics; its oil lit Egyptian lamps and is a purgative and industrial lubricant,
+    while the mottled seeds hold ricin, one of the deadliest plant toxins.
+- id: chikanda-orchid
+  names:
+  - chikanda orchid
+  - kikanda
+  - ground orchid
+  scientific: Disa robusta
+  rank: group
+  stands_for:
+  - Satyrium species
+  - Habenaria species
+  - Disa species of the miombo grasslands
+  distinct_from:
+  - 'disa: the scarlet Cape stream orchid'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: forb
+  region: sub-saharan-africa
+  why: Ground orchids of the miombo grassland whose tubers are pounded with peanuts and chilli into chikanda,
+    Zambian 'African polony'; urban demand drives digging of millions of tubers across Zambia, Tanzania and
+    Malawi.
+- id: chinkerinchee
+  names:
+  - chinkerinchee
+  - tjienkerientjee
+  - star-of-Bethlehem
+  scientific: Ornithogalum thyrsoides
+  rank: group
+  stands_for:
+  - 'Ornithogalum dubium: sun star, orange'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Cape bulb with a spike of white cup flowers that squeak when the stems are rubbed together, exported
+    as a long-lasting cut flower; poisonous to stock, and a cause of drowsy horses and cattle.
+- id: clivia
+  names:
+  - clivia
+  - bush lily
+  - Natal lily
+  - umayime
+  scientific: Clivia miniata
+  rank: group
+  stands_for:
+  - Clivia nobilis
+  - Clivia gardenii
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  group: forb
+  region: sub-saharan-africa
+  why: Shade lily of coastal forest with dark strap leaves and heads of orange trumpets; named for a Duchess
+    of Northumberland, it caused a speculative bubble in Changchun in the 1980s, where single plants sold for
+    years' wages. Toxic alkaloids.
+- id: conebush
+  names:
+  - conebush
+  - tolbos
+  - Leucadendron
+  scientific: Leucadendron
+  rank: genus
+  stands_for:
+  - 'Leucadendron salignum: common sunshine conebush'
+  - 'Leucadendron laureolum: golden conebush'
+  distinct_from:
+  - 'silver-tree: the tree Leucadendron'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: 'Fynbos shrubs whose male and female plants look different: the males covered in yellow leafy cups,
+    the females bearing woody cones that hold their seed until fire; massed across Cape slopes and sold as
+    cut foliage.'
+- id: cowpea
+  names:
+  - cowpea
+  - black-eyed pea
+  - niébé
+  - southern pea
+  - lobia
+  scientific: Vigna unguiculata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bambara-groundnut: pods ripen underground'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Sprawling or twining bean of the West African savanna with pale violet flowers and long pods of eye-spotted
+    seeds; akara fritters and moin moin in Nigeria, leaves as greens, fodder hay, and black-eyed peas for New
+    Year in the American South.
+- id: crown-of-thorns
+  names:
+  - crown of thorns
+  - Christ plant
+  - Christ thorn
+  scientific: Euphorbia milii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - poisonous
+  group: shrub
+  region: sub-saharan-africa
+  why: Madagascar succulent shrub with grey spiny stems, a few leaves at the tips, and pairs of red or pink
+    bracts; a garden plant of the tropics, said in legend to be the crown of Christ, with irritant milky sap.
+- id: darwins-orchid
+  names:
+  - Darwin's orchid
+  - comet orchid
+  - star of Bethlehem orchid
+  scientific: Angraecum sesquipedale
+  rank: group
+  stands_for:
+  - 'Angraecum species: the white star orchids of Madagascar and Africa'
+  - the epiphytic orchids of the African and Malagasy forests
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Madagascar epiphyte with waxy white star flowers and a nectar spur 30 cm long; in 1862 Darwin predicted
+    a moth with a tongue that long, and it was found and named praedicta forty years later.
+- id: disa
+  names:
+  - red disa
+  - pride of Table Mountain
+  - disa
+  scientific: Disa uniflora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - striking
+  group: forb
+  region: sub-saharan-africa
+  why: Ground orchid of waterfalls and mountain streams of the Cape with big scarlet flowers, pollinated only
+    by the Table Mountain beauty butterfly; the emblem of the Western Cape.
+- id: elephant-ear-staghorn
+  names:
+  - elephant ear staghorn
+  - African staghorn
+  - Platycerium
+  scientific: Platycerium elephantotis
+  rank: group
+  stands_for:
+  - 'Platycerium stemaria: triangular staghorn, West Africa'
+  - 'Platycerium alcicorne: Madagascar and Mozambique'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: fern
+  region: sub-saharan-africa
+  why: Tree-top ferns that clasp branches with round shield fronds catching leaf litter and rain, from which
+    great broad fertile fronds hang like elephant ears; common epiphytes of the moist forests of Central and
+    East Africa.
+- id: elephant-grass
+  names:
+  - elephant grass
+  - Napier grass
+  - Uganda grass
+  scientific: Cenchrus purpureus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pearl-millet: the cereal relative, annual and grown for grain'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: sub-saharan-africa
+  why: Cane-like grass four metres tall forming walls along tropical rivers and swamps, the grass elephants
+    hide in; cut-and-carry fodder for the zero-grazing dairy cows of East Africa and planted in push-pull fields
+    to trap stem borers.
+- id: endod
+  names:
+  - endod
+  - African soapberry
+  - gopo berry
+  scientific: Phytolacca dodecandra
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - poisonous
+  group: shrub
+  region: sub-saharan-africa
+  why: Scrambling shrub of East African highlands with hanging clusters of red-orange berries used as laundry
+    soap in Ethiopia; in 1964 Aklilu Lemma found the berries kill the snails that carry bilharzia.
+- id: eru
+  names:
+  - eru
+  - okazi
+  - afang
+  - African jointfir
+  scientific: Gnetum africanum
+  rank: group
+  stands_for:
+  - Gnetum buchholzianum
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: shrub
+  region: sub-saharan-africa
+  why: Forest vine with glossy leathery leaves, a gymnosperm, gathered in great quantity from Cameroon to Congo;
+    shredded thin for eru and afang soups, and one of the most traded wild greens of Central Africa.
+- id: finger-millet
+  names:
+  - finger millet
+  - wimbi
+  - dagusa
+  - ragi
+  scientific: Eleusine coracana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Low cereal whose head splays into four to six curled fingers of tiny seeds, domesticated in the East
+    African highlands; porridge, Ugandan millet bread, and brewing in East and southern Africa. Its seed keeps
+    for years in store.
+- id: fish-poison-bean
+  names:
+  - fish poison bean
+  - Vogel's tephrosia
+  - fish bean
+  scientific: Tephrosia vogelii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: Silky leguminous shrub with white or purple pea flowers whose crushed leaves, rich in rotenone, stun
+    fish in pools; planted as a green manure and a home-made insecticide on African farms.
+- id: fluted-pumpkin
+  names:
+  - fluted pumpkin
+  - ugu
+  - ugwu
+  scientific: Telfairia occidentalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Vigorous vine with ridged gourds up to a metre long, grown in south-east Nigeria for its leaves, the
+    main green of Igbo cooking (egusi and edikang ikong soups); the big seeds are boiled too.
+- id: flypaper-bush
+  names:
+  - flypaper bush
+  - vlieëbos
+  - Roridula
+  scientific: Roridula gorgonias
+  rank: genus
+  stands_for:
+  - Roridula dentata
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: shrub
+  region: sub-saharan-africa
+  why: Cape mountain shrub whose sticky hairs trap insects it cannot digest; tiny assassin bugs live unharmed
+    on its leaves, eat the catch, and the plant takes up their droppings. Farmers hung it in houses as flypaper.
+- id: fonio
+  names:
+  - fonio
+  - white fonio
+  - acha
+  - hungry rice
+  scientific: Digitaria exilis
+  rank: group
+  stands_for:
+  - 'Digitaria iburua: black fonio, Nigeria and Togo'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Small crabgrass whose two- or three-fingered heads give a tiny quick-ripening grain, one of West Africa's
+    oldest cereals; cooked like couscous, and in Dogon cosmology the seed from which the world began.
+- id: freesia
+  names:
+  - freesia
+  - kammetjie
+  scientific: Freesia
+  rank: genus
+  stands_for:
+  - Freesia refracta
+  - Freesia alba
+  - Freesia leichtlinii
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Cape corm with arching spikes of funnel flowers, all turned upward along a bent stalk, sweetly scented;
+    the scent is copied in perfumes and soaps, and the cut flowers sell worldwide.
+- id: gerbera
+  names:
+  - gerbera
+  - Barberton daisy
+  - Transvaal daisy
+  scientific: Gerbera jamesonii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'namaqualand-daisy: low annual carpets'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Rosette of lobed leaves under a single large daisy, scarlet in the wild, on a long stalk; found near
+    Barberton in 1884, it is among the world's top cut flowers in every colour.
+- id: gifblaar
+  names:
+  - gifblaar
+  - poison leaf
+  scientific: Dichapetalum cymosum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - ecological
+  group: shrub
+  region: sub-saharan-africa
+  why: Ankle-high shrub of the northern bushveld, mostly underground, that puts out glossy green leaves before
+    the grass greens in spring; the leaves hold fluoroacetate and are the most notorious stock poison in South
+    Africa.
+- id: gladiolus
+  names:
+  - gladiolus
+  - sword lily
+  - Afrikaner
+  - painted lady
+  scientific: Gladiolus
+  rank: genus
+  stands_for:
+  - 'Gladiolus dalenii: parent of most garden gladioli'
+  - 'Gladiolus carneus: painted lady'
+  - 'Gladiolus communis: the Mediterranean species'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  region: sub-saharan-africa
+  why: Corm plants with sword-shaped leaves and one-sided spikes of flaring flowers; most of the 300 species
+    are southern African, and the garden gladioli bred from them are a world cut flower. The name means a little
+    sword.
+- id: gloriosa-lily
+  names:
+  - gloriosa lily
+  - flame lily
+  - climbing lily
+  - glory lily
+  - karthigai poo
+  scientific: Gloriosa superba
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - white-yam
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  - lookalike
+  group: forb
+  region: sub-saharan-africa
+  why: Climbing lily with leaf-tip tendrils and swept-back wavy red-and-yellow petals like flames; Zimbabwe's
+    national flower (and Tamil Nadu's). Every part holds colchicine, with no antidote, and its tubers are dug
+    by mistake for yams or sweet potatoes.
+- id: grains-of-paradise
+  names:
+  - grains of paradise
+  - melegueta pepper
+  - alligator pepper
+  - atare
+  scientific: Aframomum melegueta
+  rank: group
+  stands_for:
+  - 'Aframomum species: the forest gingers with red fruits at ground level'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - cultural
+  - medicinal
+  group: forb
+  region: sub-saharan-africa
+  why: Forest-floor ginger with reed-like leafy stems and red fruit at the base full of hot peppery seeds;
+    carried across the Sahara to medieval Europe as a spice, it gave the Grain Coast (Liberia) its name, and
+    alligator pepper is given with kola in Yoruba rites.
+- id: grapple-plant
+  names:
+  - grapple plant
+  - devil's claw
+  - duiwelsklou
+  scientific: Harpagophytum procumbens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'unicorn-plant: the American unicorn plant, whose dry pod has two long curved horns'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Sprawling Kalahari herb with pink trumpet flowers and woody fruits armed with grappling hooks that lodge
+    in animals' feet; its tubers, a San medicine, are exported as an arthritis remedy.
+- id: honeybush
+  names:
+  - honeybush
+  - heuningbos
+  scientific: Cyclopia
+  rank: genus
+  stands_for:
+  - Cyclopia intermedia
+  - Cyclopia genistoides
+  - Cyclopia subternata
+  distinct_from:
+  - 'rooibos: needle leaves, small flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - flowers
+  group: shrub
+  region: sub-saharan-africa
+  why: Fynbos legume with three-parted leaves and bright yellow pea flowers smelling of honey, brewed as a
+    sweet caffeine-free tea since colonial times; most is still wild-harvested from the Langeberg and Outeniqua
+    mountains.
+- id: hoodia
+  names:
+  - hoodia
+  - ghaap
+  - bitterghaap
+  scientific: Hoodia gordonii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - stapelia
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - cultural
+  - lookalike
+  group: forb
+  region: sub-saharan-africa
+  why: Spiny grey-green stapeliad with saucer-shaped flesh-pink flowers that smell of carrion; San hunters
+    chewed it to stave off hunger and thirst, and its patenting as a diet drug led to the first benefit-sharing
+    agreement with the San. Diet products were often other succulents.
+- id: hook-thorn
+  names:
+  - hook thorn
+  - black thorn
+  - swarthaak
+  - wait-a-bit
+  scientific: Senegalia mellifera
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'umbrella-thorn: a tree with straight and hooked spines'
+  - 'sickle-bush: a shrub-tree with two-coloured flower spikes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: Thicket-forming thorn shrub with paired black hooked spines that catch clothes and skin; its spread
+    over overgrazed Kalahari and Namibian savanna is the bush-encroachment problem of millions of hectares,
+    and its spring blossom gives a prized honey.
+- id: hydnora
+  names:
+  - hydnora
+  - jackal food
+  - jakkalskos
+  - kani
+  scientific: Hydnora africana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  group: forb
+  region: sub-saharan-africa
+  why: Root parasite of Euphorbia, leafless and underground but for a fleshy three-lobed flower that cracks
+    the soil, orange inside and smelling of dung to draw beetles; the fruit is dug and eaten by people and
+    jackals.
+- id: impepho
+  names:
+  - impepho
+  - kooigoed
+  - everlasting
+  - curry bush
+  scientific: Helichrysum odoratissimum
+  rank: group
+  stands_for:
+  - 'Helichrysum petiolare: liquorice plant'
+  - 'Helichrysum splendidum: Cape gold'
+  - Helichrysum nudifolium
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: Woolly grey aromatic everlastings with dry yellow heads, burnt as impepho by Zulu and Xhosa healers
+    and households so that the smoke calls the ancestors; also bedding (kooigoed) and medicine.
+- id: jute-mallow
+  names:
+  - jute mallow
+  - molokhia
+  - ewedu
+  - lalo
+  - mrenda
+  scientific: Corchorus olitorius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: 'Upright annual with toothed leaves and small yellow flowers whose leaves cook to a slimy green sauce:
+    ewedu with Yoruba amala, Egyptian molokhia, Malian lalo; the stems are a source of jute fibre.'
+- id: kalanchoe
+  names:
+  - kalanchoe
+  - mother of thousands
+  - flaming Katy
+  - chandelier plant
+  scientific: Kalanchoe daigremontiana
+  rank: group
+  stands_for:
+  - 'Kalanchoe blossfeldiana: flaming Katy, the potted flower'
+  - 'Kalanchoe delagoensis: chandelier plant'
+  - 'Kalanchoe pinnata: cathedral bells'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - flowers
+  group: forb
+  region: sub-saharan-africa
+  why: Madagascar succulents, some with plantlets along the leaf edges that drop and root by hundreds; they
+    hold heart-poisoning bufadienolides that kill cattle where they run wild.
+- id: kanna
+  names:
+  - kanna
+  - kougoed
+  - channa
+  scientific: Sceletium tortuosum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Low succulent of the Namaqualand Karoo with glistening leaves that dry to a skeleton of veins; Khoikhoi
+    chewed the fermented plant (kougoed) for its calming, mood-lifting mesembrine.
+- id: kapokbos
+  names:
+  - kapokbos
+  - wild rosemary
+  - Cape snowbush
+  scientific: Eriocephalus africanus
+  rank: group
+  stands_for:
+  - Eriocephalus ericoides
+  - Eriocephalus punctulatus
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - striking
+  group: shrub
+  region: sub-saharan-africa
+  why: Grey aromatic fynbos and Karoo shrub smelling of rosemary, which after flowering is covered with tufts
+    of cotton-wool seed like snow; used as a herb, a medicine and for stuffing pillows.
+- id: karoo-bush
+  names:
+  - Karoo bush
+  - karoobossie
+  - skaapbos
+  scientific: Pentzia incana
+  rank: group
+  stands_for:
+  - 'Pentzia incana: ankerkaroo'
+  - 'Ruschia and Drosanthemum: the vygie bushes'
+  - 'Pteronia: the gombossie'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: The knee-high grey aromatic dwarf shrubs that make the Karoo, spaced with bare ground between; sheep
+    live on them, and the herbs give Karoo lamb a flavour sold under its own name.
+- id: katemfe
+  names:
+  - katemfe
+  - miraculous berry
+  - sweet prayer plant
+  - moi-moi leaf
+  scientific: Thaumatococcus daniellii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'miracle-fruit: a shrub whose berry makes sour things taste sweet'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  group: forb
+  region: sub-saharan-africa
+  why: Arrowroot-family herb of the West African forest floor with big paddle leaves used to wrap food for
+    steaming, and red fruits whose arils hold thaumatin, a protein thousands of times sweeter than sugar.
+- id: king-protea
+  names:
+  - king protea
+  - giant protea
+  - honeypot
+  - koningsuikerbos
+  scientific: Protea cynaroides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sugarbush: smaller, narrower cup-shaped heads'
+  - 'wagon-tree: the tree protea'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - flowers
+  - striking
+  group: shrub
+  region: sub-saharan-africa
+  why: Fynbos shrub with the largest flowerhead of the proteas, a pink bowl up to 30 cm wide of stiff bracts
+    round a crown of styles; South Africa's national flower and the badge of its cricket team. It resprouts
+    from an underground stem after fire.
+- id: kinkeliba
+  names:
+  - kinkeliba
+  - kinkéliba
+  - sekhaw
+  scientific: Combretum micranthum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'leadwood: the tree Combretum'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  region: sub-saharan-africa
+  why: Sahel shrub with papery four-winged fruits whose leaves are the breakfast tea of Senegal and Mali, sold
+    in bundles in every market and taken for fever and the liver.
+- id: kiwano
+  names:
+  - kiwano
+  - horned melon
+  - jelly melon
+  - gakachika
+  scientific: Cucumis metuliferus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nara-melon: leafless spiny shrub of the dunes'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  group: forb
+  region: sub-saharan-africa
+  why: Trailing annual cucumber whose orange fruit bristles with horns and holds green jelly; a water source
+    in the Kalahari dry season, now exported as an exotic fruit.
+- id: krantz-aloe
+  names:
+  - krantz aloe
+  - candelabra aloe
+  - kransaalwyn
+  scientific: Aloe arborescens
+  rank: group
+  stands_for:
+  - 'Aloe maculata: soap aloe, stemless'
+  - 'Aloe marlothii: mountain aloe'
+  - the other rosette and shrubby aloes of southern Africa
+  distinct_from:
+  - 'bitter-aloe: a single-stemmed tree aloe tapped for bitter sap'
+  - 'tree-aloe: tall tree'
+  - 'quiver-tree: tree'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  - ecological
+  group: shrub
+  region: sub-saharan-africa
+  why: Many-headed shrub of spiny-edged fleshy rosettes with torches of red flowers in winter, fed on by sunbirds;
+    planted round kraals as living fences and used for burns, and the most widely grown aloe after aloe vera.
+- id: leatherleaf-fern
+  names:
+  - leatherleaf fern
+  - seven-weeks fern
+  - iron fern
+  scientific: Rumohra adiantiformis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  group: fern
+  region: sub-saharan-africa
+  why: Tough glossy triangular fern of Cape forest and rocks, also in South America and Australasia; its fronds
+    last weeks in a vase and are the greenery of the world's florists, harvested wild in the Knysna forests.
+- id: lithops
+  names:
+  - living stones
+  - lithops
+  - pebble plant
+  - beeskloutjie
+  scientific: Lithops
+  rank: genus
+  stands_for:
+  - 'Conophytum: the cone plants, smaller pebble succulents'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  group: forb
+  region: sub-saharan-africa
+  why: Paired fleshy leaves fused into a pebble, sunk flush with the gravel and patterned to match it, with
+    a window on top for light; a daisy-like yellow or white flower appears from the slit in autumn.
+- id: madagascar-periwinkle
+  names:
+  - Madagascar periwinkle
+  - rosy periwinkle
+  - vinca
+  - pervenche de Madagascar
+  scientific: Catharanthus roseus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - flowers
+  - well-known
+  group: forb
+  region: sub-saharan-africa
+  why: Small glossy-leaved plant with flat five-petalled pink or white flowers with a darker eye, from Madagascar
+    and now a pantropical bedding plant; the source of vinblastine and vincristine, which made childhood leukaemia
+    survivable.
+- id: namaqualand-daisy
+  names:
+  - Namaqualand daisy
+  - African daisy
+  - Cape marigold
+  - gousblom
+  scientific: Dimorphotheca sinuata
+  rank: group
+  stands_for:
+  - 'Dimorphotheca pluvialis: rain daisy, white'
+  - 'Ursinia species: yellow and orange daisies'
+  - Arctotis species
+  - 'Osteospermum species: the garden African daisies'
+  distinct_from:
+  - 'gerbera: one big flower on a long stalk'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - striking
+  group: forb
+  region: sub-saharan-africa
+  why: Annual daisies, orange, yellow and white, that carpet the semi-desert of Namaqualand after good winter
+    rain; the flowers all face the sun and close in cloud. The spring flower season draws visitors from across
+    South Africa.
+- id: nara-melon
+  names:
+  - '!nara'
+  - nara melon
+  - butterpip
+  scientific: Acanthosicyos horridus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kiwano: a leafy annual vine with horned fruit'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: shrub
+  region: sub-saharan-africa
+  why: Leafless spiny cucurbit that mounds over Namib dunes from a root reaching deep groundwater, with green
+    spiny melons; the staple of the Topnaar people of the Kuiseb, who eat the pulp and sell the seeds as butterpips.
+- id: natal-plum
+  names:
+  - Natal plum
+  - num-num
+  - amatungulu
+  - big num-num
+  scientific: Carissa macrocarpa
+  rank: group
+  stands_for:
+  - 'Carissa bispinosa: forest num-num'
+  - 'Carissa spinarum: conkerberry, across Africa to Asia'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: Thorny evergreen shrub with forked spines, white jasmine-scented flowers and plum-red fruit full of
+    milky latex; the fruit is eaten fresh and as jam, and it makes impenetrable hedges and coastal windbreaks.
+- id: noog
+  names:
+  - noog
+  - niger seed
+  - nyjer
+  - nug
+  scientific: Guizotia abyssinica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - edible
+  group: forb
+  region: sub-saharan-africa
+  why: Yellow-flowered daisy grown in the Ethiopian highlands for its black oil seed, Ethiopia's main cooking
+    oil; elsewhere sold as nyjer, the thistle-seed of bird feeders.
+- id: okra
+  names:
+  - okra
+  - lady's fingers
+  - gumbo
+  - bamia
+  - kanja
+  scientific: Abelmoschus esculentus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'roselle: red calyces and red stems, no long pods'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Tall hibiscus-like crop with pale yellow flowers with maroon eyes and ridged green pods that cook to
+    a slime that thickens soups; probably from West Africa or Ethiopia, okra soup, bamia stew, and gumbo, whose
+    name is a Bantu word for okra.
+- id: papyrus
+  names:
+  - papyrus
+  - papyrus sedge
+  - Nile grass
+  - tankwa reed
+  scientific: Cyperus papyrus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - ecological
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Sedge up to five metres, its triangular stems topped by a mop of green threads, forming floating swamps
+    on the Nile, in the Sudd and on Lake Victoria; Egypt's writing material, and Lake Tana's tankwa boats are
+    still bound from it.
+- id: pearl-millet
+  names:
+  - pearl millet
+  - bulrush millet
+  - mahangu
+  - bajra
+  scientific: Cenchrus americanus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'elephant-grass: a perennial relative, taller and without the fat grain spike'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Drought-hardiest of the cereals, a cane-like grass with a fat candle-shaped grain spike, domesticated
+    in the West African Sahel; millet porridge and couscous from Senegal to Namibia, where mahangu is the staple.
+- id: pelargonium
+  names:
+  - pelargonium
+  - geranium
+  - rose geranium
+  - malva
+  - umckaloabo
+  scientific: Pelargonium
+  rank: genus
+  stands_for:
+  - 'Pelargonium zonale and P. inquinans: parents of the garden geranium'
+  - 'Pelargonium graveolens: rose geranium, perfume oil'
+  - 'Pelargonium sidoides: umckaloabo, a tuberous medicinal species with dark red flowers'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - product
+  - medicinal
+  group: shrub
+  region: sub-saharan-africa
+  why: Soft-wooded Cape shrubs, the window-box geraniums of Europe, with lobed scented leaves (rose, lemon,
+    peppermint); rose geranium oil scents soap and perfume, and the roots of umckaloabo were sold in England
+    as Stevens' consumption cure and are a cough medicine today.
+- id: pincushion
+  names:
+  - pincushion
+  - pincushion protea
+  - luisiesbos
+  scientific: Leucospermum cordifolium
+  rank: group
+  stands_for:
+  - 'Leucospermum species: the pincushions'
+  - 'Mimetes: the bottlebrushes of the fynbos'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: Fynbos shrubs whose round orange, red or yellow heads bristle with long hooked styles like pins in a
+    cushion; sugarbirds and sunbirds feed on them, and they are grown worldwide for the cut-flower trade.
+- id: raisin-bush
+  names:
+  - raisin bush
+  - velvet raisin
+  - Grewia
+  - brandybush
+  - moretlwa
+  scientific: Grewia flava
+  rank: group
+  stands_for:
+  - 'Grewia bicolor: white raisin'
+  - 'Grewia tenax: Sahelian gangoub'
+  - 'Grewia occidentalis: crossberry'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  region: sub-saharan-africa
+  why: Tangled grey shrubs of the dry bush with small star flowers and brown pea-sized berries that dry to
+    sweet raisins; gathered across the Kalahari and Sahel, fermented into drinks, and their tough stems make
+    bows and handles.
+- id: red-hot-poker
+  names:
+  - red-hot poker
+  - torch lily
+  - kniphofia
+  - vuurpyl
+  scientific: Kniphofia uvaria
+  rank: group
+  stands_for:
+  - Kniphofia species of the Drakensberg and Cape
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  region: sub-saharan-africa
+  why: Tufts of grassy leaves under tall spikes of drooping tubes, scarlet at the top fading to yellow below
+    like a glowing poker; on wet mountain slopes, fed on by sunbirds, and a common garden plant.
+- id: red-oat-grass
+  names:
+  - red oat grass
+  - red grass
+  - rooigras
+  - themeda
+  scientific: Themeda triandra
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: sub-saharan-africa
+  why: Tussock grass that turns rust-red in the dry season and dominates the highveld and the Serengeti plains,
+    the grazing of the great herds and a sign of good veld; it greens again after fire. In Australia the same
+    species is kangaroo grass.
+- id: renosterbos
+  names:
+  - renosterbos
+  - rhinoceros bush
+  - renosterveld bush
+  scientific: Elytropappus rhinocerotis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  group: shrub
+  region: sub-saharan-africa
+  why: Grey, cypress-like daisy shrub that dominates renosterveld, the fertile shrubland between fynbos and
+    Karoo now mostly turned to wheat; named for the black rhinos that once grazed there, and used by the Khoi
+    and settlers as a tonic.
+- id: resurrection-bush
+  names:
+  - resurrection bush
+  - mufandichimuka
+  - uvukwabafile
+  scientific: Myrothamnus flabellifolius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: shrub
+  region: sub-saharan-africa
+  why: Small shrub of rock outcrops that dries to a dead grey-brown in the dry season and turns green within
+    a day of rain; its Shona name means 'I am dead but I shall rise', and its leaves are brewed as tea and
+    medicine.
+- id: rooibos
+  names:
+  - rooibos
+  - red bush
+  - rooibostee
+  scientific: Aspalathus linearis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'honeybush: yellow pea flowers on broad leaflets'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - cultural
+  group: shrub
+  region: sub-saharan-africa
+  why: Broom-like fynbos legume of the Cederberg with needle leaves that turn red-brown when bruised and fermented;
+    brewed as rooibos tea, first by Khoi and Dutch settlers of Clanwilliam, now drunk worldwide.
+- id: roselle
+  names:
+  - roselle
+  - hibiscus
+  - bissap
+  - zobo
+  - karkadé
+  - sorrel
+  - jamaica
+  scientific: Hibiscus sabdariffa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'okra: green pods'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Red-stemmed hibiscus whose fleshy crimson calyces swell after the flower; steeped they make bissap in
+    Senegal, zobo in Nigeria, karkadé in Sudan and Egypt, agua de jamaica in Mexico and Christmas sorrel in
+    the Caribbean.
+- id: scent-leaf
+  names:
+  - scent leaf
+  - African basil
+  - clove basil
+  - nchanwu
+  - efirin
+  scientific: Ocimum gratissimum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tulsi: holy basil, the sacred basil of India'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Shrubby basil with large clove-scented leaves, a pot herb of West African pepper soup and a household
+    fever and stomach remedy; also a mosquito repellent.
+- id: snake-plant
+  names:
+  - snake plant
+  - mother-in-law's tongue
+  - sansevieria
+  - bowstring hemp
+  scientific: Dracaena trifasciata
+  rank: group
+  stands_for:
+  - 'Dracaena hyacinthoides: bowstring hemp of southern Africa'
+  - 'Dracaena angolensis: cylindrical snake plant'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  group: forb
+  region: sub-saharan-africa
+  why: Stiff upright sword leaves banded dark and pale green, from West Africa, a nearly unkillable houseplant;
+    the leaf fibre made bowstrings and cordage.
+- id: sore-eye-flower
+  names:
+  - sore-eye flower
+  - gifbol
+  - century plant
+  - tumbleweed lily
+  scientific: Boophone disticha
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - striking
+  group: forb
+  region: sub-saharan-africa
+  why: Bulb of the dry grasslands with grey leaves in a stiff fan and a pink ball of flowers that dries and
+    rolls away in the wind; its alkaloids were used in arrow poison and in divination, and they can kill.
+- id: sorghum
+  names:
+  - sorghum
+  - great millet
+  - guinea corn
+  - durra
+  - mabele
+  scientific: Sorghum bicolor
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pearl-millet: pearl millet has a dense cylindrical spike; sorghum a loose or compact head of round grains'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Tall maize-like cereal with a head of round red, white or brown grains, domesticated in the eastern
+    Sahel; porridge, flatbread and the cloudy sorghum beers (umqombothi, chibuku) across the continent, and
+    sweet stems chewed like cane.
+- id: sour-fig
+  names:
+  - sour fig
+  - Hottentot fig
+  - ice plant
+  - suurvy
+  - highway ice plant
+  scientific: Carpobrotus edulis
+  rank: group
+  stands_for:
+  - 'Carpobrotus acinaciformis: elands sour fig'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - ecological
+  group: forb
+  region: sub-saharan-africa
+  why: Mat-forming succulent with three-angled leaves and big shiny yellow or pink daisy-like flowers; the
+    fig-like fruit is eaten and made into jam at the Cape, and its leaf juice soothes burns. Planted on dunes,
+    it smothers coasts in California and the Mediterranean.
+- id: spider-plant
+  names:
+  - spider plant
+  - hen and chickens
+  - ribbon plant
+  scientific: Chlorophytum comosum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  group: forb
+  region: sub-saharan-africa
+  why: Fountain of narrow arching leaves, often striped cream, sending out wiry stems that bear small white
+    flowers and plantlets; from southern Africa, now one of the commonest houseplants.
+- id: stapelia
+  names:
+  - carrion flower
+  - starfish flower
+  - stapelia
+  - aasblom
+  scientific: Stapelia gigantea
+  rank: group
+  stands_for:
+  - Stapelia species
+  - 'Huernia: the small dragon flowers'
+  - 'Orbea: the toad plants'
+  distinct_from: []
+  lookalikes:
+  - hoodia
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - lookalike
+  group: forb
+  region: sub-saharan-africa
+  why: Leafless four-angled succulent stems with hairy, wrinkled starfish flowers up to 40 cm across that stink
+    of rotting meat; flies are fooled into laying eggs on them.
+- id: strelitzia
+  names:
+  - bird of paradise
+  - crane flower
+  - strelitzia
+  - isigude
+  scientific: Strelitzia reginae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'giant-bird-of-paradise: tree-sized, white flowers'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - striking
+  group: forb
+  region: sub-saharan-africa
+  why: Clumps of paddle leaves with orange-and-blue flowers held from a beak-like bract like a crane's head;
+    from the Eastern Cape, it is pollinated by sunbirds standing on its petals, is the official flower of Los
+    Angeles and is on South Africa's 50-cent coin.
+- id: striga
+  names:
+  - witchweed
+  - striga
+  - kayongo
+  scientific: Striga hermonthica
+  rank: group
+  stands_for:
+  - 'Striga asiatica: red witchweed'
+  - 'Striga gesnerioides: cowpea witchweed'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  group: forb
+  region: sub-saharan-africa
+  why: Pretty pink-flowered root parasite that sucks sorghum, millet and maize from below before it emerges,
+    the worst weed of African cereal fields; each plant sheds tens of thousands of dust-like seeds that wait
+    years for a host's roots.
+- id: strophanthus
+  names:
+  - strophanthus
+  - arrow poison vine
+  - Kombé
+  - poison arrow vine
+  scientific: Strophanthus kombe
+  rank: group
+  stands_for:
+  - 'Strophanthus gratus: source of ouabain, West Africa'
+  - Strophanthus hispidus
+  distinct_from:
+  - 'bushmans-poison: the arrow-poison tree'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - striking
+  group: shrub
+  region: sub-saharan-africa
+  why: Woody forest lianas whose flowers trail long twisted tails and whose paired pods release plumed seeds;
+    the seeds were the arrow poison of hunters from Senegal to Mozambique, and John Kirk's sample on Livingstone's
+    expedition gave medicine the heart drug strophanthin.
+- id: sugarbush
+  names:
+  - sugarbush
+  - suikerbossie
+  - common protea
+  scientific: Protea repens
+  rank: group
+  stands_for:
+  - 'Protea neriifolia: oleander-leaved protea, with black-bearded bracts'
+  - 'Protea laurifolia: grey-leaf sugarbush'
+  - the other shrubby proteas of the Cape
+  distinct_from:
+  - 'king-protea: one huge open bowl'
+  - 'silver-tree: a tree'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - edible
+  - flowers
+  group: shrub
+  region: sub-saharan-africa
+  why: Shrubby proteas with goblet-shaped heads of pink or cream bracts brimming with nectar; Cape settlers
+    boiled it down to bossiestroop syrup, it was the Cape Province's floral emblem, and the song Suikerbossie
+    is named for it.
+- id: teff
+  names:
+  - teff
+  - tef
+  - t'ef
+  scientific: Eragrostis tef
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: graminoid
+  region: sub-saharan-africa
+  why: Fine lovegrass with an airy panicle of the world's smallest cereal grains, domesticated in Ethiopia
+    and Eritrea; its fermented batter is injera, the spongy flatbread under every Ethiopian meal.
+- id: thatching-grass
+  names:
+  - thatching grass
+  - Hyparrhenia
+  - tambookie grass
+  scientific: Hyparrhenia hirta
+  rank: group
+  stands_for:
+  - 'Hyparrhenia rufa: jaragua, red thatching grass'
+  - 'Hyparrhenia filipendula: fine thatching grass'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  region: sub-saharan-africa
+  why: Tall wiry grasses with pairs of hairy russet spikelets that cover burnt savanna and old fields; cut
+    in winter, they thatch the round huts and rondavels of southern and East Africa.
+- id: waterblommetjie
+  names:
+  - waterblommetjie
+  - Cape pondweed
+  - water hawthorn
+  - Cape asparagus
+  scientific: Aponogeton distachyos
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'pondweed: no forked white flower spike'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  region: sub-saharan-africa
+  why: Pond plant of the Western Cape with floating oval leaves and forked white flower spikes smelling of
+    vanilla; the flowers are stewed with mutton in waterblommetjie bredie.
+- id: watermelon
+  names:
+  - watermelon
+  - tsamma
+  - egusi
+  - citron melon
+  scientific: Citrullus lanatus
+  rank: group
+  stands_for:
+  - 'Citrullus lanatus subsp. cordophanus: Kordofan melon, the probable wild ancestor in Sudan'
+  - 'Citrullus amarus: tsamma, the bitter Kalahari melon eaten for water'
+  - 'Citrullus mucosospermus: egusi, grown for its seeds'
+  distinct_from: []
+  lookalikes:
+  - colocynth
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - lookalike
+  group: forb
+  region: sub-saharan-africa
+  why: Trailing vine with lobed leaves and round or long melons, domesticated in north-east Africa and painted
+    in Egyptian tombs; the wild tsamma is a water store for San and animals in the Kalahari, and egusi seeds
+    thicken West African soup. Its bitter, purging cousin the colocynth looks the same.
+- id: welwitschia
+  names:
+  - welwitschia
+  - tweeblaarkanniedood
+  - tumboa
+  scientific: Welwitschia mirabilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  group: forb
+  region: sub-saharan-africa
+  why: Namib desert plant with only two strap leaves that grow from the base for its whole life, splitting
+    and tangling into a heap on the sand; individuals live well over a thousand years, drinking fog. It is
+    on Namibia's coat of arms.
+- id: west-african-indigo
+  names:
+  - West African indigo
+  - elu
+  - Yoruba indigo
+  - gara
+  scientific: Philenoptera cyanescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: shrub
+  region: sub-saharan-africa
+  why: Leguminous shrub of West Africa whose leaves are a traditional source of indigo; fermented and balled,
+    they dye cloth deep blue (Yoruba elu).
+- id: white-yam
+  names:
+  - white yam
+  - Guinea yam
+  - ji
+  scientific: Dioscorea rotundata
+  rank: group
+  stands_for:
+  - 'Dioscorea cayenensis: yellow yam'
+  - 'Dioscorea dumetorum: trifoliate yam, bitter and toxic when wild'
+  distinct_from: []
+  lookalikes:
+  - gloriosa-lily
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - lookalike
+  group: forb
+  region: sub-saharan-africa
+  why: Twining vine with heart-shaped leaves on staked mounds, grown for huge starchy tubers in the West African
+    yam belt; pounded yam and fufu, and the Igbo New Yam Festival opens the harvest. Gloriosa tubers dug in
+    mistake for yams poison people.
+- id: wild-dagga
+  names:
+  - wild dagga
+  - lion's ear
+  - lion's tail
+  - wilde dagga
+  scientific: Leonotis leonurus
+  rank: group
+  stands_for:
+  - 'Leonotis nepetifolia: klip dagga, an annual weed of the tropics'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - psychoactive
+  group: shrub
+  region: sub-saharan-africa
+  why: Mint-family shrub with tiers of velvety orange tubular flowers ringed round the stem, fed on by sunbirds;
+    Khoikhoi and later settlers smoked the leaves, mildly intoxicating, and used them for coughs, snakebite
+    and fevers.

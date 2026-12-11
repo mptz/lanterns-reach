@@ -1,0 +1,2294 @@
+# Plant candidates: east-asia. Fields per design/plants.md.
+# Total: 91; tiers: 1: 20, 2: 57, 3: 14
+# Inclusion: well-known 16, folklore 10, cultural 58, striking 23, flowers 34, edible 43, poisonous 16, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 5
+# Groups: shrub 30, graminoid 10, forb 47, fern 3, moss 1
+# Genera with 5+ entries: none
+
+- id: adonis
+  names:
+  - Amur adonis
+  - fukujusō
+  - pheasant's eye
+  - bokksuchho
+  scientific: Adonis amurensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - butterbur
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  - lookalike
+  group: forb
+  region: east-asia
+  why: Low glossy yellow cups that open through the last snow, sold in pots for the New Year as the 'fortune
+    and long-life plant'; its cardiac glycosides (cymarin) can stop the heart, and its fresh shoots are eaten
+    in mistake for butterbur buds.
+- id: adzuki-bean
+  names:
+  - adzuki bean
+  - azuki
+  - hóngdòu
+  - pat
+  - red bean
+  scientific: Vigna angularis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'soybean: hairy pods and pale seeds; adzuki has slender smooth pods of small red seeds'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: east-asia
+  why: Small yellow-flowered bean with slender pods of maroon seeds; boiled with sugar into the red bean paste
+    of East Asian sweets, cooked with rice into sekihan for celebrations, and eaten as Korean patjuk at the
+    winter solstice to ward off evil spirits.
+- id: akebia
+  names:
+  - akebia
+  - chocolate vine
+  - akebi
+  - mùtōng
+  - five-leaf akebia
+  scientific: Akebia quinata
+  rank: group
+  stands_for:
+  - '''Akebia trifoliata: three-leaf akebia, larger fruit'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - flowers
+  group: shrub
+  region: east-asia
+  why: Twining vine with five-fingered leaves and chocolate-scented purple flowers; in autumn the fat purple
+    pods split to show sweet white pulp that Japanese children eat from the hedgerows, and the stems are woven
+    into baskets.
+- id: azalea
+  names:
+  - azalea
+  - dùjuān
+  - jindallae
+  - tsutsuji
+  - satsuki
+  scientific: Rhododendron simsii
+  rank: group
+  stands_for:
+  - '''Rhododendron mucronulatum: Korean jindallae, pink on bare twigs in early spring'''
+  - '''Rhododendron indicum: satsuki, the bonsai azalea'''
+  - '''Rhododendron kaempferi: yama-tsutsuji, the red mountain azalea of Japan'''
+  - '''Rhododendron molle: yáng zhí zhú, the goat-staggering azalea, yellow and poisonous'''
+  - '''Rhododendron schlippenbachii: royal azalea of Korea and the Far East'''
+  distinct_from:
+  - 'american-rhododendron: North America''s own rhododendrons and azaleas'
+  - 'japanese-pieris: also grayanotoxin, but in drooping white bells'
+  - 'yellow-azalea: the Pontic mad-honey azalea'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - cultural
+  - poisonous
+  - folklore
+  group: shrub
+  region: east-asia
+  why: Shrubs smothered in pink, red or purple funnel flowers that make whole hillsides glow in spring; in
+    Chinese lore they are red with the blood of the weeping cuckoo, Koreans fry jindallae petals into hwajeon
+    pancakes and know Kim Sowol's poem on them, and Japan clips satsuki into bonsai. Leaves and nectar hold
+    grayanotoxin, and the yellow R. molle is named for staggering goats.
+- id: balloon-flower
+  names:
+  - balloon flower
+  - Chinese bellflower
+  - kikyō
+  - doraji
+  - jiégěng
+  scientific: Platycodon grandiflorus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'harebell: small nodding bells'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  region: east-asia
+  why: Buds that swell like blue balloons and pop open into five-pointed violet stars, one of the seven autumn
+    flowers; the white root is Korean doraji, eaten as namul and sung of in the folk song Doraji taryeong,
+    and kikyō was the crest of Akechi Mitsuhide.
+- id: buckwheat
+  names:
+  - buckwheat
+  - qiáomài
+  - soba
+  - memil
+  - grechikha
+  scientific: Fagopyrum esculentum
+  rank: group
+  stands_for:
+  - '''Fagopyrum tataricum: Tartary buckwheat, bitter, of the southwest mountains'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Pink-stemmed annual with heart-shaped leaves and white flower clouds, domesticated in southwest China;
+    the grain of soba, Korean naengmyeon and Russian kasha. Livestock that eat much of it can suffer fagopyrism,
+    sunburn of the skin, and buckwheat allergy can be severe.
+- id: butterbur
+  names:
+  - Japanese butterbur
+  - fuki
+  - fukinotō
+  - meowi
+  - giant butterbur
+  scientific: Petasites japonicus
+  rank: species
+  stands_for:
+  - '''Petasites japonicus subsp. giganteus: Akita-buki, with leaves over a metre wide'''
+  distinct_from: []
+  lookalikes:
+  - scopolia
+  - adonis
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - striking
+  - lookalike
+  group: forb
+  region: east-asia
+  why: Patches of huge round leaves on long stalks along streams; the flower buds, fukinotō, push up through
+    the snow and are the first bitter taste of spring, and the stalks are simmered after blanching. The Ainu
+    tell of the Korpokkur, little people living under its leaves. Scopolia and adonis shoots are dug in mistake
+    for the buds.
+- id: caragana
+  names:
+  - caragana
+  - peashrub
+  - Siberian pea tree
+  - karagana
+  scientific: Caragana microphylla
+  rank: group
+  stands_for:
+  - '''Caragana arborescens: Siberian peashrub, the prairie shelterbelt shrub'''
+  - '''Caragana korshinskii: sand-fixing caragana of the Ordos'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  region: east-asia
+  why: Spiny yellow-flowered legume shrubs that dot the Mongolian and Inner Mongolian steppe and pin down sand
+    dunes; planted in China's Green Wall against the deserts and in shelterbelts on the Canadian prairies,
+    and browsed by camels and goats.
+- id: china-rose
+  names:
+  - China rose
+  - yuèjì
+  - monthly rose
+  - Bengal rose
+  scientific: Rosa chinensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'gallica-rose: Europe''s once-flowering rose; the China rose flowers again and again'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - medicinal
+  group: shrub
+  region: east-asia
+  why: Loose shrub rose of China whose name, 'monthly season', is for flowering through the year; China roses
+    brought to Europe around 1800 gave repeat flowering to the modern garden rose, and it is a city flower
+    of Beijing.
+- id: chinese-chives
+  names:
+  - Chinese chives
+  - garlic chives
+  - jiǔcài
+  - nira
+  - buchu
+  scientific: Allium tuberosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'daffodil: its leaves, picked for nira, are Japan''s commonest plant poisoning; no garlic smell'
+  - 'chives: hollow round leaves and pink flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  region: east-asia
+  why: Flat-leaved garlic-scented onion with white starry flower umbels in late summer, the filling of Chinese
+    dumplings and Korean buchu-jeon; in Japan, daffodil leaves growing in the same garden are picked for nira
+    more often than almost any other poisonous plant.
+- id: chinese-lantern
+  names:
+  - Chinese lantern
+  - hōzuki
+  - winter cherry
+  - bladder cherry
+  - suānjiāng
+  scientific: Physalis alkekengi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'goldenberry: an edible Physalis with a papery brown husk'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - cultural
+  - striking
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Papery orange-red husks like paper lanterns round a red berry; in Japan they are set out at Obon to
+    light the ancestors home, and sold at Sensō-ji's July hōzuki market. Unripe fruit and leaves are poisonous,
+    and it was once used to bring on abortion.
+- id: chinese-peony
+  names:
+  - Chinese peony
+  - sháoyào
+  - herbaceous peony
+  - shakuyaku
+  - common garden peony
+  scientific: Paeonia lactiflora
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tree-peony: woody, keeps its stems through winter'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - cultural
+  group: forb
+  region: east-asia
+  why: Herbaceous peony with big fragrant flowers on stems that die back each winter, the 'prime minister of
+    flowers' to the tree peony's king; its root, white and red sháoyào, is among the most used Chinese medicines,
+    and it is the garden peony of the West.
+- id: chinese-rhubarb
+  names:
+  - Chinese rhubarb
+  - dàhuáng
+  - turkey rhubarb
+  - rhubarb
+  - garden rhubarb
+  scientific: Rheum palmatum
+  rank: group
+  stands_for:
+  - '''Rheum officinale: medicinal rhubarb'''
+  - '''Rheum rhabarbarum: garden rhubarb, from Siberia and north China, with edible stalks and poisonous leaves'''
+  distinct_from:
+  - 'noble-rhubarb: the Himalayan glasshouse rhubarb, a tower of cream bracts'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - poisonous
+  - product
+  - striking
+  group: forb
+  region: east-asia
+  why: Huge lobed leaves on red stalks and two-metre plumes of flowers on the mountain slopes of Gansu and
+    Qinghai; the purgative root was so valued that Russia held a monopoly on it, and Lin Zexu believed foreigners
+    would die without rhubarb and tea. Garden rhubarb stalks are eaten, but the leaves are poisoned with oxalic
+    acid.
+- id: chinese-water-chestnut
+  names:
+  - Chinese water chestnut
+  - bíqí
+  - mǎtí
+  - kuwai-imo
+  - water chestnut
+  scientific: Eleocharis dulcis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'water-caltrop: also called water chestnut; a floating plant with horned nuts'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: graminoid
+  region: east-asia
+  why: Leafless sedge of rows of hollow green tubes standing in flooded fields, with dark corms that stay crisp
+    when cooked; grown in paddies across southern China, sliced into stir-fries and pressed into water chestnut
+    cake.
+- id: chinese-yam
+  names:
+  - Chinese yam
+  - nagaimo
+  - yamaimo
+  - shānyào
+  - cinnamon vine
+  scientific: Dioscorea polystachya
+  rank: group
+  stands_for:
+  - '''Dioscorea japonica: jinenjo, the wild Japanese yam'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - ecological
+  group: forb
+  region: east-asia
+  why: Twining vine with heart-shaped leaves and little aerial bulbils over a long white tuber dug a metre
+    deep; grated raw into slippery tororo in Japan (the slime itches the skin), and shānyào is a mild tonic.
+    It is invasive in the eastern United States.
+- id: chrysanthemum
+  names:
+  - chrysanthemum
+  - jú
+  - kiku
+  - gukhwa
+  - florist's daisy
+  scientific: Chrysanthemum morifolium
+  rank: group
+  stands_for:
+  - '''Chrysanthemum indicum: the small yellow wild chrysanthemum'''
+  - '''Chrysanthemum japonense: nojigiku, wild white chrysanthemum of Japan'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - flowers
+  - medicinal
+  - edible
+  group: forb
+  region: east-asia
+  why: Autumn flowers in every form from button to spidery mop, bred in China for well over a thousand years;
+    one of the Four Gentlemen, drunk as tea and wine on the Double Ninth for long life, and the sixteen-petalled
+    imperial crest of Japan, whose throne is the Chrysanthemum Throne.
+- id: cotton-rose
+  names:
+  - cotton rose
+  - confederate rose
+  - mùfúróng
+  - fuyō
+  scientific: Hibiscus mutabilis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rose-of-sharon: Korea''s hibiscus has smaller flowers that keep their colour'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Large shrub whose saucer flowers open white in the morning and turn deep pink by evening; Chengdu is
+    called Róngchéng, the city of this hibiscus, after a tenth-century king planted it on the city walls.
+- id: cymbidium
+  names:
+  - cymbidium
+  - Chinese orchid
+  - lán
+  - shunran
+  - boat orchid
+  scientific: Cymbidium goeringii
+  rank: group
+  stands_for:
+  - '''Cymbidium ensifolium: jiànlán, spring-autumn orchid'''
+  - '''Cymbidium sinense: mòlán, New Year orchid'''
+  - '''Cymbidium kanran: cold orchid'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - well-known
+  group: forb
+  region: east-asia
+  why: Grassy-leaved ground orchids with a few modest, intensely fragrant green or pale flowers, the lán of
+    Confucius, who compared the scholar to an orchid scenting an empty valley; one of the Four Gentlemen of
+    Chinese painting, and collectors pay fortunes for rare leaf forms.
+- id: daikon
+  names:
+  - daikon
+  - white radish
+  - luóbo
+  - mu
+  - Korean radish
+  scientific: Raphanus sativus var. longipinnatus
+  rank: species
+  stands_for:
+  - '''Sakurajima daikon: the giant round daikon of Kagoshima'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: east-asia
+  why: Radish with a huge white root up to half a metre long, grown across East Asia; pickled yellow as takuan,
+    cubed into Korean kkakdugi, grated beside grilled fish, and suzushiro, one of the seven herbs of the New
+    Year rice porridge.
+- id: daylily
+  names:
+  - daylily
+  - tawny daylily
+  - xuāncǎo
+  - wàngyōucǎo
+  - nokanzō
+  - ditch lily
+  scientific: Hemerocallis fulva
+  rank: group
+  stands_for:
+  - '''Hemerocallis citrina: huánghuācài, the yellow daylily grown for its buds'''
+  distinct_from:
+  - 'tiger-lily: spotted turkscap on a leafy stem'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Fans of strap leaves and orange trumpets that each last one day; China calls it the 'forget-sorrow herb'
+    and the mother's flower, and dries the buds as golden needles for hot and sour soup. It runs wild in American
+    ditches, and like true lilies it poisons cats.
+- id: dyers-knotweed
+  names:
+  - Japanese indigo
+  - dyer's knotweed
+  - ai
+  - tadeai
+  - liǎolán
+  scientific: Persicaria tinctoria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'indigo: the shrubby tropical Indigofera; this is a knotweed'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: east-asia
+  why: Knotweed with pink flower spikes and leaves that bruise blue; fermented into sukumo in Tokushima it
+    dyes the deep aizome blue of Japanese work clothes, noren and indigo cotton, called 'Japan blue' by visitors
+    in the Meiji years.
+- id: easter-lily
+  names:
+  - Easter lily
+  - trumpet lily
+  - teppō-yuri
+  - Ryukyu lily
+  scientific: Lilium longiflorum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tiger-lily: orange and spotted'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Pure white fragrant trumpets from the coral islands of the Ryukyus and Taiwan; the bulbs were exported
+    from Japan by the million as the Easter and funeral lily of the West, and like all lilies it kills cats.
+- id: eleuthero
+  names:
+  - eleuthero
+  - Siberian ginseng
+  - ciwujia
+  - devil's bush
+  scientific: Eleutherococcus senticosus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ginseng: a herb with a single stem; eleuthero is a prickly shrub'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  region: east-asia
+  why: Prickly shrub of the Far Eastern taiga with five-part leaves and black berry balls; Soviet researchers
+    promoted it from the 1960s as an 'adaptogen' and cheap substitute for ginseng for athletes and workers.
+- id: fatsia
+  names:
+  - fatsia
+  - Japanese aralia
+  - yatsude
+  - tengu's fan
+  scientific: Fatsia japonica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rice-paper-plant: bigger, felted leaves and a pithy stem'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  group: shrub
+  region: east-asia
+  why: Evergreen shrub of shady coastal woods with glossy leaves like a giant hand of eight or nine fingers
+    and white globe flowers in winter; it is called the tengu's feather fan, and planted by doors as a charm.
+- id: forsythia
+  names:
+  - forsythia
+  - golden bell
+  - liánqiào
+  - gaenari
+  scientific: Forsythia suspensa
+  rank: group
+  stands_for:
+  - '''Forsythia koreana: Korean gaenari, along every Korean roadside in March'''
+  - '''Forsythia viridissima: greenstem forsythia'''
+  distinct_from:
+  - 'winter-jasmine: also yellow on bare stems, but with five or six petals and green twigs'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Arching shrub whose bare stems turn solid yellow with four-petalled bells before the leaves, the first
+    flower of the Korean spring; the dried fruit, liánqiào, goes with honeysuckle into yin qiao san, the classic
+    Chinese remedy for colds.
+- id: foxtail-millet
+  names:
+  - foxtail millet
+  - sù
+  - xiǎomǐ
+  - awa
+  - Italian millet
+  scientific: Setaria italica
+  rank: species
+  stands_for:
+  - '''Setaria viridis: green foxtail, its weedy wild ancestor'''
+  distinct_from:
+  - 'proso-millet: an open, drooping panicle; foxtail is a dense bristly spike'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  group: graminoid
+  region: east-asia
+  why: Grass with dense, bristly, nodding spikes like a fox's tail, the first grain of the Yellow River civilisation;
+    xiǎomǐ porridge is still the comfort food of northern China, and the wild green foxtail is a weed everywhere.
+- id: fringed-pink
+  names:
+  - fringed pink
+  - nadeshiko
+  - kawara nadeshiko
+  - qúmài
+  - superb pink
+  scientific: Dianthus superbus
+  rank: species
+  stands_for:
+  - '''Dianthus chinensis: China pink, sekichiku'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - medicinal
+  group: forb
+  region: east-asia
+  why: Pale pink flowers with petals cut into a deep fringe, on riverbanks; one of Japan's seven autumn flowers,
+    Yamato nadeshiko names the ideal of Japanese womanhood and Japan's national women's football team, and
+    qúmài is a Chinese diuretic.
+- id: gardenia
+  names:
+  - gardenia
+  - cape jasmine
+  - zhīzǐ
+  - kuchinashi
+  scientific: Gardenia jasminoides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - medicinal
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Glossy evergreen shrub with heavily scented waxy white flowers and orange ribbed fruit whose crocin
+    dyes cloth and food yellow (takuan pickles, chestnut kinton). The fruit is called kuchinashi, 'no mouth',
+    and the legs of a go board are carved in its shape to tell onlookers to keep quiet.
+- id: gastrodia
+  names:
+  - gastrodia
+  - tiānmá
+  - heavenly hemp
+  - oniyagara
+  scientific: Gastrodia elata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  group: forb
+  region: east-asia
+  why: Leafless orange-brown orchid stalk that rises from a buried tuber in summer woods; it lives entirely
+    on honey fungus, which feeds it, and the tuber, tiānmá, is a prized Chinese medicine for headache and dizziness,
+    now farmed on logs inoculated with the fungus.
+- id: giant-lily
+  names:
+  - giant lily
+  - ōubayuri
+  - turep
+  - heart-leaved lily
+  scientific: Cardiocrinum cordatum
+  rank: species
+  stands_for:
+  - '''Cardiocrinum cordatum var. glehnii: the large northern form of Hokkaido and Sakhalin'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: forb
+  region: east-asia
+  why: Woodland lily with a rosette of glossy heart-shaped leaves and a tall stalk of greenish-white trumpets;
+    the Ainu dug the bulbs (turep) and extracted their starch for dumplings, a staple food.
+- id: ginseng
+  names:
+  - ginseng
+  - Korean ginseng
+  - rénshēn
+  - insam
+  - American ginseng
+  - sang
+  scientific: Panax ginseng
+  rank: group
+  stands_for:
+  - '''Panax quinquefolius: American ginseng, Appalachian sang, dug and shipped to Canton from the 1780s'''
+  - '''Panax notoginseng: sānqī, for bleeding'''
+  distinct_from:
+  - 'eleuthero: a prickly shrub sold as Siberian ginseng'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - cultural
+  - product
+  - folklore
+  group: forb
+  region: east-asia
+  why: Shade herb of old Manchurian and Korean forest with one stem, a whorl of five-fingered leaves and a
+    ball of red berries over a forked, man-shaped root; the root was the most prized medicine of China, dug
+    by simbmani hunters who told of roots that walk, and is grown under shade cloth in Korea. American ginseng,
+    'sang', was dug in Appalachia for the China trade.
+- id: goji
+  names:
+  - goji
+  - wolfberry
+  - gǒuqǐ
+  - boxthorn
+  - matrimony vine
+  scientific: Lycium barbarum
+  rank: group
+  stands_for:
+  - '''Lycium chinense: Chinese boxthorn; leaves eaten as a green, root bark a medicine'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  - well-known
+  group: shrub
+  region: east-asia
+  why: Spiny arching shrub with purple trumpet flowers and glossy scarlet berries, grown in great fields along
+    the Yellow River in Ningxia; the dried berries are a tonic in Chinese medicine and soup, and sold abroad
+    as a superfood.
+- id: haskap
+  names:
+  - haskap
+  - honeyberry
+  - blue honeysuckle
+  - zhimolost'
+  scientific: Lonicera caerulea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'japanese-honeysuckle: a climbing vine; haskap is a bush with paired blue berries'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Low bush of Hokkaido bogs and Siberian forests with paired yellowish flowers and elongated dusty-blue
+    berries in early summer; its name is Ainu, and Russian and Japanese breeders made it a fruit crop.
+- id: hat-sedge
+  names:
+  - hat sedge
+  - kasa-suge
+  - suge
+  scientific: Carex dispalata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tussock-sedge: a mound-forming bog sedge with no craft use'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: graminoid
+  region: east-asia
+  why: Tall sedge of wet ground, grown informally in Japan for its long leaves, which are woven into suge hats
+    and bedding.
+- id: hosta
+  names:
+  - hosta
+  - plantain lily
+  - giboshi
+  - urui
+  - yùzān
+  scientific: Hosta montana
+  rank: group
+  stands_for:
+  - '''Hosta sieboldiana: blue-leaved hosta'''
+  - '''Hosta plantaginea: fragrant white Chinese hosta'''
+  distinct_from:
+  - 'false-hellebore: Veratrum shoots, deadly, are picked for urui; pleated leaves, no stalk'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - well-known
+  group: forb
+  region: east-asia
+  why: Clumps of broad ribbed leaves with spikes of lavender or white bells in shady wet woods, now the shade
+    plant of Western gardens; the young rolled shoots, urui, are a Japanese spring vegetable, and are often
+    confused with deadly false hellebore.
+- id: houttuynia
+  names:
+  - houttuynia
+  - fish mint
+  - dokudami
+  - zhé'ěrgēn
+  - chameleon plant
+  scientific: Houttuynia cordata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - ecological
+  - striking
+  group: forb
+  region: east-asia
+  why: Creeping heart-leaved herb of damp shade with four white bracts round a short spike and a strong fishy
+    smell; Sichuan and Guizhou eat its crunchy roots as zhé'ěrgēn, and in Japan it is jūyaku, 'ten medicines',
+    drunk as a tea. It spreads unstoppably in gardens.
+- id: hydrangea
+  names:
+  - hydrangea
+  - bigleaf hydrangea
+  - ajisai
+  - xiùqiú
+  - amacha
+  scientific: Hydrangea macrophylla
+  rank: group
+  stands_for:
+  - '''Hydrangea serrata: mountain hydrangea; its sweet-leaved form is amacha'''
+  - '''Hydrangea paniculata: panicle hydrangea, white cones'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - cultural
+  - product
+  group: shrub
+  region: east-asia
+  why: Mophead and lacecap heads of blue, pink or purple that flower through Japan's tsuyu rains, their colour
+    set by the aluminium in the soil (blue on acid ground). Siebold named a form otaksa after his Japanese
+    partner O-Taki, and on Buddha's birthday temples pour amacha, a sweet tea from fermented leaves, over the
+    infant Buddha's statue.
+- id: japanese-angelica-tree
+  names:
+  - Japanese angelica tree
+  - taranoki
+  - tara-no-me
+  - dureup
+  - cìlǎoyā
+  scientific: Aralia elata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kalopanax: a prickly tree; aralia stays a spiny shrub or small tree'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  group: shrub
+  region: east-asia
+  why: Spiny stems topped by huge doubly divided leaves and big creamy flower plumes; the fat spring buds,
+    tara-no-me in Japan and dureup in Korea, are called the king of wild mountain vegetables and fried as tempura.
+- id: japanese-honeysuckle
+  names:
+  - Japanese honeysuckle
+  - jīnyínhuā
+  - gold-and-silver flower
+  - suikazura
+  scientific: Lonicera japonica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'honeysuckle: Europe''s woodbine is deciduous, with whorled flower heads; this is half-evergreen with paired
+    flowers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  - ecological
+  group: shrub
+  region: east-asia
+  why: Twining vine whose paired fragrant flowers open white and age to yellow, hence 'gold and silver flower';
+    the buds are among the most used Chinese medicines for fevers, and in North America it smothers woodland
+    edges.
+- id: japanese-iris
+  names:
+  - Japanese iris
+  - hanashōbu
+  - kakitsubata
+  - rabbit-ear iris
+  scientific: Iris ensata
+  rank: group
+  stands_for:
+  - '''Iris laevigata: kakitsubata, the iris of the Ise Monogatari and Kōrin''s screens'''
+  distinct_from: []
+  lookalikes:
+  - sweet-flag
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - lookalike
+  group: forb
+  region: east-asia
+  why: Flat, wide purple, white and blue iris flowers over sword leaves in flooded gardens in June, bred in
+    Edo and shown at Meiji Jingū and Horikiri; Ogata Kōrin painted the kakitsubata on gold screens. The Boys'
+    Day shōbu is a different plant, sweet flag, and the two are confused.
+- id: japanese-knotweed
+  names:
+  - Japanese knotweed
+  - itadori
+  - hǔzhàng
+  - fleeceflower
+  scientific: Reynoutria japonica
+  rank: group
+  stands_for:
+  - '''Reynoutria sachalinensis: giant knotweed of Sakhalin and Hokkaido, up to four metres'''
+  - '''Reynoutria × bohemica: the hybrid'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - medicinal
+  - well-known
+  group: forb
+  region: east-asia
+  why: Bamboo-like hollow red-flecked canes with shield leaves and white flower sprays, a pioneer of volcanic
+    slopes in Japan whose sour shoots (itadori, 'pain remover') are eaten; brought to Europe by Siebold, it
+    became Britain's most feared weed, cracking concrete and blocking mortgages. The root is a source of resveratrol.
+- id: japanese-parsley
+  names:
+  - Japanese parsley
+  - water dropwort
+  - seri
+  - minari
+  - shuǐqín
+  scientific: Oenanthe javanica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'water-hemlock: dokuzeri, ''poison seri'', grows in the same ditches; its rootstock has hollow chambers'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: east-asia
+  why: Low creeping umbellifer of wet ditches and paddies with a clean celery smell, first of the seven herbs
+    of the Japanese New Year porridge; Koreans grow minari in flooded fields for stews, and it named the 2020
+    film. Water hemlock grows in the same ditches.
+- id: japanese-pieris
+  names:
+  - Japanese pieris
+  - andromeda
+  - asebi
+  - horse-drunk tree
+  - mǎzuìmù
+  scientific: Pieris japonica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'azalea: open funnel flowers; pieris has hanging chains of little white bells'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - flowers
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Evergreen shrub with hanging chains of small white urn-shaped flowers, celebrated in the Man'yōshū;
+    its name is written 'horse-drunk tree' because grayanotoxin in the leaves makes grazing animals stagger.
+- id: japanese-primrose
+  names:
+  - Japanese primrose
+  - sakurasō
+  - Siebold's primrose
+  scientific: Primula sieboldii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'primrose: Europe''s pale yellow primrose and cowslip'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  region: east-asia
+  why: Soft wrinkled leaves and pink cherry-blossom flowers in damp riverside meadows; Edo samurai bred hundreds
+    of named forms and displayed them on tiered stands, and it is Saitama's prefectural flower, wild at Tajimagahara.
+- id: japanese-quince
+  names:
+  - flowering quince
+  - Japanese quince
+  - boke
+  - mùguā
+  - chaenomeles
+  scientific: Chaenomeles speciosa
+  rank: group
+  stands_for:
+  - '''Chaenomeles japonica: kusaboke, the low Japanese quince'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - edible
+  group: shrub
+  region: east-asia
+  why: Thorny tangled shrub whose bare twigs burst into scarlet, pink or white cups in late winter; the hard
+    fragrant fruit is too sour to eat raw but makes liqueur and preserves, and the dried fruit, mùguā, is a
+    Chinese medicine for cramps.
+- id: japanese-silver-grass
+  names:
+  - Japanese silver grass
+  - susuki
+  - miscanthus
+  - kaya
+  - eulalia
+  - eoksae
+  scientific: Miscanthus sinensis
+  rank: group
+  stands_for:
+  - '''Miscanthus sacchariflorus: amur silver grass, ogi, of wet ground'''
+  - '''Miscanthus × giganteus: the sterile biomass hybrid'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  - product
+  group: graminoid
+  region: east-asia
+  why: Tall tussocks whose silky silver-pink plumes cover whole mountainsides in autumn, as on the Soni highlands
+    of Nara; susuki is set out for the autumn moon-viewing, it is one of the seven autumn flowers, and kaya
+    thatch of it roofs the gasshō houses of Shirakawa-gō. Burned or mown, it holds the grassland open.
+- id: kamchatka-lily
+  names:
+  - Kamchatka lily
+  - black lily
+  - kuroyuri
+  - sarana
+  - chocolate lily
+  - northern rice root
+  scientific: Fritillaria camschatcensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tiger-lily: orange, spotted, upward on a tall stem'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - cultural
+  - striking
+  group: forb
+  region: east-asia
+  why: Nodding bells of near-black purple that smell faintly of rot, in coastal meadows from Hokkaido and Kamchatka
+    to Alaska; Ainu, Itelmen and Pacific Northwest peoples ate the bulbs, clustered with rice-like bulblets,
+    and in Toyama a wronged woman's curse on the Sassa clan is told by the black lilies of Mount Hakusan.
+- id: kerria
+  names:
+  - kerria
+  - Japanese rose
+  - yamabuki
+  - dìtáng
+  scientific: Kerria japonica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - folklore
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Slender green arching stems with golden-yellow flowers along mountain streams; yamabuki-iro is a named
+    colour, and in the tale of Ōta Dōkan a peasant girl, asked for a straw raincoat, gave him a double yamabuki
+    branch, recalling a poem that it bears no fruit (mino, also 'raincoat').
+- id: kiwifruit
+  names:
+  - kiwifruit
+  - Chinese gooseberry
+  - míhóutáo
+  - macaque peach
+  - kiwi
+  scientific: Actinidia chinensis
+  rank: group
+  stands_for:
+  - '''Actinidia deliciosa: the fuzzy green kiwi'''
+  - '''Actinidia arguta: hardy kiwi, darae, smooth grape-sized fruit of Korea and the Far East'''
+  distinct_from:
+  - 'silver-vine: same genus, but small bitter fruit and white-splashed leaves; the cat plant'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - product
+  group: shrub
+  region: east-asia
+  why: Vigorous woody vine of the Yangtze hills with heart-shaped leaves and brown fuzzy fruit, the 'macaque
+    peach'; seed taken to New Zealand in 1904 founded an industry that renamed it kiwifruit in 1959.
+- id: konjac
+  names:
+  - konjac
+  - konnyaku
+  - devil's tongue
+  - jǔruò
+  - voodoo lily
+  scientific: Amorphophallus konjac
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - product
+  group: forb
+  region: east-asia
+  why: Aroid with one mottled stalk and an umbrella leaf over a big corm; it flowers every few years with a
+    carrion-smelling maroon spathe. The corm, inedible raw, is limed into the grey jelly konnyaku and glucomannan
+    noodles, and konjac jelly sweets have choked children.
+- id: kudzu
+  names:
+  - kudzu
+  - kuzu
+  - gé
+  - Japanese arrowroot
+  - the vine that ate the South
+  scientific: Pueraria montana var. lobata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - medicinal
+  - product
+  - cultural
+  - well-known
+  group: shrub
+  region: east-asia
+  why: Semi-woody vine with three-lobed leaves and grape-scented purple flowers that blankets trees, poles
+    and barns; one of Japan's seven autumn flowers, its root starch makes kuzumochi and kuzuyu and the root
+    the cold remedy kakkonto, and its fibre was woven as kuzufu. Planted against erosion in the American South
+    in the 1930s, it became a byword for invasion.
+- id: lespedeza
+  names:
+  - bush clover
+  - lespedeza
+  - hagi
+  - hu zhi zi
+  scientific: Lespedeza bicolor
+  rank: group
+  stands_for:
+  - '''Lespedeza thunbergii: miyagino-hagi, drooping garden hagi'''
+  - '''Lespedeza cuneata: Chinese bush clover, a weed of American pastures'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - product
+  - ecological
+  group: shrub
+  region: east-asia
+  why: Arching shrub with three-part leaves and drooping sprays of small magenta pea flowers in autumn, the
+    first of Japan's seven autumn flowers and the flower most sung in the Man'yōshū; it fixes nitrogen and
+    was planted for fodder and on eroded slopes.
+- id: luminous-moss
+  names:
+  - luminous moss
+  - goblin's gold
+  - hikarigoke
+  - dragon's gold
+  scientific: Schistostega pennata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  group: moss
+  region: east-asia
+  why: Tiny moss of cave mouths and rock crevices whose lens-shaped cells catch the faint light and glow emerald-gold
+    in the dark; the Rausu cave colony in Hokkaido is a natural monument, and a Takeda Taijun novel is named
+    for it.
+- id: manchurian-wild-rice
+  names:
+  - Manchurian wild rice
+  - jiāobái
+  - gūsǔn
+  - makomo
+  - water bamboo
+  scientific: Zizania latifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wild-rice: North America''s Zizania, grown for its grain'
+  - 'jiaobai-smut: the fungus that swells the stems'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - ecological
+  group: graminoid
+  region: east-asia
+  why: Tall reedy grass of lake shores; its grain was eaten in ancient China, but it is now grown for the white
+    stem swollen by a smut fungus, jiāobái, sold as a vegetable; Japanese makomo leaves were woven into mats.
+- id: mitsumata
+  names:
+  - mitsumata
+  - paperbush
+  - jiéxiāng
+  - Oriental paperbush
+  scientific: Edgeworthia chrysantha
+  rank: species
+  stands_for:
+  - '''Diplomorpha sikokiana: gampi, the other daphne-family paper shrub'''
+  distinct_from:
+  - 'paper-mulberry: kōzo, the other washi fibre, is a tree in that catalogue'
+  - 'lokta: the Himalayan daphne paper shrubs'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - flowers
+  - striking
+  group: shrub
+  region: east-asia
+  why: Shrub whose branches fork in threes (mitsumata, 'three forks') and bear drooping balls of fragrant yellow
+    flowers on bare wood; its bark is a washi paper fibre and part of the paper of Japanese yen banknotes.
+- id: mizubasho
+  names:
+  - Asian skunk cabbage
+  - mizubashō
+  - white skunk cabbage
+  scientific: Lysichiton camtschatcensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'skunk-cabbage: North America''s, with yellow or purple-mottled hoods and a foul smell'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Pure white spathes round a yellow spike rising from snowmelt marshes, then huge leaves; the image of
+    the Oze moors, sung in the song 'Natsu no omoide', and grazed by bears in spring. Its calcium oxalate burns
+    the mouth.
+- id: multiflora-rose
+  names:
+  - multiflora rose
+  - baby rose
+  - noibara
+  scientific: Rosa multiflora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - product
+  group: shrub
+  region: east-asia
+  why: Arching wild rose with sprays of small white flowers and pea-sized red hips, on riverbanks across Japan,
+    Korea and China; the standard rootstock for grafted roses, it was planted as 'living fence' in the American
+    Midwest and became an invasive thicket.
+- id: myoga
+  names:
+  - myoga
+  - myōga ginger
+  - Japanese ginger
+  - yánghé
+  scientific: Zingiber mioga
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  group: forb
+  region: east-asia
+  why: Ginger-like clumps in shady gardens whose pink flower buds push up from the ground and are sliced raw
+    as a condiment; Japanese saying holds that eating myoga makes you forgetful, from the legend of a disciple
+    of the Buddha so forgetful that myoga grew on his grave.
+- id: nandina
+  names:
+  - nandina
+  - heavenly bamboo
+  - nanten
+  - nántiānzhú
+  - sacred bamboo
+  scientific: Nandina domestica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bamboo: not a bamboo; a barberry relative with bamboo-like canes'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - poisonous
+  - striking
+  group: shrub
+  region: east-asia
+  why: Upright canes with lacy leaves that redden in winter and heavy clusters of red berries, planted by Japanese
+    doors because nanten sounds like 'turning difficulty'; the berries carry cyanogenic glycosides, and flocks
+    of cedar waxwings in the American South have died from gorging on them.
+- id: napa-cabbage
+  names:
+  - napa cabbage
+  - Chinese cabbage
+  - báicài
+  - baechu
+  - hakusai
+  scientific: Brassica rapa subsp. pekinensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cabbage: Europe''s round-headed Brassica oleracea'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  group: forb
+  region: east-asia
+  why: Tall pale crinkled heads of a turnip relative bred in northern China; the base of Korean kimchi, salted
+    and spiced in kimjang, the autumn kimchi-making that UNESCO lists, and stored by the cartload for the northern
+    Chinese winter.
+- id: orostachys
+  names:
+  - rock pine
+  - wasong
+  - iwarenge
+  - tile pine
+  - dunce cap
+  scientific: Orostachys japonica
+  rank: group
+  stands_for:
+  - '''Orostachys malacophylla: iwarenge of coastal rocks'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: forb
+  region: east-asia
+  why: Grey-green succulent rosettes that grow on rocks and old roof tiles and send up pagoda-like spires of
+    white flowers before dying; the Korean wasong, 'roof-tile pine', is a folk medicine.
+- id: perilla
+  names:
+  - perilla
+  - shiso
+  - deulkkae
+  - zǐsū
+  - beefsteak plant
+  scientific: Perilla frutescens
+  rank: group
+  stands_for:
+  - '''Perilla frutescens var. crispa: shiso, green or purple, the herb'''
+  - '''Perilla frutescens var. frutescens: Korean deulkkae, grown for leaves and oil seed'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - medicinal
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Square-stemmed mint-family herb with broad, toothed green or purple leaves and a smell between mint
+    and anise; purple shiso colours umeboshi red, Koreans wrap barbecue in deulkkae leaves and press the seeds
+    for oil, and in American pastures the plant poisons cattle with perilla ketone.
+- id: proso-millet
+  names:
+  - proso millet
+  - broomcorn millet
+  - shǔ
+  - kibi
+  - proso
+  scientific: Panicum miliaceum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'foxtail-millet: a dense bristly spike'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: graminoid
+  region: east-asia
+  why: Fast-growing millet with an open, drooping, broom-like head, domesticated in northern China with foxtail
+    millet over 8,000 years ago; the sticky kibi of the Momotarō dumplings, and Russian pshenó kasha.
+- id: purple-gromwell
+  names:
+  - purple gromwell
+  - murasaki
+  - zǐcǎo
+  - jachi
+  - red-root gromwell
+  scientific: Lithospermum erythrorhizon
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  group: forb
+  region: east-asia
+  why: Plain little white-flowered herb with a purple-red root whose shikonin gave the court purple of Japan,
+    reserved for the highest ranks, and the name of Murasaki Shikibu; the root also goes into shiunkō ointment
+    for burns.
+- id: ramie
+  names:
+  - ramie
+  - China grass
+  - zhùmá
+  - mosi
+  - karamushi
+  scientific: Boehmeria nivea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: east-asia
+  why: 'Nettle-like but stingless herb, leaves silver-white beneath, whose stem fibre is one of the oldest
+    in Asia: the summer cloth of Korean Hansan mosi and of Echigo jōfu, both on UNESCO''s lists, and ancient
+    Chinese grass-cloth.'
+- id: red-spider-lily
+  names:
+  - red spider lily
+  - higanbana
+  - manjushage
+  - shísuàn
+  - equinox flower
+  scientific: Lycoris radiata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - flowers
+  - poisonous
+  - striking
+  - edible
+  group: forb
+  region: east-asia
+  why: Naked scarlet flowers with long curled stamens that rise on bare stalks at the autumn equinox, lining
+    paddy dikes and graveyards, then leaves alone in winter; flowers of the dead and of the road to the underworld,
+    planted to keep rodents off the dikes, and its lycorine-laden bulbs were eaten in famine only after long
+    leaching.
+- id: resurrection-spikemoss
+  names:
+  - resurrection spikemoss
+  - iwahiba
+  - juǎnbǎi
+  - return-to-life grass
+  scientific: Selaginella tamariscina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'resurrection-plant: the American rose of Jericho, rolling loose on desert ground'
+  - 'sanjeevani: India''s resurrection spikemoss, a flat mat without a trunk'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  - medicinal
+  group: fern
+  region: east-asia
+  why: Little dark trunk on cliff rocks topped with a rosette of scaly branchlets that curl into a dry fist
+    in drought and open green after rain; Edo collectors bred hundreds of named forms, and the Chinese call
+    it 'the grass that brings the soul back after nine deaths'.
+- id: rice
+  names:
+  - rice
+  - Asian rice
+  - dào
+  - ine
+  - byeo
+  - paddy
+  scientific: Oryza sativa
+  rank: species
+  stands_for:
+  - '''Oryza rufipogon: wild rice of the southern marshes, the ancestor'''
+  - '''Oryza sativa japonica and indica: the short-grain and long-grain subspecies'''
+  distinct_from:
+  - 'african-rice: Africa''s separately domesticated rice'
+  - 'wild-rice: North America''s Zizania, not an Oryza'
+  - 'manchurian-wild-rice: also Zizania, grown for its stems'
+  lookalikes:
+  - barnyard-grass
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - product
+  - ecological
+  group: graminoid
+  region: east-asia
+  why: Grass grown standing in water in terraced and flooded paddies, nodding heads of golden grain; domesticated
+    in the Yangtze valley some 9,000 years ago, it feeds half the world, makes sake, rice wine, straw rope,
+    tatami cores and paper, and is offered at every Shinto shrine. Barnyard grass weeds mimic its seedlings.
+- id: rice-paper-plant
+  names:
+  - rice-paper plant
+  - tōngcǎo
+  - tongtuo
+  - pith-paper plant
+  scientific: Tetrapanax papyrifer
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fatsia: smaller glossy hand-shaped leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - striking
+  - medicinal
+  group: shrub
+  region: east-asia
+  why: Fast suckering shrub of Taiwan and southern China with felted leaves up to a metre across; the white
+    pith of its stems, cut in a spiral and flattened, is the 'rice paper' of Canton export paintings and artificial
+    flowers.
+- id: rugosa-rose
+  names:
+  - rugosa rose
+  - beach rose
+  - Japanese rose
+  - hamanasu
+  - haedanghwa
+  scientific: Rosa rugosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dog-rose: smooth arching stems and narrow hips; rugosa is a bristly thicket with tomato-sized hips'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - ecological
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Bristly, wrinkle-leaved rose of the sand dunes of Hokkaido, Korea and the Russian Far East, with magenta
+    flowers and big round red hips that are made into jam; Hokkaido's prefectural flower, and an invader of
+    North Sea and Baltic dunes where it was planted.
+- id: sasa
+  names:
+  - sasa
+  - dwarf bamboo
+  - kumazasa
+  - chishima-zasa
+  - bamboo grass
+  scientific: Sasa veitchii
+  rank: group
+  stands_for:
+  - '''Sasa kurilensis: chishima-zasa of the north, with edible shoots'''
+  - '''Sasa senanensis, S. palmata: the dense undergrowth of beech and fir forest'''
+  distinct_from:
+  - 'bamboo: the timber bamboos are trees'
+  - 'rivercane: North America''s native bamboo'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - edible
+  - striking
+  group: graminoid
+  region: east-asia
+  why: Waist- to head-high dwarf bamboo that carpets the floor of Japanese and Kuril forests so densely that
+    trees can hardly seed; kumazasa leaves dry with white edges, and are used to wrap sushi and rice cakes,
+    and it flowers and dies over whole mountains at once, every few decades.
+- id: schisandra
+  names:
+  - schisandra
+  - magnolia vine
+  - wǔwèizǐ
+  - omija
+  - Chinese lemongrass
+  scientific: Schisandra chinensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - product
+  group: shrub
+  region: east-asia
+  why: Woody vine of Manchurian and Far Eastern forests with hanging strings of scarlet berries; wǔwèizǐ means
+    'five-flavour berry' (sweet, sour, salty, bitter and pungent at once), Koreans drink it as omija-cha, and
+    Nanai hunters of the Amur chewed the berries against hunger and fatigue.
+- id: scopolia
+  names:
+  - Japanese scopolia
+  - hashiridokoro
+  - Japanese belladonna
+  - rōtokon
+  scientific: Scopolia japonica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - butterbur
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - psychoactive
+  - medicinal
+  - lookalike
+  group: forb
+  region: east-asia
+  why: Woodland nightshade with nodding purple-brown bells in early spring; its shoots, eaten for butterbur
+    buds, bring tropane delirium, and the name means 'running around', for the way victims run about raving.
+    The root is a source of atropine-like drugs.
+- id: sheepgrass
+  names:
+  - sheepgrass
+  - Chinese wildrye
+  - yángcǎo
+  - Chinese lyme grass
+  scientific: Leymus chinensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'feather-grass: Stipa tussocks of the drier steppe'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  region: east-asia
+  why: Blue-grey rhizomatous grass that dominates the meadow steppe of eastern Mongolia, Inner Mongolia and
+    Manchuria; the hay grass of the herders and the main grazing of the Hulunbuir grasslands.
+- id: silver-vine
+  names:
+  - silver vine
+  - matatabi
+  - cat powder
+  scientific: Actinidia polygama
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kiwifruit: big brown fuzzy fruit and plain leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - psychoactive
+  - medicinal
+  - edible
+  group: shrub
+  region: east-asia
+  why: Climbing vine whose upper leaves turn white as if painted in early summer; cats roll, drool and rub
+    on its leaves and galls in a stronger frenzy than catnip, and the salted or pickled fruit is a folk tonic
+    in Japan.
+- id: soybean
+  names:
+  - soybean
+  - soya
+  - dàdòu
+  - daizu
+  - kong
+  - edamame
+  scientific: Glycine max
+  rank: species
+  stands_for:
+  - '''Glycine soja: wild soybean, a twining vine of East Asian riverbanks, the ancestor'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: forb
+  region: east-asia
+  why: Bushy hairy legume with clustered fuzzy pods, domesticated from a wild vine in China; the bean of tofu,
+    soy sauce, miso, natto, doenjang and soy milk, and of the oil and feed that now cover the Americas. Raw
+    beans are indigestible without cooking.
+- id: squirrels-foot-fern
+  names:
+  - squirrel's foot fern
+  - shinobu
+  - tsuri-shinobu
+  - hare's-foot fern
+  scientific: Davallia mariesii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - striking
+  group: fern
+  region: east-asia
+  why: Lacy fern that creeps over bark and rock on furry brown rhizomes like animal feet; in Edo summers its
+    rhizomes were bound round moss into balls and boats and hung under the eaves with wind chimes (tsuri-shinobu).
+- id: sweet-flag
+  names:
+  - sweet flag
+  - calamus
+  - shōbu
+  - changpo
+  - vacha
+  - jerangau
+  scientific: Acorus calamus
+  rank: group
+  stands_for:
+  - '''Acorus americanus: North American sweet flag, rat root, wîhkês'''
+  - '''Acorus gramineus: grass-leaved sweet flag, sekishō'''
+  distinct_from:
+  - 'yellow-flag: an iris, with yellow flowers and no scent'
+  lookalikes:
+  - japanese-iris
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - product
+  - poisonous
+  - lookalike
+  group: forb
+  region: east-asia
+  why: Iris-like marsh plant with sword leaves that have a ridged midrib and smell of tangerine and cinnamon
+    when crushed, and a finger-like spadix jutting from the side of a leaf; Japanese families bathe in shōbu-yu
+    on Boys' Day, Koreans wash their hair in changpo water at Dano, and Indian mothers rubbed vacha root on
+    babies' tongues for speech. Its beta-asarone is banned as a food flavouring.
+- id: sweet-wormwood
+  names:
+  - sweet wormwood
+  - sweet Annie
+  - qīnghāo
+  - annual wormwood
+  scientific: Artemisia annua
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mugwort: perennial with leaves white beneath; sweet wormwood is a feathery annual'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - well-known
+  - product
+  group: forb
+  region: east-asia
+  why: Feathery, sweet-smelling annual wormwood of wasteland; Ge Hong in the fourth century soaked it in cold
+    water against fevers, and from that recipe Tu Youyou's team found artemisinin, the malaria drug, winning
+    the 2015 Nobel Prize.
+- id: tiger-lily
+  names:
+  - tiger lily
+  - oniyuri
+  - chamnari
+  - bǎihé
+  - lily bulb
+  scientific: Lilium lancifolium
+  rank: group
+  stands_for:
+  - '''Lilium brownii: bǎihé, the white lily whose bulb scales are eaten'''
+  - '''Lilium auratum: golden-rayed lily of Japan'''
+  distinct_from:
+  - 'easter-lily: pure white trumpets'
+  - 'daylily: unspotted flowers that last one day, from a fan of strap leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - medicinal
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Tall lily with nodding, recurved orange flowers spotted black and black bulbils in the leaf axils; the
+    bulb scales are a sweet vegetable and medicine across East Asia, but every part of a lily is deadly to
+    cats.
+- id: tree-peony
+  names:
+  - tree peony
+  - moutan
+  - mǔdān
+  - botan
+  scientific: Paeonia suffruticosa
+  rank: group
+  stands_for:
+  - '''Paeonia ostii: the white fengdan peony, grown for its root bark'''
+  - '''Paeonia rockii: Gansu peony, white with dark blotches'''
+  distinct_from:
+  - 'chinese-peony: herbaceous, dies back each winter; the tree peony keeps a woody frame'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - flowers
+  - medicinal
+  - folklore
+  group: shrub
+  region: east-asia
+  why: Woody peony with dinner-plate flowers in red, pink, white and purple, the 'king of flowers' of China;
+    legend says Empress Wu banished the peonies to Luoyang for refusing to bloom in winter, and Luoyang still
+    holds a peony festival every April. The root bark (mudanpi) is a medicine.
+- id: urajiro
+  names:
+  - urajiro
+  - Japanese umbrella fern
+  scientific: Diplopterygium glaucum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'uluhe: the false staghorn ferns, endlessly forking low tangles; urajiro is taller, forking once a tier,
+    white beneath'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - ecological
+  group: fern
+  region: east-asia
+  why: Fern whose fronds fork in pairs and are white beneath (urajiro, 'white behind'), forming head-high thickets
+    on cut-over slopes of the warm south; paired fronds decorate the kagami mochi at the New Year as a sign
+    of a long marriage.
+- id: victory-onion
+  names:
+  - victory onion
+  - Alpine leek
+  - gyōja ninniku
+  - pukusa
+  - sanmaneul
+  scientific: Allium victorialis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'false-hellebore: Veratrum shoots, deadly, are the main confusion in Japan; no garlic smell, pleated leaves'
+  - 'lily-of-the-valley: suzuran leaves, also gathered in mistake'
+  - 'autumn-crocus: colchicum leaves, also gathered in mistake'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - medicinal
+  group: forb
+  region: east-asia
+  why: Broad-leaved wild garlic of northern mountain woods; named for the mountain ascetics (gyōja) who ate
+    it for stamina, it was pukusa, a staple green of the Ainu, dried for winter. Its spring leaves are confused
+    with deadly false hellebore, lily of the valley and autumn crocus.
+- id: wasabi
+  names:
+  - wasabi
+  - Japanese horseradish
+  - sawa wasabi
+  scientific: Eutrema japonicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'horseradish: most ''wasabi'' paste is horseradish dyed green'
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - well-known
+  - cultural
+  group: forb
+  region: east-asia
+  why: Heart-leaved herb grown with its knobbly green rhizome in cold gravel-bedded mountain streams of Izu
+    and Azumino; grated on sharkskin into the fierce paste of sushi and soba, which loses its heat in minutes.
+- id: water-caltrop
+  names:
+  - water caltrop
+  - water chestnut
+  - língjiǎo
+  - hishi
+  - singhara
+  - bat nut
+  scientific: Trapa natans
+  rank: group
+  stands_for:
+  - '''Trapa bicornis: the two-horned bat-nut of China'''
+  - '''Trapa bispinosa: singhara of India'''
+  - '''Trapa japonica: hishi of Japan'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  - striking
+  group: forb
+  region: east-asia
+  why: Floating rosettes of diamond-shaped toothed leaves on swollen stalks covering still water, with hard
+    horned black nuts like a bat or a buffalo's head; eaten boiled at the Mid-Autumn Festival in China, ground
+    into flour for Navratri fasts in India and eaten in Neolithic Europe; an invader of North American lakes,
+    and its horns lame barefoot waders.
+- id: welsh-onion
+  names:
+  - Welsh onion
+  - scallion
+  - bunching onion
+  - cōng
+  - negi
+  - pa
+  scientific: Allium fistulosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'chinese-chives: flat solid leaves, garlic smell'
+  - 'chives: thin leaves and pink heads'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: east-asia
+  why: Onion with hollow blue-green leaves and no bulb, the scallion of East Asian cooking; Kujō negi of Kyoto
+    and the thick white Shimonita negi are named varieties, and Koreans fry it into pajeon.
+- id: wild-ginger
+  names:
+  - Asarum
+  - wild ginger
+  - futaba-aoi
+  - kan-aoi
+  - xìxīn
+  scientific: Asarum caulescens
+  rank: group
+  stands_for:
+  - '''Asarum sieboldii: xìxīn, the Chinese medicine'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - poisonous
+  group: forb
+  region: east-asia
+  why: Low pairs of heart-shaped leaves on the forest floor hiding jug-shaped brown flowers at ground level;
+    three futaba-aoi leaves form the crest of the Tokugawa shoguns, and Kyoto's Aoi Matsuri is named for it.
+    The root, xìxīn, holds aristolochic acid, which damages kidneys.
+- id: wind-orchid
+  names:
+  - wind orchid
+  - fūran
+  - fūkiran
+  - samurai orchid
+  scientific: Vanda falcata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'vanda: the big-flowered tropical vandas; the wind orchid is small, white and long-spurred'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  region: east-asia
+  why: Small epiphytic orchid on tree bark with fans of curved leaves and white, long-spurred, fragrant flowers;
+    Edo lords and samurai collected its leaf variants, displayed in ornate pots, and it is still the subject
+    of a refined collecting culture (koten engei).
+- id: winter-jasmine
+  names:
+  - winter jasmine
+  - yíngchūn
+  - welcome-spring flower
+  scientific: Jasminum nudiflorum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'forsythia: four-petalled bells on brown twigs'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Sprawling green-stemmed shrub that hangs over walls with scentless yellow flowers in January and February;
+    its Chinese name means 'welcoming spring'.
+- id: wintersweet
+  names:
+  - wintersweet
+  - làméi
+  - wax plum
+  - rōbai
+  scientific: Chimonanthus praecox
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ume: the plum tree flowers at the same season, but pink or white and five-petalled'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - product
+  group: shrub
+  region: east-asia
+  why: Bare shrub that flowers in the depth of winter with translucent waxy yellow bells and a spicy scent
+    that fills a courtyard; a Chinese emblem of endurance at the lunar new year, and its flowers scent tea
+    and oil.
+- id: zoysia
+  names:
+  - zoysia
+  - Korean lawn grass
+  - shiba
+  - jandi
+  - Japanese lawn grass
+  scientific: Zoysia japonica
+  rank: group
+  stands_for:
+  - '''Zoysia matrella: Manila grass'''
+  - '''Zoysia tenuifolia: Korean velvet grass'''
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  group: graminoid
+  region: east-asia
+  why: Low, wiry creeping grass that forms the close turf of East Asian grasslands, temple lawns and the burial
+    mounds of Korea, trimmed by families before Chuseok.
