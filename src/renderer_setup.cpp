@@ -316,6 +316,13 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.recordsDrawn = reg.gauge("render.records_drawn", "items");
     metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
+    metrics_.items3D = reg.gauge("render.drawn.items_3d", "items");
+    metrics_.quads3D = reg.gauge("render.drawn.quads_3d", "quads");
+    metrics_.itemsOther = reg.gauge("render.drawn.items_other", "items");
+    metrics_.quadsOther = reg.gauge("render.drawn.quads_other", "quads");
+    metrics_.itemsSurface = reg.gauge("render.drawn.items_surface", "items");
+    metrics_.surfaceTriangles = reg.gauge("render.drawn.surface_triangles", "triangles");
+    metrics_.surfaceVertices = reg.gauge("render.drawn.surface_vertices", "vertices");
     metrics_.gapCandidates = reg.gauge("render.gap_candidates", "pixels");
     metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
     metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);

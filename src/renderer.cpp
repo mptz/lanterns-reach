@@ -260,6 +260,31 @@ void Renderer::buildRecords(Frame& frame, bool spotCheck, const Camera& camera, 
     }
     FATAL_UNLESS(records_.size() <= kMaxRecords, "record list: more drawable items than its buffer holds");
     telemetry::registry().set(metrics_.recordsDrawn, static_cast<double>(records_.size()));
+    {
+        double items3D = 0, quads3D = 0, itemsOther = 0, quadsOther = 0, itemsSurface = 0, triangles = 0, vertices = 0;
+        for (const DrawRecord& r : records_) {
+            const double quads = static_cast<double>(r.counts[0]) + r.counts[1] + r.counts[2];
+            if (r.counts[5] > 0) {
+                ++itemsSurface;
+                triangles += r.counts[5] / 3.0;
+                vertices += r.counts[4];
+            } else if ((r.signal & 1u) != 0) {
+                ++items3D;
+                quads3D += quads;
+            } else {
+                ++itemsOther;
+                quadsOther += quads;
+            }
+        }
+        auto& reg = telemetry::registry();
+        reg.set(metrics_.items3D, items3D);
+        reg.set(metrics_.quads3D, quads3D);
+        reg.set(metrics_.itemsOther, itemsOther);
+        reg.set(metrics_.quadsOther, quadsOther);
+        reg.set(metrics_.itemsSurface, itemsSurface);
+        reg.set(metrics_.surfaceTriangles, triangles);
+        reg.set(metrics_.surfaceVertices, vertices);
+    }
     telemetry::registry().set(metrics_.recordsCulled, static_cast<double>(culled));
     (void)frame;
 }

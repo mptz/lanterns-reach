@@ -326,6 +326,11 @@ private:
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
+        // What this frame draws, by kind (v0.2.16): items and quads of the 3D
+        // terrain (setSignal's chunk bit), of other quad meshes (in a terrain
+        // view, the 2D's block-spacing column nodes), and far surfaces' items,
+        // triangles and vertices.
+        telemetry::GaugeId items3D, quads3D, itemsOther, quadsOther, itemsSurface, surfaceTriangles, surfaceVertices;
         telemetry::HistogramId gapCandidatesFrame;  // gap candidates per frame (v0.2.14 step d: gaps while moving)
         telemetry::HistogramId gpuTotal, gpuBlur;  // every timed pass; the haze's blur passes, as one (render.gpu.blur_us)
         telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)

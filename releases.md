@@ -2578,9 +2578,11 @@ holds at the close:
       reading the item in the fragment shader instead of passing it (0.2 ms
       worse).
     - **What is left:** about 0.6 ms in the G-buffer pass (GPU total 10.1 /
-      10.4, from 9.5 / 9.7; c1 10.6 / 10.9), mostly in the 2D (with the 2D
-      hidden: 2.49 against 2.41) and about half of it per pixel (at a
-      quarter of the pixels the difference is 0.6 of 0.95). Eight flat
+      10.4, from 9.5 / 9.7; c1 10.6 / 10.9), about half of it per pixel (at
+      a quarter of the pixels the difference is 0.6 of 0.95). (First
+      written "mostly in the 2D", from a run with the 2D hidden: wrong,
+      since hiding a tree turns the gap picks off, so that run made 21,338
+      3D quads, not 345,311; see the 2D's cost below.) Eight flat
       values passed to the fragment shader cost about 0.47 ms here
       (measured by adding eight more); the G-buffer's fragment shader now
       takes eight (its origin cell and flags, its camera-relative origin and
@@ -2591,6 +2593,17 @@ holds at the close:
       eight (6.6 / 6.8); the unpacking per pixel costs about what the
       fewer inputs save, so eight more inputs' 0.47 ms was not the inputs
       alone. Not kept.
+- **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
+  `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
+  `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d
+  standing (HD 620, Release), the 3D 69 items, 345,311 quads (690,622
+  triangles); the 2D only far surfaces, 111 items, 88,402 triangles,
+  46,965 vertices; no block-spacing column node drawn. The G-buffer pass
+  6.6 ms with both, 1.5 with the 3D hidden (the 2D whole: 125 surfaces,
+  95,554 triangles). With the 2D hidden it is 2.4, but that run is not the
+  3D alone: hiding either tree turns the gap picks off, so only 21,338 3D
+  quads were made. So the 3D, at about eight times the 2D's triangles, is
+  most of the pass, not the 2D, as was concluded earlier from that run.
 - **GPU pass metrics** (owner, 2026-12-09): the haze's blur passes are one
   metric, `render.gpu.blur_us` (was `render.gpu.haze_blur_us`, beside one
   metric per blur pass, which are gone). `--gpu-report`'s total had
