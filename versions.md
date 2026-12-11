@@ -1863,7 +1863,44 @@ blocks between 1,024 and 2,048.
     derived from it on the client, one-way with its own label: the server
     sends only what the client can't derive (keys from the world seed),
     batched, and does no per-octave work, which would limit the players
-    it serves. Open: the per-corner hash.
+    it serves.
+  - **The corner hash, a measured experiment** (owner, 2026-12-11): no
+    expensive hash in the SIMD loop. Both versions are our own kernels
+    (ported from FastNoise2's Simplex 2D and 3D and SuperSimplex 2D),
+    differing only in where a corner's gradient comes from:
+    - **Baseline, built first:** the box's integer lattice base added to
+      the indices in the loop; each corner hashed by FastNoise2's prime
+      hash with the seed of the region it lies in. A box farther than the
+      kernel's reach from every region boundary takes one seed (no test);
+      near a boundary the owner is decided per corner, exactly: in 3D an
+      integer test (the unskew is rational, 5i − j − k against
+      thresholds), in 2D against per-row thresholds the scalar code finds
+      once per box from the global indices. This is the worldwide field
+      itself, correct terrain on its own.
+    - **Experiment, against it:** the lattice points within reach of the
+      box found, owned and hashed once each, in scalar code, into a small
+      gradient table; the loop gathers from it in place of hashing.
+      Preferred if it measures well (owner: better security, the hash out
+      of the loop), not essential. Measured first with the prime hash in
+      the table (the gather's cost), then with a full keyed hash, AES-128
+      (security's cost: one AES round, as the original summary costed,
+      is not a keyed function; its key falls to one known pair).
+    - **Measured:** today's stock path, the baseline and both experiment
+      variants, 2D and 3D, at each SIMD level, on the Cartographer's real
+      requests (`--time-cartographer`, `--time-3d`), with the measurements
+      below.
+    - **Security** (the owner's analysis, confirmed 2026-12-11): a point's
+      noise depends only on the keys owning the lattice corners within
+      the kernel's reach, and keys are BLAKE3 derivations with unique
+      labels, independent of each other and of the world seed; so neither
+      the field beyond the reach of held keys nor any other key can be
+      learnt from the keys held or the terrain seen. Nothing rests on the
+      prime hash. Its 32-bit seed can be brute-forced from observed
+      terrain, revealing that octave across that key's region, which a
+      holder of the key already has; so the server must never send
+      generated data for places whose keys it withholds, unless the hash
+      is keyed (then what observation reveals stays within about a
+      kernel's reach of what was seen).
   - **Decided** (owner, 2026-12-09): regional keys in every tier, no
     worldwide key; border bands of corners shared by neighbouring regions,
     as wide as each kernel's reach (SuperSimplex 2D reads −1 to +2 cells

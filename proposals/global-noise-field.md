@@ -240,7 +240,9 @@ region.
 Decided (owner, 2026-12-11; recorded in `versions.md`): B, one grid per
 tier with no bands (bands generous enough for any kernel are just smaller
 regions); today's tiers; 3D by cell; one key per tier and region, octave seeds
-derived on the client. Open: the hash (6). The list as it was put:
+derived on the client; the hash a measured experiment (the prime hash
+per sample as the baseline, a gradient table hashed once per lattice point
+against it), as `versions.md` records. The list as it was put:
 1. the shape (A or B);
 2. the border width: the kernel's reach (as recorded), or one line;
 3. the tiers: today's (near 2¹³ for 512 and finer, far 2²⁰ for 1,024 and
