@@ -2593,6 +2593,48 @@ holds at the close:
       eight (6.6 / 6.8); the unpacking per pixel costs about what the
       fewer inputs save, so eight more inputs' 0.47 ms was not the inputs
       alone. Not kept.
+- **c2, the draw list resident and built on the GPU:**
+  - **The item table:** one 128-byte entry per render-item id (`GpuItem`),
+    device-local and kept across frames, written only when an item changes
+    (installed, moved, shown or hidden, sunk, signalled: `markItem`),
+    through a per-frame staging buffer: 1.4 entries copied a frame on
+    average standing at ground-3d. The CPU's list (`record list`, 0.2 ms in
+    Release, 0.85 in Debug) is gone; one is built only for the wireframe's
+    lines.
+  - **The draw list** (owner, 2026-12-09: fixed slots, no compaction): a
+    compute pass, `draws` (0.03 ms on the HD 620), writes each id's slot in
+    every command array, empty (instance count 0) where its item doesn't
+    draw that kind there; each array is one `drawIndexedIndirect` over every
+    id in use, in item-id order (deterministic, as before), far surfaces one
+    per pool buffer. The quads read their arrays' addresses from the item's
+    per-instance attributes again (owner: not grouped by pool buffer, so
+    they stay one array a kind, sortable later; the grouping had measured
+    no gain).
+  - **Stats** from the draw list's counters, read back once the frame's
+    fence has signalled; `render.records_culled` is 0 until c3.
+  - **No culling** (owner, 2026-12-09: c3 apart, the slowdown expected):
+    every resident item not hidden is drawn, 414 standing at ground-3d
+    against 180.
+  - **Checked:** captures on lavapipe in Debug under validation identical
+    to c1's (none of its differences from before c1 changed, no
+    validation error); Release and Debug 37/37.
+  - **The frame slot's check** compares with the timeline value last
+    waited for instead of querying the timeline, which cost 0.25 ms a
+    frame under the validation layers (the same guarantee).
+  - **Measured** (HD 620, Tracy builds, ground-3d, c0 → c1 → c2):
+
+    | run | `recording` | `record list` | G-buffer GPU | GPU, all passes |
+    |---|---|---|---|---|
+    | standing, Debug | 9.6 → 3.9 → 6.3 ms | 0.85 → 0.94 → 0.005 | 6.9 → 7.0 → 7.5 | 11.8 → 11.7 → 12.3 |
+    | walking, Debug | 12.3 → 5.0 → 6.3 ms | 0.81 → 1.14 → 0.004 | 6.0 → 7.1 → 8.1 | 10.2 → 11.8 → 12.9 |
+    | standing, Release | 2.3 → 2.1 → 1.9 ms | 0.22 → 0.20 → 0.003 | 6.1 → 6.9 → 7.3 | 10.0 → 10.6 → 11.0 |
+    | walking, Release | 2.4 → 2.0 → 1.8 ms | 0.22 → 0.19 → 0.002 | 6.3 → 7.1 → 7.7 | 10.2 → 10.8 → 11.5 |
+
+    The GPU's extra 0.4 to 1 ms is the culled items now drawn. Debug's
+    recording rose from c1's: the draw list's pass records about 0.65 ms of
+    commands under validation (its barriers, the stats' fill, the
+    dispatch, the table's copy), and single Debug runs vary by about a
+    millisecond (a run with zones in it measured 4.8 to 5.1).
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d
