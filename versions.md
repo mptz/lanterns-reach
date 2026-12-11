@@ -1850,8 +1850,13 @@ blocks between 1,024 and 2,048.
     Written up in `proposals/global-noise-field.md` (with the owner's
     summary of the original discussion, preserved there).
   - **Decided** (owner, 2026-12-11): axis-aligned key regions (today's
-    grids), a lattice corner owned by the region or band its world
-    position lies in; border bands as wide as the kernel's reach; today's
+    grids), a lattice corner owned by the region its world position lies
+    in, and no border bands (owner: two overlapped grids are a grid at half
+    the spacing, and bands generous enough for any kernel are regions; a
+    box near a boundary takes both regions' keys, the kernel's reach
+    entering only `requiredKeys` and release, so no kernel size is
+    committed to, and a client can predict at most about a region past
+    what it may generate, as `design/seed-keys.md` already accepts); today's
     tiers (near 2¹³ for octaves of 512 and finer, far 2²⁰ for 1,024 and
     coarser); 3D fields keyed by cell, 2D by column, as today; one key per
     tier and region (and per shared band), each field's and octave's seed

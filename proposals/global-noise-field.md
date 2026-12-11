@@ -237,8 +237,9 @@ A is the better choice if the tightest secrecy at boundaries matters more
 than the geometry: with Simplex alone, a key reveals nothing past its
 region.
 
-Decided (owner, 2026-12-11; recorded in `versions.md`): B; the kernel's
-reach; today's tiers; 3D by cell; one key per tier and region, octave seeds
+Decided (owner, 2026-12-11; recorded in `versions.md`): B, one grid per
+tier with no bands (bands generous enough for any kernel are just smaller
+regions); today's tiers; 3D by cell; one key per tier and region, octave seeds
 derived on the client. Open: the hash (6). The list as it was put:
 1. the shape (A or B);
 2. the border width: the kernel's reach (as recorded), or one line;
