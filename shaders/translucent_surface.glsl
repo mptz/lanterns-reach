@@ -14,10 +14,10 @@ layout(set = 0, binding = 4) uniform sampler2DArray blockTextures;
 // grey, lit like any dielectric, whose coverage dims all channels equally.
 // Preview ghosts (shading-model bit 1) have no surface layer; their texture
 // is their faint emission instead.
-vec4 translucentSurface(vec3 meshPos, vec3 normal, uint layer, uint texInfo, uvec2 packedQuad, bool ghost) {
+vec4 translucentSurface(vec3 meshPos, vec3 normal, uint layer, uint texInfo, uvec2 packedQuad, ivec3 originCell, bool ghost) {
     Quad q = unpackQuad(packedQuad);
     ivec3 own = quadCellAt(q, meshPos);
-    FaceTexel t = blockFaceTexel(meshPos, normal, own + pc.originCell.xyz, layer, texInfo, quadFramedPositions(q, own));
+    FaceTexel t = blockFaceTexel(meshPos, normal, own + originCell, layer, texInfo, quadFramedPositions(q, own));
     FaceGrad g = blockFaceGrad(t);
     vec4 c = sampleBlockFaceGrad(t, g);
     // An inner corner (the inside of an L, v0.2.5): the corner's square from

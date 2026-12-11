@@ -494,7 +494,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // allocates nothing (invariant/concurrency/mesh-path-no-allocation).
     items_.reserve(kMaxRecords);
     records_.reserve(kMaxRecords);
-    gpuRecords_.reserve(kMaxRecords);
+    gpuItems_.reserve(kMaxRecords + 1);
+    indirect_.reserve(kIndirectRegions * kMaxRecords);
     waiting_.reserve(kMaxRecords);
     taken_.reserve(kMaxRecords);
     copies_.reserve(kMaxRecords);
@@ -530,8 +531,11 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         const vk::DescriptorSetLayout layout = *lightsLayout_;
         f.lightSet = std::move(vk::raii::DescriptorSets(dev, vk::DescriptorSetAllocateInfo{
             .descriptorPool = *descriptorPool_, .descriptorSetCount = 1, .pSetLayouts = &layout})[0]);
-        f.records = std::make_unique<HostBuffer>(ctx_, sizeof(GpuRecord) * kMaxRecords, vk::BufferUsageFlagBits::eStorageBuffer,
-                                                 HostAccess::SequentialWrite);
+        f.items = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem) * (kMaxRecords + 1),
+                                               vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
+                                               HostAccess::SequentialWrite);
+        f.indirect = std::make_unique<HostBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kIndirectRegions * kMaxRecords,
+                                                  vk::BufferUsageFlagBits::eIndirectBuffer, HostAccess::SequentialWrite);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
         f.gaps = std::make_unique<HostBuffer>(ctx_, gap::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);

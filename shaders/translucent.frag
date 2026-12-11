@@ -1,6 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference_uvec2 : require
 #include "variants.glsl"
 #include "quad.glsl"
 #include "translucent_common.glsl"
@@ -38,6 +39,7 @@ layout(location = 3) in vec3 inMeshPos;
 layout(location = 4) flat in uint inLayer;
 layout(location = 5) flat in uint inTexInfo;
 layout(location = 6) flat in uvec2 inQuad;
+layout(location = 7) flat in ivec3 inCell;
 
 layout(location = 0) out vec4 outAccum;
 
@@ -49,7 +51,7 @@ void main() {
     // tolerated it; Intel showed the face's triangle diagonal (v0.1.9).
     Material m = materials[inMaterial];
     bool ghost = m.pbr.w > 0.5;
-    vec4 surface = translucentSurface(inMeshPos, inNormal, inLayer, inTexInfo, inQuad, ghost);
+    vec4 surface = translucentSurface(inMeshPos, inNormal, inLayer, inTexInfo, inQuad, inCell, ghost);
     if (gl_FragCoord.z < texelFetch(gbDepth, px, 0).r) discard;  // behind opaque geometry (reverse-Z: smaller is farther)
 
     float r = length(inRel);
@@ -68,8 +70,8 @@ void main() {
     vec3 frameAlbedo = surface.rgb;
     const float kFrameRoughness = 0.6;  // the frame band's surface: a matte-ish pale grey; chosen by eye (v0.1.6)
     vec3 emission = ghost ? surface.rgb * m.translucentEmission.rgb : m.translucentEmission.rgb;
-    vec3 color = emission + pc.meshRel.w * fresnelF0(noAlbedo, 0.0, refl);
-    color += coverage * pc.meshRel.w * frameAlbedo;
+    vec3 color = emission + pc.cameraFrac.w * fresnelF0(noAlbedo, 0.0, refl);
+    color += coverage * pc.cameraFrac.w * frameAlbedo;
     color += shadePbr(n, v, frame.toLight.xyz, noAlbedo, rough, 0.0, refl) * frame.sun.rgb;
     color += coverage * shadePbr(n, v, frame.toLight.xyz, frameAlbedo, kFrameRoughness, 0.0, 0.5) * frame.sun.rgb;
     uint count = uint(frame.params.z);

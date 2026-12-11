@@ -1,14 +1,16 @@
 // Shared by the two translucency passes (absorbance, shading), vertex and
-// fragment: the push constants (per draw), the frame's constants (set 1,
-// binding 1) and the material table layout (the fragment shaders also
-// include translucent_surface.glsl). Include after variants.glsl and
+// fragment: the push constants (once a pass, v0.2.16 c1: each item's own
+// data from the draw items, the preview ghosts' too), the frame's constants
+// (set 1, binding 1) and the material table layout (the fragment shaders
+// also include translucent_surface.glsl). Include after variants.glsl and
 // quad.glsl.
+#include "draw_items.glsl"
 
 layout(push_constant) uniform Push {
     mat4 viewProj;      // camera-relative
-    vec4 meshRel;       // xyz: camera-relative mesh origin; w: ambient
-    ivec4 originCell;   // xyz: the mesh origin's cell (variant hashing); w: the mesh's cell size, log2 (0 for ghosts)
-    Quads quads;        // the world mesh's translucent quads (unused by ghosts)
+    ivec4 cameraCell;   // xyz: the camera's cell
+    vec4 cameraFrac;    // xyz: the camera's offset within its cell; w: ambient
+    DrawItems items;
     Payloads payloads;  // the appearance table
 } pc;
 

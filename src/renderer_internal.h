@@ -35,22 +35,22 @@ inline constexpr float kPi = 3.14159265f;
 
 // Mesh draws pull packed quads and appearance payloads through buffer device
 // addresses (shaders/quad.glsl).
-struct GBufferPush {
-    glm::mat4 mvp;           // proj · view · translate(camera-relative mesh origin)
-    glm::ivec4 originCell;   // xyz: the mesh origin's integer cell (variant hashing); w: flags (gbuffer_body.glsl)
-    std::uint64_t quads = 0;     // the mesh's opaque or cutout quads
+struct GBufferPush {  // once a pass (shaders/gbuffer_push.glsl)
+    glm::mat4 viewProj;      // camera-relative
+    glm::ivec4 cameraCell;   // xyz: the camera's cell; w: the view's flags (bit 0 texture-variant view, bit 1 variants off)
+    glm::vec4 cameraFrac;    // xyz: the camera's offset within its cell
+    std::uint64_t items = 0;     // the frame's GpuItems
     std::uint64_t payloads = 0;  // the appearance table
-    // Slope normals (v0.2.15 step d2): xyz the camera-relative mesh origin
-    // (units), w the cell size; the blend's start and end distances.
-    glm::vec4 meshRel{0.0f};
-    glm::vec2 slopeRamp{0.0f};
+    glm::vec2 slopeRamp{0.0f};   // slope normals' blend (v0.2.15 step d2): start and end distances
+    std::uint32_t quadArray = 0;  // the items' quads: 0 opaque, 2 cutout
 };
 static_assert(sizeof(GBufferPush) <= 128, "push constants must fit the guaranteed minimum");
 // A far surface's G-buffer draw (surface.vert).
-struct SurfacePush {
-    glm::mat4 mvp;           // proj · view · translate(camera-relative mesh origin)
-    glm::vec4 scale;         // x: the node's spacing; y: the height step
-    std::uint64_t vertices = 0, appearances = 0;
+struct SurfacePush {  // once a pass (shaders/surface.vert)
+    glm::mat4 viewProj;      // camera-relative
+    glm::ivec4 cameraCell;   // xyz: the camera's cell
+    glm::vec4 cameraFrac;    // xyz: the camera's offset within its cell; w: the height step
+    std::uint64_t items = 0;
     std::uint64_t payloads = 0;  // the appearance table
 };
 static_assert(sizeof(SurfacePush) <= 128, "push constants must fit the guaranteed minimum");
@@ -87,11 +87,11 @@ struct BlurPush {
 static_assert(sizeof(PresentPush) <= 128, "push constants must fit the guaranteed minimum");
 // Both translucency passes (shaders/translucent_common.glsl): per draw, and
 // the frame's constants (a uniform buffer beside the frame's lights).
-struct TranslucentPush {
-    glm::mat4 viewProj;
-    glm::vec4 meshRel;       // xyz camera-relative mesh origin, w ambient
-    glm::ivec4 originCell;   // xyz the mesh origin's cell
-    std::uint64_t quads = 0;     // the mesh's translucent quads (0 for ghosts)
+struct TranslucentPush {  // once a pass (shaders/translucent_common.glsl)
+    glm::mat4 viewProj;      // camera-relative
+    glm::ivec4 cameraCell;   // xyz: the camera's cell
+    glm::vec4 cameraFrac;    // xyz: the camera's offset within its cell; w: ambient
+    std::uint64_t items = 0;     // the frame's GpuItems (the preview ghosts' origin one of them)
     std::uint64_t payloads = 0;  // the appearance table
 };
 struct TranslucentFrame {

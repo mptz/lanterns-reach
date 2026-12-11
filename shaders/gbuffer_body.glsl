@@ -12,17 +12,8 @@ layout(set = 0, binding = 0) uniform sampler2DArray blockTextures;
 #include "material.glsl"
 layout(set = 0, binding = 1, std430) readonly buffer Materials { Material materials[]; };
 
-layout(push_constant) uniform Push {
-    mat4 mvp;
-    // xyz: the mesh origin's cell; w: bit 0 texture-variant view, bit 1
-    // variants off, bit 2 a 3D terrain chunk, bits 3–8 per face direction
-    // (orient::Face) its neighbour chunk is known (versions.md v0.2.13 d),
-    // bit 9 the quads' bits 33–40 are slope normals (v0.2.15 d2).
-    ivec4 originCell;
-    // (offsets 80–95: the vertex shader's arrays)
-    layout(offset = 96) vec4 meshRel;  // xyz: the camera-relative mesh origin (units); w: the cell size
-    vec2 slopeRamp;                    // the slope normal's blend: start and end distances
-} pc;
+#include "draw_items.glsl"
+#include "gbuffer_push.glsl"
 
 // A slope normal's code (src/slope_normal.h, which defines it): x in bits
 // 4–7, y in 0–3, each (v − 8) / 7 octahedral; 0 none.
@@ -37,6 +28,12 @@ layout(location = 2) flat in uint inLayer;
 layout(location = 3) flat in uint inMaterial;
 layout(location = 4) flat in uint inTexInfo;
 layout(location = 5) flat in uvec2 inQuad;
+// xyz: the mesh origin's cell; w: bit 0 texture-variant view, bit 1 variants
+// off, bit 2 a 3D terrain chunk, bits 3–8 per face direction (orient::Face)
+// its neighbour chunk is known (versions.md v0.2.13 d), bit 9 the quads'
+// bits 33–40 are slope normals (v0.2.15 d2).
+layout(location = 6) flat in ivec4 inCell;
+layout(location = 7) flat in vec4 inOrigin;  // xyz: the camera-relative mesh origin (units); w: the cell size
 
 layout(location = 0) out vec4 outGB0;  // albedo (sRGB target), A = 1
 layout(location = 1) out vec2 outGB1;  // octahedral normal
@@ -48,12 +45,12 @@ void main() {
     // Variants off (timing A/B): position-selected faces show tile 0.
     uint kind = texSet(inTexInfo);
     bool positional = kind == kSetRandom || kind == kSetMatchedNS || kind == kSetMatchedNSEW;
-    uint texInfo = (pc.originCell.w & 2) != 0 && positional ? (inTexInfo & 3u) : inTexInfo;
+    uint texInfo = (inCell.w & 2) != 0 && positional ? (inTexInfo & 3u) : inTexInfo;
     Quad q = unpackQuad(inQuad);
-    bool slopes = (pc.originCell.w & (1 << 9)) != 0;
+    bool slopes = (inCell.w & (1 << 9)) != 0;
     // Random and matched tiles hash the cell behind the fragment (v0.2.4's
     // rule); connected tiles come from the quad's side bits at its own cell.
-    ivec3 cell = ivec3(floor(inMeshPos - 0.5 * inNormal)) + pc.originCell.xyz;
+    ivec3 cell = ivec3(floor(inMeshPos - 0.5 * inNormal)) + inCell.xyz;
     FaceTexel t = blockFaceTexel(inMeshPos, inNormal, cell, inLayer, texInfo,
                                  slopes ? 0u : quadFramedPositions(q, quadCellAt(q, inMeshPos)));
     vec4 texel = sampleBlockFace(t);
@@ -63,7 +60,7 @@ void main() {
     if (texel.a < 0.5) discard;
 #endif
     vec3 albedo = texel.rgb;
-    if ((pc.originCell.w & 1) != 0) {
+    if ((inCell.w & 1) != 0) {
         // Texture-variant view (F2): the tile index as a colour; faces
         // without a set are mid grey.
         uint tile = uint(t.layer) - inLayer;
@@ -75,7 +72,7 @@ void main() {
     vec3 normal = inNormal;
     uint code = q.sides | (q.corners << 4u);
     if (slopes && code != 0u) {
-        float d = length(pc.meshRel.xyz + inMeshPos * pc.meshRel.w);
+        float d = length(inOrigin.xyz + inMeshPos * inOrigin.w);
         float t = smoothstep(pc.slopeRamp.x, max(pc.slopeRamp.y, pc.slopeRamp.x + 1e-3), d);
         vec3 m = mix(inNormal, slopeDecode(code), t);
         if (dot(m, m) > 1e-6) normal = m;  // opposed (an underside): keep the axis
@@ -84,7 +81,7 @@ void main() {
     // A 3D chunk's boundary face (a quad on its cell 0 or 63 facing out)
     // whose neighbour isn't known: its direction + 1 in GB2's alpha (0
     // none), for the lighting pass's picks (versions.md v0.2.13 step d).
-    uint w = uint(pc.originCell.w);
+    uint w = uint(inCell.w);
     uint boundary = 0u;
     if ((w & 4u) != 0u && (w & (8u << q.face)) == 0u) {
         int axis = int(q.face) / 2;

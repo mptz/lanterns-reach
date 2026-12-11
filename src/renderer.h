@@ -21,6 +21,8 @@
 #include <string>
 #include <vector>
 
+#include <glm/vec4.hpp>
+
 #include "camera.h"
 #include "dev_ui.h"
 #include "gap_picks.h"
@@ -102,6 +104,23 @@ struct DebugLine {
     glm::vec3 color{1.0f};
 };
 
+// One item drawn this frame, as the shaders read it (shaders/draw_items.glsl;
+// v0.2.16 c1): at gl_InstanceIndex, each indirect command's firstInstance.
+// Its origin as an integer cell and the offset within it (the sink
+// included): the camera's cell is subtracted in integers on the GPU, so no
+// f64 reaches it and no f32 holds a large coordinate.
+struct GpuItem {
+    glm::ivec4 cell{0};   // xyz: the origin's cell; w: the item's flags (gbuffer_body.glsl, bits 2-9)
+    glm::vec4 frac{0.0f}; // xyz: the origin's offset within its cell; w: its cell size, units
+    std::uint64_t address[6] = {0, 0, 0, 0, 0, 0};  // opaque, translucent, cutout quads; surface appearances, vertices; unused
+};
+static_assert(sizeof(GpuItem) == 80, "shaders/draw_items.glsl's layout");
+// The camera's f64 position split once a frame: its cell, and its offset
+// within it in f32.
+struct CameraCell {
+    glm::ivec4 cell{0};
+    glm::vec4 frac{0.0f};
+};
 class Renderer {
 public:
     // Capacity of the per-frame light buffer; the lighting pass loops over
@@ -238,16 +257,10 @@ private:
         int cellLog2 = 0;
         std::uint8_t signal = 0;  // setSignal's flags
     };
-    // The record list's GPU form, one fixed-size entry per drawable item
-    // (read by v0.2.17's culling; written every frame now).
-    struct GpuRecord {
-        std::uint64_t address = 0;           // the item's range
-        std::uint32_t counts[3] = {0, 0, 0};
-        std::int32_t originCell[3] = {0, 0, 0};
-        std::uint32_t flags = 0, pad = 0;
-    };
-    static_assert(sizeof(GpuRecord) == 40);
     static constexpr std::size_t kMaxRecords = 4096;  // per frame (a placeholder)
+    // The indirect commands' regions (v0.2.16 c1), kMaxRecords each: opaque
+    // quads, cutout quads, translucent quads, far surfaces (by pool buffer).
+    static constexpr std::size_t kIndirectRegions = 4;
 
     struct Frame {
         vk::raii::CommandPool pool = nullptr;
@@ -263,7 +276,8 @@ private:
         // A readback recorded into this frame: copied out after its fence.
         std::unique_ptr<HostBuffer> captureBuffer, probeBuffer;
         std::unique_ptr<HostBuffer> ghostVertices, ghostIndices;  // rebuilt each frame from the preview
-        std::unique_ptr<HostBuffer> records;  // the record list, rewritten each frame (invariant/concurrency/record-buffer-not-shared)
+        std::unique_ptr<HostBuffer> items;     // the frame's GpuItems, rewritten each frame (invariant/concurrency/record-buffer-not-shared)
+        std::unique_ptr<HostBuffer> indirect;  // the frame's indirect commands (kIndirectRegions regions)
         // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
         // b, c): read, then reset with the latest picks as `shown`, once the
         // slot's last frame has completed; and what its picks were drawn from.
@@ -321,7 +335,8 @@ private:
     GpuProfiler gpuProfiler_ = nullptr;  // Tracy's GPU zones (profiling builds)
     std::vector<std::pair<std::string, telemetry::HistogramId>> gpuPassMetrics_;  // by timed pass, registered on first sight
     telemetry::HistogramId gpuPassMetric(const std::string& pass);
-    std::vector<GpuRecord> gpuRecords_;  // this frame's record list, before its upload
+    std::vector<GpuItem> gpuItems_;      // this frame's draw items, before their upload (v0.2.16 c1)
+    std::vector<vk::DrawIndexedIndirectCommand> indirect_;  // this frame's commands, a region after another
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items

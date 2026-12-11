@@ -93,6 +93,10 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     // candidates (v0.2.13 step b).
     VkPhysicalDeviceFeatures f10{};
     f10.fragmentStoresAndAtomics = VK_TRUE;
+    // Indirect draws (v0.2.16 c1): many commands a call, each naming its
+    // item by firstInstance.
+    f10.multiDrawIndirect = VK_TRUE;
+    f10.drawIndirectFirstInstance = VK_TRUE;
 
     vkb::PhysicalDeviceSelector selector(vkbInstance, *surface);
     selector.set_minimum_version(1, 3).set_required_features(f10).set_required_features_12(f12).set_required_features_13(f13);
