@@ -1,9 +1,15 @@
 #include "staging.h"
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <cstring>
 
+#include <glm/common.hpp>
+
 #include "fatal.h"
+#include "packed_quad.h"
+#include "surface_mesh.h"
 #include "world_query.h"
 
 StagingPool::StagingPool(std::size_t capBlocks, Allocate allocate) : cap_(capBlocks), allocate_(std::move(allocate)) {
@@ -138,6 +144,40 @@ std::array<std::uint64_t, 7> meshWordOffsets(const std::array<std::uint32_t, 6>&
 
 std::uint64_t MeshDescriptor::words() const { return meshWordOffsets(counts)[6]; }
 
+MeshBounds meshBounds(const WorldMesh& mesh) {
+    // In the mesh's cells, then scaled: integers and powers of two, exact.
+    glm::ivec3 lo{std::numeric_limits<int>::max()}, hi{std::numeric_limits<int>::min()};
+    bool any = false;
+    for (const std::vector<std::uint64_t>* quads : {&mesh.quads, &mesh.translucentQuads, &mesh.cutoutQuads})
+        for (const std::uint64_t packed : *quads) {
+            // A quad spans its size along its bit and row axes from its
+            // minimum cell, and lies on its cell's face: the far one for a
+            // positive direction (quadCorner).
+            const quad::Quad q = quad::unpack(packed);
+            const int f = static_cast<int>(q.face), n = f / 2;
+            glm::ivec3 a = q.cell, b = q.cell;
+            b[quad::kBitAxis[f]] += q.w;
+            b[quad::kRowAxis[f]] += q.h;
+            if ((f & 1) == 0) a[n] = b[n] = q.cell[n] + 1;
+            lo = glm::min(lo, a);
+            hi = glm::max(hi, b);
+            any = true;
+        }
+    MeshBounds out;
+    const float cell = std::ldexp(1.0f, mesh.cellLog2);
+    if (any) out = {glm::vec3(lo) * cell, glm::vec3(hi) * cell};
+    // A far surface: x and y in cells, heights in steps (surface.glsl).
+    for (const std::uint64_t packed : mesh.surfaceVertices) {
+        const surface::Vertex v = surface::unpack(packed);
+        const glm::vec3 p{static_cast<float>(v.x) * cell, static_cast<float>(v.y) * cell,
+                          static_cast<float>(static_cast<double>(v.height) * surface::kHeightStep)};
+        if (out.empty()) out = {p, p};
+        out.lo = glm::min(out.lo, p);
+        out.hi = glm::max(out.hi, p);
+    }
+    return out;
+}
+
 bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, std::uint64_t version, const WorldMesh& mesh) {
     MeshDescriptor d{.item = item,
                      .version = version,
@@ -148,7 +188,7 @@ bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, st
                                 static_cast<std::uint32_t>(mesh.surfaceIndices.size())},
                      .origin = mesh.origin,
                      .cellLog2 = mesh.cellLog2,
-                     .extentZ = mesh.extentZ};
+                     .bounds = meshBounds(mesh)};
     d.chain = pool.spareChain();
     const std::array<std::uint64_t, 7> words = meshWordOffsets(d.counts);
     const std::size_t blocks = static_cast<std::size_t>((words[6] + StagingPool::kQuadsPerBlock - 1) / StagingPool::kQuadsPerBlock);

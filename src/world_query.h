@@ -66,13 +66,21 @@ struct WorldMesh {
     std::vector<std::uint32_t> surfaceAppearances;
     std::vector<std::uint64_t> surfaceVertices;
     std::vector<std::uint16_t> surfaceIndices;
-    // The mesh's height above its origin, for culling (0: 64 cells, as
-    // quads are).
-    float extentZ = 0.0f;
     bool empty() const {
         return quads.empty() && translucentQuads.empty() && cutoutQuads.empty() && surfaceIndices.empty();
     }
 };
+
+// A mesh's geometry's exact extent, in units from its origin (v0.2.16;
+// owner, 2026-12-11: the culling boxes): every quad's corners and every
+// surface vertex, as the shaders place them (shaders/quad.glsl quadCorner,
+// shaders/surface.glsl). Empty (lo > hi) for a mesh with neither.
+struct MeshBounds {
+    glm::vec3 lo{1.0f}, hi{-1.0f};
+    bool empty() const { return lo.x > hi.x; }
+    bool operator==(const MeshBounds&) const = default;
+};
+MeshBounds meshBounds(const WorldMesh& mesh);
 
 struct Emitter {
     CellPos cell;

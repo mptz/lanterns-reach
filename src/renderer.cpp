@@ -121,7 +121,7 @@ void Renderer::installMeshes() {
         // once the last of them completes.
         if (item.range.valid()) rangeRelease_.retire(submitted_, item.range);
         item = RenderItem{.range = range ? *range : PoolRange{}, .counts = d.counts, .origin = d.origin,
-                          .cellLog2 = d.cellLog2, .extentZ = d.extentZ, .version = d.version, .uploadValue = submitted_ + 1};
+                          .cellLog2 = d.cellLog2, .bounds = d.bounds, .version = d.version, .uploadValue = submitted_ + 1};
         markItem(d.item);
         for (const std::uint32_t b : d.chain) stagingBuffers_[b]->flush(StagingPool::kBlockBytes);
         staging_->inFlight(d.chain);
@@ -240,6 +240,12 @@ CameraCell splitIntoCell(const WorldPos& p, int w, float fw) {
                                 static_cast<float>(p.z - static_cast<double>(c.z)), fw)};
 }
 
+MeshBounds Renderer::cullBox(const RenderItem& it) {
+    if (it.bounds.empty()) return {glm::vec3(0.0f), glm::vec3(0.0f)};
+    const glm::vec3 pad(std::ldexp(1.0f, it.cellLog2));
+    return {it.bounds.lo - pad, it.bounds.hi + pad};
+}
+
 GpuItem Renderer::tableEntry(std::uint32_t id) const {
     GpuItem e;
     if (id >= items_.size()) return e;
@@ -265,7 +271,9 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     e.surfaceVertexOffset = static_cast<std::int32_t>((info.offset + words[4] * 8) / 8);
     e.buffer = info.buffer;
     e.flags = 1u | ((signal & 1u) != 0 ? 2u : 0u);
-    e.boxZ = it.extentZ > 0.0f ? it.extentZ : std::ldexp(64.0f, it.cellLog2);  // as the wireframe's test (buildRecords)
+    const MeshBounds box = cullBox(it);  // as the wireframe's test (buildRecords)
+    e.boxLo = glm::vec4(box.lo, 0.0f);
+    e.boxHi = glm::vec4(box.hi, 0.0f);
     return e;
 }
 
@@ -356,10 +364,9 @@ void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, boo
         WorldPos origin = it.origin;
         if (id < sink_.size()) origin.z -= static_cast<double>(sink_[id]);
         if (cull) {
-            const glm::vec3 lo = rebase(origin, camera.position).v;
-            const float size = std::ldexp(64.0f, it.cellLog2);
-            const glm::vec3 hi = lo + glm::vec3(size, size, it.extentZ > 0.0f ? it.extentZ : size);
-            if (outsideFrustum(frustum, lo, hi)) continue;
+            const glm::vec3 at = rebase(origin, camera.position).v;
+            const MeshBounds box = cullBox(it);
+            if (outsideFrustum(frustum, at + box.lo, at + box.hi)) continue;
         }
         const RangeInfo& info = pool_->info(it.range);
         const std::uint64_t base = poolBuffers_[info.buffer].address() + info.offset;

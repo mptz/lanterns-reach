@@ -590,7 +590,10 @@ void testColumnSurface() {
     double lo = 1e30, hi = -1e30;
     for (int j = 0; j <= 64; ++j)
         for (int i = 0; i <= 64; ++i) lo = std::min(lo, height(i, j)), hi = std::max(hi, height(i, j));
-    CHECK(m.origin.z == std::floor(lo) && m.extentZ >= static_cast<float>(hi - m.origin.z));
+    // Its bounds: the grid's footprint, and its heights above the origin.
+    const MeshBounds bounds = meshBounds(m);
+    CHECK(m.origin.z == std::floor(lo) && bounds.lo.x == 0.0f && bounds.lo.y == 0.0f && bounds.hi.x == 64.0f * 16.0f && bounds.hi.y == 64.0f * 16.0f);
+    CHECK(std::abs(bounds.lo.z - (lo - m.origin.z)) <= surface::kHeightStep && std::abs(bounds.hi.z - (hi - m.origin.z)) <= surface::kHeightStep);
     CHECK(m.surfaceVertices.size() == 65 * 65 && m.surfaceIndices.size() == 3 * 2 * 64 * 64);
     bool heights = true, places = true, materials = true, normals = true;
     for (int j = 0; j <= 64; ++j)

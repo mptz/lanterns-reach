@@ -2789,6 +2789,20 @@ holds at the close:
     empty, and its recording; Debug's coast runs vary by up to 7 ms. The
     pyramid (0.6 to 0.9 ms) is the larger cost, its timing and refinement
     next (owner, 2026-12-11).
+- **Culling boxes from the meshes' bounds** (owner, 2026-12-11): each
+  mesh's exact extent from its origin (`meshBounds`: every quad's corners
+  as `quadCorner` places them, every far-surface vertex) is computed where
+  every mesh is staged (`stageMesh`), so every mesher's meshes carry it
+  without each recording it, and it replaces `WorldMesh::extentZ` and the
+  64-cell cube. The culling box pads it by a cell of the mesh on every side
+  (owner: room for a shader's nudge, no depth ties at the box's faces;
+  `Renderer::cullBox`, for the GPU's tests and the wireframe's). The item
+  entry is 160 bytes (the box as two vec4s). Captures on lavapipe in Debug
+  under validation identical to c3's at ground-3d, coast and mountains;
+  Release and Debug 37/37, with a test of the bounds (quads by direction
+  and size at a coarse cell, surface vertices, an empty mesh). The frustum
+  culls a little more (mountains: 237 items culled against 231); from the
+  ground almost nothing is occluded still.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

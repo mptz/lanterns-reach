@@ -36,6 +36,7 @@
 
 #include "coords.h"
 #include "profiling.h"
+#include "world_query.h"
 
 enum class BlockState : std::uint8_t { Free, Filling, Handed, Flight };
 struct StagingTestAccess;
@@ -113,7 +114,7 @@ struct MeshDescriptor {
     std::array<std::uint32_t, 6> counts{};
     WorldPos origin;
     int cellLog2 = 0;         // WorldMesh::cellLog2
-    float extentZ = 0.0f;     // WorldMesh::extentZ
+    MeshBounds bounds;        // meshBounds: its geometry's extent from its origin
     std::uint64_t taken = 0;  // the frame (timeline value) that took it from the queue (upload latency)
     bool deferred = false;    // held back a frame by the budget or a full pool
     // Its 8-byte words, as its staging chain and its pool range lay them out.
@@ -144,5 +145,4 @@ private:
 // A producer's whole path: copies `mesh`'s quads into a block chain and
 // hands it off. False if the pool is short (the mesh stays the producer's,
 // to retry); nothing waits.
-struct WorldMesh;
 bool stageMesh(StagingPool& pool, DescriptorQueue& queue, std::uint32_t item, std::uint64_t version, const WorldMesh& mesh);

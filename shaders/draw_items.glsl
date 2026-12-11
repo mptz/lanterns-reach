@@ -13,7 +13,7 @@ struct DrawItem {
     vec4 frac;         // xyz: the origin's offset within that cell (its sink included); w: the cell size, units
     uvec2 address[6];  // its arrays (opaque, translucent, cutout quads; surface appearances, vertices, indices)
     uvec4 counts;      // the draw list's (draw_list.comp), and the rest of the entry
-    uint rest[8];
+    uint rest[16];
 };
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer DrawItems { DrawItem items[]; };
 
@@ -21,7 +21,7 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Dr
 // integers (exact), then the fractions (owner, 2026-12-09: f64 never reaches
 // the GPU; the camera's cell and fraction are pushed once a pass).
 // Each field read alone (a vertex loads only what it uses, not the whole
-// 80-byte item).
+// 160-byte item).
 vec3 itemOrigin(ivec4 cell, vec4 frac, ivec4 cameraCell, vec4 cameraFrac) {
     return vec3(cell.xyz - cameraCell.xyz) + (frac.xyz - cameraFrac.xyz);
 }

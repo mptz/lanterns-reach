@@ -5,7 +5,9 @@
 
 #include <memory>
 
+#include "packed_quad.h"
 #include "staging.h"
+#include "surface_mesh.h"
 #include "test_support.h"
 
 struct StagingTestAccess {
@@ -167,6 +169,23 @@ void testStageMesh() {
 // A far surface staged (versions.md v0.2.15 step c): after the quads, its
 // appearances two a word, vertices one, indices four, each array from its
 // own word, the gaps zero.
+// A mesh's bounds (meshBounds; v0.2.16, owner, 2026-12-11): each quad's
+// corners as quadCorner places them (a positive face on its cell's far
+// side), scaled by the mesh's cells; a surface's vertices in cells and
+// height steps; nothing for an empty mesh.
+void testMeshBounds() {
+    CHECK(meshBounds(WorldMesh{}).empty());
+    WorldMesh m;
+    m.cellLog2 = 1;  // 2-unit cells
+    m.quads = {quad::pack({.cell = {3, 4, 5}, .w = 2, .h = 3, .face = orient::PosX})};      // x = 4, y 4–6, z 5–8
+    m.cutoutQuads = {quad::pack({.cell = {1, 1, 0}, .w = 1, .h = 1, .face = orient::NegZ})};  // z = 0, x 1–2, y 1–2
+    CHECK(meshBounds(m) == (MeshBounds{glm::vec3(1, 1, 0) * 2.0f, glm::vec3(4, 6, 8) * 2.0f}));
+    WorldMesh s;
+    s.cellLog2 = 4;
+    s.surfaceVertices = {surface::pack({.x = 0, .y = 64, .height = 16}), surface::pack({.x = 64, .y = 2, .height = 3})};
+    CHECK(meshBounds(s) == (MeshBounds{glm::vec3(0.0f, 32.0f, 3.0f / 8.0f), glm::vec3(1024.0f, 1024.0f, 2.0f)}));
+}
+
 void testStageSurface() {
     HeapPool h(2);
     h.pool.grow(1);
@@ -176,13 +195,12 @@ void testStageSurface() {
     m.surfaceAppearances = {0xA1, 0xA2, 0xA3};
     m.surfaceVertices = {0x1111222233334444ull, 0x5555666677778888ull};
     m.surfaceIndices = {1, 0, 1, 1, 1, 0};
-    m.extentZ = 5.0f;
     CHECK(stageMesh(h.pool, q, 1, 1, m));
     std::vector<MeshDescriptor> taken;
     CHECK(q.takeAll(taken) && taken.size() == 1);
     const MeshDescriptor& d = taken[0];
     const std::array<std::uint64_t, 7> at = meshWordOffsets(d.counts);
-    CHECK(d.counts == (std::array<std::uint32_t, 6>{2, 0, 0, 3, 2, 6}) && d.extentZ == 5.0f);
+    CHECK(d.counts == (std::array<std::uint32_t, 6>{2, 0, 0, 3, 2, 6})  && d.bounds == meshBounds(m));
     CHECK(at[3] == 2 && at[4] == 4 && at[5] == 6 && at[6] == 8 && d.words() == 8);
     std::uint64_t w[8];
     std::memcpy(w, h.pool.data(d.chain[0]), sizeof w);
@@ -198,5 +216,6 @@ void runStagingTests() {
     testIllegalTransitions();
     testShortage();
     testStageMesh();
+    testMeshBounds();
     testStageSurface();
 }

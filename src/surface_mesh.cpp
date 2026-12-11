@@ -145,7 +145,6 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
     WorldMesh m;
     m.origin = {static_cast<double>(box.min.x), static_cast<double>(box.min.y), base};
     m.cellLog2 = std::countr_zero(static_cast<std::uint64_t>(s));
-    m.extentZ = static_cast<float>(hi - base) + 1.0f;
     std::map<WorldgenMaterial, std::uint32_t> materials;  // to its index in the appearances
     m.surfaceVertices.reserve(static_cast<std::size_t>(used));
     const double twoS = 2.0 * static_cast<double>(s);

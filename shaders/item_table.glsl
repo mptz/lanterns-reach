@@ -14,8 +14,8 @@ struct Item {
     int surfaceVertexOffset;   // its vertices in its pool buffer (vertices)
     uint poolBuffer;           // its pool buffer
     uint flags;                // bit 0 drawable, bit 1 3D terrain
-    float boxZ;                // its box's height, units (its width is 64 cells)
-    uint pad0, pad1;
+    uint pad0, pad1, pad2;
+    vec4 boxLo, boxHi;         // its culling box, units from its origin (xyz)
 };
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Items { Item items[]; };
 struct Command {
@@ -63,12 +63,11 @@ layout(push_constant) uniform Push {
     uint poolBuffers;  // the surface arrays, one per pool buffer
 } pc;
 
-// An item's box relative to the camera's cell: (item cell − camera cell) as
+// An item's culling box relative to the camera's cell: (item cell − camera cell) as
 // floats, exact within 16.7 million units, as the vertex shaders place it.
 void itemBox(Item it, out vec3 lo, out vec3 size) {
-    lo = vec3(it.cell.xyz - pc.frame.cameraCell.xyz) + it.frac.xyz;
-    const float width = 64.0 * it.frac.w;
-    size = vec3(width, width, it.boxZ);
+    lo = vec3(it.cell.xyz - pc.frame.cameraCell.xyz) + it.frac.xyz + it.boxLo.xyz;
+    size = it.boxHi.xyz - it.boxLo.xyz;
 }
 
 // Its commands in the G-buffer arrays (opaque, cutout, its pool buffer's

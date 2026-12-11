@@ -123,10 +123,12 @@ struct GpuItem {
     std::int32_t surfaceVertexOffset = 0;   // its vertices in its pool buffer (vertices)
     std::uint32_t buffer = 0;               // its pool buffer
     std::uint32_t flags = 0;                // bit 0 drawable, bit 1 3D terrain
-    float boxZ = 0.0f;                      // the item's box height, units (its width is 64 cells; c3's frustum test)
-    std::uint32_t pad[2] = {0, 0};
+    std::uint32_t pad[3] = {0, 0, 0};
+    // Its culling box, units from its origin (Renderer::cullBox; v0.2.16
+    // c3, c4: the frustum and occlusion tests).
+    glm::vec4 boxLo{0.0f}, boxHi{0.0f};
 };
-static_assert(sizeof(GpuItem) == 128, "shaders/draw_list.comp's and draw_items.glsl's layout");
+static_assert(sizeof(GpuItem) == 160, "shaders/item_table.glsl's and draw_items.glsl's layout");
 // The camera's f64 position split once a frame: its cell, and its offset
 // within it in f32.
 struct CameraCell {
@@ -270,7 +272,7 @@ private:
         std::array<std::uint32_t, 6> counts{};  // MeshDescriptor::counts
         WorldPos origin;
         int cellLog2 = 0;               // its cells are 2^cellLog2 units
-        float extentZ = 0.0f;           // WorldMesh::extentZ
+        MeshBounds bounds;              // its geometry's extent from its origin (meshBounds)
         std::uint64_t version = 0;      // content version installed
         std::uint64_t uploadValue = 0;  // the timeline value whose submission recorded its upload (or move)
     };
@@ -415,6 +417,10 @@ private:
     }
     // The table entry for an item as it stands (a freed or hidden one: not drawable).
     GpuItem tableEntry(std::uint32_t id) const;
+    // An item's culling box, units from its origin: its geometry's bounds
+    // padded by a cell of its mesh on every side (owner, 2026-12-11: room for
+    // a shader's nudge, and no depth ties at the box's faces).
+    static MeshBounds cullBox(const RenderItem& it);
     // Stages the changed entries and records their copy into the table.
     void recordTableChanges(Frame& frame, vk::CommandBuffer cmd);
     void readDrawStats(Frame& f);
