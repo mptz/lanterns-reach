@@ -1,7 +1,7 @@
 # Plant candidates: east-asia. Fields per design/plants.md.
-# Total: 91; tiers: 1: 20, 2: 57, 3: 14
-# Inclusion: well-known 16, folklore 10, cultural 58, striking 23, flowers 34, edible 43, poisonous 16, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 5
-# Groups: shrub 30, graminoid 10, forb 47, fern 3, moss 1
+# Total: 92; tiers: 1: 20, 2: 58, 3: 14
+# Inclusion: well-known 17, folklore 11, cultural 59, striking 23, flowers 34, edible 43, poisonous 17, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 5
+# Groups: shrub 31, graminoid 10, forb 47, fern 3, moss 1
 # Genera with 5+ entries: none
 
 - id: adonis
@@ -253,9 +253,9 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'daffodil: its leaves, picked for nira, are Japan''s commonest plant poisoning; no garlic smell'
   - 'chives: hollow round leaves and pink flowers'
-  lookalikes: []
+  lookalikes:
+  - daffodil
   split_from: null
   tier: 2
   status: extant
@@ -476,30 +476,6 @@
   why: Grassy-leaved ground orchids with a few modest, intensely fragrant green or pale flowers, the lán of
     Confucius, who compared the scholar to an orchid scenting an empty valley; one of the Four Gentlemen of
     Chinese painting, and collectors pay fortunes for rare leaf forms.
-- id: daikon
-  names:
-  - daikon
-  - white radish
-  - luóbo
-  - mu
-  - Korean radish
-  scientific: Raphanus sativus var. longipinnatus
-  rank: species
-  stands_for:
-  - '''Sakurajima daikon: the giant round daikon of Kagoshima'''
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - edible
-  - cultural
-  group: forb
-  region: east-asia
-  why: Radish with a huge white root up to half a metre long, grown across East Asia; pickled yellow as takuan,
-    cubed into Korean kkakdugi, grated beside grilled fish, and suzushiro, one of the seven herbs of the New
-    Year rice porridge.
 - id: daylily
   names:
   - daylily
@@ -864,6 +840,31 @@
   region: east-asia
   why: Tall sedge of wet ground, grown informally in Japan for its long leaves, which are woven into suge hats
     and bedding.
+- id: heartbreak-grass
+  names:
+  - heartbreak grass
+  - duànchángcǎo
+  - gōuwěn
+  - lá ngón
+  scientific: Gelsemium elegans
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'carolina-jessamine: the American Gelsemium, with larger trumpets and its own story'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - folklore
+  - cultural
+  group: shrub
+  region: east-asia
+  why: Twining evergreen vine of the hill scrub of southern China and its neighbours, with clusters of small
+    yellow trumpet flowers like the Carolina jessamine's; its gelsemine alkaloids are said to have killed Shennong,
+    the divine farmer who tasted every herb, and leaves crumbled into food killed the timber magnate Long Liyuan
+    in 2011.
 - id: hosta
   names:
   - hosta
@@ -876,9 +877,9 @@
   stands_for:
   - '''Hosta sieboldiana: blue-leaved hosta'''
   - '''Hosta plantaginea: fragrant white Chinese hosta'''
-  distinct_from:
-  - 'false-hellebore: Veratrum shoots, deadly, are picked for urui; pleated leaves, no stalk'
-  lookalikes: []
+  distinct_from: []
+  lookalikes:
+  - false-hellebore
   split_from: null
   tier: 2
   status: extant
@@ -1053,9 +1054,9 @@
   scientific: Oenanthe javanica
   rank: species
   stands_for: []
-  distinct_from:
-  - 'water-hemlock: dokuzeri, ''poison seri'', grows in the same ditches; its rootstock has hollow chambers'
-  lookalikes: []
+  distinct_from: []
+  lookalikes:
+  - water-hemlock
   split_from: null
   tier: 2
   status: extant
@@ -1604,6 +1605,36 @@
   why: Plain little white-flowered herb with a purple-red root whose shikonin gave the court purple of Japan,
     reserved for the highest ranks, and the name of Murasaki Shikibu; the root also goes into shiunkō ointment
     for burns.
+- id: radish
+  names:
+  - radish
+  - daikon
+  - white radish
+  - luóbo
+  - mu
+  - Korean radish
+  scientific: Raphanus sativus
+  rank: species
+  stands_for:
+  - 'Raphanus sativus var. longipinnatus: daikon, the long white radish of East Asia'
+  - '''Sakurajima daikon: the giant round daikon of Kagoshima'''
+  - the small red and white radishes of Europe and the Americas
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  group: forb
+  region: east-asia
+  why: Crucifer with a swollen peppery root, from small red globes to the huge white daikon up to half a metre
+    long that China developed and Japan made famous; daikon is pickled yellow as takuan, cubed into Korean
+    kkakdugi, grated beside grilled fish, and is suzushiro, one of the seven herbs of the New Year rice porridge.
+    Probably first grown in Southeast Asia; Oaxaca carves giant radishes for its Night of the Radishes, and
+    Bavarians eat spiral-cut Radi with beer.
 - id: ramie
   names:
   - ramie
@@ -2051,12 +2082,15 @@
   names:
   - urajiro
   - Japanese umbrella fern
+  - uluhe
+  - false staghorn fern
+  - forking fern
   scientific: Diplopterygium glaucum
-  rank: species
-  stands_for: []
-  distinct_from:
-  - 'uluhe: the false staghorn ferns, endlessly forking low tangles; urajiro is taller, forking once a tier,
-    white beneath'
+  rank: group
+  stands_for:
+  - 'Dicranopteris linearis: uluhe, the false staghorn fern, endlessly forking low tangles'
+  - 'Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'
+  distinct_from: []
   lookalikes: []
   split_from: null
   tier: 2
@@ -2066,9 +2100,10 @@
   - ecological
   group: fern
   region: east-asia
-  why: Fern whose fronds fork in pairs and are white beneath (urajiro, 'white behind'), forming head-high thickets
-    on cut-over slopes of the warm south; paired fronds decorate the kagami mochi at the New Year as a sign
-    of a long marriage.
+  why: Ferns whose fronds fork in pairs again and again into thickets head-high or metres deep, the first green
+    over cut-over slopes, landslips and Hawaiian lava, where uluhe is the commonest ground cover of the wet
+    forest; urajiro ('white behind', white beneath) decorates the kagami mochi at the Japanese New Year as
+    a sign of a long marriage.
 - id: victory-onion
   names:
   - victory onion
@@ -2079,11 +2114,11 @@
   scientific: Allium victorialis
   rank: species
   stands_for: []
-  distinct_from:
-  - 'false-hellebore: Veratrum shoots, deadly, are the main confusion in Japan; no garlic smell, pleated leaves'
-  - 'lily-of-the-valley: suzuran leaves, also gathered in mistake'
-  - 'autumn-crocus: colchicum leaves, also gathered in mistake'
-  lookalikes: []
+  distinct_from: []
+  lookalikes:
+  - false-hellebore
+  - lily-of-the-valley
+  - autumn-crocus
   split_from: null
   tier: 2
   status: extant
@@ -2104,9 +2139,9 @@
   scientific: Eutrema japonicum
   rank: species
   stands_for: []
-  distinct_from:
-  - 'horseradish: most ''wasabi'' paste is horseradish dyed green'
-  lookalikes: []
+  distinct_from: []
+  lookalikes:
+  - horseradish
   split_from: null
   tier: 1
   status: extant

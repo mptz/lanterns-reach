@@ -1,7 +1,7 @@
 # Plant candidates: europe-mediterranean. Fields per design/plants.md.
-# Total: 110; tiers: 1: 32, 2: 60, 3: 18
-# Inclusion: well-known 28, folklore 40, cultural 33, striking 25, flowers 35, edible 34, poisonous 28, psychoactive 4, medicinal 42, product 49, ecological 34, lookalike 21
-# Groups: shrub 33, graminoid 12, forb 61, fern 4
+# Total: 111; tiers: 1: 31, 2: 60, 3: 20
+# Inclusion: well-known 29, folklore 40, cultural 33, striking 25, flowers 35, edible 35, poisonous 28, psychoactive 4, medicinal 42, product 48, ecological 33, lookalike 20
+# Groups: shrub 32, graminoid 12, forb 63, fern 4
 # Genera with 5+ entries: none
 
 - id: acanthus
@@ -113,6 +113,7 @@
   lookalikes:
   - saffron-crocus
   - wild-garlic
+  - victory-onion
   split_from: null
   tier: 2
   status: extant
@@ -126,30 +127,6 @@
   why: Pale lilac crocus-like flowers rising leafless from meadows in autumn, the broad glossy leaves
     coming in spring; source of colchicine, the gout drug, it kills foragers who take the leaves for wild
     garlic, and the flowers are mistaken for saffron.
-- id: barberry
-  names:
-  - barberry
-  - common barberry
-  - pipperidge
-  - Berberitze
-  scientific: Berberis vulgaris
-  rank: species
-  stands_for: []
-  distinct_from:
-  - 'gooseberry: gooseberry has single thorns and big hairy fruit'
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - edible
-  - ecological
-  - product
-  group: shrub
-  region: europe-mediterranean
-  why: Spiny hedge shrub with yellow wood, dangling yellow flowers and scarlet sour berries once made
-    into jams and comfits; as the alternate host of wheat stem rust it was grubbed out of farmland and
-    is still banned in Canada and parts of the United States.
 - id: bee-orchid
   names:
   - bee orchid
@@ -409,6 +386,31 @@
   why: Sprawling grey-green bush growing out of walls and cliffs round the Mediterranean, with big white
     flowers carrying a brush of long purple stamens; the pickled flower buds are capers and the fruit
     caper berries.
+- id: cauliflower
+  names:
+  - cauliflower
+  - broccoli
+  - calabrese
+  - Romanesco
+  scientific: Brassica oleracea var. botrytis
+  rank: species
+  stands_for:
+  - 'Brassica oleracea var. italica: broccoli, green heads of looser flower buds'
+  - 'Romanesco: green spiralled cones'
+  distinct_from:
+  - 'cabbage: the same species, eaten for its leaves, not a flower head'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  group: forb
+  region: europe-mediterranean
+  why: 'Cabbage bred for its massed flower buds: a dense white curd in cauliflower, looser green heads
+    in broccoli, which came out of Italy, and spiralled green cones in Romanesco; Mark Twain called cauliflower
+    cabbage with a college education.'
 - id: chamomile
   names:
   - chamomile
@@ -687,6 +689,7 @@
   distinct_from: []
   lookalikes:
   - onion
+  - chinese-chives
   split_from: null
   tier: 1
   status: extant
@@ -931,9 +934,9 @@
   scientific: Helosciadium nodiflorum
   rank: species
   stands_for: []
-  distinct_from:
-  - 'watercress: watercress has a peppery taste, rounder end leaflets and white four-petalled flowers'
-  lookalikes: []
+  distinct_from: []
+  lookalikes:
+  - watercress
   split_from: null
   tier: 3
   status: extant
@@ -1339,6 +1342,7 @@
   distinct_from: []
   lookalikes:
   - monkshood
+  - wasabi
   split_from: null
   tier: 2
   status: extant
@@ -1422,6 +1426,31 @@
   why: Evergreen climber that clings by rootlets up trees and walls, lobed on the climbing stems and plain
     on flowering shoots, with late autumn flowers that feed the last insects and black winter berries;
     sacred to Dionysus, hung as the ivy-bush sign of a tavern, and paired with holly in Christmas carols.
+- id: kale
+  names:
+  - kale
+  - borecole
+  - kail
+  - Grünkohl
+  - cavolo nero
+  scientific: Brassica oleracea var. sabellica
+  rank: species
+  stands_for:
+  - '''Lacinato'' (cavolo nero): the dark blistered Tuscan kale'
+  distinct_from:
+  - 'cabbage: the same species, but kale never forms a head'
+  lookalikes: []
+  split_from: null
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  region: europe-mediterranean
+  why: 'Cabbage that never heads: a stout stem of curled or crinkled blue-green leaves that stands through
+    frost and sweetens in it; the kail of the Scottish cottage kailyard, the Grünkohl of north German
+    winter walks (Kohlfahrt), Dutch boerenkool stamppot and Portuguese caldo verde.'
 - id: lavender
   names:
   - lavender
@@ -1508,6 +1537,7 @@
   lookalikes:
   - ramps
   - wild-garlic
+  - victory-onion
   split_from: null
   tier: 1
   status: extant
@@ -1939,6 +1969,32 @@
   why: Tall branching umbellifer of ditches and waste ground with hairless stems blotched purple, finely
     cut leaves and a smell of mice; its coniine paralyses from the feet up, it was the state poison of
     Athens that killed Socrates, and it is mistaken for wild carrot, cow parsley and parsley.
+- id: pot-marigold
+  names:
+  - pot marigold
+  - marigold
+  - calendula
+  - Mary's gold
+  - ruddles
+  scientific: Calendula officinalis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'marigold: the Mexican Tagetes, strong-smelling pom-poms'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - medicinal
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Sticky, resinous-smelling annual of cottage gardens with flat orange or yellow daisies that close
+    in dull weather; the petals went into the pot (pottage and broth), coloured butter and cheese as a
+    cheap stand-in for saffron, and are still made into calendula salves for skin and wounds.
 - id: primrose
   names:
   - primrose
@@ -2179,33 +2235,6 @@
   why: Tall grey-green cereal with long-bearded nodding ears, grown on poor cold soils where wheat fails;
     the black bread of northern and eastern Europe, rye whiskey and kvass, and the grain whose ergot caused
     St Anthony's fire.
-- id: saffron-crocus
-  names:
-  - saffron crocus
-  - saffron
-  - zafferano
-  - azafrán
-  scientific: Crocus sativus
-  rank: species
-  stands_for: []
-  distinct_from: []
-  lookalikes:
-  - autumn-crocus
-  split_from: null
-  tier: 1
-  status: extant
-  inclusion:
-  - product
-  - cultural
-  - edible
-  - medicinal
-  - flowers
-  - lookalike
-  group: forb
-  region: europe-mediterranean
-  why: Lilac autumn crocus whose three long red stigmas, picked by hand, are saffron, the costliest spice;
-    a sterile triploid bred from a wild Greek crocus, it was gathered in the Minoan frescoes of Akrotiri,
-    and the poisonous autumn crocus looks like it.
 - id: sage
   names:
   - sage
@@ -2523,13 +2552,11 @@
   - wild carrot
   - Queen Anne's lace
   - bird's nest
-  - carrot
   scientific: Daucus carota
   rank: species
-  stands_for:
-  - 'Daucus carota subsp. sativus: the cultivated carrot, domesticated in Central Asia and turned orange
-    in the Netherlands'
-  distinct_from: []
+  stands_for: []
+  distinct_from:
+  - 'carrot: the cultivated carrot, with a thick coloured root, domesticated in Central Asia'
   lookalikes:
   - poison-hemlock
   - water-hemlock

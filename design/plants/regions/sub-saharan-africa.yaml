@@ -1,7 +1,7 @@
 # Plant candidates: sub-saharan-africa. Fields per design/plants.md.
 # Total: 96; tiers: 1: 24, 2: 53, 3: 19
 # Inclusion: well-known 25, cultural 37, striking 23, flowers 31, edible 29, poisonous 15, psychoactive 5, medicinal 24, product 40, ecological 19, lookalike 5
-# Groups: shrub 33, graminoid 12, forb 49, fern 2
+# Groups: shrub 34, graminoid 12, forb 48, fern 2
 # Genera with 5+ entries: none
 
 - id: african-dream-root
@@ -1795,7 +1795,7 @@
   - edible
   - medicinal
   - product
-  group: forb
+  group: shrub
   region: sub-saharan-africa
   why: Shrubby basil with large clove-scented leaves, a pot herb of West African pepper soup and a household
     fever and stomach remedy; also a mosquito repellent.
@@ -1882,7 +1882,8 @@
   stands_for:
   - 'Carpobrotus acinaciformis: elands sour fig'
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - pigface
   split_from: null
   tier: 2
   status: extant

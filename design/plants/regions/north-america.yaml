@@ -1,7 +1,7 @@
 # Plant candidates: north-america. Fields per design/plants.md.
-# Total: 101; tiers: 1: 28, 2: 54, 3: 19
-# Inclusion: well-known 19, cultural 44, striking 33, flowers 26, edible 42, poisonous 24, psychoactive 2, medicinal 24, product 36, ecological 41, lookalike 11
-# Groups: shrub 32, graminoid 11, forb 54, fern 4
+# Total: 102; tiers: 1: 28, 2: 54, 3: 20
+# Inclusion: well-known 19, folklore 1, cultural 44, striking 33, flowers 27, edible 42, poisonous 25, psychoactive 2, medicinal 24, product 36, ecological 41, lookalike 11
+# Groups: shrub 32, graminoid 11, forb 55, fern 4
 # Genera with 5+ entries: none
 
 - id: american-grape
@@ -300,6 +300,7 @@
   - 'yampa: white umbels, finger-sized tubers'
   lookalikes:
   - poison-hemlock
+  - water-hemlock
   split_from: null
   tier: 2
   status: extant
@@ -521,6 +522,26 @@
   why: Meadows turned blue as a lake by spikes of starry flowers; the bulbs, pit-roasted for days till
     sweet, were the staple of the Nez Perce, Coast Salish and other western peoples, whose families tended
     the camas prairies, and the Nez Perce fed them to Lewis and Clark.
+- id: cardinal-flower
+  names:
+  - cardinal flower
+  scientific: Lobelia cardinalis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'indian-tobacco: the same genus, a small pale blue weed'
+  lookalikes: []
+  split_from: indian-tobacco
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: forb
+  region: north-america
+  why: Spire of scarlet lipped flowers on stream banks, bogs and wet woods in late summer, pollinated
+    by ruby-throated hummingbirds and named for the red robes of cardinals; its lobeline alkaloids cause
+    vomiting and convulsions, and the Penobscot smoked the leaves like tobacco.
 - id: carolina-jessamine
   names:
   - Carolina jessamine
@@ -529,7 +550,8 @@
   scientific: Gelsemium sempervirens
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'heartbreak-grass: Gelsemium elegans of China, the poison of Shennong'
   lookalikes: []
   split_from: null
   tier: 2
@@ -1061,13 +1083,12 @@
   - Indian tobacco
   - pukeweed
   - lobelia
-  - cardinal flower
   scientific: Lobelia inflata
   rank: group
   stands_for:
-  - 'Lobelia cardinalis: cardinal flower, scarlet, hummingbird-pollinated'
   - 'Lobelia siphilitica: great blue lobelia'
-  distinct_from: []
+  distinct_from:
+  - 'cardinal-flower: the same genus, a scarlet spire of stream banks'
   lookalikes: []
   split_from: null
   tier: 3
@@ -1080,8 +1101,7 @@
   region: north-america
   why: Small weedy plant of open eastern ground with pale blue lipped flowers and inflated seed pods;
     its lobeline makes people vomit, and it was the chief remedy of the 19th-century Thomsonian movement
-    and smoked as a tobacco substitute. Its relative the cardinal flower is a scarlet spire of stream
-    banks.
+    and smoked as a tobacco substitute.
 - id: jack-in-the-pulpit
   names:
   - jack-in-the-pulpit
@@ -1457,6 +1477,34 @@
   why: Creeping evergreen of eastern forest floors with small round paired leaves; its white flowers come
     in pairs, and their two ovaries fuse into one red berry marked with two dimples. It was taken in the
     last weeks of pregnancy as a folk remedy for childbirth.
+- id: pasqueflower
+  names:
+  - pasqueflower
+  - pasque flower
+  - prairie crocus
+  - wild crocus
+  - Danes' blood
+  scientific: Pulsatilla
+  rank: genus
+  stands_for:
+  - 'Pulsatilla nuttalliana (P. patens): prairie crocus, of the North American and Eurasian steppe'
+  - 'Pulsatilla vulgaris: the European pasqueflower of chalk downs and barrows'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  - folklore
+  group: forb
+  region: north-america
+  why: Silky-haired mauve or purple cups that open on bare prairie and chalk downs around Easter (the
+    pasque), as the snow melts and before the grass greens, and go to feathery seed heads; floral emblem
+    of Manitoba and South Dakota, in England said to spring from the blood of Romans or Danes on old barrows,
+    and poisonous fresh.
 - id: pitcher-plant
   names:
   - pitcher plant
@@ -1538,28 +1586,6 @@
   why: Big branching weed with magenta stems and drooping clusters of shiny purple-black berries; young
     shoots boiled in two changes of water are poke sallet in the Southern spring, but the root and berries
     are poisonous, and the berry juice was used as ink and dye.
-- id: prairie-crocus
-  names:
-  - prairie crocus
-  - pasque flower
-  - wild crocus
-  scientific: Pulsatilla nuttalliana
-  rank: species
-  stands_for: []
-  distinct_from:
-  - 'pasqueflower: the European species, purple bells'
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - cultural
-  - flowers
-  - poisonous
-  group: forb
-  region: north-america
-  why: Silky-haired mauve cups that open on bare prairie as the snow melts, before the grass greens, and
-    go to feathery seed heads; floral emblem of Manitoba and South Dakota, and poisonous fresh.
 - id: prairie-turnip
   names:
   - prairie turnip
@@ -1691,6 +1717,7 @@
   distinct_from: []
   lookalikes:
   - lily-of-the-valley
+  - false-hellebore
   split_from: null
   tier: 1
   status: extant
@@ -1875,7 +1902,8 @@
   stands_for:
   - 'Lysichiton americanus: western skunk cabbage, a yellow spathe'
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - false-hellebore
   split_from: null
   tier: 2
   status: extant
@@ -2394,6 +2422,7 @@
   - 'biscuitroot: yellow umbels, thick root'
   lookalikes:
   - poison-hemlock
+  - water-hemlock
   split_from: null
   tier: 2
   status: extant

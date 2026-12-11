@@ -50,3 +50,20 @@ Owner, 2026-12-11. To be applied in the merge pass.
   with fool's watercress; argemone with Indian mustard; murnong with cat's-ear; pigface with
   sour fig; daffodil with Chinese chives; lily of the valley and autumn crocus with victory
   onion).
+
+## Applied in the merge pass
+All rulings above are applied (912 candidates, 0 errors, 0 warnings). Beyond the letter of the rulings: henequen moved into `sisal` with sisal; `daikon` became `radish` (east-asia, a judgement call against south-southeast-asia by origin); `pasqueflower` is a genus entry in north-america with the European *P. vulgaris*; `cardinal-flower` became its own tier-3 entry (flowers, poisonous); `urajiro` holds the forking ferns; `pattersons-curse` was respelled `patersons-curse`. Unsourced in the new entries: the henequen "green gold" boom, and the kale and cauliflower lore (Mark Twain's line).
+
+### Tells to restore in step 3
+The distinct_from texts that became two-way lookalikes, from commit 7ccafb9:
+- `chinese-chives` / `daffodil`: its leaves, picked for nira, are Japan's commonest plant poisoning; no garlic smell
+- `hosta` / `false-hellebore`: Veratrum shoots, deadly, are picked for urui; pleated leaves, no stalk
+- `japanese-parsley` / `water-hemlock`: dokuzeri, 'poison seri', grows in the same ditches; its rootstock has hollow chambers
+- `victory-onion` / `false-hellebore`: Veratrum shoots, deadly, are the main confusion in Japan; no garlic smell, pleated leaves
+- `victory-onion` / `lily-of-the-valley`: suzuran leaves, also gathered in mistake
+- `victory-onion` / `autumn-crocus`: colchicum leaves, also gathered in mistake
+- `wasabi` / `horseradish`: most 'wasabi' paste is horseradish dyed green
+- `fools-watercress` / `watercress`: watercress has a peppery taste, rounder end leaflets and white four-petalled flowers
+- `murnong` / `cats-ear`: the weedy flatweed that now fills its grasslands; murnong buds nod before they open
+- `pigface` / `sour-fig`: the South African sea fig, now invasive on Australian coasts and hybridising with pigface
+- `indian-mustard` / `argemone`: Mexican prickly poppy, whose seed looks like mustard seed and poisons the oil

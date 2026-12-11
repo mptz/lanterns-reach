@@ -1,7 +1,7 @@
 # Plant candidates: oceania. Fields per design/plants.md.
-# Total: 91; tiers: 1: 21, 2: 51, 3: 19
-# Inclusion: well-known 16, folklore 4, cultural 33, striking 21, flowers 27, edible 33, poisonous 11, psychoactive 3, medicinal 15, product 21, ecological 23, lookalike 3
-# Groups: shrub 33, graminoid 11, forb 41, fern 5, moss 1
+# Total: 89; tiers: 1: 21, 2: 50, 3: 18
+# Inclusion: well-known 16, folklore 4, cultural 33, striking 20, flowers 27, edible 33, poisonous 11, psychoactive 3, medicinal 15, product 21, ecological 21, lookalike 4
+# Groups: shrub 33, graminoid 11, forb 40, fern 4, moss 1
 # Genera with 5+ entries: none
 
 - id: aalii
@@ -1091,9 +1091,9 @@
   rank: species
   stands_for: []
   distinct_from:
-  - 'cats-ear: the weedy flatweed that now fills its grasslands; murnong buds nod before they open'
   - 'dandelion: hollow stems, toothed leaves'
-  lookalikes: []
+  lookalikes:
+  - cats-ear
   split_from: null
   tier: 1
   status: extant
@@ -1289,7 +1289,7 @@
   region: oceania
   why: Fleshy-leaved desert succulent that covers sand country in magenta flowers after rain; the leaves
     were eaten raw or cooked and the seed ground, and stock grazing it need little water.
-- id: pattersons-curse
+- id: patersons-curse
   names:
   - Paterson's curse
   - Salvation Jane
@@ -1342,15 +1342,16 @@
   rank: group
   stands_for:
   - 'Carpobrotus rossii: karkalla of southern coasts'
-  distinct_from:
-  - 'sour-fig: the South African sea fig, now invasive on Australian coasts and hybridising with pigface'
-  lookalikes: []
+  distinct_from: []
+  lookalikes:
+  - sour-fig
   split_from: null
   tier: 2
   status: extant
   inclusion:
   - edible
   - medicinal
+  - lookalike
   group: forb
   region: oceania
   why: Succulent mat of three-sided fleshy leaves over coastal dunes with big magenta daisy-like flowers;
@@ -1925,46 +1926,6 @@
     everything but the juice holds tutin, a convulsant that left stock "tutu'd", and honey from bees working
     the honeydew of tutu-feeding insects has killed people. Māori strained the juice through toetoe heads to
     drink.
-- id: uluhe
-  names:
-  - uluhe
-  - false staghorn fern
-  scientific: Dicranopteris linearis
-  rank: group
-  stands_for:
-  - 'Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - ecological
-  group: fern
-  region: oceania
-  why: Fern whose fronds fork again and again into tangled thickets metres deep, the first green over
-    Hawaiian lava and landslips and the commonest ground cover of the wet forests; its relatives make the
-    tangle-fern scrub of New Zealand and Australia.
-- id: underground-orchid
-  names:
-  - western underground orchid
-  scientific: Rhizanthella gardneri
-  rank: group
-  stands_for:
-  - 'Rhizanthella slateri: eastern underground orchid'
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 3
-  status: extant
-  inclusion:
-  - striking
-  - ecological
-  group: forb
-  region: oceania
-  why: Orchid that lives and flowers wholly below ground, its cup of tiny red flowers opening just beneath
-    the soil under broom honey-myrtle, fed by a fungus it shares with the shrub; first found in 1928 by a
-    farmer ploughing in Western Australia.
 - id: vegetable-sheep
   names:
   - vegetable sheep

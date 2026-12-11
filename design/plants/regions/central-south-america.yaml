@@ -1,7 +1,7 @@
 # Plant candidates: central-south-america. Fields per design/plants.md.
-# Total: 118; tiers: 1: 27, 2: 56, 3: 35
-# Inclusion: well-known 22, folklore 6, cultural 44, striking 28, flowers 33, edible 50, poisonous 24, psychoactive 6, medicinal 23, product 47, ecological 22, lookalike 3
-# Groups: shrub 38, graminoid 12, forb 64, fern 4
+# Total: 120; tiers: 1: 28, 2: 57, 3: 35
+# Inclusion: well-known 22, folklore 6, cultural 46, striking 29, flowers 33, edible 50, poisonous 24, psychoactive 7, medicinal 24, product 48, ecological 22, lookalike 4
+# Groups: shrub 38, graminoid 12, forb 66, fern 4
 # Genera with 5+ entries: none
 
 - id: achira
@@ -177,13 +177,15 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - indian-mustard
   split_from: null
   tier: 2
   status: extant
   inclusion:
   - poisonous
   - medicinal
+  - lookalike
   group: forb
   region: central-south-america
   why: Thistle-leaved poppy with yellow flowers and yellow latex, a weed throughout the tropics; its black
@@ -1466,8 +1468,6 @@
   - agave
   - century plant
   - blue agave
-  - henequen
-  - sisal
   - metl
   scientific: Agave americana
   rank: group
@@ -1475,10 +1475,9 @@
   - 'Agave salmiana: pulque maguey'
   - 'Agave tequilana: blue agave, tequila'
   - 'Agave angustifolia: espadín, mezcal'
-  - 'Agave fourcroydes: henequen'
-  - 'Agave sisalana: sisal'
   - 'Agave lechuguilla: ixtle fibre'
-  distinct_from: []
+  distinct_from:
+  - 'sisal: the fibre agaves, narrow straight green leaves on a short trunk'
   lookalikes: []
   split_from: null
   tier: 1
@@ -1493,7 +1492,7 @@
   region: central-south-america
   why: Huge rosettes of spine-tipped grey leaves that flower once, on a mast like a tree, after decades
     and then die; the sap ferments into pulque, sacred to Mayahuel, the roasted hearts make mezcal and
-    tequila, and the leaves give henequen and sisal fibre. The sap irritates skin.
+    tequila, and lechuguilla gives ixtle fibre. The sap irritates skin.
 - id: maize
   names:
   - maize
@@ -2007,6 +2006,32 @@
   why: Sticky-haired nightshade of the southern Brazilian and Argentine grasslands with white or violet
     trumpets; the name comes through French from a Tupi-Guarani word for tobacco, its relative, and the
     hybrids fill window boxes worldwide.
+- id: peyote
+  names:
+  - peyote
+  - peyotl
+  - hikuri
+  - mescal button
+  scientific: Lophophora williamsii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - medicinal
+  - striking
+  group: forb
+  region: central-south-america
+  why: Small spineless blue-green button cactus with tufts of white wool and a pink flower, growing half-buried
+    in the Chihuahuan Desert of northern Mexico and Texas; it holds mescaline. The Wixárika (Huichol)
+    walk each year to Wirikuta in San Luis Potosí to hunt hikuri in a sacred deer-hunt pilgrimage, peyotl
+    is its Nahuatl name, recorded by Sahagún, and the Native American Church of the United States and
+    Canada takes it as a sacrament and medicine.
 - id: pincushion-cactus
   names:
   - pincushion cactus
@@ -2285,7 +2310,33 @@
   group: forb
   region: central-south-america
   why: Prickly creeping legume with pink pompom flowers whose feathery leaves fold up and droop within
-    seconds of a touch, and at night; native to tropical America, it is a weed across the tropics.
+    seconds of a touch, and at night; native to tropical America, it is a weed across the tropics. Its
+    thorny cousin Mimosa pigra, a shrub with the same folding leaves, has overrun the floodplains of Zambia
+    and the wetlands of northern Australia.
+- id: sisal
+  names:
+  - sisal
+  - henequen
+  - sisal hemp
+  - green gold
+  scientific: Agave sisalana
+  rank: group
+  stands_for:
+  - 'Agave fourcroydes: henequen, the fibre agave of the Yucatán plantations'
+  distinct_from:
+  - 'maguey: broad grey rosettes grown for pulque, mezcal and tequila'
+  lookalikes: []
+  split_from: maguey
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  region: central-south-america
+  why: Agave of straight, narrow sword leaves on a short trunk, grown in rows for the fibre in them; named
+    for the Yucatán port of Sisal it was shipped from, where henequen haciendas made the 'green gold'
+    of binder twine. Brazil and Tanzania now lead the crop, for rope, agricultural twine and dartboards.
 - id: squash
   names:
   - squash

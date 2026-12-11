@@ -1,7 +1,7 @@
 # Plant candidates: middle-east-central-asia. Fields per design/plants.md.
-# Total: 75; tiers: 1: 15, 2: 32, 3: 28
-# Inclusion: well-known 21, folklore 7, cultural 25, striking 14, flowers 16, edible 33, poisonous 10, psychoactive 3, medicinal 20, product 31, ecological 20, lookalike 7
-# Groups: shrub 22, graminoid 8, forb 44, moss 1
+# Total: 78; tiers: 1: 17, 2: 33, 3: 28
+# Inclusion: well-known 22, folklore 7, cultural 27, striking 14, flowers 17, edible 36, poisonous 10, psychoactive 3, medicinal 21, product 33, ecological 21, lookalike 8
+# Groups: shrub 23, graminoid 8, forb 46, moss 1
 # Genera with 5+ entries: none
 
 - id: alfalfa
@@ -162,6 +162,34 @@
   why: Giant umbellifer of the Iranian and Afghan steppe that sends up a thick flowering stem after years as
     a rosette; the sulphurous gum bled from the cut root is the hing of Indian cooking, which smells foul raw
     and of onion when fried.
+- id: barberry
+  names:
+  - barberry
+  - common barberry
+  - zereshk
+  - pipperidge
+  - Berberitze
+  scientific: Berberis vulgaris
+  rank: species
+  stands_for:
+  - 'the seedless barberries of South Khorasan, Iran: zereshk'
+  distinct_from:
+  - 'gooseberry: gooseberry has single thorns and big hairy fruit'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - product
+  - cultural
+  group: shrub
+  region: middle-east-central-asia
+  why: Spiny hedge shrub with yellow wood, dangling yellow flowers and scarlet sour berries; in Iran the dried
+    berries of the seedless barberry of South Khorasan are zereshk, scattered over zereshk polo, and in Europe
+    they were jams and comfits. As the alternate host of wheat stem rust it was grubbed out of farmland and
+    is still banned in Canada and parts of the United States.
 - id: barley
   names:
   - barley
@@ -349,6 +377,29 @@
   region: middle-east-central-asia
   why: Tufted lemon-scented grass of the Arabian and Saharan desert, the squinanth or camel hay of the old
     herbals; it was traded for perfume and medicine and grazed by camels.
+- id: carrot
+  names:
+  - carrot
+  - cultivated carrot
+  - havij
+  - black carrot
+  scientific: Daucus carota subsp. sativus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wild-carrot: its wild ancestor, with a thin white root and Queen Anne''s lace flowers'
+  lookalikes: []
+  split_from: wild-carrot
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  region: middle-east-central-asia
+  why: 'The cultivated carrot: the feathery leaves of wild carrot over a thick, sweet coloured root. It was
+    domesticated in Afghanistan and Iran, where the first carrots were purple and yellow; the orange carrot
+    was bred much later in the Netherlands.'
 - id: chickpea
   names:
   - chickpea
@@ -1407,6 +1458,37 @@
   why: Spiny thistle-like annual with orange-yellow flower tufts, domesticated in the Fertile Crescent; the
     florets give red and yellow dyes and stood in for saffron, and garlands of it were found on Egyptian mummies.
     Now an oilseed.
+- id: saffron-crocus
+  names:
+  - saffron crocus
+  - saffron
+  - za'farān
+  - zafferano
+  - azafrán
+  - kesar
+  scientific: Crocus sativus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - autumn-crocus
+  split_from: null
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - edible
+  - medicinal
+  - flowers
+  - lookalike
+  group: forb
+  region: middle-east-central-asia
+  why: Lilac autumn crocus whose three long red stigmas, picked by hand, are saffron, the costliest spice;
+    Iran grows about 90% of the world's crop, for saffron rice and sholeh zard, and Kashmir's Pampore saffron
+    is famous in India. A sterile triploid bred from a wild Greek crocus, it was gathered in the Minoan frescoes
+    of Akrotiri, scented Greek and Roman rooms and baths and colours Spanish paella, and the poisonous autumn
+    crocus looks like it.
 - id: senna
   names:
   - senna

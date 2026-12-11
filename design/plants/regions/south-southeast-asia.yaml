@@ -1,7 +1,7 @@
 # Plant candidates: south-southeast-asia. Fields per design/plants.md.
-# Total: 107; tiers: 1: 24, 2: 50, 3: 33
-# Inclusion: well-known 26, folklore 9, cultural 37, striking 30, flowers 25, edible 46, poisonous 14, psychoactive 3, medicinal 38, product 47, ecological 22, lookalike 3
-# Groups: shrub 35, graminoid 12, forb 55, fern 5
+# Total: 108; tiers: 1: 24, 2: 50, 3: 34
+# Inclusion: well-known 26, folklore 9, cultural 37, striking 30, flowers 25, edible 46, poisonous 14, psychoactive 3, medicinal 39, product 47, ecological 23, lookalike 3
+# Groups: shrub 35, graminoid 12, forb 56, fern 5
 # Genera with 5+ entries: none
 
 - id: ashwagandha
@@ -1016,9 +1016,9 @@
   - 'Brassica rapa: yellow sarson and field mustard'
   - 'Brassica nigra: black mustard'
   distinct_from:
-  - 'argemone: Mexican prickly poppy, whose seed looks like mustard seed and poisons the oil'
   - 'cabbage: the Mediterranean Brassica oleracea'
-  lookalikes: []
+  lookalikes:
+  - argemone
   split_from: null
   tier: 2
   status: extant
@@ -1581,6 +1581,30 @@
   region: south-southeast-asia
   why: Epiphytic shrub of Philippine forest with great pendant clusters of pink flowers under pink bracts, like
     hanging grape bunches, now sold as a pot plant worldwide.
+- id: mile-a-minute
+  names:
+  - mile-a-minute
+  - bitter vine
+  - American rope
+  - climbing hemp vine
+  - Japan hlo
+  scientific: Mikania micrantha
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'siam-weed: the shrubby American daisy that invaded the same land'
+  lookalikes: []
+  split_from: siam-weed
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  group: forb
+  region: south-southeast-asia
+  why: Fast twining daisy vine from tropical America with heart-shaped leaves and clusters of small white flowers,
+    growing up to 9 cm a day and smothering shrubs and trees; it covers over a fifth of Chitwan in Nepal, the rhinos'
+    park, and overruns Kerala, the north-east and Hong Kong, where Mizo villages use it as a wound antiseptic.
 - id: moth-orchid
   names:
   - moth orchid
@@ -2093,9 +2117,9 @@
   - communist weed
   scientific: Chromolaena odorata
   rank: species
-  stands_for:
-  - 'Mikania micrantha: mile-a-minute, the invasive Asteraceae vine, a merge by use and story'
-  distinct_from: []
+  stands_for: []
+  distinct_from:
+  - 'mile-a-minute: the other American invader, a twining vine, not a shrubby daisy'
   lookalikes: []
   split_from: null
   tier: 2
