@@ -2518,6 +2518,45 @@ holds at the close:
       and the draw pass within run-to-run noise. Release and Debug 37/37;
       `walk.json` and `mountains.json` on lavapipe in Debug, no fatal
       check fired, validation clean.
+- **c1, indirect draws from the CPU's list:**
+  - **Draw items:** each record's draw data (its arrays' addresses, its
+    origin as an integer cell and the offset within it, the sink
+    included, its cell size, its flags) in a per-frame buffer
+    (`GpuItem`, `shaders/draw_items.glsl`), read by the vertex shaders at
+    `gl_InstanceIndex`; the preview ghosts' origin is an item too.
+  - **Coordinates:** the camera split once a frame into its cell and its
+    f32 offset, pushed once a pass; the vertex shader subtracts the cells
+    in integers, so no f64 reaches the GPU and no f32 holds a large
+    coordinate. The fragment shaders' cell and flags come from the vertex
+    shader (flat).
+  - **Draws:** one `drawIndexedIndirect` a pass and kind (opaque, cutout,
+    translucent in each of its two passes), far surfaces one per pool
+    buffer with its indices bound. The CPU still builds the list each
+    frame with its frustum test. `multiDrawIndirect` and
+    `drawIndirectFirstInstance` now required (the HD 620 and lavapipe have
+    both). The debug line views stay per item.
+  - **Checked:** captures against the previous binary on lavapipe (ground-3d,
+    coast, far-field, the v0.1 scene, ghosts, glass, cutout, OIT,
+    overlays, quads): differences single pixels, at most 5/255, none in a
+    cluster of 4 once 1/255 is tolerated, from the positions' different
+    rounding; the one larger, a one-pixel crack in the sea at the coast's
+    horizon (sky between two meshes), was there before, its length
+    changed. The headless check not run (by agreement only). Release and
+    Debug 37/37.
+  - **Measured** (HD 620, Tracy builds, ground-3d, 900 frames standing,
+    1,080 walking, before → after):
+
+    | run | `recording` | late frames | G-buffer GPU | GPU, all passes |
+    |---|---|---|---|---|
+    | standing, Debug | 9.6 → 3.9 ms | 27.7 → 20.8% | 6.9 → 7.0 ms | 11.8 → 11.7 ms |
+    | walking, Debug | 12.3 → 5.0 ms | 38.1 → 28.4% | 6.0 → 7.1 ms | 10.2 → 11.8 ms |
+    | standing, Release | 2.3 → 2.1 ms | 21.4 → 21.3% | 6.1 → 6.9 ms | 10.0 → 10.6 ms |
+    | walking, Release | 2.4 → 2.0 ms | 22.1 → 21.9% | 6.3 → 7.1 ms | 10.2 → 10.8 ms |
+
+    The draws' recording cost in Debug is about 6 to 7 ms less; what is
+    left of `recording` (about 2 ms in Release) is the rest of the frame's
+    recording (lights, ghosts, the dev UI, the other passes). The
+    G-buffer pass costs about 0.1 to 1.1 ms more on the GPU (single runs).
 - **GPU pass metrics** (owner, 2026-12-09): the haze's blur passes are one
   metric, `render.gpu.blur_us` (was `render.gpu.haze_blur_us`, beside one
   metric per blur pass, which are gone). `--gpu-report`'s total had
