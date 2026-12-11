@@ -83,9 +83,14 @@ struct PresentPush {
 };
 static_assert(sizeof(PresentPush) == 64, "present.frag's push block (std430)");
 struct DrawListPush {  // shaders/draw_list.comp
+    // The frustum's planes relative to the camera's cell (the camera's
+    // fraction folded into w), unused ones always passing (v0.2.16 c3).
+    glm::vec4 planes[5]{};
+    glm::ivec4 cameraCell{0};  // xyz: the camera's cell; w: 1 to cull
     std::uint64_t items = 0, commands = 0, stats = 0;
-    std::uint32_t itemCount = 0, capacity = 0, poolBuffers = 0;
+    std::uint32_t itemCount = 0, poolBuffers = 0;  // each array's length is the shader's specialization constant 0
 };
+static_assert(sizeof(DrawListPush) <= 128, "push constants must fit the guaranteed minimum");
 struct BlurPush {
     glm::vec2 texel;  // one source texel, in UV
 };

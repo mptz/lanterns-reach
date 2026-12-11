@@ -481,8 +481,13 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         const vk::PushConstantRange range{.stageFlags = vk::ShaderStageFlagBits::eCompute, .offset = 0, .size = sizeof(DrawListPush)};
         drawListLayout_ = vk::raii::PipelineLayout(dev, vk::PipelineLayoutCreateInfo{.pushConstantRangeCount = 1, .pPushConstantRanges = &range});
         const vk::raii::ShaderModule module = makeShader(dev, std::span<const std::uint32_t>(kDrawListComp));
+        // Specialization constant 0: each command array's length (slots).
+        const auto capacity = static_cast<std::uint32_t>(kMaxItems);
+        const vk::SpecializationMapEntry entry{.constantID = 0, .offset = 0, .size = sizeof capacity};
+        const vk::SpecializationInfo spec{.mapEntryCount = 1, .pMapEntries = &entry, .dataSize = sizeof capacity, .pData = &capacity};
         drawListPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
-            .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *module, .pName = "main"}, .layout = *drawListLayout_});
+            .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *module, .pName = "main", .pSpecializationInfo = &spec},
+            .layout = *drawListLayout_});
         using U = vk::BufferUsageFlagBits;
         itemTable_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(GpuItem) * kMaxItems,
                                                     U::eStorageBuffer | U::eShaderDeviceAddress | U::eVertexBuffer | U::eTransferDst);

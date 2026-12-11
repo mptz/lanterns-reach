@@ -1,7 +1,9 @@
 #pragma once
-// View-frustum culling on the CPU (versions.md v0.2.13 step a; owner,
-// 2026-12-04): the frustum's planes from a view-projection matrix, and a
-// box test against them. Vulkan clip space (−w ≤ x, y ≤ w, 0 ≤ z ≤ w);
+// View-frustum culling (versions.md v0.2.13 step a; owner, 2026-12-04): the
+// frustum's planes from a view-projection matrix, and a box test against
+// them. Since v0.2.16 c3 the draw list's compute pass tests the items with
+// these planes (shaders/draw_list.comp, the same test); on the CPU only the
+// wireframe's lines are culled. Vulkan clip space (−w ≤ x, y ≤ w, 0 ≤ z ≤ w);
 // with reverse-Z and an infinite far plane (camera.cpp) the z ≥ 0 plane
 // has no normal and is dropped, leaving the side planes and the near one.
 // Camera-relative, in f32, like everything drawn.

@@ -123,7 +123,8 @@ struct GpuItem {
     std::int32_t surfaceVertexOffset = 0;   // its vertices in its pool buffer (vertices)
     std::uint32_t buffer = 0;               // its pool buffer
     std::uint32_t flags = 0;                // bit 0 drawable, bit 1 3D terrain
-    std::uint32_t pad[3] = {0, 0, 0};
+    float boxZ = 0.0f;                      // the item's box height, units (its width is 64 cells; c3's frustum test)
+    std::uint32_t pad[2] = {0, 0};
 };
 static_assert(sizeof(GpuItem) == 128, "shaders/draw_list.comp's and draw_items.glsl's layout");
 // The camera's f64 position split once a frame: its cell, and its offset
@@ -280,7 +281,7 @@ private:
     // opaque, cutout and translucent quads, then far surfaces per pool
     // buffer (kMaxPoolBuffers, below).
     static constexpr std::size_t kMaxItems = 16384;      // a placeholder
-    static constexpr std::size_t kDrawStats = 8;         // draw_list.comp's counters
+    static constexpr std::size_t kDrawStats = 9;         // draw_list.comp's counters
 
     struct Frame {
         vk::raii::CommandPool pool = nullptr;

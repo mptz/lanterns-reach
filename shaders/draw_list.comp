@@ -8,7 +8,9 @@
 // whose item doesn't draw that kind there is an empty command (instance
 // count 0), so each array is drawn whole, in item-id order, by one indirect
 // draw. And it counts what is drawn, for the stats (read back once the
-// frame's fence has signalled). No culling yet (c3).
+// frame's fence has signalled). Items whose box lies wholly outside the view
+// frustum draw nothing (c3): the box relative to the camera's cell in
+// integer cell math, as the vertex shader places its vertices.
 
 layout(local_size_x = 64) in;
 
@@ -23,7 +25,8 @@ struct Item {
     int surfaceVertexOffset;   // its vertices in its pool buffer (vertices)
     uint poolBuffer;           // its pool buffer
     uint flags;                // bit 0 drawable, bit 1 3D terrain
-    uint pad0, pad1, pad2;
+    float boxZ;                // its box's height, units (its width is 64 cells)
+    uint pad0, pad1;
 };
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Items { Item items[]; };
 struct Command {
@@ -33,35 +36,58 @@ struct Command {
 };
 layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Commands { Command commands[]; };
 // 0 items drawn, 1 3D items, 2 3D quads, 3 other items, 4 other quads,
-// 5 surface items, 6 surface indices, 7 surface vertices.
+// 5 surface items, 6 surface indices, 7 surface vertices, 8 items culled.
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Stats { uint s[]; };
 
+layout(constant_id = 0) const uint kCapacity = 16384u;  // each array's length (slots): Renderer::kMaxItems
+
 layout(push_constant) uniform Push {
+    vec4 planes[5];    // the frustum's, relative to the camera's cell: n·p + w ≥ 0 inside
+    ivec4 cameraCell;  // xyz: the camera's cell; w: 1 to cull
     Items items;
     Commands commands;
     Stats stats;
     uint itemCount;    // the ids in use
-    uint capacity;     // each array's length (slots)
     uint poolBuffers;  // the surface arrays, one per pool buffer
 } pc;
+
+// True if the box [lo, hi] lies wholly outside some plane (frustum.h
+// outsideFrustum: conservative near the frustum's corners).
+bool outsideFrustum(vec3 lo, vec3 hi) {
+    for (int k = 0; k < 5; ++k) {
+        const vec4 p = pc.planes[k];
+        const vec3 far = vec3(p.x >= 0.0 ? hi.x : lo.x, p.y >= 0.0 ? hi.y : lo.y, p.z >= 0.0 ? hi.z : lo.z);
+        if (dot(p.xyz, far) + p.w < 0.0) return true;
+    }
+    return false;
+}
 
 void main() {
     const uint i = gl_GlobalInvocationID.x;
     if (i >= pc.itemCount) return;
     const uvec4 counts = pc.items.items[i].counts;
     const uint flags = pc.items.items[i].flags;
-    const bool drawable = (flags & 1u) != 0u;
+    bool drawable = (flags & 1u) != 0u;
+    if (drawable && pc.cameraCell.w != 0 && (counts.x + counts.y + counts.z + counts.w) > 0u) {
+        // (item cell − camera cell) as floats: exact within 16.7 million units.
+        const vec3 lo = vec3(pc.items.items[i].cell.xyz - pc.cameraCell.xyz) + pc.items.items[i].frac.xyz;
+        const float width = 64.0 * pc.items.items[i].frac.w;
+        if (outsideFrustum(lo, lo + vec3(width, width, pc.items.items[i].boxZ))) {
+            drawable = false;
+            atomicAdd(pc.stats.s[8], 1u);
+        }
+    }
     // Quads: opaque (array 0), cutout (1), translucent (2).
     const uint quads[3] = uint[3](counts.x, counts.z, counts.y);
     for (uint k = 0u; k < 3u; ++k)
-        pc.commands.commands[k * pc.capacity + i] = Command(6u * quads[k], drawable && quads[k] > 0u ? 1u : 0u, 0u, 0, i);
+        pc.commands.commands[k * kCapacity + i] = Command(6u * quads[k], drawable && quads[k] > 0u ? 1u : 0u, 0u, 0, i);
     // Surfaces: the array of their pool buffer (its indices bound).
     const uint pool = pc.items.items[i].poolBuffer;
     const uint firstIndex = pc.items.items[i].firstIndex;
     const int vertexOffset = pc.items.items[i].surfaceVertexOffset;
     for (uint b = 0u; b < pc.poolBuffers; ++b) {
         const bool on = drawable && counts.w > 0u && pool == b;
-        pc.commands.commands[(3u + b) * pc.capacity + i] = Command(counts.w, on ? 1u : 0u, firstIndex, vertexOffset, i);
+        pc.commands.commands[(3u + b) * kCapacity + i] = Command(counts.w, on ? 1u : 0u, firstIndex, vertexOffset, i);
     }
     if (!drawable) return;
     const uint q = counts.x + counts.y + counts.z;

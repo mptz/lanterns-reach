@@ -265,6 +265,7 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     e.surfaceVertexOffset = static_cast<std::int32_t>((info.offset + words[4] * 8) / 8);
     e.buffer = info.buffer;
     e.flags = 1u | ((signal & 1u) != 0 ? 2u : 0u);
+    e.boxZ = it.extentZ > 0.0f ? it.extentZ : std::ldexp(64.0f, it.cellLog2);  // as the wireframe's test (buildRecords)
     return e;
 }
 
@@ -312,7 +313,7 @@ void Renderer::readDrawStats(Frame& f) {
     reg.set(metrics_.itemsSurface, s[5]);
     reg.set(metrics_.surfaceTriangles, s[6] / 3.0);
     reg.set(metrics_.surfaceVertices, s[7]);
-    reg.set(metrics_.recordsCulled, 0.0);  // nothing culled yet (c3)
+    reg.set(metrics_.recordsCulled, s[8]);
 }
 
 void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, bool lines) {
@@ -803,8 +804,19 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             frame.drawStatsWritten = itemCount > 0;
             if (itemCount > 0) {
                 c.bindPipeline(vk::PipelineBindPoint::eCompute, *drawListPipeline_);
-                const DrawListPush push{itemTable_->address(), drawCommands_->address(), frame.drawStats->address(), itemCount,
-                                        static_cast<std::uint32_t>(kMaxItems), static_cast<std::uint32_t>(poolBuffers_.size())};
+                DrawListPush push{.cameraCell = glm::ivec4(cam.cell.x, cam.cell.y, cam.cell.z, options.cull ? 1 : 0),
+                                  .items = itemTable_->address(), .commands = drawCommands_->address(),
+                                  .stats = frame.drawStats->address(), .itemCount = itemCount,
+                                  .poolBuffers = static_cast<std::uint32_t>(poolBuffers_.size())};
+                // The planes are camera-relative; the shader's boxes are
+                // relative to the camera's cell, so each plane's w takes the
+                // camera's fraction: n·(p − f) + w = n·p + (w − n·f).
+                const Frustum frustum = frustumOf(viewProj);
+                for (int k = 0; k < 5; ++k) {
+                    const glm::vec4 p = k < frustum.count ? frustum.planes[static_cast<std::size_t>(k)] : glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+                    push.planes[k] = glm::vec4(glm::vec3(p), p.w - glm::dot(glm::vec3(p), glm::vec3(cam.frac)));
+                }
+                FATAL_UNLESS(frustum.count <= 5, "draw list: more frustum planes than its push constants hold");
                 c.pushConstants(*drawListLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(DrawListPush), &push);
                 c.dispatch((itemCount + 63) / 64, 1, 1);
                 const vk::BufferMemoryBarrier2 after[2] = {

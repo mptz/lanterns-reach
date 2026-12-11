@@ -2660,6 +2660,38 @@ holds at the close:
     twice as slowly as in c1, though their commands did not change. The
     cause is not yet known; the synchronization validation is enabled in
     Debug.
+- **c3, frustum culling in the draw list's pass:** each item's box (64
+  cells wide, its `extentZ` or 64 cells high, in the entry's spare word)
+  is tested against the frustum's five planes, which are pushed with the
+  camera's cell, the camera's fraction folded into each plane's w. The box
+  is placed relative to the camera's cell in integer cell math, as the
+  vertex shader places vertices; the test is `frustum.h`'s, conservative
+  near the corners. A culled item's slots are empty commands; the ninth
+  counter is `render.records_culled` again, and `render.cull: false`
+  still turns culling off. Each command array's length became the
+  shader's specialization constant, so the push constants fit in 128
+  bytes. At ground-3d standing, 180 items are drawn and 234 culled (c1's
+  CPU test drew 180).
+  - **Checked:** captures on lavapipe in Debug under validation (ground-3d,
+    coast) identical to c2's, no validation error; Release and Debug
+    37/37.
+  - **Measured** (HD 620, Tracy builds, ground-3d, two interleaved runs
+    of each, c2 → c3):
+
+    | run | `recording` | G-buffer GPU | GPU, all passes | late frames |
+    |---|---|---|---|---|
+    | standing, Debug | 5.39 → 4.68 ms | 7.52 → 6.30 | 12.33 → 10.53 | 23.6 → 22.7% |
+    | walking, Debug | 6.03 → 4.56 ms | 7.96 → 6.58 | 12.78 → 10.84 | 25.1 → 24.7% |
+    | standing, Release | 2.02 → 2.03 ms | 7.15 → 6.50 | 10.84 → 10.26 | 20.7 → 20.3% |
+    | walking, Release | 1.93 → 1.87 ms | 7.59 → 6.74 | 11.28 → 10.47 | 21.0 → 21.8% |
+
+    The draw list's pass takes 0.022 ms on the GPU with the test and
+    without it. The G-buffer pass is now below c1's (6.9 ms standing in
+    Release) and the GPU's total below c1's (10.6). Debug's recording fell
+    by 0.7 to 1.5 ms, with the G-buffer pass's own recording at 1.1 ms
+    against 1.35: the later passes record faster when fewer items draw,
+    though their commands are the same, which fits the cost being the
+    validation's. In Debug that is still about 0.5 ms above c1's 4.1.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d
