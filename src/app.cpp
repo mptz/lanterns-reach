@@ -109,6 +109,7 @@ void gpuReport() {
         // also records (render.gpu.all_passes_us), which would count twice.
         if (name.rfind("render.gpu.", 0) != 0 || name == "render.gpu.all_passes_us") continue;
         const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, telemetry::Window::Run);
+        if (h.count() == 0) continue;  // a pass this run didn't have (lines without wireframe)
         if (first) LOG_INFO(Render, "gpu report: mean over %llu frames (after %ld warm-up)", static_cast<unsigned long long>(h.count()),
                             telemetry::kRunWarmupFrames);
         first = false;

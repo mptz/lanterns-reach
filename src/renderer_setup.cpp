@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <map>
 #include <span>
+#include <string>
 
 #include "alloc_count.h"
 #include "block_mesh.h"
@@ -304,8 +305,16 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.gapCandidates = reg.gauge("render.gap_candidates", "pixels");
     metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
     metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);
+    // The GPU's passes, together and in the frame's order (owner,
+    // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
+    // listed (a capture's, a probe's) is added after them when first seen.
+    for (const char* pass : {"gbuffer", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
+        const telemetry::HistogramId id =
+            reg.histogram(("render.gpu." + std::string(pass) + "_us").c_str(), "us", telemetry::kMicrosecondsMax, 16);
+        if (std::string(pass) == "blur") metrics_.gpuBlur = id;
+        else gpuPassMetrics_.emplace_back(pass, id);
+    }
     metrics_.gpuTotal = reg.histogram("render.gpu.all_passes_us", "us", telemetry::kMicrosecondsMax, 16);
-    metrics_.gpuBlur = reg.histogram("render.gpu.blur_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes
