@@ -27,9 +27,62 @@ struct Command {
 // surfaces, one array per pool buffer (3 + b); kCapacity slots each.
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Commands { Command commands[]; };
 // 0 items drawn, 1 3D items, 2 3D quads, 3 other items, 4 other quads,
-// 5 surface items, 6 surface indices, 7 surface vertices, 8 items culled
-// (the frustum); 9 items occluded, 10 their quads, 11 their surface indices
-// (c4a: what the depth pyramid's test would cull).
+// 5 surface items, 6 surface indices, 7 surface vertices (both G-buffer
+// passes); 8 items culled by the frustum; 9 items occluded (in the frustum,
+// drawn in neither pass), 10 their quads, 11 their surface indices; 12 items
+// drawn in the second pass (newly visible).
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Stats { uint s[]; };
+// Each item's state across the frame and into the next (v0.2.16 c4b): bit 0
+// visible (drawn and not occluded: written by occlusion.comp, read by next
+// frame's draw_list.comp); bit 1 in the frustum this frame, bit 2 drawn in
+// the first pass (written by draw_list.comp).
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer States { uint s[]; };
+const uint kVisible = 1u, kInView = 2u, kDrawnFirst = 4u;
+// The visibility bits read back (Renderer::itemVisible).
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer Visible { uint bits[]; };
+// The frame's view, for both compute passes (src/renderer_internal.h
+// CullFrame): positions relative to the camera's cell.
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer CullFrame {
+    mat4 viewProj;     // the camera's fraction folded in
+    vec4 planes[5];    // the frustum's: n·p + w ≥ 0 inside; unused ones always pass
+    ivec4 cameraCell;  // xyz: the camera's cell; w: 1 to cull (frustum and occlusion)
+    uvec4 extent;      // xy: the depth's size
+};
 
 layout(constant_id = 0) const uint kCapacity = 16384u;  // each array's length (slots): Renderer::kMaxItems
+
+// Both compute passes' push constants (src/renderer_internal.h CullPush).
+layout(push_constant) uniform Push {
+    CullFrame frame;
+    Items items;
+    Commands commands;
+    Stats stats;
+    States states;
+    Visible visible;
+    uint itemCount;    // the ids in use
+    uint poolBuffers;  // the surface arrays, one per pool buffer
+} pc;
+
+// An item's box relative to the camera's cell: (item cell − camera cell) as
+// floats, exact within 16.7 million units, as the vertex shaders place it.
+void itemBox(Item it, out vec3 lo, out vec3 size) {
+    lo = vec3(it.cell.xyz - pc.frame.cameraCell.xyz) + it.frac.xyz;
+    const float width = 64.0 * it.frac.w;
+    size = vec3(width, width, it.boxZ);
+}
+
+// Its commands in the G-buffer arrays (opaque, cutout, its pool buffer's
+// surfaces), each with an instance where `on` and it has that kind; and in
+// the translucent array.
+void writeGBufferCommands(uint i, Item it, bool on) {
+    pc.commands.commands[0u * kCapacity + i] = Command(6u * it.counts.x, on && it.counts.x > 0u ? 1u : 0u, 0u, 0, i);
+    pc.commands.commands[1u * kCapacity + i] = Command(6u * it.counts.z, on && it.counts.z > 0u ? 1u : 0u, 0u, 0, i);
+    for (uint b = 0u; b < pc.poolBuffers; ++b) {
+        const bool here = on && it.counts.w > 0u && it.poolBuffer == b;
+        pc.commands.commands[(3u + b) * kCapacity + i] =
+            Command(it.counts.w, here ? 1u : 0u, it.firstIndex, it.surfaceVertexOffset, i);
+    }
+}
+void writeTranslucentCommand(uint i, Item it, bool on) {
+    pc.commands.commands[2u * kCapacity + i] = Command(6u * it.counts.y, on && it.counts.y > 0u ? 1u : 0u, 0u, 0, i);
+}

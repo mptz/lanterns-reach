@@ -53,6 +53,7 @@ struct ColorAttachment {
 struct DepthAttachment {
     ResourceId id;
     float clearDepth = 0.0f;  // reverse-Z (camera.h): 0 is infinitely far
+    bool load = false;        // keep its contents (a second pass over the same depth) instead of clearing
 };
 
 struct PassDesc {

@@ -22,11 +22,11 @@ Need colorAttachment(vk::AttachmentLoadOp load) {
             load != vk::AttachmentLoadOp::eLoad};
 }
 
-Need depthAttachmentCleared() {
+Need depthAttachment(bool load) {
     return {{Stage::eEarlyFragmentTests | Stage::eLateFragmentTests,
              Access::eDepthStencilAttachmentRead | Access::eDepthStencilAttachmentWrite,
              Layout::eDepthAttachmentOptimal},
-            true};
+            !load};
 }
 
 Need sampledFragment() {
@@ -123,7 +123,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd) {
         for (ResourceId id : pass.transferDst) batch.transition(res(id), transferDst());
         for (ResourceId id : pass.transferSrc) batch.transition(res(id), transferSrc());
         for (const ColorAttachment& c : pass.colors) batch.transition(res(c.id), colorAttachment(c.load));
-        if (pass.depth) batch.transition(res(pass.depth->id), depthAttachmentCleared());
+        if (pass.depth) batch.transition(res(pass.depth->id), depthAttachment(pass.depth->load));
         batch.flush(cmd);
 
         const bool rendering = !pass.colors.empty() || pass.depth.has_value();
@@ -149,7 +149,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd) {
             depthInfo = vk::RenderingAttachmentInfo{
                 .imageView = res(pass.depth->id).view,
                 .imageLayout = Layout::eDepthAttachmentOptimal,
-                .loadOp = vk::AttachmentLoadOp::eClear,
+                .loadOp = pass.depth->load ? vk::AttachmentLoadOp::eLoad : vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
                 .clearValue = vk::ClearValue{vk::ClearDepthStencilValue{pass.depth->clearDepth, 0}},
             };

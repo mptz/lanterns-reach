@@ -317,6 +317,7 @@ void Renderer::readDrawStats(Frame& f) {
     reg.set(metrics_.occludedItems, s[9]);
     reg.set(metrics_.occludedQuads, s[10]);
     reg.set(metrics_.occludedSurfaceTriangles, s[11] / 3.0);
+    reg.set(metrics_.itemsSecondPass, s[12]);
 }
 
 void Renderer::readVisibility(Frame& f) {
@@ -788,34 +789,71 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     const ResourceId oitAccum = graph.importImage(gb.oitAccum.graphImage());
     const ResourceId hiZ = graph.importImage(gb.hiZ.graphImage());
 
-    // The draw list (v0.2.16 c2): the table's changes copied in, then the
-    // compute pass writes every array's slots and the counts; the draws read
-    // them as indirect commands, the vertex fetch the table.
+    // Buffer barriers, naming the buffers they order (cheaper for
+    // synchronization validation to track than global ones, the same on the
+    // GPU).
+    using S2 = vk::PipelineStageFlagBits2;
+    using A2 = vk::AccessFlagBits2;
+    auto barrier = [](vk::Buffer buffer, vk::PipelineStageFlags2 srcStage, vk::AccessFlags2 srcAccess, vk::PipelineStageFlags2 dstStage,
+                      vk::AccessFlags2 dstAccess) {
+        return vk::BufferMemoryBarrier2{.srcStageMask = srcStage, .srcAccessMask = srcAccess, .dstStageMask = dstStage,
+                                        .dstAccessMask = dstAccess, .buffer = buffer, .offset = 0, .size = VK_WHOLE_SIZE};
+    };
+    // The frame's view for both compute passes (v0.2.16 c3, c4): relative
+    // to the camera's cell. The planes are camera-relative, so each plane's
+    // w takes the camera's fraction, n·(p − f) + w = n·p + (w − n·f); the
+    // matrix subtracts it first.
+    FATAL_UNLESS(extent.width < (1u << 15) && extent.height < (1u << 15),
+                 "depth pyramid and occlusion test: an extent past 2^15 (their integer footprints)");
+    {
+        CullFrame cf{.viewProj = viewProj * glm::translate(glm::mat4(1.0f), -glm::vec3(cam.frac)),
+                     .cameraCell = glm::ivec4(cam.cell.x, cam.cell.y, cam.cell.z, options.cull ? 1 : 0),
+                     .extent = glm::uvec4(extent.width, extent.height, 0, 0)};
+        const Frustum frustum = frustumOf(viewProj);
+        FATAL_UNLESS(frustum.count <= 5, "draw list: more frustum planes than it holds");
+        for (int k = 0; k < 5; ++k) {
+            const glm::vec4 p = k < frustum.count ? frustum.planes[static_cast<std::size_t>(k)] : glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+            cf.planes[k] = glm::vec4(glm::vec3(p), p.w - glm::dot(glm::vec3(p), glm::vec3(cam.frac)));
+        }
+        frame.cullFrame->write(&cf, sizeof cf);  // its slot's fence has signalled
+    }
+    const CullPush cullPush{.frame = frame.cullFrame->address(), .items = itemTable_->address(),
+                            .commands = drawCommands_->address(), .stats = frame.drawStats->address(),
+                            .states = itemStates_->address(), .visible = frame.visibility->address(),
+                            .itemCount = itemCount, .poolBuffers = static_cast<std::uint32_t>(poolBuffers_.size())};
+
+    // The first draw list (v0.2.16 c2-c4b): the table's changes copied in,
+    // then the compute pass writes the G-buffer arrays' slots for the items
+    // in the frustum that were visible last frame; the first G-buffer pass
+    // reads them as indirect commands, the vertex fetch the table.
     graph.addPass(PassDesc{
         .name = "draws",
         .record = [&](vk::CommandBuffer c) {
-            using S2 = vk::PipelineStageFlagBits2;
-            using A2 = vk::AccessFlagBits2;
-            // Buffer barriers, naming the buffers they order (cheaper for
-            // synchronization validation to track than global ones, the same
-            // on the GPU). Earlier frames' reads of the commands (and, when
-            // entries change, of the table) before this frame's writes: a
-            // barrier's first scope is every earlier command.
-            auto barrier = [](vk::Buffer buffer, vk::PipelineStageFlags2 srcStage, vk::AccessFlags2 srcAccess, vk::PipelineStageFlags2 dstStage,
-                              vk::AccessFlags2 dstAccess) {
-                return vk::BufferMemoryBarrier2{.srcStageMask = srcStage, .srcAccessMask = srcAccess, .dstStageMask = dstStage,
-                                                .dstAccessMask = dstAccess, .buffer = buffer, .offset = 0, .size = VK_WHOLE_SIZE};
-            };
+            // Earlier frames' reads of the commands (and, when entries
+            // change, of the table) before this frame's writes, and the last
+            // frame's states before they are read: a barrier's first scope is
+            // every earlier command.
             const bool changes = !dirtyItems_.empty();
             {
-                vk::BufferMemoryBarrier2 before[2];
+                vk::BufferMemoryBarrier2 before[3];
                 std::uint32_t n = 0;
                 before[n++] = barrier(drawCommands_->get(), S2::eDrawIndirect | S2::eComputeShader, A2::eNone, S2::eComputeShader,
                                       A2::eShaderStorageWrite);
+                before[n++] = barrier(itemStates_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader | S2::eClear,
+                                      A2::eShaderStorageRead | A2::eShaderStorageWrite | A2::eTransferWrite);
                 if (changes)
                     before[n++] = barrier(itemTable_->get(), S2::eVertexAttributeInput | S2::eComputeShader, A2::eNone, S2::eCopy,
                                           A2::eTransferWrite);
                 c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = n, .pBufferMemoryBarriers = before});
+            }
+            if (!statesCleared_) {
+                // Once: no item visible before the first frame (the same
+                // first frame every run: determinism).
+                c.fillBuffer(itemStates_->get(), 0, VK_WHOLE_SIZE, 0);
+                const vk::BufferMemoryBarrier2 cleared =
+                    barrier(itemStates_->get(), S2::eClear, A2::eTransferWrite, S2::eComputeShader, A2::eShaderStorageRead | A2::eShaderStorageWrite);
+                c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &cleared});
+                statesCleared_ = true;
             }
             recordTableChanges(frame, c);
             if (!tableCopies_.empty()) {
@@ -825,36 +863,66 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &copied});
             }
             frame.drawStatsWritten = itemCount > 0;
-            if (itemCount > 0) {
-                c.bindPipeline(vk::PipelineBindPoint::eCompute, *drawListPipeline_);
-                DrawListPush push{.cameraCell = glm::ivec4(cam.cell.x, cam.cell.y, cam.cell.z, options.cull ? 1 : 0),
-                                  .items = itemTable_->address(), .commands = drawCommands_->address(),
-                                  .stats = frame.drawStats->address(), .itemCount = itemCount,
-                                  .poolBuffers = static_cast<std::uint32_t>(poolBuffers_.size())};
-                // The planes are camera-relative; the shader's boxes are
-                // relative to the camera's cell, so each plane's w takes the
-                // camera's fraction: n·(p − f) + w = n·p + (w − n·f).
-                const Frustum frustum = frustumOf(viewProj);
-                for (int k = 0; k < 5; ++k) {
-                    const glm::vec4 p = k < frustum.count ? frustum.planes[static_cast<std::size_t>(k)] : glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-                    push.planes[k] = glm::vec4(glm::vec3(p), p.w - glm::dot(glm::vec3(p), glm::vec3(cam.frac)));
-                }
-                FATAL_UNLESS(frustum.count <= 5, "draw list: more frustum planes than its push constants hold");
-                c.pushConstants(*drawListLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(DrawListPush), &push);
-                c.dispatch((itemCount + 63) / 64, 1, 1);
-                // The commands to the draws and the occlusion test; the
-                // counters to the occlusion test's (the host's barrier is
-                // after it).
-                const vk::BufferMemoryBarrier2 after[2] = {
-                    barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect | S2::eComputeShader,
-                            A2::eIndirectCommandRead | A2::eShaderStorageRead),
-                    barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader,
-                            A2::eShaderStorageRead | A2::eShaderStorageWrite),
-                };
-                c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = after});
-            }
+            if (itemCount == 0) return;
+            c.bindPipeline(vk::PipelineBindPoint::eCompute, *drawListPipeline_);
+            c.pushConstants(*drawListLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(CullPush), &cullPush);
+            c.dispatch((itemCount + 63) / 64, 1, 1);
+            // The commands to the first G-buffer pass; the states and the
+            // counters to the occlusion test.
+            const vk::BufferMemoryBarrier2 after[3] = {
+                barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
+                barrier(itemStates_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader,
+                        A2::eShaderStorageRead | A2::eShaderStorageWrite),
+                barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader,
+                        A2::eShaderStorageRead | A2::eShaderStorageWrite),
+            };
+            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 3, .pBufferMemoryBarriers = after});
         },
     });
+    // Both G-buffer passes (v0.2.16 c4b) record the same draws over the same
+    // arrays, which the compute passes fill differently for each.
+    auto recordGBuffer = [&](vk::CommandBuffer c) {
+        c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
+        if (!hasMesh) return;
+        c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
+        c.bindVertexBuffers(0, itemTable_->get(), vk::DeviceSize{0});  // the items, per instance
+        const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
+        // The draw list's arrays (v0.2.16 c2): opaque faces, then cutout
+        // faces, alpha-tested (the same items, their other quads).
+        GBufferPush push{viewProj, cam.cell, cam.frac, 0, payloadsAddress, glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
+        if (quadIndices_ && (anyOpaque || anyCutout)) {
+            // Profiling builds time the pass's two parts apart (Tracy GPU
+            // zones: the quads, the far surfaces).
+            TracyVkNamedZone(gpuProfiler_, quadsZone, static_cast<VkCommandBuffer>(c), "gbuffer quads", gpuProfiler_ != nullptr);
+            c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
+            if (anyOpaque) {
+                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(0), itemCount, kStride);
+            }
+            if (anyCutout) {
+                c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
+                push.quadArray = 2;
+                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
+                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(1), itemCount, kStride);
+            }
+        }
+        // Far surfaces last (v0.2.15 step c): mostly behind what is
+        // already drawn, so early depth testing rejects them. One
+        // indirect draw per pool buffer, its indices bound.
+        if (anySurface) {
+            TracyVkNamedZone(gpuProfiler_, surfacesZone, static_cast<VkCommandBuffer>(c), "gbuffer surfaces", gpuProfiler_ != nullptr);
+            c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
+            c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
+            SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), 0, payloadsAddress, 0};
+            for (std::size_t b = 0; b < poolBuffers_.size(); ++b) {
+                sp.vertices = poolBuffers_[b].address();
+                c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
+                c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
+                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(3 + b), itemCount, kStride);
+            }
+        }
+    };
+    // The first G-buffer pass: the items visible last frame.
     graph.addPass(PassDesc{
         .name = "gbuffer",
         .colors = {{.id = gb0, .clear = vk::ClearColorValue{0.0f, 0.0f, 0.0f, 0.0f}},
@@ -864,49 +932,9 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         .depth = DepthAttachment{.id = depth, .clearDepth = 0.0f},  // reverse-Z: 0 is infinitely far
         .renderArea = extent,
         .sampled = {textures},
-        .record = [&](vk::CommandBuffer c) {
-            c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
-            if (!hasMesh) return;
-            c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
-            c.bindVertexBuffers(0, itemTable_->get(), vk::DeviceSize{0});  // the items, per instance
-            const auto stages = vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment;
-            // The draw list's arrays (v0.2.16 c2): opaque faces, then cutout
-            // faces, alpha-tested (the same items, their other quads).
-            GBufferPush push{viewProj, cam.cell, cam.frac, 0, payloadsAddress, glm::vec2(options.light.slopeStart, options.light.slopeEnd), 0};
-            if (quadIndices_ && (anyOpaque || anyCutout)) {
-                // Profiling builds time the pass's two parts apart (Tracy GPU
-                // zones: the quads, the far surfaces).
-                TracyVkNamedZone(gpuProfiler_, quadsZone, static_cast<VkCommandBuffer>(c), "gbuffer quads", gpuProfiler_ != nullptr);
-                c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
-                if (anyOpaque) {
-                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(0), itemCount, kStride);
-                }
-                if (anyCutout) {
-                    c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
-                    push.quadArray = 2;
-                    c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(1), itemCount, kStride);
-                }
-            }
-            // Far surfaces last (v0.2.15 step c): mostly behind what is
-            // already drawn, so early depth testing rejects them. One
-            // indirect draw per pool buffer, its indices bound.
-            if (anySurface) {
-                TracyVkNamedZone(gpuProfiler_, surfacesZone, static_cast<VkCommandBuffer>(c), "gbuffer surfaces", gpuProfiler_ != nullptr);
-                c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
-                c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
-                SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), 0, payloadsAddress, 0};
-                for (std::size_t b = 0; b < poolBuffers_.size(); ++b) {
-                    sp.vertices = poolBuffers_[b].address();
-                    c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
-                    c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
-                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(3 + b), itemCount, kStride);
-                }
-            }
-        },
+        .record = recordGBuffer,
     });
-    // The depth pyramid (v0.2.16 c4a), from the frame's whole depth: one
+    // The depth pyramid (v0.2.16 c4), from the first pass's depth: one
     // dispatch a level, each reading the one below.
     graph.addPass(PassDesc{
         .name = "hiz",
@@ -918,10 +946,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 if (l > 0) {
                     // The level below written before it is read.
                     const vk::ImageMemoryBarrier2 below{
-                        .srcStageMask = vk::PipelineStageFlagBits2::eComputeShader,
-                        .srcAccessMask = vk::AccessFlagBits2::eShaderStorageWrite,
-                        .dstStageMask = vk::PipelineStageFlagBits2::eComputeShader,
-                        .dstAccessMask = vk::AccessFlagBits2::eShaderSampledRead,
+                        .srcStageMask = S2::eComputeShader, .srcAccessMask = A2::eShaderStorageWrite,
+                        .dstStageMask = S2::eComputeShader, .dstAccessMask = A2::eShaderSampledRead,
                         .oldLayout = vk::ImageLayout::eGeneral, .newLayout = vk::ImageLayout::eGeneral,
                         .srcQueueFamilyIndex = vk::QueueFamilyIgnored, .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
                         .image = gb.hiZ.image(),
@@ -935,38 +961,48 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             // graph: the pyramid is that pass's storage image too.)
         },
     });
-    // The occlusion test (v0.2.16 c4a): each item drawn, its box against the
-    // pyramid; counts what it would cull and sets the visibility bits.
+    // The occlusion test and the second draw list (v0.2.16 c4b): each item
+    // in the frustum, its box against the pyramid; the visible set for next
+    // frame (and the bits read back), the second pass's commands for those
+    // not drawn in the first, and the translucent commands.
     graph.addPass(PassDesc{
         .name = "occlusion",
         .computeStorage = {hiZ},
         .record = [&](vk::CommandBuffer c) {
             frame.visibilityWritten = itemCount > 0;
             if (itemCount == 0) return;
-            using S2 = vk::PipelineStageFlagBits2;
-            using A2 = vk::AccessFlagBits2;
+            // The first G-buffer pass's reads of the commands before they are
+            // rewritten.
+            const vk::BufferMemoryBarrier2 before =
+                barrier(drawCommands_->get(), S2::eDrawIndirect, A2::eNone, S2::eComputeShader, A2::eShaderStorageWrite);
+            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &before});
             c.bindPipeline(vk::PipelineBindPoint::eCompute, *occlusionPipeline_);
             c.bindDescriptorSets(vk::PipelineBindPoint::eCompute, *occlusionPipelineLayout_, 0, *occlusionSet_, {});
-            FATAL_UNLESS(extent.width < (1u << 15) && extent.height < (1u << 15), "depth pyramid and occlusion test: an extent past 2^15 (their integer footprints, the push constants)");
-            // The camera-relative matrix taking positions relative to the
-            // camera's cell: the camera's fraction subtracted first.
-            const OcclusionPush push{
-                .viewProj = viewProj * glm::translate(glm::mat4(1.0f), -glm::vec3(cam.frac)),
-                .cameraCell = glm::ivec4(cam.cell.x, cam.cell.y, cam.cell.z,
-                                         static_cast<int>(extent.width | (extent.height << 16))),
-                .items = itemTable_->address(), .commands = drawCommands_->address(), .stats = frame.drawStats->address(),
-                .visible = frame.visibility->address(), .itemCount = itemCount,
-                .poolBuffers = static_cast<std::uint32_t>(poolBuffers_.size())};
-            c.pushConstants(*occlusionPipelineLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(OcclusionPush), &push);
+            c.pushConstants(*occlusionPipelineLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(CullPush), &cullPush);
             c.dispatch((itemCount + 63) / 64, 1, 1);
-            auto toHost = [](vk::Buffer buffer) {
-                return vk::BufferMemoryBarrier2{.srcStageMask = S2::eComputeShader, .srcAccessMask = A2::eShaderStorageWrite,
-                                                .dstStageMask = S2::eHost, .dstAccessMask = A2::eHostRead, .buffer = buffer,
-                                                .offset = 0, .size = VK_WHOLE_SIZE};
+            // The commands to the second G-buffer pass and the translucency
+            // passes; the counters and the bits to the host. (The states:
+            // next frame's barrier.)
+            const vk::BufferMemoryBarrier2 after[3] = {
+                barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
+                barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
+                barrier(frame.visibility->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
             };
-            const vk::BufferMemoryBarrier2 after[2] = {toHost(frame.drawStats->get()), toHost(frame.visibility->get())};
-            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = after});
+            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 3, .pBufferMemoryBarriers = after});
         },
+    });
+    // The second G-buffer pass: the items newly visible, over the first's
+    // targets and depth.
+    graph.addPass(PassDesc{
+        .name = "gbuffer2",
+        .colors = {{.id = gb0, .load = vk::AttachmentLoadOp::eLoad},
+                   {.id = gb1, .load = vk::AttachmentLoadOp::eLoad},
+                   {.id = gb2, .load = vk::AttachmentLoadOp::eLoad},
+                   {.id = gb3, .load = vk::AttachmentLoadOp::eLoad}},
+        .depth = DepthAttachment{.id = depth, .load = true},
+        .renderArea = extent,
+        .sampled = {textures},
+        .record = recordGBuffer,
     });
     graph.addPass(PassDesc{
         .name = "lighting",

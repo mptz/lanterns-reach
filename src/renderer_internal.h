@@ -82,22 +82,23 @@ struct PresentPush {
     glm::vec2 tanHalfFov;  // horizontal, vertical
 };
 static_assert(sizeof(PresentPush) == 64, "present.frag's push block (std430)");
-struct DrawListPush {  // shaders/draw_list.comp
-    // The frustum's planes relative to the camera's cell (the camera's
-    // fraction folded into w), unused ones always passing (v0.2.16 c3).
-    glm::vec4 planes[5]{};
-    glm::ivec4 cameraCell{0};  // xyz: the camera's cell; w: 1 to cull
-    std::uint64_t items = 0, commands = 0, stats = 0;
-    std::uint32_t itemCount = 0, poolBuffers = 0;  // each array's length is the shader's specialization constant 0
+// The frame's view for the draw list and the occlusion test (v0.2.16 c3,
+// c4; shaders/item_table.glsl CullFrame), a per-frame buffer: positions
+// relative to the camera's cell.
+struct CullFrame {
+    glm::mat4 viewProj{1.0f};  // the camera's fraction folded in
+    glm::vec4 planes[5]{};     // the frustum's (the camera's fraction folded into w), unused ones always passing
+    glm::ivec4 cameraCell{0};  // xyz: the camera's cell; w: 1 to cull (frustum and occlusion)
+    glm::uvec4 extent{0};      // xy: the depth's size
 };
-static_assert(sizeof(DrawListPush) <= 128, "push constants must fit the guaranteed minimum");
-struct OcclusionPush {  // shaders/occlusion.comp
-    glm::mat4 viewProj{1.0f};  // relative to the camera's cell
-    glm::ivec4 cameraCell{0};  // xyz: the camera's cell; w: the depth's width | height << 16
-    std::uint64_t items = 0, commands = 0, stats = 0, visible = 0;
+static_assert(sizeof(CullFrame) == 176, "shaders/item_table.glsl's CullFrame (std430)");
+// Both compute passes' push constants (shaders/item_table.glsl); each
+// array's length is their specialization constant 0.
+struct CullPush {
+    std::uint64_t frame = 0, items = 0, commands = 0, stats = 0, states = 0, visible = 0;
     std::uint32_t itemCount = 0, poolBuffers = 0;
 };
-static_assert(sizeof(OcclusionPush) <= 128, "push constants must fit the guaranteed minimum");
+static_assert(sizeof(CullPush) <= 128, "push constants must fit the guaranteed minimum");
 struct BlurPush {
     glm::vec2 texel;  // one source texel, in UV
 };

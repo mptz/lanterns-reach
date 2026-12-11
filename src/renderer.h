@@ -290,7 +290,7 @@ private:
     // opaque, cutout and translucent quads, then far surfaces per pool
     // buffer (kMaxPoolBuffers, below).
     static constexpr std::size_t kMaxItems = 16384;      // a placeholder
-    static constexpr std::size_t kDrawStats = 12;        // draw_list.comp's and occlusion.comp's counters (item_table.glsl)
+    static constexpr std::size_t kDrawStats = 13;        // draw_list.comp's and occlusion.comp's counters (item_table.glsl)
     static constexpr std::size_t kVisibilityBytes = kMaxItems / 8;  // a bit an item id
 
     struct Frame {
@@ -313,6 +313,7 @@ private:
         bool drawStatsWritten = false;
         std::unique_ptr<HostBuffer> visibility;   // occlusion.comp's bits, one per item id, read back once the frame's fence signals
         bool visibilityWritten = false;
+        std::unique_ptr<HostBuffer> cullFrame;    // the compute passes' view (CullFrame), rewritten each frame
         // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
         // b, c): read, then reset with the latest picks as `shown`, once the
         // slot's last frame has completed; and what its picks were drawn from.
@@ -362,7 +363,8 @@ private:
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
-        telemetry::GaugeId occludedItems, occludedQuads, occludedSurfaceTriangles;  // what the occlusion test would cull (c4a)
+        telemetry::GaugeId occludedItems, occludedQuads, occludedSurfaceTriangles;  // what the occlusion test culled (c4)
+        telemetry::GaugeId itemsSecondPass;  // drawn in the second G-buffer pass: newly visible (c4b)
         // What this frame draws, by kind (v0.2.16): items and quads of the 3D
         // terrain (setSignal's chunk bit), of other quad meshes (in a terrain
         // view, the 2D's block-spacing column nodes), and far surfaces' items,
@@ -399,6 +401,11 @@ private:
     vk::raii::DescriptorSetLayout occlusionLayout_ = nullptr;
     vk::raii::PipelineLayout occlusionPipelineLayout_ = nullptr;
     vk::raii::Pipeline occlusionPipeline_ = nullptr;
+    // Each item's state across frames (v0.2.16 c4b; shaders/item_table.glsl
+    // States): visible last frame, in the frustum, drawn first. Cleared once,
+    // by the first frame.
+    std::unique_ptr<DeviceBuffer> itemStates_;
+    bool statesCleared_ = false;
     std::vector<std::uint32_t> visible_;      // the last bits read back
     std::uint64_t visibleSubmission_ = 0;     // the frame they describe (its timeline value)
     void markItem(std::uint32_t id) {

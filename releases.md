@@ -2745,6 +2745,50 @@ holds at the close:
     below covered, every pixel under a texel whose footprint holds it,
     monotonically, over sizes 1 to 700 at six ratios; two broken variants
     of the formulas checked to fail it). Captures and counts as before.
+- **c4b, occlusion culling in two passes** (owner, 2026-12-11: no item
+  missing for a frame):
+  - **The frame:** `draws` writes the G-buffer arrays for the items in the
+    frustum that were visible last frame; the first G-buffer pass draws
+    them; `hiz` builds the pyramid from that depth; `occlusion` tests every
+    item in the frustum against it, which gives the visible set (for next
+    frame, and the bits read back), and rewrites the same slots: empty for
+    the items already drawn, filled for the newly visible ones, and the
+    translucent array for every visible item; `gbuffer2` draws them over
+    the first pass's targets and depth (the render graph's depth attachment
+    can now load). Each item's state (visible, in the frustum, drawn first)
+    is a resident word, cleared once by the first frame; the frustum's
+    planes, the camera's cell and the matrix are a per-frame buffer both
+    compute passes read (`CullFrame`), so both share one push block. The
+    first frame, or a jump, draws everything in the second pass; nothing is
+    missing for a frame. `render.cull: false` turns frustum and occlusion
+    culling off together; `render.drawn.items_second_pass` counts the newly
+    visible items, and `render.occluded.*` now counts what was culled.
+  - **Checked:** captures on lavapipe in Debug under validation (ground-3d,
+    coast, mountains) with no validation error and identical to c3's, and
+    identical with culling off; Release and Debug 37/37. One ground-3d run
+    and one coast run differed, the terrain's plan staging fewer 3D chunks
+    (66 against 80); runs under deliberate CPU load reproduce it with c4a,
+    which culls nothing by occlusion (66 to 67 chunks), so it is the
+    Terrain's sensitivity to wall-clock time under load, not c4b.
+  - **Measured** (HD 620, Tracy builds, two interleaved runs of each,
+    c4a → c4b, ms a frame):
+
+    | run | `recording` | `gbuffer` | `gbuffer2` | `hiz` | GPU, all passes | items occluded |
+    |---|---|---|---|---|---|---|
+    | ground-3d standing, Debug | 6.45 → 8.47 | 6.64 → 6.71 | 0.10 | 0.74 | 12.47 → 12.60 | 1 |
+    | ground-3d walking, Debug | 7.32 → 8.14 | 6.88 → 7.06 | 0.11 | 0.75 | 12.67 → 12.86 | 1 |
+    | coast, Debug | 7.56 → 7.64 | 6.41 → 6.93 | 0.08 | 0.87 | 22.39 → 24.23 | 0 |
+    | mountains, Debug | 9.14 → 9.87 | 7.99 → 8.28 | 0.13 | 0.86 | 14.01 → 14.21 | 0 |
+    | ground-3d standing, Release | 2.10 → 2.41 | 6.40 → 6.47 | 0.09 | 0.60 | 10.81 → 10.98 | 1 |
+    | ground-3d walking, Release | 1.74 → 2.17 | 6.88 → 6.66 | 0.09 | 0.60 | 11.33 → 11.16 | 1 |
+    | coast, Release | 2.02 → 1.87 | 7.02 → 7.23 | 0.09 | 0.84 | 23.92 → 24.24 | 0 |
+    | mountains, Release | 1.97 → 2.44 | 6.89 → 6.87 | 0.08 | 0.67 | 11.49 → 11.56 | 0 |
+
+    At these viewpoints almost nothing is occluded (c4a's finding), so c4b
+    is cost alone: the second G-buffer pass about 0.1 ms on the GPU,
+    empty, and its recording; Debug's coast runs vary by up to 7 ms. The
+    pyramid (0.6 to 0.9 ms) is the larger cost, its timing and refinement
+    next (owner, 2026-12-11).
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

@@ -330,6 +330,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.occludedItems = reg.gauge("render.occluded.items", "items");
     metrics_.occludedQuads = reg.gauge("render.occluded.quads", "quads");
     metrics_.occludedSurfaceTriangles = reg.gauge("render.occluded.surface_triangles", "triangles");
+    metrics_.itemsSecondPass = reg.gauge("render.drawn.items_second_pass", "items");
     metrics_.items3D = reg.gauge("render.drawn.items_3d", "items");
     metrics_.quads3D = reg.gauge("render.drawn.quads_3d", "quads");
     metrics_.itemsOther = reg.gauge("render.drawn.items_other", "items");
@@ -343,7 +344,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // The GPU's passes, together and in the frame's order (owner,
     // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
     // listed (a capture's, a probe's) is added after them when first seen.
-    for (const char* pass : {"draws", "gbuffer", "hiz", "occlusion", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
+    for (const char* pass : {"draws", "gbuffer", "hiz", "occlusion", "gbuffer2", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
         const telemetry::HistogramId id =
             reg.histogram(("render.gpu." + std::string(pass) + "_us").c_str(), "us", telemetry::kMicrosecondsMax, 16);
         if (std::string(pass) == "blur") metrics_.gpuBlur = id;
@@ -508,7 +509,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // The draw list (v0.2.16 c2): its compute pipeline, the resident item
     // table and the command arrays it writes.
     {
-        const vk::PushConstantRange range{.stageFlags = vk::ShaderStageFlagBits::eCompute, .offset = 0, .size = sizeof(DrawListPush)};
+        const vk::PushConstantRange range{.stageFlags = vk::ShaderStageFlagBits::eCompute, .offset = 0, .size = sizeof(CullPush)};
         drawListLayout_ = vk::raii::PipelineLayout(dev, vk::PipelineLayoutCreateInfo{.pushConstantRangeCount = 1, .pPushConstantRanges = &range});
         const vk::raii::ShaderModule module = makeShader(dev, std::span<const std::uint32_t>(kDrawListComp));
         // Specialization constant 0: each command array's length (slots).
@@ -525,7 +526,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         hizPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
             .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *hizModule, .pName = "main"},
             .layout = *hizPipelineLayout_});
-        occlusionPipelineLayout_ = makePipelineLayout<OcclusionPush>(dev, {*occlusionLayout_}, S::eCompute);
+        occlusionPipelineLayout_ = makePipelineLayout<CullPush>(dev, {*occlusionLayout_}, S::eCompute);
         const vk::raii::ShaderModule occlusionModule = makeShader(dev, std::span<const std::uint32_t>(kOcclusionComp));
         occlusionPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
             .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *occlusionModule, .pName = "main",
@@ -534,6 +535,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         using U = vk::BufferUsageFlagBits;
         itemTable_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(GpuItem) * kMaxItems,
                                                     U::eStorageBuffer | U::eShaderDeviceAddress | U::eVertexBuffer | U::eTransferDst);
+        itemStates_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(std::uint32_t) * kMaxItems,
+                                                     U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst);
         drawCommands_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kCommandArrays * kMaxItems,
                                                        U::eStorageBuffer | U::eShaderDeviceAddress | U::eIndirectBuffer);
     }
@@ -633,6 +636,9 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         f.itemChanges = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem) * kMaxItems, vk::BufferUsageFlagBits::eTransferSrc,
                                                      HostAccess::SequentialWrite);
         f.ghostItem = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem),
+                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
+                                                   HostAccess::SequentialWrite);
+        f.cullFrame = std::make_unique<HostBuffer>(ctx_, sizeof(CullFrame),
                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
                                                    HostAccess::SequentialWrite);
         f.visibility = std::make_unique<HostBuffer>(ctx_, kVisibilityBytes,
