@@ -2733,6 +2733,18 @@ holds at the close:
     finds little more: at ground-3d 12 items, 3,470 quads (1%), 5,279
     surface triangles (6%); at mountains 4 items, no quads, 6,055 surface
     triangles (3%). The boxes, not the test's coarseness, are most of it.
+  - **The pyramid unpadded** (owner, 2026-12-11; its timing and
+    refinement after c4b): level 0 is the depth's size over
+    `GBuffer::kHiZDivisor` (2: 640×360 at 1280×720, which had been padded
+    to 1024×512), each level above Vulkan's mip size (half, rounded down).
+    Each texel takes the farthest depth over every texel below its
+    footprint touches, so odd sizes and any level-0 ratio stay
+    conservative; the occlusion test finds a pixel's texel level by level
+    by the same ratios. The footprints are `shaders/hiz_footprint.glsl`,
+    valid GLSL and C++, shared by both shaders and a test (every texel
+    below covered, every pixel under a texel whose footprint holds it,
+    monotonically, over sizes 1 to 700 at six ratios; two broken variants
+    of the formulas checked to fail it). Captures and counts as before.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

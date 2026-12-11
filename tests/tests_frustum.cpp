@@ -10,6 +10,14 @@
 #include "chunk_walk.h"
 #include "gap_picks.h"
 
+#include <glm/common.hpp>
+
+// The depth pyramid's footprints, as the shaders compute them.
+namespace hiz_footprint {
+using namespace glm;
+#include "hiz_footprint.glsl"
+}  // namespace hiz_footprint
+
 namespace {
 
 // The renderer's frustum: the camera at the origin looking along +x (yaw 0,
@@ -114,7 +122,41 @@ void testChunkWalk() {
 
 }  // namespace
 
+// The depth pyramid's footprints (hiz_footprint.glsl; v0.2.16 c4, owner,
+// 2026-12-11: unpadded, any ratio at level 0), over every pair of sizes the
+// pyramid makes and other ratios: each footprint within the level below and
+// not empty, every texel below covered, and a texel below always under a
+// texel above whose footprint holds it, monotonically (the occlusion test's
+// rectangles).
+void testHiZFootprints() {
+    using namespace hiz_footprint;
+    int bad = 0;
+    for (int S = 1; S <= 700; ++S) {
+        for (const int D : {S, std::max(1, S / 2), std::max(1, (2 * S) / 3), std::max(1, S / 3), std::max(1, S / 5), 1}) {
+            std::vector<int> covered(static_cast<std::size_t>(S), 0);
+            for (int i = 0; i < D; ++i) {
+                const int first = hizFirst(i, S, D), last = hizLast(i, S, D);
+                if (first < 0 || last >= S || first > last) ++bad;
+                for (int p = std::max(first, 0); p <= std::min(last, S - 1); ++p) covered[static_cast<std::size_t>(p)] = 1;
+            }
+            int previous = 0;
+            for (int p = 0; p < S; ++p) {
+                if (!covered[static_cast<std::size_t>(p)]) ++bad;
+                const int above = hizAbove(p, S, D);
+                if (above < previous || above >= D || hizFirst(above, S, D) > p || hizLast(above, S, D) < p) ++bad;
+                previous = above;
+            }
+        }
+    }
+    CHECK(bad == 0);
+    // The sizes at 1280×720 (gbuffer.cpp): level 0 640×360 reads 2×2 pixels;
+    // 5 → 2 (an odd size) reads 3.
+    CHECK(hizFirst(0, 1280, 640) == 0 && hizLast(0, 1280, 640) == 1 && hizLast(639, 1280, 640) == 1279);
+    CHECK(hizFirst(1, 5, 2) == 2 && hizLast(1, 5, 2) == 4 && hizLast(0, 5, 2) == 2);
+}
+
 void runFrustumTests() {
+    testHiZFootprints();
     testGapKeys();
     testChunkWalk();
     testPlanes();

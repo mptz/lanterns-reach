@@ -9,11 +9,13 @@
 // 9-11) and sets the visibility bit of each item drawn and not occluded.
 // Conservative: a box crossing the near plane passes; the pixels are those
 // of the projected corners' bounding rectangle, read at the first level
-// where it spans at most 2×2 texels.
+// where it spans at most 2×2 texels (the pyramid is unpadded: texels are
+// found by each level's ratio to the one below, not by halving).
 
 layout(local_size_x = 64) in;
 
 #include "item_table.glsl"
+#include "hiz_footprint.glsl"
 
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Visible { uint bits[]; };
 
@@ -59,13 +61,22 @@ bool occluded(Item it) {
     const ivec2 extent = ivec2(pc.cameraCell.w & 0xffff, pc.cameraCell.w >> 16);
     const ivec2 p0 = ivec2(clamp(floor(uvMin * vec2(extent)), vec2(0.0), vec2(extent - 1)));
     const ivec2 p1 = ivec2(clamp(floor(uvMax * vec2(extent)), vec2(0.0), vec2(extent - 1)));
-    // Level 0 halves the depth: pixel p lies under texel p >> 1, and under
-    // p >> (l + 1) at level l.
+    // The texels over the rectangle, level by level: a pixel (or texel) lies
+    // under hizAbove's texel of the level above (hiz_footprint.glsl), which
+    // is monotonic, so the rectangle's corners map to the first and last
+    // texels over it. The first level where that spans at
+    // most 2×2 texels is read.
     const int levels = textureQueryLevels(pyramid);
+    ivec2 S = extent, a = p0, b = p1;
     int l = 0;
-    while (l < levels && any(greaterThan((p1 >> (l + 1)) - (p0 >> (l + 1)), ivec2(1)))) ++l;
+    for (; l < levels; ++l) {
+        const ivec2 D = textureSize(pyramid, l);
+        a = ivec2(hizAbove(a.x, S.x, D.x), hizAbove(a.y, S.y, D.y));
+        b = ivec2(hizAbove(b.x, S.x, D.x), hizAbove(b.y, S.y, D.y));
+        if (all(lessThanEqual(b - a, ivec2(1)))) break;
+        S = D;
+    }
     if (l == levels) return false;  // a pyramid cut short (gbuffer.h kMaxHiZLevels)
-    const ivec2 a = p0 >> (l + 1), b = p1 >> (l + 1);
     const float farthest = min(min(texelFetch(pyramid, a, l).r, texelFetch(pyramid, ivec2(b.x, a.y), l).r),
                                min(texelFetch(pyramid, ivec2(a.x, b.y), l).r, texelFetch(pyramid, b, l).r));
     return nearest * kNearMargin < farthest;

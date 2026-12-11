@@ -1,7 +1,6 @@
 #include "gbuffer.h"
 
 #include <algorithm>
-#include <bit>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -94,11 +93,12 @@ GBuffer::GBuffer(VkContext& ctx, vk::Extent2D ext) : extent(ext) {
         hazeExtent[i] = e;
         haze[i] = AllocatedImage(ctx, kHDR, e, U::eColorAttachment | U::eSampled, A::eColor, names[i]);
     }
-    // The depth pyramid: level 0 a power of two, so each level is exactly
-    // half the last (Vulkan's mip sizes) and each texel covers exactly the
-    // 2×2 below it; texels past the depth's edge repeat its edge's, which
-    // lie under the same texels above.
-    e = {std::bit_ceil(std::max(1u, (ext.width + 1) / 2)), std::bit_ceil(std::max(1u, (ext.height + 1) / 2))};
+    // The depth pyramid, unpadded (owner, 2026-12-11): level 0 the depth's
+    // size over kHiZDivisor, each level above Vulkan's mip size (half,
+    // rounded down, at least 1). Each texel covers every texel below that
+    // its footprint touches (shaders/hiz.comp), so any ratio stays
+    // conservative.
+    e = {std::max(1u, ext.width / kHiZDivisor), std::max(1u, ext.height / kHiZDivisor)};
     hiZExtent.push_back(e);
     while ((e.width > 1 || e.height > 1) && hiZExtent.size() < kMaxHiZLevels) {
         e = {std::max(1u, e.width / 2), std::max(1u, e.height / 2)};

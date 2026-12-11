@@ -1816,8 +1816,10 @@ blocks between 1,024 and 2,048.
       GPU cost, for the owner to decide c4b.
     - **c4b. Occlusion culling, two passes,** as above.
     - **Choices** (owner, 2026-12-11): the pyramid an R32F mip chain made
-      by a compute reduction, each texel the farthest depth (reverse-Z: the
-      least) of the texels it covers, conservatively at odd sizes; an item
+      by a compute reduction, unpadded (level 0 any ratio of the depth,
+      half to start; its timing and refinement after c4b), each texel the
+      farthest depth (reverse-Z: the least) of every texel below its
+      footprint touches, conservatively at odd sizes; an item
       with no pyramid behind it (new, the first frame, after a resize)
       passes; a box crossing the near plane passes; water and the other
       translucent items tested against the opaque depth like the rest.

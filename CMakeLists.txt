@@ -140,6 +140,7 @@ foreach(src ${SHADER_SOURCES})
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/translucent_surface.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/heat.glsl
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/quad.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/gbuffer_body.glsl
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/surface.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/item_table.glsl
+            ${CMAKE_CURRENT_SOURCE_DIR}/shaders/hiz_footprint.glsl
     COMMENT "glslc ${name}"
     VERBATIM)
   list(APPEND SHADER_OUTPUTS ${out})

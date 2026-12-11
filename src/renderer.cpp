@@ -947,7 +947,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             using A2 = vk::AccessFlagBits2;
             c.bindPipeline(vk::PipelineBindPoint::eCompute, *occlusionPipeline_);
             c.bindDescriptorSets(vk::PipelineBindPoint::eCompute, *occlusionPipelineLayout_, 0, *occlusionSet_, {});
-            FATAL_UNLESS(extent.width < (1u << 15) && extent.height < (1u << 15), "occlusion test: an extent its push constants can't hold");
+            FATAL_UNLESS(extent.width < (1u << 15) && extent.height < (1u << 15), "depth pyramid and occlusion test: an extent past 2^15 (their integer footprints, the push constants)");
             // The camera-relative matrix taking positions relative to the
             // camera's cell: the camera's fraction subtracted first.
             const OcclusionPush push{

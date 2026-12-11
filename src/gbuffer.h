@@ -18,11 +18,11 @@
 //   The haze's blur (v0.2.15 step a), of HDR:
 //   HAZE1, 2 R16G16B16A16_SFLOAT ½ and ¼ size (dual-Kawase: down into 1 and
 //                              2, then up into 1)
-//   HI-Z  R32_SFLOAT           the depth pyramid (v0.2.16 c4): level 0 a power
-//                              of two at least half the depth's size, each
-//                              level half the last, to 1×1; each texel the
-//                              farthest depth (the least) of the texels it
-//                              covers (past the depth's edge: its edge's)
+//   HI-Z  R32_SFLOAT           the depth pyramid (v0.2.16 c4), unpadded: level
+//                              0 the depth's size over kHiZDivisor, then
+//                              Vulkan's mip sizes to 1×1; each texel the
+//                              farthest depth (the least) of every texel
+//                              below its footprint touches
 
 #include <array>
 #include <vector>
@@ -75,6 +75,7 @@ public:
     static constexpr vk::Format kOitAccum = vk::Format::eR32G32B32A32Sfloat;  // fp32: fp16 adds round order-dependently
     static constexpr vk::Format kHiZ = vk::Format::eR32Sfloat;
     static constexpr std::uint32_t kMaxHiZLevels = 16;  // 2¹⁶ pixels across
+    static constexpr std::uint32_t kHiZDivisor = 2;     // the depth's pixels across a level-0 texel (any ratio works)
 
     // Checks that every target format supports attachment + sampled use.
     static void checkFormats(const VkContext& ctx);
