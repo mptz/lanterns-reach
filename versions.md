@@ -1847,6 +1847,9 @@ blocks between 1,024 and 2,048.
     (what a key reveals beyond its region, the border bands) and for
     future-proofing (key release, the box-to-keys lookup, the Surveyor's
     geometry, other noise kinds), with each option's cost per corner.
+    Written up in `proposals/global-noise-field.md` (with the owner's
+    summary of the original discussion, preserved there), for the owner
+    to decide.
   - **Decided** (owner, 2026-12-09): regional keys in every tier, no
     worldwide key; border bands of corners shared by neighbouring regions,
     as wide as each kernel's reach (SuperSimplex 2D reads −1 to +2 cells
