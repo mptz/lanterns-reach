@@ -368,6 +368,7 @@ private:
     // items, how many have each kind (opaque, translucent, cutout quads,
     // surfaces), so a pass with none of a kind skips its draw.
     std::unique_ptr<DeviceBuffer> itemTable_;
+    std::uint64_t waited_ = 0;  // the highest timeline value waitTimeline saw complete
     std::unique_ptr<DeviceBuffer> drawCommands_;  // kCommandArrays × kMaxItems commands, written by the draw list's pass
     std::vector<GpuItem> itemShadow_;
     std::vector<char> itemDirty_;

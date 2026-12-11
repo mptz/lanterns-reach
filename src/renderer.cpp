@@ -270,7 +270,9 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
 void Renderer::recordTableChanges(Frame& frame, vk::CommandBuffer cmd) {
     // This frame's staging: no submission still reading it (its slot's last
     // value has completed; invariant/concurrency/record-buffer-not-shared).
-    FATAL_UNLESS(frame.value == 0 || timeline_.getCounterValue() >= frame.value, "item table: staged while the GPU may read it");
+    // (Against the value this thread last waited for: querying the timeline
+    // costs about 0.25 ms a frame under the validation layers.)
+    FATAL_UNLESS(frame.value == 0 || waited_ >= frame.value, "item table: staged while the GPU may read it");
     FATAL_UNLESS(items_.size() <= kMaxItems, "item table: more render items than it holds");
     if (itemShadow_.size() < items_.size()) itemShadow_.resize(items_.size());
     auto* staged = static_cast<GpuItem*>(frame.itemChanges->mapped());
@@ -358,7 +360,10 @@ void Renderer::waitTimeline(std::uint64_t value) {
     const double t0 = glfwGetTime();
     const VkResult r = vkWaitSemaphores(*ctx_.device, &info, kWaitTimeoutNs);
     telemetry::registry().record(metrics_.waitUs, telemetry::microseconds(glfwGetTime() - t0));
-    if (r == VK_SUCCESS) return;
+    if (r == VK_SUCCESS) {
+        waited_ = std::max(waited_, value);
+        return;
+    }
     if (r == VK_ERROR_DEVICE_LOST) ctx_.reportDeviceFault();
     // A missing signal or a hung GPU: a report, not a frozen window (built-in checks).
     std::uint64_t completed = 0;
