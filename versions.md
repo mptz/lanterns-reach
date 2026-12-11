@@ -1848,8 +1848,17 @@ blocks between 1,024 and 2,048.
     future-proofing (key release, the box-to-keys lookup, the Surveyor's
     geometry, other noise kinds), with each option's cost per corner.
     Written up in `proposals/global-noise-field.md` (with the owner's
-    summary of the original discussion, preserved there), for the owner
-    to decide.
+    summary of the original discussion, preserved there).
+  - **Decided** (owner, 2026-12-11): axis-aligned key regions (today's
+    grids), a lattice corner owned by the region or band its world
+    position lies in; border bands as wide as the kernel's reach; today's
+    tiers (near 2¹³ for octaves of 512 and finer, far 2²⁰ for 1,024 and
+    coarser); 3D fields keyed by cell, 2D by column, as today; one key per
+    tier and region (and per shared band), each field's and octave's seed
+    derived from it on the client, one-way with its own label: the server
+    sends only what the client can't derive (keys from the world seed),
+    batched, and does no per-octave work, which would limit the players
+    it serves. Open: the per-corner hash.
   - **Decided** (owner, 2026-12-09): regional keys in every tier, no
     worldwide key; border bands of corners shared by neighbouring regions,
     as wide as each kernel's reach (SuperSimplex 2D reads −1 to +2 cells
