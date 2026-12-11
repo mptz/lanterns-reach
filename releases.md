@@ -2635,6 +2635,31 @@ holds at the close:
     commands under validation (its barriers, the stats' fill, the
     dispatch, the table's copy), and single Debug runs vary by about a
     millisecond (a run with zones in it measured 4.8 to 5.1).
+  - **The draw list's barriers** name the buffers they order (the
+    commands, the table, the stats) instead of being global, and the
+    host zeroes the stats with a memset instead of a `fillBuffer`
+    (owner, 2026-12-09: the buffer is host-visible; the extra Debug cost
+    accepted). Captures on lavapipe are identical to before, with no
+    validation error; Release and Debug 37/37. Profiling builds now time
+    each pass's recording as a CPU zone. Measured in Debug on the HD 620,
+    at ground-3d, with three interleaved runs of each, recording by pass
+    (ms a frame):
+
+    | run | `recording` | `draws` | `gbuffer` | `lighting` | `absorbance` | `translucent` | `present` | `ui` |
+    |---|---|---|---|---|---|---|---|---|
+    | standing, c1 | 4.12 | 0 | 0.71 | 0.29 | 0.11 | 0.11 | 0.34 | 0.64 |
+    | standing, c2 | 5.81 | 0.49 | 1.35 | 0.56 | 0.21 | 0.17 | 0.44 | 0.82 |
+    | standing, c2 + barriers | 6.07 | 0.42 | 1.41 | 0.63 | 0.24 | 0.21 | 0.46 | 0.81 |
+    | walking, c1 | 4.44 | 0 | 0.78 | 0.32 | 0.13 | 0.12 | 0.37 | 0.69 |
+    | walking, c2 | 6.32 | 0.50 | 1.42 | 0.66 | 0.26 | 0.22 | 0.48 | 0.86 |
+    | walking, c2 + barriers | 6.31 | 0.40 | 1.42 | 0.69 | 0.27 | 0.23 | 0.49 | 0.85 |
+
+    The buffer barriers save about 0.1 ms in `draws` and nothing overall
+    (single runs vary by up to 0.8 ms). Most of c2's extra Debug
+    recording is not in its own pass: every later pass records about
+    twice as slowly as in c1, though their commands did not change. The
+    cause is not yet known; the synchronization validation is enabled in
+    Debug.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

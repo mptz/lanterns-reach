@@ -588,8 +588,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
                                                    HostAccess::SequentialWrite);
         f.drawStats = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t) * kDrawStats,
-                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress |
-                                                       vk::BufferUsageFlagBits::eTransferDst);
+                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
         f.gaps = std::make_unique<HostBuffer>(ctx_, gap::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);

@@ -3,6 +3,7 @@
 #include "renderer.h"
 
 #include <algorithm>
+#include <cstring>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -722,6 +723,11 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         const GpuItem ghost{glm::ivec4(o.cell.x, o.cell.y, o.cell.z, 0), o.frac};
         frame.ghostItem->write(&ghost, sizeof ghost);
     }
+    // The draw list's counters zeroed by the host (owner, 2026-12-09: the
+    // buffer is host-visible, so no Vulkan command for it; its slot's fence
+    // has signalled, and the submit makes the write visible).
+    std::memset(frame.drawStats->mapped(), 0, sizeof(std::uint32_t) * kDrawStats);
+    frame.drawStats->flush(sizeof(std::uint32_t) * kDrawStats);
     // The draw list (v0.2.16 c2): each array drawn whole, item-id order, one
     // indirect draw (far surfaces: one per pool buffer, whose indices it
     // binds); its empty slots skipped by the GPU.
@@ -767,18 +773,33 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         .record = [&](vk::CommandBuffer c) {
             using S2 = vk::PipelineStageFlagBits2;
             using A2 = vk::AccessFlagBits2;
-            // Earlier frames' reads of the table and the commands before this
-            // frame's writes (a barrier's first scope is every earlier command).
-            const vk::MemoryBarrier2 before{.srcStageMask = S2::eVertexAttributeInput | S2::eDrawIndirect | S2::eComputeShader,
-                                            .dstStageMask = S2::eCopy | S2::eClear | S2::eComputeShader,
-                                            .dstAccessMask = A2::eTransferWrite | A2::eShaderStorageWrite};
-            c.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &before});
+            // Buffer barriers, naming the buffers they order (cheaper for
+            // synchronization validation to track than global ones, the same
+            // on the GPU). Earlier frames' reads of the commands (and, when
+            // entries change, of the table) before this frame's writes: a
+            // barrier's first scope is every earlier command.
+            auto barrier = [](vk::Buffer buffer, vk::PipelineStageFlags2 srcStage, vk::AccessFlags2 srcAccess, vk::PipelineStageFlags2 dstStage,
+                              vk::AccessFlags2 dstAccess) {
+                return vk::BufferMemoryBarrier2{.srcStageMask = srcStage, .srcAccessMask = srcAccess, .dstStageMask = dstStage,
+                                                .dstAccessMask = dstAccess, .buffer = buffer, .offset = 0, .size = VK_WHOLE_SIZE};
+            };
+            const bool changes = !dirtyItems_.empty();
+            {
+                vk::BufferMemoryBarrier2 before[2];
+                std::uint32_t n = 0;
+                before[n++] = barrier(drawCommands_->get(), S2::eDrawIndirect, A2::eNone, S2::eComputeShader, A2::eShaderStorageWrite);
+                if (changes)
+                    before[n++] = barrier(itemTable_->get(), S2::eVertexAttributeInput | S2::eComputeShader, A2::eNone, S2::eCopy,
+                                          A2::eTransferWrite);
+                c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = n, .pBufferMemoryBarriers = before});
+            }
             recordTableChanges(frame, c);
-            c.fillBuffer(frame.drawStats->get(), 0, sizeof(std::uint32_t) * kDrawStats, 0);
-            const vk::MemoryBarrier2 toCompute{.srcStageMask = S2::eCopy | S2::eClear, .srcAccessMask = A2::eTransferWrite,
-                                               .dstStageMask = S2::eComputeShader,
-                                               .dstAccessMask = A2::eShaderStorageRead | A2::eShaderStorageWrite};
-            c.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &toCompute});
+            if (!tableCopies_.empty()) {
+                const vk::BufferMemoryBarrier2 copied =
+                    barrier(itemTable_->get(), S2::eCopy, A2::eTransferWrite, S2::eComputeShader | S2::eVertexAttributeInput,
+                            A2::eShaderStorageRead | A2::eVertexAttributeRead);
+                c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &copied});
+            }
             frame.drawStatsWritten = itemCount > 0;
             if (itemCount > 0) {
                 c.bindPipeline(vk::PipelineBindPoint::eCompute, *drawListPipeline_);
@@ -786,11 +807,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                         static_cast<std::uint32_t>(kMaxItems), static_cast<std::uint32_t>(poolBuffers_.size())};
                 c.pushConstants(*drawListLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(DrawListPush), &push);
                 c.dispatch((itemCount + 63) / 64, 1, 1);
+                const vk::BufferMemoryBarrier2 after[2] = {
+                    barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
+                    barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
+                };
+                c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = after});
             }
-            const vk::MemoryBarrier2 after{.srcStageMask = S2::eComputeShader | S2::eCopy, .srcAccessMask = A2::eShaderStorageWrite | A2::eTransferWrite,
-                                           .dstStageMask = S2::eDrawIndirect | S2::eVertexAttributeInput | S2::eHost,
-                                           .dstAccessMask = A2::eIndirectCommandRead | A2::eVertexAttributeRead | A2::eHostRead};
-            c.pipelineBarrier2(vk::DependencyInfo{.memoryBarrierCount = 1, .pMemoryBarriers = &after});
         },
     });
     graph.addPass(PassDesc{
