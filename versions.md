@@ -1801,9 +1801,31 @@ blocks between 1,024 and 2,048.
     (O(changes) on the CPU); a compute pass writes the indirect commands
     and their counts; drawn with `drawIndexedIndirectCount`. No culling.
   - **c3. Frustum culling in the compute pass,** replacing the CPU's.
-  - **c4. Hi-Z occlusion:** a depth pyramid from the last frame's depth,
-    each item's box tested against it; visibility bits read back a frame
-    or two late (for b6's candidates, later, in place of "faces air").
+  - **c4. Hi-Z occlusion** (owner, 2026-12-11: worth building as a generic
+    mechanism, smaller meshes to come): two passes, so no item is missing
+    for a frame when the view changes. The items visible last frame are
+    drawn first; a depth pyramid is built from that depth and every item
+    in the frustum is tested against it, which gives next frame's visible
+    set; those that pass and were not drawn first are drawn in a second
+    G-buffer pass. Built and measured in two steps:
+    - **c4a. The pyramid and the test, measured** (owner, 2026-12-11): the
+      pyramid from the frame's whole depth after the G-buffer pass, every
+      item drawn tested against it, counting the items, quads and surface
+      triangles that would be occluded; what is drawn unchanged. Measured
+      at ground-3d, coast and mountains, with the pyramid's and the test's
+      GPU cost, for the owner to decide c4b.
+    - **c4b. Occlusion culling, two passes,** as above.
+    - **Choices** (owner, 2026-12-11): the pyramid an R32F mip chain made
+      by a compute reduction, each texel the farthest depth (reverse-Z: the
+      least) of the texels it covers, conservatively at odd sizes; an item
+      with no pyramid behind it (new, the first frame, after a resize)
+      passes; a box crossing the near plane passes; water and the other
+      translucent items tested against the opaque depth like the rest.
+    - **Visibility bits** (owner, 2026-12-11): one bit per item, set if it
+      was drawn and passed the test, read back once the frame's fence has
+      signalled and exposed by the Renderer with the frame they describe (a
+      fatal check that they are read only once written); unused by the
+      Terrain until b6's "faces air" is replaced.
 - **d. A worldwide noise field** (owner, 2026-12-09: after GPU-driven
   draws, before water's cost): the blended noise fields made one
   worldwide field, still secure. Each octave's skewed lattice cell is

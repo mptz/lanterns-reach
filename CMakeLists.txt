@@ -117,6 +117,8 @@ set(SHADER_SOURCES
   shaders/surface_lines.vert
   shaders/quad_check.comp
   shaders/draw_list.comp
+  shaders/hiz.comp
+  shaders/occlusion.comp
   shaders/absorbance.frag
   shaders/translucent.frag)
 set(SHADER_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/shaders)
@@ -137,7 +139,7 @@ foreach(src ${SHADER_SOURCES})
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/variants.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/block_texture.glsl
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/translucent_surface.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/heat.glsl
             ${CMAKE_CURRENT_SOURCE_DIR}/shaders/quad.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/gbuffer_body.glsl
-            ${CMAKE_CURRENT_SOURCE_DIR}/shaders/surface.glsl
+            ${CMAKE_CURRENT_SOURCE_DIR}/shaders/surface.glsl ${CMAKE_CURRENT_SOURCE_DIR}/shaders/item_table.glsl
     COMMENT "glslc ${name}"
     VERBATIM)
   list(APPEND SHADER_OUTPUTS ${out})

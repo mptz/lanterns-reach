@@ -23,6 +23,12 @@ using namespace renderer_detail;
 const std::uint32_t kDrawListComp[] = {
 #include "draw_list.comp.spv.inc"
 };
+const std::uint32_t kHiZComp[] = {
+#include "hiz.comp.spv.inc"
+};
+const std::uint32_t kOcclusionComp[] = {
+#include "occlusion.comp.spv.inc"
+};
 const std::uint32_t kGBufferVert[] = {
 #include "gbuffer.vert.spv.inc"
 };
@@ -321,6 +327,9 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
     metrics_.recordsDrawn = reg.gauge("render.records_drawn", "items");
     metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
+    metrics_.occludedItems = reg.gauge("render.occluded.items", "items");
+    metrics_.occludedQuads = reg.gauge("render.occluded.quads", "quads");
+    metrics_.occludedSurfaceTriangles = reg.gauge("render.occluded.surface_triangles", "triangles");
     metrics_.items3D = reg.gauge("render.drawn.items_3d", "items");
     metrics_.quads3D = reg.gauge("render.drawn.quads_3d", "quads");
     metrics_.itemsOther = reg.gauge("render.drawn.items_other", "items");
@@ -334,7 +343,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     // The GPU's passes, together and in the frame's order (owner,
     // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
     // listed (a capture's, a probe's) is added after them when first seen.
-    for (const char* pass : {"draws", "gbuffer", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
+    for (const char* pass : {"draws", "gbuffer", "hiz", "occlusion", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
         const telemetry::HistogramId id =
             reg.histogram(("render.gpu." + std::string(pass) + "_us").c_str(), "us", telemetry::kMicrosecondsMax, 16);
         if (std::string(pass) == "blur") metrics_.gpuBlur = id;
@@ -401,6 +410,17 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     const Bindings translucentB = fragmentBindings({T::eCombinedImageSampler, T::eCombinedImageSampler,
                                                     T::eCombinedImageSampler, T::eStorageBuffer,
                                                     T::eCombinedImageSampler});  // binding 4: block textures
+    // The depth pyramid (v0.2.16 c4a): a level's source (the depth, or the
+    // level below) and the level written; the occlusion test: every level.
+    const Bindings hizB = {
+        {.binding = 0, .descriptorType = T::eCombinedImageSampler, .descriptorCount = 1, .stageFlags = S::eCompute},
+        {.binding = 1, .descriptorType = T::eStorageImage, .descriptorCount = 1, .stageFlags = S::eCompute},
+    };
+    const Bindings occlusionB = {
+        {.binding = 0, .descriptorType = T::eCombinedImageSampler, .descriptorCount = 1, .stageFlags = S::eCompute},
+    };
+    hizLayout_ = makeSetLayout(dev, hizB);
+    occlusionLayout_ = makeSetLayout(dev, occlusionB);
     gbufferLayout_ = makeSetLayout(dev, gbufferB);
     lightingLayout_ = makeSetLayout(dev, lightingB);
     presentLayout_ = makeSetLayout(dev, presentB);
@@ -412,7 +432,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     descriptorPool_ = makePool(dev, {{&gbufferB, 1}, {&lightingB, 1}, {&presentB, 1}, {&linesB, 1},
                                      {&absorbanceB, 1}, {&translucentB, 1},
                                      {&lightsB, static_cast<std::uint32_t>(kFramesInFlight)},
-                                     {&blurB, static_cast<std::uint32_t>(blurSets_.size())}});
+                                     {&blurB, static_cast<std::uint32_t>(blurSets_.size())},
+                                     {&hizB, GBuffer::kMaxHiZLevels}, {&occlusionB, 1}});
     const vk::DescriptorSetLayout setLayouts[] = {*gbufferLayout_, *lightingLayout_,   *presentLayout_,
                                                   *linesLayout_,   *absorbanceLayout_, *translucentLayout_};
     vk::raii::DescriptorSets sets(dev, vk::DescriptorSetAllocateInfo{
@@ -430,6 +451,15 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
             .descriptorPool = *descriptorPool_, .descriptorSetCount = static_cast<std::uint32_t>(blurLayouts.size()),
             .pSetLayouts = blurLayouts.data()});
         for (std::size_t i = 0; i < blurSets_.size(); ++i) blurSets_[i] = std::move(blurSets[i]);
+    }
+    {
+        const std::vector<vk::DescriptorSetLayout> hizLayouts(GBuffer::kMaxHiZLevels, *hizLayout_);
+        vk::raii::DescriptorSets hizSets(dev, vk::DescriptorSetAllocateInfo{
+            .descriptorPool = *descriptorPool_, .descriptorSetCount = GBuffer::kMaxHiZLevels, .pSetLayouts = hizLayouts.data()});
+        for (auto& set : hizSets) hizSets_.push_back(std::move(set));
+        const vk::DescriptorSetLayout layout = *occlusionLayout_;
+        occlusionSet_ = std::move(vk::raii::DescriptorSets(dev, vk::DescriptorSetAllocateInfo{
+            .descriptorPool = *descriptorPool_, .descriptorSetCount = 1, .pSetLayouts = &layout})[0]);
     }
 
     const vk::DescriptorImageInfo texInfo{.sampler = *textures_.sampler, .imageView = textures_.image.view(),
@@ -488,6 +518,19 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         drawListPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
             .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *module, .pName = "main", .pSpecializationInfo = &spec},
             .layout = *drawListLayout_});
+        // The depth pyramid and the occlusion test (v0.2.16 c4a).
+        const vk::DescriptorSetLayout hizSet = *hizLayout_;
+        hizPipelineLayout_ = vk::raii::PipelineLayout(dev, vk::PipelineLayoutCreateInfo{.setLayoutCount = 1, .pSetLayouts = &hizSet});
+        const vk::raii::ShaderModule hizModule = makeShader(dev, std::span<const std::uint32_t>(kHiZComp));
+        hizPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
+            .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *hizModule, .pName = "main"},
+            .layout = *hizPipelineLayout_});
+        occlusionPipelineLayout_ = makePipelineLayout<OcclusionPush>(dev, {*occlusionLayout_}, S::eCompute);
+        const vk::raii::ShaderModule occlusionModule = makeShader(dev, std::span<const std::uint32_t>(kOcclusionComp));
+        occlusionPipeline_ = vk::raii::Pipeline(dev, nullptr, vk::ComputePipelineCreateInfo{
+            .stage = {.stage = vk::ShaderStageFlagBits::eCompute, .module = *occlusionModule, .pName = "main",
+                      .pSpecializationInfo = &spec},
+            .layout = *occlusionPipelineLayout_});
         using U = vk::BufferUsageFlagBits;
         itemTable_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(GpuItem) * kMaxItems,
                                                     U::eStorageBuffer | U::eShaderDeviceAddress | U::eVertexBuffer | U::eTransferDst);
@@ -592,6 +635,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         f.ghostItem = std::make_unique<HostBuffer>(ctx_, sizeof(GpuItem),
                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
                                                    HostAccess::SequentialWrite);
+        f.visibility = std::make_unique<HostBuffer>(ctx_, kVisibilityBytes,
+                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress);
         f.drawStats = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t) * kDrawStats,
                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
@@ -760,4 +805,26 @@ void Renderer::writeTargetDescriptors() {
          .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &lines},
     };
     ctx_.device.updateDescriptorSets(writes, {});
+    // The depth pyramid's levels (v0.2.16 c4a), all in the GENERAL layout:
+    // level 0 from the depth, each other from the level below; the
+    // occlusion test samples every level.
+    const GBuffer& gb = *gbuffer_;
+    FATAL_UNLESS(gb.hiZLevels.size() <= hizSets_.size(), "depth pyramid: more levels than descriptor sets");
+    for (std::size_t l = 0; l < gb.hiZLevels.size(); ++l) {
+        const vk::DescriptorImageInfo src =
+            l == 0 ? info(gb.depth)
+                   : vk::DescriptorImageInfo{.sampler = *targetSampler_, .imageView = *gb.hiZLevels[l - 1], .imageLayout = vk::ImageLayout::eGeneral};
+        const vk::DescriptorImageInfo dst{.imageView = *gb.hiZLevels[l], .imageLayout = vk::ImageLayout::eGeneral};
+        const vk::WriteDescriptorSet level[] = {
+            {.dstSet = *hizSets_[l], .dstBinding = 0, .descriptorCount = 1,
+             .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &src},
+            {.dstSet = *hizSets_[l], .dstBinding = 1, .descriptorCount = 1,
+             .descriptorType = vk::DescriptorType::eStorageImage, .pImageInfo = &dst},
+        };
+        ctx_.device.updateDescriptorSets(level, {});
+    }
+    const vk::DescriptorImageInfo pyramid{.sampler = *targetSampler_, .imageView = gb.hiZ.view(), .imageLayout = vk::ImageLayout::eGeneral};
+    const vk::WriteDescriptorSet occlusion{.dstSet = *occlusionSet_, .dstBinding = 0, .descriptorCount = 1,
+                                           .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &pyramid};
+    ctx_.device.updateDescriptorSets(occlusion, {});
 }

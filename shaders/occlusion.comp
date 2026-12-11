@@ -1,0 +1,86 @@
+#version 460
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference_uvec2 : require
+// The occlusion test (v0.2.16 c4a): each item the draw list drew this frame
+// (some slot of its with an instance) has its box tested against the depth
+// pyramid built from the frame's depth. A box is occluded if its nearest
+// point is farther than the farthest depth over the pixels its projection
+// covers. In c4a nothing is culled by it: it counts what would be (stats
+// 9-11) and sets the visibility bit of each item drawn and not occluded.
+// Conservative: a box crossing the near plane passes; the pixels are those
+// of the projected corners' bounding rectangle, read at the first level
+// where it spans at most 2×2 texels.
+
+layout(local_size_x = 64) in;
+
+#include "item_table.glsl"
+
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer Visible { uint bits[]; };
+
+layout(set = 0, binding = 0) uniform sampler2D pyramid;  // every level
+
+layout(push_constant) uniform Push {
+    mat4 viewProj;     // relative to the camera's cell (the camera's fraction folded in)
+    ivec4 cameraCell;  // xyz: the camera's cell; w: the depth's width | height << 16
+    Items items;
+    Commands commands;
+    Stats stats;
+    Visible visible;
+    uint itemCount;    // the ids in use
+    uint poolBuffers;  // the surface arrays, one per pool buffer
+} pc;
+
+// Reverse-Z depths are compared with this margin for the box's nearest
+// point: the item's own surface, rasterized from other float operations, is
+// never taken for something in front of its box.
+const float kNearMargin = 1.0 + 1.0e-5;
+
+bool drew(uint i, uint poolBuffer) {
+    for (uint k = 0u; k < 3u; ++k)
+        if (pc.commands.commands[k * kCapacity + i].instanceCount != 0u) return true;
+    return poolBuffer < pc.poolBuffers && pc.commands.commands[(3u + poolBuffer) * kCapacity + i].instanceCount != 0u;
+}
+
+bool occluded(Item it) {
+    const vec3 lo = vec3(it.cell.xyz - pc.cameraCell.xyz) + it.frac.xyz;
+    const float width = 64.0 * it.frac.w;
+    const vec3 size = vec3(width, width, it.boxZ);
+    vec2 uvMin = vec2(1.0e30), uvMax = vec2(-1.0e30);
+    float nearest = 0.0;  // reverse-Z: the greatest depth
+    for (uint c = 0u; c < 8u; ++c) {
+        const vec3 p = lo + size * vec3(float(c & 1u), float((c >> 1) & 1u), float((c >> 2) & 1u));
+        const vec4 clip = pc.viewProj * vec4(p, 1.0);
+        if (clip.w <= clip.z) return false;  // at or before the near plane (depth ≥ 1)
+        const vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+        uvMin = min(uvMin, uv);
+        uvMax = max(uvMax, uv);
+        nearest = max(nearest, clip.z / clip.w);
+    }
+    const ivec2 extent = ivec2(pc.cameraCell.w & 0xffff, pc.cameraCell.w >> 16);
+    const ivec2 p0 = ivec2(clamp(floor(uvMin * vec2(extent)), vec2(0.0), vec2(extent - 1)));
+    const ivec2 p1 = ivec2(clamp(floor(uvMax * vec2(extent)), vec2(0.0), vec2(extent - 1)));
+    // Level 0 halves the depth: pixel p lies under texel p >> 1, and under
+    // p >> (l + 1) at level l.
+    const int levels = textureQueryLevels(pyramid);
+    int l = 0;
+    while (l < levels && any(greaterThan((p1 >> (l + 1)) - (p0 >> (l + 1)), ivec2(1)))) ++l;
+    if (l == levels) return false;  // a pyramid cut short (gbuffer.h kMaxHiZLevels)
+    const ivec2 a = p0 >> (l + 1), b = p1 >> (l + 1);
+    const float farthest = min(min(texelFetch(pyramid, a, l).r, texelFetch(pyramid, ivec2(b.x, a.y), l).r),
+                               min(texelFetch(pyramid, ivec2(a.x, b.y), l).r, texelFetch(pyramid, b, l).r));
+    return nearest * kNearMargin < farthest;
+}
+
+void main() {
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.itemCount) return;
+    const Item it = pc.items.items[i];
+    if (!drew(i, it.poolBuffer)) return;
+    if (occluded(it)) {
+        atomicAdd(pc.stats.s[9], 1u);
+        atomicAdd(pc.stats.s[10], it.counts.x + it.counts.y + it.counts.z);
+        atomicAdd(pc.stats.s[11], it.counts.w);
+        return;
+    }
+    atomicOr(pc.visible.bits[i >> 5], 1u << (i & 31u));
+}

@@ -1,6 +1,7 @@
 #include "gbuffer.h"
 
 #include <algorithm>
+#include <bit>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -70,6 +71,7 @@ void GBuffer::checkFormats(const VkContext& ctx) {
     ctx.requireFormat(kOitB0, F::eColorAttachment | F::eColorAttachmentBlend | F::eSampledImage, "OIT absorbance");
     ctx.requireFormat(kOitMoments, F::eColorAttachment | F::eColorAttachmentBlend | F::eSampledImage, "OIT moments");
     ctx.requireFormat(kOitAccum, F::eColorAttachment | F::eColorAttachmentBlend | F::eSampledImage, "OIT radiance");
+    ctx.requireFormat(kHiZ, F::eStorageImage | F::eSampledImage, "depth pyramid");
 }
 
 GBuffer::GBuffer(VkContext& ctx, vk::Extent2D ext) : extent(ext) {
@@ -92,4 +94,20 @@ GBuffer::GBuffer(VkContext& ctx, vk::Extent2D ext) : extent(ext) {
         hazeExtent[i] = e;
         haze[i] = AllocatedImage(ctx, kHDR, e, U::eColorAttachment | U::eSampled, A::eColor, names[i]);
     }
+    // The depth pyramid: level 0 a power of two, so each level is exactly
+    // half the last (Vulkan's mip sizes) and each texel covers exactly the
+    // 2×2 below it; texels past the depth's edge repeat its edge's, which
+    // lie under the same texels above.
+    e = {std::bit_ceil(std::max(1u, (ext.width + 1) / 2)), std::bit_ceil(std::max(1u, (ext.height + 1) / 2))};
+    hiZExtent.push_back(e);
+    while ((e.width > 1 || e.height > 1) && hiZExtent.size() < kMaxHiZLevels) {
+        e = {std::max(1u, e.width / 2), std::max(1u, e.height / 2)};
+        hiZExtent.push_back(e);
+    }
+    const auto levels = static_cast<std::uint32_t>(hiZExtent.size());
+    hiZ = AllocatedImage(ctx, kHiZ, hiZExtent[0], U::eStorage | U::eSampled, A::eColor, "depth pyramid", 1, false, levels);
+    for (std::uint32_t l = 0; l < levels; ++l)
+        hiZLevels.emplace_back(ctx.device, vk::ImageViewCreateInfo{.image = hiZ.image(), .viewType = vk::ImageViewType::e2D,
+                                                                   .format = kHiZ,
+                                                                   .subresourceRange = {A::eColor, l, 1, 0, 1}});
 }

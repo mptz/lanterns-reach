@@ -7,7 +7,8 @@ using Access = vk::AccessFlagBits2;
 using Layout = vk::ImageLayout;
 
 constexpr vk::AccessFlags2 kWriteAccess = Access::eColorAttachmentWrite | Access::eDepthStencilAttachmentWrite |
-                                          Access::eTransferWrite | Access::eShaderWrite | Access::eMemoryWrite;
+                                          Access::eTransferWrite | Access::eShaderWrite | Access::eShaderStorageWrite |
+                                          Access::eMemoryWrite;
 
 struct Need {
     ImageState state;
@@ -30,6 +31,16 @@ Need depthAttachmentCleared() {
 
 Need sampledFragment() {
     return {{Stage::eFragmentShader, Access::eShaderSampledRead, Layout::eShaderReadOnlyOptimal}, false};
+}
+
+Need sampledCompute() {
+    return {{Stage::eComputeShader, Access::eShaderSampledRead, Layout::eShaderReadOnlyOptimal}, false};
+}
+
+Need storageCompute() {
+    return {{Stage::eComputeShader, Access::eShaderStorageRead | Access::eShaderStorageWrite | Access::eShaderSampledRead,
+             Layout::eGeneral},
+            false};
 }
 
 Need transferDst() { return {{Stage::eCopy, Access::eTransferWrite, Layout::eTransferDstOptimal}, true}; }
@@ -107,6 +118,8 @@ void RenderGraph::execute(vk::CommandBuffer cmd) {
         ZoneTransientN(cpuZone, pass.name.c_str(), true);  // profiling builds: each pass's recording on the CPU too
         stamp(2 * p);
         for (ResourceId id : pass.sampled) batch.transition(res(id), sampledFragment());
+        for (ResourceId id : pass.computeSampled) batch.transition(res(id), sampledCompute());
+        for (ResourceId id : pass.computeStorage) batch.transition(res(id), storageCompute());
         for (ResourceId id : pass.transferDst) batch.transition(res(id), transferDst());
         for (ResourceId id : pass.transferSrc) batch.transition(res(id), transferSrc());
         for (const ColorAttachment& c : pass.colors) batch.transition(res(c.id), colorAttachment(c.load));

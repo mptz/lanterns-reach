@@ -314,6 +314,23 @@ void Renderer::readDrawStats(Frame& f) {
     reg.set(metrics_.surfaceTriangles, s[6] / 3.0);
     reg.set(metrics_.surfaceVertices, s[7]);
     reg.set(metrics_.recordsCulled, s[8]);
+    reg.set(metrics_.occludedItems, s[9]);
+    reg.set(metrics_.occludedQuads, s[10]);
+    reg.set(metrics_.occludedSurfaceTriangles, s[11] / 3.0);
+}
+
+void Renderer::readVisibility(Frame& f) {
+    if (!f.visibilityWritten) return;
+    visible_.resize(kMaxItems / 32);
+    f.visibility->read(visible_.data(), kVisibilityBytes);  // the slot's fence has signalled
+    visibleSubmission_ = f.value;
+    f.visibilityWritten = false;
+}
+
+bool Renderer::itemVisible(std::uint32_t item) const {
+    FATAL_UNLESS(visibleSubmission_ != 0, "visibility bits: read before any frame's were read back");
+    FATAL_UNLESS(item < kMaxItems, "visibility bits: an item id past the table");
+    return (visible_[item >> 5] >> (item & 31u) & 1u) != 0;
 }
 
 void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, bool lines) {
@@ -424,6 +441,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     }
     readTimestamps(f);
     readDrawStats(f);
+    readVisibility(f);
     // Readbacks recorded into this frame are complete now.
     if (f.captureBuffer) {
         const vk::Extent2D e = f.captureExtent;
@@ -729,6 +747,9 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // has signalled, and the submit makes the write visible).
     std::memset(frame.drawStats->mapped(), 0, sizeof(std::uint32_t) * kDrawStats);
     frame.drawStats->flush(sizeof(std::uint32_t) * kDrawStats);
+    // And the occlusion test's visibility bits (v0.2.16 c4a), likewise.
+    std::memset(frame.visibility->mapped(), 0, kVisibilityBytes);
+    frame.visibility->flush(kVisibilityBytes);
     // The draw list (v0.2.16 c2): each array drawn whole, item-id order, one
     // indirect draw (far surfaces: one per pool buffer, whose indices it
     // binds); its empty slots skipped by the GPU.
@@ -765,6 +786,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     const ResourceId oitB0 = graph.importImage(gb.oitB0.graphImage());
     const ResourceId oitMoments = graph.importImage(gb.oitMoments.graphImage());
     const ResourceId oitAccum = graph.importImage(gb.oitAccum.graphImage());
+    const ResourceId hiZ = graph.importImage(gb.hiZ.graphImage());
 
     // The draw list (v0.2.16 c2): the table's changes copied in, then the
     // compute pass writes every array's slots and the counts; the draws read
@@ -788,7 +810,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             {
                 vk::BufferMemoryBarrier2 before[2];
                 std::uint32_t n = 0;
-                before[n++] = barrier(drawCommands_->get(), S2::eDrawIndirect, A2::eNone, S2::eComputeShader, A2::eShaderStorageWrite);
+                before[n++] = barrier(drawCommands_->get(), S2::eDrawIndirect | S2::eComputeShader, A2::eNone, S2::eComputeShader,
+                                      A2::eShaderStorageWrite);
                 if (changes)
                     before[n++] = barrier(itemTable_->get(), S2::eVertexAttributeInput | S2::eComputeShader, A2::eNone, S2::eCopy,
                                           A2::eTransferWrite);
@@ -819,9 +842,14 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 FATAL_UNLESS(frustum.count <= 5, "draw list: more frustum planes than its push constants hold");
                 c.pushConstants(*drawListLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(DrawListPush), &push);
                 c.dispatch((itemCount + 63) / 64, 1, 1);
+                // The commands to the draws and the occlusion test; the
+                // counters to the occlusion test's (the host's barrier is
+                // after it).
                 const vk::BufferMemoryBarrier2 after[2] = {
-                    barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
-                    barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
+                    barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect | S2::eComputeShader,
+                            A2::eIndirectCommandRead | A2::eShaderStorageRead),
+                    barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader,
+                            A2::eShaderStorageRead | A2::eShaderStorageWrite),
                 };
                 c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = after});
             }
@@ -876,6 +904,68 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                     c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(3 + b), itemCount, kStride);
                 }
             }
+        },
+    });
+    // The depth pyramid (v0.2.16 c4a), from the frame's whole depth: one
+    // dispatch a level, each reading the one below.
+    graph.addPass(PassDesc{
+        .name = "hiz",
+        .computeSampled = {depth},
+        .computeStorage = {hiZ},
+        .record = [&](vk::CommandBuffer c) {
+            c.bindPipeline(vk::PipelineBindPoint::eCompute, *hizPipeline_);
+            for (std::size_t l = 0; l < gb.hiZExtent.size(); ++l) {
+                if (l > 0) {
+                    // The level below written before it is read.
+                    const vk::ImageMemoryBarrier2 below{
+                        .srcStageMask = vk::PipelineStageFlagBits2::eComputeShader,
+                        .srcAccessMask = vk::AccessFlagBits2::eShaderStorageWrite,
+                        .dstStageMask = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dstAccessMask = vk::AccessFlagBits2::eShaderSampledRead,
+                        .oldLayout = vk::ImageLayout::eGeneral, .newLayout = vk::ImageLayout::eGeneral,
+                        .srcQueueFamilyIndex = vk::QueueFamilyIgnored, .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
+                        .image = gb.hiZ.image(),
+                        .subresourceRange = {vk::ImageAspectFlagBits::eColor, static_cast<std::uint32_t>(l - 1), 1, 0, 1}};
+                    c.pipelineBarrier2(vk::DependencyInfo{.imageMemoryBarrierCount = 1, .pImageMemoryBarriers = &below});
+                }
+                c.bindDescriptorSets(vk::PipelineBindPoint::eCompute, *hizPipelineLayout_, 0, *hizSets_[l], {});
+                c.dispatch((gb.hiZExtent[l].width + 7) / 8, (gb.hiZExtent[l].height + 7) / 8, 1);
+            }
+            // (The last level is ordered before the occlusion test by the
+            // graph: the pyramid is that pass's storage image too.)
+        },
+    });
+    // The occlusion test (v0.2.16 c4a): each item drawn, its box against the
+    // pyramid; counts what it would cull and sets the visibility bits.
+    graph.addPass(PassDesc{
+        .name = "occlusion",
+        .computeStorage = {hiZ},
+        .record = [&](vk::CommandBuffer c) {
+            frame.visibilityWritten = itemCount > 0;
+            if (itemCount == 0) return;
+            using S2 = vk::PipelineStageFlagBits2;
+            using A2 = vk::AccessFlagBits2;
+            c.bindPipeline(vk::PipelineBindPoint::eCompute, *occlusionPipeline_);
+            c.bindDescriptorSets(vk::PipelineBindPoint::eCompute, *occlusionPipelineLayout_, 0, *occlusionSet_, {});
+            FATAL_UNLESS(extent.width < (1u << 15) && extent.height < (1u << 15), "occlusion test: an extent its push constants can't hold");
+            // The camera-relative matrix taking positions relative to the
+            // camera's cell: the camera's fraction subtracted first.
+            const OcclusionPush push{
+                .viewProj = viewProj * glm::translate(glm::mat4(1.0f), -glm::vec3(cam.frac)),
+                .cameraCell = glm::ivec4(cam.cell.x, cam.cell.y, cam.cell.z,
+                                         static_cast<int>(extent.width | (extent.height << 16))),
+                .items = itemTable_->address(), .commands = drawCommands_->address(), .stats = frame.drawStats->address(),
+                .visible = frame.visibility->address(), .itemCount = itemCount,
+                .poolBuffers = static_cast<std::uint32_t>(poolBuffers_.size())};
+            c.pushConstants(*occlusionPipelineLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(OcclusionPush), &push);
+            c.dispatch((itemCount + 63) / 64, 1, 1);
+            auto toHost = [](vk::Buffer buffer) {
+                return vk::BufferMemoryBarrier2{.srcStageMask = S2::eComputeShader, .srcAccessMask = A2::eShaderStorageWrite,
+                                                .dstStageMask = S2::eHost, .dstAccessMask = A2::eHostRead, .buffer = buffer,
+                                                .offset = 0, .size = VK_WHOLE_SIZE};
+            };
+            const vk::BufferMemoryBarrier2 after[2] = {toHost(frame.drawStats->get()), toHost(frame.visibility->get())};
+            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = after});
         },
     });
     graph.addPass(PassDesc{

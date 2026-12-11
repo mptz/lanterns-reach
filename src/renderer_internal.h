@@ -91,6 +91,13 @@ struct DrawListPush {  // shaders/draw_list.comp
     std::uint32_t itemCount = 0, poolBuffers = 0;  // each array's length is the shader's specialization constant 0
 };
 static_assert(sizeof(DrawListPush) <= 128, "push constants must fit the guaranteed minimum");
+struct OcclusionPush {  // shaders/occlusion.comp
+    glm::mat4 viewProj{1.0f};  // relative to the camera's cell
+    glm::ivec4 cameraCell{0};  // xyz: the camera's cell; w: the depth's width | height << 16
+    std::uint64_t items = 0, commands = 0, stats = 0, visible = 0;
+    std::uint32_t itemCount = 0, poolBuffers = 0;
+};
+static_assert(sizeof(OcclusionPush) <= 128, "push constants must fit the guaranteed minimum");
 struct BlurPush {
     glm::vec2 texel;  // one source texel, in UV
 };

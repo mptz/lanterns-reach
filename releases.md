@@ -2692,6 +2692,47 @@ holds at the close:
     against 1.35: the later passes record faster when fewer items draw,
     though their commands are the same, which fits the cost being the
     validation's. In Debug that is still about 0.5 ms above c1's 4.1.
+- **c4a, the depth pyramid and the occlusion test, measured** (owner,
+  2026-12-11; nothing culled by it yet):
+  - **The pyramid** (`hiz`, `shaders/hiz.comp`): an R32F mip chain after
+    the G-buffer pass, from the frame's whole depth, each texel the
+    farthest (least) depth of the 2×2 below. Level 0 is a power of two at
+    least half the depth's size, so each level halves exactly (Vulkan's
+    mip sizes); texels past the depth's edge repeat its edge's. One
+    dispatch a level, a barrier between. The render graph now has compute
+    reads (sampled) and storage images (GENERAL).
+  - **The test** (`occlusion`, `shaders/occlusion.comp`): each item the
+    draw list drew, its box projected (corners in camera-cell math); a box
+    crossing the near plane passes; the corners' rectangle read at the
+    first level where it spans at most 2×2 texels; occluded if the box's
+    nearest depth, with a 10⁻⁵ margin, is farther than the farthest there.
+    It counts what it would cull (`render.occluded.items`, `quads`,
+    `surface_triangles`) and sets each visible item's bit; the bits are
+    read back after the frame's fence (`Renderer::itemVisible`,
+    `visibilitySubmission`; fatal before the first). The item table's
+    GLSL is shared (`shaders/item_table.glsl`).
+  - **Checked:** captures on lavapipe in Debug under validation (ground-3d,
+    coast, mountains) with no validation error, ground-3d identical to
+    c3's; Release and Debug 37/37.
+  - **Measured** (HD 620, standing, 900 frames):
+
+    | scene | items drawn | occluded | quads occluded | surface triangles occluded | `hiz` GPU | `occlusion` GPU |
+    |---|---|---|---|---|---|---|
+    | ground-3d, Release | 180 | 1 | 0 of 345,311 | 424 of 88,402 | 0.77 ms | 0.031 ms |
+    | coast, Release | 160 | 0 | 0 of 360,724 | 0 of 47,995 | 1.03 ms | 0.037 ms |
+    | mountains, Release | 158 | 0 | 0 of 319,877 | 0 of 227,680 | 0.84 ms | 0.031 ms |
+
+    Debug's counts are the same. The pyramid's pass is new cost (the
+    lighting pass, which sampled the depth first before, is unchanged at
+    1.48 ms); it is not yet optimized (11 dispatches, level 0 padded to a
+    power of two).
+  - **Why so little:** a 3D item's box is its whole 64-cell cube (its
+    `extentZ` is 0), mostly air above the ground, so from the ground its
+    top is rarely hidden. Reading the rectangle exactly instead of 2×2
+    texels (a diagnostic, not kept: a level where it spans at most 16×16)
+    finds little more: at ground-3d 12 items, 3,470 quads (1%), 5,279
+    surface triangles (6%); at mountains 4 items, no quads, 6,055 surface
+    triangles (3%). The boxes, not the test's coarseness, are most of it.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

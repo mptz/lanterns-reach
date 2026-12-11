@@ -63,6 +63,11 @@ struct PassDesc {
     std::optional<DepthAttachment> depth;
     vk::Extent2D renderArea{};
     std::vector<ResourceId> sampled;      // read in the fragment shader
+    std::vector<ResourceId> computeSampled;  // read (sampled) in a compute shader
+    // Read and written as storage images by a compute shader, in the GENERAL
+    // layout (and sampled there too: the depth pyramid's levels, v0.2.16
+    // c4); barriers between the pass's own dispatches are the pass's.
+    std::vector<ResourceId> computeStorage;
     std::vector<ResourceId> transferDst;  // copy destination (uploads)
     std::vector<ResourceId> transferSrc;  // copy source (readbacks)
     std::function<void(vk::CommandBuffer)> record;

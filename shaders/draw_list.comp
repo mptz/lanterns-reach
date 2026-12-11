@@ -14,32 +14,7 @@
 
 layout(local_size_x = 64) in;
 
-// src/renderer.h GpuItem, which defines the layout.
-struct Item {
-    ivec4 cell;
-    vec4 frac;
-    uvec2 address[6];
-    uvec4 counts;  // opaque, translucent, cutout quads; surface indices
-    uint surfaceVertices;
-    uint firstIndex;           // the surface's indices in its pool buffer (16-bit units)
-    int surfaceVertexOffset;   // its vertices in its pool buffer (vertices)
-    uint poolBuffer;           // its pool buffer
-    uint flags;                // bit 0 drawable, bit 1 3D terrain
-    float boxZ;                // its box's height, units (its width is 64 cells)
-    uint pad0, pad1;
-};
-layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Items { Item items[]; };
-struct Command {
-    uint indexCount, instanceCount, firstIndex;
-    int vertexOffset;
-    uint firstInstance;
-};
-layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Commands { Command commands[]; };
-// 0 items drawn, 1 3D items, 2 3D quads, 3 other items, 4 other quads,
-// 5 surface items, 6 surface indices, 7 surface vertices, 8 items culled.
-layout(buffer_reference, std430, buffer_reference_align = 4) buffer Stats { uint s[]; };
-
-layout(constant_id = 0) const uint kCapacity = 16384u;  // each array's length (slots): Renderer::kMaxItems
+#include "item_table.glsl"
 
 layout(push_constant) uniform Push {
     vec4 planes[5];    // the frustum's, relative to the camera's cell: n·p + w ≥ 0 inside

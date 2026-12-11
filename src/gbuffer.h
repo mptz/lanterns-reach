@@ -18,8 +18,14 @@
 //   The haze's blur (v0.2.15 step a), of HDR:
 //   HAZE1, 2 R16G16B16A16_SFLOAT ½ and ¼ size (dual-Kawase: down into 1 and
 //                              2, then up into 1)
+//   HI-Z  R32_SFLOAT           the depth pyramid (v0.2.16 c4): level 0 a power
+//                              of two at least half the depth's size, each
+//                              level half the last, to 1×1; each texel the
+//                              farthest depth (the least) of the texels it
+//                              covers (past the depth's edge: its edge's)
 
 #include <array>
+#include <vector>
 
 #include "render_graph.h"
 #include "vk_context.h"
@@ -67,6 +73,8 @@ public:
     static constexpr vk::Format kOitB0 = vk::Format::eR32G32B32A32Sfloat;
     static constexpr vk::Format kOitMoments = vk::Format::eR32G32B32A32Sfloat;
     static constexpr vk::Format kOitAccum = vk::Format::eR32G32B32A32Sfloat;  // fp32: fp16 adds round order-dependently
+    static constexpr vk::Format kHiZ = vk::Format::eR32Sfloat;
+    static constexpr std::uint32_t kMaxHiZLevels = 16;  // 2¹⁶ pixels across
 
     // Checks that every target format supports attachment + sampled use.
     static void checkFormats(const VkContext& ctx);
@@ -78,4 +86,7 @@ public:
     AllocatedImage oitB0, oitMoments, oitAccum;
     std::array<AllocatedImage, 2> haze;  // ½, ¼
     std::array<vk::Extent2D, 2> hazeExtent;
+    AllocatedImage hiZ;                         // its view: every level (sampled)
+    std::vector<vk::raii::ImageView> hiZLevels;  // one view a level (storage, written)
+    std::vector<vk::Extent2D> hiZExtent;        // each level's
 };

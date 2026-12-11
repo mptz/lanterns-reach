@@ -154,6 +154,15 @@ public:
     void drawFrame(const Camera& camera, const FrameOptions& options, const std::vector<PointLight>& lights,
                    const std::vector<DebugLine>& lines, const std::vector<GhostCell>& ghosts);
     void notifyResized() { resized_ = true; }
+    // The visibility bits (v0.2.16 c4a; owner, 2026-12-11): an item is
+    // visible if the draw list drew it and the depth pyramid's test found it
+    // not occluded. Read back once that frame's fence has signalled, so a
+    // frame or two late: visibilitySubmission() is the timeline value of the
+    // frame they describe, 0 until the first is read back; itemVisible is a
+    // fatal check before then. (Unused by the Terrain until b6's "faces air"
+    // is replaced.)
+    std::uint64_t visibilitySubmission() const { return visibleSubmission_; }
+    bool itemVisible(std::uint32_t item) const;
     // Tests only (--inject-fault timeline-wait): waits for a value no
     // submission signals, which the wait's timeout turns into a fatal report.
     void waitForUnsignalledValue() { waitTimeline(submitted_ + 1); }
@@ -281,7 +290,8 @@ private:
     // opaque, cutout and translucent quads, then far surfaces per pool
     // buffer (kMaxPoolBuffers, below).
     static constexpr std::size_t kMaxItems = 16384;      // a placeholder
-    static constexpr std::size_t kDrawStats = 9;         // draw_list.comp's counters
+    static constexpr std::size_t kDrawStats = 12;        // draw_list.comp's and occlusion.comp's counters (item_table.glsl)
+    static constexpr std::size_t kVisibilityBytes = kMaxItems / 8;  // a bit an item id
 
     struct Frame {
         vk::raii::CommandPool pool = nullptr;
@@ -301,6 +311,8 @@ private:
         std::unique_ptr<HostBuffer> ghostItem;    // the preview ghosts' origin, an item of its own
         std::unique_ptr<HostBuffer> drawStats;    // draw_list.comp's counters, read back once the frame's fence signals
         bool drawStatsWritten = false;
+        std::unique_ptr<HostBuffer> visibility;   // occlusion.comp's bits, one per item id, read back once the frame's fence signals
+        bool visibilityWritten = false;
         // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
         // b, c): read, then reset with the latest picks as `shown`, once the
         // slot's last frame has completed; and what its picks were drawn from.
@@ -350,6 +362,7 @@ private:
         telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
         telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
+        telemetry::GaugeId occludedItems, occludedQuads, occludedSurfaceTriangles;  // what the occlusion test would cull (c4a)
         // What this frame draws, by kind (v0.2.16): items and quads of the 3D
         // terrain (setSignal's chunk bit), of other quad meshes (in a terrain
         // view, the 2D's block-spacing column nodes), and far surfaces' items,
@@ -378,6 +391,16 @@ private:
     std::vector<vk::BufferCopy> tableCopies_;
     vk::raii::PipelineLayout drawListLayout_ = nullptr;
     vk::raii::Pipeline drawListPipeline_ = nullptr;
+    // The depth pyramid's reduction, a set a level (v0.2.16 c4a: the level
+    // below, or the depth, and the level written), and the occlusion test.
+    vk::raii::DescriptorSetLayout hizLayout_ = nullptr;
+    vk::raii::PipelineLayout hizPipelineLayout_ = nullptr;
+    vk::raii::Pipeline hizPipeline_ = nullptr;
+    vk::raii::DescriptorSetLayout occlusionLayout_ = nullptr;
+    vk::raii::PipelineLayout occlusionPipelineLayout_ = nullptr;
+    vk::raii::Pipeline occlusionPipeline_ = nullptr;
+    std::vector<std::uint32_t> visible_;      // the last bits read back
+    std::uint64_t visibleSubmission_ = 0;     // the frame they describe (its timeline value)
     void markItem(std::uint32_t id) {
         if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);
         if (!itemDirty_[id]) dirtyItems_.push_back(id);
@@ -388,6 +411,7 @@ private:
     // Stages the changed entries and records their copy into the table.
     void recordTableChanges(Frame& frame, vk::CommandBuffer cmd);
     void readDrawStats(Frame& f);
+    void readVisibility(Frame& f);
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items
@@ -459,6 +483,8 @@ private:
     vk::raii::DescriptorSetLayout translucentLayout_ = nullptr;
     vk::raii::DescriptorPool descriptorPool_ = nullptr;
     vk::raii::DescriptorSet gbufferSet_ = nullptr;
+    std::vector<vk::raii::DescriptorSet> hizSets_;  // GBuffer::kMaxHiZLevels (after the pool: freed first)
+    vk::raii::DescriptorSet occlusionSet_ = nullptr;
     vk::raii::DescriptorSet lightingSet_ = nullptr;
     vk::raii::DescriptorSet presentSet_ = nullptr;
     vk::raii::DescriptorSet linesSet_ = nullptr;
