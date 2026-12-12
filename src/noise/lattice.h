@@ -18,14 +18,13 @@
 //     3 cells apart on every axis are), so a block's anchor and a point's
 //     offset are separable by axis and the offsets are exact.
 //   - Ownership (owner, 2026-12-11: axis-aligned key regions, no bands): a
-//     corner belongs to the region its world position lies in. A box whose
-//     points are farther than the kernel's reach from every region boundary
-//     takes one seed. Near a boundary each corner is decided by a
-//     deterministic function of its global indices alone, so every box
-//     decides it the same way: in 3D exactly, in integers (6x = 5i − j − k);
-//     in 2D in f32, the global indices split into a coarse part (a multiple
-//     of 256, its term found in f64 once per box) and a fine part (the
-//     kernel's), to about 2⁻¹⁶ of a cell.
+//     corner belongs to the region its world position lies in, decided in
+//     the kernel for every corner of every box (one path: no test skipped
+//     inside a region) by exact integer tests on its indices, so every box
+//     decides it the same way: in 3D exactly (6x = 5i − j − k); in 2D
+//     against a rational G₂ (P/Q, Q about 2²¹), a line within 3.3e-4 of a
+//     cell of the true boundary. The kernels take at most 2 regions an
+//     axis; a box across more (a coarse octave over a large node) is split.
 //   - Hash: FastNoise2's prime hash, each corner with its region's seed (the
 //     baseline; a per-lattice-point table of keyed hashes is the experiment
 //     measured against it).
@@ -96,9 +95,5 @@ std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf&
 // One point, by the same path (a grid of one, so its bits are a grid's).
 double evaluate(const Octave& octave, const Regions& regions, const SeedOf& seedOf, const glm::dvec3& p,
                 SimdLevel level = SimdLevel::Best);
-
-// Tests: every box takes the per-corner path, near a boundary or not (it
-// must give the one-seed path's bits wherever both apply).
-void forcePerCornerOwnership(bool on);
 
 }  // namespace noise

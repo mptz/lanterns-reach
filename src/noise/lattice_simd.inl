@@ -9,7 +9,8 @@
 // changed (v0.2.16 step d, the baseline): the lattice floor is of a point's
 // offset from its anchor, and the anchor's global indices are added to it;
 // each corner's global indices give both its primed hash input and its
-// owner, and each corner is hashed with its owner's seed; no positions
+// owner, and each corner is hashed with its owner's seed (one path for every
+// box: the owner tests always run); no positions
 // scaled and no seed offset (the caller's); the value scaled to [−1, 1] by
 // the kind's bound, and −0 made +0.
 
@@ -99,71 +100,83 @@ FS_FORCEINLINE float32v gradientDotCommon(int32v hash, float32v fX, float32v fY,
     }
 }
 
-using noise::detail::kCoarse;
-using noise::detail::kCoarseLog2;
 using noise::detail::Ownership;
 
-// G₂ = (3 − √3) / 6: a corner's unskewed x is (1 − G₂) i − G₂ j.
-static constexpr double kG2 = (3.0 - kRoot3) / 6.0;
-static constexpr float kOwnA = static_cast<float>(1.0 - kG2), kOwnB = static_cast<float>(-kG2);
+// Whether this level looks a seed up by one permute (AVX2, AVX-512): the 8
+// seeds in one register; else by a select tree, a register a seed.
+template<FastSIMD::FeatureSet SIMD = FastSIMD::FeatureSetDefault()>
+constexpr bool kPermute = (SIMD & FastSIMD::FeatureFlag::AVX2) != 0;
 
-// The seed of the region in use with index `idx` (rx + 3 ry + 9 rz).
-FS_FORCEINLINE int32v seedByIndex(const Ownership& o, int32v idx) {
-    int32v seed(o.seeds[0]);
-    for (int k = 1; k < o.regions; ++k) seed = FS::Select(idx == int32v(k), int32v(o.seeds[k]), seed);
-    return seed;
-}
+// A box's ownership plan in registers, made once a call (locals, so the loop
+// needn't reload them past its stores).
+struct Own {
+    int32v origin[3], t[3], seeds[8], table;
+    explicit Own(const Ownership& o) {
+        for (int a = 0; a < 3; ++a) {
+            origin[a] = int32v(o.origin[a]);
+            t[a] = int32v(o.t[a]);
+        }
+        if constexpr (kPermute<>) {
+            alignas(64) std::int32_t rep[int32v::ElementCount];
+            for (std::size_t k = 0; k < int32v::ElementCount; ++k) rep[k] = o.seeds[k % 8];
+            table = FS::Load<int32v>(rep);
+        } else {
+            for (int k = 0; k < 8; ++k) seeds[k] = int32v(o.seeds[k]);
+        }
+    }
+};
 
-// A 2D corner's owner's seed (lattice_kernels.h, Ownership).
-template<bool Single>
-FS_FORCEINLINE int32v seed2(const Ownership& o, int32v i, int32v j) {
-    if constexpr (Single) {
-        return int32v(o.seed);
+// The seed of owner index bx + 2 by + 4 bz (each a test's mask).
+template<FastSIMD::FeatureSet SIMD = FastSIMD::FeatureSetDefault()>
+FS_FORCEINLINE int32v seedOf(const Own& o, mask32v bx, mask32v by, mask32v bz) {
+    if constexpr (SIMD & FastSIMD::FeatureFlag::AVX512_F) {
+        const int32v idx = FS::Masked(bx, int32v(1)) | FS::Masked(by, int32v(2)) | FS::Masked(bz, int32v(4));
+        return FS::NativeExec<int32v>(FS_BIND_INTRINSIC(_mm512_permutexvar_epi32), idx, o.table);
+    } else if constexpr (SIMD & FastSIMD::FeatureFlag::AVX2) {
+        const int32v idx = FS::Masked(bx, int32v(1)) | FS::Masked(by, int32v(2)) | FS::Masked(bz, int32v(4));
+        return FS::NativeExec<int32v>(FS_BIND_INTRINSIC(_mm256_permutevar8x32_epi32), o.table, idx);
     } else {
-        const int32v ri = i - int32v(o.origin[0]), rj = j - int32v(o.origin[1]);
-        const int32v slot = (ri >> kCoarseLog2) + ((rj >> kCoarseLog2) << 1);
-        const float32v fi = FS::Convert<float>(ri & int32v(kCoarse - 1));
-        const float32v fj = FS::Convert<float>(rj & int32v(kCoarse - 1));
-        const float32v fx = fi * float32v(kOwnA) + fj * float32v(kOwnB);
-        const float32v fy = fi * float32v(kOwnB) + fj * float32v(kOwnA);
-        int32v r[2] = {int32v(0), int32v(0)};
-        const float32v* fine[2] = {&fx, &fy};
-        for (int a = 0; a < 2; ++a)
-            for (int b = 0; b < o.boundaries[a]; ++b) {
-                const float* c = o.c[a][b];
-                float32v term(c[0]);
-                for (int s = 1; s < 4; ++s) term = FS::Select(slot == int32v(s), float32v(c[s]), term);
-                r[a] = FS::MaskedIncrement(term + *fine[a] >= float32v(0.0f), r[a]);
-            }
-        return seedByIndex(o, r[0] + r[1] * int32v(3));
+        const int32v lo = FS::Select(by, FS::Select(bx, o.seeds[3], o.seeds[2]), FS::Select(bx, o.seeds[1], o.seeds[0]));
+        const int32v hi = FS::Select(by, FS::Select(bx, o.seeds[7], o.seeds[6]), FS::Select(bx, o.seeds[5], o.seeds[4]));
+        return FS::Select(bz, hi, lo);
+    }
+}
+template<FastSIMD::FeatureSet SIMD = FastSIMD::FeatureSetDefault()>
+FS_FORCEINLINE int32v seedOf(const Own& o, mask32v bx, mask32v by) {
+    if constexpr (SIMD & FastSIMD::FeatureFlag::AVX512_F) {
+        const int32v idx = FS::Masked(bx, int32v(1)) | FS::Masked(by, int32v(2));
+        return FS::NativeExec<int32v>(FS_BIND_INTRINSIC(_mm512_permutexvar_epi32), idx, o.table);
+    } else if constexpr (SIMD & FastSIMD::FeatureFlag::AVX2) {
+        const int32v idx = FS::Masked(bx, int32v(1)) | FS::Masked(by, int32v(2));
+        return FS::NativeExec<int32v>(FS_BIND_INTRINSIC(_mm256_permutevar8x32_epi32), o.table, idx);
+    } else {
+        return FS::Select(by, FS::Select(bx, o.seeds[3], o.seeds[2]), FS::Select(bx, o.seeds[1], o.seeds[0]));
     }
 }
 
-// A 3D corner's owner's seed: exact, 6x = 5i − j − k.
-template<bool Single>
-FS_FORCEINLINE int32v seed3(const Ownership& o, int32v i, int32v j, int32v k) {
-    if constexpr (Single) {
-        return int32v(o.seed);
-    } else {
-        const int32v ri = i - int32v(o.origin[0]), rj = j - int32v(o.origin[1]), rk = k - int32v(o.origin[2]);
-        const int32v slot = (ri >> kCoarseLog2) + ((rj >> kCoarseLog2) << 1) + ((rk >> kCoarseLog2) << 2);
-        const int32v fi = ri & int32v(kCoarse - 1), fj = rj & int32v(kCoarse - 1), fk = rk & int32v(kCoarse - 1);
-        const int32v fine[3] = {fi * int32v(5) - fj - fk, fj * int32v(5) - fi - fk, fk * int32v(5) - fi - fj};
-        int32v r[3] = {int32v(0), int32v(0), int32v(0)};
-        for (int a = 0; a < 3; ++a)
-            for (int b = 0; b < o.boundaries[a]; ++b) {
-                const std::int32_t* d = o.d[a][b];
-                int32v term(d[0]);
-                for (int s = 1; s < 8; ++s) term = FS::Select(slot == int32v(s), int32v(d[s]), term);
-                r[a] = FS::MaskedIncrement(term + fine[a] >= int32v(0), r[a]);
-            }
-        return seedByIndex(o, r[0] + r[1] * int32v(3) + r[2] * int32v(9));
-    }
+// A 2D corner's owner's seed (lattice_kernels.h, Ownership): the x and y
+// tests, then the seed by their bits.
+FS_FORCEINLINE int32v seed2(const Own& o, int32v i, int32v j) {
+    const int32v ri = i - o.origin[0], rj = j - o.origin[1];
+    const int32v p = (ri + rj) * int32v(noise::detail::kOwnP);
+    const mask32v bx = ri * int32v(noise::detail::kOwnQ) - p >= o.t[0];
+    const mask32v by = rj * int32v(noise::detail::kOwnQ) - p >= o.t[1];
+    return seedOf(o, bx, by);
+}
+
+// A 3D corner's owner's seed: 6x = 5i − j − k, exact, and its turns.
+FS_FORCEINLINE int32v seed3(const Own& o, int32v i, int32v j, int32v k) {
+    const int32v ri = i - o.origin[0], rj = j - o.origin[1], rk = k - o.origin[2];
+    const int32v sum = ri + rj + rk;
+    auto six = [](int32v v) { return (v + (v << 1)) << 1; };
+    const mask32v bx = six(ri) - sum >= o.t[0];
+    const mask32v by = six(rj) - sum >= o.t[1];
+    const mask32v bz = six(rk) - sum >= o.t[2];
+    return seedOf(o, bx, by, bz);
 }
 
 // Simplex 2D at offsets (x, y) from anchors (ai, aj).
-template<bool Single>
-FS_FORCEINLINE float32v simplex2(const Ownership& o, float32v x, float32v y, int32v ai, int32v aj) {
+FS_FORCEINLINE float32v simplex2(const Own& o, float32v x, float32v y, int32v ai, int32v aj) {
     constexpr double kSkew2 = 1.0 / (kRoot3 + 1.0);
     constexpr double kUnskew2 = -1.0 / (kRoot3 + 3.0);
     constexpr double kFalloffRadiusSquared = 0.5;
@@ -202,9 +215,9 @@ FS_FORCEINLINE float32v simplex2(const Ownership& o, float32v x, float32v y, int
     // The corners: (0, 0); (1, 0) or (0, 1); (1, 1).
     const int32v i1 = FS::MaskedIncrement(xGreaterEqualY, i), j1 = FS::MaskedIncrement(~xGreaterEqualY, j);
     const int32v i2 = i + int32v(1), j2 = j + int32v(1);
-    float32v g0 = gradientDotPerlin(hashPrimes(seed2<Single>(o, i, j), i * int32v(Primes::X), j * int32v(Primes::Y)), dx0, dy0);
-    float32v g1 = gradientDotPerlin(hashPrimes(seed2<Single>(o, i1, j1), i1 * int32v(Primes::X), j1 * int32v(Primes::Y)), dx1, dy1);
-    float32v g2 = gradientDotPerlin(hashPrimes(seed2<Single>(o, i2, j2), i2 * int32v(Primes::X), j2 * int32v(Primes::Y)), dx2, dy2);
+    float32v g0 = gradientDotPerlin(hashPrimes(seed2(o, i, j), i * int32v(Primes::X), j * int32v(Primes::Y)), dx0, dy0);
+    float32v g1 = gradientDotPerlin(hashPrimes(seed2(o, i1, j1), i1 * int32v(Primes::X), j1 * int32v(Primes::Y)), dx1, dy1);
+    float32v g2 = gradientDotPerlin(hashPrimes(seed2(o, i2, j2), i2 * int32v(Primes::X), j2 * int32v(Primes::Y)), dx2, dy2);
 
     float32v value = FS::FMulAdd(g0, falloff0, FS::FMulAdd(g1, falloff1, g2 * falloff2));
     constexpr float kBounding = 0.0261208079755306243896484375f;
@@ -212,8 +225,7 @@ FS_FORCEINLINE float32v simplex2(const Ownership& o, float32v x, float32v y, int
 }
 
 // SuperSimplex 2D at offsets (x, y) from anchors (ai, aj).
-template<bool Single>
-FS_FORCEINLINE float32v superSimplex2(const Ownership& o, float32v x, float32v y, int32v ai, int32v aj) {
+FS_FORCEINLINE float32v superSimplex2(const Own& o, float32v x, float32v y, int32v ai, int32v aj) {
     constexpr double kSkew2 = 1.0 / (kRoot3 + 1.0);
     constexpr double kUnskew2 = -1.0 / (kRoot3 + 3.0);
     constexpr double kFalloffRadiusSquared = 2.0 / 3.0;
@@ -240,14 +252,14 @@ FS_FORCEINLINE float32v superSimplex2(const Ownership& o, float32v x, float32v y
 
     float32v falloffBase0, value;
     {  // (0, 0)
-        float32v g = gradientDotPerlin(hashPrimes(seed2<Single>(o, i, j), i * int32v(Primes::X), j * int32v(Primes::Y)), dxBase, dyBase);
+        float32v g = gradientDotPerlin(hashPrimes(seed2(o, i, j), i * int32v(Primes::X), j * int32v(Primes::Y)), dxBase, dyBase);
         falloffBase0 = FS::FNMulAdd(dxBase, dxBase, FS::FNMulAdd(dyBase, dyBase, float32v(kFalloffRadiusSquared)));
         float32v falloff = falloffBase0; falloff *= falloff; falloff *= falloff;
         value = falloff * g;
     }
     {  // (1, 1)
         const int32v ic = i + int32v(1), jc = j + int32v(1);
-        float32v g = gradientDotPerlin(hashPrimes(seed2<Single>(o, ic, jc), ic * int32v(Primes::X), jc * int32v(Primes::Y)),
+        float32v g = gradientDotPerlin(hashPrimes(seed2(o, ic, jc), ic * int32v(Primes::X), jc * int32v(Primes::Y)),
                                        dxBase - float32v(2 * kUnskew2 + 1), dyBase - float32v(2 * kUnskew2 + 1));
         float32v falloff = FS::FMulAdd(unskewDelta, float32v(-4.0 * (kRoot3 + 2.0) / (kRoot3 + 3.0)), falloffBase0 - float32v(kFalloffRadiusSquared));
         falloff *= falloff; falloff *= falloff;
@@ -261,7 +273,7 @@ FS_FORCEINLINE float32v superSimplex2(const Ownership& o, float32v x, float32v y
         const int32v jc = FS::MaskedIncrement(forwardXY, j);
         float32v dx = dxBase - FS::Select(forwardX, float32v(1 + 2 * kUnskew2), float32v(-1));
         float32v dy = FS::MaskedSub(forwardX, dyBase, float32v(2 * kUnskew2));
-        float32v g = gradientDotPerlin(hashPrimes(seed2<Single>(o, ic, jc), ic * int32v(Primes::X), jc * int32v(Primes::Y)), dx, dy);
+        float32v g = gradientDotPerlin(hashPrimes(seed2(o, ic, jc), ic * int32v(Primes::X), jc * int32v(Primes::Y)), dx, dy);
         float32v falloff = FS::Max(FS::FNMulAdd(dx, dx, FS::FNMulAdd(dy, dy, float32v(kFalloffRadiusSquared))), float32v(0));
         falloff *= falloff; falloff *= falloff;
         value = FS::FMulAdd(falloff, g, value);
@@ -271,7 +283,7 @@ FS_FORCEINLINE float32v superSimplex2(const Ownership& o, float32v x, float32v y
         const int32v jc = FS::InvMaskedSub(forwardXY, FS::MaskedAdd(forwardY, j, int32v(2)), int32v(1));
         float32v dx = FS::MaskedSub(forwardY, dxBase, float32v(2 * kUnskew2));
         float32v dy = dyBase - FS::Select(forwardY, float32v(1 + 2 * kUnskew2), float32v(-1));
-        float32v g = gradientDotPerlin(hashPrimes(seed2<Single>(o, ic, jc), ic * int32v(Primes::X), jc * int32v(Primes::Y)), dx, dy);
+        float32v g = gradientDotPerlin(hashPrimes(seed2(o, ic, jc), ic * int32v(Primes::X), jc * int32v(Primes::Y)), dx, dy);
         float32v falloff = FS::Max(FS::FNMulAdd(dx, dx, FS::FNMulAdd(dy, dy, float32v(kFalloffRadiusSquared))), float32v(0));
         falloff *= falloff; falloff *= falloff;
         value = FS::FMulAdd(falloff, g, value);
@@ -281,8 +293,7 @@ FS_FORCEINLINE float32v superSimplex2(const Ownership& o, float32v x, float32v y
 }
 
 // Simplex 3D at offsets (x, y, z) from anchors (ai, aj, ak).
-template<bool Single>
-FS_FORCEINLINE float32v simplex3(const Ownership& o, float32v x, float32v y, float32v z, int32v ai, int32v aj, int32v ak) {
+FS_FORCEINLINE float32v simplex3(const Own& o, float32v x, float32v y, float32v z, int32v ai, int32v aj, int32v ak) {
     constexpr double kSkew3 = 1.0 / 3.0;
     constexpr double kReflectUnskew3 = -1.0 / 2.0;
     constexpr double kFalloffRadiusSquared = 0.6;
@@ -346,7 +357,7 @@ FS_FORCEINLINE float32v simplex3(const Ownership& o, float32v x, float32v y, flo
     const int32v i2 = FS::MaskedIncrement(nMaskX2, i), j2 = FS::InvMaskedAdd(nMaskY2, j, int32v(1)), k2 = FS::InvMaskedAdd(nMaskZ2, k, int32v(1));
     const int32v i3 = i + int32v(1), j3 = j + int32v(1), k3 = k + int32v(1);
     auto hash = [&](int32v ci, int32v cj, int32v ck) {
-        return hashPrimes(seed3<Single>(o, ci, cj, ck), ci * int32v(Primes::X), cj * int32v(Primes::Y), ck * int32v(Primes::Z));
+        return hashPrimes(seed3(o, ci, cj, ck), ci * int32v(Primes::X), cj * int32v(Primes::Y), ck * int32v(Primes::Z));
     };
     float32v g0 = gradientDotCommon(hash(i, j, k), dx0, dy0, dz0);
     float32v g1 = gradientDotCommon(hash(i1, j1, k1), dx1, dy1, dz1);
@@ -365,38 +376,32 @@ class FastSIMD::DispatchClass<noise::detail::Kernels, SIMD> final : public noise
 public:
     void simplex2(const Ownership& o, std::size_t n, const float* x, const float* y, const std::int32_t* ai, const std::int32_t* aj,
                   float* out) const final {
-        if (o.single) run2<true, 0>(o, n, x, y, ai, aj, out);
-        else run2<false, 0>(o, n, x, y, ai, aj, out);
+        run2<0>(o, n, x, y, ai, aj, out);
     }
     void superSimplex2(const Ownership& o, std::size_t n, const float* x, const float* y, const std::int32_t* ai, const std::int32_t* aj,
                        float* out) const final {
-        if (o.single) run2<true, 1>(o, n, x, y, ai, aj, out);
-        else run2<false, 1>(o, n, x, y, ai, aj, out);
+        run2<1>(o, n, x, y, ai, aj, out);
     }
     void simplex3(const Ownership& o, std::size_t n, const float* x, const float* y, const float* z, const std::int32_t* ai,
                   const std::int32_t* aj, const std::int32_t* ak, float* out) const final {
-        if (o.single) run3<true>(o, n, x, y, z, ai, aj, ak, out);
-        else run3<false>(o, n, x, y, z, ai, aj, ak, out);
-    }
-
-private:
-    template<bool Single, int Super>
-    static void run2(const Ownership& o, std::size_t n, const float* x, const float* y, const std::int32_t* ai, const std::int32_t* aj,
-                     float* out) {
-        for (std::size_t at = 0; at < n; at += int32v::ElementCount) {
-            const float32v xv = FS::Load<float32v>(x + at), yv = FS::Load<float32v>(y + at);
-            const int32v iv = FS::Load<int32v>(ai + at), jv = FS::Load<int32v>(aj + at);
-            if constexpr (Super) FS::Store(out + at, ::superSimplex2<Single>(o, xv, yv, iv, jv));
-            else FS::Store(out + at, ::simplex2<Single>(o, xv, yv, iv, jv));
-        }
-    }
-    template<bool Single>
-    static void run3(const Ownership& o, std::size_t n, const float* x, const float* y, const float* z, const std::int32_t* ai,
-                     const std::int32_t* aj, const std::int32_t* ak, float* out) {
+        const Own own(o);
         for (std::size_t at = 0; at < n; at += int32v::ElementCount) {
             const float32v xv = FS::Load<float32v>(x + at), yv = FS::Load<float32v>(y + at), zv = FS::Load<float32v>(z + at);
             const int32v iv = FS::Load<int32v>(ai + at), jv = FS::Load<int32v>(aj + at), kv = FS::Load<int32v>(ak + at);
-            FS::Store(out + at, ::simplex3<Single>(o, xv, yv, zv, iv, jv, kv));
+            FS::Store(out + at, ::simplex3(own, xv, yv, zv, iv, jv, kv));
+        }
+    }
+
+private:
+    template<int Super>
+    static void run2(const Ownership& o, std::size_t n, const float* x, const float* y, const std::int32_t* ai, const std::int32_t* aj,
+                     float* out) {
+        const Own own(o);
+        for (std::size_t at = 0; at < n; at += int32v::ElementCount) {
+            const float32v xv = FS::Load<float32v>(x + at), yv = FS::Load<float32v>(y + at);
+            const int32v iv = FS::Load<int32v>(ai + at), jv = FS::Load<int32v>(aj + at);
+            if constexpr (Super) FS::Store(out + at, ::superSimplex2(own, xv, yv, iv, jv));
+            else FS::Store(out + at, ::simplex2(own, xv, yv, iv, jv));
         }
     }
 };

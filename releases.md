@@ -3002,6 +3002,53 @@ holds at the close:
     1,285 against 1,665, 963 against 1,363. `--time-cartographer`: 8 cube
     chunks 453 ms against 586, a cube chunk 64 against 81, the root 11.8
     against 20.5.
+- **d: one path in the noise's loop** (owner, 2026-12-12: no non-uniform
+  path in the SIMD loop):
+  - **Ownership:** every corner of every box goes through the same owner
+    tests (the one-seed path and `forcePerCornerOwnership` gone), exact
+    integers on indices relative to the box's origin (`Ownership`: an
+    origin, a threshold per axis, 8 seeds): 3D 6 ri − (ri + rj + rk) ≥ t,
+    no coarse slots (exact, so any origin decides alike); 2D Q ri − P (ri +
+    rj) ≥ t with P/Q = 413403/1956244 ≈ G₂ (a convergent; the ownership
+    line within 3.3e-4 of a cell of the true boundary at |i + j| = 2³¹,
+    inside `regionPad`'s 1/1024), thresholds exact in 128-bit integers. An
+    axis without a boundary has a threshold no corner reaches.
+  - **Seeds:** the owner index rx + 2 ry + 4 rz from the tests' masks;
+    one permute (`_mm256_permutevar8x32_epi32`, `_mm512_permutexvar_epi32`,
+    the 8 seeds in one register) on AVX2 and AVX-512, a select tree on SSE.
+    The select tree on AVX2 cost more (kernel 2.91, 3.69 and 6.66 ns
+    against the permute's 2.51, 3.34 and 5.20: 14 live registers, 28 ymm,
+    spilled).
+  - **Splitting:** the kernels take at most 2 regions an axis; a box across
+    more (found at once: a 2D grid of 133 samples 128 apart, 16,896 units,
+    at the near tier's 512-unit octave) is split through the middle of its
+    second region, each part evaluated alone and the values put back in
+    order (z splits keep each column's leading points under `zCount`).
+  - **Tests:** `testOwnershipPaths` became `testOwnershipAcross` (a box
+    across a boundary on every axis gives a box inside either region's
+    bits); `testSplitBoxes` (2D and 3D with z counts across 3–4 regions,
+    each point's bits as alone; it fails on a broken reassembly). The
+    terrain changes in the 2D's last bits near boundaries only where a
+    corner within 3.3e-4 of a cell changes side. Release and Debug 37/37.
+  - **`--time-noise`** now times a box inside a region and one with a
+    boundary through its middle on every axis (the old "per corner" column
+    had no boundary in the box). ns a sample at AVX2, 4 samples a cell,
+    inside / across (the kernel alone by a temporary timer):
+
+    | kind | before (one seed) | now | kernel before, now | stock array |
+    |---|---|---|---|---|
+    | Simplex 2D | 8.74 | 9.24 / 9.24 | 1.95, 2.51 | 2.29 |
+    | SuperSimplex 2D | 9.26 | 10.06 / 10.06 | 2.45, 3.34 | 2.72 |
+    | Simplex 3D | 13.05 | 14.8 / 14.1 | 4.06, 5.20 | 3.99 |
+
+    SSE2 and SSE4.1 lose more (kernels 5.5–15.7 ns, stock 4.6–9.9: their
+    integer multiplies are slow or emulated, and no permute).
+  - **Real runs** (Tracy, AVX2, each place once): a box across a boundary
+    now costs about what one inside does (3D 20.2–22.4 ns a point against
+    20.0–22.6; before 25–30 against 19–22); generation 3,987 ms at coast
+    (4,421), 8,658 at mountains (8,872), 6,247 at far-field (6,150), 4,502
+    at ground-3d (4,292), 5,000 at gaps (4,922). The kernel is 29–31% of
+    the noise; the scalar preparation is the rest.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

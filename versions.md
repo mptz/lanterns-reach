@@ -1889,6 +1889,19 @@ blocks between 1,024 and 2,048.
       variants, 2D and 3D, at each SIMD level, on the Cartographer's real
       requests (`--time-cartographer`, `--time-3d`), with the measurements
       below.
+    - **One path in the loop** (owner, 2026-12-12, after step 4's
+      measurement): no non-uniform path in the SIMD loop. Every corner of
+      every box is owned by the same tests, none skipped inside a region
+      (the one-seed shortcut and its per-corner twin are gone): exact
+      integer tests on indices relative to the box's origin, in 3D 6x = 5i
+      − j − k, in 2D against a rational G₂ (413403/1956244, the line within
+      3.3e-4 of a cell of the true boundary at the largest indices, inside
+      regionPad's margin); at most 2 regions an axis (a box across more,
+      a coarse octave over a large node, split through a region's middle);
+      the seed by the tests' bits, one permute on AVX2 and AVX-512 (8 seeds
+      in a register), a select tree on SSE. Target: on average under 2×
+      stock FastNoise2. The scalar preparation (anchors, offsets) next if
+      still needed.
     - **The baseline's shape** (owner, 2026-12-11): the kernels a
       FastSIMD dispatch library of our own in `src/noise` (noise may serve
       more than generation), FastNoise2 left as vendored, the stock

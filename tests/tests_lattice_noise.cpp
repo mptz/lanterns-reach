@@ -73,17 +73,13 @@ const glm::dvec3 kPlaces[] = {{500.25, -700.5, 120.0}, {11203.0 - 40.0, 11203.0 
 void testLevels() {
     const Seeds seeds;
     bool ok = true;
-    for (const bool forced : {false, true}) {
-        noise::forcePerCornerOwnership(forced);
-        for (const Kind k : kKinds)
-            for (const glm::dvec3& p : kPlaces) {
-                const Grid g = grid(k, p, 1.0, noise::is3D(k) ? 23 : 69);
-                const std::vector<float> best = run(k, 1.0 / 16.0, g, seeds);
-                for (const SimdLevel l : {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512})
-                    if (noise::simdLevelAvailable(l)) ok = ok && same(best, run(k, 1.0 / 16.0, g, seeds, l));
-            }
-    }
-    noise::forcePerCornerOwnership(false);
+    for (const Kind k : kKinds)
+        for (const glm::dvec3& p : kPlaces) {  // the second across a boundary on every axis
+            const Grid g = grid(k, p, 1.0, noise::is3D(k) ? 23 : 69);
+            const std::vector<float> best = run(k, 1.0 / 16.0, g, seeds);
+            for (const SimdLevel l : {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512})
+                if (noise::simdLevelAvailable(l)) ok = ok && same(best, run(k, 1.0 / 16.0, g, seeds, l));
+        }
     CHECK(ok);
 }
 
@@ -116,17 +112,72 @@ void testBoxIndependence() {
     CHECK(ok);
 }
 
-// The per-corner path gives the one-seed path's bits where both apply.
-void testOwnershipPaths() {
+// A box across a boundary decides its corners as boxes inside one region
+// (whose owner tests find no boundary) take them: across the boundary on
+// every axis, the points well inside either region have the same bits as
+// in a box holding only them.
+void testOwnershipAcross() {
+    const Seeds seeds;
+    bool ok = true;
+    const double w = 11203.0;  // a boundary on every axis (kNear)
+    for (const Kind k : kKinds) {
+        const double f = 1.0 / 8.0, margin = noise::regionPad(k, f) + 1.0;
+        const double step = noise::is3D(k) ? 2.0 : 1.0;
+        const int n = noise::is3D(k) ? 41 : 121;
+        const Grid across = grid(k, {w - step * (n / 2), w - step * (n / 2), w - step * (n / 2)}, step, n);
+        const std::vector<float> va = run(k, f, across, seeds);
+        for (const int side : {0, 1}) {
+            Grid inside;
+            std::vector<std::size_t> at[3];
+            for (int a = 0; a < 3; ++a) {
+                const std::vector<double>& c = a == 0 ? across.xs : a == 1 ? across.ys : across.zs;
+                std::vector<double>& to = a == 0 ? inside.xs : a == 1 ? inside.ys : inside.zs;
+                for (std::size_t q = 0; q < c.size(); ++q)
+                    if ((a == 2 && !noise::is3D(k)) || (side == 0 ? c[q] < w - margin : c[q] >= w + margin)) {
+                        to.push_back(c[q]);
+                        at[a].push_back(q);
+                    }
+            }
+            const std::vector<float> vi = run(k, f, inside, seeds);
+            for (std::size_t z = 0; z < inside.zs.size(); ++z)
+                for (std::size_t y = 0; y < inside.ys.size(); ++y)
+                    for (std::size_t x = 0; x < inside.xs.size(); ++x) {
+                        const std::size_t ia = at[0][x] + across.xs.size() * (at[1][y] + across.ys.size() * at[2][z]);
+                        const std::size_t ii = x + inside.xs.size() * (y + inside.ys.size() * z);
+                        ok = ok && std::bit_cast<std::uint32_t>(va[ia]) == std::bit_cast<std::uint32_t>(vi[ii]);
+                    }
+        }
+    }
+    CHECK(ok);
+}
+
+// A box across more than 2 regions on an axis is split (a coarse octave
+// over a large node): every point has its bits as evaluated alone, in 2D
+// across 3 regions on both axes, and in 3D across 3 on every axis with a z
+// count per column (the split on z keeps each column's leading points).
+void testSplitBoxes() {
     const Seeds seeds;
     bool ok = true;
     for (const Kind k : kKinds) {
-        const Grid g = grid(k, kPlaces[0], 2.0, noise::is3D(k) ? 20 : 69);
-        const std::vector<float> one = run(k, 1.0 / 8.0, g, seeds);
-        noise::forcePerCornerOwnership(true);
-        const std::vector<float> per = run(k, 1.0 / 8.0, g, seeds);
-        noise::forcePerCornerOwnership(false);
-        ok = ok && same(one, per);
+        const bool threeD = noise::is3D(k);
+        const double f = 1.0 / 512.0, step = threeD ? 1024.0 : 512.0;
+        const int n = threeD ? 20 : 40;  // 19,456 or 19,968 units: 3 or 4 regions of 8,192
+        Grid g = grid(k, {3011.0 - 5000.0, 3011.0 - 5000.0, 3011.0 - 5000.0}, step, n);
+        std::vector<int> counts;
+        if (threeD)
+            for (std::size_t c = 0; c < g.xs.size() * g.ys.size(); ++c) counts.push_back(static_cast<int>((c * 7) % (g.zs.size() + 1)));
+        std::vector<float> v(g.xs.size() * g.ys.size() * g.zs.size());
+        const std::size_t m = noise::evaluate({k, f}, kNear, seeds, g.xs, g.ys, g.zs, counts, v);
+        std::size_t at = 0;
+        for (std::size_t z = 0; z < g.zs.size(); ++z)
+            for (std::size_t y = 0; y < g.ys.size(); ++y)
+                for (std::size_t x = 0; x < g.xs.size(); ++x) {
+                    if (threeD && static_cast<int>(z) >= counts[x + g.xs.size() * y]) continue;
+                    const double lone = noise::evaluate({k, f}, kNear, seeds, {g.xs[x], g.ys[y], g.zs[z]});
+                    ok = ok && at < m && static_cast<float>(lone) == v[at];
+                    ++at;
+                }
+        ok = ok && at == m;
     }
     CHECK(ok);
 }
@@ -234,7 +285,8 @@ void testRangeAndColumns() {
 void runLatticeNoiseTests() {
     testLevels();
     testBoxIndependence();
-    testOwnershipPaths();
+    testOwnershipAcross();
+    testSplitBoxes();
     testLocality();
     testContinuityAndPrecision();
     testRangeAndColumns();

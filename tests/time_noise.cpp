@@ -5,8 +5,9 @@
 // lattice cell, as a band's finest sampled octave; a quarter of a cell
 // across the box, as its coarser ones). Per sample, the best of repeated
 // calls, in nanoseconds:
-//   - ours, one seed (a box inside one key region);
-//   - ours, per corner (forced, as a box near a boundary);
+//   - ours, a box inside one key region;
+//   - ours, a box with a region boundary through its middle on every axis
+//     (one path for both: the same work, owner, 2026-12-11);
 //   - stock FastNoise2, GenUniformGrid on the same lattice positions (near
 //     the origin: stock takes f32 world positions);
 //   - stock FastNoise2, GenPositionArray on the same positions, given as
@@ -68,21 +69,28 @@ void timeNoise() {
     constexpr int kN = 69;  // samples an axis: 64 cells, an apron of 2 each side
     // Inside a near-tier region (2¹³ units, offset 3011), far out.
     const noise::Regions regions{std::int64_t{1} << 13, 3011};
-    const double x0 = 3011.0 + 8192.0 * 61000.0 + 4000.0, y0 = 3011.0 - 8192.0 * 12000.0 + 4000.0, z0 = 3011.0 + 4000.0;
+    const double bx = 3011.0 + 8192.0 * 61000.0, by = 3011.0 - 8192.0 * 12000.0, bz = 3011.0;  // boundaries
+    const double x0 = bx + 4000.0, y0 = by + 4000.0, z0 = bz + 4000.0;                        // inside
     const SimdLevel levels[] = {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512};
     std::printf("ns a sample, best of repeated calls; 2D %d x %d, 3D %d^3, 1 unit apart\n", kN, kN, kN);
-    std::printf("%-16s %-7s %-14s %10s %10s %10s %10s\n", "kind", "level", "cells/sample", "one seed", "per corner", "stock grid",
+    std::printf("%-16s %-7s %-14s %10s %10s %10s %10s\n", "kind", "level", "cells/sample", "inside", "across", "stock grid",
                 "stock array");
     for (const Kind k : {Kind::Simplex2, Kind::SuperSimplex2, Kind::Simplex3}) {
         const bool threeD = noise::is3D(k);
         const std::size_t count = threeD ? std::size_t{kN} * kN * kN : std::size_t{kN} * kN;
-        std::vector<double> xs, ys, zs;
+        std::vector<double> xs, ys, zs, xa, ya, za;
         for (int i = 0; i < kN; ++i) {
             xs.push_back(x0 + i);
             ys.push_back(y0 + i);
             zs.push_back(threeD ? z0 + i : 0.0);
+            xa.push_back(bx - kN / 2 + i);
+            ya.push_back(by - kN / 2 + i);
+            za.push_back(threeD ? bz - kN / 2 + i : 0.0);
         }
-        if (!threeD) zs.resize(1);
+        if (!threeD) {
+            zs.resize(1);
+            za.resize(1);
+        }
         std::vector<float> out(count);
         for (const double f : {0.25, 1.0 / 256.0}) {
             // Stock's positions: the same lattice positions, near the origin.
@@ -97,12 +105,8 @@ void timeNoise() {
             for (const SimdLevel level : levels) {
                 if (!noise::simdLevelAvailable(level)) continue;
                 const noise::Octave o{k, f};
-                auto ours = [&] { (void)noise::evaluate(o, regions, seedOf, xs, ys, zs, {}, out, level); };
-                noise::forcePerCornerOwnership(false);
-                const double one = bestOf(ours);
-                noise::forcePerCornerOwnership(true);
-                const double corner = bestOf(ours);
-                noise::forcePerCornerOwnership(false);
+                const double one = bestOf([&] { (void)noise::evaluate(o, regions, seedOf, xs, ys, zs, {}, out, level); });
+                const double corner = bestOf([&] { (void)noise::evaluate(o, regions, seedOf, xa, ya, za, {}, out, level); });
                 FastNoise::SmartNode<FastNoise::Generator> gen;
                 if (k == Kind::SuperSimplex2) gen = FastNoise::New<FastNoise::SuperSimplex>(featureSet(level));
                 else gen = FastNoise::New<FastNoise::Simplex>(featureSet(level));
