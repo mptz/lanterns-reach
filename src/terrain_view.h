@@ -117,6 +117,7 @@ public:
     // The signals' own numbers (signal()).
     struct SignalStats {
         bool ran = false;     // walked this call (not backed off)
+        bool noPicks = false; // due this call, but no gap candidates to walk
         int walks = 0, found = 0;
         int revealed = 0;     // certain solid nodes a gap's ray saw (Terrain::reveal)
         int interval = 1;     // frames between batches now

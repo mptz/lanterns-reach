@@ -118,6 +118,10 @@ void GapsCheck::frame(const TerrainView& view, double now) {
         } else {
             ++quietBatches_;
         }
+    } else if (s.noPicks) {
+        // Nothing on screen to walk is as quiet as walking and finding
+        // nothing (owner, 2026-12-11: else the check needs pinholes left).
+        ++quietBatches_;
     }
     if (quietBatches_ > 0 && now - lastFound_ >= kQuiet && view.terrain().requestCount() == 0 && view.settled()) {
         quietAt_ = now;

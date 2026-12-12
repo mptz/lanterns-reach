@@ -201,6 +201,7 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
     signalStats_.interval = interval_;
     if (skip_ > 0 || picks.empty() || width == 0 || height == 0) {
         if (skip_ > 0) --skip_;
+        else signalStats_.noPicks = picks.empty() && width > 0 && height > 0;
         return;
     }
     signalStats_.ran = true;

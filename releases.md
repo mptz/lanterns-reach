@@ -2920,6 +2920,28 @@ holds at the close:
     staged by frame 91 at mountains (87 3D chunks, 619,396 quads), 19 at
     ground-3d (11, 31,174), 17 at coast (15, 59,982); no validation
     errors. Release and Debug 37/37.
+  - **far-field.json** (owner, 2026-12-11): seed
+    `01M9N8NPZVA756HVM63HKC42RN`, camera (-934699316.2, 660644754.7,
+    3940.4), on a mountainside looking east over a wide valley; the tests
+    take it from `kFarFieldSeed` and `kFarFieldCamera`. Capture (lavapipe,
+    Debug): whole plan staged by frame 93 (53 3D chunks, 385,613 quads),
+    no validation errors. The scenarios' README describes the new places.
+  - **gaps.json has its own place** (owner, 2026-12-11): seed
+    `01M9N9FPMJG73ZZFCWNC3ZVEHA`, camera (-602731009.9, 449561509.6,
+    1094.9), 640×360, no longer far-field's view. At far-field's new view
+    the signals wanted chunks until 22.2 s (27 eager, 55 gap, 27 face, 72
+    3D requests; the steep slope beside the camera keeps showing faces),
+    past the 22 s limit.
+  - **The gaps check counts no candidates as quiet** (owner, 2026-12-11:
+    it relied on pinholes being left, so it would push against fixing
+    them): at the new view every gap was filled by 4–6 s, then the screen
+    had no gap candidates, so `signal` ran no batch and the check, which
+    needed a batch that found nothing, timed out. `SignalStats::noPicks`
+    (a batch was due but there was nothing to walk) now counts as a quiet
+    batch; the rest is unchanged (a second with nothing found, nothing
+    wanted, the tree idle). Quiet at 5.1 s (last chunk wanted at 4.1 s,
+    46 3D requests; chunks made: 27 eager, 7 gap, 9 face); five runs
+    passed in 6.9–10.5 s.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

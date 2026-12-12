@@ -39,6 +39,8 @@ constexpr const char* kGround3dSeed = "01M9N6XMC0MY4VZ3EWDP56B229";
 const WorldPos kGround3dCamera{-508492483.8, -97106744.0, 533.8};
 constexpr const char* kMountainsSeed = "01M9N6VRF00QFP59ZJ7EM5Q9WH";
 const WorldPos kMountainsCamera{-119613561.9, 485084345.6, 6152.1};
+constexpr const char* kFarFieldSeed = "01M9N8NPZVA756HVM63HKC42RN";
+const WorldPos kFarFieldCamera{-934699316.2, 660644754.7, 3940.4};
 
 using cartographer::Content;
 using cartographer::NodeBox;
@@ -3087,10 +3089,10 @@ void timeFarField() {
 // the handover (1,024) at `blockSpacingMax` 4, the default, or to 2,048 at
 // 8; triangles beyond (step d). Bytes: 8 a quad in the mesh pool.
 void timeDrawnFarField(std::int64_t blockSpacingMax) {
-    const WorldPos vp{-246893906.7, 729905824.9, 1942.9};  // far-field.json's camera (seed "beacon")
+    const WorldPos vp = kFarFieldCamera;
     SurveyorRules rules;
     rules.blockSpacingMax = blockSpacingMax;
-    TerrainView view("beacon", registry(), 1, rules);
+    TerrainView view(kFarFieldSeed, registry(), 1, rules);
     struct Size {
         std::size_t quads = 0, triangles = 0, bytes = 0;
     };
@@ -3198,10 +3200,10 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
 void assessOnDemand() {
     constexpr int kCells = cartographer::kGridSamples, kSide = kCells + 1, kLevels = 13;
     constexpr int kApron = cartographer::kApronSamples;
-    const WorldPos vp{-246893906.7, 729905824.9, 1942.9};  // far-field.json's camera (seed "beacon")
+    const WorldPos vp = kFarFieldCamera;
     SurveyorRules rules;
     rules.threeD = false;
-    Terrain t("beacon");
+    Terrain t(kFarFieldSeed);
     std::map<TerrainNodeId, cartographer::ColumnTop> tops;
     t.setVisitor([&](TerrainNodeId id, const cartographer::NodeData& d) {
         if (d.top() && d.box().log2Size < cartographer::kRootLog2 && d.top()->top.spacing() > rules.blockSpacingMax)
@@ -3641,7 +3643,7 @@ void time3D() {
         const char* seed;
         WorldPos at;
     };
-    const Spot spots[] = {{"far-field.json's camera", "beacon", {-246893906.7, 729905824.9, 1942.9}},
+    const Spot spots[] = {{"far-field.json's camera", kFarFieldSeed, kFarFieldCamera},
                           {"ground-3d.json's camera", kGround3dSeed, kGround3dCamera},
                           {"mountains.json's camera", kMountainsSeed, kMountainsCamera}};
     for (const Spot& sp : spots) {
@@ -3669,8 +3671,8 @@ void time3D() {
     // directly (not yet by the build: step c), with their requests, time
     // and quads.
     {
-        const WorldPos vp{-246893906.7, 729905824.9, 1942.9};  // far-field.json's camera
-        TerrainView view("beacon", registry(), 1);
+        const WorldPos vp = kFarFieldCamera;
+        TerrainView view(kFarFieldSeed, registry(), 1);
         (void)view.update(vp);
         const auto leaves = coarseLeaves(view.terrain(), vp, 16);
         std::printf("coarse rungs at far-field.json's camera (the 16 nearest leaves of each, made directly):\n");
@@ -3697,7 +3699,7 @@ void time3D() {
 // chunk, its cell columns with nothing but air or water (the surface below
 // it), and its mean top against the 2D's over the same chunk column.
 void diag3D() {
-    for (const auto& [seed, vp] : {std::pair<const char*, WorldPos>{"beacon", {-246893906.7, 729905824.9, 1942.9}},
+    for (const auto& [seed, vp] : {std::pair<const char*, WorldPos>{kFarFieldSeed, kFarFieldCamera},
                                    std::pair<const char*, WorldPos>{kGround3dSeed, kGround3dCamera}}) {
         Terrain t(seed);
         struct Chunk3 {

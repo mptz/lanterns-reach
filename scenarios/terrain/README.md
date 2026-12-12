@@ -3,25 +3,27 @@
 Terra's toy terrain (`world.generator: "toy"`), planned once around the
 camera, 2D everywhere, drawn as blocks at each tile's spacing.
 
-All on seed `"beacon"` (owner, 2026-12-05: testing the engine, not the
-game; viewpoints found with `.`), far from the origin (x and y up to
-about 10⁹).
+Each place has its own seed (owner, 2026-12-11, chosen on v0.2.16's
+worldwide noise field; viewpoints found with `.`), far from the origin
+(x and y up to about 10⁹). Testing the engine, not the game (owner,
+2026-12-05).
 
-- `far-field.json`: on land about 1,900 up, looking west across varied
-  land and mountains to the horizon (2¹⁷ units out). Interactive;
+- `far-field.json`: on a mountainside about 3,900 up, looking east over
+  a wide valley to mountains and the horizon (2¹⁷ units out). Interactive;
   `--capture` gives it a run length. `beacon_tests --time-drawn-far-field`
   and `--time-3d` measure at its camera.
-- `coast.json` (v0.2.14 step f): on a coast about 10 units above the sea,
-  looking west over the water, with islands and a far shore.
-- `mountains.json` (v0.2.15 step k): among ridged, terraced mountains
-  about 2,200 up, looking south across them.
-- `gaps.json` (v0.2.13): `far-field.json`'s view at 640×360, for
-  `--check-gaps` (ctest `gaps_check`, Release, under Xvfb and lavapipe):
-  the foreground gap that the seed leaves is filled by the signals, which
-  must then go quiet. The haze's blur is off (v0.2.15): on lavapipe it
+- `coast.json` (v0.2.14 step f): on a shore about 10 units above the sea,
+  looking across the water to a far shore and a peak.
+- `mountains.json` (v0.2.15 step k): on a ridge among mountains about
+  6,150 up, looking across them.
+- `gaps.json` (v0.2.13): its own place since v0.2.16 (owner,
+  2026-12-11), on a slope about 1,100 up, looking down across it, at
+  640×360, for `--check-gaps` (ctest `gaps_check`, Release, under Xvfb
+  and lavapipe): the foreground gap that the seed leaves is filled by the
+  signals, which must then go quiet. The haze's blur is off (v0.2.15): on lavapipe it
   shares the CPU with generation, and the check times the signals.
-- `ground-3d.json`: near the ground about 1,750 up, looking east along
-  walkable ground, the 3D filling the foreground.
+- `ground-3d.json`: near terraced ground about 530 up, mountains behind,
+  the 3D filling the foreground.
 - `walk.json` (v0.2.14 step g): `ground-3d.json` at 640×360, W held from
   frame 120 to 720 (about 550 units on lavapipe), through every rung
   boundary. Headless; run with `--dump-telemetry` for the gaps while

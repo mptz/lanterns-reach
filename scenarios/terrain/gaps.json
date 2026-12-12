@@ -1,6 +1,6 @@
 {
-  "world": {"generator": "toy", "seed": "beacon"},
-  "camera": {"pos": [-246893906.7, 729905824.9, 1942.9], "look": [-246893997.6, 729905793.9, 1915.2]},
+  "world": {"generator": "toy", "seed": "01M9N9FPMJG73ZZFCWNC3ZVEHA"},
+  "camera": {"pos": [-602731009.9, 449561509.6, 1094.9], "look": [-602730931.3, 449561514.2, 1033.2]},
   "window": {"size": [640, 360]},
   "render": {"haze": {"blur": 0}}
 }
