@@ -2437,8 +2437,9 @@ void testStatesBoth() {
     // viewpoint the surface straddles two stacked 3D nodes, neither of whose
     // boxes holds its whole range, so neither covers the column (b5's
     // per-node rule, owner 2026-12-09) and the 2D is drawn unsunk under them
-    // (owner, 2026-12-11: expected until the octree overhaul).
-    EXPECT_UNTIL("the octree overhaul (stacked 3D nodes)", both > 0 && bothUnsunk == 0);
+    // (owner, 2026-12-11: expected until the octree work; 2026-12-12: its
+    // step g, the 2D and 3D's fighting).
+    EXPECT_UNTIL("v0.2.16 step g, the 2D and 3D's fighting (stacked 3D nodes)", both > 0 && bothUnsunk == 0);
     std::printf("  states, both drawn: %d column nodes partly covered (%d not sunk by their error), %d uncovered sunk; "
                 "%d ground points drawn by both, %d of those with the 2D not sunk\n",
                 partly, partlyWrong, clearSunk, both, bothUnsunk);

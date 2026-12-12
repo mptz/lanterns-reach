@@ -1954,10 +1954,8 @@ blocks between 1,024 and 2,048.
 - **e. The new octree/quadtree: the design finalized** (owner,
   2026-12-12: three steps of work on it, ahead of water). Written as a
   proposal in `proposals/` and agreed with the owner before f is built.
-  Held for it during this release, and to be placed in e, f or g: case 4
-  (the surface straddling two stacked 3D nodes, neither holding its whole
-  range, so the 2D is drawn unsunk under them; `EXPECT_UNTIL` in
-  `tests_terrain_tree.cpp`); coverage for stacked 3D nodes; the uncertain
+  Held for it during this release, and to be placed in e, f or g:
+  coverage for stacked 3D nodes; the uncertain
   mesh leak and the teleport test (what is drawn and held after a jump);
   the HiZ pyramid's timing and refinement (deferred until the octree,
   detail and mesh-scale changes, c4).
@@ -1967,7 +1965,10 @@ blocks between 1,024 and 2,048.
 - **g. The new octree/quadtree: the 2D and 3D terrain's fighting
   resolved** (owner, 2026-12-12), among them the 2D drawn over the 3D's
   translucent water (the strip along the far edge of the water in
-  `coast.json`'s capture, v0.2.16 d step 3). With the care asked above
+  `coast.json`'s capture, v0.2.16 d step 3), and case 4 (owner,
+  2026-12-12): the surface straddling two stacked 3D nodes, neither
+  holding its whole range, so the 2D is drawn unsunk under them; an
+  expected failure (`EXPECT_UNTIL` in `tests_terrain_tree.cpp`) until g. With the care asked above
   for the 2D and the 3D: the cases written down and tested one by one.
 - **h. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
