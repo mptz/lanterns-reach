@@ -1951,7 +1951,25 @@ blocks between 1,024 and 2,048.
     `--time-3d`) and the share of evaluations in blend bands; Simplex
     against SuperSimplex per sample, 2D and 3D, at each SIMD level; the
     position-array path today against a uniform grid of the same points.
-- **e. Near water's cost, evaluated** (owner, 2026-12-09: not a
+- **e. The new octree/quadtree: the design finalized** (owner,
+  2026-12-12: three steps of work on it, ahead of water). Written as a
+  proposal in `proposals/` and agreed with the owner before f is built.
+  Held for it during this release, and to be placed in e, f or g: case 4
+  (the surface straddling two stacked 3D nodes, neither holding its whole
+  range, so the 2D is drawn unsunk under them; `EXPECT_UNTIL` in
+  `tests_terrain_tree.cpp`); coverage for stacked 3D nodes; the uncertain
+  mesh leak and the teleport test (what is drawn and held after a jump);
+  the HiZ pyramid's timing and refinement (deferred until the octree,
+  detail and mesh-scale changes, c4).
+- **f. The new octree/quadtree: a basic implementation, with smooth LOD
+  transitions** (owner, 2026-12-12): built to e's design, fixing the
+  issues with smooth transitions between levels of detail.
+- **g. The new octree/quadtree: the 2D and 3D terrain's fighting
+  resolved** (owner, 2026-12-12), among them the 2D drawn over the 3D's
+  translucent water (the strip along the far edge of the water in
+  `coast.json`'s capture, v0.2.16 d step 3). With the care asked above
+  for the 2D and the 3D: the cases written down and tested one by one.
+- **h. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
   translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
   geometry through the moment-based OIT's two passes, not the
@@ -1961,7 +1979,7 @@ blocks between 1,024 and 2,048.
     water at reduced resolution; a nearer translucency limit for water
     than `kOitFar`; fewer, larger water quads. A short report with each
     option's cost and look, for the owner to choose.
-- **f. The Cartographer's material selection, structured** (owner,
+- **i. The Cartographer's material selection, structured** (owner,
   2026-12-09: material selection stays in the Cartographer, whose job is
   to build the world; more of it is coming, and it should be carefully
   and deliberately intermingled with the noise code, not haphazardly).
@@ -1976,7 +1994,7 @@ blocks between 1,024 and 2,048.
     while a mesher reads two, and the unrounded surface copies the
     `landmass` grid the node already holds.
   - Built only once the owner agrees the proposal.
-- **g. The claim check and measurements** (below), with an audit of
+- **j. The claim check and measurements** (below), with an audit of
   the state transition table: every transition in the code is in the
   table and every one in the table is tested (owner, 2026-12-09); and
   `design/terrain-states.md` cut down to design intent, its
@@ -2016,7 +2034,7 @@ Recorded in `releases.md`: swaps per 100 units walked before and after;
 the memory held during swaps; frame time while walking on the HD 620;
 the recording and GPU cost per frame before and after each of GPU-driven
 draws' steps (c);
-near water's options (e); the material audit (f).
+near water's options (h); the material audit (i).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
