@@ -1,0 +1,178 @@
+# Octree Design
+
+[Ed. note: To be installed in design.md once settled. Before install
+we'll remove blow-by-blow content and focus on capturing design intent
+not the process which got us there. We'll minimize deep discussion of
+current state; how to get from where we are today to the settled design
+is a question for our version tracking not design directories. When
+installing the design, we'll look for state octree/spatial-subdivision
+content in other design docs and review updates together.]
+
+[Ed. note #2: Much of what's here is really applicable to "the terrain
+trees" (including the quadtree) but I started the document to plan
+change to the octree and didn't go back and generalize the wording.]
+
+## Overview
+
+The octree is a data structure fixed to world coordinates which performs
+3D spatial subdivision. Its tree roots are arranged on a cubical lattice
+2^cubeRootLog2 apart (current value of cubeRootLog2 is 10, but hasn't
+been tuned/carefully evaluated) spanning the entire world's extent of
+10^9 voxels in +/- x, y, and z. The finest subdivision is currently
+64 units wide, but that is not a hard strutural limitation [ed. confirm
+this is as fine as we currently go]
+
+There's no point in subdividing empty space; our subdivision needs are
+driven by the world's contents:
+
+1. Voxel data: The octree allows us to look up voxel data in Brick form.
+   Later, Chunk actors and whatever other storage strategy we implement.
+   This is what makes the world editable and simulable. This category
+   also includes classifications of the node based on the voxel data it
+   is supposed or confirmed to hold, e.g. certainly all-air or guessed
+   to be all-water.
+2. Meshes: A 3D depiction of the portion of the world contained in an
+   octree node's volume. This is what makes the world drawable.
+3. Samples: Probes of world-generation data points such as height and
+   solid/not-solid. This informs the refinement process of the octree.
+
+These items are decoupled from one another and an octree node might
+contain any combination of these types of data, or none.
+
+An octree branch may have voxel data at multiple layers in the same
+branch. Only full-detail voxel data is canonical for the world; coarse
+voxel data is probes or approximations. These could be saved/loaded if
+that saves time & effort over regeneration, but they're not a source
+of truth. All voxel data not at full detail can be purged without
+permanent loss of information. Voxel data at full detail can also be
+purged without permanent loss of information if it arose entirely from
+worldgen and has not been subsequently modified.
+
+An octree branch may also have meshes at multiple layers in the same
+branch. It will support storing 3 meshes in a *single* node: 2D,
+coarse 3D, and fine 3D. "Coarse" and "Fine" here are relative to a
+resolution also stored in the octree node, e.g. a resolution-3 node has
+4x4x4 fine voxels and 8x8x8 coarse voxels (resolution-N = 2^N coarse
+voxel scale). Resolution is only weakly linked to a node's depth in
+the octree/span of the world's volume; a 128x128x128 node could be
+resolution-0 up to resolution-7, where coarse voxel scale meets the
+node's size. We describe below how these resolutions and meshes are used.
+
+Currently we don't persist samples in octree nodes; sampling informs
+the creation of other objects (bricks & meshes); however we may choose
+to persist samples in some situations later.
+
+The full ramifications of client-server multiplayer on the octree haven't
+been mapped out. A server should hold no meshes because it doesn't draw.
+A server's octree's fine detail regions will be driven by the needs of
+multiple players while on a client, most octree updates will be driven
+by the needs of the local player. It's unclear whether single-player
+will have one octree for both voxel data and meshes, or two on either side
+of a communications protocol.
+
+## Octree vs Presence Bubble
+
+The octree is fixed in world coordinates; the "presence bubble" is the set
+of concentric spheres that determines what 3d is visible to a (possibly
+moving relative to the world) viewpoint/observer like a player, at what
+level of detail, and eventually also what aspects of the world will be
+executed/simulated/editable as opposed to props in the distance. This
+document will focus on the terrain-loading and LOD roles as simulation
+isn't yet implemented, but the term "presence bubble" is intended to
+reflect a wide range of viewpoint-relative activities. Much of our
+viewpoint-specific functionality is devoted to maintaining the illusion
+that the whole world is equally detailed and alive, though this is a
+technical impossibility.
+
+The presence bubble's concentric spheres correspond to different levels
+of detail at different distances from the player. The intersection of
+the mobile bubble with the static octree creates a moving fringe of
+octree refinement, as we often subdivide data & meshes to finer levels
+of detail when the bubble crosses them. However, we want this refinement
+to be *data dependent* (in the case of worldgen, *terrain dependent*)
+to avoid useless subdivisions like finely subdividing empty sky in order
+to approximate the surface of a presence-bubble sphere with cubes.
+
+## Octree Tenets
+
+**Fast spatial queries**. The octree's main role is to allow rapid
+inspection of volumetric space, including point, ray, and volume-based
+queries. Its implementation should use best-in-class algorithms,
+well-optimized, as call volume will be high.
+
+**No one cares about subdividing empty space.** Octree APIs don't allow
+inspection of the skeleton of the octree, as mere subdivision is
+purposeless. APIs must insist on, and callers must provide, semantic
+information guiding the query e.g. finding the smallest node with
+meshes containing a given point, or determining which node along a ray
+is the first to be not-yet-generated.
+
+**Represent uncertain as well as certain assessments.** We often won't
+know for sure exactly what's present in a volume unless we sample at
+the finest possible detail (1 sample = 1 voxel). Nevertheless, knowing
+that a volume is "probably all water" or "mixed" is useful information
+for rendering and guiding further refinement.
+
+**Minimize full-tree walks.** Walking the entire octree should be low
+frequency event, used for cleanups and housekeeping. If we need data
+frequently (e.g. every frame) or want to be able to plan in small
+increments to avoid lag spikes, we should propagate counts, metrics,
+and other information up the tree at node write time.
+
+**The octree is the Surveyor's drafting table.**
+(really belongs in surveyor but affects octree design)
+
+The octree is refined and maintained the Surveyor.
+
+"Octree is the drafting table for the Surveyor".
+Tree is state, also maintain edit queue.
+
+## Proposed Designs
+
+### Smooth LOD Refinement
+
+Design sketch:
+- Two layers of detail possibel in every presence b
+Detail On Demand
+================
+
+Even within the narrowest range ...
+(core idea sketch)
+- Two layers of detail possible in every presence bubble layer.
+- The closest one now includes both 1x and 2x (though surveyor always asks for strict 1x in
+  3x3x3 around player). Farthest one now has a twice-as-course option.
+
+- The reserved 
+- Sample at 64x64x64, build 8 meshes for the 32x32x32 sub-cubes at
+  both levels of detail.
+- Start drawing only coarser meshes; use them for visibility testing.
+  If they're hidden they'll be culled even though other meshes in the
+  same 8x8x8 are visible. If they're drawn, switch to the finer
+  mesh for that subcube.
+- When subdividing the octree (surveying when the view bubble moves),
+  resample and remesh only those subcubes whose meshes have been seen.
+  Coarse meshes could persist down to the innermost detail ring and
+  serve as triggers to refine when they're drawn.
+
+"Drawing" those meshes, three ways:
+1) Ordinary camera draws
+2) Occasional draws in other directions (to gradually refine terrain
+   behind you). Very high resolution, steals GPU from other work.
+3) Cast random rays from player.
+
+
+Metrics and Flags Flowing Up, Avoiding Traversals
+E.g. "retiring" branch.
+
+[Q: f64 world coords for octree?]
+[TBD: describe how octree roots are located.]
+[TBD: describe where we do sample caching, root level only.]
+
+[Fix teleport leak]
+
+2^17 roots are for 2D, "cube roots" are 2^cubeRootLog2 which is 1,024.
+Biggest allowed is 2^13.  Looked up by linear scan over 2D/3D vectors.
+"a few dozen cube roots"... it's cheap. [Ed: when we go multithreaded
+do we want to support root swaps so prior root pointer gets you 
+constant node data for this epoch?]
+
