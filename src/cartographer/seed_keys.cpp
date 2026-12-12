@@ -7,13 +7,13 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <numbers>
 #include <string>
 
 #include <blake3.h>
 #include <utf8proc.h>
 
 #include "fatal.h"
+#include "noise/lattice.h"
 #include "uid.h"
 
 namespace cartographer {
@@ -32,26 +32,6 @@ std::int64_t floorToInt(double v) { return static_cast<std::int64_t>(std::floor(
 
 }  // namespace
 
-// One axis of a blend: the region index and, within the transition band
-// around a boundary, the neighbour and the weights.
-AxisBlend axisBlend(Tier t, double p) {
-    const double s = static_cast<double>(spacing(t));
-    const double rel = p - static_cast<double>(spec(t).offset);
-    const std::int64_t i = floorToInt(rel / s);
-    const double u = rel - static_cast<double>(i) * s;  // in [0, s)
-    const double h = transitionWidth(t) / 2.0;
-    if (u < h) {  // the lower neighbour first: terms in ascending region order
-        const double w = 0.5 + 0.5 * u / h;
-        if (w >= 1.0) return {{i, i}, {1.0, 0.0}, 1};
-        return {{i - 1, i}, {1.0 - w, w}, 2};
-    }
-    if (s - u < h) {
-        const double w = 0.5 + 0.5 * (s - u) / h;
-        return {{i, i + 1}, {w, 1.0 - w}, w < 1.0 ? 2 : 1};
-    }
-    return {{i, i}, {1.0, 0.0}, 1};
-}
-
 namespace {
 
 // The region indices covering [lo, hi] on one axis of a tier's grid.
@@ -63,11 +43,6 @@ std::pair<std::int64_t, std::int64_t> regionRange(Tier t, double lo, double hi) 
 
 std::uint32_t le32(const std::uint8_t* b) {
     return std::uint32_t{b[0]} | std::uint32_t{b[1]} << 8 | std::uint32_t{b[2]} << 16 | std::uint32_t{b[3]} << 24;
-}
-double unit(const std::uint8_t* b) {  // [0, 1) from 8 bytes, 53 bits
-    std::uint64_t v = 0;
-    for (int i = 0; i < 8; ++i) v |= std::uint64_t{b[i]} << (8 * i);
-    return static_cast<double>(v >> 11) * 0x1.0p-53;
 }
 
 }  // namespace
@@ -206,39 +181,22 @@ KeyId regionAt(Tier t, KeyGrid g, const glm::dvec3& p) {
     return k;
 }
 
-Blend blendAt(Tier t, KeyGrid g, const glm::dvec3& p) {
-    Blend b;
-    forEachBlendTerm(t, g, p, [&](const KeyId& r, double w) { b.terms[static_cast<std::size_t>(b.count++)] = {r, w}; });
-    return b;
-}
-
-FieldParams fieldParams(const Key& key, std::uint32_t field, KeyGrid g) {
-    std::uint8_t in[5] = {static_cast<std::uint8_t>(field), static_cast<std::uint8_t>(field >> 8),
-                          static_cast<std::uint8_t>(field >> 16), static_cast<std::uint8_t>(field >> 24),
-                          static_cast<std::uint8_t>(g)};
+std::int32_t octaveSeed(const Key& key, std::uint32_t field, KeyGrid g, std::uint32_t octave) {
+    // The label: its purpose, then the field, the grid and the octave
+    // (deps/hashing: one context a use).
+    static constexpr char kLabel[] = "octave seed v1";
+    std::uint8_t in[sizeof kLabel + 9];
+    std::memcpy(in, kLabel, sizeof kLabel);
+    std::uint8_t* p = in + sizeof kLabel;
+    for (int i = 0; i < 4; ++i) *p++ = static_cast<std::uint8_t>(field >> (8 * i));
+    *p++ = static_cast<std::uint8_t>(g);
+    for (int i = 0; i < 4; ++i) *p++ = static_cast<std::uint8_t>(octave >> (8 * i));
     blake3_hasher h;
     blake3_hasher_init_keyed(&h, key.bytes.data());
     blake3_hasher_update(&h, in, sizeof in);
-    std::uint8_t out[32];
+    std::uint8_t out[4];
     blake3_hasher_finalize(&h, out, sizeof out);
-    FieldParams f;
-    f.seed = le32(out);
-    constexpr double kTau = 2.0 * std::numbers::pi;
-    if (g == KeyGrid::Column) {
-        const double a = kTau * unit(out + 4);
-        const double c = std::cos(a), s = std::sin(a);
-        f.rotation = glm::dmat3(glm::dvec3(c, s, 0.0), glm::dvec3(-s, c, 0.0), glm::dvec3(0.0, 0.0, 1.0));
-    } else {
-        // A uniformly random unit quaternion (Shoemake), as a matrix.
-        const double u1 = unit(out + 4), u2 = unit(out + 12), u3 = unit(out + 20);
-        const double a = std::sqrt(1.0 - u1), b = std::sqrt(u1);
-        const double x = a * std::sin(kTau * u2), y = a * std::cos(kTau * u2);
-        const double z = b * std::sin(kTau * u3), w = b * std::cos(kTau * u3);
-        f.rotation = glm::dmat3(glm::dvec3(1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)),
-                                glm::dvec3(2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)),
-                                glm::dvec3(2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)));
-    }
-    return f;
+    return static_cast<std::int32_t>(le32(out));
 }
 
 bool KeySet::contains(const KeyId& k) const { return std::binary_search(keys.begin(), keys.end(), k); }
@@ -258,7 +216,9 @@ void addKeys(const NodeBox& box, KeySet& set) {
         for (const terra::Band& b : terra::bands(f)) {
             if (terra::octavesSampled(b, terra::sampledInFull(f) ? 0.0 : finest) == 0) continue;
             const Tier t = b.tier;
-            const double h = transitionWidth(t) / 2.0;
+            // The noise's own margin at the band's coarsest octave (its
+            // largest): every region a corner it reads may lie in.
+            const double h = noise::regionPad(terra::noiseKind(f), 1.0 / b.top);
             const auto range = [&](std::int64_t lo) {
                 return regionRange(t, static_cast<double>(lo) - below - h, static_cast<double>(lo + size) + above + h);
             };
@@ -273,6 +233,26 @@ void addKeys(const NodeBox& box, KeySet& set) {
 }
 
 }  // namespace
+
+KeySet probeKeys(double x, double y, double minWavelength) {
+    KeySet set;
+    for (const Tier t : kAllTiers) {
+        double pad = 0.0;
+        for (const terra::Field f : terra::kFields) {
+            if (terra::grid(f) != KeyGrid::Column) continue;
+            for (const terra::Band& b : terra::bands(f))
+                if (b.tier == t && terra::octavesSampled(b, terra::sampledInFull(f) ? 0.0 : minWavelength) > 0)
+                    pad = std::max(pad, noise::regionPad(terra::noiseKind(f), 1.0 / b.top));
+        }
+        if (pad == 0.0) continue;
+        const auto [ix0, ix1] = regionRange(t, x - pad, x + pad);
+        const auto [iy0, iy1] = regionRange(t, y - pad, y + pad);
+        for (std::int64_t i = ix0; i <= ix1; ++i)
+            for (std::int64_t j = iy0; j <= iy1; ++j) set.keys.push_back({t, KeyGrid::Column, i, j, 0});
+    }
+    std::sort(set.keys.begin(), set.keys.end());
+    return set;
+}
 
 KeySet requiredKeys(const Request& request) {
     KeySet set;

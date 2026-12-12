@@ -70,6 +70,10 @@ using SeedOf = std::function<std::int32_t(std::int64_t rx, std::int64_t ry, std:
 // How far from a point, in lattice cells (unskewed), a corner contributes:
 // the kernel's falloff radius. A box's keys are the regions within it.
 double reach(Kind k);
+// How far past a box's points, in units, the regions it takes seeds from
+// reach at an octave: the kernel's reach with a margin (lattice.cpp). The
+// keys a box needs are the regions within this of its points.
+double regionPad(Kind k, double frequency);
 
 // The octave at every point of the product of per-axis coordinates (x
 // fastest, then y, then z; one z for 2D, which is ignored); with zCount, only

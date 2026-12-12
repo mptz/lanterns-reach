@@ -12,7 +12,6 @@
 // unordered_map's elements don't move when it rehashes).
 
 #include <array>
-#include <deque>
 #include <cstdint>
 #include <mutex>
 #include <optional>
@@ -24,19 +23,20 @@
 
 #include "cartographer/seed_keys.h"
 #include "cartographer/terra_toy.h"
-#include "cartographer/noise.h"
+#include "noise/lattice.h"
 
 namespace cartographer {
 
-// What a key region derives: per field of the region's grid, its parameters
-// (BLAKE3 over the key) and its band of the region's tier, prepared.
+// What a key region derives: per field of the region's grid, the seeds of
+// its octaves in the region's tier (by the octave's index in its field;
+// BLAKE3 over the key, once, when the key is given).
+inline constexpr std::size_t kMaxFieldOctaves = 24;
 struct RegionData {
     Key key;
     struct Field {
-        bool used = false;      // a field of the region's grid
-        FieldParams params;
-        bool prepared = false;  // the field has a band in the region's tier
-        NoiseField band;
+        bool used = false;  // a field of the region's grid
+        std::array<std::int32_t, kMaxFieldOctaves> seeds{};
+        std::array<bool, kMaxFieldOctaves> has{};  // an octave of the region's tier
     };
     std::array<Field, terra::kFieldIdCount> fields;
 };
@@ -82,55 +82,39 @@ private:
     const KeySet& declared_;
 };
 
-// Evaluates one field's bands for one request: blends over key regions,
-// looking regions up through the request's KeyView (so generation is held
-// to its declared keys).
+// Evaluates one field's bands for one request: each octave one worldwide
+// field (src/noise), its corners seeded by the regions they lie in, looked
+// up through the request's KeyView (so generation is held to its declared
+// keys). A point's value is a grid's at that point, bit for bit.
 class FieldSampler {
 public:
     FieldSampler(const KeyView& keys, terra::Field field) : keys_(keys), field_(field), grid_(terra::grid(field)) {}
 
     // Adds the band's first `octaves` octaves at p (z ignored for 2D
-    // fields) to v: per region, in blendAt's order, v += factor ×
-    // (amplitude × weight × FBm), where amplitude is the top octave's and
-    // factor scales the band there (erosion's; 1 by default).
+    // fields) to v: v += factor × (amplitude × sum), where the sum is
+    // FastNoise2's FBm's, Σ gainⁱ × noiseᵢ (ridged for a ridged field:
+    // (1 − 2|noiseᵢ|), each octave's weight also × lerp(1, 1 − |noiseᵢ₋₁|,
+    // weighting)), amplitude the top octave's and factor erosion's (1 by
+    // default).
     void addBand(const terra::Band& b, int octaves, const glm::dvec3& p, double& v, double factor = 1.0);
     // The same at every point of a grid, given by its coordinates per axis
-    // (one for z in 2D; v indexed x fastest): the blend per axis computed
-    // once a coordinate, one noise call per key region over the points it
-    // weights, and per point the same additions as the lone point's, so a
-    // point's bits don't depend on its grid.
+    // (one for z in 2D; v indexed x fastest), one noise call an octave.
     // With zCount (one per column, x fastest), only each column's first
     // zCount z coordinates are sampled and added to; the rest of v is left.
     // With factor (one per column, x fastest; 2D), each column's terms are
     // scaled by its factor, as the lone point's.
     void addBand(const terra::Band& b, int octaves, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
                  std::span<const int> zCount = {}, std::span<const double> factor = {});
-    // The band's octave `octave` alone, unweighted, blended over key
-    // regions: v += weight × noise (the per-octave engine, terra_toy.h),
-    // at a point and over a 2D grid by the same additions.
+    // The band's octave `octave` alone, unweighted: v += noise (the
+    // per-octave engine, terra_toy.h), at a point and over a 2D grid.
     void addOctave(const terra::Band& b, int octave, const glm::dvec3& p, double& v);
     void addOctave(const terra::Band& b, int octave, const std::array<std::vector<double>, 3>& axes, std::span<double> v);
 
 private:
-    // A 2D grid's octaves alone, per tier: each key region's points, their
-    // noise coordinates (found once for all the band's octaves) and their
-    // blend weights (none with one region).
-    struct OctavePlan {
-        Tier tier;
-        std::vector<double> xs, ys;
-        struct Part {
-            KeyId region;
-            std::vector<float> tx, ty;
-            std::vector<std::uint32_t> index;
-            std::vector<double> weight;
-        };
-        std::vector<Part> parts;
-    };
-    const OctavePlan& octavePlan(Tier tier, const std::array<std::vector<double>, 3>& axes);
-    std::deque<OctavePlan> plans_;  // a deque: references stay valid as plans are added
-    void add(Tier tier, double amplitude, int octaves, int single, const std::array<std::vector<double>, 3>& axes, std::span<double> v,
-             std::span<const int> zCount, std::span<const double> factor);
-    const NoiseField& prepared(const KeyId& region);
+    // An octave's noise over the grid (packed by zCount) into `out`.
+    std::size_t sample(const terra::Band& b, int octave, const std::array<std::vector<double>, 3>& axes, std::span<const int> zCount,
+                       std::span<float> out);
+    const RegionData& region(const KeyId& id);
 
     const KeyView& keys_;
     terra::Field field_;
@@ -140,7 +124,7 @@ private:
         const RegionData* data;
     };
     std::vector<Seen> seen_;  // a request touches a few dozen regions at most
-    std::size_t last_ = 0;    // the entry the previous lookup found (most samples repeat it)
+    std::size_t last_ = 0;    // the entry the previous lookup found (most repeat it)
 };
 
 }  // namespace cartographer

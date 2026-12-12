@@ -283,7 +283,6 @@ add_library(beacon_cartographer STATIC
   src/cartographer/cartographer.cpp
   src/cartographer/seed_keys.cpp
   src/cartographer/key_cache.cpp
-  src/cartographer/noise.cpp
   src/cartographer/terra_toy.cpp
   src/cartographer/compose.cpp
   src/cartographer/terrain.cpp)
@@ -296,8 +295,8 @@ target_compile_options(beacon_cartographer PRIVATE ${BEACON_WARNINGS} -ffp-contr
 # second. Checks and debug info stay; without contraction the bits don't
 # change (the composition tests compare with an unoptimised reference).
 target_compile_options(beacon_cartographer PRIVATE $<$<CONFIG:Debug>:-O2>)
-target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry
-  PRIVATE utf8proc FastNoise)
+target_link_libraries(beacon_cartographer PUBLIC glm::glm blake3 beacon_uid beacon_log beacon_telemetry beacon_noise
+  PRIVATE utf8proc)
 
 add_library(beacon_core STATIC
   src/orientation.cpp

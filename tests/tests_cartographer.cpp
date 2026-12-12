@@ -1,7 +1,8 @@
 // Tests: the Cartographer (versions.md v0.2.11): its boundary (step a: node
 // boxes, the entry guard, the request metrics, the worldgen palette's
 // translation into the World's states) and its keys (step b: the world seed,
-// stub keys, regions and blends, requiredKeys, the key cache and the audit).
+// stub keys, regions and octave seeds, requiredKeys, the key cache and the
+// audit).
 // Registered through beacon_tests.cpp.
 
 #include <optional>
@@ -23,7 +24,7 @@
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
 #include "cartographer/key_cache.h"
-#include "cartographer/noise.h"
+#include "noise/lattice.h"
 #include "telemetry.h"
 #include "test_support.h"
 #include "worldgen_translation.h"
@@ -264,8 +265,7 @@ void testSeedsAndKeys() {
     CHECK(distinct.size() == 2 * 2 * 3 * 2);
 }
 
-void testRegionsAndBlends() {
-    using cartographer::blendAt;
+void testRegionsAndSeeds() {
     using cartographer::regionAt;
     using cartographer::spacing;
     using cartographer::spec;
@@ -277,80 +277,34 @@ void testRegionsAndBlends() {
         CHECK(regionAt(t, KeyGrid::Cell, {o + s, o, o - s}).x == 1);
         CHECK(regionAt(t, KeyGrid::Cell, {o + s, o, o - s}).z == -1);
         CHECK(regionAt(t, KeyGrid::Column, {o, o, 1e9}).z == 0);  // columns ignore height
+        // As the noise finds them (src/noise: a corner's region).
+        const noise::Regions r{spacing(t), spec(t).offset};
+        for (const double c : {o, o - 0.5, o + s, o - s, o + 0.25, -1e9 + 0.5, 1e9})
+            CHECK(r.at(c) == regionAt(t, KeyGrid::Column, {c, 0.0, 0.0}).x);
     }
     // The tiers' boundaries never coincide, and none lies on a node
     // boundary: the offsets differ modulo the near spacing, and are odd.
     CHECK(spec(Tier::Far).offset % spacing(Tier::Near) != spec(Tier::Near).offset % spacing(Tier::Near));
     for (Tier t : cartographer::kAllTiers) CHECK(spec(t).offset % 2 == 1);
 
-    std::mt19937_64 rng(2026112901);
-    std::uniform_real_distribution<double> coord(-400000.0, 400000.0);
-    int interiorSeen = 0, bandSeen = 0;
-    for (int i = 0; i < 20000; ++i) {
-        const Tier t = static_cast<Tier>(i % cartographer::kTierCount);
-        const KeyGrid g = (i / cartographer::kTierCount) % 2 ? KeyGrid::Cell : KeyGrid::Column;
-        const glm::dvec3 p{coord(rng), coord(rng), coord(rng)};
-        const auto bl = blendAt(t, g, p);
-        double sum = 0;
-        bool positive = true, containsOwn = false, adjacent = true;
-        const KeyId own = regionAt(t, g, p);
-        for (int k = 0; k < bl.count; ++k) {
-            const auto& term = bl.terms[static_cast<std::size_t>(k)];
-            sum += term.weight;
-            positive = positive && term.weight > 0;
-            containsOwn = containsOwn || term.region == own;
-            adjacent = adjacent && std::abs(term.region.x - own.x) <= 1 && std::abs(term.region.y - own.y) <= 1 &&
-                       std::abs(term.region.z - own.z) <= 1;
-        }
-        CHECK(std::abs(sum - 1.0) < 1e-12);
-        CHECK(positive && containsOwn && adjacent);
-        // In ascending region order, x's outermost (the order grids visit them).
-        bool ascending = true;
-        for (int k = 1; k < bl.count; ++k) {
-            const KeyId &a = bl.terms[static_cast<std::size_t>(k - 1)].region, &b = bl.terms[static_cast<std::size_t>(k)].region;
-            ascending = ascending && std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
-        }
-        CHECK(ascending);
-        CHECK(bl.count <= (g == KeyGrid::Cell ? 8 : 4));
-        (bl.count == 1 ? interiorSeen : bandSeen)++;
-    }
-    CHECK(interiorSeen > 0 && bandSeen > 0);
-    // At a boundary the two neighbours weigh half each; the weights are
-    // continuous across it.
-    const double o = static_cast<double>(spec(Tier::Near).offset);
-    const glm::dvec3 mid{o + 512.0, o + 512.0, 0};  // a region's centre on y
-    const auto at = blendAt(Tier::Near, KeyGrid::Column, {o, mid.y, 0});
-    CHECK(at.count == 2 && std::abs(at.terms[0].weight - 0.5) < 1e-12);
-    const auto lo = blendAt(Tier::Near, KeyGrid::Column, {o - 1e-6, mid.y, 0});
-    const auto hi = blendAt(Tier::Near, KeyGrid::Column, {o + 1e-6, mid.y, 0});
-    auto weightOf = [](const cartographer::Blend& b, std::int64_t x) {
-        for (int k = 0; k < b.count; ++k)
-            if (b.terms[static_cast<std::size_t>(k)].region.x == x) return b.terms[static_cast<std::size_t>(k)].weight;
-        return 0.0;
-    };
-    CHECK(std::abs(weightOf(lo, 0) - weightOf(hi, 0)) < 1e-6);
-    CHECK(std::abs(weightOf(lo, -1) - weightOf(hi, -1)) < 1e-6);
-
-    // Field parameters: deterministic, per field and grid; rotations proper.
+    // Octave seeds (v0.2.16 step d): deterministic, and different for every
+    // field, grid, octave and region (one-way from the region's key).
+    using cartographer::octaveSeed;
     const auto key = testDeriver().derive({Tier::Far, KeyGrid::Column, 0, 0, 0});
-    const auto f0 = cartographer::fieldParams(key, 0, KeyGrid::Column), f1 = cartographer::fieldParams(key, 1, KeyGrid::Column);
-    CHECK(f0.seed == cartographer::fieldParams(key, 0, KeyGrid::Column).seed);
-    CHECK(f0.seed != f1.seed);
-    for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell})
-        for (std::uint32_t field = 0; field < 50; ++field) {
-            const glm::dmat3 m = cartographer::fieldParams(key, field, g).rotation;
-            const glm::dmat3 id = glm::transpose(m) * m;
-            bool orthonormal = true;
-            for (int c = 0; c < 3; ++c)
-                for (int rr = 0; rr < 3; ++rr) orthonormal = orthonormal && std::abs(id[c][rr] - (c == rr ? 1.0 : 0.0)) < 1e-12;
-            CHECK(orthonormal);
-            CHECK(std::abs(glm::determinant(m) - 1.0) < 1e-12);
-            if (g == KeyGrid::Column) CHECK(std::abs(m[2][2] - 1.0) < 1e-12);  // about z
-        }
+    const auto other = testDeriver().derive({Tier::Far, KeyGrid::Column, 1, 0, 0});
+    CHECK(octaveSeed(key, 0, KeyGrid::Column, 3) == octaveSeed(key, 0, KeyGrid::Column, 3));
+    std::set<std::int32_t> seen;
+    for (const auto& k : {key, other})
+        for (std::uint32_t field = 0; field < 9; ++field)
+            for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell})
+                for (std::uint32_t o = 0; o < 17; ++o) seen.insert(octaveSeed(k, field, g, o));
+    CHECK(seen.size() == 2 * 9 * 2 * 17);  // no collisions among these (2⁻³² each)
 }
 
-// Every point a request's grids sample blends only declared regions
-// (acceptance 4's reach, checked on the key geometry ahead of generation),
+// Every region the noise may take a seed from at a request's grid points is
+// declared (acceptance 4's reach, checked on the key geometry ahead of
+// generation: the regions within the noise's margin of each point, at each
+// band's coarsest octave),
 // and a tier's keys are declared exactly where the node's spacing samples
 // one of its octaves.
 void testRequiredKeys() {
@@ -392,8 +346,14 @@ void testRequiredKeys() {
                 if (terra::is3D(f) && !cube) continue;
                 for (const terra::Band& b : terra::bands(f)) {
                     if (terra::octavesSampled(b, terra::finestSampled(sp)) == 0) continue;
-                    const auto blend = cartographer::blendAt(b.tier, terra::grid(f), p);
-                    for (int k = 0; k < blend.count; ++k) CHECK(set.contains(blend.terms[static_cast<std::size_t>(k)].region));
+                    const double pad = noise::regionPad(terra::noiseKind(f), 1.0 / b.top);
+                    bool declared = true;
+                    for (const double dx : {-pad, pad})
+                        for (const double dy : {-pad, pad})
+                            for (const double dz : {-pad, pad})
+                                declared = declared && set.contains(cartographer::regionAt(b.tier, terra::grid(f),
+                                                                                           p + glm::dvec3(dx, dy, cube ? dz : 0.0)));
+                    CHECK(declared);
                 }
             }
         }
@@ -429,8 +389,8 @@ void testKeyCacheAndAudit() {
     // A request with keys missing says which, and runs once they are given.
     Cartographer cart;
     const EntryScope turn;
-    // (A root reaching into the blend band of the far boundary at 2¹⁹ + 1 on
-    // both axes, so it needs several keys.)
+    // (A root within the far octaves' reach of the far boundary at 2¹⁹ + 1
+    // on both axes, so it needs several keys.)
     const Request rootReq = nodeRequest(rootBox(393216, 393216));
     const auto need0 = cartographer::requiredKeys(rootReq);
     auto first = cart.generate(rootReq);
@@ -464,83 +424,12 @@ void testKeyCacheAndAudit() {
 // --- step c: the toy generator ----------------------------------------------
 
 
-// FastNoise2's noise (noise.h; v0.2.15 steps e2 and f): one octave within
-// [−1, 1], about zero mean; an FBm of n octaves within its amplitudes' sum;
-// deterministic, a 2D field blind to height, a point alone the same bits as
-// in a batch, and every SIMD level this CPU has the same bits
-// (FASTNOISE2_STRICT_FP). One octave's steepest change, for the bounds.
-double gNoiseSlope = 0.0;  // the most |Δvalue| per wavelength seen (both kinds)
-void testNoise() {
-    using cartographer::NoiseKind;
-    using cartographer::SimdLevel;
-    std::mt19937_64 rng(2026120501);
-    std::uniform_real_distribution<double> small(-1.0, 1.0);
-    for (KeyGrid g : {KeyGrid::Column, KeyGrid::Cell})
-        for (NoiseKind kind : {NoiseKind::Simplex, NoiseKind::SuperSimplex})
-            for (Tier tier : {Tier::Near, Tier::Far}) {
-                const KeyId id{tier, g, 3, -2, g == KeyGrid::Cell ? 1 : 0};
-                const auto params = cartographer::fieldParams(testDeriver().derive(id), 7, g);
-                const double s = static_cast<double>(cartographer::spacing(tier));
-                std::uniform_real_distribution<double> within(-0.6 * s, 0.6 * s);
-                const auto proto = cartographer::prepareField(params, id, 64.0, kind, 0.5f);
-                constexpr int kN = 20000;
-                std::vector<glm::dvec3> pts(kN);
-                for (auto& p : pts) p = proto.centre + glm::dvec3(within(rng), within(rng), g == KeyGrid::Cell ? within(rng) : 0.0);
-                double sum = 0.0, sumSq = 0.0;
-                bool bounded = true, fbmBounded = true;
-                for (int i = 0; i < kN; ++i) {
-                    // The tier's own wavelengths (near 4 to 512, far 1,024 up), to a
-                    // sixteenth of the region (many features, for the mean).
-                    const double lambda = tier == Tier::Near ? 4.0 * std::pow(2.0, static_cast<double>(i % 8))
-                                                             : 1024.0 * std::pow(2.0, static_cast<double>(i % 7));
-                    const auto f = cartographer::prepareField(params, id, lambda, kind, 0.5f);
-                    const glm::dvec3& p = pts[static_cast<std::size_t>(i)];
-                    const double v = cartographer::evaluate(f, 1, p);
-                    bounded = bounded && std::abs(v) <= 1.0;
-                    sum += v;
-                    sumSq += v * v;
-                    const int n = 1 + i % 6;
-                    fbmBounded = fbmBounded && std::abs(cartographer::evaluate(f, n, p)) <= 2.0 * (1.0 - std::pow(0.5, n)) + 1e-6;
-                    const glm::dvec3 step{small(rng), small(rng), g == KeyGrid::Cell ? small(rng) : 0.0};
-                    const double d = glm::length(step) * lambda / 50.0;
-                    if (d == 0.0) continue;
-                    const double w = cartographer::evaluate(f, 1, p + step * (lambda / 50.0));
-                    gNoiseSlope = std::max(gNoiseSlope, std::abs(w - v) * lambda / d);
-                }
-                CHECK(bounded && fbmBounded);
-                CHECK(std::abs(sum / kN) < 0.03);
-                CHECK(sumSq / kN > 0.02 && sumSq / kN < 0.5);
-                // A batch: each point's bits as alone, and at every SIMD level.
-                for (int octaves : {1, 5}) {
-                    std::vector<float> best(kN), other(kN);
-                    cartographer::evaluate(proto, octaves, pts, best);
-                    bool alone = true;
-                    for (int i = 0; i < kN; i += 97)
-                        alone = alone && static_cast<double>(best[static_cast<std::size_t>(i)]) ==
-                                             cartographer::evaluate(proto, octaves, pts[static_cast<std::size_t>(i)]);
-                    CHECK(alone);
-                    for (SimdLevel l : {SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512}) {
-                        if (!cartographer::simdLevelAvailable(l)) continue;
-                        cartographer::evaluate(proto, octaves, pts, other, l);
-                        CHECK(std::memcmp(best.data(), other.data(), best.size() * sizeof(float)) == 0);
-                    }
-                }
-                // Deterministic; another octave count differs; 2D ignores z.
-                const glm::dvec3 p = proto.centre + glm::dvec3{1234.5, -987.25, 42.0};
-                CHECK(cartographer::evaluate(proto, 3, p) == cartographer::evaluate(proto, 3, p));
-                CHECK(cartographer::evaluate(proto, 3, p) != cartographer::evaluate(proto, 4, p));
-                if (g == KeyGrid::Column)
-                    CHECK(cartographer::evaluate(proto, 3, {p.x, p.y, 7.0}) == cartographer::evaluate(proto, 3, {p.x, p.y, -7000.0}));
-            }
-    std::printf("  noise: steepest change of one octave seen %.2f per wavelength (bounds assume %.2f)\n", gNoiseSlope,
-                cartographer::kNoiseSlope);
-    CHECK(gNoiseSlope <= cartographer::kNoiseSlope);
-}
-
-// Across key regions a sampled band stays continuous and bounded; a grid
-// adds to each point exactly what a lone point's addBand does; keys are looked up only through the
-// request's view.
+// Across key regions a sampled band stays continuous and bounded (one
+// field, no blending: v0.2.16 step d); a grid adds to each point exactly what
+// a lone point's addBand and addOctave do; keys are looked up only through
+// the request's view.
 void testFieldSampler() {
+    constexpr double kSlope = 12.0;  // the noise's steepest change a cell (tests_lattice_noise.cpp)
     for (Tier tier : cartographer::kAllTiers) {
         const terra::Band* band = nullptr;
         for (const terra::Band& b : terra::bands(Field::Landmass))
@@ -548,18 +437,16 @@ void testFieldSampler() {
         CHECK(band != nullptr);
         if (!band) continue;
         const int octaves = std::min(2, band->count);
-        // Walk across the tier's boundary at its offset.
+        // Walk across the tier's boundary at its offset, two top wavelengths
+        // either side (y mid-region).
         const double o = static_cast<double>(cartographer::spec(tier).offset);
-        const double w = cartographer::transitionWidth(tier);
-        const double stepLen = w / 400.0;
-        // (y mid-region, clear of the other axis's bands.)
+        const double w = 2.0 * band->top, stepLen = w / 400.0;
         const double y = o + 0.5 * static_cast<double>(cartographer::spacing(tier));
         auto at = [&](int i) { return glm::dvec3{o - w + stepLen * i, y, 0.0}; };
+        const double pad = noise::regionPad(terra::noiseKind(Field::Landmass), 1.0 / band->top);
         cartographer::KeySet declared;
-        for (int i = 0; i <= 800; ++i) {
-            const auto bl = cartographer::blendAt(tier, KeyGrid::Column, at(i));
-            for (int k = 0; k < bl.count; ++k) declared.keys.push_back(bl.terms[static_cast<std::size_t>(k)].region);
-        }
+        for (const double x : {o - w - pad, o + w + pad})
+            for (const double dy : {-pad, pad}) declared.keys.push_back(cartographer::regionAt(tier, KeyGrid::Column, {x, y + dy, 0.0}));
         std::sort(declared.keys.begin(), declared.keys.end());
         declared.keys.erase(std::unique(declared.keys.begin(), declared.keys.end()), declared.keys.end());
         CHECK(declared.keys.size() == 2);
@@ -567,12 +454,10 @@ void testFieldSampler() {
         for (const KeyId& k : declared.keys) cache.give(k, testDeriver().derive(k));
         const cartographer::KeyView view(cache, declared);
         cartographer::FieldSampler s(view, Field::Landmass);
-        // Each octave changes at most at the noise's steepest a wavelength
-        // (testNoise's, with a margin), the weights at 1/band per unit.
         double slope = 0.0;
         const double bound = terra::bandAmplitude(*band, octaves);
         for (int k = 0; k < octaves; ++k)
-            slope += band->amplitude * std::pow(static_cast<double>(band->gain), k) * 1.25 * gNoiseSlope / (band->top / std::pow(2.0, k));
+            slope += band->amplitude * std::pow(static_cast<double>(band->gain), k) * kSlope / (band->top / std::pow(2.0, k));
         auto band1 = [&](const glm::dvec3& p) {
             double v = 0.0;
             s.addBand(*band, octaves, p, v);
@@ -583,25 +468,27 @@ void testFieldSampler() {
         for (int i = 1; i <= 800; ++i) {
             const double v = band1(at(i));
             bounded = bounded && std::abs(v) <= bound * (1.0 + 1e-6);
-            continuous = continuous && std::abs(v - prev) <= stepLen * (slope + 2.0 * bound / w) + 1e-6 * bound;
+            continuous = continuous && std::abs(v - prev) <= stepLen * slope + 1e-6 * bound;
             prev = v;
         }
         CHECK(bounded && continuous);
-        // A grid across the boundary adds to each point exactly what a lone point's addBand does.
+        // A grid across the boundary adds to each point exactly what a lone
+        // point's addBand (and addOctave) does.
         std::array<std::vector<double>, 3> axes;
         for (int i = 0; i <= 800; i += 7) axes[0].push_back(at(i).x);
         for (int j = 0; j < 5; ++j) axes[1].push_back(y + stepLen * 3.0 * j);
         axes[2] = {0.0};
-        std::vector<double> sum(axes[0].size() * axes[1].size(), 0.5);
+        std::vector<double> sum(axes[0].size() * axes[1].size(), 0.5), one(sum.size(), 0.0);
         s.addBand(*band, octaves, axes, sum);
+        s.addOctave(*band, 1, axes, one);
         bool same = true;
         for (std::size_t j = 0; j < axes[1].size(); ++j)
-            for (std::size_t i = 0; i < axes[0].size(); ++i)
-                same = same && sum[i + axes[0].size() * j] == [&] {
-                    double v = 0.5;
-                    s.addBand(*band, octaves, {axes[0][i], axes[1][j], 0.0}, v);
-                    return v;
-                }();
+            for (std::size_t i = 0; i < axes[0].size(); ++i) {
+                double v = 0.5, n = 0.0;
+                s.addBand(*band, octaves, {axes[0][i], axes[1][j], 0.0}, v);
+                s.addOctave(*band, 1, {axes[0][i], axes[1][j], 0.0}, n);
+                same = same && sum[i + axes[0].size() * j] == v && one[i + axes[0].size() * j] == n;
+            }
         CHECK(same);
     }
 }
@@ -1275,17 +1162,22 @@ void testTerrain() {
     // (at the surface, so the chunk is mixed and has a Brick).
     // On land (the first of a row of column nodes whose corner is), the
     // chunk holding the surface at the node's corner, and its parent.
-    std::int64_t cx = 4096;
+    // (Rows 64 apart in 1,024s, then rows 65,536 apart, until land.)
+    std::int64_t cx = 4096, cy = 4096;
     double top = 0.0;
-    for (int k = 0; k < 64; ++k, cx += 1024) {
-        const auto col = f.get(nodeRequest({NodeKind::Column, {cx, 4096, 0}, 7}));
-        top = static_cast<double>(col.nodes()[0].top()->top.at(2, 2));
-        if (top > 5.0) break;
+    for (int row = 0; row < 16 && top <= 5.0; ++row) {
+        cy = 4096 + row * 65536;
+        cx = 4096;
+        for (int k = 0; k < 64; ++k, cx += 1024) {
+            const auto col = f.get(nodeRequest({NodeKind::Column, {cx, cy, 0}, 7}));
+            top = static_cast<double>(col.nodes()[0].top()->top.at(2, 2));
+            if (top > 5.0) break;
+        }
     }
     CHECK(top > 5.0);
     const std::int64_t zs = static_cast<std::int64_t>(std::floor(top / 64.0)) * 64;
-    const auto alone = f.get(nodeRequest({NodeKind::Cube, {cx, 4096, zs}, 6}));
-    const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {cx, 4096, zs & ~std::int64_t{127}}, 7}, Produce::Children});
+    const auto alone = f.get(nodeRequest({NodeKind::Cube, {cx, cy, zs}, 6}));
+    const auto kids = f.get({cartographer::Dimension::Terra, {NodeKind::Cube, {cx, cy, zs & ~std::int64_t{127}}, 7}, Produce::Children});
     const NodeData* sameBox = nullptr;
     for (const NodeData& k : kids.nodes())
         if (k.box() == alone.nodes()[0].box()) sameBox = &k;
@@ -1443,10 +1335,9 @@ void runCartographerTests() {
     testMetrics();
     testTranslation();
     testSeedsAndKeys();
-    testRegionsAndBlends();
+    testRegionsAndSeeds();
     testRequiredKeys();
     testKeyCacheAndAudit();
-    testNoise();
     testFieldSampler();
     testOctaves();
     testErosion();

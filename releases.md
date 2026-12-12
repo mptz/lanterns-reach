@@ -2867,6 +2867,38 @@ holds at the close:
     Three broken variants checked to fail them (ownership ignored; a 2D
     anchor from the box; a 3D anchor different for a lone point). Release
     and Debug 37/37.
+- **d, step 2: the Cartographer on the worldwide field** (the terrain
+  differs everywhere from here):
+  - **Seeds:** a key region derives, when its key is given, a seed per
+    field and octave of its tier (`octaveSeed`: BLAKE3 keyed by the region's
+    key over a label of the field, the grid and the octave). No rotations,
+    no blending: `blendAt`, `axisBlend`, the transition band and
+    `fieldParams` are gone, with `src/cartographer/noise.*` and the
+    Cartographer's FastNoise2 dependency (FastNoise2 stays vendored, step
+    4's reference).
+  - **Sampling:** `FieldSampler` makes one call to `src/noise` an octave
+    over a whole grid; a band is FastNoise2's FBm's sum, Σ gainⁱ ×
+    noiseᵢ (ridged for the mountains). Kinds (owner, 2026-12-11):
+    SuperSimplex 2D for landmass and the mountains, Simplex 2D for the
+    other 2D fields, Simplex 3D for the caves.
+  - **Keys:** `requiredKeys` widens a box by the noise's own margin at each
+    band's coarsest octave (`noise::regionPad`), and the probe declares the
+    same around its point (`probeKeys`, only the tiers whose octaves it
+    samples), so the declared keys cover every region generation reads.
+  - **The probe** (`estimateSurface`) samples through `FieldSampler`'s point
+    methods, a grid's bits exactly (the composition test checks it).
+  - **Tests:** the blend and rotation tests became region and octave-seed
+    tests; `requiredKeys` checked against the noise's margin; the field
+    sampler across a boundary without blending; the old noise's test gone
+    (src/noise's cover it). Two tests had leaned on the old terrain: the
+    search for land along a row (now rows until land) and the point
+    query's ground (now only that inside the node it picked). Three
+    terrain-states checks marked as expected failures (owner,
+    2026-12-11): cases 17 and 18, whose camera (mountains.json's) has no
+    steep mountains now, until step 3's new mountain place; case 4, where
+    the surface at its viewpoint straddles two stacked 3D nodes, neither
+    holding its whole range, so the 2D is drawn unsunk under them (b5's
+    per-node rule), until the octree overhaul. Release and Debug 37/37.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

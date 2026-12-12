@@ -188,7 +188,7 @@ void testContinuityAndPrecision() {
             int flat = 0;
             for (std::size_t i = 1; i < v.size(); ++i) {
                 const double d = std::abs(static_cast<double>(v[i]) - v[i - 1]);
-                continuous = continuous && d <= 12.0 * step * f + 1e-6;  // the steepest slope (cartographer kNoiseSlope 11.2) a cell
+                continuous = continuous && d <= 12.0 * step * f + 1e-6;  // the steepest slope a cell (the old noise measured 8.93)
                 flat += v[i] == v[i - 1] ? 1 : 0;
             }
             smoothFar = smoothFar && flat < 12;  // about 1%: where the slope is near zero

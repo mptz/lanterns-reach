@@ -2364,7 +2364,10 @@ void testStatesBeyondReach() {
             }
     rig.fillAt(beyond, vp);
     const int none = rig.undrawn(beyond);
-    CHECK(!beyond.empty());
+    // (v0.2.16 step d: the worldwide field changed the terrain at this camera,
+    // which has no steep mountains now; repointed with the new mountain
+    // place, d's step 3.)
+    EXPECT_UNTIL("v0.2.16 step d.3, a new mountain place", !beyond.empty());
     CHECK(none == 0);  // case 17 (b5: the 2D draws what the 3D doesn't)
     std::printf("  states, beyond the 3D's reach: %zu ground points in 3D tiles outside every cube root, %d drawn by nobody\n", beyond.size(), none);
 }
@@ -2424,7 +2427,12 @@ void testStatesBoth() {
                 ++bothUnsunk;
         }
     }
-    CHECK(both > 0 && bothUnsunk == 0);  // case 4
+    // Case 4. Not met since the worldwide field (v0.2.16 step d): at this
+    // viewpoint the surface straddles two stacked 3D nodes, neither of whose
+    // boxes holds its whole range, so neither covers the column (b5's
+    // per-node rule, owner 2026-12-09) and the 2D is drawn unsunk under them
+    // (owner, 2026-12-11: expected until the octree overhaul).
+    EXPECT_UNTIL("the octree overhaul (stacked 3D nodes)", both > 0 && bothUnsunk == 0);
     std::printf("  states, both drawn: %d column nodes partly covered (%d not sunk by their error), %d uncovered sunk; "
                 "%d ground points drawn by both, %d of those with the 2D not sunk\n",
                 partly, partlyWrong, clearSunk, both, bothUnsunk);
@@ -2458,7 +2466,9 @@ void testStatesAboveGround() {
                 undrawnBelow += twoD + threeD == 0 ? 1 : 0;
             }
     }
-    CHECK(above > 0 && undrawnBelow == 0);  // case 18
+    // (v0.2.16 step d: no steep mountains at this camera now; repointed
+    // with the new mountain place, d's step 3.)
+    EXPECT_UNTIL("v0.2.16 step d.3, a new mountain place", above > 0 && undrawnBelow == 0);  // case 18
     std::printf("  states, above the ground: %d chunk columns with a drawn 3D node above their ground, %d of those grounds drawn by nobody\n",
                 above, undrawnBelow);
 }
@@ -2859,6 +2869,10 @@ void testStatesPointQuery() {
     for (const auto& p : points) {
         const auto px = static_cast<std::int64_t>(std::floor(p[0])), py = static_cast<std::int64_t>(std::floor(p[1])),
                    pz = static_cast<std::int64_t>(std::floor(p[2]));
+        // Only the ground inside the coarse node (on a slope, some of the
+        // ground near its centre lies in the node below or above).
+        const std::int64_t bs = std::int64_t{1} << box.log2Size;
+        if (px < box.min.x || px >= box.min.x + bs || py < box.min.y || py >= box.min.y + bs || pz < box.min.z || pz >= box.min.z + bs) continue;
         const TerrainNodeId drawn = t.drawnAt(px, py, pz);
         if (drawn == kNoTerrainNode || t.node(drawn).detail != Detail::None) continue;
         ++asked;

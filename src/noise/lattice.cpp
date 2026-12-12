@@ -98,6 +98,8 @@ double reach(Kind k) {
     return 1.0;
 }
 
+double regionPad(Kind k, double frequency) { return (reach(k) + 1.0 / 1024.0) / frequency + 1.0; }
+
 void forcePerCornerOwnership(bool on) { gForcePerCorner.store(on); }
 
 std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf& seedOf, std::span<const double> xs,
@@ -125,7 +127,7 @@ std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf&
     // would agree on every corner that contributes.
     Ownership own;
     std::array<std::int64_t, 3> r0{0, 0, 0}, r1{0, 0, 0};
-    const double pad = (reach(octave.kind) + 1.0 / 1024.0) / f + 1.0;
+    const double pad = regionPad(octave.kind, f);
     for (std::size_t a = 0; a < dims; ++a) {
         const auto [lo, hi] = std::minmax_element(axes[a].begin(), axes[a].end());
         r0[a] = regions.at(*lo - pad);

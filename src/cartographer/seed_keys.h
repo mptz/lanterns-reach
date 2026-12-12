@@ -1,9 +1,10 @@
 #pragma once
-// Seed keys (worldgen/seed-keys; versions.md v0.2.11 step b): the world seed,
-// stub keys per release tier and key region, the regions a request needs
-// (requiredKeys), the blend between neighbouring regions, a field's seed and
-// rotation per region, the Cartographer's key cache, and a request's view of
-// it (KeyView), which holds generation to the keys it declared.
+// Seed keys (worldgen/seed-keys; versions.md v0.2.11 step b, v0.2.16 step d):
+// the world seed, stub keys per release tier and key region, the regions a
+// request needs (requiredKeys), and each field's octave seeds per region. The
+// noise is one worldwide field per octave (src/noise/lattice.h): each lattice
+// corner hashed with the seed of the region it lies in, so there is no
+// blending and no per-region rotation (v0.2.16 step d, owner 2026-12-11).
 //
 // Stub keys stand in for v0.3's real derivation: BLAKE3 in key-derivation
 // mode (the crypto hash, owner 2026-11-29) over the world seed, dimension,
@@ -19,7 +20,6 @@
 #include <string_view>
 #include <vector>
 
-#include <glm/mat3x3.hpp>
 #include <glm/vec3.hpp>
 
 #include "cartographer/request.h"
@@ -47,25 +47,16 @@ struct TierSpec {
 };
 // Spacings (owner, 2026-12-05; worldgen/seed-keys): near 2¹³, the least a
 // 2¹³ cube node (which samples the 512 octave) allows, so no box spans more
-// than 3 regions an axis; far 2²⁰, 4 of the top octave's wavelengths, so
-// its blending is gentle (wider than the far release radius: the larger
-// leak accepted). Noise coordinates stay within about 0.5625 × the spacing
-// of a region's centre, so f32 holds them to about spacing × 2⁻²⁴ (0.0005
-// and 0.06 units). Offsets are odd and differ modulo the near spacing, so
-// the tiers' region boundaries never coincide, and none lies on a node
-// boundary; the far one, 2¹⁹ + 1, puts the origin mid-region, clear of
-// the far blend bands (65,536 to either side of a boundary: inside one, a
-// point evaluates every far octave for two or four regions).
+// than 3 regions an axis; far 2²⁰, 4 of the top octave's wavelengths.
+// Offsets are odd and differ modulo the near spacing, so the tiers' region
+// boundaries never coincide, and none lies on a node boundary; the far one,
+// 2¹⁹ + 1, puts the origin mid-region.
 inline constexpr TierSpec kTierSpecs[kTierCount] = {
     {13, 3011},
     {20, (std::int64_t{1} << 19) + 1},
 };
 constexpr const TierSpec& spec(Tier t) { return kTierSpecs[static_cast<int>(t)]; }
 constexpr std::int64_t spacing(Tier t) { return std::int64_t{1} << spec(t).log2Spacing; }
-// The transition band between neighbouring regions, centred on their
-// boundary: an eighth of the tier's spacing (a placeholder).
-constexpr double transitionWidth(Tier t) { return static_cast<double>(spacing(t)) / 8.0; }
-
 // A key region: its tier, grid and index on that grid (z is 0 for columns).
 struct KeyId {
     Tier tier = Tier::Far;
@@ -115,48 +106,11 @@ private:
 // The region of a tier's grid containing a point (z ignored for columns).
 KeyId regionAt(Tier t, KeyGrid g, const glm::dvec3& p);
 
-// The regions whose keys a point's fields blend, with their weights, which
-// are positive and sum to 1: weight 1 inside a region, a linear ramp across
-// the transition band around each boundary, a product over axes (two for
-// columns, three for cells), so at most 4 or 8 regions. Terms come in
-// ascending region order on each axis, x's outermost (so every point sums
-// its terms in the order a grid visits regions).
-struct Blend {
-    struct Term {
-        KeyId region;
-        double weight = 0.0;
-    };
-    std::array<Term, 8> terms{};
-    int count = 0;
-};
-Blend blendAt(Tier t, KeyGrid g, const glm::dvec3& p);
-
-// The same terms, each passed to f(region, weight) in blendAt's order, with
-// no array: the per-sample path (FieldSampler).
-struct AxisBlend {
-    std::int64_t index[2];
-    double weight[2];
-    int count;
-};
-AxisBlend axisBlend(Tier t, double p);
-template <class F>
-void forEachBlendTerm(Tier t, KeyGrid g, const glm::dvec3& p, F&& f) {
-    const AxisBlend ax = axisBlend(t, p.x), ay = axisBlend(t, p.y);
-    const AxisBlend az = g == KeyGrid::Cell ? axisBlend(t, p.z) : AxisBlend{{0, 0}, {1.0, 0.0}, 1};
-    for (int i = 0; i < ax.count; ++i)
-        for (int j = 0; j < ay.count; ++j)
-            for (int k = 0; k < az.count; ++k)
-                f(KeyId{t, g, ax.index[i], ay.index[j], az.index[k]}, ax.weight[i] * ay.weight[j] * az.weight[k]);
-}
-
-// A field's seed and rotation in one key region, derived one-way from the
-// region's key (worldgen/seed-keys): for 2D fields the rotation is about z,
-// for 3D fields a uniformly random rotation.
-struct FieldParams {
-    std::uint32_t seed = 0;
-    glm::dmat3 rotation{1.0};
-};
-FieldParams fieldParams(const Key& key, std::uint32_t field, KeyGrid g);
+// A field's octave's seed in one key region, derived one-way from the
+// region's key (BLAKE3 keyed by it, over a label of the field, the grid and
+// the octave's index in its field), so a seed cracked from the terrain says
+// nothing of the region's other octaves or fields (v0.2.16 step d).
+std::int32_t octaveSeed(const Key& key, std::uint32_t field, KeyGrid g, std::uint32_t octave);
 
 // A sorted set of key regions.
 struct KeySet {
@@ -169,8 +123,14 @@ struct KeySet {
 // its fields at its own grid points (v0.2.15 step f), so a box needs, for
 // each field of its grids and each tier holding one of the octaves its
 // spacing samples, that tier's regions over the box, widened by its grid's
-// reach past the box (the far edge and the apron) and half the tier's
-// transition band: columns for 2D fields, cells for 3D ones.
+// reach past the box (the far edge and the apron) and by the noise's reach
+// at the band's coarsest octave (noise::regionPad): columns for 2D fields,
+// cells for 3D ones.
 KeySet requiredKeys(const Request& request);
+// The column regions a lone point's 2D fields may read sampled down to
+// `minWavelength` (the planning probe, Cartographer::estimateSurface): in
+// each tier, those within the noise's margin of the point at the coarsest
+// octave of any of the tier's 2D bands it samples (requiredKeys' rule).
+KeySet probeKeys(double x, double y, double minWavelength);
 
 }  // namespace cartographer

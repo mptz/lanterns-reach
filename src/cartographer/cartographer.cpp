@@ -5,7 +5,6 @@
 #include "cartographer/compose.h"
 #include "cartographer/terrain.h"
 #include "cartographer/terra_toy.h"
-#include "cartographer/noise.h"
 
 #include <algorithm>
 #include <array>
@@ -333,57 +332,41 @@ std::size_t CartographerTestAccess::pending(const Cartographer& c) {
 std::variant<double, NeedsKeys> Cartographer::estimateSurface(double x, double y, double minWavelength) const {
     FATAL_UNLESS(inEntryScope(), "the Cartographer called outside a goal or function actor's turn (the entry guard)");
     const glm::dvec3 at(x, y, 0.0);
-    NeedsKeys needs;
-    // As a grid's sample: the narrow-band fields (in full) band by band
-    // (FieldSampler::addBand's additions), rounded to float as a grid
-    // stores them; the rest by the per-octave engine.
-    // One band's first `octaves` octaves added to v.
-    auto addBand = [&](const terra::Band& b, int octaves, std::uint32_t id, double factor, double& v) {
-        const Blend blend = blendAt(b.tier, KeyGrid::Column, at);
-        for (int k = 0; k < blend.count; ++k) {
-            const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
-            const RegionData* data = keys_.region(region);  // prepared when its key was given
-            if (!data) {
-                if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
-                continue;
-            }
-            v += factor * (b.amplitude * blend.terms[static_cast<std::size_t>(k)].weight * evaluate(data->fields[id].band, octaves, at));
-        }
-    };
-    auto sum = [&](terra::Field field, std::uint32_t id) {
+    // The regions the point's fields may read, all given first.
+    const KeySet keys = probeKeys(x, y, minWavelength);
+    if (std::vector<KeyId> missing = keys_.missing(keys); !missing.empty()) return NeedsKeys{std::move(missing)};
+    const KeyView view(keys_, keys);
+    // As a grid's sample (sampleField): the narrow-band fields (in full)
+    // band by band, rounded to float as a grid stores them; the rest by the
+    // per-octave engine. FieldSampler's point methods make a grid's
+    // additions, so the probe is exact.
+    const auto field = [&](terra::Field f) {
+        FieldSampler sampler(view, f);
         double v = 0.0;
-        for (const terra::Band& b : terra::bands(field)) {
-            const int octaves = terra::octavesSampled(b, terra::sampledInFull(field) ? 0.0 : minWavelength);
-            if (octaves == 0) continue;
-            addBand(b, octaves, id, 1.0, v);
+        for (const terra::Band& b : terra::bands(f)) {
+            const int octaves = terra::octavesSampled(b, terra::sampledInFull(f) ? 0.0 : minWavelength);
+            if (octaves > 0) sampler.addBand(b, octaves, at, v);
         }
-        return v;
+        return static_cast<double>(static_cast<float>(v));
     };
-    const auto field = [&](terra::Field f) { return static_cast<double>(static_cast<float>(sum(f, terra::fieldId(f)))); };
-    // landmass, the mountains, the terrace control and erosion by the
-    // per-octave engine, each octave blended over key regions first (as a
-    // grid's).
+    FieldSampler landmass(view, terra::Field::Landmass), mountains(view, terra::Field::Mountains), control(view, terra::Field::Terraces),
+        erosion(view, terra::Field::Erosion), landStyle(view, terra::Field::LandStyle), ridgeStyle(view, terra::Field::RidgeStyle);
     terra::ShapeGrid state(1);
     for (const terra::Step& step : terra::schedule()) {
         if (!terra::sampled(step, minWavelength)) continue;
-        const std::uint32_t id = terra::fieldId(step.field);
+        FieldSampler& from = step.field == terra::Field::Landmass    ? landmass
+                             : step.field == terra::Field::Mountains ? mountains
+                             : step.field == terra::Field::Erosion   ? erosion
+                             : step.field == terra::Field::LandStyle ? landStyle
+                             : step.field == terra::Field::RidgeStyle ? ridgeStyle
+                                                                      : control;
         double n = 0.0;
-        const Blend blend = blendAt(step.band.tier, KeyGrid::Column, at);
-        for (int k = 0; k < blend.count; ++k) {
-            const KeyId& region = blend.terms[static_cast<std::size_t>(k)].region;
-            const RegionData* data = keys_.region(region);
-            if (!data) {
-                if (std::find(needs.keys.begin(), needs.keys.end(), region) == needs.keys.end()) needs.keys.push_back(region);
-                continue;
-            }
-            n += blend.terms[static_cast<std::size_t>(k)].weight * evaluateOctave(data->fields[id].band, step.octave, at);
-        }
+        from.addOctave(step.band, step.octave, at, n);
         terra::shape(step, std::span<const double>(&n, 1), state);
     }
     terra::finish(state);
     double v = state.f[0];
     if (terra::mountainsOn()) v = terra::withMountains(v, state.r[0], field(terra::Field::Trigger), state.l[0]);
-    if (!needs.keys.empty()) return needs;
     return terra::surface(static_cast<double>(static_cast<float>(v)));
 }
 

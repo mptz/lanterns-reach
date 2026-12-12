@@ -2,8 +2,8 @@
 boundary, deps/tooling; versions.md v0.2.11 step a, acceptance 2).
 
 Every source under SOURCE_DIR may reach, through #include, only:
-  - the standard library and glm, BLAKE3, utf8proc, Tracy and FastNoise2
-    (angle includes);
+  - the standard library and glm, BLAKE3, utf8proc and Tracy (angle
+    includes);
   - the Cartographer's own headers (src/cartographer/);
   - the project headers in ALLOWED below, and whatever they include, which
     must itself be allowed (the check follows quoted includes transitively).
@@ -22,9 +22,10 @@ ALLOWED = {
     "brick.h", "digest.h", "hash.h", "fatal.h",      # the Brick and what it needs
     "log.h", "telemetry.h", "profiling.h",           # side effects outside the API
     "uid.h",                                         # BLAKE3 key derivation (owner, 2026-11-29)
+    "noise/lattice.h",                               # the worldwide noise field (v0.2.16 step d)
 }
 OWN_DIR = "cartographer"
-ANGLE_PREFIXES = ("glm/", "tracy/", "FastNoise/")
+ANGLE_PREFIXES = ("glm/", "tracy/")
 ANGLE_FILES = {"blake3.h", "utf8proc.h"}
 
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]')
