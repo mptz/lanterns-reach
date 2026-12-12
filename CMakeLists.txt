@@ -261,6 +261,20 @@ target_include_directories(beacon_uid PUBLIC src)
 target_compile_options(beacon_uid PRIVATE ${BEACON_WARNINGS})
 target_link_libraries(beacon_uid PUBLIC blake3)
 
+# The noise (src/noise; versions.md v0.2.16 step d): one worldwide field per
+# octave. Its kernels are a FastSIMD dispatch library of our own, compiled
+# once per SIMD level with strict floating point (no FMA, no fast-math, as
+# FastNoise2's: every level gives the same bits); the rest is ordinary code.
+# Its own library, not the Cartographer's: noise may serve more than
+# generation. Optimised in Debug, as generation is.
+fastsimd_create_dispatch_library(BeaconNoiseSIMD SOURCES "src/noise/lattice_simd.inl")
+target_include_directories(BeaconNoiseSIMD PRIVATE src)
+target_compile_options(BeaconNoiseSIMD PRIVATE -ffp-contract=off $<$<CONFIG:Debug>:-O2>)
+add_library(beacon_noise STATIC src/noise/lattice.cpp)
+target_include_directories(beacon_noise PUBLIC src)
+target_compile_options(beacon_noise PRIVATE ${BEACON_WARNINGS} -ffp-contract=off $<$<CONFIG:Debug>:-O2>)
+target_link_libraries(beacon_noise PUBLIC glm::glm beacon_log PRIVATE FastSIMD BeaconNoiseSIMD)
+
 # The Cartographer (worldgen/cartographer, versions.md v0.2.11): its own
 # library, which may include only the headers tools/check_includes.py allows
 # (the include_boundary test), so generation can't see the world. It doesn't
@@ -378,6 +392,7 @@ add_executable(beacon_tests
   tests/test_support.cpp
   tests/tests_coords.cpp
   tests/tests_frustum.cpp
+  tests/tests_lattice_noise.cpp
   tests/tests_identity.cpp
   tests/tests_states.cpp
   tests/tests_chunk.cpp
@@ -407,7 +422,7 @@ add_executable(beacon_tests
   tests/measurements.cpp)
 target_include_directories(beacon_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
 target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)  # the reference recursion (tests_cartographer.cpp)
-target_link_libraries(beacon_tests PRIVATE beacon_core mesh_pool Threads::Threads)
+target_link_libraries(beacon_tests PRIVATE beacon_core beacon_noise mesh_pool Threads::Threads)
 target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
                                                BEACON_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
                                                BEACON_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")

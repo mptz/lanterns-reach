@@ -7,6 +7,7 @@
 //   beacon_tests --skip-equivalence / --only-equivalence   ctest's entries (the mesh cases have their own)
 //   beacon_tests --only-composition  the Cartographer's composition checks (ctest's entry; skipped by --skip-equivalence)
 //   beacon_tests --only-terrain-tree  the terrain tree's checks (likewise)
+//   beacon_tests --only-lattice-noise  the worldwide noise field's checks (src/noise)
 //   beacon_tests --classification-tuning=N  the classification checks under random tuning N (ctest's entries)
 //   beacon_tests --time-chunk    time edits, growth, compaction, the digest and memory (Release)
 //   beacon_tests --time-states   interning, loading, the state table's size (Release)
@@ -101,6 +102,10 @@ int main(int argc, char** argv) {
         runTerrainStatesTests();
         return check::failures() == 0 ? 0 : 1;
     }
+    if (arg == "--only-lattice-noise") {  // v0.2.16 step d: the worldwide noise field alone (while it is built)
+        runLatticeNoiseTests();
+        return check::failures() == 0 ? 0 : 1;
+    }
     if (arg == "--only-terrain-tree") {  // the terrain tree (v0.2.12 step a): its own ctest entry
         runTerrainTreeTests();
         return check::failures() == 0 ? 0 : 1;
@@ -117,6 +122,7 @@ int main(int argc, char** argv) {
     if (!onlyEquivalence) {
         runCoordsTests();
         runFrustumTests();
+        runLatticeNoiseTests();
         runIdentityTests();
         runStateTests();
         runChunkTests();

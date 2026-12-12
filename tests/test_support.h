@@ -110,6 +110,7 @@ ChunkWorld worldWith(std::initializer_list<CellPos> solid);
 
 void runCoordsTests();
 void runFrustumTests();
+void runLatticeNoiseTests();
 void runIdentityTests();
 void runStateTests();
 void runChunkTests();

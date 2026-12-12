@@ -1,0 +1,296 @@
+// One worldwide noise field per octave (lattice.h): the scalar preparation
+// of a box's points (anchors, offsets) and of who owns its corners, then the
+// kernels (lattice_simd.inl).
+
+#include "noise/lattice.h"
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cmath>
+#include <limits>
+#include <memory>
+#include <mutex>
+#include <vector>
+
+#include <FastSIMD/DispatchClass.h>
+
+#include "fatal.h"
+#include "noise/lattice_kernels.h"
+
+namespace noise {
+
+namespace {
+
+using detail::kCoarse;
+using detail::kPad;
+using detail::Ownership;
+
+constexpr double kRoot3 = 1.7320508075688772935274463415059;
+constexpr double kF2 = (kRoot3 - 1.0) / 2.0;  // 2D skew
+constexpr double kG2 = (3.0 - kRoot3) / 6.0;  // 2D unskew
+
+std::atomic<bool> gForcePerCorner{false};
+
+FastSIMD::FeatureSet featureSet(SimdLevel l) {
+    switch (l) {
+        case SimdLevel::SSE2: return FastSIMD::FeatureSet::SSE2;
+        case SimdLevel::SSE41: return FastSIMD::FeatureSet::SSE41;
+        case SimdLevel::AVX2: return FastSIMD::FeatureSet::AVX2;
+        case SimdLevel::AVX512: return FastSIMD::FeatureSet::AVX512;
+        default: return FastSIMD::FeatureSet::Max;
+    }
+}
+
+// The kernels at a level, made once (stateless, shared by every thread).
+const detail::Kernels& kernels(SimdLevel level) {
+    static std::array<std::unique_ptr<detail::Kernels>, 5> made;
+    static std::array<std::once_flag, 5> once;
+    const auto k = static_cast<std::size_t>(level);
+    std::call_once(once[k], [&] { made[k].reset(FastSIMD::NewDispatchClass<detail::Kernels>(featureSet(level))); });
+    FATAL_UNLESS(made[k] != nullptr, "noise: no kernels for a SIMD level");
+    return *made[k];
+}
+
+std::int64_t floorDiv(std::int64_t a, std::int64_t b) { return a / b - ((a % b != 0) && ((a < 0) != (b < 0)) ? 1 : 0); }
+std::int64_t floorToInt(double v) { return static_cast<std::int64_t>(std::floor(v)); }
+std::int32_t toIndex(std::int64_t v) {
+    FATAL_UNLESS(v > -(std::int64_t{1} << 30) && v < (std::int64_t{1} << 30), "noise: a lattice index past what the kernels hold");
+    return static_cast<std::int32_t>(v);
+}
+std::int64_t roundUp(std::size_t n) { return static_cast<std::int64_t>((n + kPad - 1) / kPad * kPad); }
+
+// Per thread, the kernel's padded inputs and output.
+struct Scratch {
+    std::vector<float> x, y, z, out;
+    std::vector<std::int32_t> ai, aj, ak;
+    void size(std::size_t n, bool threeD) {
+        const auto p = static_cast<std::size_t>(roundUp(n));
+        x.assign(p, 0.0f);
+        y.assign(p, 0.0f);
+        out.assign(p, 0.0f);
+        ai.assign(p, 0);
+        aj.assign(p, 0);
+        if (threeD) {
+            z.assign(p, 0.0f);
+            ak.assign(p, 0);
+        }
+    }
+};
+
+}  // namespace
+
+bool simdLevelAvailable(SimdLevel level) {
+    if (level == SimdLevel::Best) return true;
+    const auto have = static_cast<std::uint32_t>(FastSIMD::DetectCpuMaxFeatureSet());
+    const auto want = static_cast<std::uint32_t>(featureSet(level));
+    return (have & want) == want;
+}
+
+std::int64_t Regions::at(double c) const { return floorDiv(floorToInt(c) - offset, spacing); }
+
+double reach(Kind k) {
+    switch (k) {
+        case Kind::Simplex2: return std::sqrt(0.5);
+        case Kind::SuperSimplex2: return std::sqrt(2.0 / 3.0);
+        case Kind::Simplex3: return std::sqrt(0.6);
+    }
+    return 1.0;
+}
+
+void forcePerCornerOwnership(bool on) { gForcePerCorner.store(on); }
+
+std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf& seedOf, std::span<const double> xs,
+                     std::span<const double> ys, std::span<const double> zs, std::span<const int> zCount, std::span<float> out,
+                     SimdLevel level) {
+    const bool threeD = is3D(octave.kind);
+    const std::size_t nx = xs.size(), ny = ys.size(), nz = threeD ? zs.size() : 1;
+    FATAL_UNLESS(zCount.empty() || zCount.size() == nx * ny, "noise: a z count per column of another grid");
+    FATAL_UNLESS(threeD || zs.size() <= 1, "noise: a 2D octave at more than one z");
+    int mantissa = 0;
+    FATAL_UNLESS(std::frexp(octave.frequency, &mantissa) == 0.5 && octave.frequency > 0.0, "noise: a frequency that isn't a power of two");
+    FATAL_UNLESS(regions.spacing > 0, "noise: key regions of no size");
+    std::size_t m = 0;
+    for (std::size_t j = 0; j < ny; ++j)
+        for (std::size_t i = 0; i < nx; ++i) m += zCount.empty() ? nz : static_cast<std::size_t>(std::clamp<int>(zCount[i + nx * j], 0, static_cast<int>(nz)));
+    if (m == 0 || nx == 0 || ny == 0 || (threeD && zs.empty())) return 0;
+    FATAL_UNLESS(out.size() >= m, "noise: fewer values than points");
+    const double f = octave.frequency;
+    const std::array<std::span<const double>, 3> axes{xs, ys, threeD ? zs : std::span<const double>()};
+    const std::size_t dims = threeD ? 3 : 2;
+
+    // Who owns the corners: the regions within the kernel's reach of the
+    // box's points, on each axis, with a margin well past the 2D test's
+    // error (2⁻¹⁶ of a cell), so where one seed is taken the per-corner test
+    // would agree on every corner that contributes.
+    Ownership own;
+    std::array<std::int64_t, 3> r0{0, 0, 0}, r1{0, 0, 0};
+    const double pad = (reach(octave.kind) + 1.0 / 1024.0) / f + 1.0;
+    for (std::size_t a = 0; a < dims; ++a) {
+        const auto [lo, hi] = std::minmax_element(axes[a].begin(), axes[a].end());
+        r0[a] = regions.at(*lo - pad);
+        r1[a] = regions.at(*hi + pad);
+        FATAL_UNLESS(r1[a] - r0[a] <= 2, "noise: a box across more than 3 key regions an axis");
+    }
+    own.single = r0 == r1 && !gForcePerCorner.load(std::memory_order_relaxed);
+    if (own.single) {
+        own.seed = seedOf(r0[0], r0[1], threeD ? r0[2] : 0);
+    } else {
+        for (std::int64_t rz = r0[2]; rz <= r1[2]; ++rz)
+            for (std::int64_t ry = r0[1]; ry <= r1[1]; ++ry)
+                for (std::int64_t rx = r0[0]; rx <= r1[0]; ++rx) {
+                    const auto k = static_cast<int>((rx - r0[0]) + 3 * (ry - r0[1]) + 9 * (rz - r0[2]));
+                    own.seeds[k] = seedOf(rx, ry, rz);
+                    own.regions = std::max(own.regions, k + 1);
+                }
+    }
+
+    // Each point's anchor (its block's, from the point alone) and offset.
+    thread_local Scratch s;
+    s.size(m, threeD);
+    std::array<std::int64_t, 3> amin{std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::int64_t>::max(),
+                                     std::numeric_limits<std::int64_t>::max()};
+    std::array<std::int64_t, 3> amax{std::numeric_limits<std::int64_t>::min(), std::numeric_limits<std::int64_t>::min(),
+                                     std::numeric_limits<std::int64_t>::min()};
+    auto note = [&](int a, std::int64_t v) {
+        amin[static_cast<std::size_t>(a)] = std::min(amin[static_cast<std::size_t>(a)], v);
+        amax[static_cast<std::size_t>(a)] = std::max(amax[static_cast<std::size_t>(a)], v);
+    };
+    if (threeD) {
+        // Blocks 3 cells across: an anchor's unskewed position is 3 × its
+        // block on each axis, its skewed indices 4 bx + by + bz (and turns),
+        // and an offset is exact (a dyadic position less an integer).
+        std::array<std::vector<std::int64_t>, 3> block;
+        std::array<std::vector<float>, 3> off;
+        for (int a = 0; a < 3; ++a)
+            for (const double c : axes[static_cast<std::size_t>(a)]) {
+                const double p = c * f;
+                const std::int64_t b = floorDiv(floorToInt(p), 3);
+                block[static_cast<std::size_t>(a)].push_back(b);
+                off[static_cast<std::size_t>(a)].push_back(static_cast<float>(p - 3.0 * static_cast<double>(b)));
+            }
+        std::size_t at = 0;
+        for (std::size_t k = 0; k < nz; ++k)
+            for (std::size_t j = 0; j < ny; ++j)
+                for (std::size_t i = 0; i < nx; ++i) {
+                    if (!zCount.empty() && static_cast<int>(k) >= zCount[i + nx * j]) continue;
+                    const std::int64_t bx = block[0][i], by = block[1][j], bz = block[2][k];
+                    const std::int64_t a3[3] = {4 * bx + by + bz, bx + 4 * by + bz, bx + by + 4 * bz};
+                    for (int a = 0; a < 3; ++a) note(a, a3[a]);
+                    s.x[at] = off[0][i];
+                    s.y[at] = off[1][j];
+                    s.z[at] = off[2][k];
+                    s.ai[at] = toIndex(a3[0]);
+                    s.aj[at] = toIndex(a3[1]);
+                    s.ak[at] = toIndex(a3[2]);
+                    ++at;
+                }
+    } else {
+        // Blocks one cell across, anchored at the lattice point found from
+        // the block's corner (its skewed position, floored).
+        std::array<std::vector<std::int64_t>, 2> block;
+        std::array<std::vector<double>, 2> pos;
+        for (int a = 0; a < 2; ++a)
+            for (const double c : axes[static_cast<std::size_t>(a)]) {
+                const double p = c * f;
+                pos[static_cast<std::size_t>(a)].push_back(p);
+                block[static_cast<std::size_t>(a)].push_back(floorToInt(p));
+            }
+        const std::int64_t bx0 = *std::min_element(block[0].begin(), block[0].end());
+        const std::int64_t by0 = *std::min_element(block[1].begin(), block[1].end());
+        const auto wx = static_cast<std::size_t>(*std::max_element(block[0].begin(), block[0].end()) - bx0 + 1);
+        const auto wy = static_cast<std::size_t>(*std::max_element(block[1].begin(), block[1].end()) - by0 + 1);
+        FATAL_UNLESS(wx <= 4096 && wy <= 4096, "noise: a box spanning too many lattice cells");
+        struct Anchor {
+            std::int64_t a, b;
+            double ux, uy;
+        };
+        thread_local std::vector<Anchor> anchors;
+        anchors.assign(wx * wy, Anchor{});
+        std::vector<bool> made(wx * wy, false);
+        auto anchorOf = [&](std::int64_t bx, std::int64_t by) -> const Anchor& {
+            const std::size_t k = static_cast<std::size_t>(bx - bx0) + wx * static_cast<std::size_t>(by - by0);
+            if (!made[k]) {
+                const double cx = static_cast<double>(bx), cy = static_cast<double>(by);
+                const double skew = kF2 * (cx + cy);
+                const std::int64_t a = floorToInt(cx + skew), b = floorToInt(cy + skew);
+                const double t = kG2 * static_cast<double>(a + b);
+                anchors[k] = {a, b, static_cast<double>(a) - t, static_cast<double>(b) - t};
+                made[k] = true;
+            }
+            return anchors[k];
+        };
+        std::size_t at = 0;
+        for (std::size_t j = 0; j < ny; ++j)
+            for (std::size_t i = 0; i < nx; ++i) {
+                if (!zCount.empty() && zCount[i + nx * j] < 1) continue;
+                const Anchor& an = anchorOf(block[0][i], block[1][j]);
+                note(0, an.a);
+                note(1, an.b);
+                s.x[at] = static_cast<float>(pos[0][i] - an.ux);
+                s.y[at] = static_cast<float>(pos[1][j] - an.uy);
+                s.ai[at] = toIndex(an.a);
+                s.aj[at] = toIndex(an.b);
+                ++at;
+            }
+    }
+
+    // Per corner: each boundary's term at the coarse corners of the box's
+    // corners (lattice_kernels.h, Ownership). Corners lie within a few
+    // cells of their points' anchors.
+    if (!own.single) {
+        for (std::size_t a = 0; a < dims; ++a) {
+            const std::int64_t lo = amin[a] - 8, hi = amax[a] + 12;
+            const std::int64_t origin = floorDiv(lo, kCoarse) * kCoarse;
+            FATAL_UNLESS(hi < origin + 2 * kCoarse, "noise: a box's corners spanning more than its ownership plan holds");
+            own.origin[a] = toIndex(origin);
+            own.boundaries[a] = static_cast<int>(r1[a] - r0[a]);
+        }
+        for (std::size_t a = 0; a < dims; ++a)
+            for (int b = 0; b < own.boundaries[a]; ++b) {
+                // The boundary in lattice cells: exact (an integer times a
+                // power of two).
+                const double beta = static_cast<double>(regions.offset + (r0[a] + 1 + b) * regions.spacing) * f;
+                if (threeD) {
+                    const auto t = static_cast<std::int64_t>(std::ceil(6.0 * beta));
+                    for (int slot = 0; slot < 8; ++slot) {
+                        const std::int64_t c[3] = {own.origin[0] + kCoarse * (slot & 1), own.origin[1] + kCoarse * ((slot >> 1) & 1),
+                                                   own.origin[2] + kCoarse * ((slot >> 2) & 1)};
+                        const std::int64_t v = 5 * c[a] - c[(a + 1) % 3] - c[(a + 2) % 3] - t;
+                        FATAL_UNLESS(v > std::numeric_limits<std::int32_t>::min() / 2 && v < std::numeric_limits<std::int32_t>::max() / 2,
+                                     "noise: a boundary term past what the kernels hold");
+                        own.d[a][b][slot] = static_cast<std::int32_t>(v);
+                    }
+                } else {
+                    for (int slot = 0; slot < 4; ++slot) {
+                        const double ci = static_cast<double>(own.origin[0] + kCoarse * (slot & 1));
+                        const double cj = static_cast<double>(own.origin[1] + kCoarse * (slot >> 1));
+                        const double v = a == 0 ? (1.0 - kG2) * ci - kG2 * cj - beta : -kG2 * ci + (1.0 - kG2) * cj - beta;
+                        own.c[a][b][slot] = static_cast<float>(v);
+                    }
+                }
+            }
+    }
+
+    const detail::Kernels& k = kernels(level);
+    const auto n = static_cast<std::size_t>(roundUp(m));
+    switch (octave.kind) {
+        case Kind::Simplex2: k.simplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
+        case Kind::SuperSimplex2: k.superSimplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
+        case Kind::Simplex3:
+            k.simplex3(own, n, s.x.data(), s.y.data(), s.z.data(), s.ai.data(), s.aj.data(), s.ak.data(), s.out.data());
+            break;
+    }
+    std::copy(s.out.begin(), s.out.begin() + static_cast<std::ptrdiff_t>(m), out.begin());
+    return m;
+}
+
+double evaluate(const Octave& octave, const Regions& regions, const SeedOf& seedOf, const glm::dvec3& p, SimdLevel level) {
+    float v = 0.0f;
+    const double x = p.x, y = p.y, z = is3D(octave.kind) ? p.z : 0.0;
+    (void)evaluate(octave, regions, seedOf, std::span<const double>(&x, 1), std::span<const double>(&y, 1),
+                   std::span<const double>(&z, 1), {}, std::span<float>(&v, 1), level);
+    return static_cast<double>(v);
+}
+
+}  // namespace noise

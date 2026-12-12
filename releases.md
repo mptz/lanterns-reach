@@ -2838,6 +2838,35 @@ holds at the close:
   test, and a second possible leak, are in the owner's octree plan.
   Release and Debug 37/37; ground-3d, coast and mountains captures
   identical.
+- **d, step 1: the worldwide noise field's kernels** (`src/noise`; not yet
+  used by the Cartographer):
+  - **Kernels** (`lattice_simd.inl`): Simplex 2D, SuperSimplex 2D and
+    Simplex 3D, ported from FastNoise2's, in a FastSIMD dispatch library of
+    our own (`BeaconNoiseSIMD`: SSE2, SSE4.1, AVX2, AVX-512, strict
+    floating point). The lattice floor is of a point's offset from its
+    anchor, the anchor's global indices added; each corner's global indices
+    give its primed hash input and its owner; each corner is hashed with its
+    owner's seed by FastNoise2's prime hash.
+  - **Preparation** (`lattice.cpp`): each point's anchor from its anchor
+    block (2D one cell, from a per-box table; 3D 3 cells, separable, exact
+    offsets) and its f32 offset; who owns the corners: one seed where the
+    box's points are farther than the kernel's reach (and 2⁻¹⁰ of a cell)
+    from every region boundary, else per corner, by a function of the
+    corner's global indices alone (3D exact in integers, 5i − j − k against
+    the boundary; 2D in f32, coarse parts' terms from f64 once per box, to
+    about 2⁻¹⁶ of a cell).
+  - **Tests** (`tests_lattice_noise.cpp`, `--only-lattice-noise`): every
+    SIMD level the same bits, at one seed and per corner; a point the same
+    bits in overlapping boxes and alone; the per-corner path the one-seed
+    path's bits where both apply; locality, the security argument's: a
+    region's seed changes no value farther than the kernel's reach from the
+    region, and changes those within it; continuity across a boundary and
+    smoothness at 10⁹ (a step of 1/256 of a cell still changes the value);
+    values in [−1, 1] (sd 0.54 Simplex 2D, 0.42 SuperSimplex 2D, 0.43
+    Simplex 3D); a 3D column's first zCount points as the full grid's.
+    Three broken variants checked to fail them (ownership ignored; a 2D
+    anchor from the box; a 3D anchor different for a lone point). Release
+    and Debug 37/37.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

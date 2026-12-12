@@ -1889,6 +1889,23 @@ blocks between 1,024 and 2,048.
       variants, 2D and 3D, at each SIMD level, on the Cartographer's real
       requests (`--time-cartographer`, `--time-3d`), with the measurements
       below.
+    - **The baseline's shape** (owner, 2026-12-11): the kernels a
+      FastSIMD dispatch library of our own in `src/noise` (noise may serve
+      more than generation), FastNoise2 left as vendored, the stock
+      reference. Kinds: SuperSimplex 2D for `landmass` and the ridged
+      `mountains`; Simplex 2D for `erosion`, `terraces`, the trigger, land
+      style and ridge style; Simplex 3D for the caves. A point's anchor (the
+      lattice point its f32 offset is from, whose indices go to the hash)
+      from a fixed global grid of anchor blocks, so a point has the same
+      bits in every box (shared node edges, the planning probe): 2D blocks
+      one cell, axis-aligned, anchored at the lattice point found from their
+      corner (no axis-aligned sublattice: the skew is irrational), found per
+      box in a small table; 3D blocks 3 cells, whose corners are lattice
+      points (the points 3 cells apart on every axis are), so anchors and
+      offsets are separable by axis and the offsets exact. Built in four
+      steps: the kernels and their tests; wired into the Cartographer, with
+      blending gone; new scenario places (the owner chooses) and updated
+      expectations; the measurement.
     - **Security** (the owner's analysis, confirmed 2026-12-11): a point's
       noise depends only on the keys owning the lattice corners within
       the kernel's reach, and keys are BLAKE3 derivations with unique
