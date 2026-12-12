@@ -3049,6 +3049,44 @@ holds at the close:
     (4,421), 8,658 at mountains (8,872), 6,247 at far-field (6,150), 4,502
     at ground-3d (4,292), 5,000 at gaps (4,922). The kernel is 29–31% of
     the noise; the scalar preparation is the rest.
+- **d: the noise's preparation** (owner, 2026-12-12: after the uniform
+  loop, the scalar preparation was about 70% of the noise). The same f64
+  arithmetic per point (a point's anchor, its offset from it in f64 then
+  to f32), so every bit is as before: a temporary checksum over 690,000
+  values (each kind; 2D and 3D, with and without z counts, near the
+  origin, across boundaries and near 10⁹, from 4 cells a unit to 1/8,192)
+  was the same before and after, at SSE2, SSE4.1 and AVX2.
+  - **What changed:** buffers reused and never cleared (only a kernel
+    call's padding is zeroed); 3D anchors from per-axis parts (4 bx + by +
+    bz and turns), a row a plain loop; 2D anchors from a table made at once
+    over the blocks the axes use (no lazy fill), and a row filled by runs
+    of one block (ascending coordinates: the y offset and the anchor
+    constant along a run); index range checks and the anchors' range per
+    axis or table entry, not per point; the kernel run a chunk at a time
+    (whole rows, about 1,024 points), so its inputs stay in cache (a 69³
+    grid wrote about 9 MB before the kernel read it back), and straight
+    into the caller's values where whole registers fit.
+  - **`--time-noise`** (AVX2, ns a sample, inside / across, against stock
+    FastNoise2's grid):
+
+    | kind, cells a sample | before | now | stock |
+    |---|---|---|---|
+    | Simplex 2D, 0.25 | 9.24 | 4.88 / 4.81 | 2.38 |
+    | Simplex 2D, 1/256 | 8.70 | 3.11 / 3.12 | 2.37 |
+    | SuperSimplex 2D, 0.25 | 10.06 | 5.80 / 5.72 | 2.97 |
+    | SuperSimplex 2D, 1/256 | 9.54 | 4.00 / 4.01 | 2.96 |
+    | Simplex 3D, 0.25 | 14.8 | 6.00 / 6.01 | 4.05 |
+
+    At 4 samples a cell 2.05×, 1.95× and 1.48× stock (weighted by the real
+    runs' points, about 40/30/30: 1.85×); at coarser octaves 1.3–1.35× in
+    2D. Steps: the per-point rewrite took Simplex 2D 9.24 → 5.09 and 3D
+    14.5 → 8.54; chunking 3D to 6.28 (2D unchanged, its arrays already in
+    cache); runs of one block 2D to 4.88 (at 1/256, 4.44 → 3.11).
+  - **Real runs** (Tracy, AVX2, each place once): generation 2,438 ms at
+    coast (3,987 with the uniform loop alone), 5,451 at mountains (8,658),
+    4,138 at far-field (6,247), 2,708 at ground-3d (4,502), 3,115 at gaps
+    (5,000); the noise 39–46% of `cartographer.generate` (58–64%), the
+    kernel 63–67% of the noise (29–31%). Release and Debug 37/37.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

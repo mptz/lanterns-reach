@@ -64,22 +64,35 @@ std::int32_t toIndex(std::int64_t v) {
 }
 std::int64_t roundUp(std::size_t n) { return static_cast<std::int64_t>((n + kPad - 1) / kPad * kPad); }
 
-// Per thread, the kernel's padded inputs and output.
-struct Scratch {
-    std::vector<float> x, y, z, out;
-    std::vector<std::int32_t> ai, aj, ak;
-    void size(std::size_t n, bool threeD) {
-        const auto p = static_cast<std::size_t>(roundUp(n));
-        x.assign(p, 0.0f);
-        y.assign(p, 0.0f);
-        out.assign(p, 0.0f);
-        ai.assign(p, 0);
-        aj.assign(p, 0);
-        if (threeD) {
-            z.assign(p, 0.0f);
-            ak.assign(p, 0);
+// Per thread, reused buffers that are never cleared: a buffer's contents
+// are whatever was last written (each use writes what it reads).
+template<typename T>
+struct Buffer {
+    std::unique_ptr<T[]> p;
+    std::size_t cap = 0;
+    T* take(std::size_t n) {
+        if (n > cap) {
+            cap = std::max(n, cap * 2);
+            p.reset(new T[cap]);
         }
+        return p.get();
     }
+};
+
+// The kernel's inputs and output, padded to kPad (the padding zeroed: its
+// lanes are computed and dropped).
+struct Scratch {
+    Buffer<float> x, y, z, out;
+    Buffer<std::int32_t> ai, aj, ak;
+};
+
+// Per axis, the preparation's working arrays.
+struct AxisScratch {
+    Buffer<double> pos;
+    Buffer<std::int64_t> block;
+    Buffer<float> off;
+    Buffer<std::uint32_t> slot;  // 2D: the coordinate's block among the axis's distinct blocks
+    std::vector<std::int64_t> distinct;
 };
 
 }  // namespace
@@ -140,9 +153,11 @@ std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf&
     int mantissa = 0;
     FATAL_UNLESS(std::frexp(octave.frequency, &mantissa) == 0.5 && octave.frequency > 0.0, "noise: a frequency that isn't a power of two");
     FATAL_UNLESS(regions.spacing > 0, "noise: key regions of no size");
-    std::size_t m = 0;
-    for (std::size_t j = 0; j < ny; ++j)
-        for (std::size_t i = 0; i < nx; ++i) m += zCount.empty() ? nz : static_cast<std::size_t>(std::clamp<int>(zCount[i + nx * j], 0, static_cast<int>(nz)));
+    std::size_t m = nx * ny * nz;
+    if (!zCount.empty()) {
+        m = 0;
+        for (const int c : zCount) m += static_cast<std::size_t>(std::clamp<int>(c, 0, static_cast<int>(nz)));
+    }
     if (m == 0 || nx == 0 || ny == 0 || (threeD && zs.empty())) return 0;
     FATAL_UNLESS(out.size() >= m, "noise: fewer values than points");
     const double f = octave.frequency;
@@ -233,135 +248,64 @@ std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf&
         }
     }
 
-    // Each point's anchor (its block's, from the point alone) and offset.
+    // Each point's anchor (its block's, from the point alone) and offset,
+    // into the kernel's arrays. The same f64 arithmetic per point as ever (a
+    // point's bits don't depend on this layout); the anchors' ranges, which
+    // place the owner tests' origin, found per axis or per anchor (a
+    // superset of the points' where z counts drop some). Run a chunk at a
+    // time (whole rows, about kChunk points), so the kernel's inputs stay in
+    // cache.
+    constexpr std::size_t kChunk = 1024;
     thread_local Scratch s;
-    s.size(m, threeD);
-    std::array<std::int64_t, 3> amin{std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::int64_t>::max(),
-                                     std::numeric_limits<std::int64_t>::max()};
-    std::array<std::int64_t, 3> amax{std::numeric_limits<std::int64_t>::min(), std::numeric_limits<std::int64_t>::min(),
-                                     std::numeric_limits<std::int64_t>::min()};
-    auto note = [&](int a, std::int64_t v) {
-        amin[static_cast<std::size_t>(a)] = std::min(amin[static_cast<std::size_t>(a)], v);
-        amax[static_cast<std::size_t>(a)] = std::max(amax[static_cast<std::size_t>(a)], v);
-    };
-    if (threeD) {
-        // Blocks 3 cells across: an anchor's unskewed position is 3 × its
-        // block on each axis, its skewed indices 4 bx + by + bz (and turns),
-        // and an offset is exact (a dyadic position less an integer).
-        std::array<std::vector<std::int64_t>, 3> block;
-        std::array<std::vector<float>, 3> off;
-        for (int a = 0; a < 3; ++a)
-            for (const double c : axes[static_cast<std::size_t>(a)]) {
-                const double p = c * f;
-                const std::int64_t b = floorDiv(floorToInt(p), 3);
-                block[static_cast<std::size_t>(a)].push_back(b);
-                off[static_cast<std::size_t>(a)].push_back(static_cast<float>(p - 3.0 * static_cast<double>(b)));
-            }
-        std::size_t at = 0;
-        for (std::size_t k = 0; k < nz; ++k)
-            for (std::size_t j = 0; j < ny; ++j)
-                for (std::size_t i = 0; i < nx; ++i) {
-                    if (!zCount.empty() && static_cast<int>(k) >= zCount[i + nx * j]) continue;
-                    const std::int64_t bx = block[0][i], by = block[1][j], bz = block[2][k];
-                    const std::int64_t a3[3] = {4 * bx + by + bz, bx + 4 * by + bz, bx + by + 4 * bz};
-                    for (int a = 0; a < 3; ++a) note(a, a3[a]);
-                    s.x[at] = off[0][i];
-                    s.y[at] = off[1][j];
-                    s.z[at] = off[2][k];
-                    s.ai[at] = toIndex(a3[0]);
-                    s.aj[at] = toIndex(a3[1]);
-                    s.ak[at] = toIndex(a3[2]);
-                    ++at;
-                }
-    } else {
-        // Blocks one cell across, anchored at the lattice point found from
-        // the block's corner (its skewed position, floored).
-        std::array<std::vector<std::int64_t>, 2> block;
-        std::array<std::vector<double>, 2> pos;
-        for (int a = 0; a < 2; ++a)
-            for (const double c : axes[static_cast<std::size_t>(a)]) {
-                const double p = c * f;
-                pos[static_cast<std::size_t>(a)].push_back(p);
-                block[static_cast<std::size_t>(a)].push_back(floorToInt(p));
-            }
-        const std::int64_t bx0 = *std::min_element(block[0].begin(), block[0].end());
-        const std::int64_t by0 = *std::min_element(block[1].begin(), block[1].end());
-        const auto wx = static_cast<std::size_t>(*std::max_element(block[0].begin(), block[0].end()) - bx0 + 1);
-        const auto wy = static_cast<std::size_t>(*std::max_element(block[1].begin(), block[1].end()) - by0 + 1);
-        FATAL_UNLESS(wx <= 4096 && wy <= 4096, "noise: a box spanning too many lattice cells");
-        struct Anchor {
-            std::int64_t a, b;
-            double ux, uy;
-        };
-        thread_local std::vector<Anchor> anchors;
-        anchors.assign(wx * wy, Anchor{});
-        std::vector<bool> made(wx * wy, false);
-        auto anchorOf = [&](std::int64_t bx, std::int64_t by) -> const Anchor& {
-            const std::size_t k = static_cast<std::size_t>(bx - bx0) + wx * static_cast<std::size_t>(by - by0);
-            if (!made[k]) {
-                const double cx = static_cast<double>(bx), cy = static_cast<double>(by);
-                const double skew = kF2 * (cx + cy);
-                const std::int64_t a = floorToInt(cx + skew), b = floorToInt(cy + skew);
-                const double t = kG2 * static_cast<double>(a + b);
-                anchors[k] = {a, b, static_cast<double>(a) - t, static_cast<double>(b) - t};
-                made[k] = true;
-            }
-            return anchors[k];
-        };
-        std::size_t at = 0;
-        for (std::size_t j = 0; j < ny; ++j)
-            for (std::size_t i = 0; i < nx; ++i) {
-                if (!zCount.empty() && zCount[i + nx * j] < 1) continue;
-                const Anchor& an = anchorOf(block[0][i], block[1][j]);
-                note(0, an.a);
-                note(1, an.b);
-                s.x[at] = static_cast<float>(pos[0][i] - an.ux);
-                s.y[at] = static_cast<float>(pos[1][j] - an.uy);
-                s.ai[at] = toIndex(an.a);
-                s.aj[at] = toIndex(an.b);
-                ++at;
-            }
-    }
+    thread_local std::array<AxisScratch, 3> ax;
+    const std::size_t cap = kChunk + nx + 2 * kPad;
+    float* const sx = s.x.take(cap);
+    float* const sy = s.y.take(cap);
+    float* const sout = s.out.take(cap);
+    std::int32_t* const sai = s.ai.take(cap);
+    std::int32_t* const saj = s.aj.take(cap);
+    float* const sz = threeD ? s.z.take(cap) : nullptr;
+    std::int32_t* const sak = threeD ? s.ak.take(cap) : nullptr;
+    std::array<std::int64_t, 3> amin{0, 0, 0}, amax{0, 0, 0};
 
     // The owner tests' thresholds (lattice_kernels.h, Ownership), exact in
     // 128-bit integers from the box's origin; corners lie within a few cells
-    // of their points' anchors.
+    // of their points' anchors. Once the anchors' ranges are known.
     [[maybe_unused]] bool across = false;  // (the profiling text)
-    for (std::size_t a = 0; a < dims; ++a) {
-        const std::int64_t lo = amin[a] - 8, hi = amax[a] + 12;
-        FATAL_UNLESS(hi - lo < kSpan, "noise: a box's corners spanning more than the owner tests hold");
-        own.origin[a] = toIndex(lo);
-    }
-    for (std::size_t a = 0; a < dims; ++a) {
-        if (r1[a] == r0[a]) continue;
-        across = true;
-        // The boundary in lattice cells, β = W × f, as W × 2^e exactly.
-        const std::int64_t w = regions.offset + r1[a] * regions.spacing;
-        int e = 0;
-        (void)std::frexp(f, &e);
-        e -= 1;  // f = 2^e
-        // ceil(m × β) for an integer m.
-        auto ceilTimes = [&](__int128 m) -> __int128 {
-            const __int128 v = m * static_cast<__int128>(w);
-            if (e >= 0) return v << e;
-            const __int128 d = static_cast<__int128>(1) << (-e);
-            return v >= 0 ? (v + d - 1) / d : -((-v) / d);
-        };
-        const __int128 i0 = own.origin[0], j0 = own.origin[1], k0 = own.origin[2];
-        __int128 t = 0;
-        if (threeD) {
-            const __int128 c[3] = {i0, j0, k0};
-            t = ceilTimes(6) - (6 * c[a] - (i0 + j0 + k0));
-        } else {
-            const __int128 c = a == 0 ? i0 : j0;
-            t = ceilTimes(kOwnQ) - (static_cast<__int128>(kOwnQ) * c - static_cast<__int128>(kOwnP) * (i0 + j0));
+    auto planOwnership = [&] {
+        for (std::size_t a = 0; a < dims; ++a) {
+            const std::int64_t lo = amin[a] - 8, hi = amax[a] + 12;
+            FATAL_UNLESS(hi - lo < kSpan, "noise: a box's corners spanning more than the owner tests hold");
+            own.origin[a] = toIndex(lo);
         }
-        FATAL_UNLESS(t > -(static_cast<__int128>(1) << 31) && t < kNoBoundary, "noise: an owner threshold past what the kernels hold");
-        own.t[a] = static_cast<std::int32_t>(t);
-    }
-
+        for (std::size_t a = 0; a < dims; ++a) {
+            if (r1[a] == r0[a]) continue;
+            across = true;
+            // The boundary in lattice cells, β = W × f, as W × 2^e exactly.
+            const std::int64_t w = regions.offset + r1[a] * regions.spacing;
+            int e = 0;
+            (void)std::frexp(f, &e);
+            e -= 1;  // f = 2^e
+            // ceil(q × β) for an integer q.
+            auto ceilTimes = [&](__int128 q) -> __int128 {
+                const __int128 v = q * static_cast<__int128>(w);
+                if (e >= 0) return v << e;
+                const __int128 d = static_cast<__int128>(1) << (-e);
+                return v >= 0 ? (v + d - 1) / d : -((-v) / d);
+            };
+            const __int128 i0 = own.origin[0], j0 = own.origin[1], k0 = own.origin[2];
+            __int128 t = 0;
+            if (threeD) {
+                const __int128 c[3] = {i0, j0, k0};
+                t = ceilTimes(6) - (6 * c[a] - (i0 + j0 + k0));
+            } else {
+                const __int128 c = a == 0 ? i0 : j0;
+                t = ceilTimes(kOwnQ) - (static_cast<__int128>(kOwnQ) * c - static_cast<__int128>(kOwnP) * (i0 + j0));
+            }
+            FATAL_UNLESS(t > -(static_cast<__int128>(1) << 31) && t < kNoBoundary, "noise: an owner threshold past what the kernels hold");
+            own.t[a] = static_cast<std::int32_t>(t);
+        }
 #ifdef TRACY_ENABLE
-    {
         // For the measurement's reading of a capture (tracy-csvexport -u):
         // kind, points, and whether the box is across a boundary.
         char text[48];
@@ -371,21 +315,210 @@ std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf&
                                                                            : "simplex3",
                                       m, across ? "across" : "inside");
         ZoneText(text, static_cast<std::size_t>(len));
-    }
 #endif
-    const detail::Kernels& k = kernels(level);
-    const auto n = static_cast<std::size_t>(roundUp(m));
-    {
-        ZoneScopedN("noise.kernel");
-        switch (octave.kind) {
-            case Kind::Simplex2: k.simplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
-            case Kind::SuperSimplex2: k.superSimplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
-            case Kind::Simplex3:
-                k.simplex3(own, n, s.x.data(), s.y.data(), s.z.data(), s.ai.data(), s.aj.data(), s.ak.data(), s.out.data());
-                break;
+    };
+
+    // The kernel over the points filled so far: all of them at the end,
+    // else the whole registers' worth, the rest moved to the front.
+    const detail::Kernels& kern = kernels(level);
+    std::size_t fill = 0, done = 0;
+    auto flush = [&](bool last) {
+        const std::size_t count = last ? fill : fill / kPad * kPad;
+        if (count == 0) return;
+        const auto nk = static_cast<std::size_t>(roundUp(count));
+        for (std::size_t q = count; q < nk; ++q) {  // the padding: computed and dropped
+            sx[q] = sy[q] = 0.0f;
+            sai[q] = saj[q] = 0;
+            if (threeD) {
+                sz[q] = 0.0f;
+                sak[q] = 0;
+            }
+        }
+        // Straight into `out` where the whole registers fit in it; else
+        // through the scratch.
+        float* const to = done + nk <= out.size() ? out.data() + done : sout;
+        {
+            ZoneScopedN("noise.kernel");
+            switch (octave.kind) {
+                case Kind::Simplex2: kern.simplex2(own, nk, sx, sy, sai, saj, to); break;
+                case Kind::SuperSimplex2: kern.superSimplex2(own, nk, sx, sy, sai, saj, to); break;
+                case Kind::Simplex3: kern.simplex3(own, nk, sx, sy, sz, sai, saj, sak, to); break;
+            }
+        }
+        if (to == sout) std::copy(sout, sout + count, out.begin() + static_cast<std::ptrdiff_t>(done));
+        done += count;
+        const std::size_t rest = fill - count;
+        if (rest > 0) {
+            std::copy(sx + count, sx + fill, sx);
+            std::copy(sy + count, sy + fill, sy);
+            std::copy(sai + count, sai + fill, sai);
+            std::copy(saj + count, saj + fill, saj);
+            if (threeD) {
+                std::copy(sz + count, sz + fill, sz);
+                std::copy(sak + count, sak + fill, sak);
+            }
+        }
+        fill = rest;
+    };
+
+    if (threeD) {
+        // Blocks 3 cells across: an anchor's unskewed position is 3 × its
+        // block on each axis, its skewed indices 4 bx + by + bz (and turns),
+        // and an offset is exact (a dyadic position less an integer).
+        std::array<std::int64_t, 3> bmin{}, bmax{};
+        for (std::size_t a = 0; a < 3; ++a) {
+            std::int64_t* const b = ax[a].block.take(axes[a].size());
+            float* const o = ax[a].off.take(axes[a].size());
+            bmin[a] = std::numeric_limits<std::int64_t>::max();
+            bmax[a] = std::numeric_limits<std::int64_t>::min();
+            for (std::size_t t = 0; t < axes[a].size(); ++t) {
+                const double p = axes[a][t] * f;
+                b[t] = floorDiv(floorToInt(p), 3);
+                o[t] = static_cast<float>(p - 3.0 * static_cast<double>(b[t]));
+                bmin[a] = std::min(bmin[a], b[t]);
+                bmax[a] = std::max(bmax[a], b[t]);
+            }
+        }
+        for (std::size_t a = 0; a < 3; ++a) {
+            const std::size_t u = (a + 1) % 3, v = (a + 2) % 3;
+            amin[a] = 4 * bmin[a] + bmin[u] + bmin[v];
+            amax[a] = 4 * bmax[a] + bmax[u] + bmax[v];
+            (void)toIndex(amin[a]);
+            (void)toIndex(amax[a]);
+        }
+        planOwnership();
+        const std::int64_t* const bx = ax[0].block.p.get();
+        const std::int64_t* const by = ax[1].block.p.get();
+        const std::int64_t* const bz = ax[2].block.p.get();
+        const float* const ox = ax[0].off.p.get();
+        const float* const oy = ax[1].off.p.get();
+        const float* const oz = ax[2].off.p.get();
+        for (std::size_t k = 0; k < nz; ++k)
+            for (std::size_t j = 0; j < ny; ++j) {
+                const std::int64_t ci = by[j] + bz[k], cj = 4 * by[j] + bz[k], ck = by[j] + 4 * bz[k];
+                const float fy = oy[j], fz = oz[k];
+                if (zCount.empty()) {
+                    for (std::size_t i = 0; i < nx; ++i) {
+                        sx[fill + i] = ox[i];
+                        sy[fill + i] = fy;
+                        sz[fill + i] = fz;
+                        sai[fill + i] = static_cast<std::int32_t>(4 * bx[i] + ci);
+                        saj[fill + i] = static_cast<std::int32_t>(bx[i] + cj);
+                        sak[fill + i] = static_cast<std::int32_t>(bx[i] + ck);
+                    }
+                    fill += nx;
+                } else {
+                    const int* const zc = zCount.data() + nx * j;
+                    for (std::size_t i = 0; i < nx; ++i) {
+                        if (static_cast<int>(k) >= zc[i]) continue;
+                        sx[fill] = ox[i];
+                        sy[fill] = fy;
+                        sz[fill] = fz;
+                        sai[fill] = static_cast<std::int32_t>(4 * bx[i] + ci);
+                        saj[fill] = static_cast<std::int32_t>(bx[i] + cj);
+                        sak[fill] = static_cast<std::int32_t>(bx[i] + ck);
+                        ++fill;
+                    }
+                }
+                if (fill >= kChunk) flush(false);
+            }
+    } else {
+        // Blocks one cell across, anchored at the lattice point found from
+        // the block's corner (its skewed position, floored): a table over
+        // the blocks the axes use, made at once.
+        for (std::size_t a = 0; a < 2; ++a) {
+            const std::size_t na = axes[a].size();
+            double* const pos = ax[a].pos.take(na);
+            std::int64_t* const b = ax[a].block.take(na);
+            std::uint32_t* const slot = ax[a].slot.take(na);
+            std::vector<std::int64_t>& d = ax[a].distinct;
+            d.clear();
+            for (std::size_t t = 0; t < na; ++t) {
+                pos[t] = axes[a][t] * f;
+                b[t] = floorToInt(pos[t]);
+                if (d.empty() || d.back() != b[t]) d.push_back(b[t]);
+            }
+            std::sort(d.begin(), d.end());
+            d.erase(std::unique(d.begin(), d.end()), d.end());
+            for (std::size_t t = 0; t < na; ++t)
+                slot[t] = static_cast<std::uint32_t>(std::lower_bound(d.begin(), d.end(), b[t]) - d.begin());
+        }
+        const std::size_t dx = ax[0].distinct.size(), dy = ax[1].distinct.size();
+        thread_local Buffer<std::int32_t> ta, tb;
+        thread_local Buffer<double> tux, tuy;
+        std::int32_t* const tA = ta.take(dx * dy);
+        std::int32_t* const tB = tb.take(dx * dy);
+        double* const tUx = tux.take(dx * dy);
+        double* const tUy = tuy.take(dx * dy);
+        amin = {std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::int64_t>::max(), 0};
+        amax = {std::numeric_limits<std::int64_t>::min(), std::numeric_limits<std::int64_t>::min(), 0};
+        for (std::size_t v = 0; v < dy; ++v)
+            for (std::size_t u = 0; u < dx; ++u) {
+                const double cx = static_cast<double>(ax[0].distinct[u]), cy = static_cast<double>(ax[1].distinct[v]);
+                const double skew = kF2 * (cx + cy);
+                const std::int64_t a = floorToInt(cx + skew), b = floorToInt(cy + skew);
+                const double t = kG2 * static_cast<double>(a + b);
+                const std::size_t e = u + dx * v;
+                tA[e] = toIndex(a);
+                tB[e] = toIndex(b);
+                tUx[e] = static_cast<double>(a) - t;
+                tUy[e] = static_cast<double>(b) - t;
+                amin[0] = std::min(amin[0], a);
+                amax[0] = std::max(amax[0], a);
+                amin[1] = std::min(amin[1], b);
+                amax[1] = std::max(amax[1], b);
+            }
+        planOwnership();
+        const double* const px = ax[0].pos.p.get();
+        const double* const py = ax[1].pos.p.get();
+        const std::uint32_t* const ux = ax[0].slot.p.get();
+        const std::uint32_t* const uy = ax[1].slot.p.get();
+        // Runs of x coordinates in one block (ascending coordinates, as the
+        // Cartographer's: one run a block), over which a row's anchor, and
+        // so its y offset, is constant.
+        thread_local std::vector<std::uint32_t> runs;  // each run's first coordinate; then nx
+        runs.clear();
+        for (std::size_t i = 0; i < nx; ++i)
+            if (i == 0 || ux[i] != ux[i - 1]) runs.push_back(static_cast<std::uint32_t>(i));
+        runs.push_back(static_cast<std::uint32_t>(nx));
+        for (std::size_t j = 0; j < ny; ++j) {
+            const std::size_t row = dx * uy[j];
+            const double pj = py[j];
+            if (zCount.empty()) {
+                float* __restrict const ox = sx + fill;
+                float* __restrict const oy = sy + fill;
+                std::int32_t* __restrict const oa = sai + fill;
+                std::int32_t* __restrict const ob = saj + fill;
+                for (std::size_t r = 0; r + 1 < runs.size(); ++r) {
+                    const std::size_t i0 = runs[r], i1 = runs[r + 1];
+                    const std::size_t e = row + ux[i0];
+                    const double cx = tUx[e];
+                    const float fy = static_cast<float>(pj - tUy[e]);
+                    const std::int32_t a = tA[e], b = tB[e];
+                    for (std::size_t i = i0; i < i1; ++i) {
+                        ox[i] = static_cast<float>(px[i] - cx);
+                        oy[i] = fy;
+                        oa[i] = a;
+                        ob[i] = b;
+                    }
+                }
+                fill += nx;
+            } else {
+                for (std::size_t i = 0; i < nx; ++i) {
+                    if (zCount[i + nx * j] < 1) continue;
+                    const std::size_t e = row + ux[i];
+                    sx[fill] = static_cast<float>(px[i] - tUx[e]);
+                    sy[fill] = static_cast<float>(pj - tUy[e]);
+                    sai[fill] = tA[e];
+                    saj[fill] = tB[e];
+                    ++fill;
+                }
+            }
+            if (fill >= kChunk) flush(false);
         }
     }
-    std::copy(s.out.begin(), s.out.begin() + static_cast<std::ptrdiff_t>(m), out.begin());
+    flush(true);
+    FATAL_UNLESS(done == m, "noise: a grid's points miscounted");
     return m;
 }
 
