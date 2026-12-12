@@ -418,10 +418,11 @@ add_executable(beacon_tests
   tests/tests_scenario.cpp
   tests/tests_cartographer.cpp
   tests/tests_terrain_tree.cpp
+  tests/time_noise.cpp  # stock FastNoise2 as the reference (v0.2.16 step d, step 4)
   tests/measurements.cpp)
 target_include_directories(beacon_tests PRIVATE tests shaders)  # tests include shaders/pbr.glsl as C++
 target_compile_options(beacon_tests PRIVATE ${BEACON_WARNINGS} -ffp-contract=off)  # the reference recursion (tests_cartographer.cpp)
-target_link_libraries(beacon_tests PRIVATE beacon_core beacon_noise mesh_pool Threads::Threads)
+target_link_libraries(beacon_tests PRIVATE beacon_core beacon_noise FastNoise mesh_pool Threads::Threads)
 target_compile_definitions(beacon_tests PRIVATE BEACON_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
                                                BEACON_SCENARIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scenarios"
                                                BEACON_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")

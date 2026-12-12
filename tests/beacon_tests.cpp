@@ -15,6 +15,7 @@
 //   beacon_tests --time-telemetry  the registry: recording, the per-frame merge, memory (Release)
 //   beacon_tests --time-log      the logger: below threshold, into the ring, the sinks (Release)
 //   beacon_tests --time-cartographer  time one Cartographer request of each kind (Release)
+//   beacon_tests --time-noise  the noise alone: ours and stock FastNoise2, each kind and SIMD level (Release)
 //   beacon_tests --time-far-field  the 2D far field out to the view radius, nothing 3D (Release)
 //   beacon_tests --time-replan  replanning the far field as the camera moves, a frame at a time (Release)
 //   beacon_tests --time-drawn-far-field [4|8]  the drawn view's quads by kind and distance; 4: triangles from the handover (Release)
@@ -22,14 +23,32 @@
 //   beacon_tests --assess-on-demand  v0.2.15 step e: samples and triangles of sampling the far surfaces on demand (Release)
 //   beacon_tests --diag-3d     per chunk made: its cell columns open at the bottom, its 3D and 2D tops (Release)
 //   beacon_tests --terrain-bins  print the toy generator's octaves, the coarsest spacing sampling each, and their tiers
+//
+// BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512 runs the noise at that SIMD level
+// wherever the best is asked for (as the app; v0.2.16 step d's measurement).
 
+#include <cstdio>
 #include <cstdlib>
 
 #include "far_tolerance.h"
 #include "test_support.h"
+#include "noise/lattice.h"
 
 int main(int argc, char** argv) {
     const std::string arg = argc > 1 ? argv[1] : "";
+    if (const char* p = std::getenv("BEACON_NOISE_SIMD")) {
+        const auto level = noise::simdLevelNamed(p);
+        if (!level || !noise::simdLevelAvailable(*level)) {
+            std::fprintf(stderr, "BEACON_NOISE_SIMD=%s: not a SIMD level this CPU has (best, sse2, sse41, avx2, avx512)\n", p);
+            return 1;
+        }
+        noise::forceSimdLevel(*level);
+        std::printf("noise SIMD level: %s (BEACON_NOISE_SIMD)\n", noise::simdLevelName(*level));
+    }
+    if (arg == "--time-noise") {
+        timeNoise();
+        return 0;
+    }
     if (arg == "--time-telemetry") {
         timeTelemetry();
         return 0;

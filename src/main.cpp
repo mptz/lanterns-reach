@@ -55,6 +55,8 @@
 // (default: a discrete GPU before an integrated one; vk_context.cpp).
 // BEACON_GLFW_PLATFORM=x11|wayland forces GLFW's window-system backend
 // (default: GLFW's own choice, which prefers Wayland when available).
+// BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512 runs the noise at that SIMD
+// level (default: the best this CPU has; v0.2.16 step d's measurement).
 
 #include <cstdio>
 #include <cstdlib>
@@ -68,6 +70,7 @@
 #include "app.h"
 #include "blocks.h"
 #include "log.h"
+#include "noise/lattice.h"
 #include "telemetry.h"
 #include "scenario.h"
 #include "terrain_dump.h"
@@ -171,6 +174,15 @@ int runMain(const CommandLine& cl) {
     LOG_INFO(Engine, "validation: off");
 #endif
 
+    if (const char* p = std::getenv("BEACON_NOISE_SIMD")) {
+        const auto level = noise::simdLevelNamed(p);
+        if (!level || !noise::simdLevelAvailable(*level)) {
+            LOG_ERROR(Engine, "BEACON_NOISE_SIMD=%s: not a SIMD level this CPU has (best, sse2, sse41, avx2, avx512)", p);
+            return 1;
+        }
+        noise::forceSimdLevel(*level);
+        LOG_INFO(Engine, "noise SIMD level: %s (BEACON_NOISE_SIMD)", noise::simdLevelName(*level));
+    }
     if (const char* p = std::getenv("BEACON_GLFW_PLATFORM")) {
         const std::string platform = p;
         if (platform == "x11") glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);

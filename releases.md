@@ -2942,6 +2942,66 @@ holds at the close:
     wanted, the tree idle). Quiet at 5.1 s (last chunk wanted at 4.1 s,
     46 3D requests; chunks made: 27 eager, 7 gap, 9 face); five runs
     passed in 6.9–10.5 s.
+- **d, step 4: the noise measured** (owner, 2026-12-11: the library in
+  isolation beside real runs in Tracy; no end-to-end replay of the old
+  path, whose field values differ). i7-7600U (2 cores, 4 threads; SSE2,
+  SSE4.1, AVX2, no AVX-512), Release.
+  - **Tools:** `BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512` (the app and
+    `beacon_tests`; `noise::forceSimdLevel`) runs every call that asks for
+    the best level at that one. `beacon_tests --time-noise`
+    (`tests/time_noise.cpp`; beacon_tests links stock FastNoise2 for it)
+    times each kind at each level on a column node's grid (69 × 69) and
+    a cube chunk's (69³). In profiling builds `noise.evaluate` (text: kind,
+    points, ownership path) holds `noise.kernel`, and `sample.noise` has
+    the field and octave as text (`tracy-csvexport -u`).
+  - **In isolation** (ns a sample, best of repeated calls, 4 samples a
+    lattice cell; a quarter cell across the box is 0.3–0.5 less):
+
+    | kind, level | ours, one seed | ours, per corner | stock grid | stock array |
+    |---|---|---|---|---|
+    | Simplex 2D, SSE2 | 12.66 | 14.84 | 5.86 | 5.59 |
+    | Simplex 2D, SSE4.1 | 10.84 | 13.08 | 4.91 | 4.61 |
+    | Simplex 2D, AVX2 | 8.74 | 9.49 | 2.37 | 2.23 |
+    | SuperSimplex 2D, SSE2 | 14.42 | 17.06 | 7.76 | 7.06 |
+    | SuperSimplex 2D, SSE4.1 | 12.69 | 15.48 | 6.41 | 6.29 |
+    | SuperSimplex 2D, AVX2 | 9.26 | 10.37 | 2.85 | 2.69 |
+    | Simplex 3D, SSE2 | 19.80 | 25.72 | 10.19 | 9.65 |
+    | Simplex 3D, SSE4.1 | 16.56 | 21.71 | 7.86 | 8.49 |
+    | Simplex 3D, AVX2 | 13.05 | 15.69 | 4.35 | 4.01 |
+
+    Our kernels alone (a temporary timer around the kernel call, not
+    kept) run at stock's speed: Simplex 2D 5.82, 4.06 and 1.95 ns at
+    SSE2, SSE4.1 and AVX2; SuperSimplex 2D 7.54, 6.03, 2.45; Simplex 3D
+    10.85, 7.80, 4.06. The rest of our cost is the scalar preparation in
+    `evaluate` (anchors, offsets, scratch), about 7 ns a sample in 2D and
+    9 in 3D at every level: at AVX2 it is three quarters of the call, and
+    ours is 3.3–3.7× stock. SuperSimplex 2D's kernel costs about a quarter
+    more than Simplex 2D's. Stock's position array is 5–8% faster than its
+    grid, except 3D at SSE4.1 (8% slower).
+  - **In real runs** (Tracy, `build-release-prof`, each scenario from start
+    to its capture, at each level; the same 31,765–36,851 noise calls at
+    every level):
+    - The noise is 58–64% of `cartographer.generate` at AVX2 (68–76% at
+      SSE2); the kernel 27–34% of the noise at AVX2 (50–58% at SSE2).
+      Generation at AVX2 against SSE2: ground-3d 4,292 ms against 5,265,
+      mountains 8,872 against 13,965, far-field 6,150 against 7,196, coast
+      4,421 against 5,757, gaps 4,922 against 6,186.
+    - Per sample at AVX2: Simplex 2D 13.5–14.7 ns, SuperSimplex 2D
+      14.4–15.7, Simplex 3D 19.4–22.2 on one seed (2D calls average
+      2,500–3,700 points); the per-corner path 25–40% more.
+    - Per-corner ownership: 3.7–17.5% of calls, 8.6–36.4% of points (the
+      most where large 3D calls lie near a boundary: coast 99 of its 114
+      cave calls).
+    - By field: the caves are 34–64% of the noise (ground-3d 34%, far-field
+      46%, mountains 64%), each of their first five octaves 5–12%; then
+      landmass, terraces and the mountains, 8–16% each; erosion 6–11%; the
+      trigger and the styles 1.4–3% each.
+  - **Whole requests** (one run each): `--time-3d` at AVX2 against SSE2,
+    the 2D 1,587 ms against 2,061 (far-field), 1,813 against 2,446
+    (ground-3d), 1,518 against 2,036 (mountains); the 3D 281 against 327,
+    1,285 against 1,665, 963 against 1,363. `--time-cartographer`: 8 cube
+    chunks 453 ms against 586, a cube chunk 64 against 81, the root 11.8
+    against 20.5.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

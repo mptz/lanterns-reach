@@ -34,7 +34,9 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
+#include <string_view>
 
 #include <glm/vec3.hpp>
 
@@ -47,6 +49,15 @@ constexpr bool is3D(Kind k) { return k == Kind::Simplex3; }
 // one named (tests: every level gives the same bits).
 enum class SimdLevel : std::uint8_t { Best, SSE2, SSE41, AVX2, AVX512 };
 bool simdLevelAvailable(SimdLevel level);
+// Names as BEACON_NOISE_SIMD takes them: "best", "sse2", "sse41", "avx2",
+// "avx512".
+const char* simdLevelName(SimdLevel level);
+std::optional<SimdLevel> simdLevelNamed(std::string_view name);
+// Measurement (v0.2.16 step d, step 4): every call that asks for Best runs
+// at this level instead (Best: no override). The app sets it from
+// BEACON_NOISE_SIMD, beacon_tests likewise; it must be available.
+void forceSimdLevel(SimdLevel level);
+SimdLevel forcedSimdLevel();
 
 // One octave: its kind and frequency, lattice cells a unit (a power of two,
 // so a sample's position in cells is exact).

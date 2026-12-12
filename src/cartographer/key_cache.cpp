@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 #include "cartographer/scratch.h"
 #include "profiling.h"
@@ -110,6 +111,13 @@ std::size_t FieldSampler::sample(const terra::Band& b, int octave, const std::ar
         return f.seeds[o];
     };
     ZoneScopedN("sample.noise");
+#ifdef TRACY_ENABLE
+    {
+        char text[40];
+        const int len = std::snprintf(text, sizeof text, "%s %u", terra::fieldName(field_), o);
+        ZoneText(text, static_cast<std::size_t>(len));
+    }
+#endif
     return noise::evaluate(octaveOf(field_, b, octave), regionsOf(b.tier), seeds, axes[0], axes[1], axes[2], zCount, out);
 }
 

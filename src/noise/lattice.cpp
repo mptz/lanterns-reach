@@ -8,6 +8,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <memory>
 #include <mutex>
@@ -17,6 +18,7 @@
 
 #include "fatal.h"
 #include "noise/lattice_kernels.h"
+#include "profiling.h"
 
 namespace noise {
 
@@ -31,6 +33,7 @@ constexpr double kF2 = (kRoot3 - 1.0) / 2.0;  // 2D skew
 constexpr double kG2 = (3.0 - kRoot3) / 6.0;  // 2D unskew
 
 std::atomic<bool> gForcePerCorner{false};
+std::atomic<SimdLevel> gForcedLevel{SimdLevel::Best};
 
 FastSIMD::FeatureSet featureSet(SimdLevel l) {
     switch (l) {
@@ -87,6 +90,30 @@ bool simdLevelAvailable(SimdLevel level) {
     return (have & want) == want;
 }
 
+const char* simdLevelName(SimdLevel level) {
+    switch (level) {
+        case SimdLevel::Best: return "best";
+        case SimdLevel::SSE2: return "sse2";
+        case SimdLevel::SSE41: return "sse41";
+        case SimdLevel::AVX2: return "avx2";
+        case SimdLevel::AVX512: return "avx512";
+    }
+    return "?";
+}
+
+std::optional<SimdLevel> simdLevelNamed(std::string_view name) {
+    for (const SimdLevel l : {SimdLevel::Best, SimdLevel::SSE2, SimdLevel::SSE41, SimdLevel::AVX2, SimdLevel::AVX512})
+        if (name == simdLevelName(l)) return l;
+    return std::nullopt;
+}
+
+void forceSimdLevel(SimdLevel level) {
+    FATAL_UNLESS(simdLevelAvailable(level), "noise: a SIMD level forced that this CPU doesn't have");
+    gForcedLevel.store(level);
+}
+
+SimdLevel forcedSimdLevel() { return gForcedLevel.load(); }
+
 std::int64_t Regions::at(double c) const { return floorDiv(floorToInt(c) - offset, spacing); }
 
 double reach(Kind k) {
@@ -105,6 +132,8 @@ void forcePerCornerOwnership(bool on) { gForcePerCorner.store(on); }
 std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf& seedOf, std::span<const double> xs,
                      std::span<const double> ys, std::span<const double> zs, std::span<const int> zCount, std::span<float> out,
                      SimdLevel level) {
+    ZoneScopedN("noise.evaluate");
+    if (level == SimdLevel::Best) level = gForcedLevel.load(std::memory_order_relaxed);
     const bool threeD = is3D(octave.kind);
     const std::size_t nx = xs.size(), ny = ys.size(), nz = threeD ? zs.size() : 1;
     FATAL_UNLESS(zCount.empty() || zCount.size() == nx * ny, "noise: a z count per column of another grid");
@@ -274,14 +303,30 @@ std::size_t evaluate(const Octave& octave, const Regions& regions, const SeedOf&
             }
     }
 
+#ifdef TRACY_ENABLE
+    {
+        // For the measurement's reading of a capture (tracy-csvexport -u):
+        // kind, points, and which ownership path.
+        char text[48];
+        const int len = std::snprintf(text, sizeof text, "%s %zu %s",
+                                      octave.kind == Kind::Simplex2        ? "simplex2"
+                                      : octave.kind == Kind::SuperSimplex2 ? "supersimplex2"
+                                                                           : "simplex3",
+                                      m, own.single ? "one" : "corner");
+        ZoneText(text, static_cast<std::size_t>(len));
+    }
+#endif
     const detail::Kernels& k = kernels(level);
     const auto n = static_cast<std::size_t>(roundUp(m));
-    switch (octave.kind) {
-        case Kind::Simplex2: k.simplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
-        case Kind::SuperSimplex2: k.superSimplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
-        case Kind::Simplex3:
-            k.simplex3(own, n, s.x.data(), s.y.data(), s.z.data(), s.ai.data(), s.aj.data(), s.ak.data(), s.out.data());
-            break;
+    {
+        ZoneScopedN("noise.kernel");
+        switch (octave.kind) {
+            case Kind::Simplex2: k.simplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
+            case Kind::SuperSimplex2: k.superSimplex2(own, n, s.x.data(), s.y.data(), s.ai.data(), s.aj.data(), s.out.data()); break;
+            case Kind::Simplex3:
+                k.simplex3(own, n, s.x.data(), s.y.data(), s.z.data(), s.ai.data(), s.aj.data(), s.ak.data(), s.out.data());
+                break;
+        }
     }
     std::copy(s.out.begin(), s.out.begin() + static_cast<std::ptrdiff_t>(m), out.begin());
     return m;

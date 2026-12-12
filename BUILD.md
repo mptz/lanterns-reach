@@ -65,6 +65,9 @@ Environment variables:
   discrete GPU, then an integrated one, then a CPU implementation; the log
   lists the candidates and the chosen driver).
 - `BEACON_GLFW_PLATFORM=x11|wayland` forces GLFW's window system.
+- `BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512` runs the noise at that SIMD
+  level (default: the best the CPU has; the app and `beacon_tests` both
+  read it). For measuring; every level gives the same bits.
 
 ## Headless checks
 
