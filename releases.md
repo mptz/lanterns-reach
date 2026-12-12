@@ -2899,6 +2899,27 @@ holds at the close:
     the surface at its viewpoint straddles two stacked 3D nodes, neither
     holding its whole range, so the 2D is drawn unsunk under them (b5's
     per-node rule), until the octree overhaul. Release and Debug 37/37.
+- **d, step 3: new scenario places** (owner, 2026-12-11, chosen on the
+  worldwide field; each place has its own seed now):
+  - **mountains.json:** seed `01M9N6VRF00QFP59ZJ7EM5Q9WH`, camera
+    (-119613561.9, 485084345.6, 6152.1), on a ridge among mountains.
+  - **ground-3d.json:** seed `01M9N6XMC0MY4VZ3EWDP56B229`, camera
+    (-508492483.8, -97106744.0, 533.8), terraced ground up close with
+    mountains behind.
+  - **coast.json:** seed `01M9N6ZMD6X6TQRSZXM473QDZH`, camera
+    (-199242865.2, 254659390.4, 9.2), a shore across water to a peak.
+  - far-field.json and gaps.json keep seed "beacon" and their camera.
+  - **Tests:** the terrain tests take the places from `kGround3dSeed`,
+    `kGround3dCamera`, `kMountainsSeed` and `kMountainsCamera` (the
+    states tests and the `--time-*` routines that used the old cameras).
+    Cases 17 and 18 hold again at the new mountain place (290 chunk
+    columns with a drawn 3D node above their ground, 256 ground points
+    beyond the 3D's reach, none drawn by nobody), so they are checks
+    again; case 4 stays expected until the octree overhaul.
+  - **Captures** (lavapipe, Debug, validation on, 1280×720): whole plan
+    staged by frame 91 at mountains (87 3D chunks, 619,396 quads), 19 at
+    ground-3d (11, 31,174), 17 at coast (15, 59,982); no validation
+    errors. Release and Debug 37/37.
 - **What is drawn, by kind** (owner, 2026-12-09: the 2D's cost; gauges
   `render.drawn.items_3d`, `quads_3d`, `items_other`, `quads_other`,
   `items_surface`, `surface_triangles`, `surface_vertices`): at ground-3d

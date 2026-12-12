@@ -33,6 +33,13 @@
 
 namespace {
 
+// The scenarios' places the tests use (scenarios/terrain; owner,
+// 2026-12-11, chosen on the worldwide field): their seeds and cameras.
+constexpr const char* kGround3dSeed = "01M9N6XMC0MY4VZ3EWDP56B229";
+const WorldPos kGround3dCamera{-508492483.8, -97106744.0, 533.8};
+constexpr const char* kMountainsSeed = "01M9N6VRF00QFP59ZJ7EM5Q9WH";
+const WorldPos kMountainsCamera{-119613561.9, 485084345.6, 6152.1};
+
 using cartographer::Content;
 using cartographer::NodeBox;
 using cartographer::NodeKind;
@@ -2341,9 +2348,9 @@ void testStatesTiles() {
 void testStatesBeyondReach() {
     SurveyorRules rules = stateRules();
     rules.rung8 = rules.handover;
-    // Among steep mountains: mountains.json's camera (seed "beacon").
-    Rig rig("beacon", rules);
-    const WorldPos vp{235663252.5, 561651198.7, 2219.4};
+    // Among steep mountains: mountains.json's camera and seed.
+    Rig rig(kMountainsSeed, rules);
+    const WorldPos vp = kMountainsCamera;
     rig.settle(vp);
     rig.fill3D(vp);
     std::vector<std::array<double, 3>> beyond;
@@ -2364,10 +2371,7 @@ void testStatesBeyondReach() {
             }
     rig.fillAt(beyond, vp);
     const int none = rig.undrawn(beyond);
-    // (v0.2.16 step d: the worldwide field changed the terrain at this camera,
-    // which has no steep mountains now; repointed with the new mountain
-    // place, d's step 3.)
-    EXPECT_UNTIL("v0.2.16 step d.3, a new mountain place", !beyond.empty());
+    CHECK(!beyond.empty());
     CHECK(none == 0);  // case 17 (b5: the 2D draws what the 3D doesn't)
     std::printf("  states, beyond the 3D's reach: %zu ground points in 3D tiles outside every cube root, %d drawn by nobody\n", beyond.size(), none);
 }
@@ -2446,8 +2450,8 @@ void testStatesBoth() {
 // rises above the 2D, or counting any 3D over a column as covering it,
 // would fail it.
 void testStatesAboveGround() {
-    Rig rig("beacon", stateRules());
-    const WorldPos vp{235663252.5, 561651198.7, 2219.4};  // mountains.json
+    Rig rig(kMountainsSeed, stateRules());
+    const WorldPos vp = kMountainsCamera;
     rig.settle(vp);
     rig.fill3D(vp);
     int above = 0, undrawnBelow = 0;
@@ -2466,9 +2470,7 @@ void testStatesAboveGround() {
                 undrawnBelow += twoD + threeD == 0 ? 1 : 0;
             }
     }
-    // (v0.2.16 step d: no steep mountains at this camera now; repointed
-    // with the new mountain place, d's step 3.)
-    EXPECT_UNTIL("v0.2.16 step d.3, a new mountain place", above > 0 && undrawnBelow == 0);  // case 18
+    CHECK(above > 0 && undrawnBelow == 0);  // case 18
     std::printf("  states, above the ground: %d chunk columns with a drawn 3D node above their ground, %d of those grounds drawn by nobody\n",
                 above, undrawnBelow);
 }
@@ -3425,18 +3427,18 @@ void timeReplan() {
 }
 
 // beacon_tests --time-swaps [h] (Release; v0.2.16 step a): mesh swapping
-// from motion. At ground-3d.json's camera (seed "beacon"), the view built
+// from motion. At ground-3d.json's camera and seed, the view built
 // and settled, then walked back and forth along x at 4 units a second,
 // each trip of `span` units out and back, settling at each end; the
 // meshes made and retired per round trip after the first (a viewer who
 // keeps crossing the same boundaries), for spans either side of the
 // replanning distance. With h ≥ 0, SurveyorRules::hysteresis is set to it.
 void timeSwaps(double hysteresis) {
-    const WorldPos start{-915149978.7, 60146484.5, 1750.8};
+    const WorldPos start = kGround3dCamera;
     for (const double span : {24.0, 48.0, 96.0, 192.0}) {
         SurveyorRules rules;
         if (hysteresis >= 0.0) rules.hysteresis = hysteresis;
-        TerrainView view("beacon", registry(), 1, rules);
+        TerrainView view(kGround3dSeed, registry(), 1, rules);
         WorldPos vp = start;
         std::size_t made = 0, retired = 0;
         int merges = 0, splits = 0;
@@ -3475,14 +3477,14 @@ void timeSwaps(double hysteresis) {
 }
 
 // beacon_tests --time-draw-pass (Release; v0.2.16 step b3): the draw pass
-// at ground-3d.json's camera (seed "beacon"), settled with everything
+// at ground-3d.json's camera and seed, settled with everything
 // installed, then standing still and walking at 4 units a second (an
 // update and every upload installed each frame): drawFlags (the kept
 // state) against drawFlagsFull (the state worked out every frame, as
 // before b3), in microseconds a frame.
 void timeDrawPass() {
-    const WorldPos start{-915149978.7, 60146484.5, 1750.8};
-    TerrainView view("beacon", registry(), 1);
+    const WorldPos start = kGround3dCamera;
+    TerrainView view(kGround3dSeed, registry(), 1);
     std::map<std::uint32_t, std::uint64_t> installed;
     const TerrainView::Installed inst = [&](std::uint32_t item) {
         const auto it = installed.find(item);
@@ -3527,16 +3529,16 @@ void timeDrawPass() {
 
 // beacon_tests --time-held (Release; v0.2.16 b4): what holding costs in
 // mesh bytes (as the mesh pool stores them: 8 a quad, a far surface's
-// vertices 8, indices 2, appearances 4). At ground-3d.json's camera (seed
-// "beacon"), settled, then walked 300 units at 8 a second, every upload
+// vertices 8, indices 2, appearances 4). At ground-3d.json's camera and
+// seed, settled, then walked 300 units at 8 a second, every upload
 // installed each frame, the draw pass each frame. Per frame: the bytes of
 // every live item, of those drawn, of hidden column nodes (kept for when a
 // tile is 2D again), and of the meshes that only exist because of a swap
 // in progress (a split node still holding its own, and retiring nodes
 // still drawn); the standing figures, and the walk's peaks.
 void timeHeld() {
-    const WorldPos start{-915149978.7, 60146484.5, 1750.8};
-    TerrainView view("beacon", registry(), 1);
+    const WorldPos start = kGround3dCamera;
+    TerrainView view(kGround3dSeed, registry(), 1);
     std::map<std::uint32_t, std::uint64_t> installed;
     std::map<std::uint32_t, std::size_t> bytes;  // each item's latest mesh
     const TerrainView::Installed inst = [&](std::uint32_t item) {
@@ -3636,13 +3638,14 @@ void seamReport(const Terrain& t) {
 void time3D() {
     struct Spot {
         const char* name;
+        const char* seed;
         WorldPos at;
     };
-    const Spot spots[] = {{"far-field.json's camera", {-246893906.7, 729905824.9, 1942.9}},
-                          {"ground-3d.json's camera", {-915149978.7, 60146484.5, 1750.8}},
-                          {"mountains.json's camera", {235663252.5, 561651198.7, 2219.4}}};
+    const Spot spots[] = {{"far-field.json's camera", "beacon", {-246893906.7, 729905824.9, 1942.9}},
+                          {"ground-3d.json's camera", kGround3dSeed, kGround3dCamera},
+                          {"mountains.json's camera", kMountainsSeed, kMountainsCamera}};
     for (const Spot& sp : spots) {
-        Terrain t("beacon");
+        Terrain t(sp.seed);
         Surveyor s(t, SurveyorRules{});
         s.setViewpoint(sp.at);
         const PlanStats st = s.plan();
@@ -3694,8 +3697,9 @@ void time3D() {
 // chunk, its cell columns with nothing but air or water (the surface below
 // it), and its mean top against the 2D's over the same chunk column.
 void diag3D() {
-    for (const WorldPos vp : {WorldPos{-246893906.7, 729905824.9, 1942.9}, WorldPos{-915149978.7, 60146484.5, 1750.8}}) {
-        Terrain t("beacon");
+    for (const auto& [seed, vp] : {std::pair<const char*, WorldPos>{"beacon", {-246893906.7, 729905824.9, 1942.9}},
+                                   std::pair<const char*, WorldPos>{kGround3dSeed, kGround3dCamera}}) {
+        Terrain t(seed);
         struct Chunk3 {
             NodeBox box;
             int below = 0;
