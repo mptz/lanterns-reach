@@ -1901,7 +1901,15 @@ blocks between 1,024 and 2,048.
       the seed by the tests' bits, one permute on AVX2 and AVX-512 (8 seeds
       in a register), a select tree on SSE. Target: on average under 2×
       stock FastNoise2. The scalar preparation (anchors, offsets) next if
-      still needed.
+      still needed (done 2026-12-12, bit for bit: 1.5–2.05× stock at the
+      finest octave, about 1.85× weighted; releases.md).
+    - **The experiment dropped** (owner, 2026-12-12: superseded by the one
+      path in the loop): its two aims are met or not wanted. The loop is
+      already uniform without a table; the security scheme is enough as it
+      is (fog of war and the key hierarchies; the stock hash is fine, so no
+      keyed hash). A table would also need a gather FastSIMD lacks
+      (hardware on AVX2 and AVX-512, scalar loads on SSE), likely slowing a
+      kernel now near stock's speed. Neither variant was built.
     - **The baseline's shape** (owner, 2026-12-11): the kernels a
       FastSIMD dispatch library of our own in `src/noise` (noise may serve
       more than generation), FastNoise2 left as vendored, the stock
