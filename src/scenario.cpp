@@ -238,7 +238,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces", "subcubeStudy"});
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
@@ -363,6 +363,11 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             if (!b.is_number_integer() || (b.get<std::int64_t>() != 4 && b.get<std::int64_t>() != 8))
                 fail("terrain.blockSpacingMax", "must be 4 or 8");
             s.blockSpacingMax = b.get<std::int64_t>();
+        }
+        if (j["terrain"].contains("subcubeStudy")) {
+            const auto& f = j["terrain"]["subcubeStudy"];
+            if (!f.is_number_integer() || f.get<long>() < 1) fail("terrain.subcubeStudy", "must be a whole number of frames, at least 1");
+            s.subcubeStudy = f.get<long>();
         }
         if (j["terrain"].contains("farPixels")) {
             const auto& f = j["terrain"]["farPixels"];

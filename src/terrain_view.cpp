@@ -8,6 +8,7 @@
 #include <set>
 
 #include "bitmask_mesh.h"
+#include "cartographer/terrain.h"
 #include "packed_quad.h"
 #include "slope_normal.h"
 #include "surface_mesh.h"
@@ -54,19 +55,23 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const TerrainNode& node = terrain_.node(id);
         if (d.box().log2Size != cartographer::kChunkLog2 && !node.atRungSize()) return;  // a draw node, or a downgrade's replacement
         const auto t0 = std::chrono::steady_clock::now();
-        const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
-        WorldMesh m;
-        m.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
-        m.cellLog2 = d.box().log2Size - cartographer::kChunkLog2;
         const MeshContext context{registry_, states_};
-        if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
-            if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, m);
-        } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
-            // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
-            std::vector<std::uint8_t> normals;
-            if (quad::slopeNormals(m.cellLog2)) normals = slope::ofBrick(*palette, states_);
-            bitmaskMeshPalette(*palette, context, true, m, normals.empty() ? nullptr : normals.data());
-        }
+        auto meshBrick = [&](const Brick<cartographer::WorldgenMaterial>& from, int cellLog2) {
+            const std::unique_ptr<Brick<StateId>> states = translation_.translate(from.clone());
+            WorldMesh out;
+            out.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
+            out.cellLog2 = cellLog2;
+            if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
+                if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, out);
+            } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
+                // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
+                std::vector<std::uint8_t> normals;
+                if (quad::slopeNormals(out.cellLog2)) normals = slope::ofBrick(*palette, states_);
+                bitmaskMeshPalette(*palette, context, true, out, normals.empty() ? nullptr : normals.data());
+            }
+            return out;
+        };
+        WorldMesh m = meshBrick(*brick, d.box().log2Size - cartographer::kChunkLog2);
         // A coarse mesh's bits 33–40 are slope normals: no frames in it.
         if (quad::slopeNormals(m.cellLog2))
             for (std::uint64_t raw : m.translucentQuads)
@@ -75,6 +80,37 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         ++stats_.chunks;
         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
+        if (study_) {
+            // The study: 8 octant items, each with its coarse mesh and its
+            // quads below the surface counted.
+            std::array<WorldMesh, 8> fine = subcube::splitByOctant(m);
+            const std::vector<cartographer::WorldgenMaterial> cells = subcube::downsample(*brick);
+            const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(cells);
+            const std::array<WorldMesh, 8> coarse = subcube::splitByOctant(meshBrick(*coarseBrick, m.cellLog2 + 1), 16);
+            const cartographer::TerrainInputs in{d.box(), d.fields()};
+            const auto surface = [&](int i, int j) {
+                return cartographer::surfaceAt(in, i + cartographer::kApronSamples, j + cartographer::kApronSamples);
+            };
+            std::array<subcube::Octant, 8> octants;
+            std::vector<WorldMesh> meshes;
+            std::vector<int> which;
+            for (int o = 0; o < 8; ++o) {
+                octants[static_cast<std::size_t>(o)].coarse = coarse[static_cast<std::size_t>(o)];
+                if (fine[static_cast<std::size_t>(o)].empty()) continue;
+                octants[static_cast<std::size_t>(o)].fineQuads = static_cast<int>(fine[static_cast<std::size_t>(o)].quads.size() +
+                                                                                  fine[static_cast<std::size_t>(o)].translucentQuads.size() +
+                                                                                  fine[static_cast<std::size_t>(o)].cutoutQuads.size());
+                octants[static_cast<std::size_t>(o)].below = subcube::quadsBelow(fine[static_cast<std::size_t>(o)], surface);
+                meshes.push_back(std::move(fine[static_cast<std::size_t>(o)]));
+                which.push_back(o);
+            }
+            addItems(id, meshes);
+            const std::vector<std::uint32_t>& items = items_[id];
+            for (std::size_t k = 0; k < which.size(); ++k) octants[static_cast<std::size_t>(which[k])].item = items[items.size() - which.size() + k];
+            study_->addNode(id, std::move(octants));
+            chunks_[{d.box().min.x, d.box().min.y}].insert(id);
+            return;
+        }
         std::vector<WorldMesh> one;
         one.push_back(std::move(m));
         addItems(id, one);
@@ -89,6 +125,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                 if (c->second.empty()) chunks_.erase(c);
             }
         }
+        if (study_) study_->forgetNode(id);
         const auto it = items_.find(id);
         if (it == items_.end()) return;
         for (std::uint32_t item : it->second) retire(item);
@@ -110,6 +147,24 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
         inFlight_.insert(item);
     }
     drawDirty_ = true;
+}
+
+void TerrainView::setSubcubeStudy(bool on) {
+    if (on && !study_) study_ = std::make_unique<subcube::Study>();
+    if (!on) study_.reset();
+}
+
+std::vector<TerrainView::Upload> TerrainView::studySwap(std::vector<std::uint32_t>& hide) {
+    std::vector<Upload> out;
+    if (!study_) return out;
+    subcube::Study::Swap s = study_->swap([&](TerrainNodeId id) { return terrain_.node(id).drawn; });
+    for (auto& [item, mesh] : s.install) {
+        out.push_back({item, ++versions_[item], std::move(mesh)});
+        inFlight_.insert(item);
+    }
+    hide = std::move(s.hide);
+    drawDirty_ = true;
+    return out;
 }
 
 void TerrainView::retire(std::uint32_t item) {

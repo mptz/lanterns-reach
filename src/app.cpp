@@ -242,6 +242,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         // (terrain_view.h).
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
+        // The sub-cube study (branch octree): the frame the plan was staged,
+        // the visibility read-back last noted, the items hidden by its swap.
+        long stagedFrame = -1, quietSince = -1;
+        std::size_t chunksSeen = 0;
+        std::uint64_t studyNoted = 0;
+        std::set<std::uint32_t> studyHidden;
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
         SurveyorRules terrainRules;  // terrain.rungs, then the F3 Terrain tab
         std::deque<TerrainView::Upload> terrainQueue;
@@ -306,6 +312,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
+            if (sc.subcubeStudy) terrainView->setSubcubeStudy(true);  // branch octree: plan step 1
             // Without camera.pos, a random start, standing on it, as ? does
             // (owner, 2026-12-05). Logged either way.
             if (!sc.cameraPosSet) {
@@ -524,6 +531,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing)", frame,
                                  terrainTotals.chunks, terrainTotals.chunkQuads, terrainTotals.chunkMeshMs);
                         terrainStaged = true;
+                        stagedFrame = frame;
                     }
                     ZoneScopedN("terrain draw flags");
                     terrainView->setShown(!views.on(Feature::No2D), !views.on(Feature::No3D));
@@ -531,11 +539,35 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     for (const auto& [item, drawn] : terrainView->drawFlags(
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
                              views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr, &sinks))
-                        renderer.setDrawn(item, drawn);
+                        renderer.setDrawn(item, drawn && !studyHidden.count(item));
                     for (const auto& [item, units] : sinks) renderer.setSink(item, units);
+                    if (subcube::Study* study = terrainView->subcubeStudy()) {
+                        if (renderer.visibilitySubmission() != 0 && renderer.visibilitySubmission() != studyNoted && !study->swapped()) {
+                            studyNoted = renderer.visibilitySubmission();
+                            study->noteVisible([&](std::uint32_t item) { return renderer.itemVisible(item); });
+                        }
+                        // Quiet: staged, nothing wanted, no chunk made since.
+                        const bool busy = stagedFrame < 0 || terrainView->terrain().requestCount() != 0 || !terrainView->settled() ||
+                                          !terrainQueue.empty() || terrainTotals.chunks != chunksSeen;
+                        chunksSeen = terrainTotals.chunks;
+                        if (busy) quietSince = -1;
+                        else if (quietSince < 0) quietSince = frame;
+                        if (quietSince >= 0 && !study->swapped() && frame >= quietSince + *sc.subcubeStudy) {
+                            study->report([&](TerrainNodeId id) { return terrainView->terrain().node(id).drawn; });
+                            std::vector<std::uint32_t> hide;
+                            for (TerrainView::Upload& u : terrainView->studySwap(hide)) terrainQueue.push_back(std::move(u));
+                            for (std::uint32_t item : hide) {
+                                studyHidden.insert(item);
+                                renderer.setDrawn(item, false);
+                            }
+                            reg.restartRun();  // --gpu-report from here: the estimate drawn
+                            LOG_INFO(World, "subcube study: swapped at frame %ld (%zu hidden); the run window restarts", frame, hide.size());
+                        }
+                    }
                     // The signals (v0.2.13 step d): the latest gap picks walked
                     // and wanted (within the backoff), and the chunks' masks.
-                    if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks()) {
+                    if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks();
+                        gp && !(terrainView->subcubeStudy() && terrainView->subcubeStudy()->swapped())) {  // the study's swap: no new chunks
                         terrainView->signal(gp->camera, gp->invViewProj, gp->width, gp->height, gp->picks, glfwGetTime());
                         if (terrainView->signalStats().ran)
                             reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));

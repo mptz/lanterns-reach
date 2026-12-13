@@ -360,6 +360,31 @@ them, noted in brackets.
    candidate downsampling rules on the coarse meshes and look at them.
    [Sub-cube meshes: a gamble to profile; the downsampling rule.]
    Go or no-go on sub-cube meshes before step 3.
+   - **Results** (2026-12-12, branch `octree`; `terrain.subcubeStudy`,
+     `scenarios/study/`; HD 620, Release; each view once, standing; the
+     conservative oracle, so the estimate is an upper bound on what is
+     installed):
+
+     | place, 8 headings | quads, estimate vs today | quads below the surface (of today's) | items vs today | G-buffer, today → estimate |
+     |---|---|---|---|---|
+     | far-field | 80.8% | 53.9% | 4.65× (+6.6 probes) | 6.31 → 5.83 ms |
+     | ground-3d | 83.5% | 61.9% | 4.70× (+5.5 probes) | 5.28 → 5.24 ms |
+     | mountains | 84.3% | 53.6% | 5.07× (+9.1 probes) | 7.50 → 6.93 ms |
+
+     Per view the estimate ranges from 29% of today's quads (far-field,
+     looking back at 180°) to 96%; looking along the ground, 80–93%.
+     The G-buffer pass (both passes, the 2D included) gains 0–0.6 ms, up
+     to 2.6 ms in one view (mountains at 270°: 11.19 → 8.57).
+   - **Caves dominate the 3D's quads.** Half or more of today's 3D quads
+     lie a cell or more below the surface (checked against
+     `Terrain::heightAt`: 364,113 against 364,660 of 489,048 at ground-3d,
+     90°): cave walls, never seen. Most of them are in octants the oracle
+     calls seen, because those octants also hold the surface, so sub-cube
+     granularity alone doesn't remove them; an exact per-pixel oracle
+     would likely not either, for the same reason. The gamble's quad
+     savings are modest (16–19%); the caves are the larger lever, to
+     consider in the design (meshing cave walls only where exposed, or
+     visibility at a finer grain below the surface).
 2. **Draw detection for meshes.** Extend the gap-pick pass: at its
    sampled pixels, read back the item ID and depth (an R32UI item-ID
    target written by the opaque G-buffer pass). Per item, the frame it

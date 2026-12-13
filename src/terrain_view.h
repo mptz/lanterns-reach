@@ -58,6 +58,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -70,6 +71,7 @@
 #include "coords.h"
 #include "gap_picks.h"
 #include "state_table.h"
+#include "subcube_study.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
 #include "terrain_tree.h"
@@ -217,6 +219,14 @@ public:
         return it == versions_.end() ? 0 : it->second;
     }
 
+    // The sub-cube study (subcube_study.h; branch `octree`, plan step 1):
+    // on before any node is meshed, each 3D node drawn as 8 octant items.
+    void setSubcubeStudy(bool on);
+    subcube::Study* subcubeStudy() { return study_.get(); }
+    // The study's estimate swapped in: the coarse meshes' uploads, and the
+    // items to keep hidden from now on (`hide`).
+    std::vector<Upload> studySwap(std::vector<std::uint32_t>& hide);
+
 private:
     using Column = std::pair<std::int64_t, std::int64_t>;
     std::uint32_t takeItem();
@@ -237,6 +247,7 @@ private:
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
+    std::unique_ptr<subcube::Study> study_;
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     std::optional<double> plannedTime_;  // when, if the update was given the time

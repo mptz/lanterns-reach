@@ -1,0 +1,1 @@
+{"include": "../terrain/mountains.json", "camera": {"pos": [-119613561.9, 485084345.6, 6152.1], "look": [-119613661.2, 485084333.7, 6110.7]}, "terrain": {"subcubeStudy": 60}, "frames": 1200}
