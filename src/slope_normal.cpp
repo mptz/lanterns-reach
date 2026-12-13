@@ -46,98 +46,134 @@ void Average::add(std::uint32_t code) {
     if (code != kNone) sum_ += unit[code & 255u];
 }
 
-std::vector<std::uint8_t> ofBrick(const PaletteBrick<StateId>& brick, const StateTable& states) {
-    constexpr int E = kChunkSize, P = E + 1;
-    static_assert(E == 64, "a row of cells is one 64-bit word");
-    // Per thread, kept between calls: the cells' palette indices and the
-    // summed occupancy (its zero planes x, y or z = 0 are never written, so
-    // it is zeroed once).
-    struct Scratch {
-        std::vector<std::uint32_t> index = std::vector<std::uint32_t>(kBrickCells);
-        std::vector<std::int32_t> sum = std::vector<std::int32_t>(static_cast<std::size_t>(P * P * P), 0);
-        std::vector<std::uint8_t> air;
-    };
-    thread_local Scratch t;
-    brick.exportIndices(t.index.data());
-    t.air.assign(brick.entries(), 0);
-    for (std::uint32_t e = 0; e < brick.entries(); ++e) t.air[e] = states.isAir(brick.entry(e)) ? 1 : 0;
-    // Filled cells as rows: bit x of rows[y + E·z].
-    std::array<std::uint64_t, E * E> rows{};
+namespace {
+
+constexpr int E = kChunkSize, P = E + 1;
+static_assert(E == 64, "a row of cells is one 64-bit word");
+
+// Filled cells (every state but air) as rows: bit x of rows[y + E·z].
+std::vector<std::uint64_t> filledRows(const PaletteBrick<StateId>& brick, const StateTable& states) {
+    thread_local std::vector<std::uint32_t> index(kBrickCells);
+    brick.exportIndices(index.data());
+    std::vector<std::uint8_t> air(brick.entries(), 0);
+    for (std::uint32_t e = 0; e < brick.entries(); ++e) air[e] = states.isAir(brick.entry(e)) ? 1 : 0;
+    std::vector<std::uint64_t> rows(static_cast<std::size_t>(E * E), 0);
     for (int r = 0; r < E * E; ++r) {
         std::uint64_t bits = 0;
-        const std::uint32_t* idx = &t.index[static_cast<std::size_t>(r) * E];
-        for (int x = 0; x < E; ++x) bits |= static_cast<std::uint64_t>(t.air[idx[x]] ^ 1u) << x;
+        const std::uint32_t* idx = &index[static_cast<std::size_t>(r) * E];
+        for (int x = 0; x < E; ++x) bits |= static_cast<std::uint64_t>(air[idx[x]] ^ 1u) << x;
         rows[static_cast<std::size_t>(r)] = bits;
     }
+    return rows;
+}
+
+// Exposed cells of a row: filled with an empty neighbour inside the Brick
+// (its neighbours aren't known: beyond its edge counts as filled).
+std::uint64_t exposedRow(const std::vector<std::uint64_t>& rows, int y, int z) {
+    auto row = [&](int yy, int zz) { return rows[static_cast<std::size_t>(yy + E * zz)]; };
+    const std::uint64_t f = row(y, z);
+    std::uint64_t empty = ~(f << 1 | 1u) | ~(f >> 1 | std::uint64_t{1} << 63);
+    if (y > 0) empty |= ~row(y - 1, z);
+    if (y < E - 1) empty |= ~row(y + 1, z);
+    if (z > 0) empty |= ~row(y, z - 1);
+    if (z < E - 1) empty |= ~row(y, z + 1);
+    return f & empty;
+}
+
+}  // namespace
+
+Field::Field(const PaletteBrick<StateId>& brick, const StateTable& states)
+    : rows_(filledRows(brick, states)), sum_(static_cast<std::size_t>(P * P * P), 0) {
     // Summed occupancy, S(x, y, z) over cells below (x, y, z): any box's
     // count in eight reads. Built per row from a running count along x.
-    auto S = [&](int x, int y, int z) -> std::int32_t& { return t.sum[static_cast<std::size_t>(x + P * (y + P * z))]; };
     for (int z = 1; z <= E; ++z)
         for (int y = 1; y <= E; ++y) {
-            const std::uint64_t bits = rows[static_cast<std::size_t>((y - 1) + E * (z - 1))];
+            const std::uint64_t bits = rows_[static_cast<std::size_t>((y - 1) + E * (z - 1))];
             std::int32_t run = 0;
             for (int x = 1; x <= E; ++x) {
                 run += static_cast<std::int32_t>((bits >> (x - 1)) & 1u);
                 S(x, y, z) = run + S(x, y - 1, z) + S(x, y, z - 1) - S(x, y - 1, z - 1);
             }
         }
-    // Cells [lo, hi) per axis, clamped; their filled count and volume.
-    auto box = [&](glm::ivec3 lo, glm::ivec3 hi, double& volume) {
-        lo = glm::clamp(lo, glm::ivec3(0), glm::ivec3(E));
-        hi = glm::clamp(hi, glm::ivec3(0), glm::ivec3(E));
-        if (hi.x <= lo.x || hi.y <= lo.y || hi.z <= lo.z) {
-            volume = 0.0;
-            return 0.0;
-        }
-        volume = static_cast<double>((hi.x - lo.x) * (hi.y - lo.y) * (hi.z - lo.z));
-        return static_cast<double>(S(hi.x, hi.y, hi.z) - S(lo.x, hi.y, hi.z) - S(hi.x, lo.y, hi.z) - S(hi.x, hi.y, lo.z) +
-                                   S(lo.x, lo.y, hi.z) + S(lo.x, hi.y, lo.z) + S(hi.x, lo.y, lo.z) - S(lo.x, lo.y, lo.z));
-    };
-    std::vector<std::uint8_t> out(kBrickCells, 0);
+}
+
+double Field::box(glm::ivec3 lo, glm::ivec3 hi, double& volume) const {
+    lo = glm::clamp(lo, glm::ivec3(0), glm::ivec3(E));
+    hi = glm::clamp(hi, glm::ivec3(0), glm::ivec3(E));
+    if (hi.x <= lo.x || hi.y <= lo.y || hi.z <= lo.z) {
+        volume = 0.0;
+        return 0.0;
+    }
+    volume = static_cast<double>((hi.x - lo.x) * (hi.y - lo.y) * (hi.z - lo.z));
+    return static_cast<double>(S(hi.x, hi.y, hi.z) - S(lo.x, hi.y, hi.z) - S(hi.x, lo.y, hi.z) - S(hi.x, hi.y, lo.z) + S(lo.x, lo.y, hi.z) +
+                               S(lo.x, hi.y, lo.z) + S(hi.x, lo.y, lo.z) - S(lo.x, lo.y, lo.z));
+}
+
+glm::dvec3 Field::gradient(glm::ivec3 c) const {
+    // Per axis: the filled share on the low side less the high side's (the
+    // normal points toward empty), over the distance between the two
+    // halves' centres (a missing half, at the Brick's edge, is the cell's
+    // own slab).
     constexpr int R = kRadius;
-    auto row = [&](int y, int z) { return rows[static_cast<std::size_t>(y + E * z)]; };
-    for (int z = 0; z < E; ++z)
-        for (int y = 0; y < E; ++y) {
-            // Exposed: filled with an empty neighbour inside the Brick (its
-            // neighbours aren't known: beyond its edge counts as filled).
-            const std::uint64_t f = row(y, z);
-            std::uint64_t empty = ~(f << 1 | 1u) | ~(f >> 1 | std::uint64_t{1} << 63);
-            if (y > 0) empty |= ~row(y - 1, z);
-            if (y < E - 1) empty |= ~row(y + 1, z);
-            if (z > 0) empty |= ~row(y, z - 1);
-            if (z < E - 1) empty |= ~row(y, z + 1);
-            for (std::uint64_t exposed = f & empty; exposed != 0; exposed &= exposed - 1) {
-                const glm::ivec3 c(std::countr_zero(exposed), y, z);
-                // Per axis: the filled share on the low side less the high
-                // side's (the normal points toward empty), over the distance
-                // between the two halves' centres (a missing half, at the
-                // Brick's edge, is the cell's own slab).
-                glm::dvec3 g(0.0);
-                for (int a = 0; a < 3; ++a) {
-                    glm::ivec3 lo = c - glm::ivec3(R), hi = c + glm::ivec3(R + 1);
-                    glm::ivec3 loL = lo, hiL = hi, loH = lo, hiH = hi;
-                    hiL[a] = c[a];
-                    loH[a] = c[a] + 1;
-                    double vL = 0.0, vH = 0.0;
-                    double fL = box(loL, hiL, vL), fH = box(loH, hiH, vH);
-                    double cL = -0.5 * (1.0 + std::min(R, c[a])), cH = 0.5 * (1.0 + std::min(R, E - 1 - c[a]));
-                    if (vL == 0.0) {
-                        hiL[a] = c[a] + 1;
-                        loL[a] = c[a];
-                        fL = box(loL, hiL, vL);
-                        cL = 0.0;
-                    }
-                    if (vH == 0.0) {
-                        loH[a] = c[a];
-                        hiH[a] = c[a] + 1;
-                        fH = box(loH, hiH, vH);
-                        cH = 0.0;
-                    }
-                    g[a] = (vL > 0.0 && vH > 0.0 && cH > cL) ? (fL / vL - fH / vH) / (cH - cL) : 0.0;
-                }
-                out[brickCellIndex(c.x, c.y, c.z)] = static_cast<std::uint8_t>(encode(g));
-            }
+    glm::dvec3 g(0.0);
+    for (int a = 0; a < 3; ++a) {
+        glm::ivec3 lo = c - glm::ivec3(R), hi = c + glm::ivec3(R + 1);
+        glm::ivec3 loL = lo, hiL = hi, loH = lo, hiH = hi;
+        hiL[a] = c[a];
+        loH[a] = c[a] + 1;
+        double vL = 0.0, vH = 0.0;
+        double fL = box(loL, hiL, vL), fH = box(loH, hiH, vH);
+        double cL = -0.5 * (1.0 + std::min(R, c[a])), cH = 0.5 * (1.0 + std::min(R, E - 1 - c[a]));
+        if (vL == 0.0) {
+            hiL[a] = c[a] + 1;
+            loL[a] = c[a];
+            fL = box(loL, hiL, vL);
+            cL = 0.0;
         }
+        if (vH == 0.0) {
+            loH[a] = c[a];
+            hiH[a] = c[a] + 1;
+            fH = box(loH, hiH, vH);
+            cH = 0.0;
+        }
+        g[a] = (vL > 0.0 && vH > 0.0 && cH > cL) ? (fL / vL - fH / vH) / (cH - cL) : 0.0;
+    }
+    return g;
+}
+
+std::uint32_t Field::code(glm::ivec3 c) const { return encode(gradient(c)); }
+
+std::uint32_t Field::blockCode(glm::ivec3 coarse) const {
+    glm::dvec3 g(0.0);
+    for (int dz = 0; dz < 2; ++dz)
+        for (int dy = 0; dy < 2; ++dy)
+            for (int dx = 0; dx < 2; ++dx) g += gradient(2 * coarse + glm::ivec3(dx, dy, dz));
+    return encode(g);
+}
+
+std::vector<std::uint8_t> ofBrick(const PaletteBrick<StateId>& brick, const StateTable& states) { return ofBrick(Field(brick, states)); }
+
+std::vector<std::uint8_t> ofBrick(const Field& field) {
+    std::vector<std::uint8_t> out(kBrickCells, 0);
+    for (int z = 0; z < E; ++z)
+        for (int y = 0; y < E; ++y)
+            for (std::uint64_t exposed = exposedRow(field.rows(), y, z); exposed != 0; exposed &= exposed - 1) {
+                const glm::ivec3 c(std::countr_zero(exposed), y, z);
+                out[brickCellIndex(c.x, c.y, c.z)] = static_cast<std::uint8_t>(field.code(c));
+            }
+    return out;
+}
+
+std::vector<std::uint8_t> ofCoarse(const Field& fine, const PaletteBrick<StateId>& coarse, const StateTable& states) {
+    const std::vector<std::uint64_t> rows = filledRows(coarse, states);
+    std::vector<std::uint8_t> out(kBrickCells, 0);
+    constexpr int H = E / 2;
+    for (int z = 0; z < H; ++z)
+        for (int y = 0; y < H; ++y)
+            for (std::uint64_t exposed = exposedRow(rows, y, z) & ((std::uint64_t{1} << H) - 1); exposed != 0; exposed &= exposed - 1) {
+                const glm::ivec3 c(std::countr_zero(exposed), y, z);
+                out[brickCellIndex(c.x, c.y, c.z)] = static_cast<std::uint8_t>(fine.blockCode(c));
+            }
     return out;
 }
 

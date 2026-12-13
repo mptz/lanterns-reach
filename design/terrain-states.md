@@ -166,6 +166,11 @@ Column nodes don't change: one mesh each, as today.
 
   Node boundaries need none: their faces are drawn already (outside a
   node reads as air).
+- **Seam lighting** (owner, 2026-12-12): slope normals, for both meshes
+  and the caps, come from the fine Brick's occupancy (`slope::Field`): a
+  coarse cell's from its 2×2×2 block's fine gradients, a cap's from its
+  cell (fine) or block (coarse), so both sides of a seam light a slope
+  alike.
 
 | Sub-cube state | Installed | Drawn |
 |---|---|---|
@@ -566,6 +571,7 @@ if it starts to hold, so it is made a plain check there.
 | 28. (Octree) the backoff: seen again within 2T of a timeout, T doubles (capped at 60 s); seen again later, T back at 4 | `testStatesBackoff` | holds (step 5b: seen 1 s after each timeout, T 8, 16, 32, 60, 60, 60 s; seen 121 s after one, back to 4) |
 | 29. (Octree) the fine reach: a seen sub-cube beyond fineReach × r/2 stays coarse, inside it switches to fine; the lock keeps to (1 + h) × the reach; no backoff counted | `testStatesFineReach` | holds (step 5b: a sub-cube 322 units out locked, held in the hysteresis band both ways, fine inside; no timeout or backoff counted) |
 | 30. (Octree) the downsample against native Bricks at twice the spacing: under 3% of cells differ in kind, without bias, and tops keep their material | `testDownsampleMatchesNative` (tests_cartographer.cpp) | holds (step 5b: parents of 128 to 1,024, 0.22% to 1.99% differ, solid in each alone within 47:53; no top differs in material; the old rule's 0.99% to 5.46%, 98% solid in the downsample alone) |
+| 31. (Octree) seam lighting: coarse normals from the fine Brick agree with the fine ones, and caps carry slope normals | `testSeamNormals` (tests_terrain_tree.cpp) | holds (step 5b: mean angle to the fine normals, before and after, rolling 5.2° and 2.0°, steep 9.4° and 5.1°, rugged 16.0° and 6.1°; every cap with a slope normal) |
 
 ## Open
 

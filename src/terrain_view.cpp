@@ -89,7 +89,11 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         if (d.box().log2Size != cartographer::kChunkLog2 && !node.atRungSize()) return;  // a draw node, or a downgrade's replacement
         const auto t0 = std::chrono::steady_clock::now();
         const MeshContext context{registry_, states_};
-        auto meshBrick = [&](const Brick<cartographer::WorldgenMaterial>& from, int cellLog2) {
+        // The fine Brick's occupancy field (octree step 5b): the fine mesh's
+        // slope normals, and the coarse mesh's and the caps' from it too, so
+        // both sides of a seam light a slope alike.
+        std::optional<slope::Field> fineField;
+        auto meshBrick = [&](const Brick<cartographer::WorldgenMaterial>& from, int cellLog2, bool coarse) {
             const std::unique_ptr<Brick<StateId>> states = translation_.translate(from.clone());
             WorldMesh out;
             out.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
@@ -97,14 +101,17 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
                 if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, out);
             } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
-                // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
+                // A coarse Brick's faces carry its slope normals (v0.2.15 step d2),
+                // a coarse mesh's from the fine Brick's field.
+                if (!coarse) fineField.emplace(*palette, states_);
                 std::vector<std::uint8_t> normals;
-                if (quad::slopeNormals(out.cellLog2)) normals = slope::ofBrick(*palette, states_);
+                if (quad::slopeNormals(out.cellLog2))
+                    normals = !coarse ? slope::ofBrick(*fineField) : fineField ? slope::ofCoarse(*fineField, *palette, states_) : slope::ofBrick(*palette, states_);
                 bitmaskMeshPalette(*palette, context, true, out, normals.empty() ? nullptr : normals.data());
             }
             return out;
         };
-        WorldMesh m = meshBrick(*brick, d.box().log2Size - cartographer::kChunkLog2);
+        WorldMesh m = meshBrick(*brick, d.box().log2Size - cartographer::kChunkLog2, false);
         // A coarse mesh's bits 33–40 are slope normals: no frames in it.
         if (quad::slopeNormals(m.cellLog2))
             for (std::uint64_t raw : m.translucentQuads)
@@ -135,11 +142,16 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const auto appearance = [&](cartographer::WorldgenMaterial mat, int face) {
             return states_.appearance(translation_.state(mat), static_cast<orient::Face>(face));
         };
-        sub_cubes::addFineCaps(m, *brick, coarseCells, appearance);
+        sub_cubes::CapNormal fineNormal, coarseNormal;
+        if (fineField) {
+            if (quad::slopeNormals(m.cellLog2)) fineNormal = [&](glm::ivec3 c) { return fineField->code(c); };
+            coarseNormal = [&](glm::ivec3 c) { return fineField->blockCode(c); };
+        }
+        sub_cubes::addFineCaps(m, *brick, coarseCells, appearance, fineNormal);
         std::array<WorldMesh, sub_cubes::kOctants> fine = sub_cubes::splitByOctant(m);
         const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells);
-        WorldMesh coarseWhole = meshBrick(*coarseBrick, m.cellLog2 + 1);
-        sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance);
+        WorldMesh coarseWhole = meshBrick(*coarseBrick, m.cellLog2 + 1, true);
+        sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance, coarseNormal);
         std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(coarseWhole, 16);
         const bool fineNow = node.alwaysFine;
         SubCubes& sc = subCubes_[id];

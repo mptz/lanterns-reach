@@ -94,7 +94,7 @@ int octantAt(const cartographer::NodeBox& box, const glm::dvec3& p) {
 }
 
 void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fine, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
-             const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance) {
+             const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance, const CapNormal& normal) {
     using cartographer::WorldgenMaterial;
     auto solid = [](WorldgenMaterial m) { return m != cartographer::kWorldgenAir && !cartographer::terra::isWater(m); };
     auto coarseAt = [&](int x, int y, int z) { return coarseCells[brickCellIndex(x, y, z)]; };
@@ -121,6 +121,7 @@ void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fin
                         }
                     if (!open) continue;
                     quad::Quad q{.cell = {c[0], c[1], c[2]}, .w = 1, .h = 1, .face = static_cast<orient::Face>(face), .appearance = appearance(m, face)};
+                    if (normal) quad::setNormalCode(q, normal(glm::ivec3(c[0], c[1], c[2])));
                     coarse.quads.push_back(quad::pack(q));
                 }
         }
@@ -128,7 +129,7 @@ void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fin
 }
 
 void addFineCaps(WorldMesh& fine, const Brick<cartographer::WorldgenMaterial>& cells, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
-                 const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance) {
+                 const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance, const CapNormal& normal) {
     using cartographer::WorldgenMaterial;
     auto solid = [](WorldgenMaterial m) { return m != cartographer::kWorldgenAir && !cartographer::terra::isWater(m); };
     auto fineAt = [&](int x, int y, int z) { return cells.at(static_cast<std::uint32_t>(brickCellIndex(x, y, z))); };
@@ -146,6 +147,7 @@ void addFineCaps(WorldMesh& fine, const Brick<cartographer::WorldgenMaterial>& c
                     if (!solid(m) || !solid(fineAt(d[0], d[1], d[2]))) continue;  // a face already, or nothing to cap
                     if (solid(coarseCells[brickCellIndex(d[0] / 2, d[1] / 2, d[2] / 2)])) continue;
                     quad::Quad q{.cell = {c[0], c[1], c[2]}, .w = 1, .h = 1, .face = static_cast<orient::Face>(face), .appearance = appearance(m, face)};
+                    if (normal) quad::setNormalCode(q, normal(glm::ivec3(c[0], c[1], c[2])));
                     fine.quads.push_back(quad::pack(q));
                 }
         }

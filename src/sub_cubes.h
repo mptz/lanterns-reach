@@ -56,12 +56,15 @@ int octantAt(const cartographer::NodeBox& box, const glm::dvec3& p);
 // cells just across the plane isn't solid.
 // `appearance(material, face)` gives the face's appearance id. Opaque quads,
 // one coarse cell each, no slope normal.
+// `normal(cell)`, if given, is a cap's slope normal code (slope_normal.h; a
+// mesh coarser than 1 unit): the cell's, as the faces beside it carry.
+using CapNormal = std::function<std::uint32_t(glm::ivec3 cell)>;
 void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fine, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
-             const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance);
+             const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance, const CapNormal& normal = {});
 // A fine mesh's (point sampling lets coarse be air where fine is solid): a
 // fine cell solid beside a fine cell that is solid too (so the fine mesh has
 // no face there) whose coarse cell is air, its face toward the plane.
 void addFineCaps(WorldMesh& fine, const Brick<cartographer::WorldgenMaterial>& cells, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
-                 const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance);
+                 const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance, const CapNormal& normal = {});
 
 }  // namespace sub_cubes

@@ -735,6 +735,95 @@ void testSlopeNormals() {
     CHECK(!quad::slopeNormals(0) && quad::slopeNormals(1));
 }
 
+// Seam normals (octree step 5b; owner, 2026-12-12: the seams were the
+// slope normals'): on rolling, steep and rugged made-up ground, each coarse
+// top's normal against the mean of the fine ones on its block's four
+// columns' tops, in degrees: the coarse Brick's own (before) and the fine
+// Brick's field's (slope::ofCoarse, after), under 0.6 of before. And caps
+// carry the field's codes, not none.
+void testSeamNormals() {
+    namespace terra = cartographer::terra;
+    const WorldgenTranslation tr(terra::palette(), testStates());
+    const StateId stone = tr.state(terra::kStone);
+    struct Ground {
+        const char* name;
+        double (*z)(int x, int y);
+    };
+    const Ground grounds[] = {
+        {"rolling", [](int x, int y) { return 30.0 + 8.0 * std::sin(x / 9.0) + 6.0 * std::cos(y / 7.0); }},
+        {"steep", [](int x, int y) { return 30.0 + 14.0 * std::sin(x / 6.0) + 10.0 * std::cos(y / 5.0); }},
+        {"rugged", [](int x, int y) { return 30.0 + 20.0 * std::sin(x / 5.0) * std::cos(y / 4.0); }},
+    };
+    for (const Ground& g : grounds) {
+    auto ground = g.z;
+    auto fine = makePaletteBrick<StateId>(1);
+    fine->append(kAirState);
+    fine->append(stone);
+    std::vector<cartographer::WorldgenMaterial> fineCells(kBrickCells, cartographer::kWorldgenAir);
+    for (int z = 0; z < 64; ++z)
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                if (z < ground(x, y)) {
+                    fine->setIndex(static_cast<std::uint32_t>(brickCellIndex(x, y, z)), 1u);
+                    fineCells[brickCellIndex(x, y, z)] = terra::kStone;
+                }
+    auto coarse = makePaletteBrick<StateId>(1);
+    coarse->append(kAirState);
+    coarse->append(stone);
+    const auto fineBrick = cartographer::buildBrick(fineCells);
+    const std::vector<cartographer::WorldgenMaterial> coarseCells = sub_cubes::downsample(*fineBrick);
+    for (std::uint32_t i = 0; i < kBrickCells; ++i)
+        if (coarseCells[i] != cartographer::kWorldgenAir) coarse->setIndex(i, 1u);
+    const slope::Field field(*fine, testStates());
+    const std::vector<std::uint8_t> fineN = slope::ofBrick(field), before = slope::ofBrick(*coarse, testStates()),
+                                     after = slope::ofCoarse(field, *coarse, testStates());
+    auto top = [](auto at, int x, int y, int zMax) {
+        for (int z = zMax - 1; z >= 0; --z)
+            if (at(x, y, z)) return z;
+        return -1;
+    };
+    double sumBefore = 0.0, sumAfter = 0.0, worstAfter = 0.0;
+    int n = 0;
+    for (int y = 2; y < 30; ++y)  // clear of the Bricks' edges, where the box is clamped
+        for (int x = 2; x < 30; ++x) {
+            const int cz = top([&](int a, int b, int c) { return coarseCells[brickCellIndex(a, b, c)] != cartographer::kWorldgenAir; }, x, y, 32);
+            // The fine reference: the mean of the block's four columns' top normals.
+            slope::Average mean;
+            bool tops = true;
+            for (int dy = 0; dy < 2; ++dy)
+                for (int dx = 0; dx < 2; ++dx) {
+                    const int fz = top([&](int a, int b, int c) { return fineCells[brickCellIndex(a, b, c)] != cartographer::kWorldgenAir; },
+                                       2 * x + dx, 2 * y + dy, 64);
+                    tops = tops && fz >= 0;
+                    if (fz >= 0) mean.add(fineN[brickCellIndex(2 * x + dx, 2 * y + dy, fz)]);
+                }
+            if (cz < 0 || !tops) continue;
+            const std::uint32_t f = mean.code();
+            const std::uint8_t b = before[brickCellIndex(x, y, cz)], a = after[brickCellIndex(x, y, cz)];
+            if (f == slope::kNone || b == slope::kNone || a == slope::kNone) continue;
+            auto deg = [](std::uint32_t p, std::uint32_t q) {
+                return std::acos(std::clamp(glm::dot(slope::decode(p), slope::decode(q)), -1.0, 1.0)) * 180.0 / 3.14159265358979;
+            };
+            sumBefore += deg(b, f);
+            sumAfter += deg(a, f);
+            worstAfter = std::max(worstAfter, deg(a, f));
+            ++n;
+        }
+    const double meanBefore = sumBefore / std::max(n, 1), meanAfter = sumAfter / std::max(n, 1);
+    // Caps with the field's codes.
+    WorldMesh fc, cc;
+    auto appearance = [](cartographer::WorldgenMaterial, int face) { return static_cast<std::uint32_t>(face); };
+    sub_cubes::addFineCaps(fc, *fineBrick, coarseCells, appearance, [&](glm::ivec3 c) { return field.code(c); });
+    sub_cubes::addCaps(cc, *fineBrick, coarseCells, appearance, [&](glm::ivec3 c) { return field.blockCode(c); });
+    int caps = 0, coded = 0;
+    for (const WorldMesh* m : {&fc, &cc})
+        for (std::uint64_t raw : m->quads) ++caps, coded += quad::normalCode(quad::unpack(raw)) != slope::kNone ? 1 : 0;
+    CHECK(n > 500 && meanAfter < 0.6 * meanBefore && caps > 0 && coded == caps);
+    std::printf("  seam normals, %s: %d coarse tops, mean angle to the fine normals %.1f deg from the coarse Brick, %.1f from the fine field (worst %.1f); %d caps, %d with a slope normal\n",
+                g.name, n, meanBefore, meanAfter, worstAfter, caps, coded);
+    }
+}
+
 // Far surfaces' tolerance (far_tolerance.h; v0.2.15 steps d and i): growing
 // with distance and node size; a node drawn no nearer than the level rule or
 // the early stop allows; the early stop by density and haze alone (the level
@@ -3325,6 +3414,7 @@ void runTerrainTreeTests() {
     testColumnSurface();
     testFarTolerance();
     testSlopeNormals();
+    testSeamNormals();
     testOctree();
     testHysteresis();
     testView();

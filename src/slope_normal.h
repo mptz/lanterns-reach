@@ -47,4 +47,34 @@ private:
 inline constexpr int kRadius = 3;
 std::vector<std::uint8_t> ofBrick(const PaletteBrick<StateId>& brick, const StateTable& states);
 
+// A Brick's smoothed occupancy, for the slope at any of its cells (ofBrick's,
+// exposed or not): its gradient over the box kRadius cells each way, toward
+// empty (unnormalised), and its code; and a block's (octree step 5b): the
+// 2×2×2 cells under a coarse cell, their gradients summed.
+class Field {
+public:
+    Field(const PaletteBrick<StateId>& brick, const StateTable& states);
+    glm::dvec3 gradient(glm::ivec3 cell) const;
+    std::uint32_t code(glm::ivec3 cell) const;
+    std::uint32_t blockCode(glm::ivec3 coarseCell) const;
+    const std::vector<std::uint64_t>& rows() const { return rows_; }  // filled cells: bit x of rows[y + 64·z]
+
+private:
+    std::vector<std::uint64_t> rows_;
+    std::vector<std::int32_t> sum_;
+    std::int32_t& S(int x, int y, int z) { return sum_[static_cast<std::size_t>(x + 65 * (y + 65 * z))]; }
+    std::int32_t S(int x, int y, int z) const { return sum_[static_cast<std::size_t>(x + 65 * (y + 65 * z))]; }
+    double box(glm::ivec3 lo, glm::ivec3 hi, double& volume) const;
+};
+
+// ofBrick's, from a field already made.
+std::vector<std::uint8_t> ofBrick(const Field& field);
+
+// A coarse mesh's normals from its fine Brick (octree step 5b; owner,
+// 2026-12-12: the seams' lighting): per exposed cell of the coarse Brick
+// (its 32³ in the low corner), the fine field's block code, so a coarse
+// face and the fine faces beside it light the same slope alike (the fine
+// mesh's radius in units, not twice it, and not the coarser Brick's).
+std::vector<std::uint8_t> ofCoarse(const Field& fine, const PaletteBrick<StateId>& coarse, const StateTable& states);
+
 }  // namespace slope

@@ -600,6 +600,21 @@ them, noted in brackets.
      7.04 ms, GPU total 11.87; walking 219,752 quads, 5.49 and 7.15 ms.
      Release and Debug 37/37 (one Release `gaps_check` failure in 0.1 s,
      at start, not reproduced in two runs); no validation errors.
+   - **Seam lighting** (owner, 2026-12-12, HD 620): artifacts at fine-to-
+     coarse steps remained, seen only where slope normals blend in, and
+     almost all gone with the ramp pushed out: the slope normals. Two
+     causes: caps had none (lit by their axis amid sloped lighting), and
+     each mesh's normals came from its own Brick at its own cell size (a
+     coarse mesh's smoothed over twice the units, on the blockier
+     point-sampled Brick). Built: `slope::Field`, the fine Brick's
+     occupancy, giving the fine mesh's normals, the coarse mesh's
+     (`slope::ofCoarse`: per exposed coarse cell, its 2×2×2 block's fine
+     gradients summed) and the caps' (fine caps their cell's, coarse caps
+     their block's). Coarse tops against the mean of the fine normals over
+     their block's columns (`testSeamNormals`, made-up ground): rolling
+     5.2° before, 2.0° after; steep 9.4°, 5.1°; rugged 16.0°, 6.1°.
+     Not done: normals across node boundaries (each Brick's box clamped at
+     its edge), left unless the artifacts show at band edges.
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to
