@@ -458,7 +458,10 @@ them, noted in brackets.
      (a 64-bit read and atomic on every drawn pixel had cost 2.88: the
      subgroup reduction took most of it back; 0.09 of the rest is the
      second sample, about 0.27 the hash, the fetch and the vote on every
-     drawn pixel).
+     drawn pixel). Accepted for now (owner, 2026-12-12: no
+     micro-optimization until the design's broader shape settles); options
+     noted for later: one sample a tile, every other pixel each way
+     competing, or a compute pass over the G-buffer.
 5. **Seen switches coarse to fine, and gates refinement.** A seen
    sub-cube's fine mesh replaces its coarse one, with hysteresis and a
    limit on toggles [coarse/fine toggling]. A node wanting to refine
