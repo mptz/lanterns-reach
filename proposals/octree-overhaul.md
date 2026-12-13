@@ -502,6 +502,75 @@ them, noted in brackets.
    step 5, for memory and a lid on quad counts): a fine sub-cube back to
    coarse once unseen long enough, with a limit on back-and-forth toggles
    [coarse/fine toggling].
+   - **Agreed** (owner, 2026-12-12): a sub-cube is fine while all hold:
+     seen within its timeout, within its band's fine reach, and its
+     coarse mesh not empty; an always fine node's sub-cubes are fine
+     regardless. Otherwise it is coarse. Every switch is a new version of
+     the same item, the old mesh drawn until the new one is installed, and
+     both meshes stay held off the GPU, so switching makes nothing.
+     - *Timeout.* Coarse once unseen for T seconds, T starting at 4 (the
+       clock, not frames: the frame rate varies). The sampling rate makes
+       this a screen-size rule too: 96 samples a frame, 2 a tile of about
+       33,000 pixels at 1600×1000, so a sub-cube covering `a` pixels is
+       sampled about 2a/33,000 times a frame, and one of 100 pixels about
+       every 3 seconds at 60 fps. Those near the threshold would toggle by
+       chance, hence:
+     - *Backoff.* A sub-cube seen again within 2T of its timeout coarsening
+       it has its T doubled, to at most 60 s; one seen again later has its
+       T back at 4. This bounds how often any sub-cube toggles.
+     - *Fine reach.* Within each rung's band, from half its radius r to r
+       (Full's band taken as r/2 to r too, its inside eager or fine), a
+       sub-cube is coarse beyond fineReach × r/2 from the viewpoint,
+       seen or not, by its centre, with the rungs' hysteresis (coarse past
+       fineReach × r/2 × (1 + h), fine again inside fineReach × r/2).
+       fineReach is √2 by default (owner, 2026-12-12), the band's
+       midpoint in on-screen size: a cell's on-screen size is cell ÷
+       distance, so the cells then range from 0.71 to 1.41 times today's
+       largest (fine at the band's inside edge) in every band, twice the
+       smallest whatever the threshold; fineReach is a quality knob
+       (1.5, half by radius: 0.67 to 1.33). Switches at 181, 362, 724 and
+       1,448 feet with the default rungs; 2-unit cells from 181 feet.
+       `terrain.fineReach` in a scenario tries another. It gives nearly the
+       profile of rung radii at 0.71 of today's, by sub-cube swaps between
+       meshes already made in place of node splits; the fine meshes beyond
+       it are held unused until the viewer nears them.
+     - Distance switches don't count toward the backoff. The seen octants
+       the tree hears are unchanged (refinement still follows what was
+       seen).
+     - Deferred: a lid on fine quads (the least recently seen coarsened
+       past a budget), unless the verdict matrix shows a need; retreating
+       whole nodes once their children go unseen.
+     - Risks accepted (owner, 2026-12-12: to be judged by eye): coarse
+       meshes cover most of what is seen, so the downsampling's vertical
+       bias shows more; at a band's outer edge a downsampled coarse mesh
+       meets the next band's natively made fine one at the same cell size,
+       the downsample fatter, a step of up to a cell (as unseen coarse
+       sub-cubes there do today); 16-unit cells from 1,448 feet to the 2D
+       (step g's to judge).
+   - **Built** (2026-12-12, branch `octree`): `TerrainView::refreshSubCubes`
+     after each read-back's samples; a sub-cube's seen time in seconds,
+     its timeout, its last timeout coarsening and its lock; an always fine
+     node's sub-cubes switched to fine if they were coarse.
+     `SurveyorRules::fineReach`, `coarsenAfter`, `coarsenAfterMax`;
+     `terrain.fineReach` in scenarios; telemetry `terrain.coarsened`,
+     `terrain.backoffs`, `terrain.subcubes.locked`. Cases 27–29. Release
+     and Debug 37/37; no validation errors (lavapipe, walking mountains).
+     HD 620, one run each, the fine reach at √2 against 2 (the timeout
+     alone; 2 still locks 41 sub-cubes standing, whose centres lie past r):
+     | | √2 | 2 | step 5 |
+     |---|---|---|---|
+     | Mountains standing: 3D quads | 216,464 | 301,750 | 330,607 |
+     | G-buffer, ms | 7.40 | 8.47 | 8.86 |
+     | GPU total, ms | 12.44 | 13.56 | 13.92 |
+     | Sub-cubes coarse (locked) / fine | 376 (251) / 154 | 271 (41) / 243 | 279 / 267 |
+     | Timeouts / backoffs, 15 s | 16 / 12 | 29 / 23 | — |
+     | Walking mountains (640×360): 3D quads | 208,443 | 299,223 | — |
+     | G-buffer / GPU total, ms | 5.28 / 6.77 | 6.44 / 7.93 | — |
+     | Timeouts / backoffs | 37 / 12 | 69 / 23 | — |
+
+     Standing still, most timeouts are followed by a sighting within 2T
+     (12 of 16): sub-cubes near the sampling's size threshold, as
+     expected, which the backoff slows.
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to

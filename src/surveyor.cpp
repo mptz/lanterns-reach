@@ -81,6 +81,15 @@ double Surveyor::distanceTo(const NodeBox& b) const {
     return boxDistance(viewpoint_, x0, y0, z0, x0 + s, y0 + s, z0 + s);
 }
 
+double Surveyor::bandRadius(int leafLog2) const {
+    switch (leafLog2 - kChunkLog2) {
+        case 0: return rules_.realBlocks;
+        case 1: return rules_.rung2;
+        case 2: return rules_.handover;
+        default: return rules_.rung8;
+    }
+}
+
 double Surveyor::allowedSpacing(double d) const {
     if (d < rules_.realBlocks) return 1.0;
     if (d < rules_.rung2) return 2.0;

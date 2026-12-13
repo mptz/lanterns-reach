@@ -116,8 +116,10 @@ The view holds, per sub-cube:
 - both meshes, off the GPU until installed (owner, 2026-12-12: made
   together; meshing time matters far less than GPU time);
 - **installed:** none, coarse or fine (one at a time, under one item);
-- **seen:** the latest frame a seen sample (a sampled pixel's item id,
-  read back a frame or two late) landed on it.
+- **seen:** when (seconds) a seen sample (a sampled pixel's item id,
+  read back a frame or two late) last landed on it;
+- its **timeout** (step 5b), and whether the **fine reach** locks it
+  coarse.
 
 It reports to the tree each node's **seen octants**, 8 bits, the
 Surveyor's input for refining only what is seen. Water boxes stay one item.
@@ -127,9 +129,20 @@ Column nodes don't change: one mesh each, as today.
   fine node's fine; the first seen sample on a coarse sub-cube switches it
   to fine, a new version of the same item, the coarse mesh drawn until the
   fine one is installed (a node is ready once each item has a mesh
-  installed, so a switch never hides it). One way in step 5; the next step
-  brings coarsening back with hysteresis (owner, 2026-12-12: memory, and
-  a lid on quads).
+  installed, so a switch never hides it).
+- **Coarsening** (step 5b; owner, 2026-12-12: memory, and a lid on quads):
+  a sub-cube is fine while it was seen within its timeout, is within its
+  band's fine reach, and has a coarse mesh with quads; an always fine
+  node's are fine regardless; the rest are coarse. Switches either way
+  are new versions of the same item, as above.
+  - *Timeout:* T seconds unseen, from 4; seen again within 2T of a timeout
+    coarsening it, T doubles (to 60 at most), later, back to 4.
+  - *Fine reach:* a leaf's band runs from half its rung's radius r to r;
+    beyond `fineReach` × r/2 (√2 by default: 181, 362, 724 and 1,448
+    feet) from the viewpoint, by its centre, a sub-cube is coarse, seen or
+    not; locked past (1 + hysteresis) times that, unlocked inside it.
+    Distance switches don't count toward the timeout's backoff.
+  - The seen octants the tree hears don't change with either.
 - **Seams** (owner, 2026-12-12: isotropic): coarse solid contains fine
   solid (a 2×2×2 block is solid if any cell is), so across an octant plane
   of any orientation inside a node the only crack is where a coarse
@@ -145,7 +158,7 @@ Column nodes don't change: one mesh each, as today.
 | Sub-cube state | Installed | Drawn |
 |---|---|---|
 | Unmeshed | none | no |
-| Coarse | coarse | yes, while its node is drawn |
+| Coarse | coarse (first; unseen past its timeout; or beyond the fine reach) | yes, while its node is drawn |
 | Fine | fine | yes, while its node is drawn |
 | Empty | none (neither mesh has quads) | nothing to draw |
 | Probe | a box over its parent's mesh bounds in the octant (an unmade child's) | yes, magenta (stage 1), until the child's meshes are installed |
@@ -537,6 +550,9 @@ if it starts to hold, so it is made a plain check there.
 | 24. (Octree) coarse first: a node's sub-cubes coarse, an always fine node's fine; a seen one switched to fine, its node drawn throughout | `testStatesCoarseFirst` | holds (step 5: 8 coarse in the made node, 140 fine in always fine chunks) |
 | 25. (Octree) retreating: a downgrade's replacement reinstalled from held meshes, no request | `testStatesRetreat` | holds (step 5: 1 node reinstalled, drawn) |
 | 26. (Octree) seam caps exactly where a coarse cell is solid beside fine air across an octant plane, the same on every axis | `testSeamCaps` | holds (step 5: 64 caps with the step along x, y and z alike) |
+| 27. (Octree) a fine sub-cube unseen past its timeout goes coarse; a sample before it keeps it fine; an always fine node's never do | `testStatesCoarsen` | holds (step 5b: fine just under the timeout and after a sighting resets it, coarse past it with a new version; 140 always fine sub-cubes, none coarse after 10 minutes unseen) |
+| 28. (Octree) the backoff: seen again within 2T of a timeout, T doubles (capped at 60 s); seen again later, T back at 4 | `testStatesBackoff` | holds (step 5b: seen 1 s after each timeout, T 8, 16, 32, 60, 60, 60 s; seen 121 s after one, back to 4) |
+| 29. (Octree) the fine reach: a seen sub-cube beyond fineReach × r/2 stays coarse, inside it switches to fine; the lock keeps to (1 + h) × the reach; no backoff counted | `testStatesFineReach` | holds (step 5b: a sub-cube 322 units out locked, held in the hysteresis band both ways, fine inside; no timeout or backoff counted) |
 
 ## Open
 

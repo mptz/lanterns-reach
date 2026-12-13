@@ -238,7 +238,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         }
     }
     if (j.contains("terrain")) {
-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
+        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "fineReach", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
         if (j["terrain"].contains("terraces")) {
             const auto& m = j["terrain"]["terraces"];
             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
@@ -368,6 +368,11 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             const auto& f = j["terrain"]["farPixels"];
             if (!f.is_number() || f.get<double>() <= 0.0) fail("terrain.farPixels", "must be a positive number");
             s.farPixels = f.get<double>();
+        }
+        if (j["terrain"].contains("fineReach")) {
+            const auto& f = j["terrain"]["fineReach"];
+            if (!f.is_number() || f.get<double>() < 1.0 || f.get<double>() > 2.0) fail("terrain.fineReach", "must be a number from 1 to 2");
+            s.fineReach = f.get<double>();
         }
         if (j["terrain"].contains("rungs")) {
             const auto& r = j["terrain"]["rungs"];

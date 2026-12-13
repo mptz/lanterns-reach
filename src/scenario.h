@@ -74,6 +74,8 @@ struct Scenario {
     std::optional<std::array<double, 4>> rungs;
     // terrain.farPixels (v0.2.15 step d): SurveyorRules::farPixels.
     std::optional<double> farPixels;
+    // terrain.fineReach (octree step 5b): SurveyorRules::fineReach.
+    std::optional<double> fineReach;
     // terrain.blockSpacingMax (v0.2.15): SurveyorRules::blockSpacingMax.
     std::optional<std::int64_t> blockSpacingMax;
     // terrain.gains (v0.2.15, to judge by eye): `landmass`'s gain per tier,

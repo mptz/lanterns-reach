@@ -152,6 +152,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             if (c.quads == 0) continue;
             c.fine = f;
             c.mesh = fineNow || c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse;
+            c.locked = !fineNow && subCubeDistance(node, o) > fineReach(node);  // step 5b
             meshes.push_back(c.mesh == SubMesh::Fine ? std::move(f) : c.coarse);
             which.push_back(o);
         }
@@ -225,27 +226,82 @@ void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint
         const TerrainNode& n = terrain_.node(id);
         if (!n.meshed) continue;
         SubCube& c = subCubes_.at(id)[octant->second];
-        c.lastSeen = frame;
-        // Seen: coarse to fine (one way in step 5), a new version of the
-        // same item, the coarse mesh drawn until it is installed.
-        if (c.mesh == SubMesh::Coarse) {
-            c.mesh = SubMesh::Fine;
-            pending_.push_back({item, ++versions_[item], c.fine});
-            inFlight_.insert(item);
-            ++switches_;
-        }
+        c.seenAt = now;
         const auto bit = static_cast<std::uint8_t>(1u << octant->second);
         if ((n.seenOctants & bit) == 0) terrain_.reportSeen(id, static_cast<std::uint8_t>(n.seenOctants | bit));
+    }
+    (void)frame;
+    refreshSubCubes(now);
+}
+
+double TerrainView::subCubeDistance(const TerrainNode& n, int octant) const {
+    const double q = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 4;
+    const glm::dvec3 centre(static_cast<double>(n.box.min.x) + q * ((octant & 1) != 0 ? 3 : 1),
+                            static_cast<double>(n.box.min.y) + q * ((octant & 2) != 0 ? 3 : 1),
+                            static_cast<double>(n.box.min.z) + q * ((octant & 4) != 0 ? 3 : 1));
+    const glm::dvec3 d = centre - glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
+    return std::sqrt(glm::dot(d, d));
+}
+
+double TerrainView::fineReach(const TerrainNode& n) const {
+    return surveyor_.rules().fineReach * surveyor_.bandRadius(n.box.log2Size) / 2;
+}
+
+void TerrainView::switchMesh(SubCube& c, SubMesh to) {
+    c.mesh = to;
+    pending_.push_back({c.item, ++versions_[c.item], to == SubMesh::Fine ? c.fine : c.coarse});
+    inFlight_.insert(c.item);
+    if (to == SubMesh::Fine) ++switches_;
+}
+
+void TerrainView::refreshSubCubes(double now) {
+    const SurveyorRules& rules = surveyor_.rules();
+    for (auto& [id, sc] : subCubes_) {
+        const TerrainNode& n = terrain_.node(id);
+        if (!n.meshed) continue;
+        const double reach = n.alwaysFine ? 0.0 : fineReach(n);
+        for (int o = 0; o < sub_cubes::kOctants; ++o) {
+            SubCube& c = sc[static_cast<std::size_t>(o)];
+            if (c.mesh == SubMesh::None || c.coarse.empty()) continue;  // nothing, or fine for want of a coarse mesh
+            if (n.alwaysFine) {
+                c.locked = false;
+                if (c.mesh == SubMesh::Coarse) switchMesh(c, SubMesh::Fine);
+                continue;
+            }
+            // The fine reach, with the rungs' hysteresis.
+            const double d = subCubeDistance(n, o);
+            if (!c.locked && d > reach * (1 + rules.hysteresis)) c.locked = true;
+            else if (c.locked && d < reach) c.locked = false;
+            if (c.timeout <= 0.0) c.timeout = rules.coarsenAfter;
+            const bool recent = now - c.seenAt <= c.timeout;
+            if (c.mesh == SubMesh::Fine && !(recent && !c.locked)) {
+                if (!c.locked) c.coarsenedAt = now, ++coarsened_;  // by timeout: counts toward the backoff
+                switchMesh(c, SubMesh::Coarse);
+            } else if (c.mesh == SubMesh::Coarse && recent && !c.locked) {
+                // Back to fine; seen again soon after a timeout: T doubles.
+                if (c.coarsenedAt >= 0.0) {
+                    if (now - c.coarsenedAt < 2 * c.timeout) c.timeout = std::min(2 * c.timeout, rules.coarsenAfterMax), ++backoffs_;
+                    else c.timeout = rules.coarsenAfter;
+                    c.coarsenedAt = -1.0;
+                }
+                switchMesh(c, SubMesh::Fine);
+            }
+        }
     }
 }
 
 TerrainView::SubCubeStats TerrainView::subCubeStats() const {
     SubCubeStats st;
     for (const auto& [id, sc] : subCubes_)
-        for (const SubCube& c : sc) st.coarse += c.mesh == SubMesh::Coarse ? 1 : 0, st.fine += c.mesh == SubMesh::Fine ? 1 : 0;
+        for (const SubCube& c : sc) {
+            st.coarse += c.mesh == SubMesh::Coarse ? 1 : 0, st.fine += c.mesh == SubMesh::Fine ? 1 : 0;
+            st.locked += c.mesh == SubMesh::Coarse && c.locked ? 1 : 0;
+        }
     st.probes = static_cast<int>(probes_.size());
     st.held = static_cast<int>(held_.size());
     st.switches = switches_;
+    st.coarsened = coarsened_;
+    st.backoffs = backoffs_;
     st.probesSeen = probesSeen_;
     return st;
 }

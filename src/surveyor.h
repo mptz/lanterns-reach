@@ -54,6 +54,7 @@
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <numbers>
 #include <set>
 #include <utility>
 #include <vector>
@@ -94,6 +95,15 @@ struct SurveyorRules {
     // the handover (owner, 2026-12-05); 8, blocks to the 8-unit rung. Read
     // as nodes are made.
     std::int64_t blockSpacingMax = kBlockSpacingMax;
+    // Coarsening (octree step 5b; design/terrain-states.md, "Sub-cubes"). A
+    // 3D leaf's band runs from half its rung's radius r to r; beyond
+    // fineReach × r/2 from the viewpoint its sub-cubes are coarse, seen or
+    // not (owner, 2026-12-12: √2, the band's midpoint in on-screen size;
+    // terrain.fineReach). And a fine sub-cube unseen for its timeout goes
+    // coarse: coarsenAfter seconds, doubled (to coarsenAfterMax) each time
+    // it is seen again within twice its timeout of coarsening.
+    double fineReach = std::numbers::sqrt2;
+    double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
 };
 
 // What a plan changed.
@@ -137,6 +147,9 @@ public:
     // to split by distance and the cap (before balance), `split` if it is
     // split now (the hysteresis keeps it to (1 + h) × the distance).
     double distanceTo(const cartographer::NodeBox& cube) const;
+    // The radius of a cube leaf's rung (its band's outer edge, r: a leaf of
+    // 2^log2 exists where its parent's centre is within it).
+    double bandRadius(int leafLog2) const;
     bool wantsSplit2D(std::int64_t x, std::int64_t y, int log2, bool split = false) const;
 
 private:

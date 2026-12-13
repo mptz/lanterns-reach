@@ -223,17 +223,21 @@ public:
     // A 3D node's sub-cubes (design/terrain-states.md, "Sub-cubes";
     // sub_cubes.h): per octant, its fine and coarse meshes (held: the one
     // installed went to the renderer too), which its item holds (none,
-    // coarse, fine: fine where it has quads until the seen switch, step 5),
-    // its item, its fine quads, and the latest frame a seen sample landed on
-    // it (the renderer's timeline value). A uniform Brick's node (a water
-    // box) has none: one item.
+    // coarse, fine: steps 5 and 5b), its item, its fine quads, when a seen
+    // sample last landed on it (seconds), its timeout (0: the rules' first),
+    // when its timeout last coarsened it (none: negative), and whether the
+    // fine reach locks it coarse. A uniform Brick's node (a water box) has
+    // none: one item.
     enum class SubMesh : std::uint8_t { None, Coarse, Fine };
     struct SubCube {
         WorldMesh fine, coarse;
         SubMesh mesh = SubMesh::None;
         std::uint32_t item = 0;
         int quads = 0;
-        std::uint64_t lastSeen = 0;
+        double seenAt = -std::numeric_limits<double>::infinity();
+        double timeout = 0.0;
+        double coarsenedAt = -1.0;
+        bool locked = false;
     };
     using SubCubes = std::array<SubCube, sub_cubes::kOctants>;
     const SubCubes* subCubes(TerrainNodeId id) const {
@@ -243,15 +247,17 @@ public:
     // The seen samples of a read-back (gap_picks.h; octree plan steps 2, 4
     // and 5), from `frame` (the renderer's timeline value) at `now`
     // (seconds): a sample on a sub-cube's item marks it seen (its node's
-    // seen octants to the tree, Terrain::reportSeen) and switches a coarse
-    // one to fine; a sample on a probe requests its child (Why::Probe).
+    // seen octants to the tree, Terrain::reportSeen); a sample on a probe
+    // requests its child (Why::Probe). Then every sub-cube's mesh is
+    // brought to what it wants (step 5b: refreshSubCubes).
     void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame, double now);
     // The sub-cubes' and probes' counts (telemetry): sub-cubes drawn coarse
-    // and fine, probes standing, and since the start, switches to fine and
-    // probes seen.
+    // and fine, and of them locked coarse by the fine reach; probes
+    // standing; and since the start, switches to fine, coarsenings by
+    // timeout, timeouts doubled, and probes seen.
     struct SubCubeStats {
-        int coarse = 0, fine = 0, probes = 0, held = 0;
-        long switches = 0, probesSeen = 0;
+        int coarse = 0, fine = 0, locked = 0, probes = 0, held = 0;
+        long switches = 0, coarsened = 0, backoffs = 0, probesSeen = 0;
     };
     SubCubeStats subCubeStats() const;
     // A probe's item for an unmade child (none: nullopt).
@@ -303,7 +309,17 @@ private:
     };
     std::map<TerrainNodeId, Probe> probes_;
     std::map<std::uint32_t, TerrainNodeId> probeChild_;
-    long switches_ = 0, probesSeen_ = 0;
+    long switches_ = 0, coarsened_ = 0, backoffs_ = 0, probesSeen_ = 0;
+    // (Octree step 5b) each sub-cube's mesh brought to what it wants at
+    // `now`: fine while seen within its timeout and within the fine reach
+    // (an always fine node's regardless; never coarse where the coarse mesh
+    // is empty), else coarse; each switch a new version of the same item.
+    void refreshSubCubes(double now);
+    // A sub-cube's distance from the viewpoint, by its centre, and the fine
+    // reach of its node's band.
+    double subCubeDistance(const TerrainNode& n, int octant) const;
+    double fineReach(const TerrainNode& n) const;
+    void switchMesh(SubCube& c, SubMesh to);
     StateId probeState_{};
     // A probe's mesh: a box over the parent's fine mesh bounds in the octant,
     // in its cells.

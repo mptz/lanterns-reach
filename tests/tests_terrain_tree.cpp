@@ -2893,11 +2893,11 @@ void testStatesSeenOctants() {
         if (o == 8) continue;
         ++tried;
         const std::uint8_t before = t.node(id).seenOctants;
-        rig.view.noteSamples({gap::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 0.0);
+        rig.view.noteSamples({gap::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 7.0);
         const std::uint8_t after = t.node(id).seenOctants;
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
-        CHECK(rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).lastSeen == 7);
+        CHECK(rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).seenAt == 7.0);
     }
     CHECK(rig.view.validate().empty());
     CHECK(checkInvariants(t) == 0);
@@ -2978,6 +2978,187 @@ void testStatesRetreat() {
     CHECK(reinstalled >= 1 && !rig.view.holds(u->parent) && rig.drawn(u->parent));
     std::printf("  states, retreat: %d node(s) reinstalled from held meshes; the parent drawn %s\n", reinstalled,
                 rig.drawn(u->parent) ? "yes" : "no");
+}
+
+// (Octree step 5b) a coarse sub-cube, not locked by the fine reach, of a
+// coarse node made beyond the eager chunks (as testStatesCoarseFirst's).
+std::optional<std::pair<TerrainNodeId, int>> coarseSubCube(Rig& rig, const WorldPos& vp) {
+    rig.settle(vp);
+    const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    if (!made) return std::nullopt;
+    const TerrainView::SubCubes* sc = rig.view.subCubes(*made);
+    if (!sc) return std::nullopt;
+    for (int o = 0; o < 8; ++o) {
+        const TerrainView::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+        if (c.quads > 0 && c.mesh == TerrainView::SubMesh::Coarse && !c.locked) return std::pair{*made, o};
+    }
+    return std::nullopt;
+}
+// A sub-cube's state (octree step 5b), and a read-back with no samples at
+// `now` (what brings the sub-cubes to what they want).
+const TerrainView::SubCube& subCube(const Rig& rig, TerrainNodeId id, int o) { return rig.view.subCubes(id)->at(static_cast<std::size_t>(o)); }
+void quietAt(Rig& rig, double now) {
+    rig.now = now;
+    rig.view.noteSamples({}, ++rig.seenFrame, now);
+}
+bool isFine(const Rig& rig, TerrainNodeId id, int o) { return subCube(rig, id, o).mesh == TerrainView::SubMesh::Fine; }
+
+// Case 27 (octree step 5b): coarsening by timeout. A seen sub-cube is fine;
+// unseen just under its timeout, still fine; seen again, its clock starts
+// over; unseen past it, coarse, a new version of the same item. An always
+// fine node's sub-cubes stay fine however long unseen.
+void testStatesCoarsen() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    const auto pick = coarseSubCube(rig, vp);
+    CHECK(pick.has_value());
+    if (!pick) return;
+    const auto [id, o] = *pick;
+    const double T = rig.view.surveyor().rules().coarsenAfter;
+    const double t0 = rig.now;
+    rig.see(id, static_cast<std::uint8_t>(1u << o));
+    const bool fineAtFirst = isFine(rig, id, o);
+    quietAt(rig, t0 + T - 0.1);
+    const bool fineBefore = isFine(rig, id, o);
+    rig.see(id, static_cast<std::uint8_t>(1u << o));  // seen again: the clock starts over
+    quietAt(rig, t0 + T + 0.5);
+    const bool fineAfterAgain = isFine(rig, id, o);
+    const long coarsenedBefore = rig.view.subCubeStats().coarsened;
+    rig.pending.clear();
+    rig.update(vp);
+    rig.install();
+    quietAt(rig, t0 + 2 * T);
+    const bool coarseAfter = !isFine(rig, id, o);
+    rig.update(vp);  // the coarse mesh handed out
+    bool newVersion = false;
+    for (const TerrainView::Upload& u : rig.pending) newVersion = newVersion || u.item == subCube(rig, id, o).item;
+    rig.install();
+    const long coarsened = rig.view.subCubeStats().coarsened - coarsenedBefore;
+    // Always fine: unseen for minutes, none coarse.
+    quietAt(rig, t0 + 600.0);
+    int alwaysFine = 0, alwaysFineCoarse = 0;
+    const Terrain& t = rig.view.terrain();
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId n = stack.back();
+            stack.pop_back();
+            const TerrainNode& node = t.node(n);
+            if (const TerrainView::SubCubes* sc = rig.view.subCubes(n); sc && node.alwaysFine)
+                for (const TerrainView::SubCube& c : *sc) {
+                    if (c.quads == 0) continue;
+                    ++alwaysFine;
+                    alwaysFineCoarse += c.mesh == TerrainView::SubMesh::Coarse ? 1 : 0;
+                }
+            if (!node.isLeaf())
+                for (TerrainNodeId c : t.siblings(node.children).nodes) stack.push_back(c);
+        }
+    }
+    rig.update(vp);
+    rig.install();
+    rig.flags();
+    CHECK(fineAtFirst && fineBefore && fineAfterAgain && coarseAfter && newVersion && coarsened >= 1);
+    CHECK(alwaysFine > 0 && alwaysFineCoarse == 0);
+    std::printf("  states, coarsen: seen fine %s; fine just under the timeout %s, and past it once seen again %s; coarse past it %s (a new version %s, %ld coarsened); %d always fine sub-cubes, %d coarse after 10 minutes unseen\n",
+                fineAtFirst ? "yes" : "no", fineBefore ? "yes" : "no", fineAfterAgain ? "yes" : "no", coarseAfter ? "yes" : "no",
+                newVersion ? "yes" : "no", coarsened, alwaysFine, alwaysFineCoarse);
+}
+
+// Case 28 (octree step 5b): the backoff. Coarsened by its timeout and seen
+// again within twice it, a sub-cube's timeout doubles, to the cap; seen
+// again later, it is back at the first.
+void testStatesBackoff() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    const auto pick = coarseSubCube(rig, vp);
+    CHECK(pick.has_value());
+    if (!pick) return;
+    const auto [id, o] = *pick;
+    const SurveyorRules& rules = rig.view.surveyor().rules();
+    const auto bit = static_cast<std::uint8_t>(1u << o);
+    double t = rig.now;
+    rig.see(id, bit);
+    std::vector<double> timeouts;
+    const long backoffsBefore = rig.view.subCubeStats().backoffs;
+    for (int k = 0; k < 6; ++k) {  // coarsened, then seen 1 s later: each time T doubles
+        t += subCube(rig, id, o).timeout + 0.5;
+        quietAt(rig, t);
+        if (isFine(rig, id, o)) break;
+        t += 1.0;
+        rig.now = t;
+        rig.see(id, bit);
+        timeouts.push_back(subCube(rig, id, o).timeout);
+    }
+    const long backoffs = rig.view.subCubeStats().backoffs - backoffsBefore;
+    // Coarsened, then seen well after twice its timeout: back to the first.
+    const double last = subCube(rig, id, o).timeout;
+    t += last + 0.5;
+    quietAt(rig, t);
+    t += 2 * last + 1.0;
+    rig.now = t;
+    rig.see(id, bit);
+    const double reset = subCube(rig, id, o).timeout;
+    rig.update(vp);
+    rig.install();
+    rig.flags();
+    const std::vector<double> expect{8.0, 16.0, 32.0, 60.0, 60.0, 60.0};
+    CHECK(rules.coarsenAfter == 4.0 && rules.coarsenAfterMax == 60.0);
+    CHECK(timeouts == expect && backoffs == 6 && reset == rules.coarsenAfter && isFine(rig, id, o));
+    std::string seq;
+    for (double v : timeouts) seq += (seq.empty() ? "" : ", ") + std::to_string(static_cast<int>(v));
+    std::printf("  states, backoff: seen 1 s after each timeout, T went %s s (%ld doubled); seen %.0f s after one, back to %.0f s\n",
+                seq.c_str(), backoffs, 2 * last + 1.0, reset);
+}
+
+// Case 29 (octree step 5b): the fine reach. A sub-cube beyond it stays
+// coarse when seen; inside (1 + h) times it, the lock holds; inside it, a
+// seen one goes fine; moved out past (1 + h) times it, coarse again. No
+// timeout coarsening or backoff counted.
+void testStatesFineReach() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    const auto pick = coarseSubCube(rig, vp);
+    CHECK(pick.has_value());
+    if (!pick) return;
+    const auto [id, o] = *pick;
+    const auto bit = static_cast<std::uint8_t>(1u << o);
+    const TerrainNode& n = rig.view.terrain().node(id);
+    const double q = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 4;
+    const glm::dvec3 centre(static_cast<double>(n.box.min.x) + q * ((o & 1) != 0 ? 3 : 1), static_cast<double>(n.box.min.y) + q * ((o & 2) != 0 ? 3 : 1),
+                            static_cast<double>(n.box.min.z) + q * ((o & 4) != 0 ? 3 : 1));
+    const double d = glm::length(centre - glm::dvec3(vp.x, vp.y, vp.z));
+    const double half = rig.view.surveyor().bandRadius(n.box.log2Size) / 2;
+    const double h = rig.view.surveyor().rules().hysteresis;
+    auto reachAt = [&](double reach) {  // the fine reach set so it lies at `reach`
+        SurveyorRules r = rig.view.surveyor().rules();
+        r.fineReach = reach / half;
+        rig.view.setRules(r);
+    };
+    const TerrainView::SubCubeStats before = rig.view.subCubeStats();
+    reachAt(d / (1 + 2 * h));  // beyond (1 + h) × the reach: locked
+    rig.see(id, bit);
+    const bool lockedCoarse = !isFine(rig, id, o) && subCube(rig, id, o).locked;
+    reachAt(d / (1 + h / 2));  // beyond the reach, within (1 + h) × it: still locked
+    rig.see(id, bit);
+    const bool stillLocked = !isFine(rig, id, o) && subCube(rig, id, o).locked;
+    reachAt(d * (1 + h / 2));  // inside: unlocked, seen, fine
+    rig.see(id, bit);
+    const bool fineInside = isFine(rig, id, o) && !subCube(rig, id, o).locked;
+    reachAt(d / (1 + h / 2));  // just beyond again: the hysteresis keeps it fine
+    rig.see(id, bit);
+    const bool fineHeld = isFine(rig, id, o);
+    reachAt(d / (1 + 2 * h));  // well beyond: coarse
+    rig.see(id, bit);
+    const bool coarseAgain = !isFine(rig, id, o) && subCube(rig, id, o).locked;
+    const TerrainView::SubCubeStats after = rig.view.subCubeStats();
+    rig.update(vp);
+    rig.install();
+    rig.flags();
+    CHECK(lockedCoarse && stillLocked && fineInside && fineHeld && coarseAgain);
+    CHECK(after.coarsened == before.coarsened && after.backoffs == before.backoffs);
+    std::printf("  states, fine reach: a sub-cube %.0f units out, seen: coarse beyond %s, held beyond the reach %s, fine inside %s, held fine beyond it %s, coarse past (1 + h) %s; %ld timeouts, %ld backoffs counted\n",
+                d, lockedCoarse ? "yes" : "no", stillLocked ? "yes" : "no", fineInside ? "yes" : "no", fineHeld ? "yes" : "no",
+                coarseAgain ? "yes" : "no", after.coarsened - before.coarsened, after.backoffs - before.backoffs);
 }
 
 // Seam caps (octree step 5; design/terrain-states.md, "Sub-cubes"): on a
@@ -3098,6 +3279,9 @@ void runTerrainStatesTests() {
     testStatesSeenOctants();
     testStatesCoarseFirst();
     testStatesRetreat();
+    testStatesCoarsen();
+    testStatesBackoff();
+    testStatesFineReach();
     testSeamCaps();
     testStatesAirAbove();
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());

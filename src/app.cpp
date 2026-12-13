@@ -72,7 +72,7 @@ struct EngineMetrics {
     // The sub-cubes and probes (octree step 5): drawn coarse, drawn fine,
     // probes standing, nodes' meshes held; switches to fine and probes seen
     // since the start.
-    telemetry::GaugeId subCoarse, subFine, probes, held, switches, probesSeen;
+    telemetry::GaugeId subCoarse, subFine, subLocked, probes, held, switches, coarsened, backoffs, probesSeen;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
         using telemetry::kMicrosecondsMax;
@@ -97,9 +97,12 @@ struct EngineMetrics {
                            r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.untagged", "chunks")},
                 .subCoarse = r.gauge("terrain.subcubes.coarse", "sub-cubes"),
                 .subFine = r.gauge("terrain.subcubes.fine", "sub-cubes"),
+                .subLocked = r.gauge("terrain.subcubes.locked", "sub-cubes"),
                 .probes = r.gauge("terrain.probes", "probes"),
                 .held = r.gauge("terrain.held", "nodes"),
                 .switches = r.gauge("terrain.switches", "sub-cubes"),
+                .coarsened = r.gauge("terrain.coarsened", "sub-cubes"),
+                .backoffs = r.gauge("terrain.backoffs", "sub-cubes"),
                 .probesSeen = r.gauge("terrain.probes_seen", "probes")};
     }
 };
@@ -273,6 +276,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 terrainRules.rung8 = (*sc.rungs)[3];
             }
             if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
+            if (sc.fineReach) terrainRules.fineReach = *sc.fineReach;
             if (sc.blockSpacingMax) terrainRules.blockSpacingMax = *sc.blockSpacingMax;
             // The scenario's tuning, before anything is generated (terra::tune).
             cartographer::terra::Tuning tuning = cartographer::terra::defaultTuning();
@@ -561,9 +565,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         const TerrainView::SubCubeStats st = terrainView->subCubeStats();
                         reg.set(metrics.subCoarse, st.coarse);
                         reg.set(metrics.subFine, st.fine);
+                        reg.set(metrics.subLocked, st.locked);
                         reg.set(metrics.probes, st.probes);
                         reg.set(metrics.held, st.held);
                         reg.set(metrics.switches, static_cast<double>(st.switches));
+                        reg.set(metrics.coarsened, static_cast<double>(st.coarsened));
+                        reg.set(metrics.backoffs, static_cast<double>(st.backoffs));
                         reg.set(metrics.probesSeen, static_cast<double>(st.probesSeen));
                     }
                 }
