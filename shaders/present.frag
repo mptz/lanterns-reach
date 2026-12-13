@@ -98,7 +98,7 @@ void main() {
     } else if (pc.view == 5) {
         c = d <= 0.0 ? vec3(0.0) : asDisplayValue(vec3(texelFetch(gb2, px, 0).rg, 0.0));
     } else if (pc.view == 6) {
-        uint id = texelFetch(gb3, px, 0).r;
+        uint id = texelFetch(gb3, px, 0).r & 0xFFFFu;  // the material id (gbuffer.h)
         c = id == 0u ? vec3(0.0) : asDisplayValue(idColor(id));
     } else {
         vec3 absorbance = max(texelFetch(oitB0, px, 0).rgb, vec3(0.0));

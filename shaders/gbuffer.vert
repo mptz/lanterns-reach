@@ -31,6 +31,7 @@ layout(location = 4) flat out uint outTexInfo;
 layout(location = 5) flat out uvec2 outQuad;
 layout(location = 6) flat out ivec4 outCell;   // the item's cell and flags
 layout(location = 7) flat out vec4 outOrigin;  // xyz: the camera-relative origin; w: the cell size
+layout(location = 8) flat out uint outItem;    // its render item id (GB3's high bits)
 
 void main() {
     const ivec4 cell = inItemCell;
@@ -48,6 +49,7 @@ void main() {
     outTexInfo = p.z;
     outQuad = raw;
     outCell = ivec4(cell.xyz, cell.w | pc.cameraCell.w);
+    outItem = uint(gl_InstanceIndex);  // firstInstance names the item (draw_items.glsl)
     outOrigin = vec4(origin, frac.w);
     // A mesh's cells are 2^cellLog2 units (WorldMesh): scaled after the
     // translation, so texture coordinates (mesh-relative cells) show a

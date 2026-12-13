@@ -336,6 +336,36 @@ void Renderer::readVisibility(Frame& f) {
     f.visibilityWritten = false;
 }
 
+void Renderer::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame) {
+    lastSeen_.resize(kMaxItems, 0);
+    visibleSince_.resize(kMaxItems, 0);
+    delayRecorded_.resize(kMaxItems, 0);
+    auto& reg = telemetry::registry();
+    // The box test's visible set this frame (the same frame's bits, read
+    // just before): when each item turned visible.
+    if (visibleSubmission_ == frame)
+        for (std::uint32_t item = 0; item < kMaxItems; ++item) {
+            const bool on = (visible_[item >> 5] >> (item & 31u) & 1u) != 0;
+            if (!on) visibleSince_[item] = 0, delayRecorded_[item] = 0;
+            else if (visibleSince_[item] == 0) visibleSince_[item] = frame;
+        }
+    std::uint64_t fresh = 0;
+    for (const gap::Sample& s : samples) {
+        if (s.item == 0 || s.item > kMaxItems) continue;
+        const std::uint32_t item = s.item - 1;
+        if (lastSeen_[item] == 0 || frame - lastSeen_[item] > 60) ++fresh;
+        lastSeen_[item] = frame;
+        if (visibleSince_[item] != 0 && !delayRecorded_[item]) {
+            reg.record(metrics_.seenDelay, frame - visibleSince_[item]);
+            delayRecorded_[item] = 1;
+        }
+    }
+    reg.record(metrics_.seenNew, fresh);
+    std::uint64_t recent = 0;
+    for (const std::uint64_t at : lastSeen_) recent += at != 0 && frame - at <= 60 ? 1 : 0;
+    reg.set(metrics_.seenRecent, static_cast<double>(recent));
+}
+
 bool Renderer::itemVisible(std::uint32_t item) const {
     FATAL_UNLESS(visibleSubmission_ != 0, "visibility bits: read before any frame's were read back");
     FATAL_UNLESS(item < kMaxItems, "visibility bits: an item id past the table");
@@ -469,6 +499,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         auto* words = static_cast<std::uint32_t*>(f.gaps->mapped());
         std::uint32_t* pick = words + gap::kHeaderWords;
         std::uint32_t* shown = pick + gap::kGapTiles;
+        std::uint32_t* sample = shown + gap::kGapTiles;
         if (f.gapsWritten) {
             f.gaps->invalidate(gap::kBufferBytes);
             const std::uint32_t tw = words[2], th = words[3], scramble = gap::scramble(words[1]);
@@ -480,6 +511,14 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
                 picks.picks.push_back(p);
                 gapShown_[t] = (p.x + 1) | (p.y << 16);  // the view's form: a pixel, 0 none
             }
+            for (std::uint32_t s = 0; s < gap::kSamples; ++s) {
+                const std::uint32_t* w = sample + gap::kSampleWords * s;
+                if (w[0] == 0 || w[2] == gap::kUnwritten) continue;  // no pixel chosen, or none wrote it
+                float depth = 0.0f;
+                std::memcpy(&depth, &w[2], sizeof depth);
+                picks.samples.push_back({(w[0] & 0xFFFFu) - 1u, w[0] >> 16, w[1], depth});
+            }
+            noteSamples(picks.samples, f.value);
             telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
             telemetry::registry().record(metrics_.gapCandidatesFrame, words[0]);
             telemetry::registry().set(metrics_.gapPicks, static_cast<double>(picks.picks.size()));
@@ -493,6 +532,27 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         for (std::uint32_t t = 0; t < gap::kGapTiles; ++t) {
             pick[t] = 0;
             shown[t] = gapShown_[t];
+        }
+        // This frame's seen samples: random pixels within each tile's part of
+        // the screen, unwritten until their pixel writes.
+        for (std::uint32_t t = 0; t < gap::kGapTiles; ++t) {
+            const std::uint32_t tw = words[2], th = words[3];
+            const std::uint32_t x0 = (t % gap::kGapTilesX) * tw, y0 = (t / gap::kGapTilesX) * th;
+            const std::uint32_t w = x0 < e.width ? std::min(tw, e.width - x0) : 0, h = y0 < e.height ? std::min(th, e.height - y0) : 0;
+            for (std::uint32_t n = 0; n < gap::kSamplesPerTile; ++n) {
+                std::uint32_t* s = sample + gap::kSampleWords * (t * gap::kSamplesPerTile + n);
+                s[2] = gap::kUnwritten;
+                if (w == 0 || h == 0) {
+                    s[0] = 0;
+                    continue;
+                }
+                std::uint64_t r = (sampleRng_ += 0x9E3779B97F4A7C15ull);  // splitmix64
+                r = (r ^ (r >> 30)) * 0xBF58476D1CE4E5B9ull;
+                r = (r ^ (r >> 27)) * 0x94D049BB133111EBull;
+                r ^= r >> 31;
+                const std::uint32_t at = static_cast<std::uint32_t>(r % (static_cast<std::uint64_t>(w) * h));
+                s[0] = (x0 + at % w + 1) | ((y0 + at / w) << 16);
+            }
         }
         f.gaps->flush(gap::kBufferBytes);
         f.gapsWritten = true;

@@ -165,6 +165,10 @@ public:
     // is replaced.)
     std::uint64_t visibilitySubmission() const { return visibleSubmission_; }
     bool itemVisible(std::uint32_t item) const;
+    // The seen samples (gap_picks.h; octree plan step 2): the timeline value
+    // of the latest frame in which a sample landed on the item (0: never),
+    // a frame or two late, like the visibility bits.
+    std::uint64_t itemLastSeen(std::uint32_t item) const { return item < lastSeen_.size() ? lastSeen_[item] : 0; }
     // Tests only (--inject-fault timeline-wait): waits for a value no
     // submission signals, which the wait's timeout turns into a fatal report.
     void waitForUnsignalledValue() { waitTimeline(submitted_ + 1); }
@@ -244,6 +248,7 @@ public:
         glm::mat4 invViewProj{1.0f};  // clip → camera-relative position, at that frame
         std::uint32_t width = 0, height = 0;
         std::vector<gap::Pick> picks;
+        std::vector<gap::Sample> samples;  // the seen samples that frame (pixel set)
     };
     std::optional<GapPicks> takeGapPicks() { return std::exchange(gapPicks_, std::nullopt); }
     vk::Extent2D extent() const { return ctx_.swapchain.extent; }
@@ -292,6 +297,9 @@ private:
     // opaque, cutout and translucent quads, then far surfaces per pool
     // buffer (kMaxPoolBuffers, below).
     static constexpr std::size_t kMaxItems = 16384;      // a placeholder
+    // GB3 holds the item id + 1 in 16 bits (gbuffer.h; octree plan step 2):
+    // past this, the seen samples need a target of their own.
+    static_assert(kMaxItems < (std::size_t{1} << 16), "item ids beyond GB3's 16 bits");
     static constexpr std::size_t kDrawStats = 13;        // draw_list.comp's and occlusion.comp's counters (item_table.glsl)
     static constexpr std::size_t kVisibilityBytes = kMaxItems / 8;  // a bit an item id
 
@@ -374,6 +382,11 @@ private:
         telemetry::GaugeId items3D, quads3D, itemsOther, quadsOther, itemsSurface, surfaceTriangles, surfaceVertices;
         telemetry::HistogramId gapCandidatesFrame;  // gap candidates per frame (v0.2.14 step d: gaps while moving)
         telemetry::HistogramId gpuTotal, gpuBlur;  // every timed pass; the haze's blur passes, as one (render.gpu.blur_us)
+        // The seen samples (octree plan step 2): items seen within the last
+        // 60 frames; items first seen per read-back; frames from an item's
+        // box test turning visible to its first sample.
+        telemetry::GaugeId seenRecent;
+        telemetry::HistogramId seenNew, seenDelay;
         telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
@@ -409,6 +422,13 @@ private:
     std::unique_ptr<DeviceBuffer> itemStates_;
     bool statesCleared_ = false;
     std::vector<std::uint32_t> visible_;      // the last bits read back
+    // The seen samples, per item (octree plan step 2): the latest frame a
+    // sample landed on it, the frame its box test last turned visible (0:
+    // not visible), and whether its delay (visible to seen) was recorded.
+    std::vector<std::uint64_t> lastSeen_, visibleSince_;
+    std::vector<std::uint8_t> delayRecorded_;
+    void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame);
+    std::uint64_t sampleRng_ = 0x5EE5u;  // the samples' pixels (splitmix64)
     std::uint64_t visibleSubmission_ = 0;     // the frame they describe (its timeline value)
     void markItem(std::uint32_t id) {
         if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);

@@ -31,12 +31,14 @@ layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[
 const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
 const uint kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1u), kRandomShift = kIndexBits + 2u;
+const uint kSamplesPerTile = 2u, kSampleWords = 3u;  // the seen samples (gap_picks.h)
 layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapCount;
     uint gapSeed;
     uint gapTileW, gapTileH;  // pixels
     uint gapPick[kGapTiles];
     uint gapShown[kGapTiles];
+    uint gapSample[kGapTiles * kSamplesPerTile * kSampleWords];
 };
 
 uint hashPixel(uvec2 p, uint seed) {
@@ -57,6 +59,20 @@ void offerPick(ivec2 px, bool face) {
     uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
     uint k = (hashPixel(uvec2(px), gapSeed) << kRandomShift) | kValidBit | (face ? kKindBit : 0u) | idx;
     atomicMax(gapPick[tile.y * kGapTilesX + tile.x], k);
+}
+
+// The seen samples (gap_picks.h): if this pixel is one of its tile's this
+// frame (the CPU chose them), it writes the sample (one pixel a sample).
+void offerSample(ivec2 px, float d) {
+    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
+    uint here = (uint(px.x) + 1u) | (uint(px.y) << 16u);
+    uint first = (tile.y * kGapTilesX + tile.x) * kSamplesPerTile * kSampleWords;
+    for (uint n = 0u; n < kSamplesPerTile; ++n) {
+        uint s = first + n * kSampleWords;
+        if (gapSample[s] != here) continue;
+        gapSample[s + 1u] = d <= 0.0 ? 0u : texelFetch(gb3, px, 0).r >> 16u;
+        gapSample[s + 2u] = floatBitsToUint(d);
+    }
 }
 
 // Whether a shown pick lies within a pixel of px (the gaps view's yellow).
@@ -86,6 +102,7 @@ void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     float d = texelFetch(gbDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
+    if (gapTileW > 0u && gapTileH > 0u) offerSample(px, d);
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
         // A gap candidate: nothing drawn and the view ray below the horizon,
         // steeply enough to reach the 2D's lowest top within the view radius
@@ -117,7 +134,7 @@ void main() {
 
     // Ambient: a crude stand-in for image-based light (none until IBL) —
     // diffuse color plus F0 as the specular response.
-    vec3 color = materials[texelFetch(gb3, px, 0).r].emissive.rgb * albedo;
+    vec3 color = materials[texelFetch(gb3, px, 0).r & 0xFFFFu].emissive.rgb * albedo;  // the material id (gbuffer.h)
     color += pc.ambient * (albedo * (1.0 - m.g) + fresnelF0(albedo, m.g, m.b));
     color += shadePbr(n, v, pc.toLight.xyz, albedo, m.r, m.g, m.b) * pc.sun.rgb;
 

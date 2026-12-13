@@ -34,6 +34,7 @@ layout(location = 11) in uvec2 inItemAppearances;
 layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec3 outAlbedo;
 layout(location = 2) flat out uint outMaterial;
+layout(location = 3) flat out uint outItem;  // its render item id (GB3's high bits)
 
 void main() {
     const ivec4 cell = inItemCell;
@@ -44,5 +45,6 @@ void main() {
     outNormal = v.normal;
     outAlbedo = textureLod(blockTextures, vec3(0.5, 0.5, float(p.x)), 32.0).rgb;
     outMaterial = p.y;
+    outItem = uint(gl_InstanceIndex);  // firstInstance names the item (draw_items.glsl)
     gl_Position = pc.viewProj * vec4(itemOrigin(cell, frac, pc.cameraCell, pc.cameraFrac) + v.pos, 1.0);
 }

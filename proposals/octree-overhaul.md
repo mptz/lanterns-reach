@@ -396,6 +396,22 @@ them, noted in brackets.
    seen per frame, and the time from an item's first visible frame to
    its being reported seen. Translucent items get no signal yet. [Water
    and refinement.]
+   - **Built** (2026-12-12, branch `octree`; owner: a trickle like the
+     gap picks, telemetry downstream): GB3 widened to R32, the item id + 1
+     in its high 16 bits (`kMaxItems` must stay below 2¹⁶, a
+     `static_assert`); per screen tile 2 seen samples a frame, pixels
+     chosen by the CPU when it resets the gap picks' buffer, written by
+     that pixel alone in the lighting pass (item, depth), read back with
+     the picks; per item its last-seen frame (`Renderer::itemLastSeen`).
+     Metrics: `render.seen.recent` (items seen within 60 frames),
+     `render.seen.new`, `render.seen.delay` (frames from the box test
+     turning an item visible to its first sample; items never sampled
+     aren't counted). The image is unchanged (0 of 921,600 pixels differ
+     at mountains, lavapipe); no validation errors; on the HD 620 at
+     ground-3d the G-buffer passes are unchanged and lighting 1.57–1.58
+     ms against 1.53 (choosing the pixels by a hash in the shader had
+     cost 0.1 ms). At mountains (lavapipe) 116 items seen within 60
+     frames, the delay's median 1 frame, p99 43.
 3. **The node model.** A node's resolution, and per sub-cube a coarse and
    a fine mesh slot (installed, held off the GPU, or none); the 1:1 mark
    for the eager chunks [1:1 detail]. The tree's own validation and

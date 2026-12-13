@@ -12,16 +12,17 @@ layout(set = 0, binding = 1, std430) readonly buffer Materials { Material materi
 layout(location = 0) in vec3 inNormal;
 layout(location = 1) in vec3 inAlbedo;
 layout(location = 2) flat in uint inMaterial;
+layout(location = 3) flat in uint inItem;
 
 layout(location = 0) out vec4 outGB0;  // albedo (sRGB target), A = 1
 layout(location = 1) out vec2 outGB1;  // octahedral normal
 layout(location = 2) out vec4 outGB2;  // roughness, metallic, reflectance, A: no boundary face
-layout(location = 3) out uint outGB3;  // material id
+layout(location = 3) out uint outGB3;  // material id, and the item id + 1 above (gbuffer.h)
 
 void main() {
     Material m = materials[inMaterial];
     outGB0 = vec4(inAlbedo, 1.0);
     outGB1 = octEncode(normalize(inNormal));
     outGB2 = vec4(m.pbr.xyz, 0.0);
-    outGB3 = inMaterial;
+    outGB3 = inMaterial | ((inItem + 1u) << 16u);
 }

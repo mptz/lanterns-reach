@@ -34,11 +34,12 @@ layout(location = 5) flat in uvec2 inQuad;
 // bits 33–40 are slope normals (v0.2.15 d2).
 layout(location = 6) flat in ivec4 inCell;
 layout(location = 7) flat in vec4 inOrigin;  // xyz: the camera-relative mesh origin (units); w: the cell size
+layout(location = 8) flat in uint inItem;  // its render item id
 
 layout(location = 0) out vec4 outGB0;  // albedo (sRGB target), A = 1
 layout(location = 1) out vec2 outGB1;  // octahedral normal
 layout(location = 2) out vec4 outGB2;  // roughness, metallic, reflectance, A: boundary face (below)
-layout(location = 3) out uint outGB3;  // material id
+layout(location = 3) out uint outGB3;  // material id, and the item id + 1 above (gbuffer.h)
 
 void main() {
     Material m = materials[inMaterial];
@@ -89,7 +90,7 @@ void main() {
         if (q.cell[axis] == (positive ? 63 : 0)) boundary = q.face + 1u;
     }
     outGB2 = vec4(m.pbr.xyz, float(boundary) / 255.0);
-    outGB3 = inMaterial;
+    outGB3 = inMaterial | ((inItem + 1u) << 16u);  // the item id + 1 above (gbuffer.h)
     // No emission here: the lighting pass computes it from the material id
     // and this albedo (render/gbuffer-layout).
 }
