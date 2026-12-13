@@ -49,14 +49,14 @@ purged without permanent loss of information if it arose entirely from
 worldgen and has not been subsequently modified.
 
 An octree branch may also have meshes at multiple layers in the same
-branch. It will support storing 3 meshes in a *single* node: 2D,
-coarse 3D, and fine 3D. "Coarse" and "Fine" here are relative to a
-resolution also stored in the octree node, e.g. a resolution-3 node has
-4x4x4 fine voxels and 8x8x8 coarse voxels (resolution-N = 2^N coarse
-voxel scale). Resolution is only weakly linked to a node's depth in
-the octree/span of the world's volume; a 128x128x128 node could be
-resolution-0 up to resolution-7, where coarse voxel scale meets the
-node's size. We describe below how these resolutions and meshes are used.
+branch. It will support storing 2 meshes in a *single* node: coarse and
+fine. "Coarse" and "Fine" here are relative to a resolution also stored
+in the octree node, e.g. a resolution-3 node has 4x4x4 fine voxels and
+8x8x8 coarse voxels (resolution-N = 2^N coarse voxel scale). Resolution
+is only weakly linked to a node's depth in the octree/span of the world's
+volume; a 128x128x128 node could be resolution-0 up to resolution-7,
+where coarse voxel scale meets the node's size. We describe below how
+these resolutions and meshes are used.
 
 Currently we don't persist samples in octree nodes; sampling informs
 the creation of other objects (bricks & meshes); however we may choose
@@ -123,7 +123,9 @@ for rendering and guiding further refinement.
 **The octree is the Surveyor's drafting table.** The Surveyor has the
 complex job of scheduling spatial activities (sampling, building,
 rendering, simulating, retiring, etc) against the world. The octree
-is the board which helps it manage this activity.
+is the board which helps it manage this activity; in a multithreaded
+design the Surveyor will likely be the octree's sole writer, and
+possibly its sole reader.
 
 **Minimize full-tree walks.** Walking the entire octree should be low
 frequency event, used for cleanups and housekeeping. If we need data
@@ -156,48 +158,43 @@ sufficiently similar.
 ### Smooth LOD Refinement
 
 Design sketch:
-- Two layers of detail possible in every presence bubble layer.
-- Innermost ringk
-Detail On Demand
-================
+- Two layers of detail (coarse & fine) possible in every presence
+  bubble layer. Innermost is resolution-1 (1x & 2x), then 2x & 4x,
+  etc. out to 8x & 16x (for 1,024-unit nodes centered within 2,048
+  units of the viewpoint).
+- There's also resolution-0 which is always 1x, since there's no
+  0.5x. This is used, for example, for the 3x3x3 chunks around the
+  player. It bypasses the refinement process described below, since
+  only one detail level is available.
+- Sampling is at 64x64x64 as before, but meshing approach changes.
+- When we mesh a 64x64x64 area (at any resolution) we construct 16
+  meshes corresponding to its 8 sub-cubes: for each sub-cube, both
+  fine (32x32x32) and coarse (downsampled to 16x16x16). Initially
+  we install the 8 coarse meshes for drawing. [We might generate
+  the 16x16 meshes when we sample the *parent*, or split the
+  parent's fine 32x32x32 mesh if splitting a mesh is quicker than
+  resampling; the child's 32x32x32 meshes involve a samping grain
+  not visible to the parent.]
+- When a coarse mesh is seen (pixels actually drawn, detected
+  stochastically since that's probably faster) we flag that
+  subcube as visible and switch its GPU-installed mesh from the
+  coarse to the fine mesh.
+- When the presence bubble dictates that a node should refine
+  overall (i.e. it's in a nearer LOD tier), we don't refine all
+  8 subcubes to greater detail; we refine only the visible ones.
+  As soon as the *visible* subcubes are meshed, we install their
+  (coarse) meshes on the GPU in place of the parent's.  Refinement
+  to their fine meshes takes place as above, based on visibility;
+  even if a cube was visible, we don't start out assuming any of
+  its 8 subcubes will be visible.
+- Whether we retain meshes at the parent level for when the
+  player again moves farther away is TBD, but they're removed from
+  the GPU pool.
 
-Even within the narrowest range ...
-(core idea sketch)
-- Two layers of detail possible in every presence bubble layer.
-- The closest one now includes both 1x and 2x (though surveyor always asks for strict 1x in
-  3x3x3 around player). Farthest one now has a twice-as-course option.
+### Non-Visible Loading
 
-- The reserved 
-- Sample at 64x64x64, build 8 meshes for the 32x32x32 sub-cubes at
-  both levels of detail.
-- Start drawing only coarser meshes; use them for visibility testing.
-  If they're hidden they'll be culled even though other meshes in the
-  same 8x8x8 are visible. If they're drawn, switch to the finer
-  mesh for that subcube.
-- When subdividing the octree (surveying when the view bubble moves),
-  resample and remesh only those subcubes whose meshes have been seen.
-  Coarse meshes could persist down to the innermost detail ring and
-  serve as triggers to refine when they're drawn.
+[Still in progress]
 
-"Drawing" those meshes, three ways:
-1) Ordinary camera draws
-2) Occasional draws in other directions (to gradually refine terrain
-   behind you). Very high resolution, steals GPU from other work.
-3) Cast random rays from player.
+### 2D vs 3D
 
-
-Metrics and Flags Flowing Up, Avoiding Traversals
-E.g. "retiring" branch.
-
-[Q: f64 world coords for octree?]
-[TBD: describe how octree roots are located.]
-[TBD: describe where we do sample caching, root level only.]
-
-[Fix teleport leak]
-
-2^17 roots are for 2D, "cube roots" are 2^cubeRootLog2 which is 1,024.
-Biggest allowed is 2^13.  Looked up by linear scan over 2D/3D vectors.
-"a few dozen cube roots"... it's cheap. [Ed: when we go multithreaded
-do we want to support root swaps so prior root pointer gets you 
-constant node data for this epoch?]
-
+[Still in progress]
