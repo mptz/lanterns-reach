@@ -425,7 +425,11 @@ them, noted in brackets.
    each item's chance its share of the tile's drawn pixels; a 64-bit key
    (`shaderBufferInt64Atomics`, on the HD 620 and lavapipe): random bits,
    the item id + 1 (16) and the pixel's index in its tile (18); 30 random
-   bits to start, which can flex. A read-first `atomicMax` (`if (key >
+   bits to start, which can flex. 64-bit atomics are required (owner,
+   2026-12-12: the effective target is varied Linux and Windows platforms
+   of the last decade, not the HD 620 specifically; a 32-bit item-only key
+   is the fallback if that changes), checked at device creation with a
+   clear error. A read-first `atomicMax` (`if (key >
    pick) atomicMax(pick, key)`) keeps the exact maximum while skipping
    the atomic once the tile's maximum is high (the gap picks can use it
    too). Each sub-cube its own item, a sample's item names its octant, so
