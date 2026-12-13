@@ -615,6 +615,7 @@ them, noted in brackets.
      5.2° before, 2.0° after; steep 9.4°, 5.1°; rugged 16.0°, 6.1°.
      Not done: normals across node boundaries (each Brick's box clamped at
      its edge), left unless the artifacts show at band edges.
+     Looked at (owner, 2026-12-12, HD 620): the artifacts addressed.
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to
