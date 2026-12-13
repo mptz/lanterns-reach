@@ -309,7 +309,6 @@ add_library(beacon_core STATIC
   src/slope_normal.cpp
   src/terrain_view.cpp
   src/sub_cubes.cpp
-  src/subcube_study.cpp  # branch octree: plan step 1's study
   src/blocks.cpp
   src/cube.cpp
   src/chunk.cpp

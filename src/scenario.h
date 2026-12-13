@@ -74,10 +74,6 @@ struct Scenario {
     std::optional<std::array<double, 4>> rungs;
     // terrain.farPixels (v0.2.15 step d): SurveyorRules::farPixels.
     std::optional<double> farPixels;
-    // terrain.subcubeStudy (branch octree, plan step 1; subcube_study.h):
-    // the study on, its report and swap once the 3D is quiet (the plan
-    // staged, nothing wanted, no chunk made) for this many frames.
-    std::optional<long> subcubeStudy;
     // terrain.blockSpacingMax (v0.2.15): SurveyorRules::blockSpacingMax.
     std::optional<std::int64_t> blockSpacingMax;
     // terrain.gains (v0.2.15, to judge by eye): `landmass`'s gain per tier,

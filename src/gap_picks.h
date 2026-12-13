@@ -12,14 +12,16 @@
 // shown[kGapTiles] (the latest readback's keys, which the gaps view paints
 // yellow), then the seen samples.
 //
-// Seen samples (proposals/octree-overhaul.md, plan step 2; owner,
+// Seen samples (proposals/octree-overhaul.md, plan steps 2 and 4; owner,
 // 2026-12-12: a trickle, like the picks): per tile and frame
-// kSamplesPerTile pixels, chosen by the CPU at random within the tile's
-// part of the screen when it resets the buffer; only that pixel writes, so
-// no atomics and no hashing per pixel. Each sample is kSampleWords words:
-// its pixel ((x + 1) | y << 16, the CPU's; 0: none), the item id + 1 it
-// shows (GB3's high bits; 0: nothing drawn), and its depth's bits
-// (reverse-Z; the CPU's kUnwritten until the pixel writes).
+// kSamplesPerTile 64-bit keys, the largest a drawn pixel offers winning, as
+// the picks are chosen among their candidates, so a tile with anything
+// drawn always yields a sample and an item's chance is its share of the
+// tile's drawn pixels. A key, from bit 0: the item id + 1 the pixel shows
+// (GB3's high bits; 16 bits), the pixel's index in its tile XOR the frame's
+// scramble (kIndexBits), then random bits (16 a sample, both from one
+// hash: the owner's 30 can flex). The lighting pass reads the stored key
+// first and does the atomic only if its own is larger. 0: none.
 //
 // A key, from bit 0: the pixel's index within its tile (x + y · width) XOR
 // the frame's scramble, so ties among equal random bits fall anywhere in the
@@ -38,16 +40,21 @@ inline constexpr std::uint32_t kRandomShift = kIndexBits + 2;  // 12 random bits
 inline constexpr std::uint32_t kHeaderWords = 4;
 inline constexpr std::uint32_t kSamplesPerTile = 2;
 inline constexpr std::uint32_t kSamples = kGapTiles * kSamplesPerTile;
-inline constexpr std::uint32_t kSampleWords = 3;
-inline constexpr std::uint32_t kUnwritten = 0xFFFFFFFFu;  // a depth no pixel wrote (a NaN's bits)
-inline constexpr std::uint64_t kBufferBytes = 4ull * (kHeaderWords + 2ull * kGapTiles + std::uint64_t{kSampleWords} * kSamples);
+inline constexpr std::uint64_t kSampleOffset = 4ull * (kHeaderWords + 2ull * kGapTiles);  // bytes: the keys, 8-aligned
+static_assert(kSampleOffset % 8 == 0, "the seen samples' 64-bit keys must be 8-aligned (std430)");
+inline constexpr std::uint64_t kBufferBytes = kSampleOffset + 8ull * kSamples;
 
 // A seen sample, as read back.
 struct Sample {
     std::uint32_t x = 0, y = 0;  // pixel
-    std::uint32_t item = 0;      // the item id + 1 drawn there (0: nothing)
-    float depth = 0.0f;          // reverse-Z (0: nothing drawn)
+    std::uint32_t item = 0;      // the item id + 1 drawn there
 };
+
+// The sample a key names in tile t (a key of 0 names none).
+constexpr Sample unpackSample(std::uint64_t key, std::uint32_t t, std::uint32_t tileW, std::uint32_t tileH, std::uint32_t scrambleBits) {
+    const auto local = static_cast<std::uint32_t>((key >> 16) ^ scrambleBits) & kIndexMask;
+    return {(t % kGapTilesX) * tileW + local % tileW, (t / kGapTilesX) * tileH + local / tileW, static_cast<std::uint32_t>(key & 0xFFFFu)};
+}
 
 struct Pick {
     std::uint32_t x = 0, y = 0;  // pixel

@@ -95,6 +95,10 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     f12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     f12.bufferDeviceAddress = VK_TRUE;
     f12.timelineSemaphore = VK_TRUE;  // frame completion and deferred release (v0.2.6)
+    // 64-bit buffer atomics (the octree overhaul's seen samples: drawn
+    // pixels compete for each screen tile's samples by a 64-bit key; owner,
+    // 2026-12-12: required, for Linux and Windows of the last decade).
+    f12.shaderBufferInt64Atomics = VK_TRUE;
 
     // Fragment shader stores and atomics: the lighting pass counts hole
     // candidates (v0.2.13 step b).
@@ -104,6 +108,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     // item by firstInstance.
     f10.multiDrawIndirect = VK_TRUE;
     f10.drawIndirectFirstInstance = VK_TRUE;
+    f10.shaderInt64 = VK_TRUE;  // the seen samples' keys
 
     vkb::PhysicalDeviceSelector selector(vkbInstance, *surface);
     selector.set_minimum_version(1, 3).set_required_features(f10).set_required_features_11(f11).set_required_features_12(f12).set_required_features_13(f13);
@@ -114,7 +119,10 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     // alone takes the first listed, which on a laptop with both is usually
     // the integrated GPU.) The re-selection below is pinned to it by name.
     {
-        const std::vector<vkb::PhysicalDevice> candidates = unwrap(selector.select_devices(), "physical devices");
+        const std::vector<vkb::PhysicalDevice> candidates =
+            unwrap(selector.select_devices(), "physical devices (Vulkan 1.3 with dynamic rendering, synchronization2, buffer device "
+                                              "addresses, timeline semaphores, draw parameters, multi-draw indirect with first "
+                                              "instance, fragment stores and atomics, and 64-bit integers and buffer atomics)");
         auto rank = [](VkPhysicalDeviceType t) {
             switch (t) {
                 case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU: return 0;

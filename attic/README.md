@@ -12,7 +12,8 @@ step/reconcile plan with the approaches weighed for cross-chunk execution
 (`prototypes/`: standalone, used for v0.2.2; its GoalSource is obsolete),
 the 2026-11-16 design-doc consistency audit (`audit-2026-11-16.md`, its
 line numbers against commit `c15ff0d`), and the tree catalogue's region
-reviewers' notes, since applied (`trees-review-notes.md`).
+reviewers' notes, since applied (`trees-review-notes.md`), and the
+octree overhaul's sub-cube study (`prototypes/subcube-study/`).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and

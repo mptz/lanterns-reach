@@ -73,7 +73,6 @@
 #include "gap_picks.h"
 #include "state_table.h"
 #include "sub_cubes.h"
-#include "subcube_study.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
 #include "terrain_tree.h"
@@ -222,13 +221,17 @@ public:
     }
 
     // A 3D node's sub-cubes (design/terrain-states.md, "Sub-cubes";
-    // sub_cubes.h): per octant, which mesh its item holds (none, coarse,
-    // fine: today fine where it has quads, the node's one mesh, until the
-    // octree's step 4 meshes them apart), its quads, and the latest frame a
-    // seen sample landed on it (the renderer's timeline value).
+    // sub_cubes.h): per octant, its fine and coarse meshes (held: the one
+    // installed went to the renderer too), which its item holds (none,
+    // coarse, fine: fine where it has quads until the seen switch, step 5),
+    // its item, its fine quads, and the latest frame a seen sample landed on
+    // it (the renderer's timeline value). A uniform Brick's node (a water
+    // box) has none: one item.
     enum class SubMesh : std::uint8_t { None, Coarse, Fine };
     struct SubCube {
+        WorldMesh fine, coarse;
         SubMesh mesh = SubMesh::None;
+        std::uint32_t item = 0;
         int quads = 0;
         std::uint64_t lastSeen = 0;
     };
@@ -237,24 +240,14 @@ public:
         const auto it = subCubes_.find(id);
         return it == subCubes_.end() ? nullptr : &it->second;
     }
-    // The seen samples of a read-back (gap_picks.h; octree plan step 2),
-    // with the camera and matrix that frame was drawn with: each sample on
-    // a 3D node marks the sub-cube its point lies in (nudged a hair along
-    // the ray, into the solid behind the face it shows), and the node's
-    // seen octants go to the tree (Terrain::reportSeen).
-    void noteSamples(const std::vector<gap::Sample>& samples, const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width,
-                     std::uint32_t height, std::uint64_t frame);
+    // The seen samples of a read-back (gap_picks.h; octree plan steps 2
+    // and 4), from `frame` (the renderer's timeline value): a sample on a
+    // sub-cube's item marks it seen, and its node's seen octants go to the
+    // tree (Terrain::reportSeen).
+    void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame);
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
     std::vector<std::string> validate() const;
-
-    // The sub-cube study (subcube_study.h; branch `octree`, plan step 1):
-    // on before any node is meshed, each 3D node drawn as 8 octant items.
-    void setSubcubeStudy(bool on);
-    subcube::Study* subcubeStudy() { return study_.get(); }
-    // The study's estimate swapped in: the coarse meshes' uploads, and the
-    // items to keep hidden from now on (`hide`).
-    std::vector<Upload> studySwap(std::vector<std::uint32_t>& hide);
 
 private:
     using Column = std::pair<std::int64_t, std::int64_t>;
@@ -276,9 +269,9 @@ private:
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
-    std::unique_ptr<subcube::Study> study_;
     std::map<TerrainNodeId, SubCubes> subCubes_;
-    std::map<std::uint32_t, TerrainNodeId> itemNode_;  // each live item's node
+    std::map<std::uint32_t, TerrainNodeId> itemNode_;   // each live item's node
+    std::map<std::uint32_t, std::uint8_t> itemOctant_;  // and a sub-cube's item, its octant
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     std::optional<double> plannedTime_;  // when, if the update was given the time

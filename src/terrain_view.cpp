@@ -82,68 +82,47 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         ++stats_.chunks;
         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
-        if (study_) {
-            // The study: 8 octant items, each with its coarse mesh and its
-            // quads below the surface counted.
-            std::array<WorldMesh, 8> fine = subcube::splitByOctant(m);
-            const std::vector<cartographer::WorldgenMaterial> cells = subcube::downsample(*brick);
-            const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(cells);
-            const std::array<WorldMesh, 8> coarse = subcube::splitByOctant(meshBrick(*coarseBrick, m.cellLog2 + 1), 16);
-            const cartographer::TerrainInputs in{d.box(), d.fields()};
-            const auto surface = [&](int i, int j) {
-                return cartographer::surfaceAt(in, i + cartographer::kApronSamples, j + cartographer::kApronSamples);
-            };
-            std::array<subcube::Octant, 8> octants;
-            std::vector<WorldMesh> meshes;
-            std::vector<int> which;
-            for (int o = 0; o < 8; ++o) {
-                octants[static_cast<std::size_t>(o)].coarse = coarse[static_cast<std::size_t>(o)];
-                if (fine[static_cast<std::size_t>(o)].empty()) continue;
-                octants[static_cast<std::size_t>(o)].fineQuads = static_cast<int>(fine[static_cast<std::size_t>(o)].quads.size() +
-                                                                                  fine[static_cast<std::size_t>(o)].translucentQuads.size() +
-                                                                                  fine[static_cast<std::size_t>(o)].cutoutQuads.size());
-                subcube::Octant& oc = octants[static_cast<std::size_t>(o)];
-                oc.below = subcube::quadsBelow(fine[static_cast<std::size_t>(o)], surface, &oc.depths);
-                {  // buried: its top under the lowest surface over its columns
-                    const int i0 = (o & 1) ? 32 : 0, j0 = (o & 2) ? 32 : 0, k0 = (o & 4) ? 32 : 0;
-                    double low = std::numeric_limits<double>::infinity();
-                    for (int j = j0; j < j0 + 32; ++j)
-                        for (int i = i0; i < i0 + 32; ++i) low = std::min(low, surface(i, j));
-                    const double top = static_cast<double>(d.box().min.z) + static_cast<double>((k0 + 32) << m.cellLog2);
-                    oc.buried = top <= low;
-                }
-                meshes.push_back(std::move(fine[static_cast<std::size_t>(o)]));
-                which.push_back(o);
-            }
-            terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
-            {
-                SubCubes& sc = subCubes_[id];
-                for (int o = 0; o < 8; ++o) {
-                    sc[static_cast<std::size_t>(o)] = {};
-                    sc[static_cast<std::size_t>(o)].quads = octants[static_cast<std::size_t>(o)].fineQuads;
-                    if (sc[static_cast<std::size_t>(o)].quads > 0) sc[static_cast<std::size_t>(o)].mesh = SubMesh::Fine;
-                }
-            }
-            addItems(id, meshes);
-            const std::vector<std::uint32_t>& items = items_[id];
-            for (std::size_t k = 0; k < which.size(); ++k) octants[static_cast<std::size_t>(which[k])].item = items[items.size() - which.size() + k];
-            study_->addNode(id, std::move(octants));
+        terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
+        // A uniform Brick (a water box, a revealed solid chunk): one item, no
+        // sub-cubes (design/terrain-states.md: water boxes stay one item).
+        if (dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(brick)) {
+            subCubes_.erase(id);
+            std::vector<WorldMesh> one;
+            one.push_back(std::move(m));
+            addItems(id, one);
             chunks_[{d.box().min.x, d.box().min.y}].insert(id);
             return;
         }
-        terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
-        {  // its sub-cubes: today the node's one fine mesh (octree step 4 meshes them apart)
-            const std::array<int, sub_cubes::kOctants> quads = sub_cubes::quadsByOctant(m);
-            SubCubes& sc = subCubes_[id];
-            for (int o = 0; o < sub_cubes::kOctants; ++o) {
-                sc[static_cast<std::size_t>(o)] = {};
-                sc[static_cast<std::size_t>(o)].quads = quads[static_cast<std::size_t>(o)];
-                if (quads[static_cast<std::size_t>(o)] > 0) sc[static_cast<std::size_t>(o)].mesh = SubMesh::Fine;
-            }
+        // Its sub-cubes (design/terrain-states.md; octree step 4): each
+        // octant's fine mesh (the node's, split at the octant boundaries) and
+        // coarse one (the Brick downsampled, at twice the cell size), made
+        // together and held; an item per octant with fine quads, installed
+        // fine (coarse first comes with the seen switch, step 5).
+        std::array<WorldMesh, sub_cubes::kOctants> fine = sub_cubes::splitByOctant(m);
+        const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(sub_cubes::downsample(*brick));
+        std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(meshBrick(*coarseBrick, m.cellLog2 + 1), 16);
+        SubCubes& sc = subCubes_[id];
+        std::vector<WorldMesh> meshes;
+        std::vector<int> which;
+        for (int o = 0; o < sub_cubes::kOctants; ++o) {
+            SubCube& c = sc[static_cast<std::size_t>(o)];
+            c = {};
+            WorldMesh& f = fine[static_cast<std::size_t>(o)];
+            c.quads = static_cast<int>(f.quads.size() + f.translucentQuads.size() + f.cutoutQuads.size());
+            c.coarse = std::move(coarse[static_cast<std::size_t>(o)]);
+            if (c.quads == 0) continue;
+            c.fine = f;
+            c.mesh = SubMesh::Fine;
+            meshes.push_back(std::move(f));
+            which.push_back(o);
         }
-        std::vector<WorldMesh> one;
-        one.push_back(std::move(m));
-        addItems(id, one);
+        addItems(id, meshes);
+        const std::vector<std::uint32_t>& items = items_[id];
+        for (std::size_t k = 0; k < which.size(); ++k) {
+            const std::uint32_t item = items[items.size() - which.size() + k];
+            sc[static_cast<std::size_t>(which[k])].item = item;
+            itemOctant_[item] = static_cast<std::uint8_t>(which[k]);
+        }
         chunks_[{d.box().min.x, d.box().min.y}].insert(id);
     });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
@@ -155,11 +134,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                 if (c->second.empty()) chunks_.erase(c);
             }
         }
-        if (study_) study_->forgetNode(id);
         subCubes_.erase(id);
         const auto it = items_.find(id);
         if (it == items_.end()) return;
-        for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
+        for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item), itemOctant_.erase(item);
         items_.erase(it);
         // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
         // invariant 1; the view writes these).
@@ -181,36 +159,17 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     drawDirty_ = true;
 }
 
-void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, const WorldPos& camera, const glm::mat4& invViewProj,
-                              std::uint32_t width, std::uint32_t height, std::uint64_t frame) {
-    if (width == 0 || height == 0) return;
+void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame) {
     for (const gap::Sample& s : samples) {
-        if (s.item == 0 || !(s.depth > 0.0f)) continue;  // nothing drawn there
-        const auto at = itemNode_.find(s.item - 1);
-        if (at == itemNode_.end()) continue;  // not the terrain's, or retired since
-        const TerrainNodeId id = at->second;
-        const auto sc = subCubes_.find(id);
-        if (sc == subCubes_.end()) continue;  // a column node or a water box
+        if (s.item == 0) continue;
+        const auto octant = itemOctant_.find(s.item - 1);
+        if (octant == itemOctant_.end()) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
+        const TerrainNodeId id = itemNode_.at(s.item - 1);
         const TerrainNode& n = terrain_.node(id);
         if (!n.meshed || !n.atRungSize()) continue;
-        // The sample's point: its pixel's ray at its depth (as the lighting
-        // pass reconstructs it), then a hair further, into the solid
-        // behind the face it shows, so a face on an octant boundary counts
-        // for the octant whose cell it is.
-        const glm::vec2 ndc{(static_cast<float>(s.x) + 0.5f) / static_cast<float>(width) * 2.0f - 1.0f,
-                            (static_cast<float>(s.y) + 0.5f) / static_cast<float>(height) * 2.0f - 1.0f};
-        const glm::vec4 q = invViewProj * glm::vec4(ndc, s.depth, 1.0f);
-        if (!(std::abs(q.w) > 0.0f)) continue;
-        const glm::dvec3 rel = glm::dvec3(glm::vec3(q) / q.w);
-        const double len = glm::length(rel);
-        if (!(len > 0.0)) continue;
-        const double nudge = 0.01 * static_cast<double>(std::int64_t{1} << (n.box.log2Size - cartographer::kChunkLog2));
-        const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + rel * (1.0 + nudge / len);
-        const int o = sub_cubes::octantAt(n.box, p);
-        SubCube& c = sc->second[static_cast<std::size_t>(o)];
-        if (c.quads == 0) continue;  // nothing of it drawn: a sample at the edge of another
+        SubCube& c = subCubes_.at(id)[octant->second];
         c.lastSeen = frame;
-        const auto bit = static_cast<std::uint8_t>(1u << o);
+        const auto bit = static_cast<std::uint8_t>(1u << octant->second);
         if ((n.seenOctants & bit) == 0) terrain_.reportSeen(id, static_cast<std::uint8_t>(n.seenOctants | bit));
     }
 }
@@ -236,24 +195,6 @@ std::vector<std::string> TerrainView::validate() const {
         // 15. seen octants among its non-empty sub-cubes.
         if ((n.seenOctants & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
-    return out;
-}
-
-void TerrainView::setSubcubeStudy(bool on) {
-    if (on && !study_) study_ = std::make_unique<subcube::Study>();
-    if (!on) study_.reset();
-}
-
-std::vector<TerrainView::Upload> TerrainView::studySwap(std::vector<std::uint32_t>& hide) {
-    std::vector<Upload> out;
-    if (!study_) return out;
-    subcube::Study::Swap s = study_->swap([&](TerrainNodeId id) { return terrain_.node(id).drawn; });
-    for (auto& [item, mesh] : s.install) {
-        out.push_back({item, ++versions_[item], std::move(mesh)});
-        inFlight_.insert(item);
-    }
-    hide = std::move(s.hide);
-    drawDirty_ = true;
     return out;
 }
 
@@ -498,7 +439,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
                 if (c->second.empty()) chunks_.erase(c);
             }
             if (const auto it = items_.find(id); it != items_.end()) {
-                for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
+                for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item), itemOctant_.erase(item);
                 items_.erase(it);
             }
             subCubes_.erase(id);  // invariant 14: its sub-cubes go with its meshes

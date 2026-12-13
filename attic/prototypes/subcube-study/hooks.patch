@@ -1,0 +1,273 @@
+diff --git a/src/app.cpp b/src/app.cpp
+index 96d6434..eb5ebad 100644
+--- a/src/app.cpp
++++ b/src/app.cpp
+@@ -242,6 +242,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
+         // (terrain_view.h).
+         constexpr double kTerrainBudgetMs = 4.0;
+         std::optional<TerrainView> terrainView;
++        // The sub-cube study (branch octree): the frame the plan was staged,
++        // the visibility read-back last noted, the items hidden by its swap.
++        long stagedFrame = -1, quietSince = -1;
++        std::size_t chunksSeen = 0;
++        std::uint64_t studyNoted = 0;
++        std::set<std::uint32_t> studyHidden;
+         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
+         SurveyorRules terrainRules;  // terrain.rungs, then the F3 Terrain tab
+         std::deque<TerrainView::Upload> terrainQueue;
+@@ -306,6 +312,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
+             const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
+             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
+             terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
++            if (sc.subcubeStudy) terrainView->setSubcubeStudy(true);  // branch octree: plan step 1
+             // Without camera.pos, a random start, standing on it, as ? does
+             // (owner, 2026-12-05). Logged either way.
+             if (!sc.cameraPosSet) {
+@@ -524,6 +531,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
+                         LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing)", frame,
+                                  terrainTotals.chunks, terrainTotals.chunkQuads, terrainTotals.chunkMeshMs);
+                         terrainStaged = true;
++                        stagedFrame = frame;
+                     }
+                     ZoneScopedN("terrain draw flags");
+                     terrainView->setShown(!views.on(Feature::No2D), !views.on(Feature::No3D));
+@@ -531,11 +539,35 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
+                     for (const auto& [item, drawn] : terrainView->drawFlags(
+                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
+                              views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr, &sinks))
+-                        renderer.setDrawn(item, drawn);
++                        renderer.setDrawn(item, drawn && !studyHidden.count(item));
+                     for (const auto& [item, units] : sinks) renderer.setSink(item, units);
++                    if (subcube::Study* study = terrainView->subcubeStudy()) {
++                        if (renderer.visibilitySubmission() != 0 && renderer.visibilitySubmission() != studyNoted && !study->swapped()) {
++                            studyNoted = renderer.visibilitySubmission();
++                            study->noteVisible([&](std::uint32_t item) { return renderer.itemVisible(item); });
++                        }
++                        // Quiet: staged, nothing wanted, no chunk made since.
++                        const bool busy = stagedFrame < 0 || terrainView->terrain().requestCount() != 0 || !terrainView->settled() ||
++                                          !terrainQueue.empty() || terrainTotals.chunks != chunksSeen;
++                        chunksSeen = terrainTotals.chunks;
++                        if (busy) quietSince = -1;
++                        else if (quietSince < 0) quietSince = frame;
++                        if (quietSince >= 0 && !study->swapped() && frame >= quietSince + *sc.subcubeStudy) {
++                            study->report([&](TerrainNodeId id) { return terrainView->terrain().node(id).drawn; });
++                            std::vector<std::uint32_t> hide;
++                            for (TerrainView::Upload& u : terrainView->studySwap(hide)) terrainQueue.push_back(std::move(u));
++                            for (std::uint32_t item : hide) {
++                                studyHidden.insert(item);
++                                renderer.setDrawn(item, false);
++                            }
++                            reg.restartRun();  // --gpu-report from here: the estimate drawn
++                            LOG_INFO(World, "subcube study: swapped at frame %ld (%zu hidden); the run window restarts", frame, hide.size());
++                        }
++                    }
+                     // The signals (v0.2.13 step d): the latest gap picks walked
+                     // and wanted (within the backoff), and the chunks' masks.
+-                    if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks()) {
++                    if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks();
++                        gp && !(terrainView->subcubeStudy() && terrainView->subcubeStudy()->swapped())) {  // the study's swap: no new chunks
+                         terrainView->signal(gp->camera, gp->invViewProj, gp->width, gp->height, gp->picks, glfwGetTime());
+                         if (terrainView->signalStats().ran)
+                             reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));
+diff --git a/src/scenario.cpp b/src/scenario.cpp
+index 8558b4c..ed0d30b 100644
+--- a/src/scenario.cpp
++++ b/src/scenario.cpp
+@@ -238,7 +238,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
+         }
+     }
+     if (j.contains("terrain")) {
+-        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces"});
++        onlyFields(j["terrain"], "terrain", {"rungs", "farPixels", "blockSpacingMax", "gains", "caveFloor", "erosion", "mountains", "terraces", "subcubeStudy"});
+         if (j["terrain"].contains("terraces")) {
+             const auto& m = j["terrain"]["terraces"];
+             if (!m.is_object()) fail("terrain.terraces", "must be an object of terrace tunings");
+@@ -364,6 +364,11 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
+                 fail("terrain.blockSpacingMax", "must be 4 or 8");
+             s.blockSpacingMax = b.get<std::int64_t>();
+         }
++        if (j["terrain"].contains("subcubeStudy")) {
++            const auto& f = j["terrain"]["subcubeStudy"];
++            if (!f.is_number_integer() || f.get<long>() < 1) fail("terrain.subcubeStudy", "must be a whole number of frames, at least 1");
++            s.subcubeStudy = f.get<long>();
++        }
+         if (j["terrain"].contains("farPixels")) {
+             const auto& f = j["terrain"]["farPixels"];
+             if (!f.is_number() || f.get<double>() <= 0.0) fail("terrain.farPixels", "must be a positive number");
+diff --git a/src/scenario.h b/src/scenario.h
+index c324c6a..2732ff8 100644
+--- a/src/scenario.h
++++ b/src/scenario.h
+@@ -74,6 +74,10 @@ struct Scenario {
+     std::optional<std::array<double, 4>> rungs;
+     // terrain.farPixels (v0.2.15 step d): SurveyorRules::farPixels.
+     std::optional<double> farPixels;
++    // terrain.subcubeStudy (branch octree, plan step 1; subcube_study.h):
++    // the study on, its report and swap once the 3D is quiet (the plan
++    // staged, nothing wanted, no chunk made) for this many frames.
++    std::optional<long> subcubeStudy;
+     // terrain.blockSpacingMax (v0.2.15): SurveyorRules::blockSpacingMax.
+     std::optional<std::int64_t> blockSpacingMax;
+     // terrain.gains (v0.2.15, to judge by eye): `landmass`'s gain per tier,
+diff --git a/src/terrain_view.cpp b/src/terrain_view.cpp
+index 3d39bcf..55d1bfb 100644
+--- a/src/terrain_view.cpp
++++ b/src/terrain_view.cpp
+@@ -8,6 +8,7 @@
+ #include <set>
+ 
+ #include "bitmask_mesh.h"
++#include "cartographer/terrain.h"
+ #include "packed_quad.h"
+ #include "slope_normal.h"
+ #include "surface_mesh.h"
+@@ -54,19 +55,23 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
+         const TerrainNode& node = terrain_.node(id);
+         if (d.box().log2Size != cartographer::kChunkLog2 && !node.atRungSize()) return;  // a draw node, or a downgrade's replacement
+         const auto t0 = std::chrono::steady_clock::now();
+-        const std::unique_ptr<Brick<StateId>> states = translation_.translate(brick->clone());
+-        WorldMesh m;
+-        m.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
+-        m.cellLog2 = d.box().log2Size - cartographer::kChunkLog2;
+         const MeshContext context{registry_, states_};
+-        if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
+-            if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, m);
+-        } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
+-            // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
+-            std::vector<std::uint8_t> normals;
+-            if (quad::slopeNormals(m.cellLog2)) normals = slope::ofBrick(*palette, states_);
+-            bitmaskMeshPalette(*palette, context, true, m, normals.empty() ? nullptr : normals.data());
+-        }
++        auto meshBrick = [&](const Brick<cartographer::WorldgenMaterial>& from, int cellLog2) {
++            const std::unique_ptr<Brick<StateId>> states = translation_.translate(from.clone());
++            WorldMesh out;
++            out.origin = {static_cast<double>(d.box().min.x), static_cast<double>(d.box().min.y), static_cast<double>(d.box().min.z)};
++            out.cellLog2 = cellLog2;
++            if (const auto* uniform = dynamic_cast<const UniformBrick<StateId>*>(states.get())) {
++                if (uniform->state() != kAirState) bitmaskMeshUniform(uniform->state(), context, true, out);
++            } else if (const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get())) {
++                // A coarse Brick's faces carry its slope normals (v0.2.15 step d2).
++                std::vector<std::uint8_t> normals;
++                if (quad::slopeNormals(out.cellLog2)) normals = slope::ofBrick(*palette, states_);
++                bitmaskMeshPalette(*palette, context, true, out, normals.empty() ? nullptr : normals.data());
++            }
++            return out;
++        };
++        WorldMesh m = meshBrick(*brick, d.box().log2Size - cartographer::kChunkLog2);
+         // A coarse mesh's bits 33–40 are slope normals: no frames in it.
+         if (quad::slopeNormals(m.cellLog2))
+             for (std::uint64_t raw : m.translucentQuads)
+@@ -75,6 +80,37 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
+         ++stats_.chunks;
+         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
+         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
++        if (study_) {
++            // The study: 8 octant items, each with its coarse mesh and its
++            // quads below the surface counted.
++            std::array<WorldMesh, 8> fine = subcube::splitByOctant(m);
++            const std::vector<cartographer::WorldgenMaterial> cells = subcube::downsample(*brick);
++            const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(cells);
++            const std::array<WorldMesh, 8> coarse = subcube::splitByOctant(meshBrick(*coarseBrick, m.cellLog2 + 1), 16);
++            const cartographer::TerrainInputs in{d.box(), d.fields()};
++            const auto surface = [&](int i, int j) {
++                return cartographer::surfaceAt(in, i + cartographer::kApronSamples, j + cartographer::kApronSamples);
++            };
++            std::array<subcube::Octant, 8> octants;
++            std::vector<WorldMesh> meshes;
++            std::vector<int> which;
++            for (int o = 0; o < 8; ++o) {
++                octants[static_cast<std::size_t>(o)].coarse = coarse[static_cast<std::size_t>(o)];
++                if (fine[static_cast<std::size_t>(o)].empty()) continue;
++                octants[static_cast<std::size_t>(o)].fineQuads = static_cast<int>(fine[static_cast<std::size_t>(o)].quads.size() +
++                                                                                  fine[static_cast<std::size_t>(o)].translucentQuads.size() +
++                                                                                  fine[static_cast<std::size_t>(o)].cutoutQuads.size());
++                octants[static_cast<std::size_t>(o)].below = subcube::quadsBelow(fine[static_cast<std::size_t>(o)], surface);
++                meshes.push_back(std::move(fine[static_cast<std::size_t>(o)]));
++                which.push_back(o);
++            }
++            addItems(id, meshes);
++            const std::vector<std::uint32_t>& items = items_[id];
++            for (std::size_t k = 0; k < which.size(); ++k) octants[static_cast<std::size_t>(which[k])].item = items[items.size() - which.size() + k];
++            study_->addNode(id, std::move(octants));
++            chunks_[{d.box().min.x, d.box().min.y}].insert(id);
++            return;
++        }
+         std::vector<WorldMesh> one;
+         one.push_back(std::move(m));
+         addItems(id, one);
+@@ -89,6 +125,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
+                 if (c->second.empty()) chunks_.erase(c);
+             }
+         }
++        if (study_) study_->forgetNode(id);
+         const auto it = items_.find(id);
+         if (it == items_.end()) return;
+         for (std::uint32_t item : it->second) retire(item);
+@@ -112,6 +149,24 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
+     drawDirty_ = true;
+ }
+ 
++void TerrainView::setSubcubeStudy(bool on) {
++    if (on && !study_) study_ = std::make_unique<subcube::Study>();
++    if (!on) study_.reset();
++}
++
++std::vector<TerrainView::Upload> TerrainView::studySwap(std::vector<std::uint32_t>& hide) {
++    std::vector<Upload> out;
++    if (!study_) return out;
++    subcube::Study::Swap s = study_->swap([&](TerrainNodeId id) { return terrain_.node(id).drawn; });
++    for (auto& [item, mesh] : s.install) {
++        out.push_back({item, ++versions_[item], std::move(mesh)});
++        inFlight_.insert(item);
++    }
++    hide = std::move(s.hide);
++    drawDirty_ = true;
++    return out;
++}
++
+ void TerrainView::retire(std::uint32_t item) {
+     made_.push_back({item, ++versions_[item], WorldMesh{}});  // an empty mesh
+     freeItems_.push_back(item);
+diff --git a/src/terrain_view.h b/src/terrain_view.h
+index 2686bf9..822a7de 100644
+--- a/src/terrain_view.h
++++ b/src/terrain_view.h
+@@ -58,6 +58,7 @@
+ #include <functional>
+ #include <limits>
+ #include <map>
++#include <memory>
+ #include <optional>
+ #include <set>
+ #include <string>
+@@ -70,6 +71,7 @@
+ #include "coords.h"
+ #include "gap_picks.h"
+ #include "state_table.h"
++#include "subcube_study.h"
+ #include "surveyor.h"
+ #include "terrain_mesh.h"
+ #include "terrain_tree.h"
+@@ -217,6 +219,14 @@ public:
+         return it == versions_.end() ? 0 : it->second;
+     }
+ 
++    // The sub-cube study (subcube_study.h; branch `octree`, plan step 1):
++    // on before any node is meshed, each 3D node drawn as 8 octant items.
++    void setSubcubeStudy(bool on);
++    subcube::Study* subcubeStudy() { return study_.get(); }
++    // The study's estimate swapped in: the coarse meshes' uploads, and the
++    // items to keep hidden from now on (`hide`).
++    std::vector<Upload> studySwap(std::vector<std::uint32_t>& hide);
++
+ private:
+     using Column = std::pair<std::int64_t, std::int64_t>;
+     std::uint32_t takeItem();
+@@ -237,6 +247,7 @@ private:
+     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
+     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
+     std::vector<Upload> made_;
++    std::unique_ptr<subcube::Study> study_;
+     Stats stats_;
+     std::optional<WorldPos> plannedAt_;
+     std::optional<double> plannedTime_;  // when, if the update was given the time

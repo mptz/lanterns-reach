@@ -2871,17 +2871,16 @@ void testStatesIntent() {
     CHECK(checked > 0 && bad == 0);
 }
 
-// Case 23 (octree step 3): a seen sample marks the sub-cube its point lies
-// in and the tree hears of the node's seen octants. At a settled view, for
-// each of a few meshed 3D nodes, a sample made up to land at the middle of
-// one of its non-empty octants: a camera straight above it and a matrix
-// taking the one pixel's clip position to it (only the view's arithmetic
-// is under test, not the GPU's).
+// Case 23 (octree steps 3 and 4): a seen sample marks the sub-cube whose
+// item it landed on, and the tree hears of the node's seen octants. At a
+// settled view, a few meshed 3D nodes, each a sample on one of its
+// sub-cubes' items; every 3D node at its rung's size with quads has a
+// sub-cube item for each octant with quads.
 void testStatesSeenOctants() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
-    int tried = 0, marked = 0, others = 0;
+    int tried = 0, marked = 0, others = 0, nodesChecked = 0, itemsRight = 0;
     const Terrain& t = rig.view.terrain();
     std::vector<TerrainNodeId> nodes;
     for (TerrainNodeId r : t.cubeRoots()) {
@@ -2890,7 +2889,20 @@ void testStatesSeenOctants() {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t.node(id);
-            if (rig.view.subCubes(id) && n.meshed && n.atRungSize() && !rig.view.itemsOf(id).empty()) nodes.push_back(id);
+            if (const TerrainView::SubCubes* sc = rig.view.subCubes(id); sc && n.meshed && n.atRungSize()) {
+                nodes.push_back(id);
+                ++nodesChecked;
+                // one item per octant with quads, and the node's items those
+                std::size_t withQuads = 0;
+                bool ok = true;
+                const std::vector<std::uint32_t> items = rig.view.itemsOf(id);
+                for (const TerrainView::SubCube& c : *sc) {
+                    if (c.quads == 0) continue;
+                    ++withQuads;
+                    ok = ok && c.mesh == TerrainView::SubMesh::Fine && std::find(items.begin(), items.end(), c.item) != items.end();
+                }
+                itemsRight += ok && withQuads == items.size() ? 1 : 0;
+            }
             if (!n.isLeaf())
                 for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
         }
@@ -2902,18 +2914,8 @@ void testStatesSeenOctants() {
         while (o < 8 && sc[static_cast<std::size_t>(o)].quads == 0) ++o;
         if (o == 8) continue;
         ++tried;
-        const NodeBox& b = t.node(id).box;
-        const double s = sizeOf(t.node(id)), q = s / 4.0;
-        const glm::dvec3 target{static_cast<double>(b.min.x) + q + ((o & 1) ? s / 2 : 0.0), static_cast<double>(b.min.y) + q + ((o & 2) ? s / 2 : 0.0),
-                                static_cast<double>(b.min.z) + q + ((o & 4) ? s / 2 : 0.0)};
-        // One pixel (ndc 0, 0) at depth 0.5, taken to (0, 0, −D) from a
-        // camera D above the target: the ray points down, into it.
-        const double D = 100.0;
-        const WorldPos camera{target.x, target.y, target.z + D};
-        glm::mat4 inv(1.0f);
-        inv[2][2] = static_cast<float>(-2.0 * D);
         const std::uint8_t before = t.node(id).seenOctants;
-        rig.view.noteSamples({gap::Sample{0, 0, rig.view.itemsOf(id).front() + 1, 0.5f}}, camera, inv, 1, 1, 7);
+        rig.view.noteSamples({gap::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7);
         const std::uint8_t after = t.node(id).seenOctants;
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
@@ -2921,8 +2923,9 @@ void testStatesSeenOctants() {
     }
     CHECK(rig.view.validate().empty());
     CHECK(checkInvariants(t) == 0);
-    std::printf("  states, seen octants: %d of %d samples marked their octant, %d marked another\n", marked, tried, others);
-    CHECK(tried > 0 && marked == tried && others == 0);
+    std::printf("  states, seen octants: %d of %d samples marked their octant, %d marked another; %d of %d nodes with an item per octant with quads\n",
+                marked, tried, others, itemsRight, nodesChecked);
+    CHECK(tried > 0 && marked == tried && others == 0 && itemsRight == nodesChecked);
 }
 
 // Case 16 and invariant 7: nothing solid above the surface: a classified

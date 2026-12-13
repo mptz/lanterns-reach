@@ -499,7 +499,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         auto* words = static_cast<std::uint32_t*>(f.gaps->mapped());
         std::uint32_t* pick = words + gap::kHeaderWords;
         std::uint32_t* shown = pick + gap::kGapTiles;
-        std::uint32_t* sample = shown + gap::kGapTiles;
+        auto* seen = reinterpret_cast<std::uint64_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kSampleOffset);
         if (f.gapsWritten) {
             f.gaps->invalidate(gap::kBufferBytes);
             const std::uint32_t tw = words[2], th = words[3], scramble = gap::scramble(words[1]);
@@ -511,13 +511,8 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
                 picks.picks.push_back(p);
                 gapShown_[t] = (p.x + 1) | (p.y << 16);  // the view's form: a pixel, 0 none
             }
-            for (std::uint32_t s = 0; s < gap::kSamples; ++s) {
-                const std::uint32_t* w = sample + gap::kSampleWords * s;
-                if (w[0] == 0 || w[2] == gap::kUnwritten) continue;  // no pixel chosen, or none wrote it
-                float depth = 0.0f;
-                std::memcpy(&depth, &w[2], sizeof depth);
-                picks.samples.push_back({(w[0] & 0xFFFFu) - 1u, w[0] >> 16, w[1], depth});
-            }
+            for (std::uint32_t s = 0; tw > 0 && th > 0 && s < gap::kSamples; ++s)
+                if (seen[s] != 0) picks.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
             noteSamples(picks.samples, f.value);
             picks.frame = f.value;
             telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
@@ -534,27 +529,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             pick[t] = 0;
             shown[t] = gapShown_[t];
         }
-        // This frame's seen samples: random pixels within each tile's part of
-        // the screen, unwritten until their pixel writes.
-        for (std::uint32_t t = 0; t < gap::kGapTiles; ++t) {
-            const std::uint32_t tw = words[2], th = words[3];
-            const std::uint32_t x0 = (t % gap::kGapTilesX) * tw, y0 = (t / gap::kGapTilesX) * th;
-            const std::uint32_t w = x0 < e.width ? std::min(tw, e.width - x0) : 0, h = y0 < e.height ? std::min(th, e.height - y0) : 0;
-            for (std::uint32_t n = 0; n < gap::kSamplesPerTile; ++n) {
-                std::uint32_t* s = sample + gap::kSampleWords * (t * gap::kSamplesPerTile + n);
-                s[2] = gap::kUnwritten;
-                if (w == 0 || h == 0) {
-                    s[0] = 0;
-                    continue;
-                }
-                std::uint64_t r = (sampleRng_ += 0x9E3779B97F4A7C15ull);  // splitmix64
-                r = (r ^ (r >> 30)) * 0xBF58476D1CE4E5B9ull;
-                r = (r ^ (r >> 27)) * 0x94D049BB133111EBull;
-                r ^= r >> 31;
-                const std::uint32_t at = static_cast<std::uint32_t>(r % (static_cast<std::uint64_t>(w) * h));
-                s[0] = (x0 + at % w + 1) | ((y0 + at / w) << 16);
-            }
-        }
+        for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0;  // none until a drawn pixel offers a key
         f.gaps->flush(gap::kBufferBytes);
         f.gapsWritten = true;
         f.gapCamera = camera.position;

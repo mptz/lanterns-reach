@@ -1,5 +1,10 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+#extension GL_EXT_shader_atomic_int64 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_vote : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
 #include "common.glsl"
 #include "pbr.glsl"
 // Lighting pass: emission + ambient + directional + every point light (brute
@@ -31,14 +36,14 @@ layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[
 const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
 const uint kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1u), kRandomShift = kIndexBits + 2u;
-const uint kSamplesPerTile = 2u, kSampleWords = 3u;  // the seen samples (gap_picks.h)
+const uint kSamplesPerTile = 2u;  // the seen samples (gap_picks.h)
 layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapCount;
     uint gapSeed;
     uint gapTileW, gapTileH;  // pixels
     uint gapPick[kGapTiles];
     uint gapShown[kGapTiles];
-    uint gapSample[kGapTiles * kSamplesPerTile * kSampleWords];
+    uint64_t gapSeen[kGapTiles * kSamplesPerTile];
 };
 
 uint hashPixel(uvec2 p, uint seed) {
@@ -61,17 +66,27 @@ void offerPick(ivec2 px, bool face) {
     atomicMax(gapPick[tile.y * kGapTilesX + tile.x], k);
 }
 
-// The seen samples (gap_picks.h): if this pixel is one of its tile's this
-// frame (the CPU chose them), it writes the sample (one pixel a sample).
-void offerSample(ivec2 px, float d) {
-    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
-    uint here = (uint(px.x) + 1u) | (uint(px.y) << 16u);
-    uint first = (tile.y * kGapTilesX + tile.x) * kSamplesPerTile * kSampleWords;
+// The seen samples (gap_picks.h): a drawn pixel offers a key to each of its
+// tile's samples, the largest winning. A subgroup whose drawn pixels share
+// a tile takes its largest key first, so one lane reads the stored key and
+// does the atomic only if its own is larger; a subgroup across tiles offers
+// lane by lane. The random bits need no quality (owner): one multiply.
+void offerSample(ivec2 px) {
+    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
+    uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
+    uint item = texelFetch(gb3, px, 0).r >> 16u;  // the item id + 1 (gbuffer.h)
+    uint h = (uint(px.x) * 0x9E3779B1u ^ uint(px.y) * 0x85EBCA77u ^ gapSeed) * 0xC2B2AE3Du;
+    h ^= h >> 15;
+    uint t = tile.y * kGapTilesX + tile.x, first = t * kSamplesPerTile;
+    bool oneTile = subgroupAllEqual(t);
     for (uint n = 0u; n < kSamplesPerTile; ++n) {
-        uint s = first + n * kSampleWords;
-        if (gapSample[s] != here) continue;
-        gapSample[s + 1u] = d <= 0.0 ? 0u : texelFetch(gb3, px, 0).r >> 16u;
-        gapSample[s + 2u] = floatBitsToUint(d);
+        uint r = n == 0u ? h >> 16u : h & 0xFFFFu;
+        // The subgroup's winner in 32 bits (its random bits, then its lane,
+        // so no two lanes tie); only it builds the 64-bit key and offers it.
+        bool offer = !oneTile || subgroupMax((r << 16u) | gl_SubgroupInvocationID) == ((r << 16u) | gl_SubgroupInvocationID);
+        if (!offer) continue;
+        uint64_t key = (uint64_t(r) << 34) | (uint64_t(idx) << 16) | uint64_t(item);
+        if (key > gapSeen[first + n]) atomicMax(gapSeen[first + n], key);
     }
 }
 
@@ -102,7 +117,7 @@ void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     float d = texelFetch(gbDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
-    if (gapTileW > 0u && gapTileH > 0u) offerSample(px, d);
+    if (d > 0.0 && gapTileW > 0u && gapTileH > 0u) offerSample(px);
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
         // A gap candidate: nothing drawn and the view ray below the horizon,
         // steeply enough to reach the 2D's lowest top within the view radius

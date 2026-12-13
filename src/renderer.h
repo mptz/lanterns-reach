@@ -429,7 +429,6 @@ private:
     std::vector<std::uint64_t> lastSeen_, visibleSince_;
     std::vector<std::uint8_t> delayRecorded_;
     void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame);
-    std::uint64_t sampleRng_ = 0x5EE5u;  // the samples' pixels (splitmix64)
     std::uint64_t visibleSubmission_ = 0;     // the frame they describe (its timeline value)
     void markItem(std::uint32_t id) {
         if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);

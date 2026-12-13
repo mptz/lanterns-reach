@@ -442,6 +442,23 @@ them, noted in brackets.
    on 3D meshes [seams]. Drawn as today's rule says, coarse first; no
    visibility gating yet. Checks: `gaps_check`, captures at the scenario
    places against today's, the seam report.
+   - **Built** (2026-12-12, branch `octree`; owner: fine at once, coarse
+     first with the seen switch in step 5, skirts there too; the study to
+     `attic/prototypes/subcube-study/`): each 3D node's 16 meshes made
+     together (fine split by octant, coarse from the downsampled Brick),
+     held in the view, an item per octant with fine quads, installed fine;
+     a uniform Brick's node (a water box) one item. The seen samples: drawn
+     pixels compete by a 64-bit key, the subgroup's winner found in 32
+     bits (random bits, then lane) so one lane per subgroup reads the
+     stored key and does the atomic; seen by item. Captures match the
+     earlier ones but for single pixels (mountains 5, far-field 1,
+     ground-3d 4, coast 46 near the water), no validation errors; 3D items
+     at ground-3d 29 (11 nodes), mountains 399. The lighting pass at
+     ground-3d (HD 620): 1.92 ms against 1.57 with the CPU-chosen samples
+     (a 64-bit read and atomic on every drawn pixel had cost 2.88: the
+     subgroup reduction took most of it back; 0.09 of the rest is the
+     second sample, about 0.27 the hash, the fetch and the vote on every
+     drawn pixel).
 5. **Seen switches coarse to fine, and gates refinement.** A seen
    sub-cube's fine mesh replaces its coarse one, with hysteresis and a
    limit on toggles [coarse/fine toggling]. A node wanting to refine
