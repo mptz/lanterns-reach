@@ -316,6 +316,11 @@ sampling, and could be seen at pixels the sampling never picks.
   stops at smaller boundaries, so more quads, against coarser terrain on
   average. Edits will rebuild 32³ meshes, far cheaper than 64³. Profile
   item counts, quads and draw cost before committing.
+- **Fine meshes built with the coarse.** Settled (owner): the 16 meshes
+  of a 64³ grid are made together, fine ones held off the GPU until
+  their octant is seen. Meshing time matters far less than GPU time and
+  the frame rate (meshing will be multithreaded), so nothing is gained
+  by meshing fine on first sight, which would also add latency.
 - **The downsampling rule** (32³ to 16³): which voxel wins in a 2×2×2
   block (majority, any solid, the top one). It decides silhouettes,
   whether thin features vanish, and whether the coarse surface lies
@@ -339,9 +344,19 @@ them, noted in brackets.
 1. **Measure the gamble first** (no change to the game). Mesh the 3D at
    `ground-3d.json`, `mountains.json` and `far-field.json` both ways: as
    today (one 64³ mesh per leaf) and as 8 sub-cubes of 32³ fine and 16³
-   coarse. Compare items, quads, meshing time, mesh pool bytes, and the
-   G-buffer pass's cost with each drawn (HD 620), and with only the
-   sub-cubes a frame's pixels touch (from a capture's depth). Try the
+   coarse. The baseline is today's tree as built, which already leaves
+   children guessed buried unmade (b6's guesses), not every wanted leaf
+   made. Compare items, quads, mesh pool bytes, and the G-buffer pass's
+   cost with each drawn (HD 620). A visibility oracle stands in for the
+   refinement cascade (a sub-cube is fine where its volume shows pixels):
+   first today's visibility bits with each leaf's mesh split into its 8
+   sub-cube items (conservative, an upper bound on what is installed),
+   then the item-ID buffer's exact count if the upper bound is marginal.
+   Per made node, quads by octant, seen against unseen, and how many of
+   the unseen octants' quads lie below the surface (cave walls and the
+   like inside nodes made for their surface, which today are meshed at
+   full resolution). Standing at 8 headings per place, and walking
+   `walk.json`'s path with "seen" held over a window of frames. Try the
    candidate downsampling rules on the coarse meshes and look at them.
    [Sub-cube meshes: a gamble to profile; the downsampling rule.]
    Go or no-go on sub-cube meshes before step 3.
