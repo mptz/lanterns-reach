@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <set>
 
 #include "bitmask_mesh.h"
@@ -100,7 +101,16 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                 octants[static_cast<std::size_t>(o)].fineQuads = static_cast<int>(fine[static_cast<std::size_t>(o)].quads.size() +
                                                                                   fine[static_cast<std::size_t>(o)].translucentQuads.size() +
                                                                                   fine[static_cast<std::size_t>(o)].cutoutQuads.size());
-                octants[static_cast<std::size_t>(o)].below = subcube::quadsBelow(fine[static_cast<std::size_t>(o)], surface);
+                subcube::Octant& oc = octants[static_cast<std::size_t>(o)];
+                oc.below = subcube::quadsBelow(fine[static_cast<std::size_t>(o)], surface, &oc.depths);
+                {  // buried: its top under the lowest surface over its columns
+                    const int i0 = (o & 1) ? 32 : 0, j0 = (o & 2) ? 32 : 0, k0 = (o & 4) ? 32 : 0;
+                    double low = std::numeric_limits<double>::infinity();
+                    for (int j = j0; j < j0 + 32; ++j)
+                        for (int i = i0; i < i0 + 32; ++i) low = std::min(low, surface(i, j));
+                    const double top = static_cast<double>(d.box().min.z) + static_cast<double>((k0 + 32) << m.cellLog2);
+                    oc.buried = top <= low;
+                }
                 meshes.push_back(std::move(fine[static_cast<std::size_t>(o)]));
                 which.push_back(o);
             }

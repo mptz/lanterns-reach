@@ -81,7 +81,7 @@ std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer:
     return cells;
 }
 
-int quadsBelow(const WorldMesh& m, const std::function<double(int i, int j)>& surface) {
+int quadsBelow(const WorldMesh& m, const std::function<double(int i, int j)>& surface, std::array<int, kDepthBands>* depths) {
     const double s = static_cast<double>(1 << m.cellLog2);
     int n = 0;
     auto count = [&](const std::vector<std::uint64_t>& list) {
@@ -96,7 +96,11 @@ int quadsBelow(const WorldMesh& m, const std::function<double(int i, int j)>& su
                 default: top = q.cell.z + q.h; i += q.w / 2; break;  // ±y
             }
             const double zTop = m.origin.z + s * top;
-            if (zTop <= surface(std::clamp(i, 0, 63), std::clamp(j, 0, 63)) - s) ++n;
+            const double under = surface(std::clamp(i, 0, 63), std::clamp(j, 0, 63)) - zTop;
+            if (under >= s) {
+                ++n;
+                if (depths) ++(*depths)[under < 8 ? 0 : under < 16 ? 1 : under < 32 ? 2 : under < 64 ? 3 : 4];
+            }
         }
     };
     count(m.quads);
@@ -158,6 +162,29 @@ void Study::report(const std::function<bool(TerrainNodeId)>& drawn) const {
             }
         }
     }
+    // Where the below-surface quads are: by depth, and by octant (one
+    // holding the surface, or wholly under it), and buried octants seen.
+    std::array<long, kDepthBands> depth{};
+    long belowSurfaceOctants = 0, belowBuriedOctants = 0, buried = 0, buriedSeen = 0, belowBuriedSeen = 0;
+    for (const auto& [id, octants] : nodes_) {
+        if (!drawn(id)) continue;
+        for (const Octant& o : octants) {
+            if (o.fineQuads == 0) continue;
+            for (int b = 0; b < kDepthBands; ++b) depth[static_cast<std::size_t>(b)] += o.depths[static_cast<std::size_t>(b)];
+            if (o.buried) {
+                ++buried;
+                belowBuriedOctants += o.below;
+                if (o.seen) ++buriedSeen, belowBuriedSeen += o.below;
+            } else {
+                belowSurfaceOctants += o.below;
+            }
+        }
+    }
+    LOG_INFO(World, "subcube study: below-surface quads by depth: 1-8 %ld, 8-16 %ld, 16-32 %ld, 32-64 %ld, 64+ %ld", depth[0], depth[1],
+             depth[2], depth[3], depth[4]);
+    LOG_INFO(World, "subcube study: below-surface quads in octants holding the surface %ld, in buried octants %ld; buried octants %ld, "
+             "%ld seen by the box test (holding %ld of those quads)",
+             belowSurfaceOctants, belowBuriedOctants, buried, buriedSeen, belowBuriedSeen);
     LOG_INFO(World, "subcube study: %ld drawn 3D nodes, %ld seen (some octant), %ld unseen (a probe each)", nodes, seenNodes, probes);
     LOG_INFO(World, "subcube study: octants with quads %ld, seen %ld", octantsWithQuads, octantsSeen);
     LOG_INFO(World, "subcube study: items today %ld, split %ld, estimate %ld (+%ld probes)", itemsToday, itemsSplit, itemsNew, probes);

@@ -37,12 +37,17 @@ std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer:
 
 // How many of a mesh's quads lie below the surface: the quad's highest
 // point a cell or more under the surface at its middle column. `surface`
-// takes a column's cell indices (0–63) in the mesh's cells.
-int quadsBelow(const WorldMesh& m, const std::function<double(int i, int j)>& surface);
+// takes a column's cell indices (0–63) in the mesh's cells. With `depths`,
+// those quads also counted by how far under (units): 1–8, 8–16, 16–32,
+// 32–64, 64 or more.
+inline constexpr int kDepthBands = 5;
+int quadsBelow(const WorldMesh& m, const std::function<double(int i, int j)>& surface, std::array<int, kDepthBands>* depths = nullptr);
 
 struct Octant {
     std::uint32_t item = 0;  // its fine mesh's item (0 quads: none)
     int fineQuads = 0, coarseQuads = 0, below = 0;
+    std::array<int, kDepthBands> depths{};
+    bool buried = false;  // its top under the lowest surface over its columns
     WorldMesh coarse;
     bool seen = false;
 };

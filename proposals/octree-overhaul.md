@@ -375,16 +375,20 @@ them, noted in brackets.
      looking back at 180°) to 96%; looking along the ground, 80–93%.
      The G-buffer pass (both passes, the 2D included) gains 0–0.6 ms, up
      to 2.6 ms in one view (mountains at 270°: 11.19 → 8.57).
-   - **Caves dominate the 3D's quads.** Half or more of today's 3D quads
-     lie a cell or more below the surface (checked against
-     `Terrain::heightAt`: 364,113 against 364,660 of 489,048 at ground-3d,
-     90°): cave walls, never seen. Most of them are in octants the oracle
-     calls seen, because those octants also hold the surface, so sub-cube
-     granularity alone doesn't remove them; an exact per-pixel oracle
-     would likely not either, for the same reason. The gamble's quad
-     savings are modest (16–19%); the caves are the larger lever, to
-     consider in the design (meshing cave walls only where exposed, or
-     visibility at a finer grain below the surface).
+   - **Below the surface, by depth and octant** (four views): half or
+     more of today's 3D quads lie a cell or more below the surface
+     (checked against `Terrain::heightAt`: 364,113 against 364,660 of
+     489,048 at ground-3d, 90°), most of them 64 or more units down (the
+     crust holds: 1–8 units down only 7,000–10,000 a view). Up to two
+     thirds of them are in octants wholly under the surface (their top
+     under the lowest surface over their columns), which the box test
+     mostly calls seen (60–90% of such octants): too generous an oracle,
+     likely from the depth pyramid's coarse levels around silhouettes.
+     Counting those octants unseen, as an exact oracle likely would, the
+     estimate falls from 80–90% of today's quads to roughly 49–70% (by
+     hand, not measured). The owner chose to build regardless (owner,
+     2026-12-12): a better architecture for LOD and for edits even at
+     today's cost, with levers left to cut quads further.
 2. **Draw detection for meshes.** Extend the gap-pick pass: at its
    sampled pixels, read back the item ID and depth (an R32UI item-ID
    target written by the opaque G-buffer pass). Per item, the frame it
