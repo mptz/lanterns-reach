@@ -19,8 +19,7 @@ The octree is a data structure fixed to world coordinates which performs
 2^cubeRootLog2 apart (current value of cubeRootLog2 is 10, but hasn't
 been tuned/carefully evaluated) spanning the entire world's extent of
 10^9 voxels in +/- x, y, and z. The finest subdivision is currently
-64 units wide, but that is not a hard strutural limitation [ed. confirm
-this is as fine as we currently go]
+64 units on a side, the size of a chunk.
 
 There's no point in subdividing empty space; our subdivision needs are
 driven by the world's contents:
@@ -49,14 +48,11 @@ purged without permanent loss of information if it arose entirely from
 worldgen and has not been subsequently modified.
 
 An octree branch may also have meshes at multiple layers in the same
-branch. It will support storing 2 meshes in a *single* node: coarse and
-fine. "Coarse" and "Fine" here are relative to a resolution also stored
-in the octree node, e.g. a resolution-3 node has 4x4x4 fine voxels and
-8x8x8 coarse voxels (resolution-N = 2^N coarse voxel scale). Resolution
-is only weakly linked to a node's depth in the octree/span of the world's
-volume; a 128x128x128 node could be resolution-0 up to resolution-7,
-where coarse voxel scale meets the node's size. We describe below how
-these resolutions and meshes are used.
+branch. It will support storing 2 meshes in a *single* node: coarse
+and fine. "Coarse" and "Fine" here are relative to a resolution also
+stored in the octree node, e.g. a resolution-3 node has fine cells
+4 units on a side and coarse cells 8 units on a side (resolution-N:
+coarse cells 2^N units on a side, fine cells 2^(N-1)).
 
 Currently we don't persist samples in octree nodes; sampling informs
 the creation of other objects (bricks & meshes); however we may choose
@@ -108,7 +104,7 @@ queries. Its implementation should use best-in-class algorithms,
 well-optimized, as call volume will be high.
 
 **No one cares about subdividing empty space.** Octree APIs don't allow
-inspection of the skeleton of the octree, as mere subdivision is
+direct inspection of the skeleton of the octree, as mere subdivision is
 purposeless. APIs must insist on, and callers must provide, semantic
 information guiding the query e.g. finding the smallest node with
 meshes containing a given point, or determining which node along a ray
@@ -125,7 +121,9 @@ complex job of scheduling spatial activities (sampling, building,
 rendering, simulating, retiring, etc) against the world. The octree
 is the board which helps it manage this activity; in a multithreaded
 design the Surveyor will likely be the octree's sole writer, and
-possibly its sole reader.
+possibly its sole reader. [Today we don't stick to this sole-writer
+principle exactly since we haven't built the multithreaded Actor
+framework, but we should be wary of entanglement.]
 
 **Minimize full-tree walks.** Walking the entire octree should be low
 frequency event, used for cleanups and housekeeping. If we need data
@@ -198,3 +196,17 @@ Design sketch:
 ### 2D vs 3D
 
 [Still in progress]
+
+## Open Questions
+
+- **Water and refinement.** An opaque item-ID buffer never sees
+  translucent water, so "seen" can't gate water's refinement. Proposed:
+  a node known to be water always refines. To inspect: whether that
+  holds for nodes guessed (not certain) to be water, and whether mixed
+  water/land nodes need a signal from the translucent passes.
+- **Seams between coarse and fine meshes.** A coarse (16³) sub-cube
+  mesh beside a fine (32³) one, or beside a neighbour at another
+  resolution, sits up to a coarse cell off it, so cracks can show sky
+  or 2D. Likely answer: skirts on 3D meshes, as the 2D has
+  (`terrain_mesh.h`). To review with the downsampling rule, which
+  decides whether the coarse surface lies above or below the fine.
