@@ -594,7 +594,7 @@ them, noted in brackets.
      native Bricks made at twice the spacing, parents of 128 to 1,024 at
      four places (`testDownsampleMatchesNative`): 0.22%, 0.49%, 1.34%,
      1.99% of the cells not air differ in kind, solid in each alone within
-     48:52, no top differing in material; the old rule 0.99%, 1.53%,
+     47:53, no top differing in material; the old rule 0.99%, 1.53%,
      4.00%, 5.46%, 98% solid in the downsample alone. HD 620, one run
      each: mountains standing 220,785 3D quads (216,464 before), G-buffer
      7.04 ms, GPU total 11.87; walking 219,752 quads, 5.49 and 7.15 ms.
