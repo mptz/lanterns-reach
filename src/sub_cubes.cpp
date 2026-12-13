@@ -61,21 +61,17 @@ std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer:
     for (int z = 0; z < kHalf; ++z)
         for (int y = 0; y < kHalf; ++y)
             for (int x = 0; x < kHalf; ++x) {
-                WorldgenMaterial solid = cartographer::kWorldgenAir, water = cartographer::kWorldgenAir;
-                bool anySolid = false, anyWater = false;
-                for (int dz = 1; dz >= 0; --dz)  // the top first: the topmost solid wins
-                    for (int dy = 0; dy < 2; ++dy)
-                        for (int dx = 0; dx < 2; ++dx) {
-                            const WorldgenMaterial m =
-                                b.at(static_cast<std::uint32_t>(brickCellIndex(2 * x + dx, 2 * y + dy, 2 * z + dz)));
-                            if (m == cartographer::kWorldgenAir) continue;
-                            if (cartographer::terra::isWater(m)) {
-                                if (!anyWater) water = m, anyWater = true;
-                            } else if (!anySolid) {
-                                solid = m, anySolid = true;
-                            }
-                        }
-                cells[brickCellIndex(x, y, z)] = anySolid ? solid : anyWater ? water : cartographer::kWorldgenAir;
+                const WorldgenMaterial corner = b.at(static_cast<std::uint32_t>(brickCellIndex(2 * x, 2 * y, 2 * z)));
+                WorldgenMaterial m = corner;
+                // Solid: the corner's column's topmost solid cell in the block
+                // (a top's grass, where the corner is the dirt under it; not a
+                // neighbouring column's, whose dirt under a higher top would
+                // show).
+                if (corner != cartographer::kWorldgenAir && !cartographer::terra::isWater(corner)) {
+                    const WorldgenMaterial above = b.at(static_cast<std::uint32_t>(brickCellIndex(2 * x, 2 * y, 2 * z + 1)));
+                    if (above != cartographer::kWorldgenAir && !cartographer::terra::isWater(above)) m = above;
+                }
+                cells[brickCellIndex(x, y, z)] = m;
             }
     return cells;
 }
@@ -126,6 +122,31 @@ void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fin
                     if (!open) continue;
                     quad::Quad q{.cell = {c[0], c[1], c[2]}, .w = 1, .h = 1, .face = static_cast<orient::Face>(face), .appearance = appearance(m, face)};
                     coarse.quads.push_back(quad::pack(q));
+                }
+        }
+    }
+}
+
+void addFineCaps(WorldMesh& fine, const Brick<cartographer::WorldgenMaterial>& cells, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
+                 const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance) {
+    using cartographer::WorldgenMaterial;
+    auto solid = [](WorldgenMaterial m) { return m != cartographer::kWorldgenAir && !cartographer::terra::isWater(m); };
+    auto fineAt = [&](int x, int y, int z) { return cells.at(static_cast<std::uint32_t>(brickCellIndex(x, y, z))); };
+    for (int a = 0; a < 3; ++a) {
+        const int u = (a + 1) % 3, v = (a + 2) % 3;
+        for (int side = 0; side < 2; ++side) {  // 0: the fine cell below the plane (31) facing +a; 1: above (32) facing −a
+            const int self = side == 0 ? kHalf - 1 : kHalf, across = side == 0 ? kHalf : kHalf - 1;
+            const int face = 2 * a + side;  // orient::Face: +x −x +y −y +z −z
+            for (int i = 0; i < 2 * kHalf; ++i)
+                for (int j = 0; j < 2 * kHalf; ++j) {
+                    int c[3], d[3];
+                    c[a] = self, c[u] = i, c[v] = j;
+                    d[a] = across, d[u] = i, d[v] = j;
+                    const WorldgenMaterial m = fineAt(c[0], c[1], c[2]);
+                    if (!solid(m) || !solid(fineAt(d[0], d[1], d[2]))) continue;  // a face already, or nothing to cap
+                    if (solid(coarseCells[brickCellIndex(d[0] / 2, d[1] / 2, d[2] / 2)])) continue;
+                    quad::Quad q{.cell = {c[0], c[1], c[2]}, .w = 1, .h = 1, .face = static_cast<orient::Face>(face), .appearance = appearance(m, face)};
+                    fine.quads.push_back(quad::pack(q));
                 }
         }
     }

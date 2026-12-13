@@ -127,17 +127,19 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         // Its sub-cubes (design/terrain-states.md; octree steps 4 and 5):
         // each octant's fine mesh (the node's, split at the octant
         // boundaries) and coarse one (the Brick downsampled, at twice the
-        // cell size, with its seam caps), made together and held; an item per
+        // cell size), each with its seam caps, made together and held; an item per
         // octant with fine quads, installed coarse (fine for an always fine
         // node, or where the coarse mesh is empty) until it is seen.
         held_.erase(id);  // meshed anew: nothing held supersedes it
-        std::array<WorldMesh, sub_cubes::kOctants> fine = sub_cubes::splitByOctant(m);
         const std::vector<cartographer::WorldgenMaterial> coarseCells = sub_cubes::downsample(*brick);
+        const auto appearance = [&](cartographer::WorldgenMaterial mat, int face) {
+            return states_.appearance(translation_.state(mat), static_cast<orient::Face>(face));
+        };
+        sub_cubes::addFineCaps(m, *brick, coarseCells, appearance);
+        std::array<WorldMesh, sub_cubes::kOctants> fine = sub_cubes::splitByOctant(m);
         const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells);
         WorldMesh coarseWhole = meshBrick(*coarseBrick, m.cellLog2 + 1);
-        sub_cubes::addCaps(coarseWhole, *brick, coarseCells, [&](cartographer::WorldgenMaterial mat, int face) {
-            return states_.appearance(translation_.state(mat), static_cast<orient::Face>(face));
-        });
+        sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance);
         std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(coarseWhole, 16);
         const bool fineNow = node.alwaysFine;
         SubCubes& sc = subCubes_[id];

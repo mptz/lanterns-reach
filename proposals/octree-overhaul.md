@@ -571,6 +571,35 @@ them, noted in brackets.
      Standing still, most timeouts are followed by a sighting within 2T
      (12 of 16): sub-cubes near the sampling's size threshold, as
      expected, which the backoff slows.
+   - **Looked at** (owner, 2026-12-12, HD 620): good; 2-unit cells from
+     181 feet not jarring; 16-unit cells at the bounds of what's workable,
+     not beyond. Left to fix: the visible step up from fine to coarse.
+   - **Downsampling, agreed** (owner, 2026-12-12): point sampling in place
+     of "solid if any cell is", whose coarse surface stood ½ to 2 fine
+     cells high on slopes (the max of four columns, rounded up). Each
+     2×2×2 block takes its minimum corner's kind, as the Cartographer's
+     cells take their minimum corner's sample, so the coarse mesh nearly
+     matches the next band's native one; the average height is kept to
+     within half a fine cell at any slope, thin features vanishing or
+     staying by alignment. Natural terrain only: player builds, often a
+     block thick, may want another rule once terrain is editable (owner,
+     2026-12-12). Rejected for now: a majority vote with hashed ties (zero
+     mean, but bumps on flat ground and a mismatch with native Bricks).
+   - **Built** (2026-12-12): `sub_cubes::downsample` point sampled, a solid
+     block's material the corner's column's topmost solid in the block
+     (the block's topmost overall took a higher neighbour's dirt, patches
+     of it on mountain slopes in the first capture); fine meshes carry caps
+     too (`sub_cubes::addFineCaps`: a fine cell solid beside fine solid over
+     coarse air), each mesh's caps buried beside its own kind. Against
+     native Bricks made at twice the spacing, parents of 128 to 1,024 at
+     four places (`testDownsampleMatchesNative`): 0.22%, 0.49%, 1.34%,
+     1.99% of the cells not air differ in kind, solid in each alone within
+     48:52, no top differing in material; the old rule 0.99%, 1.53%,
+     4.00%, 5.46%, 98% solid in the downsample alone. HD 620, one run
+     each: mountains standing 220,785 3D quads (216,464 before), G-buffer
+     7.04 ms, GPU total 11.87; walking 219,752 quads, 5.49 and 7.15 ms.
+     Release and Debug 37/37 (one Release `gaps_check` failure in 0.1 s,
+     at start, not reproduced in two runs); no validation errors.
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to

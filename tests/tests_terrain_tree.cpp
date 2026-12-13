@@ -3198,6 +3198,37 @@ void testSeamCaps() {
     CHECK(right && counts[0] == 64 && counts[1] == 64 && counts[2] == 64);
     std::printf("  seam caps: %d, %d, %d caps with the step along x, y, z (all at the coarse layer holding fine air)\n", counts[0], counts[1],
                 counts[2]);
+    // Fine caps (step 5b's point sampling: coarse may be air where fine is
+    // solid): a roof, solid from 41 cells up in the upper half along one
+    // axis and from 30 in the lower, turned onto each axis. Point sampled,
+    // the coarse roof over 41 starts at 42, so fine 41 is solid over coarse
+    // air: capped on the fine mesh where the fine cell across is solid too,
+    // across the step's plane from the low roof's side (64 cells) and across
+    // the other in-plane octant plane within the 41 roof, both ways (32 × 2).
+    int fineCounts[3] = {0, 0, 0}, coarseCounts[3] = {0, 0, 0};
+    bool fineRight = true;
+    for (int axis = 0; axis < 3; ++axis) {
+        const int up = (axis + 2) % 3, step = axis;
+        std::vector<WorldgenMaterial> cells(kBrickCells, cartographer::kWorldgenAir);
+        for (int z = 0; z < 64; ++z)
+            for (int y = 0; y < 64; ++y)
+                for (int x = 0; x < 64; ++x) {
+                    const int c[3] = {x, y, z};
+                    if (c[up] >= (c[step] >= 32 ? 41 : 30)) cells[brickCellIndex(x, y, z)] = cartographer::terra::kStone;
+                }
+        const auto fine = cartographer::buildBrick(cells);
+        const std::vector<WorldgenMaterial> coarse = sub_cubes::downsample(*fine);
+        WorldMesh f, cm;
+        sub_cubes::addFineCaps(f, *fine, coarse, [](WorldgenMaterial, int face) { return static_cast<std::uint32_t>(face); });
+        sub_cubes::addCaps(cm, *fine, coarse, [](WorldgenMaterial, int face) { return static_cast<std::uint32_t>(face); });
+        fineCounts[axis] = static_cast<int>(f.quads.size());
+        coarseCounts[axis] = static_cast<int>(cm.quads.size());
+        for (const std::uint64_t raw : f.quads) fineRight = fineRight && quad::unpack(raw).cell[up] == 41;
+    }
+    CHECK(fineRight && fineCounts[0] == 128 && fineCounts[1] == 128 && fineCounts[2] == 128);
+    CHECK(coarseCounts[0] == 0 && coarseCounts[1] == 0 && coarseCounts[2] == 0);
+    std::printf("  seam caps, fine: %d, %d, %d caps under a roof at 41 with the step along x, y, z (all at fine 41); %d, %d, %d coarse\n",
+                fineCounts[0], fineCounts[1], fineCounts[2], coarseCounts[0], coarseCounts[1], coarseCounts[2]);
 }
 
 // Case 16 and invariant 7: nothing solid above the surface: a classified

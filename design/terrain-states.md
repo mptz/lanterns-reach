@@ -107,8 +107,7 @@ split), the Surveyor's **intent**, and a few **flags**.
 A 3D node at its rung's size is drawn as its 8 octants, its **sub-cubes**
 (`proposals/octree-overhaul.md`), each with two meshes: **fine**, at the
 node's cell size (32³ cells), and **coarse**, at twice it (16³; the node's
-Brick downsampled, a 2×2×2 block solid if any cell is, as its topmost
-solid cell). The rung (`detail`) names the fine cell size, so the coarse
+Brick downsampled by point sampling, below). The rung (`detail`) names the fine cell size, so the coarse
 one follows: Full draws 1 and 2, Coarse2 2 and 4, Coarse4 4 and 8, Coarse8
 8 and 16. Distances and node sizes stay as they are.
 
@@ -143,17 +142,30 @@ Column nodes don't change: one mesh each, as today.
     not; locked past (1 + hysteresis) times that, unlocked inside it.
     Distance switches don't count toward the timeout's backoff.
   - The seen octants the tree hears don't change with either.
-- **Seams** (owner, 2026-12-12: isotropic): coarse solid contains fine
-  solid (a 2×2×2 block is solid if any cell is), so across an octant plane
-  of any orientation inside a node the only crack is where a coarse
-  sub-cube is solid and the fine one beside it is air, the coarse
-  interior showing through the plane. Each coarse sub-cube mesh carries
-  caps on its internal octant planes wherever its coarse cell is solid
-  and the fine cells across the plane include air; beside a coarse
-  neighbour they lie inside its solid, unseen. Node boundaries need none:
-  their faces are drawn already (outside a node reads as air). The
-  downsampling's material, its topmost solid cell's, is a vertical bias
-  kept as a placeholder (owner, 2026-12-12).
+- **Downsampling** (owner, 2026-12-12: point sampling, for natural
+  terrain): each 2×2×2 block takes its minimum corner's kind (air, water,
+  solid), as a Brick's cell takes the sample at its minimum corner, so the
+  coarse mesh nearly matches the next band's native one (under 2% of cells
+  differ, without bias) and keeps the average height to within half a fine
+  cell at any slope. A solid block's material is that of the corner's
+  column's topmost solid cell in the block, so a top keeps its grass. It
+  replaced "solid if any cell is", whose surface stood ½ to 2 fine cells
+  high on slopes, the visible step up from fine to coarse. Thin features
+  may vanish or stay by their alignment; player builds, often a block
+  thick, may need another rule (owner, 2026-12-12: when terrain is
+  editable).
+- **Seams** (owner, 2026-12-12: isotropic): across an octant plane of any
+  orientation inside a node, between a coarse sub-cube and a fine one, a
+  crack opens wherever one side's mesh has no face because the other
+  side's other mesh was solid there. Each mesh carries the caps that fill
+  the cracks beside the other kind and lie buried in solid beside its own:
+  - a coarse mesh's, where its coarse cell is solid, the coarse cell
+    across is solid and the fine cells across include air;
+  - a fine mesh's, where its fine cell is solid, the fine cell across is
+    solid and the coarse cell across is air (point sampling allows it).
+
+  Node boundaries need none: their faces are drawn already (outside a
+  node reads as air).
 
 | Sub-cube state | Installed | Drawn |
 |---|---|---|
@@ -549,10 +561,11 @@ if it starts to hold, so it is made a plain check there.
 | 23. (Octree) a seen sample marks the sub-cube whose item it landed on, and the tree hears the node's seen octants | `testStatesSeenOctants` | holds (step 3: 6 of 6 made-up samples marked their octant, none another; step 4: an item per octant with quads, 18 of 18 nodes) |
 | 24. (Octree) coarse first: a node's sub-cubes coarse, an always fine node's fine; a seen one switched to fine, its node drawn throughout | `testStatesCoarseFirst` | holds (step 5: 8 coarse in the made node, 140 fine in always fine chunks) |
 | 25. (Octree) retreating: a downgrade's replacement reinstalled from held meshes, no request | `testStatesRetreat` | holds (step 5: 1 node reinstalled, drawn) |
-| 26. (Octree) seam caps exactly where a coarse cell is solid beside fine air across an octant plane, the same on every axis | `testSeamCaps` | holds (step 5: 64 caps with the step along x, y and z alike) |
+| 26. (Octree) seam caps exactly where a coarse cell is solid beside fine air across an octant plane, and where a fine cell is solid beside coarse air, the same on every axis | `testSeamCaps` | holds (step 5: 64 caps with the step along x, y and z alike; step 5b: under a roof at an odd height, 128 fine caps on each axis, all at its lowest fine layer, no coarse ones) |
 | 27. (Octree) a fine sub-cube unseen past its timeout goes coarse; a sample before it keeps it fine; an always fine node's never do | `testStatesCoarsen` | holds (step 5b: fine just under the timeout and after a sighting resets it, coarse past it with a new version; 140 always fine sub-cubes, none coarse after 10 minutes unseen) |
 | 28. (Octree) the backoff: seen again within 2T of a timeout, T doubles (capped at 60 s); seen again later, T back at 4 | `testStatesBackoff` | holds (step 5b: seen 1 s after each timeout, T 8, 16, 32, 60, 60, 60 s; seen 121 s after one, back to 4) |
 | 29. (Octree) the fine reach: a seen sub-cube beyond fineReach × r/2 stays coarse, inside it switches to fine; the lock keeps to (1 + h) × the reach; no backoff counted | `testStatesFineReach` | holds (step 5b: a sub-cube 322 units out locked, held in the hysteresis band both ways, fine inside; no timeout or backoff counted) |
+| 30. (Octree) the downsample against native Bricks at twice the spacing: under 3% of cells differ in kind, without bias, and tops keep their material | `testDownsampleMatchesNative` (tests_cartographer.cpp) | holds (step 5b: parents of 128 to 1,024, 0.22% to 1.99% differ, solid in each alone within 47:53; no top differs in material; the old rule's 0.99% to 5.46%, 98% solid in the downsample alone) |
 
 ## Open
 

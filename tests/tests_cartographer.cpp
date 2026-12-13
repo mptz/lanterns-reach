@@ -27,6 +27,7 @@
 #include "noise/lattice.h"
 #include "telemetry.h"
 #include "test_support.h"
+#include "sub_cubes.h"
 #include "worldgen_translation.h"
 
 namespace {
@@ -1056,6 +1057,70 @@ void testCoarseBricks(TerrainFixture& f) {
     }
 }
 
+// The octree's downsample against the Cartographer (octree step 5b; owner,
+// 2026-12-12: point sampling): each child's Brick downsampled, against its
+// parent's Brick made at twice the spacing, cell by cell, at the surface
+// (parents of 128 to 1,024 units, several places). They read slightly
+// different fields (a coarser grid's octaves), so they match only nearly:
+// under 3% of the cells not air differ in kind (air, water, solid), with no
+// bias (solid in each alone within 60:40; the old any-solid rule's were 98%
+// solid in the downsample alone, the visible step up), and under 0.1% of the
+// tops both share differ in material.
+void testDownsampleMatchesNative(TerrainFixture& f) {
+    const std::int64_t places[][2] = {{4096, 4096}, {-9216, 3072}, {20480, -14336}, {1024, 61440}};
+    for (int log2 = 7; log2 <= 10; ++log2) {
+        const std::int64_t size = std::int64_t{1} << log2;
+        long cells = 0, surfaceCells = 0, kindDiffer = 0, oursSolid = 0, nativeSolid = 0, tops = 0, topMaterialDiffer = 0;
+        for (const auto& p : places) {
+            const auto col = f.get(nodeRequest({NodeKind::Column, {p[0], p[1], 0}, log2}));
+            const double h = cartographer::surfaceAt({col.nodes()[0].box(), col.nodes()[0].fields()}, 34, 34);
+            const NodeBox box{NodeKind::Cube, {p[0], p[1], static_cast<std::int64_t>(std::floor(h / static_cast<double>(size))) * size}, log2};
+            Request parentQ = nodeRequest(box);
+            parentQ.coarseBricks = true;
+            Request childQ{cartographer::Dimension::Terra, box, Produce::Children};
+            childQ.coarseBricks = true;
+            const auto parent = f.get(parentQ);
+            const auto children = f.get(childQ);
+            const auto* pb = parent.nodes()[0].brick();
+            CHECK(pb != nullptr && children.nodes().size() == 8);
+            if (!pb || children.nodes().size() != 8) continue;
+            auto kind = [](WorldgenMaterial m) { return m == cartographer::kWorldgenAir ? 0 : terra::isWater(m) ? 1 : 2; };
+            for (int o = 0; o < 8; ++o) {
+                // A uniform child carries no Brick, only its content: its
+                // kind compared alone.
+                const NodeData& child = children.nodes()[static_cast<std::size_t>(o)];
+                const auto* cb = child.brick();
+                std::vector<WorldgenMaterial> ds;
+                if (cb) ds = sub_cubes::downsample(*cb);
+                const int uniformKind = child.content() == cartographer::Content::Water ? 1 : child.content() == cartographer::Content::Solid ? 2 : 0;
+                for (int z = 0; z < 32; ++z)
+                    for (int y = 0; y < 32; ++y)
+                        for (int x = 0; x < 32; ++x) {
+                            const WorldgenMaterial b = pb->at(cell(x + 32 * (o & 1), y + 16 * (o & 2), z + 8 * (o & 4)));
+                            const int ka = cb ? kind(ds[brickCellIndex(x, y, z)]) : uniformKind;
+                            ++cells;
+                            surfaceCells += ka != 0 || kind(b) != 0 ? 1 : 0;
+                            if (ka != kind(b)) {
+                                ++kindDiffer;
+                                oursSolid += ka == 2 ? 1 : 0, nativeSolid += kind(b) == 2 ? 1 : 0;
+                            } else if (cb && ka == 2 && z < 31 && kind(ds[brickCellIndex(x, y, z + 1)]) == 0 &&
+                                       kind(pb->at(cell(x + 32 * (o & 1), y + 16 * (o & 2), z + 1 + 8 * (o & 4)))) == 0) {
+                                ++tops;  // a top both ways: its material shows
+                                topMaterialDiffer += ds[brickCellIndex(x, y, z)] != b ? 1 : 0;
+                            }
+                        }
+            }
+        }
+        CHECK(surfaceCells > 0 && tops > 0);
+        CHECK(kindDiffer * 100 < surfaceCells * 3 && std::max(oursSolid, nativeSolid) * 10 <= kindDiffer * 6 + 10 && topMaterialDiffer * 1000 < tops);
+        std::printf("  downsample vs native, parents of %lld: %ld cells (%ld not air), %ld differ in kind (%.3f%%; solid in the downsample alone %ld, "
+                    "in the native alone %ld); of %ld tops, %ld differ in material\n",
+                    static_cast<long long>(size), cells, surfaceCells, kindDiffer,
+                    100.0 * static_cast<double>(kindDiffer) / static_cast<double>(std::max(surfaceCells, 1L)), oursSolid, nativeSolid, tops,
+                    topMaterialDiffer);
+    }
+}
+
 // Classification (v0.2.15 step i; world/octave-pyramid's decision: no
 // bounds from the generator's formulas), checked against the generated data
 // alone, whatever the tuning: a node's uniform classification is its own
@@ -1157,6 +1222,7 @@ void testTerrain() {
     }
     testShapeAndBricks(f, rng);
     testCoarseBricks(f);
+    testDownsampleMatchesNative(f);
     testClassification(f);
     // A chunk's translated Brick has the same digest however it was reached
     // (at the surface, so the chunk is mixed and has a Brick).
