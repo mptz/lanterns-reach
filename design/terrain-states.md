@@ -8,7 +8,11 @@ especially, has been a main source of bugs (owner, 2026-12-09). This file
 sets out the model those parts are to share, so states, transitions and
 the draw rule can be checked one by one (`versions.md` v0.2.16 step b).
 
-**Status:** a working draft for v0.2.16, for the owner's review. The first
+**Status:** a working draft for v0.2.16, for the owner's review. The
+octree overhaul (`proposals/octree-overhaul.md`, branch `octree`) adds
+sub-cubes, the always-fine mark and the seen signal (plan step 3,
+2026-12-12): marked "(octree)" below, for the owner's review before they
+are built. The first
 part is the proposal; "Today, and what changes" compares it with the code
 at step a. Nothing has changed in the code yet. Design docs record intent,
 not implementation (owner, 2026-12-09): before v0.2.16 closes, this file is
@@ -24,7 +28,8 @@ The work will become multithreaded, so no field has two writers (owner,
 - **A node's maker** owns its generated state: what calls the Cartographer
   for it writes the result into it (today the build, installing a
   request's results; later the actors the Surveyor installs on nodes).
-- **The view** owns the meshes and reports what happens to them.
+- **The view** owns the meshes and reports what happens to them,
+  including (octree) each 3D node's sub-cubes and which of them are seen.
 
 Every other input is a request to the owner of what it changes:
 - a **release** (a retiring subtree is no longer drawn) goes to the Surveyor,
@@ -41,7 +46,9 @@ answered later; a call that does the work then and there is `make(…)`
 (the Cartographer's call, done synchronously today, is a `make`). Where
 requests need telling apart, the name says what is asked:
 `requestMake`, `requestMesh`. A flag names a status, a transition an
-action: the flag `seen`, the transition `reveal`. Invariants that span two owners' fields are
+action: the flag `revealed`, the transition `reveal` (owner, 2026-12-12:
+`seen` renamed `revealed`; "seen" now means a sampled pixel showed the
+node, below). Invariants that span two owners' fields are
 checked where they hand over.
 
 ## The state of a node
@@ -59,6 +66,10 @@ split), the Surveyor's **intent**, and a few **flags**.
   - **eager:** a priority, make it first (owner, 2026-12-09); any node may
     be eager, though today only the chunks around the viewpoint are. Their
     full detail comes separately, from the Surveyor splitting toward them.
+  - **always fine** (octree; owner, 2026-12-12: kept apart from eager,
+    which is a scheduling priority, while this is a desired detail): its
+    sub-cubes are drawn fine at once, never coarse first and never waiting
+    to be seen. Today the Surveyor sets it on the eager chunks.
 - **Flags:**
   - **classified:** its **content** (Mixed, Air, Water or Solid, as its
     own samples show at its level) and the surface's range over its
@@ -70,9 +81,9 @@ split), the Surveyor's **intent**, and a few **flags**.
   - **meshed:** the view holds meshes for its current data;
   - **installed:** the renderer has those meshes at their latest version;
   - **drawn:** the view draws it;
-  - **seen:** its content says there is nothing to draw (today, a certain
-    solid chunk), but a ray reached it, so it is switched to something
-    meshable and meshed (set by the transition reveal);
+  - **revealed:** its content says there is nothing to draw (today, a
+    certain solid chunk), but a ray reached it, so it is switched to
+    something meshable and meshed (set by the transition reveal);
   - later, two flags for its Brick (owner, 2026-12-09): **Brick kept**
     (held so it needn't be regenerated, a choice of memory against time)
     and **edited** (it can't be regenerated, so it is always kept, and
@@ -91,6 +102,34 @@ split), the Surveyor's **intent**, and a few **flags**.
     its children not all drawn; or about to be merged, or retiring, with
     its replacement not drawn). It stays drawn until the replacement is.
 
+## Sub-cubes (octree)
+
+A 3D node at its rung's size is drawn as its 8 octants, its **sub-cubes**
+(`proposals/octree-overhaul.md`), each with two meshes: **fine**, at the
+node's cell size (32³ cells), and **coarse**, at twice it (16³; the node's
+Brick downsampled, a 2×2×2 block solid if any cell is, as its topmost
+solid cell). The rung (`detail`) names the fine cell size, so the coarse
+one follows: Full draws 1 and 2, Coarse2 2 and 4, Coarse4 4 and 8, Coarse8
+8 and 16. Distances and node sizes stay as they are.
+
+The view holds, per sub-cube:
+- both meshes, off the GPU until installed (owner, 2026-12-12: made
+  together; meshing time matters far less than GPU time);
+- **installed:** none, coarse or fine (one at a time, under one item);
+- **seen:** the latest frame a seen sample (a sampled pixel's item id,
+  read back a frame or two late) landed on it.
+
+It reports to the tree each node's **seen octants**, 8 bits, the
+Surveyor's input for refining only what is seen. Water boxes stay one item.
+Column nodes don't change: one mesh each, as today.
+
+| Sub-cube state | Installed | Drawn |
+|---|---|---|
+| Unmeshed | none | no |
+| Coarse | coarse | yes, while its node is drawn |
+| Fine | fine | yes, while its node is drawn |
+| Empty | none (neither mesh has quads) | nothing to draw |
+
 ## The states
 
 The named states are combinations of shape, intent and flags.
@@ -108,7 +147,7 @@ The named states are combinations of shape, intent and flags.
 | Empty | classified Air, nothing to mesh | nothing to draw |
 | Uniform | content Air, Water or Solid at its level, not proven | still splits by distance |
 | Certain | uniform and proven | water: a water box if unsplit at Full; solid: not drawn unless revealed |
-| Seen | nothing to draw by its content, reached by a ray | made meshable and meshed, then drawn as a draw node |
+| Revealed | nothing to draw by its content, reached by a ray | made meshable and meshed, then drawn as a draw node |
 | Retiring | detail None, something under it drawn | no, except held |
 | Eager | a chunk at Full, eager | yes once drawn; never released |
 
@@ -146,7 +185,7 @@ or by the Surveyor ahead of need, don't change an answer):
   | Drawn | meshed: drawn, or its meshes installing |
   | Pending | not made, or classified without meshes (merged back) |
   | Empty | air or water by its classification, certain or not |
-  | Solid | certain solid, not seen |
+  | Solid | certain solid, not revealed |
   | NotRepresented | the plan stops above draw size here, nothing uniform above |
   | NotPlanned | no wanted node holds the point (outside every root, or not wanted) |
 
@@ -187,8 +226,8 @@ and 10 to 13 are their own cases.
    installed. For column nodes too: a column node is meshed when its data
    goes to the view (v0.2.16 b8). The view writes installed and drawn, so
    a node whose meshes go is reported neither at once.
-2. Proven implies uniform (a discard clears both); seen implies a
-   chunk-sized leaf (owner, 2026-12-09: not "a draw node", which a seen
+2. Proven implies uniform (a discard clears both); revealed implies a
+   chunk-sized leaf (owner, 2026-12-09: not "a draw node", which a revealed
    chunk that retires no longer is); edited implies Brick kept (once
    those flags exist).
 3. A split node isn't chunk-sized. A split node may be certain (owner,
@@ -201,7 +240,8 @@ and 10 to 13 are their own cases.
 **Intent**
 
 4. A node with detail None has only descendants with detail None.
-5. Eager implies wanted (its detail isn't None). Eager is a priority,
+5. Eager implies wanted (its detail isn't None); so does always fine
+   (octree). Eager is a priority,
    "make this first" (owner, 2026-12-09), not a shape or a detail: any node
    may be eager, though today only the chunks around the viewpoint are; a
    node can't be first to make and on its way to release.
@@ -235,6 +275,16 @@ and 10 to 13 are their own cases.
     Elsewhere a child seen once the parent is dropped shows as a gap until
     the visibility feedback pulls it in.
 
+**Sub-cubes (octree)**
+
+14. A sub-cube is installed (coarse or fine) only if its node is meshed;
+    the node is installed when each of its non-empty sub-cubes is, at
+    its latest version.
+15. Seen octants only on a meshed node at its rung's size; a node's seen
+    octants are among its non-empty sub-cubes.
+16. From plan step 5: a sub-cube is installed fine only if it is seen or
+    its node is always fine (with the hysteresis step 5 sets).
+
 ## Transitions
 
 | Transition | Owner | From → to |
@@ -246,8 +296,11 @@ and 10 to 13 are their own cases.
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
 | classify | maker | planned → classified (and proven, if so) |
 | certify | maker | uniform → certain, from the surface's recorded extremes |
-| reveal | maker, at the view's request | a node with nothing to draw by its content → seen, made meshable, meshed |
-| mesh | view | classified draw node → meshed |
+| reveal | maker, at the view's request | a node with nothing to draw by its content → revealed, made meshable, meshed |
+| mesh | view | classified draw node → meshed (octree: its 8 sub-cubes' fine and coarse meshes made together; coarse installed, fine where always fine) |
+| see (octree) | view, from the seen samples | a sub-cube a sample landed on → seen; the node's seen octants reported to the tree |
+| refine a sub-cube (octree, step 5) | view | coarse → fine once seen |
+| coarsen a sub-cube (octree, step 5) | view | fine → coarse once unseen long enough (the hysteresis) |
 | install | view, from the renderer | meshed → installed |
 | draw, undraw | view | installed → drawn, and back; reported to the owner |
 | hide, show | Surveyor | the 3D takes a column node's area (hidden, its mesh kept) or gives it back (drawn again) |
@@ -353,11 +406,14 @@ than tiles, then clipping the 2D by height.
 
 ## Naming
 
+(Octree, owner 2026-12-12) The flag `seen` becomes `revealed`; "seen" is
+the sampled-pixel signal.
+
 Two of today's names change (owner, 2026-12-09):
 - "coarse leaf" and `atLeafRung()` become a **draw node** and
   `atDrawSize()`;
 - `drawable()` ("at its draw size and not uniform") goes, since a uniform
-  node can be drawn (a water box, a seen solid chunk). Where the meaning is
+  node can be drawn (a water box, a revealed solid chunk). Where the meaning is
   "a draw node that may still need making", that is written out, or given
   a name for it once the states are settled.
 
