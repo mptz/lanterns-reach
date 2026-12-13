@@ -123,12 +123,32 @@ It reports to the tree each node's **seen octants**, 8 bits, the
 Surveyor's input for refining only what is seen. Water boxes stay one item.
 Column nodes don't change: one mesh each, as today.
 
+- **Coarse first** (step 5): a node's sub-cubes install coarse, an always
+  fine node's fine; the first seen sample on a coarse sub-cube switches it
+  to fine, a new version of the same item, the coarse mesh drawn until the
+  fine one is installed (a node is ready once each item has a mesh
+  installed, so a switch never hides it). One way in step 5; the next step
+  brings coarsening back with hysteresis (owner, 2026-12-12: memory, and
+  a lid on quads).
+- **Seams** (owner, 2026-12-12: isotropic): coarse solid contains fine
+  solid (a 2×2×2 block is solid if any cell is), so across an octant plane
+  of any orientation inside a node the only crack is where a coarse
+  sub-cube is solid and the fine one beside it is air, the coarse
+  interior showing through the plane. Each coarse sub-cube mesh carries
+  caps on its internal octant planes wherever its coarse cell is solid
+  and the fine cells across the plane include air; beside a coarse
+  neighbour they lie inside its solid, unseen. Node boundaries need none:
+  their faces are drawn already (outside a node reads as air). The
+  downsampling's material, its topmost solid cell's, is a vertical bias
+  kept as a placeholder (owner, 2026-12-12).
+
 | Sub-cube state | Installed | Drawn |
 |---|---|---|
 | Unmeshed | none | no |
 | Coarse | coarse | yes, while its node is drawn |
 | Fine | fine | yes, while its node is drawn |
 | Empty | none (neither mesh has quads) | nothing to draw |
+| Probe | a box over its parent's mesh bounds in the octant (an unmade child's) | yes, magenta (stage 1), until the child's meshes are installed |
 
 ## The states
 
@@ -286,14 +306,18 @@ fatal at `Terrain::reportSeen`.
 15. Seen octants only on a meshed node at its rung's size; a node's seen
     octants are among its non-empty sub-cubes.
 16. From plan step 5: a sub-cube is installed fine only if it is seen or
-    its node is always fine (with the hysteresis step 5 sets).
+    its node is always fine (and, with coarsening in the next step, seen
+    recently enough by its hysteresis).
+17. From plan step 5: a probe stands for a child that is unmade, under a
+    split node whose own octant had quads; it is gone once that child's
+    meshes are installed.
 
 ## Transitions
 
 | Transition | Owner | From → to |
 |---|---|---|
 | plan | Surveyor | a node created with its intent; or its intent changed |
-| split (upgrade) | Surveyor | a draw node gets children; it is held, drawn, until every candidate child (the upgrade's candidates, below) is drawn, then it stops being drawn and its meshes are dropped; the other children are left to the visibility feedback |
+| split (upgrade) | Surveyor | a draw node gets children; it is held, drawn, until every seen child (octree: below) is drawn, then it stops being drawn and its meshes leave the GPU (held in the view); the other children get probes |
 | merge (downgrade) | Surveyor | children no longer wanted; they are held until their parent is drawn as a draw node (meshed from its own data, regenerated only if that is gone), then freed |
 | retire | Surveyor | detail None; held while drawn and not yet replaced, released once nothing under it is drawn |
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
@@ -303,7 +327,9 @@ fatal at `Terrain::reportSeen`.
 | mesh | view | classified draw node → meshed (octree: its 8 sub-cubes' fine and coarse meshes made together; coarse installed, fine where always fine) |
 | see (octree) | view, from the seen samples | a sub-cube a sample landed on → seen; the node's seen octants reported to the tree |
 | refine a sub-cube (octree, step 5) | view | coarse → fine once seen |
-| coarsen a sub-cube (octree, step 5) | view | fine → coarse once unseen long enough (the hysteresis) |
+| coarsen a sub-cube (octree, the step after 5) | view | fine → coarse once unseen long enough (the hysteresis) |
+| probe (octree, step 5) | view | an upgrade's unmade child whose octant had quads → a probe drawn; seen → its child requested; the child installed → the probe retired |
+| reinstall (octree, step 5) | view | a downgrade's replacement with held sub-cube meshes → installed from them, not meshed again |
 | install | view, from the renderer | meshed → installed |
 | draw, undraw | view | installed → drawn, and back; reported to the owner |
 | hide, show | Surveyor | the 3D takes a column node's area (hidden, its mesh kept) or gives it back (drawn again) |
@@ -317,43 +343,39 @@ for a computation already done; memory is watched far more closely in the
 3D, which drops a split node's meshes once its children cover it. The proposal gives the 3D the same rule, and makes the
 rule across the 2D and 3D boundary the same too.
 
-## The upgrade's candidates
+## The upgrade: seen children and probes (octree)
 
 An upgrade swaps finer meshes in for a coarser one without a seam; it
 doesn't defeat the visibility feedback, which pulls in what is seen
-(owner, 2026-12-09). Making every child of a split node, seen or not,
-stalls the frame and makes nodes that may never be seen, so only the
-children likely seen are made for the swap:
-- **A candidate** is a child at its draw size that may hold the surface
-  and has a face toward the viewpoint that borders air.
-- **May hold the surface:** its guess isn't air or buried, and
-  its z range meets the range of the world's visible opaque surface over
-  the column nodes corresponding to its footprint (under it, above it, or
-  spanning it).
-- **The visible opaque surface** (owner, 2026-12-09): where water is drawn
-  opaque (above chunk size), the higher of the ground and sea level; at
-  chunk size, where water is transparent, the ground, and water is like
-  air.
-- **Borders air:** across the parent's boundary, a classified neighbour
-  whose content is air, or a region the 2D puts above the visible opaque
-  surface; inside the parent, a sibling guessed air. The child farthest
-  from the viewpoint has no viewpoint-facing face on the parent's
-  boundary, so it is a candidate only through a sibling guessed air.
+(owner, 2026-12-09). Making every child of a split node stalls the frame
+and makes nodes that may never be seen, so only the seen ones are made
+(octree plan step 5, owner 2026-12-12; this replaces b6's candidates, the
+children's guesses and the rules built on them):
+- **A seen child:** child k of a node is its octant k (the Cartographer's
+  child order, x then y then z, is the octant index), and it is made for
+  the upgrade if its parent reports octant k seen. Eager, gap, face and
+  probe requests make others, as before.
+- **The swap, per node:** once every seen child is ready (each of its
+  items has a mesh installed), the parent's items are no longer drawn and
+  the seen children and the probes take over at once. The parent's
+  sub-cube meshes stay in the view, off the GPU, for retreating.
+- **A probe:** each unmade child whose octant had quads in the parent gets
+  one: a box over the parent's mesh bounds in that octant, quantized to
+  the parent's cells, drawn as an ordinary item. Stage 1 (this step)
+  draws it opaque magenta; stages 2 and 3 make it invisible
+  (`proposals/octree-overhaul.md`). A seen sample on it requests its
+  child (`Why::Probe`); the probe is retired once the child's meshes are
+  installed. An octant with no quads (all air or all solid at the parent's
+  resolution) gets none.
 - **One rung at a time:** a drawn node split by distance goes one level
   per plan (owner, 2026-12-09); other mechanisms, the eager chunks among
   them, aren't refinement.
-- **Guesses:** a cube node, made, also gives a guess for each of its 8
-  children from the surface over the child's columns, which it already
-  sampled: air or water where every cell lies above the surface (nothing
-  is solid above it; built and floating things come into the octree apart
-  from worldgen), buried where every cell lies below it (rock or caves),
-  else mixed. A wrong guess costs a gap or a child made in vain, never a
-  wrong draw.
-- **Nothing sampled for the decision:** only bounds, classifications and
-  guesses the trees already hold.
+- **Retreating:** a downgrade's replacement whose sub-cube meshes are held
+  reinstalls them, unmeshed again only if they are gone. (Once terrain is
+  editable, remaking a child must discard its ancestors' held meshes;
+  owner, 2026-12-12.)
 - **Made one per request,** nearest first, so a frame's budget spreads
   them.
-- **Downgrades** make one node, the replacement, and are unchanged.
 
 ## The draw rule
 
@@ -510,7 +532,7 @@ if it starts to hold, so it is made a plain check there.
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
 | 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after) |
 | 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
-| 22. A cube node above chunk size, made, holds its children's guesses | `testStatesGuesses` | holds (b6: 141 nodes, all guessed; of 9 made children guessed air or water, 9 are; of 20 guessed buried, none air) |
+| 22. A cube node above chunk size, made, holds its children's guesses | `testStatesGuesses` | retired in octree step 5 (the guesses gone; b6: 141 nodes, all guessed; of 9 made children guessed air or water, 9 are; of 20 guessed buried, none air) |
 | 23. (Octree) a seen sample marks the sub-cube its point lies in, and the tree hears the node's seen octants | `testStatesSeenOctants` | holds (step 3: 6 of 6 made-up samples marked their octant, none another) |
 
 ## Open

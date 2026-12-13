@@ -473,6 +473,18 @@ them, noted in brackets.
    installed and quads drawn per frame, standing and walking, against
    step 1's figures; probes drawn and seen; time to full detail after a
    teleport; telemetry on toggles.
+   - **Agreed** (owner, 2026-12-12): coarse first, fine on the first seen
+     sample, one way in this step; seams capped isotropically on coarse
+     meshes (`design/terrain-states.md`, "Sub-cubes"); only seen children
+     made, the guesses and b6's candidates removed (the parent's octant
+     quads decide which unmade children get probes); the swap per node;
+     probes as ordinary items, magenta; parents' sub-cube meshes held for
+     retreating (once terrain is editable, remaking a child discards its
+     ancestors' held meshes).
+5b. **Coarsening, with hysteresis** (owner, 2026-12-12: a fast follow to
+   step 5, for memory and a lid on quad counts): a fine sub-cube back to
+   coarse once unseen long enough, with a limit on back-and-forth toggles
+   [coarse/fine toggling].
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to
