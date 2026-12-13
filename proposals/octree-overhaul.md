@@ -93,7 +93,14 @@ to be *data dependent* (in the case of worldgen, *terrain dependent*)
 to avoid useless subdivisions like finely subdividing empty sky in order
 to approximate the surface of a presence-bubble sphere with cubes.
 
-## Octree Tenets
+## Terrain Tree Tenets
+
+**Find what's visible**. The truly 3D nature and nigh-indefinite extent
+of our world make it imperative to efficiently identify the small subset
+of nearby space which is visible. Volume increases so quickly with radius
+that we could easily exhaust memory & GPU resources with an indiscriminate
+approach to loading and drawing the player's surroundings. The terrain
+tree must enable this search for the visible surface.
 
 **Fast spatial queries**. The octree's main role is to allow rapid
 inspection of volumetric space, including point, ray, and volume-based
@@ -113,26 +120,44 @@ the finest possible detail (1 sample = 1 voxel). Nevertheless, knowing
 that a volume is "probably all water" or "mixed" is useful information
 for rendering and guiding further refinement.
 
+**The octree is the Surveyor's drafting table.** The Surveyor has the
+complex job of scheduling spatial activities (sampling, building,
+rendering, simulating, retiring, etc) against the world. The octree
+is the board which helps it manage this activity.
+
 **Minimize full-tree walks.** Walking the entire octree should be low
 frequency event, used for cleanups and housekeeping. If we need data
 frequently (e.g. every frame) or want to be able to plan in small
 increments to avoid lag spikes, we should propagate counts, metrics,
-and other information up the tree at node write time.
-
-**The octree is the Surveyor's drafting table.**
-(really belongs in surveyor but affects octree design)
-
-The octree is refined and maintained the Surveyor.
-
-"Octree is the drafting table for the Surveyor".
-Tree is state, also maintain edit queue.
+and other information up the tree at node write time. For events
+which must happen outside the current planning pass, we should log
+commands to a buffer rather than ask other subsystems to search for
+them via traversal.
 
 ## Proposed Designs
+
+### Draw Detection Requirement
+
+Designs below presume we can detect whether a mesh has been actually
+drawn, as opposed to marked drawable and sent to the GPU. Culled vs
+not-culled would be a workable signal, but given the coarseness of
+culling, testing whether pixels have actually made it to the screen
+is a more useful signal. This doesn't need to be exact--we can keep
+costs down with stochastic approaches like the pixel-hashing we use
+to determine when the background has been rendered. The signal also
+doesn't need to be immediate--a delay of a few frames is tolerable,
+as the processes described here are asynchronous in nature.
+
+An item-ID buffer optimized for coarse/stochastic readout is a likely
+solution. This may be merged with the pixel-hashing grid we use to detect
+pixels drawn at infinite distance if the shapes of these designs are
+sufficiently similar.
 
 ### Smooth LOD Refinement
 
 Design sketch:
-- Two layers of detail possibel in every presence b
+- Two layers of detail possible in every presence bubble layer.
+- Innermost ringk
 Detail On Demand
 ================
 
