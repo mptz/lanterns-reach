@@ -241,8 +241,8 @@ b8: fatal at their transitions, 1 (`reportDraw`), 2 (`install`, `reveal`),
 tests walk both trees after every update for 1 to 9 (`checkInvariants`),
 and 10 to 13 are their own cases. (Octree step 3) The walks are the
 tree's and the view's own, `Terrain::validate` (1 to 9, 15) and
-`TerrainView::validate` (14, 15's second half); 15's first half is also
-fatal at `Terrain::reportSeen`.
+`TerrainView::validate` (14, 15's second half, 17); 15's first half is
+also fatal at `Terrain::reportSeen`.
 
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies
@@ -303,8 +303,8 @@ fatal at `Terrain::reportSeen`.
 14. A sub-cube is installed (coarse or fine) only if its node is meshed;
     the node is installed when each of its non-empty sub-cubes is, at
     its latest version.
-15. Seen octants only on a meshed node at its rung's size; a node's seen
-    octants are among its non-empty sub-cubes.
+15. Seen octants only on a meshed cube node (at its rung's size, or held
+    while split); a node's seen octants are among its non-empty sub-cubes.
 16. From plan step 5: a sub-cube is installed fine only if it is seen or
     its node is always fine (and, with coarsening in the next step, seen
     recently enough by its hysteresis).
@@ -517,7 +517,7 @@ if it starts to hold, so it is made a plain check there.
 | 3. No column node drawn whose whole footprint the 3D covers | `testStatesTiles` | holds (b5; before, none over a 3D tile) |
 | 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 3,549 points drawn by both, every one's 2D sunk) |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
-| 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, every ground point in its eager children and candidates drawn by the 3D | `testStatesUpgradeDowngrade`, `testStatesUpgradeCandidates` | holds (b4: before, all 225 points of the node drawn by nobody the frame after the split; b6: 4 of 8 children made, the candidates, 1,024 points in them all drawn) |
+| 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, every ground point in its eager children and seen children drawn by the 3D, and each unseen child with quads in its parent's octant probed | `testStatesUpgradeDowngrade`, `testStatesUpgradeCandidates` | holds (b4: before, all 225 points of the node drawn by nobody the frame after the split; b6: 4 of 8 children made, the candidates, 1,024 points in them all drawn; octree step 5: 7 seen of 8 made, 768 points all drawn, the unseen one probed) |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |
 | 8. Merged back to its draw size, still classified | `testStatesMergeBack` | holds (b4) |
 | 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | holds (b4; before, 4 of 10 tiles not drawn at once) |
@@ -530,10 +530,13 @@ if it starts to hold, so it is made a plain check there.
 | 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
 | 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | holds (b5; before, among mountains with the 3D's reach cut to the handover, all 1,024 points in 3D tiles outside every cube root drawn by nobody) |
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
-| 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after) |
+| 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after; octree step 5: its probe seen, the child made by the probe's request, the probe retired) |
 | 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
 | 22. A cube node above chunk size, made, holds its children's guesses | `testStatesGuesses` | retired in octree step 5 (the guesses gone; b6: 141 nodes, all guessed; of 9 made children guessed air or water, 9 are; of 20 guessed buried, none air) |
-| 23. (Octree) a seen sample marks the sub-cube its point lies in, and the tree hears the node's seen octants | `testStatesSeenOctants` | holds (step 3: 6 of 6 made-up samples marked their octant, none another) |
+| 23. (Octree) a seen sample marks the sub-cube whose item it landed on, and the tree hears the node's seen octants | `testStatesSeenOctants` | holds (step 3: 6 of 6 made-up samples marked their octant, none another; step 4: an item per octant with quads, 18 of 18 nodes) |
+| 24. (Octree) coarse first: a node's sub-cubes coarse, an always fine node's fine; a seen one switched to fine, its node drawn throughout | `testStatesCoarseFirst` | holds (step 5: 8 coarse in the made node, 140 fine in always fine chunks) |
+| 25. (Octree) retreating: a downgrade's replacement reinstalled from held meshes, no request | `testStatesRetreat` | holds (step 5: 1 node reinstalled, drawn) |
+| 26. (Octree) seam caps exactly where a coarse cell is solid beside fine air across an octant plane, the same on every axis | `testSeamCaps` | holds (step 5: 64 caps with the step along x, y and z alike) |
 
 ## Open
 

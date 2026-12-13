@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 #include <glm/vec3.hpp>
@@ -36,5 +37,17 @@ std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer:
 
 // The octant of a node's box holding a point (clamped to the box).
 int octantAt(const cartographer::NodeBox& box, const glm::dvec3& p);
+
+// Seam caps for a node's coarse mesh (design/terrain-states.md, "Sub-cubes";
+// owner, 2026-12-12: isotropic). Coarse solid contains fine solid, so across
+// an internal octant plane (fine 32, coarse 16, on every axis) the only
+// crack is a coarse cell that is solid beside fine cells that aren't: its
+// face toward the plane, added where the coarse cell across is solid too
+// (else the coarse mesh has that face already) and any of the 2×2 fine
+// cells just across the plane isn't solid. "Solid": neither air nor water.
+// `appearance(material, face)` gives the face's appearance id. Opaque quads,
+// one coarse cell each, no slope normal.
+void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fine, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
+             const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance);
 
 }  // namespace sub_cubes

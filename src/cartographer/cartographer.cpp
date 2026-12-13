@@ -193,9 +193,6 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
             c = classify(in);
             if (brick && c.content == Content::Mixed) cells = cellMaterials(in);
         }
-        // Above chunk size, its children's guesses (v0.2.16 b6), from the
-        // surface over their columns: nothing sampled or evaluated for them.
-        if (b.log2Size > kChunkLog2) content.guesses = childGuesses(in);
         content.content = c.content;
         content.certain = c.certain;
     }

@@ -313,9 +313,9 @@ std::vector<std::string> Terrain::validate() const {
                 // 9. meshed only at its rung's size (a draw node or a
                 // replacement), a water box, held (split), or retiring.
                 if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
-                // 15 (octree). seen octants only on a meshed node at its
-                // rung's size.
-                if (n.seenOctants != 0 && !(n.meshed && n.atRungSize())) fail("15: seen octants on a node not meshed at its rung's size", n);
+                // 15 (octree). seen octants only on a meshed cube node (at its
+                // rung's size, or held).
+                if (n.seenOctants != 0 && !n.meshed) fail("15: seen octants on a cube node not meshed", n);
             } else if (n.seenOctants != 0) {
                 fail("15: seen octants on a column node", n);
             }
@@ -360,7 +360,6 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     n.content = cartographer::Content::Mixed;
     n.proven = false;  // invariant 2: proven only while classified uniform (v0.2.16 b8)
     n.surface = {};
-    n.guessed = false;
     n.seenOctants = 0;  // invariant 15: only while meshed
 }
 
@@ -639,8 +638,6 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     FATAL_UNLESS(!n.proven || n.content != cartographer::Content::Mixed, "invariant 2: a proven node that isn't uniform");
     if (n.revealed && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
     n.surface = d.surface();
-    n.guessed = d.guesses().has_value();
-    if (n.guessed) n.guesses = *d.guesses();
     // Invariant 7 (v0.2.16 b8): nothing solid above the surface, so a cube
     // node wholly above its footprint's surface (as its own samples have
     // it) is air or water.
@@ -709,80 +706,14 @@ bool Terrain::step2D(BuildStats& stats) {
     return true;
 }
 
-bool Terrain::swapCandidate(TerrainNodeId id) const {
+bool Terrain::seenChild(TerrainNodeId id) const {
     const TerrainNode& n = nodes_[id];
     if (n.isRoot() || n.classified || !n.atDrawSize() || n.detail == Detail::None) return false;
-    bool held = false;  // under a split node still holding its meshes
-    for (TerrainNodeId a = n.parent; a != kNoTerrainNode && !held; a = nodes_[a].parent) held = nodes_[a].meshed && !nodes_[a].isLeaf();
-    if (!held) return false;
     const TerrainNode& p = nodes_[n.parent];
-    if (!p.classified || !p.guessed) return false;  // nothing to judge by: left to the visibility feedback
+    if (!p.meshed) return false;  // not under a held node: no swap waits
     const std::vector<TerrainNodeId>& kids = sets_[p.children].nodes;
-    const std::size_t k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), id) - kids.begin());
-    // The visible opaque surface (owner, 2026-12-09): above chunk size water
-    // is drawn opaque, so the higher of the ground and sea level; at chunk
-    // size it is transparent, so the ground, and water is like air.
-    const bool transparent = n.box.log2Size == kChunkLog2;
-    auto airLike = [&](Content c) { return c == Content::Air || (transparent && c == Content::Water); };
-    auto airGuess = [&](Guess g) { return g == Guess::Air || (transparent && g == Guess::Water); };
-    const Guess guess = p.guesses[k];
-    if (airGuess(guess) || guess == Guess::Buried) return false;
-    // The visible opaque surface's range over a footprint, from the
-    // smallest classified column node holding it (none: unknown).
-    auto surfaceOver = [&](const NodeBox& b) -> std::optional<std::pair<double, double>> {
-        TerrainNodeId c = columnRootOver(b);
-        if (c == kNoTerrainNode || !nodes_[c].classified) return std::nullopt;
-        for (;;) {
-            TerrainNodeId next = kNoTerrainNode;
-            if (!nodes_[c].isLeaf())
-                for (TerrainNodeId x : sets_[nodes_[c].children].nodes)
-                    if (nodes_[x].classified && nodes_[x].box.log2Size >= b.log2Size && footprintContains(nodes_[x].box, b)) next = x;
-            if (next == kNoTerrainNode) break;
-            c = next;
-        }
-        const SurfaceBounds& r = nodes_[c].surface;
-        if (transparent) return std::make_pair(r.low, r.high);
-        return std::make_pair(std::max(r.low, terra::kSeaLevel), std::max(r.high, terra::kSeaLevel));
-    };
-    const double size = static_cast<double>(sizeOf(n.box));
-    const double z0 = static_cast<double>(n.box.min.z);
-    const auto here = surfaceOver(n.box);
-    if (!here) return false;
-    if (!(z0 <= here->second && z0 + size > here->first)) return false;  // doesn't meet the surface
-    // A face toward the focus that borders air: inside the parent, a
-    // sibling guessed air; across the parent's boundary, a classified
-    // neighbour whose content is air, or above the visible opaque surface.
-    auto cubeOver = [&](const NodeBox& b) {
-        TerrainNodeId c = kNoTerrainNode;
-        for (TerrainNodeId r : cubeRoots_)
-            if (cubeContains(nodes_[r].box, b)) c = r;
-        while (c != kNoTerrainNode && nodes_[c].classified && !nodes_[c].isLeaf()) {
-            TerrainNodeId next = kNoTerrainNode;
-            for (TerrainNodeId x : sets_[nodes_[c].children].nodes)
-                if (nodes_[x].classified && nodes_[x].box.log2Size >= b.log2Size && cubeContains(nodes_[x].box, b)) next = x;
-            if (next == kNoTerrainNode) break;
-            c = next;
-        }
-        return c != kNoTerrainNode && nodes_[c].classified ? c : kNoTerrainNode;
-    };
-    const double f[3] = {focus_.x, focus_.y, focus_.z};
-    const std::int64_t m[3] = {n.box.min.x, n.box.min.y, n.box.min.z};
-    for (int a = 0; a < 3; ++a) {
-        const double lo = static_cast<double>(m[a]), hi = lo + size;
-        if (f[a] >= lo && f[a] < hi) continue;  // no face toward the focus on this axis
-        const bool positive = f[a] >= hi;
-        const bool upper = ((k >> a) & 1u) != 0;  // in the parent's upper half along this axis
-        if (positive != upper) {  // inside the parent: the sibling across
-            if (airGuess(p.guesses[k ^ (std::size_t{1} << a)])) return true;
-            continue;
-        }
-        NodeBox across = n.box;
-        std::int64_t* at = a == 0 ? &across.min.x : a == 1 ? &across.min.y : &across.min.z;
-        *at += positive ? sizeOf(n.box) : -sizeOf(n.box);
-        if (const TerrainNodeId c = cubeOver(across); c != kNoTerrainNode && airLike(nodes_[c].content)) return true;
-        if (const auto top = surfaceOver(across); top && static_cast<double>(across.min.z) > top->second) return true;
-    }
-    return false;
+    const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), id) - kids.begin());
+    return k < 8 && (p.seenOctants >> k & 1u) != 0;
 }
 
 bool Terrain::step3D(BuildStats& stats) {
@@ -828,9 +759,9 @@ bool Terrain::step3D(BuildStats& stats) {
         }
         if (!(n.atDrawSize() && !n.uniform())) continue;
         if (n.classified && n.meshed) continue;  // classified without meshes: merged back, to mesh
-        // Under a held node, only an upgrade's candidates (v0.2.16 b6): the
-        // others are left to the visibility feedback.
-        const bool swap = heldAbove && !n.eager && !requests_.count(key(n.box)) && swapCandidate(id);
+        // Under a held node, only an upgrade's seen children (octree step 5):
+        // the others get probes.
+        const bool swap = heldAbove && !n.eager && !requests_.count(key(n.box)) && seenChild(id);
         if (n.eager || requests_.count(key(n.box)) || swap) {
             if (swap) swapping_.insert(key(n.box));
             wanted.push_back(id);
@@ -849,7 +780,17 @@ bool Terrain::step3D(BuildStats& stats) {
     // the frame's budget spreads them); the eager and the signals' leaves
     // with the siblings that lead to other wanted ones.
     const bool swapOnly = swapping_.count(key(nodes_[best].box)) > 0;
-    if (nodes_[best].classified) makeMesh(best, stats);
+    if (nodes_[best].classified) {
+        // Held meshes (octree step 5): reinstalled by the view, no request.
+        nodes_[best].meshed = true;
+        if (reinstall_ && reinstall_(best)) {
+            requests_.erase(key(nodes_[best].box));
+            ++stats.reinstalled;
+            return true;
+        }
+        nodes_[best].meshed = false;
+        makeMesh(best, stats);
+    }
     else makeToward(best, swapOnly ? std::vector<TerrainNodeId>{} : wanted, stats);
     return true;
 }

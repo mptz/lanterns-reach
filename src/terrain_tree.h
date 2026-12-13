@@ -76,11 +76,6 @@ struct TerrainNode {
     cartographer::Content content = cartographer::Content::Mixed;
     bool proven = false;
     cartographer::SurfaceBounds surface;
-    // A content guess for each child (cube nodes above chunk size, from the
-    // same classification; v0.2.16 b6): what an upgrade's candidates are
-    // judged by before the children are made.
-    bool guessed = false;
-    cartographer::ChildGuesses guesses{};
     // Its data went to the view's visitor at its draw size, so the view may
     // hold meshes for it (v0.2.14 step d). A node classified as an inner
     // node that becomes a draw node is discarded, to be classified and
@@ -169,8 +164,10 @@ struct PlannedAt {
 // none (the claim check counts these: there should be none).
 // Swap (v0.2.16 b4): made to complete a swap (under a held node, whose
 // area no signal sees as a gap).
-enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Untagged };
-inline constexpr std::size_t kWhyCount = 5;
+// Swap: an upgrade's seen child (octree step 5; b6's candidates before);
+// Probe: a seen probe's child (octree step 5).
+enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Probe, Untagged };
+inline constexpr std::size_t kWhyCount = 6;
 
 // What a build call did.
 struct BuildStats {
@@ -181,6 +178,7 @@ struct BuildStats {
     std::map<int, BySize> bySize;  // requests by log2 of the (parent) node's size
     int requests = 0, columnRequests = 0, cubeRequests = 0;
     int nodesMade = 0, chunksMade = 0;
+    int reinstalled = 0;        // meshed again from the view's held meshes (octree step 5), no request
     double milliseconds = 0;    // in requests
     bool idle = false;          // nothing marked out is left to make
 };
@@ -232,16 +230,20 @@ public:
     // ---- Building (the tree's).
     // Nearest first, to here.
     void setFocus(const WorldPos& p) { focus_ = p; }
-    // An upgrade's candidate (v0.2.16 b6, design/terrain-states.md): an
-    // unmade child, at its draw size, of a split node still holding its
-    // meshes, that may hold the world's visible opaque surface and has a
-    // face toward the focus that borders air; judged by the parent's
-    // guesses and what the trees already hold, nothing sampled. The build
-    // makes these (Why::Swap), and the held node waits for them alone.
-    bool swapCandidate(TerrainNodeId child) const;
+    // An upgrade's seen child (octree step 5, design/terrain-states.md; in
+    // place of b6's candidates and the guesses): an unmade child, at its
+    // draw size, of a split node still holding its meshes whose octant that
+    // node reports seen (child k is octant k). The build makes these
+    // (Why::Swap), and the held node waits for them alone.
+    bool seenChild(TerrainNodeId child) const;
     // What a held node's swap waits for: an unmade draw node under it that
-    // is eager or a candidate.
-    bool swapWants(TerrainNodeId child) const { return nodes_[child].eager || swapCandidate(child); }
+    // is eager or seen.
+    bool swapWants(TerrainNodeId child) const { return nodes_[child].eager || seenChild(child); }
+    // (Octree step 5) Meshes kept off the GPU: before meshing a classified
+    // node again (merged back, a downgrade's replacement), the build asks
+    // this whether the view can reinstall what it holds; if so the node is
+    // meshed without a request.
+    void setReinstall(std::function<bool(TerrainNodeId)> reinstall) { reinstall_ = std::move(reinstall); }
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
@@ -294,10 +296,11 @@ public:
         nodes_[id].drawn = drawn;
     }
     // (Octree) the view's report of the octants seen samples landed on
-    // (invariant 15: only a meshed node at its rung's size).
+    // (invariant 15: only a meshed cube node: at its rung's size, or held).
     void reportSeen(TerrainNodeId id, std::uint8_t octants) {
         if (id >= nodes_.size() || !nodes_[id].live) return;
-        FATAL_UNLESS(octants == 0 || (nodes_[id].meshed && nodes_[id].atRungSize()), "invariant 15: seen octants on a node not meshed at its rung's size");
+        FATAL_UNLESS(octants == 0 || (nodes_[id].meshed && nodes_[id].box.kind == cartographer::NodeKind::Cube),
+                     "invariant 15: seen octants on a node not a meshed cube node");
         nodes_[id].seenOctants = octants;
     }
     // The trees' invariants over every node (design/terrain-states.md; the
@@ -400,6 +403,7 @@ private:
     std::map<Key, MakeRequest> requests_;
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
+    std::function<bool(TerrainNodeId)> reinstall_;
     std::set<Key> madeEver_;
     int remade_ = 0;
 

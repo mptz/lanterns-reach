@@ -97,4 +97,38 @@ int octantAt(const cartographer::NodeBox& box, const glm::dvec3& p) {
     return (p.x >= mid[0] ? 1 : 0) + (p.y >= mid[1] ? 2 : 0) + (p.z >= mid[2] ? 4 : 0);
 }
 
+void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fine, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
+             const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance) {
+    using cartographer::WorldgenMaterial;
+    auto solid = [](WorldgenMaterial m) { return m != cartographer::kWorldgenAir && !cartographer::terra::isWater(m); };
+    auto coarseAt = [&](int x, int y, int z) { return coarseCells[brickCellIndex(x, y, z)]; };
+    auto fineAt = [&](int x, int y, int z) { return fine.at(static_cast<std::uint32_t>(brickCellIndex(x, y, z))); };
+    for (int a = 0; a < 3; ++a) {
+        const int u = (a + 1) % 3, v = (a + 2) % 3;
+        for (int side = 0; side < 2; ++side) {  // 0: the cell below the plane (coarse 15) facing +a; 1: above (16) facing −a
+            const int self = side == 0 ? kHalf / 2 - 1 : kHalf / 2, across = side == 0 ? kHalf / 2 : kHalf / 2 - 1;
+            const int fineAcross = side == 0 ? kHalf : kHalf - 1;  // the fine layer just across the plane
+            const int face = 2 * a + side;  // orient::Face: +x −x +y −y +z −z
+            for (int i = 0; i < kHalf; ++i)
+                for (int j = 0; j < kHalf; ++j) {
+                    int c[3], d[3];
+                    c[a] = self, c[u] = i, c[v] = j;
+                    d[a] = across, d[u] = i, d[v] = j;
+                    const WorldgenMaterial m = coarseAt(c[0], c[1], c[2]);
+                    if (!solid(m) || !solid(coarseAt(d[0], d[1], d[2]))) continue;
+                    bool open = false;
+                    for (int di = 0; di < 2 && !open; ++di)
+                        for (int dj = 0; dj < 2 && !open; ++dj) {
+                            int f[3];
+                            f[a] = fineAcross, f[u] = 2 * i + di, f[v] = 2 * j + dj;
+                            open = !solid(fineAt(f[0], f[1], f[2]));
+                        }
+                    if (!open) continue;
+                    quad::Quad q{.cell = {c[0], c[1], c[2]}, .w = 1, .h = 1, .face = static_cast<orient::Face>(face), .appearance = appearance(m, face)};
+                    coarse.quads.push_back(quad::pack(q));
+                }
+        }
+    }
+}
+
 }  // namespace sub_cubes

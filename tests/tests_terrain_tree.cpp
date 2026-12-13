@@ -28,6 +28,7 @@
 #include "terrain_mesh.h"
 #include "worldgen_translation.h"
 #include "terrain_tree.h"
+#include "sub_cubes.h"
 #include "terrain_view.h"
 #include "test_support.h"
 
@@ -1550,7 +1551,10 @@ void testCoarseBricks() {
                 if (u.mesh.quads.empty() && u.mesh.translucentQuads.empty()) continue;
                 ++meshes;
                 const NodeBox& b = t.node(id).box;
-                meshesRight = meshesRight && u.mesh.cellLog2 == static_cast<int>(r) + 1 && u.mesh.origin.x == static_cast<double>(b.min.x) &&
+                // Its own cell size, or twice it: a sub-cube installs coarse
+                // first (octree step 5).
+                meshesRight = meshesRight && (u.mesh.cellLog2 == static_cast<int>(r) + 1 || u.mesh.cellLog2 == static_cast<int>(r) + 2) &&
+                              u.mesh.origin.x == static_cast<double>(b.min.x) &&
                               u.mesh.origin.y == static_cast<double>(b.min.y) && u.mesh.origin.z == static_cast<double>(b.min.z);
             }
         }
@@ -2105,6 +2109,7 @@ struct Rig {
     std::vector<TerrainNodeId> drawnNodes;
     double now = 0.0;
     int requests = 0;  // Cartographer requests since the counter was cleared
+    int reinstalled = 0;  // nodes meshed from the view's held meshes (octree step 5)
 
     Rig(const std::string& seed, const SurveyorRules& rules) : view(seed, registry(), 1, rules) {}
     Terrain& terrain() { return const_cast<Terrain&>(view.terrain()); }
@@ -2113,6 +2118,7 @@ struct Rig {
     void update(const WorldPos& vp) {
         for (TerrainView::Upload& u : view.update(vp)) pending.push_back(std::move(u));
         requests += view.stats().build.requests;
+        reinstalled += view.stats().build.reinstalled;
         now += 1.0 / 60.0;
     }
     void install() {
@@ -2139,6 +2145,18 @@ struct Rig {
                 return it == installed.end() ? std::uint64_t{0} : it->second;
             },
             &drawnNodes);
+    }
+    // (Octree step 5) seen samples on a node's sub-cubes, the octants in
+    // `octants` (as the renderer's read-back would report them).
+    std::uint64_t seenFrame = 0;
+    void see(TerrainNodeId id, std::uint8_t octants) {
+        const TerrainView::SubCubes* sc = view.subCubes(id);
+        if (!sc) return;
+        std::vector<gap::Sample> samples;
+        for (int o = 0; o < 8; ++o)
+            if ((octants >> o & 1u) != 0 && (*sc)[static_cast<std::size_t>(o)].quads > 0)
+                samples.push_back({0, 0, (*sc)[static_cast<std::size_t>(o)].item + 1});
+        view.noteSamples(samples, ++seenFrame, now);
     }
     void settle(const WorldPos& vp) {
         for (int i = 0; i < 4000; ++i) {
@@ -2476,7 +2494,7 @@ namespace {
 struct Upgrade {
     NodeBox box;
     TerrainNodeId parent = kNoTerrainNode;
-    std::vector<TerrainNodeId> children, candidates, eager;
+    std::vector<TerrainNodeId> children, seen, unseen, eager;  // unseen: with quads in the parent's octant
     WorldPos near;
     int made = 0;  // children classified once settled
 };
@@ -2493,13 +2511,9 @@ WorldPos overTop(const NodeBox& b) {
     const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
     return {static_cast<double>(b.min.x) + s / 2.0, static_cast<double>(b.min.y) + s / 2.0, static_cast<double>(b.min.z) + s + 80.0};
 }
-// Beside a node at the height of its lower half, clear of its eager chunks
-// along x: a child holding ground behind a sibling holding ground is no
-// candidate from here.
-WorldPos beside(const NodeBox& b) {
-    const double s = static_cast<double>(std::int64_t{1} << b.log2Size);
-    return {static_cast<double>(b.min.x) + s + 80.0, static_cast<double>(b.min.y) + s / 2.0, static_cast<double>(b.min.z) + s / 4.0 + 8.0};
-}
+// (Octree step 5) Before the move, seen samples on the parent's octants
+// with quads but the last such (so one child with quads is left unseen, for
+// a probe).
 std::optional<Upgrade> upgradeBySwapAlone(Rig& rig, const WorldPos& vp, WorldPos (*from)(const NodeBox&) = overTop) {
     rig.settle(vp);
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
@@ -2508,16 +2522,28 @@ std::optional<Upgrade> upgradeBySwapAlone(Rig& rig, const WorldPos& vp, WorldPos
     u.parent = *coarse;
     u.box = rig.view.terrain().node(*coarse).box;
     u.near = from(u.box);
-    // Plans (it splits) and builds nothing yet, so its candidates are seen
-    // as the build will judge them.
+    const TerrainView::SubCubes* sc = rig.view.subCubes(u.parent);
+    if (!sc) return std::nullopt;
+    std::uint8_t withQuads = 0;
+    for (int o = 0; o < 8; ++o) withQuads = static_cast<std::uint8_t>(withQuads | ((*sc)[static_cast<std::size_t>(o)].quads > 0 ? 1u << o : 0u));
+    int last = 7;
+    while (last >= 0 && (withQuads >> last & 1u) == 0) --last;
+    if (last < 0) return std::nullopt;
+    const auto seenMask = static_cast<std::uint8_t>(withQuads & ~(1u << last));
+    rig.see(u.parent, seenMask);
+    // Plans (it splits) and builds nothing yet, so its seen children are
+    // judged as the build will judge them.
     for (TerrainView::Upload& up : rig.view.update(u.near, 0.0)) rig.pending.push_back(std::move(up));
     rig.now += 1.0 / 60.0;
     const TerrainNode& n = rig.view.terrain().node(u.parent);
     if (n.isLeaf()) return std::nullopt;
-    for (TerrainNodeId c : rig.view.terrain().siblings(n.children).nodes) {
+    const std::vector<TerrainNodeId>& kids = rig.view.terrain().siblings(n.children).nodes;
+    for (std::size_t k = 0; k < kids.size(); ++k) {
+        const TerrainNodeId c = kids[k];
         u.children.push_back(c);
         if (rig.view.terrain().node(c).eager) u.eager.push_back(c);
-        else if (rig.view.terrain().swapCandidate(c)) u.candidates.push_back(c);
+        else if (rig.view.terrain().seenChild(c)) u.seen.push_back(c);
+        else if ((withQuads >> k & 1u) != 0) u.unseen.push_back(c);
     }
     rig.settle(u.near);
     for (TerrainNodeId c : u.children) u.made += rig.view.terrain().node(c).classified ? 1 : 0;
@@ -2538,17 +2564,23 @@ std::vector<std::array<double, 3>> groundIn(Rig& rig, const NodeBox& b) {
 
 }  // namespace
 
-// Case 6, restated (v0.2.16 b6): an upgrade makes only what its swap waits
-// for, the eager chunks and the candidates, each alone; once they are drawn
-// the held node isn't, and no ground point in them is drawn by nobody.
+// Case 6, restated (v0.2.16 b6; octree step 5): an upgrade makes only what
+// its swap waits for, the eager chunks and the seen children, each alone;
+// once they are drawn the held node isn't, no ground point in them is drawn
+// by nobody, and each unseen child with quads in its parent's octant has a
+// probe.
 void testStatesUpgradeCandidates() {
     Rig rig("states test", upgradeRules());
     const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
     CHECK(u.has_value());
     if (!u) return;
     CHECK(!rig.drawn(u->parent));  // the swap is done
+    CHECK(rig.view.holds(u->parent));  // its meshes held, for retreating
+    int probed = 0;
+    for (TerrainNodeId c : u->unseen) probed += rig.view.probeOf(c) || rig.view.terrain().node(c).classified ? 1 : 0;
+    CHECK(probed == static_cast<int>(u->unseen.size()) && !u->unseen.empty());
     int points = 0, undrawn = 0;
-    for (const std::vector<TerrainNodeId>* set : {&u->candidates, &u->eager})
+    for (const std::vector<TerrainNodeId>* set : {&u->seen, &u->eager})
         for (TerrainNodeId c : *set)
             for (const auto& p : groundIn(rig, rig.view.terrain().node(c).box)) {
                 ++points;
@@ -2556,43 +2588,34 @@ void testStatesUpgradeCandidates() {
             }
     CHECK(undrawn == 0);
     CHECK(u->made < static_cast<int>(u->children.size()));
-    std::printf("  states, upgrade by candidates: %zu children, %zu eager, %zu candidates, %d made; of %d ground points in them, %d "
-                "not drawn by the 3D\n",
-                u->children.size(), u->eager.size(), u->candidates.size(), u->made, points, undrawn);
+    std::printf("  states, upgrade by seen children: %zu children, %zu eager, %zu seen, %zu unseen with quads (%d probed), %d made; of %d "
+                "ground points in the seen and eager, %d not drawn by the 3D\n",
+                u->children.size(), u->eager.size(), u->seen.size(), u->unseen.size(), probed, u->made, points, undrawn);
 }
 
-// Case 20 (b6): a child the upgrade left unmade, seen once the held node
-// isn't drawn, is pulled in by the visibility feedback (a gap's request).
+// Case 20 (b6; octree step 5): a child the upgrade left unmade has a probe;
+// a seen sample on the probe requests the child (Why::Probe), which is made
+// and drawn, and the probe retired.
 void testStatesLeftToFeedback() {
     Rig rig("states test", upgradeRules());
-    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"), beside);
+    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
     CHECK(u.has_value());
     if (!u) return;
     std::optional<TerrainNodeId> left;
-    std::vector<std::array<double, 3>> points;
-    for (TerrainNodeId c : u->children)
-        if (!rig.view.terrain().node(c).classified && !left) {
-            points = groundIn(rig, rig.view.terrain().node(c).box);
-            if (!points.empty()) left = c;
-        }
+    for (TerrainNodeId c : u->unseen)
+        if (!rig.view.terrain().node(c).classified && rig.view.probeOf(c) && !left) left = c;
     CHECK(left.has_value());
     if (!left) return;
-    // By the 3D (the 2D draws the ground here too).
-    auto undrawn3D = [&] {
-        int n = 0;
-        for (const auto& q : points) n += rig.drawers(q[0], q[1], q[2]).second == 0 ? 1 : 0;
-        return n;
-    };
-    const int before = undrawn3D();
-    const auto& p = points.front();
-    (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
-                                static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, rig.now);
+    const std::uint32_t probe = *rig.view.probeOf(*left);
+    const int probesBefore = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Probe)];
+    rig.view.noteSamples({gap::Sample{0, 0, probe + 1}}, ++rig.seenFrame, rig.now);
     rig.settle(u->near);
-    const int after = undrawn3D();
-    CHECK(before > 0 && after == 0);
-    std::printf("  states, left to the feedback: %zu candidates, %d made; of %zu ground points in an unmade child, %d not drawn by the "
-                "3D before a gap's request, %d after\n",
-                u->candidates.size(), u->made, points.size(), before, after);
+    const bool made = rig.view.terrain().node(*left).classified;
+    const bool retired = !rig.view.probeOf(*left).has_value();
+    const int byProbe = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Probe)] - probesBefore;
+    CHECK(made && retired && byProbe == 1);
+    std::printf("  states, a probe seen: its child made %s (by a probe: %d), the probe %s\n", made ? "yes" : "no", byProbe,
+                retired ? "retired" : "standing");
 }
 
 // Case 21 (b6): refinement one rung at a time. A drawn 4-unit draw node
@@ -2633,51 +2656,6 @@ void testStatesOneRung() {
     std::printf("  states, one rung: %d children split by distance in the first plan, %d after the next\n", splitByDistance, splitNext);
 }
 
-// Case 22 (b6): a cube node above chunk size, made, holds a guess for each
-// child, from the surface over its columns; and how often a child guessed air
-// or water is so by its own, finer samples (a guess: they may differ where
-// the surface between the parent's samples rises higher).
-void testStatesGuesses() {
-    Rig rig("states test", stateRules());
-    const WorldPos vp = groundViewpoint("states test");
-    rig.settle(vp);
-    rig.fill3D(vp);
-    const Terrain& t = rig.view.terrain();
-    int nodes = 0, unguessed = 0, guessedOpen = 0, agreed = 0, buriedOpen = 0, buried = 0;
-    for (TerrainNodeId r : t.cubeRoots()) {
-        std::vector<TerrainNodeId> stack{r};
-        while (!stack.empty()) {
-            const TerrainNodeId id = stack.back();
-            stack.pop_back();
-            const TerrainNode& n = t.node(id);
-            if (n.classified && n.box.log2Size > cartographer::kChunkLog2) {
-                ++nodes;
-                unguessed += n.guessed ? 0 : 1;
-            }
-            if (n.isLeaf()) continue;
-            const auto& kids = t.siblings(n.children).nodes;
-            for (std::size_t k = 0; k < kids.size(); ++k) {
-                const TerrainNode& c = t.node(kids[k]);
-                if (n.guessed && c.classified) {
-                    const cartographer::Guess g = n.guesses[k];
-                    if (g == cartographer::Guess::Air || g == cartographer::Guess::Water) {
-                        ++guessedOpen;
-                        agreed += c.content == (g == cartographer::Guess::Air ? cartographer::Content::Air : cartographer::Content::Water) ? 1 : 0;
-                    }
-                    if (g == cartographer::Guess::Buried) {
-                        ++buried;
-                        buriedOpen += c.content == cartographer::Content::Air ? 1 : 0;
-                    }
-                }
-                stack.push_back(kids[k]);
-            }
-        }
-    }
-    CHECK(nodes > 0 && unguessed == 0);
-    std::printf("  states, guesses: %d cube nodes above chunk size made, %d without guesses; of %d made children guessed air or water, %d "
-                "are; of %d guessed buried, %d air\n",
-                nodes, unguessed, guessedOpen, agreed, buried, buriedOpen);
-}
 
 // Case 8: a node split and merged back to its draw size keeps its
 // classification (only its Brick, to mesh, is generated again unless kept),
@@ -2915,7 +2893,7 @@ void testStatesSeenOctants() {
         if (o == 8) continue;
         ++tried;
         const std::uint8_t before = t.node(id).seenOctants;
-        rig.view.noteSamples({gap::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7);
+        rig.view.noteSamples({gap::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 0.0);
         const std::uint8_t after = t.node(id).seenOctants;
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
@@ -2926,6 +2904,119 @@ void testStatesSeenOctants() {
     std::printf("  states, seen octants: %d of %d samples marked their octant, %d marked another; %d of %d nodes with an item per octant with quads\n",
                 marked, tried, others, itemsRight, nodesChecked);
     CHECK(tried > 0 && marked == tried && others == 0 && itemsRight == nodesChecked);
+}
+
+// Case 24 (octree step 5): coarse first. A settled view's sub-cubes are
+// coarse (fine in an always fine node, or where the coarse mesh is empty);
+// a seen sample switches one to fine, its node drawn throughout, the fine
+// mesh a new version of the same item.
+void testStatesCoarseFirst() {
+    Rig rig("states test", upgradeRules());  // coarse nodes beyond the eager chunks
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);  // a coarse node, by a gap's request
+    CHECK(made.has_value());
+    if (!made) return;
+    const Terrain& t = rig.view.terrain();
+    int coarse = 0, fine = 0, wrongFine = 0, alwaysFineCoarse = 0;
+    std::optional<std::pair<TerrainNodeId, int>> pick;
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (const TerrainView::SubCubes* sc = rig.view.subCubes(id))
+                for (int o = 0; o < 8; ++o) {
+                    const TerrainView::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+                    if (c.quads == 0) continue;
+                    if (c.mesh == TerrainView::SubMesh::Coarse) {
+                        ++coarse;
+                        alwaysFineCoarse += n.alwaysFine ? 1 : 0;
+                        if (!pick && id == *made) pick = std::pair{id, o};
+                    } else {
+                        ++fine;
+                        wrongFine += !n.alwaysFine && !c.coarse.empty() ? 1 : 0;
+                    }
+                }
+            if (!n.isLeaf())
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        }
+    }
+    CHECK(coarse > 0 && wrongFine == 0 && alwaysFineCoarse == 0);
+    CHECK(pick.has_value());
+    if (!pick) return;
+    const auto [id, o] = *pick;
+    const std::uint32_t item = rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).item;
+    rig.see(id, static_cast<std::uint8_t>(1u << o));
+    const bool switched = rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).mesh == TerrainView::SubMesh::Fine;
+    rig.update(vp);  // the fine mesh handed out
+    rig.flags();     // not installed yet: the coarse one still drawn
+    const bool drawnBefore = rig.drawn(id);
+    bool newVersion = false;
+    for (const TerrainView::Upload& u : rig.pending) newVersion = newVersion || u.item == item;
+    rig.install();
+    rig.flags();
+    CHECK(switched && drawnBefore && newVersion && rig.drawn(id));
+    std::printf("  states, coarse first: %d sub-cubes coarse, %d fine; a seen one switched %s, its node drawn throughout %s\n", coarse, fine,
+                switched && newVersion ? "yes" : "no", drawnBefore && rig.drawn(id) ? "yes" : "no");
+}
+
+// Case 25 (octree step 5): retreating. After an upgrade the parent's
+// sub-cube meshes are held; moved back so it is a downgrade's replacement,
+// it is meshed from them, without a request, and drawn.
+void testStatesRetreat() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    const auto u = upgradeBySwapAlone(rig, vp);
+    CHECK(u.has_value());
+    if (!u) return;
+    CHECK(rig.view.holds(u->parent));
+    const int before = rig.reinstalled;
+    rig.settle(vp);
+    const int reinstalled = rig.reinstalled - before;
+    CHECK(reinstalled >= 1 && !rig.view.holds(u->parent) && rig.drawn(u->parent));
+    std::printf("  states, retreat: %d node(s) reinstalled from held meshes; the parent drawn %s\n", reinstalled,
+                rig.drawn(u->parent) ? "yes" : "no");
+}
+
+// Seam caps (octree step 5; design/terrain-states.md, "Sub-cubes"): on a
+// made-up Brick whose ground is 20 cells deep except in the upper half
+// along one axis, where it is 9, and the same turned onto each axis: caps
+// exactly where a coarse cell is solid beside fine air across an internal
+// octant plane, the same count whichever axis the step lies on.
+void testSeamCaps() {
+    using cartographer::WorldgenMaterial;
+    int counts[3] = {0, 0, 0};
+    bool right = true;
+    for (int axis = 0; axis < 3; ++axis) {
+        // `up` is the depth axis, `step` the one the depth changes along.
+        const int up = (axis + 2) % 3, step = axis;
+        std::vector<WorldgenMaterial> cells(kBrickCells, cartographer::kWorldgenAir);
+        for (int z = 0; z < 64; ++z)
+            for (int y = 0; y < 64; ++y)
+                for (int x = 0; x < 64; ++x) {
+                    const int c[3] = {x, y, z};
+                    const int depth = c[step] >= 32 ? 9 : 20;
+                    if (c[up] < depth) cells[brickCellIndex(x, y, z)] = cartographer::terra::kStone;
+                }
+        const auto fine = cartographer::buildBrick(cells);
+        const std::vector<WorldgenMaterial> coarse = sub_cubes::downsample(*fine);
+        WorldMesh m;
+        sub_cubes::addCaps(m, *fine, coarse, [](WorldgenMaterial, int face) { return static_cast<std::uint32_t>(face); });
+        counts[axis] = static_cast<int>(m.quads.size());
+        for (const std::uint64_t raw : m.quads) {
+            const quad::Quad q = quad::unpack(raw);
+            right = right && q.cell[up] == 4;  // coarse 4 holds fine 8 (solid) and 9 (air) past the step
+        }
+    }
+    // Across the step's plane, the deep side's cells (16 rows of 32 a side
+    // ... 32 of them) face the shallow side's air at fine 9; across the other
+    // in-plane octant plane, the shallow half's cells face it both ways (16
+    // × 2).
+    CHECK(right && counts[0] == 64 && counts[1] == 64 && counts[2] == 64);
+    std::printf("  seam caps: %d, %d, %d caps with the step along x, y, z (all at the coarse layer holding fine air)\n", counts[0], counts[1],
+                counts[2]);
 }
 
 // Case 16 and invariant 7: nothing solid above the surface: a classified
@@ -2999,13 +3090,15 @@ void runTerrainStatesTests() {
     testStatesUpgradeCandidates();
     testStatesLeftToFeedback();
     testStatesOneRung();
-    testStatesGuesses();
     testStatesMergeBack();
     testStatesTileBack();
     testStatesRetiring();
     testStatesPointQuery();
     testStatesIntent();
     testStatesSeenOctants();
+    testStatesCoarseFirst();
+    testStatesRetreat();
+    testSeamCaps();
     testStatesAirAbove();
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
 }

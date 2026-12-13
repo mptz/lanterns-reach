@@ -240,11 +240,27 @@ public:
         const auto it = subCubes_.find(id);
         return it == subCubes_.end() ? nullptr : &it->second;
     }
-    // The seen samples of a read-back (gap_picks.h; octree plan steps 2
-    // and 4), from `frame` (the renderer's timeline value): a sample on a
-    // sub-cube's item marks it seen, and its node's seen octants go to the
-    // tree (Terrain::reportSeen).
-    void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame);
+    // The seen samples of a read-back (gap_picks.h; octree plan steps 2, 4
+    // and 5), from `frame` (the renderer's timeline value) at `now`
+    // (seconds): a sample on a sub-cube's item marks it seen (its node's
+    // seen octants to the tree, Terrain::reportSeen) and switches a coarse
+    // one to fine; a sample on a probe requests its child (Why::Probe).
+    void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame, double now);
+    // The sub-cubes' and probes' counts (telemetry): sub-cubes drawn coarse
+    // and fine, probes standing, and since the start, switches to fine and
+    // probes seen.
+    struct SubCubeStats {
+        int coarse = 0, fine = 0, probes = 0, held = 0;
+        long switches = 0, probesSeen = 0;
+    };
+    SubCubeStats subCubeStats() const;
+    // A probe's item for an unmade child (none: nullopt).
+    std::optional<std::uint32_t> probeOf(TerrainNodeId child) const {
+        const auto it = probes_.find(child);
+        return it == probes_.end() ? std::nullopt : std::optional<std::uint32_t>(it->second.item);
+    }
+    // Whether the view holds a node's sub-cube meshes off the GPU.
+    bool holds(TerrainNodeId id) const { return held_.count(id) != 0; }
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
     std::vector<std::string> validate() const;
@@ -272,6 +288,31 @@ private:
     std::map<TerrainNodeId, SubCubes> subCubes_;
     std::map<std::uint32_t, TerrainNodeId> itemNode_;   // each live item's node
     std::map<std::uint32_t, std::uint8_t> itemOctant_;  // and a sub-cube's item, its octant
+    // (Octree step 5) uploads made outside update (switches to fine,
+    // probes), handed out by the next; each item's first version (a node is
+    // ready once each item has a mesh installed, so a switch never hides
+    // it); sub-cube meshes held off the GPU (an upgrade's parent, for
+    // retreating); the probes by the child they stand for.
+    std::vector<Upload> pending_;
+    std::map<std::uint32_t, std::uint64_t> firstVersion_;
+    std::map<TerrainNodeId, SubCubes> held_;
+    struct Probe {
+        std::uint32_t item;
+        TerrainNodeId parent;
+        bool seen = false;
+    };
+    std::map<TerrainNodeId, Probe> probes_;
+    std::map<std::uint32_t, TerrainNodeId> probeChild_;
+    long switches_ = 0, probesSeen_ = 0;
+    StateId probeState_{};
+    // A probe's mesh: a box over the parent's fine mesh bounds in the octant,
+    // in its cells.
+    WorldMesh probeMesh(TerrainNodeId parent, const SubCube& c) const;
+    // Probes for an upgrade done: each unmade child whose octant had quads.
+    void addProbes(TerrainNodeId parent);
+    void retireProbe(TerrainNodeId child);
+    // Probes whose child is drawn, gone or empty: retired.
+    void sweepProbes(const Installed& installed);
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     std::optional<double> plannedTime_;  // when, if the update was given the time

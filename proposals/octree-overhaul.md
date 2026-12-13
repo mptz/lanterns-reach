@@ -481,6 +481,23 @@ them, noted in brackets.
      probes as ordinary items, magenta; parents' sub-cube meshes held for
      retreating (once terrain is editable, remaking a child discards its
      ancestors' held meshes).
+   - **Built** (2026-12-12, branch `octree`): sub-cubes install coarse
+     (fine in always fine nodes, or where the coarse mesh is empty) and
+     switch to fine on the first seen sample (a new version of the same
+     item; a node is ready once each item has a mesh installed); coarse
+     meshes carry isotropic seam caps; the guesses, `childGuesses` and b6's
+     candidates are gone, an upgrade making only its seen children
+     (`Terrain::seenChild`) and the rest getting probes, opaque magenta
+     boxes (a `probe` block, its texture from `tools/gen_block_texture.py`)
+     whose seen samples request their child (`Why::Probe`); an upgrade's
+     parent's sub-cube meshes held and reinstalled for a downgrade
+     (`Terrain::setReinstall`, no request). Invariant 17; cases 6 and 20
+     restated, 22 retired, 24–26 new. Release and Debug 37/37; no
+     validation errors (lavapipe). At mountains standing (HD 620): the 3D
+     330,607 quads against step 4's 524,923, the G-buffer pass 8.86 ms
+     against 10.51, the GPU's total 13.92 against 16.31; 279 sub-cubes
+     coarse, 267 fine. Walking mountains: 4 children made by swaps, 2 by
+     probes, 8 probes standing, 5 nodes' meshes held, 260 switches.
 5b. **Coarsening, with hysteresis** (owner, 2026-12-12: a fast follow to
    step 5, for memory and a lid on quad counts): a fine sub-cube back to
    coarse once unseen long enough, with a limit on back-and-forth toggles

@@ -240,39 +240,5 @@ std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMa
     return b;
 }
 
-ChildGuesses childGuesses(const TerrainInputs& in) {
-    FATAL_UNLESS(in.box.kind == NodeKind::Cube && in.box.log2Size > kChunkLog2, "guessing the children of a column node or a chunk");
-    // Nothing is solid above the surface (worldgen carves below it; built
-    // and floating things come into the octree apart from worldgen), so a
-    // cell wholly above its column's surface is air or water by height
-    // alone: forEachCell's rule, read from the columns, no cell evaluated.
-    static_assert(terra::kNothingSolidAboveSurface, "the guesses read only the surface");
-    const Grid& g = required(in, kLandmass);
-    const double s = static_cast<double>(g.spacing()), z0 = static_cast<double>(in.box.min.z);
-    constexpr int half = kChunkSize / 2;
-    ChildGuesses out{};
-    for (int c = 0; c < 8; ++c) {
-        const int i0 = (c & 1) ? half : 0, j0 = (c & 2) ? half : 0, k0 = (c & 4) ? half : 0;
-        double lo = std::numeric_limits<double>::infinity(), hi = -lo;
-        for (int j = j0; j < j0 + half; ++j)
-            for (int i = i0; i < i0 + half; ++i) {
-                const double v = surfaceAt(in, i + kApronSamples, j + kApronSamples);  // a cell column's, as forEachCell reads it
-                lo = std::min(lo, v);
-                hi = std::max(hi, v);
-            }
-        const double zLow = z0 + k0 * s, zHigh = zLow + (half - 1) * s;  // the octant's cells' lowest and highest minimum corners
-        if (zLow >= hi) {
-            // Every cell above the surface: water where its top point is
-            // below sea level, else air.
-            const double topLow = zLow + s - 0.5, topHigh = zHigh + s - 0.5;
-            out[static_cast<std::size_t>(c)] = topLow >= terra::kSeaLevel ? Guess::Air : topHigh < terra::kSeaLevel ? Guess::Water : Guess::Mixed;
-        } else if (zHigh + s <= lo) {
-            out[static_cast<std::size_t>(c)] = Guess::Buried;  // every cell below the surface: rock, or caves
-        } else {
-            out[static_cast<std::size_t>(c)] = Guess::Mixed;
-        }
-    }
-    return out;
-}
 
 }  // namespace cartographer

@@ -12,7 +12,7 @@ world/block-orientation).
 
   - single textures: brick (a pinwheel bond, which still reads as a bond on
     every face a uniform block's faces are turned onto), lamp, polished,
-    gold, glow, log end, grate (an iron lattice with transparent holes, the
+    gold, glow, probe (flat magenta: the octree's visibility probes), log end, grate (an iron lattice with transparent holes, the
     cutout test block), clear (fully transparent: static water's face),
     opaque water in five depth bands, and the six chiral furnace faces. Each furnace face
     carries a letter in its top-left corner (F front, B back, R right,
@@ -150,6 +150,14 @@ def gold(seed):
     def px(x, y):
         v = 0.85 + coarse(x, y) * 0.15 + h01(seed, x, y) * 0.05
         return (255 * v, 196 * v, 74 * v)
+    return px
+
+
+def probe(seed):
+    # The octree's visibility probes (proposals/octree-overhaul.md, stage 1):
+    # flat magenta, as the gaps view's infinite-floor pixels.
+    def px(x, y):
+        return (255, 0, 255)
     return px
 
 
@@ -503,6 +511,7 @@ TEXTURES = [  # (file name, generator, (width, height))
     ("clear", clear, SQ),
     ("opaque_water_1", opaque_water(0), SQ), ("opaque_water_2", opaque_water(1), SQ), ("opaque_water_3", opaque_water(2), SQ),
     ("opaque_water_4", opaque_water(3), SQ), ("opaque_water_5", opaque_water(4), SQ),  # new ones last: every texture's seed is its position here
+    ("probe", probe, SQ),
 ]
 
 FIXTURES = {
