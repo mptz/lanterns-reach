@@ -56,7 +56,10 @@ coarse cells 2^N units on a side, fine cells 2^(N-1)).
 
 Currently we don't persist samples in octree nodes; sampling informs
 the creation of other objects (bricks & meshes); however we may choose
-to persist samples in some situations later.
+to persist samples in some situations later. (One exception today,
+outside the trees: the Surveyor's probe cache keeps the probed ground
+height at each tile's centre, per tile size, in a small clipmap around
+the viewpoint, so plans don't probe the same tile twice.)
 
 The full ramifications of client-server multiplayer on the octree haven't
 been mapped out. A server should hold no meshes because it doesn't draw.
@@ -210,3 +213,37 @@ Design sketch:
   or 2D. Likely answer: skirts on 3D meshes, as the 2D has
   (`terrain_mesh.h`). To review with the downsampling rule, which
   decides whether the coarse surface lies above or below the fine.
+- **Coarse/fine toggling.** A sub-cube switched to fine can be hidden
+  behind a neighbour's coarse surface (the fine surface may sit lower)
+  and, if "unseen" switched it back, flip every few frames. Needs
+  hysteresis in the switch and/or a limit on back-and-forth toggles.
+- **Unseen children.** Leaning (owner): unseen children exist only as
+  placeholders with minimal data (the tree branches strictly 8 ways),
+  and the parent keeps information rather than being cleared when its
+  children are made. How much the parent keeps is a memory against
+  performance and smoothness trade-off for the detailed design.
+- **Retreating.** Leaning (owner): keep a parent's coarse meshes off the
+  GPU for a quick reinstall when the viewpoint moves away again; we are
+  less bound by general memory than by compute and the GPU.
+- **Latency, spread on purpose.** Each level waits for meshing, an
+  install and a few frames of visibility feedback before the next. That
+  latency is expected, and spreading the costs of sampling and meshing,
+  probing visibility and GPU installs over frames is a goal. The eager
+  nodes around the player keep it out of ordinary play (teleports to new
+  vistas are rare).
+- **Sub-cube meshes: a gamble to profile.** More meshes, but not 8× as
+  many installed on average, since only seen sub-cubes refine. Smaller
+  meshes cull better and carry fewer underground quads; greedy merging
+  stops at smaller boundaries, so more quads, against coarser terrain on
+  average. Edits will rebuild 32³ meshes, far cheaper than 64³. Profile
+  item counts, quads and draw cost before committing.
+- **The downsampling rule** (32³ to 16³): which voxel wins in a 2×2×2
+  block (majority, any solid, the top one). It decides silhouettes,
+  whether thin features vanish, and whether the coarse surface lies
+  above or below the fine (seams, toggling, the 2D/3D coverage test).
+  To discuss as part of the design.
+- **1:1 detail.** The design needs a way to say "no LOD at all, 1:1
+  detail" (the eager chunks around the player); "resolution-0" is one
+  way, not settled. With it: whether such a node's sub-cubes are still 8
+  items or one 64³ mesh, which sets the visibility feedback's grain near
+  the player.
