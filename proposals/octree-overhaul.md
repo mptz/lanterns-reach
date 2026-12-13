@@ -192,6 +192,57 @@ Design sketch:
   player again moves farther away is TBD, but they're removed from
   the GPU pool.
 
+### Visibility Probes
+
+A placeholder octant that the plan wants (one not certain or guessed to
+be air) gets a probe: a box whose only purpose is to tell whether that
+octant's volume is in view. Seen, the octant is made; until then nothing
+of it is meshed. Probes are cheap (one instanced cube draw for all of
+them) and versatile: they find holes inside chunks, and an unmade
+neighbour behind a visible chunk boundary is a placeholder too, so they
+may take over much of what the gap candidates and face picks do today
+(see "One visibility fill" below).
+
+- **Shape:** the parent's mesh bounds in that octant (its sub-cube
+  mesh's `meshBounds`, kept when the parent's meshes leave the GPU), so
+  the probe stays close to where the surface was and is no more visible
+  than it must be. A mostly buried octant's probe stays hidden.
+- **Seen:** some of the probe's front faces pass the depth test against
+  the frame's opaque depth: a ray from the camera enters the box before
+  reaching anything drawn, so some of the octant's volume is in view.
+  Probes behind transparent water count as seen (they are). A camera
+  inside a probe's box (or the box crossing the near plane) counts as
+  seen, decided on the CPU, since no front face draws there.
+- **Read back** as the visibility bits are: a per-probe flag, cleared
+  each frame, read after the frame's fence (a frame or two late).
+
+A progression, each stage seen working before the next:
+
+1. **Fully visible.** Probes drawn as opaque magenta boxes (the colour of
+   the infinite-floor pixels) in the G-buffer pass, like any geometry:
+   they write depth and colour, so they cover what is behind them, and
+   the process can be watched. A probe's fragment shader, with early
+   fragment tests, stores its seen flag (`seen[probe] = 1`; every
+   surviving fragment writes the same value, so no atomics). It may
+   over-report: a probe fragment drawn before terrain that later covers
+   it still counts. Stage 2 is the exact one.
+2. **Rasterized, ID only (invisible).** After the second G-buffer pass,
+   once opaque depth is final: the same instanced draw, front faces
+   only, depth-tested (less or equal) with depth writes off and no
+   colour attachments, so probes never hide terrain or change the image.
+   The same seen flag. A dev toggle draws them magenta again.
+3. **Not rasterized.** Probes as GPU items with a box and no mesh,
+   tested by the occlusion pass's box test against the depth pyramid,
+   their result in the visibility bits; no fragments at all. Adopted
+   only if its accuracy holds against stage 2: with both running, the
+   box test's false positives (seen by the box, not by the raster) per
+   frame are the measure. A false positive costs a refinement, never a
+   hole.
+
+A per-probe flag buffer rather than the item-ID target: a probe writing
+its ID would hide the IDs of the terrain behind it from the stochastic
+sampling, and could be seen at pixels the sampling never picks.
+
 ### Non-Visible Loading
 
 [Still in progress]
@@ -223,15 +274,15 @@ Design sketch:
   data or meshes, as unmade children are today. Once the seen children's
   coarse meshes are installed they replace the parent's, and nothing is
   kept installed for the unseen octants: not being seen, they leave no
-  hole now, and if one comes into view the visibility fill (below)
-  finds the hole and has it made. Still open: how much the parent keeps
+  hole now. Each gets a visibility probe (above) unless certain or
+  guessed to be air; when a probe is seen, its octant is made. Still open: how much the parent keeps
   off the GPU (its other meshes, its samples), a memory against
   performance and smoothness trade-off for the detailed design.
 - **Holes after a turn, and the release's aim.** v0.2.16's aim is that
   lag shows as coarseness, never as a hole. Turning toward an unseen
-  octant shows a hole for the fill's detection delay (a few frames,
-  longer by chance) plus meshing and install; only the eager chunks are
-  exempt. To decide: an exception to the aim for octants that were out
+  octant shows a hole for the probe's detection delay (a frame or two of
+  readback) plus meshing and install, or, with fully visible probes, a
+  magenta box; only the eager chunks are exempt. To decide: an exception to the aim for octants that were out
   of view, or a fill fast enough that such holes are rare and brief.
 - **One visibility fill.** Today two mechanisms fill what is missing:
   gap candidates (sky below the horizon) and face picks (a drawn voxel
@@ -247,7 +298,9 @@ Design sketch:
   drawn depth at each picked pixel (walks clipped there instead of
   running to the 3D's reach), picks from any drawn pixel, and
   placeholders' guesses honoured (one guessed air passed through, as
-  certain air is).
+  certain air is). With visibility probes, the walk may only be needed
+  where there is no placeholder to probe (space beyond the tree's
+  nodes); to settle once probes work.
 - **Retreating.** Leaning (owner): keep a parent's coarse meshes off the
   GPU for a quick reinstall when the viewpoint moves away again; we are
   less bound by general memory than by compute and the GPU.
@@ -292,13 +345,13 @@ them, noted in brackets.
    candidate downsampling rules on the coarse meshes and look at them.
    [Sub-cube meshes: a gamble to profile; the downsampling rule.]
    Go or no-go on sub-cube meshes before step 3.
-2. **Draw detection.** Extend the gap-pick pass: at its sampled pixels,
-   read back the item ID and depth (an R32UI item-ID target written by
-   the opaque G-buffer pass, or the ID alone from the draw's instance if
-   cheaper). Per item, the frame it was last seen, a frame or two late.
-   Telemetry: pixels sampled, items seen per frame, and the time from an
-   item's first visible frame to its being reported seen. Translucent
-   items get no signal yet. [Water and refinement.]
+2. **Draw detection for meshes.** Extend the gap-pick pass: at its
+   sampled pixels, read back the item ID and depth (an R32UI item-ID
+   target written by the opaque G-buffer pass). Per item, the frame it
+   was last seen, a frame or two late. Telemetry: pixels sampled, items
+   seen per frame, and the time from an item's first visible frame to
+   its being reported seen. Translucent items get no signal yet. [Water
+   and refinement.]
 3. **The node model.** A node's resolution, and per sub-cube a coarse and
    a fine mesh slot (installed, held off the GPU, or none); the 1:1 mark
    for the eager chunks [1:1 detail]. The tree's own validation and
@@ -315,19 +368,22 @@ them, noted in brackets.
    sub-cube's fine mesh replaces its coarse one, with hysteresis and a
    limit on toggles [coarse/fine toggling]. A node wanting to refine
    makes only the children whose sub-cubes were seen; the rest stay
-   placeholders; the parent's meshes leave the GPU once the seen
-   children's coarse meshes are installed, kept off it for retreating
-   [unseen children; retreating]. New draw-rule cases, one by one, each
-   with a test. Measured: meshes installed and quads drawn per frame,
-   standing and walking, against step 1's figures; time to full detail
-   after a teleport; telemetry on toggles.
-6. **One visibility fill.** The depth-clipped ray walk from sampled
-   pixels replaces the gap candidates and face picks, and catches holes
-   inside chunks; placeholders' guesses passed through [one visibility
-   fill]. `gaps_check` reworked to the new signal (quiet within its
-   limit, no hole left), and a turn check: a scenario that turns the
-   camera through unseen octants, measuring hole pixels and how long
-   they last [holes after a turn, and the release's aim].
+   placeholders, each with a fully visible probe (stage 1); the parent's
+   meshes leave the GPU once the seen children's coarse meshes are
+   installed, kept off it for retreating [unseen children; retreating].
+   New draw-rule cases, one by one, each with a test. Measured: meshes
+   installed and quads drawn per frame, standing and walking, against
+   step 1's figures; probes drawn and seen; time to full detail after a
+   teleport; telemetry on toggles.
+6. **Invisible probes, and one visibility fill.** Probes to stage 2
+   (rasterized, ID only), then stage 3 (the box test) run beside it and
+   compared; adopted if its false positives are low. Probes extended to
+   unmade neighbours at chunk boundaries; the depth-clipped ray walk kept
+   only for what probes can't cover [one visibility fill]. `gaps_check`
+   reworked to the new signals (quiet within its limit, no hole left),
+   and a turn check: a scenario that turns the camera through unseen
+   octants, measuring hole pixels and how long they last [holes after a
+   turn, and the release's aim].
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].
