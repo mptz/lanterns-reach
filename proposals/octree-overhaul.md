@@ -419,7 +419,21 @@ them, noted in brackets.
    outside [tenet: no skeleton inspection]; tests moved to them as they
    are touched, not all at once. The states and transitions written into
    `design/terrain-states.md`'s table before the code, as v0.2.16 b did.
-4. **Sub-cube meshing.** The mesher makes the 16 meshes per 64³ sample
+4. **Sub-cube meshing.** The seen samples change with it (owner,
+   2026-12-12): drawn pixels compete for each tile's samples as the gap
+   picks' candidates do, so a tile with anything drawn always yields one,
+   each item's chance its share of the tile's drawn pixels; a 64-bit key
+   (`shaderBufferInt64Atomics`, on the HD 620 and lavapipe): random bits,
+   the item id + 1 (16) and the pixel's index in its tile (18); 30 random
+   bits to start, which can flex. A read-first `atomicMax` (`if (key >
+   pick) atomicMax(pick, key)`) keeps the exact maximum while skipping
+   the atomic once the tile's maximum is high (the gap picks can use it
+   too). Each sub-cube its own item, a sample's item names its octant, so
+   no depth is needed for seen; step 6's ray walks bring depth back (a
+   resolve pass, or 16 bits of it). Until this step, step 2's samples
+   (pixels chosen by the CPU, item and depth read back) keep step 3's
+   octant-by-position mapping working.
+   The mesher makes the 16 meshes per 64³ sample
    grid (8 fine, 8 coarse by the chosen downsampling rule), with skirts
    on 3D meshes [seams]. Drawn as today's rule says, coarse first; no
    visibility gating yet. Checks: `gaps_check`, captures at the scenario
