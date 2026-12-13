@@ -217,11 +217,37 @@ Design sketch:
   behind a neighbour's coarse surface (the fine surface may sit lower)
   and, if "unseen" switched it back, flip every few frames. Needs
   hysteresis in the switch and/or a limit on back-and-forth toggles.
-- **Unseen children.** Leaning (owner): unseen children exist only as
-  placeholders with minimal data (the tree branches strictly 8 ways),
-  and the parent keeps information rather than being cleared when its
-  children are made. How much the parent keeps is a memory against
+- **Unseen children.** Settled (owner): when a node refines, all 8
+  children exist (the tree branches strictly 8 ways, as today), but only
+  the seen ones are made; the rest stay placeholders, bare boxes with no
+  data or meshes, as unmade children are today. Once the seen children's
+  coarse meshes are installed they replace the parent's, and nothing is
+  kept installed for the unseen octants: not being seen, they leave no
+  hole now, and if one comes into view the visibility fill (below)
+  finds the hole and has it made. Still open: how much the parent keeps
+  off the GPU (its other meshes, its samples), a memory against
   performance and smoothness trade-off for the detailed design.
+- **Holes after a turn, and the release's aim.** v0.2.16's aim is that
+  lag shows as coarseness, never as a hole. Turning toward an unseen
+  octant shows a hole for the fill's detection delay (a few frames,
+  longer by chance) plus meshing and install; only the eager chunks are
+  exempt. To decide: an exception to the aim for octants that were out
+  of view, or a fill fast enough that such holes are rare and brief.
+- **One visibility fill.** Today two mechanisms fill what is missing:
+  gap candidates (sky below the horizon) and face picks (a drawn voxel
+  against unmade space at a chunk boundary); unseen octants add a third,
+  a hole inside a chunk. Ideal (owner): one mechanism. Sketch: from
+  sampled pixels (the item-ID sampling's), walk each pixel's ray from the
+  camera to the depth drawn there (infinity for sky) and request the
+  first unmade node it passes through. Sky is a ray to infinity through
+  unmade space; a visible boundary face faces the camera, so its unmade
+  neighbour lies between the camera and the face; an unseen octant lies
+  in front of whatever is drawn behind it. Most of it exists
+  (`Terrain::firstAlong`, the gap picks' per-tile sampling). Needed: the
+  drawn depth at each picked pixel (walks clipped there instead of
+  running to the 3D's reach), picks from any drawn pixel, and
+  placeholders' guesses honoured (one guessed air passed through, as
+  certain air is).
 - **Retreating.** Leaning (owner): keep a parent's coarse meshes off the
   GPU for a quick reinstall when the viewpoint moves away again; we are
   less bound by general memory than by compute and the GPU.
@@ -247,3 +273,64 @@ Design sketch:
   way, not settled. With it: whether such a node's sub-cubes are still 8
   items or one 64³ mesh, which sets the visibility feedback's grain near
   the player.
+
+## Implementation Plan (sketch, for review)
+
+Steps in order, each agreed before it is built, each with its tests and
+its measurement in `releases.md`. Mapped onto v0.2.16's steps: this
+document is e; steps 1–6 are f (a basic implementation with smooth LOD
+transitions); the 2D and 3D's fighting is g, planned once the "2D vs 3D"
+section is written. Open questions are settled at the step that needs
+them, noted in brackets.
+
+1. **Measure the gamble first** (no change to the game). Mesh the 3D at
+   `ground-3d.json`, `mountains.json` and `far-field.json` both ways: as
+   today (one 64³ mesh per leaf) and as 8 sub-cubes of 32³ fine and 16³
+   coarse. Compare items, quads, meshing time, mesh pool bytes, and the
+   G-buffer pass's cost with each drawn (HD 620), and with only the
+   sub-cubes a frame's pixels touch (from a capture's depth). Try the
+   candidate downsampling rules on the coarse meshes and look at them.
+   [Sub-cube meshes: a gamble to profile; the downsampling rule.]
+   Go or no-go on sub-cube meshes before step 3.
+2. **Draw detection.** Extend the gap-pick pass: at its sampled pixels,
+   read back the item ID and depth (an R32UI item-ID target written by
+   the opaque G-buffer pass, or the ID alone from the draw's instance if
+   cheaper). Per item, the frame it was last seen, a frame or two late.
+   Telemetry: pixels sampled, items seen per frame, and the time from an
+   item's first visible frame to its being reported seen. Translucent
+   items get no signal yet. [Water and refinement.]
+3. **The node model.** A node's resolution, and per sub-cube a coarse and
+   a fine mesh slot (installed, held off the GPU, or none); the 1:1 mark
+   for the eager chunks [1:1 detail]. The tree's own validation and
+   query APIs, so tests and dev views stop walking its structure from
+   outside [tenet: no skeleton inspection]; tests moved to them as they
+   are touched, not all at once. The states and transitions written into
+   `design/terrain-states.md`'s table before the code, as v0.2.16 b did.
+4. **Sub-cube meshing.** The mesher makes the 16 meshes per 64³ sample
+   grid (8 fine, 8 coarse by the chosen downsampling rule), with skirts
+   on 3D meshes [seams]. Drawn as today's rule says, coarse first; no
+   visibility gating yet. Checks: `gaps_check`, captures at the scenario
+   places against today's, the seam report.
+5. **Seen switches coarse to fine, and gates refinement.** A seen
+   sub-cube's fine mesh replaces its coarse one, with hysteresis and a
+   limit on toggles [coarse/fine toggling]. A node wanting to refine
+   makes only the children whose sub-cubes were seen; the rest stay
+   placeholders; the parent's meshes leave the GPU once the seen
+   children's coarse meshes are installed, kept off it for retreating
+   [unseen children; retreating]. New draw-rule cases, one by one, each
+   with a test. Measured: meshes installed and quads drawn per frame,
+   standing and walking, against step 1's figures; time to full detail
+   after a teleport; telemetry on toggles.
+6. **One visibility fill.** The depth-clipped ray walk from sampled
+   pixels replaces the gap candidates and face picks, and catches holes
+   inside chunks; placeholders' guesses passed through [one visibility
+   fill]. `gaps_check` reworked to the new signal (quiet within its
+   limit, no hole left), and a turn check: a scenario that turns the
+   camera through unseen octants, measuring hole pixels and how long
+   they last [holes after a turn, and the release's aim].
+7. **Water.** A node known to be water refines regardless of being seen,
+   or by a signal from the translucent passes, as step 2's telemetry and
+   a look at the coast suggest [water and refinement].
+
+Not in this plan: the "Non-Visible Loading" and "2D vs 3D" sections,
+still to be written; the move of settled design into `design/`.
