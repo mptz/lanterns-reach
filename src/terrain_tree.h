@@ -86,16 +86,21 @@ struct TerrainNode {
     // node that becomes a draw node is discarded, to be classified and
     // meshed again as one (until b4).
     bool meshed = false;
-    // Seen by a ray though its content says there is nothing to draw (a
-    // certain solid chunk, today; Terrain::reveal, v0.2.15): kept Mixed
-    // when classified again, and made by a request of its own so it gets
-    // its Brick (a chunk: only chunks are certain solid).
-    bool seen = false;
+    // Revealed: reached by a ray though its content says there is nothing
+    // to draw (a certain solid chunk, today; Terrain::reveal, v0.2.15): kept
+    // Mixed when classified again, and made by a request of its own so it
+    // gets its Brick (a chunk: only chunks are certain solid). (Named `seen`
+    // until the octree overhaul; "seen" is now a sampled pixel's.)
+    bool revealed = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (a priority: make it first; today the chunks around the
     // viewpoint's).
     Detail detail = Detail::Full;
     bool eager = false;
+    // Always fine (octree; design/terrain-states.md; owner, 2026-12-12:
+    // apart from eager, a priority): its sub-cubes are drawn fine at once,
+    // never coarse first nor waiting to be seen. Today the eager chunks.
+    bool alwaysFine = false;
     // Column nodes (v0.2.16 b4): wanted, but the 3D draws its area (a 3D
     // tile), so not drawn; it keeps its mesh, drawn again at once when the
     // tile is 2D again (detail None instead releases a node).
@@ -104,6 +109,9 @@ struct TerrainNode {
     // all installed at their latest version, and whether it is drawn.
     bool installed = false;
     bool drawn = false;
+    // (Octree) the octants a seen sample landed on since it was meshed (the
+    // view's report, Terrain::reportSeen; bit x + 2y + 4z).
+    std::uint8_t seenOctants = 0;
     TerrainNodeId parent = kNoTerrainNode;
     SiblingSetId children = kNoSiblingSet;  // half-size nodes of its kind
     bool live = false;                      // in the slab's use
@@ -209,13 +217,13 @@ public:
     // surface's exact extremes, where they cover its footprint (the
     // Surveyor asks before deciding whether it splits).
     void certify(TerrainNodeId id);
-    void setIntent(TerrainNodeId id, Detail detail, bool eager);
+    void setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine = false);
     // A column node hidden or shown (TerrainNode::hidden; v0.2.16 b4).
     void setHidden(TerrainNodeId id, bool hidden) { nodes_[id].hidden = hidden; }
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
-        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false;
+        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false, nodes_[id].seenOctants = 0;  // invariant 15
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
@@ -285,9 +293,20 @@ public:
         nodes_[id].installed = installed;
         nodes_[id].drawn = drawn;
     }
+    // (Octree) the view's report of the octants seen samples landed on
+    // (invariant 15: only a meshed node at its rung's size).
+    void reportSeen(TerrainNodeId id, std::uint8_t octants) {
+        if (id >= nodes_.size() || !nodes_[id].live) return;
+        FATAL_UNLESS(octants == 0 || (nodes_[id].meshed && nodes_[id].atRungSize()), "invariant 15: seen octants on a node not meshed at its rung's size");
+        nodes_[id].seenOctants = octants;
+    }
+    // The trees' invariants over every node (design/terrain-states.md; the
+    // costly ones, and the cheap ones again): what is broken, each as a
+    // line naming the invariant and the node. Tests and dev views call it.
+    std::vector<std::string> validate() const;
     // A gap's ray reached the certain solid node holding the point through
     // made and air cells alone: it is seen, so it must be drawn. It is
-    // reclassified (TerrainNode::seen), unmade and wanted, for `why`, as of
+    // reclassified (TerrainNode::revealed), unmade and wanted, for `why`, as of
     // `now` (only chunks are certain solid, and a chunk is a drawable leaf).
     // False unless such a node holds the point.
     bool reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
@@ -329,7 +348,7 @@ private:
     cartographer::Result generate(const cartographer::Request& q);
     // One request: a root by itself, or `mask` of a made node's children.
     void makeRoot(TerrainNodeId id, BuildStats& stats);
-    void makeSeen(TerrainNodeId id, BuildStats& stats);
+    void makeRevealed(TerrainNodeId id, BuildStats& stats);
     // A classified node at its rung's size meshed again (a Node request for
     // its Brick; v0.2.16 b4): merged back to its draw size, or a
     // downgrade's replacement while its children retire.

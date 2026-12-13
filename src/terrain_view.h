@@ -54,6 +54,7 @@
 // (until v0.2.13); no hysteresis between levels yet (v0.2.14).
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -71,6 +72,7 @@
 #include "coords.h"
 #include "gap_picks.h"
 #include "state_table.h"
+#include "sub_cubes.h"
 #include "subcube_study.h"
 #include "surveyor.h"
 #include "terrain_mesh.h"
@@ -219,6 +221,33 @@ public:
         return it == versions_.end() ? 0 : it->second;
     }
 
+    // A 3D node's sub-cubes (design/terrain-states.md, "Sub-cubes";
+    // sub_cubes.h): per octant, which mesh its item holds (none, coarse,
+    // fine: today fine where it has quads, the node's one mesh, until the
+    // octree's step 4 meshes them apart), its quads, and the latest frame a
+    // seen sample landed on it (the renderer's timeline value).
+    enum class SubMesh : std::uint8_t { None, Coarse, Fine };
+    struct SubCube {
+        SubMesh mesh = SubMesh::None;
+        int quads = 0;
+        std::uint64_t lastSeen = 0;
+    };
+    using SubCubes = std::array<SubCube, sub_cubes::kOctants>;
+    const SubCubes* subCubes(TerrainNodeId id) const {
+        const auto it = subCubes_.find(id);
+        return it == subCubes_.end() ? nullptr : &it->second;
+    }
+    // The seen samples of a read-back (gap_picks.h; octree plan step 2),
+    // with the camera and matrix that frame was drawn with: each sample on
+    // a 3D node marks the sub-cube its point lies in (nudged a hair along
+    // the ray, into the solid behind the face it shows), and the node's
+    // seen octants go to the tree (Terrain::reportSeen).
+    void noteSamples(const std::vector<gap::Sample>& samples, const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width,
+                     std::uint32_t height, std::uint64_t frame);
+    // The view's invariants (design/terrain-states.md, 14 and 15's second
+    // half): what is broken, a line each. Tests and dev views call it.
+    std::vector<std::string> validate() const;
+
     // The sub-cube study (subcube_study.h; branch `octree`, plan step 1):
     // on before any node is meshed, each 3D node drawn as 8 octant items.
     void setSubcubeStudy(bool on);
@@ -248,6 +277,8 @@ private:
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
     std::unique_ptr<subcube::Study> study_;
+    std::map<TerrainNodeId, SubCubes> subCubes_;
+    std::map<std::uint32_t, TerrainNodeId> itemNode_;  // each live item's node
     Stats stats_;
     std::optional<WorldPos> plannedAt_;
     std::optional<double> plannedTime_;  // when, if the update was given the time

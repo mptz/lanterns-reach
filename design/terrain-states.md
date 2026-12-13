@@ -219,7 +219,10 @@ b8: fatal at their transitions, 1 (`reportDraw`), 2 (`install`, `reveal`),
 3's chunk-sized half (`addChildren`), 4 and 5 (`setIntent`,
 `addChildren`), 7 (`install`) and 8 (`addCubeRoot`, `removeRoot`); the
 tests walk both trees after every update for 1 to 9 (`checkInvariants`),
-and 10 to 13 are their own cases.
+and 10 to 13 are their own cases. (Octree step 3) The walks are the
+tree's and the view's own, `Terrain::validate` (1 to 9, 15) and
+`TerrainView::validate` (14, 15's second half); 15's first half is also
+fatal at `Terrain::reportSeen`.
 
 **Flags**
 1. Meshed implies classified; installed implies meshed; drawn implies
@@ -508,6 +511,7 @@ if it starts to hold, so it is made a plain check there.
 | 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after) |
 | 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
 | 22. A cube node above chunk size, made, holds its children's guesses | `testStatesGuesses` | holds (b6: 141 nodes, all guessed; of 9 made children guessed air or water, 9 are; of 20 guessed buried, none air) |
+| 23. (Octree) a seen sample marks the sub-cube its point lies in, and the tree hears the node's seen octants | `testStatesSeenOctants` | holds (step 3: 6 of 6 made-up samples marked their octant, none another) |
 
 ## Open
 

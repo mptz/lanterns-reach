@@ -69,78 +69,13 @@ double sizeOf(const TerrainNode& n) { return static_cast<double>(std::int64_t{1}
 // Outside, before v0.2.16 b7).
 bool outsidePlan(PlannedAnswer a) { return a == PlannedAnswer::NotPlanned || a == PlannedAnswer::NotRepresented; }
 
-// The trees' invariants a walk can check (design/terrain-states.md; v0.2.16
-// b8): the ones too costly for a fatal check at their transitions, and the
-// cheap ones again, over every node. Called after updates in tests only.
-// Returns the violations, printing the first few.
+// The trees' invariants (design/terrain-states.md; v0.2.16 b8; since the
+// octree overhaul's step 3 the tree's own Terrain::validate): called after
+// updates in tests only. Returns the violations, printing the first few.
 int checkInvariants(const Terrain& t) {
-    int bad = 0;
-    auto fail = [&](const char* what, const TerrainNode& n) {
-        if (bad++ < 3)
-            std::printf("  invariant broken: %s (node log2 %d at %lld %lld %lld)\n", what, n.box.log2Size, static_cast<long long>(n.box.min.x),
-                        static_cast<long long>(n.box.min.y), static_cast<long long>(n.box.min.z));
-    };
-    auto walk = [&](TerrainNodeId root) {
-        std::vector<std::pair<TerrainNodeId, bool>> stack{{root, false}};  // and whether an ancestor is not wanted
-        while (!stack.empty()) {
-            const auto [id, noneAbove] = stack.back();
-            stack.pop_back();
-            const TerrainNode& n = t.node(id);
-            const bool cube = n.box.kind == NodeKind::Cube;
-            // 1. drawn => installed => meshed => classified.
-            if ((n.drawn && !n.installed) || (n.installed && !n.meshed) || (n.meshed && !n.classified)) fail("1: drawn, installed, meshed, classified", n);
-            // 2. proven => uniform; seen => a chunk-sized leaf.
-            if (n.proven && !n.uniform()) fail("2: proven but not uniform", n);
-            if (n.seen && !(n.isLeaf() && n.box.log2Size == cartographer::kChunkLog2)) fail("2: seen but not a chunk-sized leaf", n);
-            // 3. a split node isn't chunk-sized. A split node the build finds
-            // certain is a valid state (owner, 2026-12-09): nothing under it
-            // is made or drawn, the point query answers from it, and the
-            // next plan merges it. The walk checks for invalid state only,
-            // not for configurations the planning happens not to produce.
-            if (!n.isLeaf() && n.box.log2Size <= cartographer::kChunkLog2) fail("3: a split node chunk-sized", n);
-            // 4. under detail None, only None; 5. eager => wanted.
-            if (noneAbove && n.detail != Detail::None) fail("4: wanted under not wanted", n);
-            if (n.eager && n.detail == Detail::None) fail("5: eager but not wanted", n);
-            if (cube) {
-                // 6. a drawn node is wanted, or held: a retiring node drawn
-                // only under a downgrade's replacement not drawn yet.
-                if (n.drawn && n.detail == Detail::None) {
-                    bool replacement = false;
-                    for (TerrainNodeId a = n.parent; a != kNoTerrainNode && !replacement; a = t.node(a).parent) {
-                        const TerrainNode& p = t.node(a);
-                        bool allNone = !p.isLeaf();
-                        if (!p.isLeaf())
-                            for (TerrainNodeId c : t.siblings(p.children).nodes) allNone = allNone && t.node(c).detail == Detail::None;
-                        replacement = p.detail != Detail::None && p.atRungSize() && allNone && !p.drawn;
-                    }
-                    if (!replacement) fail("6: drawn, neither wanted nor held", n);
-                }
-                // 7. nothing solid above the surface.
-                if (n.classified && static_cast<double>(n.box.min.z) >= n.surface.high && n.content != cartographer::Content::Air &&
-                    n.content != cartographer::Content::Water)
-                    fail("7: above the surface, neither air nor water", n);
-                // 9. meshed only at its rung's size (a draw node or a
-                // replacement), a water box, held (split), or retiring.
-                if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
-            }
-            if (!n.isLeaf())
-                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, noneAbove || n.detail == Detail::None});
-        }
-    };
-    for (TerrainNodeId r : t.roots()) walk(r);
-    for (TerrainNodeId r : t.cubeRoots()) {
-        walk(r);
-        // 8. cube roots lie over loaded column roots.
-        const NodeBox& b = t.node(r).box;
-        bool over = false;
-        for (TerrainNodeId c : t.roots()) {
-            const NodeBox& cb = t.node(c).box;
-            const std::int64_t cs = std::int64_t{1} << cb.log2Size;
-            over = over || (b.min.x >= cb.min.x && b.min.x < cb.min.x + cs && b.min.y >= cb.min.y && b.min.y < cb.min.y + cs);
-        }
-        if (!over) fail("8: a cube root over no column root", t.node(r));
-    }
-    return bad;
+    const std::vector<std::string> broken = t.validate();
+    for (std::size_t i = 0; i < broken.size() && i < 3; ++i) std::printf("  invariant broken: %s\n", broken[i].c_str());
+    return static_cast<int>(broken.size());
 }
 
 // The draw rule's coverage between the trees (design/terrain-states.md, v0.2.16
@@ -2190,7 +2125,13 @@ struct Rig {
     void flags() {
         struct Check {  // after the reports the draw flags send back
             Rig& r;
-            ~Check() { r.violations += checkInvariants(r.view.terrain()); }
+            ~Check() {
+                r.violations += checkInvariants(r.view.terrain());
+                // The view's own (octree step 3: 14, 15).
+                const std::vector<std::string> broken = r.view.validate();
+                for (std::size_t i = 0; i < broken.size() && i < 3; ++i) std::printf("  view invariant broken: %s\n", broken[i].c_str());
+                r.violations += static_cast<int>(broken.size());
+            }
         } check{*this};
         (void)view.drawFlags(
             [&](std::uint32_t item) {
@@ -2911,6 +2852,9 @@ void testStatesIntent() {
                 // nothing about its shape or detail.
                 if (n.eager && n.detail == Detail::None) ++bad;
                 if (noneAbove && n.detail != Detail::None) ++bad;
+                // Always fine (octree): a detail, kept apart from eager
+                // (owner, 2026-12-12), set today on the eager chunks alone.
+                if (n.alwaysFine != n.eager) ++bad;
                 if (!n.isLeaf())
                     for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back({c, noneAbove || n.detail == Detail::None});
             }
@@ -2925,6 +2869,60 @@ void testStatesIntent() {
         audit();
     }
     CHECK(checked > 0 && bad == 0);
+}
+
+// Case 23 (octree step 3): a seen sample marks the sub-cube its point lies
+// in and the tree hears of the node's seen octants. At a settled view, for
+// each of a few meshed 3D nodes, a sample made up to land at the middle of
+// one of its non-empty octants: a camera straight above it and a matrix
+// taking the one pixel's clip position to it (only the view's arithmetic
+// is under test, not the GPU's).
+void testStatesSeenOctants() {
+    Rig rig("states test", stateRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    int tried = 0, marked = 0, others = 0;
+    const Terrain& t = rig.view.terrain();
+    std::vector<TerrainNodeId> nodes;
+    for (TerrainNodeId r : t.cubeRoots()) {
+        std::vector<TerrainNodeId> stack{r};
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (rig.view.subCubes(id) && n.meshed && n.atRungSize() && !rig.view.itemsOf(id).empty()) nodes.push_back(id);
+            if (!n.isLeaf())
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        }
+    }
+    for (std::size_t k = 0; k < nodes.size() && tried < 6; ++k) {
+        const TerrainNodeId id = nodes[k];
+        const TerrainView::SubCubes& sc = *rig.view.subCubes(id);
+        int o = 0;
+        while (o < 8 && sc[static_cast<std::size_t>(o)].quads == 0) ++o;
+        if (o == 8) continue;
+        ++tried;
+        const NodeBox& b = t.node(id).box;
+        const double s = sizeOf(t.node(id)), q = s / 4.0;
+        const glm::dvec3 target{static_cast<double>(b.min.x) + q + ((o & 1) ? s / 2 : 0.0), static_cast<double>(b.min.y) + q + ((o & 2) ? s / 2 : 0.0),
+                                static_cast<double>(b.min.z) + q + ((o & 4) ? s / 2 : 0.0)};
+        // One pixel (ndc 0, 0) at depth 0.5, taken to (0, 0, −D) from a
+        // camera D above the target: the ray points down, into it.
+        const double D = 100.0;
+        const WorldPos camera{target.x, target.y, target.z + D};
+        glm::mat4 inv(1.0f);
+        inv[2][2] = static_cast<float>(-2.0 * D);
+        const std::uint8_t before = t.node(id).seenOctants;
+        rig.view.noteSamples({gap::Sample{0, 0, rig.view.itemsOf(id).front() + 1, 0.5f}}, camera, inv, 1, 1, 7);
+        const std::uint8_t after = t.node(id).seenOctants;
+        marked += (after & (1u << o)) != 0 ? 1 : 0;
+        others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
+        CHECK(rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).lastSeen == 7);
+    }
+    CHECK(rig.view.validate().empty());
+    CHECK(checkInvariants(t) == 0);
+    std::printf("  states, seen octants: %d of %d samples marked their octant, %d marked another\n", marked, tried, others);
+    CHECK(tried > 0 && marked == tried && others == 0);
 }
 
 // Case 16 and invariant 7: nothing solid above the surface: a classified
@@ -3004,6 +3002,7 @@ void runTerrainStatesTests() {
     testStatesRetiring();
     testStatesPointQuery();
     testStatesIntent();
+    testStatesSeenOctants();
     testStatesAirAbove();
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
 }

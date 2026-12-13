@@ -21,19 +21,14 @@
 
 #include "brick.h"
 #include "cartographer/worldgen_material.h"
+#include "sub_cubes.h"
 #include "terrain_tree.h"
 #include "world_query.h"
 
 namespace subcube {
 
-// A mesh's quads by octant of its cells (index x + 2y + 4z by the half each
-// cell lies in, `half` cells: 32 for a node's own cells, 16 for its coarse
-// mesh's), quads crossing an octant boundary split there.
-std::array<WorldMesh, 8> splitByOctant(const WorldMesh& m, int half = 32);
-
-// A Brick's cells downsampled 2×: the coarse 32³ in the low corner of a
-// 64³ cell array (index brickCellIndex), the rest air.
-std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer::WorldgenMaterial>& b);
+using sub_cubes::downsample;
+using sub_cubes::splitByOctant;
 
 // How many of a mesh's quads lie below the surface: the quad's highest
 // point a cell or more under the surface at its middle column. `surface`

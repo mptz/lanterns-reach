@@ -3,6 +3,7 @@
 #include "terrain_tree.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <chrono>
 #include <cmath>
 #include <variant>
@@ -249,14 +250,93 @@ void Terrain::merge(TerrainNodeId id) {
     // has no meshes, the build meshes it (makeMesh).
 }
 
-void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager) {
+void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine) {
     TerrainNode& n = nodes_[id];
     FATAL_UNLESS(!eager || detail != Detail::None, "invariant 5: eager but not wanted");
+    FATAL_UNLESS(!alwaysFine || detail != Detail::None, "invariant 5: always fine but not wanted");
     FATAL_UNLESS(detail == Detail::None || n.isRoot() || nodes_[n.parent].detail != Detail::None,
                  "invariant 4: a wanted node under one not wanted");
     if (detail == Detail::None && n.detail != Detail::None) retiring_ = true;
     n.detail = detail;
     n.eager = eager;
+    n.alwaysFine = alwaysFine;
+}
+
+std::vector<std::string> Terrain::validate() const {
+    std::vector<std::string> out;
+    auto fail = [&](const char* what, const TerrainNode& n) {
+        char line[160];
+        std::snprintf(line, sizeof line, "%s (node log2 %d at %lld %lld %lld)", what, n.box.log2Size, static_cast<long long>(n.box.min.x),
+                      static_cast<long long>(n.box.min.y), static_cast<long long>(n.box.min.z));
+        out.emplace_back(line);
+    };
+    auto walk = [&](TerrainNodeId root) {
+        std::vector<std::pair<TerrainNodeId, bool>> stack{{root, false}};  // and whether an ancestor is not wanted
+        while (!stack.empty()) {
+            const auto [id, noneAbove] = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = nodes_[id];
+            const bool cube = n.box.kind == NodeKind::Cube;
+            // 1. drawn => installed => meshed => classified.
+            if ((n.drawn && !n.installed) || (n.installed && !n.meshed) || (n.meshed && !n.classified)) fail("1: drawn, installed, meshed, classified", n);
+            // 2. proven => uniform; revealed => a chunk-sized leaf.
+            if (n.proven && !n.uniform()) fail("2: proven but not uniform", n);
+            if (n.revealed && !(n.isLeaf() && n.box.log2Size == kChunkLog2)) fail("2: revealed but not a chunk-sized leaf", n);
+            // 3. a split node isn't chunk-sized. A split node the build finds
+            // certain is a valid state (owner, 2026-12-09): nothing under it
+            // is made or drawn, the point query answers from it, and the
+            // next plan merges it. The walk checks for invalid state only,
+            // not for configurations the planning happens not to produce.
+            if (!n.isLeaf() && n.box.log2Size <= kChunkLog2) fail("3: a split node chunk-sized", n);
+            // 4. under detail None, only None; 5. eager, always fine => wanted.
+            if (noneAbove && n.detail != Detail::None) fail("4: wanted under not wanted", n);
+            if (n.eager && n.detail == Detail::None) fail("5: eager but not wanted", n);
+            if (n.alwaysFine && n.detail == Detail::None) fail("5: always fine but not wanted", n);
+            if (cube) {
+                // 6. a drawn node is wanted, or held: a retiring node drawn
+                // only under a downgrade's replacement not drawn yet.
+                if (n.drawn && n.detail == Detail::None) {
+                    bool replacement = false;
+                    for (TerrainNodeId a = n.parent; a != kNoTerrainNode && !replacement; a = nodes_[a].parent) {
+                        const TerrainNode& p = nodes_[a];
+                        bool allNone = !p.isLeaf();
+                        if (!p.isLeaf())
+                            for (TerrainNodeId c : sets_[p.children].nodes) allNone = allNone && nodes_[c].detail == Detail::None;
+                        replacement = p.detail != Detail::None && p.atRungSize() && allNone && !p.drawn;
+                    }
+                    if (!replacement) fail("6: drawn, neither wanted nor held", n);
+                }
+                // 7. nothing solid above the surface.
+                if (n.classified && static_cast<double>(n.box.min.z) >= n.surface.high && n.content != cartographer::Content::Air &&
+                    n.content != cartographer::Content::Water)
+                    fail("7: above the surface, neither air nor water", n);
+                // 9. meshed only at its rung's size (a draw node or a
+                // replacement), a water box, held (split), or retiring.
+                if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
+                // 15 (octree). seen octants only on a meshed node at its
+                // rung's size.
+                if (n.seenOctants != 0 && !(n.meshed && n.atRungSize())) fail("15: seen octants on a node not meshed at its rung's size", n);
+            } else if (n.seenOctants != 0) {
+                fail("15: seen octants on a column node", n);
+            }
+            if (!n.isLeaf())
+                for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back({c, noneAbove || n.detail == Detail::None});
+        }
+    };
+    for (TerrainNodeId r : roots_) walk(r);
+    for (TerrainNodeId r : cubeRoots_) {
+        walk(r);
+        // 8. cube roots lie over loaded column roots.
+        const NodeBox& b = nodes_[r].box;
+        bool over = false;
+        for (TerrainNodeId c : roots_) {
+            const NodeBox& cb = nodes_[c].box;
+            const std::int64_t cs = std::int64_t{1} << cb.log2Size;
+            over = over || (b.min.x >= cb.min.x && b.min.x < cb.min.x + cs && b.min.y >= cb.min.y && b.min.y < cb.min.y + cs);
+        }
+        if (!over) fail("8: a cube root over no column root", nodes_[r]);
+    }
+    return out;
 }
 
 bool Terrain::anyLeafMade(TerrainNodeId id) const {
@@ -281,6 +361,7 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     n.proven = false;  // invariant 2: proven only while classified uniform (v0.2.16 b8)
     n.surface = {};
     n.guessed = false;
+    n.seenOctants = 0;  // invariant 15: only while meshed
 }
 
 int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
@@ -460,8 +541,8 @@ bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, do
     const NodeBox box = p.box;
     // Only chunks are ever certain solid (cartographer::classify), and a
     // chunk is a drawable leaf: made again by a request of its own.
-    FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2 && nodes_[id].isLeaf(), "invariant 2: seen, but not a chunk-sized leaf");
-    nodes_[id].seen = true;
+    FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2 && nodes_[id].isLeaf(), "invariant 2: revealed, but not a chunk-sized leaf");
+    nodes_[id].revealed = true;
     // Its flag wasn't a drawn leaf: made again, it isn't a remake.
     madeEver_.erase(key(box));
     discard(id);
@@ -492,8 +573,8 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
     countRequest(stats, box, t0);
 }
 
-void Terrain::makeSeen(TerrainNodeId id, BuildStats& stats) {
-    ZoneScopedN("terrain.makeSeen");
+void Terrain::makeRevealed(TerrainNodeId id, BuildStats& stats) {
+    ZoneScopedN("terrain.makeRevealed");
     const auto t0 = std::chrono::steady_clock::now();
     const NodeBox box = nodes_[id].box;
     // A Node request builds a chunk's Brick whatever its certainty (only
@@ -556,7 +637,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.content = d.content();
     n.proven = d.certain();
     FATAL_UNLESS(!n.proven || n.content != cartographer::Content::Mixed, "invariant 2: a proven node that isn't uniform");
-    if (n.seen && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
+    if (n.revealed && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
     n.surface = d.surface();
     n.guessed = d.guesses().has_value();
     if (n.guessed) n.guesses = *d.guesses();
@@ -788,15 +869,15 @@ void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
         makeRoot(a, stats);
         return;
     }
-    if (nodes_[a].seen) {
-        makeSeen(a, stats);
+    if (nodes_[a].revealed) {
+        makeRevealed(a, stats);
         return;
     }
     const TerrainNodeId p = nodes_[a].parent;
     const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
     std::uint32_t mask = 0;
     for (std::size_t k = 0; k < kids.size(); ++k) {
-        if (nodes_[kids[k]].classified || nodes_[kids[k]].seen) continue;
+        if (nodes_[kids[k]].classified || nodes_[kids[k]].revealed) continue;
         if (kids[k] == a) mask |= 1u << k;
         for (TerrainNodeId w : wanted)
             if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {

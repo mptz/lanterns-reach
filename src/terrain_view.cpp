@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <set>
 
@@ -114,12 +115,31 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                 meshes.push_back(std::move(fine[static_cast<std::size_t>(o)]));
                 which.push_back(o);
             }
+            terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
+            {
+                SubCubes& sc = subCubes_[id];
+                for (int o = 0; o < 8; ++o) {
+                    sc[static_cast<std::size_t>(o)] = {};
+                    sc[static_cast<std::size_t>(o)].quads = octants[static_cast<std::size_t>(o)].fineQuads;
+                    if (sc[static_cast<std::size_t>(o)].quads > 0) sc[static_cast<std::size_t>(o)].mesh = SubMesh::Fine;
+                }
+            }
             addItems(id, meshes);
             const std::vector<std::uint32_t>& items = items_[id];
             for (std::size_t k = 0; k < which.size(); ++k) octants[static_cast<std::size_t>(which[k])].item = items[items.size() - which.size() + k];
             study_->addNode(id, std::move(octants));
             chunks_[{d.box().min.x, d.box().min.y}].insert(id);
             return;
+        }
+        terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
+        {  // its sub-cubes: today the node's one fine mesh (octree step 4 meshes them apart)
+            const std::array<int, sub_cubes::kOctants> quads = sub_cubes::quadsByOctant(m);
+            SubCubes& sc = subCubes_[id];
+            for (int o = 0; o < sub_cubes::kOctants; ++o) {
+                sc[static_cast<std::size_t>(o)] = {};
+                sc[static_cast<std::size_t>(o)].quads = quads[static_cast<std::size_t>(o)];
+                if (quads[static_cast<std::size_t>(o)] > 0) sc[static_cast<std::size_t>(o)].mesh = SubMesh::Fine;
+            }
         }
         std::vector<WorldMesh> one;
         one.push_back(std::move(m));
@@ -136,9 +156,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             }
         }
         if (study_) study_->forgetNode(id);
+        subCubes_.erase(id);
         const auto it = items_.find(id);
         if (it == items_.end()) return;
-        for (std::uint32_t item : it->second) retire(item);
+        for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
         items_.erase(it);
         // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
         // invariant 1; the view writes these).
@@ -152,11 +173,70 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     for (WorldMesh& m : meshes) {
         const std::uint32_t item = takeItem();
         items.push_back(item);
+        itemNode_[item] = id;
         ++stats_.items;
         made_.push_back({item, ++versions_[item], std::move(m)});
         inFlight_.insert(item);
     }
     drawDirty_ = true;
+}
+
+void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, const WorldPos& camera, const glm::mat4& invViewProj,
+                              std::uint32_t width, std::uint32_t height, std::uint64_t frame) {
+    if (width == 0 || height == 0) return;
+    for (const gap::Sample& s : samples) {
+        if (s.item == 0 || !(s.depth > 0.0f)) continue;  // nothing drawn there
+        const auto at = itemNode_.find(s.item - 1);
+        if (at == itemNode_.end()) continue;  // not the terrain's, or retired since
+        const TerrainNodeId id = at->second;
+        const auto sc = subCubes_.find(id);
+        if (sc == subCubes_.end()) continue;  // a column node or a water box
+        const TerrainNode& n = terrain_.node(id);
+        if (!n.meshed || !n.atRungSize()) continue;
+        // The sample's point: its pixel's ray at its depth (as the lighting
+        // pass reconstructs it), then a hair further, into the solid
+        // behind the face it shows, so a face on an octant boundary counts
+        // for the octant whose cell it is.
+        const glm::vec2 ndc{(static_cast<float>(s.x) + 0.5f) / static_cast<float>(width) * 2.0f - 1.0f,
+                            (static_cast<float>(s.y) + 0.5f) / static_cast<float>(height) * 2.0f - 1.0f};
+        const glm::vec4 q = invViewProj * glm::vec4(ndc, s.depth, 1.0f);
+        if (!(std::abs(q.w) > 0.0f)) continue;
+        const glm::dvec3 rel = glm::dvec3(glm::vec3(q) / q.w);
+        const double len = glm::length(rel);
+        if (!(len > 0.0)) continue;
+        const double nudge = 0.01 * static_cast<double>(std::int64_t{1} << (n.box.log2Size - cartographer::kChunkLog2));
+        const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + rel * (1.0 + nudge / len);
+        const int o = sub_cubes::octantAt(n.box, p);
+        SubCube& c = sc->second[static_cast<std::size_t>(o)];
+        if (c.quads == 0) continue;  // nothing of it drawn: a sample at the edge of another
+        c.lastSeen = frame;
+        const auto bit = static_cast<std::uint8_t>(1u << o);
+        if ((n.seenOctants & bit) == 0) terrain_.reportSeen(id, static_cast<std::uint8_t>(n.seenOctants | bit));
+    }
+}
+
+std::vector<std::string> TerrainView::validate() const {
+    std::vector<std::string> out;
+    auto fail = [&](const char* what, TerrainNodeId id) {
+        const cartographer::NodeBox& b = terrain_.node(id).box;
+        char line[160];
+        std::snprintf(line, sizeof line, "%s (node log2 %d at %lld %lld %lld)", what, b.log2Size, static_cast<long long>(b.min.x),
+                      static_cast<long long>(b.min.y), static_cast<long long>(b.min.z));
+        out.emplace_back(line);
+    };
+    for (const auto& [id, sc] : subCubes_) {
+        const TerrainNode& n = terrain_.node(id);
+        std::uint8_t nonEmpty = 0;
+        for (int o = 0; o < sub_cubes::kOctants; ++o) {
+            const SubCube& c = sc[static_cast<std::size_t>(o)];
+            // 14. a sub-cube holds a mesh only if its node is meshed.
+            if (c.mesh != SubMesh::None && !n.meshed) fail("14: a sub-cube with a mesh on a node not meshed", id);
+            if (c.quads > 0) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
+        }
+        // 15. seen octants among its non-empty sub-cubes.
+        if ((n.seenOctants & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
+    }
+    return out;
 }
 
 void TerrainView::setSubcubeStudy(bool on) {
@@ -418,9 +498,10 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
                 if (c->second.empty()) chunks_.erase(c);
             }
             if (const auto it = items_.find(id); it != items_.end()) {
-                for (std::uint32_t item : it->second) retire(item);
+                for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
                 items_.erase(it);
             }
+            subCubes_.erase(id);  // invariant 14: its sub-cubes go with its meshes
             terrain_.reportDraw(id, false, false);  // invariant 1: its meshes gone
             reported_.erase(id);
             terrain_.reportUnmeshed(id);

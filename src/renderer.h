@@ -249,6 +249,7 @@ public:
         std::uint32_t width = 0, height = 0;
         std::vector<gap::Pick> picks;
         std::vector<gap::Sample> samples;  // the seen samples that frame (pixel set)
+        std::uint64_t frame = 0;           // that frame's timeline value
     };
     std::optional<GapPicks> takeGapPicks() { return std::exchange(gapPicks_, std::nullopt); }
     vk::Extent2D extent() const { return ctx_.swapchain.extent; }

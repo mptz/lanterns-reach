@@ -382,7 +382,9 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 // A certain node (air, water, solid at full detail: nothing
                 // to split) takes the rung at its centre (v0.2.14 step f:
                 // open sea at full detail is drawn), not its size's.
-                t_.setIntent(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager);
+                // Always fine (octree): today the eager chunks, kept apart
+                // from eager, which is a priority (owner, 2026-12-12).
+                t_.setIntent(id, n.certain() ? rungAt(d) : leafDetail(n.box.log2Size), eager, eager);
                 if (!n.isLeaf()) {  // its children are no longer wanted
                     if (!t_.anyLeafMade(id)) {
                         t_.merge(id);

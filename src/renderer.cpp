@@ -519,6 +519,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
                 picks.samples.push_back({(w[0] & 0xFFFFu) - 1u, w[0] >> 16, w[1], depth});
             }
             noteSamples(picks.samples, f.value);
+            picks.frame = f.value;
             telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
             telemetry::registry().record(metrics_.gapCandidatesFrame, words[0]);
             telemetry::registry().set(metrics_.gapPicks, static_cast<double>(picks.picks.size()));

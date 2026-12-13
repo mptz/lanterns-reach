@@ -569,6 +569,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks();
                         gp && !(terrainView->subcubeStudy() && terrainView->subcubeStudy()->swapped())) {  // the study's swap: no new chunks
                         terrainView->signal(gp->camera, gp->invViewProj, gp->width, gp->height, gp->picks, glfwGetTime());
+                        // The seen samples (octree plan step 3): each 3D node's seen octants.
+                        terrainView->noteSamples(gp->samples, gp->camera, gp->invViewProj, gp->width, gp->height, gp->frame);
                         if (terrainView->signalStats().ran)
                             reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));
                         reg.set(metrics.signalInterval, terrainView->signalStats().interval);
