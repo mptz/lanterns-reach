@@ -909,7 +909,22 @@ them, noted in brackets.
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).
 6d. **Invisible probes, and one visibility fill** (its walks on seen
-   samples brought forward into 6a). Probes to stage 2
+   samples brought forward into 6a). A background sweep (owner,
+   2026-12-12): a few rays a frame (about 10) from the player, walked as
+   the picks are (`firstAlong`, the first unmade cell requested), in
+   directions spread over the sphere but weighted toward the horizon (on
+   dimensions with a 2D, as Terra) and toward the player's movement,
+   increasingly with speed; their requests the lowest priority, served
+   from what the build budget leaves after the focused signals. Not a
+   detector of detail (fine sub-cubes still follow seen samples and the
+   fine reach), but the base that makes "nothing lingers" hold: every
+   surface node visible from the player's position is eventually
+   requested (a node's wait about 0.1–0.14 s at 10 rays a frame, before
+   occlusion; the rays' own cost about 0.1 ms a frame), so the focused
+   signals need be fast and relevant, not complete together. Its cost is
+   what it requests: the air shell within the reach made once, kept down
+   by the weighting and by stopping rays at the 3D's vertical extent.
+   Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to
    unmade neighbours at chunk boundaries; the depth-clipped ray walk kept
