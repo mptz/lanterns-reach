@@ -138,6 +138,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         // octant with fine quads, installed coarse (fine for an always fine
         // node, or where the coarse mesh is empty) until it is seen.
         held_.erase(id);  // meshed anew: nothing held supersedes it
+        const auto t1 = std::chrono::steady_clock::now();  // the sub-cubes' meshing (Stats::subCubeMs)
         const std::vector<cartographer::WorldgenMaterial> coarseCells = sub_cubes::downsample(*brick);
         const auto appearance = [&](cartographer::WorldgenMaterial mat, int face) {
             return states_.appearance(translation_.state(mat), static_cast<orient::Face>(face));
@@ -170,6 +171,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             meshes.push_back(c.mesh == SubMesh::Fine ? std::move(f) : c.coarse);
             which.push_back(o);
         }
+        stats_.subCubeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
         addItems(id, meshes);
         const std::vector<std::uint32_t>& items = items_[id];
         for (std::size_t k = 0; k < which.size(); ++k) {
@@ -311,6 +313,12 @@ TerrainView::SubCubeStats TerrainView::subCubeStats() const {
             st.coarse += c.mesh == SubMesh::Coarse ? 1 : 0, st.fine += c.mesh == SubMesh::Fine ? 1 : 0;
             st.locked += c.mesh == SubMesh::Coarse && c.locked ? 1 : 0;
         }
+    // The meshes held off the GPU (both of every sub-cube, and held nodes'),
+    // by their quads' bytes.
+    auto bytes = [](const WorldMesh& m) { return 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()); };
+    for (const auto* map : {&subCubes_, &held_})
+        for (const auto& [id, sc] : *map)
+            for (const SubCube& c : sc) st.bytes += bytes(c.fine) + bytes(c.coarse);
     st.probes = static_cast<int>(probes_.size());
     st.held = static_cast<int>(held_.size());
     st.switches = switches_;

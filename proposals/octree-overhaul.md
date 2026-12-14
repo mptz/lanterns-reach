@@ -616,6 +616,38 @@ them, noted in brackets.
      Not done: normals across node boundaries (each Brick's box clamped at
      its edge), left unless the artifacts show at band edges.
      Looked at (owner, 2026-12-12, HD 620): the artifacts addressed.
+   - **Verdict matrix** (2026-12-12; HD 620, Release, one run a view;
+     `attic/prototypes/verdict-matrix/`): `main` (6ceb1df) against
+     `octree` (step 5b). The study's views stood high and looked down, so
+     new ones near the ground, as in play (owner, 2026-12-12): per place,
+     4 spots within 2,000 feet on land at the local median height, at eye
+     height, level, 2 opposite headings each (24 views, 1280×720); a walk
+     per place, landing every 8 frames (`=`), run twice.
+
+     | place, 8 views (mean) | G-buffer, ms | lighting | GPU total | 3D quads | 3D items | meshing, ms (plan staged) |
+     |---|---|---|---|---|---|---|
+     | far-field | 4.98 → 4.24 | 1.49 → 1.93 | 9.40 → 9.14 | 115,051 → 43,755 (38%) | 20 → 72 | 35 → 194 |
+     | ground-3d | 5.47 → 4.24 | 1.46 → 1.77 | 9.84 → 8.96 | 198,378 → 73,795 (37%) | 36 → 167 | 60 → 236 |
+     | mountains | 5.78 → 4.59 | 1.50 → 1.87 | 10.30 → 9.43 | 194,320 → 71,868 (37%) | 32 → 137 | 43 → 212 |
+
+     - The heavy views gain most: the GPU's total 15.72 → 12.62 ms at
+       mountains' heaviest, 13.03 → 10.18 and 12.44 → 9.98 at ground-3d's;
+       the worst view of the 24, 15.72 → 12.62. Light views (under 9 ms)
+       lose up to 0.45 ms: the seen samples' lighting cost (step 4, +0.3
+       to 0.45 ms) outweighs a small G-buffer gain there.
+     - Meshing: a node's median 0.75 → 5.53 ms (max 2.01 → 7.32): the
+       fine mesh's normal field, the split, the downsample, the coarse
+       mesh, its caps and normals. On the main thread.
+     - Walking (frame p50 16.6 ms, vsync, both): p99 at mountains 46.6 →
+       56.8 and 48.6 → 54.8 ms; far-field 32.0 → 32.0 and 32.5 → 37.4;
+       ground-3d 25.3 → 24.8 and 25.9 → 23.3. The GPU's total walking:
+       mountains 9.09 → 8.44, far-field 7.75 → 6.98, ground-3d 7.07 → 7.23.
+       The worse p99s are likely the meshing (the GPU's p99 at mountains
+       12.0 against main's 13.1), not measured directly.
+     - Held off the GPU: at most 5.8 MB of quads (a heavy view); the mesh
+       pool's occupancy about the same (mean 0.164 → 0.153).
+     - Not yet judged: the look (owner, HD 620).
+
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to

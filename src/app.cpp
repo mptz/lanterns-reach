@@ -72,7 +72,7 @@ struct EngineMetrics {
     // The sub-cubes and probes (octree step 5): drawn coarse, drawn fine,
     // probes standing, nodes' meshes held; switches to fine and probes seen
     // since the start.
-    telemetry::GaugeId subCoarse, subFine, subLocked, probes, held, switches, coarsened, backoffs, probesSeen;
+    telemetry::GaugeId subCoarse, subFine, subLocked, subBytes, probes, held, switches, coarsened, backoffs, probesSeen;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
         using telemetry::kMicrosecondsMax;
@@ -98,6 +98,7 @@ struct EngineMetrics {
                 .subCoarse = r.gauge("terrain.subcubes.coarse", "sub-cubes"),
                 .subFine = r.gauge("terrain.subcubes.fine", "sub-cubes"),
                 .subLocked = r.gauge("terrain.subcubes.locked", "sub-cubes"),
+                .subBytes = r.gauge("terrain.subcubes.bytes", "bytes"),
                 .probes = r.gauge("terrain.probes", "probes"),
                 .held = r.gauge("terrain.held", "nodes"),
                 .switches = r.gauge("terrain.switches", "sub-cubes"),
@@ -266,7 +267,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 terrainQueue.push_back(std::move(u));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
-            terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs;
+            terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs + terrainView->stats().subCubeMs;
+            terrainTotals.subCubeMs += terrainView->stats().subCubeMs;
         };
         if (sc.generator == "toy") {
             if (sc.rungs) {
@@ -535,8 +537,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                             terrainQueue.pop_front();
                     }
                     if (!terrainStaged && terrainQueue.empty() && terrainView->settled()) {
-                        LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing)", frame,
-                                 terrainTotals.chunks, terrainTotals.chunkQuads, terrainTotals.chunkMeshMs);
+                        LOG_INFO(World, "terrain: whole plan staged by frame %ld (%zu 3D chunks meshed, %zu quads, %.0f ms meshing, %.0f of it sub-cubes)",
+                                 frame, terrainTotals.chunks, terrainTotals.chunkQuads, terrainTotals.chunkMeshMs, terrainTotals.subCubeMs);
                         terrainStaged = true;
                     }
                     ZoneScopedN("terrain draw flags");
@@ -566,6 +568,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         reg.set(metrics.subCoarse, st.coarse);
                         reg.set(metrics.subFine, st.fine);
                         reg.set(metrics.subLocked, st.locked);
+                        reg.set(metrics.subBytes, static_cast<double>(st.bytes));
                         reg.set(metrics.probes, st.probes);
                         reg.set(metrics.held, st.held);
                         reg.set(metrics.switches, static_cast<double>(st.switches));

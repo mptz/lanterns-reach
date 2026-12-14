@@ -116,6 +116,7 @@ public:
         int released = 0;                                             // retiring nodes the tree released
         std::size_t chunks = 0, chunkQuads = 0;                       // 3D chunks meshed this call, and their quads
         double chunkMeshMs = 0;
+        double subCubeMs = 0;  // (octree) of it after the fine mesh: the split, the downsample, the coarse mesh, the caps
     };
     // The signals' own numbers (signal()).
     struct SignalStats {
@@ -254,10 +255,12 @@ public:
     // The sub-cubes' and probes' counts (telemetry): sub-cubes drawn coarse
     // and fine, and of them locked coarse by the fine reach; probes
     // standing; and since the start, switches to fine, coarsenings by
-    // timeout, timeouts doubled, and probes seen.
+    // timeout, timeouts doubled, and probes seen; the bytes of quads the
+    // view holds for sub-cubes (both meshes of each, and held nodes').
     struct SubCubeStats {
         int coarse = 0, fine = 0, locked = 0, probes = 0, held = 0;
         long switches = 0, coarsened = 0, backoffs = 0, probesSeen = 0;
+        std::size_t bytes = 0;
     };
     SubCubeStats subCubeStats() const;
     // A probe's item for an unmade child (none: nullopt).

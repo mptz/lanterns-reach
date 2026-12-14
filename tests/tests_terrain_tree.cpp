@@ -4099,6 +4099,13 @@ void time3D() {
 // ground-3d.json's cameras, built in full, the chunks read back: per made
 // chunk, its cell columns with nothing but air or water (the surface below
 // it), and its mean top against the 2D's over the same chunk column.
+// The standing height (TerrainView::standingHeight: the ground, or the
+// sea's top) at each point, a line each: for placing scenario cameras.
+void printStandingHeights(const std::string& seed, const std::vector<std::pair<double, double>>& points) {
+    TerrainView view(seed, registry(), 1);
+    for (const auto& [x, y] : points) std::printf("%.1f %.1f %.1f\n", x, y, view.standingHeight(x, y));
+}
+
 void diag3D() {
     for (const auto& [seed, vp] : {std::pair<const char*, WorldPos>{kFarFieldSeed, kFarFieldCamera},
                                    std::pair<const char*, WorldPos>{kGround3dSeed, kGround3dCamera}}) {
