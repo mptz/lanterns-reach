@@ -162,3 +162,8 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `white-yam` (kept the candidates'). Tags without sourced support: `krantz-aloe` medicinal,
   `sugarbush` cultural (South Africa's "Suikerbossie" and the Cape emblem went unsourced).
   Ratings to look at: `snake-plant` poisonous (pets only), `wild-dagga` psychoactive.
+- Middle East–Central Asia 3: `wheat`/`darnel` is `deadly` (from darnel's record; darnel
+  poisoning is rarely fatal, so `serious` may be truer); `ushnan` is now *Soda rosmarinus*;
+  `persian-yellow-rose`'s range on Wikipedia doesn't include Iran or Central Asia; `senna` is
+  native only to upper Egypt and Sudan; `tarragon` may be cosmopolitan by range. Thin: `rhazya`,
+  `sunrose`. Possible pair: `syrian-rue`/`rhazya` (both called harmal).
