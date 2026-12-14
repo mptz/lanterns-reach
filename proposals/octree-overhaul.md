@@ -813,11 +813,15 @@ them, noted in brackets.
        moved to the top, so they still decide the winner; steps of about
        0.09%, ±1 unit at 2,048). The CPU unprojects pixel and depth into a
        world point P with the frame's matrix (kept for the picks already).
-       - *A sample on in-reach 2D* requests the node at P: nothing nearer
-         on its ray can be undrawn ground (the 2D is drawn wherever the 3D
-         isn't). If P's node is made (decided air, say, where the 2D lies a
-         little above the true ground), the next node along the ray past
-         P.
+       - *A sample on in-reach 2D* requests the 3D node containing P, and
+         nothing else (owner, 2026-12-12: one rule to keep in mind):
+         nothing nearer on its ray can be undrawn ground (the 2D is drawn
+         wherever the 3D isn't). Left to other signals: P in a node already
+         decided (air, where the 2D lies a little above the true ground
+         just above a node boundary, the surface unmade in the node below)
+         requests nothing; the drawn 3D around it should offer face picks
+         toward the unmade node. A test builds that case and measures
+         whether, and how soon, it resolves; if it lingers, revisited.
        - *A sample on 3D* walks its ray from the camera to P (`firstAlong`)
          and requests the first unmade cell: for a 2D hill hidden by the
          stencil in front of drawn 3D. Accepted as a slow fix for now
