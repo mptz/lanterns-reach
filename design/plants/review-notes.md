@@ -135,3 +135,10 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `edible` (their food uses went unsourced); `big-bluestem` is *Andropogon gerardi*. For the tree
   catalogue: pond apple (*Annona glabra*) and pop ash (*Fraxinus caroliniana*), the ghost
   orchid's hosts, and the western willows (Indian paintbrush) are missing.
+- North America 3-4: `pasqueflower` lost its emblems (Manitoba, South Dakota), Easter lore and
+  range to the 2-page limit (well known; worth restoring with a source); `northern-maidenhair-fern`
+  has no lore (the Yurok and Karuk basketry unsourced). `sawgrass` (*Cladium jamaicense*) is
+  treated by Wikipedia as a subspecies of europe-mediterranean's `saw-sedge`: merge or link.
+  Possible new pair: `sego-lily`/`death-camas`. `virginia-creeper`/`poison-ivy` kept `serious`
+  (creeper berries can kill; arguably `deadly`). `spartina` keeps *Spartina alterniflora* (now
+  *Sporobolus alterniflorus*).
