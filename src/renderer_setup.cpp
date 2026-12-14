@@ -148,6 +148,10 @@ enum class Geometry {
     QuadLines,   // wireframe outlines pulled from packed quads, no vertex input; line list
 };
 
+// The stencil, with the G-buffer's depth (octree step 6a): the 3D writes 1
+// where it draws; the 2D draws only where it is still 0.
+enum class Stencil : std::uint8_t { None, Write, Clear };
+
 struct PipelineDesc {
     std::span<const std::uint32_t> vert, frag;
     vk::PipelineLayout layout;
@@ -156,7 +160,12 @@ struct PipelineDesc {
     Geometry geometry = Geometry::Fullscreen;
     bool additive = false;  // blend ONE + ONE onto every attachment (OIT accumulation)
     std::optional<vk::CullModeFlags> cull;  // default: back for Mesh, none otherwise
+    Stencil stencil = Stencil::None;
 };
+
+bool hasStencil(vk::Format f) {
+    return f == vk::Format::eD32SfloatS8Uint || f == vk::Format::eD24UnormS8Uint || f == vk::Format::eD16UnormS8Uint;
+}
 
 vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDesc& d) {
     const vk::raii::ShaderModule vs = makeShader(device, d.vert);
@@ -224,10 +233,19 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
     };
     const vk::PipelineMultisampleStateCreateInfo multisample{.rasterizationSamples = vk::SampleCountFlagBits::e1};
     const bool hasDepth = d.depthFormat != vk::Format::eUndefined;
+    using SO = vk::StencilOp;
+    const vk::StencilOpState write{.failOp = SO::eKeep, .passOp = SO::eReplace, .depthFailOp = SO::eKeep,
+                                   .compareOp = vk::CompareOp::eAlways, .compareMask = 1, .writeMask = 1, .reference = 1};
+    const vk::StencilOpState clear{.failOp = SO::eKeep, .passOp = SO::eKeep, .depthFailOp = SO::eKeep,
+                                   .compareOp = vk::CompareOp::eEqual, .compareMask = 1, .writeMask = 0, .reference = 0};
+    const vk::StencilOpState stencil = d.stencil == Stencil::Write ? write : clear;
     const vk::PipelineDepthStencilStateCreateInfo depth{
         .depthTestEnable = hasDepth,
         .depthWriteEnable = hasDepth,
         .depthCompareOp = vk::CompareOp::eGreater,  // reverse-Z (camera.h)
+        .stencilTestEnable = d.stencil != Stencil::None,
+        .front = stencil,
+        .back = stencil,
     };
     using B = vk::BlendFactor;
     const std::vector<vk::PipelineColorBlendAttachmentState> blend(
@@ -245,7 +263,8 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
     // Dynamic rendering: attachment formats instead of a VkRenderPass.
     const auto rendering = vk::PipelineRenderingCreateInfo{}
                                .setColorAttachmentFormats(d.colorFormats)
-                               .setDepthAttachmentFormat(d.depthFormat);
+                               .setDepthAttachmentFormat(d.depthFormat)
+                               .setStencilAttachmentFormat(hasStencil(d.depthFormat) ? d.depthFormat : vk::Format::eUndefined);
 
     const vk::GraphicsPipelineCreateInfo info{
         .pNext = &rendering,
@@ -493,22 +512,24 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     presentPipelineLayout_ = makePipelineLayout<PresentPush>(dev, {*presentLayout_}, S::eFragment);
     linesPipelineLayout_ = makePipelineLayout<LinesPush>(dev, {*linesLayout_}, S::eVertex);
     blurPipelineLayout_ = makePipelineLayout<BlurPush>(dev, {*blurLayout_}, S::eFragment);
-    gbufferPipeline_ = makePipeline(
-        dev, {.vert = kGBufferVert, .frag = kGBufferFrag,
-              .layout = *gbufferPipelineLayout_,
-              .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
-              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh});
-    cutoutPipeline_ = makePipeline(
-        dev, {.vert = kGBufferVert, .frag = kGBufferCutoutFrag,
-              .layout = *gbufferPipelineLayout_,
-              .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
-              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh});
+    // The G-buffer's mesh pipelines: the 3D's write the stencil, the 2D's
+    // test it (octree step 6a).
+    auto gbufferMesh = [&](std::span<const std::uint32_t> frag, Stencil stencil) {
+        return makePipeline(dev, {.vert = kGBufferVert, .frag = frag,
+                                  .layout = *gbufferPipelineLayout_,
+                                  .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
+                                  .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh, .stencil = stencil});
+    };
+    gbufferPipeline_ = gbufferMesh(kGBufferFrag, Stencil::Write);
+    cutoutPipeline_ = gbufferMesh(kGBufferCutoutFrag, Stencil::Write);
+    gbuffer2DPipeline_ = gbufferMesh(kGBufferFrag, Stencil::Clear);
+    cutout2DPipeline_ = gbufferMesh(kGBufferCutoutFrag, Stencil::Clear);
     surfacePipelineLayout_ = makePipelineLayout<SurfacePush>(dev, {*gbufferLayout_}, S::eVertex);
     surfacePipeline_ = makePipeline(
         dev, {.vert = kSurfaceVert, .frag = kSurfaceFrag,
               .layout = *surfacePipelineLayout_,
               .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
-              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh});
+              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh, .stencil = Stencil::Clear});
     // The draw list (v0.2.16 c2): its compute pipeline, the resident item
     // table and the command arrays it writes.
     {

@@ -12,7 +12,9 @@
 // first G-buffer pass (c4b, owner, 2026-12-11: two passes, so nothing is
 // missing for a frame); occlusion.comp then tests every item in the frustum
 // against the depth pyramid built from that pass, and writes the second
-// pass's commands and the translucent ones in the same slots.
+// pass's commands and the translucent ones in the same slots. The 2D within
+// the 3D's reach is never drawn in the first pass (octree step 6a): the
+// pyramid holds none of it, so it can't hide 3D just below it.
 
 layout(local_size_x = 64) in;
 
@@ -44,8 +46,9 @@ void main() {
             atomicAdd(pc.stats.s[8], 1u);
         }
     }
-    // Without culling every item is drawn in the first pass.
-    const bool first = inView && (!cull || (pc.states.s[i] & kVisible) != 0u);
+    // Without culling every item is drawn in the first pass, but the
+    // in-reach 2D, always in the second (octree step 6a).
+    const bool first = inView && !secondOnly(it) && (!cull || (pc.states.s[i] & kVisible) != 0u);
     writeGBufferCommands(i, it, first);
     pc.states.s[i] = (pc.states.s[i] & kVisible) | (inView ? kInView : 0u) | (first ? kDrawnFirst : 0u);
 }

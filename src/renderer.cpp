@@ -251,8 +251,7 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     if (id >= items_.size()) return e;
     const RenderItem& it = items_[id];
     if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) return e;  // not drawable
-    WorldPos origin = it.origin;
-    if (id < sink_.size()) origin.z -= static_cast<double>(sink_[id]);
+    const WorldPos origin = it.origin;
     const std::uint8_t signal = id < signal_.size() ? signal_[id] : std::uint8_t{0};
     const int slopes = quad::slopeNormals(it.cellLog2) ? 1 << 9 : 0;  // the quads carry slope normals (packed_quad.h)
     const CameraCell o = splitIntoCell(origin, (signal << 2) | slopes, std::ldexp(1.0f, it.cellLog2));
@@ -270,7 +269,8 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     e.firstIndex = static_cast<std::uint32_t>((info.offset + words[5] * 8) / 2);
     e.surfaceVertexOffset = static_cast<std::int32_t>((info.offset + words[4] * 8) / 8);
     e.buffer = info.buffer;
-    e.flags = 1u | ((signal & 1u) != 0 ? 2u : 0u);
+    const std::uint8_t kind = id < kind_.size() ? kind_[id] : std::uint8_t{0};
+    e.flags = 1u | ((signal & 1u) != 0 ? 2u : 0u) | (static_cast<std::uint32_t>(kind) << 2);
     const MeshBounds box = cullBox(it);  // as the wireframe's test (buildRecords)
     e.boxLo = glm::vec4(box.lo, 0.0f);
     e.boxHi = glm::vec4(box.hi, 0.0f);
@@ -391,8 +391,7 @@ void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, boo
     for (std::size_t id = 0; id < items_.size(); ++id) {
         const RenderItem& it = items_[id];
         if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) continue;
-        WorldPos origin = it.origin;
-        if (id < sink_.size()) origin.z -= static_cast<double>(sink_[id]);
+        const WorldPos origin = it.origin;
         if (cull) {
             const glm::vec3 at = rebase(origin, camera.position).v;
             const MeshBounds box = cullBox(it);
@@ -938,19 +937,23 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             // zones: the quads, the far surfaces).
             TracyVkNamedZone(gpuProfiler_, quadsZone, static_cast<VkCommandBuffer>(c), "gbuffer quads", gpuProfiler_ != nullptr);
             c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
-            if (anyOpaque) {
+            // The 3D first, writing the stencil, then the 2D's blocks, only
+            // where it is still clear (octree step 6a; item_table.glsl's
+            // arrays: 0 and 1 the 3D's, 3 and 4 the 2D's).
+            const std::pair<vk::Pipeline, std::size_t> draws[] = {{*gbufferPipeline_, 0}, {*cutoutPipeline_, 1},
+                                                                   {*gbuffer2DPipeline_, 3}, {*cutout2DPipeline_, 4}};
+            for (const auto& [pipeline, array] : draws) {
+                const bool cutout = array == 1 || array == 4;
+                if (!(cutout ? anyCutout : anyOpaque)) continue;
+                c.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
+                push.quadArray = cutout ? 2 : 0;
                 c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(0), itemCount, kStride);
-            }
-            if (anyCutout) {
-                c.bindPipeline(vk::PipelineBindPoint::eGraphics, *cutoutPipeline_);
-                push.quadArray = 2;
-                c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(1), itemCount, kStride);
+                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(array), itemCount, kStride);
             }
         }
         // Far surfaces last (v0.2.15 step c): mostly behind what is
-        // already drawn, so early depth testing rejects them. One
+        // already drawn, so early depth testing rejects them; the 2D, so
+        // stencil-tested too (octree step 6a). One
         // indirect draw per pool buffer, its indices bound.
         if (anySurface) {
             TracyVkNamedZone(gpuProfiler_, surfacesZone, static_cast<VkCommandBuffer>(c), "gbuffer surfaces", gpuProfiler_ != nullptr);
@@ -961,7 +964,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 sp.vertices = poolBuffers_[b].address();
                 c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
                 c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
-                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(3 + b), itemCount, kStride);
+                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(5 + b), itemCount, kStride);
             }
         }
     };

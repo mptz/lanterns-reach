@@ -63,6 +63,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <glm/mat4x4.hpp>
@@ -140,6 +141,15 @@ public:
     // setSignal), when the tree or the items have changed since the last
     // call; else nothing.
     std::vector<std::pair<std::uint32_t, std::uint8_t>> signalFlags();
+    // Each item's terrain kind as of the last signalFlags call that changed
+    // anything (octree step 6a; Renderer::setTerrainKind): kTerrain2D for a
+    // column node's items, with kTerrainInReach where its footprint meets a
+    // cube root's (the 3D's extent), 0 for the rest; then nothing until the
+    // next change.
+    static constexpr std::uint8_t kTerrain2D = 1, kTerrainInReach = 2;  // Renderer's
+    std::vector<std::pair<std::uint32_t, std::uint8_t>> terrainKinds() { return std::exchange(kindsChanged_, {}); }
+    // A node's items' terrain kind, as terrainKinds gives it.
+    std::uint8_t terrainKind(TerrainNodeId id) const;
 
     // Marks out again if the viewpoint moved, or kRefineWait after a plan
     // that left refinement for later (`now`, seconds; none given, as tests
@@ -167,16 +177,11 @@ public:
         shown2D_ = twoD;
         shown3D_ = threeD;
     }
-    // `sinks`: the items whose sink changed (Renderer::setSink; b5: a column
-    // node partly under the 3D drawn sunk by its own error).
-    std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed,
-                                                          std::vector<TerrainNodeId>* drawnNodes = nullptr,
-                                                          std::vector<std::pair<std::uint32_t, float>>* sinks = nullptr);
+    std::vector<std::pair<std::uint32_t, bool>> drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes = nullptr);
     // The draw state worked out in full, every item (tests: the kept state
-    // must always equal it); `sinks`, every item's.
+    // must always equal it).
     std::vector<std::pair<std::uint32_t, bool>> drawFlagsFull(const Installed& installed,
-                                                              std::vector<TerrainNodeId>* drawnNodes = nullptr,
-                                                              std::map<std::uint32_t, float>* sinks = nullptr) const;
+                                                              std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
     const Surveyor& surveyor() const { return surveyor_; }
@@ -345,6 +350,7 @@ private:
     std::optional<WorldPos> signalledAt_;
     int madeSeen_ = 0;           // chunks made when last signalled
     bool signalDirty_ = true;    // the tree or the items changed since signalFlags
+    std::vector<std::pair<std::uint32_t, std::uint8_t>> kindsChanged_;  // terrainKinds' (octree step 6a)
     // The kept draw state (step b3).
     struct NodeDraw {
         bool installed = false, drawn = false;
@@ -353,12 +359,9 @@ private:
     // (none asked: nothing is changed, as drawFlagsFull).
     std::vector<std::pair<std::uint32_t, bool>> computeDrawFlags(const Installed& installed,
                                                                  std::map<TerrainNodeId, NodeDraw>* nodes,
-                                                                 std::vector<TerrainNodeId>* drop,
-                                                                 std::map<std::uint32_t, float>* sinks) const;
+                                                                 std::vector<TerrainNodeId>* drop) const;
     std::set<std::uint32_t> inFlight_;            // items with a version not yet installed
     std::map<std::uint32_t, bool> drawnItems_;    // each item's drawn state as last given
-    std::map<std::uint32_t, float> sunkItems_;    // each item's sink as last given (b5)
-    std::vector<std::pair<std::uint32_t, float>> sunkChanged_;  // sinks changed, not yet given
     std::vector<TerrainNodeId> drawnNodes_;       // the nodes drawn, as last worked out
     std::set<TerrainNodeId> reported_;            // nodes last reported installed or drawn
     bool drawDirty_ = true;

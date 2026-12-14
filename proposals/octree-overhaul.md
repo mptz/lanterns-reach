@@ -804,6 +804,41 @@ them, noted in brackets.
        above the 3D's skyline, far 3D through a 2D hill. Measured against
        today on the matrix views: the G-buffer pass, the 2D's share, 3D
        items drawn, 2D triangles culled by the pyramid.
+       - **Built** (2026-12-12): the depth buffer `eD32SfloatS8Uint` (a
+         depth-only view for sampling; the graph's attachment layout
+         `eDepthStencilAttachmentOptimal`, the image the stencil attachment
+         too); the 3D's mesh pipelines write stencil 1, the 2D's (blocks,
+         cutouts, far surfaces) pass where it is 0; the 2D's command arrays
+         3 and 4 (surfaces from 5); `Renderer::setTerrainKind` (GpuItem
+         flags bits 2, 3) from `TerrainView::terrainKinds` (a column node's
+         items 2D, in the reach where its footprint meets a cube root's);
+         the in-reach 2D never drawn in the first pass. Sinking removed
+         throughout (the view's sinks, `Renderer::setSink`), and b5's
+         coverage hiding. Cases 2 and 3 restated (a partly covered column
+         node drawn; the column nodes drawn the same with the 3D hidden),
+         case 4 holds (both drawing a point: the column node's items the
+         in-reach 2D), its expected failure gone; `testView` restated.
+         Release and Debug 37/37; no validation errors (lavapipe). The
+         stencil checked on captures of mountains s0-180, each settled
+         1,500 frames and the dev features toggled at the end (runs
+         reproduce exactly): of the 122,213 pixels the 3D draws, 691 change
+         by more than 8 with the 2D drawn, all within 4 pixels of where the
+         3D draws nothing (the haze's blur); none inside.
+         HD 620, the 24 ground views against the matrix's `octree` runs
+         (one run each), means of 8: both G-buffer passes far-field 4.33 →
+         4.33 ms, ground-3d 4.33 → 4.41, mountains 4.68 → 4.90; the GPU's
+         total 9.14 → 9.18, 8.96 → 9.05, 9.43 → 9.66. Walking mountains
+         8.44 → 9.29 and 8.43 → 9.24. Most of the rise is more 3D drawn,
+         made by face picks (mountains s0-000: 0 → 25 chunks by face, 3D
+         items 58 → 176): with the stencil a 3D node's boundary faces below
+         the ground (its outer walls, outside reading as air) win over the
+         2D ground in front of them, so they show through it and offer
+         face picks, and the 3D fills in toward the camera (stage 2's aim,
+         arriving early, through walls seen until it does; inferred from
+         the telemetry, not yet seen in a capture). The 2D triangles the
+         pyramid culls fall in some views (far-field s3-315: 95,757 →
+         233), the in-reach 2D no longer occluding; drawing all 2D in the
+         second pass, and no split at all, measured no better.
      - *Stage 2, detection* (owner, 2026-12-12: the samples kept few, so
        each gives the CPU little more than a pixel and a depth, and the CPU
        does the rest; mechanisms kept orthogonal). Each seen sample

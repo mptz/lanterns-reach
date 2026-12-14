@@ -9,7 +9,9 @@
 //   GB3   R32_UINT             material id (0 = none) → material table, low 16
 //                              bits; the item id + 1 (0 = none), high 16
 //                              (octree plan step 2: the seen samples)
-//   Depth D32_SFLOAT           reverse-Z depth (cleared to 0.0 = background, infinitely far)
+//   Depth D32_SFLOAT_S8_UINT   reverse-Z depth (cleared to 0.0 = background, infinitely far);
+//                              stencil bit 0: the 3D drew here (octree step 6a: the 2D
+//                              draws only where it is clear; cleared to 0)
 //   HDR   R16G16B16A16_SFLOAT  emission + lighting, written by the lighting pass
 //                              (emission from the material id × albedo);
 //                              alpha = point lights covering the pixel (the heatmap feature)
@@ -46,8 +48,10 @@ public:
     AllocatedImage& operator=(const AllocatedImage&) = delete;
     ~AllocatedImage() { reset(); }
 
+    // The graph's view is the attachment's (depth and stencil together); a
+    // shader samples view() (the depth alone, where there is a stencil).
     GraphImage graphImage() { return {name_, image_, *view_, aspect_, &state_}; }
-    vk::ImageView view() const { return *view_; }
+    vk::ImageView view() const { return *sampledView_ ? *sampledView_ : *view_; }
     vk::Image image() const { return image_; }
     vk::Format format() const { return format_; }
 
@@ -58,6 +62,7 @@ private:
     vk::Image image_;
     VmaAllocation allocation_ = VK_NULL_HANDLE;
     vk::raii::ImageView view_ = nullptr;
+    vk::raii::ImageView sampledView_ = nullptr;  // the depth alone, for a depth-stencil image
     vk::Format format_ = vk::Format::eUndefined;
     vk::ImageAspectFlags aspect_;
     ImageState state_;
@@ -70,7 +75,7 @@ public:
     static constexpr vk::Format kGB1 = vk::Format::eR16G16Unorm;
     static constexpr vk::Format kGB2 = vk::Format::eR8G8B8A8Unorm;
     static constexpr vk::Format kGB3 = vk::Format::eR32Uint;
-    static constexpr vk::Format kDepth = vk::Format::eD32Sfloat;
+    static constexpr vk::Format kDepth = vk::Format::eD32SfloatS8Uint;  // octree step 6a: the stencil keeps the 2D off the 3D's pixels
     static constexpr vk::Format kHDR = vk::Format::eR16G16B16A16Sfloat;
     static constexpr vk::Format kOitB0 = vk::Format::eR32G32B32A32Sfloat;
     static constexpr vk::Format kOitMoments = vk::Format::eR32G32B32A32Sfloat;

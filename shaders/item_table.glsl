@@ -13,7 +13,7 @@ struct Item {
     uint firstIndex;           // the surface's indices in its pool buffer (16-bit units)
     int surfaceVertexOffset;   // its vertices in its pool buffer (vertices)
     uint poolBuffer;           // its pool buffer
-    uint flags;                // bit 0 drawable, bit 1 3D terrain
+    uint flags;                // bit 0 drawable, bit 1 3D terrain, bit 2 2D terrain, bit 3 in the 3D's reach
     uint pad0, pad1, pad2;
     vec4 boxLo, boxHi;         // its culling box, units from its origin (xyz)
 };
@@ -23,8 +23,10 @@ struct Command {
     int vertexOffset;
     uint firstInstance;
 };
-// The arrays: opaque (0), cutout (1), translucent (2) quads, then far
-// surfaces, one array per pool buffer (3 + b); kCapacity slots each.
+// The arrays: opaque (0), cutout (1), translucent (2) quads; the 2D's
+// opaque (3) and cutout (4) quads (octree step 6a: drawn after the 3D's,
+// stencil-tested); then far surfaces, one array per pool buffer (5 + b);
+// kCapacity slots each.
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Commands { Command commands[]; };
 // 0 items drawn, 1 3D items, 2 3D quads, 3 other items, 4 other quads,
 // 5 surface items, 6 surface indices, 7 surface vertices (both G-buffer
@@ -73,12 +75,20 @@ void itemBox(Item it, out vec3 lo, out vec3 size) {
 // Its commands in the G-buffer arrays (opaque, cutout, its pool buffer's
 // surfaces), each with an instance where `on` and it has that kind; and in
 // the translucent array.
+const uint kFlag2D = 4u, kFlagInReach = 8u;
+// An item drawn only in the second G-buffer pass (octree step 6a): the 2D
+// within the 3D's reach, kept out of the occlusion pyramid.
+bool secondOnly(Item it) { return (it.flags & (kFlag2D | kFlagInReach)) == (kFlag2D | kFlagInReach); }
 void writeGBufferCommands(uint i, Item it, bool on) {
-    pc.commands.commands[0u * kCapacity + i] = Command(6u * it.counts.x, on && it.counts.x > 0u ? 1u : 0u, 0u, 0, i);
-    pc.commands.commands[1u * kCapacity + i] = Command(6u * it.counts.z, on && it.counts.z > 0u ? 1u : 0u, 0u, 0, i);
+    const bool twoD = (it.flags & kFlag2D) != 0u;
+    const uint opaque = twoD ? 3u : 0u, cutout = twoD ? 4u : 1u, other = twoD ? 0u : 3u, otherCutout = twoD ? 1u : 4u;
+    pc.commands.commands[opaque * kCapacity + i] = Command(6u * it.counts.x, on && it.counts.x > 0u ? 1u : 0u, 0u, 0, i);
+    pc.commands.commands[cutout * kCapacity + i] = Command(6u * it.counts.z, on && it.counts.z > 0u ? 1u : 0u, 0u, 0, i);
+    pc.commands.commands[other * kCapacity + i] = Command(0u, 0u, 0u, 0, i);
+    pc.commands.commands[otherCutout * kCapacity + i] = Command(0u, 0u, 0u, 0, i);
     for (uint b = 0u; b < pc.poolBuffers; ++b) {
         const bool here = on && it.counts.w > 0u && it.poolBuffer == b;
-        pc.commands.commands[(3u + b) * kCapacity + i] =
+        pc.commands.commands[(5u + b) * kCapacity + i] =
             Command(it.counts.w, here ? 1u : 0u, it.firstIndex, it.surfaceVertexOffset, i);
     }
 }

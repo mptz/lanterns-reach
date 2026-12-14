@@ -543,9 +543,9 @@ if it starts to hold, so it is made a plain check there.
 | Case | Test | Today |
 |---|---|---|
 | 1. A 3D tile beside a 2D tile: the ground drawn everywhere | `testStatesTiles` | holds |
-| 2. A column node over a footprint partly 3D: drawn, sunk by its error | `testStatesBoth` | holds (b5: 9 partly covered, each sunk) |
-| 3. No column node drawn whose whole footprint the 3D covers | `testStatesTiles` | holds (b5; before, none over a 3D tile) |
-| 4. A 3D draw node and a 2D mesh drawing one volume: the 2D sunk | `testStatesBoth` | holds (b5: 3,549 points drawn by both, every one's 2D sunk) |
+| 2. A column node over a footprint partly 3D: drawn, at its true height | `testStatesBoth` | holds (octree 6a: 4 partly covered, drawn; b5: drawn sunk by its error) |
+| 3. The 3D never changes which 2D is drawn (the stencil keeps the 2D off the 3D's pixels) | `testStatesTiles` | holds (octree 6a: 348 column nodes drawn, the same with the 3D hidden; b5: none drawn whose whole footprint the 3D covered) |
+| 4. A 3D draw node and a 2D mesh drawing one volume: the 3D wins every pixel it draws (the 2D in the reach, drawn after the 3D where the stencil is clear) | `testStatesBoth`, and captures | holds (octree 6a: 4,620 points drawn by both, every column node there the in-reach 2D; on captures, no pixel the 3D draws changed by the 2D but at its edges, the haze's blur) |
 | 5. Below the 2D's lowest top, no 2D | `testStatesBelow2D` | holds |
 | 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, every ground point in its eager children and seen children drawn by the 3D, and each unseen child with quads in its parent's octant probed | `testStatesUpgradeDowngrade`, `testStatesUpgradeCandidates` | holds (b4: before, all 225 points of the node drawn by nobody the frame after the split; b6: 4 of 8 children made, the candidates, 1,024 points in them all drawn; octree step 5: 7 seen of 8 made, 768 points all drawn, the unseen one probed) |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |

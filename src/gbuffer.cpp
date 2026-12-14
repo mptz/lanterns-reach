@@ -33,6 +33,15 @@ AllocatedImage::AllocatedImage(VkContext& ctx, vk::Format format, vk::Extent2D e
         .format = format,
         .subresourceRange = {aspect, 0, mipLevels, 0, layers},
     });
+    // Depth and stencil together (octree step 6a): shaders sample the depth
+    // alone, through a view of its own.
+    if ((aspect & vk::ImageAspectFlagBits::eDepth) && (aspect & vk::ImageAspectFlagBits::eStencil))
+        sampledView_ = vk::raii::ImageView(ctx.device, vk::ImageViewCreateInfo{
+            .image = image_,
+            .viewType = vk::ImageViewType::e2D,
+            .format = format,
+            .subresourceRange = {vk::ImageAspectFlagBits::eDepth, 0, mipLevels, 0, layers},
+        });
 }
 
 AllocatedImage& AllocatedImage::operator=(AllocatedImage&& o) noexcept {
@@ -42,6 +51,7 @@ AllocatedImage& AllocatedImage::operator=(AllocatedImage&& o) noexcept {
         image_ = std::exchange(o.image_, vk::Image{});
         allocation_ = std::exchange(o.allocation_, VK_NULL_HANDLE);
         view_ = std::move(o.view_);
+        sampledView_ = std::move(o.sampledView_);
         format_ = o.format_;
         aspect_ = o.aspect_;
         state_ = o.state_;
@@ -51,6 +61,7 @@ AllocatedImage& AllocatedImage::operator=(AllocatedImage&& o) noexcept {
 }
 
 void AllocatedImage::reset() {
+    sampledView_.clear();
     view_.clear();
     if (allocator_ && image_) vmaDestroyImage(allocator_, image_, allocation_);
     image_ = vk::Image{};
@@ -80,7 +91,7 @@ GBuffer::GBuffer(VkContext& ctx, vk::Extent2D ext) : extent(ext) {
     gb1 = AllocatedImage(ctx, kGB1, ext, U::eColorAttachment | U::eSampled, A::eColor, "GB1");
     gb2 = AllocatedImage(ctx, kGB2, ext, U::eColorAttachment | U::eSampled, A::eColor, "GB2");
     gb3 = AllocatedImage(ctx, kGB3, ext, U::eColorAttachment | U::eSampled, A::eColor, "GB3");
-    depth = AllocatedImage(ctx, kDepth, ext, U::eDepthStencilAttachment | U::eSampled, A::eDepth, "depth");
+    depth = AllocatedImage(ctx, kDepth, ext, U::eDepthStencilAttachment | U::eSampled, A::eDepth | A::eStencil, "depth");
     hdr = AllocatedImage(ctx, kHDR, ext, U::eColorAttachment | U::eSampled, A::eColor, "HDR");
     oitB0 = AllocatedImage(ctx, kOitB0, ext, U::eColorAttachment | U::eSampled | U::eTransferSrc, A::eColor,
                            "OIT absorbance");  // transfer src: the absorbance probe reads it back

@@ -610,12 +610,29 @@ void TerrainView::syncWaterBoxes() {
     }
 }
 
+std::uint8_t TerrainView::terrainKind(TerrainNodeId id) const {
+    const cartographer::NodeBox& b = terrain_.node(id).box;
+    if (b.kind != cartographer::NodeKind::Column) return 0;
+    // In the reach where its footprint meets a cube root's (the 3D's extent).
+    const std::int64_t s = std::int64_t{1} << b.log2Size;
+    for (TerrainNodeId r : terrain_.cubeRoots()) {
+        const cartographer::NodeBox& rb = terrain_.node(r).box;
+        const std::int64_t rs = std::int64_t{1} << rb.log2Size;
+        if (rb.min.x < b.min.x + s && b.min.x < rb.min.x + rs && rb.min.y < b.min.y + s && b.min.y < rb.min.y + rs)
+            return kTerrain2D | kTerrainInReach;
+    }
+    return kTerrain2D;
+}
+
 std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
     std::vector<std::pair<std::uint32_t, std::uint8_t>> out;
     if (!signalDirty_) return out;
     signalDirty_ = false;
+    kindsChanged_.clear();
     for (const auto& [id, items] : items_) {
         const TerrainNode& n = terrain_.node(id);
+        const std::uint8_t kind = terrainKind(id);
+        for (std::uint32_t item : items) kindsChanged_.emplace_back(item, kind);
         std::uint8_t flags = 0;
         if (n.box.kind == cartographer::NodeKind::Cube) {
             // Per face (orient::Face order), what the plan wants just across
@@ -631,12 +648,11 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
         }
         for (std::uint32_t item : items) out.emplace_back(item, flags);
     }
-    for (std::uint32_t item : freeItems_) out.emplace_back(item, std::uint8_t{0});
+    for (std::uint32_t item : freeItems_) out.emplace_back(item, std::uint8_t{0}), kindsChanged_.emplace_back(item, std::uint8_t{0});
     return out;
 }
 
-std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes,
-                                                                   std::vector<std::pair<std::uint32_t, float>>* sinks) {
+std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) {
     ZoneScopedN("terrain.view.drawFlags");
     if (!probes_.empty()) {
         const std::size_t before = probes_.size();
@@ -658,17 +674,11 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
         std::map<TerrainNodeId, NodeDraw> nodes;
         std::vector<TerrainNodeId> drop;
         std::map<std::uint32_t, bool> now;
-        std::map<std::uint32_t, float> sunk;
-        for (const auto& [item, on] : computeDrawFlags(installed, &nodes, &drop, &sunk)) now[item] = on;  // the last setting wins
+        for (const auto& [item, on] : computeDrawFlags(installed, &nodes, &drop)) now[item] = on;  // the last setting wins
         for (const auto& [item, on] : now) {
             const auto it = drawnItems_.find(item);
             if (it == drawnItems_.end() || it->second != on) changed.emplace_back(item, on);
             drawnItems_[item] = on;
-        }
-        for (const auto& [item, units] : sunk) {
-            const auto it = sunkItems_.find(item);
-            if ((it == sunkItems_.end() && units != 0.0f) || (it != sunkItems_.end() && it->second != units)) sunkChanged_.emplace_back(item, units);
-            sunkItems_[item] = units;
         }
         drawnNodes_.clear();
         std::set<TerrainNodeId> reported;
@@ -707,20 +717,13 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
         }
     }
     if (drawnNodes) *drawnNodes = drawnNodes_;
-    if (sinks) {
-        *sinks = std::move(sunkChanged_);
-        sunkChanged_.clear();
-    }
     return changed;
 }
 
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlagsFull(const Installed& installed,
-                                                                       std::vector<TerrainNodeId>* drawnNodes,
-                                                                       std::map<std::uint32_t, float>* sinks) const {
+                                                                       std::vector<TerrainNodeId>* drawnNodes) const {
     std::map<TerrainNodeId, NodeDraw> nodes;
-    std::map<std::uint32_t, float> sunk;
-    auto out = computeDrawFlags(installed, &nodes, nullptr, &sunk);
-    if (sinks) *sinks = std::move(sunk);
+    auto out = computeDrawFlags(installed, &nodes, nullptr);
     if (drawnNodes) {
         drawnNodes->clear();
         for (const auto& [id, d] : nodes)
@@ -731,8 +734,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlagsFull(const Ins
 
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const Installed& installed,
                                                                           std::map<TerrainNodeId, NodeDraw>* nodeState,
-                                                                          std::vector<TerrainNodeId>* drop,
-                                                                          std::map<std::uint32_t, float>* sinks) const {
+                                                                          std::vector<TerrainNodeId>* drop) const {
     std::vector<std::pair<std::uint32_t, bool>> out;
     std::map<TerrainNodeId, NodeDraw>& nodeOn = *nodeState;  // the last setting wins, as with the items
     auto itemsOf = [&](TerrainNodeId id) -> const std::vector<std::uint32_t>* {
@@ -816,55 +818,15 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         return false;
     };
     for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, false, cover3);
-    // Where the 3D draws the surface (v0.2.16 b5; design/terrain-states.md,
-    // the draw rule): a drawn 3D node draws it over its whole footprint when
-    // its box's height range holds its surface's range there, which its
-    // classification records. Each node is judged on its own; a chunk
-    // column under one that does is covered.
-    std::set<Column> covered;
-    for (const auto& [id, d] : nodeOn) {
-        if (!d.drawn || !shown3D_) continue;  // a hidden 3D covers nothing
-        const TerrainNode& n = terrain_.node(id);
-        if (n.box.kind != cartographer::NodeKind::Cube || !n.classified) continue;
-        const cartographer::NodeBox& b = n.box;
-        const std::int64_t s = std::int64_t{1} << b.log2Size;
-        if (!(static_cast<double>(b.min.z) <= n.surface.low && n.surface.high < static_cast<double>(b.min.z + s))) continue;
-        for (std::int64_t y = b.min.y; y < b.min.y + s; y += 64)
-            for (std::int64_t x = b.min.x; x < b.min.x + s; x += 64) covered.insert({x, y});
-    }
-    // Of a column node's chunk columns, how many are covered.
-    auto coverage = [&](const cartographer::NodeBox& b) {
-        const std::int64_t size = std::int64_t{1} << b.log2Size;
-        std::int64_t n = 0;
-        for (auto it = covered.lower_bound({b.min.x, b.min.y}); it != covered.end() && it->first < b.min.x + size; ++it)
-            if (it->second >= b.min.y && it->second < b.min.y + size) ++n;
-        const std::int64_t side = std::max<std::int64_t>(1, size / 64);
-        return std::pair<std::int64_t, std::int64_t>{n, side * side};
-    };
-    // A column node's own error (the most its drawn top can lie off the
-    // surface): half its cell for blocks, its tolerance for a far surface.
-    auto error = [&](const cartographer::NodeBox& b) {
-        const SurveyorRules& r = surveyor_.rules();
-        const double spacing = static_cast<double>((std::int64_t{1} << b.log2Size) / cartographer::kGridSamples);
-        return spacing > static_cast<double>(r.blockSpacingMax) ? far_tolerance::forNode(b.log2Size, r.levelK, r.farPixels, r.blockSpacingMax)
-                                                                : spacing / 2.0;
-    };
-    // Sets a column node's items drawn or not (v0.2.16 b5: the surface by
-    // one tree, everything else by the 3D): a column node is hidden only
-    // when the 3D covers its whole footprint; partly covered, it is drawn
-    // sunk by its own error, so where both are drawn the 3D's surface is the
-    // one seen. The 3D tiles no longer decide what is drawn, only what is
-    // made: a tile whose 3D isn't drawn yet, or doesn't reach, shows its 2D.
+    // Sets a column node's items drawn or not. Where the 3D draws too, the
+    // stencil decides per pixel (octree step 6a: the 3D drawn before the 2D,
+    // the 2D only where the 3D drew nothing), so the 2D is neither sunk nor
+    // hidden for the 3D; no 2D below the 2D's lowest top.
     auto set = [&](TerrainNodeId id, bool on) {
-        const cartographer::NodeBox& b = terrain_.node(id).box;
-        const auto [cov, total] = coverage(b);
-        on = on && !below2D_ && cov < total && shown2D_;
+        on = on && !below2D_ && shown2D_;
         nodeOn[id] = {ready(id), on};
         if (const auto* items = itemsOf(id))
-            for (std::uint32_t item : *items) {
-                out.emplace_back(item, on);
-                if (sinks) (*sinks)[item] = on && cov > 0 ? static_cast<float>(error(b)) : 0.0f;
-            }
+            for (std::uint32_t item : *items) out.emplace_back(item, on);
     };
     auto hideAll = [&](TerrainNodeId id, auto&& self) -> void {
         set(id, false);
@@ -877,15 +839,10 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // then undrawn, so nothing overlaps); else not.
     auto cover = [&](TerrainNodeId id, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
-        // Not wanted: never drawn. (Hidden, inside a 3D tile, is drawn if
-        // the 3D doesn't cover it: set.)
+        // Not wanted: never drawn. (Hidden, inside a 3D tile, is drawn as
+        // any other: the stencil keeps it off the 3D's pixels.)
         if (n.detail == Detail::None) {
             set(id, false);
-            return true;
-        }
-        // Covered by the 3D, whole: not drawn, nor anything under it.
-        if (const auto [cov, total] = coverage(n.box); cov == total) {
-            hideAll(id, hideAll);
             return true;
         }
         if (!n.isLeaf()) {

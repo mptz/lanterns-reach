@@ -108,6 +108,9 @@ struct EngineMetrics {
     }
 };
 
+static_assert(TerrainView::kTerrain2D == Renderer::kTerrain2D && TerrainView::kTerrainInReach == Renderer::kTerrainInReach,
+              "the terrain kinds' bits (octree step 6a)");
+
 // --gpu-report: each timed pass's mean over the run window (after the warm-up).
 void gpuReport() {
     const telemetry::Registry& reg = telemetry::registry();
@@ -543,12 +546,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     }
                     ZoneScopedN("terrain draw flags");
                     terrainView->setShown(!views.on(Feature::No2D), !views.on(Feature::No3D));
-                    std::vector<std::pair<std::uint32_t, float>> sinks;
                     for (const auto& [item, drawn] : terrainView->drawFlags(
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
-                             views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr, &sinks))
+                             views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
                         renderer.setDrawn(item, drawn);
-                    for (const auto& [item, units] : sinks) renderer.setSink(item, units);
                     // The signals (v0.2.13 step d): the latest gap picks walked
                     // and wanted (within the backoff), and the chunks' masks.
                     if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks()) {
@@ -560,6 +561,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         reg.set(metrics.signalInterval, terrainView->signalStats().interval);
                     }
                     for (const auto& [item, flags] : terrainView->signalFlags()) renderer.setSignal(item, flags);
+                    for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkGaps) gapsCheck.frame(*terrainView, glfwGetTime());
                     reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);

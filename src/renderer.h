@@ -110,7 +110,7 @@ struct DebugLine {
 // list's compute pass (shaders/draw_list.comp) makes each id's commands from
 // it; the mesh pipelines take its first fields as per-instance vertex
 // attributes (renderer_setup.cpp), each command's firstInstance its id. Its
-// origin as an integer cell and the offset within it (the sink included):
+// origin as an integer cell and the offset within it:
 // the camera's cell is subtracted in integers on the GPU, so no f64 reaches
 // it and no f32 holds a large coordinate.
 struct GpuItem {
@@ -122,7 +122,7 @@ struct GpuItem {
     std::uint32_t firstIndex = 0;           // the surface's indices in its pool buffer (16-bit units)
     std::int32_t surfaceVertexOffset = 0;   // its vertices in its pool buffer (vertices)
     std::uint32_t buffer = 0;               // its pool buffer
-    std::uint32_t flags = 0;                // bit 0 drawable, bit 1 3D terrain
+    std::uint32_t flags = 0;                // bit 0 drawable, bit 1 3D terrain, bit 2 2D terrain, bit 3 in the 3D's reach (setTerrainKind)
     std::uint32_t pad[3] = {0, 0, 0};
     // Its culling box, units from its origin (Renderer::cullBox; v0.2.16
     // c3, c4: the frustum and occlusion tests).
@@ -202,13 +202,17 @@ public:
         if (signal_[item] != flags) markItem(item);
         signal_[item] = flags;
     }
-    // A render item drawn this far below its mesh's origin (v0.2.16 b5: the
-    // 2D sunk by its own error where the 3D draws over part of it, so the
-    // 3D's surface wins the depth test). 0, the default: as meshed.
-    void setSink(std::uint32_t item, float units) {
-        if (item >= sink_.size()) sink_.resize(item + 1, 0.0f);
-        if (sink_[item] != units) markItem(item);
-        sink_[item] = units;
+    // A render item's terrain kind (octree step 6a; GpuItem::flags):
+    // kTerrain2D for the 2D's items, drawn after the 3D in each G-buffer
+    // pass and only where the 3D drew nothing (the stencil); with
+    // kTerrainInReach too, the 2D within the 3D's reach, drawn in the
+    // second pass only, so the occlusion pyramid holds none of it. 0, the
+    // default: 3D (terrain or not).
+    static constexpr std::uint8_t kTerrain2D = 1, kTerrainInReach = 2;
+    void setTerrainKind(std::uint32_t item, std::uint8_t kind) {
+        if (item >= kind_.size()) kind_.resize(item + 1, 0);
+        if (kind_[item] != kind) markItem(item);
+        kind_[item] = kind;
     }
     // The pool's health (walks the allocator's statistics: call rarely).
     MeshPool::Health poolHealth() const { return pool_->health(); }
@@ -355,7 +359,7 @@ private:
     static constexpr std::uint64_t kPoolBufferBytes = 64ull << 20;  // a placeholder (the default)
     void makeMeshPool(std::uint64_t bufferBytes);
     static constexpr std::uint32_t kMaxPoolBuffers = 8;             // 512 MB (a placeholder)
-    static constexpr std::size_t kCommandArrays = 3 + kMaxPoolBuffers;  // the draw list's (v0.2.16 c2)
+    static constexpr std::size_t kCommandArrays = 5 + kMaxPoolBuffers;  // the draw list's (v0.2.16 c2; shaders/item_table.glsl)
     static constexpr std::uint64_t kUploadBudget = 4ull << 20;      // copy bytes per frame (a placeholder)
     // A pool buffer: device-local, or (the A/B) host-visible.
     struct PoolBuffer {
@@ -450,7 +454,7 @@ private:
     std::vector<DrawRecord> records_;        // this frame's drawable items
     std::vector<char> hidden_;               // by render item: resident but not drawn
     std::vector<std::uint8_t> signal_;       // by render item: setSignal's flags
-    std::vector<float> sink_;                // by render item: setSink's depth
+    std::vector<std::uint8_t> kind_;         // by render item: setTerrainKind's
     std::vector<std::uint32_t> moveRequests_;
     struct MoveCopy {
         std::uint32_t srcBuffer, dstBuffer;
@@ -538,6 +542,9 @@ private:
     vk::raii::PipelineLayout linesPipelineLayout_ = nullptr;
     vk::raii::Pipeline gbufferPipeline_ = nullptr;
     vk::raii::Pipeline cutoutPipeline_ = nullptr;  // the G-buffer pass's cutout faces: alpha-tested
+    // (Octree step 6a) the 2D's quads, opaque and cutout: as the two above,
+    // stencil-tested (only where the 3D drew nothing) instead of writing it.
+    vk::raii::Pipeline gbuffer2DPipeline_ = nullptr, cutout2DPipeline_ = nullptr;
     vk::raii::Pipeline lightingPipeline_ = nullptr;
     vk::raii::Pipeline presentPipeline_ = nullptr;
     vk::raii::Pipeline linesPipeline_ = nullptr;  // draws onto the swapchain too

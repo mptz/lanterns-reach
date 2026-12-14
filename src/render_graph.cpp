@@ -25,7 +25,7 @@ Need colorAttachment(vk::AttachmentLoadOp load) {
 Need depthAttachment(bool load) {
     return {{Stage::eEarlyFragmentTests | Stage::eLateFragmentTests,
              Access::eDepthStencilAttachmentRead | Access::eDepthStencilAttachmentWrite,
-             Layout::eDepthAttachmentOptimal},
+             Layout::eDepthStencilAttachmentOptimal},  // a depth-only format's too
             !load};
 }
 
@@ -148,7 +148,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd) {
         if (pass.depth) {
             depthInfo = vk::RenderingAttachmentInfo{
                 .imageView = res(pass.depth->id).view,
-                .imageLayout = Layout::eDepthAttachmentOptimal,
+                .imageLayout = Layout::eDepthStencilAttachmentOptimal,
                 .loadOp = pass.depth->load ? vk::AttachmentLoadOp::eLoad : vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
                 .clearValue = vk::ClearValue{vk::ClearDepthStencilValue{pass.depth->clearDepth, 0}},
@@ -161,6 +161,9 @@ void RenderGraph::execute(vk::CommandBuffer cmd) {
             .colorAttachmentCount = static_cast<std::uint32_t>(colorInfos.size()),
             .pColorAttachments = colorInfos.data(),
             .pDepthAttachment = pass.depth ? &depthInfo : nullptr,
+            // An image with a stencil (octree step 6a) is the stencil
+            // attachment too, cleared and kept as its depth.
+            .pStencilAttachment = pass.depth && (res(pass.depth->id).aspect & vk::ImageAspectFlagBits::eStencil) ? &depthInfo : nullptr,
         });
         cmd.setViewport(0, vk::Viewport{0.0f, 0.0f, static_cast<float>(area.extent.width),
                                         static_cast<float>(area.extent.height), 0.0f, 1.0f});
