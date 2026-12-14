@@ -249,13 +249,12 @@ sampling, and could be seen at pixels the sampling never picks.
 
 ### 2D vs 3D
 
-(Owner, 2026-12-12.) Inside the 3D's reach (2,048 units), the 2D's job
-changes from drawing the ground to finding where the 3D is still
-missing. The 2D mesh already fits the terrain's surface, steep slopes
-included, better than height probes at tile centres, and the GPU is
-already good at picking visible points on a mesh stochastically. So the
-in-reach 2D becomes an invisible trigger for 3D, drawn visibly only
-where it must stand in for 3D not yet made.
+(Owner, 2026-12-12.) Inside the 3D's reach (2,048 units) the 3D wins
+every pixel it draws, by a stencil, so the 2D shows only where the 3D
+has drawn nothing; and the pixels the 2D still shows are the signal for
+where the 3D is missing. The 2D mesh already fits the terrain's
+surface, steep slopes included, and the GPU already picks visible points
+on it stochastically.
 
 What this replaces, and why: today a tile is 3D when the ground at its
 centre lies within the handover, and where both are drawn the 2D is
@@ -269,61 +268,76 @@ four problems:
 - a tile's centre height can miss a steep slope that rises out of the
   3D's reach.
 
-**Bands:**
-- *Outer band* (1,448 to 2,048 units: the Coarse8 band beyond its fine
-  reach, where the 3D is locked coarse at 16-unit cells): both drawn. At
-  that distance the 2D/3D artifacts are hard to see, and the visible
-  2D's seen samples request 3D ahead of a viewer walking forward.
-- *Inner reach* (within 1,448): the 2D is an invisible probe, drawn
-  visibly only as a fallback (below).
-- *Beyond the reach:* the 2D alone, as today.
+**Assumptions** (owner, 2026-12-12), which the design leans on:
+1. No 2D is meant to stay in front of 3D: where both exist, the 3D is
+   always the one to show.
+2. Some visible world-fill artifacts are expected by voxel players and
+   are fine as long as they don't linger: detection may be
+   probabilistic and a little late, but every artifact must keep
+   producing signal until it is gone.
 
-**The invisible 2D probe.** The inner reach's 2D items drawn depth-only
-after the second G-buffer pass (no colour, no depth writes), at their
-true surface: no sinking. Fragments that pass the depth test, where no
-3D is drawn in front, offer themselves to per-tile sample slots, as
-the seen samples do. Strobed: an item newly in the frustum is probed
-that frame, the rest in rotation, each about once a second, so the
-pass draws a small share of the in-reach 2D each frame.
+**The stencil.** Each G-buffer pass draws the 3D strictly before the
+2D. 3D fragments write stencil 1; the 2D, unsunk, passes only where the
+stencil is 0, so it never lands on a pixel the 3D drew, whatever the
+depths. A 2D triangle poking out in a 3D concave corner falls on a 3D
+pixel and is rejected. The 2D blocks inside the handover, drawn today in
+the 3D's indirect quad draw, get their own draw after the 3D. The depth
+buffer gains a stencil (`eD32SfloatS8Uint`).
 
-**Triggering.** On the CPU, each probe sample's world point is found by
-marching its pixel's ray to the ground (`TerrainView::groundAlong`; no
-depth readback), and the tree's point query names the node there:
-- unmade: a gap; the node is requested (a new `Why`);
-- drawn or decided (made, or classified uniform): the 2D lying slightly
-  above the 3D's surface, which passes the depth test there; ignored.
-  This is the false positive sinking was meant to remove; here it costs
-  only a sample slot.
+**Detection.** One mechanism, today's walk (`Terrain::firstAlong`: a
+sampled pixel's ray walked from the camera through the tree, the first
+unmade node it reaches requested), fed from three sources:
+- *seen samples on in-reach 2D items:* the 3D isn't drawing there;
+- *seen samples on 3D items:* a 3D node farther than the ground on its
+  ray means something nearer isn't drawn as 3D (a 2D hill in front of
+  far 3D, hidden by the stencil, gets no samples of its own);
+- *today's gap and face picks:* sky below the horizon, and a drawn face
+  against unmade space at its node's boundary.
 
-**The visible fallback.** An inner-reach 2D item is drawn visibly from
-when it enters the frustum (a turn shows coarse 2D, not holes) or when
-a probe round finds gap samples on it, until a few probe rounds in a row
-find none (only false positives, or no passing samples). Visibility is
-per item, so while an item is the fallback, both meshes show across
-it, slivers included: accepted, as it lasts only from the item entering
-view until its 3D is drawn.
+A walk ending at a drawn or decided node (made, or classified uniform)
+requests nothing: for a 2D sample, the 2D lying slightly above the 3D
+there. In front of the ground the first unmade node may be air; to
+settle with 6a's details: whether the walk passes it, or starts where
+the ray meets the ground (`TerrainView::groundAlong`, the true surface),
+so the node holding the ground is requested directly.
 
-**Probabilistic on purpose.** A small gap can go unsampled and its item
-be hidden; the probes go on sampling hidden items, so the gap brings
-its item back and requests its 3D. Holes are possible but small and
-brief (a small gap is small on screen). False positives share the
-slots with real gaps, slowing the detection of small gaps; large gaps
-win slots quickly.
+**What is accepted, to be looked at:**
+- *The 2D above the 3D's skyline:* where the 2D lies above the 3D at a
+  silhouette against the sky, those pixels have no 3D, so a thin band of
+  2D shows over the 3D's outline (about half a block near the viewpoint,
+  more farther out). Its samples land in drawn nodes and request
+  nothing.
+- *Far 3D through a 2D hill:* a 2D hill whose own 3D isn't made, in front
+  of 3D that is, shows the far 3D where it drew, until the samples on
+  that far 3D bring the hill's 3D in (owner: try it visually).
 
-**Water.** The probe tests against opaque depth, so over translucent 3D
-water the 2D's water top passes; its sample lands in a drawn water box
-and is ignored. The strip of 2D drawn over the 3D's water
-(`coast.json`) goes with the visible in-reach 2D, except in the outer
-band and the fallback.
+**To get right:**
+- *The occlusion pyramid* is built after the first G-buffer pass, which
+  draws the 2D; unsunk, the 2D could hide 3D just below it from the
+  occlusion test. The pyramid is built from the 3D's depth alone,
+  between the first pass's 3D and 2D draws (or from a copy of depth
+  there).
+- *The second G-buffer pass* draws newly visible 3D after the first
+  pass's 2D, where the stencil can't help: both may show for a frame or
+  two. Minor; marking the 2D's pixels with another stencil value would
+  let that 3D overwrite them.
+
+**Water.** The 3D's opaque sea floor sets the stencil, so the strip of 2D
+drawn over the 3D's water (`coast.json`) goes wherever the floor is
+drawn.
 
 **Retired:** sinking and the coverage bookkeeping (b5), case 4's
-failure, and tiles as the 3D's extent (the 3D follows what the 2D
-finds). Column nodes in the reach can no longer be released under 3D
-tiles: as probes they are made down to the 2D's finest spacing there.
+failure, and tiles as the 3D's extent (the 3D follows what the samples
+find). Column nodes in the reach can no longer be released under 3D
+tiles: they are drawn where the 3D isn't yet.
+
+**Cost.** The stencil test is nearly free, and early stencil rejects
+the 2D's covered fragments before shading; the 2D's vertex and raster
+work in the reach stays (6b's to reduce). The walks are CPU only, a few
+dozen more a signal run, on the signals' schedule and backoff.
 
 **Considered and set aside (owner, 2026-12-12):**
-- *Sinking*, visible or in the probe: it shows the boundary, and the
-  probe should approximate the surface as closely as it can.
+- *Sinking:* it shows the boundary.
 - *A per-fragment mask of 3D-owned volume* (a world-space bit grid
   tested in the 2D's shaders): data structures in world coordinates are
   expensive and error-prone, when the 2D mesh and stochastic sampling
@@ -331,11 +345,13 @@ tiles: as probes they are made down to the 2D's finest spacing there.
 - *Punching holes in the 2D mesh* where 3D nodes are drawn: a re-mesh of
   large column nodes on every change in the 3D, clipping at box planes,
   and installs kept in step.
-
-**Open:** the hide threshold (probe rounds in a row), the strobe rate and
-the entry probing's priority; whether the fallback's per-item doubling
-shows enough to want finer 2D items in the reach; the band's edges
-(tied to `fineReach` today).
+- *The in-reach 2D as an invisible, strobed probe,* drawn visibly only
+  as a fallback (from frustum entry, or gap samples, until clean probe
+  rounds), with both drawn in the outer band (1,448 to 2,048): the
+  stencil gives per-pixel exclusion without the hide state, and the
+  fallback doubled both meshes across whole items. A strobed invisible
+  2D draw without the stencil stays the backup should the walks on 3D
+  samples miss hidden 2D.
 
 ## Open Questions
 
@@ -741,23 +757,29 @@ them, noted in brackets.
      continuing on `octree`.
 
 6a. **2D vs 3D** (owner, 2026-12-12; the "2D vs 3D" section; v0.2.16's
-   g). The inner reach's 2D as an invisible, strobed probe whose samples
-   request 3D, with the visible fallback; both drawn in the outer band;
-   sinking, the coverage bookkeeping and tiles as the 3D's extent
-   retired. Builds the invisible draw pass (depth-only, after the second
-   G-buffer pass, sample slots) that 6d's probes reuse. Cases written and
-   tested one by one: case 4, the 2D over the 3D's water, a turn through
-   unseen directions within the reach, walking forward through the outer
-   band. Measured: the in-reach 2D's G-buffer cost before and after (the
-   2D's whole share today, HD 620, six matrix views near the ground:
-   0.66 to 4.84 ms of the G-buffer pass); fallback items and hole pixels
-   over a turn and a walk; requests by the new `Why`.
+   g). The stencil: 3D strictly before 2D in each G-buffer pass, the 2D
+   (blocks in their own draw) passing only where the 3D drew nothing;
+   the occlusion pyramid from the 3D's depth alone. Detection by
+   today's walk from three sources: seen samples on in-reach 2D, seen
+   samples on 3D, the gap and face picks (the core of 6d's one
+   visibility fill, brought forward); whether the walk passes air in
+   front of the ground or starts at it, settled with the details.
+   Sinking, the coverage bookkeeping and tiles as the 3D's extent
+   retired. Cases written and tested one by one: case 4, the 2D over the
+   3D's water, a 2D hill in front of drawn 3D, a turn through unseen
+   directions within the reach, a walk. Looked at: the 2D above the
+   3D's skyline, far 3D through a 2D hill, and how long each lasts.
+   Measured: the in-reach 2D's G-buffer cost before and after (the 2D's
+   whole share today, HD 620, six matrix views near the ground: 0.66 to
+   4.84 ms of the G-buffer pass); requests by `Why`; hole and
+   see-through pixels over a turn and a walk, and how long they last.
 6b. **2D sampling, optimized** (owner, 2026-12-12). Details to propose;
    the 2D's cost above is the starting point.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).
-6d. **Invisible probes, and one visibility fill.** Probes to stage 2
+6d. **Invisible probes, and one visibility fill** (its walks on seen
+   samples brought forward into 6a). Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to
    unmade neighbours at chunk boundaries; the depth-clipped ray walk kept
