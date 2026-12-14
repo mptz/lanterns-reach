@@ -1970,6 +1970,8 @@ blocks between 1,024 and 2,048.
   holding its whole range, so the 2D is drawn unsunk under them; an
   expected failure (`EXPECT_UNTIL` in `tests_terrain_tree.cpp`) until g. With the care asked above
   for the 2D and the 3D: the cases written down and tested one by one.
+  Planned as the octree proposal's step 6a (owner, 2026-12-12:
+  `proposals/octree-overhaul.md`, "2D vs 3D").
 - **h. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
   translucent passes take 13.4 ms of 23.8. Water is drawn as translucent

@@ -249,7 +249,93 @@ sampling, and could be seen at pixels the sampling never picks.
 
 ### 2D vs 3D
 
-[Still in progress]
+(Owner, 2026-12-12.) Inside the 3D's reach (2,048 units), the 2D's job
+changes from drawing the ground to finding where the 3D is still
+missing. The 2D mesh already fits the terrain's surface, steep slopes
+included, better than height probes at tile centres, and the GPU is
+already good at picking visible points on a mesh stochastically. So the
+in-reach 2D becomes an invisible trigger for 3D, drawn visibly only
+where it must stand in for 3D not yet made.
+
+What this replaces, and why: today a tile is 3D when the ground at its
+centre lies within the handover, and where both are drawn the 2D is
+sunk below the surface by its error so the 3D wins (b5). That leaves
+four problems:
+- the sunk 2D reads as a shallow hole in the 3D terrain where both show,
+  marking their boundary;
+- slivers of the 2D's triangles show in the 3D's concave corners;
+- coverage is decided per node, so a surface straddling two stacked 3D
+  nodes leaves the 2D unsunk under them (case 4);
+- a tile's centre height can miss a steep slope that rises out of the
+  3D's reach.
+
+**Bands:**
+- *Outer band* (1,448 to 2,048 units: the Coarse8 band beyond its fine
+  reach, where the 3D is locked coarse at 16-unit cells): both drawn. At
+  that distance the 2D/3D artifacts are hard to see, and the visible
+  2D's seen samples request 3D ahead of a viewer walking forward.
+- *Inner reach* (within 1,448): the 2D is an invisible probe, drawn
+  visibly only as a fallback (below).
+- *Beyond the reach:* the 2D alone, as today.
+
+**The invisible 2D probe.** The inner reach's 2D items drawn depth-only
+after the second G-buffer pass (no colour, no depth writes), at their
+true surface: no sinking. Fragments that pass the depth test, where no
+3D is drawn in front, offer themselves to per-tile sample slots, as
+the seen samples do. Strobed: an item newly in the frustum is probed
+that frame, the rest in rotation, each about once a second, so the
+pass draws a small share of the in-reach 2D each frame.
+
+**Triggering.** On the CPU, each probe sample's world point is found by
+marching its pixel's ray to the ground (`TerrainView::groundAlong`; no
+depth readback), and the tree's point query names the node there:
+- unmade: a gap; the node is requested (a new `Why`);
+- drawn or decided (made, or classified uniform): the 2D lying slightly
+  above the 3D's surface, which passes the depth test there; ignored.
+  This is the false positive sinking was meant to remove; here it costs
+  only a sample slot.
+
+**The visible fallback.** An inner-reach 2D item is drawn visibly from
+when it enters the frustum (a turn shows coarse 2D, not holes) or when
+a probe round finds gap samples on it, until a few probe rounds in a row
+find none (only false positives, or no passing samples). Visibility is
+per item, so while an item is the fallback, both meshes show across
+it, slivers included: accepted, as it lasts only from the item entering
+view until its 3D is drawn.
+
+**Probabilistic on purpose.** A small gap can go unsampled and its item
+be hidden; the probes go on sampling hidden items, so the gap brings
+its item back and requests its 3D. Holes are possible but small and
+brief (a small gap is small on screen). False positives share the
+slots with real gaps, slowing the detection of small gaps; large gaps
+win slots quickly.
+
+**Water.** The probe tests against opaque depth, so over translucent 3D
+water the 2D's water top passes; its sample lands in a drawn water box
+and is ignored. The strip of 2D drawn over the 3D's water
+(`coast.json`) goes with the visible in-reach 2D, except in the outer
+band and the fallback.
+
+**Retired:** sinking and the coverage bookkeeping (b5), case 4's
+failure, and tiles as the 3D's extent (the 3D follows what the 2D
+finds). Column nodes in the reach can no longer be released under 3D
+tiles: as probes they are made down to the 2D's finest spacing there.
+
+**Considered and set aside (owner, 2026-12-12):**
+- *Sinking*, visible or in the probe: it shows the boundary, and the
+  probe should approximate the surface as closely as it can.
+- *A per-fragment mask of 3D-owned volume* (a world-space bit grid
+  tested in the 2D's shaders): data structures in world coordinates are
+  expensive and error-prone, when the 2D mesh and stochastic sampling
+  already find the points that matter.
+- *Punching holes in the 2D mesh* where 3D nodes are drawn: a re-mesh of
+  large column nodes on every change in the 3D, clipping at box planes,
+  and installs kept in step.
+
+**Open:** the hide threshold (probe rounds in a row), the strobe rate and
+the entry probing's priority; whether the fallback's per-item doubling
+shows enough to want finer 2D items in the reach; the band's edges
+(tied to `fineReach` today).
 
 ## Open Questions
 
@@ -336,9 +422,9 @@ sampling, and could be seen at pixels the sampling never picks.
 
 Steps in order, each agreed before it is built, each with its tests and
 its measurement in `releases.md`. Mapped onto v0.2.16's steps: this
-document is e; steps 1–6 are f (a basic implementation with smooth LOD
-transitions); the 2D and 3D's fighting is g, planned once the "2D vs 3D"
-section is written. Open questions are settled at the step that needs
+document is e; steps 1–5b are f (a basic implementation with smooth LOD
+transitions); step 6a is g (the 2D and 3D's fighting); 6b to 7 follow
+within f and g's work. Open questions are settled at the step that needs
 them, noted in brackets.
 
 1. **Measure the gamble first** (no change to the game). Mesh the 3D at
@@ -433,7 +519,7 @@ them, noted in brackets.
    pick) atomicMax(pick, key)`) keeps the exact maximum while skipping
    the atomic once the tile's maximum is high (the gap picks can use it
    too). Each sub-cube its own item, a sample's item names its octant, so
-   no depth is needed for seen; step 6's ray walks bring depth back (a
+   no depth is needed for seen; step 6d's ray walks bring depth back (a
    resolve pass, or 16 bits of it). Until this step, step 2's samples
    (pixels chosen by the CPU, item and depth read back) keep step 3's
    octant-by-position mapping working.
@@ -654,7 +740,24 @@ them, noted in brackets.
      made cheaper later. The branch moved to `main` (a fast-forward), work
      continuing on `octree`.
 
-6. **Invisible probes, and one visibility fill.** Probes to stage 2
+6a. **2D vs 3D** (owner, 2026-12-12; the "2D vs 3D" section; v0.2.16's
+   g). The inner reach's 2D as an invisible, strobed probe whose samples
+   request 3D, with the visible fallback; both drawn in the outer band;
+   sinking, the coverage bookkeeping and tiles as the 3D's extent
+   retired. Builds the invisible draw pass (depth-only, after the second
+   G-buffer pass, sample slots) that 6d's probes reuse. Cases written and
+   tested one by one: case 4, the 2D over the 3D's water, a turn through
+   unseen directions within the reach, walking forward through the outer
+   band. Measured: the in-reach 2D's G-buffer cost before and after (the
+   2D's whole share today, HD 620, six matrix views near the ground:
+   0.66 to 4.84 ms of the G-buffer pass); fallback items and hole pixels
+   over a turn and a walk; requests by the new `Why`.
+6b. **2D sampling, optimized** (owner, 2026-12-12). Details to propose;
+   the 2D's cost above is the starting point.
+6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
+   propose; step 4's options are the starting point (one sample a tile,
+   every other pixel competing, a compute pass over the G-buffer).
+6d. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
    compared; adopted if its false positives are low. Probes extended to
    unmade neighbours at chunk boundaries; the depth-clipped ray walk kept
@@ -667,5 +770,5 @@ them, noted in brackets.
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].
 
-Not in this plan: the "Non-Visible Loading" and "2D vs 3D" sections,
-still to be written; the move of settled design into `design/`.
+Not in this plan: the "Non-Visible Loading" section, still to be
+written; the move of settled design into `design/`.
