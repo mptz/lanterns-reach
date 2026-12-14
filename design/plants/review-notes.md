@@ -186,3 +186,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `sesame` perennial per en.wikipedia. For climbers `height_m` holds vine length (note in
   `notable`). `rosary-pea` (abrin) fetched normally, so a retry of `castor-bean` may succeed.
   Rated `unknown` though tagged edible: `senduduk`, `shatavari`, `tropical-pitcher-plant`.
+- East Asia 1-2: `adonis` is now `rank: group` with *A. ramosa*; `chinese-lantern` is now
+  *Alkekengi officinarum*; `adonis`/`butterbur` deadly; `butterbur`/`scopolia` serious (scopolia
+  must match). A fungus host (gastrodia's honey fungus) may be given as a fungus-catalogue id in
+  `hosts` (the checker accepts fungus ids). `hydrangea` rated poisonous (a 2025 garnish case)
+  though amacha is food; `fujibakama` inedible (pyrrolizidine alkaloids). Thin: `caragana`,
+  `cymbidium`.

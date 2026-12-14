@@ -1,0 +1,2490 @@
+- id: adonis
+  names:
+  - Amur adonis
+  - fukujusō
+  - pheasant's eye
+  - bokksuchho
+  scientific: Adonis amurensis
+  rank: group
+  stands_for:
+  - "Adonis ramosa: fukujusō in the strict sense, Hokkaido to Kyushu; ja.wikipedia keeps A. amurensis as kitami-fukujusō"
+  distinct_from: []
+  lookalikes:
+  - id: butterbur
+    danger: deadly
+    tell: adonis shoots carry finely cut, ferny leaves and open into glossy yellow cups; fukinotō is a fat green bud wrapped in broad scales, with the fresh smell of butterbur
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: northeast China (Heilongjiang, Jilin, Liaoning), Korea, Hokkaido and the Russian Far East (Primorye, Amur, Sakhalin); A. ramosa from Hokkaido to Kyushu
+    ecosystem: null
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: well-drained soil, liking limestone (ja.wikipedia, in cultivation)
+    hosts: []
+    niche: sunny, airy, well-drained ground, flowering through the last snow
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 2
+    - 3
+    - 4
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; "early spring", around the lunar New Year, turned into months; a spring ephemeral that photosynthesises after flowering and is gone above ground by summer; seed months not given
+  form:
+    habit: low clump of a spring ephemeral
+    height_m: null
+    spread_m: null
+    leaves: finely divided
+    flowers: glossy golden-yellow cups that open in sunlight and close in shade
+    flower_size_cm:
+    - 3
+    - 4
+    fruit: null
+    underground: rootstock that spends most of the year underground
+    armature: null
+    smell: null
+    notable: flowers track the sun open and shut
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - adonin
+    - cymarin
+    - adonitoxin
+    effects: "cardiac glycosides: vomiting, difficulty breathing and cardiac arrest; severe cases can be fatal. The young shoots are mistaken for butterbur buds (fukinotō), and the leaves resemble mugwort."
+    cultivated: garden and pot ornamental, sold for the New Year
+    market: potted plants sold for the New Year in Japan
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - an Ainu myth of the goddess Kunon belongs to it; the Ainu name is chiraiapappo
+    cultures:
+    - fukujusō means 'fortune-and-long-life plant'; also called gantansō, the New Year's Day plant, because it blooms around the lunar New Year
+    - families set potted plants in the alcove at New Year, their yellow flowers suggesting gold
+    - town or village flower of several Japanese municipalities; on Japanese stamps in 1982, 2003 and 2012
+    symbolism:
+    - a symbol of wealth, spring and the New Year in Japan
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a lucky New Year flower whose shoots stop the heart"
+    dimensions:
+    - terra
+    hooks:
+    - a gift of fortune that is also a heart poison, for alchemists and assassins alike
+    - one of two deadly doubles of the first spring bud, told apart by leaf and smell
+  sources:
+  - https://en.wikipedia.org/wiki/Adonis_amurensis
+  - https://ja.wikipedia.org/wiki/フクジュソウ
+- id: adzuki-bean
+  names:
+  - adzuki bean
+  - azuki
+  - hóngdòu
+  - pat
+  - red bean
+  scientific: Vigna angularis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "soybean: hairy pods and pale seeds; adzuki has slender smooth pods of small red seeds"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: cultivated across East Asia (China, Japan, Korea, Taiwan) and grown commercially in the US, South America, India, New Zealand and Africa; wild progenitor probably var. nipponensis
+    ecosystem: field crop
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: grows best at 15–30 °C, not frost-hardy; 500–1,750 mm of rain a year, drought-tolerant
+    elevation_m: null
+    substrate: well-drained soil, pH 5–7.5
+    hosts: []
+    niche: fields, often intercropped with maize, sorghum and millet in China
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: matures in 80–120 days and flowers for 30–40 days; months not given
+  form:
+    habit: bushy erect or twining herb; climbing and prostrate forms exist
+    height_m:
+    - 0.3
+    - 0.9
+    spread_m: null
+    leaves: trifoliate, on long stalks; leaflets ovate, 5–10 by 5–8 cm
+    flowers: bright yellow pea flowers in axillary clusters of 6–10
+    flower_size_cm: null
+    fruit: smooth thin cylindrical pods 5–13 cm long, green ageing white or grey, with 2–14 small seeds 5–9 mm long, mostly uniform red, also maroon to mottled blue-black
+    underground: taproot to 40–50 cm
+    armature: null
+    smell: null
+    notable: pods shatter when ripe
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - sprouts
+    preparation: usually boiled with sugar into red bean paste; cooked with rice; sprouted; roasted as a tea-like drink
+    toxins: []
+    effects: null
+    cultivated: field crop, rotated in Japan and intercropped in China
+    market: a staple of East Asian sweets; Japan is the largest importer
+  products:
+    food:
+    - red bean paste for anpan, dorayaki, taiyaki, manjū, daifuku, mooncakes, zongzi and tangyuan
+    - hong dou tang sweet soup and red bean ice
+    - sekihan, rice cooked with the beans
+    - patjuk, Korean red bean and rice porridge
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fodder and green manure from small-seeded, leafy cultivars
+  lore:
+    folklore:
+    - Korean patjuk is eaten at dongji, the winter solstice; its red colour was believed to drive off baneful spirits, and it was smeared on walls and doors or set in each room against bad luck and epidemic disease
+    - a son of Gong Gong who died on the winter solstice became a disease-spreading spirit afraid of red bean porridge
+    cultures:
+    - sekihan is prepared in Japan for auspicious occasions
+    - patjuk is offered to household gods such as the kitchen god before it is eaten, with rice balls in it, one for each year of the eater's age
+    - genetic evidence points to domestication in Japan; traces of early cultivation in Shandong
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: a red food that wards off evil spirits on the longest night"
+    dimensions:
+    - terra
+    hooks:
+    - "a solstice ward: red bean porridge daubed on doors keeps disease spirits out"
+    - a sweet-paste ingredient for festival foods
+  sources:
+  - https://en.wikipedia.org/wiki/Vigna_angularis
+  - https://en.wikipedia.org/wiki/Patjuk
+- id: akebia
+  names:
+  - akebia
+  - chocolate vine
+  - akebi
+  - mùtōng
+  - five-leaf akebia
+  scientific: Akebia quinata
+  rank: group
+  stands_for:
+  - "Akebia trifoliata: three-leaf akebia (mitsuba-akebi), wavy-toothed leaflets, dark purple flowers and thicker vines, commoner in Hokkaido and Tohoku"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: China, Korea and Japan (Honshu, Shikoku and Kyushu, not Hokkaido); invasive in eastern North America, reported in Washington and Oregon
+    ecosystem: woodland edges, thickets and hill country
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: hardy to about −15 to −20 °C
+    elevation_m: null
+    substrate: sandy, well-drained soil; drought resistant
+    hosts: []
+    niche: hills, hedges, forest edges, stream and river banks, roadsides and mountain slopes, climbing over trees
+    strata:
+    - shrub
+    - understory
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting:
+    - 9
+    - 10
+    foliage: evergreen to semi-evergreen; leaves often stay through winter
+    note: northern hemisphere; young shoots picked March to May
+  form:
+    habit: twining woody vine
+    height_m: 10
+    spread_m: null
+    leaves: palmate, five elliptic leaflets 3–6 cm long, notched at the tip, on long stalks
+    flowers: hanging racemes of pale purple to chocolate-purple flowers with three sepals and no petals, a few large female flowers at the base and many small males above
+    flower_size_cm: null
+    fruit: sausage-shaped pod up to about 6 cm, greyish-purple or yellowish-brown, splitting lengthwise to show sweet white translucent pulp full of black seeds
+    underground: null
+    armature: null
+    smell: flowers smell of chocolate, also compared to vanilla or nutmeg
+    notable: needs two genetically different plants to set fruit
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit pulp
+    - fruit rind
+    - young shoots
+    preparation: pulp eaten fresh, seeds spat out (very bitter); the bitter rind parboiled, stuffed with minced meat, miso or mushrooms and steamed, fried or pickled; young shoots blanched for ohitashi and soups
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and fruit vine
+    market: null
+  products:
+    food:
+    - fruit pulp, jams, jellies, drinks and ice cream
+    - stuffed and fried rind
+    - kinome shoots as a spring vegetable
+    medicinal:
+    - mokutsū, dried stem slices, a diuretic and anti-inflammatory and to promote lactation, in Kampo formulas
+    - fruit used in traditional Chinese medicine for urinary infections, scanty lactation and rheumatoid arthritis
+    psychoactive: []
+    fibre:
+    - mature vines woven into baskets, crafts (akebi-zaiku) and fish traps
+    dyes: []
+    other:
+    - seed oil once pressed in Akita, 3 L from 20 L of seed
+  lore:
+    folklore:
+    - the dried split rinds, thought to look like a vulva, are used in Japanese fertility festivals to increase women's fertility
+    cultures:
+    - akebi from akeru, 'to open', and mi, 'fruit'
+    - an excellent snack for children on mountain outings
+    - the Uozu place name read 'Akebi' is said to come from the baskets and fish traps once made there
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: flowers that smell of chocolate and fruit that splits itself open"
+    dimensions:
+    - terra
+    hooks:
+    - an autumn hedgerow snack and a vine for basket-weaving
+  sources:
+  - https://en.wikipedia.org/wiki/Akebia_quinata
+  - https://ja.wikipedia.org/wiki/アケビ
+- id: azalea
+  names:
+  - azalea
+  - dùjuān
+  - jindallae
+  - tsutsuji
+  - satsuki
+  scientific: Rhododendron simsii
+  rank: group
+  stands_for:
+  - "Rhododendron mucronulatum: Korean jindallae, pink on bare twigs in early spring"
+  - "Rhododendron indicum: satsuki, the bonsai azalea"
+  - "Rhododendron kaempferi: yama-tsutsuji, the red mountain azalea of Japan"
+  - "Rhododendron molle: yáng zhí zhú, the goat-staggering azalea, yellow and poisonous"
+  - "Rhododendron schlippenbachii: royal azalea of Korea and the Far East"
+  distinct_from:
+  - "american-rhododendron: North America's own rhododendrons and azaleas"
+  - "japanese-pieris: also grayanotoxin, but in drooping white bells"
+  - "yellow-azalea: the Pontic mad-honey azalea"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - cultural
+  - poisonous
+  - folklore
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: China, Korea, Japan, northern Mongolia and the Ussuri region (R. mucronulatum); R. simsii in southern China and Hong Kong
+    ecosystem: sunny mountain slopes and woodland edges
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range, Ussuri to Hong Kong
+    elevation_m: null
+    substrate: acid, moist, well-drained soil, pH 4.5–6.0
+    hosts: []
+    niche: sunny mountain slopes, near or under trees; colonies cover whole hillsides in Korea
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting:
+    - 10
+    foliage: deciduous or evergreen by species (jindallae deciduous)
+    note: northern hemisphere; jindallae flowers in April before its leaves, capsules ripen in October (ko.wikipedia); royal azalea in May
+  form:
+    habit: much-branched shrub
+    height_m:
+    - 2
+    - 3.5
+    spread_m: null
+    leaves: alternate, lance-shaped with smooth edges, scaly beneath (jindallae)
+    flowers: funnel-shaped, reddish-purple to crimson, pink, red, white or yellow by species, often covering the bush
+    flower_size_cm:
+    - 3
+    - 4.5
+    fruit: brown capsule about 2 cm
+    underground: null
+    armature: null
+    smell: null
+    notable: the largest known jindallae, on Gajisan at about 1,100 m, is 3.5 m tall
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - flowers (jindallae only)
+    preparation: jindallae petals fried into hwajeon pancakes, brewed into dugyeonju wine, or kept in honey; leaves and nectar of azaleas are toxic
+    toxins:
+    - andromedotoxins (grayanotoxins) in leaves and nectar
+    effects: "highly toxic; honey from the nectar is toxic too, mind-altering and occasionally lethal (Turkish mad honey). In animals, vomiting, diarrhoea, seizures, central nervous depression and heart-rhythm disturbance that can end in cardiac arrest and death."
+    cultivated: garden ornamental, bonsai
+    market: null
+  products:
+    food:
+    - hwajeon flower pancakes at Samjinnal
+    - dugyeonju (jindallae-sul) flower wine
+    medicinal:
+    - jindallae petals in honey taken for asthma; flowers and leaves in Korean traditional medicine for high blood pressure, menstrual irregularity and rheumatism
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the Korean name dugyeonhwa, 'cuckoo flower', comes from the legend that the cuckoo cried until it vomited blood, which reddened the flowers
+    cultures:
+    - China calls the azalea sixiang shu, the 'tree of longing for home', and it appears in Du Fu's poetry
+    - Japan's Tsutsuji Matsuri at Nezu Shrine runs from early April to early May; Korea's Sobaeksan royal azalea festival is in May; Hong Kong's Ma On Shan Azalea Festival since 2004
+    - jindallae is the city flower of Suwon and of Yanji, the flower of the Yanbian Korean prefecture, and a leading candidate to replace the mugunghwa as Korea's national flower
+    - spring scenes in Shin Yun-bok's genre paintings are full of azaleas
+    symbolism:
+    - homesickness, in Chinese poetry
+    notable_individuals:
+    - the largest known jindallae, on the central peak of Gajisan, Korea, 3.5 m tall
+  game_fit:
+    fields:
+      liminality: "low: the cuckoo's blood and the homesick tree"
+    dimensions:
+    - terra
+    hooks:
+    - edible petals on one species and toxic nectar on its kin, a lesson for honey-hunters
+    - spring hillsides of colour as a seasonal landmark
+  sources:
+  - https://en.wikipedia.org/wiki/Azalea
+  - https://ko.wikipedia.org/wiki/진달래
+- id: balloon-flower
+  names:
+  - balloon flower
+  - Chinese bellflower
+  - kikyō
+  - doraji
+  - jiégěng
+  scientific: Platycodon grandiflorus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "harebell: small nodding bells"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: China, Korea, Japan and the Russian Far East (eastern Siberia)
+    ecosystem: mountain grassland and fields
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: hardy to −40 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: mountains and fields
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; dies back in winter and returns in late spring; seed months not given
+  form:
+    habit: upright clump
+    height_m:
+    - 0.4
+    - 1
+    spread_m: 0.3
+    leaves: dark green, 5–12 cm long, narrow-ended, toothed
+    flowers: buds swell like balloons and open into five-pointed blue-violet bells or stars; also white
+    flower_size_cm: null
+    fruit: null
+    underground: thick white root
+    armature: null
+    smell: null
+    notable: cut stems bleed white juice
+  edibility:
+    rating: edible
+    edible_parts:
+    - roots
+    preparation: root soaked and rubbed with salt to remove bitterness, then eaten as namul or in bibimbap; made into sweets, syrup, tea and liquor
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and root crop in Korea
+    market: null
+  products:
+    food:
+    - doraji namul and bibimbap
+    - doraji-jeonggwa sweets, doraji-cheong syrup, doraji-cha tea and doraji-sul liquor
+    medicinal:
+    - root used in China for coughs, colds, sore throat and congestion; its saponins (platycosides) studied in vitro
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the Seimei kikyō, a pentagram used by Abe no Seimei, is the emblem of Onmyōdō and the five elements
+    cultures:
+    - Doraji taryeong, a popular Korean folk song, known in Japan as Toraji
+    - one of the seven autumn flowers of Japan
+    - the kikyō crest of the Toki, Akechi and Ōta clans
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the onmyōji's pentagram flower"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a star-shaped flower as a ward or sigil in diviners' magic
+    - a root vegetable and cough remedy for the herbalist
+  sources:
+  - https://en.wikipedia.org/wiki/Platycodon
+- id: bleeding-heart
+  names:
+  - bleeding heart
+  - hébāo mǔdān
+  - kemansō
+  - Asian bleeding heart
+  - lady in the bath
+  scientific: Lamprocapnos spectabilis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: northeast China (Liaoning, Jilin, Heilongjiang) and Korea; introduced to Siberia and Japan
+    ecosystem: mountain woodland
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: rock crevices
+    hosts: []
+    niche: shaded rock crevices at low altitudes in the mountains of central and southern Korea
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting: []
+    foliage: dies back; sometimes dormant by summer
+    note: northern hemisphere; "spring and early summer" turned into months; seed months not given
+  form:
+    habit: arching clump, sometimes a spring ephemeral
+    height_m: 1.2
+    spread_m: 0.45
+    leaves: three-lobed compound leaves on fleshy green to pink stems
+    flowers: arching racemes of up to 20 dangling heart-shaped lockets, outer petals bright fuchsia-pink, inner white
+    flower_size_cm: null
+    fruit: long pods of seeds with whitish elaiosomes
+    underground: rhizome with brittle roots
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: a Korean wild-vegetable book has the young leaves blanched and boiled, or in miso soup, and the shade-dried flowers as tea, but the plant is alkaloidal and a suspect food
+    toxins:
+    - isoquinoline alkaloids, including protopine
+    effects: "eating the leaves causes confusion and irritability; in a 2015 Korean case four people who ate them felt lethargy, dizziness, palpitations and dry mouth within about half an hour, one was hospitalised and recovered in about a day. A serious overdose may bring vomiting, diarrhoea, respiratory failure and cardiac paralysis. Contact irritates some people's skin."
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - root used in traditional Chinese medicine for detoxification, circulation and pain, taken for sores and abdominal pain and applied to bruises
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - Si Jun, a maiden of Henan, embroidered purses for her absent soldier lover and hung them on a tree peony; the immortals turned the plant into the purse peony, now a love token in China
+    cultures:
+    - names are the purse peony in China, the gold bag flower in Korea, keman-sō and the sea-bream fishing rod in Japan
+    - reached England in 1810 and was lost; Robert Fortune reintroduced it in 1846 from a grotto garden on Chusan
+    symbolism:
+    - a love token in China
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a lover's purses turned to flowers"
+    dimensions:
+    - terra
+    hooks:
+    - a token flower for romance quests, mildly poisonous if eaten
+  sources:
+  - https://en.wikipedia.org/wiki/Lamprocapnos
+- id: buckwheat
+  names:
+  - buckwheat
+  - qiáomài
+  - soba
+  - memil
+  - grechikha
+  scientific: Fagopyrum esculentum
+  rank: group
+  stands_for:
+  - "Fagopyrum tataricum: Tartary buckwheat, bitter, of the southwest mountains"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  - poisonous
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: domesticated in western Yunnan, southwest China; spread through Central Asia and Tibet to the Middle East and Europe, to Korea and Japan, and to North America; grown from Russia and Ukraine to Brittany
+    ecosystem: field crop
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: a short-season crop of high latitudes and high mountains; in hot climates sown late to flower in cool weather
+    elevation_m: null
+    substrate: poor or acid soils, well drained; too much nitrogen lowers yields
+    hosts: []
+    niche: fields, including the edge of the Tibetan Plateau; the world's highest-elevation domesticate
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 9
+    - 10
+    foliage: annual
+    note: northern hemisphere; grows in 10–12 weeks and flowers until harvest; in France sown mid-May to early July and harvested mid-September to mid-October
+  form:
+    habit: branching upright annual
+    height_m:
+    - 0.2
+    - 1.25
+    spread_m: null
+    leaves: arrow- or heart-shaped
+    flowers: dense clusters of small white or pink flowers, like knotweed's
+    flower_size_cm: null
+    fruit: three-angled dark achene 5–7 mm, one seed in a hard hull
+    underground: taproot with branching roots
+    armature: null
+    smell: null
+    notable: red stems; stems turn red at harvest
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - seeds
+    - sprouts
+    preparation: groats boiled or ground to flour for noodles, pancakes and porridge; roasted for tea
+    toxins:
+    - fagopyrins (phototoxic)
+    - buckwheat allergens
+    effects: "fagopyrism, after eating much of the sprouts (especially the flowers) or of fagopyrin extracts: inflamed skin where sunlit, sensitivity to cold, tingling or numb hands. Buckwheat allergy can be serious; in Japan it is the fourth commonest cause of food anaphylaxis."
+    cultivated: field crop
+    market: Russia grows half the world's crop
+  products:
+    food:
+    - soba noodles in Japan; naengmyeon, makguksu and memil-guksu noodles and memilmuk jelly in Korea
+    - kasha porridge and blini in eastern Europe
+    - galettes and crêpes of blé noir in Brittany
+    - buckwheat tea and dark, strong buckwheat honey
+    - kuttu flour for Hindu fasting days
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - hulls stuffed into pillows and upholstery
+    - cover crop, green manure and bee forage
+  lore:
+    folklore: []
+    cultures:
+    - a permitted fasting food at Hindu festivals (Shivratri, Navaratri) and in the Russian Orthodox fast of St Philip
+    - the French names sarrasin and blé noir; Anne of Brittany is credited, by legend, with spreading it in Brittany, where it was the 'plant of a hundred days'
+    - Bongpyeong buckwheat is a cultural emblem in Korea
+    - Fagopyrum means 'beech wheat', for seeds like beechnuts
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a humble grain that burns the skin of those who eat too much in the sun"
+    dimensions:
+    - terra
+    hooks:
+    - a fast-growing grain for poor and cold ground
+    - "an overdose effect: sun-sickness from too many sprouts"
+  sources:
+  - https://en.wikipedia.org/wiki/Buckwheat
+  - https://fr.wikipedia.org/wiki/Sarrasin_(plante)
+- id: butterbur
+  names:
+  - Japanese butterbur
+  - fuki
+  - fukinotō
+  - meowi
+  - giant butterbur
+  scientific: Petasites japonicus
+  rank: species
+  stands_for:
+  - "Petasites japonicus subsp. giganteus: Akita-buki, with leaves to 1.5 m across on stalks to 2 m"
+  distinct_from: []
+  lookalikes:
+  - id: scopolia
+    danger: serious
+    tell: scopolia shoots rise in the same weeks and look alike, but lack butterbur's fresh fragrance; the opened leaves are easier to tell apart
+  - id: adonis
+    danger: deadly
+    tell: fukinotō is a fat bud in broad green scales with a fresh smell; adonis shoots carry finely cut, ferny leaves and open into glossy yellow cups
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - striking
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Japan (Hokkaido to Okinawa), Sakhalin, Korea and China; introduced to Europe and North America, and to British Columbia by Japanese migrants
+    ecosystem: riversides, grassy banks and hill country
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      - wet
+      note: judged from the range
+    elevation_m: null
+    substrate: somewhat moist ground
+    hosts: []
+    niche: plains, hills and mountains, on grassy banks, roadsides, waste ground and riverbanks, sunny and out of strong wind
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; fukinotō buds picked February–March, stalks spring to early summer
+  form:
+    habit: patches of huge round leaves on long stalks from creeping rhizomes
+    height_m:
+    - 0.2
+    - 2
+    spread_m: null
+    leaves: round, kidney-shaped, 15–30 cm across on hollow stalks 30–80 cm (Akita-buki to 1.5 m across on 2 m stalks)
+    flowers: dense heads 5–10 mm across of whitish tubular florets, male and female on separate plants, on stalks 20 cm (male) to 40–70 cm (female)
+    flower_size_cm:
+    - 0.5
+    - 1
+    fruit: achene about 2 mm with a pappus three times as long
+    underground: thick fleshy spreading rhizome, poisonous; turns green in light and can be taken for wasabi
+    armature: null
+    smell: fresh fragrance
+    notable: Rawan-buki of Hokkaido reaches 2–3 m
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - flower buds
+    - leaf stalks
+    - leaves
+    preparation: buds as tempura, fuki-miso or pickles; stalks rubbed with salt, blanched with baking soda or ash, peeled and simmered; leaves soaked long and boiled down to tsukudani; the rhizome is not eaten
+    toxins:
+    - pyrrolizidine alkaloids, including petasitenine (fukinotoxin)
+    effects: "cumulative liver damage and tumours from the pyrrolizidine alkaloids; parboiling and soaking (aku-nuki) remove most of them, and some advise against eating it daily. The rhizome is toxic."
+    cultivated: vegetable crop and garden plant
+    market: null
+  products:
+    food:
+    - fukinotō buds, the first bitter taste of spring
+    - kyarabuki, stalks simmered in soy and sugar
+    - Korean steamed and seasoned namul
+    - fuki-dawara, rice balls wrapped in the leaves (Mie, Nara)
+    medicinal:
+    - dried buds or leaves decocted for coughs, phlegm, fever and digestion; the rhizome (hōtosai) as a sore-throat gargle; fresh juice on insect bites and against fish poisoning
+    psychoactive: []
+    fibre:
+    - fuki-gami, handmade paper from Akita-buki, in Kushiro
+    dyes: []
+    other:
+    - giant leaves used as umbrellas against sudden rain
+  lore:
+    folklore:
+    - the Ainu Korpokkur, 'people beneath the fuki', little people who lived under the leaves, shown using them as roofs or umbrellas
+    cultures:
+    - fukinotō is a spring kigo, fuki a summer one
+    - fish are wrapped in the leaves before cooking, believed to counter fish toxins
+    - Rawan-buki is a Hokkaido Heritage
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the leaf-roofs of the little people"
+      weirdness: "low: leaves big enough to shelter under"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a hidden-folk encounter under a stand of giant leaves
+    - the first spring forage, with two deadly doubles growing in the same weeks
+  sources:
+  - https://en.wikipedia.org/wiki/Petasites_japonicus
+  - https://ja.wikipedia.org/wiki/フキ
+- id: caragana
+  names:
+  - caragana
+  - peashrub
+  - Siberian pea tree
+  - karagana
+  scientific: Caragana microphylla
+  rank: group
+  stands_for:
+  - "Caragana arborescens: Siberian peashrub, the prairie shelterbelt shrub"
+  - "Caragana korshinskii: sand-fixing caragana of the Ordos"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the genus across Asia and eastern Europe; C. arborescens in Siberia, northeast China, Xinjiang, Mongolia and Kazakhstan, introduced to the Canadian prairies in the 1880s
+    ecosystem: steppe
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: judged from the range of C. arborescens
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting:
+    - 7
+    foliage: deciduous
+    note: northern hemisphere; months for C. arborescens; pods twist and pop open as they dry
+  form:
+    habit: shrub or small tree
+    height_m:
+    - 1
+    - 6
+    spread_m: null
+    leaves: even-pinnate with many small leaflets
+    flowers: mostly yellow pea flowers, rarely white or pink, singly or in clusters; fragrant in C. arborescens
+    flower_size_cm: null
+    fruit: linear pod of small, bland seeds
+    underground: extensive root system
+    armature: null
+    smell: fragrant flowers (C. arborescens)
+    notable: C. arborescens can live 140 years
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: shelterbelt and ornamental shrub
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - windbreaks and shelterbelts on the Canadian prairies, against soil erosion and snow drift
+  lore:
+    folklore: []
+    cultures:
+    - brought to North America by Eurasian immigrants and planted across the Canadian prairies from the 1880s
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a hardy steppe shrub"
+    dimensions:
+    - terra
+    hooks:
+    - a hedge for holding blowing soil and snow
+  sources:
+  - https://en.wikipedia.org/wiki/Caragana
+  - https://en.wikipedia.org/wiki/Caragana_arborescens
+- id: china-rose
+  names:
+  - China rose
+  - yuèjì
+  - monthly rose
+  - Bengal rose
+  scientific: Rosa chinensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "gallica-rose: Europe's once-flowering rose; the China rose flowers again and again"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southwest China (Guizhou, Hubei, Sichuan); grown worldwide
+    ecosystem: hedges and thickets
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: hedges, or forming thickets
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    foliage: deciduous to semi-evergreen
+    note: northern hemisphere, months in China; repeat flowering belongs to the cultivars, not the wild species
+  form:
+    habit: loose shrub
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: pinnate, 12–27 cm, of 3 or 5 (rarely 7) glossy dark green leaflets 2.5–6 cm long
+    flowers: wild form five pink to red petals; cultivated forms white over pink to red or purple, often double
+    flower_size_cm:
+    - 4
+    - 5
+    fruit: red egg- to pear-shaped hip 1–2 cm across
+    underground: null
+    armature: many to no curved, stocky, flat prickles; leaf stalks sparsely prickly
+    smell: mild fragrance
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - young shoots
+    - flower buds
+    - flowers
+    - hips
+    - seeds
+    preparation: shoots, buds and flowers in soups; hips raw or cooked with the seed hairs removed; seeds ground to flour
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, grown in Chinese gardens for a very long time
+    market: null
+  products:
+    food:
+    - flowers and buds in soup
+    - rose hips
+    medicinal:
+    - dried flowers (yuèjì huā) in the Chinese Pharmacopoeia
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - its cultivars gave repeat flowering to modern garden roses; crossed with Rosa gigantea it gave the tea and hybrid tea roses
+    - a 13th-century Chinese painting shows the cultivar 'Old Blush'
+    - hybrid yuèjì roses are the city flower of Beijing, Tianjin and seven other Chinese cities
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the rose that never stops flowering"
+    dimensions:
+    - terra
+    hooks:
+    - a breeding ancestor that unlocks ever-blooming garden roses
+  sources:
+  - https://en.wikipedia.org/wiki/Rosa_chinensis
+  - https://zh.wikipedia.org/wiki/月季
+- id: chinese-chives
+  names:
+  - Chinese chives
+  - garlic chives
+  - jiǔcài
+  - nira
+  - buchu
+  scientific: Allium tuberosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "chives: hollow round leaves and pink flowers"
+  lookalikes:
+  - id: daffodil
+    danger: deadly
+    tell: daffodil leaves have no garlic smell when crushed and are broader and greyer; nira's flat leaves smell of garlic
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Shanxi, China, from the Siberian–Mongolian–North Chinese steppes; cultivated and naturalised widely, in Japan, mainland Europe and North America; a noxious weed in Australia
+    ecosystem: steppe; fields and waste ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: hardy in USDA zones 4–10; evergreen in mild climates
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: fields; runs wild on waste ground, roadsides, field ridges and riverbanks
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    fruiting:
+    - 9
+    foliage: dies back in cold winters; evergreen in mild climates
+    note: northern hemisphere; flowers in late summer to autumn, later than most onions; seed collected around September
+  form:
+    habit: slowly spreading clumps
+    height_m:
+    - 0.25
+    - 0.6
+    spread_m:
+    - 0.2
+    - 0.3
+    leaves: flat strap leaves 1.5–8 mm wide
+    flowers: round umbels of 20–40 white starry flowers on a single stalk
+    flower_size_cm:
+    - 0.6
+    - 0.7
+    fruit: null
+    underground: rhizome with small, tough, fibrous elongated bulbs about 1 cm across
+    armature: null
+    smell: garlic, from allicin, throughout the plant
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - flower stalks
+    - flower buds
+    - flowers
+    preparation: leaves cut 4–5 times a year and cooked in dumplings, pancakes, stir-fries and soups; flowers fermented into sauce; blanched yellow chives grown in the dark
+    toxins: []
+    effects: null
+    cultivated: vegetable crop and garden herb
+    market: null
+  products:
+    food:
+    - jiǔcài dumpling filling with egg, shrimp or pork
+    - Korean buchimgae pancakes, kimchi and mandu
+    - jiǔhuáng, blanched yellow chives
+    - flower sauce
+    medicinal:
+    - kyūshi, the dried seed, taken for lower-back pain and frequent urination; dried leaves as a digestive tonic
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - one of the five pungent plants avoided in Zen vegetarian cuisine
+    - named kamira in the Kojiki and kukumira in the Man'yōshū; the court word futamoji, 'two letters'
+    - Dungan farmers took it to Central Asia, where it fills manty and samsa
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a kitchen herb with a deadly double in the next bed"
+    dimensions:
+    - terra
+    hooks:
+    - "a garden identification test: crush the leaf and smell for garlic"
+  sources:
+  - https://en.wikipedia.org/wiki/Allium_tuberosum
+  - https://ja.wikipedia.org/wiki/ニラ
+- id: chinese-lantern
+  names:
+  - Chinese lantern
+  - hōzuki
+  - winter cherry
+  - bladder cherry
+  - suānjiāng
+  scientific: Alkekengi officinarum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "goldenberry: an edible Physalis with a papery brown husk"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - cultural
+  - striking
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: southern Europe to South Asia and northeast Asia; in Japan Hokkaido, Honshu and Shikoku
+    ecosystem: null
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting:
+    - 7
+    - 8
+    - 9
+    foliage: dies back
+    note: northern hemisphere, Japan; husks fade over winter to beige skeleton nets by spring
+  form:
+    habit: upright stems spreading from creeping roots
+    height_m:
+    - 0.4
+    - 0.8
+    spread_m: null
+    leaves: spirally arranged, 6–12 by 4–9 cm
+    flowers: white to pale yellow, five-lobed
+    flower_size_cm:
+    - 1
+    - 1.5
+    fruit: red-orange berry inside an inflated papery orange-red calyx 4–5 cm long, like a paper lantern
+    underground: widely spreading rhizomes sending up shoots far from the parent
+    armature: null
+    smell: null
+    notable: the lantern husks skeletonise to a lace of veins in winter
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - solanine and trace alkaloids
+    - histonin in the rhizome, which contracts the uterus
+    effects: "the cultivated plant is toxic and not eaten; the rhizome can cause miscarriage in pregnancy, and was used as an abortifacient in the Edo period."
+    cultivated: garden ornamental, sold in pots at summer markets
+    market: hōzuki-ichi at Sensō-ji, 9–10 July
+  products:
+    food: []
+    medicinal:
+    - sankōkon, the sun-dried rhizome, for coughs, fever and as a diuretic
+    - dried fruit in Unani medicine as a diuretic, antiseptic and sedative; in Chinese medicine for coughs, fevers and sore throat
+    - a sedative in Heian Japan
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - at Obon the husked fruits are hung on the spirit shelf as lanterns to guide the ancestors home, hence the characters 鬼灯, 'ghost lantern'
+    - visiting Sensō-ji on 10 July at the hōzuki market earns the merit of 46,000 days
+    - the old names akakagachi and kagachi are linked to the red eyes of the serpent Yamata no Orochi
+    cultures:
+    - the Sensō-ji hōzuki market draws about 600,000 people and began in the Meiwa era, about 200 years ago
+    - children empty the berry and blow it in their mouths to make it squeak
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: the lantern that lights the dead home at Obon"
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a spirit-guide lantern for a festival of the dead
+    - a poison that ends pregnancies, for a dark herbalist
+  sources:
+  - https://en.wikipedia.org/wiki/Alkekengi_officinarum
+  - https://ja.wikipedia.org/wiki/ホオズキ
+- id: chinese-peony
+  names:
+  - Chinese peony
+  - sháoyào
+  - herbaceous peony
+  - shakuyaku
+  - common garden peony
+  scientific: Paeonia lactiflora
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "tree-peony: woody, keeps its stems through winter"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: central and eastern Asia, from eastern Tibet across northern and northeast China to eastern Siberia
+    ecosystem: dry open stony slopes, riverbanks and sparse woodland edges
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: judged from the range and habitat
+    elevation_m: null
+    substrate: stony ground
+    hosts: []
+    niche: dry open stony slopes, riverbanks and the edges of sparse woodland
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; buds in May, flowering in early summer, after the tree peony; seed months not given
+  form:
+    habit: bushy clump of stems that die back each winter
+    height_m:
+    - 0.5
+    - 0.8
+    spread_m:
+    - 0.5
+    - 0.7
+    leaves: divided into nine lobes, 20–40 cm long
+    flowers: cup- or bowl-shaped, 5–10 petals, white, pink or crimson round yellow stamens; many double cultivars
+    flower_size_cm:
+    - 8
+    - 16
+    fruit: null
+    underground: cylindrical or spindle-shaped tuberous roots
+    armature: null
+    smell: fragrant
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and cut flower since the 7th century in China; root crop for medicine
+    market: the main source of cut-flower peonies
+  products:
+    food: []
+    medicinal:
+    - báisháo, white peony root, peeled, to nourish the blood and soothe the liver and pain
+    - chìsháo, red peony root, unpeeled, to cool the blood and disperse stasis
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the 'minister of flowers' (huāxiàng) to the tree peony's king
+    - given at farewells as a promise to meet again; the Han Shi Waizhuan calls it lí cǎo, the parting herb
+    - in the Shijing lovers give each other peonies
+    - brought to England as the white peony in the mid-18th century; painted often by Renoir, Monet, Manet and van Gogh
+    symbolism:
+    - parting and reunion
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: a love token and a farewell gift"
+    dimensions:
+    - terra
+    hooks:
+    - two medicines from one root, white or red by whether it is peeled
+  sources:
+  - https://en.wikipedia.org/wiki/Paeonia_lactiflora
+  - https://zh.wikipedia.org/wiki/芍药
+- id: chinese-rhubarb
+  names:
+  - Chinese rhubarb
+  - dàhuáng
+  - turkey rhubarb
+  - rhubarb
+  - garden rhubarb
+  scientific: Rheum palmatum
+  rank: group
+  stands_for:
+  - "Rheum officinale: medicinal rhubarb"
+  - "Rheum rhabarbarum: garden rhubarb, from Siberia and north China, with edible stalks and poisonous leaves"
+  distinct_from:
+  - "noble-rhubarb: the Himalayan glasshouse rhubarb, a tower of cream bracts"
+  - "syrian-rhubarb: Rheum ribes of stony western slopes, with warty leaves and a thick stem peeled and eaten raw"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  - poisonous
+  - product
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: western China, northern Tibet and the Mongolian Plateau; garden rhubarb grown across temperate Europe and North America
+    ecosystem: mountain slopes
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: hardy to −20 °C; garden rhubarb needs 7–9 weeks near 3 °C to grow well
+    elevation_m: null
+    substrate: well-drained soil
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; garden rhubarb stalks harvested from April or May to the end of summer; medicinal roots dug in autumn from plants 6–10 years old
+  form:
+    habit: huge clump of basal leaves under a tall flower plume
+    height_m:
+    - 1.5
+    - 2.5
+    spread_m: 2.5
+    leaves: large, jagged, palmately lobed, 40–60 cm and up to 1 m across, on thick red stalks
+    flowers: tiny pink to red flowers in panicles up to 1.5 m tall
+    flower_size_cm: null
+    fruit: null
+    underground: thick deep roots, yellow inside
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaf stalks (garden rhubarb)
+    preparation: stalks stewed with sugar for pies, crumbles and desserts; leaves never eaten; cold-damaged stalks avoided
+    toxins:
+    - oxalic acid in the leaves
+    - anthrone glycosides
+    effects: "the leaves are poisonous: oxalic acid is a kidney toxin; small amounts cause no severe symptoms, and a lethal dose would take some 4–8 kg of leaves, but leaves recommended as food in Britain in the First World War poisoned people, and the advice, rediscovered in the Second, caused more deaths. The root is a strong purgative; pregnant women should avoid it."
+    cultivated: garden and field crop, forced in dark sheds; ornamental
+    market: dried root a Silk Road trade good; forced stalks from the Yorkshire Rhubarb Triangle
+  products:
+    food:
+    - stewed stalks, pies and crumbles
+    medicinal:
+    - dàhuáng, the purgative and fever-lowering root, in Chinese medicine for over 2,000 years
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - "'the great yellow' in China; the dried root travelled the Silk Road, reaching Europe through Aleppo and Smyrna in the 14th century as Turkey rhubarb"
+    - in medieval Europe it cost several times as much as cinnamon, opium or saffron; Marco Polo found it growing in the mountains of Tangut
+    - Russian rhubarb was the most valued, for the Russian Empire's quality control of the trade
+    - the first forced rhubarb is picked by candlelight in sheds in the Rhubarb Triangle between Wakefield, Leeds and Morley
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a pie stalk on a poisonous leaf"
+    dimensions:
+    - terra
+    hooks:
+    - a costly trade root worth a caravan
+    - "a part-based edibility lesson: stalk good, leaf bad"
+  sources:
+  - https://en.wikipedia.org/wiki/Rheum_palmatum
+  - https://en.wikipedia.org/wiki/Rhubarb
+- id: chinese-water-chestnut
+  names:
+  - Chinese water chestnut
+  - bíqí
+  - mǎtí
+  - kuwai-imo
+  - water chestnut
+  scientific: Eleocharis dulcis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "water-caltrop: also called water chestnut; a floating plant with horned nuts"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: Asia, tropical Africa and Oceania; grown in paddies in southern China
+    ecosystem: marshes and flooded fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - wet
+      note: aquatic; corms sprout above about 14 °C
+    elevation_m: null
+    substrate: mud; in paddies sandy loam of pH 6.5–7.2 under about 10 cm of water
+    hosts: []
+    niche: marshes, shallows and mud
+    strata:
+    - aquatic
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: corms form as days shorten and are dug when they turn dark brown; months not given
+  form:
+    habit: emergent sedge of leafless hollow green tubes
+    height_m: 1.5
+    spread_m: null
+    leaves: stem-like tubular green leaves
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: dark brown rounded corms with crisp white flesh, on horizontal rhizomes
+    armature: null
+    smell: null
+    notable: the corms stay crisp when cooked, from phenolic cross-links in the cell walls
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - corms
+    preparation: raw, lightly boiled, grilled, pickled or tinned; sliced into stir-fries and dim sum; ground into flour for water chestnut cake; cook or peel well, since raw corms can carry the intestinal fluke Fasciolopsis
+    toxins: []
+    effects: null
+    cultivated: paddy crop, flooded fields
+    market: popular in Chinese cuisine
+  products:
+    food:
+    - corms in stir-fries and steamed meatballs
+    - water chestnut cake from corm flour
+    - Thai thapthim krop dessert
+    medicinal:
+    - corms contain puchiin, a heat-stable antibiotic
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaves as cattle fodder, mulch and compost
+  lore:
+    folklore: []
+    cultures:
+    - in Australia's Northern Territory magpie geese eat the corms in the dry season and nest in the leaves in the wet
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a crisp paddy tuber with a fluke on its skin"
+    dimensions:
+    - terra
+    hooks:
+    - a wetland crop dug from mud, safe once cooked
+  sources:
+  - https://en.wikipedia.org/wiki/Eleocharis_dulcis
+- id: chinese-yam
+  names:
+  - Chinese yam
+  - nagaimo
+  - yamaimo
+  - shānyào
+  - cinnamon vine
+  scientific: Dioscorea polystachya
+  rank: group
+  stands_for:
+  - "Dioscorea japonica: jinenjo, the wild Japanese yam"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: East Asia; introduced to Japan by the 17th century, and to the United States and Europe in the 1800s; invasive in the eastern US
+    ecosystem: moist woods and thickets
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: more frost-tolerant than other yams, wild as far north as New York
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: moist habitats; in Great Smoky Mountains National Park spreading fast in the Tennessee Valley
+    strata:
+    - herbaceous
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: leaves dry 7–9 months after planting, the sign to dig; months not given
+  form:
+    habit: twining vine, turning anticlockwise
+    height_m:
+    - 3
+    - 5
+    spread_m: null
+    leaves: heart-shaped, lobed at the base, up to 11 cm long and wide
+    flowers: small, cinnamon-scented
+    flower_size_cm: null
+    fruit: warty round aerial bulbils under 2 cm in the leaf axils, which sprout into new plants
+    underground: one or more long spindle-shaped tubers, up to 4.5 kg and 1 m deep
+    armature: null
+    smell: flowers smell of cinnamon
+    notable: one of the few yams eaten raw
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - tubers
+    - bulbils
+    preparation: grated raw into slippery tororo, or sliced; soaked in vinegar-water; peel with gloves, since the slime itches the skin
+    toxins:
+    - irritant oxalate crystals in the skin
+    effects: "peeling irritates and itches the hands; lemon juice or vinegar soothes it."
+    cultivated: field crop, a year from planting to harvest
+    market: null
+  products:
+    food:
+    - tororo on rice, noodles and tuna (yamakake)
+    - binder in okonomiyaki and jōyo manjū; Kyūshū karukan cake
+    - bulbils, bland like new potatoes
+    medicinal:
+    - shānyào, 'mountain medicine', in traditional Chinese medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - cutting the vines at ground level only makes the American invasion worse, and herbicides fail
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: an itching tuber and an unkillable vine"
+    dimensions:
+    - terra
+    hooks:
+    - a deep dig for a big raw-edible tuber
+    - bulbils as seeds that spread a weed
+  sources:
+  - https://en.wikipedia.org/wiki/Dioscorea_polystachya
+- id: chrysanthemum
+  names:
+  - chrysanthemum
+  - jú
+  - kiku
+  - gukhwa
+  - florist's daisy
+  scientific: Chrysanthemum morifolium
+  rank: group
+  stands_for:
+  - "Chrysanthemum indicum: the small yellow wild chrysanthemum"
+  - "Chrysanthemum japonense: nojigiku, wild white chrysanthemum of Japan"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - flowers
+  - medicinal
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: East Asia and northeastern Europe, with the centre of diversity in China; cultivated worldwide
+    ecosystem: null
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 10
+    - 11
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; a late bloomer, associated with November; the Kaifeng festival runs 18 October to 18 November
+  form:
+    habit: bushy clump
+    height_m: null
+    spread_m: null
+    leaves: alternate, lobed or toothed, with hairy-based stalks
+    flowers: flower heads from daisy-like to pompons and buttons, white, yellow, purple and red; Meiji ōgiku cultivars over 20 cm across
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: over 20,000 cultivars worldwide, about 7,000 in China
+  edibility:
+    rating: edible
+    edible_parts:
+    - flowers
+    - leaves
+    preparation: flowers boiled into tea, added to hot pot and mixian, or set on sashimi; leaves steamed or boiled as greens
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, florists' flower and tea crop, bred in China since the 15th century BCE
+    market: null
+  products:
+    food:
+    - chrysanthemum tea
+    - gukhwaju, Korean rice wine flavoured with the flowers
+    - chrysanthemum wine of the Double Ninth
+    medicinal:
+    - júhuā and yějúhuā in the Chinese Pharmacopoeia, for colds, headache, vertigo and conjunctivitis
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - pyrethrins from the related pyrethrum daisy, a natural insecticide
+  lore:
+    folklore:
+    - in the Han dynasty chrysanthemum wine was drunk on the ninth day of the ninth month
+    cultures:
+    - one of the Four Gentlemen; the favourite flower of the poet Tao Yuanming
+    - reached Japan from China in the 5th century; the two-layered sixteen-petalled crest became the emperor's symbol in 1869, and the Chrysanthemum Throne is the imperial office
+    - Kiku no Sekku on the ninth of the ninth month dates from 910; kiku ningyō, chrysanthemum dolls, at Nihonmatsu Castle each autumn
+    - inlaid on Goryeo celadon and buncheong ware
+    - the flower of graves and funerals in France, Belgium, Italy, Spain, Poland, Hungary and Croatia; city flower of Chicago since 1966
+    symbolism:
+    - long life and the scholar's integrity in China; grief when white, in China, Japan and Korea
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the imperial flower and long-life wine"
+      liminality: "moderate: the grave flower of Europe"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - an imperial emblem for a court faction
+    - a long-life brew drunk on one autumn day
+  sources:
+  - https://en.wikipedia.org/wiki/Chrysanthemum
+- id: cotton-rose
+  names:
+  - cotton rose
+  - confederate rose
+  - mùfúróng
+  - fuyō
+  scientific: Hibiscus mutabilis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "rose-of-sharon: Korea's hibiscus has smaller flowers that keep their colour"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern China, cultivated across the Yangtze basin and south, especially Hunan and Sichuan; grown on every continent but Antarctica
+    ecosystem: hillsides, roadsides and watersides
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: judged from the range; treelike in USDA zones 9–10
+    elevation_m: null
+    substrate: sandy loam
+    hosts: []
+    niche: hillsides, roadsides and water margins
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    fruiting:
+    - 10
+    - 11
+    foliage: deciduous to semi-deciduous
+    note: northern hemisphere, China (zh.wikipedia)
+  form:
+    habit: large shrub or small tree
+    height_m:
+    - 1.5
+    - 4.6
+    spread_m: null
+    leaves: palmately lobed; stems and leaf stalks densely hairy
+    flowers: saucers, single or double, opening white or pink in the morning, pink at noon and deep red by evening
+    flower_size_cm:
+    - 10
+    - 15
+    fruit: flattened round capsule
+    underground: null
+    armature: null
+    smell: null
+    notable: the colour change is slowed by cold; a white flower kept in a refrigerator stays white until warmed
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - flowers, leaves and roots in Chinese medicine; leaves and roots described as anti-inflammatory
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Chengdu is called Róngchéng, the hibiscus city, for this plant, its city flower
+    - Hunan is called the Land of Hibiscus for its plantings
+    - a 1197 Song painting by Li Di shows the flowers changing colour
+    - the Confederate rose names come from its popularity in the American South during the Civil War
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a flower that changes colour through the day"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a living clock that tells the hour by its flowers' colour
+  sources:
+  - https://en.wikipedia.org/wiki/Hibiscus_mutabilis
+  - https://zh.wikipedia.org/wiki/木芙蓉
+- id: cymbidium
+  names:
+  - cymbidium
+  - Chinese orchid
+  - lán
+  - shunran
+  - boat orchid
+  scientific: Cymbidium goeringii
+  rank: group
+  stands_for:
+  - "Cymbidium ensifolium: jiànlán, spring-autumn orchid"
+  - "Cymbidium sinense: mòlán, New Year orchid"
+  - "Cymbidium kanran: cold orchid"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: much of central and southern China (Shaanxi and Gansu to Zhejiang, Guangdong and Yunnan), Taiwan, Korea, Japan, Bhutan and northeast India
+    ecosystem: forest edges and open woodland on rocky slopes
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: cool, humid, airy conditions; dislikes heat, drought and direct sun
+    elevation_m:
+    - 300
+    - 2200
+    substrate: well-drained, humus-rich, slightly acid soil
+    hosts: []
+    niche: rocky slopes, forest edges and sunlit gaps in forest
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the fetched pages
+  form:
+    habit: terrestrial orchid with grassy leaves
+    height_m: null
+    spread_m: null
+    leaves: narrow, grass-like; varieties named for leaf form
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden and pot ornamental
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - chūnlán, the spring orchid, one of the guólán, the Chinese orchids of cultivation
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the scholar's orchid"
+    dimensions:
+    - terra
+    hooks:
+    - a collector's plant valued by its rare leaf forms
+  sources:
+  - https://en.wikipedia.org/wiki/Cymbidium_goeringii
+  - https://zh.wikipedia.org/wiki/春兰
+- id: daylily
+  names:
+  - daylily
+  - tawny daylily
+  - xuāncǎo
+  - wàngyōucǎo
+  - nokanzō
+  - ditch lily
+  scientific: Hemerocallis fulva
+  rank: group
+  stands_for:
+  - "Hemerocallis citrina: huánghuācài, the yellow daylily grown for its buds"
+  distinct_from:
+  - "tiger-lily: spotted turkscap on a leafy stem"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Asia from the Caucasus through the Himalaya to China, Korea and Japan; escaped across much of the United States and parts of Canada
+    ecosystem: open ground, woods edges and fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: hardy to USDA zone 4; drought-tolerant
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: as an escape, woods, fields, roadsides and ditches, in dense stands
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; "early summer through late autumn" (en.wikipedia) turned into months; zh.wikipedia gives about March to October for the genus
+  form:
+    habit: fans of arching strap leaves under branched flower stalks
+    height_m:
+    - 0.4
+    - 1.5
+    spread_m: null
+    leaves: linear, 0.5–1.5 m long and 1.5–3 cm wide
+    flowers: orange-red trumpets with a pale central stripe on each tepal, 10–20 to a stalk, each lasting one day
+    flower_size_cm:
+    - 5
+    - 12
+    fruit: three-valved capsule 2–2.5 cm; most cultivated plants are sterile triploids
+    underground: tuberous roots and spreading offsets
+    armature: null
+    smell: null
+    notable: each flower opens for one day
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - flower buds
+    - flowers
+    - young shoots
+    - young tubers
+    preparation: buds cooked, or dried as golden needles; petals raw, fried or dried as a soup thickener; young shoots and tubers raw or cooked; zh.wikipedia warns the leaves and underground parts hold a slight toxin and should not be eaten directly
+    toxins: []
+    effects: "all parts are seriously and often fatally toxic to cats, which lick the pollen from their fur; somewhat toxic to dogs."
+    cultivated: garden ornamental and bud crop
+    market: dried golden needles (jīnzhēn) sold across China
+  products:
+    food:
+    - golden needles, the dried buds of H. citrina and kin
+    - cooked buds, said to taste of green beans
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - wàngyōucǎo, the 'forget-sorrow herb'; Ji Kang's Yangsheng Lun links it with forgetting worries
+    cultures:
+    - the mother's flower of China; xuāntáng, 'daylily hall', means one's mother, and chūn xuān bìng mào wishes both parents health
+    - forms dense stands that crowd out native plants in the mid-Atlantic US, where it is called the ditch lily
+    - grown in European gardens since at least the 16th century
+    symbolism:
+    - motherhood and the forgetting of sorrow
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the herb that makes you forget sorrow"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a forget-sorrow draught, with a forgetting side effect
+    - a plant deadly to cats, for a familiar's keeper to avoid
+  sources:
+  - https://en.wikipedia.org/wiki/Hemerocallis_fulva
+  - https://zh.wikipedia.org/wiki/萱草
+- id: dyers-knotweed
+  names:
+  - Japanese indigo
+  - dyer's knotweed
+  - ai
+  - tadeai
+  - liǎolán
+  scientific: Persicaria tinctoria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "indigo: the shrubby tropical Indigofera; this is a knotweed"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: southern China and Vietnam (ja.wikipedia says Southeast Asia); introduced to the rest of China, Japan, Korea, Tibet, the Caucasus, the Russian Far East, Germany and Ukraine
+    ecosystem: field crop
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: grown in subtropical and temperate regions
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: fields
+    strata:
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given in the fetched pages
+  form:
+    habit: much-branched upright annual
+    height_m:
+    - 0.6
+    - 0.9
+    spread_m: null
+    leaves: broad, lance-shaped, pointed; a bruised leaf turns indigo-blue
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: leaves bruise blue
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: leaves as a sashimi garnish, with vinegar to cut the smell of ayu; Tokushima's powdered aiko in sweets, bread, noodles and tea
+    toxins: []
+    effects: null
+    cultivated: dye crop
+    market: Awa (Tokushima) indigo, at its height 150,000–200,000 bales a year in the early 19th century
+  products:
+    food:
+    - aiko leaf powder
+    medicinal:
+    - leaves for fever, detoxification and inflammation; in the Edo period against spider and snake bites
+    psychoactive: []
+    fibre: []
+    dyes:
+    - indigo blue, by rubbing fresh leaves into cloth, or by fermenting dried leaves into sukumo, pounded into aidama cakes, for vat dyeing (aizome)
+    other:
+    - indigo cloth and indigo paper were held to resist insects and fire; sutras were copied on indigo-dyed paper
+  lore:
+    folklore: []
+    cultures:
+    - used as a dye in China in the Western Zhou, the main blue dye of East Asia until Indigofera came from the south
+    - reached Japan around the 6th century; one of the 'three grasses' of the Edo period with safflower and hemp
+    - imported Indian and then German synthetic indigo (from about 1904) nearly ended the crop; Tokushima's 'Ai no furusato Awa' became a Japan Heritage in 2019
+    - "the proverb 'blue comes from indigo but is bluer than indigo', for the pupil who surpasses the master"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the honest blue of work clothes"
+    dimensions:
+    - terra
+    hooks:
+    - a dye-crafting chain from leaf to fermented sukumo to vat
+    - "a proverb-quest: the apprentice who outdoes the master"
+  sources:
+  - https://en.wikipedia.org/wiki/Persicaria_tinctoria
+  - https://ja.wikipedia.org/wiki/アイ_(植物)
+- id: easter-lily
+  names:
+  - Easter lily
+  - trumpet lily
+  - teppō-yuri
+  - Ryukyu lily
+  scientific: Lilium longiflorum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "tiger-lily: orange and spotted"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Taiwan and the Ryukyu (Nansei) Islands; north of Kyushu only where planted; grown commercially in Smith River, California, and southwest Oregon
+    ecosystem: null
+    climate:
+      temperature:
+      - subtropical
+      moisture:
+      - humid
+      note: judged from the range; unlike most bulbs it is weak against drought
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: wild colonies on Okinawa
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere, in its native range; forced to flower for Easter in cultivation
+  form:
+    habit: single upright leafy stem from a bulb
+    height_m:
+    - 0.5
+    - 1
+    spread_m: null
+    leaves: long, oval
+    flowers: pure white fragrant trumpets 10–15 cm long, facing outward at the top of the stem
+    flower_size_cm:
+    - 10
+    - 15
+    fruit: null
+    underground: bulb, increasing by division
+    armature: null
+    smell: fragrant
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: "highly toxic to cats: any part damages the kidney tubules and can cause acute kidney failure; urgent veterinary help is needed."
+    cultivated: garden ornamental and forced pot plant
+    market: bulbs exported from Japan to the United States until 1941; now nearly all North American bulbs come from Smith River
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - shown by Japan at the 1873 Vienna exhibition; Japanese bulbs fed American Easter lily growing until Pearl Harbor cut supply
+    - Bermuda's lily fields shipped bulbs to New York from the 1890s, until a virus struck; Lawrence Ogilvie's controls revived exports from 23 cases in 1918 to 6,043 in 1927
+    - recorded by Thunberg in 1777; taken to Britain in 1819
+    - on a 1982 Japanese 20-yen stamp
+    symbolism:
+    - the resurrection of Christ; churches are decked with it at Easter
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the resurrection flower"
+    dimensions:
+    - aether
+    hooks:
+    - a holy-day flower that is poison to cats and familiars
+  sources:
+  - https://en.wikipedia.org/wiki/Lilium_longiflorum
+  - https://ja.wikipedia.org/wiki/テッポウユリ
+- id: eleuthero
+  names:
+  - eleuthero
+  - Siberian ginseng
+  - ciwujia
+  - devil's bush
+  scientific: Eleutherococcus senticosus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "ginseng: a herb with a single stem; eleuthero is a prickly shrub"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Japan, northern China and Manchuria, Korea, and in Russia Primorye, Khabarovsk, Amur and southern Sakhalin
+    ecosystem: taiga, mixed and coniferous mountain forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: 800
+    substrate: sandy, loamy or heavy clay soils
+    hosts: []
+    niche: undergrowth of spruce, Korean-pine and mixed forest, along streams, under cliffs and scree, mostly on north-facing slopes
+    strata:
+    - shrub
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    fruiting:
+    - 9
+    foliage: deciduous
+    note: northern hemisphere (ru.wikipedia); elevation "up to 600–800 m"
+  form:
+    habit: shrub of many stems, single or in small groups
+    height_m:
+    - 2
+    - 5
+    spread_m: null
+    leaves: palmately compound on long stalks, leaflets obovate and doubly toothed
+    flowers: small, in simple umbels at the branch tips, male pale purple, female yellowish
+    flower_size_cm: null
+    fruit: balls of shiny black drupes 7–10 mm across
+    underground: branched cylindrical rhizome with many roots near the surface
+    armature: stems densely covered with thin prickles pointing downward
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: root extracts sold as supplements and cosmetics as 'Siberian ginseng'
+  products:
+    food: []
+    medicinal:
+    - root extract (eleutherosides) taken as a tonic and 'adaptogen'; the WHO cites support for it as a restorative tonic, but ru.wikipedia says there is no scientific evidence for the claimed effects
+    - high doses may cause irritability, insomnia and anxiety
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - a valuable nectar plant, 75–90 kg of honey per hectare
+    - summer browse for deer and roe deer
+  lore:
+    folklore: []
+    cultures:
+    - registered in Russia as an adaptogen in extracts and tablets
+    - Russian names include 'wild pepper' and 'devil's bush'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a prickly taiga thicket"
+    dimensions:
+    - terra
+    hooks:
+    - a cheap stamina tonic, a poor man's ginseng
+  sources:
+  - https://en.wikipedia.org/wiki/Eleutherococcus_senticosus
+  - https://ru.wikipedia.org/wiki/Элеутерококк_колючий
+- id: fatsia
+  names:
+  - fatsia
+  - Japanese aralia
+  - yatsude
+  - tengu's fan
+  scientific: Fatsia japonica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "rice-paper-plant: bigger, felted leaves and a pithy stem"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern Japan (Honshu from Ibaraki south, Shikoku, Kyushu, Okinawa) and southern Korea; naturalised in New Zealand
+    ecosystem: warm coastal forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: hardy to about −15 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: dim interiors of forest near warm coasts
+    strata:
+    - understory
+    - shrub
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 10
+    - 11
+    - 12
+    fruiting:
+    - 4
+    - 5
+    foliage: evergreen
+    note: northern hemisphere; flowers in late autumn, fruit ripens black the next spring
+  form:
+    habit: stout, sparsely branched evergreen shrub, often many-stemmed
+    height_m:
+    - 1
+    - 5
+    spread_m: null
+    leaves: glossy, leathery, palmately lobed, 20–40 cm wide, usually 7–9 (to 11) coarsely toothed lobes, on stalks to 50 cm; never eight despite the name
+    flowers: small white five-petalled flowers about 5 mm across in round umbels
+    flower_size_cm: 0.5
+    fruit: small black berries about 3 mm
+    underground: null
+    armature: null
+    smell: null
+    notable: a giant hand of a leaf
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - fatsia saponins
+    effects: "eating much of the leaves causes diarrhoea, vomiting and haemolysis; the sticky resinous sap causes contact dermatitis in sensitive people."
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - dried leaves (hakkaku-kinban) as an expectorant; chopped leaves in the bath for rheumatism
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaves once used to kill maggots, which is why it grows beside old station pit toilets
+  lore:
+    folklore:
+    - planted by the house as a charm against evil
+    - called tengu no hauchiwa, the tengu's feather fan
+    cultures:
+    - yatsude, 'eight fingers'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the tengu's fan at the door"
+    dimensions:
+    - enigma
+    - terra
+    hooks:
+    - a ward planted by the door against evil spirits
+    - a fan that a tengu might want back
+  sources:
+  - https://en.wikipedia.org/wiki/Fatsia_japonica
+  - https://ja.wikipedia.org/wiki/ヤツデ
