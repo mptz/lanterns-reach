@@ -909,7 +909,38 @@ them, noted in brackets.
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).
 6d. **Invisible probes, and one visibility fill** (its walks on seen
-   samples brought forward into 6a). A background sweep (owner,
+   samples brought forward into 6a). First, with the sweep (owner,
+   2026-12-12): a survey of every mechanism that detects missing terrain
+   or changes what is drawn, deciding which are needed and how they fit
+   one framework (what each detects, its source on the GPU or CPU, the
+   request or switch it makes, its priority, its cost), written down
+   before anything is built. The inventory to start from:
+   - *planned:* the Surveyor's plan by distance (rung radii, splits and
+     merges, one rung at a time, hysteresis); the eager chunks; tiles (to
+     retire in 6a stage 3); the 2D's level rule and cap;
+   - *GPU-sampled:* gap picks (sky below the horizon) and face picks (a
+     drawn face against unmade space, by the neighbour masks), walked on
+     the CPU; seen samples (sub-cube switches and seen octants; 6a's 2D and
+     3D sample requests); the visibility bits (occlusion, read back);
+     probes (stage 1, magenta);
+   - *state-driven:* upgrades by seen children (swaps), held meshes
+     reinstalled for retreating, coarsening by timeout and the fine
+     reach, reveal (a gap's ray through empty cells to a certain solid),
+     certify (exact surface extremes proving air), water boxes;
+   - *planned here:* the background sweep, invisible probes (stages 2, 3).
+
+   And whether shader subgroups can cut the sampling's cost in the
+   lighting pass (1.92 ms at ground-3d against 1.57 without the seen
+   samples, step 4): the gap picks do an `atomicAdd` and an `atomicMax`
+   per candidate pixel, which a subgroup reduction (`subgroupAdd`,
+   `subgroupMax`, one atomic a subgroup) could cut, as the seen samples
+   already do; the seen samples still hash on every drawn pixel, which one
+   random draw a subgroup could replace (a lane chosen among the
+   subgroup's drawn pixels by ballot, the subgroup's key weighted by its
+   count, as u^(1/n), so each pixel's chance stays uniform). Measured on
+   the HD 620.
+
+   Then the background sweep (owner,
    2026-12-12): a few rays a frame (about 10) from the player, walked as
    the picks are (`firstAlong`, the first unmade cell requested) out to
    1,024 units (the handover), not the reach's 2,048 (owner, 2026-12-12:
