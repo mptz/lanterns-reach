@@ -839,6 +839,12 @@ them, noted in brackets.
          pyramid culls fall in some views (far-field s3-315: 95,757 →
          233), the in-reach 2D no longer occluding; drawing all 2D in the
          second pass, and no split at all, measured no better.
+       - **Looked at** (owner, 2026-12-12, HD 620): not obviously a visual
+         problem. The walls' fill and its cost accepted for now (an
+         unanticipated cost of the stencil); options kept: boundary faces
+         not writing the stencil, by a shader's stencil value
+         (`VK_EXT_shader_stencil_export`, likely not on NVIDIA) or a draw of
+         their own.
      - *Stage 2, detection* (owner, 2026-12-12: the samples kept few, so
        each gives the CPU little more than a pixel and a depth, and the CPU
        does the rest; mechanisms kept orthogonal). Each seen sample
