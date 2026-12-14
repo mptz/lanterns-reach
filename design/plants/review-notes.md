@@ -174,3 +174,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   en says unpalatable, ru says fodder. Rated `unknown` though tagged: `johnson-grass` poisonous
   (cyanide kills stock), `oriental-poppy`. Thin: `galbanum`, `melon`, `johnson-grass`,
   `black-zira`, `calligonum`, `cistanche`, `anabasis`.
+- South–Southeast Asia 1-2: `grass-pea` was probably domesticated in the Balkans or Mediterranean,
+  not South Asia; `bhringraj` and `datura-metel` are American by origin (placement by culture
+  stands); `costus-root` is now *Dolomiaea costus*; `bird's-nest-fern` lists all ten regional palm
+  ids from "often in palm trees" (trim?). Rated `unknown` though tagged: `chitrak`, `hadjod`,
+  `cobra-lily`, `himalayan-nettle`, `crape-jasmine`. Possible pair: `chiretta`/`kalmegh` (green
+  chiretta, an adulterant).
