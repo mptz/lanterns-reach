@@ -192,3 +192,10 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `hosts` (the checker accepts fungus ids). `hydrangea` rated poisonous (a 2025 garnish case)
   though amacha is food; `fujibakama` inedible (pyrrolizidine alkaloids). Thin: `caragana`,
   `cymbidium`.
+- Oceania 1-2: **`cooks-scurvy-grass` has no record** (a bundled two-page fetch was refused by a
+  permission check; the en page "Lepidium oleraceum" alone supports a record). `giant-taro`/`taro`
+  set `serious` (children have died from cunjevoi; `deadly` arguable; taro must match);
+  `egg-and-bacon-pea`/`poison-pea` set `deadly` (fluoroacetate) with no poison-pea page read.
+  `corkwood` reaches 24 m and is rated deadly (perhaps a tree-catalogue entry). `bush-banana` is
+  now *Leichhardtia australis*. `kangaroo-apple`'s fruit is 1–1.5 cm, not egg-sized.
+  `australian-mistletoe` lists 12 eucalypt and wattle ids from a genus-level source.
