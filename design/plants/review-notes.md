@@ -151,3 +151,8 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   (kept *Polianthes tuberosa*); thin: `tola`, `sarsaparilla`, `trachypogon`, `metzgeriothallus`;
   `sensitive-plant` lost the *Mimosa pigra* lore to the page limit. Only two prehistoric records
   have sourced climate bands.
+- Sub-Saharan Africa 1-2: **`castor-bean` has no record**; every fetch of its pages was refused
+  by a content filter (ricin), and the agent rightly stopped rather than work around it. To be
+  written separately. `hook-thorn` reaches 7–9 m (perhaps a tree-catalogue entry). Rated on weak
+  sources: `agapanthus` poisonous; `african-potato` unknown. The gloriosa/yam tells describe only
+  the gloriosa side. Thin: `african-potato`, `elephant-ear-staghorn`, `endod`, `chikanda-orchid`.

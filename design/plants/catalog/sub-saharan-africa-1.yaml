@@ -1,0 +1,2366 @@
+- id: african-dream-root
+  names:
+  - African dream root
+  - ubulawu
+  - iindlela zimhlophe
+  scientific: Silene undulata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Eastern Cape, South Africa
+    ecosystem: null
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture: []
+      note: tolerates heat above 40 °C and frost to about −5 °C
+    elevation_m: null
+    substrate: needs a moisture-retentive seedbed
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: flowering and fruiting months not found
+  form:
+    habit: campion, biennial to short-lived perennial
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: fragrant, opening at night and closing by day
+    flower_size_cm: null
+    fruit: null
+    underground: root, harvested from the second year
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: psychoactive
+    edible_parts:
+    - root
+    preparation: the root is taken by Xhosa healers in initiation to bring dreams
+    toxins:
+    - β-carbolines (norharman, harmalol, harmaline, harmine)
+    - ibogaine
+    effects: vivid, and in Xhosa belief prophetic, lucid dreams; an oneirogen. The en.wikipedia page lists these alkaloids as possibly involved; no poisoning is described.
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - root taken to induce vivid and prophetic dreams
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - sacred to the Xhosa, whose name means 'white ways' or 'white paths'
+    - used in the initiation of traditional healers
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'high: a root drunk to dream with the ancestors'
+      alignment: sacred to Xhosa diviners
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - a dream-root that opens a vision quest or a talk with the dead
+  sources:
+  - https://en.wikipedia.org/wiki/Silene_undulata
+- id: african-eggplant
+  names:
+  - African eggplant
+  - garden egg
+  - scarlet eggplant
+  - gilo
+  - anara
+  - bitter tomato
+  - Ethiopian eggplant
+  - nakati
+  scientific: Solanum aethiopicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tomato: the American relative, with soft red fruit'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to Ethiopia and Eritrea (de.wikipedia); grown across tropical Africa, above all West Africa, and in Asia, the Americas and Basilicata in Italy
+    ecosystem: cultivated fields and gardens
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: a crop of the tropics
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: fruits all year in cultivation
+  form:
+    habit: bushy, prickly nightshade
+    height_m: 0.7
+    spread_m: null
+    leaves: ovate, wavy-lobed, 10–20 cm long on 2–7 cm stalks
+    flowers: white or faintly violet stars, five-parted (six to nine on cultivated plants)
+    flower_size_cm:
+    - 1.5
+    - 2.5
+    fruit: berries 1.5–3 cm (rarely 5), often furrowed, picked green or white; ripe orange to bright red
+    underground: null
+    armature: straight or slightly curved prickles 2–5 mm on stems, 3–7 mm along the leaf veins
+    smell: null
+    notable: bitterness rises with saponin content
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit
+    - leaves
+    preparation: fruit raw or cooked, usually picked green; leaves cooked, more nutritious than the fruit; a tomato-based sauce for yam
+    toxins:
+    - saponins (bitterness)
+    effects: null
+    cultivated: 'field and garden crop in four cultivar groups: Gilo (fruit), Shum (leaves), Kumba (both), Aculeatum (ornamental)'
+    market: cultivation expanding in West Africa
+  products:
+    food:
+    - fruit raw or cooked
+    - leaves as a leaf vegetable
+    - sauce for yam
+    medicinal:
+    - ripe fruit as a remedy for colic and flatulence (de.wikipedia)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - source of disease resistance for breeding eggplant
+  lore:
+    folklore: []
+    cultures:
+    - among the Igbo of Nigeria it stands in for kola nut
+    - the scarlet eggplant, jiló, is now treated as a cultivar group of this species
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hospitality gift set before guests in place of kola
+  sources:
+  - https://en.wikipedia.org/wiki/Solanum_aethiopicum
+  - https://de.wikipedia.org/wiki/Äthiopische_Eierfrucht
+- id: african-potato
+  names:
+  - African potato
+  - star flower
+  - inkomfe
+  - African star grass
+  scientific: Hypoxis hemerocallidea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: southern Africa, from South Africa north to Mozambique and Zimbabwe
+    ecosystem: null
+    climate:
+      temperature: []
+      moisture: []
+      note: null
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not found
+  form:
+    habit: grassland geophyte
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold as a herbal remedy
+  products:
+    food: []
+    medicinal:
+    - promoted for benign prostatic hyperplasia, with no evidence of benefit
+    - may alter cytochrome P450 activity and so interfere with antiretroviral drugs
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - South Africa's health minister Manto Tshabalala-Msimang (1999–2008), 'Dr Beetroot', promoted African potato, garlic, beetroot and lemon for HIV/AIDS over antiretrovirals; the policies are linked to over 300,000 deaths
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: a remedy turned into a political false cure
+    dimensions:
+    - terra
+    hooks:
+    - a quack's cure-all that a healer can expose
+  sources:
+  - https://en.wikipedia.org/wiki/Hypoxis_hemerocallidea
+  - https://en.wikipedia.org/wiki/Manto_Tshabalala-Msimang
+- id: african-rice
+  names:
+  - African rice
+  - red rice
+  - glaberrima
+  scientific: Oryza glaberrima
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rice: Asian rice, a separate domestication, now grown over most of the African rice fields'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: West Africa, from Senegal and the Gambia to Chad and Cameroon; recorded in Zanzibar; introduced in China and the Indian subcontinent
+    ecosystem: rain-fed fields, river floodplains and deep water of the Niger basin
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: drought- and deep-water-resistant; hardier than Asian rice
+    elevation_m: null
+    substrate: some varieties sown directly on higher ground
+    hosts: []
+    niche: floating varieties grow with the flood
+    strata:
+    - herbaceous
+    - aquatic
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: harvests are staggered; months not found
+  form:
+    habit: tufted cereal grass; floating varieties
+    height_m:
+    - 1.2
+    - 5
+    spread_m: null
+    leaves: null
+    flowers: straight, simply branched panicle
+    flower_size_cm: null
+    fruit: small pear-shaped grains with reddish bran and green to black hulls; shatters, losing about half its grain
+    underground: null
+    armature: null
+    smell: null
+    notable: usually under 1.2 m; floating varieties up to 5 m; weaker stems lodge more easily than Asian rice
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: boiled, eaten fresh, or puffed; nutty flavour; Ofada rice in Nigeria
+    toxins: []
+    effects: null
+    cultivated: field and floating rice, mostly rain-fed
+    market: about 20% of commercial rice in West Africa, being replaced by Asian rice
+  products:
+    food:
+    - grain, nutty and often red
+    - Ofada rice of Nigeria
+    - puffed rice
+    medicinal:
+    - local traditional medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - domesticated about 3,000 years ago in the inland delta of the Upper Niger, in present-day Mali
+    - sacred to followers of Awasena among the Jola
+    - brought to Brazil probably by the 1550s; a heritage variety in the United States
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a red rice that rises with the river flood
+  sources:
+  - https://en.wikipedia.org/wiki/Oryza_glaberrima
+- id: african-violet
+  names:
+  - African violet
+  - Usambara violet
+  - saintpaulia
+  scientific: Streptocarpus ionanthus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Tanzania and adjacent south-eastern Kenya; many species in the Nguru Mountains
+    ecosystem: cloud forest, now being cleared for farming
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      note: judged from cloud-forest habitat
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - floor
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen rosette
+    note: 'day-neutral: flowering is not set off by day length'
+  form:
+    habit: rosette
+    height_m:
+    - 0.06
+    - 0.15
+    spread_m:
+    - 0.06
+    - 0.3
+    leaves: rounded to oval, 2.5–8.5 cm, finely hairy and fleshy, on 2–10 cm stalks
+    flowers: five-lobed, in clusters of 3–10 or more; wild plants violet, purple, pale blue or white
+    flower_size_cm:
+    - 2
+    - 3
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: leaves spot if cold water is spilled on them
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental; one of the commonest houseplants, from leaf cuttings and tissue culture
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Baron Walter von Saint Paul-Illaire, a German district commissioner, sent seed to his father in 1892; Hermann Wendland described the genus in 1893
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a rare cloud-forest flower that every parlour knows
+  sources:
+  - https://en.wikipedia.org/wiki/Saintpaulia
+- id: african-wormwood
+  names:
+  - African wormwood
+  - wilde als
+  - umhlonyane
+  - lengana
+  - mhlonyane
+  scientific: Artemisia afra
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mugwort: green-leaved, not silvery and finely cut'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: from South Africa north and east to Ethiopia, including Namibia, Zimbabwe, Tanzania, Kenya and Uganda
+    ecosystem: 'damp places: stream sides, slopes, forest margins and transition zones'
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from habitat and range
+    elevation_m:
+    - 20
+    - 2440
+    substrate: null
+    hosts: []
+    niche: grows in clumps by streams and at forest edges
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 2
+    - 3
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; flowers in late summer (months from the words); elevation from en.wikipedia, which gives no unit
+  form:
+    habit: clump-forming shrub
+    height_m:
+    - 0.5
+    - 2
+    spread_m: null
+    leaves: soft, fern-like, dark green above, paler beneath with white bristles
+    flowers: butter-coloured heads
+    flower_size_cm:
+    - 0.3
+    - 0.5
+    fruit: null
+    underground: null
+    armature: null
+    smell: pungent and sweet when any part is bruised
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves (as tea)
+    preparation: about a quarter cup of fresh leaves steeped 10 minutes, with honey; bitter
+    toxins:
+    - thujone (in the oil)
+    - a cytotoxic sesquiterpene lactone
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - bitter tea and blood purifier
+    - fresh leaves pushed into the nostrils for blocked noses
+    - hot leaves bound over sprains
+    - its use against malaria is unsupported, and it holds no artemisinin
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaves in socks for sweaty feet
+    - powdered leaves repel ants, moths, insects and fleas
+    - steam-distilled oil, about two-thirds thujone
+  lore:
+    folklore: []
+    cultures:
+    - 'one name across many languages: Xhosa umhlonyane, Zulu mhlonyane, Sotho and Tswana lengana, Amharic ariti'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the commonest bitter remedy of the highlands, a starter herb for healers
+  sources:
+  - https://en.wikipedia.org/wiki/Artemisia_afra
+- id: agapanthus
+  names:
+  - agapanthus
+  - African lily
+  - lily of the Nile
+  - isicakathi
+  - blue lily
+  - bloulelie
+  scientific: Agapanthus praecox
+  rank: group
+  stands_for:
+  - Agapanthus africanus
+  - 'Agapanthus inapertus: drooping agapanthus'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Eastern Cape and KwaZulu-Natal, South Africa; naturalised from Australia and New Zealand to the Canary Islands, Mexico and Tristan da Cunha
+    ecosystem: null
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from range; hardy to about −15 °C under mulch
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    fruiting: []
+    foliage: evergreen in mild climates; dies back in cold winters
+    note: southern hemisphere; subsp. praecox December to February, subsp. minimus November to March
+  form:
+    habit: clumps of strap leaves under tall flower stalks
+    height_m:
+    - 0.3
+    - 1
+    spread_m: null
+    leaves: leathery or arching strap leaves, 20–70 cm long and 2–5 cm wide
+    flowers: pseudo-umbel of blue, purple or white trumpets above two large bracts
+    flower_size_cm: null
+    fruit: three-sided capsules of black seeds
+    underground: rhizome with thick, white, fleshy roots
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: the leaves are called poisonous; sap from the leaves may cause itching, burning and skin irritation (en.wikipedia, citation needed)
+    cultivated: garden ornamental, planted on roadsides worldwide
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named from Greek agapē, love, and anthos, flower
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - blue roadside clumps that mark a settled, gardened land
+  sources:
+  - https://en.wikipedia.org/wiki/Agapanthus_praecox
+  - https://en.wikipedia.org/wiki/Agapanthus
+- id: arum-lily
+  names:
+  - arum lily
+  - calla lily
+  - pig lily
+  - varkoor
+  - witvarkoor
+  - death lily
+  scientific: Zantedeschia aethiopica
+  rank: group
+  stands_for:
+  - 'Zantedeschia elliottiana: yellow calla'
+  - 'Zantedeschia rehmannii: pink calla'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: South Africa, Lesotho, Eswatini and Mozambique; a declared weed in Western Australia and a pest plant in New Zealand
+    ecosystem: streams, ponds and marshes
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: evergreen where rain and warmth allow, deciduous where there is a dry season
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: in or on the banks of streams and ponds; as an invader, coastal wetlands near settlements
+    strata:
+    - herbaceous
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen, or deciduous in a dry season
+    note: flowers in spring, summer and autumn; hemisphere and months not given
+  form:
+    habit: clumps of arrowhead leaves
+    height_m:
+    - 0.6
+    - 1
+    spread_m: null
+    leaves: broad, arrow-shaped, dark green, up to 45 cm
+    flowers: pure white spathe up to 25 cm round a yellow spadix up to 9 cm
+    flower_size_cm: 25
+    fruit: null
+    underground: rhizome
+    armature: null
+    smell: faint, sweet
+    notable: null
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - calcium oxalate
+    effects: raw, a severe burning and swelling of the lips, tongue and throat, with stomach pain and diarrhoea
+    cultivated: garden ornamental and cut flower
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flower
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - since 1926 the Easter lily of Irish republicanism, worn for the dead of 1916
+    - Saint Helena's national flower until 2011
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: a white funeral lily of the wet ditches'
+    dimensions:
+    - terra
+    hooks:
+    - a remembrance flower worn for the fallen
+  sources:
+  - https://en.wikipedia.org/wiki/Zantedeschia_aethiopica
+  - https://af.wikipedia.org/wiki/Zantedeschia_aethiopica
+- id: bambara-groundnut
+  names:
+  - Bambara groundnut
+  - Bambara bean
+  - jugo bean
+  - nyimo
+  - earth pea
+  - Congo goober
+  scientific: Vigna subterranea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'cowpea: pods above ground'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: from West Africa (Nigeria, Cameroon, Central African Republic) across sub-Saharan Africa; introduced to Madagascar, India, Indonesia and Brazil
+    ecosystem: cultivated fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: best at 19–30 °C and 750–1,400 mm of rain, from about 300 mm; very drought-resistant
+    elevation_m: null
+    substrate: sandy, well-drained, low-fertility soil, pH 5–6.5
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: flowers 40–60 days after sowing; pods mature in 120–150 days
+  form:
+    habit: low creeping legume that buries its pods
+    height_m:
+    - 0.25
+    - 0.37
+    spread_m: null
+    leaves: three leaflets
+    flowers: small, whitish-yellow, near the ground
+    flower_size_cm:
+    - 0.4
+    - 0.7
+    fruit: almost round, wrinkled pods about 2.5 cm, underground, with one or two hard seeds, cream, brown, red, mottled or black-eyed
+    underground: pods ripen in the soil (geocarpy)
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: boiled (dry beans take 3–4 hours), roasted and salted, or ground into cake or pudding; okpa in Enugu
+    toxins: []
+    effects: null
+    cultivated: field crop of poor soils, grown, sold and processed mainly by women
+    market: null
+  products:
+    food:
+    - boiled or roasted seeds
+    - flour, cake and pudding
+    - okpa breakfast of Enugu
+    - fermented milk drink
+    medicinal:
+    - some traditional African medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaves as livestock feed
+    - seeds for pigs and poultry
+  lore:
+    folklore: []
+    cultures:
+    - named for the Bambara people of Mali, among whom it has cultural weight
+    - valued above all by women subsistence farmers
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bean that hides its pods underground, dug like a root
+  sources:
+  - https://en.wikipedia.org/wiki/Vigna_subterranea
+- id: blood-lily
+  names:
+  - blood lily
+  - fireball lily
+  - poison root
+  - ball lily
+  - Katherine-wheel
+  scientific: Scadoxus multiflorus
+  rank: group
+  stands_for:
+  - 'Scadoxus puniceus: paintbrush lily'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: most of sub-Saharan Africa, from Senegal to Somalia and South Africa; Arabia and the Seychelles
+    ecosystem: savanna woodland, riverine and mountain forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: southern forms need at least 5 °C, tropical forms 10 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: moist, shady sites
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: flowers often appear before the leaves; months not found
+  form:
+    habit: bulb with a ball of flowers on a bare stalk
+    height_m:
+    - 0.12
+    - 1.2
+    spread_m: null
+    leaves: leaf bases form a pseudostem, often spotted reddish-brown to dark violet like the flower stalk
+    flowers: umbel of 10–200 scarlet starry flowers fading to pink
+    flower_size_cm: null
+    fruit: berries 5–10 mm, red in subsp. katherinae
+    underground: rhizomatous bulb
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - alkaloids
+    effects: strongly toxic; lethal to sheep and goats that graze the leaves or bulbs
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - traditional medicine, less used in South Africa than S. puniceus
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - an ingredient of arrow and fish poisons in tropical Africa
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a bulb for arrow poison'
+    dimensions:
+    - terra
+    hooks:
+    - a red ball of flowers that marks a poison-maker's source
+  sources:
+  - https://en.wikipedia.org/wiki/Scadoxus_multiflorus
+- id: blue-lotus
+  names:
+  - blue lotus
+  - blue water lily
+  - Egyptian lotus
+  - seshen
+  - sacred blue lily of the Nile
+  scientific: Nymphaea caerulea
+  rank: species
+  stands_for:
+  - 'Nymphaea nouchali: the blue star water lily of South Asia, often treated as the same species'
+  distinct_from:
+  - 'white-water-lily: the temperate white water lily'
+  - 'sacred-lotus: the Asian lotus, with leaves and flowers held above the water'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - psychoactive
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Nile and south through central, East and southern Africa to Angola and Namibia; Yemen and Dhofar; perhaps extinct in the wild in Israel; introduced in South Asia, Australia and the Americas
+    ecosystem: rivers, lakes and pools
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: hardy to about −1 °C; in cold climates the leaves die back and the rhizome survives underwater
+    elevation_m:
+    - 10
+    - 1650
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - aquatic
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: floating leaves through the warm season
+    note: flowering months from India; each flower opens mid-morning, closes near dusk and lasts about four days
+  form:
+    habit: floating-leaved water lily
+    height_m: null
+    spread_m: null
+    leaves: round, peltate, 8–35 cm, floating
+    flowers: pale bluish-white to sky-blue or mauve stars, yellow at the centre, 14–20 petals
+    flower_size_cm:
+    - 8
+    - 12
+    fruit: berry about 3 cm that bursts; the seeds sink
+    underground: tuberous rhizome
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: psychoactive
+    edible_parts:
+    - rhizome
+    preparation: rhizomes were eaten raw or in curries in western South Africa around 1800, a practice since lost
+    toxins:
+    - nuciferine
+    - apomorphine
+    effects: in a two-volunteer study (1998), enhanced mood, relaxation, disinhibition and sedation from about 15 minutes for a few hours, with next-day headache; a 2021 case series of five reported sedation, disorientation, perceptual disturbance, fast heartbeat and anxiety, resolving in 3–4 hours. Later studies did not confirm the aporphine alkaloids.
+    cultivated: ornamental pools
+    market: sold legally in most US states; banned in Latvia, Poland and Russia since 2009
+  products:
+    food:
+    - rhizome, once
+    medicinal: []
+    psychoactive:
+    - flowers, a mild sedative
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Egyptian art shows it often, as at Karnak; petals were found in Tutankhamun's burial chamber
+    - N. nouchali is Bangladesh's national flower, and a pale blue form, nil mānel, Sri Lanka's
+    - in Sri Lankan Buddhist lore one of the 108 auspicious signs on the footprint of Prince Siddhartha
+    symbolism:
+    - the sun and rebirth, since the flower closes at night and reopens in the morning; tied to Ra's emergence at Heliopolis and to Nefertem
+    - linked to the Festival of Drunkenness for Hathor
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'high: the flower of the sun''s rebirth'
+      alignment: sacred in Egypt
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - a dawn flower picked for a rebirth rite or a dream draught
+  sources:
+  - https://en.wikipedia.org/wiki/Nymphaea_caerulea
+  - https://en.wikipedia.org/wiki/Nymphaea_nouchali
+- id: bottle-gourd
+  names:
+  - bottle gourd
+  - calabash
+  - lauki
+  - opo
+  - hulu
+  - white-flowered gourd
+  scientific: Lagenaria siceraria
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'calabash-tree: the American tree whose round fruits make similar bowls'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to tropical Africa; cultivated throughout the tropics and subtropics
+    ecosystem: cultivated gardens and fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: warm, sunny, sheltered sites
+    elevation_m: null
+    substrate: well-drained, moist, rich soil
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: first flowers about 45 days after sowing; fruit from about two months
+  form:
+    habit: vigorous climbing vine, stems to 9 m
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: white, opening at night; probably moth-pollinated
+    flower_size_cm: null
+    fruit: hard-shelled gourds, huge and round, small and bottle-shaped, or slim and snaking, over 1 m long; record 111.5 kg
+    underground: null
+    armature: null
+    smell: null
+    notable: male flowers on long stalks, female flowers on short stalks above an ovary shaped like the fruit
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - young fruit
+    - shoots
+    - tendrils
+    - young leaves
+    preparation: young fruit cooked as a vegetable; dried strips (kanpyō) in sushi rolls; discard any bitter fruit
+    toxins:
+    - cucurbitacins
+    effects: bitter fruit, from poor storage or over-ripening, can be toxic; deaths have followed drinking unusually bitter juice
+    cultivated: field and garden crop, sown direct or transplanted; a plant can give a fruit a day for 45 days
+    market: null
+  products:
+    food:
+    - young fruit
+    - shoots and leaves as greens
+    - kanpyō strips for makizushi
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - dried gourds as bowls, ladles, water bottles and palm-wine vessels
+    - resonators of the kora, balafon, ngoni, sitar and tanpura; the shekere and the hulusi flute
+    - smoking pipes, penis sheaths in the New Guinea highlands, swimming floats, mate cups
+  lore:
+    folklore:
+    - in African legend a vessel of knowledge and wisdom
+    - Li Tieguai, one of the Eight Immortals, carries a gourd of medicine that never empties
+    cultures:
+    - finds in China and Japan date to 8,000–9,000 years ago, and one from a 12th-dynasty tomb at Thebes to about 4,000
+    - in the Americas over 8,000 years ago, perhaps having drifted from Africa across the ocean
+    - '''Follow the Drinking Gourd'', the Big Dipper as a guide on the Underground Railroad'
+    symbolism:
+    - the Chinese hulu, health and longevity, an attribute of Shouxing, believed to absorb harmful qi
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - 'the universal container: flask, bowl and instrument body'
+    - an immortal's gourd that holds more than it should
+  sources:
+  - https://en.wikipedia.org/wiki/Calabash
+- id: buchu
+  names:
+  - buchu
+  - boegoe
+  - round-leaf buchu
+  scientific: Agathosma betulina
+  rank: group
+  stands_for:
+  - 'Agathosma crenulata: oval-leaf buchu'
+  - the other aromatic Agathosma of the fynbos
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the mountains of the Western Cape, South Africa
+    ecosystem: fynbos
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: judged from fynbos habitat
+    elevation_m:
+    - 300
+    - 700
+    substrate: sandy hills and slopes
+    hosts: []
+    niche: near streams on lower mountain slopes
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not found
+  form:
+    habit: much-branched evergreen shrub
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: opposite, rounded, about 2 cm, glossy and fragrant
+    flowers: five-petalled, white or pale pink
+    flower_size_cm: null
+    fruit: five-parted capsule
+    underground: null
+    armature: null
+    smell: blackcurrant (cassis), from a sulphur monoterpene in the oil
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves (as flavouring and tea)
+    preparation: oil and extracts flavour tea, sweets and buchu brandy
+    toxins: []
+    effects: null
+    cultivated: cultivation under way because wild plants are harvested faster than they regrow
+    market: leaves and oil sold for flavouring and herbal medicine
+  products:
+    food:
+    - flavouring for tea and sweets
+    - buchu brandy liqueur
+    medicinal:
+    - a traditional medicine for kidneys, bladder and urinary infections, and as a diuretic
+    - a brandy tincture, made since Dutch settlers' times
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - essential oil, mainly isomenthone and diosphenol
+    - used as a perfume
+  lore:
+    folklore: []
+    cultures:
+    - indigenous South Africans used it for many disorders before the Dutch took up the brandy tincture
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a fynbos leaf distilled into a scented tonic or perfume
+  sources:
+  - https://en.wikipedia.org/wiki/Agathosma_betulina
+  - https://de.wikipedia.org/wiki/Agathosma_betulina
+- id: buffel-grass
+  names:
+  - buffel grass
+  - African foxtail
+  - bloubuffelgras
+  - dhaman grass
+  - anjan grass
+  scientific: Cenchrus ciliaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: most of Africa, southern Asia east to India, southern Iran and Sicily; sown in Queensland and the Sonoran Desert, invasive in Arizona and Australia
+    ecosystem: dry bush and savanna
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: drought-tolerant; judged from range
+    elevation_m: 2000
+    substrate: light soils high in phosphorus
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not found; burns even in its growing season
+  form:
+    habit: tussock
+    height_m:
+    - 0.2
+    - 1.2
+    spread_m: null
+    leaves: linear, 3–25 cm long, 4–10 mm wide
+    flowers: bristly panicle 2–14 cm long
+    flower_size_cm: null
+    fruit: null
+    underground: deep roots
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: sown as pasture for grazing, hay and silage
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage, good in drought
+    - hay and silage
+  lore:
+    folklore: []
+    cultures:
+    - introduced to Arizona in the 1930s and to the Sonoran Desert for grazing and erosion control; it now carries fire into a desert that did not burn, and saguaros catch fire in it
+    - its thirst kills native palo verdes
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a grass that sets the desert burning'
+    dimensions:
+    - terra
+    hooks:
+    - an invader that turns cactus land into tinder
+  sources:
+  - https://en.wikipedia.org/wiki/Cenchrus_ciliaris
+- id: busy-lizzie
+  names:
+  - busy Lizzie
+  - impatiens
+  - patience plant
+  - Zanzibar balsam
+  - sultana
+  scientific: Impatiens walleriana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: eastern Africa, from Kenya to Mozambique
+    ecosystem: null
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: not frost-hardy; grown as an annual in temperate gardens
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen where frost-free
+    note: months not found
+  form:
+    habit: soft herb with semi-succulent stems
+    height_m:
+    - 0.15
+    - 0.6
+    spread_m: null
+    leaves: alternate, 3–12 cm long, 2–5 cm broad
+    flowers: flat, five-petalled, with a 1 cm spur; cultivars white to purple
+    flower_size_cm:
+    - 2
+    - 5
+    fruit: pods that burst when ripe, throwing the seed
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, one of the most popular bedding plants, from seed or cuttings
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for the missionary Horace Waller (1833–1896)
+    - impatiens downy mildew (Plasmopara obducens) struck it in the UK from 2003 and the US from 2004, worldwide by 2016; a plant dies in about a week
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - seed pods that burst at a touch, a garden prank
+  sources:
+  - https://en.wikipedia.org/wiki/Impatiens_walleriana
+  - https://en.wikipedia.org/wiki/Plasmopara_obducens
+- id: calabar-bean
+  names:
+  - Calabar bean
+  - ordeal bean
+  - esere
+  scientific: Physostigma venenosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ordeal-tree: the sassy-bark tree, a different ordeal poison'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: tropical Africa; the Calabar coast of the Niger delta
+    ecosystem: null
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      note: judged from range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - understory
+    - canopy
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not found
+  form:
+    habit: climber, woody at the base
+    height_m: 15
+    spread_m: null
+    leaves: null
+    flowers: pale pink or purplish, heavily veined with purple, in hanging racemes
+    flower_size_cm: 2.5
+    fruit: pods 15–18 cm with two or three deep chocolate-brown beans the size of a horse bean
+    underground: null
+    armature: null
+    smell: null
+    notable: stem up to 5 cm across at the base
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - physostigmine (eserine)
+    - physovenine
+    - eseramine
+    - calabarine
+    effects: copious salivation, seizures, loss of bladder and bowel control, and finally respiratory failure. In Liverpool in August 1864 at least 46 children were taken to hospital with vomiting and stomach pain after eating the beans; a six-year-old who ate six or more died.
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - physostigmine, used for glaucoma, anticholinergic syndrome (atropine poisoning), myasthenia gravis and slow stomach emptying
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the people of Old Calabar gave the beans to those accused of witchcraft or other crimes; surviving proved innocence
+    - beans reached Britain in 1840; Thomas Fraser studied them in Edinburgh in 1863
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'high: a bean that judges the accused'
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - an ordeal poison, and from it the antidote to nightshade
+  sources:
+  - https://en.wikipedia.org/wiki/Physostigma_venenosum
+- id: cancer-bush
+  names:
+  - cancer bush
+  - kankerbos
+  - balloon pea
+  - unwele
+  - sutherlandia
+  - phetola
+  - insiswa
+  scientific: Lessertia frutescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern Africa (South Africa, Namibia, Botswana, Lesotho); introduced to Australia, Kenya and Mexico
+    ecosystem: dry Karoo and scrub
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: drought-tolerant; judged from range
+    elevation_m: null
+    substrate: any well-drained soil
+    hosts: []
+    niche: a pioneer where little else grows
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; flowers spring to midsummer (months from the words)
+  form:
+    habit: short-lived evergreen half-shrub
+    height_m: 1
+    spread_m: null
+    leaves: narrow, finely hairy, silvery and pinnate; bitter and aromatic
+    flowers: red-orange pea flowers in clusters
+    flower_size_cm: null
+    fruit: inflated, air-filled, red-flushed pods
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves (as a tonic)
+    preparation: null
+    toxins:
+    - L-canavanine
+    effects: 'reported effects mild: diuresis, diarrhoea, constipation, dry mouth; long use may bring on lupus-like autoimmune disease, and there are isolated reports of birth defects and miscarriage'
+    cultivated: garden plant and herbal crop
+    market: null
+  products:
+    food: []
+    medicinal:
+    - a healers' tonic to strengthen the body
+    - taken by AIDS and cancer patients (de.wikipedia; no trial results given)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Zulu unwele dates from its use in the 1918 influenza; Zulu insiswa, 'the one that drives away the darkness'; Tswana phetola, 'it changes'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a balloon-podded tonic bush, prized in plague years
+  sources:
+  - https://de.wikipedia.org/wiki/Ballonerbse
+  - https://en.wikipedia.org/wiki/Lessertia_frutescens
+- id: cape-heath
+  names:
+  - Cape heath
+  - erica
+  - heide
+  scientific: Erica
+  rank: group
+  stands_for:
+  - 'Erica cerinthoides: fire heath, red tubes'
+  - Erica versicolor
+  - 'Erica mammosa: nine-pin heath'
+  - 'Erica plukenetii: hangertjie'
+  - the roughly 690 Cape heaths, by look a needle-leaved shrub with tubes or bells
+  distinct_from:
+  - 'heather: Europe''s moorland heath, with small bells'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: South Africa, above all the Cape Floristic Region; about 690 of some 857 Erica species are endemic there
+    ecosystem: fynbos
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from range
+    elevation_m: null
+    substrate: nutrient-poor, acid soils
+    hosts: []
+    niche: from sea level to high mountains (E. cerinthoides)
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not found; fire seems to stimulate the fire heath's flowering
+  form:
+    habit: needle-leaved shrubs, compact to straggly
+    height_m:
+    - 0.2
+    - 1.5
+    spread_m: null
+    leaves: minute, needle-like, 2–15 mm, evergreen
+    flowers: tubes and bells, facing outward or down; long tubes in most South African species
+    flower_size_cm: null
+    fruit: capsules of tiny seeds that may live in the soil for decades
+    underground: woody rootstock in the fire heath, which resprouts after fire
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the fire heath, rooihaartjie, comes back from its rootstock after a burn
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: each mountain its own heath
+    dimensions:
+    - terra
+    hooks:
+    - sunbird flowers that come back after the fynbos burns
+  sources:
+  - https://en.wikipedia.org/wiki/Erica_(plant)
+  - https://en.wikipedia.org/wiki/Erica_cerinthoides
+- id: cape-reed
+  names:
+  - Cape reed
+  - restio
+  - dekriet
+  - thatching reed
+  scientific: Thamnochortus insignis
+  rank: group
+  stands_for:
+  - 'Elegia capensis: horsetail restio, brush-like whorls'
+  - 'Elegia tectorum: Cape thatching reed'
+  - 'Restio species: the smaller tufted restios'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: Cape Province, South Africa; Thamnochortus insignis in dense stands around Albertinia in the southern Cape, spread along roads from Port Elizabeth to the Cedarberg by thatch lorries
+    ecosystem: fynbos, of which the restios are the defining family
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: Mediterranean; T. insignis hardy to −3 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not found
+  form:
+    habit: tussock of leafless green stems
+    height_m: 2.5
+    spread_m: 3
+    leaves: reduced to sheaths; the green stems do the work of leaves
+    flowers: male and female on separate plants, wind-pollinated; male tassels sway, female flowers sit in bracts
+    flower_size_cm: null
+    fruit: tiny winged nutlets in great numbers, many empty
+    underground: tufts or rhizomes
+    armature: null
+    smell: null
+    notable: the tussock base is 0.5–1 m across and spreads to 3 m or more at the top
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: grown for thatch and as a garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - thatch
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - its thatching crop has crowded out other plants where it is grown
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the thatch of the Cape, cut from fynbos stands
+  sources:
+  - https://en.wikipedia.org/wiki/Thamnochortus_insignis
+  - https://en.wikipedia.org/wiki/Restionaceae
+- id: chikanda-orchid
+  names:
+  - chikanda orchid
+  - kikanda
+  - ground orchid
+  scientific: Disa robusta
+  rank: group
+  stands_for:
+  - Satyrium species
+  - Habenaria species
+  - Disa species of the miombo grasslands
+  distinct_from:
+  - 'disa: the scarlet Cape stream orchid'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Zambia, northern Malawi and south-western Tanzania, with tubers also traded from Angola and the DR Congo; Disa robusta from Burundi and Rwanda to Zambia
+    ecosystem: miombo grassland
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: judged from range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: geophytes; months not found
+  form:
+    habit: ground orchids from tubers
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: tubers
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - tubers
+    preparation: tubers dried and pounded, boiled with groundnut meal, ash water or soda, salt and spices (often chilli) until set into a cake, served sliced
+    toxins: []
+    effects: null
+    cultivated: false
+    market: sold in towns; demand has made the orchids scarce in Zambia and drives illegal imports
+  products:
+    food:
+    - chikanda, 'African polony', a snack, dessert or side with nshima
+    - kinaka of south-western Tanzania
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - in Malawi it is believed to protect against sickness
+    cultures:
+    - traditionally a Bemba dish of north-eastern Zambia, served at weddings
+    - eaten for hundreds of years; once a food of scarcity, now an urban fashion
+    - 16 orchid species in 6 genera found in the trade
+    - the old rule took only tubers that had shed seed and replanted the stalks
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a buried orchid tuber that only becomes food by a recipe
+  sources:
+  - https://en.wikipedia.org/wiki/Chikanda
+  - https://en.wikipedia.org/wiki/Disa_robusta
+- id: chinkerinchee
+  names:
+  - chinkerinchee
+  - chincherinchee
+  - tjienkerientjee
+  - star-of-Bethlehem
+  - wonder-flower
+  scientific: Ornithogalum thyrsoides
+  rank: group
+  stands_for:
+  - 'Ornithogalum dubium: sun star, orange'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Cape Province, South Africa
+    ecosystem: null
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: judged from range; the dormant bulb does not take frost
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: sunny or partly shaded ground
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    fruiting: []
+    foliage: dies back
+    note: southern hemisphere; dormant in winter and soon after flowering
+  form:
+    habit: bulb with a spike of white cups
+    height_m:
+    - 0.29
+    - 0.5
+    spread_m: null
+    leaves: about six, fleshy, lance-shaped, 15–30 cm, dying after flowering
+    flowers: white to cream cups with brown or green centres, 30–50 in a dense raceme or 5–20 in a loose corymb; they turn to the sun
+    flower_size_cm: null
+    fruit: spindle-shaped capsule of shiny black seeds
+    underground: bulb
+    armature: null
+    smell: null
+    notable: stalks squeak when rubbed together, hence the name
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - toxic alkaloids and steroids in the bulbs (genus)
+    effects: some species have killed grazing animals; no human cases described in the sources
+    cultivated: garden ornamental and long-lasting cut flower
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flower
+  lore:
+    folklore: []
+    cultures:
+    - the Afrikaans name copies the squeak of the stalks
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a flower that squeaks when the wind rubs the stems
+  sources:
+  - https://en.wikipedia.org/wiki/Ornithogalum_thyrsoides
+  - https://en.wikipedia.org/wiki/Ornithogalum
+- id: clivia
+  names:
+  - clivia
+  - bush lily
+  - Natal lily
+  - umayime
+  scientific: Clivia miniata
+  rank: group
+  stands_for:
+  - Clivia nobilis
+  - Clivia gardenii
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: South Africa (Eastern Cape, KwaZulu-Natal, Mpumalanga) and Eswatini
+    ecosystem: forest undergrowth
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; C. miniata and C. nobilis in late winter and spring (months from the words), C. gardenii in autumn
+  form:
+    habit: clump of strap leaves
+    height_m: null
+    spread_m: null
+    leaves: strap-like, arching, up to 45 cm, in two opposite rows
+    flowers: umbels of funnel-shaped red, orange or yellow flowers, sometimes faintly sweet
+    flower_size_cm: null
+    fruit: bright red berry up to 5 cm with one to a few seeds often over 1 cm
+    underground: fleshy rhizome up to 2 cm thick with many fleshy roots
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - lycorine
+    effects: toxic in sufficient quantity, particularly to pets and small children
+    cultivated: garden ornamental and houseplant
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for Charlotte Clive, Duchess of Northumberland, once governess of the future Queen Victoria, who first grew it in England
+    - an older common name is now held to be deeply offensive in South Africa
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - orange torches in the deep shade of a coastal forest
+  sources:
+  - https://en.wikipedia.org/wiki/Clivia_miniata
+  - https://en.wikipedia.org/wiki/Clivia
+- id: conebush
+  names:
+  - conebush
+  - tolbos
+  - Leucadendron
+  scientific: Leucadendron
+  rank: genus
+  stands_for:
+  - 'Leucadendron salignum: common sunshine conebush'
+  - 'Leucadendron laureolum: golden conebush'
+  distinct_from:
+  - 'silver-tree: the tree Leucadendron'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Cape provinces and KwaZulu-Natal, South Africa; about 85 species
+    ecosystem: fynbos
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: judged from range
+    elevation_m: null
+    substrate: fire-prone, nutrient-poor soils
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not found
+  form:
+    habit: erect or creeping shrubs, male and female plants separate
+    height_m:
+    - 1
+    - 3
+    spread_m: null
+    leaves: mostly elliptic, sometimes needle-like, often waxy; leaf size differs between the sexes
+    flowers: dense heads at the branch tips
+    flower_size_cm: null
+    fruit: woody, cone-like seed heads; about half the species keep their seed in fire-proof cones until a fire
+    underground: null
+    armature: null
+    smell: null
+    notable: sexual dimorphism among the strongest in flowering plants
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: cut flowers and foliage, from seedlings and cuttings
+    market: sought by florists for colour and long vase life
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flowers and foliage
+  lore:
+    folklore: []
+    cultures:
+    - the name means 'white tree', for the silver tree's leaves
+    - 2 species extinct and about half threatened (2021), by towns, invasive plants, wrong fire regimes and flower picking
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: male and female bushes look like different plants
+    dimensions:
+    - terra
+    hooks:
+    - cones that open only after fire, a key for a burn-and-regrow mechanic
+  sources:
+  - https://en.wikipedia.org/wiki/Leucadendron
+- id: cowpea
+  names:
+  - cowpea
+  - black-eyed pea
+  - niébé
+  - southern pea
+  - lobia
+  - crowder pea
+  - yardlong bean
+  scientific: Vigna unguiculata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bambara-groundnut: pods ripen underground'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: domesticated in Africa (West Africa the centre of diversity, East Africa also possible); grown mostly in Nigeria and Niger, and in Asia and the Americas
+    ecosystem: cultivated fields of savanna and semi-desert
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: best at 30 °C and 400–700 mm of rain; early varieties below 500 mm
+    elevation_m: null
+    substrate: poor, sandy and acid soils, up to 85% sand
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: leaves picked from 4 weeks; dry seed after about 100 days
+  form:
+    habit: erect, trailing or climbing bean
+    height_m:
+    - 0.2
+    - 2
+    spread_m: null
+    leaves: trifoliate, very variable
+    flowers: purple, pink, yellow, white or blue, on stalks 20–50 cm
+    flower_size_cm: null
+    fruit: pods 10–110 cm with 6–13 kidney-shaped seeds, often with a black spot at the hilum
+    underground: taproot to 2.4 m
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - green pods
+    - leaves
+    preparation: seeds in stews, soups and curries, or ground to flour and paste; moin-moin steamed in banana leaves; dan wake dumplings; yardlong pods stir-fried
+    toxins: []
+    effects: null
+    cultivated: field crop of dry, poor soils
+    market: Nigeria and Niger grow about two-thirds of the world's dry cowpeas
+  products:
+    food:
+    - dry seeds
+    - moin-moin and koki
+    - dan wake
+    - leaves and green pods
+    - yardlong bean pods
+    - weaning paste for infants
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - whole plant as forage, perhaps the origin of the name
+  lore:
+    folklore: []
+    cultures:
+    - charred cowpeas from rock shelters in central Ghana date to the 2nd millennium BC
+    - reached the Americas with the slave trade; Hoppin' John, with rice and pork, is eaten on New Year's Day in the American South
+    - the yardlong bean, subspecies sesquipedalis, is named 'a foot and a half long'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hardy bean that feeds both people and herds in a drought
+  sources:
+  - https://en.wikipedia.org/wiki/Cowpea
+- id: crown-of-thorns
+  names:
+  - crown of thorns
+  - Christ plant
+  - Christ thorn
+  - songosongo
+  scientific: Euphorbia milii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Madagascar; grown throughout the tropics
+    ecosystem: null
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: does not take temperatures below 10 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen, leaves mainly on new growth
+    note: flowers all year
+  form:
+    habit: succulent spiny shrub
+    height_m: 1.8
+    spread_m: null
+    leaves: fleshy, green, up to 3.5 cm, mostly at the stem tips
+    flowers: small cyathia, each with a pair of petal-like bracts
+    flower_size_cm: 1.2
+    fruit: null
+    underground: null
+    armature: dense spines up to 3 cm on the stems; irritant milky sap
+    smell: null
+    notable: bracts red, pink or white
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - phorbol esters
+    effects: the milky sap irritates skin and eyes; swallowed, it causes severe stomach pain, mouth and throat irritation and vomiting. Mildly toxic to people, very toxic to horses, sheep, cats and dogs.
+    cultivated: garden ornamental and houseplant
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - extract used as a molluscicide, recommended by the WHO against the snails that carry schistosomiasis
+  lore:
+    folklore:
+    - linked to the crown of thorns worn by Jesus at the Crucifixion
+    cultures:
+    - var. splendens is held to embody the supreme deity in Bathouism, the religion of the Bodo of north-east India and Nepal
+    - named for Baron Milius, governor of Réunion, who brought it to France in 1821
+    symbolism: []
+    notable_individuals:
+    - Wat Phrik in Thailand claims the world's tallest Christ thorn
+  game_fit:
+    fields:
+      savagery: 'moderate: spines and burning sap'
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a holy thorn hedge whose sap kills snails
+  sources:
+  - https://en.wikipedia.org/wiki/Euphorbia_milii
