@@ -167,3 +167,10 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `persian-yellow-rose`'s range on Wikipedia doesn't include Iran or Central Asia; `senna` is
   native only to upper Egypt and Sudan; `tarragon` may be cosmopolitan by range. Thin: `rhazya`,
   `sunrose`. Possible pair: `syrian-rue`/`rhazya` (both called harmal).
+- Middle East–Central Asia 1-2: `colocynth`/`watermelon` should probably be `deadly` (de.wikipedia:
+  3 g lethal, people poisoned taking it for watermelon). `felty-germander` (*Teucrium polium* in
+  the narrow sense) is western Mediterranean only; the Levant-to-Iran plants are other species, so
+  the entry may need re-pointing. `lettuce` was first domesticated near the Caucasus. `alhagi`:
+  en says unpalatable, ru says fodder. Rated `unknown` though tagged: `johnson-grass` poisonous
+  (cyanide kills stock), `oriental-poppy`. Thin: `galbanum`, `melon`, `johnson-grass`,
+  `black-zira`, `calligonum`, `cistanche`, `anabasis`.

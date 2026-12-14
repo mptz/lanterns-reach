@@ -1,0 +1,2783 @@
+- id: alfalfa
+  names:
+  - alfalfa
+  - lucerne
+  - Median grass
+  - yonca
+  - aspast
+  scientific: Medicago sativa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to south-central Asia and first cultivated in Central Asia; now grown worldwide and running wild on roadsides
+    ecosystem: dry grassland, field edges and waysides; fields of fodder
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: deep roots make it drought-resistant; it is grown from temperate to subhumid tropical lands
+    elevation_m: null
+    substrate: deep, well-drained, somewhat limy loam or loess, neutral pH about 6.8–7.5
+    hosts: []
+    niche: sunny, dry grassland and waysides, escaped from fields
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting:
+    - 8
+    - 9
+    - 10
+    foliage: dies back
+    note: northern hemisphere, central Europe; fruiting judged from flowering; a stand lives four to eight years, sometimes over 20, and is cut three or four times a year
+  form:
+    habit: upright, branching, clover-like herb from a deep taproot
+    height_m:
+    - 0.3
+    - 1
+    spread_m: null
+    leaves: trifoliate, the leaflets narrow, toothed at the tip, glossy above and hairy beneath
+    flowers: dense spike-like clusters of 8–25 small pea flowers, purple to blue, sometimes cream or yellow, sweetly scented
+    flower_size_cm: null
+    fruit: flat brown pod coiled in one and a half to three and a half turns, with 2–8 yellowish kidney-shaped seeds
+    underground: taproot usually 2–3 m deep, sometimes over 15 m to groundwater; nitrogen-fixing root nodules
+    armature: null
+    smell: flowers sweetly scented
+    notable: the leaflets fold up at night
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - sprouts
+    - leaves
+    preparation: sprouted seeds raw in salads and sandwiches; dried leaf as tea or supplement
+    toxins:
+    - canavanine
+    - phytoestrogens (coumestrol)
+    effects: raw unsprouted seed is rich in canavanine, which can bring on lupus-like symptoms in susceptible people; the effects reverse when it is stopped. Fresh alfalfa bloats grazing stock, and grazing it at breeding time lowers the fertility of sheep and cattle
+    cultivated: field crop for hay, silage, grazing and green fodder; sprouts grown in trays
+    market: the world's most cultivated forage legume; about 30 million hectares in 2009, most of it in the Americas and Europe
+  products:
+    food:
+    - alfalfa sprouts
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - hay, silage and green fodder, the highest feeding value of the common hay crops, above all for dairy cows, also horses, sheep, goats and rabbits
+    - dehydrated meal to colour egg yolks
+    - green manure that fixes nitrogen
+  lore:
+    folklore: []
+    cultures:
+    - the Median (Iranian) grass, which Pliny says reached Greece about 490 BC with the Persian invasion
+    - in Persia it was the fodder of horses
+    - the name comes through Spanish from the Arabic al-fiṣfiṣa; the linguist Calvert Watkins traced the Arabic to an Old Iranian 'horse food'
+    - the medieval Andalusi agronomist Ibn al-'Awwam wrote on how to grow it
+    - Spanish colonists brought it to the Americas in the 16th century for their horses
+    - lucerne is from Occitan luzerno, 'glow-worm', perhaps for its bright yellow seeds
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the horse fodder of Persian cavalry, a feed that keeps mounts and stock strong
+    - a field that fixes nitrogen and improves the next crop in rotation
+  sources:
+  - https://en.wikipedia.org/wiki/Alfalfa
+  - https://de.wikipedia.org/wiki/Luzerne
+- id: alhagi
+  names:
+  - alhagi
+  - camel thorn
+  - manna plant
+  - Persian manna
+  - khar-e shotor
+  scientific: Alhagi maurorum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - edible
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Anatolia, Cyprus and the Levant through Iraq, Iran, Afghanistan, Pakistan and northern India to Central Asia, the Caucasus, southern Russia, Mongolia and north-west China; naturalised in Australia, the south-western United States and southern Africa
+    ecosystem: deserts of clay or sand, salt flats, desert steppe and riverbanks
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m: null
+    substrate: saline, sandy, rocky and dry soils
+    hosts: []
+    niche: open sands and salt flats, best beside water such as stream banks and irrigation ditches; a weed of fields
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: deciduous
+    note: months not given by the sources
+  form:
+    habit: heavily branched, grey-green, spiny thicket spreading from rhizomes
+    height_m: 0.9
+    spread_m: null
+    leaves: oval to egg-shaped, up to 1 cm long, falling
+    flowers: small bright pink to maroon pea flowers in short spikes
+    flower_size_cm: 1
+    fruit: brown or reddish pods up to 2.5 cm, pinched between the seeds; mottled brown seeds
+    underground: massive rhizome system reaching over 1.8 m deep, sending up shoots over 6 m from the parent
+    armature: long spines along the branches, the lower ones stout, 1–2 cm, the upper slender, 2–3 cm
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - manna (sweet exudate)
+    preparation: the sweet manna is used as a sweetener
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - sweet manna used as a sweetener
+    medicinal:
+    - folk remedy for glandular tumours, nasal polyps and bile-duct ailments
+    - a decoction for jaundice in Iranian folk medicine
+    - also taken as diuretic, laxative and expectorant, and for rheumatism and haemorrhoids
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - a fodder plant, though invading grazing land it is called unpalatable
+  lore:
+    folklore: []
+    cultures:
+    - mentioned in the Quran as a source of sweet manna
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a spiny thicket whose roots run deep and wide under the desert'
+    dimensions:
+    - terra
+    hooks:
+    - manna scraped from a thorn bush, a desert sweetener and a reward for knowing where to look
+    - a root network that finds water far below, a sign of water for desert travellers
+  sources:
+  - https://en.wikipedia.org/wiki/Alhagi_maurorum
+  - https://ru.wikipedia.org/wiki/Верблюжья_колючка_обыкновенная
+- id: aloe-vera
+  names:
+  - aloe vera
+  - true aloe
+  - Barbados aloe
+  - sabr
+  scientific: Aloe vera
+  rank: species
+  stands_for:
+  - 'Aloe perryi: Socotrine aloe, the bitter purging drug traded from Socotra since antiquity'
+  distinct_from:
+  - 'krantz-aloe: the branching southern African aloes'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to south-eastern Arabia in the Hajar Mountains of northern Oman and the eastern UAE; naturalised in North Africa, Sudan, the Canaries, Cape Verde, Madeira and southern Spain and Portugal, and grown worldwide
+    ecosystem: dry rocky mountain slopes
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: intolerant of heavy frost and snow
+    elevation_m: null
+    substrate: well-drained sandy or rocky soil
+    hosts: []
+    niche: sunny, dry places of low rainfall
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: evergreen
+    note: flowers in summer (months judged from 'summer'); fruiting not given
+  form:
+    habit: stemless or very short-stemmed succulent rosette, spreading by offsets
+    height_m:
+    - 0.6
+    - 1
+    spread_m: null
+    leaves: thick, fleshy, green to grey-green, sometimes white-flecked, with small white teeth on the edges; a clear gel inside and a yellow latex under the skin
+    flowers: hanging yellow tubes on a spike up to 90 cm tall
+    flower_size_cm:
+    - 2
+    - 3
+    fruit: null
+    underground: null
+    armature: small white teeth along the leaf edges
+    smell: null
+    notable: the leaves turn red in too much sun
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaf gel
+    preparation: the gel, with the latex removed, goes into yogurts, drinks and desserts
+    toxins:
+    - aloin and other anthraquinones (in the latex)
+    effects: the yellow latex is a strong laxative; taken by mouth it brings abdominal pain, cramps and diarrhoea, and hepatitis with long use; not for pregnancy. Whole-leaf extract is a possible human carcinogen (IARC group 2B, 2016). On the skin some people react with allergy
+    cultivated: commercial plantations; potted and garden ornamental
+    market: gel in lotions, cosmetics, soaps, sunscreens, shampoos and tissues
+  products:
+    food:
+    - gel in yogurts, drinks and desserts
+    medicinal:
+    - gel on minor burns, abrasions, insect bites, windburn and rashes (evidence conflicting)
+    - dried latex (aloe resin) as a laxative
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - moisturiser in cosmetics, soap, shaving cream and shampoo
+    - incense
+  lore:
+    folklore: []
+    cultures:
+    - records of its use as a skin medicine go back to the fourth millennium BCE
+    - drawn in the Juliana Anicia Codex of 512 CE
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a burn salve from the gel and a purge from the yellow latex of the same leaf, the craft being to separate them
+  sources:
+  - https://en.wikipedia.org/wiki/Aloe_vera
+- id: anabasis
+  names:
+  - leafless anabasis
+  - itsegek
+  - ebelek
+  scientific: Anabasis aphylla
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: around the Caspian Sea, Central Asia, and Xinjiang and western Gansu in China
+    ecosystem: desert
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: alluvial fans and dune swales
+    hosts: []
+    niche: alluvial fans and hollows between dunes
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: leafless; green jointed stems
+    note: months not given by the source
+  form:
+    habit: many-branched low shrub of leafless jointed green stems
+    height_m: null
+    spread_m: null
+    leaves: none to speak of (aphylla, 'leafless')
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: planted to catch blowing soil and fix dunes
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - anabasine
+    - anabaseine
+    - anabasamine
+    effects: anabasine acts on nicotinic receptors like nicotine; high doses block nerve transmission with signs of nicotine poisoning, and death by cardiac arrest (asystole)
+    cultivated: planted to stabilise sand dunes
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - anabasine insecticide, widely used in the Soviet Union until 1970
+    - planted as a dune and dust break
+  lore:
+    folklore: []
+    cultures:
+    - anabasine was named after it and first isolated from it, by Orechoff and Menschikoff in 1931
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a leafless desert broom that is a nicotine-like poison'
+    dimensions:
+    - terra
+    hooks:
+    - a vermin poison rendered from the jointed stems
+  sources:
+  - https://en.wikipedia.org/wiki/Anabasis_aphylla
+  - https://en.wikipedia.org/wiki/Anabasine
+- id: anise
+  names:
+  - anise
+  - aniseed
+  - yansun
+  - anason
+  scientific: Pimpinella anisum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - medicinal
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to Turkey, Syria, Lebanon, Jordan, Israel and Cyprus; first cultivated in the Middle East and grown in Egypt for about 4,000 years; now grown in temperate lands worldwide, above all southern Russia
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the native range and growing areas
+    elevation_m: null
+    substrate: light, fertile, well-drained soil
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting:
+    - 8
+    - 9
+    foliage: annual
+    note: northern hemisphere; flowers June to July, or to September by site; fruiting judged from flowering; sown in spring
+  form:
+    habit: slender, branching, softly downy annual umbellifer
+    height_m:
+    - 0.1
+    - 0.9
+    spread_m: null
+    leaves: lower leaves simple, kidney- to heart-shaped and shallowly lobed, 1–5 cm; upper leaves feathery, finely divided
+    flowers: dense umbels 1.5–6 cm across of tiny white flowers
+    flower_size_cm: 0.3
+    fruit: oblong curved ridged seed (schizocarp) 4–6 mm, the aniseed
+    underground: thin taproot
+    armature: null
+    smell: all parts strongly aromatic, of liquorice (anethole)
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - leaves
+    preparation: seed whole or ground in sweets, breads, sausages and teas; fresh leaves chopped into dishes
+    toxins: []
+    effects: null
+    cultivated: field and garden crop
+    market: anise oil production fell to about 8 tons in 1999 against 400 tons of cheaper star anise
+  products:
+    food:
+    - aniseed in sweets and baking (aniseed balls, pizzelle, Pfeffernüsse, Springerle)
+    - anise teas
+    - flavours Levantine arak, Turkish rakı, Greek ouzo, sambuca, pastis and anisette
+    medicinal:
+    - carminative for wind and colic
+    - an expectorant cough tea (Germany's medicinal plant of the year 2014)
+    - Turkish folk appetite stimulant and tranquilliser
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - anise oil (80–90% anethole)
+    - anise scent for drag hunting and fishing lures
+    - aniseed oil capsules in British locomotive bearings, to warn of overheating by smell
+  lore:
+    folklore:
+    - held an aphrodisiac in rural Germany; anise drinks were made for the men in autumn, most potent on St Andrew's Day, the 'Anischtag' of Bohemia
+    - a protection against bad dreams and the evil eye
+    - fed to bought pigeons in Thuringia to bind them to their new loft
+    cultures:
+    - anise liquors are clear and turn milky white with water (the ouzo effect)
+    - Pliny gave it for sleeplessness and, with wine, against asp bites
+    - the aniseed ring was an old offering-bread crumbled into sweet beer at north German harvest feasts and weddings
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a spirit that clouds white when water is added, a tell for alchemists
+    - an anise lure that draws pigeons and fish
+  sources:
+  - https://en.wikipedia.org/wiki/Anise
+  - https://de.wikipedia.org/wiki/Anis
+- id: arfaj
+  names:
+  - arfaj
+  - rhanterium
+  scientific: Rhanterium epapposum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - ecological
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: deserts of the Arabian Peninsula, including Kuwait, Saudi Arabia and Qatar
+    ecosystem: desert shrubland
+    climate:
+      temperature:
+      - subtropical
+      moisture:
+      - arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open desert, greening after winter rain
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting:
+    - 5
+    - 6
+    foliage: drought-deciduous; leaves come quickly after cool-season rain and fall in the summer drought, leaving bare woody branches
+    note: northern hemisphere; fruit forms in late spring (months judged from 'late spring')
+  form:
+    habit: bushy, rounded dwarf shrub, a tangled network of branches
+    height_m: 0.8
+    spread_m: null
+    leaves: small, narrow and thorny
+    flowers: bright yellow daisy heads
+    flower_size_cm: 1.5
+    fruit: many small fruits of 6–8 seeds that fall and lie dormant under the shrub until rain
+    underground: null
+    armature: small thorny leaves
+    smell: null
+    notable: water and reserves stored in the stems carry it through the summer as bare sticks
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - one of the main desert forage plants for camels and sheep
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - national flower of Kuwait and of Saudi Arabia
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - bare grey sticks all summer that burst into leaf and yellow flower after rain, a cue that the desert has turned
+  sources:
+  - https://en.wikipedia.org/wiki/Rhanterium_epapposum
+- id: asafoetida
+  names:
+  - asafoetida
+  - hing
+  - devil's dung
+  - anghuzeh
+  scientific: Ferula assa-foetida
+  rank: group
+  stands_for:
+  - 'Ferula foetida: also tapped for the gum'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Iran and Afghanistan, with gum also from Central Asia and north-western China (Xinjiang)
+    ecosystem: dry mountain steppe
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      note: temperate and dry; best at 250–350 mm of rain a year, partly from spring snowmelt in the uplands
+    elevation_m:
+    - 600
+    - 2400
+    substrate: fertile, well-drained sandy or clayey loam, acid to alkaline, often on slopes steeper than 25%
+    hosts: []
+    niche: open, sunny slopes
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back; the leaves yellow in March or April
+    note: months of flowering not given; latex is collected from about March, shortly before flowering, in 12–16 rounds between June and August; seed is gathered at the end of summer
+  form:
+    habit: a rosette of leaves for about five years, then a thick hollow flowering stem
+    height_m:
+    - 2
+    - 3
+    spread_m: null
+    leaves: a circular mass of leaves 30–40 cm, divided into two to four pairs of segments, with wide sheathing stalks
+    flowers: pale greenish-yellow flowers in large compound umbels on a strongly branched stalk
+    flower_size_cm: null
+    fruit: oval, flat, thin, reddish-brown, with milky juice
+    underground: thick, massive, pulpy taproot, cut to bleed the gum
+    armature: null
+    smell: all parts smell; the gum smells strongly of sulphur and onion, foul raw and like onion or garlic when fried
+    notable: the flowering stem is about 10 cm thick; the resin burns with a white flame and much smoke
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - gum resin (as a spice)
+    preparation: the resin is ground with rice flour and fried in oil or soaked in water; about a sixteenth of a teaspoon seasons one person's dish
+    toxins:
+    - organosulfur compounds
+    - sesquiterpene coumarins
+    effects: low toxicity as a spice; large doses bring lip swelling, fetid belching, wind, diarrhoea, headache and dizziness, convulsions are reported in sensitive people at 0.05–0.1 g, and an infant suffered methaemoglobinaemia
+    cultivated: mostly wild-harvested; some cultivation
+    market: Afghanistan, above all Herat Province, is the main exporter, about 500–600 tonnes a year by estimate
+  products:
+    food:
+    - hing, the spice of Indian cooking, used by Brahmins, Jains and Hare Krishna devotees in place of onion and garlic
+    medicinal:
+    - in Ayurvedic texts (Charaka and Sushruta Samhita), the Talmud, Rhazes and Avicenna, and early modern pharmacopoeias
+    - the 'Median juice' of Dioscorides
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - perfume fixative (asafoetida absolute)
+    - pesticide and repellent against caterpillars, nematodes and termites, and against cats, dogs, rabbits and game
+  lore:
+    folklore: []
+    cultures:
+    - taken by Alexander's expedition for a cheaper silphium, the lost spice of Cyrene
+    - collectors in Iran and around Herat mark plants in autumn and cut the root in spring, the method described by Kaempfer in the 1690s
+    - Garcia de Orta (1563) found it came to India from Khorasan by way of Hormuz
+    - the Bhagavata Purana says one must not have eaten hing before worship
+    - devil's dung, Teufelsdreck, merde du diable
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: a stinking gum that becomes savoury in hot oil'
+    dimensions:
+    - terra
+    hooks:
+    - a stink-gum that repels animals and pests
+    - a silphium substitute, linked to the lost spice of legend
+  sources:
+  - https://en.wikipedia.org/wiki/Asafoetida
+- id: barberry
+  names:
+  - barberry
+  - common barberry
+  - zereshk
+  - pipperidge
+  - Berberitze
+  scientific: Berberis vulgaris
+  rank: species
+  stands_for:
+  - 'Berberis integerrima: the seedless (bidaneh) barberry of South Khorasan, the main source of zereshk'
+  distinct_from:
+  - 'gooseberry: gooseberry has single thorns and big hairy fruit'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - product
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: central and southern Europe, north-west Africa and western Asia to the Caucasus; naturalised in northern Europe and North America (Nova Scotia to Nebraska and the north-west); the seedless barberry is grown in South Khorasan, Iran
+    ecosystem: thickets, wood edges and open floodplain woods
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: null
+    elevation_m: 2660
+    substrate: limy, dry to moderately moist, nitrogen-poor soil
+    hosts: []
+    niche: wood edges and scrub, in sun or half shade; to 2500 m in the Alps and 2660 m in the Upper Engadine
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting:
+    - 8
+    - 9
+    - 10
+    foliage: deciduous
+    note: northern hemisphere; berries ripen in late summer or autumn (months judged)
+  form:
+    habit: spiny, much-branched deciduous shrub
+    height_m:
+    - 1
+    - 4
+    spread_m: null
+    leaves: small, oval, 2–5 cm, with spiny-toothed edges, in clusters of 2–5 above each spine
+    flowers: hanging clusters of up to 30 small yellow cup-shaped flowers, scented
+    flower_size_cm:
+    - 0.4
+    - 0.6
+    fruit: oblong scarlet berry 7–10 mm, very sour
+    underground: bright yellow root
+    armature: three-branched spines 3–8 mm (one- to seven-parted) under each leaf cluster
+    smell: the flowers' strong scent is unpleasant to some
+    notable: the bark is grey-brown outside and bright yellow within; the stamens snap inward when touched, dusting insects with pollen
+  edibility:
+    rating: edible
+    edible_parts:
+    - berries
+    preparation: dried as zereshk and cooked with rice; jam and jelly (high in pectin); dried like raisins; fermented in the Caucasus
+    toxins:
+    - berberine, berbamine and other alkaloids (in all parts but the berries, most in the root bark)
+    effects: the plant apart from the berries causes nausea, vomiting, diarrhoea and kidney irritation; few cases in children show symptoms
+    cultivated: orchards of seedless barberry (zereshk-estan) in South Khorasan, Iran, for about 200 years; hedges and garden ornamental
+    market: Iran is the largest producer of zereshk, about 85% from Qaen and 15% from Birjand; about 4500 tonnes of fruit a year in Khorasan
+  products:
+    food:
+    - zereshk polo, barberry rice with chicken
+    - jam, jelly and comfits
+    - tart seasoning for chicken, fish and roasts
+    medicinal:
+    - folk decoction for stomach complaints and coughs
+    - root for liver, gall and jaundice
+    - berberine (isolated from the root bark in 1830), studied for lowering blood lipids and sugar
+    psychoactive: []
+    fibre: []
+    dyes:
+    - bark and root dyed textiles, leather and wood yellow
+    other:
+    - hard wood for inlay and turning
+    - hedging
+  lore:
+    folklore:
+    - Dioscorides tells that the root struck or rubbed three times over a pregnant woman's belly brings premature birth
+    cultures:
+    - the alternate host of wheat stem rust; it was nearly wiped out in parts of Europe, and is banned in Canada and in Connecticut, Massachusetts, Michigan and New Hampshire
+    - in 18th-century France farmers and jam-makers quarrelled over the rust link, the jam-makers calling it superstition, until de Bary proved it in 1866
+    - the name comes through medieval Latin from Arabic barbaris
+    - Hildegard's gelbaum, 'yellow tree', for its dye bark
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'low: a thorny hedge with sour berries'
+    dimensions:
+    - terra
+    hooks:
+    - a yellow dye from the bark and a sour red berry from the same thorn
+    - a hedge that brings blight to the wheat fields nearby, so farmers grub it out
+  sources:
+  - https://en.wikipedia.org/wiki/Berberis_vulgaris
+  - https://de.wikipedia.org/wiki/Gewöhnliche_Berberitze
+- id: barley
+  names:
+  - barley
+  - wild barley
+  - jaw
+  - jow
+  scientific: Hordeum vulgare
+  rank: species
+  stands_for:
+  - 'Hordeum vulgare subsp. spontaneum: wild barley, two-rowed, shattering ears'
+  - two-row and six-row barley
+  distinct_from:
+  - 'wheat: barley has long stiff awns and loose hulls stuck to the grain'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: wild barley from North Africa and Crete to Tibet; domesticated in the Fertile Crescent (and perhaps again in Tibet), grown in temperate lands worldwide and in the highlands of South Asia, East Africa and the Andes
+    ecosystem: fields; wild barley on the hills and steppe of the Fertile Crescent
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: prefers 15–20 °C in the growing season; drought- and salt-tolerant, less winter-hardy than wheat or rye; irrigated in dry regions
+    elevation_m: 2000
+    substrate: well-drained, deep, moist soil; tolerant of salinity
+    hosts: []
+    niche: full sun on tilled land
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given; winter barley is sown in September and is the first grain harvested, spring barley sown late February to early April ripens in under 100 days (central Europe); ripe ears turn yellow and droop
+  form:
+    habit: tufted annual cereal grass
+    height_m:
+    - 0.7
+    - 1.2
+    spread_m: null
+    leaves: flat blades 20–45 cm long, 8–12 mm wide
+    flowers: ear 6–12 cm long of spikelets in threes in a herringbone pattern, each with a long stiff awn, so the ear looks tufted; in six-row barley all three spikelets set grain, in two-row only the middle one
+    flower_size_cm: null
+    fruit: grain with the hull stuck to it (loose in naked barley); wild barley's ears shatter
+    underground: fibrous roots
+    armature: awns 8–16 cm, rough; their bits irritate the airways of horses and pigs bedded on the straw
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: dehulled or pearled and boiled in soups and stews; meal for gruel (sawiq) and flatbread; malted for beer and whisky; roasted for barley tea
+    toxins: []
+    effects: null
+    cultivated: field cereal, sown in winter or spring
+    market: fourth grain in the world in 2023, 146 million tonnes; 70% goes to animal feed and 30% to malting
+  products:
+    food:
+    - pot and pearl barley
+    - barley meal and bread
+    - sawiq gruel
+    - kashk and keşkek
+    - Ramadan barley soup in Saudi Arabia
+    - cholent (originally a barley porridge)
+    - tsampa in Tibet
+    - beremeal bannocks
+    - mugimeshi and boribap
+    - barley water and barley tea
+    - beer, barley wine and whisky
+    medicinal:
+    - barley water as a remedy in Avicenna
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - animal feed
+    - straw
+    - bales of straw floated in ponds against algae
+  lore:
+    folklore:
+    - John Barleycorn, the English song in which barley is reaped and malted like a man tortured, and takes his revenge by making men drunk
+    - Scyld Scefing and his son Beow ('barley') of Beowulf, perhaps corn-gods; Tolkien's 'King Sheave'
+    - the kykeon of barley and herbs drunk by the initiates at Eleusis; Demeter's name may mean 'barley-mother'
+    cultures:
+    - wild barley ground at Ohalo II on the Sea of Galilee about 23,000 BC
+    - domesticated around 9000 BC; the earliest domestic barley is from Jarmo in Iraq
+    - in Mesopotamia barley was money, measured by the shekel, and barley beer one of the first drinks
+    - a stalk of barley was the symbol of the goddess Shala
+    - the barleycorn, three or four to the inch in England; barn is from Old English bere-aern, 'barley-store'
+    - yava of the Rigveda
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the first grain and the first beer, the base of farming and brewing
+    - barley as currency and a unit of weight in early trade
+  sources:
+  - https://en.wikipedia.org/wiki/Barley
+  - https://de.wikipedia.org/wiki/Gerste
+- id: bitter-vetch
+  names:
+  - bitter vetch
+  - ervil
+  - kersannah
+  - burçak
+  scientific: Vicia ervilia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: wild in Anatolia and northern Iraq, south along the Anti-Lebanon of Syria and Lebanon; grown across the Mediterranean, North Africa, western and Central Asia and the Caucasus, still as a fodder crop in Morocco, Spain and Turkey
+    ecosystem: fields and dry cultivated ground
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: bears great drought but little frost
+    elevation_m: null
+    substrate: moist, well-drained soils, including very shallow alkaline ones
+    hosts: []
+    niche: dry fields; not in heavy shade
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: annual
+    note: flowers April to May or July by site (Switzerland); fruiting not given
+  form:
+    habit: upright or ascending, branching annual vetch without tendrils
+    height_m:
+    - 0.2
+    - 0.65
+    spread_m: null
+    leaves: pinnate, 10–15 cm, with 8–15 pairs of narrow leaflets, ending in a point, not a tendril
+    flowers: two to four nodding pea flowers, yellowish-white with lilac markings on the standard, pale lilac wings
+    flower_size_cm:
+    - 0.7
+    - 0.8
+    fruit: hanging pod 15–22 mm, beaded between its two to four seeds; seeds three-cornered, yellow-brown to reddish-grey
+    underground: strong taproot
+    armature: null
+    smell: null
+    notable: split seed looks like red lentils
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - seeds
+    preparation: the bitterness must be leached out by boiling in several changes of water; eaten in soups
+    toxins:
+    - cyanogenic glycosides
+    - canavanine
+    - trypsin inhibitors
+    effects: null
+    cultivated: field crop, now mostly for fodder
+    market: null
+  products:
+    food:
+    - seeds in soups after leaching, eaten only by the poorest or in famine
+    medicinal:
+    - Pliny, citing Augustus, who wrote that a diet of bitter vetch restored his health
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - concentrated feed for sheep and cattle, prized by farmers since the beginning of agriculture
+  lore:
+    folklore: []
+    cultures:
+    - one of the founder crops of the Neolithic; the earliest domestic seed is from sites in Turkey of the 7th and 6th millennia BC
+    - linked with the Talmudic borit karshina, an ingredient of the incense of the Tabernacle and the Temples in Jerusalem
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a famine food that must be boiled bitter-free in several waters, a test of patience and of knowing how
+  sources:
+  - https://en.wikipedia.org/wiki/Vicia_ervilia
+  - https://de.wikipedia.org/wiki/Linsen-Wicke
+- id: black-iris
+  names:
+  - black iris
+  - oncocyclus iris
+  - sawsan
+  scientific: Iris nigricans
+  rank: group
+  stands_for:
+  - 'Iris atropurpurea: coastal Israel'
+  - 'Iris haynei: Gilboa iris'
+  - 'Iris lortetii: Lebanon and Galilee'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Levant; Iris nigricans is endemic to Jordan, Iris atropurpurea to the coastal plain of Israel (Sharon and Philistine plains)
+    ecosystem: dry hills, desert edges and old coastal sand dunes
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: needs very dry conditions; a dry Mediterranean climate
+    elevation_m: null
+    substrate: poor sandy or gravelly soil, sharp drainage; I. atropurpurea on lime-free soils
+    hosts: []
+    niche: in direct sun, with heliotrope, scabious and grasses; rhizomes lie at the surface in the sun's heat
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 2
+    - 3
+    fruiting: []
+    foliage: dies back
+    note: Iris atropurpurea flowers February to March in the wild, April to May in cultivation; each flower lasts about five days; foliage judged from 'geophyte'
+  form:
+    habit: clump-forming rhizomatous iris with sickle-shaped grey-green leaves and one or two huge flowers per stem
+    height_m:
+    - 0.15
+    - 0.35
+    spread_m: null
+    leaves: grey-green, linear, recurved or sickle-shaped
+    flowers: one or two huge flowers, blackish-purple, burgundy or red-brown, with a darker signal patch and a yellow beard tipped purple; some species veined or spotted; buds black
+    flower_size_cm:
+    - 8
+    - 15
+    fruit: seed capsule
+    underground: stout rhizome at the soil surface, spreading by thin stolons into wide clumps
+    armature: null
+    smell: null
+    notable: the flowers give no nectar
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: like many irises, the rhizome and leaves cause stomach pain and vomiting if eaten; handling can irritate the skin or bring an allergic reaction
+    cultivated: garden ornamental, rarely, in pots in frost-free greenhouses
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Israel protected its endemic irises by law in 1964; Iris atropurpurea, once widespread on the coast, now survives only in nature reserves after citrus groves and towns took its sands
+    - Jordan has eight other native irises, most endangered; the black-flowered ones are confused with Iris nigricans
+    symbolism:
+    - Iris nigricans is the national flower of Jordan
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: a flower so dark it reads as black, blooming on the edge of the desert'
+    dimensions:
+    - enigma
+    hooks:
+    - a rare protected flower, collected at a cost or left untouched
+  sources:
+  - https://en.wikipedia.org/wiki/Iris_nigricans
+  - https://en.wikipedia.org/wiki/Iris_atropurpurea
+- id: black-zira
+  names:
+  - black zira
+  - black caraway
+  - kala jeera
+  - zireh kuhi
+  - shahi jeera
+  scientific: Bunium persicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nigella: also sold as black cumin; nigella has blue flowers and angular black seeds'
+  - 'cumin: cumin seed is paler and larger'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Afghanistan, Iran, Kyrgyzstan, Tajikistan and Turkmenistan, Pakistan and Jammu and Kashmir
+    ecosystem: mountains
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given; the fruits are harvested once the plant has dried out
+  form:
+    habit: pale green, hairless umbellifer with a straight ribbed stem
+    height_m:
+    - 0.4
+    - 0.6
+    spread_m: 0.25
+    leaves: two to three times pinnate
+    flowers: small white flowers in compound umbels of 15–20 rays
+    flower_size_cm: null
+    fruit: slender, elongated, ribbed dark seeds (half-fruits)
+    underground: null
+    armature: null
+    smell: smoky and earthy; nutty when heated
+    notable: no more than 5–8 g of seed can be picked from one plant
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: whole, not ground, as a garnish for special dishes; pulao and biryani
+    toxins: []
+    effects: null
+    cultivated: false
+    market: costly for its small yield per plant
+  products:
+    food:
+    - spice of northern India, Pakistan, Bangladesh, Afghanistan, Tajikistan and Iran
+    medicinal:
+    - used as a medicinal plant
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - shahi zeera, 'imperial cumin', may be a distortion of Persian syahi, 'black'
+    - often confused with and replaced by nigella, also called black cumin
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a costly wild spice that gives only a pinch per plant, a reward for mountain foragers
+  sources:
+  - https://en.wikipedia.org/wiki/Elwendia_persica
+  - https://de.wikipedia.org/wiki/Bunium_persicum
+- id: blue-fenugreek
+  names:
+  - blue fenugreek
+  - blue melilot
+  - utskho suneli
+  - Zigerklee
+  - Schabzigerklee
+  scientific: Trigonella caerulea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fenugreek: white flowers, long beaked pods'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: known only in cultivation, probably from Trigonella procumbens of the eastern Mediterranean and the Caucasus; grown in Georgia, Switzerland and South Tyrol
+    ecosystem: gardens and fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      note: bands judged from where it is grown
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting:
+    - 5
+    - 6
+    foliage: annual
+    note: northern hemisphere; mown one to three times a year just before or after flowering
+  form:
+    habit: upright clover-like annual with a hollow stem
+    height_m:
+    - 0.2
+    - 1
+    spread_m: null
+    leaves: three leaflets 2–5 cm, oval to oblong, saw-toothed above
+    flowers: dense globular heads of small blue (or white) pea flowers on stalks longer than the leaves
+    flower_size_cm: 0.6
+    fruit: small erect pod 4–5 mm with a 2 mm beak; brown seeds
+    underground: taproot with nitrogen-fixing nodules
+    armature: null
+    smell: strongly of fresh hay (coumarin), milder than fenugreek; the scent lasts in century-old herbarium sheets
+    notable: a good bee plant
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - flowers
+    - pods
+    - seeds
+    preparation: dried and ground as a spice
+    toxins: []
+    effects: null
+    cultivated: garden and field herb
+    market: in Lachen, Schwyz, once grown by almost every family, by 2025 one producer was left
+  products:
+    food:
+    - utskho suneli in Georgian khmeli suneli and Svan salt
+    - flavours Swiss Schabziger cheese
+    - spice for South Tyrolean rye flatbreads (Vinschgauer, Schüttelbrot)
+    medicinal:
+    - stimulates appetite and digestion
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - bee forage
+  lore:
+    folklore: []
+    cultures:
+    - the Zigerchrutverband of Lachen, founded 1917, dissolved in the 2020s
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a hay-scented herb that flavours a green cheese, an ingredient for mountain cooking
+  sources:
+  - https://en.wikipedia.org/wiki/Trigonella_caerulea
+  - https://de.wikipedia.org/wiki/Schabzigerklee
+- id: broomrape
+  names:
+  - broomrape
+  - Egyptian broomrape
+  - orobanche
+  - jalouk
+  scientific: Phelipanche aegyptiaca
+  rank: group
+  stands_for:
+  - 'Orobanche crenata: crenate broomrape, on broad bean and lentil'
+  - 'Orobanche cumana: sunflower broomrape'
+  distinct_from:
+  - 'cistanche: taller, yellow, on desert shrubs'
+  - 'striga: green-leaved, red-flowered, on cereals'
+  - 'dodder: twines above ground'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to the Middle East; a crop parasite around the Mediterranean, North Africa and Asia to southern Russia; the genus is mostly of the temperate Northern Hemisphere
+    ecosystem: cultivated fields, above all irrigated ones
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: needs high temperatures to germinate and grow; seeds after-ripen through the dry season and wake with the rains
+    elevation_m: null
+    substrate: high-pH soils
+    hosts:
+    - tomato
+    - potato
+    - tobacco
+    - eggplant
+    - peppers
+    - peas
+    - carrot
+    - celery
+    - mustard
+    - spinach
+    - chrysanthemum
+    - melons
+    - broad bean (crenate broomrape)
+    - sunflower (sunflower broomrape)
+    niche: at the foot of its host crop, attached to its roots underground
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 2
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: no leaves; nothing shows above ground except when flowering
+    note: broomrapes generally flower from late winter to late spring (months judged); fruiting not given
+  form:
+    habit: short, leafless flowering spike with no green, rising from the host's roots
+    height_m:
+    - 0.1
+    - 0.6
+    spread_m: null
+    leaves: triangular scales only
+    flowers: dense spike of 10–20 snapdragon-like flowers, purple in Egyptian broomrape (yellow, white or blue in others), on a purple to brown or straw-coloured stem
+    flower_size_cm: null
+    fruit: capsule of hundreds of thousands of dust-like seeds 0.15–0.5 mm, tan to brown, blackening with age
+    underground: attaches to host roots; seeds stay viable in soil over 15 years, waiting for a chemical signal from a host root
+    armature: null
+    smell: null
+    notable: the name is Greek orobanche, 'vetch-strangler'
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - stems of bean broomrape (Orobanche crenata) gathered and eaten in Apulia
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - crop losses of about $1.3–2.6 billion a year around the Mediterranean, North Africa and Asia; it threatens processing tomatoes in Israel
+    - a declared weed in Australia, where some states require destruction and reporting
+    - broomrape is broom plus Latin rapum, 'tuber'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a blight that drinks a field from below'
+      weirdness: 'moderate: a plant with no green that appears only to flower'
+    dimensions:
+    - enigma
+    hooks:
+    - seeds that wait 15 years in the soil for the right crop, a curse on a field
+  sources:
+  - https://en.wikipedia.org/wiki/Orobanche_aegyptiaca
+  - https://en.wikipedia.org/wiki/Orobanche
+- id: calligonum
+  names:
+  - calligonum
+  - arta
+  - abal
+  - fire bush
+  - zhuzgun
+  - dzhuzgun
+  scientific: Calligonum comosum
+  rank: group
+  stands_for:
+  - 'Calligonum spp.: the zhuzgun of the Karakum and Kyzylkum'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Calligonum comosum in the Sahara, Socotra and the Arabian Peninsula east through the Middle East to Pakistan and the Rajasthan desert; the genus (about 41 species) across North Africa, western, southern and Central Asia and central China
+    ecosystem: sand desert
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: sand
+    hosts: []
+    niche: dunes and sand plains
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: nearly leafless; green switch stems
+    note: months not given by the sources
+  form:
+    habit: broom-like shrub, green branches splitting from the main stem like the wisps of a broom
+    height_m: 1.2
+    spread_m: null
+    leaves: tiny, linear or scale-like, or absent
+    flowers: small, single or in loose clusters in the leaf axils, five-parted
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: high in sugar and nitrogen
+  edibility:
+    rating: edible
+    edible_parts:
+    - flowers
+    preparation: eaten fresh
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - flowers eaten fresh
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - smokeless firewood
+    - forage for livestock
+    - sand-dune stabiliser
+  lore:
+    folklore: []
+    cultures:
+    - taken as a sign of fresh water nearby
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - smokeless firewood, for a fire that does not give a camp away
+    - a sign that fresh water lies near
+  sources:
+  - https://en.wikipedia.org/wiki/Calligonum_comosum
+  - https://en.wikipedia.org/wiki/Calligonum
+- id: camel-grass
+  names:
+  - camel grass
+  - camel hay
+  - squinanth
+  - straw of Mecca
+  - idhkhir
+  - citronnelle du désert
+  scientific: Cymbopogon schoenanthus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: North Africa to the Sahel, the Near East and Arabia to Iran, and southern Asia
+    ecosystem: open semi-desert
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: limy, stony soils
+    hosts: []
+    niche: open semi-desert ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources
+  form:
+    habit: tufted perennial grass
+    height_m:
+    - 0.2
+    - 1.3
+    spread_m: null
+    leaves: thread-like to flat blades 15–35 cm long, 1.5–4 mm wide, turning red and curling as they age
+    flowers: erect, sheathed panicles 10–30 cm of densely hairy racemes, with awns 6–9 mm
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: fresh leaves aromatic when crushed, 'but not of lemon' (Maire)
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves (as tea)
+    preparation: herbal tea
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - herbal tea
+    medicinal:
+    - tea in the Timbuktu region for women's cycles, labour and after birth, contraception, and for bloating
+    - Culpeper's squinanth, 'as great an expeller of wind as any'
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - camel grass oil (sold as lemongrass oil) in cosmetics, shampoos and lotions
+    - Roman wine spice and scented oil for cosmetics and perfume
+    - fodder in the Sahel
+  lore:
+    folklore: []
+    cultures:
+    - schoenanthus is from Greek schoinou anthos, 'flower of the scented rush'
+    - Hill's Family Herbal (1812) says it was once in great esteem as a medicine but was then little regarded
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a scented desert grass for perfumed oil and spiced wine
+  sources:
+  - https://en.wikipedia.org/wiki/Cymbopogon_schoenanthus
+  - https://fr.wikipedia.org/wiki/Cymbopogon_schoenanthus
+- id: carrot
+  names:
+  - carrot
+  - cultivated carrot
+  - havij
+  - black carrot
+  scientific: Daucus carota subsp. sativus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wild-carrot: its wild ancestor, with a thin white root and Queen Anne''s lace flowers'
+  lookalikes:
+  - id: poison-hemlock
+    danger: deadly
+    tell: hemlock has a smooth purple-blotched stem, a mousy smell and no hairs; carrot is hairy and smells of carrot
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: domesticated in Central Asia, probably Iran and Afghanistan (Greater Persia is still the centre of the wild carrot's diversity); grown worldwide, China producing 44% of the crop
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from where it is grown
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: cultivated ground in sun
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: the first year's rosette dies back over winter; the second year flowers and dies
+    note: months not given; the root is pulled at the end of the first year, the plant flowers in its second, one plant flowering for 30–50 days
+  form:
+    habit: rosette of feathery leaves over a thick taproot, then a branched flowering stalk in the second year
+    height_m:
+    - 0.6
+    - 2
+    spread_m: null
+    leaves: alternate, finely pinnately divided, with sheathing bases
+    flowers: compound umbels of up to 50 umbellets of up to 50 small white flowers, sometimes tinted green or yellow; the seed head cups inward like a bird's nest
+    flower_size_cm: null
+    fruit: paired, flattened seeds (mericarps)
+    underground: thick, sweet taproot, orange, or in the eastern carrots purple or yellow and often branched; also white, red or black
+    armature: null
+    smell: of carrot
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - roots
+    - leaves
+    preparation: raw, grated in salads, boiled, fried or steamed, in soups, stews and mirepoix; greens young in salads or stir-fried
+    toxins: []
+    effects: some people are allergic (3.6% of young European adults show some sensitivity, cross-reacting with birch and mugwort pollen); very heavy eating turns the skin yellow-orange (carotenaemia, harmless)
+    cultivated: field and garden root crop
+    market: 42 million tonnes (with turnips) in 2022
+  products:
+    food:
+    - gajar ka halwa
+    - carrot salads
+    - chutney
+    - carrot cake and pudding
+    - Portuguese carrot jam (ruled a fruit by the EU)
+    - carrot juice
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the Second World War story that carrots gave British night-fighter pilots their sight in the dark, a cover for radar; by 1942 Britain had a 100,000-ton carrot surplus
+    cultures:
+    - first grown in Iran for its aromatic leaves and seeds, not the root
+    - in the 10th century the roots of western Asia, India and Europe were purple; Simeon Seth (11th century) and Ibn al-'Awwam (12th) describe red and yellow carrots
+    - the Moors brought it to Spain in the 8th century
+    - the orange Long Orange was bred by the Dutch at the start of the 18th century; that it honoured William of Orange lacks evidence
+    - carrot is from Greek karoton, from a root meaning 'horn'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - purple, yellow and orange carrots as stages of a breeding line
+    - the carrot and hemlock confusion, a forager's first lesson
+  sources:
+  - https://en.wikipedia.org/wiki/Carrot
+- id: chickpea
+  names:
+  - chickpea
+  - garbanzo
+  - hummus
+  - nohut
+  - chana
+  - gram
+  - Bengal gram
+  - Egyptian pea
+  scientific: Cicer arietinum
+  rank: species
+  stands_for:
+  - 'Cicer reticulatum: the wild ancestor, south-eastern Turkey'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: domesticated in south-eastern Turkey and Syria, where its wild relative Cicer reticulatum grows; grown from the Mediterranean and the Middle East to India (75% of the world crop in 2023), Ethiopia and the Americas
+    ecosystem: fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: desi chickpeas are grown in the semi-arid tropics, kabuli in temperate regions; wild relatives grow through the Near Eastern winter rains, the crop was moved to spring sowing to escape Ascochyta blight
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: cultivated ground in sun
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given; spring-sown in the Near East since Hellenistic and Roman times
+  form:
+    habit: low bushy annual
+    height_m:
+    - 0.2
+    - 0.5
+    spread_m: null
+    leaves: small, feathery leaflets either side of the stem
+    flowers: white pea flowers veined blue, violet or pink
+    flower_size_cm: null
+    fruit: puffy pod of two or three seeds; kabuli seeds large, tan and smooth, desi small, dark and rough (black, green or speckled), shaped like a ram's head
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: cooked; ground with tahini and lemon as hummus, soaked and ground raw with herbs and fried as falafel, roasted as leblebi, split as chana dal, milled as besan flour
+    toxins: []
+    effects: indigestible oligosaccharides cause flatulence in some people
+    cultivated: field crop
+    market: India grew 75% of the world's chickpeas in 2023
+  products:
+    food:
+    - hummus
+    - falafel
+    - leblebi
+    - chana curries
+    - chana dal
+    - besan for pakoras, mirchi bajji and besan halwa
+    - Burmese tofu
+    - cocido madrileño
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - animal feed for poultry and pigs
+  lore:
+    folklore: []
+    cultures:
+    - one of the founder crops, with wheat, barley, peas and lentils, about 10,000 years ago; found at Tell el-Kerkh in Syria and Çayönü in Turkey
+    - arietinum, 'ram-like', for the seed's shape; Theophrastus names a variety 'rams'
+    - hummus is the Arabic word for chickpea
+    - kabuli chana came to India from Afghanistan in the 18th century
+    - erebinthos in the Iliad; Latin cicer gave pois chiche and 'chick-pease'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a staple pulse that keeps dry and feeds travellers, as hummus, falafel or dal
+  sources:
+  - https://en.wikipedia.org/wiki/Chickpea
+- id: cistanche
+  names:
+  - cistanche
+  - desert hyacinth
+  - desert ginseng
+  - rou cong rong
+  - dhanun
+  scientific: Cistanche tubulosa
+  rank: group
+  stands_for:
+  - 'Cistanche deserticola: on saxaul in the Gobi and Central Asian deserts'
+  - 'Cistanche phelypaea: Arabia and North Africa'
+  - 'Cynomorium songaricum: suoyang, the red club-shaped desert parasite'
+  distinct_from:
+  - 'broomrape: smaller, on crops'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the genus (20–30 species) from the Mediterranean and North Africa through the Middle East to China; Cistanche tubulosa and C. deserticola in the Taklamakan of Xinjiang
+    ecosystem: desert and sand dunes
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: desert sand, on the roots of its host
+    hosts:
+    - saxaul
+    - tamarisk
+    - salt-cedar
+    niche: bare sand around the roots of desert shrubs; the source names Tamarix and Haloxylon ammodendron as hosts in the Taklamakan
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: no leaves; only the flower spike shows above ground
+    note: months of flowering not given; the stems are collected in spring before they sprout
+  form:
+    habit: leafless, chlorophyll-free flower spike pushing out of bare sand
+    height_m: null
+    spread_m: null
+    leaves: none
+    flowers: a thick spike of tubular flowers
+    flower_size_cm: null
+    fruit: null
+    underground: fleshy stem joined to the host's roots
+    armature: null
+    smell: null
+    notable: the flower spike is the only sign of the plant
+  edibility:
+    rating: edible
+    edible_parts:
+    - stems
+    preparation: sliced stems, used for food and medicine in China
+    toxins: []
+    effects: null
+    cultivated: grown in the Taklamakan Desert
+    market: Cistanche deserticola is on CITES Appendix II; over-collection and the cutting of its saxaul host for firewood have shrunk it
+  products:
+    food:
+    - stems eaten in China
+    medicinal:
+    - rou cong rong, a Chinese herbal medicine (suosuo dayun), mainly from Cistanche deserticola and C. salsa, also C. tubulosa
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - collected in spring before sprouting by slicing the stems
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'high: a leafless spike that rises from bare sand where no plant should be'
+    dimensions:
+    - enigma
+    - terra
+    hooks:
+    - a tonic that grows only where saxaul stands, so cutting the firewood kills the medicine
+  sources:
+  - https://en.wikipedia.org/wiki/Cistanche
+  - https://en.wikipedia.org/wiki/Cistanche_tubulosa
+- id: colchian-bladdernut
+  names:
+  - Colchian bladdernut
+  - Caucasian bladdernut
+  - jonjoli
+  - djondjoli
+  scientific: Staphylea colchica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Turkish Black Sea coast, the southern slopes of the Caucasus and part of neighbouring Iran; in Georgia mostly in Colchis (western Georgia)
+    ecosystem: Colchic deciduous forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: bands judged from the range
+    elevation_m:
+    - 0
+    - 800
+    substrate: well-drained soil
+    hosts: []
+    niche: forest edges and understory of deciduous woods of Hartwiss oak, hornbeam, sweet chestnut, oriental beech, Caucasian lime and ash; best in part shade
+    strata:
+    - shrub
+    - understory
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: deciduous
+    note: months of flowering not given; the unopened flower buds are picked in April as the leaves come out
+  form:
+    habit: fast-growing suckering shrub or small tree
+    height_m:
+    - 1.8
+    - 5
+    spread_m: null
+    leaves: opposite, pinnate, usually five leaflets (three on flowering shoots), elliptic, up to 15 cm, finely toothed
+    flowers: upright to nodding clusters of fragrant white five-parted flowers, the largest of the genus
+    flower_size_cm: null
+    fruit: oblong inflated papery bladder that breaks open on the plant to release the seeds
+    underground: suckers
+    armature: null
+    smell: flowers faintly of orange blossom
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - flower buds
+    - seed oil
+    preparation: buds and young flower clusters pickled in brine and served as a salad with raw onion and oil
+    toxins: []
+    effects: the pistachio-flavoured seed oil is a laxative
+    cultivated: garden ornamental; recommended in Trabzon for urban noise screening
+    market: null
+  products:
+    food:
+    - jonjoli, pickled flower buds tasting like capers
+    - pistachio-flavoured seed oil
+    medicinal:
+    - seed oil as a purgative
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for the ancient western Georgian kingdom of Colchis
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - spring buds picked before they open and pickled, a seasonal foraging window
+  sources:
+  - https://en.wikipedia.org/wiki/Staphylea_colchica
+  - https://de.wikipedia.org/wiki/Kolchische_Pimpernuss
+- id: colocynth
+  names:
+  - colocynth
+  - bitter apple
+  - bitter cucumber
+  - vine of Sodom
+  - coloquintida
+  - hanzal
+  - alhandal
+  scientific: Citrullus colocynthis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'melon: melon fruit is sweet and smooth, not striped like a watermelon'
+  lookalikes:
+  - id: watermelon
+    danger: serious
+    tell: colocynth's gourds are only 5–10 cm, hard, and marbled yellow when ripe, with dry spongy white pulp of intense bitterness; a vine bears 15–30 of them
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: North Africa and south-western Asia, through the Sahara and Egypt to India, the Levant, Turkey and the Caspian and northern Mediterranean coasts; naturalised in southern Europe, Australia, India and central Africa
+    ecosystem: desert, subdesert and sandy coasts
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: survives extreme drought; annual rain 250–1500 mm, mean temperature about 15–28 °C
+    elevation_m:
+    - 0
+    - 1500
+    substrate: sandy, arid soils, sandy loam and coastal sand, pH 5.0–7.8
+    hosts: []
+    niche: open sand, river flats, roadsides and disturbed ground, climbing over shrubs and herbs when it finds them
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: annual or perennial from the root
+    note: flowers May to September in the Mediterranean; fruiting not given
+  form:
+    habit: trailing or climbing hairy vine spreading 2–3 m in all directions, with branched tendrils
+    height_m: 0.1
+    spread_m:
+    - 2
+    - 3
+    leaves: rough, hairy, 3–9 cm, deeply cut into three to seven lobes, very like watermelon's
+    flowers: single yellow five-lobed bells in the leaf axils, male and female on the same plant
+    flower_size_cm: null
+    fruit: smooth round gourd 5–10 cm, green, marbled with yellow stripes when ripe, the pulp dry, spongy, white and extremely bitter; grey seeds 5 mm
+    underground: large fleshy perennial taproot
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: deadly
+    edible_parts:
+    - seeds
+    - flowers
+    - stem tips
+    preparation: seeds separated from the pulp and thoroughly cooked, roasted or ground for bread; egusi soup in West Africa; stem tips as a water source
+    toxins:
+    - cucurbitacins B, E and J
+    effects: the pulp irritates the gut and brings bloody diarrhoea, with possible kidney damage and miscarriage; then ulcers, perforation of the gut, peritonitis, bleeding from kidney and bladder, delirium and collapse, and death from respiratory arrest. 3 g can kill. On the skin the compounds can raise blisters. People and animals have been poisoned by taking it for watermelon or courgette.
+    cultivated: grown on a small scale for medicine, as in Cyprus since the 14th century
+    market: Turkish colocynth exported from Jaffa to England (1895)
+  products:
+    food:
+    - seeds roasted, or ground for Bedouin bread and in egusi soup
+    - seed oil for cooking in Africa
+    - edible flowers
+    medicinal:
+    - a drastic purge since the Ebers Papyrus
+    - made into troches of alhandal with bdellium and tragacanth
+    - Arab veterinary sap for camels' skin eruptions
+    - Germany's medicinal plant of the year 2012
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - seed oil for soap and biofuel
+    - rodent poison in ancient Rome
+  lore:
+    folklore: []
+    cultures:
+    - the 'death in the pot' of 2 Kings 4, the deadly gourds that Elisha made edible; Luther wrote Coloquinten
+    - cast gourds ringed Solomon's bronze Sea in one Bible translation (1 Kings 7)
+    - seeds in Neolithic sites in Egypt and in the Nahal Hemar cave; the Clayton rings of the Western Desert may be ovens for roasting them
+    - watermelon may have come from cultivated colocynth grown for its seed
+    - the Worms physician Philipp Begardi called it 'an evil poisonous medicine' in the 16th century
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'high: a small watermelon that kills'
+    dimensions:
+    - terra
+    hooks:
+    - the death in the pot, a trap gourd in desert foraging
+    - deadly pulp and edible seed in the same fruit, separated by knowledge
+  sources:
+  - https://en.wikipedia.org/wiki/Citrullus_colocynthis
+  - https://de.wikipedia.org/wiki/Koloquinte
+- id: coriander
+  names:
+  - coriander
+  - cilantro
+  - Chinese parsley
+  - dhania
+  - kuzbara
+  - geshniz
+  scientific: Coriandrum sativum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'culantro: the American saw-toothed herb with the same smell'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to the Mediterranean Basin, wild over much of western Asia and southern Europe (perhaps first in the south-western Levant), native in Algeria, Sinai, Israel, Lebanon and Jordan; grown worldwide
+    ecosystem: fields, gardens and waste ground
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: large-seeded types are grown in tropical and subtropical lands, small-seeded oil types in temperate ones
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere, central Europe; flowering lasts about four weeks
+  form:
+    habit: soft, hairless annual umbellifer
+    height_m:
+    - 0.3
+    - 0.9
+    spread_m: null
+    leaves: broadly lobed at the base, slender and feathery higher on the flowering stems
+    flowers: small umbels of white or very pale pink flowers, the outer petals much longer than the inner
+    flower_size_cm: null
+    fruit: globular, dry, ridged seed 3–5 mm (1.5–3 mm in small-seeded types)
+    underground: taproot, used in Thai cooking
+    armature: null
+    smell: leaves fresh and citrus to most, soapy or rotten to some, and to others like bedbugs; crushed seeds lemony, warm and orange-like
+    notable: dislike of the leaves partly follows a variant of the smell-receptor gene OR6A2
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - seeds
+    - roots
+    preparation: leaves raw or added at the end; seeds whole or ground, roasted to heighten the flavour; roots in Thai soups and curry pastes
+    toxins: []
+    effects: some people are allergic to the leaves or seeds (minor to life-threatening, in the celery-mugwort group); in sensitive people the sap can cause photoallergic skin reactions in sunlight
+    cultivated: field and garden herb and spice
+    market: null
+  products:
+    food:
+    - leaves in chutneys, salsa and guacamole
+    - seeds as a spice
+    - flavours Gose and Belgian witbier
+    medicinal:
+    - seed for appetite, digestion, cramps and wind, since ancient Egypt
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - coriander seed essential oil
+    - perfume ingredient
+  lore:
+    folklore: []
+    cultures:
+    - the Torah likens the taste of manna to coriander seed
+    - about half a litre of seeds lay in Tutankhamun's tomb
+    - seeds in the Pre-Pottery Neolithic of Nahal Hemar cave and at Atlit-Yam, perhaps the oldest finds anywhere
+    - grown in the palace garden of the Babylonian king Marduk-apla-iddina II
+    - koriandron, perhaps from Greek koris, 'bedbug', for the smell; Linear B ko-ri-ja-da-na; German Wanzendill
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a herb that tastes fresh to most and of soap to a few, a split among characters
+  sources:
+  - https://en.wikipedia.org/wiki/Coriander
+  - https://de.wikipedia.org/wiki/Echter_Koriander
+- id: crown-imperial
+  names:
+  - crown imperial
+  - imperial fritillary
+  - Kaiser's crown
+  - upside-down tulip
+  - Ashk-e Siyavash
+  - laleh-ye vazhgun
+  - ters lale
+  scientific: Fritillaria imperialis
+  rank: species
+  stands_for:
+  - 'Fritillaria persica: Persian lily, dark purple bells'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - folklore
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: south-eastern Turkey, northern Iraq, western and southern Iran (including Kurdistan), Afghanistan, Pakistan, Kashmir and the Himalayan foothills; naturalised in Austria, Sicily and Washington State
+    ecosystem: stony mountain slopes and scrub
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: drought-tolerant; bands judged from the range
+    elevation_m:
+    - 1250
+    - 3000
+    substrate: stony, well-drained soil
+    hosts: []
+    niche: rocky slopes and among shrubs, in sun
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; fruiting not given; foliage judged from 'geophyte'
+  form:
+    habit: tall leafy stem from a bulb, topped by a ring of hanging bells under a tuft of leaves
+    height_m:
+    - 0.5
+    - 1.5
+    spread_m: null
+    leaves: lance-shaped, glossy, along the stem, and a crowning tuft above the flowers
+    flowers: a whorl of three to six (rarely eight) hanging bells, orange-red in the wild, orange to yellow in gardens; tepals 4–5.5 cm, each with a pearly nectary holding a drop of nectar
+    flower_size_cm:
+    - 4
+    - 6
+    fruit: null
+    underground: bulb with a rank smell
+    armature: null
+    smell: flowers and bulb smell distinctly of fox
+    notable: pollinated by small songbirds (tits, warblers, blackcaps) in Europe, a rare case of bird pollination so far north; de.wikipedia says bees
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - imperialine
+    - fritilline and other steroidal alkaloids
+    effects: above all the bulb, but the whole plant, causes circulatory trouble, vomiting and cramps; high doses, especially in children, can stop the heart
+    cultivated: garden ornamental, in Central Europe since at least 1573
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - the foxy smell is said to repel mice
+    - moles and voles
+  lore:
+    folklore:
+    - in Iran the flowers hang 'upside down' because the plant bowed its head in sorrow at a death, and the nectar drops are its tears
+    - the Tear of Siyavash, for the hero of the Shahnameh whose death it mourns
+    cultures:
+    - carved on the Sasanian column capitals at Taq-e Bostan
+    - an old garden plant of the Orient; Dutch flower-bulb centre's bulb of the year 2011
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: a flower that weeps for a dead hero'
+    dimensions:
+    - aether
+    hooks:
+    - nectar 'tears' collected from a mourning flower, a potion ingredient
+    - a bulb whose fox smell drives off burrowing vermin
+  sources:
+  - https://en.wikipedia.org/wiki/Fritillaria_imperialis
+  - https://de.wikipedia.org/wiki/Kaiserkrone_(Pflanze)
+- id: cumin
+  names:
+  - cumin
+  - zireh
+  - zireh sabz
+  - kammun
+  - jeera
+  scientific: Cuminum cyminum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-zira: thinner, darker seed, gathered wild'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - medicinal
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to the Irano-Turanian region, perhaps first in Central or south-western Asia or the eastern Mediterranean; grown and half-wild around the Mediterranean, Arabia and Iran; India grows about 70% of the world crop, then Syria, Turkey, the UAE and Iran
+    ecosystem: fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: needs 120 frost-free days and a long hot season; drought-tolerant, best in a Mediterranean climate and low humidity, as wet years bring fungal disease
+    elevation_m: null
+    substrate: fertile, sandy, well-aerated loam, pH 6.8–8.3; seedlings sensitive to salt and heavy soils
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 2
+    - 3
+    foliage: annual
+    note: a winter crop in India (sown October to early December, harvest from February) and in Syria and Iran (sown mid-November to mid-December); flowering months not given
+  form:
+    habit: slender, hairless, branched annual umbellifer with a flat, even top
+    height_m:
+    - 0.15
+    - 0.6
+    spread_m: null
+    leaves: pinnate or bipinnate, 5–10 cm, with thread-like leaflets; they turn purple in cold
+    flowers: small white or pink flowers in umbels of five to seven umbellets
+    flower_size_cm: null
+    fruit: oblong, ridged, yellow-brown seed 4–5 mm, like caraway
+    underground: long, thin white root
+    armature: null
+    smell: warm and earthy (cuminaldehyde)
+    notable: harvested by hand
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: whole or ground, often toasted
+    toxins: []
+    effects: null
+    cultivated: field crop
+    market: India produced 856,000 tons in 2020–21
+  products:
+    food:
+    - spice in stews, soups, curries and chili
+    - garam masala, curry powder, bahaarat, adobo and sofrito
+    - dhana jeera with coriander
+    - Leyden cheese and French breads
+    medicinal:
+    - Ayurvedic decoctions, fermented decoctions and pills processed with ghee (no good evidence it works)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cumin essential oil
+    - preservative in Egyptian mummification
+  lore:
+    folklore: []
+    cultures:
+    - wild cumin seeds at the drowned settlement of Atlit-Yam, early 6th millennium BC
+    - Linear A ideograms for cumin in Minoan palace stores
+    - the Greeks kept cumin on the table in its own pot, as Moroccans still do
+    - the word runs from Sumerian gamun through Akkadian kamunu, Hebrew kammon and Arabic kammun to Greek kuminon
+    - confused with caraway; many languages call it 'Roman caraway'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - an ancient trade spice and preservative, with an embalming use
+  sources:
+  - https://en.wikipedia.org/wiki/Cumin
+  - https://fa.wikipedia.org/wiki/زیره_سبز
+- id: damask-rose
+  names:
+  - damask rose
+  - Persian rose
+  - Iranian rose
+  - gol-e Mohammadi
+  - Kazanlak rose
+  - Taif rose
+  - Isparta rose
+  - lokelani
+  scientific: Rosa × damascena
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'dog-rose: wild single rose'
+  - 'gallica-rose: the European rose, a parent of this one'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - product
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: not found wild; a hybrid of Rosa gallica, R. moschata and R. fedtschenkoana, probably from the Central Asian foothills or Iran; grown for oil in Iran (Kerman, Fars, Isfahan around Kashan, Khuzestan, East Azerbaijan), Bulgaria, Turkey, Afghanistan, France and India
+    ecosystem: rose fields and hedges
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the growing areas
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: cultivated in long hedges (Bulgaria) or spaced along trenches (Turkey)
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting: []
+    foliage: deciduous
+    note: in Iran flowers from late April to late June (Ordibehesht to early Tir); the harvest lasts 16–20 days in hot seasons, up to a month in cool; summer damasks flower once
+  form:
+    habit: informal, prickly deciduous shrub rose
+    height_m: 2.2
+    spread_m: null
+    leaves: pinnate, five (rarely seven) leaflets
+    flowers: clusters of relatively small, loosely double flowers, light pink to light red, of heavy scent
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: stems densely armed with stout curved prickles and stiff bristles
+    smell: renowned fine rose fragrance
+    notable: a parent of the centifolia, Bourbon, Portland and hybrid perpetual roses
+  edibility:
+    rating: edible
+    edible_parts:
+    - petals
+    preparation: rose water and rose powder in sweets, sauces and meat dishes; petals in tea or preserved in sugar
+    toxins: []
+    effects: null
+    cultivated: field crop for rose oil and rose water; garden ornamental
+    market: Iran, Bulgaria and Turkey are the main rose-oil producers; Turkish oil is regulated by a state cooperative at Isparta
+  products:
+    food:
+    - rose water
+    - gulkand
+    - ras el hanout
+    - zuhurat tea
+    - Turkish delight, ice cream, rice pudding and jam
+    - chicken with rose
+    medicinal:
+    - anbar-e gol, the black residue left in the still, in Iranian traditional medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - rose oil (rose otto, absolute and concrete) for perfume
+    - rose soap and cakes at Kazanlak
+  lore:
+    folklore: []
+    cultures:
+    - named for Damascus; the crusader Robert de Brie is sometimes said to have brought it from Syria after the siege of 1148
+    - the Valley of Roses around Kazanlak and Karlovo in Bulgaria, with a rose festival and a rose queen every June
+    - added in 2019 to UNESCO's Intangible Cultural Heritage list as part of Syria's heritage
+    - Kabul's rose-oil trade revived as an alternative to opium
+    - Hindus of East Bengal would not grow it, Nirad Chaudhuri recalled, because it was 'an Islamic flower'
+    symbolism:
+    - national flower of Iran
+    - official flower of Maui
+    - beauty and love
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'good: the rose of love and beauty, distilled to water'
+    dimensions:
+    - aether
+    hooks:
+    - a still that turns petals into rose water and attar, a crafting chain with a black residue for medicine
+  sources:
+  - https://en.wikipedia.org/wiki/Rosa_×_damascena
+  - https://fa.wikipedia.org/wiki/گل_محمدی
+- id: darnel
+  names:
+  - darnel
+  - poison darnel
+  - tares
+  - cockle
+  - false wheat
+  - zawan
+  - zizania
+  - Taumel-Lolch
+  - ivraie
+  scientific: Lolium temulentum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ryegrass: the perennial pasture grass, harmless'
+  - 'rye: taller, bearded, bluish'
+  lookalikes:
+  - id: wheat
+    danger: deadly
+    tell: until the ear appears the two look alike; darnel's spike is slenderer, its spikelets set edgeways to the stem with a single glume, and ripe darnel is black where wheat is brown
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - folklore
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: native to the Mediterranean; spread with farming through temperate Eurasia, North Africa and Macaronesia and introduced worldwide; now extinct or lost in much of its old range, including Germany
+    ecosystem: grain fields; now rubbish tips, freight yards and ports
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: worst as a weed in wet years
+    elevation_m: null
+    substrate: moderately moist, nutrient-rich, neutral to basic soil
+    hosts: []
+    niche: among wheat, oats, spring barley and flax, a crop mimic
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting:
+    - 7
+    - 8
+    foliage: annual
+    note: central Europe; fruiting judged from flowering and the grain harvest
+  form:
+    habit: tufted or single-stemmed annual grass, green to bluish-green, wheat-like until it ears
+    height_m:
+    - 0.2
+    - 1.2
+    spread_m: null
+    leaves: flat blades 6–30 cm long, 2–8 mm wide, rough above, glossy below
+    flowers: upright spike 5–25 cm with a wavy axis; spikelets of 4–10 florets set edgeways, a single long stiff glume, awns up to 2 cm or none
+    flower_size_cm: null
+    fruit: grain, purple to black when ripe
+    underground: fibrous roots
+    armature: null
+    smell: null
+    notable: the seed in bread turns it blue-black
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - temuline
+    - loline alkaloids and indole alkaloids from the endophytic fungus Neotyphodium
+    effects: flour or beer with infected seed brings vomiting, giddiness and staggering, blurred sight and cramps with fits of rage; rarely death by paralysis of breathing; treated like atropine poisoning. Called lolism or temulism; no longer seen where grain is cleaned
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - folk remedy for skin complaints and ulcers
+    - an ingredient of mithridate
+    psychoactive:
+    - added by cheating brewers and distillers to malt to make drink more stupefying
+    fibre: []
+    dyes: []
+    other:
+    - loline alkaloids, insecticidal, first isolated from it
+  lore:
+    folklore:
+    - the tares of the parable in Matthew 13, sown by an enemy among the wheat and burned at harvest
+    - Theophrastus held that wheat could turn into darnel, since fields sown with wheat were reaped as darnel
+    - Aristotle lists it among substances that bring sleep
+    cultures:
+    - zunin in the Mishnah, zu'an in Arabic
+    - Æthelred ordered the St Brice's Day massacre of the Danes, 'sprouting like cockle amongst the wheat'
+    - named for drunkenness, Latin temulentus and French ivraie
+    - named in King Lear and in Beatrix Potter's Tale of Mr. Tod
+    symbolism:
+    - the enemy hidden among the good
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: a false wheat that only shows itself at harvest'
+    dimensions:
+    - enigma
+    hooks:
+    - flour that makes a village stagger, solved by learning the darnel tell
+    - a sower of tares as the culprit of a quest
+  sources:
+  - https://en.wikipedia.org/wiki/Lolium_temulentum
+  - https://de.wikipedia.org/wiki/Taumel-Lolch
+- id: desert-bunchgrass
+  names:
+  - desert bunchgrass
+  - thumam
+  - taman
+  - merkba
+  - afezu
+  - nasi
+  - desert panic grass
+  scientific: Panicum turgidum
+  rank: group
+  stands_for:
+  - 'Stipagrostis plumosa: nasi, feathery-awned'
+  - 'Lasiurus scindicus: sewan, on the Arabian and Thar sands'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: common across the Sahara and Arabia, from Senegal to Pakistan, and into Somalia; introduced elsewhere
+    ecosystem: hot sand desert and dunes
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      note: drought- and salt-tolerant
+    elevation_m: null
+    substrate: sand dunes; also latosols
+    hosts: []
+    niche: open dunes and sand plains
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: perennial; eaten green or dry
+    note: months not given by the source
+  form:
+    habit: dense clumping bunchgrass like a small bush, of hard bamboo-like stems
+    height_m: 1
+    spread_m: null
+    leaves: few, on long-jointed, hard, polished stems
+    flowers: terminal panicle up to 10 cm of single spikelets 3–4 mm
+    flower_size_cm: null
+    fruit: null
+    underground: hairy roots felted with stuck sand; stems bend over and root where their nodes are buried
+    armature: null
+    smell: null
+    notable: its tussocks shelter seedlings of the desert acacia (Acacia tortilis subsp. raddiana) from drought and grazing, a nurse plant for regrowing trees in the Nigerien Sahara
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: ground into flour
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - flour
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - thatch
+    dyes: []
+    other:
+    - fodder, green or dry, for livestock, camels and donkeys
+    - erosion control on dunes
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a tussock that shelters tree seedlings, a key to greening the desert
+  sources:
+  - https://en.wikipedia.org/wiki/Panicum_turgidum

@@ -1,0 +1,2801 @@
+- id: desert-moss
+  names:
+  - desert moss
+  - steppe screw moss
+  - syntrichia
+  scientific: Syntrichia caninervis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: moss
+  life_cycle: perennial
+  habitat:
+    range: worldwide in dry lands; China, Mongolia, Siberia, central and south-western Asia, Europe, the western United States and Canada (British Columbia, Alberta), Tibet, Antarctica and the circumpolar regions
+    ecosystem: biological soil crust of cold and hot deserts, such as the Mojave and the Columbia basin
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: survives desiccation, freezing in liquid nitrogen for 30 days and storage at −80 °C for five years
+    elevation_m: null
+    substrate: desert soil crust; also under translucent stones (hypolithic)
+    hosts: []
+    niche: open ground between desert shrubs, as part of the soil crust
+    strata:
+    - floor
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen; dry and dark for long spells, green again soon after wetting
+    note: a moss, without flowers; spore season not given
+  form:
+    habit: low cushions in the biological soil crust
+    height_m: null
+    spread_m: null
+    leaves: tiny leaves tipped with hairs that gather dew, fog, snow and rain
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: no roots; it takes water through its leaf hairs
+    armature: null
+    smell: null
+    notable: dried plants survived up to seven days of simulated Martian conditions (95% carbon dioxide, −60 to 20 °C, strong UV, low pressure) and all regrew within 30 days; survives gamma doses of 500 Gy, ten times the lethal dose for a person
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first described by the English bryologist William Mitten in 1858–59
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: 'moderate: a black crust that turns green with a fog'
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a dead-looking crust that revives with water, a resurrection reagent
+    - a moss that would grow on another world
+  sources:
+  - https://en.wikipedia.org/wiki/Syntrichia_caninervis
+- id: ephedra
+  names:
+  - ephedra
+  - joint pine
+  - jointfir
+  - hom
+  - haoma
+  - ma huang
+  - Mormon tea
+  - Brigham tea
+  scientific: Ephedra
+  rank: genus
+  stands_for:
+  - 'Ephedra major: Mediterranean to Central Asia'
+  - 'Ephedra intermedia: Iran and Central Asia'
+  - 'Ephedra gerardiana: Afghan and Himalayan'
+  - 'Ephedra sinica: ma huang, Chinese medicine'
+  - 'Ephedra equisetina: Mongolian ephedra'
+  - 'Ephedra distachya: sea grape of the Eurasian steppe'
+  - 'Ephedra nevadensis, E. viridis: Mormon tea of the American deserts'
+  distinct_from:
+  - 'field-horsetail: also jointed green stems, but hollow, not woody, and spore-bearing'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - cultural
+  - ecological
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: dry lands worldwide except Australia; south-western North America, southern Europe, North Africa, south-western and Central Asia, northern China and western South America (74 species)
+    ecosystem: desert, steppe and sandy shores; a large part of the Great Basin sagebrush
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: extremely arid regions; no further south than 3°N in the Saharo-Arabian region today
+    elevation_m: 4000
+    substrate: sandy soils, rocky high ground
+    hosts: []
+    niche: high, sunny, open ground; shores and sands in temperate climates
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: leafless green stems; the scale leaves are shed soon after they form
+    note: a gymnosperm, with cones, not flowers; months not given
+  form:
+    habit: broom-like shrub of jointed green switch stems, spreading by rhizomes; sometimes a clambering vine, rarely a small tree
+    height_m: null
+    spread_m: null
+    leaves: tiny scales in pairs or whorls fused into a sheath at each joint, soon shed
+    flowers: none; small pollen cones in whorls on male plants
+    flower_size_cm: null
+    fruit: berry-like female cone of fleshy red (or white) bracts around one or two yellow to dark brown seeds
+    underground: rhizomes; taproot
+    armature: null
+    smell: null
+    notable: the genus goes back to the Early Cretaceous, about 125 million years ago
+  edibility:
+    rating: psychoactive
+    edible_parts:
+    - stems (as tea)
+    preparation: stems dried and brewed; in Zoroastrian ritual, twigs pounded in a mortar with pomegranate leaves, soaked and strained
+    toxins:
+    - ephedrine
+    - pseudoephedrine
+    - norephedrine
+    - norpseudoephedrine
+    effects: a stimulant and decongestant (sympathomimetic); ephedrine and pseudoephedrine can bring palpitations, racing and irregular heartbeat and heart attacks, the more so with caffeine. Dried herb holds 1–4% alkaloids, up to 6%; American species have little or none
+    cultivated: Ephedra sinica, E. distachya and E. equisetina are grown in China for their alkaloids
+    market: ephedra supplements banned in the United States in the early 21st century for serious safety risks
+  products:
+    food: []
+    medicinal:
+    - mahuang in Chinese medicine for headache and respiratory infections, its uses said to go back to 5000 BC
+    - ephedrine to prevent low blood pressure during spinal anaesthesia
+    - pseudoephedrine as a decongestant
+    psychoactive:
+    - haoma juice, thought to give priests insight, poets inspiration and warriors battle fury
+    - weight-loss and stimulant supplements
+    - a precursor in clandestine methamphetamine
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - haoma (hom), sacred plant and yazata of Zoroastrianism, whose pressed juice is consecrated in the yasna; Iranian Zoroastrians have long used ephedra, though cannabis and fly agaric have also been proposed
+    - the Vedic soma corresponds to haoma; both names come from words meaning to press
+    cultures:
+    - Ephedra pollen with the Neanderthal burial at Shanidar Cave in Iraqi Kurdistan, over 50,000 years old (possibly brought by bees)
+    - Ephedra cones in a human burial at Taforalt Cave, Morocco, 15,000 years ago
+    - Nagai Nagayoshi isolated ephedrine from Ephedra distachya (en.wikipedia gives 1881)
+    - mahuang, 'hemp yellow'
+    symbolism:
+    - Ephedra procera is the haoma of Zoroastrian belief, the plant and its extract held divine
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'high: the haoma of the yasna, a drink for seers and warriors'
+    dimensions:
+    - aether
+    hooks:
+    - pounded haoma juice that grants insight or battle fury at a cost to the heart
+    - a stimulant tea from leafless desert brooms
+  sources:
+  - https://en.wikipedia.org/wiki/Ephedra_(plant)
+  - https://en.wikipedia.org/wiki/Haoma
+- id: felty-germander
+  names:
+  - felty germander
+  - golden germander
+  - ja'deh
+  - kalpooreh
+  - Polei-Gamander
+  scientific: Teucrium polium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: in the narrow sense native only to the western Mediterranean (Spain, the Balearics, France, Corsica, Albania, North Macedonia, Algeria, Morocco, Tunisia); older treatments included subspecies now treated as separate species
+    ecosystem: dry Mediterranean scrub and garrigue
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: dry open ground
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given; foliage judged from the woolly subshrub form
+  form:
+    habit: low, branching, grey-woolly aromatic subshrub
+    height_m:
+    - 0.06
+    - 0.2
+    spread_m: null
+    leaves: small, opposite, oblong, woolly, aromatic, the edges rolled under and notched
+    flowers: dense round heads of small two-lipped flowers, purple, pink or white, rarely bluish or yellow, with a large lower lip
+    flower_size_cm: null
+    fruit: small nutlets
+    underground: null
+    armature: null
+    smell: aromatic leaves
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: cut and steeped as a tea, or used as a seasoning
+    toxins: []
+    effects: may damage the liver (hepatotoxic)
+    cultivated: grown in 16th-century physic gardens in Bavaria, Switzerland and Silesia
+    market: null
+  products:
+    food:
+    - leaves in cooking and as a seasoning
+    medicinal:
+    - tea for various supposed treatments in traditional medicine, despite the liver risk
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Marienkraut, 'Mary's herb', in German
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a folk tea that heals the stomach and harms the liver, a cost hidden behind a cure
+  sources:
+  - https://en.wikipedia.org/wiki/Teucrium_polium
+  - https://de.wikipedia.org/wiki/Polei-Gamander
+- id: fenugreek
+  names:
+  - fenugreek
+  - hilbeh
+  - helba
+  - shanbalileh
+  - methi
+  - çemen
+  - tiltan
+  - Bockshornklee
+  scientific: Trigonella foenum-graecum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: probably brought into cultivation in the Near East; grown worldwide as a semi-arid crop, above all in India (over 80% of it in Rajasthan)
+    ecosystem: fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: a semi-arid crop
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere; fruiting not given
+  form:
+    habit: upright clover-like annual
+    height_m:
+    - 0.3
+    - 0.8
+    spread_m: null
+    leaves: three equal leaflets 1.5–4 cm, obovate to oblong
+    flowers: small cream to pale yellowish-white pea flowers, pale violet at the base
+    flower_size_cm:
+    - 1.3
+    - 1.8
+    fruit: long, narrow, horn-shaped pods 7–12 cm with 10–20 hard, cuboid, ochre to amber seeds
+    underground: null
+    armature: null
+    smell: of maple syrup or caramel (sotolon), of curry when strong; passes into sweat, urine and breast milk
+    notable: the horned pods gave the German name, 'goat's horn clover'
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - seeds
+    - leaves
+    - sprouts
+    preparation: seeds roasted whole and ground, or soaked; leaves fresh or dried as a herb and green
+    toxins:
+    - coumarin-like compounds
+    effects: safe as food in small amounts; larger doses bring diarrhoea, indigestion, bloating, wind and sweating, risk of low blood sugar, and interfere with anticoagulants; unsafe in pregnancy (possibly abortifacient); allergy, especially with peanut or chickpea allergy
+    cultivated: field and garden crop
+    market: imitation maple syrup flavour; fenugreek sprouts from one Egyptian seed batch were blamed for the 2011 E. coli O104:H4 outbreak in Germany and France
+  products:
+    food:
+    - Yemeni frothy hilbeh relish of ground seed whipped with water, spices and lemon
+    - shambalileh greens in Iranian ghormeh sabzi, kuku sabzi and eshkeneh
+    - aloo methi and Indian pickles, dal, panch phoron and sambar powder
+    - aish merahrah bread of Upper Egypt
+    - çemen paste coating Turkish pastirma
+    - Palestinian hilbeh cake
+    - Romans flavoured wine with it
+    medicinal:
+    - folk remedy to increase breast milk and for diabetes (no good evidence)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fodder for cattle, with clover and vetch, in Cato
+  lore:
+    folklore: []
+    cultures:
+    - charred seeds at Tell Halal, Iraq (about 4000 BC), and Bronze Age Lachish; seeds in Tutankhamun's tomb
+    - a staple of first-century Galilee, according to Josephus; tiltan in the Mishnah
+    - Yemenite Jews take it for the Talmudic rubia
+    - fenugreek is Latin faenum Graecum, 'Greek hay'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a seed that makes the eater smell of maple syrup, a tell that betrays a hidden character
+  sources:
+  - https://en.wikipedia.org/wiki/Fenugreek
+  - https://de.wikipedia.org/wiki/Bockshornklee
+- id: flax
+  names:
+  - flax
+  - common flax
+  - line
+  - linseed
+  - pale flax
+  - kattan
+  - Lein
+  - Flachs
+  scientific: Linum usitatissimum
+  rank: species
+  stands_for:
+  - 'Linum bienne: pale flax, the wild ancestor'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - edible
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: known only in cultivation, domesticated once in the Fertile Crescent from pale flax, which ranges from the eastern Mediterranean to India; grown in temperate lands worldwide
+    ecosystem: fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: a crop of temperate climates
+    elevation_m: 1800
+    substrate: deep loams rich in organic matter and alluvial soils; not heavy clay, gravel or dry sand
+    hosts: []
+    niche: sunny fields; once grown to 1600 m in Tyrol and Carinthia and 1800 m in the Engadine
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting:
+    - 7
+    - 8
+    - 9
+    foliage: annual
+    note: central Europe; pulled for fibre about a month after flowering (90–120 days from sowing), when the capsules turn pale brown; a fibre stand is in flower for about two weeks, each flower dropping its petals soon after it opens
+  form:
+    habit: slender, single-stemmed, upright annual
+    height_m:
+    - 0.2
+    - 1.2
+    spread_m: null
+    leaves: grey-green, slender, lance-shaped, 2–4 cm long, 3 mm broad
+    flowers: five-petalled, sky blue (white in some forms)
+    flower_size_cm:
+    - 1.5
+    - 2.5
+    fruit: round dry capsule 5–9 mm with glossy brown or golden seeds shaped like apple pips, 4–7 mm
+    underground: taproot
+    armature: null
+    smell: null
+    notable: the stem fibre is two to three times as strong as cotton
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - seed oil
+    preparation: seeds whole or ground into meal; oil cold-pressed
+    toxins:
+    - cyanogenic glycosides (small amounts)
+    effects: harmless in normal amounts and removed by heating; flaxseed can be an allergen
+    cultivated: field crop for fibre (fibre flax) or seed (linseed)
+    market: about two million tonnes of flax fibre a year, about 2% of the world's fibre
+  products:
+    food:
+    - flaxseed and meal
+    - linseed oil
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - linen for sheets, underclothes, table linen, damask and lace
+    - twine, rope, canvas and webbing from coarse grades
+    - paper for banknotes, filter and blotting paper, cigarette paper and tea bags
+    - linen sails of the Romans
+    dyes: []
+    other:
+    - linseed oil, a drying oil for paint, varnish, wood finish, linoleum and printing ink
+    - linseed meal as livestock fodder
+  lore:
+    folklore:
+    - flax and leek named together on the 4th-century runic knife from Fløksand, Norway, and in the Vǫlsa þáttr, where a heathen housewife uses them to preserve a horse's penis
+    cultures:
+    - spun, dyed and knotted wild flax fibres from Dzudzuana Cave in Georgia, 30,000 years old
+    - domestic oilseed flax at Tell Ramad, Syria, and linen at Çatalhöyük about 9,000 years ago
+    - Egyptian priests wore only linen, for its purity, and mummies were wrapped in it; Phoenicians traded Egyptian linen across the Mediterranean
+    - usitatissimum means 'most useful'; 'flaxen' hair from the look of the fibre
+    - a British wartime plan (1942–44) to drop anthrax-laced linseed cakes for cattle, abandoned for Overlord
+    symbolism:
+    - emblem of Northern Ireland, on the British pound coin and the badge of the UK Supreme Court
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'good: the pure cloth of priests'
+    dimensions:
+    - terra
+    hooks:
+    - a full crafting chain of pulling, retting, breaking and spinning, from stem to linen
+    - linseed oil for paint, varnish and waterproofing
+  sources:
+  - https://en.wikipedia.org/wiki/Flax
+  - https://de.wikipedia.org/wiki/Gemeiner_Lein
+- id: foxtail-lily
+  names:
+  - foxtail lily
+  - desert candle
+  - eremurus
+  - shryosh
+  - Steppenkerze
+  scientific: Eremurus
+  rank: genus
+  stands_for:
+  - 'Eremurus robustus: Tian Shan and Pamir-Alai'
+  - 'Eremurus spectabilis: Anatolia to Iran'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: 45–59 species, mainly on the cold high plateaus of western and Central Asia, east to China and west to Turkey, Ukraine and southern Russia; Eremurus thiodanthus endemic to Crimea
+    ecosystem: steppe and dry mountain slopes
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      note: hardy to USDA zones 5–7; roots rot in wet winters
+    elevation_m: null
+    substrate: well-drained soil
+    hosts: []
+    niche: open steppe and grazed slopes; cattle avoid it, so it survives heavy grazing
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back (deciduous perennial)
+    note: months not given by the sources
+  form:
+    habit: tuft of strap leaves from a fleshy crown, sending up one tall leafless spire
+    height_m:
+    - 0.8
+    - 3
+    spread_m: null
+    leaves: grey-green, strap-like, in a basal rosette
+    flowers: a tall narrow spike densely packed with small bell flowers, white, pale pink, yellow, orange or red-orange, the anthers sticking out like a bottlebrush
+    flower_size_cm: null
+    fruit: capsules, spreading apart as the spike lengthens in fruit
+    underground: short stout rhizome with thick, fleshy, finger-like roots spreading like an octopus
+    armature: null
+    smell: null
+    notable: Eremurus robustus reaches 2.4–3 m in flower
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - rhizomes
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental ('Cleopatra', 'Joanna')
+    market: null
+  products:
+    food:
+    - the rhizomes or leaves of a few species are eaten
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the genus was named by Marschall von Bieberstein in 1819 from Eremurus spectabilis
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a spire of flowers taller than a rider, a landmark on the steppe
+  sources:
+  - https://en.wikipedia.org/wiki/Eremurus
+  - https://de.wikipedia.org/wiki/Steppenkerzen
+- id: galbanum
+  names:
+  - galbanum
+  - barijeh
+  - gum ammoniac
+  - mother resin
+  scientific: Ferula gummosa
+  rank: group
+  stands_for:
+  - 'Dorema ammoniacum: gum ammoniac, a like resin from a like umbellifer'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Iran and Turkmenistan; the resin plants grow plentifully on the mountain slopes of northern Iran
+    ecosystem: mountain slopes
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open mountain slopes
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources
+  form:
+    habit: perennial giant-fennel umbellifer
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: the resin smells intensely green, bitter, acrid and somewhat musky, then spicy, woody and balsamic, like pine or green apple when diluted
+    notable: the resin oozes on its own at the base of the stem and from the leaf sheaths, so cuts are often not needed
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: often adulterated with pine oil
+  products:
+    food: []
+    medicinal:
+    - used by Hippocrates; Pliny credits it with great cures
+    - Persian medicine for respiratory and digestive complaints and on the skin (now obsolete)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - incense, one of the ingredients of the ketoret, the holy incense of Exodus 30:34
+    - perfume, the green note of Vent Vert, Chanel No. 19, Must, Vol de Nuit and Quelques Fleurs, and the origin of the 'green' family of scents
+    - a hair-removal plaster with pitch (Lola Montez, 1858)
+  lore:
+    folklore:
+    - Pliny says its mere touch, mixed with oil of spondylium, will kill a serpent
+    cultures:
+    - Rashi says the bitter galbanum was put in the incense to recall unrepentant sinners
+    - the green incense of ancient Egypt is believed to be galbanum, treasured as sacred
+    - the giant fennel (narthex), with the same scent, was the hollow stalk in which Prometheus carried fire to humanity
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'good: a bitter resin made holy in the incense'
+    dimensions:
+    - aether
+    hooks:
+    - a temple incense ingredient that must be ground with the others
+    - a serpent-repelling resin
+  sources:
+  - https://en.wikipedia.org/wiki/Galbanum
+  - https://en.wikipedia.org/wiki/Ferula_gummosa
+  - https://en.wikipedia.org/wiki/Asafoetida
+- id: garlic
+  names:
+  - garlic
+  - sir
+  - seer
+  - thum
+  scientific: Allium sativum
+  rank: species
+  stands_for:
+  - 'Allium longicuspis: the wild form of Central Asia'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to Central Asia, north-eastern Iran and the Himalayan foothills; naturalised in Mediterranean Europe and China, grown worldwide (China 73% of the crop in 2024), as far north as Alaska
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: hardy in USDA zones 4–9; grows year-round in mild climates
+    elevation_m: null
+    substrate: loose, dry, well-drained soil, ideally rich in organic matter; tolerant of a wide range of soils and pH
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; cloves planted in autumn, about six weeks before the ground freezes, and bulbs lifted in late spring or early summer
+  form:
+    habit: upright Allium from a bulb of cloves, with a tall flowering stem
+    height_m: 1
+    spread_m: null
+    leaves: flat, linear, solid blades 1.25–2.5 cm wide, pointed
+    flowers: small pink to purple flowers in a head on a tall stalk; hardneck garlics send up the stalk (scape), softnecks seldom
+    flower_size_cm: null
+    fruit: null
+    underground: bulb of 10–20 cloves, each in its own papery sheath
+    armature: null
+    smell: strong garlic; lingers on breath and skin for hours (allyl methyl sulfide)
+    notable: propagated almost only by planting cloves
+  edibility:
+    rating: edible
+    edible_parts:
+    - bulbs
+    - leaves
+    preparation: raw or cooked in countless dishes; turns green or blue when pickled
+    toxins:
+    - sulfur compounds (allicin and others)
+    effects: bad breath and body odour; in some people allergy, stomach upset, sweating, dizziness and bleeding, with greater bleeding risk on anticoagulants; raw garlic on the skin has caused serious burns, including in children; toxic to pets
+    cultivated: field and garden crop
+    market: China grows about 73% of the world's garlic
+  products:
+    food:
+    - bulbs and leaves as seasoning and vegetable
+    medicinal:
+    - folk medicine in Korea, Egypt, Japan, China, Rome and Greece
+    - Galen's 'rustic's theriac'
+    - Sydenham applied it in smallpox (17th century)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - juice of the cloves as an adhesive to mend glass and porcelain
+    - a garlic polysulfide nematicide and insecticide approved in the EU and UK
+    - said to repel rabbits and moles
+  lore:
+    folklore:
+    - a ward against demons, werewolves and vampires in Central Europe, worn, hung in windows or rubbed on chimneys and keyholes
+    - Emily Gerard (1895) wrote that a suspected vampire's severed head was stuffed with garlic before reburial
+    - the Greeks left garlic on wayside cairns at crossroads as a supper for Hecate
+    cultures:
+    - the Israelites yearned for the garlic of Egypt in the wilderness (Numbers 11:5)
+    - garlic in Tutankhamun's tomb; cuneiform records of it in Mesopotamia for at least 4,000 years
+    - the Mishnah calls Jews and Samaritans habitual garlic eaters
+    - sir, garlic, on the haft-sin table of Nowruz
+    - avoided raw before the mosque in Islam; forbidden to Jains and some Mahayana Buddhists as one of the five pungent vegetables
+    - garlic is Old English garleac, 'spear-leek'
+    symbolism:
+    - protection against evil
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'good: a ward against vampires and demons'
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - garlic wards hung at doors and windows against the undead
+    - a smell that lingers on the eater for hours, a tell for stealth
+  sources:
+  - https://en.wikipedia.org/wiki/Garlic
+- id: giant-hogweed
+  names:
+  - giant hogweed
+  - cartwheel-flower
+  - giant cow parsley
+  - hogsbane
+  - Sosnowsky's hogweed
+  - borshchevik
+  scientific: Heracleum mantegazzianum
+  rank: group
+  stands_for:
+  - 'Heracleum sosnowskyi: Sosnowsky''s hogweed, a Soviet silage crop now running wild across Russia and the Baltic'
+  distinct_from: []
+  lookalikes:
+  - id: hogweed
+    danger: serious
+    tell: giant hogweed is far bigger, its stems blotched purple and its leaves more sharply cut; hogweed stays under about 2–3 m
+  - id: persian-hogweed
+    danger: serious
+    tell: the two are as tall and as phototoxic as each other; giant hogweed's stem is bright green with dark red-purple blotches, each spot around a coarse white hair, and its umbels reach 1 m across
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - ecological
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to the western Caucasus; invasive across western and northern Europe, the north-eastern and north-western United States and southern Canada, with pockets in southern Australia; Sosnowsky's hogweed, also Caucasian, across Russia, the Baltic and eastern Europe
+    ecosystem: riverbanks, coasts, roadsides and waste ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the native and invaded range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: dense stands along rivers and coasts that shade out native plants
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting:
+    - 8
+    - 9
+    foliage: dies back; dead stems and seed heads stand through winter
+    note: northern hemisphere; flowers in midsummer and seeds in late summer and early autumn (months judged); monocarpic, a rosette for several years, then it flowers once and dies
+  form:
+    habit: giant umbellifer, a leaf rosette for years and then a towering flowering stem
+    height_m:
+    - 2
+    - 5.5
+    spread_m: null
+    leaves: deeply cut and lobed, 1–1.5 m wide, sometimes 2.6 m wide and 3 m long
+    flowers: flat compound umbels up to 1 m across of white or greenish-white flowers
+    flower_size_cm: null
+    fruit: flat oval paired seeds about 1 cm, tan with brown oil lines; up to 20,000 per plant
+    underground: overwintering rootstock
+    armature: coarse white hairs, each from a dark red spot on the stem, and phototoxic sap
+    smell: null
+    notable: hollow ridged stems 3–8 cm thick, up to 12.5 cm, bright green blotched dark red-purple
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - furanocoumarins
+    effects: 'sap on skin causes phytophotodermatitis: in sunlight it burns and blisters, starting as soon as 15 minutes after contact, worst from 30 minutes to two hours, sensitive for days and leaving scars; wash with soap and cold water and keep out of the sun for 48 hours. Poisoning by eating is not known, and small amounts are not deemed harmful'
+    cultivated: once grown as a garden curiosity, for bees and as cattle fodder; Sosnowsky's hogweed was a Soviet fodder crop from 1947
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cattle fodder and silage (Sosnowsky's hogweed)
+    - bee forage
+  lore:
+    folklore: []
+    cultures:
+    - on the Kew seed list in 1817 and wild at Shelford, Cambridgeshire, by 1828; dropped by the Royal Horticultural Society in 2002
+    - banned in the EU (2017), an offence to plant in the wild in the UK (1981), a US federal noxious weed
+    - Heracleum for Hercules; mantegazzianum for the Italian traveller Paolo Mantegazza
+    - Genesis's 'The Return of the Giant Hogweed' (1971), in which the plant attacks the human race
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'high: sap that burns skin in sunlight, in stands over head height'
+    dimensions:
+    - terra
+    hooks:
+    - burns that wait for the sun, so a fight in a hogweed stand only hurts later
+    - a blight brought home by a collector, overrunning riverbanks
+  sources:
+  - https://en.wikipedia.org/wiki/Heracleum_mantegazzianum
+- id: goatgrass
+  names:
+  - goatgrass
+  - jointed goatgrass
+  - Tausch's goatgrass
+  scientific: Aegilops
+  rank: genus
+  stands_for:
+  - 'Aegilops tauschii: Tausch''s goatgrass, the D-genome parent of bread wheat'
+  - 'Aegilops cylindrica: jointed goatgrass, a weed of wheat'
+  distinct_from: []
+  lookalikes:
+  - id: wheat
+    danger: none
+    tell: goatgrass has a slenderer spike of only 2–12 single spikelets, some with one or three awns, on a shorter plant (to about 80 cm); its seed mixes with the wheat at harvest and lowers the crop's quality
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: Eurasia, centred on the Mediterranean, the Middle East and the Caspian; Aegilops tauschii from Crimea to Henan, jointed goatgrass from the Czech Republic to Pakistan; invasive in parts of North America
+    ecosystem: steppe, rangeland and grain fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: wheat fields, rangeland and wild grassland
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given by the source
+  form:
+    habit: annual grass, sometimes from rhizomes
+    height_m: 0.8
+    spread_m: null
+    leaves: flat, linear to narrowly lance-shaped, up to 15 cm long and 1 cm wide
+    flowers: a spike of 2–12 single spikelets up to 1.2 cm, some with one or three awns, some with none
+    flower_size_cm: null
+    fruit: grain
+    underground: fibrous roots, sometimes rhizomes
+    armature: null
+    smell: null
+    notable: aegilops is said to be the longest English word with its letters in alphabetical order and none repeated
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: dried, flailed and singed in embers to clear the chaff, as Mesolithic foragers did
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - wild grain gathered with wild wheat and barley in the Mesolithic
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - bread wheat arose about 8,000 years ago when cultivated emmer crossed with Aegilops tauschii
+    - jointed goatgrass outcompetes wheat, lowers yields and harbours the Russian wheat aphid
+    - from Greek aigilops, perhaps 'goat-like herb'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a wild grass crossed with a crop to breed a better one, a breeding mechanic
+  sources:
+  - https://en.wikipedia.org/wiki/Aegilops
+- id: gundelia
+  names:
+  - gundelia
+  - tumble thistle
+  - akkoub
+  - akkub
+  - kenger
+  scientific: Gundelia tournefortii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Cyprus, Anatolia (above all Muş in the east), Armenia, Azerbaijan, Syria, Lebanon, Israel, Palestine, Jordan, Egypt, northern Iraq, northern Iran, Afghanistan, Turkmenistan, Uzbekistan and Kazakhstan; introduced in Algeria
+    ecosystem: steppe and open oak or pine woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: hardy to about −15 °C with good drainage
+    elevation_m: 2500
+    substrate: limestone, igneous rock or reddish soils
+    hosts: []
+    niche: steppe, open woods and thickets, barley and grain fields, fallows and roadsides
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 2
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back; the dry plant breaks off and tumbles, and in autumn dried plants turn whole Anatolian mountainsides yellow
+    note: northern hemisphere; shoots and heads picked March to May
+  form:
+    habit: spiny, thistle-like rosette and branching stems full of milky latex, breaking off as a tumbleweed when dry
+    height_m:
+    - 0.2
+    - 1
+    spread_m: null
+    leaves: pinnately cut, 7–30 cm, spine-tipped, with whitish veins and cobwebby hairs, their bases winged with spines
+    flowers: spiny egg-shaped compound heads 4–8 cm across of cream, yellow, greenish, pink or purple florets, like a teasel or eryngo
+    flower_size_cm:
+    - 4
+    - 8
+    fruit: one seed about 8 mm in a hard brown cup
+    underground: woody vertical rootstock up to 4 cm thick
+    armature: spines on leaves, leaf wings and bracts
+    smell: null
+    notable: null
+  edibility:
+    rating: choice
+    edible_parts:
+    - young shoots
+    - leaves
+    - stems
+    - flower buds
+    - roots
+    - seeds
+    - latex
+    preparation: cut early in the year and stripped of thorns; fried in olive oil and stewed with meat and yogurt, baked into pies, put in meatballs simmered with lemon, made into akkub soup; seeds dried, salted and roasted
+    toxins: []
+    effects: null
+    cultivated: rarely, in rock gardens and in Paris's Jardin des Plantes since the 18th century
+    market: picked for market until Israel restricted gathering to personal use
+  products:
+    food:
+    - akkoub, tasting between asparagus and artichoke
+    - roasted seeds (sissi in Iraq) sold in nut shops
+    - seed oil, pressed at least 10,000 years ago
+    - kenger kahvesi, coffee substitute from the roasted fruits and roots
+    - kenger sakızı, chewing gum from the latex
+    medicinal:
+    - folk remedy for liver disease, diabetes, chest and stomach pain, leukoderma, diarrhoea and bronchitis
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - livestock fodder, fresh in Syria and Palestine, dry in Kurdistan and Iran
+  lore:
+    folklore: []
+    cultures:
+    - the galgal 'tumbleweed before the wind' of Psalm 83 may be Gundelia; akkub is named in the Babylonian Talmud
+    - Palestinians count foraging akkoub part of their heritage and keep picking it despite Israel's ban, which was eased to allow personal use
+    - Jews of Tiberias and Safed skewer meatballs on its stems and add it to Galilee fish
+    - first collected by Leonhard Rauwolf (1573–75); named for Andreas von Gundelsheimer, who saw it first on Tournefort's Levant journey
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'low: a spiny thistle that rewards the careful hand'
+    dimensions:
+    - terra
+    hooks:
+    - a prized spring food that must be stripped of thorns, and a forbidden harvest in protected land
+    - a tumbleweed that spreads its seed across the empty hills
+  sources:
+  - https://en.wikipedia.org/wiki/Gundelia
+- id: hyacinth
+  names:
+  - hyacinth
+  - common hyacinth
+  - garden hyacinth
+  - Dutch hyacinth
+  - sonbol
+  - sümbül
+  scientific: Hyacinthus orientalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: southern Turkey and western Syria through Lebanon to northern Israel (subsp. chionophilus in south-central Turkey); naturalised in southern France, Italy and the southern Balkans; grown throughout the temperate world
+    ecosystem: limestone hills and scrub
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      note: needs a winter dormancy; subsp. chionophilus grows by melting snow
+    elevation_m:
+    - 400
+    - 2500
+    substrate: limestone rock slopes, scree and cliffs; well-drained but not dry soil
+    hosts: []
+    niche: rocky slopes and among shrubs, 400–1600 m (to 2500 m for subsp. chionophilus); in full sun to part shade
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back
+    note: flowers in April, sometimes into May; forced to bloom at Christmas; fruiting not given; foliage judged from the bulb habit
+  form:
+    habit: bulb with a basal whorl of strap leaves and a single flower spike
+    height_m:
+    - 0.15
+    - 0.45
+    spread_m: null
+    leaves: upright, channelled, strap-shaped, 15–35 cm long, 0.4–1.5 cm broad in the wild form, soft and succulent
+    flowers: raceme of 2–50 tubular, six-lobed bells, violet-blue (rarely white) in the wild; in gardens blue, white, yellow, pink, red or purple, 40–100 to a spike
+    flower_size_cm:
+    - 2
+    - 3.5
+    fruit: fleshy round capsule drying and splitting in three; black seeds with a white food body carried off by ants
+    underground: bulb 3–7 cm across, with offset bulbs
+    armature: null
+    smell: flowers strongly fragrant
+    notable: over 2,000 named cultivars
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: all parts reportedly toxic to people and animals if eaten (no details given)
+    cultivated: garden ornamental and forced pot plant, in the Orient since antiquity and in Central Europe since about 1560; the Netherlands is the main centre
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - hyacinth scent for the perfume industry of southern France, until replaced by phenylacetaldehyde
+  lore:
+    folklore:
+    - Hyacinthus, the youth loved by Apollo and Zephyr, was killed by a discus in a fit of jealousy and the flower sprang from his blood; Theophrastus's hyakinthos was another plant
+    cultures:
+    - bulbs grown in narrow-necked water vases to show the roots
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'low: a flower sprung from the blood of a slain youth'
+    dimensions:
+    - aether
+    hooks:
+    - a scent that fills a room in late winter, forced in the dark and brought into the light
+  sources:
+  - https://en.wikipedia.org/wiki/Hyacinthus_orientalis
+  - https://de.wikipedia.org/wiki/Gartenhyazinthe
+- id: intoxicating-mint
+  names:
+  - intoxicating mint
+  - inebriating mint
+  - Turkistan mint
+  - lagochilus
+  - bozulbang
+  scientific: Lagochilus inebrians
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Samarkand and Bukhara provinces of Uzbekistan, and parts of Turkmenistan and Tajikistan
+    ecosystem: piedmont plains, low foothills and dry sagebrush and grass steppe
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: rubble, scree and gravel; dry stream beds
+    hosts: []
+    niche: stony slopes and dry watercourses in the steppe
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting:
+    - 8
+    - 9
+    foliage: null
+    note: northern hemisphere; harvested in flower
+  form:
+    habit: small globular shrub of many stems, woody at the base
+    height_m:
+    - 0.2
+    - 0.8
+    spread_m: null
+    leaves: opposite, broadly ovate, cut into three to five lobes, with scattered hairs and glands
+    flowers: two-lipped white or pale pink flowers veined brown, in the axils of the upper leaves, the 'hare's lip' of the genus name; the downy calyx has five spine-tipped lobes
+    flower_size_cm: null
+    fruit: brown nutlets
+    underground: null
+    armature: spine-tipped calyx lobes
+    smell: null
+    notable: the lower stems are covered in shiny white bark
+  edibility:
+    rating: psychoactive
+    edible_parts:
+    - leaves
+    - flowers (as tea)
+    preparation: cut in flower about 5 cm above the ground, dried in shade for five or six days, and the flowers and leaves shaken from the stems; brewed as tea
+    toxins:
+    - lagochilin
+    effects: a mildly psychoactive tea with tranquillising effects
+    cultivated: false
+    market: dried flowers and leaves sold as a medicinal product and raw material
+  products:
+    food: []
+    medicinal:
+    - folk styptic to stop bleeding
+    psychoactive:
+    - a mildly intoxicating, tranquillising tea, drunk for pleasure
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - harvested in rotation, a site no more than once every two or three years, with one or two fruiting plants left on every 5 square metres
+    - inebrians, 'intoxicating'; Lagochilus, 'hare's lip'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'low: a calming tea from the steppe foothills'
+    dimensions:
+    - aether
+    hooks:
+    - a calming draught and a styptic from the same steppe shrub
+    - a wild harvest that must be rotated or it is lost
+  sources:
+  - https://en.wikipedia.org/wiki/Lagochilus_inebrians
+- id: johnson-grass
+  names:
+  - Johnson grass
+  - Johnsongrass
+  - Aleppo grass
+  - Aleppo millet
+  scientific: Sorghum halepense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sorghum: the African cereal, a bigger annual'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: native to Asia and northern Africa; introduced to every continent but Antarctica and most large islands; a listed noxious weed in 19 US states
+    ecosystem: crop fields, pastures, old fields, roadsides, forest edges and stream banks
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: rich bottomland soil, open and disturbed
+    hosts: []
+    niche: cultivated and disturbed ground in the open, where it chokes out crops
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the source
+  form:
+    habit: tall, erect grass spreading by rhizomes and seed into dense stands
+    height_m:
+    - 0.6
+    - 3
+    spread_m: null
+    leaves: succulent when young
+    flowers: null
+    flower_size_cm: null
+    fruit: grain; a free seeder
+    underground: rhizomes
+    armature: null
+    smell: null
+    notable: glyphosate-resistant strains found in Argentina and the United States
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins:
+    - hydrogen cyanide (in wilted foliage)
+    - nitrates
+    effects: foliage wilted by frost or hot dry weather can hold enough hydrogen cyanide to kill cattle and horses eating it in quantity; excess nitrates cause bloat in grazing animals
+    cultivated: sown as forage and against erosion
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage, nutritious and palatable for cattle
+    - erosion control
+    - a parent, with sorghum, of the forage crop Sorghum × almum
+  lore:
+    folklore: []
+    cultures:
+    - named for Colonel William Johnson, an Alabama planter who sowed it on river-bottom land about 1840; it was already in several US states a decade earlier
+    - counted among the ten worst weeds in the world
+    - Alabama farmers of the early 20th century prized it as fodder but found fields went 'sod bound' unless ploughed every two or three seasons
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a fodder grass that poisons the herd after a frost'
+    dimensions:
+    - terra
+    hooks:
+    - a pasture that turns deadly to stock after frost or drought, a seasonal hazard
+  sources:
+  - https://en.wikipedia.org/wiki/Johnson_grass
+- id: lentil
+  names:
+  - lentil
+  - masoor
+  - adas
+  - mercimek
+  scientific: Lens culinaris
+  rank: species
+  stands_for:
+  - 'Lens orientalis: the wild ancestor'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: domesticated in the Fertile Crescent from the wild Lens orientalis (now Vicia orientalis), the Middle East being its centre of diversity; spread to Europe, North Africa and the Indo-Gangetic plain; now grown above all in Australia, Canada and India
+    ecosystem: fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: sown in winter or spring in temperate lands, at the end of the rains in the subtropics, and before snowfall in West Asia and North Africa to grow with the snowmelt
+    elevation_m: null
+    substrate: sand to clay loam, best deep sandy loam of moderate fertility, pH about 7
+    hosts: []
+    niche: sunny fields; improves the soil for the next cereal crop
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: annual
+    note: central Europe; fruiting not given
+  form:
+    habit: bushy, slender-stemmed, hairy annual, upright to spreading
+    height_m:
+    - 0.3
+    - 0.5
+    spread_m: null
+    leaves: 10–15 small oblong leaflets in pairs, yellowish to bluish green; the upper leaves end in tendrils
+    flowers: one to four small pea flowers, white, pink, purple or pale blue, on a slender stalk from the leaf axils
+    flower_size_cm: null
+    fruit: oblong, slightly puffy pod about 1.5 cm with usually two lens-shaped seeds about 5 mm
+    underground: nitrogen-fixing roots
+    armature: null
+    smell: null
+    notable: the optical lens is named for the lentil's shape
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: boiled 10–40 minutes (red lentils need no soaking and fall to a purée); also sprouted, fried or baked
+    toxins:
+    - trypsin inhibitors
+    - phytate
+    effects: null
+    cultivated: field crop
+    market: 7 million tonnes of dry lentils in 2023, 72% from Australia, Canada and India
+  products:
+    food:
+    - dal and masoor curries
+    - mujaddara of the Levant, adas polo with fried raisins in Iran
+    - khichdi; kushari, Egypt's national dish
+    - lentils and pasta across the Middle East
+    - misir wot of Ethiopia
+    - cotechino with lentils on Italian New Year's Eve
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Esau sold his birthright to Jacob for a dish of lentils (Genesis 25)
+    - carbonised lentils in Franchthi Cave, Greece, about 11,000 BC, and at Tell Ramad, Beidha, Hacılar and Tepe Sabz
+    - a staple of ancient Egypt, and of the ancient Iranians, who ate a lentil stew over rice every day
+    - lentil is from Latin lens
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a mess of pottage worth a birthright, a bargain a starving hero might regret
+  sources:
+  - https://en.wikipedia.org/wiki/Lentil
+  - https://de.wikipedia.org/wiki/Linse_(Botanik)
+- id: lettuce
+  names:
+  - lettuce
+  - prickly lettuce
+  - cos
+  - romaine
+  - kahu
+  - khass
+  scientific: Lactuca sativa
+  rank: species
+  stands_for:
+  - 'Lactuca serriola: prickly lettuce, the wild ancestor, a roadside weed'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - medicinal
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native from the Mediterranean to Siberia; first domesticated near the Caucasus, then grown in the Near East and Egypt; now grown worldwide (China 53% of the crop in 2023); prickly lettuce is a weed of temperate and subtropical lands
+    ecosystem: fields and gardens; prickly lettuce on roadsides and waste ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bolts quickly in heat; frost slows growth
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: cultivated and disturbed ground
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given; 65–130 days from planting to harvest, cut before it bolts
+  form:
+    habit: leafy rosette or head that bolts into a tall branched flowering stalk
+    height_m:
+    - 0.15
+    - 1
+    spread_m:
+    - 0.15
+    - 0.3
+    leaves: green or red, sometimes variegated, yellow or blue-teal; dense heads to frilly loose leaves
+    flowers: small yellow dandelion-like heads of strap florets on a stalk up to 1 m
+    flower_size_cm: null
+    fruit: one-seeded achene with a feathery pappus, white, yellow, grey or brown
+    underground: taproot
+    armature: null
+    smell: null
+    notable: cut stems bleed white latex, for which the Romans named it lactuca, from lac, 'milk'; it turns bitter once it bolts
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - stems
+    - seeds
+    preparation: leaves raw in salads, sandwiches and wraps, in soups or grilled; celtuce stems raw or cooked; seeds pressed for oil
+    toxins:
+    - lactucin
+    - lactucopicrin (in the latex)
+    effects: the dried latex (lactucarium, 'lettuce opium') is a mild sedative and painkiller with a slight euphoria; mostly from wild lettuce, Lactuca virosa
+    cultivated: field and garden crop
+    market: 28 million tonnes (with chicory) in 2023
+  products:
+    food:
+    - salad leaves
+    - celtuce stems
+    - seed oil for cooking in early Egypt and the Caucasus
+    medicinal:
+    - lactucarium in lozenges, tinctures and syrups for irritable cough and insomnia (US Pharmacopoeia 1898, British Pharmaceutical Codex 1911)
+    - a medicinal herb of medieval herbals and Hildegard of Bingen
+    - lettuce seed as folk medicine in Iran
+    psychoactive:
+    - lactucarium, smoked or taken as a weak opium substitute, sold as a legal psychotropic
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - sacred to Min, the Egyptian god of fertility, carried at his festivals and set by his images, as it was thought to help him 'perform the sexual act untiringly'
+    - grown in Egypt from 2680 BC, at first for oil from the seeds; the Egyptian lettuce was a tall romaine about 75 cm high
+    - cos from the Greek island of Kos; romaine from the papal gardens of Rome
+    - Columbus brought it to the Americas
+    symbolism:
+    - fertility, in Egypt
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - milky latex from bolted lettuce, a sleeping draught that needs no poppy
+  sources:
+  - https://en.wikipedia.org/wiki/Lettuce
+  - https://en.wikipedia.org/wiki/Lactucarium
+- id: mallow
+  names:
+  - mallow
+  - common mallow
+  - khubeiza
+  - khubeza
+  - panirak
+  - ebegümeci
+  - Käsepappel
+  scientific: Malva sylvestris
+  rank: group
+  stands_for:
+  - 'Malva parviflora: small-flowered mallow'
+  - Malva nicaeensis
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: originally Asia and southern Europe; now through southern and central Europe to central Sweden and southern Norway, North Africa, the Levant, Turkey, the Caucasus, Iran, Afghanistan, Central Asia and the Himalaya; the genus across temperate to tropical Africa, Asia and Europe
+    ecosystem: waste ground, waysides and field edges
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: sunny to half-shaded disturbed ground
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: green through winter; overwintering buds at the base
+    note: central Europe; fruiting not given
+  form:
+    habit: upright to sprawling, roughly hairy herb from a deep fleshy taproot
+    height_m:
+    - 0.3
+    - 2
+    spread_m: null
+    leaves: alternate, roundish, palmately lobed
+    flowers: two to four in the leaf axils, five notched petals, pink-violet with dark veins
+    flower_size_cm:
+    - 2.5
+    - 5
+    fruit: flat disc up to 1 cm, like a cheese wheel, splitting into 10–12 kidney-shaped nutlets
+    underground: deep, spindle-shaped, fleshy taproot, white inside
+    armature: null
+    smell: null
+    notable: the colour mauve was named in 1859 from the French name of the plant
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - flowers
+    - buds
+    - unripe fruits
+    preparation: young leaves raw like lettuce, older ones cooked as greens, stuffed or in stews and patties; mucilaginous, they thicken soups; flowers in salads; green fruits nibbled raw, nutty
+    toxins: []
+    effects: null
+    cultivated: garden ornamental since about 1587; Malva verticillata grown in China
+    market: null
+  products:
+    food:
+    - khubeza patties, stuffed mallow and stews in the Levant, especially popular in the Gaza Strip
+    - stuffed leaves with bulgur or rice in Turkey
+    - with couscous in Tunisia
+    - soachal in Kashmir
+    - leaf and flower tea
+    medicinal:
+    - mucilage of leaves and flowers for inflamed mouth, throat and gut, colds and dry cough
+    - Austrian folk tea and baths for skin, gut and airways
+    - leaves to soothe nettle stings in Catalonia
+    psychoactive: []
+    fibre: []
+    dyes:
+    - flowers give a yellow dye, rosewood on alum-mordanted wool
+    - cream, yellow and green dyes from the plant and seeds
+    other:
+    - a tincture of the flowers is an acid-base indicator, turning blue with alkali
+  lore:
+    folklore:
+    - to test a woman's fertility her urine was poured on a mallow; if it had not withered in three days, children would come
+    - eating too many of the fruits was believed to bring lice
+    - one of the herbs in the bunches blessed at the Feast of the Assumption (15 August), hung against lightning and sickness
+    cultures:
+    - Horace lived on 'olives, endives and light mallows'
+    - mallow was planted on ancient graves, from the belief that the dead could feed on it
+    - Käsepappel, 'cheese-pap', for the cheese-wheel fruits once made into baby food
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a famine green found on any waste patch
+    - a dye that turns blue in alkali, a test reagent
+  sources:
+  - https://en.wikipedia.org/wiki/Malva
+  - https://de.wikipedia.org/wiki/Wilde_Malve
+- id: mediterranean-saltbush
+  names:
+  - Mediterranean saltbush
+  - sea orache
+  - shrubby orache
+  - silvery orache
+  - maluah
+  - qataf
+  - Strauch-Melde
+  scientific: Atriplex halimus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'four-wing-saltbush: North American, with four-winged fruits'
+  - 'saltbush: the Australian old man saltbush'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the whole Mediterranean, the Atlantic coast of south-western Europe and the Canaries; North Africa from Mauritania and Mali to Iraq, Arabia, Ethiopia and Somalia; grown for fodder in dry lands such as Iran
+    ecosystem: sandy and rocky coasts, inland salt flats and dry torrent beds
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: tolerates severe drought
+    elevation_m: null
+    substrate: saline and very alkaline soils, sand and rock
+    hosts: []
+    niche: salty ground in the open
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; fruiting not given; foliage judged from the silvery leathery leaves
+  form:
+    habit: upright, much-branched silvery shrub
+    height_m:
+    - 0.5
+    - 3
+    spread_m: null
+    leaves: silvery-white, almost leathery, oval to diamond-shaped, 1–4 cm (to 6 cm), entire or shallowly lobed
+    flowers: tiny flowers in long, nearly leafless spikes at the tips, male and female separate
+    flower_size_cm: null
+    fruit: crowded fruits each enclosed in two kidney-shaped bracts 3.5–4 mm; dark brown seed 1.5 mm
+    underground: null
+    armature: null
+    smell: null
+    notable: older twigs have grey-white peeling bark; the leaves taste pleasantly salty even inland
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - seeds
+    - manna
+    preparation: leaves raw in salads or cooked like spinach; seeds cooked, or ground to thicken food or add to bread flour
+    toxins: []
+    effects: null
+    cultivated: forage shrub; windbreak hedges; garden ornamental
+    market: null
+  products:
+    food:
+    - salty leaves as salad and greens
+    - seeds ground into flour
+    - an edible 'manna' from the sap
+    medicinal:
+    - carminative for wind
+    - ash of the shoots as an antacid
+    - leaf extracts lower blood sugar
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage for sheep and goats
+    - ash as alkali for soap
+    - windbreak hedges on coasts
+    - takes up salt to reclaim saline soils
+  lore:
+    folklore: []
+    cultures:
+    - the maluah of Job 30:4, which in Jewish tradition the poor returned from Babylonian exile gathered and ate while building the Second Temple
+    - the Greek comic poet Antiphanes tells of foraging halimon in dry torrent beds
+    - Ishtori Haparchi noted it in the Jordan Valley in the 14th century
+    - a staple food of the fat sand rat (Psammomys obesus)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the poor's salt-green of Job, a food when nothing else grows
+    - soap ash from a salt bush, a crafting source of alkali
+  sources:
+  - https://en.wikipedia.org/wiki/Atriplex_halimus
+  - https://de.wikipedia.org/wiki/Strauch-Melde
+- id: melon
+  names:
+  - melon
+  - true melon
+  - muskmelon
+  - Persian melon
+  - Hami melon
+  - kharbuza
+  - qovun
+  scientific: Cucumis melo
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'watermelon: lobed leaves, red flesh'
+  - 'colocynth: small, striped and bitter'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: origin uncertain (the Levant and Egypt, Iran, India, Central Asia or Africa are all proposed); domesticated four times, in north-east Africa, twice in India and in China; Iran, India, Uzbekistan, Afghanistan and China became centres of melon growing; wild melons still in Ethiopia, Somalia and Tanzania
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: grows well in subtropical or warm temperate climates
+    elevation_m: null
+    substrate: warm, well-drained, fertile soil
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given by the sources
+  form:
+    habit: trailing annual vine
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: a pepo, the rind smooth (honeydew), ribbed (European cantaloupe), wrinkled (casaba) or netted (American cantaloupe, Persian melon), the flesh sweet or bland, scented or not
+    underground: null
+    armature: null
+    smell: some kinds are grown only for their fragrance
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit
+    - seeds
+    preparation: fresh, dried or cooked; seeds pressed for melon oil
+    toxins: []
+    effects: null
+    cultivated: field and garden crop
+    market: null
+  products:
+    food:
+    - fresh and dried melon
+    - melon seed oil
+    - flavours the Japanese liqueur Midori
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - flowers for leis in Tonga, where it was once grown
+  lore:
+    folklore: []
+    cultures:
+    - seeds and rootstocks traded along the caravan routes of the ancient world
+    - the abattiach that the Israelites missed from Egypt (Numbers 11:5) may be melon or watermelon
+    - melon seeds of 1350–1120 BCE in the Nuragic sacred wells of Sardinia
+    - Native American peoples of New Mexico (Acoma, Cochiti, Isleta, Navajo and others) keep their own melons, from Spanish introductions
+    - melon is from Greek melopepon, 'apple-gourd'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - caravan seed of hundreds of named kinds, a collector's crop of the oases
+  sources:
+  - https://en.wikipedia.org/wiki/Melon
+  - https://en.wikipedia.org/wiki/Cucumis_melo
+- id: nigella
+  names:
+  - nigella
+  - black seed
+  - black cumin
+  - black caraway
+  - kalonji
+  - charnushka
+  - fennel flower
+  - black onion seed
+  - habbat al-baraka
+  - siyah daneh
+  scientific: Nigella sativa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-zira: an umbellifer also sold as black cumin'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to the Levant, Cyprus, Turkey, Iran and Iraq, and to Bulgaria and Romania; naturalised over parts of Europe and North Africa east to Myanmar; grown across Europe, Russia, India and North Africa
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given by the sources
+  form:
+    habit: slender annual
+    height_m:
+    - 0.2
+    - 0.3
+    spread_m: null
+    leaves: finely divided, linear (but not thread-like)
+    flowers: delicate, usually pale blue and white, five to ten petals
+    flower_size_cm: null
+    fruit: large inflated capsule of three to seven joined pods full of small angular black seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: dry-roasted or whole on bread; ground into paste
+    toxins: []
+    effects: null
+    cultivated: field and garden crop
+    market: classed as safe (GRAS) for use as a spice in the United States
+  products:
+    food:
+    - seeds on breads such as naan and nan-e barbari
+    - qizha, the bitter black paste of Palestine
+    - panch phoron of Bengal
+    - majdouleh, the braided string cheese of Lebanon
+    - seasoning for curries, pulses, vegetables and poultry
+    medicinal:
+    - Avicenna's treatment for breathlessness in the Canon of Medicine
+    - folk medicine in Africa and Asia (seeds and oil); weak evidence it lowers blood pressure and cholesterol
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - in a hadith (Abu Hurayra) the Prophet said the black seed is a cure for every disease except death
+    - seeds in Tutankhamun's tomb and in a Hittite flask of the second millennium BC
+    - Nigella is a diminutive of Latin niger, 'black'
+    symbolism:
+    - habbat al-baraka, 'the seed of blessing'
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: 'good: the blessed seed that cures all but death'
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a panacea seed that heals everything except death, the one thing a potion cannot reverse
+  sources:
+  - https://en.wikipedia.org/wiki/Nigella_sativa
+  - https://ar.wikipedia.org/wiki/حبة_البركة
+- id: oats
+  names:
+  - oats
+  - oat
+  - common oat
+  scientific: Avena sativa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'wheat: oats bear loose panicles of hanging spikelets'
+  lookalikes:
+  - id: wild-oat
+    danger: none
+    tell: wild oat's grains are thinner, longer, darker and hairy, with a long kneed and twisted awn, and drop one by one as they ripen; it stands well above the oat crop
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - lookalike
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: came out of the Near East as a weed of wheat and barley (a granary of wild Avena sterilis in the Jordan Valley, 11,400–11,200 years ago); domestic oats appear in Europe about 3,000 years ago; grown in temperate lands, above all Canada and Russia
+    ecosystem: fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: less winter-hardy than wheat, barley or rye (harmed by sustained cold below −7 °C) but needs less summer heat and more rain; suited to cool, wet summers as in north-western Europe
+    elevation_m: null
+    substrate: most fertile, drained soils, including poor and acid ones (to pH 4.5); less salt-tolerant than other cereals
+    hosts: []
+    niche: sunny fields; grows thickly enough to outcompete weeds
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given; sown in spring in the US Midwest and in autumn in the South
+  form:
+    habit: tall, stout cereal grass
+    height_m: 1.8
+    spread_m: null
+    leaves: long, narrow, pointed, 15–40 cm long, 5–15 mm wide
+    flowers: loose, nodding panicle of about 10–75 hanging spikelets
+    flower_size_cm: null
+    fruit: hulled grain (naked in var. nuda), with awns that twist as they dry
+    underground: fibrous roots, mostly in the top 0.3 m, some to 1.5 m
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: rolled or steel-cut for porridge, ground into oat flour, baked into oatcakes and oat bread, made into oat milk, brewed in oatmeal stout
+    toxins: []
+    effects: oat products are often contaminated with wheat and barley, a risk in coeliac disease
+    cultivated: field cereal
+    market: Canada and Russia dominate production; most is eaten where it is grown
+  products:
+    food:
+    - porridge, oatcakes, oat bread and muesli
+    - oat milk
+    - oatmeal stout
+    - Welsh dishes with laverbread and cockles
+    - oat noodles of Shanxi
+    medicinal:
+    - eating oats is linked to lower blood cholesterol and heart disease risk
+    psychoactive: []
+    fibre:
+    - straw for corn dollies
+    dyes: []
+    other:
+    - horse and cattle feed; pasture, hay and silage for ruminants
+    - straw for animal bedding, more absorbent than wheat straw
+    - oat straw in muslin to soften bath water
+    - furfural from the hulls, for making nylon
+  lore:
+    folklore:
+    - '"Oats and Beans and Barley Grow", a folksong with versions in France, Canada, Belgium, Sweden and Italy'
+    cultures:
+    - a secondary crop, a weed whose grains mimicked the wheat and barley they grew among
+    - Samuel Johnson's dictionary (1755) defined oats as 'a grain, which in England is generally given to horses, but in Scotland supports the people'
+    - sowing one's wild oats
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - horse feed that keeps mounts strong, and porridge for cold wet country
+  sources:
+  - https://en.wikipedia.org/wiki/Oat
+- id: onion
+  names:
+  - onion
+  - bulb onion
+  - common onion
+  - shallot
+  - piyaz
+  - basal
+  scientific: Allium cepa
+  rank: species
+  stands_for:
+  - shallot (Aggregatum group)
+  distinct_from: []
+  lookalikes:
+  - id: daffodil
+    danger: deadly
+    tell: a cut onion smells of onion and its leaves are hollow and round; a daffodil bulb has no onion smell, and its leaves are flat, greyish and strap-like
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: known only in cultivation; its closest wild relatives (Allium vavilovii of Turkmenistan, A. asarense of Iran) grow in Central Asia and Iran, and it was probably domesticated in western or Central Asia; grown worldwide
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bulbing depends on day length; long-day onions of northern Europe need 14 hours or more, intermediate types of southern Europe and North Africa 12–13
+    elevation_m: null
+    substrate: fertile, well-drained soil; sandy loams give milder bulbs than sulphur-rich clays
+    hosts: []
+    niche: sunny cultivated ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back in autumn, when the bulb is lifted
+    note: biennial, grown as an annual; if left in the ground it flowers in its second year; months not given
+  form:
+    habit: fan of hollow leaves from a layered bulb; in the second year a tall, swollen, hollow flower stalk
+    height_m:
+    - 0.15
+    - 0.45
+    spread_m: null
+    leaves: yellowish to bluish green, fleshy, hollow and cylindrical with one flattened side, in a flat fan
+    flowers: rounded umbel of white flowers with parts in sixes, under a papery bract
+    flower_size_cm: null
+    fruit: glossy black seeds, triangular in section
+    underground: bulb of concentric fleshy scales with dry outer skins; shallots form clusters of small bulbs
+    armature: null
+    smell: onion; cut bulbs release a gas that stings the eyes and brings tears
+    notable: the bulb skin is one cell thick and peels off easily, a classroom specimen for the microscope
+  edibility:
+    rating: edible
+    edible_parts:
+    - bulbs
+    - leaves
+    preparation: raw or cooked in countless dishes
+    toxins:
+    - syn-propanethial-S-oxide (released when cut)
+    effects: cutting stings the eyes; handling can bring allergy (dermatitis, itching, asthma, rarely anaphylaxis); toxic to dogs and cats
+    cultivated: field and garden crop, grown for at least 7,000 years
+    market: null
+  products:
+    food:
+    - bulbs, shallots and green leaves as vegetable and seasoning
+    medicinal:
+    - Roman beliefs recorded by Pliny that onion helps the eyes and sleep and heals mouth sores, toothache, dog bites, lumbago and dysentery
+    psychoactive: []
+    fibre: []
+    dyes:
+    - onion skins boiled for an orange-brown dye
+    other: []
+  lore:
+    folklore:
+    - an Old English riddle in the Exeter Book about an onion, with sexual double meanings, ending 'wet will be that eye'
+    cultures:
+    - onions in the Yale culinary tablets of Mesopotamia, about 2000 BC, the oldest known recipes
+    - revered in Egypt, where its rings were a symbol of eternal life; onion traces lay in the eye sockets of the mummy of Ramesses IV
+    - named in the Hebrew Bible; found at Chalcolithic Nahal Mishmar and Bronze Age Jericho
+    - the Onion Johnnies of Roscoff sold strings of pink onions door to door in Britain
+    - Chicago, 'the Big Onion', from a Native American name for a wild onion
+    symbolism:
+    - eternal life, in ancient Egypt
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the daffodil-bulb trap in a winter store, solved by smell
+    - an onion-skin dye for orange-brown cloth
+  sources:
+  - https://en.wikipedia.org/wiki/Onion
+- id: oriental-poppy
+  names:
+  - oriental poppy
+  - Persian poppy
+  - Iranian poppy
+  - Türkischer Mohn
+  scientific: Papaver orientale
+  rank: group
+  stands_for:
+  - 'Papaver bracteatum: Iranian poppy, grown as a source of thebaine'
+  distinct_from:
+  - 'opium-poppy: grey-green, smooth, annual'
+  - 'corn-poppy: small annual of cornfields'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: north-eastern Turkey to north-western Iran and the Caucasus (Armenia, Azerbaijan, Georgia)
+    ecosystem: rocky limestone slopes and mountain meadows
+    climate:
+      temperature:
+      - cool-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: the leaves die away after flowering, carrying it through the summer drought
+    elevation_m:
+    - 500
+    - 2500
+    substrate: limestone; soil pH 6.5–7.5
+    hosts: []
+    niche: rocky slopes and meadows in full sun or part shade
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting:
+    - 7
+    - 8
+    foliage: dies back after flowering; a new mound of leaves in spring
+    note: northern hemisphere; seeds shaken from the capsule's pores as the stems sway in the wind
+  form:
+    habit: bristly clump-forming perennial poppy from a taproot
+    height_m: 1
+    spread_m: null
+    leaves: grey-green, pinnately cut into toothed lance-shaped segments, 10–25 cm in the rosette, with long white bristles
+    flowers: huge bowl-shaped flowers, crumpled orange-red to red petals like parchment, often with a black blotch at the base, around dark violet-black stamens
+    flower_size_cm:
+    - 10
+    - 15
+    fruit: round to egg-shaped pepper-pot capsule 2–3 cm, with many seeds
+    underground: taproot
+    armature: long white bristles on stems and leaves
+    smell: null
+    notable: the Iranian poppy (P. bracteatum) is told apart by three to eight bracts just under the sepals and a less fiery colour
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins:
+    - thebaine
+    - oripavine (up to 3% alkaloids in the capsule latex; no morphine)
+    effects: null
+    cultivated: garden ornamental worldwide, often crossed with the Iranian poppy
+    market: in Germany growing it without a permit is banned under the narcotics law, though ornamental use and seed sales have been allowed since 1984
+  products:
+    food: []
+    medicinal:
+    - thebaine from the latex is made industrially into codeine and other painkillers
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Tournefort collected it near Erzurum in 1701; Linnaeus described it in 1753 from plants grown in the Chelsea Physic Garden
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a mountain poppy whose latex yields a painkiller only through skilled refining
+  sources:
+  - https://en.wikipedia.org/wiki/Papaver_orientale
+  - https://de.wikipedia.org/wiki/Türkischer_Mohn
+- id: pea
+  names:
+  - pea
+  - garden pea
+  - field pea
+  - pease
+  - nokhod-farangi
+  scientific: Pisum sativum
+  rank: species
+  stands_for:
+  - Pisum fulvum and wild Pisum sativum subsp. elatius
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: the wild pea is restricted to the Mediterranean Basin and the Near East; domestic peas in Turkey at least 7,000 years ago, in Georgia in the 5th millennium BC, Afghanistan about 2000 BC and Harappan India; now grown nearly worldwide (field peas mostly in Russia, China and Canada)
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: a cool-season crop, best at 13–18 °C; does poorly in the summer heat of warm temperate and lowland tropical climates but well in cool tropical highlands
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: sunny cultivated ground, climbing on pea sticks
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given; sown from winter to early summer by region, many kinds mature about 60 days after planting
+  form:
+    habit: low bushy or climbing annual, the vining kinds climbing 1–2 m by tendrils
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: compound, ending in coiling tendrils
+    flowers: white or purple pea flowers, which protect themselves from cross-pollination
+    flower_size_cm: null
+    fruit: pod 4–10 cm, usually green, sometimes golden yellow or purple, with round seeds, smooth or wrinkled, green or yellow
+    underground: nitrogen-fixing roots
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - pods
+    - sprouts
+    preparation: fresh, frozen or canned green peas; dried and split peas in soups and puddings; roasted and salted as snacks; edible-pod kinds eaten whole
+    toxins: []
+    effects: some people are allergic to peas (vicilin, convicilin)
+    cultivated: field and garden crop
+    market: field peas on over 10 million hectares worldwide
+  products:
+    food:
+    - pea soup in northern Europe, Russia, Iran, Iraq and India
+    - pease pudding and mushy peas in Britain
+    - aloo matar and mattar paneer in India
+    - roasted salted peas in East and South-east Asia
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - livestock feed (field peas)
+    - green manure that fixes nitrogen
+  lore:
+    folklore: []
+    cultures:
+    - Gregor Mendel grew some 28,000 pea plants in the mid-19th century, crossing tall and dwarf, green and yellow, wrinkled and smooth, and founded genetics; his work was rediscovered around 1900
+    - hot pea soup sold in the streets of Athens; peas in Aristophanes's The Birds and in Apicius
+    - the field pea was the staple that kept famine at bay in the Middle Ages, as Charles the Good of Flanders noted in 1124; green garden peas were a luxury of early modern Europe
+    - pea is a back-formation from pease
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a monk's pea garden as the key to breeding, smooth and wrinkled peas sorting by rule
+  sources:
+  - https://en.wikipedia.org/wiki/Pea
+- id: persian-buttercup
+  names:
+  - Persian buttercup
+  - ranunculus
+  - turban buttercup
+  - florist's ranunculus
+  - shaqa'iq
+  scientific: Ranunculus asiaticus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the eastern Mediterranean and south-western Asia (Turkey, Cyprus, Syria, Lebanon, Israel, Jordan, Iraq, Iran), Crete, Karpathos and Rhodes, Egypt and northern Libya
+    ecosystem: Mediterranean hillsides
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: tolerates light frost, not below −10 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open hillsides
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back in summer (a geophyte)
+    note: flowers in spring (months judged); in cold regions the roots are dug after flowering and stored frost-free
+  form:
+    habit: downy perennial buttercup, simple or branched, from storage roots
+    height_m:
+    - 0.3
+    - 0.45
+    spread_m: null
+    leaves: basal leaves three-lobed or undivided, those higher up more deeply cut, toothed, downy
+    flowers: one to several cups of five to seven bright petals, red to pink, yellow or white, around dark violet, mahogany or tan stamens; garden forms double, like balls of petals
+    flower_size_cm:
+    - 3
+    - 5
+    fruit: cylindrical heads of achenes
+    underground: claw-like storage roots and rhizome
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and cut flower (double-flowered hybrids such as 'Bloomingdale', 'Picotee' and 'Tecolote'); the single wild form is not grown commercially
+    market: widely used in floristry
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - held in antiquity to be a 'wild celery' (Apium silvestre)
+    - for a long time the only buttercup bred as an ornamental
+    - protected in some places, such as Palestine; on a Canadian stamp (2023)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a wild red buttercup bred into the florist's many-petalled ranunculus, a breeding target
+  sources:
+  - https://en.wikipedia.org/wiki/Ranunculus_asiaticus
+  - https://de.wikipedia.org/wiki/Asiatischer_Hahnenfuß
+- id: persian-cyclamen
+  names:
+  - Persian cyclamen
+  - florist's cyclamen
+  - sowbread
+  - rakefet
+  - bukhur maryam
+  - Solomon's crown
+  - kharuf
+  scientific: Cyclamen persicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: south-central and western Turkey, Cyprus, western Syria, Lebanon, Israel and Palestine (Golan, Carmel, northern Negev), and northern Algeria and Tunisia; perhaps brought by monks to Rhodes, Karpathos and Crete; naturalised in Malta; not from Persia
+    ecosystem: pine forest, oak thickets and rocky Mediterranean hillsides
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      note: hot dry summers and cool wet winters; dormant through the summer drought
+    elevation_m: 1200
+    substrate: mostly limestone soils, in rock crevices
+    hosts: []
+    niche: rocky slopes, shrubland and open woodland
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    fruiting: []
+    foliage: dies back in summer, regrows in the cool season
+    note: flowers from winter to spring in var. persicum (months judged), in autumn in var. autumnale; the stem curls down to push the capsule into the ground, where it opens
+  form:
+    habit: rosette of long-stalked leaves and nodding flowers from a corky tuber
+    height_m: 0.32
+    spread_m: null
+    leaves: heart-shaped, fleshy, up to 14 cm, green marbled with lighter markings, pale green or reddish beneath, finely toothed
+    flowers: nodding flowers with five upswept, twisted petals, white to pale pink with a deep pink to magenta band at the base, sweetly scented in the wild
+    flower_size_cm: null
+    fruit: capsule pulled into the ground by the curling stem
+    underground: rounded, flattened, corky dark-brown tuber 4–15 cm across
+    armature: null
+    smell: wild flowers sweetly scented (lost in cultivated forms)
+    notable: plants can live 20–30 years
+  edibility:
+    rating: poisonous
+    edible_parts:
+    - leaves
+    preparation: leaves stuffed by Palestinians
+    toxins: []
+    effects: the tuber is semi-poisonous; eating it can cause diarrhoea and vomiting, and handling the plant dermatitis; in pets also heart trouble, convulsions and even death; the tuber can cause miscarriage; rarely eaten for its unpleasant taste
+    cultivated: garden and pot plant (florist's cyclamen), in France since 1731, bred from the 1860s in England; frost-tender
+    market: a Valentine's Day and Christmas pot plant
+  products:
+    food:
+    - leaves stuffed in Palestinian cooking
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - the tubers lather in water and were used for soap
+    - grated tuber mixed with lime to stun fish, a Bedouin practice banned under the British Mandate
+  lore:
+    folklore:
+    - King Solomon's crown was made from its flowers, so it is called Solomon's crown in Arabic and Hebrew
+    - in medieval belief a pregnant woman who stepped over a cyclamen, or wore its tuber on a string, would miscarry
+    - sowbread, pain de pourceau, pan porcino, for the pigs that eat the tubers
+    cultures:
+    - during the Babylonian Exile its bowed flowers became a sign of mourning for the First Temple
+    - in Christianity the drooping flowers are Mary mourning Jesus and the heart-shaped leaves her broken heart; bakhur Maryam, 'Mary's incense'
+    - people of Mount Carmel threaded the flowers into necklaces like a sheep's mane, so it is also called kharuf, 'sheep'
+    - Israel's national flower until 2013, from Levin Kipnis's 1921 song 'Rakefet, Rakefet'; protected in Israel, 'to delight the eye but not to pick'
+    symbolism:
+    - mourning
+    - Mary's sorrow
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: 'moderate: a bowed flower of mourning that buries its own seed'
+    dimensions:
+    - aether
+    hooks:
+    - a tuber that stuns fish and lathers soap, a poison with honest uses
+  sources:
+  - https://en.wikipedia.org/wiki/Cyclamen_persicum
+- id: persian-hogweed
+  names:
+  - Persian hogweed
+  - golpar
+  - Tromsø palm
+  - tromsøpalme
+  scientific: Heracleum persicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: giant-hogweed
+    danger: serious
+    tell: Persian hogweed flowers year after year, where giant hogweed flowers once and dies; giant hogweed's stem is bright green with dark red-purple blotches and coarse white hairs, and its umbels reach 1 m across
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: wild in the humid mountains of Iran and neighbouring lands (Turkey, Iraq); brought to England from Iran and to Norway in the 1830s, now very common in northern Norway from Finnmark to Nord-Trøndelag, around Oslo, in Sweden and Finland
+    ecosystem: humid mountain meadows; in Scandinavia roadsides, stream banks and back yards
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: very hardy
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open, disturbed ground, crowding out other plants; in Tromsø still where old summer houses stood
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given; polycarpic, flowering and fruiting every season
+  form:
+    habit: giant perennial umbellifer
+    height_m: 3
+    spread_m: null
+    leaves: null
+    flowers: white umbels
+    flower_size_cm: null
+    fruit: very thin, small, aromatic, slightly bitter seeds (mericarps)
+    underground: null
+    armature: phototoxic sap
+    smell: pungent (hexyl acetate and butyrates)
+    notable: can live 50 years
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - seeds
+    - petals
+    - young leaves
+    - leaf stalks
+    preparation: seeds ground and sprinkled; petals in advieh; leaves and stalks pickled as golpar torshi
+    toxins:
+    - furanocoumarins (in the sap)
+    effects: sap on skin in sunlight brings redness, itching, burning, eczema and at worst large blisters like second-degree burns; the skin may stay sensitive to UV for up to a year; perhaps less phototoxic than giant hogweed
+    cultivated: once an English and Norwegian garden ornamental; banned in the EU since 2016
+    market: golpar powder, often mislabelled 'angelica seed'
+  products:
+    food:
+    - golpar sprinkled over broad beans, lentils, potatoes and pomegranate arils, in soups and stews, and in vinegar for dipping beans
+    - petals in the rice spice mix advieh
+    - golpar torshi, pickled leaves and stalks
+    medicinal:
+    - golpar said to reduce wind from beans
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - essential oil to flavour foods
+  lore:
+    folklore: []
+    cultures:
+    - brought as seed by an English botanist to the Kåfjord mines at Alta in 1838; Nanna Sabine Mack took it to her Tromsø summer house in the 1860s, and the summer houses of the island were soon ringed with 'palm forests'
+    - its true identity in Norway is disputed; it may be H. persicum or a hybrid, and Lid's flora names it Heracleum tromsoensis
+    - Norway rates it a very high invasive risk; sheep grazing and constant cutting control it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: 'moderate: a spice plant whose sap burns in sunlight'
+    dimensions:
+    - terra
+    hooks:
+    - a seed spice gathered carefully from a plant that burns the skin
+    - a 'palm' of the Arctic town, an exotic run wild
+  sources:
+  - https://en.wikipedia.org/wiki/Heracleum_persicum
+  - https://no.wikipedia.org/wiki/Tromsøpalme
