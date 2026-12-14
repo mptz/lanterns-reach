@@ -96,3 +96,13 @@ only, cosmopolitan silent; left as distinct_from); names of `victoria` and ocean
 `giant-water-lily` unchanged (oceania's leads with "Australian"). Still unclaimed: water lettuce
 (*Pistia*), *Cleome gynandra*, *Mondia whitei*. For the tree catalogue: *Aloe marlothii* could
 join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110.
+
+## Step 3
+- The pilot `europe-mediterranean-1` (25 records) is approved (owner, 2026-12-14), with these
+  conventions, now in record-brief.md: at most 2 web pages per plant; flavourings and teas rated
+  `edible` or `edible-with-care`; ornamental-only plants get "garden ornamental" in `cultivated`;
+  shade tolerance and climate bands may be judged from habitat text.
+- Pilot findings: `alpenrose` has no grayanotoxin (de.wikipedia); `bramble`/`myrtle-leaved-sumac`
+  is `serious` (no recorded deaths); `autumn-crocus` is `deadly` with `saffron-crocus`,
+  `wild-garlic` and `victory-onion`. Two fetched pages (de "Gagelstrauch", en "Dianthus
+  caryophyllus") carried hidden instructions to AI agents; they were ignored.
