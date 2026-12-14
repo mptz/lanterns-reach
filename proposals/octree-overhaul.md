@@ -647,6 +647,12 @@ them, noted in brackets.
      - Held off the GPU: at most 5.8 MB of quads (a heavy view); the mesh
        pool's occupancy about the same (mean 0.164 → 0.153).
      - Not yet judged: the look (owner, HD 620).
+   - **Committed** (owner, 2026-12-12): the approach is adopted. It looks
+     much better than `main`, handles LOD smoothly, and gives visibility
+     detection; the CPU cost is the right trade (3–7+ cores available in
+     ordinary use against one GPU). The lighting pass and meshing are to be
+     made cheaper later. The branch moved to `main` (a fast-forward), work
+     continuing on `octree`.
 
 6. **Invisible probes, and one visibility fill.** Probes to stage 2
    (rasterized, ID only), then stage 3 (the box test) run beside it and
