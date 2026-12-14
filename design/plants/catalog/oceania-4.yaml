@@ -1,0 +1,2190 @@
+- id: red-ginger
+  names:
+  - red ginger
+  - teuila
+  - ostrich plume
+  scientific: Alpinia purpurata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "heliconia: lobster-claw bracts in a flat zigzag, not a cone"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to Maluku and the south-west Pacific islands; introduced in Hawaiʻi, the Caribbean, Suriname, Central America, South Florida and coastal Southern California
+    ecosystem: humid tropical forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      note: needs high humidity and evenly moist soil; bands judged from the growing needs
+    elevation_m: null
+    substrate: evenly moist, not waterlogged soil
+    hosts: []
+    niche: partial shade and indirect light
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given
+  form:
+    habit: leafy canes rising from a spreading rhizome
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: long head of bright magenta to red bracts, the small true flowers hidden among them
+    flower_size_cm: null
+    fruit: null
+    underground: rhizome spreading horizontally, sending up leafy stems from its nodes
+    armature: null
+    smell: null
+    notable: the bracts are modified leaves
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental; cut flowers grown commercially in Hawaiʻi, especially Hāmākua
+    market: cut flowers and leaves for tropical bouquets
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flowers
+  lore:
+    folklore: []
+    cultures:
+    - called bokkepoot, "billy-goat's foot", in Suriname
+    symbolism:
+    - the national flower of Samoa, where it is called teuila
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the festive flower of Samoa"
+    dimensions:
+    - terra
+    hooks:
+    - a bright marker flower of the island forests, gathered for garlands
+  sources:
+  - https://en.wikipedia.org/wiki/Alpinia_purpurata
+- id: rengarenga
+  names:
+  - rengarenga
+  - New Zealand rock lily
+  scientific: Arthropodium cirratum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: endemic to New Zealand, north of Greymouth and Kaikōura
+    ecosystem: coastal rocks
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: rock
+    hosts: []
+    niche: near the sea, usually on rocks; often near old settlements and plantations
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given
+  form:
+    habit: clumping lily with tall flower sprays
+    height_m: 1
+    spread_m: null
+    leaves: soft, 30–60 cm long and 3–10 cm wide
+    flowers: white, six petals, in twos or threes; stamens purple and white with curled yellow tips
+    flower_size_cm: 2
+    fruit: null
+    underground: fleshy roots 2–3 cm thick and an edible rhizome
+    armature: null
+    smell: null
+    notable: the flower stalk often reaches about a metre
+  edibility:
+    rating: edible
+    edible_parts:
+    - rhizome
+    preparation: cooked in a hāngī; available all year
+    toxins: []
+    effects: null
+    cultivated: garden ornamental; Colenso thought Māori cultivated it, as it grew larger in cultivation
+    market: null
+  products:
+    food:
+    - cooked rhizome
+    medicinal:
+    - used medicinally (no details given)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Colenso ranked it fourteenth of eighteen Māori wild vegetable foods
+    - the name reduplicates Proto-Polynesian renga, a word tied to turmeric in related languages; also called maikaika
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: a garden root by the old settlements"
+    dimensions:
+    - terra
+    hooks:
+    - a sign of a long-abandoned village site, growing near old plantations
+  sources:
+  - https://en.wikipedia.org/wiki/Arthropodium_cirratum
+- id: royal-bluebell
+  names:
+  - royal bluebell
+  scientific: Wahlenbergia gloriosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "harebell: hanging bells, not upturned stars"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Australian Alps of the ACT, south-eastern New South Wales and the Victorian high country
+    ecosystem: subalpine woodland and forest, alpine grassland and herbfield
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: subalpine to alpine; bands judged from the habitat
+    elevation_m: null
+    substrate: often rocky ground
+    hosts: []
+    niche: locally common in rocky places; above 1,500 m in alpine grassland and herbfield
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: null
+    note: southern hemisphere; "spring" taken as September to November
+  form:
+    habit: small creeping herb spreading by rhizomes, with erect unbranched stems
+    height_m: null
+    spread_m: null
+    leaves: crowded, 4–35 mm long, egg-shaped at the base to narrow above, with wavy margins
+    flowers: usually one per stalk, purple, a short bell opening into four to six spreading lobes 11–25 mm long, white stamens and style
+    flower_size_cm: null
+    fruit: hairless cone-shaped capsule 8–12 mm
+    underground: spreading rhizomes
+    armature: null
+    smell: null
+    notable: flower stalks 4–25 cm long
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, a frost-hardy ground cover
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first described in 1947 by Noel Lothian from a Mount Buffalo specimen
+    symbolism:
+    - floral emblem of the Australian Capital Territory, announced in 1982
+    - on an Australian stamp of August 1986
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: an emblem flower of the high country"
+    dimensions:
+    - terra
+    hooks:
+    - a seasonal alpine flower marking spring in the high meadows
+  sources:
+  - https://en.wikipedia.org/wiki/Wahlenbergia_gloriosa
+- id: saltbush
+  names:
+  - saltbush
+  - old man saltbush
+  - bluebush
+  scientific: Atriplex nummularia
+  rank: group
+  stands_for:
+  - "Atriplex vesicaria: bladder saltbush"
+  - "Maireana sedifolia: pearl bluebush, rounder and bluer"
+  - "Rhagodia: berry saltbush"
+  distinct_from:
+  - "four-wing-saltbush: the North American saltbush"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Australia (New South Wales, Northern Territory, Queensland, South Australia, Victoria, Western Australia); introduced across the Middle East, North Africa, South Africa, the Americas and Spain
+    ecosystem: saline lowland shrubland and floodplain
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: best at a mean annual temperature of 15–24 °C and 230–650 mm of rain
+    elevation_m: null
+    substrate: saline, alkaline, low-lying clays to sand, best deep and well drained; not acid soils
+    hosts: []
+    niche: floodplains and salty flats
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting:
+    - 9
+    - 10
+    - 11
+    foliage: evergreen
+    note: southern hemisphere; old man saltbush
+  form:
+    habit: sprawling or erect shrub, woody stems forming a lattice from the base
+    height_m: 3
+    spread_m:
+    - 2
+    - 4
+    leaves: silvery-grey and scaly, round to triangular, 1–5 cm, often bluntly toothed, holding salt
+    flowers: small and wind-pollinated; male and female usually on separate plants, females in dense clusters on panicles about 20 cm long
+    flower_size_cm: null
+    fruit: fan-shaped bracts 0.5–1 cm around a round reddish-brown seed, often empty
+    underground: taproot with a moderately deep root system
+    armature: null
+    smell: null
+    notable: the largest Australian saltbush; the genus name refers to the salt held in its leaves
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - leaves
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: widely planted for fodder, windbreaks and rehabilitation of mine sites and eroded soil
+    market: saltbush lamb, from sheep that graze it
+  products:
+    food:
+    - seed, a traditional Aboriginal food
+    - many Atriplex species have edible leaves; grey saltbush (A. cinerea) a bushfood since prehistoric times
+    medicinal:
+    - leaves and roots mashed and boiled by the Noongar to bathe sores, wounds and burns; a settlers' scurvy decoction
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - one of Australia's commonest fodder shrubs; saltbush lamb is lean and high in vitamin E
+    - windbreak, shade for stock, hedge, firebreak and erosion control
+  lore:
+    folklore: []
+    cultures:
+    - Noongar names purngep, pining and binga; the Noongar ate grubs from the roots, raw or roasted
+    - nummularia, from Latin for coin, for the round leaves
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: the grey shrub that keeps the flocks alive on salt ground"
+    dimensions:
+    - terra
+    hooks:
+    - "salt country forage: grazing it changes the meat"
+  sources:
+  - https://en.wikipedia.org/wiki/Atriplex_nummularia
+  - https://en.wikipedia.org/wiki/Atriplex
+- id: shampoo-ginger
+  names:
+  - shampoo ginger
+  - ʻawapuhi kuahiwi
+  - pinecone ginger
+  scientific: Zingiber zerumbet
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "red-ginger: tall, with open red bracts"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to tropical Asia and Australasia; carried by Austronesian voyagers as a canoe plant as far as Remote Oceania
+    ecosystem: tropical forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: heads appear in summer; the leafy stems die back from autumn to spring, regrowing in spring
+  form:
+    habit: leafy stems from a creeping rhizome, with flower heads on separate short stalks
+    height_m: 1.2
+    spread_m: null
+    leaves: 10–12 blade-shaped leaves 15–20 cm long, alternate on the stem
+    flowers: green cone- or club-shaped heads 3–10 cm long that turn red and fill with aromatic slimy juice; small yellowish-white flowers emerge a few at a time
+    flower_size_cm: null
+    fruit: null
+    underground: pale brown aromatic creeping rhizome
+    armature: null
+    smell: aromatic rhizome, fragrant leaves and fragrant juice
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - rhizome
+    - leaves
+    preparation: rhizome as a flavouring; leaves and stalks baked in an imu to flavour pork and fish
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - rhizome flavouring; leaves for flavouring meat and fish in the earth oven
+    medicinal:
+    - rhizome extracts in herbal medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - the juice of mature heads used as shampoo and conditioner, and as a massage lubricant
+    - powdered dried rhizome laid in folds of stored kapa cloth for scent
+  lore:
+    folklore: []
+    cultures:
+    - an Austronesian canoe plant, spread about 5,000 years ago
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: a fragrant cleanser squeezed from a cone"
+    dimensions:
+    - terra
+    hooks:
+    - a soap and perfume ingredient, ripe only in late summer when the cones turn red
+  sources:
+  - https://en.wikipedia.org/wiki/Zingiber_zerumbet
+- id: shrub-wattle
+  names:
+  - shrub wattle
+  - wattleseed
+  - elegant wattle
+  - witchetty bush
+  - prickly Moses
+  scientific: Acacia victoriae
+  rank: group
+  stands_for:
+  - "Acacia victoriae: gundabluey, the main wattleseed"
+  - "Acacia kempeana: witchetty bush, whose roots hold witchetty grubs"
+  - "Acacia murrayana, Acacia colei: other seed wattles"
+  - "Acacia verticillata, Acacia paradoxa: prickly heath wattles of the south-east"
+  distinct_from:
+  - "golden-wattle: a tree"
+  - "mulga: a tree"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: arid and semi-arid Australia; witchetty bush in Western Australia, western South Australia and the Northern Territory
+    ecosystem: arid shrubland and mulga woodland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: alkaline clays, cracking clays and saline loams (A. victoriae); red sandy loam and stony hillsides (A. kempeana)
+    hosts: []
+    niche: floodplains, alluvial flats, rocky hillsides and ridges
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    fruiting: []
+    foliage: null
+    note: southern hemisphere; A. victoriae flowers August to late December; the witchetty bush flowers whenever it is warm and moist; seed ripening varies
+  form:
+    habit: multi-stemmed shrub or small tree
+    height_m:
+    - 5
+    - 6
+    spread_m: null
+    leaves: phyllodes; leathery, 30–75 mm long in the witchetty bush
+    flowers: yellowish, strongly scented heads (A. victoriae); bright golden spikes (A. kempeana)
+    flower_size_cm: null
+    fruit: pale pods about 8 cm with brown seeds about 0.5 cm (A. victoriae)
+    underground: roots reaching 20 m; suckers after damage
+    armature: small spines about 1 cm long on the branches (A. victoriae)
+    smell: strongly scented flowers
+    notable: lives only about 10–15 years
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - gum
+    preparation: seed ground into meal and used in breads
+    toxins: []
+    effects: null
+    cultivated: planted for windbreaks, soil stabilisation and site rehabilitation
+    market: wattleseed in breads
+  products:
+    food:
+    - seed meal
+    - edible gum (witchetty bush)
+    - witchetty grubs from the roots of the witchetty bush, a staple of the arid lands
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - seed and foliage as fodder
+  lore:
+    folklore: []
+    cultures:
+    - Aboriginal Australians are reviving their ways with the seed
+    - witchetty grubs take their name from the witchetty bush
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: bread seed above, grubs below"
+    dimensions:
+    - terra
+    hooks:
+    - a desert larder in one bush, with seed to grind and grubs to dig
+  sources:
+  - https://en.wikipedia.org/wiki/Acacia_victoriae
+  - https://en.wikipedia.org/wiki/Acacia_kempeana
+- id: silversword
+  names:
+  - Haleakalā silversword
+  - ʻāhinahina
+  scientific: Argyroxiphium sandwicense
+  rank: group
+  stands_for:
+  - "Argyroxiphium sandwicense subsp. sandwicense: Mauna Kea silversword"
+  - "Argyroxiphium grayanum: greensword"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: endemic to Hawaiʻi; the Haleakalā silversword only on Haleakalā, Maui, the Mauna Kea silversword on Mauna Kea, where as few as 40 remain
+    ecosystem: alpine cinder desert
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      note: freezing nights and high winds; above 2,100 m (Haleakalā) and 2,600 m (Mauna Kea); bands judged from the habitat
+    elevation_m: null
+    substrate: dry volcanic cinder
+    hosts: []
+    niche: summit crater, rims and slopes of Haleakalā above 2,100 m; on Mauna Kea above 2,600 m
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; flowers once, July to October of its final year
+  form:
+    habit: ground-level globe rosette, then a single flowering stalk
+    height_m: 2
+    spread_m: 0.5
+    leaves: many sword-like succulent leaves covered in silver hairs
+    flowers: a stalk of up to 600 heads with maroon ray florets
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: "monocarpic: lives 20–90 years as a rosette, flowers once, seeds and dies; the leaves focus sunlight to warm the shoot tip by up to 20 °C"
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - ʻāhinahina means "very grey"
+    - grazing cattle and goats and 1920s vandalism nearly finished it; visitors uprooted plants, rolled them down the lava, dried the flowers or burned them as kindling
+    - ungulates are now fenced out of the crater; listed as threatened since 1992
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "high: a silver globe on bare cinders that blooms once and dies"
+      liminality: "moderate: a once-in-a-lifetime flowering on the summit"
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a rare event bloom, decades in the making
+  sources:
+  - https://en.wikipedia.org/wiki/Argyroxiphium_sandwicense
+  - https://en.wikipedia.org/wiki/Haleakal%C4%81_silversword
+- id: snow-tussock
+  names:
+  - snow tussock
+  - tussock
+  - red tussock
+  - silver tussock
+  scientific: Chionochloa
+  rank: group
+  stands_for:
+  - "Chionochloa rubra: red tussock"
+  - "Chionochloa rigida: narrow-leaved snow tussock"
+  - "Poa cita: silver tussock, of the lower basins"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - well-known
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: mainly New Zealand (26 species), one on Lord Howe Island and one in New Guinea; red tussock from the central volcanic plateau to Stewart Island
+    ecosystem: tall tussock grassland, above the treeline and on the volcanic plateau
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: pumice and scoria on the volcanic plateau; poor soils, wet or dry (red tussock)
+    hosts: []
+    niche: red tussock dominates the tall tussock grassland of the North Island's volcanic mountains, at 900–1,200 m on the plateau and down to sea level in the south
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 10
+    - 11
+    - 12
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    foliage: evergreen
+    note: southern hemisphere; red tussock; it mast seeds at higher altitudes, seeding heavily only every few years
+  form:
+    habit: large clumped tussock
+    height_m: 1.5
+    spread_m: 0.5
+    leaves: red tussock blades up to 1 m long, hairy at the base and prickle-toothed towards the tip, tawny, green to bronze or red
+    flowers: seed heads above the leaves
+    flower_size_cm: null
+    fruit: seed spread by gravity and wind
+    underground: little rhizomatous spread
+    armature: null
+    smell: null
+    notable: long-lived, keeping a clean, sleek vertical look
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental (red tussock, RHS Award of Garden Merit)
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - leggings against speargrass and warm sandals (paraerae), made by southern Māori
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - wild horses and cattle grazed the volcanic plateau for many years
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: the open high country under snow"
+    dimensions:
+    - terra
+    hooks:
+    - "the ground cover of the high country: mast years flood it with seed"
+  sources:
+  - https://en.wikipedia.org/wiki/Chionochloa
+  - https://en.wikipedia.org/wiki/Chionochloa_rubra
+- id: spaniard
+  names:
+  - spaniard
+  - speargrass
+  - taramea
+  scientific: Aciphylla
+  rank: group
+  stands_for:
+  - "Aciphylla aurea: golden spaniard"
+  - "Aciphylla squarrosa: bayonet grass"
+  - Aciphylla horrida
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: about 40–50 species, all but two endemic to New Zealand (two in Victoria and New South Wales), most diverse in the South Island
+    ecosystem: subalpine and alpine tussock land, some down to the coast
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the habitat
+    elevation_m:
+    - 300
+    - 2200
+    substrate: null
+    hosts: []
+    niche: in or near the alpine zone
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given; male and female plants do not flower every year
+  form:
+    habit: rosette or spiky mound of rigid leaves pointing in all directions; some small cushions
+    height_m: null
+    spread_m: null
+    leaves: tough, rigid, tipped with long sharp spines (soft in the two Chatham Islands species)
+    flowers: small flowers in umbels among spine-tipped bracts; male and female on separate plants
+    flower_size_cm: null
+    fruit: winged schizocarp, wind-dispersed
+    underground: taproot
+    armature: sharp spines on leaf and bract tips
+    smell: the gum is scented
+    notable: large species usually over 50 cm tall, small ones under; the spines may have deterred moa
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - taproot of the small species
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - taproots of the small speargrasses (papaī); the red roots of taramea too bitter
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - leaves plaited into sandals for snow
+    dyes: []
+    other:
+    - taramea perfume from the gum, worn in a pouch (hei-taramea), on the hair or rubbed on the body; a valued trade good and gift; still steam-extracted by Ngāi Tahu
+  lore:
+    folklore:
+    - gum collectors had to sleep with their knees drawn up, or the gum would sink to the roots
+    cultures:
+    - "the gum was gathered by women: plants cut or burnt in the evening, the gum collected in the morning by young girls after karakia, the work being tapu"
+    - recent publications avoid "Spaniard" as derogatory
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a bayonet plant of the tussock"
+      liminality: "low: a tapu perfume gathered at dawn"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a perfume reagent with a ritual harvest at night and dawn
+  sources:
+  - https://en.wikipedia.org/wiki/Aciphylla
+- id: spinifex
+  names:
+  - spinifex
+  - hummock grass
+  - porcupine grass
+  - Triodia
+  scientific: Triodia
+  rank: group
+  stands_for:
+  - "Triodia basedowii: lobed spinifex"
+  - "Triodia pungens: soft spinifex, the resin species"
+  distinct_from:
+  - "beach-spinifex: the rolling dune grass of the coasts (Spinifex), a different genus"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - well-known
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: endemic to Australia, about 69 species, 28 in the Pilbara; soft spinifex in north-western Australia
+    ecosystem: arid hummock grassland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: hummock
+    height_m: null
+    spread_m: null
+    leaves: awl-shaped, 30–40 cm long, with silica-rich tips
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: sharp leaf tips that can break off in the skin
+    smell: null
+    notable: burning gives strong black smoke
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: ground into seedcakes
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - seed ground into seedcakes, also mixed with native millet and wattleseed
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - basket weaving
+    - T. wiseana (baru) for shelters, and bunched to trap fish against creek beds
+    dyes: []
+    other:
+    - resin, an important adhesive in spear-making and for housing
+    - black smoke for long-distance signals
+    - nanofibres reinforcing rubber and latex; resin studied as a termite-proof timber coating and for medical gels
+  lore:
+    folklore: []
+    cultures:
+    - tjanpi, "grass", in central Australia
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: spiked hummocks that wound"
+    dimensions:
+    - terra
+    hooks:
+    - spinifex resin as the glue of tool crafting
+    - a smoke-signal fuel
+  sources:
+  - https://en.wikipedia.org/wiki/Triodia_(plant)
+  - https://en.wikipedia.org/wiki/Triodia_pungens
+- id: sturts-desert-pea
+  names:
+  - Sturt's desert pea
+  scientific: Swainsona formosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "darling-pea: the same genus, poisonous, with small flowers"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - cultural
+  - well-known
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: the arid inland of every mainland state except Victoria, and the Northern Territory
+    ecosystem: mulga woodland, open woodland and plains
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: red sandy or loamy soils
+    hosts: []
+    niche: creek lines, stony hills and plains
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: null
+    note: southern hemisphere
+  form:
+    habit: prostrate sprawling herb; Pilbara forms up to 2 m
+    height_m: null
+    spread_m: null
+    leaves: pinnate, 10–15 cm long, with about 15 leaflets; stems densely softly hairy
+    flowers: racemes of two to six usually red pea flowers with a glossy black boss on the standard; sometimes white or other colours
+    flower_size_cm:
+    - 4
+    - 6
+    fruit: hairy pod 4–9 cm long, with long-lived hard-coated seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: bird-pollinated; seeds may germinate after many years
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, the seed nicked or soaked in near-boiling water
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - appears in some Aboriginal legends (details not given)
+    cultures:
+    - William Dampier recorded it on Rosemary Island on 22 August 1699; his specimens are in Oxford
+    - "older names include showy donia, Dampier's clianth, lobster claws and blood flower"
+    symbolism:
+    - floral emblem of South Australia since 23 November 1961; on Australian stamps in 1968, 1971 and 2005
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the blood-red emblem of the desert"
+      liminality: "low: a flower called blood flower"
+    dimensions:
+    - terra
+    hooks:
+    - a desert bloom that comes up from seed long buried, after rain
+  sources:
+  - https://en.wikipedia.org/wiki/Swainsona_formosa
+- id: sturts-desert-rose
+  names:
+  - Sturt's desert rose
+  scientific: Gossypium sturtianum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "cotton: the crop cottons have white fibre bolls"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: most mainland Australian states and the Northern Territory; var. nandewarense only around Narrabri and in the Expedition Range
+    ecosystem: rocky desert gorges and dry watercourses
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: sandy and gravelly soils
+    hosts: []
+    niche: dry creek beds, watercourses, gorges and rocky slopes
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: null
+    note: southern hemisphere; flowers most of the year, peaking in late winter, taken as June to August
+  form:
+    habit: rounded shrub
+    height_m:
+    - 1
+    - 2
+    spread_m:
+    - 1
+    - 2
+    leaves: round, in shades of green, strongly scented when crushed
+    flowers: five petals, pale pink to dark purple or maroon, around a dark red centre
+    flower_size_cm: 12
+    fruit: null
+    underground: deep roots
+    armature: null
+    smell: crushed leaves strongly scented
+    notable: lives about 10 years
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - gossypol
+    effects: gossypol is toxic to animals other than ruminants; symptoms not given
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Charles Sturt was the first European to see it, in 1844–45
+    - also called the Darling River rose and Australian cotton
+    symbolism:
+    - floral emblem of the Northern Territory, on its flag with seven petals instead of five
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the emblem rose of the red centre"
+    dimensions:
+    - terra
+    hooks:
+    - a gorge-country bloom marking water courses
+  sources:
+  - https://en.wikipedia.org/wiki/Gossypium_sturtianum
+- id: supplejack
+  names:
+  - supplejack
+  - kareao
+  scientific: Ripogonum scandens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: endemic to New Zealand, common through the North Island, mostly the west coast of the South Island, very common on Stewart Island; Chatham Islands
+    ecosystem: coastal to montane forest, most often hardwood and podocarp forest; with southern beech in Fiordland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: bands judged from the range
+    elevation_m: 900
+    substrate: loam, pumice and alluvial soils; tolerates occasional flooding
+    hosts: []
+    niche: climbs forest trees, in sun or shade; to 900 m in the North Island and 570 m in the South Island
+    strata:
+    - understory
+    - canopy
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 12
+    - 1
+    fruiting:
+    - 3
+    - 4
+    - 5
+    foliage: evergreen
+    note: southern hemisphere; fruiting from March onwards; shoot tips grow about 5 cm a day in December and January
+  form:
+    habit: woody liana forming tangles
+    height_m: 18
+    spread_m: null
+    leaves: mostly opposite, leathery, narrow-ovate to oblong, 5.5–16 cm long
+    flowers: small green flowers in sprays 10–15 cm long
+    flower_size_cm: null
+    fruit: bright red berries 10–15 mm, mostly seed, eaten by kererū, tūī and kōkako
+    underground: rhizome 3–6 cm thick
+    armature: null
+    smell: null
+    notable: height_m holds the vine length; stems almost black, 15–20 mm thick and seldom branched; Cook saw some "fifty or sixty fathoms long"
+  edibility:
+    rating: edible
+    edible_parts:
+    - young shoot tips
+    - berries
+    preparation: shoot tips taste like green beans; berries "quite tasteless"
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young shoot tips, bush asparagus
+    medicinal:
+    - roots used by Māori for several illnesses, and in decoctions to procure abortion; also by settlers
+    psychoactive: []
+    fibre:
+    - stems for house-building, baskets, fences and lashing
+    - traps for crayfish, eels, kōkopu and kiore
+    dyes: []
+    other:
+    - stems for canoes, ladders, rafts, sheep hurdles and walking sticks
+  lore:
+    folklore:
+    - the vines are the tail of the eel god Tunaroa
+    - the patupaiarehe made it as a defence for the forest
+    cultures:
+    - the name supplejack was coined in 1773 on Cook's second voyage, at Dusky Sound
+    - the explorers Brunner and Heaphy tried the vines for letting themselves down cliffs
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a fairy-folk defence, the eel god's tail"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - natural rope and trap-cane from the forest tangles
+    - tangles that slow travel through the bush
+  sources:
+  - https://en.wikipedia.org/wiki/Ripogonum_scandens
+- id: swamp-taro
+  names:
+  - giant swamp taro
+  - pulaka
+  - babai
+  scientific: Cyrtosperma merkusii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "taro: smaller, without prickly stalks"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: grown across Oceania and into South and Southeast Asia; thought native to Indonesia, with no clearly wild populations known
+    ecosystem: freshwater and coastal swamps, and pits dug on atolls
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: a swamp crop, not grown in upland or rain-fed conditions
+    elevation_m: null
+    substrate: swamp mud; mildly tolerant of brackish water
+    hosts: []
+    niche: on low coral atolls, purpose-built pits dug down to the freshwater lens
+    strata:
+    - herbaceous
+    - aquatic
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: harvested at any season; can take up to 15 years to mature
+  form:
+    habit: giant aroid
+    height_m:
+    - 4
+    - 6
+    spread_m: null
+    leaves: arrow leaves up to 2 m long and 1.2 m wide on stalks up to nearly 6 m
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: starchy corm, cream or pink, up to about 80–100 kg and nearly a metre across
+    armature: null
+    smell: null
+    notable: corms can be left in the ground up to 30 years or more as an emergency store
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - corm
+    preparation: hours of cooking to remove the toxins; can be sun-dried after cooking; tastes like a drier sweet potato
+    toxins: []
+    effects: insufficiently prepared food causes an unpleasant tingling (Nepal)
+    cultivated: pit and swamp crop
+    market: in the Philippines a filling for hopia pastries
+  products:
+    food:
+    - cooked corm, rich in calcium
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - central to Tuvalu (pulaka) and Kiribati (babai), nearly the only starch crop of the low atolls
+    - also puraka (Cook Islands), lak (Yap), iaraj (Marshall Islands), pula'a (Samoa), lovo (Fiji)
+    - sea-level rise, drought and saltwater flooding of the pits threaten it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the atoll's patient store of food"
+    dimensions:
+    - terra
+    hooks:
+    - "a crop that takes years to grow and keeps for decades: the island's famine reserve"
+  sources:
+  - https://en.wikipedia.org/wiki/Cyrtosperma_merkusii
+- id: tagimoucia
+  names:
+  - tagimoucia
+  scientific: Medinilla waterhousei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "medinilla: the Philippine rose grape, with pink bracts"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - flowers
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: endemic to Taveuni, Fiji
+    ecosystem: highland rainforest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: montane tropical, above 600 m; bands judged from the habitat
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: highland rainforest above 600 m, climbing in the trees
+    strata:
+    - understory
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 10
+    - 11
+    - 12
+    fruiting: []
+    foliage: null
+    note: southern hemisphere
+  form:
+    habit: liana
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: hanging clusters about 30 cm long of crimson and white flowers
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: vine length not given
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the flowers are the tears of a girl whose father, Tui Cakau or Tui Lekutu, forbade her to marry the boy she loved
+    cultures:
+    - the name is taken from "tagi me uci 'ea", "cry to be like her"
+    - Percy Bucknell's folk song "Tagimoucia ga" tells the legend
+    symbolism:
+    - Fiji's floral emblem, on the Fiji $50 note
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: tears made flower, found on one island only"
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a one-island rare flower for a quest of grief or love
+  sources:
+  - https://en.wikipedia.org/wiki/Tagimoucia
+- id: taro
+  names:
+  - taro
+  - kalo
+  - dalo
+  - talo
+  - dasheen
+  - arbi
+  - gabi
+  - keladi
+  scientific: Colocasia esculenta
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "swamp-taro: a bigger atoll aroid with prickly stalks"
+  lookalikes:
+  - id: tannia
+    danger: mild
+    tell: tannia's arrow-shaped leaf is not peltate, the notch running right in to where the stalk joins; taro's stalk joins inside the blade
+  - id: giant-taro
+    danger: serious
+    tell: giant taro stands upright on a thick trunk-like stem with even bigger arrow leaves; eaten raw by mistake it burns the mouth at once, far worse than taro
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - well-known
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to southern India and Southeast Asia, domesticated perhaps several times (New Guinea, mainland Southeast Asia, north-east India); carried into the Pacific by Austronesians from about 1300 BC; now grown through the tropics, invasive in parts of Australia and the south-eastern United States
+    ecosystem: flooded paddies and terraces, and rain-fed or irrigated upland fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: best with over 2,500 mm of rain a year; eddoes stand drought and cold better
+    elevation_m: null
+    substrate: deep, moist or swampy soils
+    hosts: []
+    niche: wet ground and flooded fields
+    strata:
+    - herbaceous
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: harvested after 6–12 months in dry fields, 12–15 months in wet ones
+  form:
+    habit: clump of large heart leaves on tall stalks from a corm
+    height_m:
+    - 0.8
+    - 1.2
+    spread_m: null
+    leaves: triangular-ovate, up to 40 by 25 cm, dark green above, paler beneath, on stalks 0.8–1.2 m
+    flowers: spadix within a spathe, rarely seen
+    flower_size_cm: null
+    fruit: null
+    underground: starchy corm with side cormels
+    armature: null
+    smell: null
+    notable: raw corms and leaves hold needle-like calcium oxalate raphides
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - corms
+    - leaves
+    preparation: always cooked, or steeped overnight in cold water; corms roasted, baked or boiled; leaves cooked
+    toxins:
+    - calcium oxalate
+    effects: raw taro is toxic to people and pets from its calcium oxalate raphides
+    cultivated: wetland paddy and terraces (Hawaiian loʻi, Polynesian repo) or dryland fields
+    market: corms sold fresh, frozen and canned; 18 million tonnes in 2022, nearly half from Nigeria
+  products:
+    food:
+    - Hawaiian poi, pounded steamed corm
+    - laulau, lūʻau leaves wrapped in ti
+    - Samoan and Fijian palusami and Tongan lū, leaves wrapped round fillings with coconut cream
+    - Bicol laing, leaves in coconut milk
+    - Japanese satoimo simmered in dashi and soy
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - in Hawaiʻi, Wākea and Hoʻohokukalani's stillborn first child Hāloanakalaukapalili was buried and the first kalo grew from the grave; their second son, Hāloa, named after him, was ancestor of the people
+    cultures:
+    - ʻohana, family, comes from ʻohā, the shoot growing from the kalo corm
+    - Fiji keeps a Taro Day; Taveuni grows about 80% of Fiji's export taro
+    - grown in Japan since the late Jōmon period, a staple before rice
+    - the English word was taken from Māori when Cook saw plantations in 1769
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the elder brother of the people"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a staple crop that burns the mouth unless cooked
+    - kalo terraces as the heart of an island village
+  sources:
+  - https://en.wikipedia.org/wiki/Taro
+- id: toetoe
+  names:
+  - toetoe
+  - New Zealand pampas grass
+  scientific: Austroderia
+  rank: group
+  stands_for:
+  - Austroderia richardii, Austroderia toetoe, Austroderia fulvida
+  distinct_from:
+  - "pampas-grass: the South American grass, invasive in New Zealand, with erect white plumes; toetoe plumes droop and flower earlier"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: five species endemic to New Zealand, including the Chatham Islands; A. richardii naturalised in Tasmania
+    ecosystem: beaches, coastal cliffs and stream banks
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: wet ground and stream sides; displaced by invasive pampas grass
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: plumes turn yellow in summer; months not given
+  form:
+    habit: huge tussock with plumes
+    height_m:
+    - 0.5
+    - 6
+    spread_m: null
+    leaves: waxy, with serrated edges that cut skin; do not break when tugged, unlike pampas grass, and show veins between midrib and margin
+    flowers: drooping white plumes, turning yellow in summer
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: saw-edged leaves ("cutty grass")
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - seed heads laid on fresh wounds to stop bleeding; remedies for diarrhoea, kidney complaints and burns
+    psychoactive: []
+    fibre:
+    - leaves woven into baskets, mats, wall linings and thatch, and water-resistant containers for cooking in hot springs
+    - flower stalks (kākaho) for kite frames and tukutuku panels
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - in a pūrākau toetoe is the child of Tāne Mahuta and Ngaore; its plumes, tossed like hair in the wind, link it with vanity, and other stories with shame
+    cultures:
+    - used in tohunga rituals and mourning ceremonies
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a mourning plant of the stream banks"
+    dimensions:
+    - terra
+    hooks:
+    - "cutty grass: its stems frame kites and lattice panels"
+  sources:
+  - https://en.wikipedia.org/wiki/Austroderia
+- id: triggerplant
+  names:
+  - triggerplant
+  - Stylidium
+  scientific: Stylidium
+  rank: group
+  stands_for:
+  - "Stylidium graminifolium: grass triggerplant"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: about 300 species, mostly endemic to Australia, more than 150 in Western Australia (at least 50 near Perth); four reach Sri Lanka, Bengal, Myanmar, southern China, Malaysia and the Philippines
+    ecosystem: grassy plains, open heath, rocky slopes, sandplain and forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: also creek and waterhole margins, roadsides and under powerlines
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 11
+    fruiting: []
+    foliage: null
+    note: southern hemisphere; usually late spring, taken as November
+  form:
+    habit: rosettes, creeping mats or small bushes; some store energy in bulbs, a few are ephemeral annuals
+    height_m: 1.8
+    spread_m: null
+    leaves: from needle-like to short and stubby in rosettes
+    flowers: four petals, symmetrical in one plane, in spikes or racemes, mostly white, cream, yellow or pink, with a fused column cocked to one side
+    flower_size_cm:
+    - 0.5
+    - 3
+    fruit: null
+    underground: bulbs in some species
+    armature: null
+    smell: null
+    notable: "touched, the column snaps over in as little as 15 milliseconds and slaps pollen on the insect, which is stunned but unharmed; it resets in minutes to half an hour and can fire many times. Sticky glandular hairs trap small insects (possibly protocarnivory). Most are a few cm tall; S. laricifolium reaches 1.8 m."
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the first species was collected at Botany Bay in 1770 by Banks and Solander
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a flower that strikes"
+    dimensions:
+    - terra
+    hooks:
+    - a flower that reacts to touch, a natural trap or trigger in a puzzle
+  sources:
+  - https://en.wikipedia.org/wiki/Stylidium
+- id: tutu
+  names:
+  - tutu
+  - toot
+  scientific: Coriaria arborea
+  rank: group
+  stands_for:
+  - "Coriaria sarmentosa, Coriaria plumosa: smaller tutu"
+  distinct_from:
+  - "myrtle-leaved-sumac: the Mediterranean Coriaria, with the same kind of poison"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - cultural
+  - well-known
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: endemic to New Zealand, on the North, South, Stewart and Chatham Islands; var. kermadecensis on Raoul Island
+    ecosystem: scrub of riverbeds and disturbed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: Raoul Island subtropical; bands judged from the range
+    elevation_m: 1000
+    substrate: moist, well-drained soils
+    hosts: []
+    niche: alluvial terraces, cliffs, debris fans, moraine and stream banks; a fast early coloniser
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    fruiting:
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    foliage: semi-deciduous, partly losing its leaves in winter
+    note: southern hemisphere
+  form:
+    habit: arching shrub or small tree
+    height_m:
+    - 3
+    - 7
+    spread_m: null
+    leaves: mostly opposite, glossy dark green, egg-shaped with pointed tips, slightly wavy edges
+    flowers: tiny greenish-yellow flowers 2–3 mm across on hanging strings 20–30 cm long
+    flower_size_cm: 0.3
+    fruit: fleshy purple-black fruits about 4 mm, in hanging strings
+    underground: null
+    armature: null
+    smell: null
+    notable: trunk to 30 cm across
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: the Māori drink waitutu was the fruit juice strained through toetoe flower heads to remove the seeds
+    toxins:
+    - tutin
+    effects: "every part except the fruit juice poisons people and stock: convulsions, brain paralysis, exhaustion, memory loss and death. Eating the fruit killed children in early settlement; one fatal case in 1989, and since 1889 four deaths from honey carrying tutin. Poisoned stock were said to be \"tutu'd\"."
+    cultivated: false
+    market: null
+  products:
+    food:
+    - waitutu, the strained juice, drunk in large amounts and fermented into wine
+    medicinal:
+    - juice as a laxative; leaves and young shoots in lotions and infusions for wounds, sprains and broken bones
+    psychoactive: []
+    fibre: []
+    dyes:
+    - colouring matter from the juice (Taylor, 1847)
+    other:
+    - stems made into flutes
+  lore:
+    folklore: []
+    cultures:
+    - the juice was painted on warriors' faces before battle
+    - kākāpō and the South Island kōkako fed on the fruit
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "high: a berry bush whose seeds kill and whose juice is drunk"
+    dimensions:
+    - terra
+    hooks:
+    - a drink that must be strained of its deadly seeds
+    - honey from the wrong hives as a hidden poison
+  sources:
+  - https://en.wikipedia.org/wiki/Coriaria_arborea
+- id: vegetable-sheep
+  names:
+  - vegetable sheep
+  scientific: Raoulia eximia
+  rank: group
+  stands_for:
+  - Raoulia mammillaris
+  - Haastia pulvinaris
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: endemic to New Zealand; R. eximia east of the Southern Alps from mid-Canterbury to north Otago
+    ecosystem: subalpine to alpine fellfield and rock outcrops
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: the drier fellfields east of the divide; bands judged from the habitat
+    elevation_m: null
+    substrate: raw, nutrient-poor soils
+    hosts: []
+    niche: drier fellfield and rock outcrops
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: hard, dense cushion
+    height_m: 0.5
+    spread_m: 1
+    leaves: tiny, hidden among woolly hairs, in dense tufts of white velvety hair on close-packed woody branches
+    flowers: small heads of 10–15 florets
+    flower_size_cm: null
+    fruit: achenes hardly 1 mm, silky, with stiff pappus
+    underground: a strong stock
+    armature: null
+    smell: null
+    notable: grey to grey-green circular cushions up to 1 m or more across and 50 cm or more tall
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the clusters resemble sheep from afar
+    - Leonard Cockayne called the hard cushion "an excellent and appropriate seat for a wearied botanist"
+    - Māori name tutāhuna
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "high: a plant that passes for a sheep"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a scree cushion mistaken for livestock at a distance
+  sources:
+  - https://en.wikipedia.org/wiki/Vegetable_sheep
+  - https://en.wikipedia.org/wiki/Raoulia_eximia
+- id: warrigal-greens
+  names:
+  - warrigal greens
+  - New Zealand spinach
+  - kōkihi
+  scientific: Tetragonia tetragonioides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: eastern Asia, Australia and New Zealand; invasive in parts of Africa, Europe and the Americas
+    ecosystem: sandy shorelines and bluffs
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: sand and saline ground; a halophyte
+    hosts: []
+    niche: often disturbed coastal ground
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: annual or perennial; months not given
+  form:
+    habit: trailing carpet or scrambling through other plants
+    height_m: null
+    spread_m: null
+    leaves: thick, bright green, triangular, 3–15 cm, covered in water-drop papillae
+    flowers: small, yellow
+    flower_size_cm: null
+    fruit: small hard capsule with 4–10 horned seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: self-seeds
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: blanch a minute in hot water, rinse in cold, then cook, to reduce oxalate
+    toxins:
+    - oxalates
+    effects: medium to low oxalate levels, as in spinach
+    cultivated: garden vegetable, an heirloom; also a ground cover
+    market: null
+  products:
+    food:
+    - leaves cooked as spinach; picked, cooked and pickled by Cook's crew
+    medicinal:
+    - against scurvy, on Cook's Endeavour
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Banks took the seed to Kew, from where it spread to European gardens
+    - also Botany Bay spinach and Cook's cabbage; warrigal means wild
+    - Māori boiled older kōkihi leaves with pōhue roots against the bitterness
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the sailors' green against scurvy"
+    dimensions:
+    - terra
+    hooks:
+    - a beach green that cures scurvy on long voyages
+  sources:
+  - https://en.wikipedia.org/wiki/Tetragonia_tetragonoides
+- id: water-ribbons
+  names:
+  - water ribbons
+  - yawa
+  scientific: Cycnogeton procerum
+  rank: group
+  stands_for:
+  - "Triglochin procera: the older name, under which most sources give it"
+  - the other Cycnogeton water ribbons of southern Australia
+  distinct_from:
+  - "cattail: brown sausage heads, not spikes of small green flowers"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Australia, in every state but rarely Queensland; most widespread in the south-east and Tasmania
+    ecosystem: shallow lakes, ponds and slow streams, fresh or brackish
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: an aquatic; bands judged from the range
+    elevation_m: null
+    substrate: mud
+    hosts: []
+    niche: slow water up to about 2 m deep
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    fruiting:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    foliage: null
+    note: southern hemisphere
+  form:
+    habit: emergent aquatic with floating strap leaves
+    height_m:
+    - 0.2
+    - 0.5
+    spread_m: null
+    leaves: light green, flat and strap-like, often bending down to float
+    flowers: dense green or white flower spikes about 30 cm long on erect stems 20–50 cm
+    flower_size_cm: null
+    fruit: round one-seeded capsules 5–10 mm
+    underground: stout rhizome with tubers at the stem base
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - tubers
+    preparation: raw or roasted; some report them sweet with a pea-like flavour
+    toxins: []
+    effects: null
+    cultivated: garden ornamental in water gardens
+    market: sold by Australian nurseries
+  products:
+    food:
+    - tubers
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - an important Aboriginal food, notably on the coasts around Adelaide; called po-lan-go (Koorie) and gabirr (Marra)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: a root food of the billabong"
+    dimensions:
+    - terra
+    hooks:
+    - tubers dug from creek mud, a wetland forage
+  sources:
+  - https://en.wikipedia.org/wiki/Cycnogeton_procerum
+- id: whisk-fern
+  names:
+  - whisk fern
+  - moa
+  - fork fern
+  scientific: Psilotum nudum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: tropical and subtropical Africa, the Americas, Asia, Australia, Hawaiʻi, southern Japan, Lord Howe Island and New Zealand; isolated populations in south-western Spain
+    ecosystem: tropical forest as an epiphyte; rock crevices in temperate regions
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: rock crevices
+    hosts: []
+    niche: often epiphytic in the tropics; in rock crevices in south-eastern Australia; a greenhouse weed
+    strata:
+    - herbaceous
+    - floor
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: a fern ally, no flowers; spore season not given
+  form:
+    habit: tufts of green forking stems from a creeping rhizome
+    height_m: 0.3
+    spread_m: null
+    leaves: greatly reduced; green Y-forked stems do the work
+    flowers: null
+    flower_size_cm: null
+    fruit: spore cases (synangia) at the stem tips release yellow to whitish spores
+    underground: creeping rhizome, no true roots; spreads also by gemmae
+    armature: null
+    smell: null
+    notable: superficially resembles the rhyniophytes and other early land plants, but is a true fern, sister to the Ophioglossales
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: in Japan matsubaran, one of the noble plants of the Edo period, with over 100 named garden varieties
+    market: null
+  products:
+    food: []
+    medicinal:
+    - spores taken by Hawaiians as a purge
+    psychoactive: []
+    fibre:
+    - used as a small broom, hence whisk fern
+    - still used in Hawaiian lei
+    dyes: []
+    other:
+    - spores used as talcum powder under the loincloth against chafing
+  lore:
+    folklore: []
+    cultures:
+    - Hawaiians called it moa for its chicken-foot stems; in the game moa nahele two players hooked stems and pulled, and the winner crowed like a rooster
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      enigma: "low: a leafless, rootless relic-looking plant"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - once compared with the first land plants, a living echo for prehistoric quests
+  sources:
+  - https://en.wikipedia.org/wiki/Psilotum_nudum
+  - https://en.wikipedia.org/wiki/Psilotum

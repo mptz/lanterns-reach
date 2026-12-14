@@ -205,3 +205,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   though tagged poisonous: `wild-ginger`. Possible new pairs: `red-spider-lily` with
   `chinese-chives` or `wild-garlic` (leaves mistaken for them); `scopolia`/`hosta` (picked for
   urui). Thin: `sheepgrass`, `wind-orchid`, `winter-jasmine`, `wild-ginger`.
+- Oceania 3-4: `egg-and-bacon-pea`'s tell says "heart-shaped leaves", but the poison-pea page
+  calls "heart-leaf" a misnomer (wedge-shaped); fix that tell. `poison-pea` is rated `poisonous`
+  with no human symptoms sourced while its pair is `deadly`. Source slips left null:
+  `royal-bluebell` stem, `sturts-desert-pea` leaflets, `supplejack` petioles. `naupaka` (3–10 m)
+  and `tutu` (to 7 m) are near tree size. Thin: `rengarenga`, `red-ginger`, `pikopiko`,
+  `muntries`, `native-tobacco`, `tagimoucia`.
