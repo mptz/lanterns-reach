@@ -773,6 +773,53 @@ them, noted in brackets.
    whole share today, HD 620, six matrix views near the ground: 0.66 to
    4.84 ms of the G-buffer pass); requests by `Why`; hole and
    see-through pixels over a turn and a walk, and how long they last.
+   - **Agreed details** (owner, 2026-12-12), in three stages, each built,
+     tested and shown before the next:
+     - *Stage 1, the stencil* (rendering only). The depth buffer becomes
+       `eD32SfloatS8Uint`, its stencil cleared by the first G-buffer pass
+       and kept by the second; passes that only read depth (the pyramid,
+       lighting, translucency) read its depth aspect. Every 3D pipeline
+       (quads, cutouts, the probes) writes stencil 1; the 2D's pass only
+       where it is 0 and write none. The 2D gets draw arrays of its own
+       (opaque, cutout), column-node items flagged 2D, and in-reach ones
+       (column nodes touching the reach, set by the plan) flagged too.
+       Order: the first pass draws the 3D visible last frame, then the
+       2D beyond the reach (it can never be nearer than in-reach 3D, so
+       it stays an occluder in the pyramid, as today); the pyramid; the
+       second pass draws the 3D newly visible, then all visible in-reach
+       2D (so the pyramid holds no in-reach 2D, which could hide 3D just
+       below it, and no 3D is drawn after in-reach 2D). An ordering
+       question, nearly free: no separate measurement. Sinking and b5's
+       coverage bookkeeping are removed, not kept as an optimization:
+       with the stencil they no longer protect correctness, and "wholly
+       covered by 3D" is the question the GPU now answers per pixel
+       (should drawing covered 2D cost much, hiding by a per-item GPU
+       flag of fragments that passed, re-checked about once a second, is
+       6b's). Every made column node is drawn; tiles still decide what is
+       made until stage 3. Accepted: far 3D behind a 2D hill is no longer
+       culled by it, drawn and shown through it until its 3D is made.
+       Tested: sinks gone, case 4 restated (the 2D never drawn over a
+       pixel the 3D drew), the cases that leaned on sinking or coverage
+       rewritten, lavapipe without validation errors. Looked at: the 2D
+       above the 3D's skyline, far 3D through a 2D hill. Measured against
+       today on the matrix views: the G-buffer pass, the 2D's share, 3D
+       items drawn, 2D triangles culled by the pyramid.
+     - *Stage 2, detection.* Samples on in-reach 2D request at their
+       world point, stepping toward the surface where that node is made
+       (air: the node below; solid: the one above). Samples on 3D walk
+       their ray (`firstAlong`) to their node's box, requesting the first
+       unmade cell the ray crosses below the 2D's surface: the CPU keeps
+       the height grids of column nodes in the reach (a few MB) and
+       tests each cell against them (about 0.1 µs a cell; `heightAt`
+       measured 30 µs, the stored surface range too loose in mountains).
+       The gap and face picks' walks get the same test. A `Why` per
+       source. Proposed, to settle before stage 2: a small pass after
+       lighting reading the depth at the samples' pixels, for each 2D
+       sample's exact world point.
+     - *Stage 3, tiles retired:* the 3D wanted throughout the reach and
+       made where samples ask; column nodes in the reach made; the tile
+       tests rewritten; a turn and a walk measured for hole and
+       see-through pixels and how long they last; the matrix again.
 6b. **2D sampling, optimized** (owner, 2026-12-12). Details to propose;
    the 2D's cost above is the starting point.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
