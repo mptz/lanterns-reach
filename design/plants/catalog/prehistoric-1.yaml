@@ -1,0 +1,1143 @@
+- id: aethophyllum
+  names:
+  - Aethophyllum
+  - herbaceous conifer
+  scientific: Aethophyllum stipulare
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "voltzia: woody conifer of the same Vosges sandstone"
+  - "calamites: Aethophyllum was once taken for a horsetail (Schizoneura, 1891)"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: forb
+  life_cycle: null
+  habitat:
+    range: the Grès à Voltzia (Voltzia sandstone) of the Vosges, France
+    ecosystem: river-delta floodplain
+    climate:
+      temperature: []
+      moisture: [arid]
+      note: the Buntsandstein, to which the Voltzia sandstone belongs, was laid down in an arid continental setting (en.wikipedia, Buntsandstein); Aethophyllum itself grew on delta ground left dry between floods; no temperature given
+    elevation_m: null
+    substrate: river-delta sands and muds
+    hosts: []
+    niche: a ruderal pioneer colonising floodplain ground left bare after floods
+    strata: [herbaceous, open]
+    shade_tolerance: null
+    period:
+      name: Middle Triassic (Anisian)
+      age_ma: [237, 246]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown. It set seed within a year, as its stems began to thicken
+  form:
+    habit: sparse, little-branched upright stem, every shoot ending in a cone, so growth stopped there
+    height_m: 2
+    spread_m: null
+    leaves: many narrow sessile strap leaves 5–30 cm long and 0.2–0.9 cm wide, parallel-veined with four to seven veins, running down the stem
+    flowers: cones only; female cones 3.5–22 cm long on the lower side branches, each scale with five horn-like points bearing ovules; male cones about 5 cm at the top
+    flower_size_cm: null
+    fruit: seeds on the female cone scales; bisaccate pollen
+    underground: null
+    armature: null
+    smell: null
+    notable: the only known herbaceous conifer; stems up to 2 cm thick with air cavities and almost no wood; plants were fertile at about 30 cm; seedlings raised two cotyledons above ground
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - described by Brongniart in 1828; Schimper and Mougeot took it for a monocot (1844), Schenk for the horsetail Schizoneura paradoxa (1891); Mägdefrau separated the two in 1942, and Grauvogel-Stamm and Grauvogel showed it was a conifer in 1975
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a conifer that lives like a weed, seeding in a year"
+    dimensions: [terra]
+    hooks:
+    - a Triassic pioneer that springs up on fresh flood ground
+  sources:
+  - https://de.wikipedia.org/wiki/Aethophyllum
+  - https://en.wikipedia.org/wiki/Buntsandstein
+- id: aglaophyton
+  names:
+  - Aglaophyton
+  - Rhynia major
+  scientific: Aglaophyton major
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "rhynia: same chert, but Aglaophyton lacks true water-conducting tissue"
+  - "glomites: the mycorrhizal fungus found inside its stems"
+  lookalikes:
+  - id: rhynia
+    danger: none
+    tell: Aglaophyton's smooth stems lie along the ground and fork at wide angles, up to 90°, under elliptical capsules that split spirally; Rhynia's upright forks end in cylindrical to club-shaped capsules that split lengthwise
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  - lookalike
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: the Rhynie chert, Aberdeenshire, Scotland
+    ecosystem: hot-spring wetland on an alluvial plain with small lakes and a braided river
+    climate:
+      temperature: []
+      moisture: []
+      note: the sources give no climate for the Rhynie chert; spring water from 90–120 °C vents had likely cooled below 30 °C where plants grew
+    elevation_m: null
+    substrate: sinter and sands around silica-rich hot springs
+    hosts: []
+    niche: ground around the hot springs, which petrified the marsh in place
+    strata: [herbaceous]
+    shade_tolerance: null
+    period:
+      name: Early Devonian (Pragian)
+      age_ma: [407, 410]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; spore season unknown
+  form:
+    habit: creeping, leafless forked stems with aerial branches rising about 15 cm
+    height_m: 0.15
+    spread_m: null
+    leaves: none; smooth round green stems up to 6 mm thick
+    flowers: none; thick-walled elliptical spore capsules at the stem tips, splitting by spiral slits
+    flower_size_cm: null
+    fruit: null
+    underground: no roots; it may have relied on mycorrhizal fungi for water and nutrients
+    armature: null
+    smell: null
+    notable: among the first plants known to have a mycorrhizal partner, with arbuscules in its stem cortex; its conducting tissue is moss-like, so it is classed as non-vascular; its male gametophyte was described as Lyonophyton
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - described by Kidston and Lang in 1920 as Rhynia major and pictured upright, about 50 cm tall; Edwards (1986) found its conducting cells moss-like, renamed it and laid it down along the ground
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a plant on the threshold of being vascular"
+    dimensions: [terra, enigma]
+    hooks:
+    - a plant that lives by a fungus inside it, for a fungus-and-plant pairing
+  sources:
+  - https://en.wikipedia.org/wiki/Aglaophyton
+  - https://en.wikipedia.org/wiki/Rhynie_chert
+- id: archaefructus
+  names:
+  - Archaefructus
+  - ancient fruit
+  scientific: Archaefructus
+  rank: genus
+  stands_for:
+  - Archaefructus liaoningensis
+  - Archaefructus sinensis
+  - "Archaefructus eoflora: bisexual flowers"
+  distinct_from:
+  - "montsechia: older, a submerged hornwort-like plant"
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - flowers
+  - well-known
+  group: forb
+  life_cycle: null
+  habitat:
+    range: the Yixian Formation, Liaoning, northeastern China
+    ecosystem: lakes among volcanoes, in a landscape of conifer forest
+    climate:
+      temperature: [cool-temperate]
+      moisture: [seasonally-dry, subhumid, humid]
+      note: oxygen isotopes give a mean annual temperature near 10 °C, with unusually cold winters for the Mesozoic; tree rings show wet and dry seasons; ferns, cycads and horsetails suggest a generally humid climate
+    elevation_m: null
+    substrate: lake beds interleaved with volcanic ash
+    hosts: []
+    niche: in the water of the lakes
+    strata: [aquatic]
+    shade_tolerance: null
+    period:
+      name: Early Cretaceous (Barremian)
+      age_ma: [124, 126]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown
+  form:
+    habit: herbaceous water plant
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: stamens and carpels set along long stalks, with no sepals or petals; A. eoflora has a bisexual flower between the male and female parts
+    flower_size_cm: null
+    fruit: carpels
+    underground: null
+    armature: null
+    smell: null
+    notable: whether each stalk is one flower or a spike of many small ones (Friis et al. 2003) is debated
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first dated as Late Jurassic, then revised to about 125 Ma
+    - proposed in 2002 as a family of its own, Archaefructaceae, at the base of the flowering plants; it may instead sit near the water lilies or the early eudicots
+    - one of five flowering plants of the Yixian, the formation of feathered dinosaurs
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: one of the first flowers, not yet a flower in shape"
+    dimensions: [terra, enigma]
+    hooks:
+    - a first-flower relic for a deep-time progression
+  sources:
+  - https://en.wikipedia.org/wiki/Archaefructus
+  - https://en.wikipedia.org/wiki/Yixian_Formation
+- id: asteroxylon
+  names:
+  - Asteroxylon
+  - star wood
+  scientific: Asteroxylon mackiei
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "baragwanathia: its vein runs into each leaf; Asteroxylon's stops at the base of each scale"
+  - "paleopyrenomycites: the fungus found in its stems"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: the Rhynie and Windyfield cherts, Aberdeenshire, Scotland
+    ecosystem: hot-spring wetland on an alluvial plain
+    climate:
+      temperature: []
+      moisture: []
+      note: the sources give no climate for the Rhynie chert
+    elevation_m: null
+    substrate: sinter and sands around silica-rich hot springs
+    hosts: []
+    niche: among the small plants of the hot-spring marsh, rooted up to 20 cm deep
+    strata: [herbaceous]
+    shade_tolerance: null
+    period:
+      name: Early Devonian (Pragian)
+      age_ma: [407, 410]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; fertile and sterile zones alternate on the stems, suggesting periodic spore production
+  form:
+    habit: upright forking stems clothed in small scales above a leafless rhizome
+    height_m: 0.4
+    spread_m: null
+    leaves: unbranched strap-shaped scales up to 5 mm, each with a vein trace that stops at its base
+    flowers: none; kidney-shaped two-valved spore capsules on short stalks close to the stem
+    flower_size_cm: null
+    fruit: null
+    underground: leafless rhizome to 20 cm deep, with root-like branches formed by a forking method that no longer exists
+    armature: null
+    smell: null
+    notable: stems up to 12 mm thick and 40 cm long, with a star-shaped core of wood that names it; an early relative of the clubmosses
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - described by Kidston and Lang in 1920; the name means "star-shaped wood"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - the tallest and most complex plant of the hot-spring marsh, a shaggy little clubmoss ancestor
+  sources:
+  - https://en.wikipedia.org/wiki/Asteroxylon
+  - https://en.wikipedia.org/wiki/Rhynie_chert
+- id: baragwanathia
+  names:
+  - Baragwanathia
+  scientific: Baragwanathia
+  rank: genus
+  stands_for:
+  - "Baragwanathia longifolia: the Victorian type species"
+  - "Baragwanathia abitibiensis: Early Devonian (Emsian) of northern Ontario"
+  - "Baragwanathia brevifolia: Silurian, about 422 Ma, grew with its feet in the sea"
+  distinct_from:
+  - "asteroxylon: smaller, its scales unveined, the vein stopping at their base"
+  - "lepidodendron: a later lycopsid grown to a tree"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: Australia (Thomson River, Victoria), Canada (Sextant Formation, northern Ontario), China and Czechia
+    ecosystem: shore and shallow sea margins
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: B. brevifolia stood with at least its lower part in seawater, carrying bryozoans and brachiopods
+    strata: [herbaceous]
+    shade_tolerance: null
+    period:
+      name: Late Silurian to Early Devonian
+      age_ma: [393, 427]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; spore season unknown
+  form:
+    habit: erect or arching forked stems from creeping ones, shaggy with spiral leaves
+    height_m: null
+    spread_m: null
+    leaves: unbranched strap-shaped leaves about 4 cm long (B. longifolia), each with one prominent vein running into it
+    flowers: none; spore capsules in the leaf axils, splitting by a cross slit
+    flower_size_cm: null
+    fruit: null
+    underground: roots from the creeping stems
+    armature: null
+    smell: null
+    notable: stems up to a few centimetres thick and a few metres long, huge beside the other land plants of its time
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for William Baragwanath, who found the first specimens; described by Lang and Cookson in 1935
+    - the Silurian age of the Victorian site was disputed, since its graptolite Monograptus lived on into the Devonian
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a giant among the first land plants, its feet in the sea"
+    dimensions: [terra]
+    hooks:
+    - shaggy shore stems, the tallest growth of a Silurian coast
+  sources:
+  - https://en.wikipedia.org/wiki/Baragwanathia
+- id: caytonia
+  names:
+  - Caytonia
+  - Sagenopteris (leaves)
+  scientific: Caytonia
+  rank: genus
+  stands_for:
+  - the other Caytoniales, with Caytonanthus pollen organs on the same plants
+  distinct_from:
+  - "lyginopteris: Paleozoic seed fern with feathery fronds, not hand-shaped leaves"
+  - "archaefructus: a true flowering plant"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: first found at Cayton Bay, Yorkshire (Gristhorpe bed, Cloughton Formation); across Pangaea from the Late Triassic, confined to high northern latitudes in the Late Cretaceous
+    ecosystem: wetland
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate; seasonally deciduous shoots suggest a seasonal one
+    elevation_m: null
+    substrate: waterlogged soils, often with horsetails
+    hosts: []
+    niche: wetlands
+    strata: [shrub]
+    shade_tolerance: null
+    period:
+      name: Middle Triassic (Anisian) to Late Cretaceous (Campanian)
+      age_ma: [75, 245]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: deciduous
+    note: a fossil; months unknown
+  form:
+    habit: seasonally deciduous shrub or small tree with short shoots
+    height_m: null
+    spread_m: null
+    leaves: hand-shaped, usually four lance-shaped leaflets up to 6 cm with netted veins (Sagenopteris)
+    flowers: none; pollen sacs in fours hanging in clusters about 2 cm long (Caytonanthus); wind-borne winged pollen like a pine's
+    flower_size_cm: null
+    fruit: seed cupules 4–5 mm across, like small blueberries, perhaps fleshy and eaten by animals
+    underground: null
+    armature: null
+    smell: null
+    notable: its enclosed ovules have been read as a step towards the flowering plants' seed coat
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Hamshaw Thomas described it in 1925 as an early flowering plant; Tom Harris disproved this in 1933 by finding whole pollen grains inside the seeds' openings
+    - it peaked in the Jurassic and declined as the flowering plants spread
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a seed fern mistaken for a flower"
+    dimensions: [terra, enigma]
+    hooks:
+    - a Jurassic shrub with blueberry-like seed cups
+  sources:
+  - https://en.wikipedia.org/wiki/Caytoniales
+- id: cooksonia
+  names:
+  - Cooksonia
+  scientific: Cooksonia
+  rank: genus
+  stands_for:
+  - "Cooksonia pertoni: the classic Welsh Borderland species"
+  - "Cooksonia barrandei: Bohemia, about 432 Ma, among the oldest land-plant megafossils"
+  distinct_from:
+  - "rhynia: later, larger, with side branches"
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - well-known
+  group: fern
+  life_cycle: null
+  habitat:
+    range: worldwide; most type specimens from Britain
+    ecosystem: the first vegetated shores
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata: [herbaceous]
+    shade_tolerance: null
+    period:
+      name: Silurian (Wenlock) to Early Devonian
+      age_ma: [393, 433]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; spore season unknown
+  form:
+    habit: a few centimetres of leafless green stem, forked a few times
+    height_m: null
+    spread_m: null
+    leaves: none; stems 0.3–3 mm wide, some with stomata near the tips
+    flowers: none; a flattened or trumpet-shaped spore capsule at each tip, with a lid that broke away to release the spores
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: one species shows a dark central strand, the earliest known water-conducting tissue; the smallest kinds may have depended on a gametophyte; probably not one natural genus
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named by Lang in 1937 for Isabel Cookson, who collected C. pertoni at Perton Quarry in 1934
+    - C. barrandei, described in 2018, about 432 Ma, was then the oldest known land-plant megafossil
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: a stubble of the first land plants"
+    dimensions: [terra]
+    hooks:
+    - the first green on bare ground, for a deep-time origin scene
+  sources:
+  - https://en.wikipedia.org/wiki/Cooksonia
+- id: cretaceous-grasses
+  names:
+  - Cretaceous grasses
+  - dinosaur grass
+  scientific: Poaceae (Cretaceous fossils)
+  rank: group
+  stands_for:
+  - "phytoliths from the teeth of the hadrosauroid Equijubus, China, Albian, about 113-100 Ma: the oldest grass fossils"
+  - phytoliths in coprolites of the Lameta Formation, India, latest Cretaceous, some of the rice tribe
+  distinct_from:
+  - "common-reed: Phragmites fossils from the Late Cretaceous are the living genus"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  group: graminoid
+  life_cycle: null
+  habitat:
+    range: northern China (Equijubus) and India (Lameta Formation)
+    ecosystem: Cretaceous dinosaur country, long before grasslands
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate for the Cretaceous grasses
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: grazed by dinosaurs, whose teeth and dung preserve the silica grains
+    strata: [herbaceous]
+    shade_tolerance: null
+    period:
+      name: Early to Late Cretaceous (Albian to Maastrichtian)
+      age_ma: [66, 113]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; known only from phytoliths, so seasons unknown
+  form:
+    habit: null
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: known only from phytoliths, the silica grains of grass tissue; the Equijubus grains belong to primitive grass lineages, some Lameta grains to the rice tribe Oryzeae
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - before 2005 grasses were thought to have arisen about 55 Ma, after the dinosaurs
+    - the Lameta coprolites were first credited to titanosaur sauropods; their high phosphate suggests an omnivore instead
+    - grasses became widespread toward the end of the Cretaceous
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - scattered first tufts of grass among Cretaceous ferns, food for a dinosaur grazer
+  sources:
+  - https://en.wikipedia.org/wiki/Poaceae
+- id: limnobiophyllum
+  names:
+  - Limnobiophyllum
+  - Lemna scutata
+  scientific: Limnobiophyllum scutatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "duckweed: its living relatives, with smaller fronds"
+  lookalikes: []
+  tier: 3
+  status: extinct
+  inclusion:
+  - prehistoric
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Paleocene of Alberta and southern Saskatchewan, Canada, and of eastern Russia; Miocene of the Czech Republic
+    ecosystem: still fresh water
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate
+    elevation_m: null
+    substrate: open water
+    hosts: []
+    niche: floating on the water surface
+    strata: [aquatic]
+    shade_tolerance: null
+    period:
+      name: Paleocene
+      age_ma: [56, 66]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown
+  form:
+    habit: free-floating rosettes linked by runners
+    height_m: null
+    spread_m: null
+    leaves: rosettes of up to four round floating leaves up to about 4 cm across
+    flowers: a few rosettes bear flower remains with anthers of Pandaniidites pollen
+    flower_size_cm: null
+    fruit: null
+    underground: dangling rootlets; runners (stolons) joining the rosettes
+    armature: null
+    smell: null
+    notable: a fossil link between the aroids and the duckweeds
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first described by John William Dawson in 1885 as Lemna scutata, a duckweed; redescribed as Limnobiophyllum, and the Alberta plants by Stockey and others in 1997
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a giant duckweed carpeting ponds just after the dinosaurs
+  sources:
+  - https://en.wikipedia.org/wiki/Lemnoideae
+- id: lyginopteris
+  names:
+  - Lyginopteris
+  - Lagenostoma (seeds)
+  - Sphenopteris (foliage)
+  scientific: Lyginopteris
+  rank: group
+  stands_for:
+  - "Lyginopteris oldhamiana: the stems from English coal balls"
+  - Mariopteris and other scrambling and climbing lyginopterid seed ferns
+  distinct_from:
+  - "medullosa: the upright seed fern of the same swamps"
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - well-known
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Europe; the classic stems from coal balls in the Six Inch Coal at Hough Hill Colliery, Stalybridge, England
+    ecosystem: Carboniferous coal swamp
+    climate:
+      temperature: []
+      moisture: []
+      note: the sources give no climate
+    elevation_m: null
+    substrate: peat, preserved in coal balls
+    hosts: []
+    niche: probably scrambled through the coal-swamp understorey (habit not stated in the sources)
+    strata: [shrub, understory]
+    shade_tolerance: null
+    period:
+      name: Late Carboniferous
+      age_ma: [299, 323]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown
+  form:
+    habit: slender-stemmed seed fern with large fern-like fronds
+    height_m: null
+    spread_m: null
+    leaves: large, strikingly flat fronds with opposite side pinnae and lobed leaflets; young stems and all organs but the roots carry glands about 3 mm long
+    flowers: none; pollen organs uncertain (Crossotheca is a candidate)
+    flower_size_cm: null
+    fruit: ellipsoid seeds (Lagenostoma) about 5.5 by 4.2 mm, each in a tulip-shaped lobed cup, often found without it
+    underground: roots sprouting from all sides of the stem (Kaloxylon)
+    armature: glandular hairs
+    smell: null
+    notable: stems up to 4 cm thick; in cross-section the outer cortex shows a pattern "like Roman numerals on a clock face" (the Sparganum cortex)
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - in 1904 Oliver and Scott matched the glands on its stems, fronds and seeds and so put the whole plant together, which established the seed ferns
+    - named by Potonié in 1899
+    - some stems were attacked by the water mould Combresomyces
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a coal-swamp fern that bears seeds, its sticky glands the clue to piecing it together
+  sources:
+  - https://en.wikipedia.org/wiki/Lyginopteris
+  - https://de.wikipedia.org/wiki/Lyginopteris
+- id: metzgeriothallus
+  names:
+  - Metzgeriothallus
+  - Devonian liverwort
+  scientific: Metzgeriothallus sharonae
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "common-liverwort: living thalloid liverwort"
+  lookalikes: []
+  tier: 3
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: moss
+  life_cycle: perennial
+  habitat:
+    range: eastern New York, USA
+    ecosystem: null
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata: [floor]
+    shade_tolerance: null
+    period:
+      name: Middle Devonian (Givetian)
+      age_ma: [383, 388]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown
+  form:
+    habit: simple flat thallus, a liverwort ribbon
+    height_m: null
+    spread_m: null
+    leaves: none; thin thallus wings speckled salt-and-pepper with dark cells
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: the dark cells resemble the oil-body cells of living liverworts and may have been a chemical defence against arthropod plant-eaters
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the oldest known liverwort fossil, described by VanAller Hernick and others in 2008
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a speckled ribbon whose dark cells keep the first plant-eaters off
+  sources:
+  - https://en.wikipedia.org/wiki/Metzgeriothallus
+- id: montsechia
+  names:
+  - Montsechia
+  scientific: Montsechia vidalii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "archaefructus: younger, with stalked flowers held up from the water"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - flowers
+  group: forb
+  life_cycle: null
+  habitat:
+    range: eastern Iberia, Spain; the Sierra del Montsec (La Pedrera de Meià and La Cabroa, Lleida) and Las Hoyas (Cuenca)
+    ecosystem: fresh water
+    climate:
+      temperature: []
+      moisture: []
+      note: the sources give no climate
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: submerged in water, pollinated under water
+    strata: [aquatic]
+    shade_tolerance: null
+    period:
+      name: Early Cretaceous (Barremian)
+      age_ma: [125, 130]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown
+  form:
+    habit: submerged leafy shoots of two kinds, like the living hornworts (Ceratophyllum)
+    height_m: null
+    spread_m: null
+    leaves: linear leaves on opposite branches, or small scale leaves on spirally set branches that carry most of the fruit
+    flowers: no petals; no male organs or roots found
+    flower_size_cm: null
+    fruit: smooth one-seeded fruits in pairs at the shoot tips, each with a pore where pollen germinated
+    underground: null
+    armature: null
+    smell: null
+    notable: appears to be the earliest known flowering plant macrofossil
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first collected at Montsec in the late 19th century; Gómez and others (2015, PNAS) called it "an ancient aquatic angiosperm", news of a first flower
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a first flower that never left the water"
+    dimensions: [terra, enigma]
+    hooks:
+    - an underwater weed that is one of the oldest flowering plants
+  sources:
+  - https://en.wikipedia.org/wiki/Montsechia
+  - https://es.wikipedia.org/wiki/Montsechia_vidalii
+- id: rhynia
+  names:
+  - Rhynia
+  scientific: Rhynia gwynne-vaughanii
+  rank: species
+  stands_for:
+  - Horneophyton and the other small leafless forked plants of the chert
+  distinct_from:
+  - "cooksonia: older and smaller, without side branches"
+  lookalikes:
+  - id: aglaophyton
+    danger: none
+    tell: Aglaophyton's smooth stems lie along the ground and fork at wide angles, up to 90°, under elliptical capsules that split spirally; Rhynia's upright forks end in cylindrical to club-shaped capsules that split lengthwise
+  tier: 1
+  status: extinct
+  inclusion:
+  - prehistoric
+  - well-known
+  - lookalike
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: the Rhynie chert, Aberdeenshire, Scotland
+    ecosystem: hot-spring wetland on an alluvial plain with small lakes
+    climate:
+      temperature: []
+      moisture: []
+      note: the sources give no climate for the Rhynie chert
+    elevation_m: null
+    substrate: sinter and sands around silica-rich hot springs
+    hosts: []
+    niche: clonal stands by the hot springs
+    strata: [herbaceous]
+    shade_tolerance: null
+    period:
+      name: Early Devonian (Pragian)
+      age_ma: [407, 410]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; spore season unknown
+  form:
+    habit: leafless green forked stems rising from a creeping rhizome, in clonal stands
+    height_m: 0.5
+    spread_m: null
+    leaves: none; stems just over 5 mm thick, with stomata and a cuticle
+    flowers: none; cylindrical to club-shaped spore capsules at the tips, splitting lengthwise
+    flower_size_cm: null
+    fruit: null
+    underground: rhizome running along the ground
+    armature: null
+    smell: null
+    notable: true water-conducting cells with ring and spiral thickenings; side branches thought to drop off and root, spreading the stand; height up to 50 cm per de.wikipedia
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - described by Kidston and Lang in 1917 and named for David Thomas Gwynne-Vaughan
+    - its gametophytes, tufts a few mm tall (Remyophyton), were vascular, which among living plants is matched mainly by the whisk fern Psilotum
+    - a model since Zimmermann's telome theory for the primitive land plants from which later vascular plants came
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a hot-spring marsh plant turned to stone cell by cell
+  sources:
+  - https://en.wikipedia.org/wiki/Rhynia
+  - https://de.wikipedia.org/wiki/Rhynia
+- id: sphenophyllum
+  names:
+  - Sphenophyllum
+  - wedge leaf
+  scientific: Sphenophyllum
+  rank: genus
+  stands_for: []
+  distinct_from:
+  - "calamites: the tree horsetail of the same swamps"
+  - "field-horsetail: living relative, with leaves reduced to sheaths"
+  lookalikes: []
+  tier: 2
+  status: extinct
+  inclusion:
+  - prehistoric
+  - striking
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: worldwide; most fossils from the Carboniferous
+    ecosystem: Carboniferous forest
+    climate:
+      temperature: []
+      moisture: []
+      note: the source gives no climate
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: probably part of the understorey of Carboniferous forests
+    strata: [herbaceous, understory]
+    shade_tolerance: null
+    period:
+      name: Devonian to Triassic, commonest in the Late Pennsylvanian and Early Permian
+      age_ma: [201, 419]
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a fossil; seasons unknown
+  form:
+    habit: small slender vine- or shrub-like plant
+    height_m: 1
+    spread_m: null
+    leaves: whorls at each joint of wedge-shaped, fan-shaped, linear or forked leaves up to several centimetres long
+    flowers: none; long terminal cones or loose strobili of spore capsules
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: jointed ribbed stems 0.5–1.2 cm thick; sister group of the living horsetails
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the order was named by Albert Seward in 1898; the name means "wedge leaf"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a jointed scrambling horsetail cousin of the coal-swamp floor
+  sources:
+  - https://en.wikipedia.org/wiki/Sphenophyllales

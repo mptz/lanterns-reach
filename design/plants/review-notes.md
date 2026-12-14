@@ -145,3 +145,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
 - Central–South America 3-4: `rocoto` is `forb` but woody to 4 m (perhaps `shrub`); `loroco` is
   now *Echites panduratus* on en.wikipedia (kept *Fernaldia pandurata*). Thin: `jaborandi`,
   `ipecac`, `loroco`.
+- Central–South America 5 and prehistoric: `tannia`/`taro` set `mild` (oxalate irritants raw;
+  taro's record must match); `tomato`'s Mexican domestication is contested (western South
+  America or Central America per en.wikipedia); `tuberose` is *Agave amica* on es.wikipedia
+  (kept *Polianthes tuberosa*); thin: `tola`, `sarsaparilla`, `trachypogon`, `metzgeriothallus`;
+  `sensitive-plant` lost the *Mimosa pigra* lore to the page limit. Only two prehistoric records
+  have sourced climate bands.
