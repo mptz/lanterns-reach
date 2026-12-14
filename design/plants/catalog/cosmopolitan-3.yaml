@@ -1,0 +1,2657 @@
+- id: lyme-grass
+  names:
+  - lyme grass
+  - sea lyme grass
+  - dune wild rye
+  - beach wild rye
+  - melgresi
+  scientific: Leymus arenarius
+  rank: group
+  stands_for:
+  - "Leymus mollis: American dune grass, beach rye, of the North Pacific and Arctic coasts"
+  distinct_from:
+  - "marram-grass: tightly rolled grey-green leaves; lyme grass has broad flat blue-grey ones"
+  - "sheepgrass: Leymus chinensis, the hay grass of the inland steppe"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - edible
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: coasts of northern and western Europe and Iceland (L. arenarius); L. mollis on the coasts of Japan, China, Korea, Russia, northern North America, Greenland and Iceland
+    ecosystem: coastal sand dunes
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the northern coastal range
+    elevation_m: null
+    substrate: loose sand; tolerates strongly saline soil, and grows inland along Finnish roadsides
+    hosts: []
+    niche: foredunes and embryo dunes, where its rhizome networks form the skeleton of the dune
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources
+  form:
+    habit: tall clumps of stiff stems spreading by rhizome through the sand
+    height_m: 1.7
+    spread_m: null
+    leaves: broad flat blue-grey blades, in L. mollis up to nearly 1 m long and 1.5 cm wide
+    flowers: dense upright spike up to 34 cm long and 2 cm wide, spikelets to 3.4 cm with up to six florets
+    flower_size_cm: null
+    fruit: grain
+    underground: large creeping rhizomes and an extensive root system that binds the sand
+    armature: null
+    smell: null
+    notable: planted since the 18th century to fix coastal sand
+  edibility:
+    rating: edible
+    edible_parts:
+    - seed
+    preparation: harvested as a wild grain
+    toxins: []
+    effects: null
+    cultivated: sown for dune stabilisation and land reclamation (cultivars 'Reeve' and 'Benson' of L. mollis)
+    market: null
+  products:
+    food:
+    - seed harvested as a wild grain in Iceland from at least the 12th century
+    medicinal:
+    - used by Canadian Inuit for stomach problems (L. mollis)
+    psychoactive: []
+    fibre:
+    - stems for roof thatch and coarse woven cloth
+    - "Yupik mats, baskets, bags and rope, including ropes for hanging fish to dry (L. mollis)"
+    - Kwakwaka'wakw baskets and hats (L. mollis)
+    dyes: []
+    other:
+    - dried leaves to insulate Inuit boots
+    - "leaves to line Kwakwaka'wakw cooking boxes for lupine roots and Haisla eulachon-oil pits"
+    - root bunches used to scrub the body when bathing by the Makah, Nitinaht and Quileute
+  lore:
+    folklore: []
+    cultures:
+    - protected by an act of the Scottish Parliament in the 17th century; an 18th-century British act extended this to English coasts and made cutting or possessing it a penal offence
+    - the cultivar 'Benson' is named for Benny Benson, who designed the Alaska flag
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a shore grass that holds the dunes together"
+    dimensions:
+    - terra
+    hooks:
+    - a coastal fibre for rope and thatch, and a wild grain on northern shores
+    - cutting it on a protected shore as an old crime with a penalty
+  sources:
+  - https://en.wikipedia.org/wiki/Leymus_arenarius
+  - https://en.wikipedia.org/wiki/Leymus_mollis
+- id: male-fern
+  names:
+  - male fern
+  - lady fern
+  - buckler fern
+  - wood fern
+  scientific: Dryopteris filix-mas
+  rank: group
+  stands_for:
+  - "Athyrium filix-femina: lady fern, lacier"
+  - "Dryopteris dilatata: broad buckler-fern"
+  - "Dryopteris carthusiana: narrow buckler-fern"
+  distinct_from:
+  - "ostrich-fern: shuttlecock with separate brown fertile fronds; the edible fiddlehead"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - folklore
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: much of the temperate Northern Hemisphere in Europe, Asia and North America; much less common in North America than in Europe
+    ecosystem: damp shaded woodland (mostly pine and beech in central Europe), scrub, tall-herb meadows and clearings
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m:
+    - 0
+    - 2640
+    substrate: moist, weakly acid to neutral soil, moderately poor to moderately rich; also stony scree and walls
+    hosts: []
+    niche: woodland understory and shady hedge-banks; near its northern limit it takes sunnier, well-drained sites
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    foliage: semi-evergreen
+    note: a fern, no flowers; spores ripen August to November (en.wikipedia), July to September (de.wikipedia)
+  form:
+    habit: shuttlecock of upright fronds from a single crown
+    height_m: 1.5
+    spread_m: null
+    leaves: bipinnate fronds with 20–35 pinnae a side, tapering at both ends, blunt evenly lobed pinnules; stalks shaggy with orange-brown scales
+    flowers: null
+    flower_size_cm: null
+    fruit: five or six sori in two rows under each pinnule, under kidney-shaped covers that shrivel to release the spores
+    underground: stout rootstock (rhizome) under the crown
+    armature: null
+    smell: null
+    notable: uncurls from fiddleheads in spring
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - butanophloroglucides, in the glandular hairs
+    effects: "nausea, vomiting, abdominal pain, diarrhoea and fainting; in severe cases visual disturbance, heart weakness and breathing trouble, and death after convulsions or respiratory paralysis. Overdoses of the worm cure blinded and killed. 25 g can kill a sheep within hours."
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - the dried rhizome against tapeworm (hence 'worm fern'), and for liver fluke in sheep; made into medicine at Nurmijärvi in Finland from 1899 to 1964
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the fern was believed to bloom on Midsummer night (24 June), and whoever got its seed then became invisible, was proof against blows and stabs, and could find treasure
+    cultures:
+    - named the male fern as the robust counterpart of the lady fern, Athyrium filix-femina
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the fern seed that can only be had on Midsummer night"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a vermifuge whose dose decides between cure and blindness
+    - Midsummer fern seed as an invisibility reagent
+  sources:
+  - https://en.wikipedia.org/wiki/Dryopteris_filix-mas
+  - https://de.wikipedia.org/wiki/Gewöhnlicher_Wurmfarn
+- id: marsh-horsetail
+  names:
+  - marsh horsetail
+  - Duwock
+  scientific: Equisetum palustre
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: field-horsetail
+    danger: mild
+    tell: "marsh horsetail carries its blunt spore cones on green, branched summer stems; field horsetail's cones come on pale brown unbranched stems in spring. On a branch, marsh horsetail's lowest joint is shorter than the sheath on the main stem, field horsetail's longer"
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: circumpolar in the cooler regions of Eurasia and North America
+    ecosystem: nutrient-rich wet meadows, fens, shores and silting zones; in Finland also ditches, track sides and peaty fields and pastures
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: suboceanic regions from the boreal to the meridional zone
+    elevation_m: 2480
+    substrate: wet, weakly acid to neutral, nutrient-poor ground with a fluctuating water table; rhizomes reach over 1 m deep
+    hosts: []
+    niche: wet hay meadows and pasture
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 6
+    - 7
+    - 8
+    - 9
+    foliage: dies back
+    note: a fern ally, no flowers; spores June to September; green from spring to autumn
+  form:
+    habit: upright jointed green stems, sparsely branched in whorls, spreading by runners
+    height_m:
+    - 0.1
+    - 0.6
+    spread_m: null
+    leaves: loose green sheaths at each joint with 4–12 narrow dark teeth with broad white margins
+    flowers: null
+    flower_size_cm: null
+    fruit: blunt spore cone 1–3 cm long at the tip of a green stem; fertile and sterile stems look alike and appear together
+    underground: deep rhizome and runners
+    armature: null
+    smell: null
+    notable: stems rough and furrowed with 8–10 ribs, the central hollow a third or less of the stem's width
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - palustrine and palustridiene (alkaloids)
+    - thiaminase
+    - nicotine, in lesser amounts
+    effects: "poisons livestock, above all in hay, where the alkaloid persists for years: horses stagger and may die from vitamin B1 destruction, cattle give less milk and can be paralysed. No human poisonings are known, though it should be kept out of tea blends."
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - "Duwock, with about twenty other German folk names; Caspar Bauhin (1560–1624) already noted the branch-joint tell that separates it from field horsetail"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a hay-meadow weed that poisons the horses that eat it"
+    dimensions:
+    - terra
+    hooks:
+    - a fodder hazard that a herder learns to weed out of hay
+  sources:
+  - https://en.wikipedia.org/wiki/Equisetum_palustre
+  - https://de.wikipedia.org/wiki/Sumpf-Schachtelhalm
+- id: marsh-marigold
+  names:
+  - marsh marigold
+  - kingcup
+  - May blobs
+  - cowslip (America)
+  scientific: Caltha palustris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "buttercup: smaller flowers on dry grassland"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: temperate regions of the Northern Hemisphere, to the Himalaya and southern Tibet
+    ecosystem: marshes, fens, ditches and wet woodland, including alder carr and regularly flooded forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: judged from the range
+    elevation_m:
+    - 0
+    - 5000
+    substrate: waterlogged ground with oxygen-rich water near the surface, often iron-rich seepage
+    hosts: []
+    niche: between reeds at lake and river edges, in seepages and wet woods
+    strata:
+    - herbaceous
+    - aquatic
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowering April to August by altitude and latitude; overwinters as buds at the soil surface; fruit months not given
+  form:
+    habit: hairless, fleshy clump
+    height_m:
+    - 0.1
+    - 0.8
+    spread_m: null
+    leaves: kidney-shaped blades 3–25 cm long with scalloped edges, on long stalks
+    flowers: big glossy cups of usually five yellow petal-like sepals (white or magenta in Himalayan forms), with 50–120 stamens; four to six to a stem
+    flower_size_cm:
+    - 2
+    - 5.5
+    fruit: cluster of funnel-shaped follicles that fling floating seeds out when raindrops hit them
+    underground: many branching fibrous roots
+    armature: null
+    smell: null
+    notable: the white form grows at 2,200–3,500 m in the western Himalayas, the purple at 4,000–5,000 m in the eastern Himalayas and southern Tibet
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - young leaves
+    - flower buds
+    preparation: poisonous raw; young leaves or buds dipped several times in fresh boiling water, then salted and served with butter and vinegar; very young buds prepared like capers
+    toxins:
+    - protoanemonin
+    effects: "eaten raw in quantity: burning throat, vomiting, bloody diarrhoea, dizziness, fainting and convulsions. The juice blisters and inflames skin and mucous membranes. Heat breaks the toxin down, and young parts hold less."
+    cultivated: garden ornamental, for wildlife and pond gardens
+    market: null
+  products:
+    food:
+    - cooked spring greens
+    - buds as capers
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - one of the yellow May flowers strewn or hung at doors and windows, and tied to cows and butter churns, at Beltane in 19th-century Ireland, Scotland and Man, probably because they evoked fire
+    cultures:
+    - "'marigold', Mary's gold, said to come from its use in medieval churches at Easter in tribute to the Virgin"
+    - many regional British names, among them Molly-blob, May blob and publicans-and-sinners
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a threshold flower laid at doors on May Eve"
+    dimensions:
+    - terra
+    hooks:
+    - "a ward hung at the door on May Eve, and a spring green that blisters unless boiled"
+  sources:
+  - https://en.wikipedia.org/wiki/Caltha_palustris
+  - https://en.wikipedia.org/wiki/Beltane
+- id: meadow-grass
+  names:
+  - meadow-grass
+  - Kentucky bluegrass
+  - annual meadow-grass
+  - bluegrass
+  scientific: Poa
+  rank: group
+  stands_for:
+  - "Poa pratensis: Kentucky bluegrass, smooth meadow-grass"
+  - "Poa annua: annual meadow-grass"
+  - "Poa trivialis: rough meadow-grass"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - well-known
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: "P. pratensis native to nearly all of Europe, northern Asia and the mountains of the Maghreb, its native status in North America disputed; P. annua a weed of temperate climates worldwide, invasive on King George Island in the Antarctic and on Heard and Macquarie islands"
+    ecosystem: pastures, lawns, waste ground and cultivated land
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: commonest in cool, moist temperate regions
+    elevation_m: null
+    substrate: well-drained, fertile soil (P. pratensis)
+    hosts: []
+    niche: lawns, trampled paths and pasture; in Canadian native grassland a sign of degraded land
+    strata:
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: null
+    note: northern hemisphere; P. pratensis May to July; P. annua flowers nearly all year except in hard winters and sheds seed about eight months of the year
+  form:
+    habit: "close mats from creeping rhizomes (P. pratensis); P. annua a low tuft that seeds within six weeks and dies, though perennial strains exist"
+    height_m:
+    - 0.15
+    - 0.9
+    spread_m: null
+    leaves: soft narrow blades with boat-shaped tips like a canoe's prow, up to 20 cm long and 3–5 mm wide
+    flowers: open conical panicle 5–20 cm long of small oval spikelets, purplish-green or grey
+    flower_size_cm: null
+    fruit: grain
+    underground: creeping rhizomes (P. pratensis)
+    armature: null
+    smell: null
+    notable: Kentucky bluegrass is named for flower heads that look blue when it is left to grow to full height
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: sown for lawns, pasture and golf greens
+    market: about 90% of US Kentucky bluegrass seed comes from Idaho, Oregon and Washington
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - pasture for grazing herds
+    - turf for lawns, parks and golf putting greens (P. annua at Oakmont)
+  lore:
+    folklore: []
+    cultures:
+    - Kentucky bluegrass, after which the Bluegrass region of Kentucky and bluegrass music are named
+    - Poa annua arose as a hybrid of P. supina and P. infirma about 50,000 years ago
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: the tame grass of lawns and grazed pasture"
+    dimensions:
+    - terra
+    hooks:
+    - the ground cover of settled land, spreading where people and herds trample
+  sources:
+  - https://en.wikipedia.org/wiki/Poa_pratensis
+  - https://en.wikipedia.org/wiki/Poa_annua
+- id: mint
+  names:
+  - mint
+  - spearmint
+  - peppermint
+  - water mint
+  - corn mint
+  scientific: Mentha
+  rank: group
+  stands_for:
+  - "Mentha spicata: spearmint"
+  - "Mentha × piperita: peppermint"
+  - "Mentha aquatica: water mint"
+  - "Mentha arvensis: corn mint, the menthol crop"
+  - "Mentha longifolia: horse mint"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: subcosmopolitan, wild on every continent but Antarctica; corn mint circumboreal, from temperate Europe to the Himalaya, eastern Siberia and North America
+    ecosystem: wet ground near water, stream banks and moist meadows
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: grows best in cool, moist, partly shaded places
+    elevation_m: null
+    substrate: moist soil
+    hosts: []
+    niche: stream banks and damp hollows, spreading into patches
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given by the sources
+  form:
+    habit: fast-spreading patches of upright square stems
+    height_m:
+    - 0.1
+    - 1.2
+    spread_m: null
+    leaves: paired, oblong to lance-shaped, often downy, with toothed edges; dark green, grey-green, purple or bluish
+    flowers: small white to purple flowers in whorls around the stem
+    flower_size_cm: null
+    fruit: null
+    underground: wide-spreading runners above and below ground
+    armature: null
+    smell: strong mint; menthol gives peppermint its smell, pulegone pennyroyal's
+    notable: invasive in gardens; grown in sunk tubs to hold it in
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: raw or as a flavouring; tea, syrups, sauces, jellies, curries
+    toxins: []
+    effects: null
+    cultivated: field crop for oil (peppermint, spearmint, corn mint, apple mint) and garden herb
+    market: null
+  products:
+    food:
+    - mint tea, including Touareg tea
+    - mint sauce with lamb in Britain, mint jelly in America, lamb dishes in the Middle East, curries in India
+    - mint julep, mojito and crème de menthe
+    medicinal:
+    - historically for stomach ache and chest pain; corn mint tea for colds and digestion
+    - peppermint under study for irritable bowel syndrome
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - mint oil, 40–90% menthol, for toothpaste, mouthwash, chewing gum, sweets, cough medicine, cosmetics and perfume
+    - mint oil as an insecticide against wasps, ants and cockroaches
+    - strewn on floors to sweeten rooms in Europe
+  lore:
+    folklore:
+    - the nymph Minthe, loved by Hades, was turned into mint by Persephone or Demeter
+    cultures:
+    - ancient Greeks rubbed mint on their arms to make themselves stronger
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "mildly fair: a cooling, cleansing herb"
+    dimensions:
+    - terra
+    hooks:
+    - a distilled oil that cools, freshens and drives off insects
+    - a nymph of the underworld turned into a herb
+  sources:
+  - https://en.wikipedia.org/wiki/Mentha
+  - https://en.wikipedia.org/wiki/Mentha_arvensis
+- id: mock-strawberry
+  names:
+  - mock strawberry
+  - Indian strawberry
+  - false strawberry
+  - snakeberry
+  scientific: Potentilla indica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: wild-strawberry
+    danger: none
+    tell: yellow flowers, not white; the red fruit is knobbly, dry and nearly tasteless
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: eastern and southern Asia, from West Asia to India, East and Southeast Asia; naturalised worldwide, in most US states and in central Europe, where it was brought as an ornamental in the mid-19th century
+    ecosystem: lawns, hedges, gardens, courtyards and forest edges
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: 3100
+    substrate: null
+    hosts: []
+    niche: a lawn weed, displacing the native wild strawberry in parts of central Europe
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources
+  form:
+    habit: low creeping plant rooting plantlets at every node of its runners
+    height_m:
+    - 0.1
+    - 0.3
+    spread_m: null
+    leaves: three coarsely toothed, hairy, dark green leaflets 2.5–6.5 cm long
+    flowers: single yellow five-petalled flowers on stalks from the leaf axils; nectar guides show only in ultraviolet
+    flower_size_cm:
+    - 1.5
+    - 2.5
+    fruit: bright red, glossy, knobbly false fruit 1–2 cm, like a strawberry but of little taste
+    underground: rooting runners (stolons)
+    armature: null
+    smell: null
+    notable: a rare white-fruited form is known only from Argentina and Japan
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit
+    preparation: raw; edible but nearly tasteless
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food:
+    - fresh berries, poor in flavour
+    medicinal:
+    - in north-eastern India against intestinal worms and lung complaints, and for asthma by Assamese healers
+    - in Chinese medicine for clearing heat, cooling the blood and detoxifying
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - chewed with betel nut by the Khasi
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a strawberry that isn't, with no taste"
+    dimensions:
+    - terra
+    hooks:
+    - a harmless decoy that teaches the forager to look at the flower
+  sources:
+  - https://en.wikipedia.org/wiki/Potentilla_indica
+  - https://de.wikipedia.org/wiki/Indische_Scheinerdbeere
+- id: monkshood
+  names:
+  - monkshood
+  - aconite
+  - wolfsbane
+  - fùzǐ
+  - Venus' chariot
+  scientific: Aconitum napellus
+  rank: group
+  stands_for:
+  - "Aconitum carmichaelii: Chinese aconite, fùzǐ"
+  - "Aconitum ferox: bikh of the Himalaya"
+  - "Aconitum columbianum: western monkshood"
+  - "Aconitum lycoctonum: wolfsbane, yellow-flowered"
+  distinct_from: []
+  lookalikes:
+  - id: horseradish
+    danger: deadly
+    tell: "monkshood's root is a dark, turnip-shaped tuber that makes the mouth tingle and go numb; horseradish is a long, thick, white taproot that smells fiercely pungent when cut, under big dock-like leaves"
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - folklore
+  - medicinal
+  - flowers
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: mountains of the Northern Hemisphere in Europe, Asia and North America; A. napellus itself only in western and central Europe
+    ecosystem: mountain meadows
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the montane range
+    elevation_m: null
+    substrate: moisture-retentive but well-drained soil
+    hosts: []
+    niche: mountain meadows, and temperate gardens
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given by the sources; showy in gardens into autumn
+  form:
+    habit: upright leafy stems topped with a tall flower spike
+    height_m: 1
+    spread_m: null
+    leaves: rounded, hairless, 5–10 cm across, palmately cut into five to seven deeply lobed segments
+    flowers: dark purple to blue-purple flowers under a tall helmet-shaped sepal, the monk's hood; white and rose forms in gardens
+    flower_size_cm:
+    - 1
+    - 2
+    fruit: null
+    underground: tuberous rootstock that buds off a new one each year
+    armature: null
+    smell: null
+    notable: the poison passes through skin; a gardener died in 2014 after handling it without gloves
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - aconitine
+    - mesaconitine
+    - hypaconitine
+    - jesaconitine
+    - pseudaconitine (A. ferox)
+    effects: "usually within an hour: nausea, vomiting, diarrhoea, and burning then numbness of mouth, face and belly; then weakness, low blood pressure, slow pulse, sweating, dizziness and arrhythmias. Death in 2–6 hours from ventricular arrhythmia, cardiac arrest or respiratory paralysis; 20–40 mL of tincture can kill. Atropine and supportive care only. Handling the leaves bare-handed brings tingling up the arm and then heart effects, and has killed."
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - fùzǐ, the processed root, a much-prescribed Chinese drug since the Mawangdui texts of 168 BCE, boiled, soaked or roasted to tame it, put on wounds and taken as a tonic
+    - an ingredient of the Chinese remedy Yunnan Baiyao
+    - folk use survives in parts of Slovenia
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - arrow and bait poison for hunting and war, against wolves; the Ainu and Matagi used it on bears, the Aleut on whales, the Brokpa of Ladakh on ibex; aconite-tipped arrows in the Rigveda
+    - bikh, the Nepalese poison from the root of A. ferox
+  lore:
+    folklore:
+    - Hecate invented aconite; Ovid and Pliny tell that it sprang from the saliva of Cerberus; Medea tried to poison Theseus with it; Athena used it to turn Arachne into a spider
+    - wolfsbane and the werewolf, in the poem recited in the 1941 film The Wolf Man
+    cultures:
+    - Romans used it to dispose of criminals and enemies; it was later banned, and growing it could bring a death sentence
+    - in 1524 Pope Clement VII's physicians tested an antidote on two condemned prisoners poisoned with aconite; one lived
+    - in 2021 Kyrgyzstan's president promoted aconite root against COVID-19, and at least four people were hospitalised
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "high: a meadow flower that kills by touch"
+      liminality: "high: Hecate's plant, born of the hound at the gate of the underworld"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - "the arrow poison of the north, for wolves, bears and whales"
+    - a medicine only after the right processing, deadly otherwise
+  sources:
+  - https://en.wikipedia.org/wiki/Aconitum_napellus
+  - https://en.wikipedia.org/wiki/Aconitum
+- id: mosquito-fern
+  names:
+  - mosquito fern
+  - water fern
+  - azolla
+  - red azolla
+  scientific: Azolla
+  rank: group
+  stands_for:
+  - Azolla filiculoides
+  - Azolla pinnata
+  - Azolla caroliniana
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - striking
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: native to many warm and temperate regions worldwide; introduced and a pest in Britain and elsewhere
+    ecosystem: still and slow fresh water, ponds, farm dams and rice paddies
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - wet
+      note: cannot survive long freezing or water saltier than about 1–1.6 parts per thousand; A. filiculoides takes −22 °C under thin ice
+    elevation_m: null
+    substrate: floating on fresh water
+    hosts: []
+    niche: floating mats on the surface of still water, up to 30 cm thick and covering it wholly
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 6
+    - 7
+    - 8
+    foliage: null
+    note: a fern, no flowers; spore cases form under the branches in summer (months judged from "summer")
+  form:
+    habit: free-floating, a few cm across, breaking up into new plants and forming mats like red-green moss
+    height_m: null
+    spread_m: null
+    leaves: tiny overlapping water-repellent scale leaves, green, turning intensely red in bright sun or extreme heat or cold
+    flowers: null
+    flower_size_cm: null
+    fruit: sporocarps with male microspores and female megaspores; barbed hooks on the male clusters catch on the female spores
+    underground: fine roots hanging in the water
+    armature: null
+    smell: null
+    notable: the nitrogen-fixing cyanobacterium Trichormus (Anabaena) azollae lives in its leaf cavities and passes to every new generation; biomass can double in under two days
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: grown in rice paddies as a companion plant and green manure
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - green manure and biofertiliser for rice in China for at least 1,000 years, first written of in Jia Sixie's Qimin Yaoshu of 554 CE; 8–10 tonnes fresh weight a hectare in Asian paddies
+    - fodder for dairy cattle, pigs, ducks and chickens
+    - removes chromium, nickel, copper, zinc and lead from effluent
+  lore:
+    folklore:
+    - the name mosquito fern comes from the belief that mosquitoes cannot lay through its mat, which is a myth; the mat does stop larvae reaching air
+    cultures: []
+    symbolism: []
+    notable_individuals:
+    - "the Azolla event: about 49 million years ago, in the middle Eocene, Azolla is thought to have bloomed for some 800,000 years on a freshwater layer over the nearly enclosed Arctic Ocean, and its buried remains to have drawn CO2 down from about 3,500 to about 650 ppm, the start of the turn to an icehouse world; a hypothesis, with other factors at play"
+  game_fit:
+    fields:
+      weirdness: "moderate: a fern that turns ponds red and once helped cool the world"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a living fertiliser for paddies and a fodder that doubles in two days
+    - an ancient cold-bringer, a hook for world-age lore
+  sources:
+  - https://en.wikipedia.org/wiki/Azolla
+  - https://en.wikipedia.org/wiki/Azolla_event
+- id: mountain-avens
+  names:
+  - mountain avens
+  - white dryas
+  - holtasóley
+  scientific: Dryas octopetala
+  rank: species
+  stands_for:
+  - "Dryas integrifolia: entire-leaved mountain avens"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - ecological
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the whole Arctic, Scandinavia and Iceland, and the mountains of the Alps, Carpathians, Balkans and Caucasus; in Britain and Ireland the Pennines, Snowdonia, the Scottish Highlands and the Burren; in North America Alaska and the Rockies south to Colorado
+    ecosystem: arctic and alpine dwarf-shrub heath, gravel and rocky barrens, moraine and limestone scree above the treeline
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: arctic-alpine; dry sites where the snow melts early
+    elevation_m:
+    - 0
+    - 3115
+    substrate: mostly limestone and calcareous soils; acid soils in northern Europe
+    hosts: []
+    niche: dry rocky ground where snow goes early, often forming large colonies
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    fruiting:
+    - 7
+    - 8
+    foliage: evergreen
+    note: northern hemisphere; June to July, from May low down and from mid-June to early August in the high mountains and Arctic; fruit ripens from July
+  form:
+    habit: prostrate evergreen mat of woody, twisted, rooting stems
+    height_m:
+    - 0.02
+    - 0.1
+    spread_m: 1
+    leaves: leathery, 0.5–3 cm, elliptic with coarse teeth like a tiny oak leaf, dark green above and white-felted below
+    flowers: single cream-white flowers of usually eight petals (up to sixteen) on stalks 3–10 cm, tracking the sun like a dish
+    flower_size_cm:
+    - 2.5
+    - 4
+    fruit: head of seeds whose persistent styles become white feathery plumes, twisted and glossy, then a fluffy ball
+    underground: woody rooting stems
+    armature: null
+    smell: null
+    notable: eight petals is unusual in the rose family, where five is the rule; the flowers act as heat traps that draw insects
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: occasionally brewed as a herbal tea
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, for rock gardens and ground cover
+    market: null
+  products:
+    food:
+    - leaf tea
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - national flower of Iceland (since 2004), territorial flower of the Northwest Territories, and the province plant of Swedish Lapland
+    symbolism: []
+    notable_individuals:
+    - "its mass pollen in late-glacial Scandinavian and Danish peat names the Oldest, Older and Younger Dryas cold phases, when tundra replaced forest; the Younger Dryas ran about 10,730–9,700 BC"
+  game_fit:
+    fields:
+      weirdness: "low: an eight-petalled rose of the ice"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a cold-age marker plant whose spread tells of returning ice
+  sources:
+  - https://en.wikipedia.org/wiki/Dryas_octopetala
+  - https://de.wikipedia.org/wiki/Silberwurz
+- id: mugwort
+  names:
+  - mugwort
+  - common wormwood
+  - yomogi
+  - ssuk
+  - St John's plant
+  scientific: Artemisia vulgaris
+  rank: group
+  stands_for:
+  - "Artemisia argyi: Chinese mugwort, moxa"
+  - "Artemisia princeps: yomogi, ssuk"
+  distinct_from:
+  - "wormwood: wormwood is silver all over and intensely bitter"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - edible
+  - product
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: temperate Europe, Asia, North Africa and Alaska, naturalised and called invasive in North America; A. princeps in China, Japan and Korea
+    ecosystem: waste places, roadsides, riverbanks and uncultivated ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: open, often sandy, low-nitrogen and alkaline soil
+    hosts: []
+    niche: roadsides and waste ground
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowers midsummer to early autumn; young leaves picked in spring in Korea and Japan
+  form:
+    habit: tall leafy clumps spreading by rhizome, one root system sending up to 20 stems
+    height_m: 1.5
+    spread_m: null
+    leaves: deeply cut, dark green and smooth above, densely white-hairy beneath
+    flowers: small yellow or reddish heads in branching panicles
+    flower_size_cm: null
+    fruit: null
+    underground: horizontal rhizomes; ploughing spreads the fragments
+    armature: null
+    smell: aromatic
+    notable: the city of Chernobyl is said to take its name from the Ukrainian name for the plant, "black stalk"
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - young leaves
+    - young shoots
+    - flowers
+    preparation: young leaves boiled and pounded into rice dough, or in pancakes, soups and kimchi; young stalks stir-fried in China; dried flowers to flavour ale
+    toxins: []
+    effects: "the plant or its tea is thought to cause dermatitis in some people"
+    cultivated: false
+    market: null
+  products:
+    food:
+    - yomogi mochi and kusa dango in Japan; ssuk tteok, ssukguk soup, ssuk kimchi, pancakes and tea in Korea
+    - flavouring and bittering of gruit ale, and of English malt liquor before hops
+    - a herb for the German Christmas goose
+    - young shoots stir-fried in China
+    medicinal:
+    - "the 'mother of herbs' of the Middle Ages, used in Chinese, European and Hindu medicine"
+    - moxa (mogusa) for moxibustion in China, Korea, Japan, Mongolia, Tibet, Nepal and Vietnam
+    psychoactive:
+    - dried leaves smoked or made into tea to promote lucid dreaming
+    fibre: []
+    dyes: []
+    other:
+    - incense and a cleansing offering to the gods in Nepal
+  lore:
+    folklore:
+    - "Cingulum Sancti Johannis: John the Baptist was believed to have worn a girdle of it, and it was worn on St John's Eve against evil spirits"
+    - protected travellers from exhaustion, heatstroke and wild beasts
+    cultures:
+    - "in the Korean founding myth the bear Ungnyeo became a woman after eating garlic and ssuk for a hundred days, and bore Dangun, founder of Gojoseon"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a girdle against spirits on St John's Eve, and a herb of dreams"
+      alignment: "mildly fair: protective in European and Korean lore"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a traveller's charm against fatigue and beasts
+    - "moxa: burned on the skin as a healing craft"
+  sources:
+  - https://en.wikipedia.org/wiki/Artemisia_vulgaris
+  - https://en.wikipedia.org/wiki/Artemisia_princeps
+- id: opium-poppy
+  names:
+  - opium poppy
+  - breadseed poppy
+  - papaver
+  - amapola
+  scientific: Papaver somniferum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "corn-poppy: smaller scarlet field poppy with hairy leaves"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - edible
+  - flowers
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: probably Macaronesia and the western and central Mediterranean, its origin blurred by long cultivation; grown and naturalised in temperate regions worldwide
+    ecosystem: fields, gardens and disturbed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: judged from where it is grown
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: field crop and garden escape, naturalised in southern and eastern Britain
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere; flowers in summer (months judged from "summer"); seed months not given
+  form:
+    habit: upright blue-grey annual with one or a few tall flowering stems
+    height_m: 1
+    spread_m: null
+    leaves: large, lobed, strongly glaucous grey-green, the upper ones clasping the stem
+    flowers: usually four crumpled petals, red, white or mauve, often with a dark blotch at the base
+    flower_size_cm:
+    - 8
+    - 18
+    fruit: hairless rounded capsule crowned by 12–18 radiating stigma rays, full of tiny seeds
+    underground: taproot
+    armature: null
+    smell: null
+    notable: every part bleeds white latex when cut
+  edibility:
+    rating: psychoactive
+    edible_parts:
+    - seed
+    preparation: seeds whole on bread and pastry, ground with sugar as a filling, roasted and ground as a curry base, pressed for oil; seeds and oil carry only traces of opiates
+    toxins:
+    - morphine (8–14% of raw opium)
+    - codeine
+    - thebaine
+    - oripavine
+    - papaverine
+    - noscapine
+    effects: "opium, the dried latex scraped from scored green capsules, brings sleep, numbs pain and (in 18th-century accounts) euphoria; excess causes lethargy, depressed breathing and death. Long use brings tolerance, dependence and withdrawal."
+    cultivated: field crop, licensed in many countries, for seed, oil and pharmaceutical alkaloids; garden ornamental
+    market: Tasmania, Turkey and India are major legal producers, Tasmania supplying most of the world's thebaine and oripavine; illicit opium from Myanmar, Afghanistan, Mexico, Laos and elsewhere
+  products:
+    food:
+    - poppy seed on bread and in Central and Eastern European cakes such as Polish makowiec
+    - ground roasted seed in curries
+    - poppy seed oil
+    medicinal:
+    - morphine and codeine, and the semi-synthetic oxycodone and diamorphine
+    - opium was given for asthma, stomach illness and poor eyesight
+    psychoactive:
+    - opium, and heroin made from morphine
+    fibre: []
+    dyes: []
+    other:
+    - press cake as fodder
+    - stems for fuel briquettes and pellets
+    - dried seed heads for flower arrangements
+  lore:
+    folklore:
+    - Demeter was said to have eaten the poppy to forget her grief for Persephone; Hypnos, Nyx and Thanatos were shown with poppies
+    cultures:
+    - "the Sumerians grew it about 3400 BCE as hul gil, the joy plant; the Minoans knew opium, and a Cretan 'goddess of ecstasy' of about 1300 BCE wears poppy-capsule hairpins"
+    - widely grown in Mughal India and Safavid Iran; the East India Company's Bengal opium, auctioned in Calcutta, fed the trade that led to the First (1839–42) and Second Opium Wars
+    - in the Second World War the US Army contracted farmers in Sinaloa to grow it for morphine
+    - Thomas de Quincey wrote on its effects and Berlioz composed on them
+    symbolism:
+    - on the coat of arms of the Royal College of Anaesthetists
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: the flower of sleep, death and forgetting"
+      alignment: "mixed: the great painkiller and the great addiction"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a latex scored from green pods and dried into the strongest painkiller and sleep draught
+    - a trade good that starts wars
+  sources:
+  - https://en.wikipedia.org/wiki/Papaver_somniferum
+  - https://en.wikipedia.org/wiki/Opium
+- id: ostrich-fern
+  names:
+  - ostrich fern
+  - fiddlehead fern
+  - shuttlecock fern
+  - kogomi
+  scientific: Matteuccia struthiopteris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: bracken
+    danger: serious
+    tell: "ostrich fern's fiddleheads come in a ring from a crown, wrapped in brown papery scales, among last year's stiff brown fertile fronds; bracken sends up single stalks covered in silver-grey hairs that unroll into one triangular, much-divided frond"
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - lookalike
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: temperate Northern Hemisphere, in central and northern Europe, northern Asia and northern North America
+    ecosystem: river floodplains, riverbanks and sandbars
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: judged from the floodplain habitat and northern range
+    elevation_m: null
+    substrate: alluvial soil of floodplains
+    hosts: []
+    niche: dense colonies on flooded riverbanks, where its stolons let it survive floods
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 3
+    - 4
+    foliage: deciduous
+    note: a fern, no flowers; fertile fronds grow in autumn, stand through winter and shed spores in early spring (months judged from "early spring"); fiddleheads picked for a few weeks in spring
+  form:
+    habit: tall perfect shuttlecock of green fronds from a vertical crown, spreading by stolons into colonies
+    height_m:
+    - 1
+    - 1.7
+    spread_m: null
+    leaves: sterile fronds nearly upright, 1–1.7 m by 20–35 cm, like ostrich plumes, deciduous; in the middle stand stiff brown fertile fronds 40–65 cm long
+    flowers: null
+    flower_size_cm: null
+    fruit: fertile fronds with leaf tissue curled over the spore cases
+    underground: vertical crown and lateral stolons
+    armature: null
+    smell: null
+    notable: the leaves are easily torn by wind and hail in summer
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - fiddleheads
+    preparation: brown papery husk rubbed off, washed, then boiled 15 minutes or steamed 10–12; never raw
+    toxins:
+    - unidentified toxin
+    effects: "raw or undercooked fiddleheads cause nausea, vomiting, diarrhoea and cramps lasting from a day to three days; the CDC linked several outbreaks to them in the early 1990s"
+    cultivated: garden ornamental; Ontario's first commercial fiddlehead farm opened at Port Colborne in 2006
+    market: harvested commercially in New Brunswick, Quebec and Maine, sold fresh for a few weeks in spring, and frozen or pickled
+  products:
+    food:
+    - cooked fiddleheads, a spring delicacy of rural north-eastern North America
+    - kogomi, spring sansai across Japan
+    medicinal:
+    - reportedly used in Russia against gut parasites
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - reportedly brewed into beer in Norway
+  lore:
+    folklore: []
+    cultures:
+    - Tide Head, New Brunswick, calls itself the fiddlehead capital of the world
+    - the Acadians took up the vegetable in the early 18th century; harvest rituals remain part of rural Maine life
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a river-bank vegetable that bites if eaten raw"
+    dimensions:
+    - terra
+    hooks:
+    - a spring forage whose cooking time matters
+  sources:
+  - https://en.wikipedia.org/wiki/Matteuccia
+  - https://en.wikipedia.org/wiki/Fiddlehead_fern
+- id: petty-spurge
+  names:
+  - petty spurge
+  - radium weed
+  - sun spurge
+  - cancer weed
+  scientific: Euphorbia peplus
+  rank: group
+  stands_for:
+  - "Euphorbia helioscopia: sun spurge"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: most of Europe, northern Africa and western Asia; naturalised and often invasive in Australia, New Zealand and North America
+    ecosystem: arable fields, gardens and other disturbed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: 1730
+    substrate: fresh to moderately dry, nutrient-rich loam
+    hosts: []
+    niche: a garden and field weed
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere, flowering months from de.wikipedia; fruit months not given
+  form:
+    habit: small upright, smooth, hairless annual
+    height_m:
+    - 0.05
+    - 0.3
+    spread_m: null
+    leaves: stalked, oval, pointed, 1–3 cm, untoothed
+    flowers: small green cup-like flower clusters in three-rayed umbels, with kidney-shaped glands bearing long thin horns
+    flower_size_cm: null
+    fruit: small capsule with six wing-like ridges
+    underground: null
+    armature: null
+    smell: null
+    notable: breaks to a milky sap
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - ingenol mebutate (a diterpene ester)
+    effects: "the milky sap is toxic to rapidly dividing human tissue, which is why it removes skin lesions"
+    cultivated: false
+    market: null
+  products:
+    food:
+    - formerly a famine food in Poland, the whole plant boiled in milk
+    medicinal:
+    - a traditional remedy for common skin lesions
+    - ingenol mebutate gel, approved by the US FDA in January 2012 for actinic keratosis (sun-damaged skin)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the names radium weed and cancer weed, for its use on skin growths
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a garden weed whose sap eats away growths"
+    dimensions:
+    - terra
+    hooks:
+    - a caustic sap that a herbalist dabs on warts and lesions
+  sources:
+  - https://en.wikipedia.org/wiki/Euphorbia_peplus
+  - https://de.wikipedia.org/wiki/Garten-Wolfsmilch
+- id: pineappleweed
+  names:
+  - pineappleweed
+  - wild chamomile
+  - disc mayweed
+  - rayless mayweed
+  scientific: Matricaria discoidea
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "chamomile: chamomile has white rays"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - ecological
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to North America and/or northern Asia; introduced to Europe, Iceland, South America and New Zealand, and one of Britain's fastest-spreading plants of the 20th century
+    ecosystem: trampled and disturbed ground, fields, gardens, roadsides and footpaths
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: 1670
+    substrate: poor or nutrient-rich compacted loam and clay
+    hosts: []
+    niche: trampled lawns, gateways and paths near settlements, often in large groups
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere; March to September (en.wikipedia), June to September, sometimes November, in central Europe (de.wikipedia)
+  form:
+    habit: low bushy annual
+    height_m:
+    - 0.05
+    - 0.4
+    spread_m: null
+    leaves: feathery, one to three times divided, 1–6.5 cm long, sweet-scented when crushed
+    flowers: rayless, dome-shaped green-yellow button heads of packed florets
+    flower_size_cm:
+    - 0.5
+    - 1.5
+    fruit: tiny seeds that turn slimy when wet and stick to wheels, shoes, hooves and tyres
+    underground: null
+    armature: null
+    smell: strong pineapple when crushed
+    notable: first seen in central Europe in 1852 as an escape from the Berlin Botanical Garden, then spread along railways
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - flower heads
+    preparation: greens in salads, bitter after flowering; flowers or whole plant steeped as tea
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - herbal tea of flower heads
+    - salad greens
+    medicinal:
+    - extracts showed pain-relieving and mildly sedative effects in a study
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - "carried round the world on wagon wheels, shoes, hooves and tyres: recorded in Berlin in 1852 and Königsberg in 1859, widespread in Germany within 50 years"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a weed that follows travellers' roads"
+    dimensions:
+    - terra
+    hooks:
+    - a wayside tea whose spread maps the trade routes
+  sources:
+  - https://en.wikipedia.org/wiki/Matricaria_discoidea
+  - https://de.wikipedia.org/wiki/Strahlenlose_Kamille
+- id: pondweed
+  names:
+  - pondweed
+  - broad-leaved pondweed
+  - curled pondweed
+  scientific: Potamogeton
+  rank: group
+  stands_for:
+  - "Potamogeton natans: broad-leaved pondweed"
+  - "Potamogeton crispus: curled pondweed"
+  - "Potamogeton pectinatus (Stuckenia): fennel pondweed"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: fresh water worldwide, most diverse in the Northern Hemisphere and above all North America; P. natans throughout the Holarctic
+    ecosystem: ponds, lakes, ditches and slow rivers
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - wet
+      note: aquatic; judged from the range
+    elevation_m: null
+    substrate: standing or slow-flowing water with some calcium and fairly few nutrients; fine-leaved species stand eutrophication better
+    hosts: []
+    niche: rooted in still and slow water, the plant's height set by the depth
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting:
+    - 7
+    - 8
+    - 9
+    foliage: dies back
+    note: northern hemisphere; P. natans flowers May to September; fruit from midsummer (months judged); some species overwinter as turions
+  form:
+    habit: rooted water plant with floating-leaved and submerged forms
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: "opaque, leathery, dark green floating leaves, in P. natans oval and heart-based, 5–10 cm long; submerged leaves thin and translucent like ribbons"
+    flowers: dense cylindrical spikes 5–10 cm long of small greenish-brown four-parted flowers
+    flower_size_cm: null
+    fruit: small beaked nutlets, green to brown, 1–5 mm
+    underground: creeping perennial rhizomes; some species break up in autumn into overwintering resting buds (turions)
+    armature: null
+    smell: null
+    notable: the name means "river neighbour"
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: food and cover for the life of a pond"
+    dimensions:
+    - terra
+    hooks:
+    - "the pond's larder: where ducks, beavers and snails feed, and seeds travel in waterfowl"
+  sources:
+  - https://en.wikipedia.org/wiki/Potamogeton
+  - https://en.wikipedia.org/wiki/Potamogeton_natans
+- id: purple-loosestrife
+  names:
+  - purple loosestrife
+  - spiked loosestrife
+  - long purples
+  - misohagi
+  scientific: Lythrum salicaria
+  rank: species
+  stands_for:
+  - "Lythrum anceps: misohagi of Japan and Korea, smaller and less hairy, the bon flower"
+  distinct_from:
+  - "fireweed: fireweed has four-petalled flowers and alternate leaves, on dry burned ground"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Europe, temperate Asia and northern Africa, perhaps native in Australia; L. anceps in Japan and Korea; widely naturalised in North America and New Zealand, and in parts of southern Africa and South America
+    ecosystem: ditches, wet meadows, marshes and lake shores
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      - wet
+      note: judged from the range
+    elevation_m: null
+    substrate: wet ground and shallow water
+    hosts: []
+    niche: ditches and lake edges in full sun; invades sedge meadows in North America
+    strata:
+    - herbaceous
+    - aquatic
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowers throughout the summer (months judged from "summer"); misohagi flowers around Obon in August
+  form:
+    habit: clonal colonies of tall upright flower spikes
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: lance-shaped, stalkless, 3–10 cm, in opposite pairs or whorls of three
+    flowers: magenta to reddish-purple, usually six petals, in tiered clusters up long spikes; three flower forms ensure cross-pollination
+    flower_size_cm:
+    - 1
+    - 2
+    fruit: capsule with tiny seeds, up to 2.7 million a plant a year
+    underground: woody root mass that resprouts from pieces left in soil or water
+    armature: null
+    smell: null
+    notable: on the IUCN list of the 100 worst invasive alien species
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, and grown as an Obon flower
+    market: null
+  products:
+    food: []
+    medicinal:
+    - an astringent herb for diarrhoea and dysentery; in Japanese folk medicine as senkutsusai
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - reportedly brought to parts of North America as a nectar plant for bees
+  lore:
+    folklore: []
+    cultures:
+    - "in Japan misohagi, the 'purification bush', is bonbana and shōryōbana, the flower of the spirits at Obon, and an autumn kigo"
+    - in North America, controlled since research began in 1985 with leaf beetles (Galerucella calmariensis, G. pusilla) and weevils, which can strip whole stands
+    - "John Clare's 'long purples' (1821)"
+    symbolism:
+    - the genus name is from Greek lythron, blood, for the flower colour
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the flower set out for returning spirits at Obon"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a wetland invader to be fought with beetles rather than blades
+  sources:
+  - https://en.wikipedia.org/wiki/Lythrum_salicaria
+  - https://ja.wikipedia.org/wiki/ミソハギ
+- id: purple-saxifrage
+  names:
+  - purple saxifrage
+  - purple mountain saxifrage
+  - aupilaktunnguat
+  scientific: Saxifraga oppositifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: circumpolar Arctic and the high mountains to the south, north to 83°40′N on Kaffeklubben Island
+    ecosystem: tundra, Arctic coastal bluffs, alpine scree and rock crevices
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: cold temperate to Arctic; judged from the range
+    elevation_m:
+    - 0
+    - 4505
+    substrate: rock, scree and gravel
+    hosts: []
+    niche: bare rock and scree, flowering as the snow melts
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: among the first flowers of spring, flowering on through summer where snow lies late; months not given
+  form:
+    habit: dense or loose cushion mat of trailing branches
+    height_m: 0.05
+    spread_m: null
+    leaves: tiny rounded scale-like leaves in four rows of opposite pairs, with fringed edges
+    flowers: single purple or lilac flowers on short stalks, smothering the mat
+    flower_size_cm: 1
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: one of the northernmost plants in the world, and Europe's highest flowering plant, found at 4,505 m in the Swiss Alps
+  edibility:
+    rating: edible
+    edible_parts:
+    - flowers
+    - leaves and stems, as tea
+    preparation: petals eaten raw, bitter then sweet and slightly sticky; leaves and stems brewed as tea, best after the flowers have died
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - petals eaten by Inuit, especially in parts of Nunavut short of berries
+    - leaf and stem tea
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - territorial flower of Nunavut, flower of Nordland county in Norway, and county flower of County Londonderry
+    notable_individuals:
+    - Christian Körner's plant at 4,505 m in the Swiss Alps, the highest-growing flowering plant in Europe
+  game_fit:
+    fields:
+      liminality: "moderate: the first flower at the edge of the ice"
+    dimensions:
+    - terra
+    hooks:
+    - "a high-cold marker: the last flower before bare rock and snow"
+  sources:
+  - https://en.wikipedia.org/wiki/Saxifraga_oppositifolia
+- id: purslane
+  names:
+  - purslane
+  - common purslane
+  - pigweed
+  - verdolaga
+  scientific: Portulaca oleracea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: spotted-spurge
+    danger: mild
+    tell: "purslane has thick fleshy stems and paddle leaves with clear watery sap; spotted spurge has thread-thin stems and small leaves with a dark blotch, and bleeds white milk when broken"
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  - lookalike
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: spread mostly by people, from North Africa and southern Europe through the Middle East and the Indian subcontinent to Malesia and Australasia; in the Americas before Columbus, by an unknown route
+    ecosystem: gardens, fields, waste ground and pavement cracks
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: judged from the range; seeds germinate best above 25 °C
+    elevation_m: null
+    substrate: poor, dry or salty soil, held by its taproot
+    hosts: []
+    niche: hot bare ground, gardens and paving
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: flowers at any time of year, after rain
+  form:
+    habit: sprawling succulent mat
+    height_m: 0.4
+    spread_m: null
+    leaves: fleshy paddle-shaped leaves clustered at the stem joints and tips, on smooth reddish prostrate stems
+    flowers: small yellow five-parted flowers, each open only a few hours on sunny mornings
+    flower_size_cm: 0.6
+    fruit: many-seeded capsule that splits open; a large plant makes up to 240,000 seeds
+    underground: taproot with fibrous side roots
+    armature: null
+    smell: null
+    notable: sour from oxalic and malic acid
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - stems
+    - flowers
+    - seeds
+    preparation: raw in salads or cooked like spinach, in soups and stews; seeds raw or ground into flour
+    toxins: []
+    effects: "the leaves are very high in oxalates"
+    cultivated: garden vegetable
+    market: null
+  products:
+    food:
+    - verdolagas in Mexico and the American Southwest
+    - Greek salad with feta, tomato and oregano; Turkish salads, pastries and purslane with yogurt
+    - sopa de beldroegas in the Alentejo; vegetable stew in Sudan
+    - seedcakes of Aboriginal Australians
+    - eaten by civilians short of food in eastern Ukraine
+    medicinal:
+    - considered reliably healing in antiquity
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - Pliny advised wearing it as an amulet
+    cultures:
+    - Theophrastus named it andrákhne among the summer pot herbs; seeds from 7th-century BC Greek sites
+    - "Cobbett: a weed that Frenchmen and pigs eat when they have nothing else"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a weed of hot bare ground that feeds the hungry"
+    dimensions:
+    - terra
+    hooks:
+    - a drought-proof famine green, rich in omega-3, with a milky-sapped double
+  sources:
+  - https://en.wikipedia.org/wiki/Portulaca_oleracea
+- id: raspberry
+  names:
+  - raspberry
+  - red raspberry
+  - wild raspberry
+  scientific: Rubus idaeus
+  rank: species
+  stands_for:
+  - "Rubus idaeus subsp. strigosus: American red raspberry"
+  - "Rubus occidentalis: black raspberry, eastern North America"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Europe and northern Asia (R. idaeus), North America (subsp. strigosus, R. occidentalis); cultivated in temperate regions everywhere
+    ecosystem: forest, open stands under the canopy and dense thickets in clearings
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: in the south of its range only high in the mountains
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: clearings and forest edges, under the canopy in open stands
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting:
+    - 7
+    - 8
+    - 9
+    foliage: deciduous
+    note: northern hemisphere; flowers in late spring, fruit in summer or early autumn (months judged from the seasons)
+  form:
+    habit: thickets of upright biennial canes from a perennial root, spreading by suckers
+    height_m:
+    - 1.5
+    - 2.5
+    spread_m: null
+    leaves: pinnate, five or seven leaflets on first-year canes, three or five on the flowering side shoots
+    flowers: five white petals, in short clusters at the tips of side shoots
+    flower_size_cm: 1
+    fruit: red aggregate of drupelets that comes away from its core when picked, leaving a hollow berry; sweet but tart
+    underground: perennial roots sending up suckers
+    armature: bristly canes
+    smell: null
+    notable: a cane grows one year and fruits the next, then dies
+  edibility:
+    rating: choice
+    edible_parts:
+    - fruit
+    - leaves, as tea
+    preparation: fresh, in preserves, cakes, pastries, ice cream and liqueur; leaves fresh or dried for an astringent tea
+    toxins: []
+    effects: null
+    cultivated: fruit crop, mostly cultivars bred from R. idaeus × R. strigosus
+    market: 941,000 tonnes in 2023, led by Russia, Mexico, Serbia, Poland and the United States
+  products:
+    food:
+    - fresh berries, jam, juice, purée, dried fruit, liqueur
+    - leaf tea
+    medicinal:
+    - leaf tea in herbal medicine, without good evidence; its use in pregnancy is debated
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named idaeus for Mount Ida near Troy, where the Greeks knew it best
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a berry of clearings"
+    dimensions:
+    - terra
+    hooks:
+    - a summer forage that marks clearings and old burns
+  sources:
+  - https://en.wikipedia.org/wiki/Rubus_idaeus
+  - https://en.wikipedia.org/wiki/Raspberry
+- id: red-clover
+  names:
+  - red clover
+  - purple clover
+  scientific: Trifolium pratense
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "white-clover: creeping, white heads"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - ecological
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Europe, western Asia and north-west Africa; naturalised in the Americas, New Zealand and Australasia, often escaped from cultivation
+    ecosystem: meadows, pastures and leys
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: meadows and sown leys
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given by the source
+  form:
+    habit: upright clover
+    height_m:
+    - 0.2
+    - 0.8
+    spread_m: null
+    leaves: three oval leaflets 1.5–3 cm long, each with a pale crescent on its outer half
+    flowers: dense globular heads of dark pink flowers with paler bases, each flower 1.2–1.5 cm long
+    flower_size_cm: null
+    fruit: small pod
+    underground: deep taproot with nitrogen-fixing root nodules
+    armature: null
+    smell: null
+    notable: visited mostly by bumblebees; the large garden bumblebee was brought to New Zealand and South America to pollinate it
+  edibility:
+    rating: edible
+    edible_parts:
+    - flowers
+    - leaves
+    preparation: as garnish, ground into flour, in jelly and herbal tea
+    toxins: []
+    effects: "coumarin-related compounds advise caution for anyone with a clotting disorder or on anticoagulants"
+    cultivated: fodder and green-manure crop; garden ornamental
+    market: null
+  products:
+    food:
+    - flower tea, jelly and garnish
+    medicinal:
+    - isoflavone supplements sold for menopausal hot flushes, with weak and conflicting evidence; not recommended by clinical bodies
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fodder for livestock
+    - green manure that fixes nitrogen
+    - essential oil in aromatherapy
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - state flower of Vermont since 1894
+    - proposed as Denmark's national flower in 1936, replaced by a daisy in 1987
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a meadow fodder crop for bees and herds"
+    dimensions:
+    - terra
+    hooks:
+    - a soil-mending sown crop in a farming loop
+  sources:
+  - https://en.wikipedia.org/wiki/Trifolium_pratense
+- id: red-osier-dogwood
+  names:
+  - red osier dogwood
+  - red-barked dogwood
+  - Siberian dogwood
+  - red willow
+  scientific: Cornus sericea
+  rank: group
+  stands_for:
+  - "Cornus alba: Siberian dogwood, often treated as the same species"
+  distinct_from:
+  - "flowering-dogwood: a tree with big white bracts"
+  - "bunchberry: a herbaceous dogwood of the forest floor"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: boreal and temperate North America from Alaska to Newfoundland, south to Durango and Nuevo León in the west and Illinois and Virginia in the east; C. alba in Asia; recorded in Northern Ireland
+    ecosystem: riverbanks, wetlands and moist uplands
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: uplands with over 510 mm of rain a year
+    elevation_m:
+    - 0
+    - 3000
+    substrate: rich, poorly drained soil; tolerates flooding
+    hosts: []
+    niche: thickets along streams and in wetlands
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 9
+    - 10
+    foliage: deciduous
+    note: northern hemisphere; fruit eaten by wildlife in autumn (months judged); flowering months not given; leaves turn red to purple in autumn
+  form:
+    habit: thicket-forming multi-stemmed shrub spreading by underground stolons
+    height_m:
+    - 1.5
+    - 4
+    spread_m:
+    - 3
+    - 5
+    leaves: opposite, oval, 5–12 cm, untoothed, dark green above and bluish beneath; a stringy white pith shows when a leaf is torn
+    flowers: flat clusters 3–6 cm across of small dull white flowers
+    flower_size_cm:
+    - 0.5
+    - 1
+    fruit: round white berries 5–9 mm, bitter and unpalatable
+    underground: underground stolons that bind riverbanks
+    armature: null
+    smell: null
+    notable: blood-red bare twigs in winter (less red in shade)
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental for its red winter twigs; planted for riverbank erosion control
+    market: null
+  products:
+    food: []
+    medicinal:
+    - berries eaten by Plateau peoples for colds and to slow bleeding
+    psychoactive: []
+    fibre:
+    - withies (osiers) for basketry
+    dyes:
+    - yellow dye from the inner bark (Ojibwe), and red and black dyes
+    other:
+    - inner bark smoked as traditional tobacco by the Lakota, and mixed with tobacco in Ojibwe and Algonquian kinnikinnick, or with bearberry leaf in the west
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a riverbank shrub that holds the banks"
+    dimensions:
+    - terra
+    hooks:
+    - red withies for baskets and inner bark for a smoking mixture
+  sources:
+  - https://en.wikipedia.org/wiki/Cornus_sericea
+- id: ribwort-plantain
+  names:
+  - ribwort plantain
+  - narrowleaf plantain
+  - English plantain
+  - soldiers
+  scientific: Plantago lanceolata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "broadleaf-plantain: broad oval leaves and long green spikes"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Europe and western Asia; brought to North America, Oceania and Japan over 200 years ago and to South Africa and Chile about 150 years ago; invasive in the United States and Australia
+    ecosystem: meadows, pastures, roadsides and disturbed open ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: grows from very dry meadows to rainforest-like sites
+    elevation_m: 1750
+    substrate: null
+    hosts: []
+    niche: roadsides and grazed or mown grass, lying flat where often mown
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: null
+    note: northern hemisphere; flowering months from de.wikipedia
+  form:
+    habit: rosette of upright or spreading leaves with flower heads on long wiry stalks
+    height_m: 1
+    spread_m: null
+    leaves: narrow lance-shaped basal leaves with three to five strong parallel ribs, barely toothed
+    flowers: short dark egg-shaped head of tiny brownish flowers ringed by long white stamens
+    flower_size_cm: null
+    fruit: up to 200 seeds a head, eaten by songbirds
+    underground: much-branched root up to 60 cm deep, sending up new shoots
+    armature: null
+    smell: null
+    notable: usually under 45 cm, occasionally 1 m; its wind-borne pollen adds to hay fever
+  edibility:
+    rating: edible
+    edible_parts:
+    - young leaves
+    - flower buds
+    - roots
+    preparation: very young leaves; flower buds, with a mushroom flavour, for stock
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young leaves
+    - flower buds for a mushroom-flavoured stock
+    medicinal:
+    - leaf tea and syrup for coughs and catarrh
+    - crushed leaves on insect bites, nettle stings, inflamed skin and small wounds
+    psychoactive: []
+    fibre: []
+    dyes:
+    - a textile dye simmered from the plant
+    other:
+    - eaten by livestock and rabbits, but lowers pasture quality
+  lore:
+    folklore: []
+    cultures:
+    - "children knock off a rival's flower head in a conkers-like game: dongers in Kent, Carl doddies in Scotland, and the names rifle, 1 o'clock gun and cannonballs"
+    - "German folk names Wundwegerich and Lungenblattl, for wounds and lungs"
+    symbolism: []
+    notable_individuals:
+    - "an indicator of farming in pollen diagrams: in western Norway from the Early Neolithic on, a sign of grazing, and in postglacial sediments a sign of settlement"
+  game_fit:
+    fields:
+      savagery: "low: a weed that follows farmers and herds"
+    dimensions:
+    - terra
+    hooks:
+    - a roadside wound and cough herb anyone can find
+    - its pollen as a marker of where people first cleared and grazed
+  sources:
+  - https://en.wikipedia.org/wiki/Plantago_lanceolata
+  - https://de.wikipedia.org/wiki/Spitzwegerich
+- id: roseroot
+  names:
+  - roseroot
+  - golden root
+  - arctic root
+  - king's crown
+  - Aaron's rod
+  - orpin rose
+  scientific: Rhodiola rosea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Arctic Europe (including Britain), Asia and North America, scattered in eastern North America and the mountains of Europe and Central Asia
+    ecosystem: sea cliffs, mountain gorges, damp ledges, wet meadows and moors, and rock crevices high up
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: arctic-alpine; judged from the range
+    elevation_m: 3000
+    substrate: moist soils, moor, dry sand at high altitude, and silicate rock crevices kept moist by snow
+    hosts: []
+    niche: cliff ledges and crevices on coasts and mountains
+    strata:
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowers in summer (months judged; spring in the UK per one photo caption)
+  form:
+    habit: clump of fleshy stems from a short scaly rootstock
+    height_m:
+    - 0.05
+    - 0.4
+    spread_m: null
+    leaves: thick, succulent, blue-green, hairless, stalkless, 1–4 cm long, oval to spoon-shaped
+    flowers: flat heads of small yellow to greenish-yellow four-petalled flowers, sometimes red-tipped; male and female on separate plants
+    flower_size_cm: null
+    fruit: null
+    underground: short, thick, scaly rhizome that smells of roses when cut
+    armature: null
+    smell: roses, from the cut rootstock and stems
+    notable: planted on Norwegian roofs as taklauk, like houseleeks
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - shoots
+    preparation: raw (bitter), in salads, or cooked like spinach
+    toxins: []
+    effects: null
+    cultivated: proposed as an Arctic cash crop; most supply is wild-harvested
+    market: sold as capsules, tablets and extracts in eastern Europe and Asia; listed on CITES Appendix II, threatened in many countries by over-harvesting and illegal collection
+  products:
+    food:
+    - leaves and shoots, raw or cooked
+    - extract to flavour vodka
+    medicinal:
+    - "golden root of Siberia and a traditional remedy in Russia, the Baltic and Scandinavia, said to boost memory and concentration; no high-quality trial shows any effect, and the FDA has warned sellers over unapproved claims"
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first described by Dioscorides; Leonhart Fuchs could at first draw only sterile plants, since it took two years to flower
+    - its rosavins are highest only in plants of Russian origin
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a rose smell from a cliff-top root"
+    dimensions:
+    - terra
+    hooks:
+    - a much-sought root that over-harvesting has made scarce
+  sources:
+  - https://en.wikipedia.org/wiki/Rhodiola_rosea
+  - https://de.wikipedia.org/wiki/Rosenwurz
+- id: round-leaved-sundew
+  names:
+  - round-leaved sundew
+  - common sundew
+  - ros solis
+  - Herrgottslöffel
+  scientific: Drosera rotundifolia
+  rank: species
+  stands_for:
+  - "Drosera anglica: great sundew"
+  - "Drosera intermedia: oblong-leaved sundew"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: circumboreal, in almost all of Europe, all of Siberia, much of North America, Korea and Japan, south to eastern China, the Philippines and New Guinea
+    ecosystem: bogs, fens and marshes, wet black spruce stands, boggy shores and wet sands
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      - wet
+      note: judged from the bog habitat
+    elevation_m: 1600
+    substrate: Sphagnum moss and wet acid sand
+    hosts: []
+    niche: open, sunny wet moss carpets of bogs
+    strata:
+    - floor
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowering months from de.wikipedia; winters as a bud of tightly curled leaves at ground level
+  form:
+    habit: tiny flat rosette 3–5 cm across
+    height_m:
+    - 0.05
+    - 0.25
+    spread_m: 0.05
+    leaves: round blades 4–10 mm across on stalks 1.3–5 cm, covered with red glandular tentacles tipped with glistening sticky drops
+    flowers: small white or pink five-petalled flowers on a slender stalk 5–25 cm tall
+    flower_size_cm: null
+    fruit: capsule of light brown, slender seeds 1–1.5 mm
+    underground: null
+    armature: null
+    smell: null
+    notable: insects stick to the drops and are digested; the tentacles bend inward within about an hour, the whole leaf curls round the prey within two
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: grown by carnivorous-plant growers (cultivar 'Charles Darwin')
+    market: null
+  products:
+    food: []
+    medicinal:
+    - extracts reported anti-inflammatory and antispasmodic, from flavonoids such as hyperoside and quercetin
+    psychoactive: []
+    fibre: []
+    dyes:
+    - a purple dye in the Scottish Highlands, lus-na-feàrnaich
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - "German folk names Herrgottslöffel ('the Lord's spoon'), Himmelstau and Widdertod"
+    - Germany's flower of the year in 1992, and protected there
+    symbolism: []
+    notable_individuals:
+    - Darwin found it on a Sussex heath in 1860, struck by the insects it had caught, and his years of experiments on it went into Insectivorous Plants (1875), overturning Linnaeus's view that carnivory was against nature
+  game_fit:
+    fields:
+      weirdness: "high: a plant that eats insects with glittering dew"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a bog jewel whose dew traps and digests
+  sources:
+  - https://en.wikipedia.org/wiki/Drosera_rotundifolia
+  - https://de.wikipedia.org/wiki/Rundblättriger_Sonnentau
+- id: ryegrass
+  names:
+  - ryegrass
+  - perennial ryegrass
+  - Italian ryegrass
+  - English ryegrass
+  scientific: Lolium perenne
+  rank: group
+  stands_for:
+  - "Lolium multiflorum: Italian ryegrass"
+  distinct_from:
+  - "darnel: darnel is an annual weed of grain with poisonous seed"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: Macaronesia, Europe, North Africa and the Middle East east to central Asia, Siberia and the Himalaya; taken by farmers to North America, South Africa, Australia and elsewhere
+    ecosystem: sown pastures, hay meadows and lawns, escaping to roadsides, tracks, riverbanks, wasteland and dunes
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: 2565
+    substrate: fertile soil; responds strongly to fertiliser
+    hosts: []
+    niche: grazed and mown grassland
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; flowering May to November
+  form:
+    habit: tufted grass
+    height_m: 0.9
+    spread_m: null
+    leaves: dark green, glossy beneath, keeled and folded in the bud, 2–4 mm wide and up to 20 cm long
+    flowers: unbranched flat spike of spikelets set edge-on to the stem, on alternate sides; Italian ryegrass's are long-awned
+    flower_size_cm: null
+    fruit: grain
+    underground: fibrous roots
+    armature: null
+    smell: null
+    notable: its pollen, with the allergen Lol p 5, is linked to epidemic thunderstorm asthma
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: sown pasture, hay and silage grass with clover, and hard-wearing turf; over 100 cultivars
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - pasture, hay and silage for livestock
+    - turf for sports pitches, parks and the Wimbledon courts (since 2001)
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: the sown green of improved pasture"
+    dimensions:
+    - terra
+    hooks:
+    - a farmed grassland that feeds the herds of settled lands
+  sources:
+  - https://en.wikipedia.org/wiki/Lolium_perenne
+  - https://de.wikipedia.org/wiki/Deutsches_Weidelgras

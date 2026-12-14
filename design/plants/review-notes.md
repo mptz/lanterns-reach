@@ -106,3 +106,22 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   is `serious` (no recorded deaths); `autumn-crocus` is `deadly` with `saffron-crocus`,
   `wild-garlic` and `victory-onion`. Two fetched pages (de "Gagelstrauch", en "Dianthus
   caryophyllus") carried hidden instructions to AI agents; they were ignored.
+- `false-hellebore` is `deadly` on all its pairs (Veratrum poisoning can kill, though the en page
+  lists recoveries); climbers that scramble over anything (bittersweet, cleavers, hops) have
+  `hosts: []`; `hosts` is for plants that need a particular host or a support tree.
+- For the final reconciliation pass: `myrtle-leaved-sumac` (redoul) is rated `deadly` in its own
+  record (C. japonica deaths) while its `bramble` pair is `serious` from the pilot; one of the
+  two should change. `wild-garlic`/`lords-and-ladies` was set `serious` (check both sides).
+  `mistletoe` lists 44 host tree ids from genus-level sources (all eight European oaks for a
+  "rarely Quercus"); consider trimming to the main hosts. A possible new pair: St John's wort
+  and ragwort (de.wikipedia says they are easily confused).
+- `fools-parsley`/`parsley` is `deadly` (matching parsley's record; the source gives a
+  post-mortem but no death count). `comfrey`/`foxglove` and `horseradish`/`monkshood` are kept
+  as candidate pairs although no fetched page confirms the confusion. `common-cord-grass` keeps
+  *Spartina anglica* (now *Sporobolus anglicus*). Climbers that use trees but don't need one
+  (ivy, honeysuckle, wild grapevine) have `hosts: []`, trees in `niche`.
+- Set with the other half unwritten: `sweet-flag`/`japanese-iris` mild; `water-hemlock` with
+  `yampa` and `japanese-parsley` deadly. A possible new pair: `yarrow`/`poison-hemlock`
+  (en.wikipedia calls the confusion potentially deadly). `wood-sorrel`'s katabami crest is
+  probably *Oxalis corniculata*, not this entry. Thin lore: `pondweed`, `tussock-sedge`,
+  `ryegrass`.

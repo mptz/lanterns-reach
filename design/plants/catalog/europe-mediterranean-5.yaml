@@ -1,0 +1,2650 @@
+- id: rue
+  names:
+  - rue
+  - common rue
+  - herb of grace
+  - ruta
+  scientific: Ruta graveolens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - folklore
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern Europe, the eastern Mediterranean, the Balkan peninsula and the Crimea; grown worldwide, established locally in central Europe at the foot of the Alps and on the Swabian Alb
+    ecosystem: garrigue and rock ledges on hot dry sites
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: in central Europe only in summer-warm, frost-sheltered places; tolerant of hot, dry soils
+    elevation_m: null
+    substrate: dry, loose, stony loam rich in nitrogen and lime
+    hosts: []
+    niche: garrigue, rock ledges and similar hot, dry places; vineyards where escaped
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; June to August, sometimes to November (de.wikipedia); capsule months not given; evergreen judged from its use in winter nosegays, not stated
+  form:
+    habit: blue-grey subshrub, woody at the base
+    height_m:
+    - 0.3
+    - 1
+    spread_m: null
+    leaves: blue-green, two to three times pinnate with rounded lobes, strongly and bitterly aromatic when bruised
+    flowers: many-flowered cymes of small dull-yellow to greenish-yellow flowers with spoon-shaped toothed petals 7–10 mm, the end flower five-parted, the rest four-parted
+    flower_size_cm: 2
+    fruit: round four- to five-lobed brown capsule about 1 cm
+    underground: null
+    armature: phototoxic sap and leaf surface that raise burn-like blisters on sunlit skin
+    smell: strong, heavy and bitter; the flowers almost scentless; most cats dislike it
+    notable: the stamens move one after another to the centre of the flower
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: sparingly, bitter, with eggs, cheese, fish, or with damsons and wine as a meat sauce; a sprig in grappa alla ruta
+    toxins:
+    - psoralen
+    - chalepensin
+    - furanocoumarins
+    - quinoline alkaloids
+    effects: "safe in small amounts as a flavour; can upset the stomach. Extracts are mutagenic and toxic to the liver, and large doses can cause fatal liver injury, multi-organ failure and collapse needing dialysis. An abortifacient and teratogen, to be strictly avoided in pregnancy. The sap and herbal preparations cause severe phytophotodermatitis, burn-like blisters on skin exposed to sunlight."
+    cultivated: garden herb, low hedge and ornamental
+    market: null
+  products:
+    food:
+    - grappa alla ruta of Istria and northern Italy
+    - bitter seasoning, formerly much used
+    medicinal:
+    - with oleander as a snakebite antidote (Dioscorides and Pliny); its oil an emmenagogue and abortifacient (Pliny, Soranus)
+    - a cure-all of medieval and early modern medicine; Commission E rejected it in 1989
+    - among Sephardic Jews with sugar for sore eyes and colds
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - insect repellent, room deodoriser and incense; in East Asia bookmarks against bookworms
+    - a cat deterrent
+  lore:
+    folklore:
+    - the basilisk, whose breath wilted plants and cracked stones, could not harm rue; weasels bitten by it ate rue to recover
+    - a protection against all poisons, spirits, the devil and the evil eye, used in exorcism; its seed should be sown with curses for it to thrive
+    - arruda against the evil eye; Sephardic Jews place it near newborns and mothers and pass it round the synagogue on Yom Kippur; Hasidim put it in amulets against plague
+    cultures:
+    - Ophelia's 'herb of grace o' Sundays' in Hamlet, and Perdita's rue in The Winter's Tale
+    - Lithuania's national herb, the most sung of herbs in its folk songs; only virgins wore rūta at their weddings
+    - Gulliver stuffs his nose with rue against the smell of the Yahoos
+    symbolism:
+    - regret, from its bitterness and the verb 'rue'
+    - in Lithuania, virginity and maidenhood
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the basilisk-proof ward against the evil eye"
+      savagery: "low: it blisters skin in sunlight"
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a ward reagent against curses and the evil eye
+    - a gardener's hazard that burns skin in the sun
+  sources:
+  - https://en.wikipedia.org/wiki/Ruta_graveolens
+  - https://de.wikipedia.org/wiki/Weinraute
+- id: rye
+  names:
+  - rye
+  - winter rye
+  - seigle
+  - Roggen
+  scientific: Secale cereale
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "wheat: wheat is shorter with plumper ears"
+  - "oats: oats bear loose panicles"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - cultural
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: grown mainly from eastern and northern Europe into Russia, Germany, Poland and Russia leading; its wild relatives in the Levant, central and eastern Turkey and nearby
+    ecosystem: arable fields; a weed in winter wheat
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: suited to cool, dry climates; survives snow cover that kills winter wheat
+    elevation_m: 1850
+    substrate: poor sandy and peaty soils, best on fresh, base-poor, neutral to slightly acid sandy loam
+    hosts: []
+    niche: fields on poor sandy soils where wheat fails; marginal land in southern Europe; up to 1400–1850 m in the Alps
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 7
+    - 8
+    foliage: winter rye sits green through winter; gone as grain after harvest
+    note: northern hemisphere; winter rye is sown mid-September to mid-October in Germany and ripens July to August, 280–320 days after sowing; flowering months not given
+  form:
+    habit: tall tufted cereal grass
+    height_m:
+    - 1
+    - 3
+    spread_m: null
+    leaves: blue-green, long and pointed, 10–30 cm by 5–10 mm
+    flowers: curved, four-angled spike 5–20 cm, nodding at flowering, of two-flowered spikelets with long awns
+    flower_size_cm: null
+    fruit: grain loose in its husk, easily shed in old varieties; ergot sclerotia up to 4–6 cm long replace grains in infected ears
+    underground: roots to 1 m deep, up to 80 m total length on a free-standing plant
+    armature: null
+    smell: null
+    notable: wind-pollinated; flowers open in pulses for half an hour
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - grain
+    preparation: milled into flour for bread, pumpernickel and crispbread; malted for beer, whiskey and kvass
+    toxins:
+    - ergot alkaloids (from the fungus Claviceps purpurea)
+    effects: rye is the cereal most attacked by ergot; ergotism from infected grain causes convulsions, miscarriage, gangrene of fingers and toes, hallucinations and death, once epidemic in damp northern countries. Rye has gluten, unsuitable for coeliacs.
+    cultivated: field crop, mostly winter rye; also a cover crop, forage and green manure; crossed with wheat into triticale
+    market: Europe grows about half the world's rye, little traded abroad; 12.7 million tonnes in 2023
+  products:
+    food:
+    - rye bread and pumpernickel, the main bread east of the France–Germany border and north of Hungary; Scandinavian crispbread
+    - rye whiskey, rye beer, kvass and Korn spirit
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - tough straw for animal bedding, corn dollies, and the straw-and-clay infill of timber-framed houses
+    dyes: []
+    other:
+    - early spring green fodder and silage, winter cover crop, biogas substrate
+  lore:
+    folklore:
+    - the Roggenwolf, a field spirit in wolf shape that steals and eats children; the last heads of grain are left standing for the field spirits
+    - the Roggenmuhme or Roggenmutter, a black or white field demon with fiery fingers, tar-filled iron-tipped breasts and a lightning whip, followed by rye wolves that spread ergot, the 'wolf teeth' (Wulfzähne)
+    cultures:
+    - perhaps among the first cereals cultivated, at Tell Abu Hureyra in Syria about 13,000 years ago (disputed); it came west from Anatolia as a weed in wheat and was cultivated in its own right later
+    - Rye Loans and the Roggenrentenbank of Weimar Germany's 1923 hyperinflation, mortgages in rye
+    - Pliny the Elder was dismissive of it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: field demons and ergot in the sheaves"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - the cold-country bread grain, which can carry ergot to a whole village
+  sources:
+  - https://en.wikipedia.org/wiki/Rye
+  - https://de.wikipedia.org/wiki/Roggen
+- id: sage
+  names:
+  - sage
+  - common sage
+  - garden sage
+  - salvia
+  scientific: Salvia officinalis
+  rank: species
+  stands_for:
+  - "Salvia fruticosa: Greek sage, the sage tea of the Aegean"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - medicinal
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Mediterranean region; naturalised in many places, rarely wild in central Europe
+    ecosystem: dry, open, stony Mediterranean ground
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: only partly hardy in central Europe; killed by cold wet winters on poorly drained soil
+    elevation_m: null
+    substrate: calcareous, stony, dry soil
+    hosts: []
+    niche: open dry grassland and stony ground in full sun; cottage gardens
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; May to July in central Europe; seed months not given
+  form:
+    habit: woody-based, much-branched aromatic subshrub
+    height_m: 0.8
+    spread_m: 0.6
+    leaves: opposite, oblong, up to 9 cm, grey-green and wrinkled above, nearly white with soft hairs beneath; the colour 'sage' is named from them
+    flowers: loose whorls of four to ten two-lipped lavender flowers (white, pink or purple in cultivars)
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: strongly aromatic in every part; savoury, slightly peppery taste
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: as a herb, fresh, dried or fried; as tea, but not for long-term daily use
+    toxins:
+    - thujone
+    effects: the essential oil's thujones are neurotoxic, causing convulsions in animals and severe intoxication in humans in overdose; the EMA recommends no more than 6 mg a day in supplements
+    cultivated: garden herb and ornamental subshrub with many cultivars; grown in Europe for its essential oil
+    market: dried herb and sage oil
+  products:
+    food:
+    - sage and onion stuffing for the Christmas or Thanksgiving bird, Sage Derby cheese, Lincolnshire sausages
+    - saltimbocca and salvia fritta in Italy; the medieval Cold Sage Sauce; one of the four herbs of 'Scarborough Fair'
+    medicinal:
+    - the Romans' holy herb; a diuretic, styptic, emmenagogue and tonic for Dioscorides, Pliny and Galen
+    - Gerard (1597) held it 'singularly good for the head and brain', quickening the senses and memory
+    - a 14th-century tract recommends a sage aqua vitae for youth and long life
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - sage oil, of cineole, camphor and thujones, in disinfectant preparations
+    - in the thieves' vinegar of the 1630 Toulouse plague, rubbed on the body against infection
+  lore:
+    folklore:
+    - plague thieves in Toulouse in 1630 robbed the dead unharmed, protected by sage steeped in vinegar with thyme, lavender and rosemary, and were spared for their secret
+    cultures:
+    - called Salvia salvatrix, 'sage the saviour', in the Middle Ages; the name from Latin salvus, whole and healthy
+    - Charlemagne ordered it grown in the Capitulare de villis, and Walafrid Strabo put it first in his Hortulus (about 840)
+    - the midwife Jane Sharp (1671) had pregnant women take sage ale every morning
+    - never found favour in French cooking
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the saviour herb that keeps plague away"
+    dimensions:
+    - terra
+    hooks:
+    - a key ingredient in an anti-plague vinegar with thyme, lavender and rosemary
+  sources:
+  - https://en.wikipedia.org/wiki/Salvia_officinalis
+  - https://de.wikipedia.org/wiki/Echter_Salbei
+- id: savin
+  names:
+  - savin
+  - savin juniper
+  - sabine
+  scientific: Juniperus sabina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "common-juniper: common juniper has prickly needles in threes"
+  - "phoenician-juniper: an upright tree juniper of coasts"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: mountains of central and southern Europe, North Africa and western and central Asia, from Spain to eastern Siberia and the Pacific coast; in the Alps in South Tyrol, Carinthia, Tyrol, Valais, Graubünden and the Bavarian Alps; spread beyond its range by folk medicine
+    ecosystem: mountain rocks, dry and steppe grassland and open pine and larch woods
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the montane range
+    elevation_m:
+    - 1000
+    - 3300
+    substrate: shallow, rocky, often base-rich soils
+    hosts: []
+    niche: rock crevices and rocky slopes, dry and steppe grassland, light pine and larch woods
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting:
+    - 9
+    - 10
+    - 11
+    - 4
+    - 5
+    foliage: evergreen
+    note: northern hemisphere; 'flowering' is pollen-shedding; the berry-like cones ripen in autumn of the same year or the next spring (de.wikipedia; en.wikipedia says about 18 months); autumn given as September to November
+  form:
+    habit: low, mostly creeping or sprawling juniper, rarely upright
+    height_m:
+    - 1
+    - 4
+    spread_m: null
+    leaves: adult scale leaves 1–4 mm, opposite, on slender shoots, smelling unpleasant when crushed; juvenile needles 4–10 mm, bluish above
+    flowers: male cones 2–4 mm
+    flower_size_cm: null
+    fruit: blue-black, white-bloomed berry-like cones 5–9 mm with one to three seeds
+    underground: null
+    armature: null
+    smell: crushed foliage stinks (Stink-Wacholder)
+    notable: alternate host of the pear rust Gymnosporangium fuscum
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - savin oil (sabinene, sabinyl acetate, sabinol)
+    effects: "all parts poisonous. The oil attacks the stomach lining, congests the kidneys with blood in the urine and damages other organs; in women it causes heavy bleeding and miscarriage. A few drops of the oil can kill, and poisoning is possible even from rubbing it on the skin."
+    cultivated: garden ornamental with many cultivars; the Pfitzer juniper is its hybrid with Chinese juniper
+    market: null
+  products:
+    food: []
+    medicinal:
+    - the fruits used deliberately to cause abortion; abortifacient drugs in 19th-century America
+    - against worms; in antiquity and the Middle Ages for jaundice, headache, carbuncles and ergot poisoning; Lonitzer's savin water for whitlow
+    - in Iran the fruit (abhal) for urinary and digestive complaints
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - German names Stink-Wacholder, Gift-Wacholder ('poison juniper') and Segenbaum ('blessing tree')
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a few drops of its oil kill"
+      alignment: "dark: the abortionist's herb"
+    dimensions:
+    - terra
+    hooks:
+    - a stinking mountain juniper whose oil is a potent, dangerous reagent
+  sources:
+  - https://en.wikipedia.org/wiki/Juniperus_sabina
+  - https://de.wikipedia.org/wiki/Sadebaum
+- id: saw-sedge
+  names:
+  - saw-sedge
+  - great fen-sedge
+  - sedge (Norfolk)
+  scientific: Cladium mariscus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "common-reed: reed is a grass with soft leaves"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - striking
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: subsp. mariscus in Europe, North Africa and northern Asia from Ireland and Morocco to Japan; other subspecies in the Americas, Australia and New Caledonia
+    ecosystem: base-rich fens and lake margins
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - wet
+      note: only in climatically favoured, summer-warm places in central Europe
+    elevation_m: null
+    substrate: at least seasonally flooded, base-rich, often muddy and calcareous ground; sensitive to nitrogen
+    hosts: []
+    niche: lake shores behind the reed belt, ditches and fens, in large dense stands spread by long runners
+    strata:
+    - aquatic
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere, central Europe; wintergreen; seed months not given
+  form:
+    habit: tall dense stands of stout leafy stems from long runners
+    height_m:
+    - 0.5
+    - 2.5
+    spread_m: null
+    leaves: up to 2 m long and 0.7–1.5 cm wide, edged and keeled with forward-pointing teeth that cut
+    flowers: compound brown flower head 30–70 cm long of a terminal cluster and three to seven stalked side clusters
+    flower_size_cm: null
+    fruit: glossy dark-brown nut 3–3.5 mm on a white disc, with a long point
+    underground: long runners
+    armature: hard serrated leaf edges that can cause deep cuts
+    smell: null
+    notable: thick, smooth, round to bluntly three-angled stems up to 4 cm across at the base
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - an important thatching material, arduous to cut for its sharp edges; on Gotland ('ag') it thatched houses and sheep shelters
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - its Gotland fens are called agmyr
+    - declining in central Europe through lowered water tables and the opening of lake shores to bathing and camping
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a fen that cuts the hands"
+    dimensions:
+    - terra
+    hooks:
+    - thatch that must be cut with gloves
+  sources:
+  - https://en.wikipedia.org/wiki/Cladium_mariscus
+  - https://de.wikipedia.org/wiki/Binsenschneide
+- id: scarlet-pimpernel
+  names:
+  - scarlet pimpernel
+  - poor man's weatherglass
+  - shepherd's clock
+  scientific: Lysimachia arvensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: common-chickweed
+    danger: mild
+    tell: chickweed has tiny white flowers whose five petals are split almost to the base, and a single line of hairs down a round stem; scarlet pimpernel has red (or blue) flowers, sharply four-angled stems and stalkless paired leaves
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - poisonous
+  - lookalike
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to the Mediterranean, Europe, western Asia and North Africa; an ancient introduction through Europe, spread by people worldwide
+    ecosystem: arable fields, gardens and waste ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the native range
+    elevation_m: null
+    substrate: an indicator of light soils, also on clay
+    hosts: []
+    niche: fields, gardens, vineyards, rubble; lately as a red band along the edges of salted roads and motorways
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting:
+    - 8
+    - 9
+    - 10
+    foliage: annual
+    note: northern hemisphere; a summer annual, or a winter annual with a half-rosette
+  form:
+    habit: low creeping or sprawling annual
+    height_m:
+    - 0.05
+    - 0.3
+    spread_m: null
+    leaves: bright green, soft, ovate, stalkless, in opposite pairs, on sharply square stems
+    flowers: single five-petalled flowers 1–1.5 cm in the leaf axils, usually scarlet, also blue, pink, peach, lilac or white, open only in sunshine
+    flower_size_cm:
+    - 1
+    - 1.5
+    fruit: capsule opening by a lid
+    underground: roots to 40 cm
+    armature: null
+    smell: pungent essential oil
+    notable: the flowers shut in dull or damp weather
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - saponins
+    - cyclamin
+    effects: weakly poisonous in all parts, most in the root; in humans oral doses caused a day of intense nausea, headache and bodily pain, with diuresis, trembling and diarrhoea; the leaves can cause dermatitis. Gastroenteritis and, at high doses, death in experimentally fed horses and dogs; narcotic and diuretic effects in grazing stock.
+    cultivated: sold as seed for natural gardens
+    market: null
+  products:
+    food: []
+    medicinal:
+    - an antidepressant in ancient Greece and for mental disorders in European folk medicine, giving the German Gauchheil, 'fool's healer'; in medieval herbals for raving madness and mad-dog bites
+    - salves for ulcers and wounds; folk remedy for itch, rheumatism, rabies, leprosy, snakebite and dropsy
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - insecticidal or insect-repellent; sold as a calming incense
+  lore:
+    folklore:
+    - farmers forecast the weather by its flowers, hence poor man's weatherglass, shepherd's clock, and the German Wetterkraut and Nebelpflanze
+    cultures:
+    - the emblem of Sir Percy Blakeney in Baroness Orczy's The Scarlet Pimpernel
+    - anicham, one of the two flowers named in the Tamil Tirukkural
+    - Tolkien's elanor is a larger pimpernel, by one of his letters
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a fool's healer and weather-teller"
+    dimensions:
+    - terra
+    hooks:
+    - a weather sign in the fields
+    - a madness cure, mildly toxic
+  sources:
+  - https://en.wikipedia.org/wiki/Lysimachia_arvensis
+  - https://de.wikipedia.org/wiki/Acker-Gauchheil
+- id: sea-squill
+  names:
+  - sea squill
+  - sea onion
+  - red squill
+  - hatzav
+  scientific: Drimia maritima
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - medicinal
+  - folklore
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: southern Europe, western Asia and northern Africa; the aggregate along the coasts of the whole Mediterranean, D. maritima in the narrow sense in Morocco, Portugal, Spain with the Canaries, France and Italy
+    ecosystem: rocky Mediterranean coasts, pastures and garrigue
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: leaves in winter and spring and rests as a bulb through the hot dry summer, an adaptation to the Mediterranean climate; absent only from the driest deserts
+    elevation_m: null
+    substrate: rocky and sandy ground
+    hosts: []
+    niche: rocky coasts, grazed pasture (avoided by stock) and garrigue; open or very shady places
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; the leaves grow through winter and spring and wither by early summer; the bare flower spike rises in autumn before the new leaves; capsule months not given
+  form:
+    habit: huge bulb with a rosette of broad leaves in spring and a leafless flower spike in autumn
+    height_m:
+    - 0.5
+    - 2
+    spread_m: null
+    leaves: about ten, dark green, leathery, broad-lanceolate, up to 1 m long, all from the base
+    flowers: tall narrow raceme 1.5–2 m high of many white six-tepalled flowers about 1.5 cm across, each tepal with a dark purple or green midstripe
+    flower_size_cm: 1.5
+    fruit: capsule up to 1.2 cm
+    underground: bulb up to 20 cm across and 1 kg, often in clumps just below the surface; white or red bulbs
+    armature: null
+    smell: null
+    notable: the 'harbinger of autumn' in Israel
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - scilliroside
+    - scillaren A
+    - proscillaridin A
+    - glucoscillaren A
+    effects: "cardiac glycosides (bufadienolides), up to 3%, in every part, most in the bulb; 0.1–1.5 g of bulb by mouth has killed children. Heart pain, painful urination, blood in the urine and gut upset, with death possible from the heart. Very bitter, so most animals avoid it; leaves lose their toxicity when fully dry and are then eaten by cattle and sheep."
+    cultivated: grown as a 20th-century experimental crop for strong rat poison, in the US, India and Pakistan; flower spikes sold as cut flowers
+    market: null
+  products:
+    food: []
+    medicinal:
+    - in the Ebers Papyrus (16th century BC); Hippocrates for jaundice, convulsions and asthma; chiefly a diuretic for dropsy, and squill vinegar a remedy for centuries; Scillae bulbus in the German Pharmacopoeia
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - rat poison from dried, powdered bulb in bait, newly in demand as rats resisted warfarin
+  lore:
+    folklore:
+    - Pythagoras and Dioscorides recorded bulbs with sprouted leaves hung outside the door in spring against evil spirits
+    cultures:
+    - still gathered and displayed in Greek Christmas and New Year customs
+    - Arab farmers in Palestine and Israel plant it to mark the bounds of farmland; Hebrew hatzav shares a root with 'to dig, quarry'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a door ward against spirits and a New Year bulb"
+      savagery: "moderate: a heart poison and rat killer"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - rat poison and a heart medicine from one bulb, dosed by the alchemist
+    - a living boundary marker between fields
+  sources:
+  - https://en.wikipedia.org/wiki/Drimia_maritima
+  - https://de.wikipedia.org/wiki/Wei%C3%9Fe_Meerzwiebel
+- id: silphium
+  names:
+  - silphium
+  - silphion
+  - laser
+  - laserpicium
+  scientific: Ferula (unidentified species)
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extinct
+  inclusion:
+  - product
+  - cultural
+  - medicinal
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: a narrow strip about 200 by 56 km of the southern steppe of Cyrenaica, around Cyrene in eastern Libya
+    ecosystem: steppe
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: said to be sensitive to soil, and could not be cultivated
+    hosts: []
+    niche: wild only; it could not be grown, by Theophrastus
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: unknown; extinct
+  form:
+    habit: fennel-like plant with a hollow stalk
+    height_m: null
+    spread_m: null
+    leaves: golden leaves like celery, by Theophrastus
+    flowers: null
+    flower_size_cm: null
+    fruit: the heart shape on Cyrene's coins may be its seed or fruit
+    underground: thick root about a cubit (48 cm) long, covered in black bark
+    armature: null
+    smell: null
+    notable: perhaps the first recorded extinction of a species
+  edibility:
+    rating: edible
+    edible_parts:
+    - resin
+    preparation: the resin (laser) as a seasoning in Greek and Roman cooking, in Apicius' recipes
+    toxins: []
+    effects: null
+    cultivated: false
+    market: Cyrene's great export; Julius Caesar put 1,500 pounds of laser in the Roman treasury
+  products:
+    food:
+    - laser resin, a seasoning as necessary in the Roman kitchen as liquamen
+    medicinal:
+    - for cough, sore throat, fever, indigestion, pains and warts; Hippocrates applied it as a poultice for a prolapsed gut
+    - perhaps a contraceptive, aphrodisiac and abortifacient
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - perfume
+  lore:
+    folklore: []
+    cultures:
+    - most of Cyrene's coins bore the plant; 6th–5th-century BCE silver coins carry a heart-like sign, perhaps its seed, linked by some to the heart symbol
+    - Roman poets held it worth its weight in gold; Pliny blamed its price on the tax-farmers
+    - Pliny says the last stalk found in Cyrenaica was sent to Nero as a curiosity
+    - Antiphanes' character groans that he wants to say goodbye to 'horses, silphium, chariots'; Catullus' 'laserpicium' poem to Lesbia
+    - its loss blamed on overgrazing and overharvesting, or on desertification; the Turkish Ferula drudeana is a strong but unproven candidate for a survivor
+    symbolism:
+    - perhaps the source of the heart shape, through love and contraception
+    notable_individuals:
+    - the last stalk, given to Nero
+  game_fit:
+    fields:
+      weirdness: "moderate: a lost spice that might survive somewhere"
+      liminality: "moderate: the plant that vanished"
+    dimensions:
+    - enigma
+    hooks:
+    - a legendary lost ingredient, a rare quest find worth its weight in gold
+  sources:
+  - https://en.wikipedia.org/wiki/Silphium
+- id: snowdrop
+  names:
+  - snowdrop
+  - common snowdrop
+  - Candlemas bells
+  - galanthus
+  scientific: Galanthus nivalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - poisonous
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: a large area of Europe from the Pyrenees and Spain east through France, Germany and Poland to Ukraine, south to Italy, northern Greece, Bulgaria and European Turkey; widely naturalised, in Britain probably only since about the early 16th century
+    ecosystem: deciduous woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: emerges through snow in colder climates; bands judged from the range
+    elevation_m: null
+    substrate: acid or alkaline woodland soil
+    hosts: []
+    niche: woodland floor, forming carpets of white in late winter
+    strata:
+    - floor
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; January to April in gardens, to May in the wild, at its peak on Candlemas (2 February); leaves die back a few weeks after flowering; seed months not given
+  form:
+    habit: small clumps from bulbs
+    height_m:
+    - 0.07
+    - 0.15
+    spread_m: null
+    leaves: two linear grey-green leaves per bulb
+    flowers: a single nodding white bell on a leafless stalk, three larger outer tepals and three short inner ones marked with a green V or U over the notch
+    flower_size_cm: null
+    fruit: three-celled capsule; whitish seeds with an oily tail carried off by ants
+    underground: bulb
+    armature: null
+    smell: null
+    notable: coated in an enzyme that stops ice crystals forming; trade in any snowdrop needs a CITES permit
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, with hundreds of cultivars collected by 'galanthophiles'; snowdrop gardens open in February
+    market: null
+  products:
+    food: []
+    medicinal:
+    - galantamine, which helps in mild to moderate Alzheimer's disease, first isolated from snowdrops by Dimitar Paskov's team in Bulgaria
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - GNA lectin, insecticidal, put into genetically modified potatoes
+  lore:
+    folklore:
+    - in 1983 Plaitakis and Duvoisin proposed it as Homer's moly, which protected Odysseus from Circe, galantamine being an antidote to her drugs; Theophrastus called moly an antidote to poisons
+    - in Marshak's The Twelve Months an orphan sent out in a snowstorm to fetch snowdrops for the queen is saved by the spirits of the months
+    cultures:
+    - Candlemas bells, Mary's tapers and February fairmaids, for Candlemas, when young women robed in white walked in procession for the Purification of the Virgin; French violette de la chandeleur, Italian fiore della purificazione
+    - the name 'snowdrop' perhaps from the German Schneetropfen, a pearl earring of the 16th and 17th centuries; Yorkshire 'snow piercers', French perce-neige
+    - Walter de la Mare likened its three-part whorls to the Trinity
+    symbolism:
+    - spring, purity and religion
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: Candlemas purity and Odysseus' moly"
+    dimensions:
+    - aether
+    hooks:
+    - a counter-charm against enchantment, as moly against Circe
+    - the first flower through the snow, marking winter's end in sim/seasons
+  sources:
+  - https://en.wikipedia.org/wiki/Galanthus_nivalis
+  - https://en.wikipedia.org/wiki/Galanthus
+- id: spear-thistle
+  names:
+  - spear thistle
+  - Scotch thistle
+  - cotton thistle
+  - bull thistle
+  scientific: Cirsium vulgare
+  rank: group
+  stands_for:
+  - "Onopordum acanthium: cotton thistle, the silvery giant of heraldic Scotch thistles"
+  - "Carduus nutans: musk thistle, nodding heads"
+  distinct_from:
+  - "creeping-thistle: creeping thistle forms patches with small heads"
+  - "artichoke: a silver giant with huge heads"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - folklore
+  - ecological
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: most of Europe north to 66° N (locally 68°), western Asia east to the Yenisei valley, and the Atlas Mountains of north-west Africa; naturalised and invasive in North America, Africa and Australia
+    ecosystem: pasture, grassland and disturbed ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: bare, disturbed, nitrogen-rich ground
+    hosts: []
+    niche: colonises bare disturbed ground and persists on heavily grazed pasture, which stock leave because it is unpalatable
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: a spiny leaf rosette in the first year; dies after flowering
+    note: months not given in the sources; usually flowers in the second year, rarely the first, third or fourth
+  form:
+    habit: tall, branched thistle from a first-year rosette and taproot
+    height_m:
+    - 1
+    - 1.8
+    spread_m: null
+    leaves: stoutly spined, grey-green, deeply lobed with spear-shaped lobes; basal leaves up to 30 cm
+    flowers: pink-purple heads 2.5–5 cm across, all florets alike
+    flower_size_cm:
+    - 2.5
+    - 5
+    fruit: achenes 5 mm with a feathery pappus (thistledown)
+    underground: taproot up to 70 cm
+    armature: spine-tipped wings along the whole stem and stoutly spined leaves
+    smell: null
+    notable: spreads only by seed, not by root pieces like creeping thistle
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - stems
+    - roots
+    - flowers
+    preparation: stems peeled of their spines, then steamed or boiled, or pickled in Cajun cooking; taproots raw or cooked, only from young plants before flowering; in Iran stems in khoresh-e kangar
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - peeled stems and young roots; khoresh-e kangar, thistle-stem stew of Iran
+    - dried florets steeped to curdle goats' milk for cheese in rural Italy; thistle flowers as rennet for Portugal's Serra da Estrela cheese
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - a top nectar plant; seed for goldfinches, linnets and greenfinches, and down for American goldfinch nests
+  lore:
+    folklore:
+    - an invading Norse army creeping up at night on the Scots was given away when a barefoot Norseman trod on a thistle and cried out, perhaps at the Battle of Largs in 1263
+    cultures:
+    - the national flower of Scotland, its emblem since Alexander III (1249–1286); on Scottish coins from James III's of 1474, the bawbee, and British coins until 2008
+    - the Most Ancient and Most Noble Order of the Thistle, and the motto Nemo me impune lacessit ('no one provokes me with impunity'), of the Stuarts, the Order and the Scots Guards
+    - carried in Langholm's Riding of the Marches each July
+    - an injurious weed under the UK Weeds Act 1959, noxious in Australia and nine US states
+    symbolism:
+    - prickly defiance
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: winged spines that guard a pasture"
+    dimensions:
+    - terra
+    hooks:
+    - the sentinel plant that cries out when trodden on, an alarm ward
+    - thistle rennet for cheese
+  sources:
+  - https://en.wikipedia.org/wiki/Cirsium_vulgare
+  - https://en.wikipedia.org/wiki/Thistle
+- id: squirting-cucumber
+  names:
+  - squirting cucumber
+  - exploding cucumber
+  - elaterium
+  scientific: Ecballium elaterium
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the whole Mediterranean, from Armenia to Macaronesia, south-western Asia and north-western Africa; naturalised locally in central and western Europe, central Asia, Australia, New Zealand and eastern North America
+    ecosystem: ruderal ground and waste places
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: not winter-hardy; in central Europe only as an annual that overwinters as seed
+    elevation_m: null
+    substrate: disturbed, nitrogen-rich ground
+    hosts: []
+    niche: waysides, rubble and waste ground among other weeds of walls and settlements
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given in the sources
+  form:
+    habit: trailing, sometimes shrubby, bristly-stemmed sprawler from a tuberous root
+    height_m: null
+    spread_m: null
+    leaves: lobed, grey-green, rough and bristly-hairy
+    flowers: yellow, five-lobed, 2–5 cm across
+    flower_size_cm:
+    - 2
+    - 5
+    fruit: oval green or blue-green hairy 'cucumber' about 5 cm long that, when ripe, breaks from its stalk and squirts its seeds in slimy juice up to 7–8 m
+    underground: tuberous root
+    armature: bristly stems and leaves
+    smell: null
+    notable: the fruit builds up to 27 atmospheres of pressure before it bursts
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - elaterin (cucurbitacins E and I)
+    effects: all parts strongly poisonous; by mouth diarrhoea, colic, vomiting, headache, a racing pulse and watery to bloody stools, and deaths are known; taken by nose or mouth it has caused swelling of the uvula and necrosis of the nasal lining; the fruit juice inflames the skin
+    cultivated: garden ornamental, for its squirting fruit
+    market: null
+  products:
+    food: []
+    medicinal:
+    - elaterium, the dried fruit juice, a violent purgative since antiquity, the most active hydragogue purgative known; used in dropsy and Bright's disease; in the British Pharmacopoeia as Pulvis Elaterini Compositus
+    - folk remedy for jaundice
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the 'wild gourd' (Cucumis silvestris) of medieval herbals
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a fruit that explodes at a touch"
+      savagery: "low: its spray burns skin and its juice purges violently"
+    dimensions:
+    - terra
+    hooks:
+    - a trap plant that sprays whoever brushes it
+    - a purge reagent for the alchemist
+  sources:
+  - https://en.wikipedia.org/wiki/Ecballium
+  - https://de.wikipedia.org/wiki/Spritzgurke
+- id: st-johns-wort
+  names:
+  - St John's wort
+  - perforate St John's wort
+  - Klamath weed
+  - chase-devil
+  - Johanniskraut
+  scientific: Hypericum perforatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - poisonous
+  - ecological
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: every European country except the far north (to 65° N), North Africa, western and Central Asia, the Caucasus, the western Himalaya and western and central China; probably arose as a hybrid in Siberia; introduced across North America, temperate South America, southern Africa, Australia (a declared weed) and New Zealand
+    ecosystem: open woods, meadows, grassland and steppe
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: needs at least about 760 mm of rain a year; limited by cold for seedlings and by very hot or very dry places
+    elevation_m: 2000
+    substrate: dry, well-drained ground
+    hosts: []
+    niche: open woods, meadows, grassland, steppe, riverbanks, stony or grassy hillsides and roadsides
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowers around St John's Day, 24 June; the dry stems persist through winter; seed months not given
+  form:
+    habit: upright, branching, hairless perennial with creeping rhizomes
+    height_m:
+    - 0.15
+    - 1
+    spread_m: null
+    leaves: opposite, stalkless, linear to oval, up to 3 cm, dense with translucent oil dots that look like perforations against the light, black dots along the edge
+    flowers: showy golden-yellow five-petalled flowers 1.5–2.5 cm in many-flowered clusters, petals black-dotted along the edge
+    flower_size_cm:
+    - 1.5
+    - 2.5
+    fruit: three-chambered capsule 7–10 mm; 15,000–34,000 seeds a plant, alive in the soil for decades
+    underground: woody root to 0.6–1.5 m and creeping rhizomes
+    armature: null
+    smell: null
+    notable: the solid stem has two ridges (H. maculatum has four and is hollow); the petals hold blood-red hypericin
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - hypericin
+    - pseudohypericin
+    - hyperforin
+    effects: "mildly poisonous; hypericin makes the skin sensitive to sunlight. Grazing cows, sheep and horses develop reddened, swollen skin that dies and sloughs, worst on unpigmented skin, and remains toxic in hay; affected animals must be kept in the dark. In people, side effects of preparations are headache, nausea, fatigue, dry mouth and gut upset, photosensitivity, and with other antidepressants a possibly life-threatening serotonin syndrome; it speeds the breakdown of many drugs, weakening oral contraceptives, heart, HIV and cancer drugs and anticoagulants."
+    cultivated: field crop for medicine, harvested in flower
+    market: herbal antidepressants and St John's oil
+  products:
+    food: []
+    medicinal:
+    - approved in the EU for mild to moderate depression, as effective as standard antidepressants in trials; a pharmacy-only drug in Germany since 2003
+    - St John's oil (red oil), a red infusion of the flowers, for wounds, bruises, lumbago, gout, rheumatism and shingles
+    - an ingredient of ancient theriacs, from Celsus' Mithridate to the Venice treacle
+    psychoactive: []
+    fibre: []
+    dyes:
+    - yellows to gold; in sequence on alum-mordanted and plain wool, green, reddish-maroon and gold; an ethanol extract dyes silk and wool violet-red
+    other: []
+  lore:
+    folklore:
+    - gathered at Midsummer, later St John's Day, when its healing and magic were strongest, and hung on house and stall doors against evil spirits and sickness; burned in bonfires to protect the crops
+    - fuga daemonum, 'demon-flight', also devil's scourge, Lord God's wonder plant and witch's herb; the German Herrgottsblut, 'Lord God's blood', for its red sap
+    - the name Hypericum perhaps 'above the icon', for hanging it over holy images
+    cultures:
+    - herbe Ion in medieval Kent; balm of the warrior's wound in Somerset, touch-and-heal in Northern Ireland; Tipton-weed, goatweed and Klamath weed in the US
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: the Midsummer demon-chaser hung over doors"
+      alignment: "light: St John's flower against devils"
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a ward against spirits strongest when picked at Midsummer
+    - a mood-lifting potion that interferes with others
+  sources:
+  - https://en.wikipedia.org/wiki/Hypericum_perforatum
+  - https://de.wikipedia.org/wiki/Echtes_Johanniskraut
+- id: sweet-vernal-grass
+  names:
+  - sweet vernal grass
+  - vanilla grass
+  - spring grass
+  scientific: Anthoxanthum odoratum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "sweetgrass: a taller wet-meadow grass braided in ceremony"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: Europe to Mongolia, Macaronesia and north-western Africa, centred on sub-oceanic regions; in almost every European country; naturalised in North America and other cool-temperate lands, now circumpolar
+    ecosystem: acid grassland, unimproved pastures and meadows
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: centred on sub-oceanic climates; subsp. alpinum in the mountains at 1400–3100 m
+    elevation_m: 1500
+    substrate: acid, sandy loam; grows on land too acid for other grasses
+    hosts: []
+    niche: meadows and pastures, also fens, mat-grass swards, dwarf-shrub heaths and oak-birch woods
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting:
+    - 6
+    - 7
+    - 8
+    foliage: dies back
+    note: northern hemisphere; flowers early, rarely into July; dying back judged from its habit, not stated
+  form:
+    habit: small loose tufts
+    height_m:
+    - 0.15
+    - 0.7
+    spread_m: null
+    leaves: short and broad, 2–6 mm wide, hairless to loosely hairy, with a long blunt ligule
+    flowers: dense, narrow spike-like panicle 2–8 cm, dark when young, ripening bright yellow, with projecting awns
+    flower_size_cm: null
+    fruit: tiny grain held in its husk; the spikelet's hairs and bent style catch on fur
+    underground: roots to 15 cm; spreads by long runners
+    armature: null
+    smell: fresh hay with a hint of vanilla, strongest when dried, from coumarin
+    notable: the smell of new-mown hay; speciating on mine-contaminated ground
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: as a flavouring for drinks, from its coumarin
+    toxins:
+    - coumarin
+    effects: harmful in large amounts
+    cultivated: lawn grass, houseplant and in scented lawn mixes
+    market: null
+  products:
+    food:
+    - flavouring for drinks
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - scent for snuff and herb pillows
+    - poor fodder, bitter, eaten by stock only when young
+  lore:
+    folklore: []
+    cultures:
+    - in Britain found in every 10 km square
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the hay-scented grass, a fragrance ingredient
+  sources:
+  - https://en.wikipedia.org/wiki/Anthoxanthum_odoratum
+  - https://de.wikipedia.org/wiki/Gew%C3%B6hnliches_Ruchgras
+- id: thyme
+  names:
+  - thyme
+  - garden thyme
+  - wild thyme
+  - creeping thyme
+  - thym
+  scientific: Thymus vulgaris
+  rank: group
+  stands_for:
+  - "Thymus serpyllum and Thymus praecox: wild creeping thyme of downs and heaths"
+  - "Thymbra capitata: conehead thyme, the za'atar thyme of the eastern Mediterranean"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - medicinal
+  - ecological
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Thymus vulgaris in southern Europe from the western Mediterranean to southern Italy; thymes native to North Africa, the Levant and southern Europe; wild creeping thymes over the droughty rocky soils of southern Europe and North Africa, and introduced in the north-eastern US
+    ecosystem: dry rocky hills, garrigue and downs
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: drought-tolerant; best in hot sun; bands judged from the ranges of the group
+    elevation_m: null
+    substrate: well-drained, droughty, rocky soils
+    hosts: []
+    niche: sunny, dry, rocky ground, often covering large areas
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; 'early summer' given as June and July; seed months not given
+  form:
+    habit: low woody evergreen subshrub; the wild thymes creeping into mats
+    height_m:
+    - 0.15
+    - 0.3
+    spread_m: 0.4
+    leaves: tiny, grey-green, highly aromatic, in pairs on woody stems
+    flowers: clusters of small purple or pink two-lipped flowers, alive with bees
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: strongly aromatic; the oil 20–54% thymol, with carvacrol
+    notable: food plant of the large blue and common blue butterflies
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - flowers
+    preparation: fresh or dried sprigs and leaves as a herb; dried for tisanes in Armenia
+    toxins: []
+    effects: null
+    cultivated: garden herb and ground cover, many varieties; creeping thymes for walkways
+    market: sold fresh in bunches and dried
+  products:
+    food:
+    - bouquet garni and herbes de Provence
+    - thyme honey, famous from Greece and Malta
+    - flavoured Roman cheese and liqueurs
+    medicinal:
+    - thymol, antiseptic and once an antibiotic; in mouthwashes such as Listerine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - oil of thyme
+    - incense in Greek temples; used by the Romans to purify rooms
+  lore:
+    folklore:
+    - put under pillows in the Middle Ages to bring sleep and ward off nightmares
+    - laid on coffins at funerals to assure passage into the next life
+    cultures:
+    - used by the ancient Egyptians in embalming
+    - the Greeks bathed with it and burnt it in temples as a source of courage; medieval women gave knights and warriors thyme for courage
+    - perhaps first cultivated in the Levant; spread through Europe by the Romans
+    symbolism:
+    - courage
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the herb of courage and safe passage"
+    dimensions:
+    - terra
+    hooks:
+    - a courage draught for warriors
+    - antiseptic for the healer and a sleep charm against nightmares
+  sources:
+  - https://en.wikipedia.org/wiki/Thymus_vulgaris
+  - https://en.wikipedia.org/wiki/Thyme
+- id: travellers-joy
+  names:
+  - traveller's joy
+  - old man's beard
+  - beggar's plant
+  - clematis
+  scientific: Clematis vitalba
+  rank: species
+  stands_for:
+  - "Clematis flammula: fragrant virgin's bower of the Mediterranean"
+  distinct_from:
+  - "honeysuckle: honeysuckle has trumpet flowers and red berries"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - folklore
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Europe, western Asia and North Africa; in Britain common south of the Mersey–Humber line; invasive in New Zealand (an 'unwanted organism') and North America
+    ecosystem: hedges, scrub, wood edges and floodplain woods
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: prefers a moist climate with warm summers
+    elevation_m: 1000
+    substrate: base-rich, limy, fresh to moist soils; a nitrogen indicator
+    hosts:
+    - trees and shrubs of hedges and wood edges
+    niche: a pioneer of light broadleaf woods, floodplain forest, wood margins, shrubberies and hedges, climbing over its supports
+    strata:
+    - shrub
+    - understory
+    - canopy
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: deciduous
+    note: northern hemisphere; the feathery seed heads stay on through winter, giving the 'old man's beard'; ripening months not given
+  form:
+    habit: vigorous woody liana, climbing by its leaf stalks
+    height_m:
+    - 1
+    - 12
+    spread_m: null
+    leaves: deciduous, pinnate, the stalks twining as tendrils
+    flowers: scented greenish-white flowers with fluffy sepals in branched clusters
+    flower_size_cm: null
+    fruit: clusters of brown achenes each with a silky plumed style up to 3 cm, together a grey beard
+    underground: spreads also by stem and root fragments
+    armature: irritant sap that blisters skin
+    smell: flowers scented, with fishy-smelling amines that draw flies and beetles
+    notable: woody stems up to 6 cm thick, deeply grooved to the touch; one plant can set over 100,000 seeds
+  edibility:
+    rating: poisonous
+    edible_parts:
+    - young shoots
+    preparation: in Italy young shoots are cooked in omelettes (vitalbini in Tuscany, visoni in Veneto)
+    toxins:
+    - protoanemonin
+    effects: all parts poisonous through protoanemonin; the sap irritates and blisters the skin
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young shoots in Italian omelettes
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - stems made into rope in Stone Age Switzerland; in Slovenia to bind sheaves, which mice will not gnaw, and to weave onion baskets
+    dyes: []
+    other:
+    - dry stems smoked by children as 'cigarettes' (Waldtschick, Niele rauche)
+  lore:
+    folklore:
+    - medieval beggars disfigured their skin with its sap to win pity and alms, so it was called Teufelszwirn, 'devil's thread'
+    cultures:
+    - named traveller's joy by John Gerard (1597) for 'adorning waies and hedges where people travel'; also shepherd's delight and smokewood
+    - German folk names include Bettlerskraut, Hexenstrang ('witch's rope') and Petersbart
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a smothering liana whose sap raises false sores"
+    dimensions:
+    - terra
+    hooks:
+    - rope and binding from the hedge, safe from mice
+    - a disguise reagent that raises sores on the skin
+  sources:
+  - https://en.wikipedia.org/wiki/Clematis_vitalba
+  - https://de.wikipedia.org/wiki/Gew%C3%B6hnliche_Waldrebe
+- id: valerian
+  names:
+  - valerian
+  - common valerian
+  - all-heal
+  - garden heliotrope
+  scientific: Valeriana officinalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - folklore
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Europe and south-western Asia, from Iceland to Portugal, north to central Scandinavia, east to European Russia and south-east to Iran; banned as invasive in Connecticut
+    ecosystem: wet and dry meadows, wet woods and marshes
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: bands judged from the range; subsp. collina on drier chalk grassland
+    elevation_m: null
+    substrate: moist to wet, or dry chalk for subsp. collina; dry stony soil gives roots richer in oil
+    hosts: []
+    niche: damp meadows, wet woodland and marsh edges
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; June to August (en.wikipedia), May to July (de.wikipedia); roots for medicine dug from mid-August to early September in old practice
+  form:
+    habit: tall, upright, usually unbranched stems from a rhizome
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: opposite, pinnate, about 20 cm long, with up to 23 toothed leaflets
+    flowers: rounded compound heads of tiny sweetly scented pale-pink or white funnel flowers 2.5–5 mm
+    flower_size_cm: 0.5
+    fruit: small nutlets with a feathery parachute pappus
+    underground: rhizome and fibrous roots, the medicinal part
+    armature: null
+    smell: flowers strongly sweet; drying roots give off a rank smell like Limburger cheese, from isovaleric acid, that attracts cats
+    notable: a catnip-like lure for cats, and reported to attract rats; used to bait traps for canids
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - young leaves
+    - roots
+    preparation: young leaves cooked; roots infused in hot drinks such as hot chocolate, or as tea
+    toxins: []
+    effects: depresses the central nervous system, so not to be taken with alcohol, benzodiazepines, opiates or other sedatives; headache and diarrhoea in trials; discouraged in pregnancy for possible fetal and liver toxicity
+    cultivated: medicinal crop and garden plant
+    market: sold widely as a sleep supplement
+  products:
+    food:
+    - young leaves and root-flavoured drinks
+    medicinal:
+    - root extract for mild nervous tension and sleep, recognised by the EMA and Commission E; evidence mixed
+    - described by Hippocrates; Galen prescribed it for insomnia; Gerard says the poor of northern England held no broth worth anything without setwall; Culpeper against cough and plague
+    psychoactive:
+    - mild sedative
+    fibre: []
+    dyes: []
+    other:
+    - used in perfumery despite its smell
+    - a cat attractant and trap bait
+  lore:
+    folklore:
+    - in medieval Sweden put in a bridegroom's wedding clothes against the envy of the elves
+    - hung over doors by northern peoples against evil spirits; carrying it protected from witchcraft and the devil; a bunch hung in a room would move when a witch came in
+    - legend has the Pied Piper of Hamelin carrying valerian to lure the rats
+    cultures:
+    - the name from Valeria and Latin valere, 'to be strong'; German Baldrian perhaps linked by folk etymology to the god Balder; folk names Katzenkraut, Stinkwurz, Hexenkraut and Mondwurz
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: an elf- and witch-ward that stirs when a witch enters"
+    dimensions:
+    - aether
+    - terra
+    hooks:
+    - a sleeping draught and a cat or rat lure
+    - a witch-detector hung in the room
+  sources:
+  - https://en.wikipedia.org/wiki/Valerian_(herb)
+  - https://de.wikipedia.org/wiki/Echter_Baldrian
+- id: vervain
+  names:
+  - vervain
+  - common vervain
+  - holy herb
+  - herb of the cross
+  - verbena
+  scientific: Verbena officinalis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: temperate Eurasia, Africa and Australia, originally absent from Britain, Ireland and Scandinavia; an ancient introduction in central Europe since the Neolithic, naturalised in Britain, Ireland, much of the US and parts of Latin America
+    ecosystem: waysides, hedges and rubble near settlements
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: needs much water in summer; bands judged from the range
+    elevation_m: 1500
+    substrate: moderately nutrient-rich, slightly acid sandy loam and clay; also limy soils
+    hosts: []
+    niche: sunny, sheltered waysides, hedges and rubble heaps, near villages and castles
+    strata:
+    - open
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting:
+    - 7
+    - 8
+    - 9
+    - 10
+    foliage: dies back
+    note: northern hemisphere, central Europe; flowers until the first frost; short-lived, sometimes annual
+  form:
+    habit: wiry, upright, branching plant with square stems
+    height_m:
+    - 0.2
+    - 0.75
+    spread_m: null
+    leaves: opposite, lobed and toothed, 2–8 cm
+    flowers: slender stiff spikes of tiny two-lipped mauve to pale-violet or whitish flowers, the tube 4–8 mm
+    flower_size_cm: null
+    fruit: four nutlets
+    underground: null
+    armature: null
+    smell: null
+    notable: often confused in trade with the scented lemon verbena, which it is not
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    - flowers
+    preparation: herbal tea, or in liqueur in Austrian folk medicine
+    toxins: []
+    effects: not safe in pregnancy, as it might cause miscarriage
+    cultivated: false
+    market: null
+  products:
+    food:
+    - tea and liqueur
+    medicinal:
+    - Austrian folk medicine for infections and fever; Culpeper's folk uses; one of the 38 Bach flower remedies, against 'over-enthusiasm'; Commission E (1990) found its efficacy unproven
+    psychoactive:
+    - adopted by the Pawnee as an entheogen enhancer and for dream divination
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - said to have staunched Christ's wounds when he was taken from the cross, hence holy herb and the Welsh devil's bane, and used in ointments to drive out demonic illness
+    - Pliny's rite for gathering it at the rising of the Dog Star, unseen by sun or moon, after offering honeycomb to the earth, ringed with iron and dug with the left hand
+    - engraved on the cimaruta, the Italian charm against witchcraft; used in a mandrake charm in Paul Christian's History and Practice of Magic (1870)
+    cultures:
+    - the 'tears of Isis' in ancient Egypt, later 'Juno's tears'; dedicated to Eos Erigineia in Greece
+    - for Pliny the most famous plant of Roman flora, the herba sacra, a bundle of which always lay on Jupiter's altar; used in cult by Romans and Gauls; Latin verbena meant any powerful sacrificial herb
+    - used in Indo-European ceremonies to cleanse altars and offering stones
+    - German Eisenkraut, 'iron herb', and Wunschkraut, 'wishing herb'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: the altar herb, gathered unseen by sun or moon"
+      alignment: "light: Christ's wound-healer and devil's bane"
+    dimensions:
+    - aether
+    - enigma
+    hooks:
+    - an altar-cleansing and ward reagent with an exacting harvest rite
+  sources:
+  - https://en.wikipedia.org/wiki/Verbena_officinalis
+  - https://de.wikipedia.org/wiki/Echtes_Eisenkraut
+- id: wild-carrot
+  names:
+  - wild carrot
+  - Queen Anne's lace
+  - bird's nest
+  scientific: Daucus carota
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "carrot: the cultivated carrot, with a thick coloured root, domesticated in Central Asia"
+  lookalikes:
+  - id: poison-hemlock
+    danger: deadly
+    tell: wild carrot has a hairy stem without purple marks and stays under 1 m; hemlock is smooth, vivid mid-green, spotted purple on stem and leaf stalks, and flowers at 1.5 m or more
+  - id: water-hemlock
+    danger: deadly
+    tell: wild carrot is roughly hairy with a solid stem, three-forked or pinnate bracts under the umbel and a root that smells of carrot; water hemlock is hairless, grows in wet ground, and has a chambered rootstock
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  - flowers
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: temperate Europe, northern Africa south to Ethiopia, and south-western and eastern Asia, with regional subspecies such as the sea carrot of Atlantic coasts; naturalised in the Americas, Australia, New Zealand and South Africa
+    ecosystem: meadows, roadsides and unused fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: grassland, meadows, verges and fallow fields; subsp. gummifer on coastal sites
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: a leaf rosette in the first year; dies after seeding in the second
+    note: northern hemisphere; rarely in May or September; seed months not given
+  form:
+    habit: roughly hairy, stiff-stemmed umbellifer
+    height_m:
+    - 0.3
+    - 1.2
+    spread_m: null
+    leaves: three times pinnate, finely divided and lacy, bristly, 5–15 cm, triangular in outline
+    flowers: flat dense umbels 8–15 cm of small dull-white flowers, pink in bud, often with one pink to purple 'ruby' floret at the centre, over 7–13 three-forked or pinnate bracts
+    flower_size_cm:
+    - 8
+    - 15
+    fruit: small bumpy flattened fruits 2.5–4 mm with hooked spines; the umbel curls into a concave bird's nest as seeds ripen and can break off and tumble
+    underground: thin white taproot, bitter and woody at the centre
+    armature: null
+    smell: root smells of carrot
+    notable: the dark central floret, whose purpose has been debated since Darwin
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - roots
+    - leaves
+    - seeds
+    - flowers
+    preparation: root while young, before it turns woody; flowers battered and fried; leaves and seeds eaten
+    toxins:
+    - furanocoumarins
+    effects: the leaves, especially wet, can cause phytophotodermatitis and skin irritation in some people; the deadly hemlocks look alike
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young roots, fried flower heads, leaves and seeds
+    medicinal:
+    - seeds and flowers used for centuries as a contraceptive and abortifacient, without confirmed effect or evidence of safety
+    psychoactive: []
+    fibre: []
+    dyes:
+    - flowers give a creamy off-white
+    other:
+    - a companion plant to crops, drawing wasps and butterflies
+  lore:
+    folklore:
+    - the red central floret is a drop of blood where Queen Anne pricked her finger making the lace
+    cultures:
+    - Queen Anne's lace in North America, a name not known before 1895, 180 years after her death; William Carlos Williams's poem 'Queen Anne's Lace' (1921)
+    - the ancestor of the cultivated carrot, domesticated once in Central Asia; 16th–17th-century paintings show yellow and red roots in Turkey, North Africa and Spain, and orange in the Netherlands
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "the forager's first test: hairs, the carrot smell and the red floret against hemlock"
+  sources:
+  - https://en.wikipedia.org/wiki/Daucus_carota
+- id: wild-garlic
+  names:
+  - wild garlic
+  - ramsons
+  - bear's garlic
+  - Bärlauch
+  - cheremsha
+  scientific: Allium ursinum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: autumn-crocus
+    danger: deadly
+    tell: autumn crocus has no garlic smell, and its leaves rise in a tuft from a buried corm, without stalks; wild garlic's leaves each stand on their own stalk
+  - id: false-hellebore
+    danger: deadly
+    tell: false hellebore has no garlic smell, and its big pleated leaves spiral up a stout stem instead of rising on stalks from the ground
+  - id: lily-of-the-valley
+    danger: deadly
+    tell: lily of the valley has no garlic smell; its dull-green leaves come in pairs from a single reddish-purple stem, where each wild-garlic leaf has its own stalk and is shiny bright green
+  - id: lords-and-ladies
+    danger: serious
+    tell: unfolded lords-and-ladies leaves are arrow-shaped with irregular edges and many deep veins; wild-garlic leaves are convex with one main vein and smell of garlic
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - lookalike
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: temperate Europe from Ireland east to the Caucasus and Asia Minor, absent from the evergreen Mediterranean and the Hungarian plain; subsp. ursinum in western and central Europe, subsp. ucrainicum in the east and south-east
+    ecosystem: moist deciduous woodland and floodplain forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m:
+    - 0
+    - 1900
+    substrate: deep, humus-rich, loose, constantly moist soil, slightly acid; a nutrient indicator
+    hosts: []
+    niche: large colonies in shady, damp floodplain and broadleaf woods, ravines, under shrubs and by streams, often with bluebells; an ancient woodland indicator
+    strata:
+    - herbaceous
+    - floor
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting:
+    - 6
+    - 7
+    foliage: dies back
+    note: northern hemisphere; leaves up from February or March and picked March to April; flowers April to June in Britain, before the trees leaf; seeds shed late June to July; leaves gone by August
+  form:
+    habit: carpeting colonies from slender bulbs
+    height_m:
+    - 0.2
+    - 0.3
+    spread_m: null
+    leaves: usually two, bright green, elliptic, up to 25 by 7 cm, shiny above and matt below, each on its own stalk up to 20 cm
+    flowers: flat umbel of six to twenty white six-tepalled stars 1.6–2 cm across on a triangular stem, without bulbils
+    flower_size_cm:
+    - 1.6
+    - 2
+    fruit: three-lobed capsule with heavy seeds that fall near the parent
+    underground: narrow bulb 2–6 cm from the leaf bases
+    armature: null
+    smell: strong garlic when crushed, from sulphur compounds; the smell stays on the hands and can mislead the next check
+    notable: cows that graze it give garlic-tasting milk, rejected by dairies in Devon
+  edibility:
+    rating: choice
+    edible_parts:
+    - leaves
+    - stems
+    - flowers
+    - flower buds
+    - bulbs
+    preparation: leaves raw in salads, dips, herb butter, cheese and pesto, or boiled; buds pickled as 'ramsons capers'; heat dulls the flavour; fermented into kimchi
+    toxins: []
+    effects: harmless to people but, like other alliums, poisonous to many animals
+    cultivated: false
+    market: foraged and sold in spring; mass theft of plants for sale reported around Leipzig (nearly a tonne in 2023)
+  products:
+    food:
+    - leaves raw and cooked, pesto, herb butter and cheese; the rind of a Cornish Yarg
+    - pickled flower buds
+    medicinal:
+    - herba salutaris of the Middle Ages, in Charlemagne's Capitulare de villis; folk remedy for digestion, high blood pressure and arteriosclerosis
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - perhaps fodder at the Neolithic Swiss settlement of Thayngen-Weier
+  lore:
+    folklore:
+    - the bear's garlic, said in folk tales to be eaten by brown bears waking from hibernation; ursinum may instead refer to the Great Bear
+    - credited in the Middle Ages with power to ward off harm; German Hexenzwiebel, 'witch's onion'
+    cultures:
+    - used in British cooking since the Celtic Britons; 'ramsons' from Old English hramsa, garlic; Swedish ramslök
+    - poisonings every year in Europe from lily of the valley and autumn crocus picked in its place
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: the bear's spring food in the shaded wood"
+    dimensions:
+    - terra
+    hooks:
+    - the spring forage of the wood, and the deadliest identification test, solved by smell
+  sources:
+  - https://en.wikipedia.org/wiki/Allium_ursinum
+  - https://de.wikipedia.org/wiki/B%C3%A4rlauch
+- id: wild-oat
+  names:
+  - wild oat
+  - common wild oat
+  - tartarian oat
+  scientific: Avena fatua
+  rank: group
+  stands_for:
+  - "Avena sterilis: winter wild oat or wild red oat of the Mediterranean and Near East, the ancestor of the oat crop"
+  distinct_from: []
+  lookalikes:
+  - id: oats
+    danger: none
+    tell: wild oat's grains are thinner, longer, darker and hairy, with a long kneed and twisted awn, and drop one by one as they ripen; it stands well above the oat crop
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: Eurasia, especially the eastern Mediterranean; an ancient weed of central Europe since the Bronze Age; introduced to most other temperate regions, a noxious weed in some
+    ecosystem: cereal fields and ruderal ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the range
+    elevation_m: 1770
+    substrate: null
+    hosts: []
+    niche: a weed of cereal fields, above all oat fields, where it overtops the crop; also rubble heaps and railway yards
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere, central Europe; it cannot stand shading in spring; seed months not given
+  form:
+    habit: loose tufts or single hollow upright stems, a typical oat
+    height_m:
+    - 0.3
+    - 1.5
+    spread_m: null
+    leaves: long, dark green, up to 1 cm wide, rough with small hairs; seedlings hairy
+    flowers: loose pyramidal panicle 10–40 cm of nodding spikelets 1.6–3 cm, each floret with a kneed, twisted awn 1.5–4 cm and stiff brown hairs at the base
+    flower_size_cm: null
+    fruit: grain shed floret by floret at maturity
+    underground: roots to 1 m
+    armature: null
+    smell: null
+    notable: a few plants are enough to cut the yield of a wheat or oat field
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: lowers the price and seed quality of grain it contaminates
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - German folk names Habergift ('oat poison'), Mäusehafer, Blindhaber and Gauchhaber ('fool's oat')
+    - A. sterilis is the wild ancestor of the cultivated oat
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: the weed that steals a grain harvest"
+    dimensions:
+    - terra
+    hooks:
+    - a crop pest that a farmer must weed out of the oat field
+  sources:
+  - https://en.wikipedia.org/wiki/Avena_fatua
+  - https://de.wikipedia.org/wiki/Flug-Hafer
+- id: wild-parsnip
+  names:
+  - wild parsnip
+  - parsnip
+  - panais
+  scientific: Pastinaca sativa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: hemlock-water-dropwort
+    danger: deadly
+    tell: hemlock water dropwort has white umbels and a bunch of five or more pale fleshy tubers that ooze yellowish oily sap; wild parsnip has yellow umbels and one long taproot
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - lookalike
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: Eurasia, the hairy subsp. urens in southern, central and eastern Europe, western Asia and the Caucasus; a common weed across North America, forming dense stands
+    ecosystem: dry rough grassland, meadows and waste places
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the range; a plant of warm, drought-tolerant ruderal communities
+    elevation_m: 1800
+    substrate: base-rich, often chalky or limestone, nitrogen-rich loam
+    hosts: []
+    niche: meadows near paths, banks, dry slopes, field margins, weedy ground, railway land and quarries; abandoned yards and roadsides in North America
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: a leaf rosette in the first year; the root sweetens after winter frosts
+    note: northern hemisphere, central Europe (de.wikipedia); flowers in the second year; seed months not given
+  form:
+    habit: tall, grooved-stemmed umbellifer from a fleshy taproot
+    height_m:
+    - 0.3
+    - 1.5
+    spread_m: null
+    leaves: pinnate, mid-green, roughly hairy, pungent when crushed; leaf stalks grooved and sheathed
+    flowers: loose compound umbels 10–20 cm of tiny yellow flowers, usually without bracts
+    flower_size_cm:
+    - 10
+    - 20
+    fruit: flattened winged fruits
+    underground: long cream-coloured taproot, thin and woody in the wild form, fleshy in the crop
+    armature: phototoxic sap that blisters sunlit skin
+    smell: whole plant sweetly scented, like wild fennel
+    notable: the stem is hairy, grooved, hollow except at the nodes
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - roots
+    preparation: root raw or cooked, boiled, roasted, pureed or in stews, sweeter than carrot
+    toxins:
+    - furanocoumarins
+    effects: "sap from shoots and leaves causes phytophotodermatitis, redness, burning and blisters on skin then exposed to sun, the marks sensitive and discoloured for up to two years; in the eyes it can blind. Heat and storage do not destroy the toxins; livestock and poultry are affected too, and horses' eyes."
+    cultivated: garden and field root crop, from the same species; 'Student' bred from wild stock in 1859
+    market: root vegetable
+  products:
+    food:
+    - roasted, boiled and pureed root; used in Europe as a sweetener before cane and beet sugar
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fed to the pigs of Parma ham
+  lore:
+    folklore:
+    - believed an aphrodisiac in Roman times
+    cultures:
+    - esteemed in Rome; Tiberius took part of Germania's tribute in parsnips; Latin pastinaca covered both parsnip and carrot
+    - in Bonvesin da la Riva's Marvels of Milan (1288)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a sweet root whose leaves burn in the sun"
+    dimensions:
+    - terra
+    hooks:
+    - a medieval sugar source, dug with gloves
+  sources:
+  - https://en.wikipedia.org/wiki/Parsnip
+  - https://de.wikipedia.org/wiki/Pastinak
+- id: woad
+  names:
+  - woad
+  - dyer's woad
+  - pastel
+  - glastum
+  scientific: Isatis tinctoria
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - folklore
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: origin uncertain (Turkey, Algeria and Morocco, perhaps Europe, or Central or western Asia); an ancient introduction cultivated across Europe since the Iron Age, now mostly as an escape; a noxious weed in eleven western US states
+    ecosystem: dry slopes, rocks and dry ruderal ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: adapted to dry sites by its waxy blue bloom; bands judged from the range
+    elevation_m: null
+    substrate: dry, often stony ground
+    hosts: []
+    niche: dry slopes, rocks, waste ground and field margins
+    strata:
+    - open
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    fruiting:
+    - 7
+    - 8
+    foliage: a leaf rosette in the first year; dies after seeding
+    note: northern hemisphere, central Europe; in Thuringia sown on the snow around Christmas
+  form:
+    habit: blue-green rosette in the first year, a branching flowering stem in the second
+    height_m:
+    - 0.3
+    - 1.5
+    spread_m: null
+    leaves: rosette leaves 5–20 cm, oblanceolate, blue-green with a waxy bloom; stem leaves stalkless and clasping
+    flowers: a broad, branched head of many tiny yellow four-petalled flowers 3–8 mm, smelling of honey
+    flower_size_cm: 0.8
+    fruit: flat, hanging, dark-brown to blackish pods 1–2.7 cm that do not open
+    underground: cylindrical, somewhat twisted yellowish taproot; spreads by root shoots
+    armature: null
+    smell: flowers honey-scented; fermenting woad stank 'bestially'
+    notable: the leaves hold indican, which fermentation turns into indigo
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: field dye crop in Europe from the Neolithic and Iron Age to 1932 (the last commercial harvest, Lincolnshire); grown again in small amounts for craft dyers and inks
+    market: woad balls were traded through Toulouse, Erfurt and Görlitz
+  products:
+    food:
+    - a woad-root bitter liqueur
+    medicinal:
+    - Isatis, from its ancient use for wounds; the root (banlangen) in Chinese medicine for flu, measles and mumps, in great demand during SARS though without proven antiviral effect
+    psychoactive: []
+    fibre: []
+    dyes:
+    - indigo blue, from leaves crushed into balls, wetted with water and urine and fermented; Europe's blue dye until Asian indigo from the 16th century, and lasting best in tapestries such as The Hunt of the Unicorn
+    - blue pigment of the Lindisfarne Gospels and medieval book illumination; Thuringian Blaudruck cloth today
+    other:
+    - tried as a wood preservative; inkjet inks
+  lore:
+    folklore: []
+    cultures:
+    - Caesar wrote that the Britons painted themselves with vitrum, dark blue and frightful in battle, but vitrum more usually means 'glass', and Lindow Man suggests a copper or iron pigment; the woad reading may date from the 16th–17th centuries
+    - Toulouse and the Lauragais grew rich on pastel, 'the happiest and richest country in Europe'; the merchant Jean de Bernuy stood guarantor for Francis I's ransom after Pavia
+    - the Lauragais is still called pays de cocagne, the land of plenty, from cocagne, the ball of pressed woad leaves
+    - Erfurt's woad traders funded its university; the five Thuringian woad towns had their own charters
+    - European laws protected woad against indigo, proclaimed to rot yarn; Henry IV of France in 1609 made using 'the false and pernicious Indian drug' a capital crime
+    - seeds in a Neolithic cave at l'Audoste, France; in the Hallstatt chieftain's grave at Hochdorf; a woad-and-madder dye shop in Viking York
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "the blue dye of the crafting tree: leaves, urine and a stinking vat"
+    - a trade crop that makes towns rich and then collapses when a cheaper dye arrives
+  sources:
+  - https://en.wikipedia.org/wiki/Isatis_tinctoria
+  - https://de.wikipedia.org/wiki/F%C3%A4rberwaid
+- id: wormwood
+  names:
+  - wormwood
+  - grand wormwood
+  - absinthe
+  - green fairy
+  scientific: Artemisia absinthium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "mugwort: mugwort is green above and much less bitter"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - psychoactive
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: North Africa and temperate Eurasia; naturalised in Canada and the northern United States; in Britain perhaps an ancient introduction, and increasingly rare
+    ecosystem: dry uncultivated ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: dry, nitrogen-rich soil
+    hosts: []
+    niche: arid waste ground, rocky slopes, and the edges of paths and fields
+    strata:
+    - open
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; early summer to early autumn, June to July in Britain; seed months not given
+  form:
+    habit: bushy, branching, silvery-green herb, woody at the base
+    height_m:
+    - 0.8
+    - 1.5
+    spread_m: null
+    leaves: grey-green above, white below, covered in silky silver hairs and tiny oil glands; basal leaves up to 25 cm, two to three times pinnate
+    flowers: pale-yellow tubular florets in small drooping globular heads, in leafy branched panicles; wind-pollinated
+    flower_size_cm: null
+    fruit: small achene
+    underground: fibrous roots
+    armature: null
+    smell: strong aromatic odour; intensely bitter, from absinthin
+    notable: stunts plants grown with it
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    - flowers
+    preparation: as a bittering flavour in spirits, wines and beer
+    toxins:
+    - thujone
+    effects: α-thujone can cause convulsions in large amounts; the one documented poisoning was a man who drank 10 ml of the pure oil thinking it was absinthe liqueur; usual medicinal doses have not been shown to cause seizures
+    cultivated: garden ornamental, with silver cultivars ('Lambrook Silver', 'Silver Ghost'); grown for liqueurs
+    market: absinthe, vermouth and bitters
+  products:
+    food:
+    - absinthe, with green anise and fennel; vermouth (from German Wermut), bitters, bäsk and pelinkovac
+    - a bittering herb in Danish and Estonian farmhouse brewing and in 18th-century English beer instead of hops
+    medicinal:
+    - historically a remedy for worms and protozoa; absinthe given as prophylaxis in the French conquest of Algeria; Culpeper's wormwood beer for bad breath
+    psychoactive:
+    - absinthe was blamed for 'absinthism' and hallucinations through its trace thujone, a claim not borne out
+    fibre: []
+    dyes: []
+    other:
+    - clippings in hen boxes against lice, mites and fleas
+  lore:
+    folklore:
+    - in Revelation the star Wormwood falls and turns a third of the waters bitter; Hebrew la'anah, wormwood, stands for bitterness
+    cultures:
+    - absinthe was made by Pierre Ordinaire in Couvet, Neuchâtel, about 1792; after the Lanfray murders of 1905 it was banned in Belgium, the Netherlands, Switzerland, the US (1912) and France (1914–15), the French ban lifted only in 2011
+    - Chernobyl is named from a Ukrainian word for a wormwood, chornobyl, 'black grass'
+    - Lucretius's doctors honeyed the cup rim to get children to drink wormwood; Juliet's nurse 'laid wormwood to my dug' to wean her; Hamlet's 'That's wormwood'
+    - named from Artemis; Culpeper held it the key to his English Physitian
+    symbolism:
+    - bitterness
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "dark: the falling star that embitters the waters"
+      weirdness: "low: the green fairy of a banned spirit"
+    dimensions:
+    - enigma
+    - terra
+    hooks:
+    - a bitter base for liqueurs and a vermifuge
+    - a madness-rumoured spirit, banned in the towns
+  sources:
+  - https://en.wikipedia.org/wiki/Artemisia_absinthium
+  - https://en.wikipedia.org/wiki/Absinthe
+- id: yellow-flag
+  names:
+  - yellow flag
+  - yellow iris
+  - fleur-de-lis
+  - flag iris
+  scientific: Iris pseudacorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - ecological
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Europe, western Asia to the Caucasus, Iran and western Siberia, and north-west Africa; introduced to North America in the mid-19th century and invasive over most of it, and in South Africa
+    ecosystem: wetlands, lake and river margins, fens and swamp woods
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - wet
+      note: grows in wet ground whatever the regional climate; rhizomes survive long drought
+    elevation_m: null
+    substrate: wet to waterlogged, heavy loam; tolerates low pH, anoxic soils and high salinity
+    hosts: []
+    niche: shallow water up to 20–40 cm deep and wet margins of still and flowing water, fens and alder carr, often with bulrush (Typha) but shallower
+    strata:
+    - aquatic
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; late May to June in Germany; seed months not given; dying back judged, not stated
+  form:
+    habit: dense clumps of upright sword-shaped leaves from a creeping rhizome
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: grey-green, sword-shaped, up to 90 cm long and 1–3 cm wide, with a strong midrib, in two ranks
+    flowers: bright-yellow iris flowers 7–10 cm across, three dark-veined falls and three upright standards
+    flower_size_cm:
+    - 7
+    - 10
+    fruit: three-chambered cylindrical capsule 4–8 cm with many pale-brown seeds that float
+    underground: thick, horizontal creeping rhizome
+    armature: null
+    smell: null
+    notable: its leaves resemble sweet flag's, hence pseudacorus, 'false acorus'
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - tannins
+    effects: all parts poisonous, most of all the rhizome; symptoms not given in the sources
+    cultivated: garden ornamental for pond margins since at least 1561; cultivars 'Alba' and 'Golden Fleece'
+    market: still sold for gardens where not banned
+  products:
+    food: []
+    medicinal:
+    - the rhizome, 'false calamus' or Gilgenwurzel, was once used medicinally like the blue German iris
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - used in water treatment for its uptake of nitrogen and phosphorus
+    - a rich nectar flower per bloom
+  lore:
+    folklore: []
+    cultures:
+    - the 18th-century naturalist Boissier de Sauvages proposed that the heraldic fleur-de-lis was this yellow iris rather than a lily
+    - one of only two irises native to Britain, with the stinking iris; the 'yellow lily' of medieval German
+    symbolism:
+    - the fleur-de-lis, by one reading
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a heraldic flower of the marsh edge: marks shallow water and its ford"
+  sources:
+  - https://en.wikipedia.org/wiki/Iris_pseudacorus
+  - https://de.wikipedia.org/wiki/Sumpf-Schwertlilie
+- id: yellow-gentian
+  names:
+  - yellow gentian
+  - great yellow gentian
+  - Enzian
+  - gentiane
+  scientific: Gentiana lutea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: false-hellebore
+    danger: deadly
+    tell: false hellebore's pleated leaves spiral up the stem, alternate; gentian's grey-green arching-veined leaves are in opposite pairs
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: mountains of central and southern Europe, the Alps, the Pyrenees, the Apennines, the Balkan mountains and, scarce, the Carpathians; also the Black Forest
+    ecosystem: alpine and subalpine pastures
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: montane; bands judged from the range
+    elevation_m: 2500
+    substrate: usually calcareous, also crystalline rock; at least seasonally moist and loose
+    hosts: []
+    niche: grassy alpine and subalpine pastures, boulder fields and corries; livestock avoid it, so it can spread over pasture
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting:
+    - 9
+    - 10
+    foliage: dies back
+    note: northern hemisphere, by altitude; the dry fruiting stems stand above the snow in winter; first flowers only after about ten years
+  form:
+    habit: stout unbranched stem from a basal rosette, with whorls of flowers in tiers
+    height_m:
+    - 0.5
+    - 2
+    spread_m: null
+    leaves: broad, elliptic, grey-green, hairless, 10–30 by 4–15 cm, in opposite pairs, with five to seven strong arching veins
+    flowers: whorls of 3–10 golden-yellow star flowers 1.8–2.4 cm, the corolla split almost to the base into 5–7 narrow lobes
+    flower_size_cm:
+    - 1.8
+    - 2.4
+    fruit: up to 150 capsules about 6 cm in up to six tiers on a stiff stem 1.3 m tall, about 10,000 winged seeds
+    underground: thick yellowish-brown rhizome and taproot, usually 30 cm, up to 1 m long and 5 cm thick
+    armature: null
+    smell: null
+    notable: lives 40–60 years; every part intensely bitter
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - roots
+    preparation: dried root as a bitter in liqueurs, schnapps and medicines; an extract tastes bitter at 1:20,000
+    toxins: []
+    effects: null
+    cultivated: grown in the Auvergne for liqueur, as wild plants are protected
+    market: gentian bitters and liqueurs
+  products:
+    food:
+    - Enzian schnapps; French genziana liqueurs such as Salers of Cantal and Avèze of the Limousin
+    - occasionally used in brewing
+    medicinal:
+    - gentian root (Gentianae radix), a herbal bitter and stomachic in many medicines and veterinary use; amarogentin, among the bitterest compounds known, the standard for measuring bitterness
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for Gentius, king of Illyria, who was thought to have found its tonic powers; shown with him on Albania's 2000-lek note (2008)
+    - protected in Germany and in parts of its range
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a slow-growing alpine root for bitters, which the digger must tell from false hellebore before it flowers
+  sources:
+  - https://en.wikipedia.org/wiki/Gentiana_lutea
+  - https://de.wikipedia.org/wiki/Gelber_Enzian

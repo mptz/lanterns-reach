@@ -1,0 +1,2716 @@
+- id: angelica
+  names:
+  - angelica
+  - garden angelica
+  - wild celery
+  - kvann
+  scientific: Angelica archangelica
+  rank: group
+  stands_for:
+  - "Angelica sylvestris: wild angelica, Eurasia"
+  - "Angelica atropurpurea: purple-stem angelica, North America"
+  distinct_from: []
+  lookalikes:
+  - id: water-hemlock
+    danger: deadly
+    tell: angelica has a sweet musky perfume throughout, unlike any other umbellifer; water hemlock's thick rootstock, cut lengthwise, shows hollow chambers
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - product
+  - lookalike
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: wild in northern Russia, Finland, Sweden, Norway, Denmark, Greenland, the Faroes and Iceland; grown in France (the Marais Poitevin) and central and eastern Europe; A. sylvestris across Eurasia, A. atropurpurea in North America
+    ecosystem: northern river banks and wet ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the northern range and riverside habitat
+    elevation_m: null
+    substrate: damp soil only
+    hosts: []
+    niche: near rivers and other water
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 7
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; leaves only in the first year, flowers in July of the second; seed months not given
+  form:
+    habit: tall umbellifer, a leafy rosette in its first year and a flowering stem in its second
+    height_m: 2.5
+    spread_m: null
+    leaves: large, divided into three main groups of leaflets, each again in three, the leaflets finely toothed
+    flowers: small yellowish or greenish flowers in large globular umbels
+    flower_size_cm: null
+    fruit: pale yellow, oblong
+    underground: root, used for flavouring
+    armature: null
+    smell: a pervading sweet perfume, compared to musk and to juniper, unlike fennel, parsley, anise, caraway or chervil
+    notable: fluted hollow stem
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - stems
+    - roots
+    - seeds
+    preparation: stems eaten, or candied in sugar syrup and coloured green for cake decoration; roots and seeds for flavouring
+    toxins:
+    - furocoumarins (psoralen, bergapten, xanthotoxin)
+    effects: null
+    cultivated: vegetable and medicinal plant since the 10th century; grown in France and central and eastern Europe for confectionery and distilling
+    market: candied angelica; commercial root and seed for distillers
+  products:
+    food:
+    - candied stems
+    - jam
+    - flavouring for omelettes and trout
+    medicinal:
+    - grown as a medicinal plant from the 10th century
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - root among the commonest gin botanicals, with juniper and coriander
+    - flavours Chartreuse, Bénédictine, vermouth, Dubonnet, absinthes, aquavits and bitters
+    - essential oil of the root, with the musky cyclopentadecanolide prized by perfumers
+  lore:
+    folklore: []
+    cultures:
+    - popular in Scandinavia from the 12th century and a vegetable of Sámi cooking, as kvanne
+    symbolism:
+    - angelica, 'angel-like', probably for its scent; archangelica, 'of the archangel'
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - an 'angelic' liqueur and gin botanical for the distiller
+    - the safe umbellifer of the riverbank, told from water hemlock by smell
+  sources:
+  - https://en.wikipedia.org/wiki/Angelica_archangelica
+- id: arctic-bramble
+  names:
+  - arctic bramble
+  - arctic raspberry
+  - nagoonberry
+  - mesimarja
+  - åkerbär
+  scientific: Rubus arcticus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "cloudberry: one white flower and one amber berry per stem, on bogs"
+  - "raspberry: tall woody canes with white flowers"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Arctic and alpine regions of the Northern Hemisphere; Fennoscandia, Russia, the Baltic, Mongolia, north-eastern China, North Korea, Alaska, Canada and the northern United States south to Oregon, Colorado, Michigan and Maine; extinct in Scotland since about 1850
+    ecosystem: northern damp grassland and forest clearings
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: berries ripen with difficulty in central Scandinavia and hardly at all in southern Sweden
+    elevation_m: 1000
+    substrate: acidic soils rich in organic matter
+    hosts: []
+    niche: damp grassland, ditch edges, road verges and forest clearings
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting:
+    - 8
+    foliage: dies back
+    note: northern hemisphere, Sweden (sv.wikipedia); elevation is up to 1,000 m in southern Norway, 500 m in the north
+  form:
+    habit: small, thornless, slender bramble, woody only at the base
+    height_m: 0.3
+    spread_m: null
+    leaves: three-fingered, the leaflets often nearly diamond-shaped
+    flowers: one to three, petals usually deep rose-red, sometimes pale pink
+    flower_size_cm: null
+    fruit: deep red to dark purple, of 10 to 30 drupelets, with a fine aroma likened to raspberry and wild strawberry together
+    underground: null
+    armature: null
+    smell: aromatic berries
+    notable: hybridises with stone bramble (Rubus saxatilis) where they meet
+  edibility:
+    rating: choice
+    edible_parts:
+    - berries
+    preparation: fresh, jam, liqueur, or to flavour tea
+    toxins: []
+    effects: null
+    cultivated: hybrid nectar raspberries; the Swedish hybrid allåkerbär (with the Alaskan subspecies) grown in Norrbotten and Västerbotten
+    market: "'Allåkerbär från Norrland' has an EU protected designation of origin since 2023"
+  products:
+    food:
+    - jam
+    - Mesimarja liqueur
+    - flavouring for tea
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Linnaeus praised it in Flora Lapponica (1737), saying its wine-like berries had revived him many times on his Lapland journey when he was nearly faint with hunger and fatigue
+    - Mesimarja liqueur, made by Lignell & Piispanen since 1882, won a gold medal at the 1900 Paris Exposition
+    - nagoonberry, from Tlingit neigóon; Russian knyazhenika, 'berry of princes'
+    symbolism:
+    - provincial flower of Norrbotten, Sweden
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a prince's berry of the northern meadows, for a fine liqueur"
+  sources:
+  - https://en.wikipedia.org/wiki/Rubus_arcticus
+  - https://sv.wikipedia.org/wiki/Åkerbär
+- id: arctic-willow
+  names:
+  - arctic willow
+  - dwarf willow
+  - least willow
+  - snowbed willow
+  scientific: Salix herbacea
+  rank: group
+  stands_for:
+  - "Salix arctica: arctic willow"
+  - "Salix polaris: polar willow"
+  - "Salix reticulata: net-leaved willow"
+  distinct_from:
+  - "white-willow: a tree; these are mat-forming dwarf shrubs"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: circumpolar Arctic and subarctic; S. herbacea round the North Atlantic, south on high mountains to the Pyrenees, Apennines, Alps, Rila and northern Appalachians; S. arctica to the north coast of Greenland, south in alpine tundra to the Sierra Nevada and New Mexico
+    ecosystem: tundra, snowbeds and rocky moorland
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - subhumid
+      - humid
+      note: growing season only 3–4 months; Arctic and alpine
+    elevation_m: null
+    substrate: rocky ground
+    hosts: []
+    niche: tundra and rocky moorland, usually above 1,500 m in the south of its range but down to sea level in the Arctic
+    strata:
+    - floor
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: deciduous
+    note: catkin months not given
+  form:
+    habit: creeping mat; branches spreading just underground, the shoots barely above it
+    height_m:
+    - 0.01
+    - 0.06
+    spread_m: null
+    leaves: rounded, toothed, shiny green with paler undersides, 0.3–2 cm (S. herbacea); S. arctica's 1–4 cm with long silky silvery hairs
+    flowers: catkins, male yellow and female red on separate plants
+    flower_size_cm: null
+    fruit: catkin capsules
+    underground: prostrate branches just below ground, forming clonal mats
+    armature: null
+    smell: null
+    notable: one of the smallest woody plants in the world; S. arctica is the northernmost woody plant; one Greenland arctic willow was 236 years old, and dwarf-willow clones in the Apennines are at least 2,000 years old
+  edibility:
+    rating: edible
+    edible_parts:
+    - young leaves
+    - inner young shoots
+    preparation: inside of the young shoots (without bark) eaten raw, including the underground parts
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young shoots and leaves, sweet and high in vitamin C (a young leaf has 7 to 10 times the vitamin C of an orange)
+    medicinal:
+    - Inuit and Gwich'in remedies for toothache, bleeding, diarrhoea and indigestion, and a poultice for wounds
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - decayed flowers (suputiit) mixed with moss as the wick of the kudlik seal-oil lamp
+    - twigs as fuel
+    - browse for muskoxen, caribou, Arctic hares, lemmings and rock ptarmigan
+  lore:
+    folklore: []
+    cultures:
+    - used by the Inuit and Gwich'in for food, fuel, lamp wicks and medicine
+    symbolism: []
+    notable_individuals:
+    - an arctic willow in eastern Greenland found to be 236 years old
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a 'tree' you step over: the woody floor of the far north"
+    - lamp-wick material for a polar camp
+  sources:
+  - https://en.wikipedia.org/wiki/Salix_herbacea
+  - https://en.wikipedia.org/wiki/Salix_arctica
+- id: arrowhead
+  names:
+  - arrowhead
+  - wapato
+  - duck potato
+  - cí gū
+  scientific: Sagittaria sagittifolia
+  rank: group
+  stands_for:
+  - "Sagittaria latifolia: broadleaf arrowhead, wapato, North America"
+  - "Sagittaria trifolia: Asian arrowhead"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: S. sagittifolia in wetlands across Europe (extinct in Spain) and Asia; S. latifolia from southern Canada through the United States and Mexico to Colombia, Venezuela, Ecuador and Cuba, naturalised in Europe, Hawaii and Australia
+    ecosystem: freshwater marshes, ponds and river margins
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: wetland plant; the bands follow standing water more than climate
+    elevation_m: null
+    substrate: very wet soil and mud, in water 10–50 cm deep; S. latifolia likes hard water high in phosphate
+    hosts: []
+    niche: dense colonies in long bands along rivers, ponds and lakes
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; flowering months for S. latifolia; tubers form in late summer and are dug in autumn
+  form:
+    habit: emergent marsh plant in colonies, spreading by runners
+    height_m:
+    - 0.6
+    - 1.5
+    spread_m: null
+    leaves: arrowhead-shaped blades 15–25 cm long held above water on long stalks, with narrow ribbon leaves under water; very variable in S. latifolia
+    flowers: white, three round petals, in whorls of three on a tall stalk; male flowers above with many stamens (purple in S. sagittifolia, yellow in S. latifolia), female below
+    flower_size_cm:
+    - 2
+    - 4
+    fruit: ball of many small achenes
+    underground: starchy tubers 0.5–5 cm across on runners, buried deep in the mud
+    armature: null
+    smell: null
+    notable: dug tubers float to the surface; ripe ones are found floating free in autumn
+  edibility:
+    rating: edible
+    edible_parts:
+    - tubers
+    - late-summer buds
+    - fruits
+    - young leaf stalks
+    preparation: tubers raw or cooked 15–20 minutes, roasted, fried or boiled like potatoes, or dried and ground to flour; tasting of potato and chestnut
+    toxins: []
+    effects: null
+    cultivated: food crop in East Asia (kuwai, cígū); planted in shallow still water
+    market: null
+  products:
+    food:
+    - tubers like potatoes or chestnuts
+    - flour from dried tubers
+    - Japanese New Year dish (kuwai)
+    - Chinese winter hot pots (cígū)
+    - Vietnamese soups of young leaf stalks and rhizomes
+    medicinal:
+    - used in Chinese medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the tubers were a staple of Native peoples of the lower Fraser and Columbia basins, and of the Omaha and Cherokee; tubers were loosened with the feet, a pitchfork or a stick
+    - Native Americans are said to have opened muskrat houses to take their stores of roots
+    - Shubenacadie, Nova Scotia, means 'abounding in ground nuts' (arrowhead) in Mi'kmaq
+    - eaten in Japan as kuwai especially at New Year
+    - remains found at the Palaeolithic–Mesolithic site of Całowanie, Poland
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a marsh potato dug by wading, floating up from the mud
+  sources:
+  - https://en.wikipedia.org/wiki/Sagittaria_latifolia
+  - https://en.wikipedia.org/wiki/Sagittaria_sagittifolia
+- id: barnyard-grass
+  names:
+  - barnyard grass
+  - cockspur grass
+  - barnyard millet
+  scientific: Echinochloa crus-galli
+  rank: species
+  stands_for:
+  - "Echinochloa oryzoides: the rice-mimic form of paddy fields"
+  distinct_from:
+  - "kodo-millet: the Indian barnyard millet (sanwa), a crop, is in its stands_for"
+  lookalikes:
+  - id: rice
+    danger: none
+    tell: barnyard grass has flattened stems purplish at the base and bristly, often purple heads crowded with millet-like seeds; the paddy form mimics rice seedlings closely
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - lookalike
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: from tropical Asia; Europe, tropical Asia and Africa, and every agricultural region; invasive throughout the United States and southern Canada (Great Lakes from 1843)
+    ecosystem: paddy fields, cropland, ditches and disturbed wet ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: boreal moist to tropical forest life zones; best where the mean annual temperature is 14–16 °C
+    elevation_m: null
+    substrate: wet soils of any pH, often in water
+    hosts: []
+    niche: paddy fields, ditches, roadsides, railways, gravel pits, dumps, riverbanks and lake shores
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: a warm-season grass; months not given
+  form:
+    habit: coarse grass, mostly upright, some stems spreading over the ground
+    height_m: 1.5
+    spread_m: null
+    leaves: long and flat, often purplish at the base
+    flowers: often purplish seed heads of crowded bristly spikelets
+    flower_size_cm: null
+    fruit: large millet-like grain; up to 40,000 seeds a plant each year
+    underground: null
+    armature: null
+    smell: null
+    notable: one of the world's worst weeds, taking up to 80% of the soil nitrogen from a crop
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    - young shoots
+    preparation: grain eaten in times of scarcity, or cooked with rice into khir; young shoots as a vegetable
+    toxins: []
+    effects: null
+    cultivated: fodder; Japanese barnyard millet (E. esculenta) is its domesticated form, grown on a small scale in Japan, Korea and China
+    market: null
+  products:
+    food:
+    - famine grain
+    - seeds cooked with rice into khir on Hindu fast days in Hisar district, Haryana
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cattle fodder and silage, fed green; hay keeps up to 6 years
+    - reclamation of saline and alkaline land, especially in Egypt
+    - used to adulterate fennel
+  lore:
+    folklore: []
+    cultures:
+    - domesticated in southern Hokkaido 4,500 years ago
+    - one of the five most cultivated crops of Joseon Korea
+    - hand weeding of rice has selected weeds that look ever more like rice seedlings, a case of Vavilovian mimicry (given for E. oryzoides)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a weed that hides among the crop it starves"
+    dimensions:
+    - terra
+    hooks:
+    - a paddy weed that disguises itself as rice, for a farming or weeding challenge
+  sources:
+  - https://en.wikipedia.org/wiki/Echinochloa_crus-galli
+  - https://en.wikipedia.org/wiki/Vavilovian_mimicry
+- id: bearberry
+  names:
+  - bearberry
+  - kinnikinnick
+  - uva-ursi
+  scientific: Arctostaphylos uva-ursi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "lingonberry: lingonberry leaves have dark dots beneath and the berries are juicy and sour"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - edible
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: circumpolar, widespread in the north and confined to high mountains further south; Iceland and the North Cape to the Sierra Nevada of Spain, the Apennines and Pindus; arctic Siberia to Turkey, the Caucasus, the Levant and the Himalaya; Alaska, Canada and Greenland to California, New Mexico and the Appalachians
+    ecosystem: dry pine heath, grassland, heath and rocky ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: southern populations are montane
+    elevation_m: null
+    substrate: dry, open, poor sand and gravel
+    hosts: []
+    niche: dry pine heaths, grassland, moraine hills, heaths, rock ledges, boulder fields, road cuttings and railway banks; tolerates sun and dry soil
+    strata:
+    - floor
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting:
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    foliage: evergreen
+    note: northern hemisphere; the red fruits hang on into early winter; fruiting months judged from that, the start not given
+  form:
+    habit: low procumbent woody groundcover, trailing stems rooting as they go
+    height_m:
+    - 0.05
+    - 0.3
+    spread_m: null
+    leaves: small, thick, stiff and shiny, about 4 by 1 cm, rounded at the tip, net-veined and without dots beneath; redden or purple in autumn
+    flowers: terminal clusters of small white to pink urns
+    flower_size_cm: null
+    fruit: bright red, mealy drupe 6–13 mm, bland or bittersweet raw
+    underground: deep roots; trailing stems layer
+    armature: null
+    smell: null
+    notable: fire-tolerant; easily mistaken for lingonberry by sight
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - berries
+    - young leaves (as tea)
+    preparation: berries raw (bland), or boiled, dried, made into jelly or cooked with meat
+    toxins:
+    - arbutin, metabolised to hydroquinone
+    - tannins
+    effects: large doses of the leaves can cause allergic reactions with nausea and seizures; hydroquinone is a potential liver toxin; not for people with liver or kidney disease or in pregnancy
+    cultivated: garden groundcover and erosion control on slopes
+    market: null
+  products:
+    food:
+    - berries as jelly and seasoning
+    - young-leaf tea
+    medicinal:
+    - leaf tea a First Nations and herbal urinary antiseptic and diuretic, without good clinical evidence
+    psychoactive: []
+    fibre: []
+    dyes:
+    - yellow; grey with alum mordant, black with iron vitriol; traces found in Viking-age and medieval textiles
+    other:
+    - dried leaves the main part of kinnikinnick smoking mixtures, with other herbs, tobacco or dogwood bark
+  lore:
+    folklore: []
+    cultures:
+    - kinnikinnick, from the Unami for 'smoking mixture', used especially among western First Nations
+    - the Blackfeet ate the fruit and leaves
+    symbolism:
+    - "'bear grapes' in both its Greek and Latin names, for the bears that eat it"
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a smoking-mixture leaf and a three-colour dye from one heath shrub
+  sources:
+  - https://en.wikipedia.org/wiki/Arctostaphylos_uva-ursi
+  - https://sv.wikipedia.org/wiki/Mjölon
+- id: bermuda-grass
+  names:
+  - Bermuda grass
+  - couch grass
+  - dūrvā
+  - dog's tooth grass
+  scientific: Cynodon dactylon
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "couch-grass: couch has one spike, not a hand of fingers, and grows in cooler climates"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  - medicinal
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: native to Europe, Africa, Australia and much of Asia; introduced in the Americas; grown in warm climates worldwide between about 30° S and 30° N
+    ecosystem: warm grassland, lawns, sports fields and roadsides
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: grows above 15 °C, best at 24–37 °C; goes dormant and brown in winter or the dry season; 625–1,750 mm of rain a year, or less with irrigation
+    elevation_m: null
+    substrate: any penetrable soil; tolerates saline soil
+    hosts: []
+    niche: full sun; suppressed by dense shade
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dormant and light brown in winter or the dry season
+    note: months not given
+  form:
+    habit: creeping mat-forming grass, rooting at every node
+    height_m: 0.3
+    spread_m: null
+    leaves: short grey-green blades 2–15 cm with rough edges
+    flowers: two to six finger-like spikes 2–5 cm long together at the top of the stem
+    flower_size_cm: null
+    fruit: grain
+    underground: stolons and rhizomes; roots to over 2 m deep in drought
+    armature: null
+    smell: null
+    notable: called devil grass by gardeners for how hard it is to remove
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins:
+    - cyanide (the Tifton 85 hybrid, under some conditions)
+    effects: Tifton 85 has been implicated in livestock deaths
+    cultivated: turf for lawns, golf courses and sports fields; pasture on saline land
+    market: hundreds of turf cultivars, new ones every year
+  products:
+    food: []
+    medicinal:
+    - a decoction in 20th-century Mexican folk medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - turf for sports fields and golf courses, recovering quickly from damage
+    - cattle grazing on saline land in California's Central Valley
+  lore:
+    folklore: []
+    cultures:
+    - dūrvā grass in Hinduism, in the Yajurveda and important in the worship of Ganesha; a festival on the eighth day of Navratri is dedicated to it
+    - arugampull in Tamil, garikēhullu in Kannada, karuka in Malayalam, one of the Dashapushpam ten sacred flowers of Kerala
+    - dubo in Nepal, a sign of long life, essential at Naga Panchami and Gaura; bride and groom wear garlands of it
+    symbolism:
+    - long life (Nepal)
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a sacred offering grass that is also the gardener's devil
+  sources:
+  - https://en.wikipedia.org/wiki/Cynodon_dactylon
+- id: bittersweet-nightshade
+  names:
+  - bittersweet nightshade
+  - woody nightshade
+  - bittersweet
+  - felonwood
+  scientific: Solanum dulcamara
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "black-nightshade: an upright annual with white flowers and black berries"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: native to Europe, eastern Asia and northern Africa; spread throughout the world, non-native in North America
+    ecosystem: wetlands and riparian woodland, also woods, scrub, hedges and marshes
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: judged from the range and the preference for wet ground
+    elevation_m: null
+    substrate: rich wet soils high in nitrogen
+    hosts: []
+    niche: understory of riverside woods and wet hedges, where it gets morning or afternoon light
+    strata:
+    - shrub
+    - understory
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: deciduous
+    note: northern hemisphere; fruit months not given
+  form:
+    habit: semi-woody scrambling vine over other plants
+    height_m:
+    - 1
+    - 4
+    spread_m: null
+    leaves: 4–12 cm, roughly arrowhead-shaped, often lobed at the base
+    flowers: loose clusters of 3–20 purple stars, the yellow stamens and style forming a forward cone
+    flower_size_cm:
+    - 1
+    - 1.5
+    fruit: ovoid soft red berry about 1 cm, like a tiny tomato in look and smell
+    underground: null
+    armature: null
+    smell: berries smell of tomato
+    notable: thrushes eat the berries unharmed and spread the seeds
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - solanine
+    - solasodine
+    - beta-solamarine
+    effects: all parts poisonous; the familiar-looking berries are a danger to children and livestock, but poisoning is very rare because they taste intensely bitter (with a sweet aftertaste); an 11th-century name is 'madness-berry', and Aldhelm's riddle says it brings dizziness and a touch of insanity
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - stems approved by the German Commission E for external use in chronic eczema; old remedy for psoriasis, scabies and skin fungus
+    - roots used by Native North Americans for fever and nausea
+    - Gerard (1597) gave the juice for bruises after a fall
+    psychoactive:
+    - possibly used to alter the mind in Anglo-Saxon England
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - in the Middle Ages thought effective against witchcraft, and hung round cattle's necks against the evil eye
+    cultures:
+    - Aldhelm of Malmesbury (c. 639–709) wrote a riddle on it
+    symbolism:
+    - fidelity, for its bitterness joined to sweetness, in medieval Christian art and bridal wreaths
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a charm against witchcraft that is itself a 'madness-berry'"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a bittersweet berry for a fidelity charm or a mild poison
+  sources:
+  - https://en.wikipedia.org/wiki/Solanum_dulcamara
+- id: black-nightshade
+  names:
+  - black nightshade
+  - garden huckleberry
+  - managu
+  - makoy
+  scientific: Solanum nigrum
+  rank: group
+  stands_for:
+  - Solanum americanum
+  - Solanum ptychanthum
+  - "Solanum scabrum: garden huckleberry, cultivated in Africa"
+  distinct_from:
+  - "bittersweet-nightshade: a woody climber with purple flowers and red berries"
+  lookalikes:
+  - id: deadly-nightshade
+    danger: deadly
+    tell: black nightshade has small white flowers and its berries hang in bunches; deadly nightshade has purple bells and single berries
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - lookalike
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to Eurasia (in Britain since before farming); introduced in the Americas, Australasia and South Africa; a weed in 61 countries
+    ecosystem: woods and disturbed ground, gardens and fields
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: grows poorly in high heat with high humidity
+    elevation_m: null
+    substrate: rich, well-watered soil, pH 5.5–6.5
+    hosts: []
+    niche: gardens, fields, waste ground and wooded areas
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given
+  form:
+    habit: upright weedy herb, annual or short-lived perennial
+    height_m:
+    - 0.3
+    - 1.2
+    spread_m: null
+    leaves: ovate to heart-shaped, 4–7.5 cm, wavy or coarsely toothed, on winged stalks
+    flowers: small white to greenish stars, recurved with age, around bright yellow anthers
+    flower_size_cm: null
+    fruit: dull black or purple-black berries 6–8 mm in bunches; a red-berried strain in India
+    underground: null
+    armature: null
+    smell: null
+    notable: ripe berries taste sweet and salty, with hints of liquorice and melon
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - ripe berries
+    - leaves (boiled)
+    - young shoots
+    preparation: ripe berries raw or as jam; leaves boiled thoroughly, the water changed several times; never the green berries
+    toxins:
+    - solanine
+    effects: unripe green berries and raw mature leaves cause fever, sweating, vomiting, abdominal pain, diarrhoea, confusion and drowsiness after 6–12 hours; rarely fatal, death from heart arrhythmia and respiratory failure; strains vary in toxicity
+    cultivated: food crop on several continents, including Africa and North America; a large-fruited garden form
+    market: managu and mnafu dishes are costly restaurant meals in urban Kenya and Tanzania; banned from sale as food in Australia and New Zealand
+  products:
+    food:
+    - managu and rinagu in Kenya, mnafu in Tanzania, with ugali
+    - horta and stifno, boiled greens of Greece and Crete
+    - South Indian leaves and berries cooked with tamarind (manathakkali)
+    - kwaansusuaa in Ghanaian palm-nut soup
+    - South African nastergal jam
+    - Indonesian leunca in lalapan salad
+    medicinal:
+    - medieval European sudorific, analgesic and sedative, a 'somewhat dangerous remedy'
+    - Indian medicine for dysentery, fever and skin diseases
+    - Hawaiian berry juice as a laxative
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a famine food of 15th-century China
+    - eaten in ancient Hawaii, cooked with hot stones in a gourd (pōpolo)
+    - brought to Australia as a vegetable in the 1850s gold rush
+    - the Welayta of Ethiopia leave it unweeded in their gardens to eat
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a famine green whose berries are food when black and poison when green
+    - the nightshade a forager must tell from belladonna
+  sources:
+  - https://en.wikipedia.org/wiki/Solanum_nigrum
+- id: bladderwort
+  names:
+  - bladderwort
+  - greater bladderwort
+  scientific: Utricularia
+  rank: group
+  stands_for:
+  - Utricularia vulgaris
+  - Utricularia macrorhiza
+  - "Utricularia minor: lesser bladderwort"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: U. vulgaris in Europe and Asia; U. macrorhiza in eastern Asia and North America; the genus worldwide
+    ecosystem: still fresh water
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: aquatic; bands judged from the range of the floating species
+    elevation_m: null
+    substrate: none; free-floating without roots
+    hosts: []
+    niche: ponds and still water
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back to winter buds (turions)
+    note: northern hemisphere, U. vulgaris
+  form:
+    habit: free-floating submerged stems, rootless, with flower stalks above the water
+    height_m: null
+    spread_m: 1
+    leaves: finely divided, 1–8 cm, hung with many bladder traps
+    flowers: yellow, snapdragon-like, on stalks above the surface
+    flower_size_cm: null
+    fruit: capsule
+    underground: none; overwinters as turions
+    armature: null
+    smell: null
+    notable: bladders held under negative pressure suck in water fleas, nematodes, mosquito larvae and even fish fry and tadpoles when a trigger hair is touched; the whole action takes 10–15 milliseconds
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a rootless underwater plant that swallows tadpoles"
+    dimensions:
+    - enigma
+    hooks:
+    - a living trap in the pond weed, a predator among plants
+  sources:
+  - https://en.wikipedia.org/wiki/Utricularia_vulgaris
+  - https://en.wikipedia.org/wiki/Utricularia
+- id: blueberry
+  names:
+  - bilberry
+  - blueberry
+  - blaeberry
+  - whortleberry
+  - bog bilberry
+  scientific: Vaccinium
+  rank: group
+  stands_for:
+  - "Vaccinium myrtillus: bilberry, Europe and northern Asia"
+  - "Vaccinium uliginosum: bog bilberry, circumboreal"
+  - "Vaccinium corymbosum: highbush blueberry, the cultivated berry"
+  - "Vaccinium angustifolium: lowbush blueberry, the wild blueberry of Maine and eastern Canada"
+  - "Vaccinium membranaceum and Vaccinium ovatum: the western huckleberries"
+  distinct_from:
+  - "crowberry: crowberry has needle-like leaves and shiny black berries"
+  - "bog-rosemary: bog rosemary has no berries"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - ecological
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Holarctic; the bilberry in almost all of Europe, northern and central Asia, Japan, Greenland and western North America; the blueberries of eastern and north-central North America, now grown worldwide
+    ecosystem: acid heath, moorland, bog edges and open conifer forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: wild blueberries need only moderate moisture
+    elevation_m: 2350
+    substrate: acid soil, pH 4.2–5.2 for wild blueberries
+    hosts: []
+    niche: heaths, boggy barrens, moorland, degraded meadows, open pine and spruce forest, slopes and moraines
+    strata:
+    - shrub
+    - floor
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting:
+    - 7
+    - 8
+    - 9
+    foliage: deciduous
+    note: northern hemisphere, bilberry; leaves turn red in autumn; some highbush blueberries are evergreen
+  form:
+    habit: knee-high shrub spreading by rhizome into wide patches
+    height_m:
+    - 0.1
+    - 0.5
+    spread_m: null
+    leaves: light green, ovate, 1–3 cm, finely toothed, red in autumn; on green angular stems
+    flowers: single nodding greenish to pinkish urns
+    flower_size_cm: null
+    fruit: blue-black berry up to 1 cm with a grey bloom, coloured right through (bilberry) or pale inside (cultivated blueberry)
+    underground: rhizomes; roots to 1 m
+    armature: null
+    smell: null
+    notable: a bilberry shrub can live 30 years
+  edibility:
+    rating: choice
+    edible_parts:
+    - berries
+    preparation: fresh, pies, tarts, jams, juices, syrups
+    toxins: []
+    effects: null
+    cultivated: highbush blueberries farmed worldwide since the early 20th century; lowbush 'wild' blueberries managed on barrens by pruning or burning every two years; bilberries are picked wild only
+    market: wild bilberries in high demand in northern Europe; Canada leads lowbush production, China grows 35% of the highbush crop
+  products:
+    food:
+    - fresh berries, pies, jams and juices
+    medicinal:
+    - bilberry tea or liqueur in traditional Austrian medicine; supplements without proven effect
+    psychoactive: []
+    fibre: []
+    dyes:
+    - bilberry juice stains deep blue or purple and was a dye for food and clothes in Britain
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Frederick Coville and Elizabeth Coleman White domesticated the highbush blueberry at Whitesbog, New Jersey, from about 1911, White paying Pine Barrens residents for wild bushes with big fruit
+    - lowbush blueberries are still grown much as in pre-Columbian semi-wild cultivation, by burning
+    - people of Saguenay–Lac-Saint-Jean are nicknamed bleuets
+    symbolism:
+    - the wild blueberry is the state fruit of Maine and blueberry pie its state dessert
+    - Oxford, Nova Scotia, is the Wild Blueberry Capital of Canada
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a staining berry that dyes hands and cloth, a late-summer forest-floor harvest
+  sources:
+  - https://en.wikipedia.org/wiki/Vaccinium_myrtillus
+  - https://en.wikipedia.org/wiki/Blueberry
+- id: bog-rosemary
+  names:
+  - bog rosemary
+  - marsh andromeda
+  scientific: Andromeda polifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: labrador-tea
+    danger: serious
+    tell: bog rosemary's narrow leaves are white with wax beneath and its pink bells nod; Labrador tea's leaves are densely white-haired beneath, turning rusty with age, and its white flowers stand in rounded clusters
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  - folklore
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: northern parts of the Northern Hemisphere; var. polifolia in northern Europe, Asia and north-western North America, var. latifolia in north-eastern North America
+    ecosystem: peat bogs
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: only in bogs in cold, peat-accumulating areas
+    elevation_m: null
+    substrate: wet acid peat
+    hosts: []
+    niche: bogs
+    strata:
+    - floor
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; flowering given as late spring to early summer
+  form:
+    habit: small shrub with slender stems
+    height_m:
+    - 0.1
+    - 0.4
+    spread_m: null
+    leaves: evergreen, narrow, 1–5 cm, dark green above (purplish in winter), white beneath, edges rolled under
+    flowers: white to pink bells 5–8 mm long
+    flower_size_cm: null
+    fruit: small capsule with many seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: leaves like rosemary's, hence the name
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - grayanotoxin
+    effects: breathing problems, dizziness, vomiting or diarrhoea when eaten
+    cultivated: garden ornamental, in damp acid soil
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Linnaeus named the genus after seeing it on his 1732 Lapland expedition, comparing it to Andromeda of Greek myth
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: Andromeda chained in the bog"
+    dimensions:
+    - terra
+    hooks:
+    - a mythic bog flower whose leaves poison a careless tea-gatherer
+  sources:
+  - https://en.wikipedia.org/wiki/Andromeda_polifolia
+- id: bogbean
+  names:
+  - bogbean
+  - buckbean
+  - marsh trefoil
+  scientific: Menyanthes trifoliata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Asia, Europe and North America
+    ecosystem: fens and bogs
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: judged from its northern wetland range
+    elevation_m: null
+    substrate: wet peat and mud
+    hosts: []
+    niche: fens and bogs, a diagnostic fen plant in eastern North America; its thick roots can make quagmires
+    strata:
+    - aquatic
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given
+  form:
+    habit: marsh plant on a creeping rhizome
+    height_m: null
+    spread_m: null
+    leaves: three-part, bean-like
+    flowers: erect spike of white stars, the petals fringed with white whiskers, opening one after another from rose-pink buds
+    flower_size_cm: null
+    fruit: capsule
+    underground: horizontal rhizome
+    armature: null
+    smell: null
+    notable: strong bitter taste
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - rootstock
+    preparation: ground into an unpalatable flour for emergencies
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - emergency flour from the rootstock
+    medicinal:
+    - in Chinese medicine a 'sleeping herb' (shuìcài) for insomnia and restlessness
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - bittering for schnapps
+    - leaves used in place of hops to keep beer from souring in Västergötland (British Flora Medica, 1845)
+  lore:
+    folklore: []
+    cultures:
+    - Guangdong Xin Yu (1678) says eating it makes people sleep well
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bitter bog herb for brewing and for sleeping draughts
+  sources:
+  - https://en.wikipedia.org/wiki/Menyanthes
+- id: bracken
+  names:
+  - bracken
+  - brake
+  - warabi
+  - gosari
+  scientific: Pteridium aquilinum
+  rank: group
+  stands_for:
+  - the regional subspecies and segregate species of Pteridium
+  distinct_from: []
+  lookalikes:
+  - id: ostrich-fern
+    danger: serious
+    tell: bracken's fiddlehead is a stalk covered in silver-grey hairs that unrolls into a single, three- or four-times divided triangular frond; it is eaten in Europe mostly by mistake for ostrich fern
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - poisonous
+  - edible
+  - folklore
+  - product
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: almost cosmopolitan; native to Europe, eastern Asia and North America, temperate and subtropical in both hemispheres; the fifth most widespread weed in the world
+    ecosystem: pastures, deciduous and conifer woodland and hillsides
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: spores ripen only in sunny, mild climates (de.wikipedia)
+    elevation_m: 2100
+    substrate: acid soils
+    hosts: []
+    niche: open woods, woodland edges, acid upland pastures; mass stands after clear-felling or fire, invading heather moor and grazing
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 7
+    - 8
+    - 9
+    - 10
+    foliage: dies back
+    note: northern hemisphere; spores form July to September (en.wikipedia), ripe in October (de.wikipedia); fiddleheads in spring; elevation is the Alpine maximum, 2,100 m in northern Italy
+  form:
+    habit: large fern rising frond by frond from a deep rhizome, in dense clonal stands
+    height_m:
+    - 0.3
+    - 2
+    spread_m: null
+    leaves: big triangular fronds, three or four times divided, borne singly; up to 4 m leaning on other plants
+    flowers: null
+    flower_size_cm: null
+    fruit: spores in bands under the rolled leaf edge
+    underground: rhizome up to 3.5 m deep and 15 m long
+    armature: null
+    smell: null
+    notable: one Finnish colony at Raakkyla is 489 m across and over 1,400 years old; cut across, the root shows an eagle (Linnaeus) or a double-headed eagle or oak (Erasmus)
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - fiddleheads
+    - rhizome starch
+    preparation: young shoots soaked in water and ash, parboiled or cooked 30–60 minutes; salted or in sake or miso; rhizome ground to flour
+    toxins:
+    - ptaquiloside
+    - thiaminase
+    - cyanogenic glycosides
+    effects: ptaquiloside is a carcinogen, linked to oesophageal and stomach cancer in people who eat it and to bleeding and tumours in cattle, also through milk; thiaminase destroys vitamin B1, causing nervous disorders in horses, goats and pigs; raw or undercooked fronds poison
+    cultivated: false
+    market: gosari and warabi sold dried and salted in Korea and Japan
+  products:
+    food:
+    - gosari namul and bibimbap (Korea)
+    - warabi sansai and warabimochi from the starch (Japan)
+    - rhizome bread and the gofio porridge of the Canary Islands
+    - bracken-shoot beer in Siberia and among Native North Americans
+    medicinal:
+    - Finnish folk remedies for stomach trouble, gout and joint pain
+    psychoactive: []
+    fibre:
+    - Ohlone roofing and basketry from the roots
+    dyes: []
+    other:
+    - bedding (litter), cultivated for it in Slovenian 'steljniki' woods
+    - mattress filling against rheumatism and vermin (Finland)
+    - leaves to strain sheep's milk and store ricotta in the Mediterranean
+  lore:
+    folklore:
+    - in the Middle Ages the fern was thought to flower on Walpurgis Night, and its 'seed' to make a person invisible
+    cultures:
+    - Nooksack means 'always bracken fern place'; the rhizome was a staple of Pacific Northwest peoples
+    - the Ohlone used fronds as umbrellas and to line acorn-leaching pits and earth ovens
+    - the rhizome was eaten in Britain during and after the First World War
+    symbolism: []
+    notable_individuals:
+    - the Raakkyla bracken clone, North Karelia, over 1,400 years old
+  game_fit:
+    fields:
+      liminality: "moderate: fern seed that makes one invisible"
+      savagery: "low: a carcinogen eaten as a delicacy"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - invisibility from fern seed gathered on the right night
+    - a hillside of bracken that rusts in autumn, a land-claiming fern
+  sources:
+  - https://en.wikipedia.org/wiki/Pteridium_aquilinum
+  - https://de.wikipedia.org/wiki/Adlerfarn
+- id: broadleaf-plantain
+  names:
+  - broadleaf plantain
+  - greater plantain
+  - waybread
+  - white man's footprint
+  scientific: Plantago major
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "ribwort-plantain: narrow upright leaves and short black flower heads"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - medicinal
+  - folklore
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to almost all of Europe (not Iceland), northern and central Asia and northern and southern Africa; nearly worldwide now, as a contaminant of crop seed
+    ecosystem: lawns, fields, roadsides and disturbed ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from its near-worldwide range
+    elevation_m: null
+    substrate: compacted, trampled or disturbed soil; subsp. intermedia on salt marsh and salted roadsides
+    hosts: []
+    niche: paths, tracks and lawns that are walked on
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: null
+    note: northern hemisphere
+  form:
+    habit: flat rosette
+    height_m: 0.7
+    spread_m:
+    - 0.15
+    - 0.3
+    leaves: oval, 3–18 cm, smooth-edged, with three to seven strong parallel veins and a stalk almost as long as the blade
+    flowers: tiny greenish-brown flowers with purple stamens in a dense spike 1–20 cm long on a stem
+    flower_size_cm: null
+    fruit: capsules with up to 20,000 tiny bitter seeds a plant
+    underground: roots that break up hardpan
+    armature: null
+    smell: null
+    notable: survives trampling; tough fibres in the leaf veins
+  edibility:
+    rating: edible
+    edible_parts:
+    - young leaves
+    - seeds
+    preparation: young leaves as salad; older leaves stewed; seeds ground as flour extender
+    toxins: []
+    effects: null
+    cultivated: garden ornamental cultivars ('Rubrifolia', 'Variegata')
+    market: null
+  products:
+    food:
+    - young salad leaves
+    - seed flour
+    medicinal:
+    - leaf poultice to stop bleeding and soothe burns, sores, bites and stings
+    - root for fever and respiratory infections
+    psychoactive: []
+    fibre:
+    - leaf fibres for small cords, fishing line, sutures and braiding in survival use
+    dyes: []
+    other:
+    - soil rehabilitation, breaking hardpan and holding soil
+  lore:
+    folklore:
+    - one of the nine plants of the Anglo-Saxon Nine Herbs Charm (10th century, the Lacnunga)
+    cultures:
+    - called white man's footprint by some Native American peoples, for following the European settlers; believed one of the first plants to reach North America after colonisation
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: grows where people walk, a herb of roads and thresholds"
+    dimensions:
+    - terra
+    hooks:
+    - a wayside wound-herb, the first healing plant a traveller learns
+  sources:
+  - https://en.wikipedia.org/wiki/Plantago_major
+  - https://en.wikipedia.org/wiki/Nine_Herbs_Charm
+- id: bunchberry
+  names:
+  - bunchberry
+  - dwarf cornel
+  - creeping dogwood
+  scientific: Cornus canadensis
+  rank: group
+  stands_for:
+  - "Cornus suecica: dwarf cornel, of bogs; hybridises with it in Alaska, Labrador and Greenland"
+  distinct_from:
+  - "red-osier-dogwood: a shrub"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Japan, Korea, north-eastern China, the Russian Far East, Canada, Greenland and the northern United States south to Colorado and New Mexico; C. suecica in bogs of the Eurasian and Atlantic north
+    ecosystem: montane and boreal conifer forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: needs cool, moist soil
+    elevation_m: null
+    substrate: cool, moist, acid soil; old stumps and moss
+    hosts: []
+    niche: edges of moist woods, mossy patches and old stumps, forming clonal carpets under trees
+    strata:
+    - floor
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    fruiting:
+    - 8
+    - 9
+    foliage: dies back
+    note: northern hemisphere; flowers given as late spring to midsummer and fruit as late summer, turned into months
+  form:
+    habit: carpeting mat of unbranched stems from creeping rhizomes
+    height_m:
+    - 0.1
+    - 0.2
+    spread_m: null
+    leaves: a seeming whorl of six shiny dark green leaves 3.5–7 cm at the stem top, turning red in autumn
+    flowers: a tight head of tiny flowers framed by four large white petal-like bracts
+    flower_size_cm: 2
+    fruit: tight bunch of bright red drupes about 5 mm, each with one or two hard stones
+    underground: slender rhizomes 2.5–7.5 cm deep
+    armature: null
+    smell: null
+    notable: the stamens catapult pollen in under half a millisecond, accelerating at 24,000 m/s², one of the fastest movements of any plant
+  edibility:
+    rating: edible
+    edible_parts:
+    - berries
+    preparation: raw (little flavour, the pulp clinging to the seeds), or cooked, strained and mixed with other fruit or in pudding
+    toxins: []
+    effects: null
+    cultivated: garden groundcover
+    market: null
+  products:
+    food:
+    - berries cooked into puddings
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage for deer and moose in Alaska
+  lore:
+    folklore: []
+    cultures:
+    - stitched into Meghan Markle's wedding veil to stand for Canada among the Commonwealth's flowers
+    symbolism:
+    - considered Canada's national flower by the Master Gardeners of Ontario, though never officially named
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a flower that fires its pollen faster than the eye can see"
+    dimensions:
+    - terra
+    hooks:
+    - a tiny dogwood that bursts in a cloud of pollen when a bee lands
+  sources:
+  - https://en.wikipedia.org/wiki/Cornus_canadensis
+- id: burdock
+  names:
+  - burdock
+  - greater burdock
+  - lesser burdock
+  - gobō
+  scientific: Arctium lappa
+  rank: group
+  stands_for:
+  - "Arctium minus: lesser burdock"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: temperate Old World, Scandinavia to the Mediterranean and the British Isles through Russia and the Middle East to India, China, Taiwan and Japan; naturalised widely, invasive in North America and Australia
+    ecosystem: disturbed ground and waste places
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: temperate climates
+    elevation_m: null
+    substrate: soil rich in humus and nitrogen
+    hosts: []
+    niche: waste ground and disturbed areas in full sun
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere
+  form:
+    habit: tall big-leaved biennial
+    height_m: 3
+    spread_m: null
+    leaves: large, heart-shaped, wavy-edged, long-stalked, downy beneath
+    flowers: purple globular heads in clusters, wrapped in hooked bracts
+    flower_size_cm: null
+    fruit: burr of hooked bracts that catches fur and carries the achenes far
+    underground: fleshy taproot up to 1 m long and 2 cm across
+    armature: hooked burrs; tiny sharp pappus bristles blow off and irritate skin, mucous membranes and eyes
+    smell: null
+    notable: can be confused with rhubarb, whose leaves are toxic
+  edibility:
+    rating: edible
+    edible_parts:
+    - roots
+    - leaf stalks
+    preparation: root roasted, or julienned, soaked to reduce the muddy harshness and braised (kinpira gobō); peeled leaf stalks raw or cooked, tasting of artichoke
+    toxins: []
+    effects: null
+    cultivated: root vegetable, especially in Japan
+    market: gobō root in Japanese markets; bardana in Italy and Portugal
+  products:
+    food:
+    - kinpira gobō
+    - root fermented with Aspergillus oryzae for miso and rice wine
+    - flavouring of the British drink dandelion and burdock
+    medicinal:
+    - dried root (Bardanae radix) in traditional medicine
+    - seeds as niúbàngzǐ in traditional Chinese medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a medieval European vegetable, now eaten in Europe mainly in Italy and Portugal
+    - taken up again in the 20th century through the macrobiotic diet
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - burrs that hitch a ride on the player's cloak and seed new patches
+  sources:
+  - https://en.wikipedia.org/wiki/Arctium_lappa
+- id: butterwort
+  names:
+  - butterwort
+  - common butterwort
+  - bog violet
+  scientific: Pinguicula vulgaris
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: circumboreal; almost every country in Europe, Russia, Canada and the United States
+    ecosystem: bogs, fens and alvars
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: needs cold winters; low to subalpine elevations
+    elevation_m: null
+    substrate: damp, nutrient-poor ground, both acid bog and limestone with alkaline water
+    hosts: []
+    niche: bogs, fens, swamps, alvars and wet limestone
+    strata:
+    - herbaceous
+    - floor
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back to a winter bud (hibernaculum)
+    note: months not given
+  form:
+    habit: flat rosette of sticky leaves with flowers on single stalks
+    height_m:
+    - 0.03
+    - 0.16
+    spread_m: null
+    leaves: greasy, yellow-green rosette leaves with glands that trap and digest small insects
+    flowers: funnel-shaped, purple, occasionally white or white and purple
+    flower_size_cm: 1.5
+    fruit: capsule
+    underground: null
+    armature: null
+    smell: null
+    notable: carnivorous; depends on insects for nitrogen
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - its protein-digesting enzymes can serve as a vegetable rennet
+    - used to bleach hair yellowish, hence the Swedish name hårgula
+  lore:
+    folklore:
+    - tätmjölk, the stringy 'thick milk' of northern Sweden, was said to be made by pouring warm milk over fresh butterwort leaves in a sieve (Linnaeus, Flora Lapponica); every modern attempt has failed and no souring bacteria are found on the leaves, so the tradition is now thought a factoid
+    cultures:
+    - many Swedish dialect names, among them tjätt, täte, vipefett and fetört
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a buttery leaf that eats flies"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a disputed dairy charm, a recipe that only works in old books
+  sources:
+  - https://en.wikipedia.org/wiki/Pinguicula_vulgaris
+  - https://sv.wikipedia.org/wiki/Tätört
+- id: cannabis
+  names:
+  - cannabis
+  - hemp
+  - marijuana
+  - bhang
+  - ganja
+  scientific: Cannabis sativa
+  rank: species
+  stands_for:
+  - "Cannabis indica and ruderalis forms: collapsed into the one species"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - psychoactive
+  - product
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: indigenous to eastern Asia; cosmopolitan through cultivation
+    ecosystem: cultivated fields and disturbed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: narrow-leaved sativa forms grow best in warm climates; bands judged from its worldwide cultivation
+    elevation_m: null
+    substrate: soil pH 6.3–6.8
+    hosts: []
+    niche: fields and waste ground
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: a short-day plant, flowering when nights reach about 12 hours, for seven to fifteen weeks; months not given
+  form:
+    habit: tall annual herb; fibre cultivars long-stemmed and little branched, drug cultivars much branched
+    height_m: null
+    spread_m: null
+    leaves: palmate, of narrow toothed leaflets
+    flowers: male and female on separate plants; resinous female flowers in racemes, males taller and slighter, dying after shedding pollen
+    flower_size_cm: null
+    fruit: achene (hempseed)
+    underground: null
+    armature: null
+    smell: skunk-like from volatile sulphur compounds (prenylthiol), with terpenes; hashish dogs are trained on caryophyllene
+    notable: more than 500 compounds, at least 113 of them cannabinoids
+  edibility:
+    rating: psychoactive
+    edible_parts:
+    - seeds
+    preparation: seeds eaten raw or pressed for oil; flowers and resin smoked, vaporised or eaten
+    toxins:
+    - tetrahydrocannabinol (THC)
+    - cannabidiol (CBD)
+    effects: THC is the main psychoactive constituent; CBD is not psychoactive and blunts THC's effect; Indian traditional medicine used it as a hallucinogen, hypnotic, sedative and analgesic
+    cultivated: field crop for fibre and seed; flowering females grown apart from males for seedless (sinsemilla) resin
+    market: industrial hemp, distinguished legally from marijuana by its low THC
+  products:
+    food:
+    - hempseed and hempseed oil
+    medicinal:
+    - analgesic, sedative and anti-inflammatory in Indian traditional medicine
+    - described in China's Shennong Bencaojing (about 3rd century AD)
+    psychoactive:
+    - marijuana (flowers), hashish (resin), bhang and ganja
+    fibre:
+    - hemp fibre for rope, cloth, shoes and early paper (China)
+    - rope and canvas for the English navy and US uniforms in the Second World War
+    dyes: []
+    other:
+    - hempseed oil for lamps, lacquers and paints
+    - caged-bird seed
+  lore:
+    folklore: []
+    cultures:
+    - hemp-fibre imprints on Yangshao pottery of the 5th millennium BC; achenes from about 8000 BC in Japan's Oki Islands
+    - Herodotus tells of Scythians inhaling hemp-seed smoke; Thracian and Dacian shamans, the kapnobatai, burned it for trance; seeds found at Pazyryk and a Scythian mound at Tunnug
+    - the oldest smoked cannabis, about 2,500 years old, from a Pamir cemetery in Taxkorgan
+    - brought to Africa by Indian travellers and south by Bantu settlers; smoked by Khoisan and Bantu peoples before 1652
+    - Henry VIII urged hemp growing for the navy; the 1942 US film Hemp for Victory
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the smoke of Scythian and Thracian trance"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - rope and sailcloth from one plant, visions from another of the same kind
+  sources:
+  - https://en.wikipedia.org/wiki/Cannabis_sativa
+  - https://en.wikipedia.org/wiki/History_of_cannabis
+- id: cats-ear
+  names:
+  - cat's-ear
+  - false dandelion
+  - flatweed
+  scientific: Hypochaeris radicata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: dandelion
+    danger: none
+    tell: cat's-ear flower stems are forked and solid and its leaves lobed and coarsely hairy; dandelion stems are single and hollow and its leaves jagged
+  - id: murnong
+    danger: none
+    tell: the weedy flatweed that now fills murnong's grasslands; murnong buds nod before they open
+  tier: 3
+  status: extant
+  inclusion:
+  - lookalike
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to Europe, the Caucasus and North Africa; introduced to Asia, Japan, Australia, New Zealand, the Pacific, southern Africa and the Americas, in at least 40 countries; Tasmania (42° S) to Scandinavia (63° N)
+    ecosystem: lawns, pasture, roadsides and newly ploughed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: prefers drier upland soil
+    elevation_m:
+    - 0
+    - 4500
+    substrate: drier upland soils
+    hosts: []
+    niche: lawns, overgrazed pasture, roadsides and berry fields
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: evergreen rosette
+    note: flowering given as spring to autumn, turned into northern-hemisphere months; flowers open in daylight and close by night and in rain
+  form:
+    habit: low rosette with forked flower stems
+    height_m: null
+    spread_m: null
+    leaves: lobed, coarsely hairy, up to 20 cm
+    flowers: bright yellow dandelion-like heads on forked, solid stems
+    flower_size_cm: null
+    fruit: achenes on feathery parachutes, carried 10 m to 100 m by wind
+    underground: central taproot; crowns split to clone
+    armature: null
+    smell: null
+    notable: milky sap in all parts
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - roots
+    preparation: leaves raw in salad, steamed or stir-fried, boiled in Crete (pachiés); root roasted as a coffee substitute
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - salad and boiled greens
+    - roasted-root coffee substitute
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage favoured by sheep and snowshoe hares, comparable to white clover
+  lore:
+    folklore: []
+    cultures:
+    - stringhalt in horses and donkeys that eat too much, cause unknown
+    - accidentally introduced to Jeju Island in the 1980s and its dominant invader within three decades
+    - spread worldwide mainly as a contaminant of crop and pasture seed
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the false dandelion, a harmless double for teaching identification
+  sources:
+  - https://en.wikipedia.org/wiki/Hypochaeris_radicata
+- id: cattail
+  names:
+  - cattail
+  - bulrush
+  - reedmace
+  - raupō
+  scientific: Typha latifolia
+  rank: group
+  stands_for:
+  - "Typha angustifolia: lesser bulrush"
+  - "Typha domingensis: southern cattail"
+  - "Typha orientalis: raupō of New Zealand and Australia"
+  distinct_from:
+  - "common-club-rush: also called bulrush; round leafless stems"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: native widely in Eurasia and North America and more locally in Africa and South America; introduced and invasive in Australia and Hawaii, reported from South-East Asia and New Zealand
+    ecosystem: freshwater marshes and pond margins
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: from tropical to northern temperate, humid coasts to dry continental interiors; always in or by water
+    elevation_m:
+    - 0
+    - 2300
+    substrate: flooded ground up to 0.8 m deep, fresh or slightly brackish; floating mats in deeper water
+    hosts: []
+    niche: shallow edges of ponds, lakes and marshes; T. angustifolia in deeper water
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    fruiting:
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
+    - 3
+    - 4
+    foliage: dies back
+    note: northern hemisphere; the brown seed heads persist through winter and break up into fluff in spring, so fruiting months are judged from that
+  form:
+    habit: tall emergent stands of flat leaves
+    height_m:
+    - 1.5
+    - 3
+    spread_m: null
+    leaves: flat, 2–4 cm broad, appearing in spring and dying in autumn
+    flowers: dense spike, a tassel of male flowers directly above the female (in T. angustifolia separated by 3–8 cm of bare stem)
+    flower_size_cm: null
+    fruit: brown sausage-shaped head of tiny seeds on hairs
+    underground: starchy rhizomes
+    armature: null
+    smell: null
+    notable: absorbs pollutants and is used for bioremediation
+  edibility:
+    rating: edible
+    edible_parts:
+    - rhizomes
+    - peeled stems and leaf bases
+    - young flower spikes
+    - young shoots
+    - pollen
+    preparation: rhizomes cooked and peeled or ground to meal; stems and leaf bases raw or cooked; pollen as flavouring; avoid plants from polluted water or with a bitter or spicy taste
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - rhizome meal
+    - shoots and spikes
+    - pollen
+    medicinal:
+    - cattail pollen as a healing powder in the Kojiki tale
+    psychoactive: []
+    fibre:
+    - woven chair seats in Greece
+    - soli-soli mats, bags and hats of the Camotes Islands, Philippines
+    dyes: []
+    other:
+    - bioremediation of polluted water
+  lore:
+    folklore:
+    - in the Kojiki, Ōnamuchi (Ōkuninushi) tells the flayed hare of Inaba to wash in river water and roll in cattail pollen, which heals it; the hare, revealed as a god, foretells his marriage to Princess Yakami
+    cultures:
+    - a food, medicine and material of Indigenous peoples of British Columbia
+    - the Soli-soli Festival of San Francisco, Camotes Islands, held round St Joseph's Day (19 March)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: the healing pollen of a god's tale"
+    dimensions:
+    - terra
+    hooks:
+    - "the forager's supermarket of the marsh: root, shoot, spike and pollen"
+    - weaving reed for mats and seats
+  sources:
+  - https://en.wikipedia.org/wiki/Typha_latifolia
+  - https://en.wikipedia.org/wiki/Hare_of_Inaba
+- id: chives
+  names:
+  - chives
+  - wild chives
+  scientific: Allium schoenoprasum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "chinese-chives: flat leaves, white flowers and a garlic smell"
+  lookalikes:
+  - id: death-camas
+    danger: deadly
+    tell: chives smell of onion and have round, hollow leaves; death camas has no onion smell
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: temperate Europe, Asia (the Urals to Kamchatka, Korea, Hokkaido and Honshu, south to Iran and the western Himalaya) and North America (Alaska, Canada, the northern United States); the only Allium native to both the Old and New Worlds
+    ecosystem: river gravels and mountain meadows in the wild; herb gardens everywhere
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: well-drained soil rich in organic matter, pH 6–7
+    hosts: []
+    niche: full sun
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting:
+    - 7
+    - 8
+    foliage: dies back
+    note: northern hemisphere; April–May in the south of its range, June in the north; seed matures in summer, turned into months
+  form:
+    habit: dense clumps from clustered bulbs
+    height_m: 0.25
+    spread_m: null
+    leaves: hollow round tubes, grass-like, shorter than the flower stems
+    flowers: pale purple six-petalled stars in a dense round head of 10–30, in a papery bract before opening
+    flower_size_cm:
+    - 1
+    - 2
+    fruit: small three-valved capsule
+    underground: slender conical bulbs 2–3 cm long in clusters
+    armature: null
+    smell: mild onion
+    notable: repels most insects; rich in nectar
+  edibility:
+    rating: choice
+    edible_parts:
+    - leaves
+    - flower stems
+    - flower buds
+    - flowers
+    preparation: chopped raw as a herb; flowers in salads and blossom vinegar
+    toxins: []
+    effects: null
+    cultivated: garden herb, cultivated in Europe since the Middle Ages
+    market: sold fresh year-round
+  products:
+    food:
+    - one of the French fines herbes
+    - with quark in Poland and Germany; in the gräddfil sauce for Swedish midsummer herring
+    medicinal:
+    - Romans used it for sunburn and sore throat
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - planted in flowerbed borders and its juice sprayed against insects, mildew and scab
+    - dried flowers in ornamental bouquets
+    - fed to cattle by 19th-century Dutch farmers to flavour the milk
+  lore:
+    folklore:
+    - bunches of dried chives hung in a house were believed to ward off disease and evil; Romani used them in fortune-telling
+    cultures:
+    - rush leek of the Middle Ages
+    - Martial (80 AD) advised closed-mouthed kisses after eating Tarentine leek
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - an evil-warding bundle hung by the door
+    - the wild onion of both worlds, with a deadly double that has no smell
+  sources:
+  - https://en.wikipedia.org/wiki/Chives
+- id: cleavers
+  names:
+  - cleavers
+  - goosegrass
+  - sticky willy
+  - catchweed
+  scientific: Galium aparine
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native from Britain and the Canary Islands across Europe, North Africa and Asia to Japan; naturalised in the Americas, Australia, New Zealand and parts of Africa (perhaps native in North America)
+    ecosystem: hedges, waste places and gardens
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: moist, heavy soil rich in nitrogen and phosphorus, pH 5.5–8, tolerating poor drainage; limestone scree
+    hosts: []
+    niche: hedges, waste places, scree and gardens; after fire
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: annual
+    note: flowers given as early spring to summer, turned into northern-hemisphere months
+  form:
+    habit: straggling scrambler clinging over other plants
+    height_m: 1.2
+    spread_m: null
+    leaves: narrow, in whorls of six to eight on square stems, hooked like the stems
+    flowers: tiny white to greenish four-petalled stars in twos and threes
+    flower_size_cm: null
+    fruit: round burrs of one to three seeds covered in hooked hairs
+    underground: null
+    armature: tiny hooked hairs on stems, leaves and fruit; many small scratches can look like a rash
+    smell: null
+    notable: sticks to clothing and fur
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves and stems
+    - fruits
+    preparation: young leaves and stems cooked before the fruits harden; fruits dried and roasted as a coffee substitute (in the coffee family)
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - cooked greens
+    - roasted-fruit coffee substitute
+    medicinal:
+    - poultices and washes for skin complaints, light wounds, burns and venomous bites
+    psychoactive: []
+    fibre:
+    - dried matted stems stuffed mattresses
+    - barbed stems made a rough sieve to strain milk (Dioscorides; Linnaeus in Sweden, still practised)
+    dyes:
+    - permanent red from the roots
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - children in Britain and Ireland stick it on each other in play
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a milk sieve and a red dye from the stickiest weed in the hedge
+  sources:
+  - https://en.wikipedia.org/wiki/Galium_aparine
+- id: cloudberry
+  names:
+  - cloudberry
+  - bakeapple
+  - lakka
+  - akpik
+  scientific: Rubus chamaemorus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: circumpolar boreal, 78° N south to about 55° N and in mountains to 44° N; the Nordic countries, the Pennines and Scottish Highlands, northern Russia to Hokkaido, Greenland, northern Canada, Alaska and the north-eastern United States
+    ecosystem: bogs, marshes, wet meadows, tundra and boreal forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: fruit set only since 2023 on Svalbard, with warming
+    elevation_m: 1743
+    substrate: acid ground, pH 3.5–5, often in sphagnum
+    hosts: []
+    niche: sphagnum bogs and wet ground, open or under trees, especially black spruce; more fruit under trees than in the open
+    strata:
+    - floor
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 8
+    - 9
+    foliage: dies back
+    note: northern hemisphere; fruit ripens amber in early autumn, turned into months; flowering months not given
+  form:
+    habit: low herb, one flower per stem, spreading by rhizome into dense patches
+    height_m:
+    - 0.1
+    - 0.25
+    spread_m: null
+    leaves: one to three per stem, with five to seven palmate lobes
+    flowers: white, sometimes red-tipped; male and female on separate plants
+    flower_size_cm: null
+    fruit: raspberry-like berry of 5–25 drupelets, pale red ripening to golden amber, soft, juicy and tart
+    underground: rhizomes up to 10 m long, 10–15 cm deep
+    armature: null
+    smell: aroma includes vanillin
+    notable: sepals close round the young fruit and open again when it ripens
+  edibility:
+    rating: choice
+    edible_parts:
+    - berries
+    preparation: fresh with cream and sugar, jam, juice, tarts, liqueur; mixed with seal oil and fat into akutaq
+    toxins: []
+    effects: null
+    cultivated: false
+    market: picked wild and sold; Norrland's gold
+  products:
+    food:
+    - with leipäjuusto cheese (Finland), moltekrem (Norway), on waffles and ice cream (Sweden)
+    - bakeapple pie, jam and wine (Newfoundland and Labrador)
+    - akutaq, 'Eskimo ice cream', of the Yup'ik and Iñupiat
+    - lakkalikööri liqueur, chicoutai liqueur of Quebec, akvavit flavouring
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a key traditional food of the Yup'ik, Inuit and Sámi
+    - picking unripe cloudberries was illegal in Norway from 1970 to 2004; in northern Norway only locals may carry berries away from public land
+    - harvest festivals at Garnish and Forteau, Newfoundland and Labrador
+    - Camden's Britain (1637) explains the name by the berry on top of Pendle Hill that seemed to come out of the clouds
+    symbolism:
+    - on the Finnish 2-euro coin
+    - Beinn nan Oighreag, 'hill of the cloudberries', in Breadalbane
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - Norrland's gold, a prized and regulated bog harvest
+    - one amber berry per stem, a scarce reward of the far north
+  sources:
+  - https://en.wikipedia.org/wiki/Rubus_chamaemorus
+- id: common-chickweed
+  names:
+  - common chickweed
+  - chickweed
+  - chickenwort
+  scientific: Stellaria media
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: scarlet-pimpernel
+    danger: mild
+    tell: chickweed has tiny white flowers whose five petals are split almost to the base, and a single line of hairs down the stem; scarlet pimpernel's flowers are red
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - lookalike
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to Eurasia; naturalised throughout the world
+    ecosystem: gardens, farmland, lawns, meadows and waste ground
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from its worldwide weed range
+    elevation_m: null
+    substrate: fertile, moist soil (Ellenberg N 7, F 5)
+    hosts: []
+    niche: lawns, meadows, waste places and open ground; fairly light-loving (Ellenberg L 7)
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    fruiting:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    foliage: annual
+    note: flowers throughout the year in northern Europe in mild weather, setting capsules at once
+  form:
+    habit: lax sprawling annual
+    height_m: 0.4
+    spread_m: null
+    leaves: small, oval, opposite, hairless, 6–25 mm
+    flowers: tiny white stars under 1 cm, five deeply split petals that look like ten, inside longer hairy sepals
+    flower_size_cm: 1
+    fruit: capsule
+    underground: null
+    armature: null
+    smell: null
+    notable: a single line of hairs down the stem, changing sides at each node
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves and stems
+    preparation: raw in salads, as a leaf vegetable
+    toxins:
+    - saponins
+    effects: null
+    cultivated: sometimes grown as a salad crop or for poultry
+    market: null
+  products:
+    food:
+    - salad green
+    - one of the herbs of the Japanese nanakusa festival dish
+    medicinal:
+    - folk remedy for itchy skin and lung complaints; Gerard recommended it for mange
+    - the Ainu applied steeped stems to bruises and aching bones
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - food for chickens and cage birds
+  lore:
+    folklore: []
+    cultures:
+    - hakobera, one of the seven herbs of Nanakusa-no-sekku
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a year-round green for hens and for hungry foragers in winter
+  sources:
+  - https://en.wikipedia.org/wiki/Stellaria_media
+- id: common-club-rush
+  names:
+  - common club-rush
+  - bulrush
+  - tule
+  - totora
+  scientific: Schoenoplectus lacustris
+  rank: group
+  stands_for:
+  - "Schoenoplectus tabernaemontani: grey club-rush"
+  - "Schoenoplectus acutus: hardstem tule"
+  - "Schoenoplectus californicus: totora and California bulrush"
+  distinct_from:
+  - "cattail: cattail has flat leaves and a brown sausage head; both are called bulrush"
+  - "soft-rush: soft rush grows in clumps on wet ground, not standing in open water"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - cultural
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: S. lacustris across Europe (rare in the far north), Asia to Mongolia, North Africa and southern Africa; S. californicus in the southern and western United States, Mexico, Central and South America, Easter Island and the Falklands
+    ecosystem: lake and river shallows and marshes
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: aquatic; bands follow the range of the whole group
+    elevation_m: null
+    substrate: fresh water 0.3–1.5 m deep, sometimes deeper
+    hosts: []
+    niche: standing in open water of lakes and ponds
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given
+  form:
+    habit: tall stands of round leafless stems from rhizomes
+    height_m: 3.5
+    spread_m: null
+    leaves: reduced to bladeless sheaths, though blades up to 1 m form under water
+    flowers: branched tufts of brown spikelets 6–15 mm near the stem top
+    flower_size_cm: null
+    fruit: nutlet
+    underground: rhizome
+    armature: null
+    smell: null
+    notable: stems round and green, 5–15 mm thick; grey club-rush is smaller and glaucous, S. californicus usually triangular in section
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: totora is farmed in seaside wetlands in Peru for boats
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - totora reed for boats, houses and floating islands
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the Uros of Lake Titicaca live on floating islands built of totora
+    - the caballito de totora reed boats of Peru, made for over 3,000 years; the totora farms are protected in the Swamps of Huanchaco reserve
+    - totora also grows on remote Easter Island
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - reed to build boats and even islands, for a lake people
+  sources:
+  - https://en.wikipedia.org/wiki/Schoenoplectus_lacustris
+  - https://en.wikipedia.org/wiki/Schoenoplectus_californicus
