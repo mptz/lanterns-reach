@@ -180,3 +180,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   ids from "often in palm trees" (trim?). Rated `unknown` though tagged: `chitrak`, `hadjod`,
   `cobra-lily`, `himalayan-nettle`, `crape-jasmine`. Possible pair: `chiretta`/`kalmegh` (green
   chiretta, an adulterant).
+- South–Southeast Asia 3-4: `mat-sedge` may be `nut-grass` (*Cyperus rotundus*, korai) on
+  Wikipedia's evidence; `psyllium` is Mediterranean by origin; `kodo-millet` African by origin;
+  `sea-bean` has a dream/psychoactive use its tags lack; `telegraph-plant` holds trace DMT;
+  `sesame` perennial per en.wikipedia. For climbers `height_m` holds vine length (note in
+  `notable`). `rosary-pea` (abrin) fetched normally, so a retry of `castor-bean` may succeed.
+  Rated `unknown` though tagged edible: `senduduk`, `shatavari`, `tropical-pitcher-plant`.

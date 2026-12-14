@@ -1,0 +1,2560 @@
+- id: sanjeevani
+  names:
+  - sanjeevani
+  - sanjivani booti
+  - Selaginella bryopteris
+  scientific: Selaginella bryopteris
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'resurrection-plant: the Chihuahuan spikemoss'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - striking
+  - medicinal
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: India, notably the hills of the Aravalli Range
+    ecosystem: tropical hills
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: bands judged from the Aravalli hills; the source gives no climate
+    elevation_m: null
+    substrate: rock
+    hosts: []
+    niche: lithophyte on rocks of tropical hills
+    strata:
+    - floor
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: a spikemoss, no flowers; spore season not given
+  form:
+    habit: small rock-growing spikemoss
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: studied for its tolerance of heat shock, ultraviolet and oxidative stress (2005)
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - folk remedy for heat stroke, painful urination, irregular periods and jaundice, unproven
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - proposed as the sanjeevani of the Ramayana, the life-giving herb; when Lakshmana lay wounded by Indrajit, Hanuman, unable to tell the herb, carried the whole mountain (the Oshadhiparvata) back to revive him
+    - some texts say the sanjeevani glows in the dark
+    cultures:
+    - "a CSIR search of the old texts could not confirm any plant as sanjeevani; other candidates are Dendrobium plicatile and Cressa cretica"
+    - Uttarakhand set aside 250 million rupees in 2016 to search the Dronagiri range for it
+    symbolism:
+    - the name means "one that infuses life"
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a candidate for the herb that raises the dying"
+      liminality: "moderate: the mythic herb no one can identify"
+    dimensions:
+    - aether
+    hooks:
+    - a revival herb, gathered with the whole hillside if you can't tell it apart
+  sources:
+  - https://en.wikipedia.org/wiki/Selaginella_bryopteris
+  - https://en.wikipedia.org/wiki/Sanjeevani_(plant)
+- id: sarpagandha
+  names:
+  - sarpagandha
+  - Indian snakeroot
+  - rauvolfia
+  - chandrika
+  scientific: Rauvolfia serpentina
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: India to Indonesia, including Sri Lanka, Pakistan, Myanmar, Thailand, Malaysia and southern China
+    ecosystem: sub-Himalayan and mountain forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      note: bands judged from the forest habitat
+    elevation_m:
+    - 800
+    - 1500
+    substrate: null
+    hosts: []
+    niche: forest undershrub; en.wikipedia gives up to 1,000 m in the sub-Himalaya
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; mainly April and May, sometimes from February and again in October
+  form:
+    habit: upright evergreen dwarf shrub
+    height_m:
+    - 0.5
+    - 1
+    spread_m: null
+    leaves: whorled, glossy, ovate to lanceolate
+    flowers: small, salver-shaped, white-pink tube 1.2–1.7 cm long with white lobes, on reddish stalks
+    flower_size_cm: null
+    fruit: pea-sized drupes 7–8 mm, green, then orange-red, black when ripe, often paired
+    underground: medicinal root and rhizome, the alkaloids mostly in the bark
+    armature: null
+    smell: null
+    notable: about 60 alkaloids, 1–2% of the root
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - reserpine
+    - ajmaline
+    - ajmalicine
+    - serpentine
+    - rescinnamine
+    effects: reserpine is linked to vomiting, diarrhoea, dizziness, headache, anxiety and hypersensitivity; the sources give no figures for poisoning from the plant itself
+    cultivated: medicinal crop
+    market: India has banned exports since 1997 to protect wild stands; CITES Appendix II
+  products:
+    food: []
+    medicinal:
+    - reserpine, which lowers blood pressure (about 8 mmHg against placebo) and was used against schizophrenia in the 1950s and 1960s
+    - Ayurvedic and folk remedy for snakebite, insect bites, fever, dysentery and difficult births, and a supposed cure for insanity
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named in Hindu manuscripts from as early as 1000 BCE
+    - reached Europe in the early 18th century
+    symbolism:
+    - sarpagandha, snake-scented
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "neutral: a calming root that is a poison in excess"
+    dimensions:
+    - terra
+    hooks:
+    - a snakebite and madness root for the healer, rare from overdigging
+  sources:
+  - https://en.wikipedia.org/wiki/Rauvolfia_serpentina
+  - https://de.wikipedia.org/wiki/Indische_Schlangenwurzel
+- id: sea-bean
+  names:
+  - sea bean
+  - monkey ladder
+  - St Thomas bean
+  - gugo
+  - garbe
+  scientific: Entada rheedei
+  rank: group
+  stands_for:
+  - 'Entada phaseoloides: gugo, whose bark is a Philippine shampoo'
+  - 'Entada gigas: the Atlantic sea heart'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: tropical Africa, South Africa, tropical Asia and Queensland (E. phaseoloides from mainland Asia through Melanesia to northern Australia and the western Pacific)
+    ecosystem: river and estuary banks and swamp forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: bands judged from the range and swamp-forest habitat
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: a liana of riverside and swamp forest; seeds wash up on beaches
+    strata:
+    - canopy
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given in the sources
+  form:
+    habit: huge woody liana with twisted stems
+    height_m: 120
+    spread_m: null
+    leaves: E. phaseoloides leaves up to 25 cm, pinnules up to 10 by 5 cm
+    flowers: tiny flowers on spikes 25–30 cm long
+    flower_size_cm: 0.12
+    fruit: woody pods up to 2 m long (E. phaseoloides 1–1.2 m, about 12 one-seeded segments)
+    underground: null
+    armature: null
+    smell: null
+    notable: the thick seed coat survives long in sea water, so the seeds drift across oceans; seeds 5–6 cm, glossy brown; height is the stem's length
+  edibility:
+    rating: psychoactive
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: the seed kernel of E. rheedei, eaten or dried and smoked with tobacco before sleep, is used in African medicine to bring vivid dreams; the sources give no toxicity
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - ointment for jaundice, toothache, ulcers and sore muscles (Africa)
+    psychoactive:
+    - African dream herb, taken to speak with the spirit world in dreams
+    fibre: []
+    dyes: []
+    other:
+    - gugo shampoo and hair tonic from soaked, rubbed bark (E. phaseoloides, Philippines), rich in saponin
+    - seeds sold as jewellery and charms; ocarinas made from a seed
+  lore:
+    folklore:
+    - seeds carried as good-luck charms
+    cultures:
+    - in Tonga the seeds, paʻanga, are worn as ankle rattles for the kailao dance and played in the game lafo; Tonga's currency shares the name
+    - named for Hendrik van Rheede tot Draakestein
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: a sea-drifted seed that opens the way to dreams of spirits"
+    dimensions:
+    - enigma
+    hooks:
+    - a beachcombed seed for dream potions
+    - a bark that lathers into soap
+  sources:
+  - https://en.wikipedia.org/wiki/Entada_rheedei
+  - https://en.wikipedia.org/wiki/Entada_phaseoloides
+- id: senduduk
+  names:
+  - senduduk
+  - Singapore rhododendron
+  - Malabar melastome
+  - putki
+  scientific: Melastoma malabathricum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - medicinal
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Seychelles and tropical and subtropical Asia to Australia and the western Pacific
+    ecosystem: grassland, sparse forest, scrub and abandoned land
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      note: bands judged from the range
+    elevation_m:
+    - 100
+    - 2800
+    substrate: a wide range of soils; accumulates aluminium
+    hosts: []
+    niche: scrub (belukar) and abandoned land; a weed of plantations and gardens
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the sources
+  form:
+    habit: erect, much-branched shrub
+    height_m: 3
+    spread_m: null
+    leaves: elliptic-lanceolate, up to 7 cm, with three main veins from base to tip
+    flowers: pink, violet or mauve (rarely white), in short terminal clusters
+    flower_size_cm: null
+    fruit: berry that breaks open to show soft dark blue pulp and orange seeds
+    underground: null
+    armature: bristly scales and hairs on the reddish stems
+    smell: null
+    notable: an aluminium hyperaccumulator, studied for cleaning soil; not related to true rhododendrons
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - the white-flowered form is a Malay remedy for poisoning (santau)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - phytoremediation of aluminium
+  lore:
+    folklore: []
+    cultures:
+    - senggani in Indonesia, kedukduk in Bali
+    - declared a noxious weed in the United States
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a weed of cleared land whose rare white form cures poisoning
+  sources:
+  - https://en.wikipedia.org/wiki/Melastoma_malabathricum
+  - https://ms.wikipedia.org/wiki/Senduduk
+- id: sesame
+  names:
+  - sesame
+  - til
+  - ellu
+  - gingelly
+  scientific: Sesamum indicum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: domesticated in the Indian subcontinent; grown and naturalised through the tropics, India, Myanmar, Sudan, Nigeria and Ethiopia growing most
+    ecosystem: dry fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: needs 90–120 frost-free days and does best above 23 °C; drought-tolerant, but not of waterlogging or salt
+    elevation_m: null
+    substrate: well-drained soil, not salty
+    hosts: []
+    niche: field crop where other crops fail, a "survivor crop"
+    strata:
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: flowering depends on day length and cultivar; en.wikipedia calls it perennial but it is grown as a season's crop
+  form:
+    habit: upright herb
+    height_m:
+    - 0.5
+    - 1
+    spread_m: null
+    leaves: opposite, broadly lanceolate, 4–14 cm long
+    flowers: tubular, white, pink or purple
+    flower_size_cm:
+    - 2.5
+    - 3
+    fruit: four-celled capsule 2–3 cm that bursts open when ripe, scattering white or black seeds 3–4 mm long
+    underground: extensive root system
+    armature: null
+    smell: null
+    notable: shattering capsules make harvest hard; plants are cut and stood upright to finish ripening
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - seed oil
+    - leaves
+    preparation: tahini, halva and za'atar in the Middle East; chikki and til-patti in India; gomashio and roasted oil in Japan; black sesame paste in China
+    toxins: []
+    effects: a major food allergen, sometimes causing anaphylaxis, and cross-reacting with peanut, hazelnut and almond
+    cultivated: field crop
+    market: about 6.7 million tonnes a year (2024)
+  products:
+    food:
+    - seeds
+    - sesame oil
+    - tahini and halva
+    medicinal:
+    - mucilaginous leaves used against dysentery and cholera
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - seed cake, 35–50% protein, for livestock and poultry feed
+    - required in early 20th-century European margarine to tell it from butter
+  lore:
+    folklore: []
+    cultures:
+    - charred seed from 3500–3050 BC in the Indian subcontinent
+    - grown in ancient Egypt (sesemt, in the Ebers Papyrus and Tutankhamun's grave goods) and pressed in Urartu by 750 BC
+    - brought to colonial America by enslaved West Africans; benne, from Maninka
+    symbolism:
+    - perhaps the source of "open sesame", from the pods splitting with a pop
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "the seed pod that opens itself: a key or password motif"
+    - lamp and cooking oil from a drought crop
+  sources:
+  - https://en.wikipedia.org/wiki/Sesame
+- id: shatavari
+  names:
+  - shatavari
+  - satavar
+  - wild asparagus
+  scientific: Asparagus racemosus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Africa through southern Asia and the Indian subcontinent to northern Australia
+    ecosystem: piedmont plains
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: temperature judged from the range
+    elevation_m:
+    - 1300
+    - 1400
+    substrate: gravelly, rocky soils
+    hosts: []
+    niche: gravelly rocky ground high on piedmont plains
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 7
+    fruiting:
+    - 9
+    foliage: null
+    note: northern hemisphere
+  form:
+    habit: climber
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: pine-needle-like shiny green cladodes
+    flowers: minute and white
+    flower_size_cm: null
+    fruit: blackish-purple globular berries
+    underground: dozens of tuberous roots about 1 m long, tapering at both ends
+    armature: short spiky flower stems
+    smell: null
+    notable: stems up to 4 m
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - Ayurvedic remedy for menstrual and pregnancy complaints; trials on lactation found no effect
+    - roots boiled into a wash for colds by the Aboriginal people of the Moyle River, Northern Territory (yerrwuwu)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bundle of long tuber roots dug for a women's tonic
+  sources:
+  - https://en.wikipedia.org/wiki/Asparagus_racemosus
+- id: shirui-lily
+  names:
+  - Shirui lily
+  - Siroi lily
+  - Kashong Timrawon
+  scientific: Lilium mackliniae
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: only the upper Shirui hills, Ukhrul district, Manipur, near the Myanmar border
+    ecosystem: hilltop grassland and forest edge
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - humid
+      note: bands judged from the elevation and monsoon flowering
+    elevation_m:
+    - 1730
+    - 2590
+    substrate: moist humus
+    hosts: []
+    niche: shaded spots sheltered from direct summer sun
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; peak bloom given as 15 May–5 June, and wild flowering as the monsoon months of June and July
+  form:
+    habit: lily from a bulb
+    height_m:
+    - 0.3
+    - 0.91
+    spread_m: null
+    leaves: null
+    flowers: one to seven nodding trumpets, pale bluish-pink (reddish-purple outside), ivory or pale pink inside
+    flower_size_cm: null
+    fruit: null
+    underground: bulb
+    armature: null
+    smell: null
+    notable: the petals are said to show seven colours under a microscope
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - a princess who lived on the hill with her lover Shirui still waits for him after death, and the lily grows from her grave
+    - Lily, daughter of the goddess Philava, guards the hills
+    - two lovers leapt to their deaths from the cliffs, and the flower came from them
+    cultures:
+    - found in 1946 by Frank and Jean Kingdon-Ward and named by him for her; RHS merit prize 1948
+    - state flower of Manipur, on an India Post stamp; Siroi National Park (1982) and the Shirui Lily Festival (from 2017)
+    - threatened by tourism, litter, picking, uprooting and bamboo; 375 lab-grown plantlets replanted on the peak in 2015
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a flower of one hilltop that grows from a waiting princess's grave"
+    dimensions:
+    - aether
+    hooks:
+    - a single-mountain lily for a lovers' quest
+  sources:
+  - https://en.wikipedia.org/wiki/Lilium_mackliniae
+- id: siam-weed
+  names:
+  - Siam weed
+  - Christmas bush
+  - jack-in-the-bush
+  - kopal
+  - communist weed
+  scientific: Chromolaena odorata
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'mile-a-minute: the other American invader, a twining vine, not a shrubby daisy'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: native from Florida and Texas through Mexico and the Caribbean to South America; escaped in the 19th century from gardens in Dhaka, Java and Peradeniya, and now through tropical Asia, West and southern Africa, Queensland (1994) and Hawaiʻi (2021)
+    ecosystem: disturbed land, fallows, plantations and forest edges
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open disturbed ground; in shade it scrambles up as a creeper
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the source
+  form:
+    habit: scrambling shrubby daisy
+    height_m: 2.5
+    spread_m: null
+    leaves: opposite, triangular to elliptic, toothed, 4–10 cm long
+    flowers: white to pale pink tubular heads, 10–35 in panicles at the branch ends
+    flower_size_cm: null
+    fruit: hairy achenes, 80,000–90,000 a plant, blown by wind or carried on fur and clothes
+    underground: null
+    armature: null
+    smell: crushed leaves pungent and aromatic
+    notable: in shade it climbs to 10 m; grows over 3 cm a day
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: toxic to cattle; can cause allergic reactions in people
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - larvicidal against the main mosquito vectors
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - introduced to Ivory Coast in 1952 to smother Imperata grass
+  lore:
+    folklore: []
+    cultures:
+    - called triffid, after Wyndham's novel, and acheampong leaves
+    - its Malayalam name is kammyunist pacha, communist green
+    - the worst invader of Africa's protected rainforests; its flammability burns forest edges
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "high: a fire-carrying thicket that poisons the herd"
+    dimensions:
+    - terra
+    hooks:
+    - a blight that spreads fire to the forest edge
+  sources:
+  - https://en.wikipedia.org/wiki/Chromolaena_odorata
+- id: snake-gourd
+  names:
+  - snake gourd
+  - chichinda
+  - padwal
+  - pudalankai
+  scientific: Trichosanthes cucumerina
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'luffa: ridged or smooth, dries to a sponge'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - flowers
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: wild through South and Southeast Asia and southern China, and native in northern Australia; naturalised in Florida, Africa and Indian and Pacific Ocean islands
+    ecosystem: gardens and scrub of the warm lowlands
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: a tropical and subtropical vine
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: climbs by tendrils on trellises and bushes
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given in the source
+  form:
+    habit: climbing vine with tendrils
+    height_m: null
+    spread_m: null
+    leaves: palmately lobed, up to 25 cm
+    flowers: white, opening at night, the petal edges fringed with long branching threads that curl by day and unfurl into lace at night
+    flower_size_cm: null
+    fruit: narrow twisted gourd up to 1.5 m young and 2 m ripe, ripening deep orange-red
+    underground: null
+    armature: null
+    smell: some cultivars' young fruit smells unpleasant until cooked
+    notable: a weight tied to the tip makes the fruit grow straight
+  edibility:
+    rating: edible
+    edible_parts:
+    - young fruit
+    - shoots
+    - tendrils
+    - leaves
+    - ripe pulp
+    preparation: young fruit in curries and stews; shoots and leaves as greens; the ripe fruit is too bitter, but its red pulp stands in for tomato in Africa
+    toxins: []
+    effects: null
+    cultivated: garden and field vegetable on trellises
+    market: null
+  products:
+    food:
+    - young gourds
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - dried gourds once used as a soap substitute
+  lore:
+    folklore: []
+    cultures:
+    - snake tomato; pudalangai in Tamil
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: lace flowers that unfurl only in the dark"
+    dimensions:
+    - terra
+    hooks:
+    - a night flower whose fringes open at dusk, a moonlight reagent
+  sources:
+  - https://en.wikipedia.org/wiki/Trichosanthes_cucumerina
+- id: sola-pith
+  names:
+  - sola pith
+  - shola
+  - sholapith
+  - Indian cork
+  scientific: Aeschynomene aspera
+  rank: group
+  stands_for:
+  - 'Aeschynomene indica: the smaller Indian jointvetch'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: forb
+  life_cycle: null
+  habitat:
+    range: tropical Asia from Pakistan and India to Indochina and Indonesia; gathered in Bengal, Assam, Odisha and the Deccan
+    ecosystem: marshes, waterlogged ground and rice paddies
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - wet
+      note: moisture judged from the marsh habitat
+    elevation_m: null
+    substrate: waterlogged mud
+    hosts: []
+    niche: grows wild in marshy, waterlogged places; a minor weed of rice paddies
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given in the sources
+  form:
+    habit: aquatic legume with a thick spongy stem
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: the stem's milky-white wood, about 3.8 cm across, is among the lightest woods in the world, often mistaken for pith
+  edibility:
+    rating: edible
+    edible_parts:
+    - young leaves
+    - flowers
+    preparation: eaten in salads in Cambodia in times of famine
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - famine salads
+    medicinal:
+    - Cambodian remedy for uterine bleeding
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - shola crafts - idol ornaments, garlands, bridal topor crowns, figurines and pandal decorations
+    - the sola topi or pith helmet of the colonial tropics
+    - chew toys for pet birds
+  lore:
+    folklore: []
+    cultures:
+    - the Malakar, "garland makers", about 5,000 artisans in West Bengal, carve it; a piece can take months
+    - topor headdresses for Bengali brides and grooms; shola idols from Kumortuli sent to pujas abroad
+    - the pith helmet was worn in British India and Egypt until the 1960s, and by Chennai traffic police in summer
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a feather-light white wood for crowns, masks and helmets
+  sources:
+  - https://en.wikipedia.org/wiki/Aeschynomene_aspera
+  - https://en.wikipedia.org/wiki/Sholapith
+- id: sugarcane
+  names:
+  - sugarcane
+  - ganna
+  - ikshu
+  - tebu
+  scientific: Saccharum officinarum
+  rank: group
+  stands_for:
+  - 'Saccharum barberi: the old north Indian canes'
+  - 'Saccharum sinense: Chinese cane'
+  - the modern hybrid canes
+  distinct_from:
+  - 'kans-grass: the wild cane, thin-stemmed and plumed'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  - well-known
+  - folklore
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: domesticated in New Guinea; grown through the tropics and subtropics, mostly between 22°N and 22°S; Brazil and India grow most
+    ecosystem: irrigated and rain-fed fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: needs at least 60 cm of moisture a year and water for more than 6–7 months, from rain or irrigation; no hard frost
+    elevation_m: 1600
+    substrate: null
+    hosts: []
+    niche: field crop
+    strata:
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: no months given; regrows as ratoons after each cut, for 2–10 harvests; 1,600 m is near the equator
+  form:
+    habit: giant clumping grass with thick jointed canes
+    height_m:
+    - 2
+    - 7
+    spread_m: null
+    leaves: null
+    flowers: plumed flower heads
+    flower_size_cm: null
+    fruit: null
+    underground: rootstock that resprouts after cutting
+    armature: null
+    smell: null
+    notable: stalks about 5 cm thick, three-quarters of the plant, full of sucrose
+  edibility:
+    rating: edible
+    edible_parts:
+    - cane juice
+    preparation: chewed or pressed for juice; boiled to jaggery, panela and sugar
+    toxins: []
+    effects: null
+    cultivated: field crop, replanted from cuttings and cut as ratoons
+    market: about 1.9 billion tonnes a year (2022), Brazil 38% and India 23%
+  products:
+    food:
+    - sugar
+    - jaggery and panela
+    - cane juice
+    - molasses
+    medicinal: []
+    psychoactive:
+    - rum, cachaça and other spirits
+    fibre:
+    - reeds for pens, mats, screens and thatch
+    - bagasse for paper pulp
+    dyes: []
+    other:
+    - ethanol fuel
+    - bagasse as boiler fuel and mulch
+    - leaves as fodder
+  lore:
+    folklore:
+    - Kamadeva, the god of love, carries a sugarcane bow strung with a thread of buzzing bees and five flower-tipped arrows
+    cultures:
+    - bred from wild Saccharum robustum in New Guinea from about 6,000 years ago; Austronesian traders took it to India and China by about 3,000 years ago
+    - crystal sugar was first made in northern India; "sugar" comes from Sanskrit śárkarā
+    - Strabo reported Indian reeds that "yield honey without bees"
+    - Columbus brought it to the Caribbean in 1493 (first Hispaniola harvest 1501); plantations drove the Atlantic slave trade and later Indian indenture and Pacific blackbirding
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "mixed: the sweetness of the love god's bow and of the slave plantation"
+    dimensions:
+    - terra
+    hooks:
+    - "a cane that gives sugar, spirits, fuel and thatch"
+    - a bow of cane strung with bees, a love-charm weapon
+  sources:
+  - https://en.wikipedia.org/wiki/Sugarcane
+  - https://en.wikipedia.org/wiki/Kamadeva
+- id: sweet-basil
+  names:
+  - sweet basil
+  - Thai basil
+  - sabja
+  - selasih
+  - horapha
+  scientific: Ocimum basilicum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'tulsi: the sacred basil, purple-tinged and woody'
+  - 'scent-leaf: the African tree basil'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: tropical and subtropical Asia and Australasia, from India and Sri Lanka to south-east China, Southeast Asia, New Guinea and northern Australia; grown worldwide
+    ecosystem: gardens and fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: cold-sensitive; best in hot, dry, sunny conditions; planted out after frost in cool countries
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: full sun
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: an annual in temperate climates, a short-lived perennial in warm ones; no months given
+  form:
+    habit: soft bushy herb with square stems
+    height_m:
+    - 0.3
+    - 1.5
+    spread_m: null
+    leaves: glossy, ovate, in opposite pairs, green or purple
+    flowers: small, white, in a terminal spike
+    flower_size_cm: null
+    fruit: small seeds that turn to jelly when soaked
+    underground: null
+    armature: null
+    smell: sweet and aromatic, rich in estragole and linalool
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - seeds
+    preparation: fresh in pesto, sauces and soups, added late as heat kills the flavour; soaked seeds in faluda, sharbat-e-rihan and hột é drinks
+    toxins: []
+    effects: null
+    cultivated: garden and field herb
+    market: sold fresh and dried
+  products:
+    food:
+    - pesto
+    - seed jelly for drinks and desserts
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - essential oil, studied as an insect repellent
+  lore:
+    folklore:
+    - ancient Egyptians and Greeks were said to believe basil opened heaven's gates to the dead
+    cultures:
+    - in Greek and other Orthodox churches it goes into holy water, and pots stand below altars; some Greek Orthodox will not eat it
+    - in Kashmir a basil-seed sharbat, babre beole, breaks the Ramadan fast
+    - the pot of basil of Boccaccio's Decameron and Keats's poem
+    - in Portugal potted basil is given with a poem and a carnation on saints' days
+    symbolism:
+    - from Greek basilikón phytón, the royal plant; a suitor's sprig signals love in Italy
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a holy-water herb of the church and the kitchen
+  sources:
+  - https://en.wikipedia.org/wiki/Basil
+- id: tanners-cassia
+  names:
+  - tanner's cassia
+  - avaram
+  - avarai
+  - tarwar
+  scientific: Senna auriculata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: dry regions of India and Sri Lanka
+    ecosystem: dry scrub and coasts
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: drought-tolerant but not cold-tolerant; bands judged from the dry-zone range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: common along the sea coast and in Sri Lanka's dry zone
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given in the source
+  form:
+    habit: much-branched shrub
+    height_m: null
+    spread_m: null
+    leaves: pinnate, 16–24 leaflets each 2–2.5 cm
+    flowers: large, bright yellow, in short erect racemes
+    flower_size_cm: 5
+    fruit: flat papery pods 7.5–11 cm with 12–20 seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - flowers
+    - flower buds
+    preparation: dried as a tea, drunk by diabetics in place of ordinary tea
+    toxins: []
+    effects: said to contain a cardiac glycoside (sennapicrin) and anthraquinones; the leaves are laxative
+    cultivated: roadside and garden ornamental
+    market: null
+  products:
+    food:
+    - flower tea
+    medicinal:
+    - root decoction for fevers, diabetes, urinary complaints and constipation; seed powder for diabetes and on the eye for conjunctivitis
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - tannin from the bark, for tanning
+  lore:
+    folklore: []
+    cultures:
+    - in the kaappu kattu of Bhogi, at Pongal, its leaves are tied with neem and Aerva lanata in house roofs, especially in Kongu Nadu
+    symbolism:
+    - state flower of Telangana
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a tanner's bark and a protective bundle hung at the new year
+  sources:
+  - https://en.wikipedia.org/wiki/Senna_auriculata
+  - https://en.wikipedia.org/wiki/Pongal_(festival)
+- id: telegraph-plant
+  names:
+  - telegraph plant
+  - dancing plant
+  - semaphore plant
+  - gorachand
+  scientific: Codariocalyx motorius
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sensitive-plant: folds when touched; these leaflets move on their own'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - folklore
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Indian subcontinent through Southeast Asia to China, Taiwan, the Philippines and Australia; naturalised on Mauritius and Martinique
+    ecosystem: null
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: temperature judged from the range; leaflets move only above 22 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    fruiting: []
+    foliage: null
+    note: flowering months are for Pakistan
+  form:
+    habit: small shrub
+    height_m:
+    - 0.6
+    - 1.5
+    spread_m: null
+    leaves: one large end leaflet 4.5–10 cm, silky beneath, with two tiny side leaflets at its base
+    flowers: small pea flowers, pink-mauve to purple, turning orange
+    flower_size_cm: 0.85
+    fruit: hairy pods 3–4.4 cm, constricted between the seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: the side leaflets circle on their own in warm daylight, one turn every 3–5 minutes, faster when warmer; the end leaflet droops to sleep at night
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: leaves, stems and roots hold traces of DMT and 5-MeO-DMT
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - once believed to talk to other plants by its moving leaflets, hence the telegraph name
+    cultures:
+    - described in detail by Charles Darwin in The Power of Movement in Plants (1880)
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "high: a plant that moves while you watch"
+      liminality: "moderate: believed to signal to other plants"
+    dimensions:
+    - enigma
+    hooks:
+    - a living semaphore for messages between groves
+  sources:
+  - https://en.wikipedia.org/wiki/Codariocalyx_motorius
+  - https://de.wikipedia.org/wiki/Telegrafenpflanze
+- id: titan-arum
+  names:
+  - titan arum
+  - corpse flower
+  - bunga bangkai
+  scientific: Amorphophallus titanum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'rafflesia: also called corpse flower, a parasite with no leaves'
+  - 'elephant-foot-yam: the edible Amorphophallus'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: endemic to western Sumatra, chiefly southern Aceh and North Sumatra
+    ecosystem: rainforest openings on limestone hills
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - wet
+      note: moisture judged from the rainforest habitat
+    elevation_m: null
+    substrate: limestone
+    hosts: []
+    niche: gaps in the rainforest; range shrinking with habitat loss
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: a single leaf, replaced about yearly
+    note: blooms every 3–7 years in the wild; the flowers last 24–36 hours; fruit ripens over about nine months
+  form:
+    habit: one tree-like leaf from a giant corm, then a huge spike between leaves
+    height_m: 4.7
+    spread_m: null
+    leaves: a single divided leaf up to 4.7 m tall on a stalk thick as a thigh
+    flowers: a spadix over 3 m (record 3.225 m) in a spathe green and cream outside, maroon inside, with 450–5,000 small flowers at its base
+    flower_size_cm: null
+    fruit: bright red fruits on the spike, eaten by rhinoceros hornbills
+    underground: corm, often over 90 kg (record 153.9 kg)
+    armature: null
+    smell: rotting meat, from dimethyl trisulfide, dimethyl disulfide and trimethylamine; carries 800 m
+    notable: the spadix heats to 37 °C; the largest unbranched inflorescence
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: botanic-garden curiosity
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - found by Odoardo Beccari near Priaman, Sumatra, on 6 August 1878; first flowered in cultivation at Kew in 1889
+    - the name titan arum is said to have been coined for Attenborough's The Private Life of Plants (1995), the genus name being too rude for television
+    - IUCN Endangered
+    symbolism: []
+    notable_individuals:
+    - the tallest bloom, 3.225 m, at Meise Botanic Garden, 13 August 2024
+  game_fit:
+    fields:
+      weirdness: "high: a warm, reeking, three-metre bloom that lasts a day"
+    dimensions:
+    - enigma
+    hooks:
+    - a once-in-years bloom whose heat and stench draw carrion beetles and crowds
+  sources:
+  - https://en.wikipedia.org/wiki/Amorphophallus_titanum
+- id: torch-ginger
+  names:
+  - torch ginger
+  - kantan
+  - kecombrang
+  - bunga siantan
+  scientific: Etlingera elatior
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Malay Peninsula, Indonesia and New Guinea
+    ecosystem: tropical forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given; a leafy shoot lasts about 70 days, and a flower head blooms some 50 days after it appears
+  form:
+    habit: giant clumping ginger with leafy canes and separate flower stalks from the rhizome
+    height_m:
+    - 3
+    - 6
+    spread_m: null
+    leaves: leathery, about 85 cm by 18 cm
+    flowers: showy pink torch of 20–25 layers of bracts round 90–120 true flowers, on a stalk up to 2.5 m
+    flower_size_cm: 25
+    fruit: pods packed with small black seeds
+    underground: rhizome
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - flower buds
+    - shoot base
+    - fruit
+    preparation: buds in Penang asam laksa, kerabu and Thai salads, Karo arsik ikan mas and Balinese sambal kecicang; the shoot base in sambal bongkot
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and flavouring
+    market: null
+  products:
+    food:
+    - flower buds as flavouring
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - strong cellulose fibre, under study
+    dyes: []
+    other:
+    - cut flowers
+  lore:
+    folklore: []
+    cultures:
+    - honje in Sundanese, dala in Thai
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a waxy pink torch that flavours the fish broth
+  sources:
+  - https://en.wikipedia.org/wiki/Etlingera_elatior
+- id: tropical-pitcher-plant
+  names:
+  - tropical pitcher plant
+  - monkey cup
+  - Nepenthes
+  - periuk kera
+  scientific: Nepenthes
+  rank: genus
+  stands_for:
+  - 'Nepenthes rajah: giant Bornean pitcher that tree shrews use as a toilet'
+  - 'Nepenthes khasiana: the one Indian species'
+  - 'Nepenthes mirabilis: the common lowland pitcher'
+  - 'Nepenthes madagascariensis: the Madagascan outlier'
+  distinct_from:
+  - 'pitcher-plant: the American Sarracenia, ground rosettes'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: about 170 species from Madagascar, the Seychelles, Sri Lanka and India (N. khasiana) through southern China and Southeast Asia to Australia and New Caledonia; most in Borneo, Sumatra and the Philippines
+    ecosystem: lowland and montane tropical forest and open ground
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: lowland species need constant warmth, highland ones (above about 1,200 m) warm days and cool nights; all need high humidity and rain; temperature bands judged from the elevation spread
+    elevation_m: 3520
+    substrate: acid, nutrient-poor peat, white sand, sandstone or volcanic soil
+    hosts: []
+    niche: climbs or sprawls with tendrils in moderate to bright light
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: no months given
+  form:
+    habit: climbing or sprawling carnivorous vine
+    height_m: 15
+    spread_m: null
+    leaves: sword-shaped, the midrib running into a tendril that swells into a pitcher
+    flowers: small, in racemes, male and female on separate plants
+    flower_size_cm: null
+    fruit: four-sided capsule of 50–500 winged seeds
+    underground: shallow roots
+    armature: null
+    smell: null
+    notable: lidded pitchers with a slippery rim; large ground pitchers below, smaller differently shaped aerial ones above; height is the stem's length
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: most species CITES-listed; N. rajah and N. khasiana in Appendix I
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - called monkey cups from the belief that monkeys drink the rainwater in them; an orangutan was seen drinking from one (1964)
+    cultures:
+    - kantong semar in Indonesia, sako ni Hudas in the Philippines
+    - Linnaeus named the genus in 1737 after the nepenthe of Homer's Odyssey; first recorded by Flacourt in Madagascar, 1658
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a leaf that drowns and digests, now and then a rat"
+      weirdness: "moderate: tree shrews feed the plant with their droppings"
+    dimensions:
+    - enigma
+    hooks:
+    - digestive fluid from the pitcher as a dissolving reagent
+    - a forgetting draught, after the nepenthe it is named for
+  sources:
+  - https://en.wikipedia.org/wiki/Nepenthes
+  - https://ms.wikipedia.org/wiki/Periuk_kera
+- id: tuba-root
+  names:
+  - tuba root
+  - derris
+  - tuba
+  - jenu
+  scientific: Derris elliptica
+  rank: species
+  stands_for:
+  - Derris malaccensis and other fish-poison Derris
+  distinct_from:
+  - 'fish-poison-bean: the African Tephrosia'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: South and Southeast Asia (India to Indochina, Malaysia, Indonesia and the Philippines) and New Guinea; grown across the tropics and invasive in Hawaiʻi, Fiji and western Polynesia
+    ecosystem: tropical forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    fruiting:
+    - 6
+    foliage: evergreen
+    note: months are for China
+  form:
+    habit: robust evergreen liana
+    height_m:
+    - 7
+    - 15
+    spread_m: null
+    leaves: pinnate, 20–35 cm, with 9–13 leaflets
+    flowers: pink to whitish pea flowers, petals 1.5–1.8 cm
+    flower_size_cm: 1.8
+    fruit: woody pods 3.5–10 cm with one to four seeds
+    underground: roots holding 0.5–6% rotenone
+    armature: null
+    smell: null
+    notable: height is the vine's length; now often Paraderris elliptica
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - rotenone
+    effects: rotenone has high acute toxicity and kills fish and insects; the sources give no human symptoms
+    cultivated: grown as an insecticide crop
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fish poison - roots crushed and thrown into water so the fish float up (Fiji, New Guinea)
+    - derris powder, an organic insecticide
+  lore:
+    folklore: []
+    cultures:
+    - first described by Nathaniel Wallich in 1832
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a root that empties a stream"
+    dimensions:
+    - terra
+    hooks:
+    - a crushed root that brings the fish up stunned
+    - an insect-killing powder for the alchemist
+  sources:
+  - https://en.wikipedia.org/wiki/Derris_elliptica
+  - https://de.wikipedia.org/wiki/Derris_elliptica
+- id: tulsi
+  names:
+  - tulsi
+  - holy basil
+  - tulasi
+  - kaphrao
+  scientific: Ocimum tenuiflorum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'scent-leaf: the African tree basil, larger and coarser'
+  - 'sweet-basil: the culinary basil, annual and soft-leaved'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - folklore
+  - medicinal
+  - edible
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: tropical and subtropical Asia, Australia and the western Pacific; naturalised and weedy in the American tropics
+    ecosystem: courtyards, temples and gardens
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: a tropical and subtropical plant
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: planted in courtyards of Hindu houses and temples
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the source
+  form:
+    habit: erect, many-branched aromatic subshrub with hairy stems
+    height_m:
+    - 0.3
+    - 0.6
+    spread_m: null
+    leaves: green (Ram tulsi) or purplish (Krishna tulsi), ovate, up to 5 cm, slightly toothed
+    flowers: purplish, in close whorls on long racemes
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: strongly scented
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: herbal tea; Thai phat kaphrao and khao phat kraphao; Minangkabau fish gulai
+    toxins: []
+    effects: null
+    cultivated: courtyard and garden herb
+    market: null
+  products:
+    food:
+    - leaves for tea and stir-fries
+    medicinal:
+    - Ayurvedic and Siddha household remedy
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - beads of tulsi wood for japa malas
+  lore:
+    folklore: []
+    cultures:
+    - Tulasi Vivaha, the yearly wedding of the plant, dressed as a bride, to Vishnu as the Shaligram
+    - lamps lit to it each evening in Kartik, and at its foot at Kati Bihu in Assam
+    - Vaishnavas are "those who bear the tulsi around the neck"
+    symbolism:
+    - worshipped in the Vaishnava tradition
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the household goddess plant, lit and wed each year"
+    dimensions:
+    - aether
+    hooks:
+    - a shrine herb whose wood is strung into prayer beads
+  sources:
+  - https://en.wikipedia.org/wiki/Ocimum_tenuiflorum
+- id: turmeric
+  names:
+  - turmeric
+  - haldi
+  - manjal
+  - kunyit
+  scientific: Curcuma longa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ginger: no yellow inside'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - edible
+  - medicinal
+  - cultural
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Indian subcontinent and Southeast Asia; carried to Hawaiʻi by Polynesians
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: needs 20–30 °C and high rainfall
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: field crop
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: August is for East Asia
+  form:
+    habit: leafy herb with a false stem of leaf sheaths
+    height_m: 1
+    spread_m: null
+    leaves: oblong, 76–115 cm (rarely 230 cm) by 38–45 cm, on long stalks
+    flowers: bright yellow tubular flowers among white to green bracts, sometimes red-purple tinged
+    flower_size_cm: 3
+    fruit: null
+    underground: branched, aromatic rhizome, yellow to orange inside
+    armature: null
+    smell: earthy, mustard-like
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - rhizome
+    - leaves
+    preparation: rhizome fresh, or boiled, dried and ground to powder; leaves wrap patoleo in India and go into Indonesian curry bases
+    toxins: []
+    effects: generally safe, but high-strength curcumin supplements are linked to rare liver injury; ground turmeric has been adulterated with lead chromate (Bangladesh)
+    cultivated: field crop
+    market: null
+  products:
+    food:
+    - turmeric powder
+    - food colouring E100 (curcumin)
+    medicinal:
+    - Ayurveda, Siddha, Unani and Chinese medicine; accepted by the EMA for mild indigestion; no strong evidence it treats any disease
+    psychoactive: []
+    fibre: []
+    dyes:
+    - yellow dye for saris and Buddhist monks' robes, not lightfast
+    - ʻōlena, a bright yellow Hawaiian dye
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the haldi (in Bengal gaye holud), turmeric paste on bride and groom before a Hindu wedding
+    - a dried tuber on a string as the thali of Tamil and Telugu weddings; tubers tied to the wrists at Kankana Bandhana
+    - devotees shower each other with turmeric at Khandoba's temple in Jejuri
+    - one of the nine plants of the Nabapatrika
+    symbolism:
+    - Indian saffron of medieval Europe
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the golden paste of weddings and blessings"
+    dimensions:
+    - terra
+    hooks:
+    - a yellow dye and blessing paste from one root
+  sources:
+  - https://en.wikipedia.org/wiki/Turmeric
+- id: vanda
+  names:
+  - vanda
+  - waling-waling
+  - blue vanda
+  - Vanda Miss Joaquim
+  scientific: Vanda
+  rank: genus
+  stands_for:
+  - 'Vanda sanderiana: waling-waling, the Philippines'' queen of orchids'
+  - 'Vanda coerulea: blue vanda of the Khasi Hills'
+  - 'Papilionanthe Miss Joaquim: Singapore''s national flower, a hybrid'
+  distinct_from:
+  - 'moth-orchid: broad leaves at the base, no upright stem'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: tropical and subtropical Asia to the north-west Pacific, New Guinea and Australia (V. coerulea in Yunnan, Assam, Meghalaya, Myanmar and Thailand; V. sanderiana only in Mindanao)
+    ecosystem: tropical and subtropical forest, often disturbed
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: temperature bands judged from the elevation spread; moisture from the forest habitat
+    elevation_m:
+    - 0
+    - 2300
+    substrate: tree bark, sometimes rock or ground
+    hosts:
+    - dipterocarp trunks (V. sanderiana)
+    niche: epiphytes mostly of high light in disturbed forest; waling-waling on dipterocarp trunks below 500 m in Mindanao; blue vanda at 800–1,700 m
+    strata:
+    - canopy
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: most bloom every few months, the flowers lasting two to three weeks
+  form:
+    habit: monopodial epiphyte with a long, stiff upright stem
+    height_m: null
+    spread_m: null
+    leaves: many, in two ranks, strap-shaped
+    flowers: flat, fragrant, long-lasting, mostly yellow-brown with brown markings, also white, green, orange, red, burgundy and the rare blue of V. coerulea; waling-waling 8–12 to a spike
+    flower_size_cm: null
+    fruit: null
+    underground: large rambling aerial roots from the lower stem
+    armature: null
+    smell: fragrant
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: cut flowers; one of the five most important orchid genera; wild export banned (CITES)
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the Bagobo are said to worship waling-waling as a diwata
+    cultures:
+    - waling-waling, "queen of Philippine flowers", was voted a second national flower by the Senate in 2013, but President Aquino vetoed the bill
+    - the genus name is from the Sanskrit name of V. tessellata
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the spirit-flower of the Mindanao trees"
+    dimensions:
+    - aether
+    hooks:
+    - a rare blue orchid of the hill forests, prized by collectors
+  sources:
+  - https://en.wikipedia.org/wiki/Vanda
+  - https://en.wikipedia.org/wiki/Vanda_sanderiana
+- id: vegetable-fern
+  names:
+  - vegetable fern
+  - pako
+  - paku
+  - dhekia
+  - lingru
+  scientific: Diplazium esculentum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'ostrich-fern: the temperate fiddlehead'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - well-known
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: throughout tropical Asia and Oceania; naturalised in Hawaiʻi (first collected 1910)
+    ecosystem: wet ground in shady valleys
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: judged from the range and wet habitat
+    elevation_m: null
+    substrate: wet soil
+    hosts: []
+    niche: wet areas of shady valleys
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: a fern, no flowers; spore season not given
+  form:
+    habit: large fern on a short ascending trunk-like rhizome
+    height_m: 1.5
+    spread_m: null
+    leaves: bipinnate fronds up to 1.5 m on brownish stalks, pinnae about 8 by 2 cm
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: ascending rhizome about 50 cm high, with rusty scales
+    armature: null
+    smell: null
+    notable: perhaps the most eaten fern in the world
+  edibility:
+    rating: edible
+    edible_parts:
+    - fiddleheads
+    - young fronds
+    preparation: stir-fried or in salads; Thai yam phak khut with pork; Philippine ensaladang pako with salted egg
+    toxins: []
+    effects: may hold mild amounts of fern toxins, but no serious effects are recorded
+    cultivated: false
+    market: null
+  products:
+    food:
+    - fiddleheads
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - rau dớn in Vietnam, phak koot in Thailand, pohole or hōʻiʻo in Hawaiʻi
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a forager's green of the shady wet valleys
+  sources:
+  - https://en.wikipedia.org/wiki/Diplazium_esculentum
+- id: velvet-bean
+  names:
+  - velvet bean
+  - cowhage
+  - kapikacchu
+  - itchy bean
+  scientific: Mucuna pruriens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - edible
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: South Asia (including Kashmir and Sikkim), southern China, Myanmar and Indochina, and Africa; widely naturalised in the tropics, invasive in south Florida
+    ecosystem: thickets, fallows and fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture: []
+      note: temperature judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: climbs over thickets; grown as forage and cover crop
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given in the sources
+  form:
+    habit: twining annual climber
+    height_m: 18
+    spread_m: null
+    leaves: three leaflets, ovate to rhombic
+    flowers: white, lavender or dark purple, in hanging panicles 15–32 cm
+    flower_size_cm: null
+    fruit: ridged pods 4–13 cm covered in loose orange stinging hairs, with up to seven black or brown seeds 1–1.9 cm
+    underground: null
+    armature: pod hairs with mucunain and serotonin that cause instant severe itching
+    smell: null
+    notable: height is the vine's length
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - seeds
+    - young shoots
+    preparation: soak 48 hours and boil at least 30 minutes; fermented into benguk tempe in Indonesia; roasted as a coffee substitute
+    toxins:
+    - L-dopa
+    - mucunain
+    effects: unprocessed beans are toxic; their 3–7% L-dopa can cause nausea, vomiting, cramps, heart arrhythmia and low blood pressure; dangerous with MAO inhibitors. The pod hairs itch at once, with red bumps in 5–10 minutes, spreading with scratching, and can blind if they reach the eyes
+    cultivated: forage, fallow and green-manure crop
+    market: null
+  products:
+    food:
+    - processed beans and tempe
+    - coffee substitute
+    medicinal:
+    - L-dopa from the seeds for Parkinson's disease
+    - Ayurvedic aphrodisiac; snakebite remedy
+    psychoactive:
+    - smoked leaves reported to cause psychedelic effects; traces of DMT
+    fibre: []
+    dyes: []
+    other:
+    - itching powder from the pod hairs
+    - fodder, silage and green manure; smothers Imperata grass in Benin and Vietnam
+  lore:
+    folklore: []
+    cultures:
+    - mad beans in Mozambique, devil beans in Nigeria
+    - Mucuna from Tupi mucunan, itching bean
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a bean whose pods burn like nettles"
+    dimensions:
+    - terra
+    hooks:
+    - itching powder for traps and pranks
+    - a seed medicine for tremors that poisons if eaten unboiled
+  sources:
+  - https://en.wikipedia.org/wiki/Mucuna_pruriens
+  - https://de.wikipedia.org/wiki/Juckbohne
+- id: vetiver
+  names:
+  - vetiver
+  - khus
+  - khus-khus
+  - ramacham
+  scientific: Chrysopogon zizanioides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'lemongrass: smells of lemon, with a shallow root'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - product
+  - ecological
+  - medicinal
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: India; widely grown in the tropics, with Haiti, India, Indonesia and Réunion the main growers
+    ecosystem: fields, banks and slopes
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      - wet
+      note: tolerates 15–55 °C and 64–410 cm of rain a year, drought, flood and submergence; frost sends the shoots dormant but the crowns survive
+    elevation_m: null
+    substrate: sandy loam best; tolerates salt, sodic and metal-rich soils
+    hosts: []
+    niche: banks, terraces and embankments, as erosion hedges; tolerates part shade but grows slower
+    strata:
+    - open
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given; most plants are sterile and spread by offsets
+  form:
+    habit: stiff dense bunchgrass without runners
+    height_m:
+    - 1.5
+    - 3
+    spread_m: null
+    leaves: long, thin, rigid, up to 3 m by 8 mm
+    flowers: brownish-purple panicles 15–30 cm
+    flower_size_cm: null
+    fruit: null
+    underground: dense fragrant roots 2–4 m deep
+    armature: null
+    smell: earthy, from vetivones and khusimol in the root
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - roots
+    preparation: khus syrup to flavour lassi, milkshakes and desserts
+    toxins: []
+    effects: null
+    cultivated: field crop for oil and hedges, grown from offsets
+    market: about 250 tonnes of oil a year
+  products:
+    food:
+    - khus syrup
+    medicinal:
+    - traditional medicine in South and Southeast Asia and West Africa; antiseptic for acne and sores
+    psychoactive: []
+    fibre:
+    - woven root mats wetted to cool doorways in India
+    - thatch, rope and twine
+    dyes: []
+    other:
+    - vetiver oil, a perfume fixative, from 18–24-month roots
+    - erosion hedges on terraces and railway embankments, promoted by the World Bank from 1990
+    - fodder; root sachets in drinking-water pots; temple garlands for Nataraja and Ganesha
+  lore:
+    folklore: []
+    cultures:
+    - under Harsha, Kannauj became a perfume centre and vetiver was taxed
+    - from Tamil veṭṭivēr, "the root that is dug up"
+    - King Bhumibol of Thailand championed it against erosion
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a root hedge that holds a hillside and scents the house
+    - wetted grass screens that cool a room in summer
+  sources:
+  - https://en.wikipedia.org/wiki/Chrysopogon_zizanioides
+- id: vietnamese-coriander
+  names:
+  - Vietnamese coriander
+  - laksa leaf
+  - rau răm
+  - daun kesum
+  - phak phai
+  scientific: Persicaria odorata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Indochina, Malaysia, southern China, Taiwan, Japan and Korea; grown and wild in Vietnam
+    ecosystem: damp ground and gardens
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: grows best in warm, damp tropical and subtropical zones
+    elevation_m: null
+    substrate: well-drained soil
+    hosts: []
+    niche: full sun to part shade
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: rarely flowers outside the tropics
+  form:
+    habit: sprawling herb with jointed stems
+    height_m:
+    - 0.15
+    - 0.3
+    spread_m: 0.6
+    leaves: dark green with chestnut blotches above, burgundy beneath
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: like coriander and mint, though related to neither
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: raw in Vietnamese salads and gỏi cuốn, with balut; essential in laksa; with raw-beef larb in Laos; in Burmese curries
+    toxins: []
+    effects: null
+    cultivated: garden herb
+    market: null
+  products:
+    food:
+    - fresh herb
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - kesom oil, rich in aldehydes, for flavour and fragrance
+  lore:
+    folklore:
+    - believed in Vietnam to quell sexual desire, so Buddhist monks grow and eat it to stay celibate; "rau răm, giá sống" pairs it with bean sprouts, thought to do the opposite
+    cultures:
+    - the Khoibu of Manipur grind it with ghost pepper for a relish
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a monk's herb that cools desire
+  sources:
+  - https://en.wikipedia.org/wiki/Persicaria_odorata
+- id: water-spinach
+  names:
+  - water spinach
+  - kangkong
+  - morning glory greens
+  - kalmi
+  scientific: Ipomoea aquatica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sweet-potato: a land vine with a tuber'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: probably native to Southeast Asia; also in Africa, the south-west Pacific and northern Australia; grown across East, South and Southeast Asia
+    ecosystem: waterways, ditches and flooded fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - wet
+      note: grows poorly below 24 °C and is frost-tender
+    elevation_m: null
+    substrate: organic clay and marsh soil, pH 5–7
+    hosts: []
+    niche: floating or creeping in waterways and on moist soil; grown in ditches and old rice paddies
+    strata:
+    - aquatic
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given; wetland crops are cut every 7–10 days through summer
+  form:
+    habit: floating and creeping vine
+    height_m: null
+    spread_m: 3
+    leaves: arrow-shaped to lanceolate, 5–15 cm
+    flowers: white trumpets with a mauve centre
+    flower_size_cm:
+    - 3
+    - 5
+    fruit: null
+    underground: stems root at the nodes
+    armature: null
+    smell: null
+    notable: hollow buoyant stems 2–3 m long
+  edibility:
+    rating: edible
+    edible_parts:
+    - shoots
+    - leaves
+    preparation: stir-fried with chilli, garlic and shrimp paste (Malaysia, Singapore, Indonesia); in sinigang and adobo (Philippines); with fermented tofu (China). Cook it well
+    toxins: []
+    effects: eaten raw it can pass on the intestinal fluke Fasciolopsis buski; plants from polluted water take up cadmium, lead and mercury
+    cultivated: ditch, paddy and raised-bed crop
+    market: one of the most eaten greens of Southeast Asia
+  products:
+    food:
+    - leaf green
+    medicinal:
+    - folk remedy for piles, nosebleeds and worms, weakly sourced
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fodder for cattle, pigs, fish and poultry
+    - wastewater clean-up
+  lore:
+    folklore: []
+    cultures:
+    - a wartime crop in Japanese-occupied Singapore
+    - a US federal noxious weed; possession banned in Florida since 1973
+    - pak boong in Thai, ong choy in Cantonese
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a ditch green that regrows within a week of cutting
+  sources:
+  - https://en.wikipedia.org/wiki/Ipomoea_aquatica
+- id: white-ginger-lily
+  names:
+  - white ginger lily
+  - butterfly ginger
+  - dolanchampa
+  - mariposa
+  scientific: Hedychium coronarium
+  rank: group
+  stands_for:
+  - 'Hedychium flavescens: yellow ginger lily'
+  - 'Hedychium gardnerianum: kahili ginger'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the eastern Himalaya (Sikkim, Tripura, Nepal, Bhutan, Bangladesh), northern Myanmar and Thailand, southern China and Taiwan; invasive in Hawaiʻi, Brazil, South Africa and New Caledonia
+    ecosystem: forest understorey and stream sides
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: bands judged from the range; hardy to about −5 °C, deciduous in mild temperate gardens
+    elevation_m: null
+    substrate: wet ground
+    hosts: []
+    niche: forest understorey; invades shallow water, stream banks and waterlogged ground
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    fruiting: []
+    foliage: evergreen in warm climates
+    note: northern hemisphere, in its native range
+  form:
+    habit: clumping ginger
+    height_m:
+    - 1
+    - 3
+    spread_m: null
+    leaves: long and pointed
+    flowers: heavily scented white butterfly-shaped flowers with yellow bases
+    flower_size_cm: null
+    fruit: null
+    underground: spreading rhizome, hard to root out
+    armature: null
+    smell: heavy sweet scent, likened to jasmine
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - flower buds
+    - young flowers
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental; grown in China for medicine and aromatic oil
+    market: null
+  products:
+    food:
+    - flower buds
+    medicinal:
+    - Chinese medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - aromatic oil from the rhizome
+  lore:
+    folklore:
+    - sacred to the Tripuri, who call it khumpui and tell of it in folk tales
+    cultures:
+    - in colonial Cuba women wore it and are said to have hidden messages for the independence fighters in its flower heads
+    - brought to Hawaiʻi by Chinese immigrants about 1888, now a serious invader
+    symbolism:
+    - national flower of Cuba, la mariposa, the butterfly
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a flower that carried rebels' secret notes"
+    dimensions:
+    - terra
+    hooks:
+    - a scented flower for hiding a message
+  sources:
+  - https://en.wikipedia.org/wiki/Hedychium_coronarium
