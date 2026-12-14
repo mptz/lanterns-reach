@@ -1582,6 +1582,8 @@
   stands_for: []
   distinct_from:
   - 'wintergreen: oval leaves, berries tasting of wintergreen'
+  - 'lingonberry: shares the name partridgeberry in Newfoundland; a small shrub with clusters of sour
+    red berries'
   lookalikes: []
   split_from: null
   tier: 3

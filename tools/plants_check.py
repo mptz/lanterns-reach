@@ -2,10 +2,13 @@
 """Check the plant catalogue's candidate lists (flora/plants, design/plants.md)
 in design/plants/regions/. Errors are schema violations or broken references;
 warnings are things worth a look (a lookalike in a region not drafted yet).
-Exits 1 if there are errors. Needs PyYAML. Full-record checks come with step 3.
+Full records in design/plants/catalog/ are checked against the candidates
+(schema, bands, two-way lookalikes with matching danger, tree-id hosts,
+fossil periods). Exits 1 if there are errors. Needs PyYAML.
 
 usage:
-  plants_check.py                 check every candidate list
+  plants_check.py                 check candidates and every catalog file
+  plants_check.py FILE...         check candidates and only these catalog files
   plants_check.py --header FILE   print the summary header for one list
 """
 import collections
@@ -34,6 +37,31 @@ REGIONS = {"cosmopolitan", "europe-mediterranean", "north-america", "central-sou
 CANDIDATE_KEYS = ["id", "names", "scientific", "rank", "stands_for", "distinct_from",
                   "lookalikes", "split_from", "tier", "status", "inclusion", "group", "region",
                   "why"]
+TEMPERATURE = ["cold", "cool-temperate", "warm-temperate", "subtropical", "tropical"]
+MOISTURE = ["arid", "semi-arid", "seasonally-dry", "subhumid", "humid", "wet"]
+STRATA = {"emergent", "canopy", "understory", "shrub", "herbaceous", "floor", "open", "aquatic"}
+SHADE = {"tolerant", "intermediate", "intolerant", None}
+LIFE_CYCLE = {"annual", "biennial", "perennial", None}
+DANGER = {"none", "mild", "serious", "deadly"}
+RATING = {"choice", "edible", "edible-with-care", "inedible", "poisonous", "deadly",
+          "psychoactive", "unknown"}
+FRAGMENT = {"so", "that", "not", "and", "or", "which", "but", "then"}
+RECORD = {
+    None: ["id", "names", "scientific", "rank", "stands_for", "distinct_from", "lookalikes",
+           "tier", "status", "inclusion", "group", "life_cycle", "habitat", "season", "form",
+           "edibility", "products", "lore", "game_fit", "sources"],
+    "habitat": ["range", "ecosystem", "climate", "elevation_m", "substrate", "hosts", "niche",
+                "strata", "shade_tolerance", "period"],
+    "climate": ["temperature", "moisture", "note"],
+    "season": ["flowering", "fruiting", "foliage", "note"],
+    "form": ["habit", "height_m", "spread_m", "leaves", "flowers", "flower_size_cm", "fruit",
+             "underground", "armature", "smell", "notable"],
+    "edibility": ["rating", "edible_parts", "preparation", "toxins", "effects", "cultivated",
+                  "market"],
+    "products": ["food", "medicinal", "psychoactive", "fibre", "dyes", "other"],
+    "lore": ["folklore", "cultures", "symbolism", "notable_individuals"],
+    "game_fit": ["fields", "dimensions", "hooks"],
+}
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -63,6 +91,39 @@ def ids_in(directory):
 
 def ref_id(item):
     return str(item).split(":")[0].strip()
+
+
+def check_keys(rep, where, obj, expected):
+    if not isinstance(obj, dict):
+        rep.error(where, "not a mapping")
+        return False
+    keys = list(obj.keys())
+    if keys != expected:
+        missing = [k for k in expected if k not in keys]
+        extra = [k for k in keys if k not in expected]
+        rep.error(where, f"keys: missing {missing}, unexpected {extra}" if missing or extra
+                  else "keys out of order")
+        return False
+    return True
+
+
+def check_range(rep, where, value):
+    if value is None or isinstance(value, (int, float)):
+        return
+    if (isinstance(value, list) and len(value) == 2
+            and all(isinstance(v, (int, float)) for v in value) and value[0] <= value[1]):
+        return
+    rep.error(where, f"expected null, a number or [low, high]: {value!r}")
+
+
+def check_bands(rep, where, value, order):
+    check_list(rep, where, value, order)
+    if isinstance(value, list) and all(v in order for v in value):
+        idx = [order.index(v) for v in value]
+        if idx != sorted(idx):
+            rep.error(where, "bands out of order")
+        elif idx and idx != list(range(idx[0], idx[-1] + 1)):
+            rep.warn(where, "bands skip a step (a range lists every band it spans)")
 
 
 def check_list(rep, where, value, allowed=None, nonempty=False):
@@ -157,6 +218,119 @@ def check_candidates(rep):
     return cands
 
 
+def check_record(rep, where, e, cands, records, others):
+    if not check_keys(rep, where, e, RECORD[None]):
+        return
+    c = cands.get(e["id"])
+    if c is None:
+        rep.error(where, "not in any candidate list")
+    else:
+        for k in ("scientific", "tier", "group", "status", "rank"):
+            if c[k] != e[k]:
+                rep.warn(where, f"{k} differs from the candidate ({c[k]!r} -> {e[k]!r})")
+    if e["rank"] not in RANK:
+        rep.error(where, f"rank {e['rank']!r}")
+    if e["tier"] not in TIER:
+        rep.error(where, f"tier {e['tier']!r}")
+    if e["status"] not in STATUS:
+        rep.error(where, f"status {e['status']!r}")
+    if e["group"] not in GROUP:
+        rep.error(where, f"group {e['group']!r}")
+    if e["life_cycle"] not in LIFE_CYCLE:
+        rep.error(where, f"life_cycle {e['life_cycle']!r}")
+    check_list(rep, where + " inclusion", e["inclusion"], INCLUSION, nonempty=True)
+    check_list(rep, where + " names", e["names"], nonempty=True)
+    check_list(rep, where + " stands_for", e["stands_for"])
+    check_list(rep, where + " distinct_from", e["distinct_from"])
+    for d in e["distinct_from"] or []:
+        r = ref_id(d)
+        if r not in cands and r not in others:
+            rep.error(where, f"distinct_from {r} is not a plant, tree or fungus id")
+    if not isinstance(e["lookalikes"], list):
+        rep.error(where, "lookalikes not a list")
+    else:
+        for l in e["lookalikes"]:
+            lw = f"{where} lookalike {l.get('id') if isinstance(l, dict) else l}"
+            if not check_keys(rep, lw, l, ["id", "danger", "tell"]):
+                continue
+            if l["danger"] not in DANGER:
+                rep.error(lw, f"danger {l['danger']!r}")
+            if not l["tell"]:
+                rep.error(lw, "no tell")
+            if l["id"] not in cands:
+                rep.error(lw, "not a candidate")
+            elif l["id"] in records:
+                back = {x.get("id"): x for x in records[l["id"]]["lookalikes"] or []
+                        if isinstance(x, dict)}
+                if e["id"] not in back:
+                    rep.error(lw, "record does not link back")
+                elif back[e["id"]].get("danger") != l["danger"]:
+                    rep.error(lw, f"danger differs from the other side "
+                                  f"({back[e['id']].get('danger')!r})")
+            else:
+                rep.warn(lw, "record not written yet")
+            if c is not None and l["id"] not in (c["lookalikes"] or []):
+                rep.warn(lw, "not a lookalike in the candidate list")
+    h = e["habitat"]
+    if check_keys(rep, where + " habitat", h, RECORD["habitat"]):
+        if check_keys(rep, where + " climate", h["climate"], RECORD["climate"]):
+            check_bands(rep, where + " temperature", h["climate"]["temperature"], TEMPERATURE)
+            check_bands(rep, where + " moisture", h["climate"]["moisture"], MOISTURE)
+        check_range(rep, where + " elevation_m", h["elevation_m"])
+        check_list(rep, where + " strata", h["strata"], STRATA)
+        if h["shade_tolerance"] not in SHADE:
+            rep.error(where, f"shade_tolerance {h['shade_tolerance']!r}")
+        check_list(rep, where + " hosts", h["hosts"])
+        for t in h["hosts"] or []:
+            if t not in others:
+                rep.warn(where, f"host {t!r} is not a tree id")
+        p = h["period"]
+        prehistoric = "prehistoric" in e["inclusion"]
+        if p is None:
+            if prehistoric and e["status"] == "extinct":
+                rep.error(where, "prehistoric entry needs period {name, age_ma}")
+        elif not prehistoric:
+            rep.error(where, "period set on an entry not tagged prehistoric")
+        elif not (isinstance(p, dict) and list(p) == ["name", "age_ma"] and p["name"]
+                  and p["age_ma"] is not None):
+            rep.error(where, "period must be {name, age_ma}")
+        else:
+            check_range(rep, where + " age_ma", p["age_ma"])
+    s = e["season"]
+    if check_keys(rep, where + " season", s, RECORD["season"]):
+        check_list(rep, where + " flowering", s["flowering"], set(range(1, 13)))
+        check_list(rep, where + " fruiting", s["fruiting"], set(range(1, 13)))
+    f = e["form"]
+    if check_keys(rep, where + " form", f, RECORD["form"]):
+        for k in ("height_m", "spread_m", "flower_size_cm"):
+            check_range(rep, f"{where} {k}", f[k])
+    ed = e["edibility"]
+    if check_keys(rep, where + " edibility", ed, RECORD["edibility"]):
+        if ed["rating"] not in RATING:
+            rep.error(where, f"edibility rating {ed['rating']!r}")
+        check_list(rep, where + " edible_parts", ed["edible_parts"])
+        check_list(rep, where + " toxins", ed["toxins"])
+        if ed["rating"] in ("poisonous", "deadly", "psychoactive") and not ed["effects"]:
+            rep.warn(where, f"rating {ed['rating']} but no effects")
+    for sec in ("products", "lore"):
+        if check_keys(rep, f"{where} {sec}", e[sec], RECORD[sec]):
+            for k, v in e[sec].items():
+                check_list(rep, f"{where} {sec}.{k}", v)
+    g = e["game_fit"]
+    if check_keys(rep, where + " game_fit", g, RECORD["game_fit"]):
+        if not isinstance(g["fields"], dict):
+            rep.error(where, "game_fit.fields not a mapping")
+        check_list(rep, where + " dimensions", g["dimensions"])
+        check_list(rep, where + " hooks", g["hooks"])
+        for x in (g["hooks"] or [])[1:]:
+            if isinstance(x, str) and x.split()[:1] and x.split()[0] in FRAGMENT:
+                rep.warn(where, f"hook looks like a fragment split at a comma: {x!r}")
+    check_list(rep, where + " sources", e["sources"], nonempty=True)
+    for u in e["sources"] or []:
+        if not (isinstance(u, str) and re.match(r"https?://\S+$", u)):
+            rep.warn(where, f"source is not a bare URL: {u!r}")
+
+
 def header(path):
     region = os.path.basename(path)[:-5]
     es = load_list(path)
@@ -178,11 +352,28 @@ def main(argv):
         return 0
     rep = Report()
     cands = check_candidates(rep)
+    others = ids_in(TREES) | ids_in(FUNGI)
+    all_files = sorted(glob.glob(os.path.join(PLANTS, "catalog", "*.yaml")))
+    records, origin = {}, {}
+    for path in all_files:
+        for e in load_list(path):
+            if isinstance(e, dict) and "id" in e:
+                if e["id"] in records:
+                    rep.error(os.path.basename(path), f"{e['id']} already in {origin[e['id']]}")
+                records[e["id"]] = e
+                origin[e["id"]] = os.path.basename(path)
+    targets = [os.path.abspath(a) for a in argv[1:]] or all_files
+    for path in targets:
+        for e in load_list(path):
+            check_record(rep, f"catalog/{os.path.basename(path)} "
+                              f"{e.get('id') if isinstance(e, dict) else e}",
+                         e, cands, records, others)
     for w in rep.warnings:
         print("warning:", w)
     for e in rep.errors:
         print("error:", e)
-    print(f"{len(cands)} candidates; {len(rep.errors)} errors, {len(rep.warnings)} warnings")
+    print(f"{len(cands)} candidates, {len(records)} records; "
+          f"{len(rep.errors)} errors, {len(rep.warnings)} warnings")
     return 1 if rep.errors else 0
 
 

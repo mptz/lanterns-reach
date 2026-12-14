@@ -84,3 +84,15 @@ Owner, 2026-12-14. To be applied in the central pass.
   plant list's `aethophyllum` holds it.
 - **Section B items** of every design/plants/review/*.md are applied as the reviewers proposed,
   unless a ruling above says otherwise.
+- `carrot` / `poison-hemlock` (deadly): hemlock has a smooth purple-blotched stem, a mousy smell
+  and no hairs.
+- `greater-yam` / `gloriosa-lily` (deadly): gloriosa tubers are dug and eaten in mistake for yams.
+- `heartbreak-grass` / `japanese-honeysuckle` (deadly): see design/plants/review/east-asia.md.
+
+### Applied in the step-2 central pass
+All "Rulings after step 2" and the reviewers' section B items are applied (953 candidates, 0
+errors). Not applied: `ostrich-fern`/`cinnamon-fern` as lookalikes (proposed by north-america
+only, cosmopolitan silent; left as distinct_from); names of `victoria` and oceania's
+`giant-water-lily` unchanged (oceania's leads with "Australian"). Still unclaimed: water lettuce
+(*Pistia*), *Cleome gynandra*, *Mondia whitei*. For the tree catalogue: *Aloe marlothii* could
+join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110.

@@ -1,5 +1,17 @@
 # Notes on the europe-mediterranean plant candidates
 
+**After review** (step 2 and the central pass). Now 125 entries (tiers 1: 31, 2: 75, 3: 19;
+shrub 33, graminoid 12, forb 76, fern 4). Superseded below: `saffron-crocus` and `barberry`
+moved to middle-east-central-asia; the cultivated `carrot` is its own entry there (now a
+two-way lookalike of `poison-hemlock`), not folded into `wild-carrot`. Now entered, though
+several are cuts below: `kale`, `cauliflower` (with broccoli), `pot-marigold`, `madonna-lily`,
+`milk-thistle`, `forget-me-not`, `giant-fennel`, `carnation`, `rapeseed`, `dill`, `caraway` and
+`sea-squill`. `buttercup`, `broad-leaved-dock`, `scarlet-pimpernel`, `harebell` and
+`bog-myrtle` came from cosmopolitan, so the lore listed for them under other regions' entries
+is now on entries here. `dog-rose` now holds the American wild roses, `mistletoe` the American
+*Phoradendron leucarpum*, `bramble` the American blackberries and dewberries, and `bee-orchid`
+*Ophrys caucasica*.
+
 110 entries (tiers 1: 32, 2: 60, 3: 18) in `europe-mediterranean.yaml`; groups
 shrub 33 (30%), graminoid 12 (11%), forb 61 (55%), fern 4, moss 0. The region is
 that of the tree and fungus lists: Europe, the Mediterranean basin, Macaronesia

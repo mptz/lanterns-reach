@@ -1,5 +1,10 @@
 # Notes on the prehistoric plant candidates
 
+**After review** (step 2 and the central pass). Now 14 entries (tiers 1: 4, 2: 8, 3: 2; shrub
+2, graminoid 1, forb 4, fern 6, moss 1). Superseded below: `caytonia` was added in review to
+fill the Jurassic gap, so it is no longer left out. Aethophyllum is gone from the tree
+catalogue's `voltzia` stands_for.
+
 13 entries (tiers 1: 4, 2: 7, 3: 2) in `prehistoric.yaml`, all `status: extinct`;
 groups shrub 1, graminoid 1, forb 4, fern 6, moss 1. The periods run from the
 Silurian to the Paleocene: Silurian-Devonian (cooksonia, baragwanathia), Early

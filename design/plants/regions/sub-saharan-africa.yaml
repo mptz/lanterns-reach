@@ -233,7 +233,8 @@
   - seshen
   scientific: Nymphaea caerulea
   rank: species
-  stands_for: []
+  stands_for:
+  - 'Nymphaea nouchali: the blue star water lily of South Asia, often treated as the same species'
   distinct_from:
   - 'white-water-lily: the temperate white water lily'
   - 'sacred-lotus: the Asian lotus, with leaves and flowers held above the water'
@@ -247,9 +248,10 @@
   - psychoactive
   group: forb
   region: sub-saharan-africa
-  why: Water lily of the Nile and African pools with sky-blue star flowers that open in the morning and close
-    at noon; the sacred lotus of Egyptian art, a symbol of the sun's rebirth, mildly sedative and drunk steeped
-    in wine.
+  why: Water lily of the Nile and African pools with sky-blue star flowers that open in the morning and
+    close at noon; the sacred lotus of Egyptian art, a symbol of the sun's rebirth, mildly sedative and
+    drunk steeped in wine. Its South Asian form, Nymphaea nouchali, is Sri Lanka's national flower, the
+    nil manel, and in white the shapla, Bangladesh's.
 - id: bottle-gourd
   names:
   - bottle gourd
@@ -579,9 +581,10 @@
   - product
   group: forb
   region: sub-saharan-africa
-  why: Sprawling or twining bean of the West African savanna with pale violet flowers and long pods of eye-spotted
-    seeds; akara fritters and moin moin in Nigeria, leaves as greens, fodder hay, and black-eyed peas for New
-    Year in the American South.
+  why: Sprawling or twining bean of the West African savanna with pale violet flowers and long pods of
+    eye-spotted seeds; akara fritters and moin moin in Nigeria, leaves as greens, fodder hay, and black-eyed
+    peas for New Year in the American South; the yardlong bean, a form with pods half a metre long picked
+    green, is a vegetable across South and Southeast Asia.
 - id: crown-of-thorns
   names:
   - crown of thorns
@@ -966,6 +969,7 @@
   stands_for: []
   distinct_from: []
   lookalikes:
+  - greater-yam
   - white-yam
   split_from: null
   tier: 1

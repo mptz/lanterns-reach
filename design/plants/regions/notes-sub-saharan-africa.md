@@ -1,5 +1,13 @@
 # Notes on the sub-saharan-africa plant candidates
 
+**After review** (step 2 and the central pass). Now 101 entries (tiers 1: 24, 2: 54, 3: 23;
+shrub 34, graminoid 14, forb 51, fern 2). Superseded below: `tiger-nut` is entered here (it
+stays, with the Valencian horchata as lore), and `fire-lily`, `african-eggplant`,
+`kikuyu-grass` and `yellow-trumpet` were added in review, so they are no longer cuts.
+`gloriosa-lily` is now a two-way lookalike of oceania's `greater-yam` as well as `white-yam`.
+`blue-lotus` holds *Nymphaea nouchali* in stands_for, and `cowpea` carries the yardlong bean as
+lore.
+
 96 entries (tiers 1: 24, 2: 53, 3: 19) in `sub-saharan-africa.yaml`; groups shrub 33 (34%),
 graminoid 12, forb 49, fern 2, moss 0. The extent is the tree list's: Africa south of the
 Sahara with the Sahel, the Horn, Madagascar and the islands, and the Cape. As the tree list did

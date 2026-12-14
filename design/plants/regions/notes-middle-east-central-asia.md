@@ -1,5 +1,15 @@
 # Notes on the middle-east-central-asia plant candidates
 
+**After review** (step 2 and the central pass). Now 79 entries (tiers 1: 17, 2: 33, 3: 29;
+shrub 23, graminoid 8, forb 47, moss 1). Superseded below: `saffron-crocus` and `barberry` are
+in this list, not europe-mediterranean's; the cultivated `carrot` is its own entry here, not
+folded into `wild-carrot`, and is now a two-way lookalike of `poison-hemlock` (its old
+distinct_from tell, for step 3: hemlock has a smooth purple-blotched stem, a mousy smell and no
+hairs). `oats` no longer holds *Avena sterilis*, which is in `wild-oat`. `syrian-rhubarb` was
+added in review. Of the plants left to other regions, dill and sea squill are now
+europe-mediterranean entries (with caraway), and the snow lotus is in south-southeast-asia's
+`brahma-kamal`, not an east-asia entry.
+
 75 entries (tiers 1: 15, 2: 32, 3: 28) in `middle-east-central-asia.yaml`; groups shrub 22
 (29%), graminoid 8 (11%), forb 44 (59%), fern 0, moss 1. The extent is the tree list's:
 Arabia with Yemen and Socotra, the Levant, Anatolia, Mesopotamia, the Caucasus, Iran,

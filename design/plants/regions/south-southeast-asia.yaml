@@ -268,8 +268,9 @@
   - Brahma kamal
   - Saussurea obvallata
   scientific: Saussurea obvallata
-  rank: species
-  stands_for: []
+  rank: group
+  stands_for:
+  - 'Saussurea involucrata: the Tian Shan snow lotus, tiānshān xuělián, a prized Chinese medicinal herb'
   distinct_from:
   - 'costus-root: the lowland Saussurea, purple flowers and no bracts'
   lookalikes: []
@@ -282,9 +283,10 @@
   - flowers
   group: forb
   region: south-southeast-asia
-  why: Alpine daisy of the high Himalaya whose purple flower heads are wrapped in big translucent yellow-green bracts
-    like a paper lantern; Uttarakhand's state flower, picked and offered at Kedarnath and Badrinath, and named for
-    the lotus of the god Brahma.
+  why: Alpine daisy of the high Himalaya whose purple flower heads are wrapped in big translucent yellow-green
+    bracts like a paper lantern; Uttarakhand's state flower, picked and offered at Kedarnath and Badrinath,
+    and named for the lotus of the god Brahma. In China the bract-cupped snow lotus of the Tian Shan is
+    xuělián.
 - id: brahmi
   names:
   - brahmi

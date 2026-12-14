@@ -1,7 +1,7 @@
 # Plant candidates: east-asia. Fields per design/plants.md.
-# Total: 95; tiers: 1: 21, 2: 58, 3: 16
-# Inclusion: well-known 17, folklore 11, cultural 61, striking 24, flowers 37, edible 43, poisonous 18, psychoactive 2, medicinal 34, product 33, ecological 18, lookalike 7
-# Groups: shrub 31, graminoid 10, forb 50, fern 3, moss 1
+# Total: 94; tiers: 1: 21, 2: 57, 3: 16
+# Inclusion: well-known 17, folklore 11, cultural 60, striking 24, flowers 37, edible 43, poisonous 17, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 6
+# Groups: shrub 31, graminoid 10, forb 49, fern 3, moss 1
 # Genera with 5+ entries: none
 
 - id: adonis
@@ -63,7 +63,7 @@
   scientific: Akebia quinata
   rank: group
   stands_for:
-  - '''Akebia trifoliata: three-leaf akebia, larger fruit'''
+  - 'Akebia trifoliata: three-leaf akebia, larger fruit'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -88,11 +88,11 @@
   scientific: Rhododendron simsii
   rank: group
   stands_for:
-  - '''Rhododendron mucronulatum: Korean jindallae, pink on bare twigs in early spring'''
-  - '''Rhododendron indicum: satsuki, the bonsai azalea'''
-  - '''Rhododendron kaempferi: yama-tsutsuji, the red mountain azalea of Japan'''
-  - '''Rhododendron molle: yáng zhí zhú, the goat-staggering azalea, yellow and poisonous'''
-  - '''Rhododendron schlippenbachii: royal azalea of Korea and the Far East'''
+  - 'Rhododendron mucronulatum: Korean jindallae, pink on bare twigs in early spring'
+  - 'Rhododendron indicum: satsuki, the bonsai azalea'
+  - 'Rhododendron kaempferi: yama-tsutsuji, the red mountain azalea of Japan'
+  - 'Rhododendron molle: yáng zhí zhú, the goat-staggering azalea, yellow and poisonous'
+  - 'Rhododendron schlippenbachii: royal azalea of Korea and the Far East'
   distinct_from:
   - 'american-rhododendron: North America''s own rhododendrons and azaleas'
   - 'japanese-pieris: also grayanotoxin, but in drooping white bells'
@@ -173,7 +173,7 @@
   scientific: Fagopyrum esculentum
   rank: group
   stands_for:
-  - '''Fagopyrum tataricum: Tartary buckwheat, bitter, of the southwest mountains'''
+  - 'Fagopyrum tataricum: Tartary buckwheat, bitter, of the southwest mountains'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -186,9 +186,10 @@
   - poisonous
   group: forb
   region: east-asia
-  why: Pink-stemmed annual with heart-shaped leaves and white flower clouds, domesticated in southwest China;
-    the grain of soba, Korean naengmyeon and Russian kasha. Livestock that eat much of it can suffer fagopyrism,
-    sunburn of the skin, and buckwheat allergy can be severe.
+  why: Pink-stemmed annual with heart-shaped leaves and white flower clouds, domesticated in southwest
+    China; the grain of soba, Korean naengmyeon, Russian and Ukrainian kasha (grechka) and Breton galettes.
+    Livestock that eat much of it can suffer fagopyrism, sunburn of the skin, and buckwheat allergy can
+    be severe.
 - id: butterbur
   names:
   - Japanese butterbur
@@ -199,7 +200,7 @@
   scientific: Petasites japonicus
   rank: species
   stands_for:
-  - '''Petasites japonicus subsp. giganteus: Akita-buki, with leaves over a metre wide'''
+  - 'Petasites japonicus subsp. giganteus: Akita-buki, with leaves over a metre wide'
   distinct_from: []
   lookalikes:
   - scopolia
@@ -227,8 +228,8 @@
   scientific: Caragana microphylla
   rank: group
   stands_for:
-  - '''Caragana arborescens: Siberian peashrub, the prairie shelterbelt shrub'''
-  - '''Caragana korshinskii: sand-fixing caragana of the Ordos'''
+  - 'Caragana arborescens: Siberian peashrub, the prairie shelterbelt shrub'
+  - 'Caragana korshinskii: sand-fixing caragana of the Ordos'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -353,8 +354,8 @@
   scientific: Rheum palmatum
   rank: group
   stands_for:
-  - '''Rheum officinale: medicinal rhubarb'''
-  - '''Rheum rhabarbarum: garden rhubarb, from Siberia and north China, with edible stalks and poisonous leaves'''
+  - 'Rheum officinale: medicinal rhubarb'
+  - 'Rheum rhabarbarum: garden rhubarb, from Siberia and north China, with edible stalks and poisonous leaves'
   distinct_from:
   - 'noble-rhubarb: the Himalayan glasshouse rhubarb, a tower of cream bracts'
   - 'syrian-rhubarb: Rheum ribes of stony western slopes, with warty leaves and a thick stem peeled and eaten raw'
@@ -408,7 +409,7 @@
   scientific: Dioscorea polystachya
   rank: group
   stands_for:
-  - '''Dioscorea japonica: jinenjo, the wild Japanese yam'''
+  - 'Dioscorea japonica: jinenjo, the wild Japanese yam'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -433,8 +434,8 @@
   scientific: Chrysanthemum morifolium
   rank: group
   stands_for:
-  - '''Chrysanthemum indicum: the small yellow wild chrysanthemum'''
-  - '''Chrysanthemum japonense: nojigiku, wild white chrysanthemum of Japan'''
+  - 'Chrysanthemum indicum: the small yellow wild chrysanthemum'
+  - 'Chrysanthemum japonense: nojigiku, wild white chrysanthemum of Japan'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -484,9 +485,9 @@
   scientific: Cymbidium goeringii
   rank: group
   stands_for:
-  - '''Cymbidium ensifolium: jiànlán, spring-autumn orchid'''
-  - '''Cymbidium sinense: mòlán, New Year orchid'''
-  - '''Cymbidium kanran: cold orchid'''
+  - 'Cymbidium ensifolium: jiànlán, spring-autumn orchid'
+  - 'Cymbidium sinense: mòlán, New Year orchid'
+  - 'Cymbidium kanran: cold orchid'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -512,7 +513,7 @@
   scientific: Hemerocallis fulva
   rank: group
   stands_for:
-  - '''Hemerocallis citrina: huánghuācài, the yellow daylily grown for its buds'''
+  - 'Hemerocallis citrina: huánghuācài, the yellow daylily grown for its buds'
   distinct_from:
   - 'tiger-lily: spotted turkscap on a leafy stem'
   lookalikes: []
@@ -629,8 +630,8 @@
   scientific: Forsythia suspensa
   rank: group
   stands_for:
-  - '''Forsythia koreana: Korean gaenari, along every Korean roadside in March'''
-  - '''Forsythia viridissima: greenstem forsythia'''
+  - 'Forsythia koreana: Korean gaenari, along every Korean roadside in March'
+  - 'Forsythia viridissima: greenstem forsythia'
   distinct_from:
   - 'winter-jasmine: also yellow on bare stems, but with five or six petals and green twigs'
   lookalikes: []
@@ -656,7 +657,7 @@
   scientific: Setaria italica
   rank: species
   stands_for:
-  - '''Setaria viridis: green foxtail, its weedy wild ancestor'''
+  - 'Setaria viridis: green foxtail, its weedy wild ancestor'
   distinct_from:
   - 'proso-millet: an open, drooping panicle; foxtail is a dense bristly spike'
   lookalikes: []
@@ -681,7 +682,7 @@
   scientific: Dianthus superbus
   rank: species
   stands_for:
-  - '''Dianthus chinensis: China pink, sekichiku'''
+  - 'Dianthus chinensis: China pink, sekichiku'
   distinct_from:
   - 'carnation: the Mediterranean clove pink, with broad toothed petals'
   lookalikes: []
@@ -776,7 +777,7 @@
   scientific: Cardiocrinum cordatum
   rank: species
   stands_for:
-  - '''Cardiocrinum cordatum var. glehnii: the large northern form of Hokkaido and Sakhalin'''
+  - 'Cardiocrinum cordatum var. glehnii: the large northern form of Hokkaido and Sakhalin'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -801,8 +802,8 @@
   scientific: Panax ginseng
   rank: group
   stands_for:
-  - '''Panax quinquefolius: American ginseng, Appalachian sang, dug and shipped to Canton from the 1780s'''
-  - '''Panax notoginseng: sānqī, for bleeding'''
+  - 'Panax quinquefolius: American ginseng, Appalachian sang, dug and shipped to Canton from the 1780s'
+  - 'Panax notoginseng: sānqī, for bleeding'
   distinct_from:
   - 'eleuthero: a prickly shrub sold as Siberian ginseng'
   lookalikes: []
@@ -831,7 +832,7 @@
   scientific: Lycium barbarum
   rank: group
   stands_for:
-  - '''Lycium chinense: Chinese boxthorn; leaves eaten as a green, root bark a medicine'''
+  - 'Lycium chinense: Chinese boxthorn; leaves eaten as a green, root bark a medicine'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -927,8 +928,8 @@
   scientific: Hosta montana
   rank: group
   stands_for:
-  - '''Hosta sieboldiana: blue-leaved hosta'''
-  - '''Hosta plantaginea: fragrant white Chinese hosta'''
+  - 'Hosta sieboldiana: blue-leaved hosta'
+  - 'Hosta plantaginea: fragrant white Chinese hosta'
   distinct_from: []
   lookalikes:
   - false-hellebore
@@ -979,8 +980,8 @@
   scientific: Hydrangea macrophylla
   rank: group
   stands_for:
-  - '''Hydrangea serrata: mountain hydrangea; its sweet-leaved form is amacha'''
-  - '''Hydrangea paniculata: panicle hydrangea, white cones'''
+  - 'Hydrangea serrata: mountain hydrangea; its sweet-leaved form is amacha'
+  - 'Hydrangea paniculata: panicle hydrangea, white cones'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1056,7 +1057,7 @@
   scientific: Iris ensata
   rank: group
   stands_for:
-  - '''Iris laevigata: kakitsubata, the iris of the Ise Monogatari and Kōrin''s screens'''
+  - 'Iris laevigata: kakitsubata, the iris of the Ise Monogatari and Kōrin''s screens'
   distinct_from: []
   lookalikes:
   - sweet-flag
@@ -1081,8 +1082,8 @@
   scientific: Reynoutria japonica
   rank: group
   stands_for:
-  - '''Reynoutria sachalinensis: giant knotweed of Sakhalin and Hokkaido, up to four metres'''
-  - '''Reynoutria × bohemica: the hybrid'''
+  - 'Reynoutria sachalinensis: giant knotweed of Sakhalin and Hokkaido, up to four metres'
+  - 'Reynoutria × bohemica: the hybrid'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1177,7 +1178,7 @@
   scientific: Chaenomeles speciosa
   rank: group
   stands_for:
-  - '''Chaenomeles japonica: kusaboke, the low Japanese quince'''
+  - 'Chaenomeles japonica: kusaboke, the low Japanese quince'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1203,8 +1204,8 @@
   scientific: Miscanthus sinensis
   rank: group
   stands_for:
-  - '''Miscanthus sacchariflorus: amur silver grass, ogi, of wet ground'''
-  - '''Miscanthus × giganteus: the sterile biomass hybrid'''
+  - 'Miscanthus sacchariflorus: amur silver grass, ogi, of wet ground'
+  - 'Miscanthus × giganteus: the sterile biomass hybrid'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1279,8 +1280,8 @@
   scientific: Actinidia chinensis
   rank: group
   stands_for:
-  - '''Actinidia deliciosa: the fuzzy green kiwi'''
-  - '''Actinidia arguta: hardy kiwi, darae, smooth grape-sized fruit of Korea and the Far East'''
+  - 'Actinidia deliciosa: the fuzzy green kiwi'
+  - 'Actinidia arguta: hardy kiwi, darae, smooth grape-sized fruit of Korea and the Far East'
   distinct_from:
   - 'silver-vine: same genus, but small bitter fruit and white-splashed leaves; the cat plant'
   lookalikes: []
@@ -1356,8 +1357,8 @@
   scientific: Lespedeza bicolor
   rank: group
   stands_for:
-  - '''Lespedeza thunbergii: miyagino-hagi, drooping garden hagi'''
-  - '''Lespedeza cuneata: Chinese bush clover, a weed of American pastures'''
+  - 'Lespedeza thunbergii: miyagino-hagi, drooping garden hagi'
+  - 'Lespedeza cuneata: Chinese bush clover, a weed of American pastures'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1429,7 +1430,7 @@
   scientific: Edgeworthia chrysantha
   rank: species
   stands_for:
-  - '''Diplomorpha sikokiana: gampi, the other daphne-family paper shrub'''
+  - 'Diplomorpha sikokiana: gampi, the other daphne-family paper shrub'
   distinct_from:
   - 'paper-mulberry: kōzo, the other washi fibre, is a tree in that catalogue'
   - 'lokta: the Himalayan daphne paper shrubs'
@@ -1573,7 +1574,7 @@
   scientific: Orostachys japonica
   rank: group
   stands_for:
-  - '''Orostachys malacophylla: iwarenge of coastal rocks'''
+  - 'Orostachys malacophylla: iwarenge of coastal rocks'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1621,8 +1622,8 @@
   scientific: Perilla frutescens
   rank: group
   stands_for:
-  - '''Perilla frutescens var. crispa: shiso, green or purple, the herb'''
-  - '''Perilla frutescens var. frutescens: Korean deulkkae, grown for leaves and oil seed'''
+  - 'Perilla frutescens var. crispa: shiso, green or purple, the herb'
+  - 'Perilla frutescens var. frutescens: Korean deulkkae, grown for leaves and oil seed'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1696,9 +1697,9 @@
   scientific: Raphanus sativus
   rank: species
   stands_for:
-  - '''Raphanus sativus var. longipinnatus: daikon, the long white radish of East Asia'''
-  - '''Sakurajima daikon: the giant round daikon of Kagoshima'''
-  - '''the small red and white radishes of Europe and the Americas'''
+  - 'Raphanus sativus var. longipinnatus: daikon, the long white radish of East Asia'
+  - 'Sakurajima daikon: the giant round daikon of Kagoshima'
+  - 'the small red and white radishes of Europe and the Americas'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -1800,8 +1801,8 @@
   scientific: Oryza sativa
   rank: species
   stands_for:
-  - '''Oryza rufipogon: wild rice of the southern marshes, the ancestor'''
-  - '''Oryza sativa japonica and indica: the short-grain and long-grain subspecies'''
+  - 'Oryza rufipogon: wild rice of the southern marshes, the ancestor'
+  - 'Oryza sativa japonica and indica: the short-grain and long-grain subspecies'
   distinct_from:
   - 'african-rice: Africa''s separately domesticated rice'
   - 'wild-rice: North America''s Zizania, not an Oryza'
@@ -1882,8 +1883,8 @@
   scientific: Sasa veitchii
   rank: group
   stands_for:
-  - '''Sasa kurilensis: chishima-zasa of the north, with edible shoots'''
-  - '''Sasa senanensis, S. palmata: the dense undergrowth of beech and fir forest'''
+  - 'Sasa kurilensis: chishima-zasa of the north, with edible shoots'
+  - 'Sasa senanensis, S. palmata: the dense undergrowth of beech and fir forest'
   distinct_from:
   - 'bamboo: the timber bamboos are trees'
   - 'rivercane: North America''s native bamboo'
@@ -2008,7 +2009,7 @@
   scientific: Glycine max
   rank: species
   stands_for:
-  - '''Glycine soja: wild soybean, a twining vine of East Asian riverbanks, the ancestor'''
+  - 'Glycine soja: wild soybean, a twining vine of East Asian riverbanks, the ancestor'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -2045,38 +2046,6 @@
   region: east-asia
   why: Lacy fern that creeps over bark and rock on furry brown rhizomes like animal feet; in Edo summers its
     rhizomes were bound round moss into balls and boats and hung under the eaves with wind chimes (tsuri-shinobu).
-- id: sweet-flag
-  names:
-  - sweet flag
-  - calamus
-  - shōbu
-  - changpo
-  - vacha
-  - jerangau
-  scientific: Acorus calamus
-  rank: group
-  stands_for:
-  - '''Acorus americanus: North American sweet flag, rat root, wîhkês'''
-  - '''Acorus gramineus: grass-leaved sweet flag, sekishō'''
-  distinct_from:
-  - 'yellow-flag: an iris, with yellow flowers and no scent'
-  lookalikes:
-  - japanese-iris
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - cultural
-  - medicinal
-  - product
-  - poisonous
-  - lookalike
-  group: forb
-  region: east-asia
-  why: Iris-like marsh plant with sword leaves that have a ridged midrib and smell of tangerine and cinnamon
-    when crushed, and a finger-like spadix jutting from the side of a leaf; Japanese families bathe in shōbu-yu
-    on Boys' Day, Koreans wash their hair in changpo water at Dano, and Indian mothers rubbed vacha root on
-    babies' tongues for speech. Its beta-asarone is banned as a food flavouring.
 - id: sweet-wormwood
   names:
   - sweet wormwood
@@ -2111,8 +2080,8 @@
   scientific: Lilium lancifolium
   rank: group
   stands_for:
-  - '''Lilium brownii: bǎihé, the white lily whose bulb scales are eaten'''
-  - '''Lilium auratum: golden-rayed lily of Japan'''
+  - 'Lilium brownii: bǎihé, the white lily whose bulb scales are eaten'
+  - 'Lilium auratum: golden-rayed lily of Japan'
   distinct_from:
   - 'easter-lily: pure white trumpets'
   - 'daylily: unspotted flowers that last one day, from a fan of strap leaves'
@@ -2139,8 +2108,8 @@
   scientific: Paeonia suffruticosa
   rank: group
   stands_for:
-  - '''Paeonia ostii: the white fengdan peony, grown for its root bark'''
-  - '''Paeonia rockii: Gansu peony, white with dark blotches'''
+  - 'Paeonia ostii: the white fengdan peony, grown for its root bark'
+  - 'Paeonia rockii: Gansu peony, white with dark blotches'
   distinct_from:
   - 'chinese-peony: herbaceous, dies back each winter; the tree peony keeps a woody frame'
   lookalikes: []
@@ -2168,8 +2137,8 @@
   scientific: Diplopterygium glaucum
   rank: group
   stands_for:
-  - '''Dicranopteris linearis: uluhe, the false staghorn fern, endlessly forking low tangles'''
-  - '''Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'''
+  - 'Dicranopteris linearis: uluhe, the false staghorn fern, endlessly forking low tangles'
+  - 'Gleichenia, Sticherus: the umbrella and tangle ferns of Australia and New Zealand'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -2245,9 +2214,9 @@
   scientific: Trapa natans
   rank: group
   stands_for:
-  - '''Trapa bicornis: the two-horned bat-nut of China'''
-  - '''Trapa bispinosa: singhara of India'''
-  - '''Trapa japonica: hishi of Japan'''
+  - 'Trapa bicornis: the two-horned bat-nut of China'
+  - 'Trapa bispinosa: singhara of India'
+  - 'Trapa japonica: hishi of Japan'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -2299,7 +2268,7 @@
   scientific: Asarum caulescens
   rank: group
   stands_for:
-  - '''Asarum sieboldii: xìxīn, the Chinese medicine'''
+  - 'Asarum sieboldii: xìxīn, the Chinese medicine'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -2393,8 +2362,8 @@
   scientific: Zoysia japonica
   rank: group
   stands_for:
-  - '''Zoysia matrella: Manila grass'''
-  - '''Zoysia tenuifolia: Korean velvet grass'''
+  - 'Zoysia matrella: Manila grass'
+  - 'Zoysia tenuifolia: Korean velvet grass'
   distinct_from: []
   lookalikes: []
   split_from: null

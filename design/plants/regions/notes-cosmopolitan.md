@@ -1,5 +1,13 @@
 # Notes on the cosmopolitan plant candidates
 
+**After review** (step 2 and the central pass). Now 103 entries (tiers 1: 29, 2: 52, 3: 22;
+shrub 16, graminoid 14, forb 62, fern 8, moss 3). Superseded below: `buttercup`,
+`broad-leaved-dock`, `scarlet-pimpernel`, `harebell` and `bog-myrtle` moved to
+europe-mediterranean (their lore is all European); `sweet-flag` came here from east-asia, with
+its `japanese-iris` lookalike. `arctic-bramble`, `glasswort`, `lyme-grass` and `roseroot`
+(Rhodiola) were added in review, so they are no longer cuts or left to regions. `jimsonweed` no
+longer carries the name dhatura, which is on `datura-metel` only.
+
 103 entries (tiers 1: 29, 2: 54, 3: 20) in `cosmopolitan.yaml`; groups shrub 17,
 graminoid 13, forb 62, fern 8, moss 3. Regional drafters: add lore to these
 entries; don't duplicate them.

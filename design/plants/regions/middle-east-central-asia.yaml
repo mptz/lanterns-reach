@@ -388,9 +388,8 @@
   stands_for: []
   distinct_from:
   - 'wild-carrot: its wild ancestor, with a thin white root and Queen Anne''s lace flowers'
-  - 'poison-hemlock: confused with carrots (en.wikipedia Conium maculatum); hemlock has a smooth purple-blotched
-    stem, a mousy smell and no hairs'
-  lookalikes: []
+  lookalikes:
+  - poison-hemlock
   split_from: wild-carrot
   tier: 1
   status: extant
@@ -507,7 +506,8 @@
   scientific: Coriandrum sativum
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'culantro: the American saw-toothed herb with the same smell'
   lookalikes: []
   split_from: null
   tier: 2

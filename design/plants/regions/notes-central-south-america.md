@@ -1,5 +1,12 @@
 # Notes on the central-south-america plant candidates
 
+**After review** (step 2 and the central pass). Now 122 entries (tiers 1: 28, 2: 58, 3: 36;
+shrub 38, graminoid 12, forb 68, fern 4). Superseded below: `peyote` is in this list, not
+north-america's (the owner's ruling after step 1), so the peyote statements under the region
+lists and the shared desert edge are out of date; `sisal` (with henequen) is split from
+`maguey`; `culantro` and `loroco` were added in review. Oceania's `taro` no longer carries the
+name tannia, and `coriander` now names `culantro` in `distinct_from`.
+
 118 entries (tiers 1: 27, 2: 56, 3: 35) in `central-south-america.yaml`; groups shrub 38
 (32%), graminoid 12 (10%), forb 64 (54%), fern 4, moss 0. The region runs from Mexico
 through Central America and the Caribbean to Tierra del Fuego, as in the tree and

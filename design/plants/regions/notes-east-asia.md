@@ -1,5 +1,14 @@
 # Notes on the east-asia plant candidates
 
+**After review** (step 2 and the central pass). Now 94 entries (tiers 1: 21, 2: 57, 3: 16;
+shrub 31, graminoid 10, forb 49, fern 3, moss 1). Superseded below: `sweet-flag` moved to
+cosmopolitan (lore in four regions); `daikon` became `radish`, so a base radish entry now
+exists; `urajiro` holds oceania's uluhe, so they are no longer kept apart; Gelsemium elegans is
+its own entry, `heartbreak-grass`, not a member of a North American entry; Rhodiola is
+cosmopolitan's `roseroot`, not a cut; the snow lotus (Saussurea involucrata) is a member of
+south-southeast-asia's `brahma-kamal`. `patrinia`, `fujibakama` and `bleeding-heart` were added
+in review. `buckwheat` stays here, with its Russian, Ukrainian and Breton lore in the entry.
+
 91 entries (tiers 1: 20, 2: 57, 3: 14) in `east-asia.yaml`; groups shrub 30 (33%),
 graminoid 10 (11%), forb 47 (52%), fern 3, moss 1. The extent is the tree list's: China
 (Tibet and the Himalayan side excepted, which south-southeast-asia took), Taiwan, Korea, Japan

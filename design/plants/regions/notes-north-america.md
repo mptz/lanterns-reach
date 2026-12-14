@@ -1,5 +1,16 @@
 # Notes on the North American plant candidates
 
+**After review** (step 2 and the central pass). Now 109 entries (tiers 1: 29, 2: 59, 3: 21;
+shrub 33, graminoid 12, forb 60, fern 4). Superseded below: `peyote` is in
+central-south-america by the owner's ruling, not dropped by a checker tie; prairie crocus is
+folded into a `pasqueflower` genus entry here (with the European pasqueflower), not kept
+separate or sent to europe-mediterranean; `cardinal-flower` is its own entry, split from
+`indian-tobacco`; heartbreak grass is east-asia's `heartbreak-grass`. Of the cuts,
+`indian-grass`, `groundnut`, `black-cohosh`, `mock-orange`, `white-snakeroot`, `wood-lily` and
+`hemp-dogbane` were added in review. Europe-mediterranean's `dog-rose`, `mistletoe` and
+`bramble` now hold the American roses, *Phoradendron leucarpum* and the American brambles.
+`forget-me-not` is europe-mediterranean's.
+
 101 entries (tiers 1: 28, 2: 54, 3: 19) in `north-america.yaml`; groups shrub 32
 (32%), graminoid 11 (11%), forb 54 (53%), fern 4, moss 0. The region is the tree
 catalogue's: Canada, the United States and the temperate and arid north of Mexico

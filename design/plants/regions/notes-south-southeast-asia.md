@@ -1,5 +1,14 @@
 # Notes on the south-southeast-asia plant candidates
 
+**After review** (step 2 and the central pass). Now 111 entries (tiers 1: 25, 2: 50, 3: 36;
+shrub 36, graminoid 12, forb 58, fern 5). Superseded below: mile-a-minute (Mikania) is its own
+entry, `mile-a-minute`, split from `siam-weed`; `ash-gourd`, `shirui-lily` and
+`vietnamese-coriander` were added in review. *Nymphaea nouchali* is now in sub-saharan-africa's
+`blue-lotus` stands_for, with the Sri Lankan and Bangladeshi lore in its why; the yardlong bean
+is lore on `cowpea`, not an entry. `brahma-kamal` is now a group with the Tian Shan snow lotus.
+*Datura innoxia* is in north-america's `sacred-datura` only, and the name dhatura is on
+`datura-metel` only.
+
 107 entries (tiers 1: 24, 2: 50, 3: 33) in `south-southeast-asia.yaml`; groups shrub 35
 (33%), graminoid 12 (11%), forb 55 (51%), fern 5, moss 0. The extent is the tree list's:
 the Indian subcontinent with Sri Lanka, the southern side of the Himalaya (Nepal, Sikkim,

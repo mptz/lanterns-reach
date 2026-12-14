@@ -1,5 +1,14 @@
 # Notes on the oceania plant candidates
 
+**After review** (step 2 and the central pass). Now 95 entries (tiers 1: 21, 2: 54, 3: 20;
+shrub 38, graminoid 11, forb 40, fern 5, moss 1). Superseded below: `uluhe` is in east-asia's
+`urajiro` and `underground-orchid` is cut, so the fern and orchid counts are one lower;
+`whisk-fern` stays; Paterson's curse is here as `patersons-curse`; `aibika`,
+`hawaiian-lobelia`, `coprosma`, `lignum`, `pikopiko` and `pimelea` were added in review.
+`greater-yam` and `gloriosa-lily` are now a two-way lookalike, no longer only distinct_from
+(its old text, for step 3: its tubers are dug and eaten in mistake for yams). `taro` no longer
+carries the name tannia.
+
 91 entries (tiers 1: 21, 2: 51, 3: 19) in `oceania.yaml`; groups shrub 33 (36%), graminoid
 11 (12%), forb 41 (45%), fern 5, moss 1. Australia has about half the entries, New Zealand
 a quarter, Hawaiʻi and the rest of Polynesia, Melanesia and New Guinea the rest.

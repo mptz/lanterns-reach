@@ -1,7 +1,7 @@
 # Plant candidates: europe-mediterranean. Fields per design/plants.md.
-# Total: 117; tiers: 1: 31, 2: 67, 3: 19
-# Inclusion: well-known 29, folklore 44, cultural 36, striking 28, flowers 38, edible 36, poisonous 29, psychoactive 4, medicinal 43, product 51, ecological 35, lookalike 20
-# Groups: shrub 32, graminoid 12, forb 69, fern 4
+# Total: 125; tiers: 1: 31, 2: 75, 3: 19
+# Inclusion: well-known 33, folklore 48, cultural 36, striking 29, flowers 40, edible 38, poisonous 32, psychoactive 4, medicinal 46, product 55, ecological 35, lookalike 21
+# Groups: shrub 33, graminoid 12, forb 76, fern 4
 # Genera with 5+ entries: none
 
 - id: acanthus
@@ -139,6 +139,7 @@
   - 'Ophrys insectifera: fly orchid'
   - 'Ophrys speculum: mirror orchid of the Mediterranean'
   - 'Ophrys sphegodes: early spider orchid'
+  - 'Ophrys caucasica: xarı bülbül, a national symbol of Azerbaijan'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -231,6 +232,27 @@
   why: Nodding one-sided spikes of scented violet-blue bells that carpet Atlantic woods in May; a quarter
     to a half of the world's bluebells grow in Britain and Ireland, the bulbs are poisonous, and their
     starchy mucilage was glue for bookbinding.
+- id: bog-myrtle
+  names:
+  - bog myrtle
+  - sweet gale
+  - gale
+  scientific: Myrica gale
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  region: europe-mediterranean
+  why: Resin-scented shrub of wet heaths and bogs round the north, with orange-brown catkins on bare twigs
+    in spring; it flavoured gruit ale before hops took over, and its crushed leaves are rubbed on as a
+    repellent against Scottish midges.
 - id: bramble
   names:
   - bramble
@@ -242,6 +264,9 @@
   stands_for:
   - the hundreds of apomictic microspecies of the Rubus fruticosus aggregate, told apart only by specialists
   - 'Rubus caesius: dewberry, with a waxy bloom on fewer, larger drupelets'
+  - 'Rubus armeniacus: Himalayan blackberry, the bramble of the Pacific Northwest'
+  - 'Rubus allegheniensis: Allegheny blackberry of eastern North America'
+  - 'Rubus flagellaris and kin: the trailing dewberries of eastern North America'
   distinct_from:
   - 'raspberry: raspberry fruit comes off its core like a thimble'
   lookalikes:
@@ -285,6 +310,28 @@
     staple from the Bronze Age, it causes favism, a sudden anaemia, in people with an inherited enzyme
     lack common round the Mediterranean, Pythagoras forbade beans, and Romans threw black beans to the
     ghosts at the Lemuria.
+- id: broad-leaved-dock
+  names:
+  - broad-leaved dock
+  - curled dock
+  - dock
+  scientific: Rumex obtusifolius
+  rank: group
+  stands_for:
+  - 'Rumex crispus: curled dock'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - folklore
+  - medicinal
+  group: forb
+  region: europe-mediterranean
+  why: Big coarse weed of field edges with broad leaves and spires of rusty seeds; rubbed on nettle stings
+    with the charm 'nettle in, dock out', which Chaucer already quoted.
 - id: broom
   names:
   - broom
@@ -337,6 +384,30 @@
   why: Stiff dark-green evergreen of dry woods whose 'leaves' are flattened spine-tipped stems carrying
     a tiny flower and then a red berry in their centre; bundles were used by butchers to scrub their blocks,
     and the root is a herbal remedy for veins.
+- id: buttercup
+  names:
+  - buttercup
+  - meadow buttercup
+  - creeping buttercup
+  - crowfoot
+  scientific: Ranunculus acris
+  rank: group
+  stands_for:
+  - 'Ranunculus repens: creeping buttercup'
+  - 'Ranunculus bulbosus: bulbous buttercup'
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - flowers
+  group: forb
+  region: europe-mediterranean
+  why: Glossy yellow cup flowers held over hayfields and lawns, whose sap releases blistering protoanemonin,
+    so stock leave them standing; children hold one under the chin to see who likes butter.
 - id: cabbage
   names:
   - cabbage
@@ -386,6 +457,30 @@
   why: Sprawling grey-green bush growing out of walls and cliffs round the Mediterranean, with big white
     flowers carrying a brush of long purple stamens; the pickled flower buds are capers and the fruit
     caper berries.
+- id: caraway
+  names:
+  - caraway
+  - meridian fennel
+  - Kümmel
+  - karawiya
+  scientific: Carum carvi
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'black-zira: Bunium persicum, the black caraway of Central Asia, a tuberous wild cousin'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Biennial umbellifer of meadows with thread-like leaves and white or pink umbels, grown for its
+    curved, ribbed seeds; they flavour rye bread, sauerkraut, seed cake and Scandinavian cheeses, and
+    its oil flavours kümmel, akvavit and Icelandic brennivín.
 - id: carnation
   names:
   - carnation
@@ -756,6 +851,30 @@
   why: Bushy plant of woods on chalk with dull purple bells and shiny black cherries sitting in a green
     star; source of atropine and hyoscyamine, used by Renaissance women to widen the pupils, named for
     Atropos who cuts the thread of life, and an ingredient of witches' flying ointments.
+- id: dill
+  names:
+  - dill
+  - dill weed
+  - ukrop
+  - dild
+  scientific: Anethum graveolens
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'fennel: a taller perennial with an aniseed smell and stiffer, finer leaves'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Feathery blue-green annual umbellifer with flat umbels of small yellow flowers, native to West
+    Asia and North Africa and found in the tomb of Amenhotep II; the herb of Swedish crayfish feasts and
+    herring, of gravlax and dill pickles, and of Russian and Ukrainian cooking, where it is used liberally.
 - id: dog-rose
   names:
   - dog rose
@@ -769,6 +888,8 @@
   - 'Rosa rubiginosa: sweet briar, apple-scented leaves'
   - 'Rosa spinosissima: burnet rose of dunes, with black hips'
   - 'Rosa arvensis: field rose, white'
+  - 'Rosa acicularis: prickly wild rose, Alberta''s floral emblem'
+  - 'Rosa arkansana, Rosa blanda: the wild prairie roses of Iowa and North Dakota'
   distinct_from:
   - 'gallica-rose: a low suckering rose with deep-pink scented double flowers'
   lookalikes: []
@@ -1225,6 +1346,29 @@
   why: Creeping umbellifer with elder-like leaves in threes and flat white umbels, whose white rhizomes
     make it the most hated weed of European gardens; a potherb said to have been planted by monks and
     Romans and an old gout cure.
+- id: harebell
+  names:
+  - harebell
+  - bluebell (Scotland)
+  - witches' thimbles
+  - bluebell bellflower
+  scientific: Campanula rotundifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'bluebell: the English bluebell, a spring bulb of woods with one-sided spikes; harebell is Scotland''s
+    bluebell'
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - folklore
+  group: forb
+  region: europe-mediterranean
+  why: Slender plant of dry grassland and rock round the north with nodding pale-blue bells on thread
+    stems; the bluebell of Scotland, tied in folklore to witches and fairies.
 - id: harts-tongue-fern
   names:
   - hart's-tongue fern
@@ -1781,7 +1925,8 @@
   scientific: Ammophila arenaria
   rank: species
   stands_for: []
-  distinct_from: []
+  distinct_from:
+  - 'lyme-grass: broad flat blue-grey leaves; marram''s are tightly rolled and grey-green'
   lookalikes: []
   split_from: null
   tier: 2
@@ -1874,8 +2019,10 @@
   - all-heal
   - gui
   scientific: Viscum album
-  rank: species
-  stands_for: []
+  rank: group
+  stands_for:
+  - 'Phoradendron leucarpum: American mistletoe, the Christmas mistletoe of the US and Oklahoma''s state
+    floral emblem'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -2077,6 +2224,7 @@
   - 'water-hemlock: water hemlock grows in water and has chambered rootstocks'
   lookalikes:
   - biscuitroot
+  - carrot
   - cow-parsley
   - parsley
   - wild-carrot
@@ -2458,6 +2606,55 @@
   region: europe-mediterranean
   why: Two-metre sedge of fens with leaves edged with fine teeth that cut the hand; it forms dense stands
     in the Norfolk Broads and is cut for the ridges of reed-thatched roofs.
+- id: scarlet-pimpernel
+  names:
+  - scarlet pimpernel
+  - poor man's weatherglass
+  - shepherd's clock
+  scientific: Lysimachia arvensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - common-chickweed
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - folklore
+  - poisonous
+  - lookalike
+  group: forb
+  region: europe-mediterranean
+  why: Small sprawling weed of arable fields with tiny scarlet flowers that close in dull weather, the
+    poor man's weatherglass, and the emblem of Baroness Orczy's hero; it contains saponins, and out of
+    flower it is mistaken for chickweed.
+- id: sea-squill
+  names:
+  - sea squill
+  - sea onion
+  - red squill
+  - hatzav
+  scientific: Drimia maritima
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - medicinal
+  - folklore
+  - product
+  group: forb
+  region: europe-mediterranean
+  why: Huge bulb of Mediterranean rocky coasts that sends up a metre-high fountain of leaves in spring
+    and, after they wither, a bare white flower spike in autumn; its cardiac glycosides made it a drug
+    for dropsy since the Ebers papyrus and a rat poison, and Pythagoras recorded bulbs hung over doors
+    against evil spirits, and Greeks still display them at New Year.
 - id: silphium
   names:
   - silphium

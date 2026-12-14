@@ -644,8 +644,8 @@
   distinct_from:
   - 'white-yam: the West African yam, round-stemmed'
   - 'mexican-yam: the wild yam of Mexico grown for steroids'
-  - 'gloriosa-lily: its tubers are dug and eaten in mistake for yams'
-  lookalikes: []
+  lookalikes:
+  - gloriosa-lily
   split_from: null
   tier: 1
   status: extant

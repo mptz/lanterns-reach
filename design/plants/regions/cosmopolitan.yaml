@@ -1,7 +1,7 @@
 # Plant candidates: cosmopolitan. Fields per design/plants.md.
-# Total: 107; tiers: 1: 29, 2: 56, 3: 22
-# Inclusion: well-known 28, folklore 18, cultural 22, striking 22, flowers 22, edible 44, poisonous 18, psychoactive 3, medicinal 34, product 42, ecological 42, lookalike 20
-# Groups: shrub 17, graminoid 14, forb 65, fern 8, moss 3
+# Total: 103; tiers: 1: 29, 2: 52, 3: 22
+# Inclusion: well-known 26, folklore 15, cultural 23, striking 22, flowers 20, edible 44, poisonous 17, psychoactive 3, medicinal 33, product 42, ecological 42, lookalike 20
+# Groups: shrub 16, graminoid 14, forb 62, fern 8, moss 3
 # Genera with 5+ entries: none
 
 - id: angelica
@@ -284,27 +284,6 @@
   why: Knee-high shrubs of acid woods, moors and bogs that cover whole forest floors with dusty blue-black
     berries in late summer; the berries stain mouths and cloth purple and are picked across Europe, northern
     Asia and North America.
-- id: bog-myrtle
-  names:
-  - bog myrtle
-  - sweet gale
-  - gale
-  scientific: Myrica gale
-  rank: species
-  stands_for: []
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - product
-  - medicinal
-  group: shrub
-  region: cosmopolitan
-  why: Resin-scented shrub of wet heaths and bogs round the north, with orange-brown catkins on bare twigs
-    in spring; it flavoured gruit ale before hops took over, and its crushed leaves are rubbed on as a
-    repellent against Scottish midges.
 - id: bog-rosemary
   names:
   - bog rosemary
@@ -378,28 +357,6 @@
     by rhizome to choke grazing; its fiddleheads are eaten in Japan and Korea although it contains the
     carcinogen ptaquiloside, its 'seed' gathered on Midsummer Eve made one invisible, and it was bedding
     and potash for glass and soap.
-- id: broad-leaved-dock
-  names:
-  - broad-leaved dock
-  - curled dock
-  - dock
-  scientific: Rumex obtusifolius
-  rank: group
-  stands_for:
-  - 'Rumex crispus: curled dock'
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - well-known
-  - folklore
-  - medicinal
-  group: forb
-  region: cosmopolitan
-  why: Big coarse weed of field edges with broad leaves and spires of rusty seeds; rubbed on nettle stings
-    with the charm 'nettle in, dock out', which Chaucer already quoted.
 - id: broadleaf-plantain
   names:
   - broadleaf plantain
@@ -472,30 +429,6 @@
   why: Big-leaved weed of waste ground whose hooked burrs cling to fur and clothes and gave George de
     Mestral the idea for Velcro; the long taproot is the vegetable gobō in Japan and went into dandelion
     and burdock in Britain.
-- id: buttercup
-  names:
-  - buttercup
-  - meadow buttercup
-  - creeping buttercup
-  - crowfoot
-  scientific: Ranunculus acris
-  rank: group
-  stands_for:
-  - 'Ranunculus repens: creeping buttercup'
-  - 'Ranunculus bulbosus: bulbous buttercup'
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - well-known
-  - poisonous
-  - flowers
-  group: forb
-  region: cosmopolitan
-  why: Glossy yellow cup flowers held over hayfields and lawns, whose sap releases blistering protoanemonin,
-    so stock leave them standing; children hold one under the chin to see who likes butter.
 - id: butterwort
   names:
   - butterwort
@@ -1206,27 +1139,6 @@
   region: cosmopolitan
   why: Tall dark-green moss like little fir trees, carpeting wet woods and moor edges, with capsules on
     red wiry stalks; the stems were made into brooms and baskets, and stuffed into mattresses.
-- id: harebell
-  names:
-  - harebell
-  - bluebell (Scotland)
-  - witches' thimbles
-  - bluebell bellflower
-  scientific: Campanula rotundifolia
-  rank: species
-  stands_for: []
-  distinct_from: []
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - flowers
-  - folklore
-  group: forb
-  region: cosmopolitan
-  why: Slender plant of dry grassland and rock round the north with nodding pale-blue bells on thread
-    stems; the bluebell of Scotland, tied in folklore to witches and fairies.
 - id: hogweed
   names:
   - hogweed
@@ -1279,7 +1191,6 @@
   - jimsonweed
   - thorn apple
   - devil's trumpet
-  - dhatura
   scientific: Datura stramonium
   rank: species
   stands_for: []
@@ -2007,29 +1918,6 @@
   region: cosmopolitan
   why: Glossy dark-green grass with flat spikes of spikelets set edge-on to the stem, the sown grass of
     pastures, lawns and sports pitches from Europe to New Zealand, where it feeds the dairy herds.
-- id: scarlet-pimpernel
-  names:
-  - scarlet pimpernel
-  - poor man's weatherglass
-  - shepherd's clock
-  scientific: Lysimachia arvensis
-  rank: species
-  stands_for: []
-  distinct_from: []
-  lookalikes:
-  - common-chickweed
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - folklore
-  - poisonous
-  - lookalike
-  group: forb
-  region: cosmopolitan
-  why: Small sprawling weed of arable fields with tiny scarlet flowers that close in dull weather, the
-    poor man's weatherglass, and the emblem of Baroness Orczy's hero; it contains saponins, and out of
-    flower it is mistaken for chickweed.
 - id: scouring-rush
   names:
   - scouring rush
@@ -2280,6 +2168,39 @@
   why: Dark-green patches of toothed leaves covered in hollow stinging hairs that inject histamine and
     acids, on rich soil everywhere people have been; eaten as nettle soup, spun into nettle cloth (the
     German army used it in the First World War), and the shirts in Andersen's Wild Swans.
+- id: sweet-flag
+  names:
+  - sweet flag
+  - calamus
+  - shōbu
+  - changpo
+  - vacha
+  - jerangau
+  scientific: Acorus calamus
+  rank: group
+  stands_for:
+  - 'Acorus americanus: North American sweet flag, rat root, wîhkês'
+  - 'Acorus gramineus: grass-leaved sweet flag, sekishō'
+  distinct_from:
+  - 'yellow-flag: an iris, with yellow flowers and no scent'
+  lookalikes:
+  - japanese-iris
+  split_from: null
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - medicinal
+  - product
+  - poisonous
+  - lookalike
+  group: forb
+  region: cosmopolitan
+  why: Iris-like marsh plant with sword leaves that have a ridged midrib and smell of tangerine and cinnamon
+    when crushed, and a finger-like spadix jutting from the side of a leaf; Japanese families bathe in
+    shōbu-yu on Boys' Day, Koreans wash their hair in changpo water at Dano, and Indian mothers rubbed
+    vacha root on babies' tongues for speech; Cree and Ojibwe healers chew rat root, and Europe candied
+    the root as calamus. Its beta-asarone is banned as a food flavouring.
 - id: sweetgrass
   names:
   - sweetgrass
