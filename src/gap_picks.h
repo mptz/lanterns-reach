@@ -19,15 +19,20 @@
 // drawn always yields a sample and an item's chance is its share of the
 // tile's drawn pixels. A key, from bit 0: the item id + 1 the pixel shows
 // (GB3's high bits; 16 bits), the pixel's index in its tile XOR the frame's
-// scramble (kIndexBits), then random bits (16 a sample, both from one
-// hash: the owner's 30 can flex). The lighting pass reads the stored key
-// first and does the atomic only if its own is larger. 0: none.
+// scramble (kIndexBits), the pixel's view distance (kSampleDepthBits, from
+// bit 34: log2 from kSampleDepthLog2Lo to Hi; octree step 6a: each sample
+// a point, so the CPU's requests need no more from the GPU), then random
+// bits (16 a sample from bit 48, both from one hash: the owner's 30 can
+// flex), on top, so they alone choose the winner. The lighting pass reads
+// the stored key first and does the atomic only if its own is larger. 0:
+// none.
 //
 // A key, from bit 0: the pixel's index within its tile (x + y · width) XOR
 // the frame's scramble, so ties among equal random bits fall anywhere in the
 // tile (kIndexBits); the kind (0 a gap candidate, 1 a boundary face); a 1
 // (so a key is never 0); the random bits.
 
+#include <cmath>
 #include <cstdint>
 
 namespace gap {
@@ -39,6 +44,12 @@ inline constexpr std::uint32_t kKindBit = 1u << kIndexBits, kValidBit = 1u << (k
 inline constexpr std::uint32_t kRandomShift = kIndexBits + 2;  // 12 random bits
 inline constexpr std::uint32_t kHeaderWords = 4;
 inline constexpr std::uint32_t kSamplesPerTile = 2;
+inline constexpr std::uint32_t kSampleDepthShift = 34, kSampleDepthBits = 14, kSampleRandomShift = 48;
+inline constexpr std::uint32_t kSampleDepthMax = (1u << kSampleDepthBits) - 1u;
+// The encoded distance's range (units, log2): the near plane (Camera::kNear,
+// 0.05) to beyond the view radius (2¹⁷); steps of about 0.1% of it.
+inline constexpr double kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0;
+inline constexpr double kSampleNear = 0.05;  // Camera::kNear (depth = near / view z)
 inline constexpr std::uint32_t kSamples = kGapTiles * kSamplesPerTile;
 inline constexpr std::uint64_t kSampleOffset = 4ull * (kHeaderWords + 2ull * kGapTiles);  // bytes: the keys, 8-aligned
 static_assert(kSampleOffset % 8 == 0, "the seen samples' 64-bit keys must be 8-aligned (std430)");
@@ -48,12 +59,20 @@ inline constexpr std::uint64_t kBufferBytes = kSampleOffset + 8ull * kSamples;
 struct Sample {
     std::uint32_t x = 0, y = 0;  // pixel
     std::uint32_t item = 0;      // the item id + 1 drawn there
+    double distance = 0.0;       // its view distance (view z, units; 0: none, as made-up samples in tests)
 };
 
+// An encoded view distance's value.
+inline double sampleDistance(std::uint32_t code) {
+    return std::exp2(kSampleDepthLog2Lo + (kSampleDepthLog2Hi - kSampleDepthLog2Lo) * static_cast<double>(code) / kSampleDepthMax);
+}
+
 // The sample a key names in tile t (a key of 0 names none).
-constexpr Sample unpackSample(std::uint64_t key, std::uint32_t t, std::uint32_t tileW, std::uint32_t tileH, std::uint32_t scrambleBits) {
+inline Sample unpackSample(std::uint64_t key, std::uint32_t t, std::uint32_t tileW, std::uint32_t tileH, std::uint32_t scrambleBits) {
     const auto local = static_cast<std::uint32_t>((key >> 16) ^ scrambleBits) & kIndexMask;
-    return {(t % kGapTilesX) * tileW + local % tileW, (t / kGapTilesX) * tileH + local / tileW, static_cast<std::uint32_t>(key & 0xFFFFu)};
+    const auto depth = static_cast<std::uint32_t>(key >> kSampleDepthShift) & kSampleDepthMax;
+    return {(t % kGapTilesX) * tileW + local % tileW, (t / kGapTilesX) * tileH + local / tileW, static_cast<std::uint32_t>(key & 0xFFFFu),
+            sampleDistance(depth)};
 }
 
 struct Pick {

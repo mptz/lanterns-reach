@@ -37,6 +37,8 @@ const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
 const uint kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1u), kRandomShift = kIndexBits + 2u;
 const uint kSamplesPerTile = 2u;  // the seen samples (gap_picks.h)
+const uint kSampleDepthShift = 34u, kSampleDepthMax = (1u << 14u) - 1u, kSampleRandomShift = 48u;
+const float kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0, kSampleNear = 0.05;
 layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapCount;
     uint gapSeed;
@@ -71,7 +73,7 @@ void offerPick(ivec2 px, bool face) {
 // a tile takes its largest key first, so one lane reads the stored key and
 // does the atomic only if its own is larger; a subgroup across tiles offers
 // lane by lane. The random bits need no quality (owner): one multiply.
-void offerSample(ivec2 px) {
+void offerSample(ivec2 px, float depth) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
     uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
     uint item = texelFetch(gb3, px, 0).r >> 16u;  // the item id + 1 (gbuffer.h)
@@ -85,7 +87,11 @@ void offerSample(ivec2 px) {
         // so no two lanes tie); only it builds the 64-bit key and offers it.
         bool offer = !oneTile || subgroupMax((r << 16u) | gl_SubgroupInvocationID) == ((r << 16u) | gl_SubgroupInvocationID);
         if (!offer) continue;
-        uint64_t key = (uint64_t(r) << 34) | (uint64_t(idx) << 16) | uint64_t(item);
+        // Its view distance, log-encoded (octree step 6a: depth = near / z).
+        float z = kSampleNear / depth;
+        uint q = uint(clamp(round((log2(z) - kSampleDepthLog2Lo) / (kSampleDepthLog2Hi - kSampleDepthLog2Lo) * float(kSampleDepthMax)),
+                            0.0, float(kSampleDepthMax)));
+        uint64_t key = (uint64_t(r) << kSampleRandomShift) | (uint64_t(q) << kSampleDepthShift) | (uint64_t(idx) << 16) | uint64_t(item);
         if (key > gapSeen[first + n]) atomicMax(gapSeen[first + n], key);
     }
 }
@@ -117,7 +123,7 @@ void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     float d = texelFetch(gbDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
-    if (d > 0.0 && gapTileW > 0u && gapTileH > 0u) offerSample(px);
+    if (d > 0.0 && gapTileW > 0u && gapTileH > 0u) offerSample(px, d);
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
         // A gap candidate: nothing drawn and the view ray below the horizon,
         // steeply enough to reach the 2D's lowest top within the view radius

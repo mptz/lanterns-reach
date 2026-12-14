@@ -875,6 +875,30 @@ them, noted in brackets.
        - *The gap and face picks* as today.
 
        A `Why` per source.
+       - **Built** (2026-12-12): the seen samples' keys carry 14 bits of
+         log-encoded view distance (bits 34–47, the random bits moved to
+         48–63; within 0.05% from 0.05 to 131,072 units, `testGapKeys`);
+         `TerrainView::requestFromSamples` after each read-back's samples:
+         a sample on in-reach 2D requests the node containing its point
+         (`Why::Sample2D`), one on 3D walks its ray to just before its
+         point and requests the first unmade cell (`Why::Sample3D`), at
+         most 16 walks a call, rotating; telemetry `terrain.made_by.
+         sample2d`, `sample3d`, `terrain.sample_requests_us`. Cases 32 (4 of
+         4 points on the in-reach 2D with their 3D unmade requested and
+         made) and 33 (3 of 3 samples on far 3D with unmade cells before
+         them requested). Release and Debug 37/37; no validation errors.
+         HD 620 against stage 1, the 24 ground views (means of 8): both
+         G-buffer passes far-field 4.33 → 4.97 ms, ground-3d 4.41 → 5.23,
+         mountains 4.90 → 5.47; the GPU's total 9.18 → 9.96, 9.05 → 9.92,
+         9.66 → 10.32; 3D items 86 → 158, 160 → 295, 156 → 209; chunks made
+         by 2D samples 13, 30, 21 a view, by 3D samples 7, 16, 8. Walks: the
+         GPU's total +0.1 to +0.7 ms; frame p99 far-field 36 → 48 and 33 →
+         50 ms, ground-3d 25 → 40 and 23 → 43, mountains 54 → 51 and 56 →
+         53 (more 3D meshed on the main thread). The requests' CPU time a
+         read-back: p50 50–100 µs, p99 under 0.3 ms (one of 2.4 ms). More
+         3D because the 2D's samples now ask for it wherever it shows within
+         the reach, out to 2,048, while tiles still stop at the handover's
+         1,024 for what else is made: some of stage 3's 3D arriving early.
      - *Stage 3, tiles retired:* the 3D wanted throughout the reach and
        made where samples ask; column nodes in the reach made; the tile
        tests rewritten; a turn and a walk measured for hole and

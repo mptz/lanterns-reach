@@ -1,6 +1,9 @@
 // Tests: view-frustum culling (frustum.h; versions.md v0.2.13 step a).
 // Registered through beacon_tests.cpp.
 
+#include <cstdio>
+#include <cmath>
+#include <algorithm>
 #include "test_support.h"
 
 #include <tuple>
@@ -78,6 +81,26 @@ void testGapKeys() {
             CHECK(p == (Pick{5 * tw + lx, 1 * th + ly, face}));
         }
     CHECK(key(159, 119, tw, true, 1, 0) > key(0, 0, tw, false, 0, 0) && key(0, 0, tw, false, 2, 0) > key(159, 119, tw, true, 1, 0));
+    // The seen samples' keys (octree step 6a): the pixel, the item and the
+    // view distance recovered (the distance to about 0.1%, from the near
+    // plane to past the view radius); the random bits on top rank keys
+    // whatever the distance. Built as shaders/lighting.frag builds them.
+    auto sampleKey = [&](std::uint32_t r, double z, std::uint32_t idx, std::uint32_t item) {
+        const double u = (std::log2(z) - kSampleDepthLog2Lo) / (kSampleDepthLog2Hi - kSampleDepthLog2Lo) * kSampleDepthMax;
+        const auto q = static_cast<std::uint64_t>(std::clamp(std::round(u), 0.0, static_cast<double>(kSampleDepthMax)));
+        return (std::uint64_t{r} << kSampleRandomShift) | (q << kSampleDepthShift) | (std::uint64_t{idx} << 16) | item;
+    };
+    bool distances = true, ranked = true;
+    double worst = 0.0;
+    for (const double z : {0.05, 1.0, 37.5, 1448.0, 2048.0, 131072.0}) {
+        const std::uint32_t sc = scramble(77u), local = (3u * tw + 5u) ^ sc;
+        const Sample s = unpackSample(sampleKey(0xABCDu, z, local, 42u), 13, tw, th, sc);
+        distances = distances && s.x == 5 * tw + 5 && s.y == th + 3 && s.item == 42u;
+        worst = std::max(worst, std::abs(s.distance / z - 1.0));
+        ranked = ranked && sampleKey(2u, 0.05, 0u, 1u) > sampleKey(1u, z, kIndexMask, 0xFFFFu);
+    }
+    CHECK(distances && ranked && worst < 0.0006);
+    std::printf("  gap keys: the seen samples' distance within %.3f%% from 0.05 to 131,072 units\n", 100.0 * worst);
 }
 
 // The ray walk (chunk_walk.h): through clear cells to the first wanted one;

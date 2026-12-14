@@ -166,8 +166,11 @@ struct PlannedAt {
 // area no signal sees as a gap).
 // Swap: an upgrade's seen child (octree step 5; b6's candidates before);
 // Probe: a seen probe's child (octree step 5).
-enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Probe, Untagged };
-inline constexpr std::size_t kWhyCount = 6;
+// Sample2D, Sample3D (octree step 6a): a seen sample's point on the 2D in
+// the 3D's reach; the first unmade cell on a seen 3D sample's ray, before
+// its point.
+enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Probe, Sample2D, Sample3D, Untagged };
+inline constexpr std::size_t kWhyCount = 8;
 
 // What a build call did.
 struct BuildStats {

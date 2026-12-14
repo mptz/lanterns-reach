@@ -64,7 +64,7 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::HistogramId frameUs, rebuildUs, mergeUs, signalUs;
+    telemetry::HistogramId frameUs, rebuildUs, mergeUs, signalUs, sampleUs;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted, signalInterval;           // the terrain's signals (v0.2.13 step d)
@@ -80,6 +80,7 @@ struct EngineMetrics {
                 .rebuildUs = r.histogram("mesh.rebuild_us", "us", kMicrosecondsMax, 16),
                 .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
                 .signalUs = r.histogram("terrain.signal_us", "us", kMicrosecondsMax, 16),
+                .sampleUs = r.histogram("terrain.sample_requests_us", "us", kMicrosecondsMax, 16),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
                 .growths = r.counter("mesh.alloc.growth", "count"),
@@ -94,7 +95,8 @@ struct EngineMetrics {
                 .signalInterval = r.gauge("terrain.signal_interval", "frames"),
                 .madeBy = {r.gauge("terrain.made_by.eager", "chunks"), r.gauge("terrain.made_by.gap", "chunks"),
                            r.gauge("terrain.made_by.face", "chunks"), r.gauge("terrain.made_by.swap", "chunks"),
-                           r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.untagged", "chunks")},
+                           r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.sample2d", "chunks"),
+                           r.gauge("terrain.made_by.sample3d", "chunks"), r.gauge("terrain.made_by.untagged", "chunks")},
                 .subCoarse = r.gauge("terrain.subcubes.coarse", "sub-cubes"),
                 .subFine = r.gauge("terrain.subcubes.fine", "sub-cubes"),
                 .subLocked = r.gauge("terrain.subcubes.locked", "sub-cubes"),
@@ -556,6 +558,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         terrainView->signal(gp->camera, gp->invViewProj, gp->width, gp->height, gp->picks, glfwGetTime());
                         // The seen samples (octree plan step 3): each 3D node's seen octants.
                         terrainView->noteSamples(gp->samples, gp->frame, glfwGetTime());
+                        // Their requests (octree step 6a).
+                        terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, glfwGetTime());
+                        reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
                         if (terrainView->signalStats().ran)
                             reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));
                         reg.set(metrics.signalInterval, terrainView->signalStats().interval);

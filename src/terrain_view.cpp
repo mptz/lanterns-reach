@@ -250,6 +250,52 @@ void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint
     refreshSubCubes(now);
 }
 
+void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
+                                     const std::vector<gap::Sample>& samples, double now) {
+    ZoneScopedN("terrain.view.requestFromSamples");
+    sampleStats_ = {};
+    if (width == 0 || height == 0) return;
+    const auto t0 = std::chrono::steady_clock::now();
+    // A sample's world point: its pixel's ray through the near plane (view
+    // z = near, camera-relative), scaled out to its view distance.
+    auto ray = [&](const gap::Sample& s) {
+        const glm::vec2 ndc{(static_cast<float>(s.x) + 0.5f) / static_cast<float>(width) * 2.0f - 1.0f,
+                            (static_cast<float>(s.y) + 0.5f) / static_cast<float>(height) * 2.0f - 1.0f};
+        const glm::vec4 q = invViewProj * glm::vec4(ndc, 1.0f, 1.0f);
+        return glm::dvec3(glm::vec3(q) / q.w);
+    };
+    auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
+    std::vector<const gap::Sample*> threeD;
+    for (const gap::Sample& s : samples) {
+        if (s.item == 0 || s.distance <= 0.0) continue;
+        const auto node = itemNode_.find(s.item - 1);
+        if (node == itemNode_.end()) continue;  // a probe's, or retired since
+        const TerrainNode& n = terrain_.node(node->second);
+        if (n.box.kind == cartographer::NodeKind::Column) {
+            ++sampleStats_.twoD;
+            if (terrainKind(node->second) != (kTerrain2D | kTerrainInReach)) continue;
+            const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + ray(s) * (s.distance / gap::kSampleNear);
+            if (terrain_.request(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D;
+        } else {
+            ++sampleStats_.threeD;
+            threeD.push_back(&s);
+        }
+    }
+    const std::size_t n = std::min<std::size_t>(kSampleWalks, threeD.size());
+    for (std::size_t k = 0; k < n; ++k) {
+        const gap::Sample& s = *threeD[(sampleRotate_ + k) % threeD.size()];
+        const glm::dvec3 dir = ray(s);
+        const double reach = glm::length(dir) * (s.distance / gap::kSampleNear) - 1.0;  // to just before its point
+        if (reach <= 0.0) continue;
+        ++sampleStats_.walks;
+        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
+        if (e && e->state == CellPass::Want && terrain_.request(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now))
+            ++sampleStats_.found3D;
+    }
+    sampleRotate_ += n;
+    sampleStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
 double TerrainView::subCubeDistance(const TerrainNode& n, int octant) const {
     const double q = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 4;
     const glm::dvec3 centre(static_cast<double>(n.box.min.x) + q * ((octant & 1) != 0 ? 3 : 1),

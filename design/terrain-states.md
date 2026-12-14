@@ -572,6 +572,8 @@ if it starts to hold, so it is made a plain check there.
 | 29. (Octree) the fine reach: a seen sub-cube beyond fineReach × r/2 stays coarse, inside it switches to fine; the lock keeps to (1 + h) × the reach; no backoff counted | `testStatesFineReach` | holds (step 5b: a sub-cube 322 units out locked, held in the hysteresis band both ways, fine inside; no timeout or backoff counted) |
 | 30. (Octree) the downsample against native Bricks at twice the spacing: under 3% of cells differ in kind, without bias, and tops keep their material | `testDownsampleMatchesNative` (tests_cartographer.cpp) | holds (step 5b: parents of 128 to 1,024, 0.22% to 1.99% differ, solid in each alone within 47:53; no top differs in material; the old rule's 0.99% to 5.46%, 98% solid in the downsample alone) |
 | 31. (Octree) seam lighting: coarse normals from the fine Brick agree with the fine ones, and caps carry slope normals | `testSeamNormals` (tests_terrain_tree.cpp) | holds (step 5b: mean angle to the fine normals, before and after, rolling 5.2° and 2.0°, steep 9.4° and 5.1°, rugged 16.0° and 6.1°; every cap with a slope normal) |
+| 32. (Octree) a seen sample on the 2D in the reach requests the 3D node containing its point | `testStatesSample2D` | holds (6a stage 2: 4 of 4 points with their 3D unmade requested and made) |
+| 33. (Octree) a seen sample on 3D walks its ray to before its point and requests the first unmade cell | `testStatesSample3D` | holds (6a stage 2: 3 of 3 samples on far 3D with unmade cells before them requested) |
 
 ## Open
 

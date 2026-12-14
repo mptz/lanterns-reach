@@ -257,6 +257,27 @@ public:
     // requests its child (Why::Probe). Then every sub-cube's mesh is
     // brought to what it wants (step 5b: refreshSubCubes).
     void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame, double now);
+    // The 3D the seen samples ask for (octree step 6a), the frame's
+    // samples drawn from `camera` with `invViewProj` (clip → camera-relative)
+    // at width × height pixels, as of `now`: each sample a world point (its
+    // pixel's ray, its distance). One on the 2D in the reach requests the
+    // node containing its point (Why::Sample2D); one on the 3D walks its ray
+    // from the camera to just before its point (Terrain::firstAlong) and
+    // requests the first unmade cell (Why::Sample3D: a 2D hill hidden by the
+    // stencil in front of drawn 3D; with nothing to tell unmade air from
+    // ground, air in front may be made first, owner 2026-12-12: a slow fix
+    // for now), at most kSampleWalks a call, rotating. No sample carries a
+    // guarantee; the stream does.
+    void requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
+                            const std::vector<gap::Sample>& samples, double now);
+    static constexpr int kSampleWalks = 16;  // placeholder, as kWalksPerFrame
+    struct SampleStats {
+        int twoD = 0, threeD = 0;  // samples seen on each, last call
+        int walks = 0;             // 3D samples' walks
+        int found2D = 0, found3D = 0;  // requests that took
+        double milliseconds = 0;
+    };
+    const SampleStats& sampleStats() const { return sampleStats_; }
     // The sub-cubes' and probes' counts (telemetry): sub-cubes drawn coarse
     // and fine, and of them locked coarse by the fine reach; probes
     // standing; and since the start, switches to fine, coarsenings by
@@ -318,6 +339,8 @@ private:
     std::map<TerrainNodeId, Probe> probes_;
     std::map<std::uint32_t, TerrainNodeId> probeChild_;
     long switches_ = 0, coarsened_ = 0, backoffs_ = 0, probesSeen_ = 0;
+    SampleStats sampleStats_;
+    std::size_t sampleRotate_ = 0;
     // (Octree step 5b) each sub-cube's mesh brought to what it wants at
     // `now`: fine while seen within its timeout and within the fine reach
     // (an always fine node's regardless; never coarse where the coarse mesh

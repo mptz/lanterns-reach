@@ -3206,6 +3206,93 @@ void testStatesFineReach() {
                 coarseAgain ? "yes" : "no", after.coarsened - before.coarsened, after.backoffs - before.backoffs);
 }
 
+// (Octree step 6a) a made-up frame of one pixel whose ray runs from the
+// camera toward `dir` (unit): clip → camera-relative, the pixel's point on
+// the near plane at dir × near (as the renderer's invViewProj gives it).
+glm::mat4 oneRay(const glm::dvec3& dir) {
+    glm::mat4 m(0.0f);
+    m[3] = glm::vec4(glm::vec3(dir * gap::kSampleNear), 1.0f);
+    return m;
+}
+
+// Case 32 (octree step 6a): a seen sample on the 2D in the reach requests
+// the 3D node containing its point (Why::Sample2D); one on the 2D outside
+// the reach, nothing.
+void testStatesSample2D() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const Terrain& t = rig.view.terrain();
+    constexpr std::uint8_t kInReach2D = TerrainView::kTerrain2D | TerrainView::kTerrainInReach;
+    int tried = 0, took = 0, made = 0;
+    const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
+    for (double r = 200.0; r <= 900.0 && tried < 4; r += 100.0)
+        for (int a = 0; a < 16 && tried < 4; ++a) {
+            const double ang = a * 3.14159265358979 / 8.0;
+            const double x = vp.x + r * std::cos(ang), y = vp.y + r * std::sin(ang), z = rig.view.standingHeight(x, y) - 0.5;
+            const auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
+            if (t.plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending) continue;
+            // The drawn column node over it, in the reach.
+            std::optional<TerrainNodeId> col;
+            for (TerrainNodeId id : rig.drawnNodes) {
+                const TerrainNode& n = t.node(id);
+                const double x0 = static_cast<double>(n.box.min.x), y0 = static_cast<double>(n.box.min.y);
+                if (n.box.kind == NodeKind::Column && x >= x0 && x < x0 + sizeOf(n) && y >= y0 && y < y0 + sizeOf(n)) col = id;
+            }
+            if (!col || rig.view.terrainKind(*col) != kInReach2D || rig.view.itemsOf(*col).empty()) continue;
+            ++tried;
+            const glm::dvec3 d = glm::dvec3(x, y, z) - glm::dvec3(vp.x, vp.y, vp.z);
+            const double dist = glm::length(d);
+            rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {gap::Sample{0, 0, rig.view.itemsOf(*col).front() + 1, dist}}, rig.now);
+            took += rig.view.sampleStats().found2D;
+            rig.settle(vp);
+            made += t.plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending ? 1 : 0;
+        }
+    const int byWhy = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)] - before;
+    CHECK(tried > 0 && took == tried && made == tried && byWhy > 0);
+    std::printf("  states, 2D samples: %d points on the in-reach 2D with their 3D unmade, %d requested, %d made (%d chunks by 2D samples)\n",
+                tried, took, made, byWhy);
+}
+
+// Case 33 (octree step 6a): a seen sample on drawn 3D walks its ray from
+// the camera to just before its point and requests the first unmade cell
+// (Why::Sample3D; a hidden 2D hill's, or air in front: the slow fix).
+void testStatesSample3D() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    // Far 3D, the ground between it and the camera left unmade: the ground
+    // 500 units out asked for, in a few directions.
+    for (int a = 0; a < 8; ++a) {
+        const double ang = a * 3.14159265358979 / 4.0, x = vp.x + 500.0 * std::cos(ang), y = vp.y + 500.0 * std::sin(ang);
+        (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
+                                    static_cast<std::int64_t>(std::floor(rig.view.standingHeight(x, y) - 0.5)), Why::Gap, rig.now);
+    }
+    rig.settle(vp);
+    const Terrain& t = rig.view.terrain();
+    int candidates = 0, took = 0;
+    const int before = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    const std::vector<TerrainNodeId> drawn = rig.drawnNodes;  // settle rewrites the rig's
+    for (TerrainNodeId id : drawn) {
+        const TerrainNode& n = t.node(id);
+        if (n.box.kind != NodeKind::Cube || rig.view.itemsOf(id).empty() || candidates >= 3) continue;
+        const double h = sizeOf(n) / 2.0;
+        const glm::dvec3 p(static_cast<double>(n.box.min.x) + h, static_cast<double>(n.box.min.y) + h, static_cast<double>(n.box.min.z) + h);
+        const glm::dvec3 d = p - glm::dvec3(vp.x, vp.y, vp.z);
+        const double dist = glm::length(d);
+        const std::optional<WalkEnd> e = t.firstAlong(vp, d, dist - 1.0);
+        if (!e || e->state != CellPass::Want) continue;  // nothing unmade in front
+        ++candidates;
+        rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {gap::Sample{0, 0, rig.view.itemsOf(id).front() + 1, dist}}, rig.now);
+        took += rig.view.sampleStats().found3D;
+        rig.settle(vp);
+    }
+    const int byWhy = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] - before;
+    CHECK(candidates > 0 && took == candidates && byWhy > 0);
+    std::printf("  states, 3D samples: %d samples on drawn 3D with an unmade cell before them, %d requested (%d chunks by 3D samples)\n", candidates,
+                took, byWhy);
+}
+
 // Seam caps (octree step 5; design/terrain-states.md, "Sub-cubes"): on a
 // made-up Brick whose ground is 20 cells deep except in the upper half
 // along one axis, where it is 9, and the same turned onto each axis: caps
@@ -3358,6 +3445,8 @@ void runTerrainStatesTests() {
     testStatesCoarsen();
     testStatesBackoff();
     testStatesFineReach();
+    testStatesSample2D();
+    testStatesSample3D();
     testSeamCaps();
     testStatesAirAbove();
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
