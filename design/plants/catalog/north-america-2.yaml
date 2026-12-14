@@ -1,0 +1,2776 @@
+- id: cholla
+  names:
+  - cholla
+  - jumping cholla
+  - hanging chain cholla
+  - teddy bear cholla
+  scientific: Cylindropuntia
+  rank: genus
+  stands_for:
+  - "Cylindropuntia fulgida: jumping cholla"
+  - "Cylindropuntia bigelovii: teddy bear cholla"
+  - "Cylindropuntia imbricata: tree cholla of New Mexico"
+  distinct_from:
+  - "nopal: flat pads, not cylindrical joints"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - edible
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: northern Mexico and the south-western and south-central United States, with some species in the West Indies; about 35 species. C. fulgida from Sinaloa and Sonora into Arizona, south-eastern California, southern Nevada and Utah
+    ecosystem: Sonoran, Mojave and Chihuahuan desert
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m:
+    - 300
+    - 1000
+    substrate: null
+    hosts: []
+    niche: open desert, in dense clonal stands (cholla gardens) over many hectares
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    fruiting: []
+    foliage: evergreen
+    note: northern hemisphere; C. fulgida flowers "in mid-summer", given as July; its fruit hangs on in chains for years, new fruit adding to the chain each year
+  form:
+    habit: shrubby to tree-like cactus of jointed cylindrical stems; C. fulgida a low-branching trunk to 4 m
+    height_m: 4
+    spread_m: null
+    leaves: none; cylindrical light green tubercled joints
+    flowers: white and pink streaked lavender (C. fulgida), at the joint tips; other species yellow to purple
+    flower_size_cm: 2.5
+    fruit: green, wrinkled, mostly sterile, about 4 cm, hanging in chains (C. fulgida)
+    underground: fallen joints root into new plants
+    armature: dense barbed spines in papery sheaths, 2–3 cm and silvery-yellow on young joints, that grip skin, fur and clothing; the joints break off at a brush and ride away on passers-by
+    smell: null
+    notable: C. fulgida is said to open its flowers at exactly 3 p.m. solar time
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: dead lattice skeletons sold as cholla wood in the pet trade
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cholla wood, the hollow lattice skeleton, for aquariums and terrariums
+  lore:
+    folklore: []
+    cultures:
+    - bighorn sheep and desert mule deer eat the fruit for food and water in drought; cactus wrens nest in it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: joints that leap onto anyone who brushes past"
+    dimensions:
+    - terra
+    hooks:
+    - a 'jumping' cactus forest that punishes careless movement
+    - "cholla wood, a light lattice material for crafting"
+  sources:
+  - https://en.wikipedia.org/wiki/Cylindropuntia
+  - https://en.wikipedia.org/wiki/Cylindropuntia_fulgida
+- id: cinnamon-fern
+  names:
+  - cinnamon fern
+  - buckhorn fern
+  scientific: Osmundastrum cinnamomeum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "ostrich-fern: the fiddlehead of trade; smooth, with a deep U groove, no wool"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  - edible
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: the Americas and Asia; in North America from southern Labrador and Ontario through the eastern United States to eastern Mexico and the West Indies, absent from the West
+    ecosystem: swamps, bogs and moist woods; also wet meadows, savannas, floodplains, marshes and subtropical prairie
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    substrate: moist acid soil, organic or sandy
+    hosts: []
+    niche: huge clonal colonies in swamps, on massive matted rootstocks
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: deciduous, sometimes semi-evergreen; the dead fertile stalks stand through winter
+    note: a fern, no flowers; the fertile fronds come up first in spring and shed their spores within weeks; months not given
+  form:
+    habit: shuttlecock of spreading sterile fronds round erect cinnamon-brown fertile fronds
+    height_m:
+    - 0.3
+    - 1.5
+    spread_m: null
+    leaves: sterile fronds pinnate and deeply lobed, 15–20 cm broad; fertile fronds 20–45 cm, green turning cinnamon-brown as the spores drop
+    flowers: null
+    flower_size_cm: null
+    fruit: spores on the fertile fronds
+    underground: massive, sometimes trunk-like rootstock with dense black wiry roots
+    armature: null
+    smell: null
+    notable: the only living species of its genus, with a fossil record of about 73–75 million years
+  edibility:
+    rating: edible-with-care
+    edible_parts: []
+    preparation: eaten by the Abenaki and Menominee; the part and preparation are not given
+    toxins:
+    - lanthanum (high in Osmundaceae)
+    effects: null
+    cultivated: garden ornamental; planted in constructed wetlands to treat wastewater
+    market: osmunda fibre, the harvested root mass, sold for growing orchids
+  products:
+    food:
+    - a food of the Abenaki and Menominee
+    medicinal:
+    - Iroquois and Cherokee remedy for colds and snakebite, and gynaecological and venereal aid
+    psychoactive: []
+    fibre:
+    - osmunda fibre from the matted roots, a growing medium for orchids and other epiphytes
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for the colour of its fertile fronds, not for any spice
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - "a living fossil of the dinosaurs' swamps, harvested for root fibre"
+  sources:
+  - https://en.wikipedia.org/wiki/Osmundastrum
+  - https://en.wikipedia.org/wiki/Osmundastrum_cinnamomeum
+- id: cobra-lily
+  names:
+  - cobra lily
+  - cobra plant
+  - California pitcher plant
+  - Oregon pitcher plant
+  scientific: Darlingtonia californica
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "pitcher-plant: open-mouthed pitchers or trumpets"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: northern California and south-western Oregon, north to Tillamook County on the Oregon coast
+    ecosystem: fens, seeps and spring-fed bogs, from the seacoast to near the alpine
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: Mediterranean climate; needs constantly flowing cold water at the roots
+    elevation_m: null
+    substrate: nutrient-poor serpentine (ultramafic) rock, also silica sand
+    hosts: []
+    niche: perennial seeps and fens, sometimes roadside ditches
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen, dying back to the rhizome in hard winters
+    note: flowers as spring approaches, before the first new pitchers; months not given
+  form:
+    habit: clumps of upright tubular pitchers from rhizomes and stolons
+    height_m: null
+    spread_m: null
+    leaves: twisted tubular pitchers with a domed hood like a rearing cobra, a hidden entrance beneath, translucent window-like spots, and a forked yellow to purplish-green 'tongue'; green, reddening in strong sun
+    flowers: nodding yellowish-purple flowers, red-veined petals under longer green sepals, on stalks a little above the pitchers
+    flower_size_cm: null
+    fruit: capsule
+    underground: rhizome with long stolons, its main means of spreading
+    armature: null
+    smell: null
+    notable: insects lured in tire themselves against the false windows and slide down slick walls past downward hairs; it holds no rainwater but pumps in water from its roots. The only species of its genus.
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - found by William D. Brackenridge on the Wilkes Expedition near Mount Shasta in 1841
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a hooded snake-headed plant that eats insects"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a serpentine seep biome marker, where only odd plants grow on poisonous rock
+  sources:
+  - https://en.wikipedia.org/wiki/Darlingtonia_californica
+- id: colorado-columbine
+  names:
+  - Colorado blue columbine
+  - Colorado columbine
+  - Rocky Mountain columbine
+  - wild columbine
+  - red columbine
+  scientific: Aquilegia coerulea
+  rank: group
+  stands_for:
+  - "Aquilegia canadensis: eastern red columbine"
+  - "Aquilegia formosa: western red columbine"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Rocky Mountains from northern New Mexico to southern Montana, with Utah, parts of Nevada and northern Arizona (A. coerulea); the red columbines in the East and the West
+    ecosystem: mountain forest and meadows from the foothills to alpine tundra, often in aspen groves
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: montane to alpine
+    elevation_m:
+    - 1800
+    - 3600
+    substrate: well-drained soil; grows poorly in heavy wet ground
+    hosts: []
+    niche: moist mountain sites and aspen groves
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; late April to early September, usually not before May; the high-mountain var. coerulea from mid-June
+  form:
+    habit: clump of divided basal leaves under branching flower stems
+    height_m:
+    - 0.15
+    - 0.8
+    spread_m: null
+    leaves: twice-three-parted, with nine rounded lobed leaflets
+    flowers: upturned flowers of five white to deep blue sepals round white or cream petals, with long straight spurs of 2.5–7.2 cm swept back; 50–130 orange-yellow stamens; scented
+    flower_size_cm:
+    - 5
+    - 10
+    fruit: cluster of usually six follicles with smooth black seeds
+    underground: simple or branched rootstock
+    armature: null
+    smell: scented, more strongly by day
+    notable: pollinated by hawkmoths at night and bumblebees by day; plants live four to six years
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - Goshute heart medicine and general remedy from the seeds, and root tea for belly pain
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Colorado schoolchildren chose it in an Arbor Day vote in 1891
+    - a symbol of remembrance after the Columbine High School massacre of 1999
+    - Eisenhower's aircraft Columbine II and Columbine III were named for it
+    symbolism:
+    - Colorado's state flower since 1899; a 1925 law forbids digging it on public land and limits picking to 25 stems a day
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - "a protected mountain flower, picked within a legal limit"
+  sources:
+  - https://en.wikipedia.org/wiki/Aquilegia_coerulea
+- id: coontie
+  names:
+  - coontie
+  - koonti
+  - Florida arrowroot
+  - wild sago
+  - Seminole bread
+  scientific: Zamia integrifolia
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "cycad: a palm-like tree cycad of the tree catalogue"
+  - "sword-fern: a fern, no cones or seeds"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Florida (formerly Georgia), the Bahamas, Cuba, the Cayman Islands and Puerto Rico; the only cycad native to the continental United States
+    ecosystem: pine woods and scrub of Florida and the northern Caribbean
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      note: survives cold to about −12 °C by going dormant underground
+    elevation_m: null
+    substrate: well-drained sand or sandy loam
+    hosts: []
+    niche: filtered sun to part shade under pines
+    strata:
+    - shrub
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: a cycad, without flowers; cones grow in spring, months not given
+  form:
+    habit: low fern-like cycad from a mostly buried stem
+    height_m: null
+    spread_m: null
+    leaves: stiff, fern-like, 20–100 cm, with 5–30 pairs of leaflets 8–25 cm long
+    flowers: null
+    flower_size_cm: null
+    fruit: rust-red cones, female 5–19 cm, ovoid and pointed, with fleshy-coated seeds; male cones narrow, clustered
+    underground: large starchy tuberous stem and root, 3–25 cm of trunk mostly below ground; coralloid roots host nitrogen-fixing Nostoc
+    armature: null
+    smell: null
+    notable: the Atala butterfly's larvae feed only on it and keep its cycasin, which makes the adults poisonous to predators
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - roots (starch, after leaching)
+    preparation: the root ground, soaked overnight, rinsed for hours in running water, fermented and dried to a flour for a bread-like food; raw, the whole plant except the seed pulp is very poisonous
+    toxins:
+    - cycasin
+    - beta-methylamino-L-alanine (BMAA)
+    effects: cycasin can cause liver failure; the seeds cause headache, vomiting, stomach pain and diarrhoea, and BMAA attacks the nervous system
+    cultivated: garden ornamental
+    market: Florida arrowroot, milled near Miami from the late 1880s until after the First World War
+  products:
+    food:
+    - leached root starch, Florida arrowroot
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - coontie is from the Seminole conti hateka; the Seminole and Tequesta made its starch into bread
+    - nineteenth- and early twentieth-century starch digging left the Florida population a genetic bottleneck
+    - called bay rush in the Bahamas
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a poison root that becomes bread after a day of leaching, a preparation recipe"
+    - the butterfly that borrows its poison
+  sources:
+  - https://en.wikipedia.org/wiki/Zamia_integrifolia
+- id: creosote-bush
+  names:
+  - creosote bush
+  - greasewood
+  - chaparral
+  - gobernadora
+  - hediondilla
+  scientific: Larrea tridentata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - ecological
+  - striking
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Mojave, Sonoran and Chihuahuan deserts; south-eastern California, Arizona, southern Nevada, south-western Utah, New Mexico and Texas, and northern and central Mexico south to the Bajío
+    ecosystem: hot desert scrub, which it dominates, often with burro bush
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      note: ground temperatures to 70 °C; seedlings need three to five unusually cool, moist years to establish
+    elevation_m: null
+    substrate: well-drained soils of alluvial fans and flats
+    hosts: []
+    niche: evenly spaced across open desert flats, each plant's roots taking the water around it
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given (en, es)
+  form:
+    habit: open, evergreen, many-stemmed shrub; old plants split into clonal rings
+    height_m:
+    - 1
+    - 3
+    spread_m: null
+    leaves: small, dark green, resinous, two lance-shaped leaflets 7–18 mm joined at the base
+    flowers: five yellow petals
+    flower_size_cm: 2.5
+    fruit: fuzzy, spherical brown-burgundy capsule splitting into five one-seeded parts
+    underground: efficient spreading roots that leave a seedless zone round each plant
+    armature: null
+    smell: creosote, strongest in rain, the smell of rain in its deserts
+    notable: rarely 4 m; clonal rings form when the old crown dies and splits, at 30–90 years
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: taken internally (chaparral tea) it risks liver and kidney damage; the FDA and Health Canada warn against it
+    cultivated: false
+    market: sold as chaparral tea in health-food shops; a widely used herbal medicine in Mexico
+  products:
+    food: []
+    medicinal:
+    - south-western Native remedy for venereal disease, tuberculosis, chickenpox, menstrual pain and snakebite
+    - Pima leaf decoction as an emetic and boiled leaves on wounds; Tohono O'odham remedy for stiff limbs
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - lac resin boiled into a glue for mending pottery (Tohono O'odham)
+    - pollen for over 120 bee species, at least 20 of them specialists
+  lore:
+    folklore: []
+    cultures:
+    - hediondilla, 'little stinker', in Sonora
+    - camels of the US Camel Corps ate it readily
+    symbolism: []
+    notable_individuals:
+    - "King Clone, a ring up to 20 m across near Lucerne Valley in the central Mojave, put at about 11,700 years old by Frank Vasek; in the Creosote Rings Preserve"
+  game_fit:
+    fields:
+      liminality: "low: a ring older than any city, near-immortal"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - the smell of rain, a weather cue in desert regions
+    - "an ancient clonal ring as a landmark or a shrine"
+  sources:
+  - https://en.wikipedia.org/wiki/Larrea_tridentata
+  - https://es.wikipedia.org/wiki/Larrea_tridentata
+- id: death-camas
+  names:
+  - death camas
+  - meadow death camas
+  - poison onion
+  - poison camas
+  scientific: Toxicoscordion venenosum
+  rank: group
+  stands_for:
+  - "Toxicoscordion paniculatum: foothill death camas"
+  - "Anticlea elegans: mountain death camas"
+  distinct_from: []
+  lookalikes:
+  - id: camas
+    danger: deadly
+    tell: death camas has off-white star flowers in a short dense spike, against camas's blue, and narrow leaves folded into a keeled V; the bulbs are near identical once the flowers have faded, when camas is dug
+  - id: chives
+    danger: deadly
+    tell: chives smell of onion and have round, hollow leaves; death camas has no onion smell
+  - id: wild-onion
+    danger: deadly
+    tell: wild onions smell of onion when crushed; death camas has no onion smell, and its leaves are folded into a keeled V
+  tier: 1
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: western North America, from Alberta, British Columbia and Saskatchewan through the West Coast states to the Rockies (not Arizona), and Baja California
+    ecosystem: grassland, open pine woodland, sagebrush and openings in conifer forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: null
+    elevation_m:
+    - 0
+    - 2500
+    substrate: prefers wet ground, but takes drier sites than camas
+    hosts: []
+    niche: open sunny meadows, often among camas and wild onions
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; the leaves come up very early in spring
+  form:
+    habit: bulb with grassy basal leaves and a single spike of flowers
+    height_m:
+    - 0.2
+    - 0.7
+    spread_m: null
+    leaves: narrow, 12–50 cm long and 2–10 mm wide, mostly basal, folded into a sharp keeled V
+    flowers: raceme of 10–50 small off-white six-pointed stars, the inner tepals yellowish-green
+    flower_size_cm:
+    - 0.5
+    - 1
+    fruit: capsule 8–20 mm with light brown seeds
+    underground: egg-shaped bulb with dry papery outer coats like an onion's
+    armature: null
+    smell: no onion smell
+    notable: its nectar poisons honeybees; only the death camas miner bee is known to tolerate it
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - zygacine
+    - other zygadenine esters
+    effects: "from 1–8 hours: watering, numb mouth and lips, thirst, nausea, stomach pain, vomiting and diarrhoea, headache, weakness and confusion, then irregular heartbeat, low blood pressure, laboured breathing, convulsions or coma; severe cases are fatal. As few as two bulbs can kill an adult; cooking does not destroy the poison, and dried bulbs stay toxic about twenty years. Bulbs and seeds are the most toxic, more so on dry sites and in dry years. It kills sheep above all."
+    cultivated: garden ornamental, in wildflower meadows away from stock
+    market: null
+  products:
+    food: []
+    medicinal:
+    - Paiute poultice of crushed bulbs for burns, rattlesnake bite, rheumatism and swellings
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Northern Pomo tsim'bu, 'harmful bulb'; Umatilla alapíšaš
+    - Toxicoscordion means 'poison garlic'
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: two bulbs kill, and it grows among the staple camas"
+    dimensions:
+    - terra
+    hooks:
+    - the forager's test of a camas meadow: learn the plants in flower, dig them when it has faded
+    - "a poison that survives cooking and twenty years of drying, for the alchemist"
+  sources:
+  - https://en.wikipedia.org/wiki/Toxicoscordion_venenosum
+- id: devils-club
+  names:
+  - devil's club
+  - devil's walking stick
+  - Alaskan ginseng
+  - S'áxt'
+  scientific: Oplopanax horridus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Pacific Northwest from south-central Alaska to Oregon and east to western Alberta and Montana; outliers on Lake Superior islands in Michigan and Ontario
+    ecosystem: wet temperate rainforest, most abundant in old-growth conifer forest
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    substrate: moist forest soil, gullies
+    hosts: []
+    niche: dense moist forest and rainforest gullies, in clonal thickets
+    strata:
+    - shrub
+    - understory
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: deciduous
+    note: months not given
+  form:
+    habit: sprawling, sparsely branched spiny stems in clonal colonies
+    height_m:
+    - 1
+    - 5
+    spread_m: null
+    leaves: huge, maple-like, palmately 5–13-lobed, 20–40 cm across, spined along the veins on both sides
+    flowers: small greenish-white five-petalled flowers in dense umbels 10–20 cm across
+    flower_size_cm: null
+    fruit: spikes of small bright red drupes 4–7 mm, inedible to people; eaten by bears
+    underground: rhizomes and layering stems
+    armature: stems covered with spines, and spines along the leaf veins; touching it irritates the skin
+    smell: null
+    notable: usually 1–1.5 m, to 5 m in rainforest gullies; slow to reach seeding age
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: the spines irritate the skin
+    cultivated: false
+    market: sold as an adaptogen, Alaskan ginseng, though chemically unlike true ginseng
+  products:
+    food: []
+    medicinal:
+    - Tlingit and Haida tea, poultice and ointment for adult-onset diabetes and rheumatoid arthritis
+    psychoactive: []
+    fibre: []
+    dyes:
+    - charcoal of the stalks for ceremonial and protective face paint (Ditidaht and neighbours, valued like red ochre)
+    other:
+    - powdered bark as a deodorant
+    - mashed berries to clean hair
+  lore:
+    folklore:
+    - a piece hung over a doorway wards off evil
+    cultures:
+    - used in ceremony by the Tlingit, Tsimshian and Haida
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a protective charm over doorways and in face paint"
+      savagery: "low: walls of spines in the rainforest"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - a warding charm and a protective paint, crafted from the stalks
+  sources:
+  - https://en.wikipedia.org/wiki/Oplopanax_horridus
+- id: dolls-eyes
+  names:
+  - doll's eyes
+  - white baneberry
+  - white cohosh
+  - necklace weed
+  - white beads
+  scientific: Actaea pachypoda
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: eastern North America, eastern Canada and the Midwestern and eastern United States
+    ecosystem: hardwood and mixed forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    substrate: rich, humusy, well-drained soil
+    hosts: []
+    niche: shaded forest floor
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting:
+    - 7
+    - 8
+    - 9
+    - 10
+    foliage: dies back
+    note: northern hemisphere; flowers "in spring", given as April to June; berries ripen over summer and hang on until frost
+  form:
+    habit: leafy woodland clump with a raceme of berries
+    height_m:
+    - 0.46
+    - 0.76
+    spread_m: null
+    leaves: toothed, twice-divided compound leaves up to 40 by 30 cm
+    flowers: dense raceme of small fluffy white flowers about 10 cm long
+    flower_size_cm: null
+    fruit: white berries about 1 cm, each with a black dot (the stigma scar), on thick bright red stalks, like the china eyes of a doll
+    underground: large rhizome
+    armature: null
+    smell: null
+    notable: birds eat the berries unharmed
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - cardiogenic toxins (in the berries)
+    effects: the whole plant is poisonous, the berries most; their cardiac toxins act at once to sedate the heart muscle, and eating them can bring cardiac arrest and death
+    cultivated: garden ornamental, in shade
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: berries that stare like eyes from the dark wood"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - an eerie forest-floor marker for a haunted wood
+    - a heart poison for the alchemist
+  sources:
+  - https://en.wikipedia.org/wiki/Actaea_pachypoda
+- id: elodea
+  names:
+  - Canadian waterweed
+  - American waterweed
+  - elodea
+  - Canadian pondweed
+  - ditch moss
+  scientific: Elodea canadensis
+  rank: group
+  stands_for:
+  - "Elodea nuttallii: western waterweed"
+  distinct_from:
+  - "pondweed: broader leaves, flowers on spikes"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: most of North America, British Columbia to Nova Scotia and south to California and northern Florida; invasive in Europe, Asia, Africa and Oceania, in every continental European country
+    ecosystem: ponds, lakes, ditches, canals, streams and slow rivers
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: needs summer water of 10–25 °C
+    elevation_m:
+    - 0
+    - 2000
+    substrate: mostly lime-rich water
+    hosts: []
+    niche: submerged in still or slow water, choking shallow ponds and canals
+    strata:
+    - aquatic
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: evergreen under water
+    note: northern hemisphere; seeds ripen under water
+  form:
+    habit: submerged, rooted or drifting stems that grow on endlessly from the tips
+    height_m: 3
+    spread_m: null
+    leaves: bright green, translucent, oblong, 6–17 mm, in whorls of three
+    flowers: tiny white or pale purple flowers floating at the surface on thread-like stalks up to 30 cm; male and female on separate plants
+    flower_size_cm: null
+    fruit: seeds 4–5 mm
+    underground: roots formed along the stems
+    armature: null
+    smell: null
+    notable: stems 3 m or more long
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: aquarium plant
+    market: aquarium trade
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - aquarium plant
+  lore:
+    folklore: []
+    cultures:
+    - first recorded in Europe in County Down, Ireland, in 1836 and in Great Britain in 1841; its rank growth choked ponds, ditches and canals across Europe
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a weed that clogs canals and slows boats, a nuisance to clear
+  sources:
+  - https://en.wikipedia.org/wiki/Elodea_canadensis
+- id: four-wing-saltbush
+  names:
+  - four-wing saltbush
+  - chamiso
+  - chamiza
+  - shadscale
+  scientific: Atriplex canescens
+  rank: group
+  stands_for:
+  - "Atriplex confertifolia: shadscale of the salt deserts"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the western and midwestern United States
+    ecosystem: desert scrub and sagebrush, with shadscale
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m: null
+    substrate: disturbed ground and active sand dunes
+    hosts: []
+    niche: an early coloniser of disturbed sites and dunes, persisting in sagebrush and shadscale stands
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: null
+    note: northern hemisphere; fruit months not given
+  form:
+    habit: grey, much-branched shrub, very variable in form
+    height_m:
+    - 0.3
+    - 3
+    spread_m: null
+    leaves: thin, 1.3–5 cm long
+    flowers: null
+    flower_size_cm: null
+    fruit: papery fruits with four wings at right angles, packed densely along long stems
+    underground: null
+    armature: null
+    smell: null
+    notable: most plants 0.6–1.2 m; hybridises readily with other saltbushes
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - alkaline ash from burned branches, used by the Hopi in place of slaked lime to nixtamalise maize
+    medicinal:
+    - Zuni infusion of dried root and blossoms, or a blossom poultice, for ant bites
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - Zuni attach its twigs to prayer plumes offered to the cottontail rabbit for good hunting
+    cultures:
+    - archaeologists use it to find ancient Pueblo ruins, where its branches were burned for alkaline ash
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a marker of old ruins, growing where ancient cooks burned it for ash"
+  sources:
+  - https://en.wikipedia.org/wiki/Atriplex_canescens
+- id: fragrant-sumac
+  names:
+  - fragrant sumac
+  - aromatic sumac
+  - lemon sumac
+  - skunkbush
+  - three-leaf sumac
+  - lemonade sumac
+  - sourberry
+  - basket bush
+  scientific: Rhus aromatica
+  rank: group
+  stands_for:
+  - "Rhus trilobata: skunkbush, basket sumac of the West"
+  distinct_from:
+  - "staghorn-sumac: a small tree with long feathery leaves"
+  - "poison-sumac: a swamp tree, white berries"
+  lookalikes:
+  - id: poison-ivy
+    danger: serious
+    tell: poison ivy's middle leaflet has its own short stalk, while fragrant sumac's sits directly on the leaf stalk; fragrant sumac has hairy red berries, not greyish-white ones, and smells of lemon or skunk when crushed
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - lookalike
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern and eastern Canada, most of the contiguous United States and Mexico (R. aromatica); R. trilobata from western Canada and the Great Plains to California and northern Mexico
+    ecosystem: open rocky woodland, prairie margins, shrubland, chaparral, pine-juniper and oak woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: R. trilobata from deserts to mountain peaks
+    elevation_m: 2100
+    substrate: slightly acid to alkaline soils (pH about 6–8.5)
+    hosts: []
+    niche: rocky slopes, valley bottoms and roadsides, in thickets from root suckers
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting:
+    - 6
+    - 7
+    - 8
+    foliage: deciduous; orange, red or purple in autumn
+    note: northern hemisphere; flowers open before the leaves
+  form:
+    habit: low, spreading thicket shrub, suckering into colonies
+    height_m:
+    - 0.6
+    - 1.5
+    spread_m:
+    - 1.5
+    - 3
+    leaves: three leaflets, the end one 3–6.5 cm and stalkless, glossy, lobed
+    flowers: small yellow flowers in catkins and clusters, before the leaves
+    flower_size_cm: null
+    fruit: tight clusters of hairy, slightly sticky red to orange-red drupes 5–7 mm, very sour
+    underground: shallow fibrous roots and suckers; resprouts after fire
+    armature: null
+    smell: crushed leaves of lemon (R. aromatica) or bitter and disagreeable, skunk-like (R. trilobata)
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - berries
+    preparation: ripe berries steeped into a tart lemonade-like drink, a pinch of salt helping; baked into bread or added to porridge and soup
+    toxins: []
+    effects: null
+    cultivated: garden ornamental; planted for erosion control and mine reclamation
+    market: null
+  products:
+    food:
+    - sour berry lemonade
+    - berries in bread, porridge and soup
+    medicinal:
+    - bark for colds, berries for stomach complaints and toothache (R. trilobata)
+    psychoactive:
+    - leaves mixed with tobacco for smoking
+    fibre:
+    - peeled stems and flexible branches for baskets and rugs (Zuni, Navajo, Mono)
+    dyes: []
+    other:
+    - tannin from leaves and bark for leather making
+  lore:
+    folklore: []
+    cultures:
+    - the basket material of the Zuni, Navajo and Mono
+    - Uncompahgre Ute mah wup for the berries, ece for the bush
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a poison-ivy double that rewards the careful: lemonade and basket withies"
+  sources:
+  - https://en.wikipedia.org/wiki/Rhus_aromatica
+  - https://en.wikipedia.org/wiki/Rhus_trilobata
+- id: ghost-orchid
+  names:
+  - ghost orchid
+  - palm polly
+  - white frog orchid
+  scientific: Dendrophylax lindenii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: south-western Florida and Cuba
+    ecosystem: moist swamp forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      note: killed by frost; needs a cool dry rest to bloom
+    elevation_m: null
+    substrate: bark of trunks and main branches, about eye level or a little higher
+    hosts:
+    - pond apple (Annona glabra)
+    - pop ash (Fraxinus caroliniana)
+    niche: epiphyte in swamp forest, mostly on pond apple, sometimes pop ash
+    strata:
+    - understory
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: leafless; green roots all year
+    note: northern hemisphere; flowers open one at a time
+  form:
+    habit: leafless epiphyte, a tangle of flat green roots pressed to bark
+    height_m: null
+    spread_m: null
+    leaves: none, reduced to scales; the flat cord-like green roots, marked with white streaks, do the photosynthesis
+    flowers: one to ten white flowers 7–9 cm long, the lip with two long twisting tails like a frog's hind legs, seeming to float in the air
+    flower_size_cm:
+    - 3
+    - 4
+    fruit: pod of thousands of dust-like seeds
+    underground: null
+    armature: null
+    smell: fruity, apple-like, strongest in early morning
+    notable: pollinated by the fig sphinx moth; can sprout new plants from damaged roots
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the orchid of Susan Orlean's The Orchid Thief and the film Adaptation
+    - D. K. Christi's novel Ghost Orchid, inspired by the Corkscrew Swamp plant
+    - Netflix's Wednesday falsely calls it a carnivorous plant found on the Isle of Wight in 1854
+    - named for the Belgian collector Jean Jules Linden, who saw it in Cuba in 1844
+    symbolism: []
+    notable_individuals:
+    - the ghost orchids of Audubon Corkscrew Swamp Sanctuary, one of the few known sites
+  game_fit:
+    fields:
+      weirdness: "moderate: a leafless white flower that hangs in the air"
+      liminality: "low: a ghost of the swamp, poached and hidden"
+    dimensions:
+    - enigma
+    hooks:
+    - "a rare swamp quest flower, protected and poached; about 1,500 left in Florida in 2023"
+  sources:
+  - https://en.wikipedia.org/wiki/Dendrophylax_lindenii
+- id: goldenrod
+  names:
+  - goldenrod
+  - Canada goldenrod
+  scientific: Solidago
+  rank: genus
+  stands_for:
+  - "Solidago canadensis: Canada goldenrod"
+  - "Solidago gigantea: giant goldenrod"
+  - "Solidago virgaurea: European goldenrod"
+  distinct_from:
+  - "ragweed: green spikes, no petals, wind-pollinated"
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - ecological
+  - flowers
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: mostly North America (about 80 of 100–120 species), with a few in South America and Eurasia; American species invasive in Europe, China, Japan and Africa
+    ecosystem: meadows, prairies, savannas, old fields and roadsides
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open sunny ground, in clonal colonies
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; "late summer and early fall", given as August to October; short-day plants
+  form:
+    habit: upright leafy stems topped by plumes of tiny flower heads, in clonal stands
+    height_m:
+    - 0.05
+    - 2.5
+    spread_m: null
+    leaves: narrow, smooth to hairy, entire or toothed
+    flowers: plumes, panicles or one-sided sprays of tiny golden-yellow heads (white-rayed in S. bicolor)
+    flower_size_cm: null
+    fruit: achene with a pappus, wind-borne
+    underground: rhizomes, forming clonal colonies
+    armature: null
+    smell: null
+    notable: round stem galls of moth larvae, which woodpeckers break open
+  edibility:
+    rating: edible
+    edible_parts:
+    - young leaves
+    - seeds
+    - leaves and flowers (tea)
+    preparation: young leaves eaten; seeds of some species eaten by Native Americans; herbal tea
+    toxins: []
+    effects: null
+    cultivated: garden ornamental ('Goldenmosa')
+    market: null
+  products:
+    food:
+    - young leaves
+    - seeds
+    - herbal tea
+    medicinal:
+    - S. virgaurea as a traditional kidney tonic, with diuretic and anti-inflammatory activity (EMA)
+    - leaves chewed for sore throat and roots for toothache (Native American)
+    psychoactive: []
+    fibre: []
+    dyes:
+    - yellow dyes and lake pigments
+    other:
+    - rubber from the leaves (Edison's experiments)
+  lore:
+    folklore:
+    - a sign of good luck in some places
+    - wrongly blamed for hay fever, which comes from ragweed flowering at the same time; goldenrod's pollen is heavy and carried by insects
+    cultures:
+    - Thomas Edison bred Solidago edisoni, 3.7 m tall, with up to 12% rubber in its leaves; Henry Ford and George Washington Carver tried goldenrod rubber in the Second World War, but it was too tacky
+    symbolism:
+    - state flower of Nebraska (1895) and Kentucky (1926), once of Alabama; S. altissima is South Carolina's state wildflower, sweet goldenrod Delaware's state herb
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a yellow dye and a rubber plant, crafting materials from roadside weeds"
+    - the golden autumn field that pollinators crowd
+  sources:
+  - https://en.wikipedia.org/wiki/Solidago
+- id: goldenseal
+  names:
+  - goldenseal
+  - orangeroot
+  - yellow puccoon
+  scientific: Hydrastis canadensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: south-eastern Canada and the eastern United States; listed as threatened, vulnerable or uncommon in Canada and 17 of the 27 states where it is native
+    ecosystem: moist deciduous forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    substrate: rich forest soils of sheltered ravines and talus slopes
+    hosts: []
+    niche: under an undisturbed deciduous canopy; it fails where the canopy is opened or the ground grazed
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: flowers briefly in spring; months not given
+  form:
+    habit: low woodland plant, one hairy purplish stem with two leaves
+    height_m:
+    - 0.15
+    - 0.5
+    spread_m: null
+    leaves: two palmately lobed leaves on fertile plants
+    flowers: a single flower without petals, a tuft of white stamens and pistils
+    flower_size_cm: null
+    fruit: single red raspberry-like berry with one or two seeds
+    underground: thick, knobbly, bright yellow horizontal rhizome
+    armature: null
+    smell: null
+    notable: takes 4–5 years to flower
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - hydrastine
+    - berberine
+    effects: digestive upset, rapid heartbeat and seizures; high doses may cause breathing problems, paralysis and death (American Cancer Society). Long use may cause vitamin B deficiency, and it interferes with the liver's drug-metabolising enzymes.
+    cultivated: field crop in small amounts (2.4% of supply in 1998)
+    market: one of the best-selling herbal roots, mostly dug wild; root exports need a CITES Appendix II permit
+  products:
+    food: []
+    medicinal:
+    - Native American remedy for digestion, as an eyewash, diuretic and bitter tonic; a Cherokee cancer remedy (Barton, 1798)
+    - taken up by the Eclectic physicians from the 1830s
+    psychoactive: []
+    fibre: []
+    dyes:
+    - yellow dye from the root, used by Native peoples and in the early 20th century
+    other:
+    - insect repellent (early 20th century)
+  lore:
+    folklore: []
+    cultures:
+    - over-dug since the mid-19th century, scarce by 1905; more than 60 million plants are said to be picked each year without replacement
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a valuable root to dig, legally capped, that poisons when overdosed"
+  sources:
+  - https://en.wikipedia.org/wiki/Goldenseal
+- id: groundnut
+  names:
+  - groundnut
+  - American groundnut
+  - potato bean
+  - Indian potato
+  - hopniss
+  - hobbenis
+  - America-hodoimo
+  scientific: Apios americana
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "prairie-turnip: a single egg-sized root, not a string of tubers"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: southern Canada (Ontario, Quebec, New Brunswick) south to Florida and west to the Colorado border
+    ecosystem: marshes, bottomland forest and wet thickets
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    substrate: wet ground
+    hosts: []
+    niche: tidal and freshwater marshes, wet thickets and stream banks, twining over other plants
+    strata:
+    - herbaceous
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given
+  form:
+    habit: herbaceous twining vine
+    height_m:
+    - 1
+    - 6
+    spread_m: null
+    leaves: pinnate, 8–15 cm, five to seven leaflets
+    flowers: dense racemes 7.5–13 cm of pink, purple or red-brown pea flowers
+    flower_size_cm: null
+    fruit: pea pods 5–13 cm; seeds eaten like peas
+    underground: strings of tubers like beads on stolons over a metre long, most under 50 g
+    armature: null
+    smell: null
+    notable: northern plants are mostly triploid and spread only by tubers
+  edibility:
+    rating: choice
+    edible_parts:
+    - tubers
+    - seeds
+    preparation: tubers always cooked (raw, their protease inhibitors are unsafe); fried, boiled, boiled in maple syrup (Menomini), or parboiled, sliced and dried (Meskwaki, Ojibwe), or dried into flour; like a nuttier potato
+    toxins:
+    - protease inhibitors (raw tubers)
+    effects: null
+    cultivated: farmed in Japan, chiefly Aomori, since the Meiji era; trial cultivars at Louisiana State University
+    market: null
+  products:
+    food:
+    - cooked tubers, with about three times the protein of potato
+    - tuber flour
+    - seeds as peas
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - in 1623 the Pilgrims, short of corn, lived on groundnuts the Wampanoag taught them to find; it was likely, but not recorded, at the 1621 harvest feast
+    - eaten by the Haudenosaunee, Cree, Lenape, Sioux, Potawatomi, Menomini, Meskwaki and Ojibwe
+    - weighed in 1845 as a substitute for the potato in the Irish famine; Thoreau praised its nutty taste in 1852
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a famine food dug in strings from a marsh, a survival staple"
+  sources:
+  - https://en.wikipedia.org/wiki/Apios_americana
+- id: hemp-dogbane
+  names:
+  - Indian hemp
+  - hemp dogbane
+  - dogbane
+  - rheumatism root
+  - wild cotton
+  scientific: Apocynum cannabinum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "milkweed: broad leaves, round flower clusters, warty pods"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - poisonous
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the southern half of Canada and throughout the United States
+    ecosystem: open woods, field edges, ditches, hillsides and disturbed ground
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    substrate: gravelly or sandy soil, often near streams
+    hosts: []
+    niche: moist or shady places near water, and roadsides
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; stems cut for fibre in autumn after the leaves drop and the stalks turn deep red-brown
+  form:
+    habit: upright, branching, reddish-stemmed plant
+    height_m: 1
+    spread_m: null
+    leaves: opposite, broad-lanceolate, 7–15 cm, smooth above and white-hairy below
+    flowers: small clusters of white five-lobed bells, fragrant
+    flower_size_cm: null
+    fruit: pods of seeds with white silky hairs, carried by wind and water
+    underground: short rhizomes and horizontal roots
+    armature: null
+    smell: flowers fragrant
+    notable: milky latex in the stems
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - cardiac glycosides
+    effects: all parts, green or dried, are poisonous to people, dogs, cats and horses; illness and deaths have followed its medicinal use. The milky sap can blister the skin.
+    cultivated: false
+    market: null
+  products:
+    food:
+    - seeds ground into meal
+    - dried latex as chewing gum
+    medicinal:
+    - Native remedy for rheumatism, coughs, asthma, whooping cough and diarrhoea, and to increase milk; root as a tonic, diuretic, emetic and expectorant; a weak root tea for heart disease
+    psychoactive: []
+    fibre:
+    - fine strong silky bast fibre for cordage, bowstrings, fire-drill bows, nets, fishing lines, bags and clothing; about five stalks to a foot of cord
+    dyes: []
+    other:
+    - takes up lead from soil
+  lore:
+    folklore: []
+    cultures:
+    - the main cordage of Native North America, easier to work than hemp; unused stems were burned to make the next year's growth taller and straighter
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "the cordage plant: bowstrings and nets from autumn stalks"
+    - a heart poison in the same stem
+  sources:
+  - https://en.wikipedia.org/wiki/Apocynum_cannabinum
+- id: indian-grass
+  names:
+  - Indian grass
+  - Indiangrass
+  - yellow Indiangrass
+  - wood grass
+  scientific: Sorghastrum nutans
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "big-bluestem: three-fingered purplish heads, not one golden plume"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - cultural
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: the United States and Canada east of the Rockies, from the southern border to Canada and from the Atlantic to Montana, Wyoming and Utah; above all the Great Plains and tallgrass prairie
+    ecosystem: tallgrass prairie, including the Flint Hills, and longleaf pine savanna
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open prairie; regrows strongly after fire
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; "late summer to early fall", given as August to October; a warm-season grass
+  form:
+    habit: tall warm-season bunchgrass
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: blades about 1 m long, with a 'rifle-sight' ligule where blade meets sheath
+    flowers: narrow branched plume, golden-brown in bloom, with showy yellow stamens and silky white hairs on the spikelets
+    flower_size_cm: null
+    fruit: grain, about 175,000 seeds per pound
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: sown for restoration, erosion control and livestock
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - livestock forage
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - state grass of Oklahoma and South Carolina
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the golden autumn plumes over a tallgrass prairie, a seasonal look
+  sources:
+  - https://en.wikipedia.org/wiki/Sorghastrum_nutans
+- id: indian-paintbrush
+  names:
+  - Indian paintbrush
+  - paintbrush
+  - prairie fire
+  - painted cup
+  scientific: Castilleja
+  rank: genus
+  stands_for:
+  - "Castilleja linariifolia: Wyoming paintbrush"
+  - "Castilleja coccinea: scarlet paintbrush of the East"
+  - "Castilleja miniata: giant red paintbrush"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the western Americas from Alaska to the Andes, and northern Asia west to the Kola Peninsula; about 200 species, 119 of them in North America north of Mexico. C. miniata from Alaska to Ontario, California and New Mexico
+    ecosystem: mountain meadows, prairie, sagebrush and stream banks
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: 3400
+    substrate: hemiparasitic on the roots of grasses and forbs; C. miniata often on willow
+    hosts:
+    - grasses
+    - forbs
+    - black-willow
+    niche: wet mountain meadows and stream banks (C. miniata), among its host plants
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back
+    note: northern hemisphere; C. miniata
+  form:
+    habit: clumped leafy stems tipped with brush-like spikes of coloured bracts
+    height_m:
+    - 0.12
+    - 0.8
+    spread_m: null
+    leaves: narrow, along the stems
+    flowers: spikes of bright red, orange, pink or yellow bracts, like a brush dipped in paint, hiding slender yellow-green tubular flowers
+    flower_size_cm: null
+    fruit: capsule
+    underground: roots that tap the roots of neighbouring plants
+    armature: null
+    smell: null
+    notable: stems from 1 cm to 2 m across the genus; hummingbirds pollinate some species; cannot be transplanted away from its hosts
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - selenium (from alkaline soils)
+    - alkaloids taken up from host plants
+    effects: roots and green parts can be very toxic, from selenium concentrated out of the soil; the flowers are claimed edible (Gregory L. Tilford)
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - Tomie dePaola's picture book The Legend of the Indian Paintbrush (1988)
+    cultures:
+    - named for the Spanish botanist Domingo Castillejo of Cádiz
+    symbolism:
+    - C. linariifolia is Wyoming's state flower
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a parasite that steals from its neighbours' roots and their poisons, worth an alchemist's study
+  sources:
+  - https://en.wikipedia.org/wiki/Castilleja
+  - https://en.wikipedia.org/wiki/Castilleja_miniata
+- id: indian-pipe
+  names:
+  - Indian pipe
+  - ghost pipe
+  - ghost plant
+  - corpse plant
+  scientific: Monotropa uniflora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: North America, Latin America and East Asia, in three genetically distinct, widely separated populations
+    ecosystem: dense, shady forest, often with beech
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    substrate: leaf litter; it feeds through Russulaceae fungi linked to the roots of nearby trees
+    hosts:
+    - american-beech
+    - Russulaceae fungi
+    niche: dark forest floor, in clumps, coming up a few days after rain
+    strata:
+    - floor
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: no leaves; the stems blacken and turn brittle when the seed is ripe
+    note: northern hemisphere; "early summer to early autumn", given as June to September
+  form:
+    habit: clumps of waxy white stems, each with one flower, without any green
+    height_m:
+    - 0.05
+    - 0.3
+    spread_m: null
+    leaves: none; small thin translucent scales on the stems
+    flowers: one white flower per stem, 10–20 mm long, with 3–8 translucent petals
+    flower_size_cm:
+    - 1
+    - 2
+    fruit: oval capsule that swells and turns upright as the dust-fine seeds ripen
+    underground: null
+    armature: null
+    smell: null
+    notable: no chlorophyll; it lives off fungi tied to tree roots (mycoheterotrophic)
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - glycosides
+    - possibly grayanotoxins
+    effects: may be toxic to people; whether it makes grayanotoxins is under study. Walter H. Prest found it like asparagus cooked.
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - herbal analgesic and anxiolytic since the late 19th century
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - in Cherokee story, quarrelling chiefs passing a pipe were turned into the plant, and it grows wherever friends have quarrelled
+    cultures:
+    - the Nlaka'pamux take its flowering as a sign that Tricholoma mushrooms are plentiful
+    - in several of Emily Dickinson's poems
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a pale ghost of the dark wood, grown where friends quarrelled"
+      weirdness: "moderate: a flower with no green, fed by fungi"
+    dimensions:
+    - enigma
+    - aether
+    hooks:
+    - "a reconciliation quest: the pipe plant marks a broken friendship"
+  sources:
+  - https://en.wikipedia.org/wiki/Monotropa_uniflora
+- id: indian-ricegrass
+  names:
+  - Indian ricegrass
+  - sand rice grass
+  - Montina
+  scientific: Achnatherum hymenoides
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: western North America east of the Cascades, from British Columbia and Alberta to southern California, Texas and north-eastern Mexico
+    ecosystem: desert scrub to ponderosa pine forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: null
+    elevation_m: null
+    substrate: sandy to clayey soils; it binds shifting sand
+    hosts: []
+    niche: open sandy ground
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: a cool-season grass, green earlier in spring than other grasses; months not given
+  form:
+    habit: cool-season bunchgrass
+    height_m:
+    - 0.1
+    - 0.6
+    spread_m:
+    - 0.2
+    - 0.3
+    leaves: narrow, rolled blades
+    flowers: null
+    flower_size_cm: null
+    fruit: seed, gathered for meal
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    preparation: seed gathered, ground into meal or flour and baked into bread
+    toxins: []
+    effects: null
+    cultivated: grown in Montana since 2000 and sold as Montina, a gluten-free grain
+    market: Montina flour
+  products:
+    food:
+    - seed meal and flour, bread
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage for bison, bighorn, elk, mule deer, pronghorn and cattle, vital in late winter for its early green shoots
+  lore:
+    folklore: []
+    cultures:
+    - a staple of Native Americans, especially when maize failed, and of non-farming peoples; the Zuni ate it as a staple before corn
+    symbolism:
+    - state grass of Nevada (1977) and Utah (1990)
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a desert grain for the years the crops fail"
+  sources:
+  - https://en.wikipedia.org/wiki/Achnatherum_hymenoides
+- id: indian-tobacco
+  names:
+  - Indian tobacco
+  - pukeweed
+  - lobelia
+  scientific: Lobelia inflata
+  rank: group
+  stands_for:
+  - "Lobelia siphilitica: great blue lobelia"
+  distinct_from:
+  - "cardinal-flower: the same genus, a scarlet spire of stream banks"
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - psychoactive
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: eastern North America, from Nova Scotia and south-eastern Ontario through the eastern United States to Alabama and west to Kansas
+    ecosystem: open ground of the eastern woodlands
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open weedy ground
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere; "mid-summer into fall", given as July to October; annual or biennial
+  form:
+    habit: small branching, hairy-stemmed weed
+    height_m:
+    - 0.15
+    - 1
+    spread_m: null
+    leaves: alternate, ovate, toothed, about 8 cm
+    flowers: small two-lipped violet flowers, yellow-tinged inside
+    flower_size_cm: null
+    fruit: small brown papery seed cases that split open
+    underground: null
+    armature: null
+    smell: null
+    notable: lobeline is most concentrated in the seeds
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - lobeline
+    - norlobelanine
+    - lobelanidine
+    effects: sweating, nausea, vomiting, diarrhoea, tremors, racing heart, confusion, convulsions, chilling, coma and possibly death; the root can be fatal if eaten
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal:
+    - Native remedy for respiratory and muscle disorders, as a purgative and a ceremonial medicine (Cherokee, Iroquois, Penobscot and others)
+    - the emetic of Samuel Thomson's 19th-century system of medicine, with steam baths and cayenne
+    psychoactive:
+    - leaves chewed and smoked; described as an entheogen
+    fibre: []
+    dyes: []
+    other:
+    - burned by the Cherokee to smoke out gnats
+  lore:
+    folklore: []
+    cultures:
+    - "in 1809 Samuel Thomson was tried for killing a patient, Ezra Lovett, with lobelia, and acquitted after his counsel ate the court's 'lobelia' exhibit, which was marsh rosemary"
+    - the Thomsonian movement is said to have reached a million or more Americans
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a purge for the healer, and a poison at the wrong dose"
+  sources:
+  - https://en.wikipedia.org/wiki/Lobelia_inflata
+  - https://en.wikipedia.org/wiki/Samuel_Thomson
+- id: jack-in-the-pulpit
+  names:
+  - jack-in-the-pulpit
+  - Jill-in-the-pulpit
+  - Indian turnip
+  - bog onion
+  - brown dragon
+  scientific: Arisaema triphyllum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - poisonous
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: eastern North America, Nova Scotia to Manitoba and Texas to Florida
+    ecosystem: moist, shaded deciduous woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - humid
+      note: null
+    elevation_m: null
+    substrate: moist woodland soil
+    hosts: []
+    niche: shaded forest floor
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 4
+    - 5
+    - 6
+    fruiting:
+    - 8
+    - 9
+    - 10
+    foliage: dies back
+    note: northern hemisphere; the berries turn red in late summer and early autumn, given as August to October
+  form:
+    habit: one or two three-parted leaves over a hooded flower from a corm
+    height_m: 0.6
+    spread_m: null
+    leaves: one or two, each of three leaflets (the side ones sometimes lobed to look like five)
+    flowers: a fleshy club-shaped spadix (Jack) under a hooded spathe (the pulpit), green with purple stripes or all green
+    flower_size_cm: null
+    fruit: cluster of berries about 1 cm, shiny green turning bright red
+    underground: corm
+    armature: null
+    smell: null
+    notable: small plants are male, larger ones grow female flowers too and then become female; fungus gnats are trapped in the female flowers. Plants in Georgia and Florida grow nearly twice as tall.
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - corms
+    preparation: never raw; the corm cooked as a peppery root vegetable, or sliced and dried and eaten like chips or ground into flour
+    toxins:
+    - calcium oxalate raphides
+    - oxalic acid
+    effects: raw, every part burns the mouth and irritates the gut; rarely the mouth and throat swell enough to hinder breathing
+    cultivated: garden ornamental
+    market: null
+  products:
+    food:
+    - cooked or dried corm, corm flour
+    medicinal:
+    - Native American root preparations for sore eyes, rheumatism, bronchitis and snakebite, and to cause sterility
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - the Meskwaki stirred a seed in water to divine whether a sick person would recover
+    cultures:
+    - Meskwaki accounts tell of the corm hidden in meat as a weapon
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a divining seed and a hidden poison in Meskwaki accounts"
+    dimensions:
+    - terra
+    hooks:
+    - a burning root made edible by drying, a preparation recipe
+    - a plant whose sex shifts with its size
+  sources:
+  - https://en.wikipedia.org/wiki/Arisaema_triphyllum
+- id: jerusalem-artichoke
+  names:
+  - Jerusalem artichoke
+  - sunchoke
+  - sunroot
+  - earth apple
+  - topinambour
+  - Canada potato
+  - kikuimo
+  scientific: Helianthus tuberosus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "sunflower: one huge head, no tubers"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: central North America (the exact native range is unknown); cultivated widely, and among the fastest-spreading invaders of central Europe
+    ecosystem: moist field edges, riverbanks and clearings
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: tubers survive −30 °C in the ground; does poorly in dry conditions
+    elevation_m: null
+    substrate: many soils, preferring moist ground
+    hosts: []
+    niche: moist open ground, spreading along rivers into dense shading stands
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given; tubers dug from the ground after the tops die
+  form:
+    habit: tall sunflower with many smaller heads, in spreading stands
+    height_m:
+    - 1.5
+    - 3
+    spread_m: null
+    leaves: rough, hairy, up to about 30 cm, opposite low on the stem and alternate above
+    flowers: yellow sunflower heads with 10–20 rays, briefly fragrant of vanilla and chocolate
+    flower_size_cm:
+    - 5
+    - 10
+    fruit: achene
+    underground: knobbly tubers like ginger root, 7.5–10 cm long, pale brown, white, red or purple, on rhizomes
+    armature: null
+    smell: flowers briefly of vanilla and chocolate
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - tubers
+    preparation: raw, crisp and nutty; steamed, boiled, pickled or used like potatoes
+    toxins: []
+    effects: its 8–13% inulin, which people cannot digest, ferments in the colon and causes flatulence and sometimes stomach pain
+    cultivated: field and garden crop since before European contact; 16–20 tonnes a hectare
+    market: tubers, and in Baden-Württemberg the Topinambur spirit
+  products:
+    food:
+    - tubers raw, cooked or pickled
+    - Topinambur spirit (Germany)
+    - inulin for food manufacture
+    medicinal:
+    - promoted as a folk food for diabetes, as inulin does not raise blood sugar
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fodder and silage for cattle, horses and pigs
+    - potential ethanol fuel
+  lore:
+    folklore: []
+    cultures:
+    - Samuel de Champlain found it cultivated at Nauset Harbor, Massachusetts, and took it to France; a common vegetable of Europe by the mid-1600s
+    - '"Jerusalem" probably corrupts the Italian girasole, sunflower; topinambour is from the Tupinambá of Brazil, by a misattribution'
+    - John Goodyer, in Gerard's Herbal of 1621, called it "a meat more fit for swine than men"
+    - Lewis and Clark ate the tubers in what is now North Dakota; Monet painted its flowers in 1880
+    - sunchoke is a 1960s marketing name coined by Frieda Caplan
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a hardy root crop that survives deep frost, with a windy side effect"
+  sources:
+  - https://en.wikipedia.org/wiki/Jerusalem_artichoke
+- id: jojoba
+  names:
+  - jojoba
+  - goat nut
+  - deer nut
+  - coffeeberry
+  - gray box bush
+  - hohohwi
+  scientific: Simmondsia chinensis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern California, Arizona, Utah, Baja California and north-western Mexico, about 260,000 km²
+    ecosystem: Sonoran, Colorado and Baja California deserts, and California chaparral and woodland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: survives under 100 mm of rain a year and summer heat to 46 °C; frost damages it
+    elevation_m:
+    - 0
+    - 1300
+    substrate: young, coarse, well-drained soils on slopes; tolerates salt
+    hosts: []
+    niche: desert slopes, best on north-facing ones that hold moisture
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: evergreen, shedding leaves in severe drought
+    note: northern hemisphere; wind pollination from February
+  form:
+    habit: dense, rounded grey-green shrub
+    height_m:
+    - 1
+    - 2
+    spread_m: null
+    leaves: opposite, oval, thick, waxy, glaucous grey-green, 2–4 cm
+    flowers: small greenish-yellow flowers without petals, male and female on separate plants
+    flower_size_cm: null
+    fruit: three-angled capsule 1–2 cm holding a hard dark brown acorn-like seed about 54% liquid wax
+    underground: null
+    armature: null
+    smell: null
+    notable: plants up to 3 m; in the wild about five males to each female
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins:
+    - simmondsin (seed meal)
+    effects: the wax is indigestible and acts as a laxative; simmondsin in the seed meal suppresses hunger and is toxic to many mammals in quantity. The Seri ate the seeds only in emergencies.
+    cultivated: plantation crop in the United States, Mexico, Argentina, Australia, Israel and Peru, about 3.5 tonnes a hectare
+    market: jojoba oil, a liquid wax for cosmetics and personal care
+  products:
+    food: []
+    medicinal:
+    - O'odham burn salve of seed paste; Baja California peoples' heated, ground seed salve for skin and hair, recorded by 18th-century Jesuits
+    - eaten by pregnant women in the belief that it eased childbirth
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - jojoba oil, a liquid wax ester much like whale oil, for cosmetics, with a long shelf life
+    - browse for deer, javelina, bighorn sheep and livestock
+  lore:
+    folklore: []
+    cultures:
+    - the name is a Hispanicised form of O'odham hohohwi
+    - named chinensis after Johann Link misread "Calif" on a label as China
+    - hunters and raiders ate the seeds on the trail
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "a desert seed pressed for a fine oil, a cosmetic and salve material"
+  sources:
+  - https://en.wikipedia.org/wiki/Jojoba
+- id: little-bluestem
+  names:
+  - little bluestem
+  - beard grass
+  scientific: Schizachyrium scoparium
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "big-bluestem: much taller, three-fingered heads"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - striking
+  - cultural
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: most of the contiguous United States except California, Nevada and Oregon, a strip of southern Canada, and northern Mexico
+    ecosystem: prairie, prominent in the tallgrass and among the commonest natives of Texas grasslands; var. littorale on coastal and Great Lakes dunes
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: drought tolerant
+    elevation_m: null
+    substrate: well-drained soils, sand included
+    hosts: []
+    niche: open prairie in full sun
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    fruiting: []
+    foliage: dies back; copper-orange with red and purple in autumn, orange-bronze through winter, tan by spring
+    note: northern hemisphere; flower stalks from July; a warm-season grass
+  form:
+    habit: mounded warm-season bunchgrass
+    height_m:
+    - 0.6
+    - 1.5
+    spread_m: null
+    leaves: soft blue-green to grey-green blades, in a mound 0.6–0.9 m high
+    flowers: slender flowering stalks to about 1.5 m
+    flower_size_cm: null
+    fruit: grain
+    underground: null
+    armature: null
+    smell: null
+    notable: redder in autumn on sandy soils
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental ('Carousel', 'The Blues', 'Standing Ovation')
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism:
+    - state grass of Kansas and Nebraska
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the copper-red autumn of a prairie, a seasonal palette for worldgen
+  sources:
+  - https://en.wikipedia.org/wiki/Schizachyrium_scoparium
+- id: locoweed
+  names:
+  - locoweed
+  - loco
+  - crazyweed
+  - milkvetch
+  - purple locoweed
+  - Lambert's crazyweed
+  scientific: Oxytropis lambertii
+  rank: group
+  stands_for:
+  - "Astragalus mollissimus: woolly locoweed"
+  - "Astragalus lentiginosus: spotted locoweed"
+  distinct_from:
+  - "lupine: palmate leaves"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: western North America, especially the Great Plains and Rockies; O. lambertii from Texas to Manitoba and west to Arizona and Montana
+    ecosystem: prairie and mountain grassland
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: most species are abundant only in unusually wet years
+    elevation_m: null
+    substrate: some Astragalus species take up selenium from the soil
+    hosts: []
+    niche: open grassland range grazed by stock
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: months not given
+  form:
+    habit: low tuft of basal leaves round the root crown, with erect flower spikes
+    height_m: null
+    spread_m: null
+    leaves: compound, of several silvery-green leaflets
+    flowers: showy spikes of reddish- or bluish-purple pea flowers, the calyx purple-pink and silver-haired
+    flower_size_cm: null
+    fruit: cylindrical pod
+    underground: root crown
+    armature: null
+    smell: null
+    notable: O. lambertii may be harmless itself and toxic only when colonised by the endophytic fungus Embellisia, which makes the swainsonine
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - swainsonine
+    - selenium (some Astragalus)
+    effects: in stock grazing it for weeks, swainsonine blocks alpha-mannosidase and causes a storage disease of nerve and other cells (locoism), which can leave permanent neurological damage; cattle at high altitude may die of heart failure. Some animals seek it out. Effects on people are not recorded.
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named from the Spanish loco, read in English as 'crazy'; in Spain, where its Astragalus does no harm, loco meant 'rambling'
+    - the most widespread poisonous-plant problem of the western United States, first described in English in 1873
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: maddens the herds"
+    dimensions:
+    - terra
+    hooks:
+    - a range weed that drives horses and cattle mad, a herder's threat
+  sources:
+  - https://en.wikipedia.org/wiki/Locoweed
+  - https://en.wikipedia.org/wiki/Oxytropis_lambertii
+- id: lupine
+  names:
+  - lupine
+  - lupin
+  - bluebonnet
+  - Texas bluebonnet
+  - Nootka lupine
+  scientific: Lupinus
+  rank: genus
+  stands_for:
+  - "Lupinus texensis: Texas bluebonnet"
+  - "Lupinus perennis: sundial lupine of the East"
+  - "Lupinus nootkatensis: Nootka lupine, invasive in Iceland"
+  - "Lupinus arcticus: arctic lupine"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - poisonous
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Americas above all, with smaller centres in North Africa and the Mediterranean; L. texensis in Texas, Louisiana, Arkansas, Coahuila, Nuevo León and Tamaulipas; Nootka lupine invasive in Iceland
+    ecosystem: prairie, roadsides, mountain meadows and arctic tundra
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: null
+    elevation_m: null
+    substrate: infertile and barren soils, which it pioneers and enriches with nitrogen
+    hosts: []
+    niche: open sunny ground, covering roadsides and meadows in spring
+    strata:
+    - herbaceous
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: dies back; the Texas bluebonnet is an annual, a rosette through mild winters
+    note: northern hemisphere; the Texas bluebonnet sprouts in autumn and flowers after rapid spring growth, given as March to May
+  form:
+    habit: clump of palmate leaves under erect spikes of pea flowers
+    height_m:
+    - 0.3
+    - 1.5
+    spread_m: null
+    leaves: palmately divided like spread fingers into 5–28 leaflets, soft green to grey-green, sometimes silvery-haired; the bluebonnet's five to seven
+    flowers: dense whorled spikes of pea flowers 1–2 cm, blue to purple, white-marked (rarely white, pink or maroon)
+    flower_size_cm:
+    - 1
+    - 2
+    fruit: pod of several hard, bitter seeds
+    underground: roots with nitrogen-fixing nodules
+    armature: null
+    smell: none to many people, "sickly sweet" to a few (bluebonnet)
+    notable: a few species are shrubs to 3 m, and one Oaxacan species a tree to 8 m
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - lupinine
+    - anagyrine
+    - sparteine
+    effects: the alkaloids can sicken or kill grazing animals, especially sheep, and the fungus Diaporthe toxica on lupins causes lupinosis in stock; lupin seed can poison people (anticholinergic) and cross-reacts with peanut allergy. The crop lupins' seeds are eaten only after pickling to remove the bitterness.
+    cultivated: garden ornamental; crop lupins (not these species) grown for seed, fodder and green manure
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - green manure, fixing nitrogen for other plants
+    - sweet low-alkaloid lupins as stock feed
+  lore:
+    folklore:
+    - the name is thought to come from the wolf (lupus), for being as dangerous to livestock
+    cultures:
+    - Nootka lupine, sown in Iceland, has spread since the 2000s into a biodiversity crisis and a photographers' landscape
+    symbolism:
+    - Texas's state flower is the bluebonnet, every native lupine included
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - "blue spring roadsides, and a soil-fixing pioneer for reclaiming barren land"
+  sources:
+  - https://en.wikipedia.org/wiki/Lupinus_texensis
+  - https://en.wikipedia.org/wiki/Lupinus

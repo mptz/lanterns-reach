@@ -125,3 +125,13 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   (en.wikipedia calls the confusion potentially deadly). `wood-sorrel`'s katabami crest is
   probably *Oxalis corniculata*, not this entry. Thin lore: `pondweed`, `tussock-sedge`,
   `ryegrass`.
+- `argemone`/`indian-mustard` was set `serious` from the argemone side; epidemic dropsy has
+  killed (the 1998 Delhi outbreak), so `deadly` may be right once a source is in. `curare` is
+  rated `poisonous` (harmless swallowed, lethal in a wound; `effects` says so). Elevation with no
+  upper bound ("above 3500 m") is `null` with the figure in the climate note. `allamanda` is
+  rated `unknown` but tagged `poisonous` (tier 3 may need a look).
+- North America 1-2: `catclaw-acacia` height 10–15 m is from en.wikipedia but looks too tall for
+  a desert-wash shrub (check); `cholla` and `four-wing-saltbush` are rated `unknown` though tagged
+  `edible` (their food uses went unsourced); `big-bluestem` is *Andropogon gerardi*. For the tree
+  catalogue: pond apple (*Annona glabra*) and pop ash (*Fraxinus caroliniana*), the ghost
+  orchid's hosts, and the western willows (Indian paintbrush) are missing.

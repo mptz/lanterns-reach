@@ -1,0 +1,2142 @@
+- id: achira
+  names:
+  - achira
+  - canna
+  - Indian shot
+  - sagú
+  scientific: Canna indica
+  rank: species
+  stands_for:
+  - garden cannas
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - flowers
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Central America, the West Indies and much of South America from Colombia and Venezuela to Uruguay and Argentina; naturalised across the tropics and in southern Europe
+    ecosystem: humid tropical and subtropical mountain valleys; old crop of Andean gardens
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [subhumid, humid]
+      note: thrives at 1000–2000 m with mean temperatures of 14–27 °C and 1000–4500 mm of rain; frost-tender
+    elevation_m: [0, 2700]
+    substrate: light, rich, well-drained sandy loam; indifferent to pH
+    hosts: []
+    niche: garden plots and moist ground; an invader of waterways and marshes in South Africa
+    strata: [herbaceous]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [8, 9, 10]
+    fruiting: []
+    foliage: evergreen
+    note: flowering months as given for its natural habitat, hemisphere not stated; rhizomes dug 6–10 months after planting
+  form:
+    habit: upright clumps of unbranched leafy stems from rhizomes, like a small banana
+    height_m: [0.5, 2.5]
+    spread_m: null
+    leaves: very large, broad, elliptic, green or violet-green, 30–60 cm long and 10–25 cm wide
+    flowers: red or yellow-orange, irregular, with petal-like staminodes, in erect spikes
+    flower_size_cm: [4.5, 7.5]
+    fruit: warty chestnut-coloured capsule 1.5–3 cm, full of round black seeds
+    underground: branched rhizome up to 60 cm, in bulbous segments, with the largest starch grains of any plant
+    armature: null
+    smell: null
+    notable: the seeds are so hard and dense they sink in water and survive being shot through wood
+  edibility:
+    rating: edible
+    edible_parts: [rhizomes]
+    preparation: rhizomes eaten raw but usually baked, when they turn translucent, mucilaginous and sweet; starch washed from grated rhizomes for flour; leaves wrap tamales and humitas
+    toxins: []
+    effects: null
+    cultivated: rhizome crop of Andean and Colombian smallholders, propagated from rhizome pieces; a field crop for starch and noodles in China; garden ornamental worldwide
+    market: achira starch, cakes and biscuits of Huila and Tolima in Colombia
+  products:
+    food:
+    - baked rhizomes
+    - achira starch, sold as arrowroot and once as tous-les-mois
+    - achira breads, cakes and biscuits
+    - starch vermicelli and wine in China
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaves wrap tamales, humitas and juanes
+    - leaves as fodder
+    - seeds as beads and rattle fillings, and formerly as gold weights
+    - biodegradable plastic from the starch
+  lore:
+    folklore: []
+    cultures:
+    - grown by the Las Vegas culture of coastal Ecuador by 3000 BC
+    - near Cusco, rhizomes wrapped in their own leaves are baked in pits of hot stones for Corpus Christi
+    - soldiers in the Indian Mutiny are said to have fired the seeds when they ran out of bullets
+    - a famine food that became a field crop in Guizhou in the 1950s and 1960s
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - seeds hard enough to serve as sling or gun shot
+    - a starch crop for flour and a leaf for wrapping cooked food
+  sources:
+  - https://en.wikipedia.org/wiki/Canna_indica
+- id: air-plant
+  names:
+  - air plant
+  - tillandsia
+  - clavel del aire
+  scientific: Tillandsia
+  rank: group
+  stands_for:
+  - "Tillandsia recurvata: ball moss"
+  - Tillandsia ionantha
+  - Tillandsia xerographica
+  distinct_from:
+  - "spanish-moss: the hanging grey Tillandsia usneoides"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - ecological
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Neotropics, from the southern United States and northern Mexico through Central America and the Caribbean to central Argentina and Chile
+    ecosystem: rainforest canopies, high Andes, rock outcrops and fog deserts
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [arid, semi-arid, seasonally-dry, subhumid, humid, wet]
+      note: green-leaved species live in cool humid shade; the grey-leaved ones in rain-poor places with high humidity or fog; most grow best at 20–25 °C, a few take light frost
+    elevation_m: null
+    substrate: none; the plants cling to bark, rock, cactus or wire and take water and dust through leaf scales
+    hosts: [tree branches and bark, cacti, bare rock, fences and telephone wires]
+    niche: upper branches of trees in sun, rocks and wires; ball moss on shade trees in humid air
+    strata: [canopy, understory]
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months vary across about 650 species; a rosette may take months or years to flower, then makes offsets and dies
+  form:
+    habit: rootless or nearly rootless rosettes of grey or green leaves clinging to a perch; ball moss forms balls of joined pups from golf-ball to football size
+    height_m: null
+    spread_m: null
+    leaves: silvery or grey from water-absorbing scales, turning green when wet; stiff and thick in drought species, thin in rainy ones
+    flowers: red, yellow, purple or pink, three-parted, often on coloured bracts; the leaves may blush when the plant blooms
+    flower_size_cm: null
+    fruit: capsule releasing seeds with a silky parachute like a dandelion's
+    underground: none; any roots are wiry holdfasts that do not absorb
+    armature: null
+    smell: null
+    notable: drinks fog and rain through its leaf scales and takes minerals from blown dust; ball moss gets nitrogen from bacteria
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: the Pima of Mexico sometimes eat the sugary flowers of ball moss
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, a low-care houseplant mounted or kept in shells and terrariums
+    market: sold widely as a houseplant; four species are protected under CITES II
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - ball moss as animal fodder
+  lore:
+    folklore: []
+    cultures:
+    - named by Linnaeus for the Swedish physician Elias Tillandz
+    - in the United States ball moss is stripped from trees by landowners who think it unsightly
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a plant that lives on wires and air, without soil"
+    dimensions: [aether]
+    hooks:
+    - a plant that grows on anything, telling where fog or dust reaches
+  sources:
+  - https://en.wikipedia.org/wiki/Tillandsia
+  - https://en.wikipedia.org/wiki/Tillandsia_recurvata
+- id: allamanda
+  names:
+  - golden trumpet
+  - allamanda
+  - alamanda
+  - dedal de oro
+  scientific: Allamanda cathartica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: tropical South America (Brazil, Bolivia, Venezuela and the Guianas), perhaps also the Caribbean coast of Central America from Guatemala to Costa Rica; naturalised throughout the tropics
+    ecosystem: tropical rainforest by lakes and rivers, and seasonally flooded swamp forest
+    climate:
+      temperature: [tropical]
+      moisture: [humid, wet]
+      note: the native range is uncertain after long cultivation and escape
+    elevation_m: 1500
+    substrate: moist soil rich in organic matter
+    hosts: []
+    niche: riverbanks, forest clearings and edges, roadsides and wet pasture
+    strata: [shrub]
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    fruiting: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    foliage: evergreen
+    note: flowers and fruits all year
+  form:
+    habit: evergreen shrub up to 2 m, or a sprawling liana to 6 m (15 m in the Galápagos) that leans without twining, tendrils or aerial roots
+    height_m: 6
+    spread_m: null
+    leaves: leathery, glossy, elliptic, 6–15 cm, in whorls of three to five
+    flowers: big golden-yellow funnels with five rounded lobes
+    flower_size_cm: [9, 14]
+    fruit: round, softly spiny capsule 3–7 cm holding winged seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: white milky sap
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental throughout the tropics, and a houseplant
+    market: null
+  products:
+    food: []
+    medicinal:
+    - a leaf infusion was used as a purgative for lead colic, hence the name cathartica
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for the Swiss physician Frédéric-Louis Allamand, whose manuscript reached Linnaeus
+    - canario amarillo, the official flower of Canóvanas, Puerto Rico
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a purging leaf for the healer
+  sources:
+  - https://en.wikipedia.org/wiki/Allamanda_cathartica
+  - https://de.wikipedia.org/wiki/Goldtrompete
+- id: alstroemeria
+  names:
+  - alstroemeria
+  - Peruvian lily
+  - lily of the Incas
+  - liuto
+  scientific: Alstroemeria
+  rank: genus
+  stands_for:
+  - Alstroemeria aurea
+  - Alstroemeria ligtu
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: South America from Venezuela to Tierra del Fuego, with two centres, central Chile and southern Argentina, and eastern and southern Brazil; naturalised in the United States, Mexico, Australia, New Zealand, Madeira and the Canaries
+    ecosystem: Chilean matorral; Brazilian forests, savannas, caatinga, swamps, highland grasslands and rock outcrops
+    climate:
+      temperature: [cool-temperate, warm-temperate, subtropical, tropical]
+      moisture: [arid, semi-arid, seasonally-dry, subhumid, humid]
+      note: Patagonian and Chilean species grow in winter, Brazilian ones in summer; one annual in the Atacama Desert
+    elevation_m: [300, 2300]
+    substrate: stony and sandy soils (A. ligtu); well-drained soil in gardens
+    hosts: []
+    niche: about 80% of the Chilean taxa are endemic to the Mediterranean matorral zone
+    strata: [herbaceous]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [10, 11]
+    fruiting: []
+    foliage: dies back
+    note: southern hemisphere; flowering months are for A. ligtu in central Chile (late October to late November); garden cultivars bloom in late spring and early summer, and the Chilean–Brazilian hybrids almost all year
+  form:
+    habit: leafy stems, fertile and sterile, from a cluster of tubers
+    height_m: 1.5
+    spread_m: null
+    leaves: twisted on their stalks so the undersides face up
+    flowers: six petals in red, orange, yellow, green, purple, pink or white, flecked, striped and streaked with darker colours, solitary or in umbels
+    flower_size_cm: null
+    fruit: three-valved capsule; A. ligtu's bursts and throws its reddish seeds up to 4 m
+    underground: cluster of tubers; A. ligtu has starchy storage roots up to 40 cm deep
+    armature: null
+    smell: null
+    notable: the upside-down leaves; one species, A. graminea, is a tiny annual of the Atacama
+  edibility:
+    rating: edible
+    edible_parts: [roots]
+    preparation: starch from the storage roots of A. ligtu was a valued food of indigenous Chileans
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and a world cut flower, at least 190 cultivars bred mainly in the Netherlands
+    market: cut flowers that last up to 14 days in water
+  products:
+    food:
+    - root starch of A. ligtu
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flowers
+  lore:
+    folklore: []
+    cultures:
+    - named by Linnaeus in 1762 for his friend Baron Clas Alströmer
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a flower whose leaves grow upside down, for a riddle or a tell
+  sources:
+  - https://en.wikipedia.org/wiki/Alstroemeria
+  - https://es.wikipedia.org/wiki/Alstroemeria_ligtu
+- id: amaranth
+  names:
+  - amaranth
+  - huauhtli
+  - kiwicha
+  - love-lies-bleeding
+  - alegría
+  - callaloo
+  scientific: Amaranthus hypochondriacus
+  rank: group
+  stands_for:
+  - Amaranthus cruentus
+  - "Amaranthus caudatus: kiwicha of the Andes"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: A. hypochondriacus and A. cruentus from Mexico and Central America, A. caudatus from the Andes; grown and naturalised widely in the tropics
+    ecosystem: maize-country fields and marginal land, from Mesoamerican valleys to the Andean puna edge
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [semi-arid, seasonally-dry, subhumid]
+      note: stress-tolerant C4 plant that survives up to a month without water; grown as a half-hardy annual in temperate gardens
+    elevation_m: null
+    substrate: well-drained soil; grows on marginal land
+    hosts: []
+    niche: fields and gardens in full sun
+    strata: [herbaceous, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [7, 8, 9, 10]
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere; "summer and autumn" turned into months; panicles harvested about 200 days after sowing
+  form:
+    habit: vigorous upright herb with a hollow, grooved, succulent stem
+    height_m: [0.4, 2.5]
+    spread_m: null
+    leaves: simple, rhombic-ovate to lanceolate, 4–15 cm, green to maroon
+    flowers: tiny, in dense catkin-like plumes, usually deep purplish-red, sometimes yellow-green
+    flower_size_cm: null
+    fruit: tiny capsule splitting round its middle; seeds 1–1.4 mm, shiny, whitish-pink or dark red-brown to black; a seed head may weigh 1 kg and hold half a million seeds
+    underground: taproot with spreading fibrous roots
+    armature: some stalks carry sharp spines that are removed before eating
+    smell: null
+    notable: the plumes keep their colour when dried, the root of the "unfading" amaranth of poetry
+  edibility:
+    rating: edible
+    edible_parts: [seeds, leaves, stems]
+    preparation: seeds popped like popcorn, flaked, cooked like a grain or ground into gluten-free flour; leaves sautéed or in soups; cooking reduces the oxalates and saponins
+    toxins: [oxalates]
+    effects: null
+    cultivated: grain and leaf crop from small seed (about 1 kg sows a hectare), also a garden ornamental
+    market: alegría bars of popped amaranth with honey, in Mexico
+  products:
+    food:
+    - amaranth grain, popped, flaked or as flour
+    - alegría, popped seed with honey, molasses or chocolate
+    - callaloo greens and soup in the Caribbean
+    medicinal:
+    - folk uses against anaemia, diarrhoea, sore mouths and heavy menstrual bleeding
+    psychoactive: []
+    fibre: []
+    dyes:
+    - deep red flower dye of the Hopi Red Dye amaranth
+    other:
+    - squalene oil from the seed for cosmetics
+    - dried plumes for everlasting bouquets
+  lore:
+    folklore:
+    - an emblem of immortality for its unwithering flowers; amaranth garlands mourned Achilles, and Milton set an immortal amaranth in Eden
+    cultures:
+    - the Aztec huauhtli, grown in amounts near maize and perhaps 80% of their food energy before the conquest
+    - in Panquetzaliztli a statue of Huitzilopochtli was made of amaranth seed and honey, then cut up and eaten by everyone
+    - the Spaniards discouraged it, seeing the rite as a mockery of the Eucharist
+    - A. cruentus seeds about 6,000 years old in the Tehuacán caves
+    symbolism:
+    - immortality
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "a grain once eaten as a god's body, suppressed by conquerors"
+    dimensions: [terra]
+    hooks:
+    - seed and honey shaped into an effigy and shared as a ritual food
+    - an everlasting flower for wreaths and memorials
+  sources:
+  - https://en.wikipedia.org/wiki/Amaranthus_hypochondriacus
+  - https://en.wikipedia.org/wiki/Amaranth
+- id: anil
+  names:
+  - anil
+  - Mesoamerican indigo
+  - wild indigo
+  - xiquilite
+  - jiquilite
+  - añil
+  scientific: Indigofera suffruticosa
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "indigo: the Asian true indigo, Indigofera tinctoria"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the subtropical and tropical Americas, from the southern United States, the Caribbean and Mexico through Central America to Brazil, Paraguay, Uruguay and northern Argentina; now pantropical
+    ecosystem: disturbed dry ground and scrub
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [seasonally-dry, subhumid]
+      note: judged from its dry, disturbed habitats
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: roadsides, fallow fields and scrub
+    strata: [shrub, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given in the sources
+  form:
+    habit: erect, branching shrub
+    height_m: 1
+    spread_m: null
+    leaves: pinnate
+    flowers: small pea flowers
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: formerly grown for indigo dye
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes:
+    - indigo blue
+    - Maya blue, indigo bound to palygorskite clay
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - xiquilite, from the Nahuatl xiuhquilitl, 'blue herb', in Mexico and El Salvador
+    - Maya blue, the lasting pigment of Mesoamerican murals and pottery, was made from it with clay
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a weedy roadside shrub that yields blue dye, and with the right clay a pigment that does not fade
+  sources:
+  - https://en.wikipedia.org/wiki/Indigofera_suffruticosa
+  - https://es.wikipedia.org/wiki/Indigofera_suffruticosa
+- id: anthurium
+  names:
+  - anthurium
+  - flamingo flower
+  - tail flower
+  scientific: Anthurium andraeanum
+  rank: group
+  stands_for:
+  - "Anthurium spp.: hundreds of forest-floor and epiphytic species"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: A. andraeanum in southwestern Colombia and Ecuador; the genus, about 1,000 species, from northern Mexico to northern Argentina and the Caribbean; naturalised in the Caribbean and Réunion
+    ecosystem: tropical rainforest
+    climate:
+      temperature: [tropical]
+      moisture: [humid, wet]
+      note: warm, shady and humid
+    elevation_m: null
+    substrate: moist soil rich in organic matter; many species perch on trees
+    hosts: []
+    niche: shady forest floor, and branches and trunks for the epiphytic species
+    strata: [floor, understory]
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    fruiting: []
+    foliage: evergreen
+    note: flowers all year
+  form:
+    habit: short, erect clump of long-stalked leaves
+    height_m: null
+    spread_m: null
+    leaves: heart-shaped with a pointed tip, on stalks 30–40 cm long
+    flowers: tiny flowers on an erect white or yellow candle-like spadix 7–9 cm, backed by a waxy red or pink heart-shaped spathe 8–15 cm
+    flower_size_cm: [8, 15]
+    fruit: fleshy berries on the spadix, usually two-seeded
+    underground: null
+    armature: null
+    smell: null
+    notable: A. andraeanum and A. scherzerianum are the only species with bright red spathes; flower size is the spathe
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: [calcium oxalate raphides, saponins]
+    effects: needle crystals pierce the mouth and throat, with painful irritation, salivation, difficulty swallowing and vomiting; the sap reddens and blisters skin and irritates the eyes
+    cultivated: garden ornamental, houseplant and cut flower, mostly propagated by tissue culture
+    market: cut flowers for bouquets, and houseplants
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flowers
+  lore:
+    folklore: []
+    cultures:
+    - the name is Greek for 'tail flower', for the spadix
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a waxy red heart that looks like a gift and stings the mouth like glass
+  sources:
+  - https://en.wikipedia.org/wiki/Anthurium_andraeanum
+  - https://en.wikipedia.org/wiki/Anthurium
+- id: argemone
+  names:
+  - Mexican prickly poppy
+  - chicalote
+  - cardo santo
+  - satyanashi
+  scientific: Argemone mexicana
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: indian-mustard
+    danger: serious
+    tell: argemone seeds are round, rough-coated black seeds in a spiny capsule on a thistle-leaved, yellow-sapped poppy; mustard seed comes in smooth pods on a soft-leaved crucifer
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - medicinal
+  - lookalike
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: Mexico and the Caribbean (the South American plants are now mostly A. subfusiformis); naturalised as a weed throughout the tropics and warm regions
+    ecosystem: tropical dry and semi-deciduous forest country, disturbed open ground
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [semi-arid, seasonally-dry, subhumid]
+      note: drought-tolerant pioneer of poor soils
+    elevation_m: null
+    substrate: poor, disturbed soil
+    hosts: []
+    niche: fields, waste ground, verges and new road cuttings, often the only cover on them
+    strata: [herbaceous, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [2, 3, 4]
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere, February to April in Mexico; in India in full flower in March, at Holi
+  form:
+    habit: robust, glaucous, prickly annual herb
+    height_m: [0.8, 1]
+    spread_m: null
+    leaves: stalkless and clasping, up to 20 cm, deeply lobed with spiny teeth, blue-grey with pale bluish lines over the veins, like a thistle's
+    flowers: large, solitary, bright yellow, sometimes pale yellow or white poppies
+    flower_size_cm: [4, 7]
+    fruit: spiny oblong capsule 2.4–4.5 cm, full of small black seeds
+    underground: null
+    armature: spiny stem, leaves and capsules
+    smell: null
+    notable: bright yellow to orange latex in every cut part
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: [sanguinarine, dihydrosanguinarine, berberine, protopine]
+    effects: oil from the seed (katkar oil), even at 1% in mustard oil, causes epidemic dropsy, with great swelling of the legs, ascites, an enlarged liver, hair loss and skin changes, and myocarditis and congestive heart failure; also eye disease; all parts are poisonous, and grazing animals are poisoned
+    cultivated: false
+    market: Indian oil brands label themselves "no argemone oil"
+  products:
+    food: []
+    medicinal:
+    - Seri infusion for kidney pain after childbirth
+    - cardosanto, a laxative to the Spanish in Sonora
+    - a tea against malaria in Mali
+    - the yellow sap against jaundice in Indian folk medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - seed oil for soap and biodiesel
+    - pollen for bees
+  lore:
+    folklore: []
+    cultures:
+    - its flowers are offered at Holika Dahan in India
+    - the name Argemone was Dioscorides' for a poppy-like plant used against cataracts
+    - outbreaks of katkar poisoning in India, Fiji and South Africa, the last major Indian one in 1998
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a road-cut weed whose seed poisons the cooking oil"
+    dimensions: [terra]
+    hooks:
+    - an adulterant that a careful trader learns to spot in seed and oil
+  sources:
+  - https://en.wikipedia.org/wiki/Argemone_mexicana
+  - https://es.wikipedia.org/wiki/Argemone_mexicana
+- id: ayahuasca
+  names:
+  - ayahuasca vine
+  - caapi
+  - yagé
+  - soul vine
+  scientific: Banisteriopsis caapi
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Amazon and Orinoco basins of South America; grown commercially in Hawaii
+    ecosystem: Amazonian rainforest
+    climate:
+      temperature: [tropical]
+      moisture: [humid, wet]
+      note: judged from its rainforest range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: a giant liana twining up other plants into the forest canopy
+    strata: [canopy, understory]
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: [1]
+    fruiting: []
+    foliage: evergreen
+    note: blooms infrequently, most often in January
+  form:
+    habit: giant woody vine twining on other plants, up to 30 m long
+    height_m: 30
+    spread_m: null
+    leaves: null
+    flowers: small white or pale pink flowers, seldom seen
+    flower_size_cm: [1.2, 1.4]
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: harmala alkaloids in every part; the stems are the part brewed
+  edibility:
+    rating: psychoactive
+    edible_parts: []
+    preparation: vine sections are macerated and boiled, alone or with chacruna or other DMT-bearing leaves, reduced by half and combined over hours or days; the Guahibo of the Venezuelan llanos chewed the bark
+    toxins: [harmine, harmaline, tetrahydroharmine]
+    effects: the vine's beta-carbolines are reversible MAO-A inhibitors that make the leaf's DMT active by mouth; the brew acts for hours, with visions, mystical experiences and contact with felt beings, and nearly always nausea, vomiting and diarrhoea ("the purge"), raised blood pressure and fast heart; with SSRIs, MDMA or stimulants it risks life-threatening serotonin syndrome or hypertensive crisis; the estimated lethal dose is about 50 times a ceremonial dose
+    cultivated: grown in the Amazon for the brew and commercially in Hawaii; a variety was patented in the United States in 1986
+    market: ayahuasca retreats and tourism centred on Iquitos, Peru
+  products:
+    food: []
+    medicinal:
+    - the vine as a plant teacher of Amazonian healing
+    - banisterine studied for Parkinson's disease in the 1920s and 1930s
+    psychoactive:
+    - ayahuasca brew, with chacruna
+    - chewed bark
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - ayahuasca is Quechua for 'liana of the soul' or 'liana of the dead', the vine that lets the spirit leave the body
+    - the brew is held to be the body of ayahuascamama, taken like the Eucharist
+    cultures:
+    - the Shipibo-Konibo, among its earliest drinkers, guide the night ceremony with sung icaros
+    - Spanish and Portuguese missionaries of the 16th century called the brews diabolic
+    - Richard Spruce described it as a species in 1851
+    - Brazilian churches (Santo Daime, União do Vegetal) drink it as a sacrament; the UDV won the right in the US Supreme Court in 2006
+    - "the COICA fought Loren Miller's US patent on the vine: overturned in 1999, reinstated in 2001, expired in 2003"
+    - William S. Burroughs sought it as a cure for opiate addiction in The Yage Letters
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: a vine named for the rope of the dead, drunk to send the spirit out of the body"
+    dimensions: [aether, enigma]
+    hooks:
+    - "a two-ingredient brew: the vine unlocks what the leaf holds"
+    - a vision potion that empties the stomach first
+  sources:
+  - https://en.wikipedia.org/wiki/Banisteriopsis_caapi
+  - https://en.wikipedia.org/wiki/Ayahuasca
+- id: bahia-grass
+  names:
+  - bahia grass
+  - pasto horqueta
+  - grama
+  scientific: Paspalum notatum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: Mexico and South America; naturalised in the southern United States and other warm regions
+    ecosystem: grasslands and pastures
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [semi-arid, seasonally-dry, subhumid, humid]
+      note: a warm-season C4 grass; drought- and salt-tolerant
+    elevation_m: null
+    substrate: sandy soils; tolerates salt
+    hosts: []
+    niche: pasture, roadsides and lawns, where its stolons make a dense sod
+    strata: [herbaceous, open]
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the source
+  form:
+    habit: low creeping sod grass with stolons pressed to the ground and stout scaly rhizomes
+    height_m: [0.2, 0.75]
+    spread_m: null
+    leaves: flat, tough, usually hairless blades 2–6 mm wide, purplish at the base
+    flowers: two spike-like racemes forming a V at the top of a slender stem, with tiny black feathery stigmas and black stamens
+    flower_size_cm: null
+    fruit: broad, smooth, shiny spikelets 2.8–3.5 mm in two overlapping rows
+    underground: stout scaly rhizomes and rooting stolons
+    armature: null
+    smell: null
+    notable: the V-shaped pair of flower spikes
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: pasture and low-maintenance turf grass
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - forage that stays nutritious when mature
+    - turf, and sod for erosion control
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a forking-spike grass that marks warm pasture and roadside
+  sources:
+  - https://en.wikipedia.org/wiki/Paspalum_notatum
+- id: barbasco
+  names:
+  - barbasco
+  - cubé
+  - timbó
+  - fish-poison vine
+  scientific: Deguelia utilis
+  rank: group
+  stands_for:
+  - "Lonchocarpus urucu: timbó of the Amazon"
+  - "Deguelia spp.: related fish-poison lianas"
+  distinct_from:
+  - "fish-poison-bean: the African Tephrosia, a herb-like shrub with the same rotenone use"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - poisonous
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: tropical forests of Peru, Brazil and Guyana; L. urucu elsewhere in South America
+    ecosystem: tropical forest
+    climate:
+      temperature: [tropical]
+      moisture: [humid, wet]
+      note: judged from its tropical-forest range
+    elevation_m: [100, 1800]
+    substrate: null
+    hosts: []
+    niche: null
+    strata: [shrub]
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the sources
+  form:
+    habit: shrub
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: roots, the part crushed for the poison
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: [rotenone, deguelin]
+    effects: rotenone is deadly to fish and insects, taken up through gills and tracheae, but only mildly to moderately toxic to people because it irritates and causes vomiting; deaths are rare (a child died after 40 mg/kg); inhaling the root powder is the main risk; chronic exposure is linked to Parkinson's disease
+    cultivated: grown for cubé root
+    market: cubé resin, the root extract, sold as insecticide and fish poison
+  products:
+    food: []
+    medicinal:
+    - root powder was used against scabies and head lice
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - "fish poison: crushed roots in water make the fish rise to the surface"
+    - cubé, a world insecticide now banned in the US, EU and UK
+    - piscicide to clear invasive fish from lakes
+  lore:
+    folklore: []
+    cultures:
+    - used for centuries by Indigenous peoples to catch fish
+    - Emmanuel Geoffroy isolated the poison in French Guiana as nicouline; his thesis was published in 1895 after he died of a parasitic disease
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - root mash that stuns a pool of fish for easy gathering
+    - a natural insecticide for crafting
+  sources:
+  - https://en.wikipedia.org/wiki/Deguelia_utilis
+  - https://en.wikipedia.org/wiki/Rotenone
+- id: bougainvillea
+  names:
+  - bougainvillea
+  - paperflower
+  - buganvilla
+  - Santa Rita
+  - primavera
+  scientific: Bougainvillea spectabilis
+  rank: group
+  stands_for:
+  - "Bougainvillea glabra: lesser bougainvillea"
+  - "Bougainvillea × buttiana: garden hybrids"
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - striking
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: tropical forests of South America (Colombia, Peru, Bolivia, Brazil, Paraguay, Uruguay and Argentina); planted throughout warm climates
+    ecosystem: tropical forest and its edges
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [seasonally-dry, subhumid, humid]
+      note: evergreen where rain falls all year, deciduous where there is a dry season
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: scrambling over other plants with its thorns; on walls and fences in gardens
+    strata: [shrub, understory]
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen or deciduous with the rainfall
+    note: months not given in the sources; flowers radiantly in spring in cultivation
+  form:
+    habit: thorny scrambling vine, bush or small tree
+    height_m: [1, 12]
+    spread_m: null
+    leaves: alternate, ovate with a drawn-out tip, 4–13 cm long
+    flowers: three small waxy white flowers, each cluster held in three or six papery bracts of magenta, pink, purple, red, orange, white or yellow
+    flower_size_cm: null
+    fruit: narrow five-lobed achene
+    underground: null
+    armature: spiky thorns used for climbing
+    smell: null
+    notable: the colour is all in the bracts, not the flowers
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: the sap can cause serious skin rashes, like poison ivy's
+    cultivated: garden ornamental across the warm world, also a bonsai and a houseplant
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - hedges and wall cover
+  lore:
+    folklore: []
+    cultures:
+    - collected at Rio de Janeiro in 1767 by Philibert Commerson and Jeanne Baret, the first woman to circumnavigate the globe, who sailed disguised as his male valet on Bougainville's voyage; Commerson named it for Bougainville
+    - B. × buttiana was first named from a crimson plant in Cartagena, Colombia, later found to be a natural hybrid
+    - its many Brazilian names include primavera, três-marias and flor-de-papel
+    symbolism:
+    - national flower of Grenada; official flower of Guam, Naha, Shenzhen, Xiamen and Ipoh
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a thorny wall-climber whose sap raises a rash, for hedges that defend
+  sources:
+  - https://en.wikipedia.org/wiki/Bougainvillea
+  - https://en.wikipedia.org/wiki/Jeanne_Baret
+- id: brunfelsia
+  names:
+  - yesterday-today-and-tomorrow
+  - manacá
+  - chiric sanango
+  - morning-noon-and-night
+  scientific: Brunfelsia pauciflora
+  rank: group
+  stands_for:
+  - "Brunfelsia grandiflora: chiric sanango of the western Amazon"
+  - "Brunfelsia americana: lady of the night, Caribbean"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - flowers
+  - medicinal
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: B. pauciflora on the Atlantic slopes of the Serra do Mar in southeastern Brazil, Rio de Janeiro to Santa Catarina; the genus of about 50 species from the Caribbean through South America to Buenos Aires province
+    ecosystem: Atlantic rainforest
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [humid]
+      note: rainforest with up to 1600 mm of rain a year
+    elevation_m: [0, 1500]
+    substrate: damp, well-drained forest soils
+    hosts: []
+    niche: shady riverbanks, ravines and forest
+    strata: [understory, shrub]
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: [4, 5, 6, 7, 8, 9, 10, 11, 12, 1]
+    fruiting: [7, 8, 9]
+    foliage: evergreen
+    note: southern hemisphere; "autumn to early summer" and "midwinter to early spring" turned into months
+  form:
+    habit: upright, sparsely branched shrub without thorns
+    height_m: 2.4
+    spread_m: 1.5
+    leaves: leathery, elongate, 6.5–16 cm, dark green above and paler beneath
+    flowers: flat five-lobed flowers on a slender tube, opening deep purple with a white eye, fading to lavender and then white over the days, so the bush shows three colours at once
+    flower_size_cm: 5
+    fruit: smooth green capsule about 2 cm, inside a leathery calyx, holding 12–30 dark red-brown seeds
+    underground: null
+    armature: null
+    smell: null
+    notable: some species are night-scented (lady of the night)
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: [brunfelsamidine, harmine, harmaline, tetrahydroharmine, manacine]
+    effects: the fruit above all is toxic; dogs, cats and horses suffer strychnine-like gut, nervous and heart signs; people taking B. grandiflora reported dizziness, nausea, drooling, muscle weakness, facial paralysis, a swollen tongue, numbness and tingling with feelings of unbearable cold, tremor and blurred vision, and at higher doses delirium, lasting confusion and possible blindness, likened to a nicotine overdose
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal:
+    - chiric sanango (B. grandiflora), a medicinal plant of the western Amazon
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - named for the German herbalist Otto Brunfels
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a bush that seems to show three days at once"
+    dimensions: [terra]
+    hooks:
+    - a healer's root that brings a numbing cold, dosed carefully
+  sources:
+  - https://en.wikipedia.org/wiki/Brunfelsia_pauciflora
+  - https://en.wikipedia.org/wiki/Brunfelsia
+- id: calafate
+  names:
+  - calafate
+  - box-leaved barberry
+  - michay
+  - Magellan barberry
+  scientific: Berberis microphylla
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Patagonia in southern Argentina and Chile (abundant in Aysén and Magallanes), less often north to Los Lagos and coastal Araucanía
+    ecosystem: Patagonian steppe and scrub
+    climate:
+      temperature: [cold, cool-temperate]
+      moisture: [semi-arid, seasonally-dry, subhumid]
+      note: judged from its Patagonian range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open Patagonian ground
+    strata: [shrub]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [10, 11, 12, 1]
+    fruiting: [1, 2, 3]
+    foliage: evergreen
+    note: southern hemisphere; fruit gathered in summer (summer turned into months)
+  form:
+    habit: dense spiny shrub branching from the base, with many arching branches
+    height_m: [1, 1.5]
+    spread_m: null
+    leaves: small, shiny, box-like
+    flowers: small yellow five-parted flowers hanging on long stalks
+    flower_size_cm: null
+    fruit: blue-black berry about 1 cm with six angular seeds
+    underground: null
+    armature: three-pronged spines about 2 cm at each leaf base
+    smell: null
+    notable: yellow inner bark
+  edibility:
+    rating: edible
+    edible_parts: [berries, young shoots]
+    preparation: berries eaten fresh or made into jam, jelly, syrup, liqueur, calafate wine and calafate beer
+    toxins: []
+    effects: null
+    cultivated: grown commercially for fruit, and as a garden shrub, hedge and bonsai; the cultivar 'Nana' makes spiny anti-intruder hedges but bears no fruit
+    market: calafate jams and sweets sold across Patagonia
+  products:
+    food:
+    - berries fresh, in jam, jelly and syrup
+    - calafate liqueur, wine and beer
+    medicinal:
+    - a home remedy to lower fever
+    - the bark holds berberine, used against enteric infections
+    psychoactive: []
+    fibre: []
+    dyes:
+    - red dye from the wood
+    other:
+    - Tehuelche arrow shafts
+    - shoots, flowers and fruit as fodder
+    - spiny hedges
+  lore:
+    folklore:
+    - in a Selk'nam and Tehuelche myth, whoever eats a calafate berry will always return to Patagonia; Punta Arenas sings it in its anthem
+    cultures:
+    - a symbol of Patagonia, of El Calafate and Ushuaia in Argentina and Punta Arenas in Chile
+    symbolism:
+    - return to Patagonia
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a berry that binds the eater to come back"
+    dimensions: [terra]
+    hooks:
+    - a returning-charm berry, eaten to fix a home point
+    - spiny hedge, berry food and red dye from one shrub
+  sources:
+  - https://en.wikipedia.org/wiki/Berberis_microphylla
+  - https://es.wikipedia.org/wiki/Berberis_microphylla
+- id: calaguala
+  names:
+  - calaguala
+  - golden polypody
+  - samambaia
+  scientific: Phlebodium aureum
+  rank: group
+  stands_for:
+  - Polypodium leucotomos (Phlebodium decumanum)
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: eastern side of the Americas, from southeastern Georgia and Florida through the Bahamas and the Caribbean islands to the Caribbean and Atlantic coasts of South America (Venezuela, the Guianas, Brazil, Paraguay)
+    ecosystem: tropical rainforest canopies, Caribbean and northern South American cloud forests, Florida swamps and hammocks
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [seasonally-dry, subhumid, humid, wet]
+      note: takes only very brief, light frosts
+    elevation_m: null
+    substrate: bark and palm trunks; rarely on the ground
+    hosts: [rainforest canopy trees, dwarf palms of subtropical forest]
+    niche: high in bright canopies; needs plenty of light
+    strata: [canopy]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen where rain falls all year, semi-evergreen or briefly deciduous where there is a dry season
+    note: a fern, so no flowers; spore months not given
+  form:
+    habit: epiphytic fern with large fronds rising from a creeping rhizome
+    height_m: [0.3, 1.3]
+    spread_m: null
+    leaves: deeply lobed fronds 30–130 cm long and 10–50 cm broad, up to 35 lobes with wavy edges, bright green to blue-grey-green
+    flowers: null
+    flower_size_cm: null
+    fruit: round sori in a row on each side of the lobe midribs; wind-blown spores
+    underground: creeping rhizome 8–15 mm thick, densely furred with golden-brown scales (hare's foot)
+    armature: null
+    smell: null
+    notable: the golden furry rhizome; height is frond length
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and houseplant ('Blue Star'), grown in greenhouses outside the tropics
+    market: Polypodium leucotomos extract sold as an oral sun-protection supplement
+  products:
+    food: []
+    medicinal:
+    - decoctions as a cure-all of Central American folk medicine, from asthma to heart disease
+    - oral extract that protects skin against UVA and UVB light, studied for vitiligo, psoriasis and melasma
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [aether]
+    hooks:
+    - a sun-ward potion from a golden-furred fern root
+  sources:
+  - https://en.wikipedia.org/wiki/Phlebodium_aureum
+- id: cana-brava
+  names:
+  - caña brava
+  - wild cane
+  - caña flecha
+  - arrow cane
+  - uba
+  scientific: Gynerium sagittatum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "pampas-grass: a tussock with plumes, not a cane"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - cultural
+  - ecological
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: northern Mexico through Central America and the West Indies to Paraguay
+    ecosystem: river and lake margins, from flood plains to dry ground
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [semi-arid, seasonally-dry, subhumid, humid, wet]
+      note: notably flexible, from arid zones to flooded ground
+    elevation_m: null
+    substrate: river sand and silt
+    hosts: []
+    niche: a pioneer of open river bars, lake shores and even beaches, spreading into dense stands
+    strata: [shrub, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the sources
+  form:
+    habit: giant cane-like grass in dense masses, the stems bare and sheathed below, with a fan of leaves in the middle and a tall flowering stalk on top
+    height_m: [4, 9]
+    spread_m: null
+    leaves: up to 2 m long, in fan-shaped groups
+    flowers: a large plume on a slender stalk rising above the leaves; male and female plants separate
+    flower_size_cm: null
+    fruit: wind-blown seeds
+    underground: spreading roots and rhizomes
+    armature: null
+    smell: null
+    notable: height to 4–5 m in the stems, over 9 m with the flower stalk
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: planted and harvested in tropical America for centuries
+    market: sombreros vueltiaos of the Colombian Caribbean coast
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - caña flecha, fibre from the leaf midribs, braided into mats, baskets and hats
+    - the sombrero vueltiao
+    dyes: []
+    other:
+    - arrows, harpoons and darts from the upper flower stalk
+    - house building, fences and trellises from the lower stems
+    - bird cages
+  lore:
+    folklore: []
+    cultures:
+    - the sombrero vueltiao, braided from caña flecha, is a symbol of Colombia and of its Caribbean coast
+    - sagittatum, 'arrow-shaped', for the arrow shafts
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - "a riverbank source of arrow shafts, building poles and braiding fibre"
+  sources:
+  - https://en.wikipedia.org/wiki/Gynerium
+  - https://es.wikipedia.org/wiki/Gynerium_sagittatum
+- id: cantuta
+  names:
+  - cantuta
+  - kantuta
+  - qantu
+  - sacred flower of the Incas
+  - magic flower
+  scientific: Cantua buxifolia
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Andes of Peru and Bolivia, and northern Chile; in Bolivia in the high Yungas valleys
+    ecosystem: high Andean valleys
+    climate:
+      temperature: [cool-temperate, warm-temperate]
+      moisture: [seasonally-dry, subhumid]
+      note: a temperate-climate shrub, hardy to about −5 °C
+    elevation_m: [1200, 3800]
+    substrate: loose, well-drained clay loam rich in organic matter, pH 5.6–6.8
+    hosts: []
+    niche: open sunny slopes and riverbanks; planted as living fences round Andean villages
+    strata: [shrub]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    fruiting: []
+    foliage: evergreen
+    note: flowers all year (es.wikipedia), most showily in early spring
+  form:
+    habit: much-branched evergreen shrub
+    height_m: [2, 4]
+    spread_m: 2.5
+    leaves: small, rough, lance-shaped, like box leaves
+    flowers: clusters of narrow, drooping tubular flowers, brilliant pink, red, white or yellow; the tricolour form red with a yellow tube and green calyx
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: flowers scentless
+    notable: visited by hummingbirds and bees
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: grown in Andean villages since ancient times as an ornamental and living fence; from seed or cuttings
+    market: null
+  products:
+    food: []
+    medicinal:
+    - flower infusion for cough, and boiled with other herbs for fever
+    - flower water as an eye wash for inflammation
+    - an anti-diarrhoeal for livestock
+    psychoactive: []
+    fibre:
+    - thin branches for fine baskets
+    dyes:
+    - yellow dye from stems and leaves
+    other:
+    - walking sticks and the lahuaccumu flute from the wood
+    - living fences and slope stabilising
+  lore:
+    folklore:
+    - the Inca legend of the kings Illimani and Illampu, whose sons killed each other and forgave; the fathers became the snow peaks, their meltwater tears of regret, and the cantuta bears the sons' red and yellow with the green of hope
+    cultures:
+    - roads were strewn with cantuta when the Sapa Inca was carried in ceremony, and it crowned the young men in the Warachikuy, the rite that made them warriors
+    - laid on mountain slopes in offering to the apus
+    - in early 20th-century Cusco used at funerals, its water thought to quench the dead's thirst on the journey
+    - cantuta necklaces hung on altiplano doors in welcome
+    symbolism:
+    - national flower of Peru, and of Bolivia as the khantuta tricolor in the colours of its flag (1990)
+    - hospitality and welcome
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a funeral flower that waters the dead on their journey"
+    dimensions: [terra, aether]
+    hooks:
+    - a mountain offering to appease a sacred peak
+  sources:
+  - https://en.wikipedia.org/wiki/Cantua_buxifolia
+  - https://es.wikipedia.org/wiki/Cantua_buxifolia
+- id: cassava
+  names:
+  - cassava
+  - manioc
+  - yuca
+  - mandioca
+  - tapioca
+  scientific: Manihot esculenta
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - well-known
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: South America (Brazil, Paraguay and parts of the Andes), domesticated in west-central Brazil; grown throughout the tropics, within about 30° of the equator
+    ecosystem: tropical lowland forest country, now swidden and fields
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [semi-arid, seasonally-dry, subhumid, humid, wet]
+      note: best at 20–29 °C mean and 1000–2500 mm of rain, but grows with 50–5000 mm; exceptionally drought-tolerant, needs at least 240 growing days
+    elevation_m: 2000
+    substrate: poor soils
+    hosts: []
+    niche: slash-and-burn plots, gardens and fields
+    strata: [shrub, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: flowers scarce on the erect cultivars farmers prefer; roots harvested within a year of planting, or left in the ground as a famine reserve
+  form:
+    habit: woody shrub grown from stem cuttings, the stems knobbly with leaf scars
+    height_m: null
+    spread_m: null
+    leaves: alternate, palmately lobed into three to seven lobes, on long stalks
+    flowers: small separate male and female flowers in clusters at the stem tips
+    flower_size_cm: null
+    fruit: null
+    underground: long tapered tuberous roots with a rough brown rind and firm white or yellowish flesh, 15–30 cm long and 5–10 cm across in commercial kinds
+    armature: null
+    smell: null
+    notable: milky sap; cut roots blacken and spoil within days
+  edibility:
+    rating: edible-with-care
+    edible_parts: [roots, leaves]
+    preparation: sweet kinds peeled and boiled; bitter kinds peeled, grated, soaked or fermented for days, pressed (the tipiti basket press) and roasted into farinha, gari or casabe; cooking the juice drives off cyanide (cassareep); leaves rich in protein but also must be cooked
+    toxins: [linamarin, lotaustralin, hydrogen cyanide]
+    effects: raw or badly processed roots, peel and leaves release hydrogen cyanide; four or more hours later vertigo, vomiting, ataxia, partial paralysis, collapse and death; treatable with thiosulfate; chronic exposure causes goitre and konzo, a paralysing, sometimes fatal neuropathy, worst in famines; dozens died eating bitter cassava in Venezuela's late-2010s shortages
+    cultivated: staple field crop from stem cuttings planted before the wet season, sweet and bitter kinds; 330 million tonnes in 2022, led by Nigeria
+    market: tapioca starch, gari, farofa and cassava flour worldwide
+  products:
+    food:
+    - boiled roots
+    - farinha, farofa and gari (grated, pressed and roasted meal)
+    - casabe and bammy flatbreads
+    - tapioca starch and pearls
+    - cassareep, boiled-down bitter juice, the base of pepperpot
+    - cassava beers (cauim, kasiri, parakari)
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - laundry starch for stiffening shirts
+    - fuel ethanol
+    - roots and hay as cattle feed
+  lore:
+    folklore:
+    - "Tupi myth of Maní: cassava sprang from the grave of a pale girl, and mandioca means 'house of Maní'"
+    - in Java cassava grew from the lower leg of Dewi Teknowati, who killed herself rather than yield to Batara Guru
+    - in Trinidad the saapina, a snake-woman, is named for the woman's work of pounding cassava
+    - for the Macushi of Guyana, a bird taught the people how to make bitter cassava safe
+    cultures:
+    - pollen in the Gulf of Mexico lowlands by 4600 BC; fields buried at Joya de Cerén in El Salvador, 1,400 years ago
+    - cassava bread was the first industry the Spanish set up in Cuba, provisioning ships home
+    - Portuguese traders took it from Brazil to Africa in the 16th century, where it is now a staple of 800 million people
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a staple that poisons the careless"
+    dimensions: [terra]
+    hooks:
+    - "a staple with a processing chain: grate, press, ferment, roast"
+    - the press-juice as both poison and sauce base, made safe by boiling
+  sources:
+  - https://en.wikipedia.org/wiki/Cassava
+- id: cats-claw
+  names:
+  - cat's claw
+  - uña de gato
+  - savéntaro
+  scientific: Uncaria tomentosa
+  rank: species
+  stands_for:
+  - "Uncaria guianensis: the other uña de gato"
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Amazon rainforest and other tropical forests of South and Central America
+    ecosystem: tropical rainforest
+    climate:
+      temperature: [tropical]
+      moisture: [humid, wet]
+      note: judged from its rainforest range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: climbs into trees by its hooked thorns
+    strata: [canopy, understory]
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the source
+  form:
+    habit: woody liana up to 30 m long, climbing by hooks
+    height_m: 30
+    spread_m: null
+    leaves: elliptic, smooth-edged, in opposite pairs
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: root, whose bark is the part sold
+    armature: curved hook-like thorns like a cat's claws
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: as a supplement it can cause itching, rash, nausea, headache, kidney and hormonal effects and neuropathy, and interacts with many drugs; not for people on anticoagulants or blood-pressure drugs
+    cultivated: false
+    market: root and inner bark sold worldwide as a dietary supplement
+  products:
+    food: []
+    medicinal:
+    - root bark used for centuries in South American folk medicine for many ailments, without good clinical evidence
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - several unrelated hooked plants of Mexico and Latin America share the name uña de gato
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a vine that climbs by hooking whatever passes"
+    dimensions: [terra]
+    hooks:
+    - a snagging liana that tears at travellers, with a tonic in its bark
+  sources:
+  - https://en.wikipedia.org/wiki/Uncaria_tomentosa
+- id: cattleya
+  names:
+  - cattleya
+  - corsage orchid
+  - flor de mayo
+  scientific: Cattleya
+  rank: genus
+  stands_for:
+  - "Cattleya trianae: national flower of Colombia"
+  - Cattleya labiata
+  - "Cattleya mossiae: national flower of Venezuela"
+  - "Guarianthe skinneri: guaria morada, national flower of Costa Rica"
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Costa Rica south to Argentina; C. labiata in Pernambuco, Alagoas, Ceará and Sergipe in northeastern Brazil
+    ecosystem: tropical forest canopies and rock outcrops
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [seasonally-dry, subhumid, humid]
+      note: C. labiata lives through a short dry season in the canopy, storing water in its pseudobulbs
+    elevation_m: null
+    substrate: bark, or bare rock with little soil
+    hosts: [trees where light is plentiful]
+    niche: high on well-lit trees; some on rocks or the ground
+    strata: [canopy]
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the sources; C. labiata flowers on new growth after the wet season begins
+  form:
+    habit: epiphytic or terrestrial orchid with pseudobulbs, each topped by one or two fleshy leaves, on a creeping rhizome with fleshy noodle-like roots
+    height_m: null
+    spread_m: null
+    leaves: oblong to elliptic, tough and somewhat fleshy
+    flowers: few to several large flowers on a terminal stem, with free sepals and petals and a frilled lip of another colour wrapped round the column; C. labiata white or lavender with a darker lip
+    flower_size_cm: null
+    fruit: capsule holding 10,000–20,000 dust-like seeds
+    underground: null
+    armature: null
+    smell: scented, visited by scent-collecting male euglossine bees
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, grown in glasshouses and as the classic corsage orchid; many hybrids with Laelia, Brassavola and others
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - corsage and cut flowers
+  lore:
+    folklore: []
+    cultures:
+    - William Swainson found C. labiata in Pernambuco in 1817; it bloomed for William Cattley, and Lindley named the genus for him in 1824
+    - its discovery set off the Victorian orchid craze and a long hunt to find where it grew again
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [aether]
+    hooks:
+    - a prize flower that collectors chase across the canopy
+  sources:
+  - https://en.wikipedia.org/wiki/Cattleya
+  - https://en.wikipedia.org/wiki/Cattleya_labiata
+- id: chacruna
+  names:
+  - chacruna
+  - chacrona
+  - chaqruy
+  scientific: Psychotria viridis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Amazon of Peru, Ecuador, Colombia and Brazil, and elsewhere in South and Central America
+    ecosystem: Amazonian rainforest understory
+    climate:
+      temperature: [tropical]
+      moisture: [humid, wet]
+      note: frost-tender (USDA zone 10 and warmer)
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: forest understory; grown in healers' gardens
+    strata: [understory, shrub]
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given in the sources
+  form:
+    habit: shrub about 5 m tall and 2 m across
+    height_m: 5
+    spread_m: 2
+    leaves: opposite, elliptic, papery, 5–15 cm, glossy; usually a pair or more of small conical pockets (domatia) beside the midrib underneath, which shelter helpful mites
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: paired papery winged stipules; a furry reddish line of hairs across the stem between leaf pairs
+  edibility:
+    rating: psychoactive
+    edible_parts: []
+    preparation: leaves boiled with the ayahuasca vine; inactive by mouth on their own
+    toxins: [N,N-dimethyltryptamine]
+    effects: the leaves hold 0.1–0.6% DMT, active by mouth only with the MAO inhibitors of the ayahuasca vine; with it, hours of visions and the purge described under ayahuasca
+    cultivated: grown from cuttings (a single leaf will root) for the brew; hybrid cultivars bred in Australia
+    market: null
+  products:
+    food: []
+    medicinal:
+    - the Machiguenga of Peru drop the leaf juice into the eyes for migraine
+    psychoactive:
+    - the DMT leaf of ayahuasca
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - vegetalista healers tell sub-varieties apart by the glands on the backs of the leaves
+    - Brazil exempted chacruna, the vine and the tea from its drug list in 1992
+    - the alkaloid is said to peak at dawn, about 6 am, and again at dusk
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: half of a brew that opens the spirit world"
+    dimensions: [aether, enigma]
+    hooks:
+    - a leaf that does nothing alone and everything with the right vine
+    - picked at dawn for strength
+  sources:
+  - https://en.wikipedia.org/wiki/Psychotria_viridis
+  - https://en.wikipedia.org/wiki/Ayahuasca
+- id: chaya
+  names:
+  - chaya
+  - tree spinach
+  - chaya mansa
+  scientific: Cnidoscolus aconitifolius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes:
+  - id: mala-mujer
+    danger: mild
+    tell: mala mujer is a low herb bristling all over with glassy stinging hairs; garden chaya is a tall shrub with few or no stinging hairs
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  - cultural
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: probably from the Yucatán Peninsula through Central America to Panama; subsp. aconitifolius wild from northern Mexico to Belize and Guatemala; grown south to Peru and throughout the warm world
+    ecosystem: Maya gardens and dooryards in tropical lowlands
+    climate:
+      temperature: [subtropical, tropical]
+      moisture: [seasonally-dry, subhumid, humid, wet]
+      note: tolerates heavy rain and some drought; frost-tender
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: house gardens in full sun
+    strata: [shrub]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given; leaves picked continuously from the second year
+  form:
+    habit: large, fast-growing leafy shrub
+    height_m: 5
+    spread_m: null
+    leaves: palmately lobed into three or more lobes, themselves lobed, 10–30 cm across, like monkshood leaves
+    flowers: small white flowers in a panicle held above the leaves
+    flower_size_cm: null
+    fruit: striped ellipsoid pod about 1.5 cm that bursts when ripe; rarely seen on cultivated plants
+    underground: null
+    armature: stinging hairs on wild plants; few or none on the Chayamansa cultivars
+    smell: null
+    notable: irritating milky sap
+  edibility:
+    rating: edible-with-care
+    edible_parts: [young leaves, tender shoot tips]
+    preparation: simmered 5–20 minutes (20 in most recipes) and served with oil or butter, in tamales and drinks; the cooking water is safe; never cooked in aluminium pots; some say at most five raw leaves a day
+    toxins: [cyanogenic glycosides]
+    effects: raw leaves release cyanide; the sap and stinging hairs burn mouth, eyes and nose, from mild irritation to severe pain, temporary blindness or loss of smell or taste
+    cultivated: potherb grown from woody cuttings, as most garden plants set no seed; one of the most productive green vegetables known
+    market: null
+  products:
+    food:
+    - cooked leaves like spinach
+    medicinal:
+    - Maya leaf infusion for kidney stones, high blood pressure and diabetes
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a USDA study in Puerto Rico got higher yields of greens from chaya than from any other vegetable
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - "a green that must be boiled: gloves to pick, a pot to make safe"
+  sources:
+  - https://en.wikipedia.org/wiki/Cnidoscolus_aconitifolius
+- id: chayote
+  names:
+  - chayote
+  - christophine
+  - chuchu
+  - mirliton
+  - pear squash
+  scientific: Sicyos edulis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: first cultivated in Mesoamerica between southern Mexico and Honduras, with most diversity in Mexico and Guatemala; grown throughout Latin America and the warm world
+    ecosystem: highland gardens and fields of Mesoamerica
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [humid]
+      note: grows best at 13–21 °C mean with at least 1500–2000 mm of rain; frost-tender, grown as an annual in temperate lands
+    elevation_m: null
+    substrate: humus-rich, well-drained, slightly acid to acid soils, pH 4.5–6.5; clay promotes rot
+    hosts: []
+    niche: trained over fences, wires and arbours in gardens
+    strata: [herbaceous]
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back in frost
+    note: months not given; in Louisiana a holiday dish around Thanksgiving
+  form:
+    habit: sprawling climbing vine with tendrils, rising 12 m on a support
+    height_m: 12
+    spread_m: null
+    leaves: heart-shaped, 10–25 cm wide
+    flowers: male flowers in clusters, female flowers single
+    flower_size_cm: null
+    fruit: pear-shaped, flattened, coarsely wrinkled green fruit 10–25 cm, up to 1.2 kg, with one big flat seed up to 10 cm; some kinds spiny
+    underground: starchy tuberous root (ichintal, chin-chayote)
+    armature: spiny fruit in some varieties
+    smell: null
+    notable: flesh between a potato and a cucumber in texture
+  edibility:
+    rating: edible
+    edible_parts: [fruit, seeds, shoots, leaves, roots]
+    preparation: fruit raw in salads with lime or lightly cooked like summer squash, stuffed, fried or pickled; the seed nutty; root tubers fried like yam; shoots and leaves in stir-fries
+    toxins: []
+    effects: null
+    cultivated: vegetable vine on trellis, wire or fence, yielding 10–115 t/ha
+    market: sold throughout Latin America, the Caribbean and Asia
+  products:
+    food:
+    - fruit
+    - seed
+    - root tubers (ichintal)
+    - shoots and leaves
+    - Guatemalan caldos, cheese between chayote slices, battered and fried
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - roots as pig and cattle fodder
+  lore:
+    folklore:
+    - a contemporary legend in San Bernardo, Colombia, holds that eating it mummified the town's well-preserved dead
+    - Australians long believed McDonald's apple pies were made of chokos
+    cultures:
+    - the name is from Nahuatl chayohtli; christophine is for Columbus
+    - reached Naples in the early 16th century as the 'thorny aubergine'
+    - spread to Asia with the Manila galleons
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - "a whole-plant food: fruit, seed, shoot and root"
+  sources:
+  - https://en.wikipedia.org/wiki/Chayote
+- id: chia
+  names:
+  - chia
+  - chian
+  scientific: Salvia hispanica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  - cultural
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: central and southern Mexico and Guatemala, with an old second area of cultivation in southern Honduras and Nicaragua; grown commercially in the Andes, northwestern Argentina, Australia and the southwestern United States
+    ecosystem: Mesoamerican highland fields
+    climate:
+      temperature: [warm-temperate, subtropical, tropical]
+      moisture: [semi-arid, seasonally-dry, subhumid]
+      note: a short-day plant, so traditional kinds set seed only in the tropics and subtropics; copes with moderate drought but not wet soil
+    elevation_m: [8, 2200]
+    substrate: light to medium clay or sandy, well-drained, moderately fertile soils; tolerates acid soil
+    hosts: []
+    niche: fields in sun
+    strata: [herbaceous, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: grows 100–180 days from sowing to harvest; months not given
+  form:
+    habit: upright annual sage
+    height_m: 1.75
+    spread_m: null
+    leaves: opposite, 4–8 cm long and 3–5 cm wide
+    flowers: purple or white, in many clusters in a spike at the end of each stem
+    flower_size_cm: null
+    fruit: tiny oval seeds about 1 mm, mottled brown, grey, black and white
+    underground: null
+    armature: null
+    smell: aromatic leaves whose oils repel insects
+    notable: soaked seeds take up 12 times their weight in water and coat themselves in gel
+  edibility:
+    rating: edible
+    edible_parts: [seeds]
+    preparation: seeds raw, sprinkled on food, soaked into gel or overnight pudding, or ground as an egg substitute
+    toxins: []
+    effects: null
+    cultivated: field crop for seed, broadcast traditionally, with little fertiliser
+    market: a world health food; limited by the EU to 15 g a day as a novel food
+  products:
+    food:
+    - seeds
+    - chia gel drinks and puddings
+    - chia oil, 25–30% of the seed and rich in omega-3
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - Chia Pets, figurines sprouted with chia since 1977
+  lore:
+    folklore: []
+    cultures:
+    - the name is from Nahuatl chian, 'oily'
+    - pictured in the Codex Mendoza and the Florentine Codex; paid as annual tribute by 21 of the 38 Aztec provinces, and in offerings to the priesthood
+    - Jesuit chroniclers ranked it the third Aztec crop, after maize and beans and ahead of amaranth
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a tribute seed that turns water to gel, for travel rations
+  sources:
+  - https://en.wikipedia.org/wiki/Salvia_hispanica
+  - https://en.wikipedia.org/wiki/Chia_seed
+- id: chilean-strawberry
+  names:
+  - Chilean strawberry
+  - frutilla
+  - kelleñ
+  - beach strawberry
+  scientific: Fragaria chiloensis
+  rank: species
+  stands_for: []
+  distinct_from:
+  - "wild-strawberry: the small woodland strawberries"
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Pacific coasts of North and South America and Hawaii; in Chile from Maule to Aysén with Chiloé, and in Patagonian Argentina
+    ecosystem: coastal dunes and beaches; Andean and Patagonian slopes
+    climate:
+      temperature: [cool-temperate, warm-temperate]
+      moisture: [seasonally-dry, subhumid, humid]
+      note: Mediterranean and rainy maritime climates; relatively drought-tolerant, some forms take salt
+    elevation_m: [0, 1850]
+    substrate: sand and sandy mud
+    hosts: []
+    niche: sand beaches above the tide line, where its runners recover from burial; the red-fruited mountain form above 500 m
+    strata: [herbaceous, open]
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: [10, 11, 12]
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; flowers in spring and early summer (turned into months)
+  form:
+    habit: low creeping plant spreading by runners into clonal mats
+    height_m: [0.15, 0.3]
+    spread_m: null
+    leaves: thick, glossy, three-parted, leaflets about 5 cm, the stems hairy
+    flowers: white, with 5–15 petals
+    flower_size_cm: null
+    fruit: white, pale pink or red strawberry, white inside, with a fine herbal scent; walnut-sized in old Chilean gardens
+    underground: stolons (runners)
+    armature: null
+    smell: delicate herbal perfume of the fruit
+    notable: octoploid, the mother of the garden strawberry
+  edibility:
+    rating: choice
+    edible_parts: [fruit, leaves]
+    preparation: fruit eaten fresh; leaves brewed as a tea by California peoples
+    toxins: []
+    effects: null
+    cultivated: garden and smallholder fruit, first grown by the Mapuche in central and southern Chile
+    market: sold as a local delicacy in South American markets
+  products:
+    food:
+    - white Chilean strawberries
+    - leaf tea
+    medicinal:
+    - chewed leaves as a burn paste (Quileute)
+    - roots for the stomach and gums (California peoples)
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - first cultivated by the Mapuche, who call the white form kelleñ and the red llaweñ; Molina recorded quelguén
+    - Pedro de Valdivia wrote of 'frutillas' in 1542, the Chilean word ever since
+    - Frézier, an engineer for Louis XIV, took plants to France in 1714 and only five survived; crossed with the Virginian strawberry at Brest, they gave the garden strawberry, described by Duchesne
+    - gathered on the North American coast by the Makah, Quileute, Quinault, Wiyot and Pomo
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions: [terra]
+    hooks:
+    - a white strawberry of the dunes, parent stock for breeding better fruit
+  sources:
+  - https://en.wikipedia.org/wiki/Fragaria_chiloensis
+  - https://es.wikipedia.org/wiki/Fragaria_chiloensis
