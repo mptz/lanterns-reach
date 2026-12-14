@@ -804,18 +804,29 @@ them, noted in brackets.
        above the 3D's skyline, far 3D through a 2D hill. Measured against
        today on the matrix views: the G-buffer pass, the 2D's share, 3D
        items drawn, 2D triangles culled by the pyramid.
-     - *Stage 2, detection.* Samples on in-reach 2D request at their
-       world point, stepping toward the surface where that node is made
-       (air: the node below; solid: the one above). Samples on 3D walk
-       their ray (`firstAlong`) to their node's box, requesting the first
-       unmade cell the ray crosses below the 2D's surface: the CPU keeps
-       the height grids of column nodes in the reach (a few MB) and
-       tests each cell against them (about 0.1 µs a cell; `heightAt`
-       measured 30 µs, the stored surface range too loose in mountains).
-       The gap and face picks' walks get the same test. A `Why` per
-       source. Proposed, to settle before stage 2: a small pass after
-       lighting reading the depth at the samples' pixels, for each 2D
-       sample's exact world point.
+     - *Stage 2, detection* (owner, 2026-12-12: the samples are kept few
+       so that each gives the CPU little more than a direction, and the
+       CPU raycasts cheaply). The goal is 3D between the camera and what a
+       sample shows, nearer 3D that hides the 2D being better still, so
+       one walk serves every source and no depth comes back: from the
+       camera along the pixel's ray (`firstAlong`, cell by cell), each
+       cell tested against the 2D's surface, the first unmade cell where
+       the ray reaches it requested. A made cell there (decided air, say,
+       where the 2D lies a little above the true ground) is passed and
+       the walk goes on, stopping once the ray is well below the surface
+       or at its end. The CPU keeps the height grids of column nodes in
+       the reach (a few MB): the test samples the ray against them at the
+       2D's spacing within each cell (about 0.1 µs a read; `heightAt`
+       measured 30 µs, the stored surface range too loose in mountains),
+       the same surface the 2D drew (exactly for blocks, within their
+       tolerance for far surfaces). Where each source's walk ends:
+       - a sample on 2D: where the ray crosses the 2D surface;
+       - a sample on 3D: where the ray enters its item's node (a crossing
+         before it is a 2D hill hidden by the stencil);
+       - a gap pick: the reach;
+       - a face pick: its face, as today.
+
+       A `Why` per source. No depth pass, and no depth in the sample keys.
      - *Stage 3, tiles retired:* the 3D wanted throughout the reach and
        made where samples ask; column nodes in the reach made; the tile
        tests rewritten; a turn and a walk measured for hole and
