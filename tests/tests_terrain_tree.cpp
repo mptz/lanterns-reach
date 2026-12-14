@@ -1433,11 +1433,10 @@ void testProbes() {
 // The rungs (versions.md v0.2.14 step a, acceptance 2), the Surveyor alone
 // (boxes only): a node splits exactly when its centre is within its size's
 // radius (or toward the eager chunks); a leaf's detail is its size's rung;
-// with tiles, nodes wholly under 2D tiles are None, the eager 27 Full; a
-// radius change re-plans to a fresh plan's shape.
+// nothing None, the eager 27 Full; a radius change re-plans to a fresh
+// plan's shape.
 void testRungs() {
     SurveyorRules rules;
-    rules.tiles = true;
     rules.hysteresis = 0.0;  // a re-plan is compared with a fresh plan's shape (testHysteresis has its own)
     Terrain t("rung test");
     const WorldPos vp = groundViewpoint("rung test");
@@ -1454,15 +1453,7 @@ void testRungs() {
         }
     };
     const Detail kLeaf[] = {Detail::Full, Detail::Coarse2, Detail::Coarse4, Detail::Coarse8};
-    const std::int64_t tile = 512;
-    auto under2D = [&](const NodeBox& b) {
-        const std::int64_t sz = std::int64_t{1} << b.log2Size;
-        for (std::int64_t y = b.min.y - ((b.min.y % tile) + tile) % tile; y < b.min.y + sz; y += tile)
-            for (std::int64_t x = b.min.x - ((b.min.x % tile) + tile) % tile; x < b.min.x + sz; x += tile)
-                if (s.tiles3D().count({x, y})) return false;
-        return true;
-    };
-    bool splitsRight = true, leavesRight = true, noneRight = true;
+    bool splitsRight = true, leavesRight = true;
     int leaves[4] = {0, 0, 0, 0}, eager = 0, none = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
@@ -1472,7 +1463,6 @@ void testRungs() {
             const TerrainNode& n = t.node(id);
             if (n.detail == Detail::None) {
                 ++none;
-                noneRight = noneRight && under2D(n.box);
                 continue;
             }
             const bool within = centreDistance(n.box, vp) < radius(n.box.log2Size);
@@ -1490,12 +1480,11 @@ void testRungs() {
             }
         }
     }
-    CHECK(splitsRight && leavesRight && noneRight);
-    // Nothing is dropped under 2D tiles (owner, 2026-12-05: planned by
-    // distance there too, knowing nothing of the surface).
+    CHECK(splitsRight && leavesRight);
+    // Nothing is dropped (owner, 2026-12-05: planned by distance
+    // everywhere, knowing nothing of the surface).
     CHECK(eager == 27 && leaves[0] >= 27 && leaves[1] > 0 && leaves[2] > 0 && leaves[3] > 0 && none == 0);
-    std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit leaves, %d None; %zu 3D tiles\n", leaves[0], leaves[1], leaves[2],
-                leaves[3], none, s.tiles3D().size());
+    std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit leaves, %d None\n", leaves[0], leaves[1], leaves[2], leaves[3], none);
     // A radius change re-plans to a fresh plan's shape.
     SurveyorRules other = rules;
     other.rung2 = 400.0;
@@ -1509,58 +1498,20 @@ void testRungs() {
     CHECK(intendedShapeOf(t) == intendedShapeOf(fresh));
 }
 
-// Tiles (versions.md v0.2.14 step a, acceptance 3): a tile is 3D exactly
-// when the ground at its centre is within the handover; its column node is
-// hidden (v0.2.16 b4), and drawn only where the 3D doesn't draw its whole
-// footprint's surface (b5); from 3,000 above the ground every tile is 2D and
-// nothing 3D is made.
-void testTiles() {
+// High above the ground (versions.md v0.2.14 step a, acceptance 3; once
+// of tiles): from 3,000 above, nothing 3D is made.
+void testHighAbove() {
     SurveyorRules rules;
-    rules.tiles = true;
     rules.realBlocks = 96.0;  // the eager chunks are what is made: a small sphere
     TerrainView view("tile test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("tile test");
-    std::map<std::uint32_t, std::uint64_t> installed;
-    for (const TerrainView::Upload& u : view.update(vp)) installed[u.item] = std::max(installed[u.item], u.version);
-    Terrain& t = const_cast<Terrain&>(view.terrain());
-    std::vector<TerrainNodeId> drawn;
-    (void)view.drawFlags([&](std::uint32_t item) { return installed.count(item) ? installed[item] : 0; }, &drawn);
-    const std::set<TerrainNodeId> on(drawn.begin(), drawn.end());
-    const Coverage covered = coverageOf(t, drawn);
-    int tiles = 0, threeD = 0, tilesDrawn = 0;
-    bool classRight = true, notCovered = true;
-    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
-    while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
-        stack.pop_back();
-        const TerrainNode& n = t.node(id);
-        if (n.box.log2Size == 9) {
-            ++tiles;
-            const double cx = static_cast<double>(n.box.min.x) + 256, cy = static_cast<double>(n.box.min.y) + 256;
-            const double h = t.heightAt(cx, cy);
-            const double d = std::sqrt((cx - vp.x) * (cx - vp.x) + (cy - vp.y) * (cy - vp.y) + (h - vp.z) * (h - vp.z));
-            const bool is3D = view.surveyor().tiles3D().count({n.box.min.x, n.box.min.y}) > 0;
-            // Hidden, not released (v0.2.16 b4): made, its mesh kept; drawn
-            // unless the 3D covers it (b5).
-            classRight = classRight && is3D == (d < rules.handover) && n.hidden == is3D && n.detail == Detail::Full;
-            if (is3D) {
-                ++threeD;
-                notCovered = notCovered && !(on.count(id) && covered.whole(n));
-                tilesDrawn += on.count(id) ? 1 : 0;
-            }
-            continue;
-        }
-        if (!n.isLeaf())
-            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
-    }
-    CHECK(classRight && notCovered && tiles > 0 && threeD > 0);
-    std::printf("  tiles: %d of %d 3D near the ground, %d of them drawn by the 2D\n", threeD, tiles, tilesDrawn);
-    // From 3,000 above the ground, every tile is 2D and nothing 3D is made.
-    const double ground = t.heightAt(vp.x, vp.y);
-    const WorldPos high{vp.x, vp.y, ground + 3000.0};
-    for (const TerrainView::Upload& u : view.update(high)) installed[u.item] = std::max(installed[u.item], u.version);
-    CHECK(view.stats().planned && view.surveyor().tiles3D().empty());
-    CHECK(view.stats().build.chunksMade == 0);
+    (void)view.update(vp);
+    CHECK(view.stats().build.chunksMade > 0);  // at the ground, the eager chunks
+    TerrainView high("tile test", registry(), 1, rules);
+    const double ground = const_cast<Terrain&>(high.terrain()).heightAt(vp.x, vp.y);
+    (void)high.update({vp.x, vp.y, ground + 3000.0});
+    CHECK(high.stats().planned && high.stats().build.chunksMade == 0);
+    std::printf("  high above: %d chunks made at the ground, %d from 3,000 above\n", view.stats().build.chunksMade, high.stats().build.chunksMade);
 }
 
 // The coarse leaves nearest a viewpoint, by rung (Coarse2, 4, 8), at most
@@ -2006,9 +1957,9 @@ void testUnderground() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;  // a small sphere: the test's cost
     const WorldPos ground = groundViewpoint("cave test");
-    // The drawable cube leaves under 2D tiles (not the eager ones).
-    auto leavesUnder2D = [](Terrain& t, const Surveyor& s) {
-        const std::int64_t tile = std::int64_t{1} << (cartographer::kGridLog2 + std::lround(std::log2(s.capSpacing())));
+    // The drawable cube leaves planned beyond the handover from `at` (not the
+    // eager ones): planned by distance there too, as everywhere.
+    auto leavesBeyond = [&](Terrain& t, const WorldPos& at) {
         int count = 0;
         std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
         while (!stack.empty()) {
@@ -2020,12 +1971,7 @@ void testUnderground() {
                 for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
                 continue;
             }
-            const std::int64_t size = std::int64_t{1} << n.box.log2Size;
-            bool under2D = true;
-            for (std::int64_t y = n.box.min.y / tile * tile - tile; y < n.box.min.y + size; y += tile)
-                for (std::int64_t x = n.box.min.x / tile * tile - tile; x < n.box.min.x + size; x += tile)
-                    if (x + tile > n.box.min.x && y + tile > n.box.min.y && s.tiles3D().count({x, y})) under2D = false;
-            if (under2D && !n.eager) ++count;
+            if (!n.eager && centreDistance(n.box, at) > rules.handover) ++count;
         }
         return count;
     };
@@ -2038,21 +1984,19 @@ void testUnderground() {
         int made = 0;
         checkOctree(t, &made);
         CHECK(made > 0 && made <= 27);  // the eager chunks alone, as before: nothing is seen into the rock
-        const int under = leavesUnder2D(t, s);
+        const int under = leavesBeyond(t, ground);
         CHECK(under > 0);
-        std::printf("  underground: at the ground, %d leaves planned under 2D tiles\n", under);
+        std::printf("  underground: at the ground, %d leaves planned beyond the handover\n", under);
     }
     {
-        // 3,000 below the ground: no 3D tile (the surface is beyond the
-        // handover, even under the steep ground beside it), the 2D's tiles
-        // everywhere.
+        // 3,000 below the ground (the surface beyond the handover, even under
+        // the steep ground beside it).
         Terrain t("cave test");
         Surveyor s(t, rules);
         const WorldPos deep{ground.x, ground.y, ground.z - 3000.0};
         s.setViewpoint(deep);
         (void)planAndBuild(t, s);
-        CHECK(s.tiles3D().empty());
-        const int under = leavesUnder2D(t, s);
+        const int under = leavesBeyond(t, deep);
         CHECK(under > 0);
         // A planned leaf past the eager chunks (the nearest unmade one at
         // least 150 away; the plan, not a fixed offset, says where one is):
@@ -2088,7 +2032,7 @@ void testUnderground() {
             const PlannedAnswer now = t.plannedAt(fx, fy, fz).answer;
             CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Solid || now == PlannedAnswer::Empty);
         }
-        std::printf("  underground: 1,500 down, %d leaves planned under 2D tiles; one %.0f away wanted and made\n", under, farDist);
+        std::printf("  underground: 1,500 down, %d leaves planned beyond the handover; one %.0f away wanted and made\n", under, farDist);
     }
 }
 
@@ -2172,6 +2116,21 @@ namespace {
 // A view driven by hand: updates, the renderer's installs (all, or none
 // yet), and the draw flags, with the 3D made where a test asks (the GPU's
 // signals don't run headless).
+// Ground points (just inside the ground) on a 32-unit grid, within a
+// distance of the viewpoint (to the point): where fill3D and the cases ask
+// for the 3D, in place of v0.2.14's 3D tiles.
+std::vector<std::array<double, 3>> groundWithin(TerrainView& view, const WorldPos& vp, double reach) {
+    std::vector<std::array<double, 3>> out;
+    const auto c = [](double v) { return std::floor(v / 32.0) * 32.0 + 16.0; };
+    for (double y = c(vp.y - reach); y <= vp.y + reach; y += 32.0)
+        for (double x = c(vp.x - reach); x <= vp.x + reach; x += 32.0) {
+            const double z = view.standingHeight(x, y) - 0.5;
+            const glm::dvec3 d(x - vp.x, y - vp.y, z - vp.z);
+            if (glm::length(d) < reach) out.push_back({x, y, z});
+        }
+    return out;
+}
+
 struct Rig {
     TerrainView view;
     std::map<std::uint32_t, std::uint64_t> installed;
@@ -2236,19 +2195,11 @@ struct Rig {
             if (view.settled() && pending.empty()) break;
         }
     }
-    // The 3D made over every 3D tile's ground (as the signals would, for
-    // what a viewer sees), then settled.
+    // The 3D made over the ground within the handover (as the signals
+    // would, for what a viewer sees), then settled.
     void fill3D(const WorldPos& vp) {
+        const std::vector<std::array<double, 3>> asks = groundWithin(view, vp, view.surveyor().rules().handover);
         for (int pass = 0; pass < 64; ++pass) {
-            std::vector<std::array<double, 3>> asks;
-            for (const auto& [tx, ty] : view.surveyor().tiles3D()) {
-                constexpr std::int64_t s = 512;  // a tile: the 2D's cap node
-                for (std::int64_t y = ty + 16; y < ty + s; y += 32)
-                    for (std::int64_t x = tx + 16; x < tx + s; x += 32) {
-                        const double z = view.standingHeight(static_cast<double>(x), static_cast<double>(y)) - 0.5;
-                        asks.push_back({static_cast<double>(x), static_cast<double>(y), z});
-                    }
-            }
             int asked = 0;
             for (const auto& p : asks) {
                 if (terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
@@ -2330,10 +2281,9 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
 
 }  // namespace
 
-// Cases 1 and 3 (the 2D and 3D by tile): with the 3D made over the 3D tiles,
-// the ground near the viewpoint is drawn everywhere, and no column node is
-// drawn whose whole footprint's surface the drawn 3D draws (b5; before, none
-// over a 3D tile).
+// Cases 1 and 3 (the 2D and the 3D): with the 3D made over the ground
+// within the handover, the ground near the viewpoint is drawn everywhere,
+// and the 3D never changes which 2D is drawn (octree step 6a).
 void testStatesTiles() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
@@ -2363,21 +2313,18 @@ void testStatesTiles() {
         if (rig.view.terrain().node(id).box.kind == NodeKind::Column) without.insert(id);
     rig.view.setShown(true, true);
     rig.flags();
-    CHECK(!rig.view.surveyor().tiles3D().empty());
     CHECK(!covered.columns.empty());
     CHECK(columns == without);  // case 3
     CHECK(none == 0);           // case 1
-    std::printf("  states, tiles: %zu 3D tiles, %zu chunk columns the 3D covers; %zu column nodes drawn (%d covered whole, %d partly), "
+    std::printf("  states, 2D and 3D: %zu chunk columns the 3D covers; %zu column nodes drawn (%d covered whole, %d partly), "
                 "the same %s with the 3D hidden; of %zu ground points within 900, %d drawn by nobody\n",
-                rig.view.surveyor().tiles3D().size(), covered.columns.size(), columns.size(), whole, partly,
+                covered.columns.size(), columns.size(), whole, partly,
                 columns == without ? "yes" : "no", points.size(), none);
 }
 
-// Case 17: a 3D tile reaching past the 3D: a tile is 3D when the ground at
-// its centre is within the handover, so with the 3D's reach (rung8) cut to
-// the handover, ground in a 3D tile beyond it was drawn by nobody before
-// b5; the 2D draws what the 3D doesn't. The same as a steep slope rising out
-// of the 3D's reach.
+// Case 17: ground the 3D doesn't reach (with the 3D's reach, rung8, cut to
+// the handover, among steep mountains): the 2D draws what the 3D doesn't
+// (b5; before, v0.2.14's 3D tiles left it drawn by nobody).
 void testStatesBeyondReach() {
     SurveyorRules rules = stateRules();
     rules.rung8 = rules.handover;
@@ -2386,27 +2333,25 @@ void testStatesBeyondReach() {
     const WorldPos vp = kMountainsCamera;
     rig.settle(vp);
     rig.fill3D(vp);
+    // Ground out to half again the 3D's reach, outside every cube root (no
+    // 3D planned there): a steep slope rising out of the octree.
     std::vector<std::array<double, 3>> beyond;
-    for (const auto& [tx, ty] : rig.view.surveyor().tiles3D())
-        for (std::int64_t y = ty + 8; y < ty + 512; y += 32)
-            for (std::int64_t x = tx + 8; x < tx + 512; x += 32) {
-                const double px = static_cast<double>(x), py = static_cast<double>(y), pz = rig.view.standingHeight(px, py) - 0.5;
-                // No 3D planned there: outside every cube root.
-                const auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
-                bool inRoot = false;
-                for (TerrainNodeId r : rig.view.terrain().cubeRoots()) {
-                    const NodeBox& rb = rig.view.terrain().node(r).box;
-                    const std::int64_t rs = std::int64_t{1} << rb.log2Size;
-                    inRoot = inRoot || (cell(px) >= rb.min.x && cell(px) < rb.min.x + rs && cell(py) >= rb.min.y && cell(py) < rb.min.y + rs &&
-                                        cell(pz) >= rb.min.z && cell(pz) < rb.min.z + rs);
-                }
-                if (!inRoot) beyond.push_back({px, py, pz});
-            }
+    for (const auto& p : groundWithin(rig.view, vp, rules.rung8 * 1.5)) {
+        const auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
+        bool inRoot = false;
+        for (TerrainNodeId r : rig.view.terrain().cubeRoots()) {
+            const NodeBox& rb = rig.view.terrain().node(r).box;
+            const std::int64_t rs = std::int64_t{1} << rb.log2Size;
+            inRoot = inRoot || (cell(p[0]) >= rb.min.x && cell(p[0]) < rb.min.x + rs && cell(p[1]) >= rb.min.y && cell(p[1]) < rb.min.y + rs &&
+                                cell(p[2]) >= rb.min.z && cell(p[2]) < rb.min.z + rs);
+        }
+        if (!inRoot) beyond.push_back(p);
+    }
     rig.fillAt(beyond, vp);
     const int none = rig.undrawn(beyond);
     CHECK(!beyond.empty());
     CHECK(none == 0);  // case 17 (b5: the 2D draws what the 3D doesn't)
-    std::printf("  states, beyond the 3D's reach: %zu ground points in 3D tiles outside every cube root, %d drawn by nobody\n", beyond.size(), none);
+    std::printf("  states, beyond the 3D's reach: %zu ground points outside every cube root, %d drawn by nobody\n", beyond.size(), none);
 }
 
 // Cases 2 and 4 (octree step 6a): a column node partly under the drawn
@@ -2735,47 +2680,36 @@ void testStatesMergeBack() {
     if (again) CHECK(rig.view.terrain().node(*again).classified);  // case 8 (b4)
 }
 
-// Cases 9 and 19: a 3D tile given back to the 2D: its column node drawn at
-// once from the mesh it kept (hidden, not released), with no new request.
+// Cases 9 and 19 (once of 3D tiles given back to the 2D): 3D near the
+// viewpoint released by moving away, the ground it drew is drawn at once,
+// by the 2D, with no new request; and back again, drawn throughout.
 void testStatesTileBack() {
     SurveyorRules rules = stateRules();
     Rig rig("states test", rules);
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
-    // A tile that is 2D now, and 3D from beside it.
-    const std::set<std::pair<std::int64_t, std::int64_t>> before = rig.view.surveyor().tiles3D();
-    const WorldPos far{vp.x + 1800.0, vp.y, vp.z};
-    const double fz = rig.view.standingHeight(far.x, far.y) + 5.0;
-    rig.settle({far.x, far.y, fz});
-    std::set<std::pair<std::int64_t, std::int64_t>> flipped;  // 3D before, 2D now
-    for (const auto& t : before)
-        if (!rig.view.surveyor().tiles3D().count(t)) flipped.insert(t);
-    CHECK(!flipped.empty());
-    rig.settle(vp);  // back: they are 3D again
-    rig.settle({far.x, far.y, fz});  // and 2D: drawn at once?
+    rig.fill3D(vp);
+    // Ground the 3D draws now, near the viewpoint.
+    std::vector<std::array<double, 3>> drawnBy3D;
+    for (const auto& p : groundWithin(rig.view, vp, 400.0))
+        if (rig.drawers(p[0], p[1], p[2]).second > 0) drawnBy3D.push_back(p);
+    CHECK(!drawnBy3D.empty());
+    // Away, 1,800 along: the frame after the plan (nothing new installed),
+    // then settled.
+    const WorldPos far{vp.x + 1800.0, vp.y, rig.view.standingHeight(vp.x + 1800.0, vp.y) + 5.0};
     rig.requests = 0;
-    rig.update({far.x + 17.0, far.y, fz});
+    rig.update(far);
     rig.flags();
-    int drawnAtOnce = 0;
-    for (const auto& [tx, ty] : flipped) {
-        const double x = static_cast<double>(tx) + 256.0, y = static_cast<double>(ty) + 256.0;
-        const auto [twoD, threeD] = rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5);
-        drawnAtOnce += twoD + threeD > 0 ? 1 : 0;
-    }
-    CHECK(drawnAtOnce == static_cast<int>(flipped.size()));  // settled at far: drawn
-    // The flip itself: from the 3D side to the 2D side with nothing new
-    // installed, the 2D is drawn at once.
-    rig.settle(vp);
-    rig.update({far.x, far.y, fz});
+    const int gapsAtOnce = rig.undrawn(drawnBy3D);
+    rig.settle(far);
+    const int gapsSettled = rig.undrawn(drawnBy3D);
+    // Back: drawn throughout.
+    rig.update(vp);
     rig.flags();
-    int gaps = 0;
-    for (const auto& [tx, ty] : flipped) {
-        const double x = static_cast<double>(tx) + 256.0, y = static_cast<double>(ty) + 256.0;
-        const auto [twoD, threeD] = rig.drawers(x, y, rig.view.standingHeight(x, y) - 0.5);
-        gaps += twoD + threeD > 0 ? 0 : 1;
-    }
-    CHECK(gaps == 0);  // cases 9 and 19 (b4: hidden, its mesh kept)
-    std::printf("  states, tiles given back: %zu flipped, %d not drawn at once\n", flipped.size(), gaps);
+    const int gapsBack = rig.undrawn(drawnBy3D);
+    CHECK(gapsAtOnce == 0 && gapsSettled == 0 && gapsBack == 0);  // cases 9 and 19
+    std::printf("  states, 3D released: %zu ground points the 3D drew; drawn by nobody at once %d, settled away %d, back %d\n",
+                drawnBy3D.size(), gapsAtOnce, gapsSettled, gapsBack);
 }
 
 // Case 10: retiring nodes, across the 2D and 3D: moved a root away, the
@@ -3468,7 +3402,7 @@ void runTerrainTreeTests() {
     testSignals();
     testProbes();
     testRungs();
-    testTiles();
+    testHighAbove();
     testCoarseBricks();
     testCoarseSignals();
     testMotion();
@@ -3980,8 +3914,7 @@ void timeDrawPass() {
 // vertices 8, indices 2, appearances 4). At ground-3d.json's camera and
 // seed, settled, then walked 300 units at 8 a second, every upload
 // installed each frame, the draw pass each frame. Per frame: the bytes of
-// every live item, of those drawn, of hidden column nodes (kept for when a
-// tile is 2D again), and of the meshes that only exist because of a swap
+// every live item, of those drawn, and of the meshes that only exist because of a swap
 // in progress (a split node still holding its own, and retiring nodes
 // still drawn); the standing figures, and the walk's peaks.
 void timeHeld() {
@@ -4005,7 +3938,7 @@ void timeHeld() {
         (void)view.drawFlags(inst, &drawn);
     };
     struct Tally {
-        double all = 0, drawn = 0, hidden = 0, swapping = 0;
+        double all = 0, drawn = 0, swapping = 0;
     };
     auto tally = [&] {
         Tally t;
@@ -4025,7 +3958,6 @@ void timeHeld() {
                 const double b = sizeOfItems(id);
                 t.all += b;
                 if (on.count(id)) t.drawn += b;
-                if (n.box.kind == NodeKind::Column && n.hidden) t.hidden += b;
                 if (n.box.kind == NodeKind::Cube && ((!n.isLeaf() && b > 0) || (n.detail == Detail::None && on.count(id)))) t.swapping += b;
                 if (!n.isLeaf())
                     for (TerrainNodeId c : tr.siblings(n.children).nodes) stack.push_back(c);
@@ -4042,8 +3974,8 @@ void timeHeld() {
     for (int i = 0; i < 8; ++i) frame();
     const Tally still = tally();
     const auto kib = [](double b) { return b / 1024.0; };
-    std::printf("held meshes at ground-3d.json's camera (KiB): all %.0f, drawn %.0f, hidden column nodes %.0f, a swap's %.0f\n",
-                kib(still.all), kib(still.drawn), kib(still.hidden), kib(still.swapping));
+    std::printf("held meshes at ground-3d.json's camera (KiB): all %.0f, drawn %.0f, a swap's %.0f\n", kib(still.all), kib(still.drawn),
+                kib(still.swapping));
     Tally peak;
     int swapFrames = 0;
     for (int f = 0; f < 2250; ++f) {
@@ -4052,12 +3984,11 @@ void timeHeld() {
         const Tally t = tally();
         peak.all = std::max(peak.all, t.all);
         peak.drawn = std::max(peak.drawn, t.drawn);
-        peak.hidden = std::max(peak.hidden, t.hidden);
         peak.swapping = std::max(peak.swapping, t.swapping);
         swapFrames += t.swapping > 0 ? 1 : 0;
     }
-    std::printf("walking 300 units, peaks (KiB): all %.0f, drawn %.0f, hidden column nodes %.0f, a swap's %.0f (%d of 2250 frames with a swap in progress)\n",
-                kib(peak.all), kib(peak.drawn), kib(peak.hidden), kib(peak.swapping), swapFrames);
+    std::printf("walking 300 units, peaks (KiB): all %.0f, drawn %.0f, a swap's %.0f (%d of 2250 frames with a swap in progress)\n",
+                kib(peak.all), kib(peak.drawn), kib(peak.swapping), swapFrames);
 }
 
 // How each made chunk's four sides meet the chunk column beside it: its

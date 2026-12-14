@@ -251,39 +251,6 @@ std::vector<NodeBox> Surveyor::markRoots(PlanStats& stats) {
     return cubes;
 }
 
-void Surveyor::markTiles() {
-    const std::set<std::pair<std::int64_t, std::int64_t>> was = std::move(tiles3D_);  // 3D now (for the hysteresis)
-    tiles3D_.clear();
-    const double cap = capSpacing();
-    if (!rules_.tiles || cap <= 0) return;
-    const int capLog2 = kGridLog2 + static_cast<int>(std::lround(std::log2(cap)));
-    std::vector<TerrainNodeId> stack(t_.roots().begin(), t_.roots().end());
-    while (!stack.empty()) {
-        const TerrainNodeId id = stack.back();
-        stack.pop_back();
-        const TerrainNode& n = t_.node(id);
-        if (n.box.log2Size == capLog2) {
-            // 3D if the ground at its centre is within the handover (a tile
-            // 3D now, within (1 + h) times it).
-            const double h = static_cast<double>(std::int64_t{1} << capLog2) / 2;
-            const double cx = static_cast<double>(n.box.min.x) + h, cy = static_cast<double>(n.box.min.y) + h;
-            const glm::dvec3 d = glm::dvec3(cx, cy, groundAt(n.box.min.x, n.box.min.y, capLog2)) - glm::dvec3(viewpoint_.x, viewpoint_.y, viewpoint_.z);
-            const double reach = rules_.handover * (was.count({n.box.min.x, n.box.min.y}) ? 1.0 + rules_.hysteresis : 1.0);
-            const bool threeD = std::sqrt(glm::dot(d, d)) < reach;
-            if (threeD) tiles3D_.insert({n.box.min.x, n.box.min.y});
-            // Hidden, not released (v0.2.16 b4): it keeps its mesh, drawn
-            // again at once when the tile is 2D again.
-            t_.setIntent(id, Detail::Full, false);
-            t_.setHidden(id, threeD);
-            continue;
-        }
-        t_.setIntent(id, Detail::Full, false);
-        t_.setHidden(id, false);
-        if (!n.isLeaf())
-            for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
-    }
-}
-
 void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& stats) {
     constexpr std::int64_t kChunk = std::int64_t{1} << kChunkLog2;
     auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(kChunk))) * kChunk; };
@@ -449,7 +416,6 @@ PlanStats Surveyor::plan() {
     const std::vector<Tile> tiles = plan2D();
     const std::set<Tile> split(tiles.begin(), tiles.end());
     mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
-    markTiles();
     markCubes(cubes, stats);
     refinementLeft_ = stats.refinementLeft > 0;
     stats.probes = probeCount_;

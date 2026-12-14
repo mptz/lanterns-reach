@@ -57,8 +57,8 @@ inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>:
 // intended level of detail is part of a node's state). A cube node: Full,
 // real blocks (and every node above the drawn ones); Coarse2/4/8, a coarse
 // rung's leaf (v0.2.14); None, nothing 3D (a made node with None is
-// retiring: the tree releases it). A column node: Full, or None inside a 3D
-// tile (not made, not drawn; v0.2.14).
+// retiring: the tree releases it). A column node: Full, or None when no
+// longer wanted.
 enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8 };
 // A rung's cell size (log2): Full 0, Coarse2 1, Coarse4 2, Coarse8 3.
 inline int detailCellLog2(Detail d) { return d == Detail::Coarse2 ? 1 : d == Detail::Coarse4 ? 2 : d == Detail::Coarse8 ? 3 : 0; }
@@ -96,10 +96,6 @@ struct TerrainNode {
     // apart from eager, a priority): its sub-cubes are drawn fine at once,
     // never coarse first nor waiting to be seen. Today the eager chunks.
     bool alwaysFine = false;
-    // Column nodes (v0.2.16 b4): wanted, but the 3D draws its area (a 3D
-    // tile), so not drawn; it keeps its mesh, drawn again at once when the
-    // tile is 2D again (detail None instead releases a node).
-    bool hidden = false;
     // The view's reports (v0.2.16 step b3, the back channel): its meshes
     // all installed at their latest version, and whether it is drawn.
     bool installed = false;
@@ -219,8 +215,6 @@ public:
     // Surveyor asks before deciding whether it splits).
     void certify(TerrainNodeId id);
     void setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine = false);
-    // A column node hidden or shown (TerrainNode::hidden; v0.2.16 b4).
-    void setHidden(TerrainNodeId id, bool hidden) { nodes_[id].hidden = hidden; }
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {

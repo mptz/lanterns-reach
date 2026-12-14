@@ -207,7 +207,7 @@ The named states are combinations of shape, intent and flags.
 |---|---|---|
 | Planned | exists; not classified | no |
 | Meshed | classified; meshed; not installed | no |
-| Drawn | installed, drawn | yes, if in view, not inside a 3D tile, not hidden by the developer features |
+| Drawn | installed, drawn | yes, if in view, not hidden by the developer features (where the 3D draws too, the stencil keeps it off the 3D's pixels) |
 | Held | split; drawn until all its children are drawn | yes |
 | Hidden | wanted; the 3D draws its area | no; keeps its mesh, drawn again at once when the 3D gives the area back |
 | Not wanted | detail None | no; released |
@@ -413,51 +413,30 @@ One function of the two trees' states answers "who draws this", in place
 of rules spread through the view, and is tested case by case.
 - **3D:** a draw node or water box is drawn once installed, and a held
   node until its replacement is drawn.
-- **2D:** from each root down, a node is drawn if it is installed, not
-  hidden, and its children don't all cover its area; a node beyond the
-  view radius counts as covered and isn't drawn; no 2D below the 2D's
-  lowest top.
-- **Between them** (owner, 2026-12-09: where both exist, draw both; then
-  find out whether the 3D is drawing the surface, without clipping the
-  2D's mesh against the 3D):
-  - **Draw both by default.** A 3D draw node is always drawn: caves,
-    overhangs, arches and later things floating above are the 3D's alone,
-    and only the ground's surface is drawn by both.
-  - **Whether a 3D node draws the surface** comes from its own state: it
-    does where its box's height range holds the surface's range over its
-    footprint, which its classification already records. A node wholly
-    above or below that range doesn't, and has no bearing on the 2D.
-  - **A column node is hidden only when covered:** every part of its
-    footprint is under drawn 3D draw nodes that draw the surface there.
-    Partly covered, it is drawn. The coverage is part of each node's kept
-    state, updated as 3D nodes are drawn or given back, not worked out
-    each frame.
-  - **Where both are drawn, the 3D wins.** The 2D is drawn sunk below the
-    surface by its own error (half a cell for blocks, its tolerance for a
-    far surface's triangles), or with an equivalent depth bias, so where
-    the two overlap the 3D's surface is the one seen, and the 2D shows only
-    where the 3D isn't drawn. The step this leaves at the 3D's edge is at
-    most that error, and a 3D draw node's outer faces (its cells outside
-    it read as air) stand over it.
-  - **The cost** is the overdraw where both are drawn: bounded by the
-    partly covered column nodes near the 3D's edge, to be measured.
-
-This answers both of today's problems (owner, 2026-12-09):
-- **A tile is not the 3D's reach.** Today a column node inside a 3D tile
-  counts as covered and isn't drawn, but a tile is 3D because the ground
-  at its centre is within the handover, and a steep slope inside it can
-  rise out of the 3D's reach (the octree is planned within rung8 of the
-  viewpoint, its nodes made only as rays see them), leaving much of it in
-  view with nothing drawn. Under the rule above, covered comes from what
-  the 3D draws, so the slope's 2D stays.
-- **Hiding a 3D node whose top lies above the 2D's lowest sample** (the
-  fix first proposed for volumes drawn twice) would also hide a 3D object
-  high above the ground and leave the ground under it drawn by nobody.
-  Under the rule above the 3D is never hidden.
-
-If the sinking or the bias shows (the step at the 3D's edge, or the 2D
-poking through where its error is large), the fallbacks are finer 3D areas
-than tiles, then clipping the 2D by height.
+- **2D:** from each root down, a node is drawn if it is installed and
+  its children don't all cover its area; a node beyond the view radius
+  counts as covered and isn't drawn; no 2D below the 2D's lowest top.
+- **Between them** (octree step 6a; owner, 2026-12-12; the octree
+  proposal's "2D vs 3D"): both are drawn wherever they exist, and the
+  renderer decides per pixel. Each G-buffer pass draws the 3D strictly
+  before the 2D; the 3D writes the stencil where it draws, and the 2D,
+  unsunk, draws only where the stencil is clear, so it never lands on a
+  pixel the 3D drew, whatever the depths. The 2D within the 3D's reach
+  (a column node whose footprint meets a cube root's) is drawn only in
+  the second pass, so the occlusion pyramid holds none of it.
+  - A 3D draw node is always drawn: caves, overhangs, arches and later
+    things floating above are the 3D's alone.
+  - Nothing divides the ground between them on the CPU: no sinking, no
+    coverage bookkeeping.
+  - Accepted: far 3D behind a 2D hill whose own 3D isn't made shows
+    through it until that 3D is made (owner, 2026-12-12); a 3D node's
+    boundary faces below the ground likewise show through the 2D ground
+    in front of them, and their face picks fill the 3D in toward the
+    camera; a thin band of 2D above the 3D's skyline where the 2D lies
+    above it.
+  - Where the 2D shows within the reach, its seen samples request the 3D
+    there (the node containing each sample's point); samples on the 3D
+    walk their rays for unmade cells in front.
 
 ## Naming
 
@@ -521,15 +500,6 @@ How the code at step a differs from the above:
   (`Terrain::reportDraw`). The working-out is still a walk of both trees
   when it happens; making it local to what changed can follow if it
   shows.
-- **Column nodes inside a 3D tile were released at once** (detail None),
-  so when a tile flipped back to 2D they came back unmade (case 9). Since
-  b4 they are hidden: made, their meshes kept, drawn again at once.
-- **The tiles decided what was drawn** (fixed in b5): a column node with a
-  3D tile in its footprint was hidden whole, drawn or not by the 3D, so
-  ground in a tile the 3D didn't reach was drawn by nobody (case 17). Now
-  the draw rule above decides, and the tiles decide only what is made.
-  Open: a hidden 2D drawn in a 3D tile hides the gap that asked for the
-  tile's 3D.
 - **The content is called a certainty** (`Certainty`), though a node's
   Air may be wrong below its level; only proven is certain.
 
@@ -542,7 +512,7 @@ if it starts to hold, so it is made a plain check there.
 
 | Case | Test | Today |
 |---|---|---|
-| 1. A 3D tile beside a 2D tile: the ground drawn everywhere | `testStatesTiles` | holds |
+| 1. With the 3D made over the ground within the handover, the ground drawn everywhere | `testStatesTiles` | holds (octree 6a: 5,776 points within 900, none drawn by nobody) |
 | 2. A column node over a footprint partly 3D: drawn, at its true height | `testStatesBoth` | holds (octree 6a: 4 partly covered, drawn; b5: drawn sunk by its error) |
 | 3. The 3D never changes which 2D is drawn (the stencil keeps the 2D off the 3D's pixels) | `testStatesTiles` | holds (octree 6a: 348 column nodes drawn, the same with the 3D hidden; b5: none drawn whose whole footprint the 3D covered) |
 | 4. A 3D draw node and a 2D mesh drawing one volume: the 3D wins every pixel it draws (the 2D in the reach, drawn after the 3D where the stencil is clear) | `testStatesBoth`, and captures | holds (octree 6a: 4,620 points drawn by both, every column node there the in-reach 2D; on captures, no pixel the 3D draws changed by the 2D but at its edges, the haze's blur) |
@@ -550,7 +520,7 @@ if it starts to hold, so it is made a plain check there.
 | 6. An upgrade in the 3D leaves no gap: held the frame after the split; once swapped, every ground point in its eager children and seen children drawn by the 3D, and each unseen child with quads in its parent's octant probed | `testStatesUpgradeDowngrade`, `testStatesUpgradeCandidates` | holds (b4: before, all 225 points of the node drawn by nobody the frame after the split; b6: 4 of 8 children made, the candidates, 1,024 points in them all drawn; octree step 5: 7 seen of 8 made, 768 points all drawn, the unseen one probed) |
 | 7. A downgrade in the 3D leaves no gap | `testStatesUpgradeDowngrade` | holds (b4; before, likewise) |
 | 8. Merged back to its draw size, still classified | `testStatesMergeBack` | holds (b4) |
-| 9 and 19. A 3D tile given back to the 2D: drawn at once | `testStatesTileBack` | holds (b4; before, 4 of 10 tiles not drawn at once) |
+| 9 and 19. 3D near the viewpoint released by moving away: the ground it drew drawn at once, and back again | `testStatesTileBack` | holds (octree 6a: 480 points, none undrawn at once, away or back; b4: tiles given back) |
 | 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | holds (b4; before, 336 of 676 points drawn by nobody the frame after moving) |
 | 11. The two point queries: in a downgrade, the plan's answer the coarse node, the drawn one a retiring chunk; outside every root, neither | `testStatesPointQuery` | holds (b7: 225 of 225 ground points; before, a retiring node and a point outside every root both answered Outside) |
 | 12. A certain solid chunk reached by a ray | `testReveal` | holds |
@@ -558,7 +528,7 @@ if it starts to hold, so it is made a plain check there.
 | 14. A column leaf beyond the view radius | `testView` | holds |
 | 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds |
 | 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
-| 17. Ground in a 3D tile the 3D doesn't reach | `testStatesBeyondReach` | holds (b5; before, among mountains with the 3D's reach cut to the handover, all 1,024 points in 3D tiles outside every cube root drawn by nobody) |
+| 17. Ground the 3D doesn't reach (outside every cube root) | `testStatesBeyondReach` | holds (octree 6a: 3,216 points among mountains, the reach cut to the handover, all drawn; b5; before, drawn by nobody in 3D tiles) |
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
 | 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after; octree step 5: its probe seen, the child made by the probe's request, the probe retired) |
 | 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
@@ -581,6 +551,4 @@ if it starts to hold, so it is made a plain check there.
   needs the coarse mesh kept beside its children's.
 - Which invariants are cheap enough for a fatal check at every
   transition, and which run only in tests.
-- Whether the plan's 3D tiles and the octree's intent become one state,
-  since tiles decide the 2D and distance decides the 3D.
 - The memory held while a held node and its replacement both exist.

@@ -152,6 +152,13 @@ struct Scenario {
     bool consume = false;
     // events and length
     std::vector<ScenarioEvent> events;  // sorted by frame (stable)
+    // Turns (octree step 6a: a turn's holes measured): from `frame` until
+    // `until`, the camera's yaw turned by `degrees` a frame (+ to the left).
+    struct Turn {
+        long frame = 0, until = 0;
+        double degrees = 0.0;
+    };
+    std::vector<Turn> turns;
     std::optional<long> frames;
     // checks
     std::vector<AbsorbanceCase> absorbance;

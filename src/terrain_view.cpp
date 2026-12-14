@@ -885,8 +885,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // then undrawn, so nothing overlaps); else not.
     auto cover = [&](TerrainNodeId id, auto&& self) -> bool {
         const TerrainNode& n = terrain_.node(id);
-        // Not wanted: never drawn. (Hidden, inside a 3D tile, is drawn as
-        // any other: the stencil keeps it off the 3D's pixels.)
+        // Not wanted: never drawn.
         if (n.detail == Detail::None) {
             set(id, false);
             return true;

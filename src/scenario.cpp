@@ -145,6 +145,7 @@ void parseScene(const json& j, Scenario& s) {
 void parseEvents(const json& j, Scenario& s) {
     if (!j.is_array()) fail("events", "must be a list");
     s.events.clear();
+    s.turns.clear();
     for (std::size_t i = 0; i < j.size(); ++i) {
         const std::string path = "events[" + std::to_string(i) + "]";
         const json& e = j[i];
@@ -179,13 +180,18 @@ void parseEvents(const json& j, Scenario& s) {
             if (code < 0) fail(path + ".click", "unknown button \"" + b + "\" (left | right | middle)");
             s.events.push_back({frame, {Device::MouseButton, code, true, shift}});
             s.events.push_back({frame + 1, {Device::MouseButton, code, false, shift}});
+        } else if (e.contains("turn")) {
+            onlyFields(e, path, {"frame", "turn", "until"});
+            if (!e["turn"].is_number()) fail(path + ".turn", "must be degrees a frame");
+            if (!e.contains("until")) fail(path, "a turn needs \"until\" (its last frame + 1)");
+            s.turns.push_back({frame, integer(e["until"], path + ".until", frame + 1, 1L << 30), e["turn"].get<double>()});
         } else if (e.contains("wheel")) {
             onlyFields(e, path, {"frame", "wheel", "shift"});
             const std::string d = string(e["wheel"], path + ".wheel");
             if (d != "up" && d != "down") fail(path + ".wheel", "must be \"up\" or \"down\"");
             s.events.push_back({frame, {Device::Wheel, d == "up" ? +1 : -1, true, shift}});
         } else {
-            fail(path, "an event has one of \"key\", \"hold\", \"click\", \"wheel\"");
+            fail(path, "an event has one of \"key\", \"hold\", \"click\", \"wheel\", \"turn\"");
         }
     }
     std::stable_sort(s.events.begin(), s.events.end(),

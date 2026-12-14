@@ -93,7 +93,10 @@ All optional. Coordinates are world cells or positions (z up).
   F1–F12 or `right_alt`;
 - `"hold": k, "until": m`: press at `frame`, release at `m`;
 - `"click": b`: `left`, `right` or `middle`, pressed for one frame;
-- `"wheel": d`: `up` or `down`, one step.
+- `"wheel": d`: `up` or `down`, one step;
+- `"turn": deg, "until": m`: the camera's yaw turned by `deg` a frame (+ to
+  the left), from `frame` until `m` (by frame, not time; it doesn't go
+  through the intention layer).
 
 Any event may add `"shift": true`.
 

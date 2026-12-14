@@ -18,13 +18,10 @@
 //     drawable leaf. Water is static water in chunks and opaque water by
 //     depth band in coarse leaves and the 2D (v0.2.14 step f). Open sea at full detail (a
 //     node certain to be water) is a uniform box of static water.
-//   - The 2D and the 3D by tile (v0.2.14 step c): no 2D inside 3D tiles,
-//     and a column node whose footprint holds a 3D tile is hidden whole (a
-//     coarser node waiting for its children never draws over the 3D; the
-//     gap shows until they are ready). Without tiles (rules.tiles off;
-//     owner, 2026-12-04): a column node is hidden whole while any 3D leaf
-//     over its footprint is drawn. Column nodes beyond the view radius
-//     aren't drawn: the far edge is round.
+//   - The 2D and the 3D (octree step 6a): every column node is drawn where
+//     the plan wants it, the 3D too; the renderer draws the 3D first and
+//     the 2D only where the 3D drew nothing (the stencil). Column nodes
+//     beyond the view radius aren't drawn: the far edge is round.
 //   - Retiring (owner, 2026-12-04: the Surveyor marks intent, the tree
 //     carries it out): a leaf whose detail is None isn't drawn, and the
 //     tree releases it at the next update, before the plan

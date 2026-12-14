@@ -380,7 +380,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
         }
         return false;
     };
-    // Column nodes inside 3D tiles (v0.2.14): released at once, nothing held.
+    // Column nodes no longer wanted (detail None): released at once, nothing held.
     for (TerrainNodeId r : roots_) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
@@ -693,7 +693,7 @@ bool Terrain::step2D(BuildStats& stats) {
         const std::vector<TerrainNodeId>& kids = sets_[n.children].nodes;
         std::uint32_t mask = 0;
         for (std::size_t k = 0; k < kids.size(); ++k)
-            if (nodes_[kids[k]].detail == Detail::None) continue;  // inside a 3D tile: not made (v0.2.14)
+            if (nodes_[kids[k]].detail == Detail::None) continue;  // not wanted: not made
             else if (!nodes_[kids[k]].classified) mask |= 1u << k;
             else stack.push_back(kids[k]);
         if (!mask) continue;

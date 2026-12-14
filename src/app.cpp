@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <deque>
+#include <numbers>
 #include <optional>
 #include <random>
 #include <set>
@@ -486,6 +487,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 move.pitchDelta = -state.mouseDY * kMouseSensitivity;
                 state.mouseDX = state.mouseDY = 0.0;
                 camera.update(move, dt);
+                for (const Scenario::Turn& t : sc.turns)  // a scenario's turns, by frame (not time)
+                    if (frame >= t.frame && frame < t.until) camera.yaw += t.degrees * std::numbers::pi / 180.0;
 
                 // Uses: fire on press, repeat while held.
                 if (pick) game.pick(camera);

@@ -256,17 +256,15 @@ where the 3D is missing. The 2D mesh already fits the terrain's
 surface, steep slopes included, and the GPU already picks visible points
 on it stochastically.
 
-What this replaces, and why: today a tile is 3D when the ground at its
-centre lies within the handover, and where both are drawn the 2D is
-sunk below the surface by its error so the 3D wins (b5). That leaves
-four problems:
+What this replaces, and why: where both are drawn, the 2D was sunk below
+the surface by its error so the 3D wins (b5), and the 2D was hidden
+where per-node coverage said the 3D drew its whole footprint. That
+leaves three problems:
 - the sunk 2D reads as a shallow hole in the 3D terrain where both show,
   marking their boundary;
 - slivers of the 2D's triangles show in the 3D's concave corners;
 - coverage is decided per node, so a surface straddling two stacked 3D
-  nodes leaves the 2D unsunk under them (case 4);
-- a tile's centre height can miss a steep slope that rises out of the
-  3D's reach.
+  nodes leaves the 2D unsunk under them (case 4).
 
 **Assumptions** (owner, 2026-12-12), which the design leans on:
 1. No 2D is meant to stay in front of 3D: where both exist, the 3D is
@@ -327,9 +325,8 @@ drawn over the 3D's water (`coast.json`) goes wherever the floor is
 drawn.
 
 **Retired:** sinking and the coverage bookkeeping (b5), case 4's
-failure, and tiles as the 3D's extent (the 3D follows what the samples
-find). Column nodes in the reach can no longer be released under 3D
-tiles: they are drawn where the 3D isn't yet.
+failure, and tiles (the 2D's cap-sized column nodes marked 3D or 2D by
+their centre's height, unread since the stencil).
 
 **Cost.** The stencil test is nearly free, and early stencil rejects
 the 2D's covered fragments before shading; the 2D's vertex and raster
@@ -764,8 +761,7 @@ them, noted in brackets.
    samples on 3D, the gap and face picks (the core of 6d's one
    visibility fill, brought forward); whether the walk passes air in
    front of the ground or starts at it, settled with the details.
-   Sinking, the coverage bookkeeping and tiles as the 3D's extent
-   retired. Cases written and tested one by one: case 4, the 2D over the
+   Sinking, the coverage bookkeeping and tiles retired. Cases written and tested one by one: case 4, the 2D over the
    3D's water, a 2D hill in front of drawn 3D, a turn through unseen
    directions within the reach, a walk. Looked at: the 2D above the
    3D's skyline, far 3D through a 2D hill, and how long each lasts.
@@ -899,10 +895,37 @@ them, noted in brackets.
          3D because the 2D's samples now ask for it wherever it shows within
          the reach, out to 2,048, while tiles still stop at the handover's
          1,024 for what else is made: some of stage 3's 3D arriving early.
-     - *Stage 3, tiles retired:* the 3D wanted throughout the reach and
-       made where samples ask; column nodes in the reach made; the tile
-       tests rewritten; a turn and a walk measured for hole and
-       see-through pixels and how long they last; the matrix again.
+     - *Stage 3, tiles retired.* Tiles no longer decide anything: the
+       3D has been planned by distance everywhere since v0.2.15, made only
+       where something asks; their `hidden` flag is unread since stage 1;
+       only tests read which are 3D. So the stage is a removal: the
+       Surveyor's tiles and the flag, the tests that used them reworked;
+       a turn and a walk measured for hole pixels.
+       - **Built** (2026-12-12): `Surveyor::markTiles`, `tiles3D()`,
+         `SurveyorRules::tiles` and `TerrainNode::hidden` removed, the
+         stale comments with them. The quadtree marked out unchanged: its
+         column nodes (boxes and detail) fingerprinted over six viewpoints
+         at two places, identical before and after (3,186 and 2,553
+         nodes). Tests: `fill3D` and the cases ask for the ground within
+         the handover in place of the 3D tiles; cases 1, 9 and 19, 17
+         restated (the ground drawn everywhere; 3D released by moving
+         away, its ground drawn at once and back again, 480 points, none
+         undrawn; ground outside every cube root drawn, 3,216 points);
+         `testTiles` reduced to its last check (`testHighAbove`: nothing
+         3D made from 3,000 above); `testRungs` and `testUnderground`
+         without tiles. A scenario `turn` event (degrees a frame over a
+         frame range). Release and Debug 37/37; no validation errors.
+         HD 620, a full turn in 240 frames at each place's first ground
+         spot, settled 600 frames first, against standing the same length
+         (two runs each): frames with hole pixels (the gap candidates)
+         ground-3d none either way; mountains 84% of frames turning, up to
+         23 pixels, against 1 pixel standing every frame; far-field the
+         same 351 pixels standing and turning, there before 6a too (on
+         `main` and the matrix's runs alike; to look into apart). Frame p99
+         turning 46 to 81 ms against 19 standing (the 3D the turn brings in,
+         meshed on the main thread). Walks against the matrix's (before
+         6a): ground-3d no holes either way; mountains 504 → 461 frames of
+         840 with hole pixels, at most 7; far-field p99 415 → 351.
 6b. **2D sampling, optimized** (owner, 2026-12-12). Details to propose;
    the 2D's cost above is the starting point.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to

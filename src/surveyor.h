@@ -31,12 +31,12 @@
 //     roots of 2^cubeRootLog2 whose centres are within rung8; a cube node
 //     splits while its centre is within its size's radius (128 realBlocks,
 //     256 rung2, 512 handover, 1,024 rung8); a leaf's detail is its size's
-//     rung (64 Full, 128 Coarse2, 256 Coarse4, 512 Coarse8).
-//   - Tiles (v0.2.14, with rules.tiles, on from step c): the 2D's cap
-//     nodes (512 units). A tile is 3D if the ground at its centre is within
-//     the handover. Its
-//     column node is None (not made, not drawn); cube nodes wholly under
-//     2D tiles are None, except where eager.
+//     rung (64 Full, 128 Coarse2, 256 Coarse4, 512 Coarse8). Every cube
+//     node is planned by distance alike; its leaves are made only where
+//     something asks (the eager chunks, the signals, the seen samples).
+//     Where the 2D and the 3D both draw, the stencil keeps the 2D off the
+//     3D's pixels (octree step 6a), so nothing here divides the ground
+//     between them.
 //   - A made node that is certain (air, water, solid) gets no children.
 //   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
 //     detail (TerrainNode::detail) is Full while it meets the sphere (kept
@@ -77,14 +77,11 @@ struct SurveyorRules {
     // Hysteresis (v0.2.16 step a): a node that split stays split until the
     // viewpoint is (1 + hysteresis) times the distance it split at: cube
     // nodes at each rung's radius, cube roots at rung8, column nodes under
-    // the level rule (and its early stop), and 3D tiles at the handover. So
+    // the level rule (and its early stop). So
     // a viewer moving back and forth across a boundary doesn't swap meshes
     // each time. The plan then depends on what is split, not on the
     // viewpoint alone.
     double hysteresis = 0.125;  // a placeholder, to tune by eye on walk.json
-    // 3D and 2D by tile (versions.md v0.2.14; on from step c, once coarse
-    // 3D is made). Off: the 2D everywhere, hidden under drawn 3D leaves.
-    bool tiles = true;
     // Far surfaces' tolerance (far_tolerance.h; v0.2.15 step d), in pixels
     // at the reference screen: where the 2D beyond the 8-unit rung stops
     // splitting, and how far its triangles may stray. Read as nodes are
@@ -134,9 +131,6 @@ public:
 
     // The 2D's finest spacing (0: none).
     double capSpacing() const;
-    // The tiles (the cap's column nodes, by minimum corner) the last plan
-    // classed 3D (with rules.tiles).
-    const std::set<std::pair<std::int64_t, std::int64_t>>& tiles3D() const { return tiles3D_; }
     // Whether the last plan left refinement for a later one (one rung at a
     // time, v0.2.16 b6): the view plans again soon, not only on a move.
     bool refinementLeft() const { return refinementLeft_; }
@@ -169,7 +163,6 @@ private:
     // old ones (owner, 2026-12-05: no hashing; easy to batch later).
     double groundAt(std::int64_t x, std::int64_t y, int log2) const;
     double centreDistance(const cartographer::NodeBox& cube) const;
-    void markTiles();  // tiles3D_ and the column nodes' intent
     double allowedSpacing(double distance) const;
     // The 2D plan: every column node to split, from the column roots, by
     // distance and the cap, 2:1 balanced.
@@ -196,7 +189,6 @@ private:
 
     Terrain& t_;
     bool refinementLeft_ = false;
-    std::set<std::pair<std::int64_t, std::int64_t>> tiles3D_;
     SurveyorRules rules_;
     WorldPos viewpoint_;
 };
