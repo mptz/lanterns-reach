@@ -67,3 +67,20 @@ The distinct_from texts that became two-way lookalikes, from commit 7ccafb9:
 - `murnong` / `cats-ear`: the weedy flatweed that now fills its grasslands; murnong buds nod before they open
 - `pigface` / `sour-fig`: the South African sea fig, now invasive on Australian coasts and hybridising with pigface
 - `indian-mustard` / `argemone`: Mexican prickly poppy, whose seed looks like mustard seed and poisons the oil
+
+## Rulings after step 2 (all ten lists reviewed, 950 candidates)
+Owner, 2026-12-14. To be applied in the central pass.
+- **Cosmopolitan to europe-mediterranean** (lore all European): `buttercup`, `broad-leaved-dock`,
+  `scarlet-pimpernel`, `harebell`, `bog-myrtle`. The boreal plants (`ribwort-plantain`,
+  `marsh-marigold`, `twinflower`, `bog-rosemary`, `bogbean`, `butterwort`) stay cosmopolitan.
+- **`sweet-flag`** moves from east-asia to cosmopolitan, with its `japanese-iris` lookalike link.
+- **`buckwheat`** stays in east-asia; the Russian and Breton lore goes on the entry.
+- **`tiger-nut`** stays in sub-saharan-africa; Spanish horchata is lore.
+- **Yardlong bean** is lore on `cowpea`, not an entry.
+- **`pasqueflower`** stays in north-america.
+- **Add** dill, caraway and sea squill to europe-mediterranean.
+- **Oceania's** 40% shrubs and 5 ferns are accepted; `whisk-fern` stays.
+- **Tree catalogue:** *Aethophyllum* is removed from `voltzia`'s `stands_for` (done), since the
+  plant list's `aethophyllum` holds it.
+- **Section B items** of every design/plants/review/*.md are applied as the reviewers proposed,
+  unless a ruling above says otherwise.
