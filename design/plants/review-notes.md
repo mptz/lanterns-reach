@@ -199,3 +199,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `corkwood` reaches 24 m and is rated deadly (perhaps a tree-catalogue entry). `bush-banana` is
   now *Leichhardtia australis*. `kangaroo-apple`'s fruit is 1–1.5 cm, not egg-sized.
   `australian-mistletoe` lists 12 eucalypt and wattle ids from a genus-level source.
+- East Asia 3-4: `victory-onion`'s East Asian plants are *Allium ochotense* on en.wikipedia
+  (kept *A. victorialis*); `urajiro` is *Gleichenia japonica* on ja.wikipedia; `zoysia`'s
+  en.wikipedia range (Southeast Asia) conflicts with ja (Japan, Korea, China). Rated `unknown`
+  though tagged poisonous: `wild-ginger`. Possible new pairs: `red-spider-lily` with
+  `chinese-chives` or `wild-garlic` (leaves mistaken for them); `scopolia`/`hosta` (picked for
+  urui). Thin: `sheepgrass`, `wind-orchid`, `winter-jasmine`, `wild-ginger`.
