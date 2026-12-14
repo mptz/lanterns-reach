@@ -1,0 +1,2490 @@
+- id: kanna
+  names:
+  - kanna
+  - kougoed
+  - channa
+  scientific: Sceletium tortuosum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Cape Provinces of South Africa, in about 50 subpopulations from Namaqualand to Montagu and Aberdeen
+    ecosystem: Karoo succulent shrubland
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: judged from its Karoo habitat; does not tolerate frost in cultivation
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: karroid ground among other low succulents
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given by the source
+  form:
+    habit: low succulent whose stems become woody with age
+    height_m: null
+    spread_m: null
+    leaves: recurved, fleshy, full of glistening water cells; dried, they leave a skeleton of veins, which gives the genus its name
+    flowers: pale, stalkless, many-petalled vygie flowers
+    flower_size_cm:
+    - 2
+    - 3
+    fruit: null
+    underground: roots
+    armature: null
+    smell: null
+    notable: more than 25 alkaloids, mostly of the mesembrine type, about 1–1.5% in all; most in the leaves, stems and flowers
+  edibility:
+    rating: psychoactive
+    edible_parts: []
+    preparation: chewed, smoked or taken as snuff after traditional fermenting, which lowers its oxalates
+    toxins:
+    - mesembrine
+    - oxalates
+    effects: "mood-lifting and euphoric, described as MDMA-like; human toxicology is little studied, and animal studies found no toxic effects at the doses tried"
+    cultivated: grown from seed or cuttings, frost-tender
+    market: sold in Cape Town as a ground brown powder, and abroad as capsules, teas, tinctures and snuff
+  products:
+    food: []
+    medicinal:
+    - traditional remedy for thirst, hunger and fatigue
+    - an oil made with sheep-tail fat for infant colic
+    - modern capsules, teas and tinctures for mood
+    psychoactive:
+    - kougoed, chewed, smoked or snuffed, sometimes with cannabis
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - used by the San and Khoi for thirst, hunger and fatigue and for spiritual purposes, and traded among them
+    - kougoed is Afrikaans for roughly "chewable thing"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a Karoo trance plant that quiets hunger and thirst"
+    dimensions:
+    - enigma
+    hooks:
+    - a fermented chew that lets a traveller cross dry country without hunger
+    - the leaf that dries to a skeleton of itself
+  sources:
+  - https://en.wikipedia.org/wiki/Sceletium_tortuosum
+- id: kapokbos
+  names:
+  - kapokbos
+  - wild rosemary
+  - Cape snowbush
+  scientific: Eriocephalus africanus
+  rank: group
+  stands_for:
+  - Eriocephalus ericoides
+  - Eriocephalus punctulatus
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: South Africa and Namibia; E. africanus across the Western and Eastern Cape and Namaqualand
+    ecosystem: fynbos and Karoo shrubland
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: judged from its fynbos and Karoo range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open shrubland among other Karoo bushes
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given by the sources; the heads turn woolly after flowering
+  form:
+    habit: bushy, rosemary-like shrublet
+    height_m: null
+    spread_m: null
+    leaves: small, lightly felted, matt silvery
+    flowers: small heads in clusters, a few snowy white rays round brown and pale yellow centres
+    flower_size_cm: null
+    fruit: seed heads that become very woolly after flowering, like tufts of snow
+    underground: null
+    armature: null
+    smell: spicy, more so when bruised, likened to rosemary; the oil is herbaceous and balsamic
+    notable: birds line their nests with the wool of the empty seed heads
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: used in small amounts as a cooking herb
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, for its herbal use and snowy look
+    market: null
+  products:
+    food:
+    - leaves as a herb
+    medicinal:
+    - E. ericoides used at the Cape to bring on sweating and as a diuretic
+    - E. punctulatus burnt by the Southern Sotho to fumigate huts during colds, diarrhoea and illness, and after a death
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - steam-distilled essential oil for perfume and medicinal products
+    - minor browse for flocks and antelope
+    - nectar and pollen for many insects
+  lore:
+    folklore: []
+    cultures:
+    - livestock browsing Eriocephalus give Karoo lamb its flavour
+    - Southern Sotho fumigation of the sick and the house of the dead with E. punctulatus
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a herb also burnt to cleanse a house after a death"
+    dimensions:
+    - terra
+    hooks:
+    - a cleansing smoke for sickrooms and houses of the dead
+    - wool from the seed heads as a soft crafting material
+  sources:
+  - https://en.wikipedia.org/wiki/Eriocephalus_africanus
+  - https://en.wikipedia.org/wiki/Eriocephalus
+- id: karoo-bush
+  names:
+  - Karoo bush
+  - karoobossie
+  - skaapbos
+  - African sheepbush
+  - goeiekaroo
+  scientific: Pentzia incana
+  rank: group
+  stands_for:
+  - 'Pentzia incana: ankerkaroo'
+  - 'Ruschia and Drosanthemum: the vygie bushes'
+  - 'Pteronia: the gombossie'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: South Africa and Namibia; imported to Australia
+    ecosystem: Succulent Karoo and Nama Karoo shrubland, also renosterveld and fynbos
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: the Nama Karoo gets 100–520 mm of rain a year, mostly December to March, with frost in July nights
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: the dwarf shrubs spaced across the open Karoo plains
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given by the source
+  form:
+    habit: grey, downy dwarf shrub with upright fibrous branches
+    height_m: 0.6
+    spread_m: null
+    leaves: in bundles, 3–9 mm, egg- or wedge-shaped, split once or twice
+    flowers: yellow, chamomile-like button heads
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - grazing for sheep, the "good karoo" of its Afrikaans name
+  lore:
+    folklore: []
+    cultures:
+    - goeiekaroo, "good karoo", the farmers' name for it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: the grey scrub that makes the Karoo"
+    dimensions:
+    - terra
+    hooks:
+    - set dressing for the open semi-desert, with flocks among the bushes
+  sources:
+  - https://en.wikipedia.org/wiki/Pentzia_incana
+  - https://en.wikipedia.org/wiki/Nama_Karoo
+- id: katemfe
+  names:
+  - katemfe
+  - miraculous berry
+  - sweet prayer plant
+  - moi-moi leaf
+  - ewe eran
+  - African serendipity berry
+  scientific: Thaumatococcus daniellii
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'miracle-fruit: a shrub whose berry makes sour things taste sweet'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - edible
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: tropical West Africa from Sierra Leone south-east to Gabon and the Democratic Republic of the Congo; introduced in Australia and Singapore
+    ecosystem: lowland rainforest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: null
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: the rainforest floor, spreading from rhizomes near the surface
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: evergreen
+    note: flowers at the start of the rainy season; fruit ripens about 13 weeks after flowering
+  form:
+    habit: clumps of single big leaves on long stalks from a creeping rhizome
+    height_m:
+    - 3
+    - 4
+    spread_m: null
+    leaves: ovate-elliptic paddles up to 60 cm long and 40 cm wide
+    flowers: pale purple, on spikes from the lowest node of the rhizome, at or below the ground
+    flower_size_cm: null
+    fruit: fleshy three-angled fruit, dark red-brown when ripe, with three black very hard seeds and an aril, borne at or below ground level
+    underground: rhizome
+    armature: null
+    smell: null
+    notable: the aril holds thaumatin, a protein at least 3,000 times as sweet as sugar, slow to come and lingering
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit arils
+    preparation: the aril is eaten, or used to sweeten bread and over-fermented palm wine; the leaves wrap food for cooking
+    toxins: []
+    effects: null
+    cultivated: grown for thaumatin
+    market: leaves sold in Nigeria for wrapping locust beans, ofada rice and pounded yam
+  products:
+    food:
+    - thaumatin sweetener from the aril
+    - leaves for wrapping and steaming food
+    - seed jelly that swells to ten times its weight, offered as an agar substitute
+    medicinal:
+    - leaf sap used against venoms, stings and bites
+    - leaf and root sap as a sedative; also a laxative and emetic in Ivory Coast and Congo
+    psychoactive: []
+    fibre:
+    - petioles woven into mats
+    - whole leaves for roofing
+    dyes: []
+    other:
+    - petioles for tools and building
+  lore:
+    folklore: []
+    cultures:
+    - sweetening over-fermented palm wine in West Africa
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a fruit thousands of times sweeter than sugar, ripening on the ground"
+    dimensions:
+    - terra
+    hooks:
+    - a sweetener that makes sour or spoiled drink palatable
+    - leaves as a cook's wrapping and a roofer's thatch
+  sources:
+  - https://en.wikipedia.org/wiki/Thaumatococcus_daniellii
+- id: kikuyu-grass
+  names:
+  - kikuyu grass
+  - kikuyu
+  scientific: Cenchrus clandestinus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: the highlands of East Africa, home of the Kikuyu people; introduced across Africa, Asia, Australia, the Americas and the Pacific
+    ecosystem: highland grassland; lawns and pastures
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: grows best in humid heat; moderately drought tolerant
+    elevation_m: null
+    substrate: sandy soil, favouring moist ground
+    hosts: []
+    niche: open ground, spreading over lawns, pastures and waterways
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given by the source
+  form:
+    habit: dense mat from thick runners and rhizomes, sending up bunches of blades at rooted nodes
+    height_m:
+    - 0.07
+    - 0.15
+    spread_m: null
+    leaves: flat or folded, 1–15 cm long and 1–5 mm wide
+    flowers: flowering stems very short, hidden among the leaves, which gives the name clandestinus
+    flower_size_cm: null
+    fruit: null
+    underground: rhizomes and stolons; snapped-off pieces regrow
+    armature: null
+    smell: null
+    notable: resists mowing and grazing, and grows through gaps in stones and tiles
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: lawn, golf-course rough and livestock pasture
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - pasture for livestock
+    - lawn grass in Australia, New Zealand, South Africa and southern California
+  lore:
+    folklore: []
+    cultures:
+    - named for the Kikuyu people of the Kenyan highlands
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a lawn grass that smothers what it escapes into"
+    dimensions:
+    - terra
+    hooks:
+    - a weed that regrows from every broken fragment
+  sources:
+  - https://en.wikipedia.org/wiki/Cenchrus_clandestinus
+- id: king-protea
+  names:
+  - king protea
+  - giant protea
+  - honeypot
+  - koningsuikerbos
+  - koningsprotea
+  scientific: Protea cynaroides
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sugarbush: smaller, narrower cup-shaped heads'
+  - 'wagon-tree: the tree protea'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - flowers
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the south-western and southern Western Cape of South Africa, from the Cederberg to Gqeberha
+    ecosystem: fynbos
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: dry hot summers and wet cool winters
+    elevation_m:
+    - 0
+    - 1500
+    substrate: poor, phosphorus-deficient sandstone soils
+    hosts: []
+    niche: open fynbos slopes
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; af.wikipedia says it flowers throughout the year; seed months not given
+  form:
+    habit: multi-stemmed shrub
+    height_m:
+    - 0.35
+    - 2
+    spread_m: 2
+    leaves: large, dark green, glossy, tough and leathery
+    flowers: a bowl of stiff bracts, creamy white to deep crimson, the prized ones pale pink with a silvery sheen, round a crown of florets
+    flower_size_cm:
+    - 12
+    - 30
+    fruit: wind-dispersed seed
+    underground: thick underground stem full of dormant buds, and a large taproot
+    armature: null
+    smell: null
+    notable: the largest flowerhead of the proteas; resprouts from its underground stem after fire
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and cut flower, with 81 garden varieties
+    market: cut flowers with a long vase life, also air-dried
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut and dried flowers
+    - nectar for sunbirds, the Cape sugarbird, honeybees and protea beetles
+  lore:
+    folklore: []
+    cultures:
+    - South Africa's national flower, on its coat of arms
+    - gives the national cricket team its name, the Proteas
+    - a political debate in the early 1990s over putting it on the rugby shirt in place of the springbok
+    symbolism:
+    - the emblem of South Africa's sports confederation and Olympic committee
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: a national emblem that rises again from fire"
+    dimensions:
+    - terra
+    hooks:
+    - a fire-scarred slope that flowers again from buried buds
+    - the flower of a people's banner
+  sources:
+  - https://en.wikipedia.org/wiki/Protea_cynaroides
+  - https://af.wikipedia.org/wiki/Koningsprotea
+- id: kinkeliba
+  names:
+  - kinkeliba
+  - kinkéliba
+  - sekhaw
+  - douté
+  scientific: Combretum micranthum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'leadwood: the tree Combretum'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: West Africa from Senegal to Nigeria, with Niger, Burkina Faso and the Central African Republic; also Sudan
+    ecosystem: Sahel and savanna woodland, tiger bush
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: judged from its Sahel and savanna range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: the shrub layer of savanna woods, tiger-bush thickets and hills
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources; leaves are cut in the dry season
+  form:
+    habit: bushy shrub, sometimes in clumps, its branch tips twining
+    height_m:
+    - 4
+    - 5
+    spread_m: null
+    leaves: short-stalked, broadly oval, pointed, leathery, dark green
+    flowers: small, white, in spikes
+    flower_size_cm: null
+    fruit: papery samara with four wings, about 1.5 cm long and wide
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: leaves steeped in boiling water as tea, with sugar and milk, drunk with bread at sundown
+    toxins: []
+    effects: null
+    cultivated: false
+    market: leaves, bark and twigs sold in bundles tied with borassus-palm strips, most in the dry season before and during Ramadan
+  products:
+    food:
+    - leaf tea
+    medicinal:
+    - root decoction for Guinea worm
+    - leaf tea taken as diuretic, digestive and depurative
+    - popularised by Édouard Heckel in 1891 against bilious haematuric fever
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - branches for stools, beds and tool handles
+  lore:
+    folklore: []
+    cultures:
+    - drunk by Wolof, Fula and Mandinka Muslims to break the Ramadan fast
+    - the name is thought to come from Fula
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "light: the tea that breaks the fast at sundown"
+    dimensions:
+    - terra
+    hooks:
+    - a market bundle of leaves for an evening tonic
+  sources:
+  - https://en.wikipedia.org/wiki/Combretum_micranthum
+  - https://fr.wikipedia.org/wiki/Kinkéliba
+- id: kiwano
+  names:
+  - kiwano
+  - horned melon
+  - jelly melon
+  - gakachika
+  - African horned cucumber
+  scientific: Cucumis metuliferus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nara-melon: leafless spiny shrub of the dunes'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - striking
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: southern Africa, from Angola, Zambia and Malawi to South Africa, with the Kalahari
+    ecosystem: dry savanna and Kalahari sandveld
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: judged from its Kalahari range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: trailing over open ground in the rainy season
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given by the source
+  form:
+    habit: trailing or climbing annual vine
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: orange when ripe, covered in horn-like spines, with soft lime-green jelly round the seeds; tastes of banana, cucumber and lime
+    underground: null
+    armature: horn-like spines on the fruit
+    smell: null
+    notable: one of the few water sources of the Kalahari dry season, with the tsamma and the gemsbok cucumber
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit
+    preparation: eaten at any stage of ripeness, as a snack or in salads; some eat the peel
+    toxins: []
+    effects: null
+    cultivated: field crop, and a grafting rootstock for melons against nematodes
+    market: null
+  products:
+    food:
+    - fruit
+    - water in the dry season
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a traditional food plant in Africa; gaka or gakachika in northern Zimbabwe
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a horned orange fruit full of green jelly"
+    dimensions:
+    - terra
+    hooks:
+    - a water melon for desert crossings
+  sources:
+  - https://en.wikipedia.org/wiki/Horned_melon
+- id: krantz-aloe
+  names:
+  - krantz aloe
+  - candelabra aloe
+  - kransaalwyn
+  scientific: Aloe arborescens
+  rank: group
+  stands_for:
+  - 'Aloe maculata: soap aloe, stemless'
+  - 'Aloe polyphylla: spiral aloe, the national plant of Lesotho'
+  - the other rosette and shrubby aloes of southern Africa
+  distinct_from:
+  - 'bitter-aloe: a single-stemmed tree aloe tapped for bitter sap'
+  - 'tree-aloe: tall tree'
+  - 'quiver-tree: tree'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - flowers
+  - ecological
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: south-eastern southern Africa (South Africa, Mozambique, Zimbabwe, Malawi); naturalised in the western Mediterranean, Australia, California, Japan and Korea, invasive in Portugal
+    ecosystem: rocky mountain slopes and cliffs
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: judged from its range; needs at least 10 °C in cultivation
+    elevation_m:
+    - 0
+    - 2800
+    substrate: rock
+    hosts: []
+    niche: rocky outcrops, exposed ridges and krantzes (cliffs)
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; the source says only that it flowers in winter, given here as June to August
+  form:
+    habit: sprawling many-headed succulent shrub, sometimes tree-sized
+    height_m:
+    - 2
+    - 3
+    spread_m: null
+    leaves: fleshy, blue-tinged green, 50–60 cm long and 5–7 cm wide, in rosettes at the branch ends, with small spines along the edges
+    flowers: cylindrical red-orange tubes up to 4 cm long, on unbranched spikes, two to several per rosette
+    flower_size_cm: 4
+    fruit: woody capsule up to 2.5 cm with many sharply three-angled seeds
+    underground: null
+    armature: small spines along the leaf edges
+    smell: null
+    notable: sweet nectar draws birds, bees and butterflies
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and living hedge, easily grown from cuttings
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - living fences and security hedges
+    - nectar for birds, bees and butterflies
+  lore:
+    folklore: []
+    cultures:
+    - planted round kraals, where the aloes outlast the abandoned kraals
+    - krantz is Afrikaans for a rocky cliff
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a spiny hedge that marks where a kraal once stood"
+    dimensions:
+    - terra
+    hooks:
+    - a ring of aloes on an empty hillside as the trace of an old homestead
+  sources:
+  - https://en.wikipedia.org/wiki/Aloe_arborescens
+  - https://de.wikipedia.org/wiki/Aloe_arborescens
+- id: leatherleaf-fern
+  names:
+  - leatherleaf fern
+  - seven-weeks fern
+  - iron fern
+  - leathery shieldfern
+  scientific: Rumohra adiantiformis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  group: fern
+  life_cycle: perennial
+  habitat:
+    range: mainly the tropical southern hemisphere; southern Africa, the western Indian Ocean islands, South America and the Caribbean, Papua New Guinea and Australasia
+    ecosystem: forest
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from its range, from New Zealand's podocarp forests to the tropics
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: forest floor and ground cover
+    strata:
+    - herbaceous
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: a fern; spore months not given by the source
+  form:
+    habit: bushy tufted fern
+    height_m: 0.9
+    spread_m: 0.9
+    leaves: glossy dark green, leathery fronds with prominent scales on the stalks
+    flowers: null
+    flower_size_cm: null
+    fruit: round sori under the leaflets of ordinary fronds
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: ground cover and houseplant, and for florists' foliage
+    market: thousands of people in Brazil earn by wild-harvesting the fronds for flower arrangements
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - florists' greenery
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - long-lasting fronds for garlands and offerings
+  sources:
+  - https://en.wikipedia.org/wiki/Rumohra_adiantiformis
+- id: lithops
+  names:
+  - living stones
+  - lithops
+  - pebble plant
+  - beeskloutjie
+  scientific: Lithops
+  rank: genus
+  stands_for:
+  - 'Conophytum: the cone plants, smaller pebble succulents'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - striking
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Namibia and South Africa, with edges of Botswana and perhaps Angola
+    ecosystem: dry grassland, veld and bare rocky ground
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      - semi-arid
+      note: rainfall from about 700 mm a year to almost none, some species living mainly on dew; summer-rain and winter-rain species
+    elevation_m: null
+    substrate: most species tied to one kind of rock
+    hosts: []
+    niche: sunk flush with gravel and stones it matches, from sea level to high mountains
+    strata:
+    - floor
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 3
+    - 4
+    - 5
+    fruiting: []
+    foliage: evergreen
+    note: southern hemisphere; flowers usually in autumn (given here as March to May), some species earlier or later; capsules open when wet
+  form:
+    habit: a pair of fused fleshy leaves, almost stemless, mostly buried
+    height_m: null
+    spread_m: null
+    leaves: two bulbous leaves facing each other across a slit, with a translucent window on top, patterned cream, grey and brown with dots and red lines
+    flowers: one yellow or white daisy-like flower per pair from the slit, often sweetly scented, opening in the afternoon and closing in the evening
+    flower_size_cm: null
+    fruit: dry capsule that opens when wet, the raindrops throwing out the seed
+    underground: roots
+    armature: null
+    smell: flowers often sweetly scented
+    notable: camouflaged as pebbles; Burchell picked one up in 1811 as a "curiously shaped pebble"
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, popular houseplants
+    market: poached for the horticultural trade
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the name is Greek for "stone face"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "high: plants that pass for stones until they flower"
+      liminality: "moderate: a field of pebbles that is alive"
+    dimensions:
+    - enigma
+    hooks:
+    - a hidden-object find among the gravel
+    - seeds released only by rain
+  sources:
+  - https://en.wikipedia.org/wiki/Lithops
+- id: madagascar-periwinkle
+  names:
+  - Madagascar periwinkle
+  - rosy periwinkle
+  - vinca
+  - pervenche de Madagascar
+  - graveyard plant
+  - vonenina
+  scientific: Catharanthus roseus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  - flowers
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: endemic to Madagascar; pantropical in cultivation and naturalised widely, including Australia, India and the United States
+    ecosystem: dry coasts of southern Madagascar; disturbed ground
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: grown outdoors where it stays above 5–7 °C
+    elevation_m: null
+    substrate: dry, poor, well-drained soil
+    hosts: []
+    niche: roadsides, fallow fields and coastal scrub
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    fruiting: []
+    foliage: evergreen
+    note: flowers all year in the tropics, spring to late autumn in warm temperate gardens
+  form:
+    habit: evergreen subshrub or herb
+    height_m: 1
+    spread_m: null
+    leaves: oval, glossy, hairless, 2.5–9 cm, in opposite pairs, with a pale midrib
+    flowers: five flat lobes, white with a yellow or red eye through to dark pink with a red eye
+    flower_size_cm:
+    - 2
+    - 5
+    fruit: pair of slender follicles 2–4 cm long
+    underground: null
+    armature: null
+    smell: null
+    notable: over 120 alkaloids
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - vinca alkaloids (over 120, among them vincristine and vinblastine)
+    effects: "all parts poisonous if swallowed; reported symptoms are stomach cramps, heart trouble, low blood pressure and paralysis, which can end in death"
+    cultivated: garden ornamental and bedding plant
+    market: about a ton of dried leaves made an ounce of vincristine
+  products:
+    food: []
+    medicinal:
+    - vincristine and vinblastine, chemotherapy drugs; vincristine is used against childhood acute lymphoblastic leukaemia
+    - root and shoot extracts in Ayurveda; used for diabetes, malaria and Hodgkin's lymphoma in traditional Chinese medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - in Madagascar its poison was used in ordeal trials before the tangena (Pierre Boiteau)
+    cultures:
+    - vonenina, from Malagasy "vony nenina", flower of remorse
+    - the vinca alkaloids were found in the 1950s while screening for diabetes drugs; Eli Lilly's Oncovin was approved in 1963
+    - accused of biopiracy, the drugs having earned nothing for the knowledge holders
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "mixed: an ordeal poison that became a cure"
+    dimensions:
+    - terra
+    - enigma
+    hooks:
+    - a late-game medicine refined from a ton of leaves
+    - the flower of remorse in a trial by poison
+  sources:
+  - https://en.wikipedia.org/wiki/Catharanthus_roseus
+  - https://en.wikipedia.org/wiki/Vincristine
+- id: namaqualand-daisy
+  names:
+  - Namaqualand daisy
+  - African daisy
+  - Cape marigold
+  - gousblom
+  scientific: Dimorphotheca sinuata
+  rank: group
+  stands_for:
+  - 'Dimorphotheca pluvialis: rain daisy, white'
+  - 'Ursinia species: yellow and orange daisies'
+  - Arctotis species
+  - 'Osteospermum species: the garden African daisies'
+  distinct_from:
+  - 'gerbera: one big flower on a long stalk'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - flowers
+  - striking
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: western South Africa and Namibia; naturalised in California and Arizona
+    ecosystem: Succulent Karoo semi-desert, Namaqualand
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - arid
+      - semi-arid
+      note: mostly where rain falls in winter; also sandy deserts
+    elevation_m: null
+    substrate: sand
+    hosts: []
+    niche: open ground of the semi-desert after winter rain
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: annual
+    note: southern hemisphere; flowers early in spring; the Namaqualand season starts between August and October
+  form:
+    habit: annual daisy
+    height_m: 0.3
+    spread_m: null
+    leaves: null
+    flowers: yellow or orange daisies with purple markings
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: the first sign of the Namaqualand spring; the season ends when the purple vygies bloom
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the Namakwa daisies herald spring in Namaqualand, the purple vygies its end
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low: a desert that turns to flowers for a few weeks"
+    dimensions:
+    - terra
+    hooks:
+    - a seasonal event when the semi-desert blooms
+  sources:
+  - https://en.wikipedia.org/wiki/Dimorphotheca_sinuata
+  - https://en.wikipedia.org/wiki/Namaqualand
+- id: nara-melon
+  names:
+  - '!nara'
+  - nara melon
+  - butterpip
+  - butter-nut
+  scientific: Acanthosicyos horridus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'kiwano: a leafy annual vine with horned fruit'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  - striking
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: endemic to the Namib Desert of Namibia
+    ecosystem: Namib dunes
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - arid
+      note: survives many years without rain on groundwater
+    elevation_m: null
+    substrate: sand, never stony plains
+    hosts: []
+    niche: dune hummocks over groundwater, along dry rivers and old channels such as the Kuiseb
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting:
+    - 2
+    - 3
+    - 4
+    - 8
+    - 9
+    foliage: leafless
+    note: southern hemisphere; fruiting is the Nama harvest, February to April and August to September
+  form:
+    habit: leafless spiny thicket mounding sand into hummocks
+    height_m: 1
+    spread_m: null
+    leaves: none; green stems and spines do the work of leaves
+    flowers: male and female on separate plants
+    flower_size_cm: null
+    fruit: pale green spiny melon of about 1 kg, with sweet, aromatic, watery yellow-orange pulp and large cream seeds
+    underground: thick taproot reaching down as far as 50 m
+    armature: spines 2–3 cm long
+    smell: null
+    notable: hummocks up to 4 m high covering 1,000–1,500 square metres
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit pulp
+    - seeds
+    preparation: pulp eaten; seeds eaten or exported as butterpips for baking
+    toxins: []
+    effects: null
+    cultivated: false
+    market: nara products sold to tourists by the Topnaar; seeds exported for baked goods
+  products:
+    food:
+    - fruit pulp
+    - butterpip seeds
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - food for gemsbok, ostriches, beetles and jackals, and shelter for desert rodents
+  lore:
+    folklore: []
+    cultures:
+    - the primary staple of the Topnaar (ǂAonin), the Nama clan of the Kuiseb River
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a spiny thicket guarding the only food in the dunes"
+    dimensions:
+    - terra
+    hooks:
+    - a desert people's staple harvested twice a year from spiny mounds
+    - a root that reaches water 50 m down
+  sources:
+  - https://en.wikipedia.org/wiki/Acanthosicyos_horridus
+  - https://en.wikipedia.org/wiki/Topnaar
+- id: natal-plum
+  names:
+  - Natal plum
+  - num-num
+  - amatungulu
+  - big num-num
+  scientific: Carissa macrocarpa
+  rank: group
+  stands_for:
+  - 'Carissa bispinosa: forest num-num'
+  - 'Carissa spinarum: conkerberry, across Africa to Asia'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: coastal South Africa from the Eastern Cape to KwaZulu-Natal and Mozambique, also Zambia, Zimbabwe, the Congo and Kenya; grown in Florida, California, Hawaii and the Caribbean
+    ecosystem: coastal bush and dune forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: salt tolerant
+    elevation_m: null
+    substrate: sand dunes
+    hosts: []
+    niche: dunes and the edges of coastal forest
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: flowers for months, with fruit in summer and autumn alongside the flowers, and all year on mild coasts
+  form:
+    habit: spiny evergreen shrub
+    height_m: null
+    spread_m: null
+    leaves: shiny, deep green
+    flowers: snowy white, scented, the perfume stronger at night
+    flower_size_cm: null
+    fruit: plump, round, crimson
+    underground: null
+    armature: spines
+    smell: perfumed flowers, strongest at night
+    notable: milky latex
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit
+    preparation: eaten out of hand, or made into pies, jams, jellies and sauces
+    toxins: []
+    effects: null
+    cultivated: garden shrub, hedge and fruit
+    market: null
+  products:
+    food:
+    - fruit fresh, in jam, jelly, pies and sauce
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - hedges and salt-tolerant coastal planting
+  lore:
+    folklore: []
+    cultures:
+    - the belief that all but the fruit is poisonous is a myth, perhaps from its milky sap
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: a thorn hedge with sweet fruit"
+    dimensions:
+    - terra
+    hooks:
+    - a jam fruit picked through thorns
+  sources:
+  - https://en.wikipedia.org/wiki/Carissa_macrocarpa
+- id: noog
+  names:
+  - noog
+  - niger seed
+  - nyjer
+  - nug
+  - ramtil
+  scientific: Guizotia abyssinica
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - edible
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: native to Ethiopia, Eritrea and Malawi; grown in India and commercially in Africa and South-East Asia
+    ecosystem: highland fields
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: needs 1,000–1,250 mm of rain a year and moist soil
+    elevation_m: null
+    substrate: light black soils, loams and rocky laterite
+    hosts: []
+    niche: field crop
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: months not given by the source
+  form:
+    habit: erect, stout, branched herb
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: yellow daisy heads
+    flower_size_cm: null
+    fruit: small black achene like a sunflower seed, 30–40% oil
+    underground: null
+    armature: null
+    smell: null
+    notable: self-sterile, needing bees
+  edibility:
+    rating: edible
+    edible_parts:
+    - seeds
+    - seed oil
+    preparation: seed pressed for cooking oil; in southern India made into dry chutney and curry spice
+    toxins: []
+    effects: null
+    cultivated: field crop of the Ethiopian and Eritrean highlands
+    market: sold as Nyjer bird seed, heat-treated on import to kill weed seed
+  products:
+    food:
+    - edible oil, high in linoleic acid
+    - seed in chutney and curry spice in southern India
+    medicinal:
+    - infusion of roasted ground seed with sugar for colds, in Ethiopia
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - oil cake for livestock
+    - oil for soap, paint and emulsions
+    - a paste for treating leather, in Ethiopia
+    - bird seed
+  lore:
+    folklore: []
+    cultures:
+    - sold as "thistle" seed to tempt finch feeders; the trade name Nyjer was coined to replace it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a highland oil seed for cooking, soap and leather
+  sources:
+  - https://en.wikipedia.org/wiki/Guizotia_abyssinica
+- id: okra
+  names:
+  - okra
+  - lady's fingers
+  - gumbo
+  - bamia
+  - kanja
+  scientific: Abelmoschus esculentus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'roselle: red calyces and red stems, no long pods'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: native to East Africa (Ethiopia, Eritrea, eastern Sudan); grown across the tropics and warm temperate regions
+    ecosystem: fields and gardens
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: seed needs soil of at least 20 °C to germinate; grown as an annual in temperate climates
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: crop
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual in cultivation
+    note: first pods about two months after sowing; pods turn woody if not picked within about a week of pollination
+  form:
+    habit: tall upright herb
+    height_m: 2
+    spread_m: null
+    leaves: palmately five- to seven-lobed, 10–20 cm long and broad
+    flowers: five white to yellow petals, often with a red or purple spot at the base
+    flower_size_cm:
+    - 4
+    - 8
+    fruit: pod up to 18 cm, five-sided in section, full of seeds
+    underground: null
+    armature: null
+    smell: crushed seeds smell musky, which gives the genus its Arabic-derived name
+    notable: the pods' mucilage turns stews slimy
+  edibility:
+    rating: edible
+    edible_parts:
+    - young pods
+    - young leaves
+    - seeds
+    preparation: pods cooked, pickled, raw or in salads, acid cooking such as tomato cutting the slime; young leaves cooked as greens; seeds roasted and ground as a caffeine-free coffee substitute
+    toxins: []
+    effects: null
+    cultivated: field and garden crop; 11.5 million tonnes in 2023, 62% of it from India, then Nigeria, Mali and Sudan
+    market: null
+  products:
+    food:
+    - pods, a thickener of soups and of Louisiana gumbo
+    - young leaves as greens
+    - roasted seed as coffee substitute
+    - seed oil
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - stem bast fibre
+    dyes: []
+    other:
+    - mucilage as a flocculant for cleaning water
+  lore:
+    folklore: []
+    cultures:
+    - the word okra is probably from Igbo, first recorded in English in Virginia in 1679
+    - eaten in Ayyubid Egypt, described by Abu al-Abbas al-Nabati in 1216
+    - in the American Civil War it was touted as a coffee substitute, an acre to supply a plantation
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the soup-thickener of a cook's pantry
+    - roasted seed as wartime coffee
+  sources:
+  - https://en.wikipedia.org/wiki/Okra
+- id: papyrus
+  names:
+  - papyrus
+  - papyrus sedge
+  - Nile grass
+  - tankwa reed
+  - paper reed
+  scientific: Cyperus papyrus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - product
+  - ecological
+  - cultural
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: tropical Africa and Madagascar, the Nile, and the Mediterranean in Sicily and the Levant
+    ecosystem: papyrus swamp and sudd, the floating mats of the Nile swamps; lake margins
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - wet
+      note: frost-sensitive, surviving a few degrees of frost if the rhizomes are covered
+    elevation_m: null
+    substrate: flooded swamp, waterlogged soil or water up to 2 m deep
+    hosts: []
+    niche: swamps and lake edges, the main plant of floating sudd in water 1–2 m deep
+    strata:
+    - aquatic
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: flowers in the warm season, all year where water is constant, otherwise from the rainy season into the early dry season
+  form:
+    habit: tall sedge in dense stands from woody rhizomes
+    height_m:
+    - 4
+    - 5
+    spread_m: null
+    leaves: reduced to scales; the triangular green stems are topped by a mop of thread-like rays 10–30 cm long
+    flowers: greenish-brown clusters at the tips of the rays, wind-pollinated
+    flower_size_cm: null
+    fruit: small brown nutlet
+    underground: thick woody rhizome with red-brown papery scales
+    armature: null
+    smell: null
+    notable: stems reach 10 m on high-altitude lake margins
+  edibility:
+    rating: edible
+    edible_parts:
+    - pith of young shoots
+    preparation: raw or cooked
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, water garden
+    market: null
+  products:
+    food:
+    - pith of young shoots
+    medicinal:
+    - papyrus tampons in the Ebers Papyrus
+    psychoactive: []
+    fibre:
+    - papyrus paper
+    - reed boats, among them the tankwa of Lake Tana
+    - sails, mats, cloth, rope, sandals, baskets and blankets
+    dyes: []
+    other:
+    - woody rhizome as fuel
+    - incense
+    - bowls and utensils
+  lore:
+    folklore: []
+    cultures:
+    - garlands of its heads were made for the Egyptian gods
+    - the tankwa, a papyrus fishing boat of Lake Tana in Ethiopia
+    symbolism:
+    - the "gift of the Nile"
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: floating islands of reed where land and water blur"
+    dimensions:
+    - terra
+    - aether
+    hooks:
+    - paper for scribes and maps
+    - reed boats bound by fishermen
+    - floating swamp islands as camps and refuges
+  sources:
+  - https://en.wikipedia.org/wiki/Cyperus_papyrus
+  - https://en.wikipedia.org/wiki/Tankwa
+- id: pearl-millet
+  names:
+  - pearl millet
+  - bulrush millet
+  - mahangu
+  - bajra
+  - kambu
+  scientific: Cenchrus americanus
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'elephant-grass: a perennial relative, taller and without the fat grain spike'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: domesticated in the West African Sahel; grown across Africa and in India
+    ecosystem: dry farmland of the Sahel and savanna
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: drought- and heat-hardy, growing where maize and wheat fail; tolerates saline and acid soils
+    elevation_m: null
+    substrate: poor, dry soils
+    hosts: []
+    niche: field crop
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: a summer annual; months not given by the source
+  form:
+    habit: tall cane-like grass with a dense candle-shaped grain spike
+    height_m:
+    - 0.5
+    - 4
+    spread_m: null
+    leaves: null
+    flowers: dense cylindrical spike
+    flower_size_cm: null
+    fruit: ovoid grain 3–4 mm, from near white to yellow, brown, grey, slate blue and purple, the largest of the millets
+    underground: null
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - grain
+    preparation: porridge (oshifima in Namibia), flatbread (bajra roti, bhakri), gruel, fermented drinks (oshikundu, fura) and beer (burukutu)
+    toxins: []
+    effects: null
+    cultivated: field crop on about 260,000 square kilometres, half the world's millet; India is the largest grower
+    market: null
+  products:
+    food:
+    - grain for porridge, flatbread and gruel
+    - fermented drinks and beer
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - fodder and feed for cattle, goats and chickens
+  lore:
+    folklore: []
+    cultures:
+    - grown in the Sahel of northern Mali by 2500–2000 BCE, and in India by 1500–1100 BCE
+    - mahangu, pounded and winnowed in a prepared yard, is the staple of northern Namibia
+    - bajra roti of Rajasthan, India's top pearl-millet state
+    - 2023 was the UN's International Year of Millets
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the staple grain of the dry edge, grown where nothing else will
+  sources:
+  - https://en.wikipedia.org/wiki/Pearl_millet
+- id: pelargonium
+  names:
+  - pelargonium
+  - geranium
+  - rose geranium
+  - malva
+  - umckaloabo
+  - stork's-bill
+  scientific: Pelargonium
+  rank: genus
+  stands_for:
+  - 'Pelargonium zonale and P. inquinans: parents of the garden geranium'
+  - 'Pelargonium graveolens: rose geranium, perfume oil'
+  - 'Pelargonium sidoides: umckaloabo, a tuberous medicinal species with dark red flowers'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - flowers
+  - product
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: southern Africa, with 90% of the about 280 species, centred on the winter-rain south-west of South Africa; a few in Australia
+    ecosystem: fynbos, Karoo and grassland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: drought- and heat-tolerant, only light frost
+    elevation_m: null
+    substrate: P. sidoides on rocky soils
+    hosts: []
+    niche: open shrubland and rocky grassland
+    strata:
+    - shrub
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given for the genus; P. sidoides flowers nearly all year
+  form:
+    habit: evergreen perennials, subshrubs, stem succulents and tuberous geophytes
+    height_m: null
+    spread_m: null
+    leaves: palmately lobed or pinnate, on long stalks, in scented kinds smelling of rose, lemon or peppermint when touched
+    flowers: five petals, the upper two unlike the lower three; mostly red, orange or white, pink to purple or yellow; P. sidoides dark red to nearly black
+    flower_size_cm: null
+    fruit: beaked seed head like a stork's bill
+    underground: tubers in the geophyte species
+    armature: null
+    smell: leaves of the scented kinds smell of rose, lemon or peppermint
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    - flowers
+    preparation: leaves and flowers of scented kinds flavour desserts, cakes, jellies and teas
+    toxins: []
+    effects: "listed by the ASPCA as toxic to cats, dogs and horses"
+    cultivated: garden ornamental, bedding and window-box plant, and crop for geranium oil
+    market: null
+  products:
+    food:
+    - scented leaves to flavour desserts, jellies and tea
+    medicinal:
+    - P. sidoides root extract sold for colds and bronchitis, without good evidence that it works
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - geranium oil from P. graveolens, rich in geraniol, for perfume; also used to adulterate rose oil
+  lore:
+    folklore: []
+    cultures:
+    - P. triste reached Leiden before 1600; John Tradescant the elder brought seed from Paris to England in 1631
+    - John Dalton found he was colour-blind in 1794 when others called P. zonale flowers pink
+    - called geranium in error, especially in North America, since Linnaeus first put the two genera together
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - scented leaves for the perfumer, rose, lemon or mint
+  sources:
+  - https://en.wikipedia.org/wiki/Pelargonium
+  - https://en.wikipedia.org/wiki/Pelargonium_sidoides
+- id: pincushion
+  names:
+  - pincushion
+  - pincushion protea
+  - luisiesbos
+  - bobbejaanklou
+  scientific: Leucospermum cordifolium
+  rank: group
+  stands_for:
+  - 'Leucospermum species: the pincushions'
+  - 'Mimetes: the bottlebrushes of the fynbos'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - striking
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: L. cordifolium near the south coast of the Western Cape, from the Kogelberg foothills to Bredasdorp
+    ecosystem: fynbos
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - subhumid
+      note: 625–1,025 mm of rain a year, mostly in winter
+    elevation_m:
+    - 30
+    - 450
+    substrate: acid soils from Table Mountain Sandstone
+    hosts: []
+    niche: open hilly fynbos, singly or in groups
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    foliage: evergreen
+    note: southern hemisphere; flowers mid-July to the end of November, fruit falls about two months after flowering
+  form:
+    habit: rounded shrub
+    height_m: 1.5
+    spread_m: 2
+    leaves: hard, green, 2–8 cm long, heart-shaped near the flowers, the lower ones oblong with up to six bony teeth at the tip
+    flowers: flattened globe-shaped heads of yellow, orange or crimson flowers whose long styles curve up and in like pins in a cushion
+    flower_size_cm:
+    - 10
+    - 12
+    fruit: nut-like fruit carried off by ants
+    underground: null
+    armature: null
+    smell: null
+    notable: ants bury the seed in their nests, safe from fire and rodents, and fire wakes it
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental and cut-flower crop
+    market: cut flowers
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - cut flowers
+    - nectar for birds
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a flower like a cushion stuck with pins"
+    dimensions:
+    - terra
+    hooks:
+    - seeds kept safe underground by ants until fire calls them up
+  sources:
+  - https://en.wikipedia.org/wiki/Leucospermum_cordifolium
+- id: raisin-bush
+  names:
+  - raisin bush
+  - velvet raisin
+  - Grewia
+  - brandybush
+  - moretlwa
+  - wild currant
+  scientific: Grewia flava
+  rank: group
+  stands_for:
+  - 'Grewia bicolor: white raisin'
+  - 'Grewia tenax: Sahelian gangoub'
+  - 'Grewia occidentalis: crossberry'
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: G. flava in southern Africa (South Africa, Namibia, Zimbabwe, Angola); the group across Africa's dry bush
+    ecosystem: dry savanna and Kalahari bushveld
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: judged from its range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: dry bush, spreading into grassland under grazing
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources
+  form:
+    habit: shrub
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: small yellowish-brown, slightly lobed berries, sweet but with little flesh
+    underground: null
+    armature: null
+    smell: null
+    notable: the Kalahari truffle is often found at its roots
+  edibility:
+    rating: edible
+    edible_parts:
+    - fruit
+    preparation: gathered in quantity and eaten raw, dried, or fermented into alcoholic drinks
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - fresh and dried berries
+    - fermented drinks
+    medicinal:
+    - some Grewia species are folk remedies for upset stomachs and skin and gut infections
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - wood for bows, knobkerries, traps and tools
+  lore:
+    folklore: []
+    cultures:
+    - the Kalahari truffle (Kalaharituber pfeilii) grows with its roots
+    - the genus is named after Nehemiah Grew, the plant anatomist
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a bow-wood bush whose roots point to buried truffles
+    - berries for brandy
+  sources:
+  - https://en.wikipedia.org/wiki/Grewia_flava
+  - https://en.wikipedia.org/wiki/Grewia
+- id: red-hot-poker
+  names:
+  - red-hot poker
+  - torch lily
+  - kniphofia
+  - vuurpyl
+  - tritoma
+  scientific: Kniphofia uvaria
+  rank: group
+  stands_for:
+  - Kniphofia species of the Drakensberg and Cape
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - well-known
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: K. uvaria in the Cape provinces of South Africa; the genus of about 73 species across Africa; naturalised in south-eastern Australia
+    ecosystem: grassland and wetland edges
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from its range; hardy in gardens to about zone 5
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open ground, in thick clumps where it escapes
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given by the sources
+  form:
+    habit: clumps of grassy leaves under tall flower spikes
+    height_m: 1.5
+    spread_m: null
+    leaves: narrow, grass-like, 10–100 cm long, or broad straps up to 1.5 m in evergreen species
+    flowers: dense spikes of tubular flowers, red, orange and yellow, often two-coloured
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: abundant nectar drinks sunbirds, sugarbirds, bees, and in Ethiopia wolves (K. foliosa)
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - nectar for birds and bees
+  lore:
+    folklore: []
+    cultures:
+    - Ethiopian wolves lap the nectar of K. foliosa and may pollinate it
+    - named for Johann Hieronymus Kniphof, an 18th-century German physician
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "low: a glowing poker of flowers"
+    dimensions:
+    - terra
+    hooks:
+    - a nectar spike that draws birds, and in the highlands wolves
+  sources:
+  - https://en.wikipedia.org/wiki/Kniphofia_uvaria
+  - https://en.wikipedia.org/wiki/Kniphofia
+- id: red-oat-grass
+  names:
+  - red oat grass
+  - red grass
+  - rooigras
+  - themeda
+  - kangaroo grass
+  scientific: Themeda triandra
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: Africa, Asia, Australia (every state) and the Pacific
+    ecosystem: savanna, grassland and open woodland
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      note: judged from its range
+    elevation_m: null
+    substrate: a wide range of soils
+    hosts: []
+    niche: open grassland, and moist roadsides and railway lines
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: grey-green in winter, red-brown in summer
+    note: flowers in summer (months not given)
+  form:
+    habit: tussock grass
+    height_m: 1.5
+    spread_m: 0.5
+    leaves: 10–30 cm long and 1–8 mm wide
+    flowers: large red-brown spikelets on branched stems, the inflorescence 10–30 cm
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: does badly under heavy grazing and is helped by occasional fire
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - grain
+    preparation: ground into flour for bread and porridge (Aboriginal Australia); a famine food in Africa
+    toxins: []
+    effects: null
+    cultivated: trialled as a native grain crop in Australia
+    market: null
+  products:
+    food:
+    - grain flour for bread and porridge
+    - famine food in Africa
+    medicinal:
+    - roots in a West African medicine for painful periods
+    psychoactive: []
+    fibre:
+    - string for fishing nets from leaves and stems (Aboriginal Australia)
+    - hollow stems for thatch and paper pulp in Uganda
+    dyes: []
+    other:
+    - grazing, palatable when young
+  lore:
+    folklore: []
+    cultures:
+    - kangaroo grass, its seed ground for flour in Australia, with evidence back about 30,000 years
+    - studied as a commercial food crop by La Trobe University with the Dja Dja Wurrung Clans Corporation
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low: the red grass of the plains where the herds graze"
+    dimensions:
+    - terra
+    hooks:
+    - a landscape grass that greens after fire and turns red in the dry season
+  sources:
+  - https://en.wikipedia.org/wiki/Themeda_triandra
+- id: renosterbos
+  names:
+  - renosterbos
+  - rhinoceros bush
+  - renosterveld bush
+  scientific: Elytropappus rhinocerotis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: endemic to South Africa, across the Cape Floristic Region, east to Molteno and north to Namibia
+    ecosystem: renosterveld, the shrubland named after it
+    climate:
+      temperature:
+      - warm-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: renosterveld gets 300–600 mm of rain, mostly in winter
+    elevation_m: null
+    substrate: fine clays and silts from shale, or granite soils in drier parts
+    hosts: []
+    niche: open shrubland, spreading on heavily grazed land since stock avoid it
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given by the sources
+  form:
+    habit: grey shrub
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: dull grey, said to be like a rhinoceros's hide
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden plant for wildlife gardens and restoration, mostly a white cultivar
+    market: null
+  products:
+    food: []
+    medicinal:
+    - branch tips steeped in wine or brandy as medicine
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - renosterveld, "rhinoceros field", may be named for the rhinos settlers saw or for this bush's rhino-grey colour
+    - renosterveld has mostly been turned to wheat; less than 2% is formally conserved
+    - quagga, bluebuck, black rhino and lion once grazed and hunted its renosterveld
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: a lost landscape of quagga and rhino, now wheat"
+    dimensions:
+    - terra
+    hooks:
+    - a medicinal brandy steeped with its tips
+    - a grey shrubland haunted by vanished herds
+  sources:
+  - https://en.wikipedia.org/wiki/Dicerothamnus_rhinocerotis
+  - https://en.wikipedia.org/wiki/Renosterveld
+- id: resurrection-bush
+  names:
+  - resurrection bush
+  - mufandichimuka
+  - uvukwabafile
+  scientific: Myrothamnus flabellifolius
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - striking
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: central and southern Africa, from Kenya, Tanzania and the Congo to Botswana, Namibia, Lesotho and KwaZulu-Natal
+    ecosystem: rock outcrops in the mountains
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      note: dry winters and rainy summers
+    elevation_m:
+    - 500
+    - 1900
+    substrate: shallow soil about 15 cm deep over rock, the roots reaching into hollows in the rock
+    hosts: []
+    niche: shallow rocky outcrops
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dries and loses its leaves in the dry winter, greening with the first rain
+    note: flowers after months of dormancy; months not given
+  form:
+    habit: small resinous shrub
+    height_m:
+    - 0.2
+    - 1.2
+    spread_m: null
+    leaves: small, folding up with the stems as they dry
+    flowers: male and female on separate plants
+    flower_size_cm: null
+    fruit: null
+    underground: roots spreading into cracks in the rock
+    armature: null
+    smell: resinous
+    notable: revives from apparent death with the first rains
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: leaves and stems made into tea and spices
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - tea
+    - spice
+    medicinal:
+    - for coughs, influenza, mastitis, backache, kidney complaints, haemorrhoids and stomach pains
+    - smoked for chest pain and low mood
+    - chewed for bad breath and gum disease
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - lotions
+  lore:
+    folklore: []
+    cultures:
+    - known in Shona as mufandichimuka
+    symbolism:
+    - a symbol of hope in some African cultures
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: a dead shrub that lives again with the rain"
+    dimensions:
+    - enigma
+    hooks:
+    - a revival tea for the wounded
+    - a dead-looking bush on the rocks that greens when the rain comes
+  sources:
+  - https://en.wikipedia.org/wiki/Myrothamnus_flabellifolius

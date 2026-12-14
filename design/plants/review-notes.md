@@ -156,3 +156,9 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   written separately. `hook-thorn` reaches 7–9 m (perhaps a tree-catalogue entry). Rated on weak
   sources: `agapanthus` poisonous; `african-potato` unknown. The gloriosa/yam tells describe only
   the gloriosa side. Thin: `african-potato`, `elephant-ear-staghorn`, `endod`, `chikanda-orchid`.
+- Sub-Saharan Africa 3-4: `watermelon`/`colocynth` is `serious` on both sides, though colocynth's
+  record cites deaths (3 g can kill), so `deadly` is arguable. Accepted names now differ: `kanna`
+  (*Mesembryanthemum tortuosum*), `renosterbos` (*Dicerothamnus rhinocerotis*), `roselle`,
+  `white-yam` (kept the candidates'). Tags without sourced support: `krantz-aloe` medicinal,
+  `sugarbush` cultural (South Africa's "Suikerbossie" and the Cape emblem went unsourced).
+  Ratings to look at: `snake-plant` poisonous (pets only), `wild-dagga` psychoactive.
