@@ -1,0 +1,2401 @@
+- id: heliotrope
+  names:
+  - heliotrope
+  - cherry pie
+  - heliotropo
+  scientific: Heliotropium arborescens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - flowers
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Andes of Colombia, Peru and Bolivia; introduced in Ecuador and the Caribbean, invasive in Australia
+    ecosystem: Andean scrub
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range; frost-tender, hardy only to about 5 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: evergreen
+    note: as grown in northern-hemisphere gardens, "from early summer well into autumn", turned into months; flowering in the wild and fruiting not given
+  form:
+    habit: bushy, short-lived shrub
+    height_m:
+    - 0.8
+    - 1.2
+    spread_m: 1.2
+    leaves: dark green and wrinkled
+    flowers: small bright purple to lavender-blue flowers in dense flat clusters; white forms exist
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: intense, vanilla-like (cherry pie); white forms smell of almonds
+    notable: its purple gave the name "heliotrope cyanosis" to the skin colour of the dying in the 1918 flu pandemic
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - pyrrolizidine alkaloids
+    effects: upset stomach and liver damage in people who eat any part; in horses, liver failure ("walking disease", "sleepy staggers") with weight loss, jaundice, sleepiness, incoordination, aimless walking and head pressing, usually from green plants or contaminated hay
+    cultivated: garden ornamental, bedding and balcony plant, grown as an annual where frosts come
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - a garden favourite of Victorian England
+    - a vanilla-scented heliotrope was reportedly laid on Emily Dickinson's coffin
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "low to moderate: the funeral flower of Dickinson's coffin and the colour of the dying"
+    dimensions:
+    - terra
+    hooks:
+    - a sweet-smelling lure whose leaves slowly ruin the liver, a poisoner's garden flower
+  sources:
+  - https://en.wikipedia.org/wiki/Heliotropium_arborescens
+  - https://de.wikipedia.org/wiki/Vanilleblume
+- id: hippeastrum
+  names:
+  - amaryllis
+  - hippeastrum
+  - Barbados lily
+  scientific: Hippeastrum
+  rank: genus
+  stands_for:
+  - Hippeastrum puniceum
+  - garden amaryllis hybrids
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - flowers
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: tropical and subtropical Americas from Mexico to Argentina and the Caribbean, richest in eastern Brazil and the southern Andes of Peru, Bolivia and Argentina
+    ecosystem: seasonally dry scrub and forest edges; some species in flood areas, a few epiphytic
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: country of a marked dry season (de.wikipedia)
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: many in underbrush, others in full sun; some on branches in debris and leaf litter
+    strata:
+    - herbaceous
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: strap leaves, evergreen or deciduous, often appearing after the flowers
+    note: wild flowering months not given; garden bulbs flower in winter, October to April in the northern hemisphere, about two months after planting
+  form:
+    habit: bulb with a hollow flower stalk
+    height_m:
+    - 0.2
+    - 0.75
+    spread_m: null
+    leaves: two to seven strap-like leaves 30–90 cm long and 2.5–5 cm wide, from the bulb
+    flowers: an umbel of 2–15 funnel-shaped trumpets on a hollow scape, usually red or purple in the wild; garden hybrids red, pink, salmon, orange, white, yellow or pale green, often striped
+    flower_size_cm:
+    - 13
+    - 20
+    fruit: three-valved capsule of flat black or brown winged seeds
+    underground: tunicate bulb 5–12 cm across
+    armature: null
+    smell: some wild species fragrant; most cultivars scentless
+    notable: the "amaryllis" of the trade is Hippeastrum; true Amaryllis is South African, a confusion settled in 1987
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - lycorine
+    - isoquinoline alkaloids (at least 64 known from the genus)
+    effects: all parts strongly poisonous, the bulb most; de.wikipedia says (uncited) that a few grams of bulb can be fatal; the sap may irritate sensitive skin
+    cultivated: garden and pot ornamental, forced for Christmas, and a cut flower; the Netherlands and South Africa lead the trade, and Brazil grows about 17 million bulbs a year
+    market: sold as dry bulbs in autumn for winter flowering
+  products:
+    food: []
+    medicinal:
+    - Hippeastrum puniceum in folk medicine for swellings and wounds
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Herbert named it "knight's star" (hippeus, astron) in 1821
+    - "the stylised amaryllis is the symbol of Huntington's disease organisations"
+    symbolism:
+    - the Christmas flower forced indoors in northern winters
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "low to moderate: a showpiece bulb that poisons"
+    dimensions:
+    - terra
+    hooks:
+    - knight's-star bulbs as a winter-flowering decoration with a poisonous core
+  sources:
+  - https://en.wikipedia.org/wiki/Hippeastrum
+  - https://de.wikipedia.org/wiki/Rittersterne
+- id: hoja-santa
+  names:
+  - hoja santa
+  - Mexican pepperleaf
+  - yerba santa
+  - acuyo
+  - momo
+  scientific: Piper auritum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Mexico through Central America to Colombia
+    ecosystem: tropical and subtropical humid forest edges and clearings
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the habitat text
+    elevation_m:
+    - 0
+    - 1500
+    substrate: null
+    hosts: []
+    niche: open spaces and the edges of humid forest
+    strata:
+    - shrub
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: soft-wooded, fast-growing pepper shrub
+    height_m: 6
+    spread_m: null
+    leaves: huge, heart-shaped and velvety, 30 cm or more
+    flowers: slender white spikes of tiny florets standing above the leaves like candles
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: the whole plant smells of sassafras; the taste recalls anise, liquorice, mint, nutmeg and black pepper, strongest in young stems and veins
+    notable: drying spoils the flavour and makes the leaf too brittle to wrap food
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - leaves
+    preparation: fresh leaves wrap tamales, fish and meat; chopped into mole verde, eggs, pozole and Central Mexican chocolate drinks; the green liquor verdín of southeastern Mexico
+    toxins:
+    - safrole (about 70% of the leaf oil), liver-toxic
+    effects: null
+    cultivated: garden herb
+    market: null
+  products:
+    food:
+    - leaves to wrap tamales, fish and meat
+    - flavouring for mole verde, pozole and chocolate drinks
+    - verdín, a green liquor of southeastern Mexico
+    medicinal:
+    - leaf decoction for childbirth and as an emmenagogue (Chinantec)
+    - for snakebite in Colombia, headache in Costa Rica, colds in Panama
+    - wound poultice and local anaesthetic
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaf juice used in El Salvador to remove ticks
+  lore:
+    folklore: []
+    cultures:
+    - hoja santa, "sacred leaf"; Nahuatl tlanecpahquílitl; also called root beer plant for its smell
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a wrapping leaf for cooking that flavours what it holds
+  sources:
+  - https://en.wikipedia.org/wiki/Piper_auritum
+- id: holy-ghost-orchid
+  names:
+  - holy ghost orchid
+  - dove orchid
+  - flor del Espíritu Santo
+  scientific: Peristeria elata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Costa Rica and Panama to Venezuela, Colombia and Ecuador
+    ecosystem: very humid montane forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: judged from the habitat text
+    elevation_m: 1100
+    substrate: moss-covered tree trunks, or the ground at the edges of mature forest
+    hosts:
+    - moss-covered tree trunks
+    niche: forest edges near the ground, or epiphytic on mossy trunks
+    strata:
+    - herbaceous
+    - understory
+    shade_tolerance: intermediate
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    - 10
+    fruiting: []
+    foliage: evergreen
+    note: northern-hemisphere tropics; fruiting not given
+  form:
+    habit: terrestrial or epiphytic orchid with large pseudobulbs
+    height_m: null
+    spread_m: null
+    leaves: four folded, pleated leaves up to 1 m long and 15 cm wide on each ovoid pseudobulb up to 12 cm tall
+    flowers: 4–12 waxy ivory-white cups spotted purple, on a spike 1–1.8 m long from the base of the bulb; inside each the column and lip form a small dove
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: like beer
+    notable: CITES Appendix I and endangered (IUCN) from illegal collecting
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental, a collectors' orchid
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the dove of the Holy Spirit seen in the flower's heart gives its name
+    - each September the Expoferia del Espíritu Santo at Las Minas, Herrera, honours it
+    symbolism:
+    - "national flower of Panama: since 1936 (en.wikipedia, the Flower Festival) or by the National Assembly on 21 October 1980 (es.wikipedia)"
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: a white flower holding the dove of the Holy Spirit"
+    dimensions:
+    - aether
+    hooks:
+    - a rare sacred bloom whose collecting has a cost, a protected-plant quest
+  sources:
+  - https://en.wikipedia.org/wiki/Peristeria_elata
+  - https://es.wikipedia.org/wiki/Peristeria_elata
+- id: ichu
+  names:
+  - ichu
+  - paja brava
+  - puna grass
+  - coirón
+  - q'oya
+  scientific: Jarava ichu
+  rank: group
+  stands_for:
+  - 'Festuca dolichophylla: chillihua'
+  - Calamagrostis spp.
+  - 'Festuca pallescens and Pappostipa speciosa: coirón of the Patagonian steppe'
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - ecological
+  - product
+  - cultural
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: mountains from Mexico and Central America through the Andes of Venezuela, Colombia, Ecuador, Peru, Bolivia, Chile and Argentina; the coirón members on the Patagonian steppe
+    ecosystem: Andean altiplano and puna grassland; Patagonian steppe
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: the altiplano is arid, rocky and sandy (es.wikipedia); bands judged from the range
+    elevation_m: null
+    substrate: rocky and sandy ground
+    hosts: []
+    niche: the common grass of the altiplano, in open tussock grassland
+    strata:
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen tussock, straw-coloured in the dry season
+    note: months not given
+  form:
+    habit: dense stiff bunchgrass tussock
+    height_m:
+    - 0.6
+    - 1.8
+    spread_m: null
+    leaves: stiff, erect, rolled-in blades 25–70 cm long and 1–2 mm wide
+    flowers: silvery feathery panicle 15–41 cm long, the spikelets pressed to the stem
+    flower_size_cm: null
+    fruit: brown grain with an awn 10–20 mm long
+    underground: fibrous roots
+    armature: stiff, sharp-tipped leaves
+    smell: null
+    notable: null
+  edibility:
+    rating: inedible
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: garden ornamental (RHS Award of Garden Merit as Stipa ichu)
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre:
+    - roof thatch of highland houses
+    - mattress filling
+    dyes: []
+    other:
+    - fodder for livestock
+    - fuel on the treeless altiplano
+    - chopped into adobe to strengthen the bricks
+  lore:
+    folklore: []
+    cultures:
+    - ichu is Quechua for straw
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the ground cover of the high puna, a source of thatch, fuel and brick temper where no trees grow
+  sources:
+  - https://en.wikipedia.org/wiki/Jarava_ichu
+  - https://es.wikipedia.org/wiki/Jarava_ichu
+- id: ipecac
+  names:
+  - ipecac
+  - ipecacuanha
+  - poaia
+  scientific: Carapichea ipecacuanha
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - poisonous
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Nicaragua, Costa Rica and Panama, Colombia, and Brazil (Bahia, Mato Grosso)
+    ecosystem: tropical forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: forest soils
+    hosts: []
+    niche: forest floor
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: low, slow-growing forest shrublet
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: ringed roots, like beads closely strung on a central woody cord, fleshy when fresh
+    armature: null
+    smell: null
+    notable: the trade's grey, red and brown grades all come from this one root, by age and drying
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - emetine
+    - cephaeline
+    effects: violent vomiting by acting on the brain's vomiting centre; repeated use (as by bulimics with the syrup) builds up in the liver and damages heart muscle
+    cultivated: rarely, being slow-growing; grown in India and elsewhere more than in South America
+    market: dried roots in the historic drug trade
+  products:
+    food: []
+    medicinal:
+    - syrup of ipecac, the emetic for accidental poisoning until the late 20th century, now dropped
+    - emetine and dehydroemetine against amoebic dysentery
+    - expectorant and sweat-inducer (Dover's powder)
+    - Tapeba and Tremembé peoples of Ceará use it for wounds and urinary complaints
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Legros brought it to Paris in 1672; Helvetius sold it as a dysentery cure under a monopoly from Louis XIV and sold the secret to the French government, which published it in 1688
+    - in 19th-century Tasmania, women at the Cascades Female Factory were routinely dosed with it
+    - the name is from Tupi ypekakûãîa, glossed "duck penis"; poaia from Tupi pu'aya
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the universal antidote of the old apothecary, a purge that empties any poison and hurts the heart with overuse
+  sources:
+  - https://en.wikipedia.org/wiki/Carapichea_ipecacuanha
+  - https://pt.wikipedia.org/wiki/Ipecacuanha
+- id: jaborandi
+  names:
+  - jaborandi
+  - Maranhão jaborandi
+  scientific: Pilocarpus microphyllus
+  rank: group
+  stands_for:
+  - Pilocarpus jaborandi
+  - Pilocarpus pennatifolius
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: several states of northern Brazil
+    ecosystem: null
+    climate:
+      temperature:
+      - tropical
+      moisture: []
+      note: temperature judged from the range; moisture not given
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - shrub
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: shrub
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: the leaves are the entire commercial source of pilocarpine
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: leaves gathered for the pharmaceutical trade
+  products:
+    food: []
+    medicinal:
+    - pilocarpine, a muscarinic agonist drug, taken entirely from the leaves
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a leaf that only one wild shrub yields, a scarce alchemical ingredient
+  sources:
+  - https://en.wikipedia.org/wiki/Pilocarpus_microphyllus
+- id: jambu
+  names:
+  - jambu
+  - toothache plant
+  - paracress
+  - buzz button
+  scientific: Acmella oleracea
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: South America, probably derived from a Brazilian Acmella; common in northern Brazil, and grown in Madagascar, the Mascarenes and Southeast Asia
+    ecosystem: Amazonian lowlands and disturbed ground
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - humid
+      note: frost-sensitive; perennial only in warm climates; bands judged from the range
+    elevation_m: null
+    substrate: well-drained soil rich in organic matter
+    hosts: []
+    niche: grows wild or spontaneously in towns, and in gardens
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: small, fast-growing herb with erect or spreading stems
+    height_m: null
+    spread_m: null
+    leaves: opposite, broadly oval to triangular, toothed, 5–11 cm long
+    flowers: conical golden button heads of 400–620 yellow florets, some forms with a red or purplish tip, no rays
+    flower_size_cm:
+    - 1
+    - 3
+    fruit: single-seeded achene 2–2.5 mm
+    underground: null
+    armature: null
+    smell: null
+    notable: chewing a bud brings strong tingling, numbing and a rush of saliva
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    - flower buds
+    preparation: a little shredded raw leaf in salads; cooked leaves lose their bite and are eaten as greens; in tacacá, pato no tucupi and the tucupi sauce of Pará; sautéed like collards
+    toxins: []
+    effects: null
+    cultivated: garden and market herb in Amazonian Brazil
+    market: sold in northern Brazilian markets; jambu extract flavours gum and chewing tobacco
+  products:
+    food:
+    - tacacá and pato no tucupi of Pará
+    - romazava, the national dish of Madagascar
+    - jambu cachaça, which numbs the mouth
+    medicinal:
+    - chewed for toothache and gum and throat infections (Barbosa Rodrigues, 1894; the Asháninka of Junín)
+    - tea for anaemia, scurvy and dyspepsia
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - spilanthol kills Aedes mosquito larvae in lab tests
+  lore:
+    folklore: []
+    cultures:
+    - of high religious value in Bahia as oripepé
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a flower that makes the mouth buzz and go numb"
+    dimensions:
+    - terra
+    hooks:
+    - a field anaesthetic for the healer, chewed before pulling a tooth
+  sources:
+  - https://en.wikipedia.org/wiki/Acmella_oleracea
+  - https://pt.wikipedia.org/wiki/Jambu
+- id: jicama
+  names:
+  - jícama
+  - yam bean
+  - Mexican turnip
+  - xicamatl
+  scientific: Pachyrhizus erosus
+  rank: group
+  stands_for:
+  - 'Pachyrhizus tuberosus: Amazonian yam bean'
+  - 'Pachyrhizus ahipa: ahipa of the Andes'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - poisonous
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Mexico and Central America; remains at Peruvian sites from 3000 BC; carried by the Spanish to the Philippines and on to China and Southeast Asia in the 17th century
+    ecosystem: tropical lowlands, as a crop
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: frost-tender; needs nine frost-free months for big roots; bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: fields, climbing on supports
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given; in the tropics sown at any time of year
+  form:
+    habit: twining bean vine up to 4–5 m on support
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: blue or white pea flowers
+    flower_size_cm: null
+    fruit: pea-like pods
+    underground: swollen turnip-shaped root with yellow papery skin and crisp sweet white flesh, up to 2 m long and 20 kg (record 23 kg)
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - root
+    - young pods
+    preparation: root eaten raw with salt, lime and chili powder, or in salads, soups and stir-fries, or dried and ground to flour; young pods stewed in the Ilocano bunga ng singkamas
+    toxins:
+    - rotenone
+    effects: the rest of the plant is very poisonous; mature seeds, flowers and beans are high in rotenone
+    cultivated: field and garden crop across the tropics
+    market: roots sold in markets in Mexico and Asia
+  products:
+    food:
+    - raw root with lime and chili
+    - root flour
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - the seeds considered as a source of insecticide
+  lore:
+    folklore: []
+    cultures:
+    - the singkamas of the Philippines, carried there by the Spanish
+    - in Ecuador and Peru "jícama" means the unrelated yacón
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - eat the root and not the beans, a crop with a poisonous upper half
+  sources:
+  - https://en.wikipedia.org/wiki/Pachyrhizus_erosus
+- id: jointed-flatsedge
+  names:
+  - priprioca
+  - piripiri
+  - jointed flatsedge
+  - adrue
+  scientific: Cyperus articulatus
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - folklore
+  group: graminoid
+  life_cycle: perennial
+  habitat:
+    range: tropical and subtropical Latin America and the West Indies, the southeastern United States, Africa, southern Asia and northern Australia; its lore is Amazonian
+    ecosystem: rivers, streams, lakes and swamps
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: judged from the range and habitat
+    elevation_m: null
+    substrate: wet ground and shallow water
+    hosts: []
+    niche: emergent in or beside water; submerged when young, sometimes on dry land when grown
+    strata:
+    - aquatic
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given
+  form:
+    habit: emergent leafless sedge in clumps
+    height_m: null
+    spread_m: null
+    leaves: none; the round stems are crossed by joints every 5–20 mm
+    flowers: small brown spikelets under short scale-like bracts
+    flower_size_cm: null
+    fruit: null
+    underground: fragrant rhizomes
+    armature: null
+    smell: the roots give a light, woody, spicy scent with floral notes
+    notable: things woven from the rhizomes and fibres resist mould
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - rhizome, as spice
+    preparation: a traditional Amazonian spice, and its oil increasingly a food flavouring
+    toxins: []
+    effects: local tradition holds that it may harm pregnant women and cause miscarriage
+    cultivated: false
+    market: sold at the Ver-o-Peso market in Belém
+  products:
+    food:
+    - Amazonian spice and food flavouring
+    medicinal:
+    - local Amazonian medicine
+    psychoactive: []
+    fibre:
+    - rhizomes and fibres for crafts
+    dyes: []
+    other:
+    - reddish essential oil for perfume and cosmetics
+    - main ingredient of the banho de cheiro, the scented bath of Pará's June festivals and New Year
+    - cheiro de papel, scented paper for drawers
+  lore:
+    folklore:
+    - "the warrior Piri-Piri smelled wonderful and could vanish; the chief's daughter had him tied with her hair under a full moon, but he vanished in a cloud, and the plant with his scent grew where he was last seen"
+    cultures:
+    - the banho de cheiro, practised since the 19th century, is thought to bring luck, rekindle love and open the way to prosperity
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "moderate: the scent left behind by a warrior who vanished"
+    dimensions:
+    - aether
+    hooks:
+    - a luck bath brewed from rhizomes for festival nights
+  sources:
+  - https://en.wikipedia.org/wiki/Cyperus_articulatus
+  - https://pt.wikipedia.org/wiki/Priprioca
+- id: jurema
+  names:
+  - jurema preta
+  - jurema
+  - tepezcohuite
+  - Mimosa hostilis
+  scientific: Mimosa tenuiflora
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'sensitive-plant: a creeping herb whose leaves fold to the touch'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: northeastern Brazil (Paraíba, Rio Grande do Norte, Ceará, Pernambuco, Bahia), north through Venezuela, Colombia and Central America to Oaxaca and Chiapas in Mexico
+    ecosystem: Caatinga thorn scrub and dry lowland forest
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      note: judged from the range; grazed above all in drought
+    elevation_m: 1000
+    substrate: null
+    hosts: []
+    niche: a pioneer of cleared dry ground, regrowing faster than its neighbours
+    strata:
+    - shrub
+    - understory
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    fruiting:
+    - 2
+    - 3
+    - 4
+    foliage: null
+    note: southern hemisphere (Brazil); north of the equator it flowers and fruits from November to June or July
+  form:
+    habit: thorny feathery-leaved shrub or small tree, 4–5 m within five years
+    height_m: 8
+    spread_m: null
+    leaves: fern-like, finely bipinnate, up to 5 cm, with 15–33 pairs of bright green leaflets 5–6 mm long
+    flowers: fragrant white flowers in loose cylindrical spikes 4–8 cm long
+    flower_size_cm: null
+    fruit: brittle pods 2.5–5 cm with 4–6 flat light brown seeds
+    underground: null
+    armature: thorny stems
+    smell: fragrant flowers
+    notable: dark brown to grey bark, reddish inside; dense dark reddish wood
+  edibility:
+    rating: psychoactive
+    edible_parts: []
+    preparation: root bark decocted into the jurema drink, often with other plants
+    toxins:
+    - DMT (N,N-dimethyltryptamine), 1–1.7% of dried root bark
+    effects: visionary state from the jurema decoction; the plant's sacramental use is the documented effect, onset and course not given. Forage of pods and leaves is linked to birth defects in pregnant goats, sheep and cows in Brazil.
+    cultivated: false
+    market: tepezcohuite bark and extracts sold in Mexico for skin and burns
+  products:
+    food: []
+    medicinal:
+    - bark extracts (tepezcohuite) for burns and wounds in Central and South America
+    - leaf and stem tea for toothache; bark decoction for cough and bronchitis
+    psychoactive:
+    - the jurema decoction of the Jurema religion
+    fibre: []
+    dyes:
+    - bark as a natural dye
+    other:
+    - bark tannin (about 16%) for leather
+    - fuelwood, charcoal, posts, fences, building and wheels
+    - drought fodder for goats, sheep and cattle
+  lore:
+    folklore: []
+    cultures:
+    - O Culto da Jurema of northeastern Brazil takes its decoction as a sacrament
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: a thorn-scrub shrub whose root bark opens the way to the spirits of Jurema"
+    dimensions:
+    - aether
+    hooks:
+    - root bark for a vision drink, and stem bark for a burn salve, two potions from one dry-country shrub
+  sources:
+  - https://en.wikipedia.org/wiki/Mimosa_tenuiflora
+- id: lantana
+  names:
+  - lantana
+  - wild sage
+  - cuasquito
+  - big-sage
+  - tickberry
+  scientific: Lantana camara
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - ecological
+  - poisonous
+  - flowers
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: native to the American tropics (Central and South America); naturalised in 50–60 countries between 45°N and 45°S, notably India, Sri Lanka, Australia, Africa, the Philippines, Hawaii, Florida and the Galápagos
+    ecosystem: forest margins, secondary forest, grassland, farmland, riverbanks and beach fronts
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: tolerates drought, heat, humidity and salt; frost-tender
+    elevation_m: 2000
+    substrate: varied soils
+    hosts: []
+    niche: forest edges and disturbed ground, rarely in shaded forest; colonises burnt forest quickly
+    strata:
+    - shrub
+    - understory
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: flowers all year in frost-free climates, especially on moist soil; elevation mostly below 1,400 m, below 2,000 m in East and southern Africa
+  form:
+    habit: erect or sprawling shrub, scrambling into trees up to 6 m
+    height_m: 2
+    spread_m: null
+    leaves: broadly ovate, opposite, rough, strong-smelling when crushed
+    flowers: small four-petalled tubes in flat clusters at the stem tips, red, yellow, white, pink or orange, turning from yellow to orange, pink or red once pollinated
+    flower_size_cm: null
+    fruit: berry-like drupes in clusters, green turning dark purple, up to 12,000 a plant
+    underground: null
+    armature: null
+    smell: flowers "tutti frutti" with a peppery undertone; leaves pungent when crushed
+    notable: one of the IUCN's 100 worst invasive species; the first weed ever targeted by biological control, with 36 agents in 33 regions and no complete success
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins:
+    - lantadenes (pentacyclic triterpenoids)
+    effects: in cattle, sheep, horses, goats and dogs, liver disease and photosensitisation (sunburnt skin); in people the toxicity is undetermined, but eating it may bring vomiting, diarrhoea, breathing difficulty and liver failure, and a US Army field guide calls it potentially fatal; the leaves can cause contact dermatitis; unripe fruit is inedible and its hard spikes can hurt the gut, though a California study found ripe berries harmless to children
+    cultivated: garden ornamental and butterfly-garden shrub
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - stalks made into chairs and tables
+    - nectar plant for butterflies, including the Homerus swallowtail of Jamaica
+  lore:
+    folklore: []
+    cultures:
+    - Dutch explorers took it to Europe as an ornamental
+    - escaped from Peradeniya botanical gardens in Sri Lanka in 1926; reached Australia in 1841 and was wild within 20 years
+    - brought to India by the British about 200 years ago; by 2023 it had invaded about half of India's natural areas
+    - malaria mosquitoes and tsetse flies shelter in its African thickets
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: impenetrable thickets that poison the herds and feed the fires"
+    dimensions:
+    - terra
+    hooks:
+    - the thicket that swallows abandoned farmland, cleared only by fire and labour
+    - a pretty hedge that sunburns the cattle that graze it
+  sources:
+  - https://en.wikipedia.org/wiki/Lantana_camara
+- id: lemon-verbena
+  names:
+  - lemon verbena
+  - cedrón
+  - hierba luisa
+  - lemon beebrush
+  scientific: Aloysia citrodora
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - product
+  - medicinal
+  - edible
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: South America, from Venezuela, Colombia, Ecuador and Peru to Bolivia, Paraguay, Brazil, Uruguay, Argentina and Chile; grown in Europe since the 17th century
+    ecosystem: null
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range and from cultivation (warm, sunny, moist summers); loses its leaves below 0 °C
+    elevation_m: null
+    substrate: well-drained, fertile soil
+    hosts: []
+    niche: sunny ground
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    fruiting: []
+    foliage: evergreen in the tropics, deciduous where it frosts
+    note: northern-hemisphere gardens, "late spring or early summer", turned into months; leaves harvested twice a year
+  form:
+    habit: rangy shrub or subshrub
+    height_m:
+    - 2
+    - 3
+    spread_m: null
+    leaves: lanceolate, pointed, 7–8 cm, in whorls of three, slightly rough, light green with oil glands beneath
+    flowers: tiny white, pink or pale violet flowers in loose terminal sprays up to 10 cm
+    flower_size_cm: null
+    fruit: two small dry nutlets
+    underground: null
+    armature: null
+    smell: strong lemon when bruised, with a slight menthol note
+    notable: null
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: tea and infusions; flavouring for mate and tereré, fish, poultry, marinades, sauces, jams, sorbets and liqueurs
+    toxins: []
+    effects: the distilled oil is skin-sensitising and phototoxic
+    cultivated: garden herb and ornamental
+    market: dried leaves for tea across South America; flavours Inca Kola
+  products:
+    food:
+    - cedrón tea, and flavouring for mate and tereré in Paraguay, Argentina and Uruguay
+    - flavouring for Inca Kola, liqueurs and desserts
+    medicinal:
+    - infusion for indigestion, stomach pain and as a sedative; official in the Argentine Pharmacopoeia
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - essential oil (citral) distilled for perfume, now restricted in the EU
+    - potpourri
+  lore:
+    folklore: []
+    cultures:
+    - "named in Madrid in 1797 for Maria Luisa of Parma, hence hierba luisa and hierba de la princesa"
+    - "Uruguayans say, of a nuisance, that he needs a little cedrón tea to send him to sleep"
+    - Quechua jichu sokkos, Aymara suyuisa
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a calming tea for the restless, and a lemon scent for the perfumer
+  sources:
+  - https://en.wikipedia.org/wiki/Aloysia_citrodora
+  - https://es.wikipedia.org/wiki/Aloysia_citrodora
+- id: lobeira
+  names:
+  - wolf apple
+  - lobeira
+  - fruta-do-lobo
+  scientific: Solanum lycocarpum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - ecological
+  - edible
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: the Cerrado of Brazil
+    ecosystem: Cerrado savanna, pastures and disturbed land
+    climate:
+      temperature:
+      - tropical
+      moisture:
+      - seasonally-dry
+      note: mild temperatures; judged from the range
+    elevation_m: null
+    substrate: moist clay soil
+    hosts: []
+    niche: open savanna in full sun, pastures and roadsides
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    fruiting:
+    - 12
+    - 1
+    foliage: evergreen
+    note: southern hemisphere; flowers all year, most in the dry season from late autumn to early spring, turned into months
+  form:
+    habit: shrub or small tree with a round open crown
+    height_m:
+    - 1.2
+    - 5
+    spread_m: null
+    leaves: large, 16–28 cm, deeply lobed, tough, covered in soft grey-white fuzz
+    flowers: five blue or purple petals fused at the base round five large yellow anthers; no nectar, buzz-pollinated by bees
+    flower_size_cm: null
+    fruit: round green berry up to 20 cm across and 900 g or more, staying green when ripe, with soft sweet yellowish pulp and up to 500 seeds
+    underground: null
+    armature: null
+    smell: ripe fruit extremely aromatic, of grass and apple
+    notable: its fruit is more than half of the maned wolf's diet
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - ripe fruit
+    preparation: ripe fruit in jams and preserves; dry pulp yields a starchy flour
+    toxins:
+    - solamargine
+    - solasonine
+    effects: all parts but the ripe fruit are poisonous to people; unripe fruit is bitter and astringent with tannin; the glycoalkaloids sit mostly in the peel and seeds
+    cultivated: false
+    market: null
+  products:
+    food:
+    - jams and preserves
+    - starch, over 50% of the dry pulp
+    medicinal:
+    - folk remedy for obesity, cholesterol and diabetes, unproven
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - dry-season fodder; cattle eat the leaves and fruit
+  lore:
+    folklore: []
+    cultures:
+    - named for the maned wolf, which eats it and spreads its seeds
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - the wolf's apple, eaten safely only ripe, a fruit shared with the savanna wolves
+  sources:
+  - https://en.wikipedia.org/wiki/Solanum_lycocarpum
+- id: loroco
+  names:
+  - loroco
+  scientific: Fernaldia pandurata
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - cultural
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: northeastern Mexico to Costa Rica, widespread in Guatemala and El Salvador
+    ecosystem: Central American scrub and fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      note: tolerates long dry spells; sown at the start of the rains; bands judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given; buds picked when they turn light green or are about to open
+  form:
+    habit: slender, weak, hairy climbing vine from a persistent woody base
+    height_m: null
+    spread_m: null
+    leaves: opposite, oblong to broadly ovate, 4–22 cm long
+    flowers: clusters of 10–32 small tubular flowers, white inside and greenish outside, aromatic
+    flower_size_cm: null
+    fruit: paired slender follicles up to 34 cm long, green turning dark brown, with silky-haired seeds blown by the wind
+    underground: fibrous roots
+    armature: null
+    smell: aromatic flowers
+    notable: now often placed in Echites, as Echites panduratus
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - flower buds
+    - flowers
+    preparation: cooked in pupusas, soups, meat sauces and creamy chicken; highly perishable, about eight days in a fridge
+    toxins:
+    - lorocina and loroquina in the root
+    effects: the root is toxic, its alkaloids affecting blood pressure; not to be eaten
+    cultivated: field and garden crop, sown at the start of the rainy season
+    market: sold fresh in Central American markets
+  products:
+    food:
+    - buds and flowers in pupusas, soups and sauces
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - an important food in Guatemala, Honduras and El Salvador, above all in pupusas
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - flower buds for the cook and a root to leave in the ground
+  sources:
+  - https://en.wikipedia.org/wiki/Fernaldia_pandurata
+  - https://es.wikipedia.org/wiki/Fernaldia_pandurata
+- id: maca
+  names:
+  - maca
+  - Peruvian ginseng
+  - maka
+  scientific: Lepidium meyenii
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  - cultural
+  group: forb
+  life_cycle: biennial
+  habitat:
+    range: the high Andes of Peru and Bolivia, grown chiefly round Lake Junín in central Peru
+    ecosystem: puna grassland
+    climate:
+      temperature:
+      - cold
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: growing-season monthly means −2 to 13 °C, down to −10 °C, frosts common; moisture judged from the October rains
+    elevation_m:
+    - 3800
+    - 4400
+    substrate: null
+    hosts: []
+    niche: fields on the high puna
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: rosette through the first season
+    note: southern hemisphere; sown with the rains from October, roots harvestable after 260–280 days; left in the ground they rest 2–3 months until August, then flower and set seed five months later; some sources call it annual in good years
+  form:
+    habit: flat rosette over a swollen root
+    height_m:
+    - 0.12
+    - 0.2
+    spread_m: null
+    leaves: thin, frilly, cress-like leaves in a ground rosette
+    flowers: small off-white flowers on a central raceme
+    flower_size_cm: null
+    fruit: pods 4–5 mm with two reddish-grey seeds
+    underground: rough inverted-pear root (hypocotyl and taproot) in cream-yellow, purple, half-purple, black, red or grey
+    armature: null
+    smell: null
+    notable: null
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - root
+    - leaves
+    preparation: traditionally always cooked; roasted in a huatia pit, boiled and dried into mazamorra porridge, in empanadas, jams and soups; ground to flour; brewed into chicha de maca; raw maca is hard to digest
+    toxins:
+    - MTCA (possibly a monoamine oxidase inhibitor and mutagen, said to be destroyed by boiling)
+    effects: France's health agency issued a warning over MTCA, disputed
+    cultivated: field crop of the high puna, heavily manured, planted in pits and harvested by hand
+    market: dried root and flour exported worldwide as a supplement; Peru has accused Chinese firms of biopiracy
+  products:
+    food:
+    - roots roasted, boiled into mazamorra, or ground to flour
+    - chicha de maca beer, and a liquor from black maca
+    medicinal:
+    - reputed to restore fertility; some evidence of better semen quality (2016 review), inconclusive for menopause
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - leaves as fodder
+  lore:
+    folklore: []
+    cultures:
+    - grown round Lake Junín from about 1700 BC, traded for lowland maize, manioc and papaya, and used to pay Spanish taxes
+    - described by Vázquez de Espinosa about 1598 and by Bernabé Cobo
+    - rediscovered commercially in the late 1980s on the Meseta de Bombón
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a fertility root that only grows where nothing else will, a high-altitude crop to trade downhill
+  sources:
+  - https://en.wikipedia.org/wiki/Lepidium_meyenii
+- id: maguey
+  names:
+  - maguey
+  - agave
+  - century plant
+  - blue agave
+  - metl
+  scientific: Agave americana
+  rank: group
+  stands_for:
+  - 'Agave salmiana: pulque maguey'
+  - 'Agave tequilana: blue agave, tequila'
+  - 'Agave angustifolia: espadín, mezcal'
+  - 'Agave lechuguilla: ixtle fibre'
+  distinct_from:
+  - 'sisal: the fibre agaves, narrow straight green leaves on a short trunk'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - cultural
+  - product
+  - edible
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Mexico and the southern United States; naturalised in the West Indies, South America, the Mediterranean, the Canaries, Africa, India, China, Thailand, Australia and New Zealand
+    ecosystem: arid and semi-arid scrub and highland plains
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: resistant to arid ground; bands judged from the range
+    elevation_m: null
+    substrate: sandy, porous, well-drained soil
+    hosts: []
+    niche: open dry ground in full sun
+    strata:
+    - shrub
+    - open
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: flowers once, at the end of a life of typically 10–30 years, then dies, leaving offsets from the base; months not given
+  form:
+    habit: huge stemless rosette of succulent leaves; one mast of flowers, then death
+    height_m: null
+    spread_m:
+    - 1.8
+    - 3
+    leaves: thick grey-green leaves 0.9–1.5 m long with a prickly margin and a heavy terminal spine about 5 cm
+    flowers: yellow-green flowers on a branched mast 8–10 m tall, pollinated by bats
+    flower_size_cm: null
+    fruit: elongated three-angled capsule
+    underground: offsets (pups) from the base
+    armature: spine-toothed leaf margins and a sharp terminal spine
+    smell: null
+    notable: the "century plant" usually lives 10–30 years, not a hundred
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - sap of the flower stalk
+    - heart (for mezcal)
+    preparation: the sugary sap (aguamiel, "honey water") from the cut flower stalk before flowering is fermented into pulque and can be distilled into mezcal; agave nectar is sold as a sweetener
+    toxins:
+    - calcium oxalate crystals in the sap
+    effects: the sap causes contact dermatitis, sometimes severe and allergic
+    cultivated: grown for fibre and drink in Mexico; garden ornamental of dry gardens worldwide
+    market: pulque, mezcal and agave syrup; tequila comes from the blue agave of this group
+  products:
+    food:
+    - aguamiel and pulque (octli)
+    - mezcal (several agaves), tequila (blue agave)
+    - agave nectar
+    medicinal:
+    - sap as a wound poultice and for diarrhoea, constipation and jaundice; root as a diaphoretic and diuretic
+    psychoactive: []
+    fibre:
+    - pita fibre for rope, nets, bags, sacks, matting and coarse cloth
+    - piteado leather embroidery
+    - Aztec paper of pulped leaves, as in the Humboldt fragments
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - the Chumash of California made string of it
+    - in the coat of arms of Don Diego de Mendoza, governor of Ajacuba, Hidalgo
+    - the genus is named for Agave, a maenad of Greek myth
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a fortress of spines whose sap burns the skin"
+    dimensions:
+    - terra
+    hooks:
+    - "one plant for rope, paper and drink: tap the stalk for pulque before it flowers, or lose it"
+    - a rosette that flowers once after decades and dies, a once-in-a-lifetime harvest
+  sources:
+  - https://en.wikipedia.org/wiki/Agave_americana
+  - https://es.wikipedia.org/wiki/Agave_americana
+- id: maize
+  names:
+  - maize
+  - corn
+  - milho
+  - ixim
+  - sara
+  - choclo
+  scientific: Zea mays
+  rank: species
+  stands_for:
+  - 'landraces: flint, dent, popcorn, sweetcorn, purple maize'
+  distinct_from: []
+  lookalikes:
+  - id: teosinte
+    danger: none
+    tell: maize stands on one tall stalk with a few big husked ears whose kernels stay on the cob; teosinte is short and bushy with many stems and tiny hard ears whose kernels fall off by themselves
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - cultural
+  - product
+  group: graminoid
+  life_cycle: annual
+  habitat:
+    range: domesticated once in southern Mexico, probably the Balsas valley, about 9,000 years ago; now grown worldwide
+    ecosystem: fields, as a crop
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: cold-intolerant, sown in spring in temperate lands; drought-sensitive at silking for its shallow roots
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: open fields, often with beans and squash
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: annual
+    note: a short-day plant; tassels about day 55 and silks about day 60 after sowing, full cycle 215–270 days in the es.wikipedia account; months depend on the sowing
+  form:
+    habit: giant single-stemmed annual grass
+    height_m:
+    - 1.2
+    - 4
+    spread_m: null
+    leaves: long, narrow, alternate blades clasping the stalk
+    flowers: a male tassel at the top shedding wind-blown pollen; female ears lower down in husks, each kernel with its own silk
+    flower_size_cm: null
+    fruit: ear of 8–32 rows and up to 1,200 kernels, yellow, white, orange, red, blue, purple or black
+    underground: shallow fibrous roots 60–80 cm deep, with prop roots
+    armature: null
+    smell: null
+    notable: "its kernels stay on the cob, where wild teosinte's fall off by themselves"
+  edibility:
+    rating: choice
+    edible_parts:
+    - grain
+    - young cobs
+    - corn smut (huitlacoche)
+    preparation: nixtamalised in lime or ash water for masa, tortillas, tamales and atole, which frees its niacin; boiled on the cob; ground to polenta, grits, pap, nshima, sadza and ugali; popped; brewed into chicha
+    toxins:
+    - aflatoxins and Fusarium mycotoxins in badly dried grain
+    effects: a diet of maize without nixtamalisation brings pellagra from lack of niacin; mouldy grain carries mycotoxins
+    cultivated: field crop worldwide; the Three Sisters polyculture with beans and squash
+    market: the world's grain, feed and starch crop
+  products:
+    food:
+    - tortillas, tamales, atole and masa
+    - polenta, grits, mieliepap, sadza, nshima and ugali
+    - chicha, and bourbon
+    - corn oil, cornstarch and corn syrup
+    - huitlacoche, the corn smut eaten in Mexico
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - grain, silage and stover as fodder and bedding
+    - cobs as fuel; ethanol
+    - starch for plastics, fabrics and adhesives
+  lore:
+    folklore:
+    - in the Popol Vuh the gods made people out of maize
+    cultures:
+    - central to Olmec calendar, language and myth by 3,000 years ago; Mesoamerica's maize god, shown rising from an ear
+    - the Incas used maize chicha in obligatory rituals
+    - Quechua sara for the grain and choclo for the cob; Taíno mahís, "what sustains life"
+    - the Three Sisters, maize holding up the beans, the squash shading the soil
+    symbolism:
+    - maize thrown at barracks in Chile before the 1973 coup, calling soldiers chickens
+    notable_individuals: []
+  game_fit:
+    fields:
+      alignment: "good: the grain the gods made people from"
+    dimensions:
+    - terra
+    hooks:
+    - lime-soaked grain as a crafting step, unprocessed maize slowly sickening a settlement
+    - a crop that cannot sow itself, so abandoned fields lose it in a year
+  sources:
+  - https://en.wikipedia.org/wiki/Maize
+  - https://es.wikipedia.org/wiki/Zea_mays
+- id: mala-mujer
+  names:
+  - mala mujer
+  - bull nettle
+  - tread-softly
+  - ortiga
+  scientific: Cnidoscolus urens
+  rank: group
+  stands_for:
+  - 'Cnidoscolus stimulosus: tread-softly of the southern United States'
+  distinct_from: []
+  lookalikes:
+  - id: chaya
+    danger: mild
+    tell: mala mujer is a low herb bristling all over with glassy stinging hairs and has white flowers; garden chaya is a tall shrub with few or no stinging hairs
+  tier: 3
+  status: extant
+  inclusion:
+  - poisonous
+  - lookalike
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: Mexico and Central America to Colombia, Venezuela and Peru; its member tread-softly in the southern United States
+    ecosystem: dry tropical scrub and disturbed ground
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      note: judged from the range; pollinated by a butterfly in the dry season
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: null
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: months not given; flowers in the dry season among others
+  form:
+    habit: stinging herb whose stem turns woody with age
+    height_m:
+    - 0.5
+    - 1.5
+    spread_m: null
+    leaves: large, palmately lobed
+    flowers: white flowers in cymes, male and female on one plant
+    flower_size_cm: null
+    fruit: spiny three-seeded capsule; the oily seeds resemble castor beans and are carried off by ants
+    underground: null
+    armature: the whole plant covered in stinging hairs with brittle tips that break off in the skin
+    smell: null
+    notable: hawkmoth caterpillars in Costa Rica trim off the stinging hairs and cut the latex vessels before eating a leaf
+  edibility:
+    rating: poisonous
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: the stinging hairs inject an irritant that burns for several days; the latex is corrosive and can raise serious sores; eating it can swell the lips, flush the face and cause vomiting, sometimes unconsciousness
+    cultivated: false
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - mala mujer, "evil woman"; also pringamosa
+    - the genus name joins words for nettle, thorn and burning
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "moderate: a nettle whose burn lasts for days"
+    dimensions:
+    - terra
+    hooks:
+    - the stinging double of chaya, a trap for anyone gathering greens barehanded
+  sources:
+  - https://en.wikipedia.org/wiki/Cnidoscolus_urens
+- id: marigold
+  names:
+  - Mexican marigold
+  - cempasúchil
+  - Aztec marigold
+  - flor de muerto
+  - genda
+  scientific: Tagetes erecta
+  rank: group
+  stands_for:
+  - 'Tagetes patula: French marigold'
+  - 'Tagetes lucida: pericón, Mexican mint marigold'
+  distinct_from:
+  - 'pot-marigold: the European Calendula'
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - cultural
+  - flowers
+  - well-known
+  - product
+  group: forb
+  life_cycle: annual
+  habitat:
+    range: Mexico (wild in México, Michoacán, Puebla, Veracruz and Guerrero), Central America and the Caribbean; grown in India, China, southern Africa and Australia
+    ecosystem: tropical deciduous and thorn forest, cloud forest and pine-oak forest
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from the range of forest types
+    elevation_m:
+    - 800
+    - 2300
+    substrate: null
+    hosts: []
+    niche: forest openings; planted in fields and cemeteries
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    fruiting: []
+    foliage: annual
+    note: northern hemisphere; "a long period through summer and fall", turned into months; grown to flower for the Day of the Dead on 2 November; annual or short-lived perennial
+  form:
+    habit: bushy erect herb
+    height_m:
+    - 0.2
+    - 1.1
+    spread_m: null
+    leaves: pinnate, up to 20 cm, with 11–17 toothed leaflets, resin-scented
+    flowers: big pom-pom heads of yellow, orange or red, with 150–250 disc florets
+    flower_size_cm: null
+    fruit: slender achenes 7–10 mm
+    underground: shallow fibrous roots
+    armature: null
+    smell: strong and resinous; Sahagún called the flowers fragrant
+    notable: often called "African marigold" though it is American
+  edibility:
+    rating: edible
+    edible_parts:
+    - ray florets
+    preparation: petals in salads for colour and flavour
+    toxins: []
+    effects: null
+    cultivated: field crop for flowers and pigment; garden ornamental and cut flower
+    market: cut-flower trade
+  products:
+    food:
+    - petals in salads
+    medicinal:
+    - Mexican remedy for digestive complaints, worms, respiratory and gynaecological problems
+    - a Cherokee skin wash
+    psychoactive: []
+    fibre: []
+    dyes:
+    - yellow textile dye (also Cherokee)
+    other:
+    - dried petals in poultry and shrimp feed to colour egg yolks and broiler skin (lutein)
+    - essential oil for an apple note in perfume; kills root nematodes
+    - Honduran water for washing the dead, infused with its oil
+  lore:
+    folklore: []
+    cultures:
+    - laid on altars and tombs for the Day of the Dead on 2 November, the "flower of the dead"
+    - gathered and grown by the Aztecs for medicine, ceremony and ornament; Sahagún records a festival in the month Teculhuitontli
+    - Nahuatl cempohualxochitl, "twenty flower", twenty being the base of Aztec counting
+    - planted in Honduran cemeteries
+    symbolism:
+    - in Aztec art, as on the Coyolxauhqui stone, perhaps sovereignty or death
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: the flower of the dead on altars and tombs"
+    dimensions:
+    - aether
+    hooks:
+    - an altar flower for the night the dead are honoured
+    - a yellow dye and a colouring for yolks, a cheap pigment crop
+  sources:
+  - https://en.wikipedia.org/wiki/Tagetes_erecta
+- id: mashua
+  names:
+  - mashua
+  - añu
+  - isaño
+  - tuberous nasturtium
+  scientific: Tropaeolum tuberosum
+  rank: species
+  stands_for: []
+  distinct_from:
+  - 'nasturtium: the garden nasturtium, grown for leaves and flowers'
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - folklore
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: the Andes, chiefly Peru and Bolivia, less in Ecuador and Colombia
+    ecosystem: Andean highland fields
+    climate:
+      temperature:
+      - cold
+      - cool-temperate
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: fields, often among potatoes as a companion crop
+    strata:
+    - herbaceous
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: dies back
+    note: flowers in summer and autumn; months not given; yields about 30 t/ha at 3,000 m
+  form:
+    habit: herbaceous climber twining by its leaf stalks
+    height_m:
+    - 2
+    - 4
+    spread_m: null
+    leaves: round, peltate, five-lobed, like a nasturtium's
+    flowers: tubular, orange-red sepals and bright yellow petals
+    flower_size_cm: null
+    fruit: null
+    underground: conical tubers, yellow, purple or yellow streaked purple, up to 75% of the plant's dry weight
+    armature: null
+    smell: null
+    notable: resists insects, nematodes and bacteria thanks to its isothiocyanates
+  edibility:
+    rating: edible
+    edible_parts:
+    - tubers
+    preparation: bitter raw; cooking, freezing or pounding takes the bite away; roasted in earthen ovens, or shredded raw into salads
+    toxins: []
+    effects: tubers cut testosterone in male rats by 45%; the anaphrodisiac effect in men is putative
+    cultivated: field crop of the Andes
+    market: null
+  products:
+    food:
+    - roasted tubers
+    medicinal:
+    - a cannabinoid in the plant speeds wound healing in mice, unproven in people
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore:
+    - Bernabé Cobo wrote that the Incas fed mashua to their troops "that they should forget their wives"
+    cultures: []
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a soldier's ration that cools desire, and a pest-proof crop to plant among potatoes
+  sources:
+  - https://en.wikipedia.org/wiki/Tropaeolum_tuberosum
+- id: mexican-oregano
+  names:
+  - Mexican oregano
+  - orégano
+  - Mexican wild sage
+  scientific: Lippia graveolens
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - product
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: Texas and southern New Mexico through Mexico (24 states, densest in the north) and Central America to Nicaragua
+    ecosystem: xerophytic scrub; in southern Mexico tropical deciduous forest, columnar-cactus scrub and oak-juniper woodland
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - arid
+      - semi-arid
+      - seasonally-dry
+      note: es.wikipedia gives 20–24 °C and 180–270 mm of rain a year
+    elevation_m:
+    - 0
+    - 2300
+    substrate: stony, sandy-loam alkaline soils (pH 7.3–8.5)
+    hosts: []
+    niche: dry scrub
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: flowers all year, especially after rain; the wild harvest is a two-month season
+  form:
+    habit: very aromatic shrub or small tree
+    height_m:
+    - 0.7
+    - 2.7
+    spread_m: null
+    leaves: small, 1–3 cm, rough and slightly hairy
+    flowers: small fragrant white or yellowish flowers in heads among conspicuous bracts
+    flower_size_cm: null
+    fruit: small dry capsule of brown seeds
+    underground: null
+    armature: null
+    smell: heavy, oregano-like (thymol and carvacrol); graveolens, "heavy-smelling"
+    notable: not related to true oregano, but tastes like it
+  edibility:
+    rating: edible
+    edible_parts:
+    - leaves
+    preparation: dried leaves as a herb
+    toxins: []
+    effects: null
+    cultivated: false
+    market: gathered wild by whole families in a two-month season; over half of what is sold is cut without forestry control
+  products:
+    food:
+    - dried leaves, the oregano of Mexican and Central American cooking
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - essential oil rich in thymol and carvacrol
+  lore:
+    folklore: []
+    cultures:
+    - orégano cimarrón, "wild oregano", and orégano del monte
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a seasonal family harvest of the dry hills that overharvest can exhaust
+  sources:
+  - https://en.wikipedia.org/wiki/Lippia_graveolens
+  - https://es.wikipedia.org/wiki/Lippia_graveolens
+- id: mexican-yam
+  names:
+  - Mexican yam
+  - cabeza de negro
+  - barbasco
+  - wild yam
+  scientific: Dioscorea mexicana
+  rank: group
+  stands_for:
+  - 'Dioscorea composita: barbasco'
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - medicinal
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: San Luis Potosí in northeastern Mexico south to Panama; the barbasco yams in the forests of northern Oaxaca, southern Veracruz and Puebla
+    ecosystem: tropical forest ("the jungle")
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - subhumid
+      - humid
+      note: judged from the range
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: forest, the vines climbing into the trees
+    strata:
+    - herbaceous
+    - understory
+    shade_tolerance: null
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: the vines die back in winter
+    note: months not given
+  form:
+    habit: twining vines from a huge woody caudex
+    height_m: null
+    spread_m: null
+    leaves: heart-shaped
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: dome-shaped caudex, partly or wholly above ground, up to 90 cm across and 20–25 cm high, its thick woody skin divided into polygonal plates that stand out with age
+    armature: null
+    smell: null
+    notable: the vines reach 9 m each year
+  edibility:
+    rating: unknown
+    edible_parts: []
+    preparation: null
+    toxins: []
+    effects: null
+    cultivated: false
+    market: tubers dug wild by barbasqueros and sold by diosgenin content (4–6% after fermenting and drying)
+  products:
+    food: []
+    medicinal:
+    - diosgenin, the raw material for semisynthetic progesterone and other steroids, which made arthritis and Addison's medicines affordable and laid the basis for the contraceptive pill
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Russell Marker went to Veracruz for this yam, hired two campesinos to bring him tubers, and founded Syntex to make hormones from it
+    - by the mid-1970s, 125,000 peasants, many of them Chinantec, lived by digging barbasco, often in debt to middlemen; many were told the root was for soap
+    - soy sterols ended the trade in the 1970s; a few northern Oaxaca villages still dig it
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a tortoise-backed tuber sitting on the forest floor"
+    dimensions:
+    - terra
+    hooks:
+    - a root that a far-off alchemist buys by weight, and a boom that strips the forest
+  sources:
+  - https://en.wikipedia.org/wiki/Dioscorea_mexicana
+  - https://en.wikipedia.org/wiki/Mexican_barbasco_trade
+- id: monstera
+  names:
+  - Swiss cheese plant
+  - monstera
+  - piñanona
+  - ceriman
+  - fruit salad plant
+  scientific: Monstera deliciosa
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - well-known
+  - edible
+  - striking
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: southern Mexico to Guatemala, Costa Rica and Panama; introduced in Florida, India, Malaysia, Australia, Madagascar, Morocco, Portugal, Madeira and Sicily
+    ecosystem: humid tropical lowland and lower montane forest
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - humid
+      - wet
+      note: frost kills it; growth stops below 10 °C
+    elevation_m: null
+    substrate: null
+    hosts:
+    - forest tree trunks (any)
+    niche: seedlings creep towards the darkest place until they reach a trunk, then climb towards the light
+    strata:
+    - understory
+    - canopy
+    shade_tolerance: tolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: months not given; flowers about three years after planting in good conditions; the fruit takes more than a year to ripen
+  form:
+    habit: hemiepiphytic climbing aroid with long aerial roots
+    height_m: 20
+    spread_m: null
+    leaves: huge, leathery, glossy, heart-shaped, 25–90 cm long, slashed and holed when mature; young leaves entire
+    flowers: cream-white spathe round a yellowish-white spadix 10–15 cm high
+    flower_size_cm: null
+    fruit: green cone-like fruit up to 25 cm long covered in hexagonal scales that lift away from the base as it ripens
+    underground: null
+    armature: null
+    smell: half-ripe fruit smells strongly of pineapple and banana
+    notable: why the leaves are holed is unknown
+  edibility:
+    rating: edible-with-care
+    edible_parts:
+    - ripe fruit
+    preparation: eaten as the scales lift, from the base upwards, the flesh scraped off the core
+    toxins:
+    - calcium oxalate raphides
+    effects: unripe fruit irritates and burns the mouth; latex from leaves and vines causes skin rashes; moderately toxic to cats and dogs
+    cultivated: garden ornamental and houseplant worldwide
+    market: the fruit a delicacy where it grows
+  products:
+    food:
+    - ripe fruit, a local delicacy
+    medicinal:
+    - snakebite remedy in Martinique, arthritis relief in Mexico
+    psychoactive: []
+    fibre:
+    - aerial roots as rope in Peru and for baskets in Mexico
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - deliciosa for the fruit; Swiss cheese plant for the holed leaves
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      weirdness: "moderate: a seedling that crawls towards darkness to find its tree"
+    dimensions:
+    - terra
+    hooks:
+    - a fruit that must be eaten one ripe scale at a time, and burns if hurried
+    - aerial roots for rope and baskets
+  sources:
+  - https://en.wikipedia.org/wiki/Monstera_deliciosa
+- id: morning-glory
+  names:
+  - morning glory
+  - ololiuhqui
+  - tlitliltzin
+  - moonflower
+  - coaxihuitl
+  scientific: Ipomoea tricolor
+  rank: group
+  stands_for:
+  - 'Ipomoea corymbosa (Turbina corymbosa): ololiuhqui, white flowers'
+  - 'Ipomoea purpurea: common morning glory'
+  - 'Ipomoea alba: moonflower'
+  distinct_from:
+  - 'field-bindweed: a small creeping weed'
+  lookalikes: []
+  tier: 2
+  status: extant
+  inclusion:
+  - psychoactive
+  - cultural
+  - flowers
+  - product
+  group: forb
+  life_cycle: perennial
+  habitat:
+    range: tropical America; ololiuhqui from Mexico to Peru; both widely naturalised, ololiuhqui invasive in the United States, Spain and Australia
+    ecosystem: tropical scrub, forest edges and fields
+    climate:
+      temperature:
+      - subtropical
+      - tropical
+      moisture:
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: judged from the range; I. tricolor will not stand below 5 °C
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: warm, sunny, sheltered places, twining over other plants
+    strata:
+    - herbaceous
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering:
+    - 12
+    - 1
+    - 2
+    fruiting: []
+    foliage: evergreen
+    note: the months are for ololiuhqui in Cuba, where it is a main winter honey plant; I. tricolor is short-lived, grown as an annual in temperate gardens
+  form:
+    habit: twining herbaceous vine; ololiuhqui a woody climber
+    height_m:
+    - 2
+    - 4
+    spread_m: null
+    leaves: heart-shaped, spirally set, 3–7 cm on long stalks
+    flowers: trumpets 4–9 cm across, most often sky blue with a white to golden centre (I. tricolor) or white (ololiuhqui, moonflower)
+    flower_size_cm:
+    - 4
+    - 9
+    fruit: capsule of small seeds; ololiuhqui's are brown and oval, tlitliltzin's black
+    underground: null
+    armature: null
+    smell: null
+    notable: the petals of 'Heavenly Blue' turn from red to blue as the cell sap grows less acid; a cover crop in Mexico that suppresses weed seedlings
+  edibility:
+    rating: psychoactive
+    edible_parts: []
+    preparation: seeds ground to flour
+    toxins:
+    - ergine (LSA)
+    - lysergic acid hydroxyethylamide
+    - glycoresins
+    effects: hallucinogenic visions; the seeds also cause nausea and sickness from glycoresins and ergolines; eating any part may bring discomfort. The alkaloids are made by a symbiotic fungus, Periglandula.
+    cultivated: garden ornamental; a cover crop in Mexico
+    market: null
+  products:
+    food: []
+    medicinal: []
+    psychoactive:
+    - ololiuhqui and tlitliltzin seeds, for divination and communion with spirits
+    fibre: []
+    dyes: []
+    other:
+    - ololiuhqui is a major honey plant in Cuba, its honey clear and aromatic
+    - weed-suppressing cover crop
+  lore:
+    folklore: []
+    cultures:
+    - ololiuhqui is the Nahuatl name of the seeds; the plant is coaxihuitl, "snake plant", and xtabentún in Maya
+    - colonial authorities banned the seeds and punished their users harshly; they are also called semilla de la Virgen
+    - Schultes identified ololiuhqui in 1941, and Hofmann found its alkaloids in 1960; the CIA's MKULTRA studied it in 1956
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      liminality: "high: seeds for speaking with spirits, banned by the conquerors"
+    dimensions:
+    - aether
+    hooks:
+    - a divination flour ground from the seeds of a garden flower, forbidden by the authorities
+  sources:
+  - https://en.wikipedia.org/wiki/Ipomoea_tricolor
+  - https://en.wikipedia.org/wiki/Turbina_corymbosa

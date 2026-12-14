@@ -142,3 +142,6 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   Possible new pair: `sego-lily`/`death-camas`. `virginia-creeper`/`poison-ivy` kept `serious`
   (creeper berries can kill; arguably `deadly`). `spartina` keeps *Spartina alterniflora* (now
   *Sporobolus alterniflorus*).
+- Central–South America 3-4: `rocoto` is `forb` but woody to 4 m (perhaps `shrub`); `loroco` is
+  now *Echites panduratus* on en.wikipedia (kept *Fernaldia pandurata*). Thin: `jaborandi`,
+  `ipecac`, `loroco`.
