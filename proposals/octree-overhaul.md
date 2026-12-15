@@ -956,6 +956,29 @@ them, noted in brackets.
      meshing 239 ms.
    - **Agreed** (owner, 2026-12-12): it looks good; the right LOD against
      distance for the 2D.
+   - **Then, performance tuning** (owner, 2026-12-12), in order: the fixed
+     full-screen passes; overdraw in the G-buffer pass (suspected on the
+     HD 620); empty indirect commands (every array's slot walked a draw);
+     the draw distance against the haze. (Meshing off the main thread is
+     planned apart, later.)
+     - *The fixed passes* (HD 620, ground-3d s0-000: lighting 1.71 ms,
+       present 1.29, blur 0.74, the pyramid 0.61). Throwaway builds found
+       them limited by full-screen memory traffic, not instructions: the
+       pyramid's depth reads 0.43 ms of its 0.61 (a gather no help, its
+       levels past the first 0.05); present 1.0 ms of its 1.29 in its reads
+       and arithmetic (the translucency targets about nothing, mostly
+       empty; the tone curve about 0.15). The haze computed in the lighting
+       pass and handed over in HDR alpha, so present reads no depth, saved
+       0.0–0.1 ms net (present −0.15, lighting +0.05–0.1): reverted (owner:
+       not worth it). Built instead: the HDR and haze targets
+       R11G11B10F (4 bytes a pixel, from RGBA16F's 8; no alpha, so the
+       light-count heatmap's tint moves into the lighting pass, applied
+       before tone mapping, paler; no fallback format, owner: near-universal
+       support, the startup check names it). Captures within 1 level of
+       RGBA16F's on terrain, 2 in the v0.1 scene (no banding). The 24 ground
+       views (means of 8): blur 0.76 → 0.55 ms, present 1.32–1.39 → 1.27–
+       1.33, lighting unchanged; the GPU's total −0.26 ms at the median
+       view (0.01 to 0.53).
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).

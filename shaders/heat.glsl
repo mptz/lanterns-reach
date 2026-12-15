@@ -1,4 +1,4 @@
-// The light-count heatmap ramp (Right Alt+H), t ∈ [0, 1]: blue → cyan → green → yellow
+// The light-count heatmap ramp (Right Alt+H; lighting.frag tints by it), t ∈ [0, 1]: blue → cyan → green → yellow
 // → red (a common false-colour ramp; chosen by eye). Valid GLSL and valid
 // C++ (with glm, inside a namespace that does `using namespace glm;`), so
 // present.frag and the lighting tab's legend (F3) share it.

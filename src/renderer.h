@@ -141,7 +141,7 @@ class Renderer {
 public:
     // Capacity of the per-frame light buffer; the lighting pass loops over
     // all of them per pixel (REVIEW D1). Arbitrary; the test scene has 4.
-    static constexpr std::uint32_t kMaxPointLights = 16;
+    static constexpr std::uint32_t kMaxPointLights = 16;  // lighting.frag's kMaxLights (the heatmap's scale)
 
     // Uploads the registry's textures and materials; meshes come later
     // through submitMesh.

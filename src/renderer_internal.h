@@ -62,7 +62,7 @@ struct LightingPush {
     glm::vec4 background;
     float ambient;
     std::uint32_t lightCount;
-    std::uint32_t flags;  // bit 0: the gaps view (gap candidates in magenta)
+    std::uint32_t flags;  // bit 0: the gaps view (gap candidates in magenta); bit 1: the heatmap
     float gapSlope;       // a gap candidate's ray drops more than this per unit across
 };
 // Every push-constant block fits the guaranteed minimum, 128 bytes (lavapipe
@@ -74,14 +74,12 @@ struct PresentPush {
     float zNear;
     float depthVisRange;
     float exposure;
-    std::int32_t heatmap;
-    float maxLights;
     std::int32_t oitView;
     float hazeColor[3];  // the sky colour
     float hazeL, hazeFull, hazeTint, hazeBlur;
     glm::vec2 tanHalfFov;  // horizontal, vertical
 };
-static_assert(sizeof(PresentPush) == 64, "present.frag's push block (std430)");
+static_assert(sizeof(PresentPush) == 56, "present.frag's push block (std430)");
 // The frame's view for the draw list and the occlusion test (v0.2.16 c3,
 // c4; shaders/item_table.glsl CullFrame), a per-frame buffer: positions
 // relative to the camera's cell.

@@ -12,15 +12,16 @@
 //   Depth D32_SFLOAT_S8_UINT   reverse-Z depth (cleared to 0.0 = background, infinitely far);
 //                              stencil bit 0: the 3D drew here (octree step 6a: the 2D
 //                              draws only where it is clear; cleared to 0)
-//   HDR   R16G16B16A16_SFLOAT  emission + lighting, written by the lighting pass
-//                              (emission from the material id × albedo);
-//                              alpha = point lights covering the pixel (the heatmap feature)
+//   HDR   B10G11R11_UFLOAT     emission + lighting, written by the lighting pass
+//                              (emission from the material id × albedo); no alpha
+//                              (octree step 6, the fixed passes: half RGBA16F's
+//                              traffic, 0.2-0.5 ms on the HD 620)
 //   OIT targets (render/transparency), written by the translucency passes:
 //   B0    R32G32B32A32_SFLOAT  total absorbance: rgb per channel, a = scalar (mean σ)
 //   MOM   R32G32B32A32_SFLOAT  moments b1..b4 of the scalar absorbance (warped depth)
 //   ACC   R32G32B32A32_SFLOAT  translucent radiance, already attenuated
 //   The haze's blur (v0.2.15 step a), of HDR:
-//   HAZE1, 2 R16G16B16A16_SFLOAT ½ and ¼ size (dual-Kawase: down into 1 and
+//   HAZE1, 2 B10G11R11_UFLOAT  ½ and ¼ size (dual-Kawase: down into 1 and
 //                              2, then up into 1)
 //   HI-Z  R32_SFLOAT           the depth pyramid (v0.2.16 c4), unpadded: level
 //                              0 the depth's size over kHiZDivisor, then
@@ -76,7 +77,7 @@ public:
     static constexpr vk::Format kGB2 = vk::Format::eR8G8B8A8Unorm;
     static constexpr vk::Format kGB3 = vk::Format::eR32Uint;
     static constexpr vk::Format kDepth = vk::Format::eD32SfloatS8Uint;  // octree step 6a: the stencil keeps the 2D off the 3D's pixels
-    static constexpr vk::Format kHDR = vk::Format::eR16G16B16A16Sfloat;
+    static constexpr vk::Format kHDR = vk::Format::eB10G11R11UfloatPack32;
     static constexpr vk::Format kOitB0 = vk::Format::eR32G32B32A32Sfloat;
     static constexpr vk::Format kOitMoments = vk::Format::eR32G32B32A32Sfloat;
     static constexpr vk::Format kOitAccum = vk::Format::eR32G32B32A32Sfloat;  // fp32: fp16 adds round order-dependently

@@ -12,8 +12,10 @@
 // (every pixel, no blending). Emission is the material's emissive factor ×
 // the albedo (standing in for glTF's emissive texture, so a lamp's pattern
 // shows through its glow), looked up by material id rather than stored per
-// pixel (render/gbuffer-layout). Alpha counts the point lights whose radius
-// covers the pixel (the heatmap, Right Alt+H).
+// pixel (render/gbuffer-layout). With the heatmap on (Right Alt+H) the
+// colour is tinted here by how many point lights' radii cover the pixel
+// (the HDR target has no alpha to carry the count to present; the tint is
+// then hazed and tone-mapped with the rest).
 
 layout(set = 0, binding = 0) uniform sampler2D gb0;
 layout(set = 0, binding = 1) uniform sampler2D gb1;
@@ -113,11 +115,15 @@ layout(push_constant) uniform Push {
     vec4 background;   // rgb = linear background color
     float ambient;
     uint lightCount;
-    uint flags;  // bit 0: the gaps view
+    uint flags;  // bit 0: the gaps view; bit 1: the heatmap
     float gapSlope;  // a gap candidate's ray drops more than this per unit across
 } pc;
 
 layout(location = 0) out vec4 outHDR;
+
+// The heatmap's full scale (Renderer::kMaxPointLights) and ramp.
+const float kMaxLights = 16.0;
+#include "heat.glsl"
 
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
@@ -141,7 +147,7 @@ void main() {
             if (gap) c = vec3(1.0, 0.0, 1.0);
             if (nearShownPick(px)) c = vec3(1.0, 1.0, 0.0);  // the latest picks, two frames late
         }
-        outHDR = vec4(c, 0.0);
+        outHDR = vec4(c, 1.0);
         return;
     }
     vec3 albedo = texelFetch(gb0, px, 0).rgb;
@@ -173,5 +179,6 @@ void main() {
         if (boundary) color = mix(color, vec3(1.0, 0.0, 1.0), 0.6);  // unmasked boundary faces
         if (nearShownPick(px)) color = vec3(1.0, 1.0, 0.0);
     }
-    outHDR = vec4(color, covered);
+    if ((pc.flags & 2u) != 0u && covered > 0.5) color = mix(color, heat(clamp(covered / kMaxLights, 0.0, 1.0)), 0.6);
+    outHDR = vec4(color, 1.0);
 }

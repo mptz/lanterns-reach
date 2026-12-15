@@ -7,8 +7,6 @@
 //   5 GB2 roughness (R) / metallic (G), 6 GB3 material id (hashed to a
 //   color; 0 = none = black), 7 texture variant (the G-buffer pass wrote
 //   each face's variant-set tile as a colour into GB0; shown like albedo).
-// With the heatmap on (Right Alt+H), every view is tinted by the number of point lights
-// covering the pixel (HDR alpha, accumulated by the lighting pass).
 // The lit view first composites translucency (render/transparency):
 // C = C_opaque · exp(−total absorbance) + accumulated translucent radiance.
 // Then the haze (v0.2.15 step a): by h, from the distance along the view
@@ -35,8 +33,6 @@ layout(push_constant) uniform Push {
     float zNear;
     float depthVisRange;  // linear depth mapped to white
     float exposure;       // linear multiplier (2^EV)
-    int heatmap;          // tint by light count
-    float maxLights;      // heatmap full scale
     int oitView;          // 0 off, 1 absorbance, 2 moments b1 b2, 3 moments b3 b4
     float hazeColor[3];   // the sky colour (HDR)
     float hazeL;          // h = (1 − e^(−r/L)) / (1 − e^(−F/L)), 1 from F on
@@ -79,9 +75,6 @@ vec3 agx(vec3 v) {
     return asDisplayValue(outset * v);
 }
 
-// Heatmap ramp: blue → cyan → green → yellow → red over [0, 1].
-#include "heat.glsl"
-
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     float d = texelFetch(gbDepth, px, 0).r;
@@ -121,7 +114,5 @@ void main() {
         else if (pc.oitView == 2) c = b0.a > 0.001 ? asDisplayValue(vec3(m.x * 0.5 + 0.5, m.y, 0.0)) : vec3(0.0);
         else c = b0.a > 0.001 ? asDisplayValue(vec3(m.z * 0.5 + 0.5, m.w, 0.0)) : vec3(0.0);
     }
-    if (pc.heatmap != 0 && lit.a > 0.5)
-        c = mix(c, asDisplayValue(heat(clamp(lit.a / pc.maxLights, 0.0, 1.0))), 0.6);
     outColor = vec4(c, 1.0);
 }

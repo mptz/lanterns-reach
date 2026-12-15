@@ -722,7 +722,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size()),
-                                 options.gaps ? 1u : 0u,
+                                 (options.gaps ? 1u : 0u) | (options.heatmap ? 2u : 0u),
                                  options.gapSlope};
     const HazeSettings& haze = options.haze;
     const float tanHalfY = std::tan(0.5f * Camera::kFovY);
@@ -731,8 +731,6 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                   Camera::kNear,  // no far plane (reverse-Z, infinite)
                                   kDepthVisRange,
                                   std::exp2(ls.exposureEv),
-                                  options.heatmap ? 1 : 0,
-                                  static_cast<float>(kMaxPointLights),
                                   options.oit.view,
                                   {kBackground.r, kBackground.g, kBackground.b},
                                   std::max(haze.scale, 1.0f),
