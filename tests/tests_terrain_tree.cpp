@@ -10,6 +10,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <numbers>
 #include <cstdlib>
 #include <limits>
 #include <map>
@@ -859,14 +860,15 @@ void testFarTolerance() {
     CHECK(!ft::stops(15, 0.5 * k * 512.0, one));
     // Blocks to the 8-unit rung (8): 1,024-unit nodes split into blocks.
     CHECK(!ft::stops(10, 1e9, one, 8) && ft::nearestDrawn(10, one, 8) == k * 16.0);
-    // The far rule (octree step 6b, the defaults: d / 64 from the handover):
-    // 512-unit nodes (spacing 8, the cap) first drawn at the handover as
-    // before; 1,024-unit ones there too, not at 2,048; 2,048-unit ones at
-    // 2,048, not 4,096; each later node a doubling on, the early stop no
-    // later than the rule.
+    // The far rule (octree step 6b, the defaults: d / 64√2 from the
+    // handover): 512-unit nodes (spacing 8, the cap) first drawn at the
+    // handover as before; 1,024-unit ones (16) at 1,448, with the 3D's
+    // 16-unit cells, not at 2,048; 2,048-unit ones at 2,896, not 4,096; each
+    // later node a doubling on, the early stop no later than the rule.
     const ft::LevelRule far = SurveyorRules{}.levelRule();
-    CHECK(far.k == 128.0 && far.kFar == 64.0 && far.from == 1024.0);
-    CHECK(ft::nearestDrawn(9, far) == 1024.0 && far.distanceFor(16.0) == 1024.0 && far.distanceFor(32.0) == 2048.0);
+    CHECK(far.k == 128.0 && std::abs(far.kFar - 64.0 * std::numbers::sqrt2) < 1e-9 && far.from == 1024.0);
+    CHECK(ft::nearestDrawn(9, far) == 1024.0 && std::abs(far.distanceFor(16.0) - 1024.0 * std::numbers::sqrt2) < 1e-6 &&
+          std::abs(far.distanceFor(32.0) - 2048.0 * std::numbers::sqrt2) < 1e-6);
     bool farBounded = true;
     for (int log2 = 10; log2 < cartographer::kRootLog2; ++log2) {
         const double spacing = static_cast<double>(std::int64_t{1} << log2) / 64.0;

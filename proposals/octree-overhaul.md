@@ -945,6 +945,15 @@ them, noted in brackets.
      cost at ground level is mostly not its triangles; the halved density
      a CPU saving (fewer nodes and requests, less meshing). To decide by
      eye (owner): keep d / 64, and whether `farPixels` goes up.
+   - **Looked at** (owner, 2026-12-12): d / 64 too much: the coarser
+     octaves dropped the 2D below the 3D. Aligned instead: the 2D's 8-to-16
+     step at 1,448, with the 3D's locked 16-unit cells, then the same
+     angular density on out (twice the range, half the detail): d / 64√2
+     from the handover (16 to 2,896, 32 to 5,793). Steps stay 2× (node
+     sizes are powers of two, and grids at every spacing share sample
+     positions); √2 sets only where they fall. At far-field's camera
+     459,873 triangles (505,165 at d / 128, 437,330 at d / 64), the 2D's
+     meshing 239 ms.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).
