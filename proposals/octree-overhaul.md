@@ -926,8 +926,25 @@ them, noted in brackets.
          meshed on the main thread). Walks against the matrix's (before
          6a): ground-3d no holes either way; mountains 504 → 461 frames of
          840 with hole pixels, at most 7; far-field p99 415 → 351.
-6b. **2D sampling, optimized** (owner, 2026-12-12). Details to propose;
-   the 2D's cost above is the starting point.
+6b. **2D sampling, optimized** (owner, 2026-12-12): the 2D's density
+   halved from the handover on, as the 3D's cells grow there.
+   - **Built, to look at** (2026-12-12): `SurveyorRules::levelKFar` (64;
+     the level rule d / 64 from the handover, d / 128 within it, the cap
+     kept at 8; `terrain.levelKFar`), the far surfaces' early stop and
+     tolerance following it (`far_tolerance::LevelRule`: a node first
+     drawn at s × 128 within the handover, else s × 64, no nearer than the
+     handover). Measured: the 2D's triangles fall far less than its
+     samples, the far surfaces being simplified to a tolerance in pixels
+     (`farPixels`, 4), which at any distance is the same in units as
+     before: at far-field's camera 505,165 → 437,330 (nodes about half,
+     triangles a node about double; beyond 32,768 more, 44,025 → 83,372),
+     the 2D's meshing 252 → 187 ms. HD 620, six ground views (one run
+     each): triangles −10% to +22% by view, both G-buffer passes within
+     noise; with `farPixels` 8 too, triangles about halved (−21% to −48%)
+     but the G-buffer passes only 0.1–0.25 ms less. So the 2D's G-buffer
+     cost at ground level is mostly not its triangles; the halved density
+     a CPU saving (fewer nodes and requests, less meshing). To decide by
+     eye (owner): keep d / 64, and whether `farPixels` goes up.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).

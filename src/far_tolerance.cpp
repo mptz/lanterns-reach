@@ -30,22 +30,22 @@ bool mayStop(int log2, std::int64_t blockSpacingMax) {
 }
 }  // namespace
 
-bool stops(int log2, double distance, double levelK, std::int64_t blockSpacingMax) {
+bool stops(int log2, double distance, const LevelRule& level, std::int64_t blockSpacingMax) {
     const double spacing = static_cast<double>((std::int64_t{1} << log2) / cartographer::kGridSamples);
-    return mayStop(log2, blockSpacingMax) && spacing <= distance / (levelK * contrast(distance));
+    return mayStop(log2, blockSpacingMax) && spacing <= distance / (level.kAt(distance) * contrast(distance));
 }
 
-double nearestDrawn(int log2, double levelK, std::int64_t blockSpacingMax) {
+double nearestDrawn(int log2, const LevelRule& level, std::int64_t blockSpacingMax) {
     const double spacing = static_cast<double>((std::int64_t{1} << log2) / cartographer::kGridSamples);
-    const double level = levelK * spacing;
-    if (!mayStop(log2, blockSpacingMax)) return level;
-    // The nearest the haze lets it stand: d / (levelK × contrast(d)) rises
-    // with d and reaches the spacing by the level rule's distance, so
-    // bisected.
-    double lo = 0.0, hi = level;  // stops at hi, not at lo
+    const double byRule = level.distanceFor(spacing);
+    if (!mayStop(log2, blockSpacingMax)) return byRule;
+    // The nearest the haze lets it stand: d / (k(d) × contrast(d)) rises
+    // with d (k(d) only falls, at `from`) and reaches the spacing by the
+    // level rule's distance, so bisected.
+    double lo = 0.0, hi = byRule;  // stops at hi, not at lo
     for (int i = 0; i < 60; ++i) {
         const double mid = 0.5 * (lo + hi);
-        (spacing <= mid / (levelK * contrast(mid)) ? hi : lo) = mid;
+        (spacing <= mid / (level.kAt(mid) * contrast(mid)) ? hi : lo) = mid;
     }
     return hi;
 }

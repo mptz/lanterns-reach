@@ -20,6 +20,7 @@
 // Everything here depends on distance alone, so a node's mesh depends on
 // its size, never on where the viewpoint is.
 
+#include <algorithm>
 #include <cstdint>
 
 // Column nodes with a spacing above this are far surfaces; the rest blocks.
@@ -31,6 +32,20 @@
 inline constexpr std::int64_t kBlockSpacingMax = 4;
 
 namespace far_tolerance {
+
+// The level rule (SurveyorRules::levelK, levelKFar): the 2D's spacing at
+// distance d is d / k, and from `from` on d / kFar (octree step 6b; owner,
+// 2026-12-12: the 2D halved in density from the handover, as the 3D's
+// cells grow there). kFar = k: one rule throughout, as before.
+struct LevelRule {
+    double k = 128.0, kFar = 128.0, from = 0.0;
+    double kAt(double d) const { return d < from ? k : kFar; }
+    // Where a spacing first stands by the rule: s · k within `from`, else
+    // s · kFar, but no nearer than `from`.
+    double distanceFor(double spacing) const {
+        return spacing * k < from ? spacing * k : std::max(from, spacing * kFar);
+    }
+};
 
 inline constexpr double kPixelsPerRadian = 1600.0;
 inline constexpr double kMinContrast = 0.05;
@@ -47,14 +62,14 @@ double at(double d, double pixels);
 // levelK) over the haze's contrast. Only where its children would be far
 // surfaces too (a spacing above `blockSpacingMax`), so the blocks keep
 // their reach.
-bool stops(int log2, double distance, double levelK, std::int64_t blockSpacingMax = kBlockSpacingMax);
+bool stops(int log2, double distance, const LevelRule& level, std::int64_t blockSpacingMax = kBlockSpacingMax);
 // The nearest a far surface node of size 2^log2 is drawn: where the level
 // rule (spacing × levelK) or the early stop first lets it stand. Its
 // triangles may stray by the tolerance there.
-double nearestDrawn(int log2, double levelK, std::int64_t blockSpacingMax = kBlockSpacingMax);
+double nearestDrawn(int log2, const LevelRule& level, std::int64_t blockSpacingMax = kBlockSpacingMax);
 // The tolerance a far surface node of size 2^log2 is meshed to (units).
-inline double forNode(int log2, double levelK, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax) {
-    return at(nearestDrawn(log2, levelK, blockSpacingMax), pixels);
+inline double forNode(int log2, const LevelRule& level, double pixels, std::int64_t blockSpacingMax = kBlockSpacingMax) {
+    return at(nearestDrawn(log2, level, blockSpacingMax), pixels);
 }
 
 }  // namespace far_tolerance

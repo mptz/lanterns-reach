@@ -65,6 +65,12 @@
 
 struct SurveyorRules {
     double levelK = 128.0;      // the level rule's d / K (owner, 2026-12-05: 128, a power of two, from world/octave-pyramid's 125 λ)
+    // From the handover on, d / levelKFar (octree step 6b; owner,
+    // 2026-12-12: the 2D halved in density from 1,024, as the 3D's cells
+    // grow there; the cap within it kept at handover / levelK; scenarios'
+    // terrain.levelKFar).
+    double levelKFar = 64.0;
+    far_tolerance::LevelRule levelRule() const { return {levelK, levelKFar, handover}; }
     // render/terrain's rungs (placeholders, owner 2026-12-04): a cube node of
     // 128, 256, 512 or 1,024 units splits while its centre is within
     // realBlocks, rung2, handover or rung8 (Full, 2-, 4-, 8-unit leaves).

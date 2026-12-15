@@ -285,6 +285,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             }
             if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
             if (sc.fineReach) terrainRules.fineReach = *sc.fineReach;
+            if (sc.levelKFar) terrainRules.levelKFar = *sc.levelKFar;
             if (sc.blockSpacingMax) terrainRules.blockSpacingMax = *sc.blockSpacingMax;
             // The scenario's tuning, before anything is generated (terra::tune).
             cartographer::terra::Tuning tuning = cartographer::terra::defaultTuning();

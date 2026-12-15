@@ -94,10 +94,12 @@ double Surveyor::allowedSpacing(double d) const {
     if (d < rules_.realBlocks) return 1.0;
     if (d < rules_.rung2) return 2.0;
     if (d < rules_.handover) return 4.0;
-    return d / rules_.levelK;
+    return d / rules_.levelKFar;
 }
 
-double Surveyor::capSpacing() const { return rules_.threeD ? allowedSpacing(rules_.handover) : 0.0; }
+// The cap within the handover: the level rule's own spacing there (8 at
+// the defaults), not the far rule's (octree step 6b).
+double Surveyor::capSpacing() const { return rules_.threeD ? rules_.handover / rules_.levelK : 0.0; }
 
 bool Surveyor::inView2D(const NodeBox& column) const {
     return distanceTo2D(column.min.x, column.min.y, column.log2Size) < static_cast<double>(kRootSize);
@@ -113,7 +115,7 @@ bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2, bool split
     // root, which isn't drawn) fine enough for its distance once the haze's
     // contrast is counted (far_tolerance::stops: density and haze alone).
     if (spacing > static_cast<double>(rules_.blockSpacingMax) && log2 < kRootLog2 &&
-        far_tolerance::stops(log2, d, rules_.levelK, rules_.blockSpacingMax))
+        far_tolerance::stops(log2, d, rules_.levelRule(), rules_.blockSpacingMax))
         return false;
     return spacing > std::max(allowedSpacing(d), capSpacing());
 }

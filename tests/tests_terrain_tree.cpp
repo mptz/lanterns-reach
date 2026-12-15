@@ -832,6 +832,7 @@ void testSeamNormals() {
 void testFarTolerance() {
     namespace ft = far_tolerance;
     const double k = SurveyorRules{}.levelK, px = SurveyorRules{}.farPixels;
+    const ft::LevelRule one{k, k, 0.0};  // one rule throughout (as before octree step 6b)
     CHECK(ft::haze(0.0) == 0.0 && ft::haze(1e9) == 1.0 && ft::at(1000.0, px) < ft::at(2000.0, px));
     CHECK(ft::at(1000.0, 2.0 * px) == 2.0 * ft::at(1000.0, px));
     CHECK(ft::contrast(0.0) == 1.0 && ft::contrast(1e9) == ft::kMinContrast);
@@ -839,25 +840,39 @@ void testFarTolerance() {
     bool grows = true, bounded = true;
     for (int log2 = 9; log2 < cartographer::kRootLog2; ++log2) {  // far surfaces from 512 units (spacing 8)
         const double spacing = static_cast<double>(std::int64_t{1} << log2) / 64.0, level = k * spacing;
-        const double near = ft::nearestDrawn(log2, k);
+        const double near = ft::nearestDrawn(log2, one);
         bounded = bounded && near <= level && near > 0.0;
         // At its nearest it either stops or is the level rule's, and there
         // the spacing is the level rule's over the contrast.
-        bounded = bounded && (near == level || (ft::stops(log2, near * 1.0001, k) && !ft::stops(log2, near * 0.999, k)));
+        bounded = bounded && (near == level || (ft::stops(log2, near * 1.0001, one) && !ft::stops(log2, near * 0.999, one)));
         if (near < level) bounded = bounded && std::abs(spacing - near / (k * ft::contrast(near))) < 1e-6 * spacing;
-        if (log2 > 10) grows = grows && ft::forNode(log2, k, px) > prev;
-        prev = ft::forNode(log2, k, px);
+        if (log2 > 10) grows = grows && ft::forNode(log2, one, px) > prev;
+        prev = ft::forNode(log2, one, px);
     }
     CHECK(grows && bounded);
     // Triangles from the handover (the default, blockSpacingMax 4):
     // 1,024-unit nodes' children are surfaces, so they may stop; 512-unit
     // ones split into blocks, so never.
-    CHECK(ft::stops(10, 1e9, k) && !ft::stops(9, 1e9, k) && ft::nearestDrawn(9, k) == k * 8.0);
+    CHECK(ft::stops(10, 1e9, one) && !ft::stops(9, 1e9, one) && ft::nearestDrawn(9, one) == k * 8.0);
     // Without haze (near), only the level rule: a 2¹⁵ node (spacing 512)
     // not at half the level rule's distance.
-    CHECK(!ft::stops(15, 0.5 * k * 512.0, k));
+    CHECK(!ft::stops(15, 0.5 * k * 512.0, one));
     // Blocks to the 8-unit rung (8): 1,024-unit nodes split into blocks.
-    CHECK(!ft::stops(10, 1e9, k, 8) && ft::nearestDrawn(10, k, 8) == k * 16.0);
+    CHECK(!ft::stops(10, 1e9, one, 8) && ft::nearestDrawn(10, one, 8) == k * 16.0);
+    // The far rule (octree step 6b, the defaults: d / 64 from the handover):
+    // 512-unit nodes (spacing 8, the cap) first drawn at the handover as
+    // before; 1,024-unit ones there too, not at 2,048; 2,048-unit ones at
+    // 2,048, not 4,096; each later node a doubling on, the early stop no
+    // later than the rule.
+    const ft::LevelRule far = SurveyorRules{}.levelRule();
+    CHECK(far.k == 128.0 && far.kFar == 64.0 && far.from == 1024.0);
+    CHECK(ft::nearestDrawn(9, far) == 1024.0 && far.distanceFor(16.0) == 1024.0 && far.distanceFor(32.0) == 2048.0);
+    bool farBounded = true;
+    for (int log2 = 10; log2 < cartographer::kRootLog2; ++log2) {
+        const double spacing = static_cast<double>(std::int64_t{1} << log2) / 64.0;
+        farBounded = farBounded && ft::nearestDrawn(log2, far) <= far.distanceFor(spacing) && ft::nearestDrawn(log2, far) <= ft::nearestDrawn(log2, one);
+    }
+    CHECK(farBounded);
 }
 
 
@@ -3556,11 +3571,11 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
     std::printf("  CPU: the tree %.2f MiB (%zu column roots)\n", mib(view.terrain().bytes()), view.terrain().roots().size());
     std::printf("  2D beyond 2,048 by node size (a far surface's tolerance from its nearest drawn distance):\n"
                 "  %9s %6s %10s %10s %9s %9s %9s\n", "size", "nodes", "quads", "triangles", "KiB/node", "nearest", "tolerance");
-    const double k = view.surveyor().rules().levelK, px = view.surveyor().rules().farPixels;
+    const double px = view.surveyor().rules().farPixels;
     for (const auto& [log2, nq] : bySize)
         std::printf("  %9lld %6d %10zu %10zu %9.1f %9.0f %9.2f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first,
                     nq.second.quads, nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first,
-                    far_tolerance::nearestDrawn(log2, k, blockSpacingMax), far_tolerance::forNode(log2, k, px, blockSpacingMax));
+                    far_tolerance::nearestDrawn(log2, view.surveyor().rules().levelRule(), blockSpacingMax), far_tolerance::forNode(log2, view.surveyor().rules().levelRule(), px, blockSpacingMax));
 }
 
 // beacon_tests --assess-on-demand (Release; v0.2.15 step e, an assessment,
@@ -3633,7 +3648,7 @@ void assessOnDemand() {
         if (!node.isLeaf() || !node.live) continue;
         const int n = top.top.size()[0];
         auto z = [&](int i, int j) { return static_cast<double>(top.surface[static_cast<std::size_t>(i + kApron + n * (j + kApron))]); };
-        const double tol = far_tolerance::forNode(node.box.log2Size, rules.levelK, rules.farPixels, rules.blockSpacingMax);
+        const double tol = far_tolerance::forNode(node.box.log2Size, rules.levelRule(), rules.farPixels, rules.blockSpacingMax);
         // The most the grid strays from a triangle, at the samples it covers.
         auto trueError = [&](const Tri& tr3) {
             const double za = z(tr3.ax, tr3.ay), zb = z(tr3.bx, tr3.by), zc = z(tr3.cx, tr3.cy);
@@ -3736,7 +3751,7 @@ void assessOnDemand() {
                                  : it->second.milliseconds / it->second.requests;
         setMs += msPer * r.leafSets;
         std::printf("  %6lld %5d %7zu %8.2f | %9zu |", static_cast<long long>(std::int64_t{1} << log2), r.nodes, r.gridSamples / static_cast<std::size_t>(r.nodes),
-                    far_tolerance::forNode(log2, rules.levelK, rules.farPixels, rules.blockSpacingMax), r.exact.triangles);
+                    far_tolerance::forNode(log2, rules.levelRule(), rules.farPixels, rules.blockSpacingMax), r.exact.triangles);
         for (const Result& c : r.classic)
             std::printf(" %9zu %6.2f %8zu  |", c.triangles, c.worst, c.samples / static_cast<std::size_t>(r.nodes));
         std::printf(" %5d %8.0f\n", r.leafSets, msPer * r.leafSets);
