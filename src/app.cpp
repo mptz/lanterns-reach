@@ -140,6 +140,19 @@ void gpuReport() {
     }
     if (first) LOG_INFO(Render, "gpu report: no timed passes (no timestamp support)");
     else LOG_INFO(Render, "  %-12s %7.3f ms", "total", total);
+    // --count-fragments: each draw group's fragments shaded per screen pixel.
+    double fragments = 0.0;
+    for (std::uint32_t i = 0; i < reg.size(); ++i) {
+        const std::string& name = reg.name(i);
+        if (name.rfind("render.fragments.", 0) != 0) continue;
+        const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, telemetry::Window::Run);
+        if (h.count() == 0) continue;
+        if (fragments == 0.0) LOG_INFO(Render, "fragments shaded per pixel, mean:");
+        const double perPixel = std::max(h.mean() * 1e-3, 1e-9);
+        fragments += perPixel;
+        LOG_INFO(Render, "  %-22s %6.3f", name.substr(17).c_str(), perPixel);
+    }
+    if (fragments > 0.0) LOG_INFO(Render, "  %-22s %6.3f", "total", fragments);
 }
 
 DebugView stepView(DebugView v, int step) {
@@ -215,6 +228,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                  ctx.maxSamplerAnisotropy >= 1.0f ? std::to_string(std::min(kMaxAnisotropy, ctx.maxSamplerAnisotropy)).c_str() : "off");
         // The app's GLFW callbacks are set above, so ImGui chains after them.
         Renderer renderer(ctx, registry);
+        if (opt.countFragments) renderer.countFragments();
         renderer.setPoolShape(sc.poolInHost, sc.soak ? sc.soak->poolBufferKiB * 1024ull : 0);  // render.poolMemory, render.soak
         if (!opt.fault.empty() && opt.fault != "timeline-wait" && opt.fault != "upload-over-budget" && opt.fault != "dead-record" &&
             opt.fault != "older-descriptor" && opt.fault != "device-lost")

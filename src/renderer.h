@@ -156,6 +156,10 @@ public:
     void drawFrame(const Camera& camera, const FrameOptions& options, const std::vector<PointLight>& lights,
                    const std::vector<DebugLine>& lines, const std::vector<GhostCell>& ghosts);
     void notifyResized() { resized_ = true; }
+    // Pipeline statistics queries around the G-buffer passes' draw groups
+    // (--count-fragments): render.fragments.*, fragments shaded per 1,000
+    // screen pixels. A no-op without the device feature.
+    void countFragments();
     // The visibility bits (v0.2.16 c4a; owner, 2026-12-11): an item is
     // visible if the draw list drew it and the depth pyramid's test found it
     // not occluded. Read back once that frame's fence has signalled, so a
@@ -307,6 +311,11 @@ private:
     static_assert(kMaxItems < (std::size_t{1} << 16), "item ids beyond GB3's 16 bits");
     static constexpr std::size_t kDrawStats = 13;        // draw_list.comp's and occlusion.comp's counters (item_table.glsl)
     static constexpr std::size_t kVisibilityBytes = kMaxItems / 8;  // a bit an item id
+    // --gpu-report's fragment counts (overdraw, octree tuning): fragment
+    // shader invocations per G-buffer pass and draw group (the 3D's opaque
+    // and cutout quads, the 2D's, the far surfaces).
+    static constexpr std::size_t kFragmentGroups = 5;
+    static constexpr std::size_t kFragmentQueries = 2 * kFragmentGroups;
 
     struct Frame {
         vk::raii::CommandPool pool = nullptr;
@@ -315,6 +324,9 @@ private:
         std::uint64_t value = 0;  // the timeline value its last submission signals (0: never submitted)
         vk::raii::QueryPool timestamps = nullptr;  // 2 per pass; null without GPU timing
         std::vector<std::string> timedPasses;      // names of the passes last recorded here
+        vk::raii::QueryPool fragments = nullptr;   // kFragmentQueries; null without --gpu-report or pipeline statistics
+        std::uint32_t fragmentQueries = 0;         // a bit a query begun this frame
+        std::uint32_t fragmentPixels = 0;          // the frame's extent, width times height
         std::unique_ptr<HostBuffer> lines;         // debug-line vertices, rewritten each frame
         std::unique_ptr<HostBuffer> lights;        // SSBO: point lights (camera-relative), rewritten each frame
         std::unique_ptr<HostBuffer> translucentFrame;  // UBO: the translucency passes' frame constants
@@ -386,6 +398,8 @@ private:
         // triangles and vertices.
         telemetry::GaugeId items3D, quads3D, itemsOther, quadsOther, itemsSurface, surfaceTriangles, surfaceVertices;
         telemetry::HistogramId gapCandidatesFrame;  // gap candidates per frame (v0.2.14 step d: gaps while moving)
+        // Fragments shaded per 1,000 screen pixels, by pass and draw group.
+        std::array<telemetry::HistogramId, kFragmentQueries> fragments;
         telemetry::HistogramId gpuTotal, gpuBlur;  // every timed pass; the haze's blur passes, as one (render.gpu.blur_us)
         // The seen samples (octree plan step 2): items seen within the last
         // 60 frames; items first seen per read-back; frames from an item's
@@ -448,6 +462,7 @@ private:
     // Stages the changed entries and records their copy into the table.
     void recordTableChanges(Frame& frame, vk::CommandBuffer cmd);
     void readDrawStats(Frame& f);
+    void readFragments(Frame& f);
     void readVisibility(Frame& f);
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item

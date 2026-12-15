@@ -18,6 +18,9 @@
 //                        event, at least 60)
 //   --gpu-report         at exit, print each pass's mean GPU time over the
 //                        run (after a 120-frame warm-up)
+//   --count-fragments    with --gpu-report: the G-buffer passes' fragments
+//                        shaded per screen pixel, by draw group (pipeline
+//                        statistics queries, which may perturb the timings)
 //   --check-absorbance   run the scenario's checks.absorbance cases; exits
 //                        non-zero on any failure (glass frames are off for it)
 //   --check-gaps         a terrain scenario: after it settles, the gap and face
@@ -104,6 +107,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         if (a == "--scenario") c.scenario = value();
         else if (a == "--capture") c.run.capture = value();
         else if (a == "--gpu-report") c.run.gpuReport = true;
+        else if (a == "--count-fragments") c.run.countFragments = true;
         else if (a == "--check-absorbance") c.run.checkAbsorbance = true;
         else if (a == "--check-gaps") c.run.checkGaps = true;
         else if (a == "--check-quads") c.run.checkQuads = true;

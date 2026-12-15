@@ -149,11 +149,15 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     // same device and enables it.
     VkPhysicalDeviceFeatures supported{};
     vkGetPhysicalDeviceFeatures(vkbPhys.physical_device, &supported);
-    if (supported.samplerAnisotropy == VK_TRUE) {
+    // Pipeline statistics the same way: --gpu-report's fragment counts
+    // (overdraw, octree tuning).
+    if (supported.samplerAnisotropy == VK_TRUE || supported.pipelineStatisticsQuery == VK_TRUE) {
         VkPhysicalDeviceFeatures want = f10;
-        want.samplerAnisotropy = VK_TRUE;
-        vkbPhys = unwrap(selector.set_required_features(want).select(), "physical device (anisotropy)");
-        maxSamplerAnisotropy = vkbPhys.properties.limits.maxSamplerAnisotropy;
+        want.samplerAnisotropy = supported.samplerAnisotropy;
+        want.pipelineStatisticsQuery = supported.pipelineStatisticsQuery;
+        vkbPhys = unwrap(selector.set_required_features(want).select(), "physical device (optional features)");
+        if (want.samplerAnisotropy == VK_TRUE) maxSamplerAnisotropy = vkbPhys.properties.limits.maxSamplerAnisotropy;
+        pipelineStatistics = want.pipelineStatisticsQuery == VK_TRUE;
     }
     // VK_EXT_memory_budget where present: reported (startup, F1), not yet
     // used for sizing (v0.2.6).

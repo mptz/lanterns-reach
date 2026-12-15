@@ -1,0 +1,1 @@
+{"include": "/home/mpt/git/lanterns-reach/scenarios/terrain/ground-3d.json", "camera": {"pos": [-508492383.8, -97106144.0, 548.6], "look": [-508492283.8, -97106144.0, 548.6]}, "frames": 1140, "events": [{"frame": 600, "turn": 1.5, "until": 840}]}

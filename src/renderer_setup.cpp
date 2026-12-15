@@ -747,6 +747,25 @@ std::pair<std::uint64_t, std::uint64_t> Renderer::deviceMemoryBudget() const {
     return {usage, budget};
 }
 
+void Renderer::countFragments() {
+    if (!ctx_.pipelineStatistics) {
+        LOG_WARN(Render, "--count-fragments: the device has no pipeline statistics queries");
+        return;
+    }
+    telemetry::Registry& reg = telemetry::registry();
+    static constexpr const char* kGroups[kFragmentGroups] = {"3d", "3d_cutout", "2d", "2d_cutout", "surfaces"};
+    for (std::size_t q = 0; q < kFragmentQueries; ++q) {
+        const std::string name =
+            std::string("render.fragments.") + (q < kFragmentGroups ? "gbuffer." : "gbuffer2.") + kGroups[q % kFragmentGroups];
+        metrics_.fragments[q] = reg.histogram(name.c_str(), "per 1000 pixels", 1u << 20, 16);
+    }
+    for (Frame& f : frames_)
+        f.fragments = vk::raii::QueryPool(ctx_.device, vk::QueryPoolCreateInfo{
+                                                           .queryType = vk::QueryType::ePipelineStatistics,
+                                                           .queryCount = kFragmentQueries,
+                                                           .pipelineStatistics = vk::QueryPipelineStatisticFlagBits::eFragmentShaderInvocations});
+}
+
 Renderer::~Renderer() {
     ctx_.device.waitIdle();
     VkContext::destroyGpuProfiler(gpuProfiler_);

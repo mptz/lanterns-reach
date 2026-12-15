@@ -14,3 +14,8 @@ matrix".
   every 8 frames). Absolute paths to this checkout's `scenarios/terrain/`.
 - `run.sh`: both builds (`main` from a worktree at /tmp/mainwt), the
   views, then the walks twice; `sum.py stand|walk`: the tables.
+- `relief.py`: each place's camera ground against the land within 2,000
+  feet (min, median, max, and the camera's rank), from the same heights.
+- `turn/`: per place, a view from its scenario's camera turning 1.5° a
+  frame for frames 600–840 and the same view standing (octree step 6a's
+  turn measurements); `turn/run.sh` runs each twice.

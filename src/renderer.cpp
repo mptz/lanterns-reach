@@ -328,6 +328,18 @@ void Renderer::readDrawStats(Frame& f) {
     reg.set(metrics_.itemsSecondPass, s[12]);
 }
 
+void Renderer::readFragments(Frame& f) {
+    if (f.fragmentQueries == 0 || f.fragmentPixels == 0) return;
+    // The frame's fence has signalled; only the queries begun are read.
+    for (std::uint32_t q = 0; q < kFragmentQueries; ++q) {
+        if (!(f.fragmentQueries >> q & 1u)) continue;
+        const auto [result, n] = f.fragments.getResult<std::uint64_t>(q, 1, sizeof(std::uint64_t),
+                                                                       vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
+        if (result == vk::Result::eSuccess) telemetry::registry().record(metrics_.fragments[q], n * 1000 / f.fragmentPixels);
+    }
+    f.fragmentQueries = 0;
+}
+
 void Renderer::readVisibility(Frame& f) {
     if (!f.visibilityWritten) return;
     visible_.resize(kMaxItems / 32);
@@ -478,6 +490,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     }
     readTimestamps(f);
     readDrawStats(f);
+    readFragments(f);
     readVisibility(f);
     // Readbacks recorded into this frame are complete now.
     if (f.captureBuffer) {
@@ -921,7 +934,21 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     });
     // Both G-buffer passes (v0.2.16 c4b) record the same draws over the same
     // arrays, which the compute passes fill differently for each.
+    // --count-fragments: each draw group's fragment shader invocations, a
+    // query each (the first pass's, then the second's).
+    std::uint32_t gbufferPass = 0;
+    frame.fragmentQueries = 0;
+    frame.fragmentPixels = extent.width * extent.height;
+    auto counted = [&](vk::CommandBuffer c, std::size_t group, auto&& draw) {
+        const auto q = static_cast<std::uint32_t>((gbufferPass - 1) * kFragmentGroups + group);  // recordGBuffer's pass
+        if (!*frame.fragments) return draw();
+        c.beginQuery(*frame.fragments, q, {});
+        draw();
+        c.endQuery(*frame.fragments, q);
+        frame.fragmentQueries |= 1u << q;
+    };
     auto recordGBuffer = [&](vk::CommandBuffer c) {
+        ++gbufferPass;
         c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
         if (!hasMesh) return;
         c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
@@ -938,15 +965,15 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             // The 3D first, writing the stencil, then the 2D's blocks, only
             // where it is still clear (octree step 6a; item_table.glsl's
             // arrays: 0 and 1 the 3D's, 3 and 4 the 2D's).
-            const std::pair<vk::Pipeline, std::size_t> draws[] = {{*gbufferPipeline_, 0}, {*cutoutPipeline_, 1},
-                                                                   {*gbuffer2DPipeline_, 3}, {*cutout2DPipeline_, 4}};
-            for (const auto& [pipeline, array] : draws) {
+            const std::tuple<vk::Pipeline, std::size_t, std::size_t> draws[] = {
+                {*gbufferPipeline_, 0, 0}, {*cutoutPipeline_, 1, 1}, {*gbuffer2DPipeline_, 3, 2}, {*cutout2DPipeline_, 4, 3}};
+            for (const auto& [pipeline, array, group] : draws) {
                 const bool cutout = array == 1 || array == 4;
                 if (!(cutout ? anyCutout : anyOpaque)) continue;
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
                 push.quadArray = cutout ? 2 : 0;
                 c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(array), itemCount, kStride);
+                counted(c, group, [&] { c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(array), itemCount, kStride); });
             }
         }
         // Far surfaces last (v0.2.15 step c): mostly behind what is
@@ -958,12 +985,14 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, *surfacePipeline_);
             c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *surfacePipelineLayout_, 0, *gbufferSet_, {});
             SurfacePush sp{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), static_cast<float>(surface::kHeightStep)), 0, payloadsAddress, 0};
-            for (std::size_t b = 0; b < poolBuffers_.size(); ++b) {
-                sp.vertices = poolBuffers_[b].address();
-                c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
-                c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
-                c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(5 + b), itemCount, kStride);
-            }
+            counted(c, 4, [&] {
+                for (std::size_t b = 0; b < poolBuffers_.size(); ++b) {
+                    sp.vertices = poolBuffers_[b].address();
+                    c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
+                    c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
+                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(5 + b), itemCount, kStride);
+                }
+            });
         }
     };
     // The first G-buffer pass: the items visible last frame.
@@ -1255,5 +1284,6 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         graph.timePasses(*frame.timestamps);
         for (std::size_t i = 0; i < graph.passCount(); ++i) frame.timedPasses.push_back(graph.passName(i));
     }
+    if (*frame.fragments) cmd.resetQueryPool(*frame.fragments, 0, kFragmentQueries);  // outside any pass
     graph.execute(cmd);
 }

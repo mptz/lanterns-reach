@@ -99,5 +99,6 @@ public:
     bool calibratedTimestamps = false;  // VK_EXT_calibrated_timestamps (profiling builds only)
     float timestampPeriod = 0.0f;     // ns per timestamp tick
     float maxSamplerAnisotropy = 0.0f;  // 0 = samplerAnisotropy not enabled
+    bool pipelineStatistics = false;  // pipelineStatisticsQuery: --gpu-report's fragment counts
     std::uint32_t timestampBits = 0;  // valid bits on the graphics queue; 0 = no GPU timing
 };

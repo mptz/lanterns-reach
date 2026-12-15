@@ -1,0 +1,1 @@
+{"include": "/home/mpt/git/lanterns-reach/scenarios/terrain/far-field.json", "camera": {"pos": [-934698716.2, 660646354.7, 2423.8], "look": [-934698616.2, 660646354.7, 2423.8]}, "frames": 1140, "events": [{"frame": 600, "turn": 1.5, "until": 840}]}
