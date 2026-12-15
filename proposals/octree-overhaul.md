@@ -954,6 +954,8 @@ them, noted in brackets.
      positions); √2 sets only where they fall. At far-field's camera
      459,873 triangles (505,165 at d / 128, 437,330 at d / 64), the 2D's
      meshing 239 ms.
+   - **Agreed** (owner, 2026-12-12): it looks good; the right LOD against
+     distance for the 2D.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).
