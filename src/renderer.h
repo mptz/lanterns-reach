@@ -309,7 +309,6 @@ private:
     // GB3 holds the item id + 1 in 16 bits (gbuffer.h; octree plan step 2):
     // past this, the seen samples need a target of their own.
     static_assert(kMaxItems < (std::size_t{1} << 16), "item ids beyond GB3's 16 bits");
-    static constexpr std::size_t kDrawStats = 13;        // draw_list.comp's and occlusion.comp's counters (item_table.glsl)
     static constexpr std::size_t kVisibilityBytes = kMaxItems / 8;  // a bit an item id
     // --gpu-report's fragment counts (overdraw, octree tuning): fragment
     // shader invocations per G-buffer pass and draw group (the 3D's opaque
@@ -372,6 +371,28 @@ private:
     void makeMeshPool(std::uint64_t bufferBytes);
     static constexpr std::uint32_t kMaxPoolBuffers = 8;             // 512 MB (a placeholder)
     static constexpr std::size_t kCommandArrays = 5 + kMaxPoolBuffers;  // the draw list's (v0.2.16 c2; shaders/item_table.glsl)
+    // The draw list's regions (item_table.glsl region()), kMaxItems slots
+    // each: the G-buffer's quad arrays (0, 1, 3, 4) in distance bands, drawn
+    // nearest first (octree tuning: the 3D's overdraw); the translucent array
+    // and the surfaces' one region each. Never full: an item appends at most
+    // one command to an array a pass.
+    static constexpr std::size_t kDistanceBands = 16;
+    static constexpr std::size_t kCommandRegions = 4 * kDistanceBands + 1 + kMaxPoolBuffers;
+    static constexpr std::size_t region(std::size_t array, std::size_t band) {
+        return array < 2 ? array * kDistanceBands + band
+             : array == 2 ? 2 * kDistanceBands
+             : array < 5 ? 2 * kDistanceBands + 1 + (array - 3) * kDistanceBands + band
+                         : 4 * kDistanceBands + 1 + (array - 5);
+    }
+    static constexpr bool banded(std::size_t array) { return array != 2 && array < 5; }
+    // The draw list's buffer of counters (item_table.glsl): draw_list.comp's
+    // and occlusion.comp's stats, then each region's command count for each
+    // G-buffer pass (the second's translucent region the translucent count),
+    // the draws' count buffer.
+    static constexpr std::size_t kDrawCountBase = 13;
+    static constexpr std::size_t kDrawStats = kDrawCountBase + 2 * kCommandRegions;
+    static_assert(kCommandArrays == 13 && kMaxPoolBuffers == 8 && kDrawCountBase == 13 && kDistanceBands == 16,
+                  "item_table.glsl's kMaxPoolBuffers, kCountBase and kBands");
     static constexpr std::uint64_t kUploadBudget = 4ull << 20;      // copy bytes per frame (a placeholder)
     // A pool buffer: device-local, or (the A/B) host-visible.
     struct PoolBuffer {
@@ -419,7 +440,7 @@ private:
     // surfaces), so a pass with none of a kind skips its draw.
     std::unique_ptr<DeviceBuffer> itemTable_;
     std::uint64_t waited_ = 0;  // the highest timeline value waitTimeline saw complete
-    std::unique_ptr<DeviceBuffer> drawCommands_;  // kCommandArrays × kMaxItems commands, written by the draw list's pass
+    std::unique_ptr<DeviceBuffer> drawCommands_;  // kCommandArrays × kMaxItems commands, appended by the draw list's passes
     std::vector<GpuItem> itemShadow_;
     std::vector<char> itemDirty_;
     std::vector<std::uint32_t> dirtyItems_;

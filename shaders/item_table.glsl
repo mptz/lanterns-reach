@@ -26,14 +26,26 @@ struct Command {
 // The arrays: opaque (0), cutout (1), translucent (2) quads; the 2D's
 // opaque (3) and cutout (4) quads (octree step 6a: drawn after the 3D's,
 // stencil-tested); then far surfaces, one array per pool buffer (5 + b);
-// kCapacity slots each.
+// each array a region of kCapacity slots, or (the G-buffer's quad arrays:
+// 0, 1, 3, 4) one a distance band (region(); Renderer::region), filled from
+// the start in no fixed order and drawn up to its count (octree tuning).
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Commands { Command commands[]; };
 // 0 items drawn, 1 3D items, 2 3D quads, 3 other items, 4 other quads,
 // 5 surface items, 6 surface indices, 7 surface vertices (both G-buffer
 // passes); 8 items culled by the frustum; 9 items occluded (in the frustum,
 // drawn in neither pass), 10 their quads, 11 their surface indices; 12 items
-// drawn in the second pass (newly visible).
+// drawn in the second pass (newly visible). From kCountBase, each region's
+// command count for each G-buffer pass (kRegions a pass; the second pass's
+// translucent region the translucent count): the draws' count buffer,
+// zeroed by the host each frame (Renderer::kDrawCountBase, kCommandRegions).
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Stats { uint s[]; };
+const uint kCountBase = 13u, kBands = 16u, kMaxPoolBuffers = 8u, kRegions = 4u * kBands + 1u + kMaxPoolBuffers;
+uint region(uint array, uint band) {
+    return array < 2u ? array * kBands + band
+         : array == 2u ? 2u * kBands
+         : array < 5u ? 2u * kBands + 1u + (array - 3u) * kBands + band
+                      : 4u * kBands + 1u + (array - 5u);
+}
 // Each item's state across the frame and into the next (v0.2.16 c4b): bit 0
 // visible (drawn and not occluded: written by occlusion.comp, read by next
 // frame's draw_list.comp); bit 1 in the frustum this frame, bit 2 drawn in
@@ -72,26 +84,38 @@ void itemBox(Item it, out vec3 lo, out vec3 size) {
     size = it.boxHi.xyz - it.boxLo.xyz;
 }
 
-// Its commands in the G-buffer arrays (opaque, cutout, its pool buffer's
-// surfaces), each with an instance where `on` and it has that kind; and in
-// the translucent array.
+// The 2D's and in-reach flags (octree step 6a).
 const uint kFlag2D = 4u, kFlagInReach = 8u;
 // An item drawn only in the second G-buffer pass (octree step 6a): the 2D
 // within the 3D's reach, kept out of the occlusion pyramid.
 bool secondOnly(Item it) { return (it.flags & (kFlag2D | kFlagInReach)) == (kFlag2D | kFlagInReach); }
-void writeGBufferCommands(uint i, Item it, bool on) {
-    const bool twoD = (it.flags & kFlag2D) != 0u;
-    const uint opaque = twoD ? 3u : 0u, cutout = twoD ? 4u : 1u, other = twoD ? 0u : 3u, otherCutout = twoD ? 1u : 4u;
-    pc.commands.commands[opaque * kCapacity + i] = Command(6u * it.counts.x, on && it.counts.x > 0u ? 1u : 0u, 0u, 0, i);
-    pc.commands.commands[cutout * kCapacity + i] = Command(6u * it.counts.z, on && it.counts.z > 0u ? 1u : 0u, 0u, 0, i);
-    pc.commands.commands[other * kCapacity + i] = Command(0u, 0u, 0u, 0, i);
-    pc.commands.commands[otherCutout * kCapacity + i] = Command(0u, 0u, 0u, 0, i);
-    for (uint b = 0u; b < pc.poolBuffers; ++b) {
-        const bool here = on && it.counts.w > 0u && it.poolBuffer == b;
-        pc.commands.commands[(5u + b) * kCapacity + i] =
-            Command(it.counts.w, here ? 1u : 0u, it.firstIndex, it.surfaceVertexOffset, i);
-    }
+// An item's distance band (octree tuning: each array drawn nearest band
+// first): its box's nearest point from the camera's cell origin, in
+// kBands / 8 bands an octave from 16 units (16 bands: under 22.6 units band
+// 0, from 2,896 band 15).
+uint distanceBand(Item it) {
+    vec3 lo, size;
+    itemBox(it, lo, size);
+    const float d = length(max(max(lo, -(lo + size)), vec3(0.0)));
+    return uint(clamp(floor(float(kBands / 8u) * log2(max(d, 1.0) / 16.0)), 0.0, float(kBands - 1u)));
 }
-void writeTranslucentCommand(uint i, Item it, bool on) {
-    pc.commands.commands[2u * kCapacity + i] = Command(6u * it.counts.y, on && it.counts.y > 0u ? 1u : 0u, 0u, 0, i);
+// A command appended to an array's band for a G-buffer pass (0 or 1): one
+// atomic a command.
+void append(uint pass, uint array, uint band, Command c) {
+    const uint r = region(array, band);
+    const uint slot = atomicAdd(pc.stats.s[kCountBase + pass * kRegions + r], 1u);
+    pc.commands.commands[r * kCapacity + slot] = c;
+}
+// Its commands for a G-buffer pass: opaque and cutout quads (the 3D's arrays
+// or the 2D's), its pool buffer's surfaces, each it has.
+void appendGBufferCommands(uint pass, uint i, Item it) {
+    const bool twoD = (it.flags & kFlag2D) != 0u;
+    const uint band = distanceBand(it);
+    if (it.counts.x > 0u) append(pass, twoD ? 3u : 0u, band, Command(6u * it.counts.x, 1u, 0u, 0, i));
+    if (it.counts.z > 0u) append(pass, twoD ? 4u : 1u, band, Command(6u * it.counts.z, 1u, 0u, 0, i));
+    if (it.counts.w > 0u) append(pass, 5u + it.poolBuffer, 0u, Command(it.counts.w, 1u, it.firstIndex, it.surfaceVertexOffset, i));
+}
+// Its translucent quads' command (counted with the second pass's).
+void appendTranslucentCommand(uint i, Item it) {
+    if (it.counts.y > 0u) append(1u, 2u, 0u, Command(6u * it.counts.y, 1u, 0u, 0, i));
 }

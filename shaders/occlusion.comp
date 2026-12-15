@@ -9,7 +9,7 @@
 // not occluded are this frame's visible set, the first pass's next frame
 // (state bit 0, and the visibility bits read back); those of them not drawn
 // in the first pass are written into the G-buffer arrays for the second
-// pass (the others' slots emptied: drawn already), and every visible item's
+// pass (the others drawn already), and every visible item's
 // translucent quads for the translucency passes. Conservative: a box
 // crossing the near plane passes; the pixels are those of the projected
 // corners' bounding rectangle, read at the first level where it spans at
@@ -75,8 +75,8 @@ void main() {
     const bool cull = pc.frame.cameraCell.w != 0;
     const bool visible = inView && (!cull || !occluded(it));
     const bool second = visible && !first;
-    writeGBufferCommands(i, it, second);
-    writeTranslucentCommand(i, it, visible);
+    if (second) appendGBufferCommands(1u, i, it);
+    if (visible) appendTranslucentCommand(i, it);
     pc.states.s[i] = visible ? kVisible : 0u;
     if (visible) atomicOr(pc.visible.bits[i >> 5], 1u << (i & 31u));
     const uint q = it.counts.x + it.counts.y + it.counts.z;

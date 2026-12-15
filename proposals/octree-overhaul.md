@@ -979,6 +979,41 @@ them, noted in brackets.
        views (means of 8): blur 0.76 → 0.55 ms, present 1.32–1.39 → 1.27–
        1.33, lighting unchanged; the GPU's total −0.26 ms at the median
        view (0.01 to 0.53).
+     - *Overdraw* (`--count-fragments`: pipeline statistics around each
+       G-buffer draw group). At ground level nearly all of it is the 3D's
+       quads: 2D blocks are never drawn there, the far surfaces drawn last
+       are rejected early, the second pass is about nothing. At 720p against
+       360p (the same geometry) the first G-buffer pass is a fixed part
+       growing with the 3D's quads (1.4 ms at 30k, 4.0 at 198k) and a part
+       with the pixels (2.5–3.3 ms). Lavapipe's counts understate the
+       HD 620's (far-field s3-135: 1.71 a screen pixel against 2.17).
+     - *Empty indirect commands:* about 50 ns each on the HD 620 (every id's
+       slot in every array, both passes: 0.15–0.25 ms a frame at 485–736
+       ids); `drawIndexedIndirectCount` costs nothing for slots past its
+       count. Compacting by atomics (the c2 plan's counts) lost the item-id
+       order, which had drawn near items first: the 3D's fragments 2.17 →
+       3.39 a pixel, the first pass 0.8–2.0 ms slower. Built instead
+       (owner, 2026-12-12): compacted in distance bands, the G-buffer's quad
+       arrays (3D and 2D, opaque and cutout) appended by band, each band
+       drawn nearest first, up to its count (order within a band free); the
+       translucent array and the surfaces one region each. 16 bands, half
+       an octave each from 16 feet (the last from 2,896), against 8 an
+       octave. Never full: each band a region of every id (24 MB of
+       commands for 16 bands, from 4.3). HD 620, two runs each (first
+       pass / GPU total, ms):
+
+       | view | fixed slots | 8 bands | 16 bands |
+       |---|---|---|---|
+       | mountains s0-180 | 7.14 / 12.15 | 6.69 / 11.73 | 6.41 / 11.55 |
+       | mountains s3-315 | 6.25 / 11.05 | 5.63 / 10.43 | 5.32 / 10.28 |
+       | ground-3d s1-225 | 6.76 / 11.78 | 6.47 / 11.53 | 5.72 / 10.89 |
+       | ground-3d s2-270 | 5.14 / 9.73 | 4.49 / 9.14 | 4.13 / 8.98 |
+       | far-field s0-180 | 4.34 / 9.38 | 4.21 / 9.32 | 4.05 / 9.35 |
+       | far-field s3-135 | 5.86 / 10.88 | 5.01 / 10.08 | 4.83 / 10.05 |
+
+       The 3D's fragments a pixel at far-field s3-135: 2.17, 1.74, 1.65.
+       The second pass, mostly empty bands, 0.26–0.34 → 0.36–0.42 ms with
+       16. The draw list's pass 0.035 → 0.06 ms.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).

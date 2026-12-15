@@ -804,12 +804,26 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // And the occlusion test's visibility bits (v0.2.16 c4a), likewise.
     std::memset(frame.visibility->mapped(), 0, kVisibilityBytes);
     frame.visibility->flush(kVisibilityBytes);
-    // The draw list (v0.2.16 c2): each array drawn whole, item-id order, one
-    // indirect draw (far surfaces: one per pool buffer, whose indices it
-    // binds); its empty slots skipped by the GPU.
+    // The draw list (v0.2.16 c2; compacted, octree tuning): each array's
+    // commands appended by the compute passes in no fixed order, drawn by
+    // one indirect draw with its count from the counters (far surfaces: one
+    // per pool buffer, whose indices it binds).
     const auto itemCount = static_cast<std::uint32_t>(items_.size());
     constexpr auto kStride = static_cast<std::uint32_t>(sizeof(vk::DrawIndexedIndirectCommand));
-    auto arrayOffset = [](std::size_t array) { return vk::DeviceSize{array} * kMaxItems * sizeof(vk::DrawIndexedIndirectCommand); };
+    // An array's distance band: its commands, and its command count for a
+    // G-buffer pass (0 or 1) in the counters.
+    auto arrayOffset = [](std::size_t array, std::size_t band) {
+        return vk::DeviceSize{region(array, band)} * kMaxItems * sizeof(vk::DrawIndexedIndirectCommand);
+    };
+    auto countOffset = [](std::uint32_t pass, std::size_t array, std::size_t band) {
+        return vk::DeviceSize{(kDrawCountBase + pass * kCommandRegions + region(array, band)) * sizeof(std::uint32_t)};
+    };
+    // Each band of an array, nearest first (one, unbanded).
+    auto drawBands = [&](vk::CommandBuffer c, std::uint32_t pass, std::size_t array) {
+        for (std::size_t band = 0; band < (banded(array) ? kDistanceBands : 1); ++band)
+            c.drawIndexedIndirectCount(drawCommands_->get(), arrayOffset(array, band), frame.drawStats->get(),
+                                       countOffset(pass, array, band), itemCount, kStride);
+    };
     const bool anyOpaque = kindCount_[0] > 0, anyTranslucent = kindCount_[1] > 0, anyCutout = kindCount_[2] > 0, anySurface = kindCount_[3] > 0;
     const bool hasMesh = itemCount > 0 && ((quadIndices_ && (anyOpaque || anyCutout)) || anySurface);
     const TranslucentPush translucentPush{viewProj, cam.cell, glm::vec4(glm::vec3(cam.frac), ls.ambient), frame.ghostItem->address(),
@@ -926,8 +940,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
                 barrier(itemStates_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader,
                         A2::eShaderStorageRead | A2::eShaderStorageWrite),
-                barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader,
-                        A2::eShaderStorageRead | A2::eShaderStorageWrite),
+                barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eComputeShader | S2::eDrawIndirect,
+                        A2::eShaderStorageRead | A2::eShaderStorageWrite | A2::eIndirectCommandRead),
             };
             c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 3, .pBufferMemoryBarriers = after});
         },
@@ -948,7 +962,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         frame.fragmentQueries |= 1u << q;
     };
     auto recordGBuffer = [&](vk::CommandBuffer c) {
-        ++gbufferPass;
+        const std::uint32_t pass = gbufferPass++;
         c.bindPipeline(vk::PipelineBindPoint::eGraphics, *gbufferPipeline_);
         if (!hasMesh) return;
         c.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *gbufferPipelineLayout_, 0, *gbufferSet_, {});
@@ -973,7 +987,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                 c.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
                 push.quadArray = cutout ? 2 : 0;
                 c.pushConstants(*gbufferPipelineLayout_, stages, 0, sizeof(GBufferPush), &push);
-                counted(c, group, [&] { c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(array), itemCount, kStride); });
+                counted(c, group, [&] { drawBands(c, pass, array); });
             }
         }
         // Far surfaces last (v0.2.15 step c): mostly behind what is
@@ -990,7 +1004,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                     sp.vertices = poolBuffers_[b].address();
                     c.pushConstants(*surfacePipelineLayout_, vk::ShaderStageFlagBits::eVertex, 0, sizeof(SurfacePush), &sp);
                     c.bindIndexBuffer(poolBuffers_[b].get(), 0, vk::IndexType::eUint16);
-                    c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(5 + b), itemCount, kStride);
+                    drawBands(c, pass, 5 + b);
                 }
             });
         }
@@ -1044,11 +1058,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
         .record = [&](vk::CommandBuffer c) {
             frame.visibilityWritten = itemCount > 0;
             if (itemCount == 0) return;
-            // The first G-buffer pass's reads of the commands before they are
-            // rewritten.
-            const vk::BufferMemoryBarrier2 before =
-                barrier(drawCommands_->get(), S2::eDrawIndirect, A2::eNone, S2::eComputeShader, A2::eShaderStorageWrite);
-            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &before});
+            // The first G-buffer pass's reads of the commands and their
+            // counts before they are rewritten.
+            const vk::BufferMemoryBarrier2 before[2] = {
+                barrier(drawCommands_->get(), S2::eDrawIndirect, A2::eNone, S2::eComputeShader, A2::eShaderStorageWrite),
+                barrier(frame.drawStats->get(), S2::eDrawIndirect, A2::eNone, S2::eComputeShader, A2::eShaderStorageWrite)};
+            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = before});
             c.bindPipeline(vk::PipelineBindPoint::eCompute, *occlusionPipeline_);
             c.bindDescriptorSets(vk::PipelineBindPoint::eCompute, *occlusionPipelineLayout_, 0, *occlusionSet_, {});
             c.pushConstants(*occlusionPipelineLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(CullPush), &cullPush);
@@ -1058,7 +1073,8 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             // next frame's barrier.)
             const vk::BufferMemoryBarrier2 after[3] = {
                 barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
-                barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
+                barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost | S2::eDrawIndirect,
+                        A2::eHostRead | A2::eIndirectCommandRead),
                 barrier(frame.visibility->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
             };
             c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 3, .pBufferMemoryBarriers = after});
@@ -1100,7 +1116,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.bindIndexBuffer(quadIndices_->get(), 0, vk::IndexType::eUint32);
             c.bindVertexBuffers(0, itemTable_->get(), vk::DeviceSize{0});  // the items, per instance
             c.pushConstants(layout, stages, 0, sizeof(TranslucentPush), &translucentPush);
-            c.drawIndexedIndirect(drawCommands_->get(), arrayOffset(2), itemCount, kStride);
+            drawBands(c, 1, 2);
         }
         if (ghostIndexCount > 0) {
             c.bindPipeline(vk::PipelineBindPoint::eGraphics, ghost);

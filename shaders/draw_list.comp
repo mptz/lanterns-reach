@@ -2,17 +2,16 @@
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference_uvec2 : require
 // The frame's first draw list (v0.2.16 c2-c4b), built on the GPU from the
-// resident item table: one thread per render-item id writes that id's
-// command slot in every G-buffer array (owner, 2026-12-09: fixed slots, no
-// compaction): opaque and cutout quads, then far surfaces per pool buffer. A
-// slot whose item doesn't draw that kind there is an empty command (instance
-// count 0), so each array is drawn whole, in item-id order, by one indirect
-// draw. Items whose box lies wholly outside the view frustum draw nothing
+// resident item table: one thread per render-item id appends that id's
+// commands to the G-buffer arrays it draws in (opaque and cutout quads, far
+// surfaces per pool buffer), each array compacted in distance bands and
+// drawn band by band, nearest first, each band up to its count (octree
+// tuning; the c2 plan's counts), in no fixed order within a band. Items whose box lies wholly outside the view frustum draw nothing
 // (c3). Of those in it, only the items visible last frame are drawn in the
 // first G-buffer pass (c4b, owner, 2026-12-11: two passes, so nothing is
 // missing for a frame); occlusion.comp then tests every item in the frustum
 // against the depth pyramid built from that pass, and writes the second
-// pass's commands and the translucent ones in the same slots. The 2D within
+// pass's commands and the translucent ones, over the same arrays. The 2D within
 // the 3D's reach is never drawn in the first pass (octree step 6a): the
 // pyramid holds none of it, so it can't hide 3D just below it.
 
@@ -49,6 +48,6 @@ void main() {
     // Without culling every item is drawn in the first pass, but the
     // in-reach 2D, always in the second (octree step 6a).
     const bool first = inView && !secondOnly(it) && (!cull || (pc.states.s[i] & kVisible) != 0u);
-    writeGBufferCommands(i, it, first);
+    if (first) appendGBufferCommands(0u, i, it);
     pc.states.s[i] = (pc.states.s[i] & kVisible) | (inView ? kInView : 0u) | (first ? kDrawnFirst : 0u);
 }

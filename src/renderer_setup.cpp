@@ -561,7 +561,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                                     U::eStorageBuffer | U::eShaderDeviceAddress | U::eVertexBuffer | U::eTransferDst);
         itemStates_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(std::uint32_t) * kMaxItems,
                                                      U::eStorageBuffer | U::eShaderDeviceAddress | U::eTransferDst);
-        drawCommands_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kCommandArrays * kMaxItems,
+        drawCommands_ = std::make_unique<DeviceBuffer>(ctx_, sizeof(vk::DrawIndexedIndirectCommand) * kCommandRegions * kMaxItems,
                                                        U::eStorageBuffer | U::eShaderDeviceAddress | U::eIndirectBuffer);
     }
     lightingPipeline_ = makePipeline(dev, {.vert = kFullscreenVert, .frag = kLightingFrag,
@@ -668,7 +668,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         f.visibility = std::make_unique<HostBuffer>(ctx_, kVisibilityBytes,
                                                     vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress);
         f.drawStats = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t) * kDrawStats,
-                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress);
+                                                   vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                                                       vk::BufferUsageFlagBits::eIndirectBuffer);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
         f.gaps = std::make_unique<HostBuffer>(ctx_, gap::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);

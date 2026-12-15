@@ -94,6 +94,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     VkPhysicalDeviceVulkan12Features f12{};
     f12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     f12.bufferDeviceAddress = VK_TRUE;
+    f12.drawIndirectCount = VK_TRUE;  // the draw list's compacted arrays (octree tuning)
     f12.timelineSemaphore = VK_TRUE;  // frame completion and deferred release (v0.2.6)
     // 64-bit buffer atomics (the octree overhaul's seen samples: drawn
     // pixels compete for each screen tile's samples by a 64-bit key; owner,
@@ -121,7 +122,7 @@ VkContext::VkContext(GLFWwindow* w, bool enableValidation) : window(w), validati
     {
         const std::vector<vkb::PhysicalDevice> candidates =
             unwrap(selector.select_devices(), "physical devices (Vulkan 1.3 with dynamic rendering, synchronization2, buffer device "
-                                              "addresses, timeline semaphores, draw parameters, multi-draw indirect with first "
+                                              "addresses, indirect draw counts, timeline semaphores, draw parameters, multi-draw indirect with first "
                                               "instance, fragment stores and atomics, and 64-bit integers and buffer atomics)");
         auto rank = [](VkPhysicalDeviceType t) {
             switch (t) {
