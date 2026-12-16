@@ -827,16 +827,17 @@ void testSeamNormals() {
 
 // Far surfaces' tolerance (far_tolerance.h; v0.2.15 steps d and i): growing
 // with distance and node size; a node drawn no nearer than the level rule or
-// the early stop allows; the early stop by density and haze alone (the level
-// rule's spacing over the haze's contrast), never for nodes whose children
-// are blocks; the haze 0 at the eye and 1 from its full distance.
+// the early stop allows; the early stop by density and distance alone (the level
+// rule's spacing over the contrast), never for nodes whose children
+// are blocks; the contrast 1 at the eye, at its floor from the view radius.
 void testFarTolerance() {
     namespace ft = far_tolerance;
     const double k = SurveyorRules{}.levelK, px = SurveyorRules{}.farPixels;
     const ft::LevelRule one{k, k, 0.0};  // one rule throughout (as before octree step 6b)
-    CHECK(ft::haze(0.0) == 0.0 && ft::haze(1e9) == 1.0 && ft::at(1000.0, px) < ft::at(2000.0, px));
+    CHECK(ft::at(1000.0, px) < ft::at(2000.0, px));
     CHECK(ft::at(1000.0, 2.0 * px) == 2.0 * ft::at(1000.0, px));
-    CHECK(ft::contrast(0.0) == 1.0 && ft::contrast(1e9) == ft::kMinContrast);
+    CHECK(ft::contrast(0.0) == 1.0 && ft::contrast(1e9) == ft::kMinContrast && ft::contrast(131072.0) == ft::kMinContrast);
+    CHECK(std::abs(ft::contrast(65536.0) - 0.25) < 1e-12 && ft::contrast(32768.0) > ft::contrast(65536.0));
     double prev = 0.0;
     bool grows = true, bounded = true;
     for (int log2 = 9; log2 < cartographer::kRootLog2; ++log2) {  // far surfaces from 512 units (spacing 8)

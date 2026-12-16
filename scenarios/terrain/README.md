@@ -14,6 +14,9 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   and `--time-3d` measure at its camera.
 - `coast.json` (v0.2.14 step f): on a shore about 10 units above the sea,
   looking across the water to a far shore and a peak.
+- `ocean-horizon.json` (owner, 2026-12-12): at eye height (5) on open
+  water, level, looking to the horizon; the haze's reference for the
+  far edge of the world.
 - `mountains.json` (v0.2.15 step k): on a ridge among mountains about
   6,150 up, looking across them.
 - `gaps.json` (v0.2.13): its own place since v0.2.16 (owner,

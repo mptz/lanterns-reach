@@ -307,9 +307,13 @@ bandwidth where it buys material richness and image quality.
   - **The blur is dual-Kawase**: down to half and quarter resolution and back
     up to half, never a per-pixel depth-of-field blur, and no passes run when
     its strength is 0.
-  - **F and L follow the view radius**: F a bit beyond it (1.25 times) and L
-    so that h is about half at a third of it, then tuned by eye; both,
-    and the strengths, are runtime settings (F3), and scenarios set them.
+  - **F and L**: F a bit beyond the view radius (1.25 times, 163,840) and L
+    100,000 (owner, 2026-12-12, by eye on the ocean horizon: h is half at
+    51,600 and 0.91 at the radius; it began at 63,030, half at 39,200);
+    both, and the strengths, are runtime settings (F3), and scenarios set
+    them. The far terrain's density doesn't follow them: it follows the
+    view radius alone (`far_tolerance.h`: contrast (1 − d / R)², floored at
+    5%, within 0.02 of the first haze's 1 − h to a quarter of the radius).
   - **The haze colour is the sky's.** Until the sky has tiers
     (`world/surveyor`'s first tier, planned for v0.2.17) it is the one flat
     daytime blue, and the haze is reconciled with the sky then.

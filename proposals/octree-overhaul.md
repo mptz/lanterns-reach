@@ -1024,6 +1024,20 @@ them, noted in brackets.
        region of every id for a full band's overflow (5.6 MB, tested by
        forcing 4-slot bands: identical captures), but far-field s0-180's
        total 0.15–0.25 ms worse than with full-size bands, unexplained.
+     - *Draw distance against the haze* (owner, 2026-12-12). The full radius
+       stays: a dev toggle drawing only to half of it (65,536) changed at
+       most 15/255 of a pixel on 18 views (the haze there h = 0.70), saved
+       0–0.45 ms (the far 2D is cheap: its density falls as 1/distance) and
+       1–40% of the triangles (most from 20,000 up), nothing at eye height;
+       removed. The haze's scale L went from 63,030 to 100,000 (F kept at
+       1.25 × the radius), chosen by eye on `ocean-horizon.json`. The haze's
+       two exponentials cost nothing measurable (a linear stand-in: present
+       1.33 → 1.36 ms, within noise). The far terrain's density had read the
+       default haze's contrast, so moving L would have added triangles: it
+       now reads (1 − d / R)², floored at 5%, a rule of the view radius
+       alone, within 0.02 of the old curve to a quarter of the radius and
+       about 2× coarser than it at three quarters. Triangles at 10 views,
+       before and after: +0.02–0.05%; GPU totals within noise.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).

@@ -113,7 +113,7 @@ bool Surveyor::wantsSplit2D(std::int64_t x, std::int64_t y, int log2, bool split
     const double d = distanceToGround(x, y, log2) / (split ? 1.0 + rules_.hysteresis : 1.0);
     // The early stop (v0.2.15 steps d and i): a far surface node (never a
     // root, which isn't drawn) fine enough for its distance once the haze's
-    // contrast is counted (far_tolerance::stops: density and haze alone).
+    // contrast is counted (far_tolerance::stops: density and distance alone).
     if (spacing > static_cast<double>(rules_.blockSpacingMax) && log2 < kRootLog2 &&
         far_tolerance::stops(log2, d, rules_.levelRule(), rules_.blockSpacingMax))
         return false;

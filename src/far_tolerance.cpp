@@ -7,18 +7,13 @@
 #include <cstdint>
 
 #include "cartographer/grid.h"
-#include "haze_settings.h"
 
 namespace far_tolerance {
 
-double haze(double d) {
-    const HazeSettings h;
-    const double L = h.scale, F = h.full;
-    if (d >= F) return 1.0;
-    return (1.0 - std::exp(-d / L)) / (1.0 - std::exp(-F / L));
+double contrast(double d) {
+    const double left = 1.0 - d / static_cast<double>(std::int64_t{1} << cartographer::kRootLog2);
+    return left <= 0.0 ? kMinContrast : std::max(left * left, kMinContrast);
 }
-
-double contrast(double d) { return std::max(1.0 - HazeSettings{}.tint * haze(d), kMinContrast); }
 
 double at(double d, double pixels) { return pixels / contrast(d) * d / kPixelsPerRadian; }
 

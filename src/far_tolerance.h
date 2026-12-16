@@ -1,22 +1,25 @@
 #pragma once
 // How far a far surface may stray from the terrain it stands for
 // (versions.md v0.2.15 step d; render/terrain, "Far: a simplified surface"):
-// a tolerance in pixels at the reference screen, growing as the haze hides
-// detail, turned into units at a distance: how far its triangles may stray
-// from its grid (right-triangle bisection). The haze also sets where a
+// a tolerance in pixels at the reference screen, growing with distance as the
+// haze hides detail, turned into units at a distance: how far its triangles
+// may stray from its grid (right-triangle bisection). The same sets where a
 // column node beyond the 8-unit rung stops splitting (the Surveyor's early
-// stop; owner, 2026-12-05: by sample density and haze alone, nothing about
-// the terrain: the level rule's spacing, d / levelK, over the haze's
-// contrast at d, so each doubling of density counts as a doubling of
-// detail, and as less where the haze hides it).
+// stop; owner, 2026-12-05: by sample density and distance alone, nothing
+// about the terrain: the level rule's spacing, d / levelK, over a contrast
+// at d, so each doubling of density counts as a doubling of detail, and as
+// less where the haze hides it).
 //
 // Placeholders (to be tuned by eye with the owner):
 //   - SurveyorRules::farPixels (4, owner 2026-12-05: about 2 pixels at
 //     1,280 across, the HD 620's) at render/terrain's reference of 1,600
 //     pixels a radian (2,560 across 90°);
-//   - the haze's thinning of contrast, 1 − tint · h, from the default haze
-//     (haze_settings.h): a pixel at contrast c counts as c pixels, the
-//     contrast floored at 5%. Tuning the haze at run time doesn't remesh.
+//   - the haze's thinning of contrast as a rule of the view radius R (owner,
+//     2026-12-12, replacing the haze's own curve, 1 − h, which it matched
+//     within 0.02 to 32,768 and about 2× finer than at 98,304: so the
+//     haze's scale could move without the triangles following):
+//     (1 − d / R)², floored at 5%; a pixel at contrast c counts as c
+//     pixels. The haze settings don't remesh.
 // Everything here depends on distance alone, so a node's mesh depends on
 // its size, never on where the viewpoint is.
 
@@ -50,16 +53,14 @@ struct LevelRule {
 inline constexpr double kPixelsPerRadian = 1600.0;
 inline constexpr double kMinContrast = 0.05;
 
-// The default haze's amount at distance d (haze_settings.h's h).
-double haze(double d);
-// The default haze's contrast at distance d: 1 − tint · h, floored at
-// kMinContrast.
+// The contrast the haze leaves at distance d: (1 − d / R)² (R the view
+// radius, 2¹⁷), floored at kMinContrast.
 double contrast(double d);
 // The tolerance at distance d, in units, for `pixels` at the reference.
 double at(double d, double pixels);
 // Whether a far surface column node of size 2^log2, nearest `distance`
 // away, is fine enough there: its spacing within the level rule's (d /
-// levelK) over the haze's contrast. Only where its children would be far
+// levelK) over the contrast. Only where its children would be far
 // surfaces too (a spacing above `blockSpacingMax`), so the blocks keep
 // their reach.
 bool stops(int log2, double distance, const LevelRule& level, std::int64_t blockSpacingMax = kBlockSpacingMax);
