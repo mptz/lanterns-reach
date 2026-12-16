@@ -1038,9 +1038,37 @@ them, noted in brackets.
        alone, within 0.02 of the old curve to a quarter of the radius and
        about 2× coarser than it at three quarters. Triangles at 10 views,
        before and after: +0.02–0.05%; GPU totals within noise.
-6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
-   propose; step 4's options are the starting point (one sample a tile,
-   every other pixel competing, a compute pass over the G-buffer).
+6c. **The lighting pass, optimized** (owner, 2026-12-12). Surveyed and
+   closed (owner, 2026-12-12: far from the end-state lighting, so no
+   performance work here unless a win is obvious; none was). Nothing built.
+   - *Where the time goes* (HD 620; ground-3d 270°, far-field 135°,
+     mountains 180°; each piece removed alone in a throwaway build, 3 runs):
+     the pass takes 1.70–2.03 ms. The seen samples cost 0.32–0.56, the gb2
+     read 0.14–0.26, the sun's BRDF against Lambert 0.10–0.20, the gb1 read
+     0.07–0.16; with all four removed 1.08–1.14 ms is left, reading albedo,
+     depth and the id and writing HDR (about 16 bytes a pixel at about
+     13 GB/s). The seen samples' share, and the subgroup-gating fix that
+     recovers all of it, are in 6d's entry, to be done with its review of the
+     terrain signals.
+   - *gb2 moved to the material table* (tried, not kept). Roughness,
+     metallic and reflectance are per-material constants copied into every
+     pixel; read from the table by GB3's id instead, with gb2 narrowed to one
+     `R8_UINT` byte holding the boundary face (the G-buffer shaders no
+     longer bind the table). Six ground views, 3–6 runs each: the lighting
+     pass −0.08 to −0.12 ms, the G-buffer pass +0.00 to +0.13 (no gain from
+     writing and clearing 3 bytes a pixel less; the same with an `R8_UNORM`
+     target), the GPU's total −0.09 to +0.05 (mean −0.03); captures within
+     1/255 (6–8% of pixels), no validation errors. Probably a cost per
+     fetch and per write, not per byte (the attachment and the fetch both stay),
+     or a flat image the GPU compresses already; not tested. Left as it is
+     (owner: not worth reopening the G-buffer layout for it). The design's
+     layout reserves gb0's alpha for material AO and lists gb2 for per-texel
+     roughness and metallic (`design/render.md`, render/gbuffer-layout), so
+     moving them to the table would have to be undone once authored PBR
+     textures arrive.
+   - *Not pursued:* 8-bit normals (0.04–0.08 ms, banding risk on slopes), a
+     cheaper sun BRDF (0.10–0.20 ms, changes the look), light clustering (the
+     test scenes have no point lights; when a scene has more than about 8).
 6d. **Invisible probes, and one visibility fill** (its walks on seen
    samples brought forward into 6a). First, with the sweep (owner,
    2026-12-12): a survey of every mechanism that detects missing terrain
