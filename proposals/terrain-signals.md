@@ -84,8 +84,9 @@ readback.
 
 ## 3. What each source has made, and what it costs
 
-(Measured before far surfaces had skirts, which changes the gap column; see
-finding 9.)
+(Re-measured after far surfaces got skirts, which closed the cracks the gap
+picks had been chasing; finding 9. Before, in the walks: gap 11, 4 and 80,
+Sample3D 6, 4 and 22 for mountains, ground-3d and far-field.)
 
 Chunks made by each source, since the run began (`terrain.made_by.*`):
 
@@ -93,16 +94,17 @@ Chunks made by each source, since the run began (`terrain.made_by.*`):
 |---|---|---|---|---|---|---|---|
 | Standing, mountains s0-180 | 27 | 0 | 25 | 0 | 0 | 45 | 20 |
 | Standing, far-field s3-135 | 28 | 8 | 15 | 0 | 0 | 14 | 17 |
-| Standing, ground-3d s2-270 | 27 | 3 | 11 | 0 | 0 | 19 | 30 |
-| Walk, mountains | 41 | 11 | 18 | 4 | 2 | 18 | 5 |
-| Walk, ground-3d | 34 | 4 | 28 | 3 | 1 | 24 | 10 |
-| Walk, far-field | 35 | 80 | 0 | 0 | 1 | 5 | 22 |
+| Standing, ground-3d s2-270 | 27 | 3 | 11 | 0 | 0 | 20 | 29 |
+| Walk, mountains | 40 | 1 | 23 | 5 | 1 | 17 | 5 |
+| Walk, ground-3d | 33 | 3 | 22 | 5 | 1 | 18 | 3 |
+| Walk, far-field | 36 | 4 | 0 | 0 | 1 | 5 | 62 |
 
 CPU time of the signals over the six runs above (`terrain.signal_us`, a
-batch of walks; `terrain.sample_requests_us`, a readback): the gap and face
-walks p50 20–179 µs and p99 105–655 µs; the sample requests p50 52–97 µs and
-p99 171–295 µs. Both are small beside the build (cube requests 17 ms p50 at
-mountains, `worldgen.request.cube_us`).
+batch of walks, none in far-field where the picks are quiet;
+`terrain.sample_requests_us`, a readback): the gap and face walks p50 0–121 µs
+and p99 97–439 µs; the sample requests p50 46–97 µs and p99 155–279 µs. Both
+are small beside the build (cube requests 17 ms p50 at mountains,
+`worldgen.request.cube_us`).
 
 GPU time: the seen samples cost 0.32–0.56 ms of the lighting pass on the
 HD 620 (1.70–2.03 ms in all), the largest single piece of it. The gap and
@@ -148,8 +150,8 @@ Other counts, in the walks: sub-cube switches 7–105, coarsenings 27–62;
 7. **The neighbour masks (B2a) are recomputed over every item** on any
    change, six `plannedAt` queries each. Not measured; at 400–800 items it
    is probably small, and it grows with the item count.
-8. **The probe and swap machinery serves a rare event.** Swaps made 0–4
-   chunks and probes 0–2 in the three walks; standing, none. They matter
+8. **The probe and swap machinery serves a rare event.** Swaps made 0–5
+   chunks and probes 1 in the three walks; standing, none. They matter
    when an upgrade completes (a rung boundary crossed), and their price is
    held meshes (memory, with the sub-cubes' both meshes: 4.9 MB at
    mountains) and a path through the build and view. Whether they are
@@ -160,10 +162,8 @@ Other counts, in the walks: sub-cube switches 7–105, coarsenings 27–62;
    `octree-overhaul.md`). Gap candidates were p50 239 pixels through the
    far-field walk (351 standing) and 80 chunks were made by gap picks,
    chasing pixels nothing could fill. With the skirts: 0 candidates, 4
-   chunks by gap, and the walks no longer run there. The figures in
-   section 3 are from before the fix; the gap column in particular
-   changes (far-field walk 80 → 4, standing 8 → 4 or fewer), and Sample3D
-   rose in the walk (22 → 62).
+   chunks by gap, and the walks no longer run there (far-field's walk:
+   gap 80 → 4, Sample3D 22 → 62; the table in section 3 is after the fix).
 10. **"Seen" means two things.** The seen samples mean a drawn pixel
     showed this item. Rays (picks, the sweep) and probes mean visible from
     the viewpoint, and a CPU ray can't tell that at sub-cube grain (the
