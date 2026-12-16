@@ -1072,6 +1072,28 @@ them, noted in brackets.
    subgroup's drawn pixels by ballot, the subgroup's key weighted by its
    count, as u^(1/n), so each pixel's chance stays uniform). Measured on
    the HD 620.
+   - *Measured in 6c's survey* (owner, 2026-12-12: to be done with this
+     review, not before). The seen samples' cost is 0.32–0.56 ms of the
+     lighting pass (1.70–2.03 ms) at ground-3d 270°, far-field 135° and
+     mountains 180°, the largest piece: the rest is the G-buffer reads
+     (gb2 0.14–0.26, gb1 0.07–0.16) and the sun's BRDF (0.10–0.20), over
+     about 1.1 ms of memory traffic. Offering from only a fraction of
+     pixels saves nothing (1 in 16: 1.96 against 2.03 ms), since every
+     subgroup has a drawn pixel and does the 64-bit read and atomic. Whole
+     subgroups chosen by a hash of their first pixel and the frame's seed
+     (one uniform branch: `hashPixel(subgroupBroadcastFirst(x, y), seed) %
+     N == 0`) saves all of it at N = 16 and 64: 2.03 → 1.50 and 1.48,
+     2.02 → 1.47 and 1.45, 1.70 → 1.40 and 1.39 ms, with the same seen
+     items (`render.seen.recent` 162/162, 61/61, 78/79) and sub-cube and
+     sample-request counts within a few (3 runs each). A tile still gets
+     its 2 samples a frame; its candidates are those of the chosen
+     subgroups, random each frame, so an item's chance stays its share of
+     the tile's drawn pixels. Candidates a tile: about 19,200 pixels over
+     the subgroup's size over N (75 with 16-wide subgroups at N = 16; fewer
+     with wider ones). A compute pass over a sparse set of pixels (step
+     4's option) would add a dispatch and a barrier for no more saving.
+     The gap and face picks stay per pixel: they run only on sky and
+     boundary pixels and need to find small holes exactly.
 
    Then the background sweep (owner,
    2026-12-12): a few rays a frame (about 10) from the player, walked as
