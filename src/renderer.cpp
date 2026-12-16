@@ -818,9 +818,11 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     auto countOffset = [](std::uint32_t pass, std::size_t array, std::size_t band) {
         return vk::DeviceSize{(kDrawCountBase + pass * kCommandRegions + region(array, band)) * sizeof(std::uint32_t)};
     };
-    // Each band of an array, nearest first (one, unbanded).
+    // Each band of an array, nearest first; one (band 0) for an unbanded
+    // array and in the second pass, whose few newly visible items gain
+    // nothing from an order.
     auto drawBands = [&](vk::CommandBuffer c, std::uint32_t pass, std::size_t array) {
-        for (std::size_t band = 0; band < (banded(array) ? kDistanceBands : 1); ++band)
+        for (std::size_t band = 0; band < (banded(array) && pass == 0 ? kDistanceBands : 1); ++band)
             c.drawIndexedIndirectCount(drawCommands_->get(), arrayOffset(array, band), frame.drawStats->get(),
                                        countOffset(pass, array, band), itemCount, kStride);
     };

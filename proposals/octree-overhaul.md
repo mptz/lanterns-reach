@@ -1014,6 +1014,16 @@ them, noted in brackets.
        The 3D's fragments a pixel at far-field s3-135: 2.17, 1.74, 1.65.
        The second pass, mostly empty bands, 0.26–0.34 → 0.36–0.42 ms with
        16. The draw list's pass 0.035 → 0.06 ms.
+       Then (owner, 2026-12-12) the second pass unbanded (its few newly
+       visible items in band 0): the second pass 0.35–0.42 → 0.16–0.23 ms,
+       but the first slower by about as much, the GPU's total −0.12 to
+       +0.02 (judged by the total: the passes' timestamps don't separate the
+       indirect draws' cost cleanly). Cutout arrays keep their bands (leaves
+       to come). Tried and not kept: 32 bands (the 3D's fragments 1.60 a
+       pixel, totals within noise of 16); bands of 1,024 slots with a spill
+       region of every id for a full band's overflow (5.6 MB, tested by
+       forcing 4-slot bands: identical captures), but far-field s0-180's
+       total 0.15–0.25 ms worse than with full-size bands, unexplained.
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Details to
    propose; step 4's options are the starting point (one sample a tile,
    every other pixel competing, a compute pass over the G-buffer).

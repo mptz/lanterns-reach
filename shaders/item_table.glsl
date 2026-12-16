@@ -110,7 +110,7 @@ void append(uint pass, uint array, uint band, Command c) {
 // or the 2D's), its pool buffer's surfaces, each it has.
 void appendGBufferCommands(uint pass, uint i, Item it) {
     const bool twoD = (it.flags & kFlag2D) != 0u;
-    const uint band = distanceBand(it);
+    const uint band = pass == 0u ? distanceBand(it) : 0u;  // the second pass's few: band 0, unordered
     if (it.counts.x > 0u) append(pass, twoD ? 3u : 0u, band, Command(6u * it.counts.x, 1u, 0u, 0, i));
     if (it.counts.z > 0u) append(pass, twoD ? 4u : 1u, band, Command(6u * it.counts.z, 1u, 0u, 0, i));
     if (it.counts.w > 0u) append(pass, 5u + it.poolBuffer, 0u, Command(it.counts.w, 1u, it.firstIndex, it.surfaceVertexOffset, i));
