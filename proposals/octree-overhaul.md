@@ -1075,7 +1075,8 @@ them, noted in brackets.
    or changes what is drawn, deciding which are needed and how they fit
    one framework (what each detects, its source on the GPU or CPU, the
    request or switch it makes, its priority, its cost), written down
-   before anything is built. The inventory to start from:
+   before anything is built (drafted in `proposals/terrain-signals.md`,
+   for the owner's review). The inventory to start from:
    - *planned:* the Surveyor's plan by distance (rung radii, splits and
      merges, one rung at a time, hysteresis); the eager chunks; tiles (to
      retire in 6a stage 3); the 2D's level rule and cap;
