@@ -39,9 +39,8 @@
 //     the picks; when a batch finds nothing, the next comes after twice as
 //     many frames, up to kMaxSkip (owner, 2026-12-04: exponential backoff
 //     with a cap), and back to every frame when the camera moves or a chunk
-//     is made. Each 3D item's neighbour mask (Renderer::setSignal) says
-//     which of its sides need no signal: those where the leaf just across
-//     the face's centre isn't an unmade drawable leaf.
+//     is made. (The boundary faces' picks and each item's neighbour masks
+//     were removed in octree step 6d.)
 //   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
 //     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
 //     node is drawn, by that global bound alone (no test of the terrain at
@@ -157,9 +156,8 @@ public:
     static constexpr double kSweepSpeed = 8.0;                // units a second at which half the rays follow it
     static constexpr double kSweepMotionMax = 0.7;            // at most this share of the rays follow the motion
     static glm::dvec3 sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity);
-    // Each chunk item's neighbour mask, and 0 for the rest (Renderer::
-    // setSignal), when the tree or the items have changed since the last
-    // call; else nothing.
+    // Each 3D chunk item's flag (1; 0 for the rest: Renderer::setSignal), when
+    // the tree or the items have changed since the last call; else nothing.
     std::vector<std::pair<std::uint32_t, std::uint8_t>> signalFlags();
     // Each item's terrain kind as of the last signalFlags call that changed
     // anything (octree step 6a; Renderer::setTerrainKind): kTerrain2D for a

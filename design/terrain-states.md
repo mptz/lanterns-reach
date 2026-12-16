@@ -255,8 +255,9 @@ or by the Surveyor ahead of need, don't change an answer):
   point queries, a 64-unit cell at a time; a traversal of the octree's
   nodes can replace it if its cost shows, without changing callers.
 - **Callers:** a request is made only where the plan's answer is Pending,
-  for that node; a reveal only where it is Solid, after a clear ray; a
-  chunk's boundary face is signalled only where its neighbour is Pending.
+  for that node; a reveal only where it is Solid, after a clear ray. (A
+  chunk's boundary face was signalled where its neighbour was Pending until
+  octree step 6d removed the face picks.)
 
 ## Invariants
 
@@ -431,8 +432,8 @@ of rules spread through the view, and is tested case by case.
   - Accepted: far 3D behind a 2D hill whose own 3D isn't made shows
     through it until that 3D is made (owner, 2026-12-12); a 3D node's
     boundary faces below the ground likewise show through the 2D ground
-    in front of them, and their face picks fill the 3D in toward the
-    camera; a thin band of 2D above the 3D's skyline where the 2D lies
+    in front of them, until the 3D toward the camera is made (once by face
+    picks, since 6d by the samples and the sweep); a thin band of 2D above the 3D's skyline where the 2D lies
     above it.
   - Where the 2D shows within the reach, its seen samples request the 3D
     there (the node containing each sample's point); samples on the 3D

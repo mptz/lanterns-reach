@@ -1391,7 +1391,7 @@ void testBelow2D() {
 
 // The signals' side of the tree (versions.md v0.2.13 step d, acceptance 5):
 // chunk states; a wanted chunk made and tagged, the set emptied; renewal,
-// expiry, and nothing wanted that isn't unmade; the chunks' neighbour masks.
+// expiry, and nothing wanted that isn't unmade; the chunks' flags.
 void testSignals() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;
@@ -1426,7 +1426,7 @@ void testSignals() {
     const auto [x, y, z] = *target;
     CHECK(!t.request(cx, cy, cz, Why::Gap, 0.0));  // made (or certain): not wanted
     CHECK(t.request(x, y, z, Why::Gap, 0.0) && t.requestCount() == 1);
-    CHECK(t.request(x, y, z, Why::Face, 1.0) && t.requestCount() == 1);  // renewed, not added
+    CHECK(t.request(x, y, z, Why::Sample2D, 1.0) && t.requestCount() == 1);  // renewed, not added
     t.expireRequests(3.5);  // seen at 1.0: kept
     CHECK(t.requestCount() == 1);
     const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
@@ -1443,16 +1443,12 @@ void testSignals() {
         t.expireRequests(10.0 + Terrain::kRequestExpiry + 0.1);
         CHECK(t.requestCount() == 0);
     }
-    // The masks: each item of the made chunk is flagged a chunk, its side
-    // toward each neighbour known (not unmade) as such.
-    static constexpr std::int64_t kStep[6][3] = {{64, 0, 0}, {-64, 0, 0}, {0, 64, 0}, {0, -64, 0}, {0, 0, 64}, {0, 0, -64}};
+    // Each item of a 3D node is flagged a chunk (octree step 6d: the neighbour
+    // masks of the boundary-face picks are gone), the rest not.
     std::map<std::uint32_t, std::uint8_t> flags;
     for (const auto& [item, f] : view.signalFlags()) flags[item] = f;
     CHECK(view.signalFlags().empty());  // nothing changed since
-    std::uint8_t want = 1;
-    for (int f = 0; f < 6; ++f)
-        if (chunkState(x + kStep[f][0], y + kStep[f][1], z + kStep[f][2]) != PlannedAnswer::Pending) want = static_cast<std::uint8_t>(want | (2u << f));
-    int checked = 0;
+    int checked = 0, odd = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
@@ -1461,18 +1457,18 @@ void testSignals() {
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf()) {
                 for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
-            } else if (n.box.min.x == x && n.box.min.y == y && n.box.min.z == z) {
+            } else if (n.box.kind == NodeKind::Cube) {
                 for (std::uint32_t item : view.itemsOf(id)) {
-                    CHECK(flags.count(item) && flags[item] == want);
+                    CHECK(flags.count(item) && flags[item] == 1);
                     ++checked;
                 }
-            } else if (n.box.kind == NodeKind::Cube) {
-                for (std::uint32_t item : view.itemsOf(id)) CHECK(flags.count(item) && (flags[item] & 1) == 1);
             }
         }
     }
-    std::printf("  signals: chunk (%lld, %lld, %lld) wanted and made; mask 0x%02x on %d items\n", static_cast<long long>(x),
-                static_cast<long long>(y), static_cast<long long>(z), want, checked);
+    for (const auto& [item, f] : flags) odd += f != 0 && f != 1 ? 1 : 0;
+    CHECK(checked > 0 && odd == 0);
+    std::printf("  signals: chunk (%lld, %lld, %lld) wanted and made; %d 3D items flagged\n", static_cast<long long>(x),
+                static_cast<long long>(y), static_cast<long long>(z), checked);
 }
 
 // The height probe (versions.md v0.2.14 step a, acceptance 4): against a
@@ -1723,8 +1719,8 @@ void testCoarseBricks() {
 // Signals across the rungs (versions.md v0.2.14 step c, acceptance 6): the
 // walk, through leaves of any size, stops at the first unmade drawable leaf
 // on its ray, past made, air and outside ones; a coarse leaf wanted by a
-// point in it is made and tagged; a coarse leaf's mask follows the leaf
-// across each face's centre, which touches that face.
+// point in it is made and tagged; the leaf across each face's centre of a
+// coarse leaf touches that face.
 void testCoarseSignals() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;
@@ -1789,7 +1785,7 @@ void testCoarseSignals() {
         const std::int64_t bs = std::int64_t{1} << b.log2Size;
         if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
         CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Gap, 0.0) && t.requestCount() == 1);
-        CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Face, 0.5) && t.requestCount() == 1);  // the same leaf
+        CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
         const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
@@ -1807,19 +1803,14 @@ void testCoarseSignals() {
     if (target == kNoTerrainNode) return;
     const NodeBox tb = t.node(target).box;
     const std::int64_t ts = std::int64_t{1} << tb.log2Size;
-    // Its mask: per face, set unless the leaf across the face's centre is
-    // unmade; that leaf touches the face.
-    std::map<std::uint32_t, std::uint8_t> flags;
-    for (const auto& [item, f] : view.signalFlags()) flags[item] = f;
+    // Across each face's centre, the leaf there touches that face.
     const std::int64_t h = ts / 2, x = tb.min.x, y = tb.min.y, z = tb.min.z;
     const std::int64_t across[6][3] = {{x + ts, y + h, z + h}, {x - 1, y + h, z + h}, {x + h, y + ts, z + h},
                                        {x + h, y - 1, z + h}, {x + h, y + h, z + ts}, {x + h, y + h, z - 1}};
-    std::uint8_t want = 1;
     bool touching = true;
     std::set<int> acrossSizes;
     for (int f = 0; f < 6; ++f) {
         const PlannedAt l = t.plannedAt(across[f][0], across[f][1], across[f][2]);
-        if (l.answer != PlannedAnswer::Pending) want = static_cast<std::uint8_t>(want | (2u << f));
         if (outsidePlan(l.answer)) continue;
         // A certain ancestor holding the target (proven air by the extremes
         // its making recorded) covers the face from outside it: no leaf
@@ -1836,15 +1827,10 @@ void testCoarseSignals() {
         const std::int64_t face = (a == 0 ? x : a == 1 ? y : z) + (f % 2 == 0 ? ts : 0);
         touching = touching && (f % 2 == 0 ? lo == face : lo + ls == face);
     }
-    int checked = 0;
-    for (std::uint32_t item : view.itemsOf(target)) {
-        CHECK(flags.count(item) && flags[item] == want);
-        ++checked;
-    }
     CHECK(touching);
     std::printf("  coarse signals: %d rays, leaves of %zu sizes found; %lld-unit leaf wanted and made (%d found certain first, their wants dropped); "
-                "mask 0x%02x on %d items (leaves across of %zu sizes)\n",
-                rays, foundSizes.size(), static_cast<long long>(ts), foundCertain, want, checked, acrossSizes.size());
+                "leaves across of %zu sizes\n",
+                rays, foundSizes.size(), static_cast<long long>(ts), foundCertain, acrossSizes.size());
 }
 
 // Motion between the rungs (versions.md v0.2.14 step d): leaves made near

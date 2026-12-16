@@ -254,7 +254,7 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     const WorldPos origin = it.origin;
     const std::uint8_t signal = id < signal_.size() ? signal_[id] : std::uint8_t{0};
     const int slopes = quad::slopeNormals(it.cellLog2) ? 1 << 9 : 0;  // the quads carry slope normals (packed_quad.h)
-    const CameraCell o = splitIntoCell(origin, (signal << 2) | slopes, std::ldexp(1.0f, it.cellLog2));
+    const CameraCell o = splitIntoCell(origin, slopes, std::ldexp(1.0f, it.cellLog2));
     e.cell = o.cell;
     e.frac = o.frac;
     const RangeInfo& info = pool_->info(it.range);

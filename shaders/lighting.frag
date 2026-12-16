@@ -33,11 +33,11 @@ struct PointLight {
 layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[]; };
 // Gap candidates, counted, and the picks (versions.md v0.2.13 steps b-d;
 // src/gap_picks.h, mirrored here): per tile of a fixed 8 × 6 grid, the
-// largest key, random above its kind and scrambled pixel index; `shown`,
+// largest key, random above its scrambled pixel index; `shown`,
 // the latest readback's picks as pixels ((x + 1) | y << 16), for the view.
 const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
-const uint kKindBit = 1u << kIndexBits, kValidBit = 1u << (kIndexBits + 1u), kRandomShift = kIndexBits + 2u;
+const uint kValidBit = 1u << kIndexBits, kRandomShift = kIndexBits + 1u;
 const uint kSamplesPerTile = 2u;  // the seen samples (gap_picks.h)
 const uint kSampleDepthShift = 34u, kSampleDepthMax = (1u << 14u) - 1u, kSampleRandomShift = 48u;
 const float kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0, kSampleNear = 0.05;
@@ -63,10 +63,10 @@ uint hashPixel(uvec2 p, uint seed) {
 uint gapScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
 
 // Offers this pixel as its tile's pick.
-void offerPick(ivec2 px, bool face) {
+void offerPick(ivec2 px) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
     uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
-    uint k = (hashPixel(uvec2(px), gapSeed) << kRandomShift) | kValidBit | (face ? kKindBit : 0u) | idx;
+    uint k = (hashPixel(uvec2(px), gapSeed) << kRandomShift) | kValidBit | idx;
     atomicMax(gapPick[tile.y * kGapTilesX + tile.x], k);
 }
 
@@ -140,7 +140,7 @@ void main() {
         bool gap = -ray.z > pc.gapSlope * length(ray.xy);
         if (gap) {
             atomicAdd(gapCount, 1u);
-            offerPick(px, false);
+            offerPick(px);
         }
         vec3 c = pc.background.rgb;
         if ((pc.flags & 1u) != 0u) {
@@ -152,9 +152,7 @@ void main() {
     }
     vec3 albedo = texelFetch(gb0, px, 0).rgb;
     vec3 n = octDecode(texelFetch(gb1, px, 0).rg);
-    vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance, A: boundary face (gbuffer_body.glsl)
-    bool boundary = m.a > 0.5 / 255.0;
-    if (boundary) offerPick(px, true);
+    vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance
     vec4 p = pc.invViewProj * vec4(ndc, d, 1.0);
     vec3 pos = p.xyz / p.w;  // camera at the origin
     vec3 v = normalize(-pos);
@@ -176,7 +174,6 @@ void main() {
                  lightFalloff(1.0, dist, r);
     }
     if ((pc.flags & 1u) != 0u) {
-        if (boundary) color = mix(color, vec3(1.0, 0.0, 1.0), 0.6);  // unmasked boundary faces
         if (nearShownPick(px)) color = vec3(1.0, 1.0, 0.0);
     }
     if ((pc.flags & 2u) != 0u && covered > 0.5) color = mix(color, heat(clamp(covered / kMaxLights, 0.0, 1.0)), 0.6);

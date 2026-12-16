@@ -197,10 +197,9 @@ public:
         if (hidden_[item] != h) markItem(item);
         hidden_[item] = h;
     }
-    // A render item's boundary-face signal (versions.md v0.2.13 step d): bit 0
-    // a 3D terrain chunk, bits 1–6 per face direction (orient::Face) that its
-    // neighbour chunk is known, so its boundary faces there aren't picked.
-    // 0 (the default): not a chunk.
+    // A render item's chunk flag: bit 0 a 3D terrain chunk (the other bits
+    // were the boundary-face picks' neighbour masks, gone in octree step
+    // 6d). 0 (the default): not a chunk.
     void setSignal(std::uint32_t item, std::uint8_t flags) {
         if (item >= signal_.size()) signal_.resize(item + 1, 0);
         if (signal_[item] != flags) markItem(item);

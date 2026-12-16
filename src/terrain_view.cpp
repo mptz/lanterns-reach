@@ -603,19 +603,14 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
         const glm::vec4 q = invViewProj * glm::vec4(ndc, 1.0f, 1.0f);  // on the near plane
         const glm::dvec3 dir = glm::dvec3(glm::vec3(q) / q.w);
         ++signalStats_.walks;
-        // A face's unmade neighbour lies before the face but may straddle the
-        // outermost rung: a face's walk reaches an 8-unit leaf's diagonal
-        // further.
-        const double r = p.face ? reach + 512.0 * std::sqrt(3.0) : reach;
-        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, r);
+        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
         if (!e) continue;
         const ChunkMin& c = e->at;
         if (e->state == CellPass::Want) {
-            if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, p.face ? Why::Face : Why::Gap, now)) ++signalStats_.found;
-        } else if (!p.face && e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) {
-            // A gap's ray saw a solid node through empty cells alone (a
-            // face's ray may run past its face, so it proves nothing):
-            // drawn from now on, split by the next plan where it is large.
+            if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) ++signalStats_.found;
+        } else if (e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) {
+            // A gap's ray saw a solid node through empty cells alone: drawn
+            // from now on, split by the next plan where it is large.
             ++signalStats_.found;
             ++signalStats_.revealed;
             plannedAt_.reset();
@@ -752,19 +747,7 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
         const TerrainNode& n = terrain_.node(id);
         const std::uint8_t kind = terrainKind(id);
         for (std::uint32_t item : items) kindsChanged_.emplace_back(item, kind);
-        std::uint8_t flags = 0;
-        if (n.box.kind == cartographer::NodeKind::Cube) {
-            // Per face (orient::Face order), what the plan wants just across
-            // its centre: no signal unless it is Pending (v0.2.16 b7).
-            flags = 1;
-            const std::int64_t s = std::int64_t{1} << n.box.log2Size, h = s / 2;
-            const std::int64_t x = n.box.min.x, y = n.box.min.y, z = n.box.min.z;
-            const std::int64_t across[6][3] = {{x + s, y + h, z + h}, {x - 1, y + h, z + h}, {x + h, y + s, z + h},
-                                               {x + h, y - 1, z + h}, {x + h, y + h, z + s}, {x + h, y + h, z - 1}};
-            for (int f = 0; f < 6; ++f)
-                if (terrain_.plannedAt(across[f][0], across[f][1], across[f][2]).answer != PlannedAnswer::Pending)
-                    flags = static_cast<std::uint8_t>(flags | (2u << f));
-        }
+        const std::uint8_t flags = n.box.kind == cartographer::NodeKind::Cube ? 1 : 0;  // a 3D terrain chunk
         for (std::uint32_t item : items) out.emplace_back(item, flags);
     }
     for (std::uint32_t item : freeItems_) out.emplace_back(item, std::uint8_t{0}), kindsChanged_.emplace_back(item, std::uint8_t{0});

@@ -1215,6 +1215,26 @@ them, noted in brackets.
      +15 to +25 ms. `gaps_check` runs with the sweep off (its measure,
      the signals going quiet, never holds while the sweep has ground left
      to ask for). Tests: `testSweep`.
+   - **Face picks removed** (2026-12-12; owner: the sweep first, the probes
+     to replace them later). The boundary face's flag in gb2's alpha and
+     its per-fragment computation in the G-buffer pass, the lighting pass's
+     face offer and the pick key's kind bit, the neighbour masks (six
+     `plannedAt` queries an item, on every change) with `Renderer::
+     setSignal`'s face bits and the item's cell.w bits, `Why::Face` and
+     `terrain.made_by.face`, and the face walk's longer reach are gone;
+     the gaps view's face tint too. A chunk item's flag is its bit 0 only.
+     HD 620, six ground views (two runs) against the sweep alone: the
+     chunks the face picks made (18, 33, 11, 10, 0, 11 at the views) come
+     instead from Sample3D (+5 to +16 at five views) and the sweep; 3D
+     items in view 364 → 334, 328 → 292, 393 → 352 at three views and
+     smaller changes (the 3D toward the camera that the walls' fills
+     brought, no longer made at once); the GPU's total −0.26, −0.38, −0.48,
+     −0.11, +0.02 and −0.04 ms, lighting −0.03 to −0.07; in the walks 3D
+     items 197 → 142, 272 → 229 and the GPU −0.37 and −0.33 ms (far-field's
+     unchanged). At 20 s the captures differ in 0, 0 and 75 pixels at
+     three views: the same ground, the same walls filled, by other sources
+     by then; how long a wall lingers is what the interim costs, not
+     measured here (the probes' coverage measurement). No validation errors.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].

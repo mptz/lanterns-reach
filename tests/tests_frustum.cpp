@@ -67,20 +67,20 @@ void testStraddling() {
 }
 
 // The gap picks' key (gap_picks.h, v0.2.13 steps c, d): never 0, its pixel
-// and kind recovered whatever the random bits and scramble, and the random
-// bits rank keys.
+// recovered whatever the random bits and scramble, and the random bits rank
+// keys.
 void testGapKeys() {
     using namespace gap;
     const std::uint32_t tw = tileWidth(1280), th = tileHeight(720);
     CHECK(tw == 160 && th == 120 && tileWidth(3840) * tileHeight(2160) <= kIndexMask + 1);
-    CHECK(key(0, 0, tw, false, 0, 0) != 0);
+    CHECK(key(0, 0, tw, 0, 0) != 0);
     for (const std::uint32_t seed : {1u, 77u, 123456u})
-        for (const auto& [lx, ly, face] : {std::tuple{0u, 0u, false}, {159u, 119u, true}, {17u, 3u, false}}) {
+        for (const auto& [lx, ly] : {std::pair{0u, 0u}, {159u, 119u}, {17u, 3u}}) {
             const std::uint32_t sc = scramble(seed);
-            const Pick p = unpack(key(lx, ly, tw, face, 0xFFFu, sc), 13, tw, th, sc);  // tile 13: column 5, row 1
-            CHECK(p == (Pick{5 * tw + lx, 1 * th + ly, face}));
+            const Pick p = unpack(key(lx, ly, tw, 0x1FFFu, sc), 13, tw, th, sc);  // tile 13: column 5, row 1
+            CHECK(p == (Pick{5 * tw + lx, 1 * th + ly}));
         }
-    CHECK(key(159, 119, tw, true, 1, 0) > key(0, 0, tw, false, 0, 0) && key(0, 0, tw, false, 2, 0) > key(159, 119, tw, true, 1, 0));
+    CHECK(key(159, 119, tw, 1, 0) > key(0, 0, tw, 0, 0) && key(0, 0, tw, 2, 0) > key(159, 119, tw, 1, 0));
     // The seen samples' keys (octree step 6a): the pixel, the item and the
     // view distance recovered (the distance to about 0.1%, from the near
     // plane to past the view radius); the random bits on top rank keys

@@ -16,7 +16,7 @@ layout(location = 3) flat in uint inItem;
 
 layout(location = 0) out vec4 outGB0;  // albedo (sRGB target), A = 1
 layout(location = 1) out vec2 outGB1;  // octahedral normal
-layout(location = 2) out vec4 outGB2;  // roughness, metallic, reflectance, A: no boundary face
+layout(location = 2) out vec4 outGB2;  // roughness, metallic, reflectance, A = 0
 layout(location = 3) out uint outGB3;  // material id, and the item id + 1 above (gbuffer.h)
 
 void main() {

@@ -96,7 +96,7 @@ struct EngineMetrics {
                 .wanted = r.gauge("terrain.wanted", "chunks"),
                 .signalInterval = r.gauge("terrain.signal_interval", "frames"),
                 .madeBy = {r.gauge("terrain.made_by.eager", "chunks"), r.gauge("terrain.made_by.gap", "chunks"),
-                           r.gauge("terrain.made_by.face", "chunks"), r.gauge("terrain.made_by.swap", "chunks"),
+                           r.gauge("terrain.made_by.swap", "chunks"),
                            r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.sample2d", "chunks"),
                            r.gauge("terrain.made_by.sample3d", "chunks"), r.gauge("terrain.made_by.sweep", "chunks"),
                            r.gauge("terrain.made_by.untagged", "chunks")},

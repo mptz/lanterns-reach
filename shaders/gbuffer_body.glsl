@@ -29,16 +29,16 @@ layout(location = 3) flat in uint inMaterial;
 layout(location = 4) flat in uint inTexInfo;
 layout(location = 5) flat in uvec2 inQuad;
 // xyz: the mesh origin's cell; w: bit 0 texture-variant view, bit 1 variants
-// off, bit 2 a 3D terrain chunk, bits 3–8 per face direction (orient::Face)
-// its neighbour chunk is known (versions.md v0.2.13 d), bit 9 the quads'
-// bits 33–40 are slope normals (v0.2.15 d2).
+// off, bit 9 the quads' bits 33–40 are slope normals (v0.2.15 d2). (Bits 2–8,
+// a terrain chunk and its faces' neighbours known, were the boundary-face
+// picks', gone in octree step 6d.)
 layout(location = 6) flat in ivec4 inCell;
 layout(location = 7) flat in vec4 inOrigin;  // xyz: the camera-relative mesh origin (units); w: the cell size
 layout(location = 8) flat in uint inItem;  // its render item id
 
 layout(location = 0) out vec4 outGB0;  // albedo (sRGB target), A = 1
 layout(location = 1) out vec2 outGB1;  // octahedral normal
-layout(location = 2) out vec4 outGB2;  // roughness, metallic, reflectance, A: boundary face (below)
+layout(location = 2) out vec4 outGB2;  // roughness, metallic, reflectance, A = 0
 layout(location = 3) out uint outGB3;  // material id, and the item id + 1 above (gbuffer.h)
 
 void main() {
@@ -79,17 +79,7 @@ void main() {
         if (dot(m, m) > 1e-6) normal = m;  // opposed (an underside): keep the axis
     }
     outGB1 = octEncode(normalize(normal));
-    // A 3D chunk's boundary face (a quad on its cell 0 or 63 facing out)
-    // whose neighbour isn't known: its direction + 1 in GB2's alpha (0
-    // none), for the lighting pass's picks (versions.md v0.2.13 step d).
-    uint w = uint(inCell.w);
-    uint boundary = 0u;
-    if ((w & 4u) != 0u && (w & (8u << q.face)) == 0u) {
-        int axis = int(q.face) / 2;
-        bool positive = (q.face & 1u) == 0u;
-        if (q.cell[axis] == (positive ? 63 : 0)) boundary = q.face + 1u;
-    }
-    outGB2 = vec4(m.pbr.xyz, float(boundary) / 255.0);
+    outGB2 = vec4(m.pbr.xyz, 0.0);
     outGB3 = inMaterial | ((inItem + 1u) << 16u);  // the item id + 1 above (gbuffer.h)
     // No emission here: the lighting pass computes it from the material id
     // and this albedo (render/gbuffer-layout).

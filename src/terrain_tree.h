@@ -156,8 +156,9 @@ struct PlannedAt {
 };
 
 // What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
-// marking (the 3×3×3 seed), a gap pick, a boundary-face pick; Untagged,
-// none (the claim check counts these: there should be none).
+// marking (the 3×3×3 seed), a gap pick; Untagged, none (the claim check
+// counts these: there should be none). (The boundary-face pick, Why::Face,
+// was removed in octree step 6d.)
 // Swap (v0.2.16 b4): made to complete a swap (under a held node, whose
 // area no signal sees as a gap).
 // Swap: an upgrade's seen child (octree step 5; b6's candidates before);
@@ -168,8 +169,8 @@ struct PlannedAt {
 // Sweep (octree step 6d): the first unmade cell on a background ray from the
 // viewpoint, whatever the screen shows; built only when nothing else wants
 // making (the lowest priority).
-enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Probe, Sample2D, Sample3D, Sweep, Untagged };
-inline constexpr std::size_t kWhyCount = 9;
+enum class Why : std::uint8_t { Eager, Gap, Swap, Probe, Sample2D, Sample3D, Sweep, Untagged };
+inline constexpr std::size_t kWhyCount = 8;
 
 // What a build call did.
 struct BuildStats {
