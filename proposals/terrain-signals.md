@@ -79,7 +79,7 @@ readback.
 
 | # | Mechanism | Sketch (`octree-overhaul.md`, 6d) |
 |---|---|---|
-| D1 | **Background sweep** | About 10 CPU rays a frame, weighted toward the horizon and the player's movement, walked as the picks are, out to 1,024; requests at the lowest priority. A base that makes "nothing lingers" hold; "seen" keeps meaning drawn in the frustum. |
+| D1 | **Background sweep** | Built (octree 6d): 4 CPU rays a frame (owner, 2026-12-12), weighted toward the horizon and the player's movement, walked as the picks are, out to 1,024; requests at the lowest priority, built against a credit of 10% of the frame thread (`terrain.sweepBuildShare`); measured in `octree-overhaul.md`. A base that makes "nothing lingers" hold; "seen" keeps meaning drawn in the frustum. |
 | D2 | **Invisible probes, stages 2 and 3** | Probes drawn with depth test only and no colour (stage 2), then tested against the depth pyramid as items with no mesh (stage 3), their result in a per-probe flag; adopted if false positives stay low. They may take over much of what the gap and face picks do. |
 
 ## 3. What each source has made, and what it costs

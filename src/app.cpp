@@ -65,7 +65,7 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::HistogramId frameUs, rebuildUs, mergeUs, signalUs, sampleUs;
+    telemetry::HistogramId frameUs, rebuildUs, mergeUs, signalUs, sampleUs, sweepUs;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted, signalInterval;           // the terrain's signals (v0.2.13 step d)
@@ -82,6 +82,7 @@ struct EngineMetrics {
                 .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
                 .signalUs = r.histogram("terrain.signal_us", "us", kMicrosecondsMax, 16),
                 .sampleUs = r.histogram("terrain.sample_requests_us", "us", kMicrosecondsMax, 16),
+                .sweepUs = r.histogram("terrain.sweep_us", "us", kMicrosecondsMax, 16),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
                 .growths = r.counter("mesh.alloc.growth", "count"),
@@ -97,7 +98,8 @@ struct EngineMetrics {
                 .madeBy = {r.gauge("terrain.made_by.eager", "chunks"), r.gauge("terrain.made_by.gap", "chunks"),
                            r.gauge("terrain.made_by.face", "chunks"), r.gauge("terrain.made_by.swap", "chunks"),
                            r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.sample2d", "chunks"),
-                           r.gauge("terrain.made_by.sample3d", "chunks"), r.gauge("terrain.made_by.untagged", "chunks")},
+                           r.gauge("terrain.made_by.sample3d", "chunks"), r.gauge("terrain.made_by.sweep", "chunks"),
+                           r.gauge("terrain.made_by.untagged", "chunks")},
                 .subCoarse = r.gauge("terrain.subcubes.coarse", "sub-cubes"),
                 .subFine = r.gauge("terrain.subcubes.fine", "sub-cubes"),
                 .subLocked = r.gauge("terrain.subcubes.locked", "sub-cubes"),
@@ -300,6 +302,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
             if (sc.fineReach) terrainRules.fineReach = *sc.fineReach;
             if (sc.levelKFar) terrainRules.levelKFar = *sc.levelKFar;
+            if (sc.sweepRays) terrainRules.sweepRays = *sc.sweepRays;
+            if (sc.sweepBuildShare) terrainRules.sweepBuildShare = *sc.sweepBuildShare;
             if (sc.blockSpacingMax) terrainRules.blockSpacingMax = *sc.blockSpacingMax;
             // The scenario's tuning, before anything is generated (terra::tune).
             cartographer::terra::Tuning tuning = cartographer::terra::defaultTuning();
@@ -583,6 +587,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                             reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));
                         reg.set(metrics.signalInterval, terrainView->signalStats().interval);
                     }
+                    // The background sweep (octree step 6d).
+                    terrainView->sweep(camera.position, glfwGetTime());
+                    if (terrainView->sweepStats().rays > 0)
+                        reg.record(metrics.sweepUs, telemetry::microseconds(terrainView->sweepStats().milliseconds / 1000.0));
                     for (const auto& [item, flags] : terrainView->signalFlags()) renderer.setSignal(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
                     if (opt.checkGaps) gapsCheck.frame(*terrainView, glfwGetTime());

@@ -109,6 +109,14 @@ struct SurveyorRules {
     // it is seen again within twice its timeout of coarsening.
     double fineReach = std::numbers::sqrt2;
     double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
+    // The background sweep (octree step 6d; owner, 2026-12-12): rays a frame
+    // from the viewpoint, out to the handover (terrain.sweepRays; 0: none).
+    int sweepRays = 4;
+    // The share of the main thread's time the sweep's requests may use (a
+    // request's time is charged to a credit that accrues at this share of
+    // each frame; octree step 6d: a node is 20 to 180 ms of the Cartographer
+    // on the frame thread until it works off it; terrain.sweepBuildShare).
+    double sweepBuildShare = 0.1;
 };
 
 // What a plan changed.

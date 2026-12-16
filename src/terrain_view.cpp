@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <numbers>
 #include <set>
 
 #include "bitmask_mesh.h"
@@ -542,7 +543,14 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         plannedAt_ = viewpoint;
         plannedTime_ = now;
     }
-    if (stats_.planned || !terrain_.idle()) {
+    // The sweep's requests are built against a credit that accrues at its
+    // share of each frame (Terrain::accrueSweepCredit).
+    {
+        const double dt = now && lastUpdateAt_ ? std::clamp(*now - *lastUpdateAt_, 0.0, 0.1) : 1.0 / 60.0;
+        lastUpdateAt_ = now;
+        terrain_.accrueSweepCredit(dt * 1000.0 * surveyor_.rules().sweepBuildShare);
+    }
+    if (stats_.planned || !terrain_.idle() || (terrain_.requestCount() > 0 && terrain_.sweepCredit() >= 0.0)) {
         terrain_.setFocus(viewpoint);
         stats_.build = terrain_.build(budgetMs, budget3DMs);
     } else {
@@ -619,6 +627,71 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
     skip_ = interval_ - 1;
     signalStats_.interval = interval_;
     signalStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
+namespace {
+// SplitMix64: a seeded sequence the same on every platform (the sweep's
+// directions, so runs reproduce).
+std::uint64_t nextRandom(std::uint64_t& state) {
+    std::uint64_t z = (state += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+}
+double unit(std::uint64_t& state) { return static_cast<double>(nextRandom(state) >> 11) * 0x1.0p-53; }
+}  // namespace
+
+glm::dvec3 TerrainView::sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity) {
+    const double speed = glm::length(velocity);
+    const double follow = std::min(kSweepMotionMax, speed / (speed + kSweepSpeed));
+    const double pick = unit(rng), u1 = unit(rng), u2 = unit(rng);
+    if (speed > 0.0 && pick < follow) {
+        // Within the cone about the motion: uniform in the cap's solid angle.
+        const glm::dvec3 w = velocity / speed;
+        const glm::dvec3 a = std::abs(w.z) < 0.9 ? glm::dvec3(0, 0, 1) : glm::dvec3(1, 0, 0);
+        const glm::dvec3 b = glm::normalize(glm::cross(w, a)), c = glm::cross(w, b);
+        const double cosT = 1.0 - u1 * (1.0 - std::cos(kSweepCone)), sinT = std::sqrt(1.0 - cosT * cosT), phi = 2.0 * std::numbers::pi * u2;
+        return w * cosT + (b * std::cos(phi) + c * std::sin(phi)) * sinT;
+    }
+    // Around the sphere, weighted toward the horizon: the height's sine the
+    // square of a uniform number, its sign a coin (more rays near 0 than a
+    // uniform sphere's, whose sine is uniform).
+    const double sign = unit(rng) < 0.5 ? -1.0 : 1.0;
+    const double z = sign * u1 * u1, r = std::sqrt(1.0 - z * z), phi = 2.0 * std::numbers::pi * u2;
+    return {r * std::cos(phi), r * std::sin(phi), z};
+}
+
+void TerrainView::sweep(const WorldPos& camera, double now) {
+    ZoneScopedN("terrain.view.sweep");
+    sweepStats_ = {};
+    const int rays = surveyor_.rules().sweepRays;
+    // The viewpoint's velocity, smoothed over the calls (a frame's jitter).
+    if (sweepAt_ && now > sweepTime_) {
+        const glm::dvec3 v = glm::dvec3(camera.x - sweepAt_->x, camera.y - sweepAt_->y, camera.z - sweepAt_->z) / (now - sweepTime_);
+        sweepVelocity_ = 0.9 * sweepVelocity_ + 0.1 * v;
+    }
+    sweepAt_ = camera;
+    sweepTime_ = now;
+    if (rays <= 0) return;
+    const auto t0 = std::chrono::steady_clock::now();
+    // The region meant to be 3D (the handover); the band beyond it is the
+    // 2D/3D handoff's and the 2D's samples'.
+    const double reach = surveyor_.rules().handover;
+    for (int k = 0; k < rays; ++k) {
+        const glm::dvec3 dir = sweepDirection(sweepRng_, sweepVelocity_);
+        ++sweepStats_.rays;
+        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
+        if (!e) continue;
+        const ChunkMin& c = e->at;
+        if (e->state == CellPass::Want) {
+            if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) ++sweepStats_.found;
+        } else if (e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) {
+            ++sweepStats_.found;
+            ++sweepStats_.revealed;
+            plannedAt_.reset();
+        }
+    }
+    sweepStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
 void TerrainView::syncWaterBoxes() {

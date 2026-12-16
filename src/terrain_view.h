@@ -134,6 +134,29 @@ public:
     void signal(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
                 const std::vector<gap::Pick>& picks, double now);
     const SignalStats& signalStats() const { return signalStats_; }
+    // The background sweep (octree step 6d; owner, 2026-12-12): each call
+    // casts SurveyorRules::sweepRays rays from `camera`, walked as the picks
+    // are (Terrain::firstAlong) out to the handover; the first unmade cell on
+    // a ray is requested (Why::Sweep, the lowest priority: built only when
+    // nothing else is wanted), a certain solid node it reached through empty
+    // cells alone revealed. Directions follow a seeded sequence (runs
+    // reproduce): mostly spread over the sphere but weighted toward the
+    // horizon, and with the player's speed increasingly toward where they
+    // are going (placeholders; kSweepCone, kSweepSpeed). Not a detector of
+    // detail: "seen" keeps meaning a pixel showed it.
+    void sweep(const WorldPos& camera, double now);
+    struct SweepStats {
+        int rays = 0, found = 0, revealed = 0;
+        double milliseconds = 0;
+    };
+    const SweepStats& sweepStats() const { return sweepStats_; }
+    // A sweep ray's direction for a viewpoint moving at `velocity` (units a
+    // second), from the sequence `rng` (SplitMix64 state, advanced; public
+    // for tests).
+    static constexpr double kSweepCone = 0.5235987755982988;  // half-angle toward the motion, 30°
+    static constexpr double kSweepSpeed = 8.0;                // units a second at which half the rays follow it
+    static constexpr double kSweepMotionMax = 0.7;            // at most this share of the rays follow the motion
+    static glm::dvec3 sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity);
     // Each chunk item's neighbour mask, and 0 for the rest (Renderer::
     // setSignal), when the tree or the items have changed since the last
     // call; else nothing.
@@ -363,6 +386,13 @@ private:
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's
     bool shown2D_ = true, shown3D_ = true;
+    // The sweep.
+    SweepStats sweepStats_;
+    std::uint64_t sweepRng_ = 0x5EEDF00D5EEDF00Dull;
+    std::optional<WorldPos> sweepAt_;
+    std::optional<double> lastUpdateAt_;  // update()'s last `now`, for the sweep's credit
+    double sweepTime_ = 0.0;
+    glm::dvec3 sweepVelocity_{0.0};
     // Signals.
     SignalStats signalStats_;
     int interval_ = 1, skip_ = 0;

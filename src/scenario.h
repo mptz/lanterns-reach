@@ -78,6 +78,10 @@ struct Scenario {
     std::optional<double> fineReach;
     // terrain.levelKFar (octree step 6b): SurveyorRules::levelKFar.
     std::optional<double> levelKFar;
+    // terrain.sweepRays (octree step 6d): SurveyorRules::sweepRays.
+    std::optional<int> sweepRays;
+    // terrain.sweepBuildShare (octree step 6d): SurveyorRules::sweepBuildShare.
+    std::optional<double> sweepBuildShare;
     // terrain.blockSpacingMax (v0.2.15): SurveyorRules::blockSpacingMax.
     std::optional<std::int64_t> blockSpacingMax;
     // terrain.gains (v0.2.15, to judge by eye): `landmass`'s gain per tier,

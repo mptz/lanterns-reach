@@ -525,9 +525,15 @@ bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, d
     const Key k = key(p.box);
     if (auto it = requests_.find(k); it != requests_.end()) {
         it->second.seen = now;
+        if (it->second.why == Why::Sweep && why != Why::Sweep) it->second.why = why;  // a signal wants it too: its priority
         return true;
     }
     if (requests_.size() >= kMaxRequests) return false;
+    if (why == Why::Sweep) {
+        std::size_t sweeping = 0;
+        for (const auto& [key, r] : requests_) sweeping += r.why == Why::Sweep ? 1 : 0;
+        if (sweeping >= kMaxSweepRequests) return false;
+    }
     requests_.emplace(k, MakeRequest{why, now});
     idle_ = false;  // something to make
     return true;
@@ -769,10 +775,20 @@ bool Terrain::step3D(BuildStats& stats) {
         }
     }
     if (wanted.empty()) return false;
+    // The sweep's requests last (octree step 6d): nothing else wanted, or
+    // nothing else left to make.
+    auto sweepOnly = [&](TerrainNodeId id) {
+        if (nodes_[id].eager) return false;
+        const auto it = requests_.find(key(nodes_[id].box));
+        return it != requests_.end() && it->second.why == Why::Sweep && !swapping_.count(key(nodes_[id].box));
+    };
+    bool anyOther = false;
+    for (TerrainNodeId id : wanted) anyOther = anyOther || !sweepOnly(id);
     TerrainNodeId best = wanted.front();
     double bestD = std::numeric_limits<double>::infinity();
     for (TerrainNodeId id : wanted) {
         if (anyEager && !nodes_[id].eager) continue;
+        if (anyOther && sweepOnly(id)) continue;
         const double d = boxDistance(focus_, nodes_[id].box, false);
         if (d < bestD) best = id, bestD = d;
     }
@@ -780,6 +796,14 @@ bool Terrain::step3D(BuildStats& stats) {
     // the frame's budget spreads them); the eager and the signals' leaves
     // with the siblings that lead to other wanted ones.
     const bool swapOnly = swapping_.count(key(nodes_[best].box)) > 0;
+    // The sweep's, one request a build call (octree step 6d): the build's
+    // budget counts the requests' time, not the meshing it leads to, so
+    // left to the budget the sweep would mesh a frame's worth at once.
+    sweepStep_ = anyOther ? false : sweepOnly(best);
+    if (sweepStep_ && sweepCredit_ < 0.0) {  // owing: nothing but the sweep's is wanted, and it waits
+        sweepStep_ = false;
+        return false;
+    }
     if (nodes_[best].classified) {
         // Held meshes (octree step 5): reinstalled by the view, no request.
         nodes_[best].meshed = true;
@@ -856,8 +880,14 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
         const double start3D = stats.milliseconds;
         for (;;) {
             if (stats.milliseconds >= budgetMs || stats.milliseconds - start3D >= budget3DMs) break;
+            sweepStep_ = false;
+            const double before = stats.milliseconds;
             if (!step3D(stats)) {
                 more3D = false;
+                break;
+            }
+            if (sweepStep_) {  // the sweep's one request this call, charged to its credit
+                sweepCredit_ -= stats.milliseconds - before;
                 break;
             }
         }

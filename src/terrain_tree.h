@@ -165,8 +165,11 @@ struct PlannedAt {
 // Sample2D, Sample3D (octree step 6a): a seen sample's point on the 2D in
 // the 3D's reach; the first unmade cell on a seen 3D sample's ray, before
 // its point.
-enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Probe, Sample2D, Sample3D, Untagged };
-inline constexpr std::size_t kWhyCount = 8;
+// Sweep (octree step 6d): the first unmade cell on a background ray from the
+// viewpoint, whatever the screen shows; built only when nothing else wants
+// making (the lowest priority).
+enum class Why : std::uint8_t { Eager, Gap, Face, Swap, Probe, Sample2D, Sample3D, Sweep, Untagged };
+inline constexpr std::size_t kWhyCount = 9;
 
 // What a build call did.
 struct BuildStats {
@@ -279,8 +282,10 @@ public:
     // nothing drawn are passed, the ray no longer clear.
     std::optional<WalkEnd> firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
     // Wants the node the plan means at that point made, for `why`, as of
-    // `now` (seconds): added to the wanted set, or its time renewed. False,
-    // and nothing wanted, unless it is Pending, or if the set is full.
+    // `now` (seconds): added to the wanted set, or its time renewed (a
+    // sweep's request another source names becomes that source's: the first
+    // reason tags it otherwise). False, and nothing wanted, unless it is
+    // Pending, or if the set is full (or the sweep's share of it).
     bool request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // The view's report on a live node (v0.2.16 step b3): its meshes
     // installed, and whether it is drawn (TerrainNode::installed, drawn).
@@ -315,6 +320,17 @@ public:
     std::size_t requestCount() const { return requests_.size(); }
     static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
     static constexpr std::size_t kMaxRequests = 256;    // a placeholder
+    // At most this many of them the sweep's (a placeholder), so it can't
+    // crowd out the signals' when the build is busy.
+    static constexpr std::size_t kMaxSweepRequests = 32;
+    // The sweep's requests are built against a credit of milliseconds: each
+    // one's time charged to it, it accrues from the caller (the view, at a
+    // share of each frame), and a sweep node is made only while it isn't
+    // owing. A request is 20 to 180 ms on the frame thread, so unthrottled
+    // the sweep stutters the frames. Capped, so idle time doesn't bank a burst.
+    static constexpr double kSweepCreditMax = 50.0;
+    void accrueSweepCredit(double ms) { sweepCredit_ = std::min(sweepCredit_ + ms, kSweepCreditMax); }
+    double sweepCredit() const { return sweepCredit_; }
     // Drawable leaves made so far, by what wanted them.
     const std::array<int, kWhyCount>& madeBy() const { return madeBy_; }
     // Drawable leaves made where the same leaf was made before (the claim
@@ -400,6 +416,8 @@ private:
     std::map<Key, MakeRequest> requests_;
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
+    bool sweepStep_ = false;  // the last 3D step made toward only the sweep's wanted
+    double sweepCredit_ = 0.0;  // milliseconds
     std::function<bool(TerrainNodeId)> reinstall_;
     std::set<Key> madeEver_;
     int remade_ = 0;

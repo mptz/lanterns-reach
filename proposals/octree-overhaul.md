@@ -1186,6 +1186,35 @@ them, noted in brackets.
    and a turn check: a scenario that turns the camera through unseen
    octants, measuring hole pixels and how long they last [holes after a
    turn, and the release's aim].
+   - **The sweep, built** (2026-12-12; owner: 4 rays a frame, tunable, face
+     picks to go next, the Surveyor's probes later):
+     `TerrainView::sweep` casts `SurveyorRules::sweepRays` rays a frame
+     (`terrain.sweepRays`, 4) from the camera, walked by `firstAlong` to
+     the handover (1,024); the first unmade cell is requested
+     (`Why::Sweep`, `terrain.made_by.sweep`), a certain solid node reached
+     through empty cells revealed. Directions from a seeded SplitMix64
+     (runs reproduce): around the sphere with the height's sine the square
+     of a uniform number (71% within 30° of the horizon, a uniform
+     sphere's 50%), and, moving, `speed / (speed + 8)` of them (at most
+     0.7) within 30° of the motion. Lowest priority: a sweep node is made
+     only when nothing else is wanted (`Terrain::step3D`), a signal naming
+     its node takes it over, at most 32 outstanding. What it asks for is
+     mostly ground, not air (in the test scene 313 of 423 chunks mixed): it
+     completes the 3D shell within the handover, so its cost is that of
+     more 3D, and a Cartographer request is 20 to 180 ms on the frame
+     thread. Unthrottled, at 4 rays a frame: 460 to 630 chunks in 20 s,
+     the 3D items in view 357 → 544 (mountains s0-180) and so on (+150 to
+     +240), the GPU's total +1.3 to +1.9 ms, frame p99 about 20 → 145 to
+     235 ms. So its requests are charged to a credit that accrues at a share
+     of each frame (`terrain.sweepBuildShare`, 0.1): a sweep node is made
+     only while the credit isn't owing. At 10%, HD 620, six ground views
+     (two runs): 37 to 55 chunks in 20 s, 3D items +0 to +62, the GPU's
+     total +0.08 to +0.35 ms (mean +0.20), frame p99 20–26 → 65–73 ms (one
+     request in a frame); at 30%, three views: 102 to 123 chunks, p99 93 to
+     126 ms. The walks at 10%: 35 to 44 chunks, +0.07 to +0.15 ms, p99
+     +15 to +25 ms. `gaps_check` runs with the sweep off (its measure,
+     the signals going quiet, never holds while the sweep has ground left
+     to ask for). Tests: `testSweep`.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].

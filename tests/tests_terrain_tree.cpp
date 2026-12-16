@@ -3331,6 +3331,113 @@ void testStatesSample3D() {
                 took, byWhy);
 }
 
+// The background sweep (octree step 6d; owner, 2026-12-12). Its directions:
+// unit, the same from the same seed, weighted toward the horizon when still
+// (more than a uniform sphere's half within 30° of it) and, moving, mostly
+// within 30° of the motion. Its requests: the lowest priority, built only
+// when nothing else is wanted; a signal naming a sweep's node takes it over
+// (the claim's reason); the sweep's share of the wanted set capped. Then in
+// a view: a settled ground, swept for a few seconds, has the sweep make
+// chunks, each tagged, none untagged, four rays a frame.
+void testSweep() {
+    // The directions.
+    std::uint64_t a = 7, b = 7;
+    bool same = true, unitLength = true;
+    int low = 0, follows = 0;
+    constexpr int kRays = 4000;
+    const glm::dvec3 still(0.0), moving(30.0, 0.0, 0.0);
+    for (int i = 0; i < kRays; ++i) {
+        const glm::dvec3 d = TerrainView::sweepDirection(a, still);
+        same = same && d == TerrainView::sweepDirection(b, still);
+        unitLength = unitLength && std::abs(glm::length(d) - 1.0) < 1e-9;
+        low += std::abs(d.z) < 0.5 ? 1 : 0;
+    }
+    std::uint64_t c = 99;
+    for (int i = 0; i < kRays; ++i) {
+        const glm::dvec3 d = TerrainView::sweepDirection(c, moving);
+        unitLength = unitLength && std::abs(glm::length(d) - 1.0) < 1e-9;
+        follows += d.x >= std::cos(TerrainView::kSweepCone) - 1e-9 ? 1 : 0;
+    }
+    CHECK(same && unitLength);
+    CHECK(low > 0.65 * kRays && low < 0.8 * kRays);  // the squared sine's 0.71, a uniform sphere's 0.5
+    CHECK(follows > 0.6 * kRays);  // at 30 units a second, 0.7 follow the motion (and a few others fall in the cone)
+    // The requests.
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("signal test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("signal test");
+    (void)view.update(vp);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / 64.0)) * 64; };
+    const std::int64_t cx = chunkOf(vp.x), cy = chunkOf(vp.y), cz = chunkOf(vp.z);
+    std::vector<std::array<std::int64_t, 3>> unmade;  // chunk-sized, unmade, in the plan, near
+    for (int dz = -4; dz <= 4; ++dz)
+        for (int dy = -4; dy <= 4; ++dy)
+            for (int dx = -4; dx <= 4; ++dx) {
+                const std::array<std::int64_t, 3> p{cx + 64 * dx, cy + 64 * dy, cz + 64 * dz};
+                const PlannedAt l = t.plannedAt(p[0] + 32, p[1] + 32, p[2] + 32);
+                if (l.answer == PlannedAnswer::Pending && l.box.log2Size == cartographer::kChunkLog2) unmade.push_back(p);
+            }
+    CHECK(unmade.size() > Terrain::kMaxSweepRequests + 1);
+    if (unmade.size() <= Terrain::kMaxSweepRequests + 1) return;
+    // Its share of the wanted set.
+    int taken = 0;
+    for (const auto& p : unmade) taken += t.request(p[0] + 32, p[1] + 32, p[2] + 32, Why::Sweep, 0.0) ? 1 : 0;
+    CHECK(taken == static_cast<int>(Terrain::kMaxSweepRequests) && t.requestCount() == Terrain::kMaxSweepRequests);
+    t.expireRequests(Terrain::kRequestExpiry + 1.0);
+    CHECK(t.requestCount() == 0);
+    // Lowest priority: two chunks far apart, the nearer the sweep's, the farther a gap's;
+    // one build step makes the gap's first. Then a sweep's node a signal names too is
+    // made for the signal.
+    std::array<std::int64_t, 3> nearOne = unmade.front(), farOne = unmade.front();
+    double nearest = 1e30, farthest = -1.0;
+    for (const auto& p : unmade) {
+        const double d = glm::length(glm::dvec3(static_cast<double>(p[0]) - vp.x, static_cast<double>(p[1]) - vp.y, static_cast<double>(p[2]) - vp.z));
+        if (d < nearest) nearest = d, nearOne = p;
+        if (d > farthest) farthest = d, farOne = p;
+    }
+    CHECK(t.request(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32, Why::Sweep, 0.0));
+    CHECK(t.request(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Gap, 0.0));
+    const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
+    for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
+    CHECK(t.plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
+    for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
+    // A signal naming a sweep's node takes it over: tagged by the signal.
+    std::optional<std::array<std::int64_t, 3>> again;
+    for (const auto& p : unmade)
+        if (t.plannedAt(p[0] + 32, p[1] + 32, p[2] + 32).answer == PlannedAnswer::Pending && p != nearOne && p != farOne) again = p;
+    CHECK(again.has_value());
+    if (again) {
+        const int sweeps = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], faces = t.madeBy()[static_cast<std::size_t>(Why::Sample2D)];
+        CHECK(t.request((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sweep, 100.0));
+        CHECK(t.request((*again)[0] + 32, (*again)[1] + 32, (*again)[2] + 32, Why::Sample2D, 100.1) && t.requestCount() == 1);
+        for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
+        CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweeps && t.madeBy()[static_cast<std::size_t>(Why::Sample2D)] == faces + 1);
+    }
+    // In a view: swept for 300 frames at four rays a frame.
+    Rig rig("states test", upgradeRules());
+    const WorldPos at = groundViewpoint("states test");
+    rig.settle(at);
+    const int before = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Sweep)];
+    int rays = 0, found = 0;
+    for (int f = 0; f < 300; ++f) {
+        rig.view.sweep(at, rig.now);
+        rays += rig.view.sweepStats().rays;
+        found += rig.view.sweepStats().found;
+        rig.update(at);
+        rig.install();
+        rig.flags();
+    }
+    rig.settle(at);
+    const int made = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Sweep)] - before;
+    CHECK(rays == 4 * 300 && found > 0 && made > 0);
+    CHECK(rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+    std::printf("  sweep: %d rays, %d found an unmade cell, %d chunks made by the sweep in 300 frames; directions %d%% within 30° of the horizon still\n",
+                rays, found, made, 100 * low / kRays);
+}
+
 // Seam caps (octree step 5; design/terrain-states.md, "Sub-cubes"): on a
 // made-up Brick whose ground is 20 cells deep except in the upper half
 // along one axis, where it is 9, and the same turned onto each axis: caps
@@ -3505,6 +3612,7 @@ void runTerrainTreeTests() {
     testGroundAlong();
     testBelow2D();
     testSignals();
+    testSweep();
     testProbes();
     testRungs();
     testHighAbove();
