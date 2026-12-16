@@ -211,3 +211,20 @@ join `bitter-aloe`. europe-mediterranean is at 125 against a target of about 110
   `royal-bluebell` stem, `sturts-desert-pea` leaflets, `supplejack` petioles. `naupaka` (3–10 m)
   and `tutu` (to 7 m) are near tree size. Thin: `rengarenga`, `red-ginger`, `pikopiko`,
   `muntries`, `native-tobacco`, `tagimoucia`.
+
+## Rulings for the reconciliation pass
+Owner, 2026-12-16.
+- **`castor-bean`:** retry the fetch once; if refused, write the record from general knowledge,
+  flagged in `notable` as not checked against a source, with the Wikipedia URL as its source.
+- **New lookalike pairs** (candidates and records both sides): `st-johns-wort`/`ragwort`,
+  `yarrow`/`poison-hemlock`, `sego-lily`/`death-camas`, `red-spider-lily` with `chinese-chives`
+  and `wild-garlic`, `scopolia`/`hosta`, `chiretta`/`kalmegh` (danger none). Not
+  `syrian-rue`/`rhazya`.
+- **Dangers:** `colocynth`/`watermelon` deadly; `myrtle-leaved-sumac`/`bramble` deadly;
+  `argemone`/`indian-mustard` deadly if a source for epidemic-dropsy deaths is found, else
+  serious; `darnel`/`wheat` serious.
+- **Merges:** `sawgrass` into `saw-sedge`; `mat-sedge` into `nut-grass`. Re-point
+  `felty-germander` to the Levant-to-Iran plants. `victory-onion` unchanged, *Allium ochotense* as
+  lore.
+- **Near-tree plants** (hook-thorn, corkwood, naupaka, tutu, catclaw-acacia) stay in the plant
+  catalogue; listed for the tree catalogue's owner with the missing host trees.
