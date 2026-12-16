@@ -1,7 +1,7 @@
 # Plant candidates: north-america. Fields per design/plants.md.
-# Total: 109; tiers: 1: 29, 2: 59, 3: 21
-# Inclusion: well-known 19, folklore 1, cultural 51, striking 34, flowers 30, edible 44, poisonous 27, psychoactive 2, medicinal 25, product 39, ecological 42, lookalike 11
-# Groups: shrub 33, graminoid 12, forb 60, fern 4
+# Total: 108; tiers: 1: 28, 2: 59, 3: 21
+# Inclusion: well-known 18, folklore 1, cultural 51, striking 33, flowers 30, edible 42, poisonous 27, psychoactive 2, medicinal 25, product 39, ecological 41, lookalike 11
+# Groups: shrub 33, graminoid 11, forb 60, fern 4
 # Genera with 5+ entries: none
 
 - id: american-grape
@@ -237,7 +237,7 @@
   - big bluestem
   - turkeyfoot
   - bluejoint
-  scientific: Andropogon gerardii
+  scientific: Andropogon gerardi
   rank: species
   stands_for: []
   distinct_from:
@@ -699,7 +699,6 @@
   status: extant
   inclusion:
   - striking
-  - edible
   - product
   group: forb
   region: north-america
@@ -837,6 +836,7 @@
   lookalikes:
   - camas
   - chives
+  - sego-lily
   - wild-onion
   split_from: null
   tier: 1
@@ -931,7 +931,6 @@
   status: extant
   inclusion:
   - ecological
-  - edible
   - product
   group: shrub
   region: north-america
@@ -1965,27 +1964,6 @@
   why: Prickly cane thickets of Pacific Northwest stream banks with magenta flowers in early spring and
     soft raspberry-shaped berries in salmon-orange to red; the shoots and berries were eaten with salmon
     and oolichan grease, and the berries are among the first of the year.
-- id: sawgrass
-  names:
-  - sawgrass
-  - Jamaica swamp sawgrass
-  scientific: Cladium jamaicense
-  rank: species
-  stands_for: []
-  distinct_from:
-  - 'cattail: flat smooth leaves, brown spikes'
-  lookalikes: []
-  split_from: null
-  tier: 1
-  status: extant
-  inclusion:
-  - ecological
-  - striking
-  - well-known
-  group: graminoid
-  region: north-america
-  why: Tall sedge with leaves edged and keeled with fine teeth that cut skin, making the endless marsh
-    of the Everglades, the "River of Grass" of Marjory Stoneman Douglas's book.
 - id: sego-lily
   names:
   - sego lily
@@ -1996,7 +1974,8 @@
   - 'Calochortus gunnisonii: Gunnison mariposa lily'
   - 'Calochortus luteus: yellow mariposa'
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - death-camas
   split_from: null
   tier: 2
   status: extant

@@ -1,6 +1,6 @@
 # Plant candidates: central-south-america. Fields per design/plants.md.
 # Total: 122; tiers: 1: 28, 2: 58, 3: 36
-# Inclusion: well-known 22, folklore 6, cultural 48, striking 29, flowers 33, edible 52, poisonous 24, psychoactive 7, medicinal 24, product 49, ecological 22, lookalike 4
+# Inclusion: well-known 22, folklore 6, cultural 48, striking 29, flowers 33, edible 52, poisonous 23, psychoactive 7, medicinal 25, product 49, ecological 22, lookalike 4
 # Groups: shrub 38, graminoid 12, forb 68, fern 4
 # Genera with 5+ entries: none
 
@@ -67,7 +67,7 @@
   status: extant
   inclusion:
   - flowers
-  - poisonous
+  - medicinal
   group: shrub
   region: central-south-america
   why: Scrambling Brazilian vine-shrub with big glossy yellow trumpets, planted round every tropical garden;
@@ -239,7 +239,7 @@
   - cubé
   - timbó
   - fish-poison vine
-  scientific: Lonchocarpus utilis
+  scientific: Deguelia utilis
   rank: group
   stands_for:
   - 'Lonchocarpus urucu: timbó of the Amazon'
@@ -517,7 +517,7 @@
   - chuchu
   - mirliton
   - pear squash
-  scientific: Sechium edule
+  scientific: Sicyos edulis
   rank: species
   stands_for: []
   distinct_from: []

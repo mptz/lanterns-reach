@@ -538,7 +538,7 @@
     - 3200
     substrate: rotting wood
     hosts:
-    - "honey fungus (Armillaria mellea), on which it lives"
+    - honey-fungus
     niche: forest edges, on rotting wood where honey fungus runs
     strata:
     - floor
@@ -1245,6 +1245,9 @@
   - id: false-hellebore
     danger: deadly
     tell: Veratrum shoots, deadly, are picked for urui; its leaves are pleated lengthwise and clasp a stem, with no long stalk, while hosta leaves rise from the base on long stalks
+  - id: scopolia
+    danger: serious
+    tell: "scopolia's shoots, toxic, are picked for urui; its soft hairless leaves grow up a stem and soon bear nodding purple bells, where hosta's ribbed leaves each rise on a long stalk from the ground"
   tier: 2
   status: extant
   inclusion:

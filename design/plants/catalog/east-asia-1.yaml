@@ -1080,6 +1080,9 @@
   - id: daffodil
     danger: deadly
     tell: daffodil leaves have no garlic smell when crushed and are broader and greyer; nira's flat leaves smell of garlic
+  - id: red-spider-lily
+    danger: deadly
+    tell: "red spider lily leaves have no garlic smell when crushed and have a pale central stripe, appearing in autumn after the red flowers; nira's flat leaves smell of garlic"
   tier: 2
   status: extant
   inclusion:

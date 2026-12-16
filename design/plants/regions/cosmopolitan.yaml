@@ -2481,7 +2481,8 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - poison-hemlock
   split_from: null
   tier: 1
   status: extant

@@ -2035,7 +2035,7 @@
   - 'melon: melon fruit is sweet and smooth, not striped like a watermelon'
   lookalikes:
   - id: watermelon
-    danger: serious
+    danger: deadly
     tell: colocynth's gourds are only 5–10 cm, hard, and marbled yellow when ripe, with dry spongy white pulp of intense bitterness; a vine bears 15–30 of them
   tier: 2
   status: extant
@@ -2592,7 +2592,7 @@
   - 'rye: taller, bearded, bluish'
   lookalikes:
   - id: wheat
-    danger: deadly
+    danger: serious
     tell: until the ear appears the two look alike; darnel's spike is slenderer, its spikelets set edgeways to the stem with a single glume, and ripe darnel is black where wheat is brown
   tier: 2
   status: extant

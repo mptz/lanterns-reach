@@ -1570,7 +1570,7 @@
   distinct_from: []
   lookalikes:
   - id: colocynth
-    danger: serious
+    danger: deadly
     tell: colocynth's gourds are orange-sized, striped green and yellow, and violently bitter; a drastic purge
   tier: 1
   status: extant

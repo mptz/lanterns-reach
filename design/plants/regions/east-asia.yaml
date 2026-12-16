@@ -1,6 +1,6 @@
 # Plant candidates: east-asia. Fields per design/plants.md.
 # Total: 94; tiers: 1: 21, 2: 57, 3: 16
-# Inclusion: well-known 17, folklore 11, cultural 60, striking 24, flowers 37, edible 43, poisonous 17, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 6
+# Inclusion: well-known 17, folklore 11, cultural 60, striking 24, flowers 37, edible 43, poisonous 16, psychoactive 2, medicinal 33, product 32, ecological 18, lookalike 7
 # Groups: shrub 31, graminoid 10, forb 49, fern 3, moss 1
 # Genera with 5+ entries: none
 
@@ -11,8 +11,9 @@
   - pheasant's eye
   - bokksuchho
   scientific: Adonis amurensis
-  rank: species
-  stands_for: []
+  rank: group
+  stands_for:
+  - 'Adonis ramosa: fukujusō in the strict sense, Hokkaido to Kyushu; ja.wikipedia keeps A. amurensis as kitami-fukujusō'
   distinct_from: []
   lookalikes:
   - butterbur
@@ -281,6 +282,7 @@
   - 'chives: hollow round leaves and pink flowers'
   lookalikes:
   - daffodil
+  - red-spider-lily
   split_from: null
   tier: 2
   status: extant
@@ -300,7 +302,7 @@
   - winter cherry
   - bladder cherry
   - suānjiāng
-  scientific: Physalis alkekengi
+  scientific: Alkekengi officinarum
   rank: species
   stands_for: []
   distinct_from:
@@ -933,6 +935,7 @@
   distinct_from: []
   lookalikes:
   - false-hellebore
+  - scopolia
   split_from: null
   tier: 2
   status: extant
@@ -1749,7 +1752,9 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - chinese-chives
+  - wild-garlic
   split_from: null
   tier: 1
   status: extant
@@ -1759,6 +1764,7 @@
   - poisonous
   - striking
   - edible
+  - lookalike
   group: forb
   region: east-asia
   why: Naked scarlet flowers with long curled stamens that rise on bare stalks at the autumn equinox, lining
@@ -1938,6 +1944,7 @@
   distinct_from: []
   lookalikes:
   - butterbur
+  - hosta
   split_from: null
   tier: 3
   status: extant
@@ -2277,7 +2284,6 @@
   inclusion:
   - cultural
   - medicinal
-  - poisonous
   group: forb
   region: east-asia
   why: Low pairs of heart-shaped leaves on the forest floor hiding jug-shaped brown flowers at ground level;

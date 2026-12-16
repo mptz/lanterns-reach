@@ -188,7 +188,7 @@
   status: extant
   inclusion:
   - flowers
-  - poisonous
+  - medicinal
   group: shrub
   life_cycle: perennial
   habitat:
@@ -607,7 +607,7 @@
   distinct_from: []
   lookalikes:
   - id: indian-mustard
-    danger: serious
+    danger: deadly
     tell: argemone seeds are round, rough-coated black seeds in a spiny capsule on a thistle-leaved, yellow-sapped poppy; mustard seed comes in smooth pods on a soft-leaved crucifer
   tier: 2
   status: extant
@@ -653,7 +653,7 @@
     edible_parts: []
     preparation: null
     toxins: [sanguinarine, dihydrosanguinarine, berberine, protopine]
-    effects: oil from the seed (katkar oil), even at 1% in mustard oil, causes epidemic dropsy, with great swelling of the legs, ascites, an enlarged liver, hair loss and skin changes, and myocarditis and congestive heart failure; also eye disease; all parts are poisonous, and grazing animals are poisoned
+    effects: oil from the seed (katkar oil), even at 1% in mustard oil, causes epidemic dropsy, with great swelling of the legs, ascites, an enlarged liver, hair loss and skin changes, and myocarditis and congestive heart failure; also eye disease; all parts are poisonous, and grazing animals are poisoned. Epidemic dropsy kills about 5% of cases, from heart failure, pneumonia, respiratory distress or kidney failure; the 1998 New Delhi outbreak killed over 60 people and put more than 3,000 in hospital
     cultivated: false
     market: Indian oil brands label themselves "no argemone oil"
   products:
@@ -686,6 +686,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Argemone_mexicana
   - https://es.wikipedia.org/wiki/Argemone_mexicana
+  - https://en.wikipedia.org/wiki/Epidemic_dropsy
 - id: ayahuasca
   names:
   - ayahuasca vine

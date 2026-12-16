@@ -1797,6 +1797,100 @@
   sources:
   - https://en.wikipedia.org/wiki/Thamnochortus_insignis
   - https://en.wikipedia.org/wiki/Restionaceae
+- id: castor-bean
+  names:
+  - castor bean
+  - castor oil plant
+  - palma Christi
+  - mbono
+  scientific: Ricinus communis
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 1
+  status: extant
+  inclusion:
+  - well-known
+  - poisonous
+  - product
+  - medicinal
+  group: shrub
+  life_cycle: perennial
+  habitat:
+    range: native to north-east Africa; naturalised as a weed through the tropics and warm temperate zones, and grown widely, India being the largest producer of castor oil
+    ecosystem: disturbed ground, roadsides, riverbanks and waste places
+    climate:
+      temperature:
+      - warm-temperate
+      - subtropical
+      - tropical
+      moisture:
+      - semi-arid
+      - seasonally-dry
+      - subhumid
+      - humid
+      note: bands judged from the range; killed by frost, so grown as an annual in cool gardens
+    elevation_m: null
+    substrate: null
+    hosts: []
+    niche: a fast-growing pioneer of open, disturbed ground
+    strata:
+    - shrub
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: evergreen
+    note: no months; flowers through much of the year in the tropics
+  form:
+    habit: fast-growing, soft-wooded shrub, tree-like in the tropics; an annual in cool gardens
+    height_m: null
+    spread_m: null
+    leaves: very large, palmately lobed with toothed lobes, glossy green or bronze to purple-red, on long stalks
+    flowers: upright spikes without petals; red feathery female flowers above, cream male flowers with many stamens below
+    flower_size_cm: null
+    fruit: soft-spined capsule, green to red, splitting into three; each part holds one glossy, mottled, bean-like seed
+    underground: null
+    armature: soft spines on the capsules
+    smell: null
+    notable: "written from general knowledge after the source fetch was refused; not checked against a source. The mottled seeds are the plant's danger"
+  edibility:
+    rating: deadly
+    edible_parts: []
+    preparation: null
+    toxins:
+    - ricin
+    effects: "chewed seeds can kill; seeds swallowed whole may pass without harm. Hours after eating: nausea, vomiting, stomach pain and severe, often bloody diarrhoea, then dehydration and failure of the liver, kidneys and circulation over the following days; no antidote, only supportive care. Handling the seeds and plant can cause allergic reactions"
+    cultivated: field crop for oil seed; garden ornamental for the foliage
+    market: castor oil sold worldwide as a medicine and an industrial oil
+  products:
+    food: []
+    medicinal:
+    - castor oil, a traditional purgative and laxative
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other:
+    - castor oil as lamp oil in ancient Egypt
+    - castor oil as a lubricant and in paints, varnishes, soaps and cosmetics
+  lore:
+    folklore: []
+    cultures:
+    - "the name palma Christi, 'hand of Christ', from the palm-like leaf"
+    - castor seeds found in ancient Egyptian tombs
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields:
+      savagery: "beautiful seeds that kill when chewed"
+    dimensions:
+    - terra
+    hooks:
+    - "one plant, two outcomes: pressed seed gives lamp oil and medicine, chewed seed is a death"
+  sources:
+  - https://en.wikipedia.org/wiki/Ricinus_communis
 - id: chikanda-orchid
   names:
   - chikanda orchid

@@ -210,10 +210,10 @@
   - golden germander
   - ja'deh
   - kalpooreh
-  - Polei-Gamander
-  scientific: Teucrium polium
-  rank: species
-  stands_for: []
+  scientific: Teucrium polium agg.
+  rank: group
+  stands_for:
+  - "Teucrium capitatum: a former subspecies of T. polium, now mostly a separate species"
   distinct_from: []
   lookalikes: []
   tier: 3
@@ -224,15 +224,16 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: in the narrow sense native only to the western Mediterranean (Spain, the Balearics, France, Corsica, Albania, North Macedonia, Algeria, Morocco, Tunisia); older treatments included subspecies now treated as separate species
-    ecosystem: dry Mediterranean scrub and garrigue
+    range: the eastern plants long called Teucrium polium, on dry hills from the Levant to Iran (ja'deh, kalpooreh); T. polium in the narrow sense is native only to the western Mediterranean (Spain, the Balearics, France, Corsica, Albania, North Macedonia, Algeria, Morocco, Tunisia), and its former subspecies, such as T. capitatum, are now mostly separate species; the sources do not say which species the eastern plants belong to
+    ecosystem: dry hills, scrub and garrigue
     climate:
       temperature:
       - warm-temperate
       moisture:
+      - arid
       - semi-arid
       - seasonally-dry
-      note: bands judged from the range
+      note: bands judged from the Levant-to-Iran range
     elevation_m: null
     substrate: null
     hosts: []
@@ -259,7 +260,7 @@
     underground: null
     armature: null
     smell: aromatic leaves
-    notable: null
+    notable: form as described for T. polium in the narrow sense; the eastern plants are not described separately in the sources
   edibility:
     rating: edible-with-care
     edible_parts:
@@ -267,7 +268,7 @@
     preparation: cut and steeped as a tea, or used as a seasoning
     toxins: []
     effects: may damage the liver (hepatotoxic)
-    cultivated: grown in 16th-century physic gardens in Bavaria, Switzerland and Silesia
+    cultivated: false
     market: null
   products:
     food:
@@ -281,7 +282,7 @@
   lore:
     folklore: []
     cultures:
-    - Marienkraut, 'Mary's herb', in German
+    - Arabic ja'deh and Persian kalpooreh, a bitter folk tea
     symbolism: []
     notable_individuals: []
   game_fit:

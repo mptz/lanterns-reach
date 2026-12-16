@@ -299,7 +299,6 @@
   status: extant
   inclusion:
   - ecological
-  - edible
   - medicinal
   - flowers
   group: shrub
@@ -1525,7 +1524,6 @@
   inclusion:
   - striking
   - well-known
-  - edible
   - cultural
   group: forb
   life_cycle: perennial

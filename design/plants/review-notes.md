@@ -228,3 +228,25 @@ Owner, 2026-12-16.
   lore.
 - **Near-tree plants** (hook-thorn, corkwood, naupaka, tutu, catclaw-acacia) stay in the plant
   catalogue; listed for the tree catalogue's owner with the missing host trees.
+
+## After step 3
+The catalogue is complete: 951 candidates and 951 records, 0 checker errors; the 80 warnings
+are all hosts that are not tree ids (crops, palms, "forest trees"). The reconciliation rulings
+are applied: `castor-bean` was written from general knowledge after its page was refused again
+(flagged in `notable`); `cooks-scurvy-grass` from its en page; six new lookalike pairs; the
+dangers revised (`argemone`/`indian-mustard` deadly, sourced to en "Epidemic dropsy"); `sawgrass`
+merged into `saw-sedge` (now tier 1) and `mat-sedge` into `nut-grass`; `felty-germander`
+re-pointed; genus-level host lists trimmed to named hosts; tags contradicted by ratings dropped.
+
+### Still open
+- `chitrak` (poisonous) and `shatavari` (edible) keep tags their records don't support, because
+  dropping them would leave a tier-3 entry with one criterion; each needs a source or a cut.
+- `felty-germander`'s eastern species (ja'deh, kalpooreh) still need a source.
+- The thin records listed under Step 3, and records marked as resting on one page.
+
+### For the tree catalogue
+- Missing host trees: pond apple (*Annona glabra*) and pop ash (*Fraxinus caroliniana*) for the
+  ghost orchid; the western willows for Indian paintbrush.
+- *Aloe marlothii* could join `bitter-aloe`.
+- Near-tree plants kept here (the tree catalogue doesn't hold them): `hook-thorn` (7–9 m),
+  `corkwood` (to 24 m), `naupaka` (3–10 m), `tutu` (to 7 m), `catclaw-acacia`.

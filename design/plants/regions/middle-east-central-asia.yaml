@@ -704,9 +704,10 @@
   - golden germander
   - ja'deh
   - kalpooreh
-  scientific: Teucrium polium
-  rank: species
-  stands_for: []
+  scientific: Teucrium polium agg.
+  rank: group
+  stands_for:
+  - 'Teucrium capitatum: a former subspecies of T. polium, now mostly a separate species'
   distinct_from: []
   lookalikes: []
   split_from: null
@@ -717,8 +718,8 @@
   - poisonous
   group: shrub
   region: middle-east-central-asia
-  why: Low grey-woolly aromatic subshrub with heads of creamy flowers on dry hills from the Mediterranean to
-    Iran; a bitter folk tea for stomach and fever across the region, it has caused serious liver damage.
+  why: Low grey-woolly aromatic subshrubs with heads of creamy flowers on dry hills from the Levant to Iran, long
+    called Teucrium polium, a name now kept for a western Mediterranean species; a bitter folk tea for stomach and fever across the region, it has caused serious liver damage.
 - id: fenugreek
   names:
   - fenugreek
@@ -1729,7 +1730,7 @@
   - saltwort
   - glasswort
   - qali
-  scientific: Seidlitzia rosmarinus
+  scientific: Soda rosmarinus
   rank: group
   stands_for:
   - 'Salsola spp.: the barilla saltworts'

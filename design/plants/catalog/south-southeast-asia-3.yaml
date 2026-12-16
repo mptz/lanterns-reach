@@ -939,92 +939,6 @@
     - a salt-tolerant fern that seals cut mangrove ground
   sources:
   - https://en.wikipedia.org/wiki/Acrostichum_aureum
-- id: mat-sedge
-  names:
-  - mat sedge
-  - korai
-  - purun
-  - tikog
-  scientific: Cyperus pangorei
-  rank: group
-  stands_for:
-  - 'Lepironia articulata: purun, grey sedge, woven in Borneo and Sumatra'
-  - 'Fimbristylis: tikog of the Samar banig mats'
-  distinct_from:
-  - 'papyrus: the tall umbrella-headed sedge'
-  lookalikes: []
-  tier: 2
-  status: extant
-  inclusion:
-  - product
-  - cultural
-  group: graminoid
-  life_cycle: perennial
-  habitat:
-    range: South Asia (Assam, Bangladesh, India, Myanmar, Nepal, Pakistan, Sri Lanka) and China
-    ecosystem: river banks and wetlands
-    climate:
-      temperature:
-      - subtropical
-      - tropical
-      moisture: []
-      note: temperature judged from the range; the sources give no climate
-    elevation_m: null
-    substrate: null
-    hosts: []
-    niche: banks of the Thamirabarani River, where the korai for Pattamadai mats is gathered
-    strata:
-    - herbaceous
-    shade_tolerance: null
-    period: null
-  season:
-    flowering: []
-    fruiting: []
-    foliage: null
-    note: months not given in the sources
-  form:
-    habit: sedge
-    height_m: null
-    spread_m: null
-    leaves: null
-    flowers: null
-    flower_size_cm: null
-    fruit: null
-    underground: null
-    armature: null
-    smell: null
-    notable: null
-  edibility:
-    rating: unknown
-    edible_parts: []
-    preparation: null
-    toxins: []
-    effects: null
-    cultivated: false
-    market: null
-  products:
-    food: []
-    medicinal: []
-    psychoactive: []
-    fibre:
-    - Pattamadai mats, the straws soaked a week in the river, dried, dyed with organic dyes and woven
-    dyes: []
-    other: []
-  lore:
-    folklore: []
-    cultures:
-    - Pattamadai mats of Tirunelveli district, Tamil Nadu, kept the body cool in hot summers; a geographical indication since 2012–13, made by only ten families by 2024
-    symbolism: []
-    notable_individuals: []
-  game_fit:
-    fields: {}
-    dimensions:
-    - terra
-    hooks:
-    - a cooling sleeping mat woven by the last few families who know how
-  sources:
-  - https://en.wikipedia.org/wiki/Cyperus_pangorei
-  - https://en.wikipedia.org/wiki/Pattamadai_Mat
 - id: medinilla
   names:
   - medinilla
@@ -1681,10 +1595,18 @@
   - purple nutsedge
   - musta
   - nagarmotha
+  - mat sedge
+  - korai
+  - purun
+  - tikog
   scientific: Cyperus rotundus
-  rank: species
-  stands_for: []
-  distinct_from: []
+  rank: group
+  stands_for:
+  - "Cyperus pangorei: korai of the Pattamadai mats, which Wikipedia also gives as C. rotundus"
+  - "Lepironia articulata: purun, grey sedge, woven in Borneo and Sumatra"
+  - "Fimbristylis: tikog of the Samar banig mats"
+  distinct_from:
+  - "papyrus: the tall umbrella-headed sedge"
   lookalikes: []
   tier: 2
   status: extant
@@ -1692,10 +1614,11 @@
   - ecological
   - medicinal
   - product
+  - cultural
   group: graminoid
   life_cycle: perennial
   habitat:
-    range: native to Africa, southern and central Europe and southern Asia; a weed in over 90 countries
+    range: native to Africa, southern and central Europe and southern Asia; a weed in over 90 countries; C. pangorei in South Asia (Assam, Bangladesh, India, Myanmar, Nepal, Pakistan, Sri Lanka) and China
     ecosystem: crop fields and waste ground
     climate:
       temperature:
@@ -1711,7 +1634,7 @@
     elevation_m: null
     substrate: many soils
     hosts: []
-    niche: wasteland and cultivated fields, in over 50 crops; does not tolerate shade
+    niche: wasteland and cultivated fields, in over 50 crops; does not tolerate shade; the korai for Pattamadai mats is gathered on the banks of the Thamirabarani River
     strata:
     - open
     shade_tolerance: intolerant
@@ -1751,6 +1674,7 @@
     psychoactive: []
     fibre:
     - dried plants in sleeping mats
+    - Pattamadai mats of korai, the straws soaked a week in the river, dried, dyed with organic dyes and woven
     dyes: []
     other:
     - aromatic and perfume in ancient Egypt and Mycenaean Greece; its rotundone gives black pepper its smell
@@ -1761,6 +1685,7 @@
     - found in tooth tartar at Al Khiday, Sudan, from before 6700 BC; it may have held back tooth decay
     - Mycenaean ku-pa-ro in Linear B
     - used by Theophrastus, Pliny and Dioscorides
+    - Pattamadai mats of Tirunelveli district, Tamil Nadu, kept the body cool in hot summers; a geographical indication since 2012–13, made by only ten families by 2024
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -1771,8 +1696,11 @@
     hooks:
     - "a weed that comes back from every tuber left in the ground"
     - scented tubers for incense and old perfume
+    - a cooling sleeping mat woven by the last few families who know how
   sources:
   - https://en.wikipedia.org/wiki/Cyperus_rotundus
+  - https://en.wikipedia.org/wiki/Cyperus_pangorei
+  - https://en.wikipedia.org/wiki/Pattamadai_Mat
 - id: patchouli
   names:
   - patchouli

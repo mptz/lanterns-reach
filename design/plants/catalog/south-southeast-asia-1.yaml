@@ -817,16 +817,7 @@
     elevation_m: null
     substrate: organic matter, as an epiphyte on trunks and branches, often of palms, or on the ground
     hosts:
-    - coconut
-    - areca-palm
-    - sugar-palm
-    - kitul-palm
-    - palmyra-palm
-    - sago-palm
-    - talipot-palm
-    - anahaw
-    - indian-date-palm
-    - lipstick-palm
+    - palms
     niche: tree trunks and branches in part to full shade
     strata:
     - understory
@@ -1565,7 +1556,10 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: kalmegh
+    danger: none
+    tell: "kalmegh, sold as green chiretta, has small pink flowers in loose sprays and square, winged dark-green stems; chiretta's flowers are greenish-yellow with purple marks, four-parted, on yellowish stems round below"
   tier: 3
   status: extant
   inclusion:

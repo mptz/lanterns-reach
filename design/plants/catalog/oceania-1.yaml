@@ -413,18 +413,8 @@
     elevation_m: null
     substrate: "hemiparasite on branches, attached by ball-like haustoria; A. pendula on several species of Australian eucalypt and occasionally some Acacia"
     hosts:
-    - blue-gum
-    - mountain-ash
-    - river-red-gum
-    - snow-gum
-    - scribbly-gum
-    - ironbark
-    - stringybark
-    - mallee
-    - golden-wattle
-    - blackwood
-    - black-wattle
-    - silver-wattle
+    - eucalypts
+    - "Acacia (occasionally)"
     niche: hanging clumps in the crowns of host trees
     strata:
     - canopy
@@ -1423,6 +1413,90 @@
     - winter nectar that draws honeyeaters; an emblem flower of the south-east
   sources:
   - https://en.wikipedia.org/wiki/Epacris_impressa
+- id: cooks-scurvy-grass
+  names:
+  - Cook's scurvy grass
+  - nau
+  scientific: Lepidium oleraceum
+  rank: species
+  stands_for: []
+  distinct_from: []
+  lookalikes: []
+  tier: 3
+  status: extant
+  inclusion:
+  - edible
+  - medicinal
+  group: forb
+  life_cycle: null
+  habitat:
+    range: "endemic to New Zealand: coasts of the North, South and Stewart Islands and the Three Kings, Snares, Chatham, Auckland, Antipodes and Bounty Islands; once widespread, now mostly on offshore rock stacks and islets such as Mana Island"
+    ecosystem: coastal seabird colonies
+    climate:
+      temperature:
+      - cool-temperate
+      - warm-temperate
+      moisture:
+      - humid
+      note: bands judged from the range, from the Three Kings to the subantarctic islands
+    elevation_m: null
+    substrate: fertile, disturbed soil of seabird nesting grounds
+    hosts: []
+    niche: depends on seabird nesting grounds; declines where seabirds decline
+    strata:
+    - herbaceous
+    shade_tolerance: intolerant
+    period: null
+  season:
+    flowering: []
+    fruiting: []
+    foliage: null
+    note: the source gives no months
+  form:
+    habit: null
+    height_m: null
+    spread_m: null
+    leaves: null
+    flowers: null
+    flower_size_cm: null
+    fruit: null
+    underground: null
+    armature: null
+    smell: null
+    notable: "Nationally Vulnerable: browsed by livestock, rodents and snails, eaten by aphids, leaf miners, diamondback moth and small cabbage white caterpillars, and hit by white rust (Albugo candida); three varieties, frondosum, acutidentatum and serrulatum"
+  edibility:
+    rating: edible
+    edible_parts:
+    - young leaves
+    preparation: raw or cooked; hot, cress-like taste
+    toxins: []
+    effects: null
+    cultivated: false
+    market: null
+  products:
+    food:
+    - young leaves raw or cooked, rich in vitamin C
+    medicinal:
+    - gathered by Cook's crews to ward off scurvy
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
+  lore:
+    folklore: []
+    cultures:
+    - Māori names nau, ngau, naunau and heketara
+    - "Cook's journal records large quantities of 'scurvy grass' gathered at Tolaga Bay in 1769, which Beaglehole took to be this plant; the Forsters collected it on the second voyage"
+    symbolism: []
+    notable_individuals: []
+  game_fit:
+    fields: {}
+    dimensions:
+    - terra
+    hooks:
+    - a scurvy cure for long voyages, found only where seabirds nest
+  sources:
+  - https://en.wikipedia.org/wiki/Lepidium_oleraceum
 - id: cooktown-orchid
   names:
   - Cooktown orchid
@@ -1923,7 +1997,7 @@
   lookalikes:
   - id: poison-pea
     danger: deadly
-    tell: "the flowers are near-identical orange-and-red peas; poison peas grow almost only in Western Australia, and heart-leaf poison has notched heart-shaped leaves, where parrot peas have needle-like grooved leaves"
+    tell: "the flowers are near-identical orange-and-red peas; poison peas grow almost only in Western Australia, and heart-leaf poison's leaves are wedge-shaped or oval, despite the name, where parrot peas have needle-like grooved leaves"
   tier: 2
   status: extant
   inclusion:

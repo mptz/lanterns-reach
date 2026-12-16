@@ -687,50 +687,23 @@
     elevation_m: null
     substrate: "hemiparasite on tree branches. V. album subsp. album on Malus, Populus, Tilia and hawthorn, less often many others, rarely Quercus; subsp. abietis on Abies; subsp. austriacum on Larix, Pinus and Picea; subsp. creticum on Pinus brutia. P. leucarpum on over 60 species, especially Acer, Fraxinus, Juglans, Nyssa, Platanus, Populus, Quercus, Salix and Ulmus"
     hosts:
-    - crab-apple
-    - apple
-    - linden
     - hawthorn
-    - black-poplar
-    - lombardy-poplar
-    - white-poplar
-    - european-aspen
-    - english-oak
-    - downy-oak
-    - turkey-oak
-    - cork-oak
-    - holm-oak
-    - kermes-oak
-    - valonia-oak
-    - cyprus-golden-oak
-    - silver-fir
-    - larch
-    - scots-pine
-    - black-pine
-    - mountain-pine
-    - swiss-stone-pine
-    - norway-spruce
     - turkish-pine
-    - sugar-maple
-    - red-maple
-    - silver-maple
-    - boxelder
-    - white-ash
-    - black-ash
-    - black-walnut
-    - butternut
-    - black-tupelo
-    - water-tupelo
-    - american-sycamore
-    - cottonwood
-    - white-oak
-    - red-oak
-    - bur-oak
-    - chestnut-oak
-    - live-oak
-    - black-willow
-    - american-elm
-    - slippery-elm
+    - "Malus"
+    - "Populus"
+    - "Tilia"
+    - "Abies"
+    - "Larix"
+    - "Pinus"
+    - "Picea"
+    - "Acer"
+    - "Fraxinus"
+    - "Juglans"
+    - "Nyssa"
+    - "Platanus"
+    - "Quercus (American mistletoe)"
+    - "Salix"
+    - "Ulmus"
     niche: high in the crowns of host trees, where birds wipe or drop the sticky seeds
     strata:
     - canopy
@@ -1030,7 +1003,7 @@
   - "tutu: the New Zealand Coriaria, a tall shrub or small tree with its own Maori and honey-poisoning lore"
   lookalikes:
   - id: bramble
-    danger: serious
+    danger: deadly
     tell: the sumac's berry is five fleshy lobes on smooth square stems with paired, three-veined, stalkless leaves; bramble has prickly canes and leaves of several leaflets
   tier: 3
   status: extant
@@ -1554,6 +1527,9 @@
   - id: yampa
     danger: deadly
     tell: hemlock's hairless stems are hollow, spotted or streaked purple and smell of mice, and second-year plants stand 1.5 m or more
+  - id: yarrow
+    danger: deadly
+    tell: "hemlock's hairless stems are hollow, spotted or streaked purple and smell of mice, and its flowers are umbels; yarrow is low, spicy-smelling, with flat clusters of tiny daisy heads with short rays"
   tier: 1
   status: extant
   inclusion:
@@ -2077,7 +2053,10 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: st-johns-wort
+    danger: serious
+    tell: "the yellow flowers can recall St John's wort, but ragwort's are small daisies with rays round a disc, and its ragged lobed leaves smell unpleasant when crushed; St John's wort has five separate petals and undivided, opposite, dotted leaves"
   tier: 2
   status: extant
   inclusion:
@@ -2085,6 +2064,7 @@
   - ecological
   - cultural
   - folklore
+  - lookalike
   group: forb
   life_cycle: biennial
   habitat:
@@ -2183,6 +2163,7 @@
     - poisoned hay that kills livestock over months
   sources:
   - https://en.wikipedia.org/wiki/Jacobaea_vulgaris
+  - https://de.wikipedia.org/wiki/Jakobs-Greiskraut
 - id: rapeseed
   names:
   - rapeseed

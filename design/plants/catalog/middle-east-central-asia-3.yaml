@@ -17,7 +17,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: deserts and steppes from Iran and Afghanistan through Central Asia to western Siberia; first collected in the Zagros between Bushehr and Shiraz
+    range: deserts and steppes from Iran and Afghanistan through Central Asia to western Siberia; first
+      collected in the Zagros between Bushehr and Shiraz
     ecosystem: desert and steppe; a weed of grain fields in Iran
     climate:
       temperature:
@@ -60,22 +61,23 @@
     preparation: null
     toxins: []
     effects: null
-    cultivated: 'rarely: difficult in gardens; bred into hybrids (×Hulthemosa, the ''Eyeconics'' roses of 2012)'
+    cultivated: 'rarely: difficult in gardens; bred into hybrids (×Hulthemosa, the ''Eyeconics'' roses
+      of 2012)'
     market: null
   products:
-    food: &id007 []
-    medicinal: &id008 []
-    psychoactive: &id001 []
-    fibre: &id002 []
-    dyes: &id003 []
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - 'fuel: Iranian farmers gather it from the fields after the grain harvest'
   lore:
-    folklore: &id004 []
+    folklore: []
     cultures:
     - André Michaux found it in January 1784 on the road from Bushehr to Shiraz and brought seed to Europe
-    symbolism: &id005 []
-    notable_individuals: &id006 []
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       savagery: 'low: a field weed that keeps coming back from deep suckers'
@@ -108,7 +110,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: 'central and south-west Asia: Turkey, Iraq, Iran (wild in the Zagros), Afghanistan, Pakistan and the Central Asian republics'
+    range: 'central and south-west Asia: Turkey, Iraq, Iran (wild in the Zagros), Afghanistan, Pakistan
+      and the Central Asian republics'
     ecosystem: null
     climate:
       temperature:
@@ -152,7 +155,8 @@
     rating: edible
     edible_parts:
     - bulbs
-    preparation: sliced and dried; soaked for several days, then boiled to soften the taste; crushed into yogurt
+    preparation: sliced and dried; soaked for several days, then boiled to soften the taste; crushed into
+      yogurt
     toxins: []
     effects: null
     cultivated: mostly wild-harvested; also a garden ornamental (cultivars 'Mount Everest', 'Violet Beauty')
@@ -162,16 +166,16 @@
     - dried bulb slices mixed with yogurt
     medicinal:
     - Central Asian folk medicine; extracts active against tuberculosis bacteria and fungi (pyrithione)
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: &id009 []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - musir, the dried shallot of Persian cooking
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -199,7 +203,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: 'western Asia: en.wikipedia gives the Caucasus foothills of Georgia, de.wikipedia Turkey to the Levant; long grown in Persia; naturalised elsewhere'
+    range: 'western Asia: en.wikipedia gives the Caucasus foothills of Georgia, de.wikipedia Turkey to
+      the Levant; long grown in Persia; naturalised elsewhere'
     ecosystem: null
     climate:
       temperature:
@@ -231,7 +236,8 @@
     - 1.8
     spread_m: null
     leaves: null
-    flowers: single, five bright yellow petals; 'Bicolor' (Austrian Copper) is red-orange inside, yellow outside
+    flowers: single, five bright yellow petals; 'Bicolor' (Austrian Copper) is red-orange inside, yellow
+      outside
     flower_size_cm: null
     fruit: round hips, orange-red when ripe
     underground: null
@@ -247,19 +253,20 @@
     cultivated: garden ornamental
     market: null
   products:
-    food: *id007
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - brought to Europe from Persia; Clusius grew it in Rudolf II's garden in Vienna (described 1583)
-    - '''Persian Yellow'' found in 1837; Pernet-Ducher crossed it into ''Soleil d''Or'' (1900), the first of the yellow hybrid roses'
-    symbolism: *id005
-    notable_individuals: *id006
+    - '''Persian Yellow'' found in 1837; Pernet-Ducher crossed it into ''Soleil d''Or'' (1900), the first
+      of the yellow hybrid roses'
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -291,7 +298,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: Mediterranean littoral from Greece, Albania and southern Turkey through Syria, Iraq and northern Arabia to Sinai; sporadic east to Iran and west to Italy, southern France and North Africa
+    range: Mediterranean littoral from Greece, Albania and southern Turkey through Syria, Iraq and northern
+      Arabia to Sinai; sporadic east to Iran and west to Italy, southern France and North Africa
     ecosystem: Mediterranean hills and fields
     climate:
       temperature:
@@ -325,7 +333,8 @@
     spread_m:
     - 0.15
     - 0.23
-    leaves: few basal leaves, each of three deeply lobed leaflets; a ruff of small leaves just below the flower
+    leaves: few basal leaves, each of three deeply lobed leaflets; a ruff of small leaves just below the
+      flower
     flowers: single, 5–8 tepals, scarlet (sometimes white, blue or purple) around a black centre
     flower_size_cm:
     - 3
@@ -344,16 +353,17 @@
     cultivated: garden ornamental and cut flower (De Caen and St Brigid groups)
     market: null
   products:
-    food: *id007
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
     folklore:
     - Aphrodite turned the blood of Adonis into the red anemone, the 'Adonis flower'
-    - said to have flourished on the grave of an-Nu'man III, last Lakhmid king, hence shaqa'iq an-nu'man (another derivation is from Nea'man, an epithet of Tammuz)
+    - said to have flourished on the grave of an-Nu'man III, last Lakhmid king, hence shaqa'iq an-nu'man
+      (another derivation is from Nea'man, an epithet of Tammuz)
     - a 12th-century legend ties the red anemone to Christian blood spilled in the Holy Land
     cultures:
     - Hebrew kalanit, linked to kala, 'bride'
@@ -362,7 +372,7 @@
     symbolism:
     - Israel's national flower, chosen by poll in 2013
     - a candidate for the 'lilies of the field' of the Sermon on the Mount
-    notable_individuals: *id006
+    notable_individuals: []
   game_fit:
     fields:
       liminality: 'moderate: blood-of-the-dying-god flower that springs from graves'
@@ -436,18 +446,18 @@
     cultivated: false
     market: null
   products:
-    food: *id007
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - called eshvarak in Persian and harmal in the Gulf, the name it shares with Syrian rue
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       savagery: 'moderate: a poisonous shrub of overgrazed desert'
@@ -479,7 +489,8 @@
   group: forb
   life_cycle: annual
   habitat:
-    range: 'arid Middle East and Sahara: North Africa, Egypt, Israel, Lebanon, Syria, Jordan, Iraq, Saudi Arabia, Iran, Pakistan and India; not native at Jericho itself'
+    range: 'arid Middle East and Sahara: North Africa, Egypt, Israel, Lebanon, Syria, Jordan, Iraq, Saudi
+      Arabia, Iran, Pakistan and India; not native at Jericho itself'
     ecosystem: desert and steppe
     climate:
       temperature:
@@ -512,7 +523,8 @@
     underground: null
     armature: null
     smell: null
-    notable: curls closed when dry and opens when wet, again and again (trehalose); not a true resurrection plant, since it is dead; seeds may sprout inside the dead parent
+    notable: curls closed when dry and opens when wet, again and again (trehalose); not a true resurrection
+      plant, since it is dead; seeds may sprout inside the dead parent
   edibility:
     rating: unknown
     edible_parts: []
@@ -522,22 +534,23 @@
     cultivated: false
     market: sold dry as a talisman and curiosity
   products:
-    food: *id007
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - talisman
   lore:
     folklore:
-    - 'a ''vegetable hygrometer'': closed in dry weather, opening when rain is near, used since ancient times to foretell the weather'
+    - 'a ''vegetable hygrometer'': closed in dry weather, opening when rain is near, used since ancient
+      times to foretell the weather'
     cultures:
     - named after Sirach 24:14; also Mary's flower, St Mary's flower
     - merchants brought it from Arabia as talismans to bless homes and businesses (es.wikipedia)
     symbolism:
     - perpetual rebirth, likened to Jericho rising from its ashes
-    notable_individuals: *id006
+    notable_individuals: []
   game_fit:
     fields:
       weirdness: 'moderate: a dead ball that opens in rain'
@@ -613,25 +626,27 @@
     preparation: null
     toxins: []
     effects: null
-    cultivated: 'field crop for rubber: USSR 1931–1950, also the US, UK, Germany, Sweden and Spain in wartime; bred again today'
+    cultivated: 'field crop for rubber: USSR 1931–1950, also the US, UK, Germany, Sweden and Spain in
+      wartime; bred again today'
     market: null
   products:
     food:
     - latex chewed as a gum
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
-    - natural rubber from the roots, 225–750 kg per hectare; a Continental dandelion-rubber bicycle tyre (2019)
+    - natural rubber from the roots, 225–750 kg per hectare; a Continental dandelion-rubber bicycle tyre
+      (2019)
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - kok-saghyz, Kazakh for roughly 'green gum'
     - found by Soviet scientists in Kazakhstan in 1932, hunting a home-grown rubber
     - grown by forced labour at the Raisko sub-camp of Auschwitz
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -660,7 +675,8 @@
   group: forb
   life_cycle: annual
   habitat:
-    range: probably Asia Minor (Turkey and Iran per POWO); grown since antiquity in Mesopotamia and Egypt; now Kazakhstan, Russia, India, Mexico and the US
+    range: probably Asia Minor (Turkey and Iran per POWO); grown since antiquity in Mesopotamia and Egypt;
+      now Kazakhstan, Russia, India, Mexico and the US
     ecosystem: arid lands with seasonal rain; field crop
     climate:
       temperature:
@@ -717,23 +733,26 @@
     - floret tea, especially in China
     medicinal:
     - traditional medicine; Moldovan folk abortifacient
-    psychoactive: *id001
-    fibre: *id002
+    psychoactive: []
+    fibre: []
     dyes:
-    - red (carthamin) and yellow dyes from the florets; cotton takes the red, silk both to orange, no mordant
+    - red (carthamin) and yellow dyes from the florets; cotton takes the red, silk both to orange, no
+      mordant
     other:
     - drying oil for paints
     - cosmetics, margarine
     - press cake as fodder
     - cut and dried flowers
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
-    - safflower dye on Twelfth-Dynasty Egyptian textiles (1991–1802 BC); garlands of it in Tutankhamun's tomb
+    - safflower dye on Twelfth-Dynasty Egyptian textiles (1991–1802 BC); garlands of it in Tutankhamun's
+      tomb
     - Linear B tablets list kárthamos, white and red
-    - Spanish colonists in New Mexico used it for saffron; in the 14th century Ishtori Haparchi says the Land of Israel dyed food with it
-    symbolism: *id005
-    notable_individuals: *id006
+    - Spanish colonists in New Mexico used it for saffron; in the 14th century Ishtori Haparchi says the
+      Land of Israel dyed food with it
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -759,7 +778,8 @@
   lookalikes:
   - id: autumn-crocus
     danger: deadly
-    tell: autumn crocus has six stamens with orange anthers and three white styles, and flowers without leaves; saffron's three long red stigmas hang out of the flower
+    tell: autumn crocus has six stamens with orange anthers and three white styles, and flowers without
+      leaves; saffron's three long red stigmas hang out of the flower
   tier: 1
   status: extant
   inclusion:
@@ -772,7 +792,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: 'known only in cultivation: Iran (Khorasan; about 90% of the world''s saffron), Afghanistan (Herat), Greece, Spain (La Mancha), Kashmir'
+    range: 'known only in cultivation: Iran (Khorasan; about 90% of the world''s saffron), Afghanistan
+      (Herat), Greece, Spain (La Mancha), Kashmir'
     ecosystem: fields
     climate:
       temperature:
@@ -781,7 +802,8 @@
       - semi-arid
       - seasonally-dry
       - subhumid
-      note: needs full sun; takes frosts to −10 °C; Spain gets about 400 mm of rain, Greece 500, Kashmir 1000–1500
+      note: needs full sun; takes frosts to −10 °C; Spain gets about 400 mm of rain, Greece 500, Kashmir
+        1000–1500
     elevation_m: null
     substrate: well-drained, moderately organic soil
     hosts: []
@@ -809,36 +831,40 @@
     underground: corm, multiplying yearly, each lasting 3–5 years
     armature: null
     smell: null
-    notable: a sterile triploid clone, probably of the wild Greek Crocus cartwrightianus; every plant is propagated by hand
+    notable: a sterile triploid clone, probably of the wild Greek Crocus cartwrightianus; every plant
+      is propagated by hand
   edibility:
     rating: edible-with-care
     edible_parts:
     - stigmas
     preparation: 'dried stigmas as spice and colouring: saffron rice, sholeh zard, tahdig, paella'
     toxins: []
-    effects: 'under 1.5 g harmless; above 5 g increasingly toxic: dizziness, nausea, vomiting, diarrhoea; high doses lower platelets and cause bleeding. Interacts with anticoagulants.'
+    effects: 'under 1.5 g harmless; above 5 g increasingly toxic: dizziness, nausea, vomiting, diarrhoea;
+      high doses lower platelets and cause bleeding. Interacts with anticoagulants.'
     cultivated: field crop from corms planted in June
-    market: 'the costliest spice: US$1,100–11,000 per kg; about 150 flowers per gram; much adulterated (safflower, turmeric, dyed silk)'
+    market: 'the costliest spice: US$1,100–11,000 per kg; about 150 flowers per gram; much adulterated
+      (safflower, turmeric, dyed silk)'
   products:
     food:
     - saffron, the dried stigmas
     medicinal:
     - 'traditional medicine (Celsus: wounds, cough, colic, scabies); studied as a mood enhancer'
-    psychoactive: *id001
-    fibre: *id002
+    psychoactive: []
+    fibre: []
     dyes:
     - yellow fabric dye, in China and India
     other:
     - perfume and scented waters
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - the 'Saffron Gatherers' fresco of Xeste 3 at Akrotiri, Santorini (Minoan, 1600–1500 BC)
-    - Greek hetaerae used it in perfumes; Cleopatra bathed in it; Alexander bathed battle wounds in Persian saffron
+    - Greek hetaerae used it in perfumes; Cleopatra bathed in it; Alexander bathed battle wounds in Persian
+      saffron
     - adulterers of saffron could be executed under Nuremberg's Safranschou code
     - Kashmiri Mongra saffron has an Indian geographical indication (2020); La Mancha saffron a PDO
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       alignment: 'high: a costly, lawful luxury with a deadly double'
@@ -913,26 +939,29 @@
     - pods
     preparation: as a laxative tea; not food
     toxins: []
-    effects: 'a stimulant purgative (sennosides): high doses give watery stools; side effects include nausea, vomiting, abdominal pain, colitis, hepatitis and liver failure, red or yellow urine; potassium loss with other drugs can be fatal through heart rhythm disorders; anthraquinones can cause liver disease; infants get severe nappy rash'
+    effects: 'a stimulant purgative (sennosides): high doses give watery stools; side effects include
+      nausea, vomiting, abdominal pain, colitis, hepatitis and liver failure, red or yellow urine; potassium
+      loss with other drugs can be fatal through heart rhythm disorders; anthraquinones can cause liver
+      disease; infants get severe nappy rash'
     cultivated: field crop in Sudan and India (Tinnevelly senna)
     market: cut twice a year, dried, packed in palm-leaf bags and carried by camel down the Nile
   products:
-    food: *id007
+    food: []
     medicinal:
     - laxative from leaves and pods (sennosides)
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - fungicide
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - the word senna is Arabic; 'Alexandrian' from the port it was traded through
     - a living for the nomadic Ababda
     - 'Molière: ''passez-moi la rhubarbe, je vous passerai le séné'''
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -962,7 +991,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: the Levant and other parts of the Mediterranean Basin; naturalised in Europe, North Africa, North America and Australia
+    range: the Levant and other parts of the Mediterranean Basin; naturalised in Europe, North Africa,
+      North America and Australia
     ecosystem: Mediterranean hills
     climate:
       temperature:
@@ -1005,28 +1035,31 @@
     edible_parts:
     - leaves
     - tubers
-    preparation: only after leaching or long cooking, with lemon or sorrel; eaten with flatbread or bulgur; tastes like chard
+    preparation: only after leaching or long cooking, with lemon or sorrel; eaten with flatbread or bulgur;
+      tastes like chard
     toxins:
     - calcium oxalate (traditionally blamed; uncertain)
-    effects: raw, even a tiny amount numbs and burns the mouth and tongue; more gives nausea, diarrhoea and cramps; the sap irritates skin, so it is handled with gloves
+    effects: raw, even a tiny amount numbs and burns the mouth and tongue; more gives nausea, diarrhoea
+      and cramps; the sap irritates skin, so it is handled with gloves
     cultivated: false
     market: foraged
   products:
     food:
     - 'loof: cooked leaves, also in soups'
     medicinal:
-    - Levantine folk remedy for cancer, worms, wounds, kidney stones; one of the most used plants in a West Bank survey
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    - Levantine folk remedy for cancer, worms, wounds, kidney stones; one of the most used plants in a
+      West Bank survey
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - shown among plants brought from Canaan in Thutmose III's temple at Karnak (about 1447 BC)
     - its cultivation and cooking are in the Mishnah; Theophrastus says root and leaf must be leached
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       savagery: 'moderate: burns the mouth raw unless cooked right'
@@ -1054,7 +1087,8 @@
   group: forb
   life_cycle: annual
   habitat:
-    range: native to Central and Western Asia, perhaps first grown in Iran and the Indian subcontinent; now grown worldwide (China 92%)
+    range: native to Central and Western Asia, perhaps first grown in Iran and the Indian subcontinent;
+      now grown worldwide (China 92%)
     ecosystem: fields and gardens
     climate:
       temperature:
@@ -1105,20 +1139,20 @@
   products:
     food:
     - 'leaves: salads, soups, saag paneer, pkhali, spanakopita'
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - the name runs from Persian aspanakh through Andalusian Arabic isbinakh
     - brought to Sicily by the Arabs in 827; Ibn al-Awwam called it 'chief of leafy greens'
     - reached China by way of Nepal
     symbolism:
     - Popeye's strength; its iron is a myth
-    notable_individuals: *id006
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -1148,7 +1182,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: 'H. lippii: the Levant, Sinai, the UAE, Oman and Kuwait; H. salicifolium from the Maghreb and Mediterranean to Iraq, Arabia and Iran'
+    range: 'H. lippii: the Levant, Sinai, the UAE, Oman and Kuwait; H. salicifolium from the Maghreb and
+      Mediterranean to Iraq, Arabia and Iran'
     ecosystem: desert and steppe
     climate:
       temperature:
@@ -1193,19 +1228,20 @@
     cultivated: false
     market: null
   products:
-    food: *id007
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    food: []
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
-    - 'Arabic raqruq, also ''ushbat al-kam''a, ''truffle herb'': wherever it grows, desert truffles are found beneath it (ar.wikipedia)'
+    - 'Arabic raqruq, also ''ushbat al-kam''a, ''truffle herb'': wherever it grows, desert truffles are
+      found beneath it (ar.wikipedia)'
     - H. salicifolium partners Tirmania nivea
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       enigma: 'low: a sign of hidden food underground'
@@ -1238,7 +1274,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: Turkey, Syria, Lebanon, Jordan, the Caucasus, Iraq, Iran, Afghanistan and Pakistan; in Israel only at two sites in the Golan
+    range: Turkey, Syria, Lebanon, Jordan, the Caucasus, Iraq, Iran, Afghanistan and Pakistan; in Israel
+      only at two sites in the Golan
     ecosystem: dry mountain slopes
     climate:
       temperature:
@@ -1288,18 +1325,20 @@
     - raw stems
     - khoresh rivas, Persian rhubarb stew
     medicinal:
-    - root (Rhizoma Rhei ribi) for diabetes, haemorrhoids, ulcers, diarrhoea; in Iran a sedative and mood enhancer
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    - root (Rhizoma Rhei ribi) for diabetes, haemorrhoids, ulcers, diarrhoea; in Iran a sedative and mood
+      enhancer
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
-    - Hebrew ribes hermoni, 'rhubarb of Mount Hermon'; Azerbaijani qarağat rəvəndi, 'currant rhubarb'; Kurdish rêwas; Turkish ışgın
+    - Hebrew ribes hermoni, 'rhubarb of Mount Hermon'; Azerbaijani qarağat rəvəndi, 'currant rhubarb';
+      Kurdish rêwas; Turkish ışgın
     - the word ribes comes from the Arabic ribas, via Serapion the Younger
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -1330,7 +1369,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: Morocco, Spain and Italy east to western Mongolia and northern China; introduced to the US (1928), South Africa and Mexico
+    range: Morocco, Spain and Italy east to western Mongolia and northern China; introduced to the US
+      (1928), South Africa and Mexico
     ecosystem: dry, often saline or disturbed ground
     climate:
       temperature:
@@ -1368,7 +1408,8 @@
     - 10
     - 11
     foliage: dies back
-    note: 'northern hemisphere; flowering varies: March–April in Israel, May–June in China, up to October in India and Pakistan; fruits July–November in China'
+    note: 'northern hemisphere; flowering varies: March–April in Israel, May–June in China, up to October
+      in India and Pakistan; fruits July–November in China'
   form:
     habit: bushy clump of many stems from a woody crown
     height_m:
@@ -1395,16 +1436,17 @@
     - harmalol
     - harman
     - quinazoline alkaloids
-    effects: hallucinations, slow heartbeat, nausea and vomiting in people; seeds hold 2–7% harmala alkaloids, MAO inhibitors; livestock poisoned in droughts, with lost fertility and abortions
+    effects: hallucinations, slow heartbeat, nausea and vomiting in people; seeds hold 2–7% harmala alkaloids,
+      MAO inhibitors; livestock poisoned in droughts, with lost fertility and abortions
     cultivated: false
     market: null
   products:
-    food: *id007
+    food: []
     medicinal:
     - analgesic, emmenagogue, abortifacient, anthelmintic
     psychoactive:
     - seeds as the MAO inhibitor in ayahuasca analogues
-    fibre: *id002
+    fibre: []
     dyes:
     - '''Turkey red'' from the seeds, for carpets and wool; a yellow fluorescent dye'
     other:
@@ -1419,7 +1461,7 @@
     - first recognisably described by Dioscorides
     symbolism:
     - proposed (Flattery and Schwartz, 1989) as the Avestan haoma
-    notable_individuals: *id006
+    notable_individuals: []
   game_fit:
     fields:
       liminality: 'high: smoke against the evil eye; a candidate for the sacred haoma'
@@ -1452,7 +1494,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: 'much of Eurasia and North America: eastern Europe and Russia through Central Asia to Mongolia, China and the western Himalaya'
+    range: 'much of Eurasia and North America: eastern Europe and Russia through Central Asia to Mongolia,
+      China and the western Himalaya'
     ecosystem: steppe
     climate:
       temperature:
@@ -1511,16 +1554,16 @@
     - Tarkhuna, the green tarragon soda of Georgia, Armenia, Russia, Ukraine and Kazakhstan
     medicinal:
     - folk remedy for worms, oedema and scurvy
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - one of the four French fines herbes
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -1549,7 +1592,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: south-eastern Mediterranean and the Middle East; in Israel the batha, the Negev and the Judean Desert
+    range: south-eastern Mediterranean and the Middle East; in Israel the batha, the Negev and the Judean
+      Desert
     ecosystem: batha (low scrub)
     climate:
       temperature:
@@ -1598,24 +1642,24 @@
     cultivated: false
     market: null
   products:
-    food: *id007
+    food: []
     medicinal:
     - Bedouin root remedy for diabetes
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - fuel, including for lime kilns
     - brooms (still in Hebron)
     - packing for vaults and domes in Palestinian building
     - field bedding
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - fuel for the Roman army round Jerusalem after the Great Revolt
     symbolism:
     - 'the biblical sirim (Isaiah 34:13, Nahum 1:10, Ecclesiastes 7:6): a sign of ruin and desolation'
-    notable_individuals: *id006
+    notable_individuals: []
   game_fit:
     fields:
       savagery: 'moderate: grows on ruins, all spines'
@@ -1648,7 +1692,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: 'western Asia: Iran, Iraq, Turkey, Syria and Lebanon, east to Afghanistan, Pakistan and Tajikistan; Iran is the main gum producer'
+    range: 'western Asia: Iran, Iraq, Turkey, Syria and Lebanon, east to Afghanistan, Pakistan and Tajikistan;
+      Iran is the main gum producer'
     ecosystem: dry subalpine slopes and valleys
     climate:
       temperature:
@@ -1698,20 +1743,20 @@
     - 'gum: thickener and emulsifier in sauces, ice cream, drinks and sugar paste'
     medicinal:
     - cough, diarrhoea; a paste for burns
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - size for Middle Eastern and Turkish paper marbling
     - binder for pastels, incense and lozenges; glue
     - leather edge burnishing; textile stiffener
     - cigar-cap adhesive
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - the name is Greek tragos and akantha, 'goat's thorn'
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -1745,7 +1790,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: a band near 40° N from south-east Europe through Turkey, the Levant and the Caucasus to Central Asia; the Pamir-Alai and Tian Shan are the centre of diversity; Iran the southern limit
+    range: a band near 40° N from south-east Europe through Turkey, the Levant and the Caucasus to Central
+      Asia; the Pamir-Alai and Tian Shan are the centre of diversity; Iran the southern limit
     ecosystem: steppe, mountain meadow and winter-rain scrub
     climate:
       temperature:
@@ -1778,7 +1824,8 @@
     - 0.75
     spread_m: null
     leaves: 2–6 strap-shaped, waxy, bluish-green leaves 10–25 cm
-    flowers: usually single, six tepals, cup- or star-shaped, red, orange, pink, yellow or white; never pure blue; no nectar
+    flowers: usually single, six tepals, cup- or star-shaped, red, orange, pink, yellow or white; never
+      pure blue; no nectar
     flower_size_cm: null
     fruit: leathery capsule of flat disc-shaped seeds
     underground: bulb 1–5 cm
@@ -1791,33 +1838,36 @@
     - bulbs
     - petals
     - leaves
-    preparation: bulbs only with the germ removed (Dutch famine of 1944–45); petals and leaves, though some are allergic
+    preparation: bulbs only with the germ removed (Dutch famine of 1944–45); petals and leaves, though
+      some are allergic
     toxins:
     - tulipalin A
-    effects: handling bulbs gives contact dermatitis ('tulip fingers'); poisonous to horses, cats and dogs
+    effects: handling bulbs gives contact dermatitis ('tulip fingers'); poisonous to horses, cats and
+      dogs
     cultivated: garden ornamental and bulb crop
     market: null
   products:
     food:
     - famine food (bulbs)
     - petals
-    medicinal: *id008
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    medicinal: []
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
     folklore:
     - in Khosrow and Shirin tulips sprout from the blood of Farhad
     cultures:
     - first cultivated by Persians (by the 10th century) and Turks
     - the Ottoman era of greatest wealth is called the Tulip Era
-    - Busbecq brought it to Europe; Clusius's tulips first flowered at Leiden in 1594; Dutch tulip mania, 1634–1637
+    - Busbecq brought it to Europe; Clusius's tulips first flowered at Leiden in 1594; Dutch tulip mania,
+      1634–1637
     symbolism:
     - Iran's national symbol of martyrdom; laleh is a common girl's name
     - an official symbol of Turkey
     - in Saadi's Gulistan and Persian poetry
-    notable_individuals: *id006
+    notable_individuals: []
   game_fit:
     fields:
       alignment: 'moderate: emblem of martyrs and of a golden age'
@@ -1851,7 +1901,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: the lower Jordan Valley by the Dead Sea, the Syrian desert, central Iraq, coastal Saudi Arabia, Bahrain, Qatar and Iran
+    range: the lower Jordan Valley by the Dead Sea, the Syrian desert, central Iraq, coastal Saudi Arabia,
+      Bahrain, Qatar and Iran
     ecosystem: salt desert
     climate:
       temperature:
@@ -1897,26 +1948,26 @@
     cultivated: false
     market: null
   products:
-    food: *id007
+    food: []
     medicinal:
     - in theriac for scorpion stings
     - a 10th-century mouth treatment for gums and bad breath (al-Tamimi)
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - ashes as potash and alkali
     - alkali soap (ghasul), the base of Nabulsi soap
     - used by Bedouin as soap
     - '''launderers'' potash'''
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - Arabic ushnan; in Syria al-'aniẓwan
     - one of the plants proposed for the borith (lye) of ancient Jewish texts
     - alkali is from Arabic al-qaly, 'the calcined ashes' of saltwort (en.wikipedia names Salicornia)
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields: {}
     dimensions:
@@ -1946,8 +1997,9 @@
   - 'barley: long-awned and loose-hulled'
   lookalikes:
   - id: darnel
-    danger: deadly
-    tell: until the ear appears the two look alike; darnel's spike is slenderer, its spikelets set edgeways to the stem with a single glume, and ripe darnel is black where wheat is brown
+    danger: serious
+    tell: until the ear appears the two look alike; darnel's spike is slenderer, its spikelets set edgeways
+      to the stem with a single glume, and ripe darnel is black where wheat is brown
   - id: goatgrass
     danger: none
     tell: goatgrass has a slender cylindrical spike that breaks apart at the joints
@@ -1961,7 +2013,8 @@
   group: graminoid
   life_cycle: annual
   habitat:
-    range: domesticated in the Fertile Crescent (south-eastern Anatolia and the southern Levant); now grown worldwide on more land than any other food crop
+    range: domesticated in the Fertile Crescent (south-eastern Anatolia and the southern Levant); now
+      grown worldwide on more land than any other food crop
     ecosystem: fields; wild wheats on the hills of south-west Asia
     climate:
       temperature:
@@ -1987,7 +2040,8 @@
     - 6
     - 7
     foliage: annual
-    note: northern hemisphere; winter wheat sown in autumn and harvested in early summer (judged as June–July), spring wheat sown in spring and harvested in autumn
+    note: northern hemisphere; winter wheat sown in autumn and harvested in early summer (judged as June–July),
+      spring wheat sown in spring and harvested in autumn
   form:
     habit: stout tufted grass with jointed hollow stems
     height_m: null
@@ -2005,7 +2059,8 @@
     edible_parts:
     - grain
     - sprouts
-    preparation: flour, bread, bulgur, semolina, pasta; coeliac disease (about 1%) needs a gluten-free diet
+    preparation: flour, bread, bulgur, semolina, pasta; coeliac disease (about 1%) needs a gluten-free
+      diet
     toxins: []
     effects: null
     cultivated: field crop
@@ -2014,23 +2069,25 @@
     food:
     - bread, pasta, bulgur, semolina, malt, beer, vodka, boza
     - samanu, a sweet paste of sprouted wheat
-    medicinal: *id008
-    psychoactive: *id001
+    medicinal: []
+    psychoactive: []
     fibre:
     - straw thatch (British Isles, Bronze Age to the 19th century)
     - wicker
-    dyes: *id003
+    dyes: []
     other:
     - straw for fuel and wattle and daub
   lore:
     folklore:
-    - samanu (sumalak), sprouted wheat cooked all night by women singing and making wishes, is one of the seven items of the Nowruz haft-sin; inscribed by UNESCO for Tajikistan in 2025
+    - samanu (sumalak), sprouted wheat cooked all night by women singing and making wishes, is one of
+      the seven items of the Nowruz haft-sin; inscribed by UNESCO for Tajikistan in 2025
     cultures:
-    - einkorn domesticated in south-eastern Anatolia after about 8800 BC; emmer grown in the southern Levant from about 9600 BC
+    - einkorn domesticated in south-eastern Anatolia after about 8800 BC; emmer grown in the southern
+      Levant from about 9600 BC
     - bread wheat arose in farmers' fields when emmer crossed with the goatgrass Aegilops tauschii
     - wheat stalks on a Sumerian cylinder seal of about 3200 BC
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       alignment: 'high: the founding crop of settled life'
@@ -2063,7 +2120,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: North Africa from Western Sahara and Mauritania to Egypt and Sudan, southern Sicily, Sinai, Israel, Jordan and north-western Saudi Arabia; naturalised in Greece and Australia
+    range: North Africa from Western Sahara and Mauritania to Egypt and Sudan, southern Sicily, Sinai,
+      Israel, Jordan and north-western Saudi Arabia; naturalised in Greece and Australia
     ecosystem: desert and coastal sands
     climate:
       temperature:
@@ -2111,25 +2169,26 @@
     toxins:
     - retamine
     - sparteine
-    effects: the seeds are poisonous; one newborn given a branch extract had respiratory failure; high doses can kill
+    effects: the seeds are poisonous; one newborn given a branch extract had respiratory failure; high
+      doses can kill
     cultivated: false
     market: null
   products:
-    food: *id007
+    food: []
     medicinal:
     - many folk uses, including Yemeni Jewish treatment of newborn jaundice
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - charcoal from the roots
     - Bedouin partridge traps from roots and branches
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - the rotem of the Hebrew Bible, in the Books of Kings and Job; raetam is from the Hebrew
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       liminality: 'low: a refuge shrub of the desert, in scripture'
@@ -2166,7 +2225,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: 'the Mediterranean: the Saharan Maghreb, Arabia and south-west Europe; the group''s other members (A. sieberi, A. terrae-albae) carry it east to Iran and Kazakhstan'
+    range: 'the Mediterranean: the Saharan Maghreb, Arabia and south-west Europe; the group''s other members
+      (A. sieberi, A. terrae-albae) carry it east to Iran and Kazakhstan'
     ecosystem: dry steppe
     climate:
       temperature:
@@ -2217,23 +2277,24 @@
     cultivated: false
     market: null
   products:
-    food: *id007
+    food: []
     medicinal:
     - antiseptic, vermifuge, antispasmodic
     - Negev Bedouin remedy for enteritis; Iraqi tea for diabetes
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
+    psychoactive: []
+    fibre: []
+    dyes: []
     other:
     - fodder for sheep, and cattle in the Algerian steppes
     - essential oil (cineole, thujone)
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - Arabic shih, Hebrew la'anah
     symbolism:
-    - thought to be the wormwood of English Bibles; the star Wormwood of Revelation makes a third of the waters bitter
-    notable_individuals: *id006
+    - thought to be the wormwood of English Bibles; the star Wormwood of Revelation makes a third of the
+      waters bitter
+    notable_individuals: []
   game_fit:
     fields:
       liminality: 'moderate: the bitter star of Revelation'
@@ -2264,7 +2325,8 @@
   group: shrub
   life_cycle: perennial
   habitat:
-    range: south-eastern Europe from southern Poland and Austria through the Balkans to southern Russia, and east to the Caucasus; invasive on wet heaths and bogs in Britain
+    range: south-eastern Europe from southern Poland and Austria through the Balkans to southern Russia,
+      and east to the Caucasus; invasive on wet heaths and bogs in Britain
     ecosystem: null
     climate:
       temperature:
@@ -2309,26 +2371,29 @@
     preparation: null
     toxins:
     - grayanotoxins
-    effects: 'through ''mad honey'' from its nectar: within minutes to hours, lightheadedness, blurred vision, dizziness, vomiting and purging; higher doses bring fainting, seizures, arrhythmia and delirium; recovery in hours to two days; a review of 1199 cases found no deaths'
+    effects: 'through ''mad honey'' from its nectar: within minutes to hours, lightheadedness, blurred
+      vision, dizziness, vomiting and purging; higher doses bring fainting, seizures, arrhythmia and delirium;
+      recovery in hours to two days; a review of 1199 cases found no deaths'
     cultivated: garden ornamental and grafting rootstock
     market: null
   products:
-    food: *id007
+    food: []
     medicinal:
     - mad honey as a folk remedy for sore throat, arthritis, diabetes, hypertension
     psychoactive:
     - mad honey (deli bal), used recreationally
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
     - Xenophon's Ten Thousand ate mad honey near Trabzon in 401 BC and lay disoriented, but none died
-    - in 65 BC Mithridates left combs of mad honey on the path of Pompey's army and the Romans who ate them were killed
+    - in 65 BC Mithridates left combs of mad honey on the path of Pompey's army and the Romans who ate
+      them were killed
     - in place of the crown on the arms of Boštanj, Slovenia
-    symbolism: *id005
-    notable_individuals: *id006
+    symbolism: []
+    notable_individuals: []
   game_fit:
     fields:
       savagery: 'moderate: its honey drugs whole armies'
@@ -2415,19 +2480,21 @@
     - manakish
     medicinal:
     - Lebanese remedy for sore throat, stomach ache and cough
-    psychoactive: *id001
-    fibre: *id002
-    dyes: *id003
-    other: *id009
+    psychoactive: []
+    fibre: []
+    dyes: []
+    other: []
   lore:
-    folklore: *id004
+    folklore: []
     cultures:
-    - identified with the biblical ezov (Exodus 12:22) by Saadia Gaon, Ibn Ezra and Maimonides; used to sprinkle the red-heifer water of purification
+    - identified with the biblical ezov (Exodus 12:22) by Saadia Gaon, Ibn Ezra and Maimonides; used to
+      sprinkle the red-heifer water of purification
     - children who eat za'atar at breakfast are thought to be sharper at school
     - Thymbra spicata, another za'atar, was found in Tutankhamun's tomb
     symbolism:
-    - Israel protected it in 1977 and tightened fines in 2005; critics call the rules anti-Arab, and za'atar in a house signifies a Palestinian home
-    notable_individuals: *id006
+    - Israel protected it in 1977 and tightened fines in 2005; critics call the rules anti-Arab, and za'atar
+      in a house signifies a Palestinian home
+    notable_individuals: []
   game_fit:
     fields:
       alignment: 'moderate: a purification herb'

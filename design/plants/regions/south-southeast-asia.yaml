@@ -1,7 +1,7 @@
 # Plant candidates: south-southeast-asia. Fields per design/plants.md.
-# Total: 111; tiers: 1: 25, 2: 50, 3: 36
-# Inclusion: well-known 26, folklore 11, cultural 39, striking 31, flowers 26, edible 48, poisonous 14, psychoactive 3, medicinal 38, product 47, ecological 23, lookalike 3
-# Groups: shrub 36, graminoid 12, forb 58, fern 5
+# Total: 110; tiers: 1: 25, 2: 49, 3: 36
+# Inclusion: well-known 26, folklore 11, cultural 39, striking 31, flowers 27, edible 45, poisonous 13, psychoactive 3, medicinal 38, product 46, ecological 23, lookalike 4
+# Groups: shrub 36, graminoid 11, forb 58, fern 5
 # Genera with 5+ entries: none
 
 - id: ash-gourd
@@ -389,7 +389,8 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - kalmegh
   split_from: null
   tier: 3
   status: extant
@@ -426,7 +427,7 @@
   - climbing fern
   - nito
   - ingang
-  scientific: Lygodium circinnatum
+  scientific: Lygodium circinatum
   rank: group
   stands_for:
   - 'Lygodium flexuosum: maidenhair creeper'
@@ -828,7 +829,6 @@
   status: extant
   inclusion:
   - medicinal
-  - edible
   - striking
   group: forb
   region: south-southeast-asia
@@ -905,7 +905,7 @@
   status: extant
   inclusion:
   - striking
-  - poisonous
+  - flowers
   group: forb
   region: south-southeast-asia
   why: Woodland aroids of the Himalaya whose hooded, striped purple spathes rear like a cobra's head, some with
@@ -1247,13 +1247,15 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - chiretta
   split_from: null
   tier: 2
   status: extant
   inclusion:
   - medicinal
   - well-known
+  - lookalike
   group: forb
   region: south-southeast-asia
   why: Square-stemmed little herb with small white-and-purple flowers and leaves of intense bitterness; a staple
@@ -1567,30 +1569,6 @@
   why: Huge coarse fern of mangrove edges and tidal swamps, fronds up to three metres, one of the very few ferns
     that tolerate salt water; it fills gaps in cut mangroves, and the red young fronds are eaten as a
     vegetable.
-- id: mat-sedge
-  names:
-  - mat sedge
-  - korai
-  - purun
-  - tikog
-  scientific: Cyperus pangorei
-  rank: group
-  stands_for:
-  - 'Lepironia articulata: purun, grey sedge, woven in Borneo and Sumatra'
-  - 'Fimbristylis: tikog of the Samar banig mats'
-  distinct_from:
-  - 'papyrus: the tall umbrella-headed sedge'
-  lookalikes: []
-  split_from: null
-  tier: 2
-  status: extant
-  inclusion:
-  - product
-  - cultural
-  group: graminoid
-  region: south-southeast-asia
-  why: 'Tall smooth-stemmed sedges of swamps and paddy edges whose stems are dried, dyed and woven into sleeping
-    mats: the silk-fine Pattamadai mats of Tamil Nadu, given as wedding gifts, and the banig of the Philippines.'
 - id: medinilla
   names:
   - medinilla
@@ -1762,10 +1740,18 @@
   - purple nutsedge
   - musta
   - nagarmotha
+  - mat sedge
+  - korai
+  - purun
+  - tikog
   scientific: Cyperus rotundus
-  rank: species
-  stands_for: []
-  distinct_from: []
+  rank: group
+  stands_for:
+  - 'Cyperus pangorei: korai of the Pattamadai mats, which Wikipedia also gives as C. rotundus'
+  - 'Lepironia articulata: purun, grey sedge, woven in Borneo and Sumatra'
+  - 'Fimbristylis: tikog of the Samar banig mats'
+  distinct_from:
+  - 'papyrus: the tall umbrella-headed sedge'
   lookalikes: []
   split_from: null
   tier: 2
@@ -1774,11 +1760,14 @@
   - ecological
   - medicinal
   - product
+  - cultural
   group: graminoid
   region: south-southeast-asia
   why: Small sedge with three-sided stems and red-brown flower heads, spreading by chains of hard tubers that no
     weeding gets rid of; often called the world's worst weed, it is also musta of Ayurveda, and its scented tubers
-    (nagarmotha) go into incense and perfume.
+    (nagarmotha) go into incense and perfume. With its mat-sedge relatives its stems are dried, dyed and woven
+    into sleeping mats, such as the silk-fine Pattamadai mats of Tamil Nadu, given as wedding gifts, and the banig of the
+    Philippines.
 - id: patchouli
   names:
   - patchouli
@@ -2083,7 +2072,6 @@
   status: extant
   inclusion:
   - ecological
-  - edible
   - medicinal
   - flowers
   group: shrub
@@ -2395,7 +2383,6 @@
   inclusion:
   - striking
   - well-known
-  - edible
   - cultural
   group: forb
   region: south-southeast-asia

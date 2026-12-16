@@ -1111,8 +1111,8 @@
   group: forb
   life_cycle: perennial
   habitat:
-    range: P. vulgaris locally in Europe; P. patens in Europe, Russia, Mongolia and China; the North American prairie crocus (P. nuttalliana, sometimes sunk in P. patens) not mapped in the sources
-    ecosystem: calcareous grassland, steppe and open pine woods
+    range: P. vulgaris locally in Europe; P. patens in Europe, Russia, Mongolia and China; the North American prairie crocus (P. nuttalliana, sometimes sunk in P. patens) from the western side of Lake Michigan to northern Canada and south to New Mexico (Idaho to Wisconsin and south to Utah, Colorado and New Mexico, Nunavut to Ontario and all the western provinces, and Alaska)
+    ecosystem: calcareous grassland, steppe and open pine woods; in North America cool northern prairie, fescue grassland and dry open montane and boreal woodland
     climate:
       temperature:
       - cold
@@ -1125,7 +1125,7 @@
     elevation_m: null
     substrate: calcium-rich soil (P. vulgaris)
     hosts: []
-    niche: sunny slopes, meadows and sparse pine woods; in England on old barrows and boundary banks
+    niche: sunny slopes, meadows and sparse pine woods; in England on old barrows and boundary banks; in North America also granite outcrops, clearcuts, roadsides and gravel-pit edges
     strata:
     - herbaceous
     - open
@@ -1140,7 +1140,7 @@
     - 6
     - 7
     foliage: dies back
-    note: northern hemisphere; flowers in early spring with the leaves (months judged from that); the silky seed heads stay on for many months after (months judged)
+    note: northern hemisphere; flowers in early spring with the leaves, often as the snow melts, closing in cold weather (months judged from that); the silky seed heads stay on for many months after (months judged)
   form:
     habit: low clump of silky-haired leaves with upright bells that go to feathery seed heads
     height_m:
@@ -1154,13 +1154,14 @@
     underground: upright food-storing rhizome, roots to 1 m deep
     armature: null
     smell: null
-    notable: P. vulgaris is Near Threatened (IUCN) and Vulnerable in Britain
+    notable: P. vulgaris is Near Threatened (IUCN) and Vulnerable in Britain; prairie crocus is globally secure but critically imperilled in Washington, Illinois and Ontario
   edibility:
-    rating: unknown
+    rating: poisonous
     edible_parts: []
     preparation: null
-    toxins: []
-    effects: null
+    toxins:
+    - protoanemonin
+    effects: mildly toxic from protoanemonin (prairie crocus); of little value as forage for grazing animals
     cultivated: garden ornamental (RHS Award of Garden Merit)
     market: null
   products:
@@ -1173,8 +1174,11 @@
   lore:
     folklore:
     - in England said to spring up where the blood of Romans or Danes was spilled, since it grows on old barrows and boundary banks
+    - named pasque flower for blooming close to Easter
     cultures:
     - county flower of Cambridgeshire and Hertfordshire
+    - prairie crocus is the provincial flower of Manitoba and the state flower of South Dakota
+    - "Dakota hokski-chekpa wahcha, 'twin flower'; Lakota hoksi' cekpa, 'child's navel', for the bud's likeness to a newborn's healing navel; Blackfeet Napi, 'old man', for the grey silky seed heads"
     - P. patens is the regional flower of Kanta-Häme, Finland
     symbolism: []
     notable_individuals: []
@@ -1189,6 +1193,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Pulsatilla_vulgaris
   - https://en.wikipedia.org/wiki/Pulsatilla_patens
+  - https://en.wikipedia.org/wiki/Pulsatilla_nuttalliana
 - id: pitcher-plant
   names:
   - pitcher plant
@@ -2652,94 +2657,6 @@
     - a thrush whose song ripens the berries, a seasonal trigger
   sources:
   - https://en.wikipedia.org/wiki/Rubus_spectabilis
-- id: sawgrass
-  names:
-  - sawgrass
-  - Jamaica swamp sawgrass
-  scientific: Cladium jamaicense
-  rank: species
-  stands_for: []
-  distinct_from:
-  - "cattail: flat smooth leaves, brown spikes"
-  lookalikes: []
-  tier: 1
-  status: extant
-  inclusion:
-  - ecological
-  - striking
-  - well-known
-  group: graminoid
-  life_cycle: perennial
-  habitat:
-    range: Latin America, the West Indies and the south-eastern United States; naturalised in tropical Africa and on oceanic islands
-    ecosystem: freshwater marsh, the Everglades above all
-    climate:
-      temperature:
-      - subtropical
-      - tropical
-      moisture:
-      - humid
-      - wet
-      note: judged from the range
-    elevation_m: null
-    substrate: peat built up over centuries from its own remains
-    hosts: []
-    niche: shallow slow-moving water flooded at least nine to ten months of the year; it can drown in unusually deep floods
-    strata:
-    - herbaceous
-    - aquatic
-    shade_tolerance: intolerant
-    period: null
-  season:
-    flowering: []
-    fruiting: []
-    foliage: evergreen
-    note: months not given in the sources
-  form:
-    habit: tall sedge in dense, endless stands
-    height_m: 2.5
-    spread_m: null
-    leaves: hard, with serrated edges that can cut deep
-    flowers: null
-    flower_size_cm: null
-    fruit: null
-    underground: null
-    armature: leaf edges serrated and sharp enough to cause deep lacerations
-    smell: null
-    notable: it burns above the water while the roots survive below, and fire keeps shrubs and trees out of the marsh; Wikipedia treats it as a subspecies, Cladium mariscus subsp. jamaicense
-  edibility:
-    rating: inedible
-    edible_parts: []
-    preparation: null
-    toxins: []
-    effects: null
-    cultivated: false
-    market: null
-  products:
-    food: []
-    medicinal: []
-    psychoactive: []
-    fibre:
-    - thatch (recorded for the species as a whole)
-    dyes: []
-    other: []
-  lore:
-    folklore: []
-    cultures:
-    - Marjory Stoneman Douglas called the Everglades a River of Grass in 1947, for the slow sheet of water through the sawgrass, once 160 km long and 97 km wide from Lake Okeechobee to Florida Bay
-    - drainage from 1905 dried the peat, which oxidised and was lost, and some settlers burned it
-    symbolism: []
-    notable_individuals: []
-  game_fit:
-    fields:
-      savagery: "moderate: a marsh that cuts whoever wades it"
-    dimensions:
-    - terra
-    hooks:
-    - a river of grass that cuts the skin, with alligator nests in the thickest stands
-  sources:
-  - https://en.wikipedia.org/wiki/Cladium_jamaicense
-  - https://en.wikipedia.org/wiki/Everglades
 - id: sego-lily
   names:
   - sego lily
@@ -2750,7 +2667,10 @@
   - "Calochortus gunnisonii: Gunnison mariposa lily"
   - "Calochortus luteus: yellow mariposa"
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: death-camas
+    danger: deadly
+    tell: "death camas bears a spike of many small off-white stars with yellowish-green inner tepals, and its leaves are folded into a keeled V; sego lily has one to four large three-petalled tulip-like flowers with a purplish band; out of flower the grassy-leaved bulbs are hard to tell apart"
   tier: 2
   status: extant
   inclusion:

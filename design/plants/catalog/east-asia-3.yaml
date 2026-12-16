@@ -2127,7 +2127,13 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: chinese-chives
+    danger: deadly
+    tell: "the leaves, mistaken for chives, have no garlic smell when crushed and come up in autumn after the flowers, greyish-green with a pale central stripe; nira's flat leaves smell of garlic"
+  - id: wild-garlic
+    danger: deadly
+    tell: "the leaves, mistaken for wild garlic, have no garlic smell and are narrow strap leaves with a pale central stripe in a tuft from a bulb; wild garlic's leaves are broad and elliptic, each on its own stalk"
   tier: 1
   status: extant
   inclusion:
@@ -2136,6 +2142,7 @@
   - poisonous
   - striking
   - edible
+  - lookalike
   group: forb
   life_cycle: perennial
   habitat:

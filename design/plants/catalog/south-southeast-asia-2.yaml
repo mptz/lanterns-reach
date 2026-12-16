@@ -688,7 +688,6 @@
   status: extant
   inclusion:
   - medicinal
-  - edible
   - striking
   group: forb
   life_cycle: perennial
@@ -978,7 +977,7 @@
   status: extant
   inclusion:
   - striking
-  - poisonous
+  - flowers
   group: forb
   life_cycle: perennial
   habitat:
@@ -1524,7 +1523,7 @@
   - "rapeseed: the European Brassica napus, blue-green clasping leaves"
   lookalikes:
   - id: argemone
-    danger: serious
+    danger: deadly
     tell: argemone seeds are round, rough-coated black seeds in a spiny capsule on a thistle-leaved, yellow-sapped poppy; mustard seed comes in smooth pods 3–5 cm long on a soft-leaved, yellow-flowered crucifer
   tier: 2
   status: extant
@@ -1624,6 +1623,7 @@
   sources:
   - https://en.wikipedia.org/wiki/Brassica_juncea
   - https://de.wikipedia.org/wiki/Sareptasenf
+  - https://en.wikipedia.org/wiki/Epidemic_dropsy
 - id: indian-sarsaparilla
   names:
   - Indian sarsaparilla
@@ -2333,12 +2333,16 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: chiretta
+    danger: none
+    tell: "chiretta has greenish-yellow four-parted flowers with purple marks and yellowish stems round below; kalmegh, its adulterant 'green chiretta', has small pink flowers and square, winged dark-green stems"
   tier: 2
   status: extant
   inclusion:
   - medicinal
   - well-known
+  - lookalike
   group: forb
   life_cycle: annual
   habitat:

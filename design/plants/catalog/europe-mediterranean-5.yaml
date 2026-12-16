@@ -437,34 +437,42 @@
   - saw-sedge
   - great fen-sedge
   - sedge (Norfolk)
+  - sawgrass
+  - Jamaica swamp sawgrass
   scientific: Cladium mariscus
   rank: species
-  stands_for: []
+  stands_for:
+  - "Cladium jamaicense (C. mariscus subsp. jamaicense): sawgrass, the River of Grass of the Everglades"
   distinct_from:
   - "common-reed: reed is a grass with soft leaves"
+  - "cattail: flat smooth leaves, brown spikes"
   lookalikes: []
-  tier: 2
+  tier: 1
   status: extant
   inclusion:
   - product
   - ecological
   - striking
+  - well-known
   group: graminoid
   life_cycle: perennial
   habitat:
-    range: subsp. mariscus in Europe, North Africa and northern Asia from Ireland and Morocco to Japan; other subspecies in the Americas, Australia and New Caledonia
-    ecosystem: base-rich fens and lake margins
+    range: subsp. mariscus in Europe, North Africa and northern Asia from Ireland and Morocco to Japan; other subspecies in the Americas, Australia and New Caledonia; sawgrass (subsp. jamaicense) in Latin America, the West Indies and the south-eastern United States, naturalised in tropical Africa and on oceanic islands
+    ecosystem: base-rich fens and lake margins; in America freshwater marsh, the Everglades above all
     climate:
       temperature:
       - cool-temperate
       - warm-temperate
+      - subtropical
+      - tropical
       moisture:
+      - humid
       - wet
-      note: only in climatically favoured, summer-warm places in central Europe
+      note: only in climatically favoured, summer-warm places in central Europe; the subtropical and tropical bands are sawgrass's, judged from its range
     elevation_m: null
-    substrate: at least seasonally flooded, base-rich, often muddy and calcareous ground; sensitive to nitrogen
+    substrate: at least seasonally flooded, base-rich, often muddy and calcareous ground; sensitive to nitrogen; in the Everglades, peat built up over centuries from its own remains
     hosts: []
-    niche: lake shores behind the reed belt, ditches and fens, in large dense stands spread by long runners
+    niche: lake shores behind the reed belt, ditches and fens, in large dense stands spread by long runners; sawgrass stands in shallow slow water flooded nine to ten months of the year, and can drown in unusually deep floods
     strata:
     - aquatic
     - herbaceous
@@ -476,7 +484,7 @@
     - 7
     fruiting: []
     foliage: evergreen
-    note: northern hemisphere, central Europe; wintergreen; seed months not given
+    note: northern hemisphere, central Europe; wintergreen; seed months not given; no months for sawgrass
   form:
     habit: tall dense stands of stout leafy stems from long runners
     height_m:
@@ -490,7 +498,7 @@
     underground: long runners
     armature: hard serrated leaf edges that can cause deep cuts
     smell: null
-    notable: thick, smooth, round to bluntly three-angled stems up to 4 cm across at the base
+    notable: thick, smooth, round to bluntly three-angled stems up to 4 cm across at the base; sawgrass burns above the water while the roots survive below, and fire keeps shrubs and trees out of the marsh
   edibility:
     rating: unknown
     edible_parts: []
@@ -512,6 +520,8 @@
     cultures:
     - its Gotland fens are called agmyr
     - declining in central Europe through lowered water tables and the opening of lake shores to bathing and camping
+    - Marjory Stoneman Douglas called the Everglades a River of Grass in 1947, for the slow sheet of water through the sawgrass, once 160 km long and 97 km wide from Lake Okeechobee to Florida Bay
+    - drainage of the Everglades from 1905 dried the sawgrass peat, which oxidised and was lost, and some settlers burned it
     symbolism: []
     notable_individuals: []
   game_fit:
@@ -521,9 +531,12 @@
     - terra
     hooks:
     - thatch that must be cut with gloves
+    - a river of grass that cuts the skin, with alligator nests in the thickest stands
   sources:
   - https://en.wikipedia.org/wiki/Cladium_mariscus
   - https://de.wikipedia.org/wiki/Binsenschneide
+  - https://en.wikipedia.org/wiki/Cladium_jamaicense
+  - https://en.wikipedia.org/wiki/Everglades
 - id: scarlet-pimpernel
   names:
   - scarlet pimpernel
@@ -856,7 +869,6 @@
   inclusion:
   - flowers
   - medicinal
-  - poisonous
   - cultural
   group: forb
   life_cycle: perennial
@@ -1155,7 +1167,10 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: ragwort
+    danger: serious
+    tell: "ragwort's yellow flowers look like St John's wort's, but they are small daisies, rays round a disc, its leaves are ragged and lobed and smell unpleasant when crushed; St John's wort has five separate petals and undivided, opposite leaves with translucent dots"
   tier: 1
   status: extant
   inclusion:
@@ -1929,6 +1944,9 @@
   - id: lords-and-ladies
     danger: serious
     tell: unfolded lords-and-ladies leaves are arrow-shaped with irregular edges and many deep veins; wild-garlic leaves are convex with one main vein and smell of garlic
+  - id: red-spider-lily
+    danger: deadly
+    tell: "red spider lily has no garlic smell, and its narrow strap leaves with a pale central stripe rise in a tuft, not broad and stalked; they appear in autumn, not in spring"
   tier: 1
   status: extant
   inclusion:

@@ -2365,7 +2365,10 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - id: poison-hemlock
+    danger: deadly
+    tell: "yarrow is a low plant with spicy-smelling feathery leaves and flat clusters of tiny daisy heads with short rays; hemlock is tall, with hairless hollow purple-spotted stems, umbels of five-petalled flowers and a smell of mice"
   tier: 1
   status: extant
   inclusion:

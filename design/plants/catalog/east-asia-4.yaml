@@ -426,6 +426,9 @@
   - id: butterbur
     danger: serious
     tell: scopolia's early shoots rise in the same weeks and look like butterbur buds, but lack butterbur's fresh fragrance; scopolia is hairless and soon bears nodding purple-brown bells
+  - id: hosta
+    danger: serious
+    tell: "foragers take scopolia's shoots for giant hosta (urui); scopolia's soft hairless leaves grow up a stem that soon bears nodding purple bells, where hosta's ribbed leaves each rise on a long stalk from a basal clump"
   tier: 3
   status: extant
   inclusion:
@@ -1747,7 +1750,6 @@
   inclusion:
   - cultural
   - medicinal
-  - poisonous
   group: forb
   life_cycle: perennial
   habitat:

@@ -17,7 +17,6 @@
   status: extant
   inclusion:
   - striking
-  - edible
   - product
   group: forb
   life_cycle: perennial
@@ -591,6 +590,9 @@
   - id: chives
     danger: deadly
     tell: chives smell of onion and have round, hollow leaves; death camas has no onion smell
+  - id: sego-lily
+    danger: deadly
+    tell: "sego lily has one to four large, three-petalled, tulip-like white flowers with a purplish band; death camas has a spike of many small off-white stars and leaves folded into a keeled V; out of flower the grassy-leaved bulbs are hard to tell apart"
   - id: wild-onion
     danger: deadly
     tell: wild onions smell of onion when crushed; death camas has no onion smell, and its leaves are folded into a keeled V
@@ -989,7 +991,6 @@
   status: extant
   inclusion:
   - ecological
-  - edible
   - product
   group: shrub
   life_cycle: perennial

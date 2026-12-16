@@ -2078,9 +2078,8 @@
     elevation_m: null
     substrate: parasite on the roots of Euphorbia species (pictured on Euphorbia mauritanica)
     hosts:
-    - tree-euphorbia
-    - pencil-tree
-    - Euphorbia mauritanica
+    - "Euphorbia mauritanica"
+    - "Euphorbia"
     niche: underground on the roots of its host, only the flower and fruit surfacing
     strata:
     - floor

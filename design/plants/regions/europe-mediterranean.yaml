@@ -1,6 +1,6 @@
 # Plant candidates: europe-mediterranean. Fields per design/plants.md.
-# Total: 125; tiers: 1: 31, 2: 75, 3: 19
-# Inclusion: well-known 33, folklore 48, cultural 36, striking 29, flowers 40, edible 38, poisonous 32, psychoactive 4, medicinal 46, product 55, ecological 35, lookalike 21
+# Total: 125; tiers: 1: 32, 2: 74, 3: 19
+# Inclusion: well-known 34, folklore 48, cultural 36, striking 29, flowers 40, edible 38, poisonous 31, psychoactive 4, medicinal 46, product 55, ecological 35, lookalike 22
 # Groups: shrub 33, graminoid 12, forb 76, fern 4
 # Genera with 5+ entries: none
 
@@ -2229,6 +2229,7 @@
   - parsley
   - wild-carrot
   - yampa
+  - yarrow
   split_from: null
   tier: 1
   status: extant
@@ -2346,7 +2347,8 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - st-johns-wort
   split_from: null
   tier: 2
   status: extant
@@ -2355,6 +2357,7 @@
   - ecological
   - cultural
   - folklore
+  - lookalike
   group: forb
   region: europe-mediterranean
   why: Rangy yellow daisy of overgrazed pasture and verges with ragged leaves, crawling with black-and-yellow
@@ -2589,23 +2592,29 @@
   - saw-sedge
   - great fen-sedge
   - sedge (Norfolk)
+  - sawgrass
+  - Jamaica swamp sawgrass
   scientific: Cladium mariscus
   rank: species
-  stands_for: []
+  stands_for:
+  - 'Cladium jamaicense (C. mariscus subsp. jamaicense): sawgrass, the River of Grass of the Everglades'
   distinct_from:
   - 'common-reed: reed is a grass with soft leaves'
+  - 'cattail: flat smooth leaves, brown spikes'
   lookalikes: []
   split_from: null
-  tier: 2
+  tier: 1
   status: extant
   inclusion:
   - product
   - ecological
   - striking
+  - well-known
   group: graminoid
   region: europe-mediterranean
   why: Two-metre sedge of fens with leaves edged with fine teeth that cut the hand; it forms dense stands
-    in the Norfolk Broads and is cut for the ridges of reed-thatched roofs.
+    in the Norfolk Broads and is cut for the ridges of reed-thatched roofs. Its American form, sawgrass, makes the
+    endless marsh of the Everglades, the "River of Grass" of Marjory Stoneman Douglas's book.
 - id: scarlet-pimpernel
   names:
   - scarlet pimpernel
@@ -2696,7 +2705,6 @@
   inclusion:
   - flowers
   - medicinal
-  - poisonous
   - cultural
   group: forb
   region: europe-mediterranean
@@ -2763,7 +2771,8 @@
   rank: species
   stands_for: []
   distinct_from: []
-  lookalikes: []
+  lookalikes:
+  - ragwort
   split_from: null
   tier: 1
   status: extant
@@ -2939,6 +2948,7 @@
   - false-hellebore
   - lily-of-the-valley
   - lords-and-ladies
+  - red-spider-lily
   split_from: null
   tier: 1
   status: extant
