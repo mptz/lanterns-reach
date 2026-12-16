@@ -82,5 +82,20 @@ glm::dvec3 decodeNormal(std::uint32_t x, std::uint32_t y);
 // the node's minimum corner in x and y and at the lowest height its
 // vertices use in z (floored to a unit), cellLog2 the node's spacing; only
 // the vertices its triangles use, each with the grid's normal there.
+//
+// Skirts (octree tuning, the 2D's gaps; owner, 2026-12-12): a node meshes
+// its border on its own, so the polylines of two neighbours' shared border
+// disagree (different vertices kept, and the finer side's samples between
+// the coarser side's), and where one is higher a slit opens between them,
+// through which a ray from the low side passes under the high edge and out
+// to the sky. With `skirts`, each border vertex gets a copy lowered by the
+// edge's depth (same x, y, material and normal) and the strip between them is
+// a flap hanging from the edge, outward-facing, covering the slit. The
+// depth is the larger of kSkirtTolerances times the tolerance and
+// kSkirtRise times the edge's steepest step between neighbouring samples
+// (the undersampling a coarser neighbour's polyline can't know: measured at
+// five places, `beacon_tests --assess-cracks`), at least kMinSkirt units.
+// Meshes still depend on the node alone.
+inline constexpr double kSkirtTolerances = 2.0, kSkirtRise = 2.0, kMinSkirt = 1.0;
 WorldMesh meshColumnSurface(const cartographer::NodeBox& box, const cartographer::ColumnTop& top,
-                            const WorldgenTranslation& translation, const StateTable& states, double tolerance);
+                            const WorldgenTranslation& translation, const StateTable& states, double tolerance, bool skirts = false);

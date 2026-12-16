@@ -19,6 +19,7 @@
 //   beacon_tests --time-far-field  the 2D far field out to the view radius, nothing 3D (Release)
 //   beacon_tests --time-replan  replanning the far field as the camera moves, a frame at a time (Release)
 //   beacon_tests --time-drawn-far-field [4|8]  the drawn view's quads by kind and distance; 4: triangles from the handover (Release)
+//   beacon_tests --assess-cracks [SEED X Y Z]  the far field's neighbouring far surfaces: how far their borders' heights disagree, against their tolerances (Release)
 //   beacon_tests --time-3d     the 3D around three viewpoints: requests by size, chunks made and filled in, seams (Release)
 //   beacon_tests --assess-on-demand  v0.2.15 step e: samples and triangles of sampling the far surfaces on demand (Release)
 //   beacon_tests --diag-3d     per chunk made: its cell columns open at the bottom, its 3D and 2D tops (Release)
@@ -72,6 +73,11 @@ int main(int argc, char** argv) {
     }
     if (arg == "--time-drawn-far-field") {  // optional: the blocks' largest spacing (4 or 8)
         timeDrawnFarField(argc > 2 ? std::atoll(argv[2]) : kBlockSpacingMax);
+        return 0;
+    }
+    if (arg == "--assess-cracks") {  // optional: SEED X Y Z (far-field.json's by default)
+        if (argc >= 6) assessCracks(argv[2], WorldPos{std::atof(argv[3]), std::atof(argv[4]), std::atof(argv[5])});
+        else assessCracks("", WorldPos{});  // far-field.json's
         return 0;
     }
     if (arg == "--assess-on-demand") {

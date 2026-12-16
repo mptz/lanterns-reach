@@ -673,6 +673,92 @@ void testColumnSurface() {
     CHECK(c.origin.z + top * surface::kHeightStep == terra::kSurfaceCeiling && bottom == 0 && c.origin.z > 0.0);
 }
 
+// Far surfaces' skirts (surface_mesh.h; octree tuning, the 2D's gaps). On a
+// made-up tile: the mesh without them is as before; with them the same
+// triangles plus a flap along each border, each border vertex copied lowered
+// by at least the minimum, the flaps facing out (counter-clockwise from
+// outside the node), the tile's own triangles unchanged and its vertices'
+// heights too. Then at far-field.json's camera and mountains', no shared
+// border between two drawn far surfaces left open: wherever one stands above
+// its neighbour, its skirt reaches the difference.
+void testFarSurfaceSkirts() {
+    using cartographer::Grid;
+    namespace terra = cartographer::terra;
+    constexpr int n = 69, a = cartographer::kApronSamples;
+    constexpr std::int64_t s = 16;
+    const NodeBox box{NodeKind::Column, {4096, -2048, 0}, 10};
+    auto height = [](int i, int j) { return 50.0 + 6.0 * std::sin(0.4 * i) + 4.0 * std::cos(0.3 * j) + (i == 64 ? 20.0 : 0.0); };
+    std::vector<float> rounded, unrounded;
+    std::vector<cartographer::WorldgenMaterial> mat;
+    for (int j = 0; j < n; ++j)
+        for (int i = 0; i < n; ++i) {
+            const double h = height(i - a, j - a);
+            unrounded.push_back(static_cast<float>(h));
+            rounded.push_back(static_cast<float>(s * std::floor(h / s + 0.5)));
+            mat.push_back(terra::kGrass);
+        }
+    const std::array<std::int64_t, 3> origin{box.min.x - a * s, box.min.y - a * s, 0};
+    const cartographer::ColumnTop ct{Grid(origin, s, {n, n, 1}, rounded), mat, mat, unrounded};
+    const WorldgenTranslation tr(terra::palette(), testStates());
+    const double tol = 3.0;
+    const WorldMesh plain = meshColumnSurface(box, ct, tr, testStates(), tol);
+    const WorldMesh skirted = meshColumnSurface(box, ct, tr, testStates(), tol, true);
+    // Its own triangles come first, unchanged; the vertices after the plain
+    // ones are the skirts' (heights relative to each mesh's own origin).
+    CHECK(skirted.surfaceVertices.size() > plain.surfaceVertices.size() && skirted.surfaceIndices.size() > plain.surfaceIndices.size());
+    CHECK(std::equal(plain.surfaceIndices.begin(), plain.surfaceIndices.end(), skirted.surfaceIndices.begin()));
+    bool same = true;
+    for (std::size_t k = 0; k < plain.surfaceVertices.size(); ++k) {
+        const surface::Vertex p = surface::unpack(plain.surfaceVertices[k]), q = surface::unpack(skirted.surfaceVertices[k]);
+        same = same && p.x == q.x && p.y == q.y && p.material == q.material && p.nx == q.nx && p.ny == q.ny &&
+               std::abs((plain.origin.z + p.height * surface::kHeightStep) - (skirted.origin.z + q.height * surface::kHeightStep)) < 1e-9;
+    }
+    CHECK(same);
+    // Each skirt vertex a copy of a border vertex, at least kMinSkirt lower;
+    // each flap's triangles face outward (counter-clockwise from outside) and
+    // hang from the border.
+    bool copies = true, lowered = true, outward = true, hangs = true;
+    for (std::size_t k = plain.surfaceVertices.size(); k < skirted.surfaceVertices.size(); ++k) {
+        const surface::Vertex v = surface::unpack(skirted.surfaceVertices[k]);
+        copies = copies && (v.x == 0 || v.x == 64 || v.y == 0 || v.y == 64);
+        bool found = false;
+        for (std::size_t t = 0; t < plain.surfaceVertices.size(); ++t) {
+            const surface::Vertex p = surface::unpack(plain.surfaceVertices[t]);
+            if (p.x != v.x || p.y != v.y) continue;
+            found = true;
+            lowered = lowered && (plain.origin.z + p.height * surface::kHeightStep) - (skirted.origin.z + v.height * surface::kHeightStep) >=
+                                     kMinSkirt - 1e-9;
+        }
+        copies = copies && found;
+    }
+    for (std::size_t t = plain.surfaceIndices.size(); t < skirted.surfaceIndices.size(); t += 3) {
+        glm::dvec3 p[3];
+        for (int k = 0; k < 3; ++k) {
+            const surface::Vertex v = surface::unpack(skirted.surfaceVertices[skirted.surfaceIndices[t + static_cast<std::size_t>(k)]]);
+            p[k] = {v.x * 16.0, v.y * 16.0, skirted.origin.z + v.height * surface::kHeightStep};
+        }
+        const glm::dvec3 nrm = glm::cross(p[1] - p[0], p[2] - p[0]);
+        // On the border: all three at x = 0 or 1,024, or at y = 0 or 1,024; outward there
+        // (the west and south: toward lower x or y).
+        const bool west = p[0].x == 0 && p[1].x == 0 && p[2].x == 0, east = p[0].x == 1024 && p[1].x == 1024 && p[2].x == 1024;
+        const bool south = p[0].y == 0 && p[1].y == 0 && p[2].y == 0, north = p[0].y == 1024 && p[1].y == 1024 && p[2].y == 1024;
+        hangs = hangs && (west || east || south || north);
+        outward = outward && ((west && nrm.x < 0) || (east && nrm.x > 0) || (south && nrm.y < 0) || (north && nrm.y > 0));
+    }
+    CHECK(copies && lowered && outward && hangs);
+    // A flat tile (open sea): the minimum skirt, four flaps of a segment each.
+    std::vector<float> flat(static_cast<std::size_t>(n * n), 0.0f);
+    std::vector<cartographer::WorldgenMaterial> sea(static_cast<std::size_t>(n * n), terra::kWater);
+    const cartographer::ColumnTop open{Grid(origin, s, {n, n, 1}, flat), sea, sea, flat};
+    const WorldMesh f = meshColumnSurface(box, open, tr, testStates(), 0.0, true);
+    CHECK(f.surfaceIndices.size() == 6 + 4 * 6 && f.surfaceVertices.size() == 4 + 4 * 2);
+    // No border left open, at two places.
+    const CrackReport far = assessCracks("", WorldPos{}, false);
+    CHECK(far.borders > 100 && far.uncovered == 0);
+    const CrackReport mountains = assessCracks("01M9N6VRF00QFP59ZJ7EM5Q9WH", WorldPos{-119613561.9, 485084345.6, 6152.1}, false);
+    CHECK(mountains.borders > 100 && mountains.uncovered == 0);
+}
+
 // Slope normals for coarse blocks (slope_normal.h; v0.2.15 step d2): the
 // code's round trip (straight up exact, any direction within its
 // resolution, 0 none); a coarse Brick's normals from its smoothed cells (a
@@ -3409,6 +3495,7 @@ void runTerrainTreeTests() {
     testQuadtree();
     testColumnMesh();
     testColumnSurface();
+    testFarSurfaceSkirts();
     testFarTolerance();
     testSlopeNormals();
     testSeamNormals();
@@ -3579,6 +3666,173 @@ void timeDrawnFarField(std::int64_t blockSpacingMax) {
         std::printf("  %9lld %6d %10zu %10zu %9.1f %9.0f %9.2f\n", static_cast<long long>(std::int64_t{1} << log2), nq.first,
                     nq.second.quads, nq.second.triangles, static_cast<double>(nq.second.bytes) / 1024.0 / nq.first,
                     far_tolerance::nearestDrawn(log2, view.surveyor().rules().levelRule(), blockSpacingMax), far_tolerance::forNode(log2, view.surveyor().rules().levelRule(), px, blockSpacingMax));
+}
+
+// beacon_tests --assess-cracks (Release; octree tuning, the 2D's gaps): at
+// a camera (far-field.json's by default), the drawn far surfaces' borders against their
+// neighbours': where two nodes share a border, how far the heights of their
+// border polylines disagree at any vertex of either, and the larger of
+// their tolerances. A crack opens where one is higher than the other, so
+// the skirt that hides it must reach the disagreement.
+CrackReport assessCracks(const std::string& seedOrEmpty, const WorldPos& at, bool print) {
+    const std::string seed = seedOrEmpty.empty() ? std::string(kFarFieldSeed) : seedOrEmpty;
+    const WorldPos vp = seedOrEmpty.empty() ? kFarFieldCamera : at;
+    SurveyorRules rules;
+    TerrainView view(seed, registry(), 1, rules);
+    std::map<std::uint32_t, WorldMesh> meshes;  // by item, the latest
+    std::map<std::uint32_t, std::uint64_t> installed;
+    for (int i = 0; i < 400; ++i) {
+        for (TerrainView::Upload& u : view.update(vp)) {
+            installed[u.item] = std::max(installed[u.item], u.version);
+            meshes[u.item] = std::move(u.mesh);
+        }
+        if (view.settled()) break;
+    }
+    std::vector<TerrainNodeId> drawn;
+    (void)view.drawFlags(
+        [&](std::uint32_t item) {
+            const auto it = installed.find(item);
+            return it == installed.end() ? std::uint64_t{0} : it->second;
+        },
+        &drawn);
+    // A far surface's border: (position along it in units, height) by vertex.
+    struct Edge {
+        std::vector<std::pair<double, double>> pts;  // the border's top vertices
+        double depth = 0.0;                          // its skirt's, 0 for none
+    };
+    struct Node {
+        NodeBox box;
+        double tolerance = 0.0;
+        Edge edge[4];  // x = 0, x = 64, y = 0, y = 64
+    };
+    std::vector<Node> nodes;
+    const SurveyorRules& r = view.surveyor().rules();
+    for (TerrainNodeId id : drawn) {
+        const TerrainNode& tn = view.terrain().node(id);
+        if (tn.box.kind != NodeKind::Column) continue;
+        const std::vector<std::uint32_t> items = view.itemsOf(id);
+        if (items.size() != 1) continue;
+        const WorldMesh& m = meshes[items[0]];
+        if (m.surfaceVertices.empty()) continue;  // blocks
+        Node nd;
+        nd.box = tn.box;
+        nd.tolerance = far_tolerance::forNode(tn.box.log2Size, r.levelRule(), r.farPixels, r.blockSpacingMax);
+        const double s = static_cast<double>((std::int64_t{1} << tn.box.log2Size) / 64);
+        // A border vertex and its skirt's copy share x and y: the higher is
+        // the top, and the largest drop to a lower copy the edge's depth.
+        std::map<std::pair<int, int>, std::pair<double, double>> span;  // (x, y) -> highest, lowest
+        for (std::uint64_t raw : m.surfaceVertices) {
+            const surface::Vertex v = surface::unpack(raw);
+            const double z = m.origin.z + v.height * surface::kHeightStep;
+            auto [it, fresh] = span.try_emplace({v.x, v.y}, z, z);
+            if (!fresh) it->second = {std::max(it->second.first, z), std::min(it->second.second, z)};
+        }
+        for (const auto& [xy, hl] : span) {
+            const auto [x, y] = xy;
+            const bool on[4] = {x == 0, x == 64, y == 0, y == 64};
+            for (int e = 0; e < 4; ++e) {
+                if (!on[e]) continue;
+                const double along = e < 2 ? static_cast<double>(tn.box.min.y) + y * s : static_cast<double>(tn.box.min.x) + x * s;
+                nd.edge[e].pts.push_back({along, hl.first});
+                nd.edge[e].depth = std::max(nd.edge[e].depth, hl.first - hl.second);
+            }
+        }
+        for (Edge& e : nd.edge) std::sort(e.pts.begin(), e.pts.end());
+        nodes.push_back(std::move(nd));
+    }
+    auto heightAt = [](const Edge& e, double p) {
+        const auto hi = std::lower_bound(e.pts.begin(), e.pts.end(), std::pair{p, -1e30});
+        if (hi == e.pts.begin()) return hi->second;
+        if (hi == e.pts.end()) return e.pts.back().second;
+        const auto lo = hi - 1;
+        const double t = hi->first == lo->first ? 0.0 : (p - lo->first) / (hi->first - lo->first);
+        return lo->second + t * (hi->second - lo->second);
+    };
+    struct Row {
+        int pairs = 0;
+        double worst = 0.0, worstRatio = 0.0;
+        int over[5] = {0, 0, 0, 0, 0};  // pairs whose disagreement exceeds 0.5, 1, 2, 3, 4 tolerances
+    };
+    std::map<std::pair<int, int>, Row> rows;  // by the two nodes' sizes (smaller first)
+    struct Need {
+        int pairs = 0;
+        double tolerance = 0.0, worstAbove = 0.0, worstK = 0.0;
+    };
+    int borders = 0, uncovered = 0;  // each direction of each shared border; those a skirt leaves open
+    double worstUncovered = 0.0;
+    std::map<std::pair<int, int>, Need> needs;  // by a node's size and its neighbour's relation (-1 finer, 0 same, 1 coarser)
+    // Nodes on either side of a vertical line x = X (a's right edge, b's left)
+    // or a horizontal y = Y: the border's overlap.
+    for (std::size_t a = 0; a < nodes.size(); ++a)
+        for (std::size_t b = 0; b < nodes.size(); ++b) {
+            if (a == b) continue;
+            const NodeBox &A = nodes[a].box, &B = nodes[b].box;
+            const std::int64_t sa = std::int64_t{1} << A.log2Size, sb = std::int64_t{1} << B.log2Size;
+            for (int axis = 0; axis < 2; ++axis) {
+                // axis 0: A's x = 64 edge on B's x = 0 edge; axis 1: the y edges.
+                const std::int64_t aAt = (axis == 0 ? A.min.x : A.min.y) + sa, bAt = axis == 0 ? B.min.x : B.min.y;
+                if (aAt != bAt) continue;
+                const std::int64_t a0 = axis == 0 ? A.min.y : A.min.x, b0 = axis == 0 ? B.min.y : B.min.x;
+                const std::int64_t lo = std::max(a0, b0), hi = std::min(a0 + sa, b0 + sb);
+                if (lo >= hi) continue;
+                const Edge& ea = nodes[a].edge[axis == 0 ? 1 : 3];
+                const Edge& eb = nodes[b].edge[axis == 0 ? 0 : 2];
+                double worst = 0.0;
+                for (const Edge* e : {&ea, &eb})
+                    for (const auto& [p, z] : e->pts) {
+                        if (p < static_cast<double>(lo) || p > static_cast<double>(hi)) continue;
+                        worst = std::max(worst, std::abs(heightAt(ea, p) - heightAt(eb, p)));
+                    }
+                const double tol = std::max(nodes[a].tolerance, nodes[b].tolerance);
+                // The depth a skirt on a's border needs: the most a stands
+                // above b there, against a's own tolerance (and its spacing).
+                double above = 0.0;
+                for (const Edge* e : {&ea, &eb})
+                    for (const auto& [p, z] : e->pts) {
+                        if (p < static_cast<double>(lo) || p > static_cast<double>(hi)) continue;
+                        above = std::max(above, heightAt(ea, p) - heightAt(eb, p));
+                    }
+                // Where a stands above b by more than a's skirt reaches: a crack
+                // left open.
+                ++borders;
+                if (above > ea.depth + 1e-9) {
+                    ++uncovered;
+                    worstUncovered = std::max(worstUncovered, above - ea.depth);
+                }
+                Need& need = needs[{A.log2Size, B.log2Size < A.log2Size ? -1 : B.log2Size > A.log2Size ? 1 : 0}];
+                need.tolerance = nodes[a].tolerance;
+                ++need.pairs;
+                need.worstAbove = std::max(need.worstAbove, above);
+                need.worstK = std::max(need.worstK, above / nodes[a].tolerance);
+                Row& row = rows[{std::min(A.log2Size, B.log2Size), std::max(A.log2Size, B.log2Size)}];
+                ++row.pairs;
+                row.worst = std::max(row.worst, worst);
+                row.worstRatio = std::max(row.worstRatio, worst / tol);
+                for (int k = 0; k < 5; ++k) row.over[k] += worst > tol * (k < 2 ? 0.5 * (k + 1) : k) ? 1 : 0;
+            }
+        }
+    if (!print) return {nodes.size(), borders, uncovered, worstUncovered};
+    std::printf("the drawn far surfaces' shared borders at (%.1f, %.1f, %.1f) (%zu far surfaces):\n", vp.x, vp.y, vp.z, nodes.size());
+    std::printf("  %7s %7s %6s %9s %11s   pairs over 0.5 1 2 3 4 x the larger tolerance\n", "size", "size", "pairs", "worst", "worst/tol");
+    int total = 0;
+    int over[5] = {0, 0, 0, 0, 0};
+    for (const auto& [key, row] : rows) {
+        std::printf("  %7lld %7lld %6d %9.2f %11.2f   %d %d %d %d %d\n", static_cast<long long>(std::int64_t{1} << key.first),
+                    static_cast<long long>(std::int64_t{1} << key.second), row.pairs, row.worst, row.worstRatio, row.over[0], row.over[1],
+                    row.over[2], row.over[3], row.over[4]);
+        total += row.pairs;
+        for (int k = 0; k < 5; ++k) over[k] += row.over[k];
+    }
+    std::printf("  all: %d pairs; over 0.5 1 2 3 4 tolerances: %d %d %d %d %d\n", total, over[0], over[1], over[2], over[3], over[4]);
+    std::printf("  skirts: %d of %d borders (each direction) left open, by at most %.2f units\n", uncovered, borders, worstUncovered);
+    std::printf("  the depth a skirt on a node's border needs (the most it stands above a neighbour), by its size and the neighbour:\n");
+    std::printf("  %7s %9s %6s %9s %9s %9s %9s %9s\n", "size", "neighbour", "pairs", "tolerance", "spacing", "needs", "needs/tol", "needs/sp");
+    for (const auto& [key, nd] : needs)
+        std::printf("  %7lld %9s %6d %9.2f %9lld %9.2f %9.2f %9.2f\n", static_cast<long long>(std::int64_t{1} << key.first),
+                    key.second < 0 ? "finer" : key.second > 0 ? "coarser" : "same", nd.pairs, nd.tolerance,
+                    static_cast<long long>((std::int64_t{1} << key.first) / 64), nd.worstAbove, nd.worstK,
+                    nd.worstAbove / static_cast<double>((std::int64_t{1} << key.first) / 64));
+    return {nodes.size(), borders, uncovered, worstUncovered};
 }
 
 // beacon_tests --assess-on-demand (Release; v0.2.15 step e, an assessment,

@@ -258,10 +258,14 @@ bandwidth where it buys material richness and image quality.
 - **Transitions:**
   - **Between levels,** the mosaic refines by replacing a parent with all
     its children in one frame, coarsens the reverse, and keeps neighbours
-    within one level (2:1 balance, `world/surveyor`). **Skirts** (short
-    flaps hanging from each smooth node's edges) hide the cracks between
-    smooth levels, which suffices because the steps between levels are
-    sub-pixel by the level rule. Block meshes at one spacing and
+    within one level (2:1 balance, `world/surveyor`). **Skirts** (flaps
+    hanging from each smooth node's edges) hide the cracks between smooth
+    nodes: each node simplifies its own border, so neighbours' borders
+    disagree, and a flap hangs by the larger of twice the node's tolerance
+    and twice its edge's steepest step between samples (what a coarser
+    neighbour's polyline can't know; built for far surfaces, 2026-12-12).
+    The steps between levels being sub-pixel by the level rule did not
+    suffice: the cracks showed the sky. Block meshes at one spacing and
     ray-marched nodes don't crack; where two rungs meet, each block mesh
     emits the side faces its coarser or finer neighbour leaves open
     (meshing against the neighbour's heights, or a skirt of side faces).

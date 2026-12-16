@@ -74,7 +74,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             if (top->top.spacing() > rules.blockSpacingMax)
                 slabs.push_back(meshColumnSurface(
                     d.box(), *top, translation_, states_,
-                    far_tolerance::forNode(d.box().log2Size, rules.levelRule(), rules.farPixels, rules.blockSpacingMax)));
+                    far_tolerance::forNode(d.box().log2Size, rules.levelRule(), rules.farPixels, rules.blockSpacingMax), true));
             else slabs = meshColumnNode(d.box(), *top, translation_, states_);
             stats_.meshMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             addItems(id, slabs);

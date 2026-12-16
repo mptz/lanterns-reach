@@ -3,6 +3,7 @@
 #include "surface_mesh.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <limits>
@@ -61,7 +62,7 @@ constexpr Tri kRoots[2] = {{0, 0, kCells, kCells, kCells, 0}, {kCells, kCells, 0
 }  // namespace
 
 WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const WorldgenTranslation& translation,
-                            const StateTable& states, double tolerance) {
+                            const StateTable& states, double tolerance, bool skirts) {
     constexpr int kApron = cartographer::kApronSamples;
     const int n = top.top.size()[0];
     FATAL_UNLESS(n == kCells + 1 + 2 * kApron && top.top.size()[1] == n && top.surface.size() == static_cast<std::size_t>(n * n),
@@ -136,6 +137,26 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
             lo = std::min(lo, z(k % kSide, k / kSide));
             hi = std::max(hi, z(k % kSide, k / kSide));
         }
+    // The skirts (surface_mesh.h): per edge (x = 0, x = 64, y = 0, y = 64),
+    // its used vertices in order along it, and its depth.
+    struct Edge {
+        std::vector<int> along;  // the used vertices' positions along the edge (0–64), ascending
+        double depth = 0.0;
+    };
+    Edge edges[4];
+    if (skirts) {
+        for (int e = 0; e < 4; ++e) {
+            auto at = [&](int t) { return e < 2 ? std::pair{e == 0 ? 0 : kCells, t} : std::pair{t, e == 2 ? 0 : kCells}; };
+            double rise = 0.0;
+            for (int t = 0; t <= kCells; ++t) {
+                const auto [i, j] = at(t);
+                if (index[static_cast<std::size_t>(i + kSide * j)] >= 0) edges[e].along.push_back(t);
+                if (t < kCells) rise = std::max(rise, std::abs(z(at(t + 1).first, at(t + 1).second) - z(i, j)));
+            }
+            edges[e].depth = std::max({kSkirtTolerances * std::max(tolerance, 0.0), kSkirtRise * rise, kMinSkirt});
+            for (int t : edges[e].along) lo = std::min(lo, z(at(t).first, at(t).second) - edges[e].depth);
+        }
+    }
     // Heights in 16 bits above the base: a span past what they hold (rare:
     // the declared range is twice it) keeps the top and clamps the lowest
     // up (owner, 2026-12-05: clamp, never fail, on rare extremes).
@@ -146,7 +167,7 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
     m.origin = {static_cast<double>(box.min.x), static_cast<double>(box.min.y), base};
     m.cellLog2 = std::countr_zero(static_cast<std::uint64_t>(s));
     std::map<WorldgenMaterial, std::uint32_t> materials;  // to its index in the appearances
-    m.surfaceVertices.reserve(static_cast<std::size_t>(used));
+    m.surfaceVertices.reserve(static_cast<std::size_t>(used) + (skirts ? 4 * kSide : 0));
     const double twoS = 2.0 * static_cast<double>(s);
     for (int k = 0; k < kSide * kSide; ++k) {
         if (index[static_cast<std::size_t>(k)] < 0) continue;
@@ -166,14 +187,47 @@ WorldMesh meshColumnSurface(const NodeBox& box, const ColumnTop& top, const Worl
         surface::encodeNormal(normal, v.nx, v.ny);
         m.surfaceVertices.push_back(surface::pack(v));
     }
+    // A skirt's vertices: each border vertex's copy, lowered by its edge's
+    // depth (its height clamped to the base, so a span past 16 bits keeps the
+    // top and shortens the skirt), edge by edge, in order along it.
+    std::vector<int> skirtAt[4];  // each edge's skirt vertices, as indices
+    if (skirts)
+        for (int e = 0; e < 4; ++e)
+            for (int t : edges[e].along) {
+                const int i = e < 2 ? (e == 0 ? 0 : kCells) : t, j = e < 2 ? t : (e == 2 ? 0 : kCells);
+                surface::Vertex v = surface::unpack(m.surfaceVertices[static_cast<std::size_t>(index[static_cast<std::size_t>(i + kSide * j)])]);
+                v.height = static_cast<std::uint32_t>(
+                    std::clamp(std::lround((z(i, j) - edges[e].depth - base) / surface::kHeightStep), 0L, static_cast<long>(surface::kMaxHeight)));
+                skirtAt[e].push_back(static_cast<int>(m.surfaceVertices.size()));
+                m.surfaceVertices.push_back(surface::pack(v));
+            }
     // Counter-clockwise from above, led by the right angle (its material
     // the triangle's in the G-buffer's material id; the colour is
     // interpolated between the corners').
-    m.surfaceIndices.reserve(3 * leaves.size());
+    m.surfaceIndices.reserve(3 * leaves.size() + (skirts ? 6 * 4 * kCells : 0));
     for (const Tri& t : leaves) {
         const bool ccw = (t.bx - t.ax) * (t.cy - t.ay) - (t.by - t.ay) * (t.cx - t.ax) > 0;
         const int a = t.ax + kSide * t.ay, b = t.bx + kSide * t.by, c = t.cx + kSide * t.cy;
         for (int k : {c, ccw ? a : b, ccw ? b : a}) m.surfaceIndices.push_back(static_cast<std::uint16_t>(index[static_cast<std::size_t>(k)]));
     }
+    // The flaps: between consecutive border vertices p, q (ascending along
+    // the edge) and their lowered copies p', q', facing out: counter-clockwise
+    // seen from outside the node, which along the west and north edges is
+    // (p, q, p') and (q, q', p'), along the east and south edges (p, p', q)
+    // and (q, p', q').
+    if (skirts)
+        for (int e = 0; e < 4; ++e)
+            for (std::size_t k = 0; k + 1 < edges[e].along.size(); ++k) {
+                auto topOf = [&](int t) {
+                    const int i = e < 2 ? (e == 0 ? 0 : kCells) : t, j = e < 2 ? t : (e == 2 ? 0 : kCells);
+                    return static_cast<std::uint16_t>(index[static_cast<std::size_t>(i + kSide * j)]);
+                };
+                const std::uint16_t p = topOf(edges[e].along[k]), q = topOf(edges[e].along[k + 1]);
+                const auto pl = static_cast<std::uint16_t>(skirtAt[e][k]), ql = static_cast<std::uint16_t>(skirtAt[e][k + 1]);
+                const bool westOrNorth = e == 0 || e == 3;
+                const std::array<std::array<std::uint16_t, 3>, 2> tris = {{westOrNorth ? std::array<std::uint16_t, 3>{p, q, pl} : std::array<std::uint16_t, 3>{p, pl, q},
+                                                                           westOrNorth ? std::array<std::uint16_t, 3>{q, ql, pl} : std::array<std::uint16_t, 3>{q, pl, ql}}};
+                for (const auto& tri : tris) m.surfaceIndices.insert(m.surfaceIndices.end(), tri.begin(), tri.end());
+            }
     return m;
 }

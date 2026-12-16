@@ -146,6 +146,14 @@ void runTerrainTreeTests();  // its own ctest entry
 void runTerrainStatesTests();  // v0.2.16 step b: the trees' states, case by case (its own ctest entry)
 void timeFarField();         // beacon_tests --time-far-field
 void timeDrawnFarField(std::int64_t blockSpacingMax);
+// The far field's shared borders at a camera (an empty seed: far-field.json's):
+// each direction of each, and those a skirt leaves open (tests_terrain_tree.cpp).
+struct CrackReport {
+    std::size_t farSurfaces = 0;
+    int borders = 0, uncovered = 0;
+    double worstUncovered = 0.0;
+};
+CrackReport assessCracks(const std::string& seed, const WorldPos& at, bool print = true);
 void assessOnDemand();          // beacon_tests --assess-on-demand    // beacon_tests --time-drawn-far-field
 void timeReplan();           // beacon_tests --time-replan
 void timeSwaps(double hysteresis);  // beacon_tests --time-swaps [h]

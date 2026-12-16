@@ -84,6 +84,9 @@ readback.
 
 ## 3. What each source has made, and what it costs
 
+(Measured before far surfaces had skirts, which changes the gap column; see
+finding 9.)
+
 Chunks made by each source, since the run began (`terrain.made_by.*`):
 
 | Run | Eager | Gap | Face | Swap | Probe | Sample2D | Sample3D |
@@ -152,13 +155,15 @@ Other counts, in the walks: sub-cube switches 7–105, coarsenings 27–62;
    mountains) and a path through the build and view. Whether they are
    worth that is not known; no measurement has compared an upgrade with
    and without them.
-9. **A persistent hole in far-field.** Gap candidates stay at p50 239
-   pixels through the far-field walk (351 standing, there before 6a too),
-   though 80 chunks were made by gap picks. The
-   backoff keeps the walks from running every frame, but something under
-   those pixels is not being made, or is made and still not drawn.
-   Uninvestigated; the survey should settle it, since a framework that
-   hides it is no better.
+9. **A persistent hole in far-field was cracks between far surfaces**
+   (found and closed after this draft's first measurements: skirts, in
+   `octree-overhaul.md`). Gap candidates were p50 239 pixels through the
+   far-field walk (351 standing) and 80 chunks were made by gap picks,
+   chasing pixels nothing could fill. With the skirts: 0 candidates, 4
+   chunks by gap, and the walks no longer run there. The figures in
+   section 3 are from before the fix; the gap column in particular
+   changes (far-field walk 80 → 4, standing 8 → 4 or fewer), and Sample3D
+   rose in the walk (22 → 62).
 10. **"Seen" means two things.** The seen samples mean a drawn pixel
     showed this item. Rays (picks, the sweep) and probes mean visible from
     the viewpoint, and a CPU ray can't tell that at sub-cube grain (the
@@ -253,7 +258,8 @@ Each is cheap, and none is done.
    on a view with many gap candidates (far-field's walk).
 4. Hole pixels at an upgrade (a walk across a rung boundary) with probes
    and held meshes on and off; chunks made by Swap and Probe in that walk.
-5. What lies under far-field's persistent gap pixels (finding 9).
+5. ~~What lies under far-field's persistent gap pixels~~ (done: cracks
+   between far surfaces, closed by skirts; finding 9).
 6. The latency from a sighting to the node installed, per source, so the
    sources' shares of the build can be set from data.
 7. The build's order on a walk: whether the nearest-first rule starves

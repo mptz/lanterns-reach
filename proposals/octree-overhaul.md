@@ -1038,6 +1038,39 @@ them, noted in brackets.
        alone, within 0.02 of the old curve to a quarter of the radius and
        about 2× coarser than it at three quarters. Triangles at 10 views,
        before and after: +0.02–0.05%; GPU totals within noise.
+     - *Far surfaces' skirts* (owner, 2026-12-12: the 2D's gaps, long
+       ignored, closed before the signals are measured again). The gap
+       candidates at far-field (239–351 pixels in every frame, before 6a
+       too) were cracks between neighbouring far surfaces: each node
+       simplifies its own border, so two neighbours' border polylines
+       disagree (different vertices kept, and a finer side's samples
+       between a coarser side's), and where one is higher a ray from the
+       other side passes under its edge and out to the sky. Each far surface
+       now gets a skirt (`meshColumnSurface(..., skirts)`): a lowered copy of
+       every border vertex (same x, y, material and normal) and a flap
+       between neighbours, facing out, hanging by the edge's depth, the
+       larger of 2 × the node's tolerance and 2 × the edge's steepest step
+       between neighbouring samples, at least 1 unit: local, the mesh still
+       depends on the node alone. The depth comes from
+       `beacon_tests --assess-cracks`, which meshes the plan at a camera and
+       measures how far each node's border stands above its neighbour's:
+       up to 3.4 tolerances against a same-size or finer neighbour and up to
+       11.5 against a coarser one (the finer side's samples between the
+       coarse side's, which no tolerance bounds), about 2.6 spacings at
+       most over five places; depth 2 and 2 leaves no border open at all
+       five (1 and 2 does as well; 1 and 1 leaves 8 of 2,500 open). Tested
+       (`testFarSurfaceSkirts`: the copies, the lowering, the flaps facing
+       out, a flat sea's minimum, and no shared border left open at
+       far-field and mountains; the test fails with the skirts shallower).
+       Triangles +7–11% (far-field's 2D 460,039 → 498,469, memory 4.46 →
+       4.84 MiB); HD 620, six ground views, 3 runs each: the G-buffer
+       passes +0.01 to +0.04 ms, the GPU's total +0.00 to +0.05 (within
+       noise). Gap candidates at far-field 239 → 0 (standing and walking;
+       at mountains s3-315 43 → 0), the 55 pixels that changed there all
+       the sky's colour before. Chunks made by gap picks in far-field's
+       walk 80 → 4 (71 → 4 standing): they were chasing cracks; Sample3D
+       made 22 → 62, so about 37 fewer chunks in all. The picks' backoff
+       no longer runs there (`terrain.signal_us` 111 values → 0).
 6c. **The lighting pass, optimized** (owner, 2026-12-12). Surveyed and
    closed (owner, 2026-12-12: far from the end-state lighting, so no
    performance work here unless a win is obvious; none was). Nothing built.
