@@ -157,9 +157,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance, coarseNormal);
         std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(coarseWhole, 16);
         const bool fineNow = node.alwaysFine;
-        // A certain solid chunk stands at probes until seen (octree step 6e), unless
-        // it is always fine (next to the viewpoint: installed fine at once).
-        const bool probe = node.content == cartographer::Content::Solid && !fineNow && probeState_.value != 0;
+        // A node made for no sighting (the sweep's) stands at probes until seen
+        // (octree step 6e), unless it is always fine (next to the viewpoint:
+        // installed fine at once).
+        const bool probe = node.unseen && !fineNow && probeState_.value != 0;
         SubCubes& sc = subCubes_[id];
         std::vector<WorldMesh> meshes;
         std::vector<int> which;

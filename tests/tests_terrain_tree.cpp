@@ -2189,10 +2189,11 @@ void testSolidChunks() {
                 withOccupancy);
 }
 
-// A certain solid chunk's sub-cubes stand at probes until a seen sample lands
-// on one (octree step 6e): that sub-cube alone installs its coarse mesh. A
-// solid chunk of the viewpoint's own seed (always fine) is installed fine.
-void testSolidProbes() {
+// A node made for no sighting (only the sweep asked for it) stands at probes
+// until a seen sample lands on a sub-cube (octree step 6e): that sub-cube alone
+// installs its coarse mesh. A node made for a sighting installs coarse at once,
+// and an always fine one (the viewpoint's own seed) fine, whatever its content.
+void testUnseenProbes() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;
     TerrainView view("lantern", registry(), 1, rules);
@@ -2202,12 +2203,16 @@ void testSolidProbes() {
     const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
                        z0 = static_cast<std::int64_t>(std::floor(deep.z));
     constexpr std::int64_t kReach = 256;
+    // The west half asked for as the sweep would, the rest as a gap would.
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
-            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
-    for (int i = 0; i < 60 && !view.settled(); ++i) (void)view.update(deep);
-    // The certain solid chunks with sub-cubes: at probes, unless always fine.
-    int standing = 0, fineSeed = 0, wrong = 0;
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64)
+                (void)t.request(x0 + dx, y0 + dy, z0 + dz, dx < 0 ? Why::Sweep : Why::Gap, 0.0);
+    for (int i = 0; i < 400 && !(view.settled() && t.requestCount() == 0); ++i) {
+        t.accrueSweepCredit(50.0);  // the sweep's builds wait on a credit
+        (void)view.update(deep);
+    }
+    int unseenNodes = 0, seenNodes = 0, fineSeed = 0, probes = 0, wrong = 0, solidUnseen = 0, solidSeen = 0;
     TerrainNodeId target = kNoTerrainNode;
     std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
     while (!stack.empty()) {
@@ -2218,47 +2223,51 @@ void testSolidProbes() {
             for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
             continue;
         }
-        if (n.content != cartographer::Content::Solid || !n.meshed) continue;
         const TerrainView::SubCubes* sc = view.subCubes(id);
-        CHECK(sc != nullptr);
-        if (!sc) continue;
+        if (!n.meshed || !sc) continue;
+        const bool solid = n.content == cartographer::Content::Solid;
+        (n.unseen ? unseenNodes : seenNodes) += 1;
+        if (n.unseen && !n.alwaysFine) solidUnseen += solid ? 1 : 0;
+        if (!n.unseen) solidSeen += solid ? 1 : 0;
         for (const TerrainView::SubCube& c : *sc) {
             if (c.quads == 0) continue;
             if (n.alwaysFine) {
                 fineSeed += c.mesh == TerrainView::SubMesh::Fine ? 1 : 0;
                 wrong += c.mesh != TerrainView::SubMesh::Fine ? 1 : 0;
-            } else {
-                standing += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
+            } else if (n.unseen) {
+                probes += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
                 wrong += c.mesh != TerrainView::SubMesh::Probe ? 1 : 0;
                 if (target == kNoTerrainNode) target = id;
+            } else {
+                wrong += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
             }
         }
     }
-    CHECK(standing > 0 && wrong == 0);
-    CHECK(view.subCubeStats().subProbes == standing);
+    CHECK(unseenNodes > 0 && seenNodes > 0 && probes > 0 && wrong == 0);
+    CHECK(view.subCubeStats().subProbes == probes);
     CHECK(view.validate().empty());
     // A sample on one probe's item: that sub-cube alone installs coarse.
     CHECK(target != kNoTerrainNode);
     if (target == kNoTerrainNode) return;
     const TerrainView::SubCubes& sc = *view.subCubes(target);
-    int octant = -1;
-    for (int o = 0; o < 8 && octant < 0; ++o)
-        if (sc[static_cast<std::size_t>(o)].quads > 0) octant = o;
-    const std::uint32_t item = sc[static_cast<std::size_t>(octant)].item;
+    int octant = -1, before = 0;
+    for (int o = 0; o < 8; ++o) {
+        if (sc[static_cast<std::size_t>(o)].quads == 0) continue;
+        if (octant < 0) octant = o;
+        before += sc[static_cast<std::size_t>(o)].mesh == TerrainView::SubMesh::Probe ? 1 : 0;
+    }
     gap::Sample sample;
-    sample.item = item + 1;
+    sample.item = sc[static_cast<std::size_t>(octant)].item + 1;
     view.noteSamples({sample}, 1, 1.0);
     CHECK(view.actedSamples().size() == 1 && view.actedSamples()[0].item == sample.item);  // shown yellow
-    int coarse = 0, probes = 0;
-    for (const TerrainView::SubCube& c : *view.subCubes(target)) {
-        coarse += c.mesh == TerrainView::SubMesh::Coarse || c.mesh == TerrainView::SubMesh::Fine ? 1 : 0;
-        probes += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
-    }
-    CHECK(coarse == 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != TerrainView::SubMesh::Probe);
-    CHECK(view.subCubeStats().subProbes == standing - 1);
+    int left = 0;
+    for (const TerrainView::SubCube& c : *view.subCubes(target)) left += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
+    CHECK(left == before - 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != TerrainView::SubMesh::Probe);
+    CHECK(view.subCubeStats().subProbes == probes - 1);
     CHECK(view.validate().empty());
-    std::printf("  solid probes: %d sub-cubes standing at probes, %d always-fine at fine; a sample on one installed it (%d probes left on its node)\n",
-                standing, fineSeed, probes);
+    std::printf("  unseen probes: %d nodes made for the sweep (%d solid) at %d sub-cube probes, %d for a sighting (%d solid) installed, %d always fine at fine; "
+                "a sample on one installed it alone\n",
+                unseenNodes, solidUnseen, probes, seenNodes, solidSeen, fineSeed);
 }
 
 // --- v0.2.16 step b: the trees' states, case by case ---------------------------
@@ -3798,7 +3807,7 @@ void runTerrainTreeTests() {
     testWaterBoxes();
     testUnderground();
     testSolidChunks();
-    testSolidProbes();
+    testUnseenProbes();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

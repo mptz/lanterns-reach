@@ -403,7 +403,7 @@ children's guesses and the rules built on them):
 
 ## Probes for made nodes, replacing reveal (octree step 6e)
 
-Built for certain solid chunks (step 1); the rest of the plan is in
+Built (steps 1 and 2); the rest of the plan is in
 `proposals/octree-overhaul.md` (step 6e) and the decisions in
 `proposals/terrain-signals.md`.
 
@@ -421,8 +421,15 @@ sample its noise again for a Brick; it is gone.
   The states of a sub-cube are probe, coarse and fine, entered in that
   order by a seen sample landing on its item (the same path as coarse to
   fine: `noteSamples`, the node's `seenOctants`). Only the seen sub-cubes
-  install. A solid chunk that is always fine (the Surveyor's, next to the
-  viewpoint) installs fine at once, whatever is seen.
+  install.
+- **Which nodes start at a probe (the rule, by reason):** a node made for
+  no sighting, that is, one only the sweep's rays asked for
+  (`TerrainNode::unseen`, set in `install` from the request's `Why`), starts
+  its sub-cubes at probes, whatever its content. Every other node was made
+  because something was seen (a sample, a gap pick, a probe, a swap) or is
+  wanted drawn (a replacement meshed again), and installs coarse at once.
+  An always fine node (the Surveyor's, next to the viewpoint) installs fine
+  at once. The sweep is the only case where nothing has shown the node.
 - **An unmade node keeps one probe for the node** (as an upgrade's unmade
   child has today). Not yet changed: when a node is made it would be
   replaced by its sub-cubes' items.
@@ -440,10 +447,8 @@ sample its noise again for a Brick; it is gone.
 - **Changed:** `plannedAt` answers Drawn for a certain solid chunk. The
   node is `uniform()` and `certain()` as before, and drawn (the view's
   `cover3` treats it as covering its area at once, as before).
-- **Not decided:** which other made nodes start at `Probe` and which
-  install at once (buried or behind terrain against near the viewpoint);
-  whether a coarse sub-cube goes back to a probe after a long unseen time,
-  for GPU memory; probes at the frontier of made terrain.
+- **Not decided:** whether a coarse sub-cube goes back to a probe after a
+  long unseen time, for GPU memory; probes at the frontier of made terrain.
 - **Debugging:** in the gaps view, the samples that led to an action (a
   sample on a probe, on the in-reach 2D that requested, or on a 3D item
   whose walk requested) are painted yellow with the gap picks, for about
@@ -565,7 +570,7 @@ if it starts to hold, so it is made a plain check there.
 | 9 and 19. 3D near the viewpoint released by moving away: the ground it drew drawn at once, and back again | `testStatesTileBack` | holds (octree 6a: 480 points, none undrawn at once, away or back; b4: tiles given back) |
 | 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | holds (b4; before, 336 of 676 points drawn by nobody the frame after moving) |
 | 11. The two point queries: in a downgrade, the plan's answer the coarse node, the drawn one a retiring chunk; outside every root, neither | `testStatesPointQuery` | holds (b7: 225 of 225 ground points; before, a retiring node and a point outside every root both answered Outside) |
-| 12. (Octree step 6e) A certain solid chunk is made like any node (a Brick, an occupancy, the plan's answer Drawn), its sub-cubes at probes until a seen sample lands on one, which installs that sub-cube alone; always fine ones at fine | `testSolidChunks`, `testSolidProbes` | holds (49 solid chunks, all with a Brick and an occupancy; 232 sub-cubes at probes, 160 always fine at fine) |
+| 12. (Octree step 6e) A certain solid chunk is made like any node (a Brick, an occupancy, the plan's answer Drawn). A node made for no sighting (the sweep's) has its sub-cubes at probes until a seen sample lands on one, which installs that sub-cube alone; a node made for a sighting installs coarse, an always fine one fine | `testSolidChunks`, `testUnseenProbes` | holds (49 solid chunks, all with a Brick and an occupancy; 27 nodes made for the sweep at 215 probes, 119 for a sighting installed, 216 always fine at fine) |
 | 13. Open sea's water box | `testWaterBoxes` | holds |
 | 14. A column leaf beyond the view radius | `testView` | holds |
 | 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds |

@@ -319,8 +319,8 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
 5. Classes in the request queue (ordering, with the sweep's credit).
 6. Probes for made nodes (D2, octree step 6e), in its steps: solid chunks
    as ordinary nodes with sub-cube probes, replacing reveal (done); which
-   other nodes start at a probe; the frontier probes and the gap picks'
-   fate.
+   nodes start at a probe (done: by reason, the sweep's only); the
+   frontier probes and the gap picks' fate.
 
 ## Decisions
 
@@ -334,6 +334,10 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
   Surveyor reads none. Revisit when the sweep's place (Surveyor or tree) and
   its rate per unit time are replanned.
 
+- Which made nodes start at a probe is decided by why they were made, not
+  by content: only a node made for no sighting (the sweep's) starts at
+  probes; one made because something was seen installs coarse at once; an
+  always fine one installs fine.
 - Reveal is replaced by probes (octree step 6e). A solid chunk is made like
   any node (Brick from the cells already sampled, meshes made together,
   occupancy kept), so nothing is sampled twice. Each sub-cube of a made
@@ -352,9 +356,6 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
 
 ## Open
 
-- Which made nodes start at a probe and which install at once; decided
-  with an underground scenario (above ground, 3 to 8% of the chunks made
-  are solid and nothing shows the difference).
 - Whether a coarse sub-cube goes back to a probe after a long unseen time.
 - A probe's look while it stands: magenta today, which is useful for
   debugging and is acceptable. If an invisible probe doesn't work later, it

@@ -722,12 +722,14 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
         }
     ++stats.nodesMade;
     if (remesh) requests_.erase(key(n.box));
+    if (remesh) n.unseen = false;  // meshed again for a replacement or a merge: wanted drawn
     if (n.box.log2Size == kChunkLog2 && d.brick()) ++stats.chunksMade;
     if (n.atDrawSize() && !remesh) {
         // What wanted it (the claim check: every leaf made has a reason).
         const auto w = requests_.find(key(n.box));
         const Why why = n.eager ? Why::Eager : w != requests_.end() ? w->second.why : swapping_.count(key(n.box)) ? Why::Swap : Why::Untagged;
         swapping_.erase(key(n.box));
+        n.unseen = why == Why::Sweep;
         ++madeBy_[static_cast<std::size_t>(why)];
         if (!madeEver_.insert(key(n.box)).second) ++remade_;
         if (w != requests_.end()) requests_.erase(w);

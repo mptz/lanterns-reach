@@ -1310,8 +1310,23 @@ them, noted in brackets.
         noise. Underground (the new scenario, 1,200 frames): 56 chunks made
         by the gap picks, 454 3D items in view, 276,199 quads; the capture
         is a cave passage.
-   2. Which other made nodes start at a probe (buried or behind terrain),
-      decided with that scenario; optionally coarse back to a probe.
+   2. Which made nodes start at a probe: by reason, not by content (agreed
+      2026-12-12). A node made for no sighting, that is, one only the sweep's
+      rays asked for, starts its sub-cubes at probes; one made because
+      something was seen (a sample, a gap pick, a probe, a swap), or meshed
+      again as a replacement, installs coarse at once; an always fine one
+      installs fine. The sweep is the only case where nothing has shown the
+      node. Built (`TerrainNode::unseen`, from the request's `Why` in
+      `Terrain::install`; `testUnseenProbes`): HD 620, the six runs and the
+      underground scenario against step 1: at the end of a run 63 to 152
+      sub-cubes still stand at probes (nobody sampled them), the coarse
+      ones 100 to 140 fewer (e.g. 333 → 231, 404 → 263); the sweep makes
+      the same within a few (67 → 77, 76 → 77, 59 → 65, 74 → 65, 54 → 60,
+      15 → 10 underground); 3D items in view within 8; the G-buffer and
+      lighting passes and frame p99 within noise (underground 62 → 23 ms,
+      which I don't explain); the underground capture is the same cave
+      passage with no probe box in view. Not yet: coarse back to a probe
+      after a long unseen time.
    3. Probes at the frontier of made terrain, from the Surveyor; then the
       gap picks decided (a count that should stay 0 after start-up, if
       every hole has a probe) and the sweep's place.

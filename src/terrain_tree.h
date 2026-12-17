@@ -86,6 +86,11 @@ struct TerrainNode {
     // node that becomes a draw node is discarded, to be classified and
     // meshed again as one (until b4).
     bool meshed = false;
+    // Made for no sighting (octree step 6e): only the sweep's rays asked for
+    // it, so no pixel has shown it. Its sub-cubes stand at probes until a seen
+    // sample lands on them; a node made for a sighting (a sample, a gap, a
+    // probe, a swap) or meshed again as a replacement installs at once.
+    bool unseen = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (a priority: make it first; today the chunks around the
     // viewpoint's).
