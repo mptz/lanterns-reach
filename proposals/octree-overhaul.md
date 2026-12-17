@@ -1262,7 +1262,7 @@ them, noted in brackets.
      three views: the same ground, the same walls filled, by other sources
      by then; how long a wall lingers is what the interim costs, not
      measured here (the probes' coverage measurement). No validation errors.
-6e. **Probes for made nodes, replacing reveal** (planned; decisions in
+6e. **Probes for made nodes, replacing reveal** (step 1 built, 2026-12-12; decisions in
    `terrain-signals.md`, states in `design/terrain-states.md`, "Planned:
    probes for made nodes"). A reveal makes a certain solid chunk again, a
    second full request (the noise sampled twice: 20 to 50 ms). Instead a
@@ -1285,7 +1285,31 @@ them, noted in brackets.
       decides on, painted yellow in `lighting.frag`; one colour, a
       debugging aid. Above ground
       this changes little (3 to 8% of the chunks made are solid); an
-      underground scenario is needed to see an effect, and doesn't exist.
+      underground scenario is needed to see an effect.
+      - **Built** (2026-12-12): `contentOf` keeps a certain solid chunk's
+        Brick (one more pass over the sampled grids for its cells; not
+        yet timed); `plannedAt` answers Drawn for it; its sub-cubes start
+        at `SubMesh::Probe` (their fine mesh's bounds as a box, magenta)
+        unless the node is always fine, and the first seen sample on one
+        installs its coarse mesh (`refreshSubCubes`); a sample on a probe
+        also walks for unmade cells in front, as any 3D sample does;
+        `Terrain::reveal`, `makeRevealed`, `revealed`,
+        `PlannedAnswer::Solid` and `CellPass::Solid` are gone, and
+        `firstAlong` ends Blocked at a certain solid chunk. The yellow dots
+        hold for 30 readbacks (an action is rare). Gauge
+        `terrain.subcubes.probe`; new `scenarios/terrain/underground.json`.
+        Tests: `testSolidChunks` (49 solid chunks, each with a Brick and an
+        occupancy, all answering Drawn), `testSolidProbes` (232 sub-cubes
+        at probes, 160 always fine at fine; a sample installed one alone);
+        `testReveal` retired.
+        HD 620, the six runs of `terrain-signals.md` section 3 against
+        before: chunks made by each source the same within a few (the sweep
+        70 → 67, 60 → 63, 77 → 76; Sample3D 11 → 14 at one walk), 3D items
+        in view 318 → 318, 212 → 214, 299 → 297, 135 → 136, 216 → 230,
+        51 → 50, the G-buffer and lighting passes and frame p99 within
+        noise. Underground (the new scenario, 1,200 frames): 56 chunks made
+        by the gap picks, 454 3D items in view, 276,199 quads; the capture
+        is a cave passage.
    2. Which other made nodes start at a probe (buried or behind terrain),
       decided with that scenario; optionally coarse back to a probe.
    3. Probes at the frontier of made terrain, from the Surveyor; then the

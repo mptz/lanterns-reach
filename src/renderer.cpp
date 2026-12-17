@@ -340,6 +340,33 @@ void Renderer::readFragments(Frame& f) {
     f.fragmentQueries = 0;
 }
 
+void Renderer::showSamples(const std::vector<gap::Sample>& samples) {
+    for (ShownSample& s : shownList_) ++s.age;
+    std::erase_if(shownList_, [](const ShownSample& s) { return s.age > kShowSamplesFor; });
+    for (const gap::Sample& s : samples) {
+        const auto same = std::find_if(shownList_.begin(), shownList_.end(), [&](const ShownSample& o) { return o.x == s.x && o.y == s.y; });
+        if (same != shownList_.end()) same->age = 0;  // the same pixel again (a probe's sample that also walked)
+        else shownList_.push_back({s.x, s.y, 0});
+    }
+    shownSamples_.fill(0);
+    const vk::Extent2D e = ctx_.swapchain.extent;
+    const std::uint32_t tw = gap::tileWidth(e.width), th = gap::tileHeight(e.height);
+    if (tw == 0 || th == 0) return;
+    // The newest first, two to a tile.
+    std::vector<const ShownSample*> order;
+    for (const ShownSample& s : shownList_) order.push_back(&s);
+    std::sort(order.begin(), order.end(), [](const ShownSample* a, const ShownSample* b) { return a->age < b->age; });
+    for (const ShownSample* s : order) {
+        const std::uint32_t tile = std::min(s->y / th, gap::kGapTilesY - 1) * gap::kGapTilesX + std::min(s->x / tw, gap::kGapTilesX - 1);
+        for (std::uint32_t k = 0; k < gap::kSamplesPerTile; ++k) {
+            std::uint32_t& slot = shownSamples_[tile * gap::kSamplesPerTile + k];
+            if (slot != 0) continue;
+            slot = (s->x + 1) | (s->y << 16);
+            break;
+        }
+    }
+}
+
 void Renderer::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame) {
     lastSeen_.resize(kMaxItems, 0);
     auto& reg = telemetry::registry();
@@ -483,6 +510,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         std::uint32_t* pick = words + gap::kHeaderWords;
         std::uint32_t* shown = pick + gap::kGapTiles;
         auto* seen = reinterpret_cast<std::uint64_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kSampleOffset);
+        auto* shownSeen = reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kShownSampleOffset);
         if (f.gapsWritten) {
             f.gaps->invalidate(gap::kBufferBytes);
             const std::uint32_t tw = words[2], th = words[3], scramble = gap::scramble(words[1]);
@@ -512,7 +540,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             pick[t] = 0;
             shown[t] = gapShown_[t];
         }
-        for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0;  // none until a drawn pixel offers a key
+        for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0, shownSeen[s] = shownSamples_[s];  // none until a drawn pixel offers a key
         f.gaps->flush(gap::kBufferBytes);
         f.gapsWritten = true;
         f.gapCamera = camera.position;

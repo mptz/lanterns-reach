@@ -229,11 +229,13 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
 }
 
 void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame, double now) {
+    acted_.clear();
     for (const gap::Sample& s : samples) {
         if (s.item == 0) continue;
         const std::uint32_t item = s.item - 1;
         // A probe seen: its child requested (octree step 5).
         if (const auto p = probeChild_.find(item); p != probeChild_.end()) {
+            acted_.push_back(s);
             Probe& probe = probes_.at(p->second);
             if (!probe.seen) probe.seen = true, ++probesSeen_;
             const TerrainNode& c = terrain_.node(p->second);
@@ -247,6 +249,7 @@ void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint
         const TerrainNode& n = terrain_.node(id);
         if (!n.meshed) continue;
         SubCube& c = subCubes_.at(id)[octant->second];
+        if (c.mesh == SubMesh::Probe) acted_.push_back(s);  // its mesh installs
         c.seenAt = now;
         const auto bit = static_cast<std::uint8_t>(1u << octant->second);
         if ((n.seenOctants & bit) == 0) terrain_.reportSeen(id, static_cast<std::uint8_t>(n.seenOctants | bit));
@@ -280,7 +283,7 @@ void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& in
             ++sampleStats_.twoD;
             if (terrainKind(node->second) != (kTerrain2D | kTerrainInReach)) continue;
             const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + ray(s) * (s.distance / gap::kSampleNear);
-            if (terrain_.request(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D;
+            if (terrain_.request(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D, acted_.push_back(s);
         } else {
             ++sampleStats_.threeD;
             threeD.push_back(&s);
@@ -295,7 +298,7 @@ void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& in
         ++sampleStats_.walks;
         const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
         if (e && e->state == CellPass::Want && terrain_.request(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now))
-            ++sampleStats_.found3D;
+            ++sampleStats_.found3D, acted_.push_back(s);
     }
     sampleRotate_ += n;
     sampleStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

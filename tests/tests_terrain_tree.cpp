@@ -2248,6 +2248,7 @@ void testSolidProbes() {
     gap::Sample sample;
     sample.item = item + 1;
     view.noteSamples({sample}, 1, 1.0);
+    CHECK(view.actedSamples().size() == 1 && view.actedSamples()[0].item == sample.item);  // shown yellow
     int coarse = 0, probes = 0;
     for (const TerrainView::SubCube& c : *view.subCubes(target)) {
         coarse += c.mesh == TerrainView::SubMesh::Coarse || c.mesh == TerrainView::SubMesh::Fine ? 1 : 0;

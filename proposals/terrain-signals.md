@@ -82,7 +82,7 @@ readback.
 | # | Mechanism | Sketch (`octree-overhaul.md`, 6d) |
 |---|---|---|
 | D1 | **Background sweep** | Built (octree 6d): 4 CPU rays a frame (owner, 2026-12-12), weighted toward the horizon and the player's movement, walked by `Terrain::firstVisibleAlong` (not the picks' `firstAlong`: it stops where a made node's occupancy, one bit per 2×2×2 block, blocks the ray) out to 1,024; requests at the lowest priority, built against a credit of 10% of the frame thread (`terrain.sweepBuildShare`), at most 32 outstanding; measured in `octree-overhaul.md`. A base that makes "nothing lingers" hold; "seen" keeps meaning drawn in the frustum. |
-| D2 | **Probes for made and unmade nodes** (planned; octree step 6e) | Replaces reveal and the invisible stages. One probe per sub-cube of a made node whose mesh isn't installed yet, one box per unmade node; a seen sample on a probe installs the sub-cube's coarse mesh, or requests the node. Opaque while they stand; detection is the seen samples. Stages 2 and 3 (depth-only probes, the depth-pyramid box test, per-probe flags) are not planned. |
+| D2 | **Probes for made and unmade nodes** (octree step 6e; step 1 built: solid chunks) | Replaces reveal and the invisible stages. One probe per sub-cube of a made node whose mesh isn't installed yet, one box per unmade node; a seen sample on a probe installs the sub-cube's coarse mesh, or requests the node. Opaque while they stand; detection is the seen samples. Stages 2 and 3 (depth-only probes, the depth-pyramid box test, per-probe flags) are not planned. |
 
 ## 3. What each source has made, and what it costs
 
@@ -203,7 +203,8 @@ switches and coarsenings were not re-measured here.
     again as a `Produce::Node` request, which samples both grids over the
     chunk's box and builds the Brick: 20 to 50 ms for a node whose noise
     was sampled when it was classified. The Cartographer keeps no sampled
-    values between requests. Replaced by D2.
+    values between requests. Removed in octree step 6e's step 1: a certain
+    solid chunk is made like any node, its sub-cubes at probes until seen.
 14. **Most of what the sweep makes is air.** Counted once, over five runs
     (the counters are not kept): of the chunks the sweep made, 19 to 31
     were mixed and 27 to 59 air. A cube request that yields air costs about
@@ -317,8 +318,9 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
    seen-item case has exactly one owner.
 5. Classes in the request queue (ordering, with the sweep's credit).
 6. Probes for made nodes (D2, octree step 6e), in its steps: solid chunks
-   as ordinary nodes with sub-cube probes, replacing reveal; which other
-   nodes start at a probe; the frontier probes and the gap picks' fate.
+   as ordinary nodes with sub-cube probes, replacing reveal (done); which
+   other nodes start at a probe; the frontier probes and the gap picks'
+   fate.
 
 ## Decisions
 

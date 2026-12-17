@@ -12,7 +12,8 @@
 // The per-frame buffer (std430): count, seed, tile width and height (pixels;
 // 0: no picks), then pick[kGapTiles] (this frame's keys, 0: none) and
 // shown[kGapTiles] (the latest readback's keys, which the gaps view paints
-// yellow), then the seen samples.
+// yellow), then the seen samples, then the pixels of those that led to an
+// action (the same yellow).
 //
 // Seen samples (proposals/octree-overhaul.md, plan steps 2 and 4; owner,
 // 2026-12-12: a trickle, like the picks): per tile and frame
@@ -54,7 +55,11 @@ inline constexpr double kSampleNear = 0.05;  // Camera::kNear (depth = near / vi
 inline constexpr std::uint32_t kSamples = kGapTiles * kSamplesPerTile;
 inline constexpr std::uint64_t kSampleOffset = 4ull * (kHeaderWords + 2ull * kGapTiles);  // bytes: the keys, 8-aligned
 static_assert(kSampleOffset % 8 == 0, "the seen samples' 64-bit keys must be 8-aligned (std430)");
-inline constexpr std::uint64_t kBufferBytes = kSampleOffset + 8ull * kSamples;
+// The samples worth showing (the gaps view's yellow, octree step 6e): per tile
+// kSamplesPerTile pixels, (x + 1) | y << 16, 0 none, written by the CPU like
+// shown[].
+inline constexpr std::uint64_t kShownSampleOffset = kSampleOffset + 8ull * kSamples;
+inline constexpr std::uint64_t kBufferBytes = kShownSampleOffset + 4ull * kSamples;
 
 // A seen sample, as read back.
 struct Sample {

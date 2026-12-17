@@ -34,8 +34,6 @@ The work will become multithreaded, so no field has two writers (owner,
 Every other input is a request to the owner of what it changes:
 - a **release** (a retiring subtree is no longer drawn) goes to the Surveyor,
   since it changes shape;
-- a **reveal** (a ray reached a node whose content says there is nothing
-  to draw) goes to the node's maker, to make it meshable;
 - a **request** (a gap walk found a node to generate; `want` in the code
   today) goes to the maker's queue.
 
@@ -46,10 +44,9 @@ answered later; a call that does the work then and there is `make(…)`
 (the Cartographer's call, done synchronously today, is a `make`). Where
 requests need telling apart, the name says what is asked:
 `requestMake`, `requestMesh`. A flag names a status, a transition an
-action: the flag `revealed`, the transition `reveal` (owner, 2026-12-12:
-`seen` renamed `revealed`; "seen" now means a sampled pixel showed the
-node, below). Invariants that span two owners' fields are
-checked where they hand over.
+action ("seen" means a sampled pixel showed the node, below; the flag
+`revealed` and the transition `reveal` went in octree step 6e). Invariants
+that span two owners' fields are checked where they hand over.
 
 ## The state of a node
 
@@ -81,9 +78,6 @@ split), the Surveyor's **intent**, and a few **flags**.
   - **meshed:** the view holds meshes for its current data;
   - **installed:** the renderer has those meshes at their latest version;
   - **drawn:** the view draws it;
-  - **revealed:** its content says there is nothing to draw (today, a
-    certain solid chunk), but a ray reached it, so it is switched to
-    something meshable and meshed (set by the transition reveal);
   - later, two flags for its Brick (owner, 2026-12-09): **Brick kept**
     (held so it needn't be regenerated, a choice of memory against time)
     and **edited** (it can't be regenerated, so it is always kept, and
@@ -114,7 +108,9 @@ one follows: Full draws 1 and 2, Coarse2 2 and 4, Coarse4 4 and 8, Coarse8
 The view holds, per sub-cube:
 - both meshes, off the GPU until installed (owner, 2026-12-12: made
   together; meshing time matters far less than GPU time);
-- **installed:** none, coarse or fine (one at a time, under one item);
+- **installed:** none, probe, coarse or fine (one at a time, under one item; a
+  probe is a small box in place of a mesh, until a seen sample lands on it,
+  below);
 - **seen:** when (seconds) a seen sample (a sampled pixel's item id,
   read back a frame or two late) last landed on it;
 - its **timeout** (step 5b), and whether the **fine reach** locks it
@@ -196,8 +192,7 @@ The named states are combinations of shape, intent and flags.
 | Held | drawn, being replaced | yes, until the replacement is drawn |
 | Empty | classified Air, nothing to mesh | nothing to draw |
 | Uniform | content Air, Water or Solid at its level, not proven | still splits by distance |
-| Certain | uniform and proven | water: a water box if unsplit at Full; solid: not drawn unless revealed |
-| Revealed | nothing to draw by its content, reached by a ray | made meshable and meshed, then drawn as a draw node |
+| Certain | uniform and proven | water: a water box if unsplit at Full; solid (a chunk): a draw node like any, meshed, its sub-cubes at probes until seen (octree step 6e) |
 | Retiring | detail None, something under it drawn | no, except held |
 | Eager | a chunk at Full, eager | yes once drawn; never released |
 
@@ -235,7 +230,6 @@ or by the Surveyor ahead of need, don't change an answer):
   | Drawn | meshed: drawn, or its meshes installing |
   | Pending | not made, or classified without meshes (merged back) |
   | Empty | air or water by its classification, certain or not |
-  | Solid | certain solid, not revealed |
   | NotRepresented | the plan stops above draw size here, nothing uniform above |
   | NotPlanned | no wanted node holds the point (outside every root, or not wanted) |
 
@@ -246,8 +240,8 @@ or by the Surveyor ahead of need, don't change an answer):
   wanting nothing (or another node) where something is still drawn.
 - **Along a ray** (`Terrain::firstAlong`, for the gap walks; callers pass
   the ray, owner 2026-12-09): the first cell on it the plan wants made
-  (Pending), or the first certain solid, and whether the ray was clear up
-  to it. A cell keeps the ray clear if the plan's answer is Empty or Drawn,
+  (Pending), or a certain solid chunk (Blocked: it hides what is behind it),
+  and whether the ray was clear up to it. A cell keeps the ray clear if the plan's answer is Empty or Drawn,
   or something is drawn there (a pick's ray saw nothing, so what is drawn
   there holds nothing on the ray); NotPlanned and NotRepresented with
   nothing drawn are passed but leave the ray not clear (asking the
@@ -255,7 +249,7 @@ or by the Surveyor ahead of need, don't change an answer):
   point queries, a 64-unit cell at a time; a traversal of the octree's
   nodes can replace it if its cost shows, without changing callers.
 - **Callers:** a request is made only where the plan's answer is Pending,
-  for that node; a reveal only where it is Solid, after a clear ray. (A
+  for that node. (A
   chunk's boundary face was signalled where its neighbour was Pending until
   octree step 6d removed the face picks.)
 
@@ -266,7 +260,7 @@ combinations of state, not the trees' structure, which is checked only
 where nodes move between parents). Cheap ones are fatal checks in every
 build, Debug and Release alike, at the transition that could break them;
 whole-tree walks run in tests only (no expensive checks in Debug). Since
-b8: fatal at their transitions, 1 (`reportDraw`), 2 (`install`, `reveal`),
+b8: fatal at their transitions, 1 (`reportDraw`), 2 (`install`),
 3's chunk-sized half (`addChildren`), 4 and 5 (`setIntent`,
 `addChildren`), 7 (`install`) and 8 (`addCubeRoot`, `removeRoot`); the
 tests walk both trees after every update for 1 to 9 (`checkInvariants`),
@@ -280,10 +274,9 @@ also fatal at `Terrain::reportSeen`.
    installed. For column nodes too: a column node is meshed when its data
    goes to the view (v0.2.16 b8). The view writes installed and drawn, so
    a node whose meshes go is reported neither at once.
-2. Proven implies uniform (a discard clears both); revealed implies a
-   chunk-sized leaf (owner, 2026-12-09: not "a draw node", which a revealed
-   chunk that retires no longer is); edited implies Brick kept (once
-   those flags exist).
+2. Proven implies uniform (a discard clears both); edited implies Brick
+   kept (once those flags exist). (Revealed implied a chunk-sized leaf;
+   the flag went in octree step 6e.)
 3. A split node isn't chunk-sized. A split node may be certain (owner,
    2026-12-09: a valid, consistent state, not an error): the build may
    find it so; nothing under it is made or drawn, the point query answers
@@ -354,7 +347,7 @@ also fatal at `Terrain::reportSeen`.
 | release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
 | classify | maker | planned → classified (and proven, if so) |
 | certify | maker | uniform → certain, from the surface's recorded extremes |
-| reveal | maker, at the view's request | a node with nothing to draw by its content → revealed, made meshable, meshed |
+| see a probe (octree step 6e) | view, from the seen samples | a sub-cube at probe → its coarse mesh installed (fine for an always fine node), on a sample landing on its item |
 | mesh | view | classified draw node → meshed (octree: its 8 sub-cubes' fine and coarse meshes made together; coarse installed, fine where always fine) |
 | see (octree) | view, from the seen samples | a sub-cube a sample landed on → seen; the node's seen octants reported to the tree |
 | refine a sub-cube (octree, step 5) | view | coarse → fine once seen |
@@ -408,51 +401,53 @@ children's guesses and the rules built on them):
 - **Made one per request,** nearest first, so a frame's budget spreads
   them.
 
-## Planned: probes for made nodes, replacing reveal (octree)
+## Probes for made nodes, replacing reveal (octree step 6e)
 
-Not built; the plan is step 6e of `proposals/octree-overhaul.md` and the
-decisions in `proposals/terrain-signals.md`.
+Built for certain solid chunks (step 1); the rest of the plan is in
+`proposals/octree-overhaul.md` (step 6e) and the decisions in
+`proposals/terrain-signals.md`.
 
-A certain solid chunk is not drawn today, and a ray that reaches it
-through clear cells reveals it (the **reveal** transition): the node is
-discarded and made again by a request of its own, which samples its noise
-a second time to build the Brick. The plan replaces that with the rule
-that whether a node has been *seen* decides what is on the GPU, whatever
-its content:
+Whether a node has been *seen* decides what is on the GPU, whatever its
+content. Reveal was a second full request for a certain solid chunk, to
+sample its noise again for a Brick; it is gone.
 - **A solid chunk is made like any node:** classified, its Brick built
-  from the cells already sampled for the classification, its 8 sub-cubes'
-  fine and coarse meshes made together and held in the view, and its
-  occupancy grid kept (all bits set). Nothing is sampled twice. (A
-  uniform Brick has storage width 0.) Certain Air and Water are as today:
-  nothing to mesh, no probe.
+  from the grids already sampled for the classification (one more pass
+  over them for the cells, no new sampling), its 8 sub-cubes' fine and
+  coarse meshes made together and held in the view, and its occupancy
+  grid kept (all bits set where it is solid). Certain Air and Water are as
+  before: nothing to mesh, no probe. A uniform water Brick stays one item.
 - **A sub-cube has a fourth state, `Probe`:** its item holds a small box
-  (its mesh bounds, as an upgrade's probe does) in place of a mesh. The
-  states of a sub-cube are probe, coarse and fine, entered in that order
-  by a seen sample landing on its item (the same path as coarse to fine:
-  `noteSamples`, the node's `seenOctants`). Only the seen sub-cubes
-  install.
+  (its fine mesh's bounds, as an upgrade's probe does) in place of a mesh.
+  The states of a sub-cube are probe, coarse and fine, entered in that
+  order by a seen sample landing on its item (the same path as coarse to
+  fine: `noteSamples`, the node's `seenOctants`). Only the seen sub-cubes
+  install. A solid chunk that is always fine (the Surveyor's, next to the
+  viewpoint) installs fine at once, whatever is seen.
 - **An unmade node keeps one probe for the node** (as an upgrade's unmade
-  child has today). When the node is made, that probe is replaced by its
-  sub-cubes' items, each starting at `Probe`.
-- **Detection is statistical:** the seen samples, as for coarse to fine.
-  A probe in the item-ID target is drawn, so it is opaque while it
-  stands (magenta today). A buried node's probe is hidden behind the
-  surface; an exposed one shows until its mesh installs.
-- **What goes:** `Terrain::reveal`, `makeRevealed`, `TerrainNode::revealed`,
+  child has today). Not yet changed: when a node is made it would be
+  replaced by its sub-cubes' items.
+- **Detection is statistical:** the seen samples, as for coarse to fine,
+  so a probe is drawn into the item-ID target and is opaque while it
+  stands (magenta). A buried node's probe is hidden behind the surface;
+  an exposed one shows until its mesh installs. A sample on a probe-state
+  sub-cube also walks for unmade cells in front, like any 3D sample.
+- **Gone:** `Terrain::reveal`, `makeRevealed`, `TerrainNode::revealed`,
   `PlannedAnswer::Solid` and `CellPass::Solid`, the reveal branches of
-  `signal` and `sweep`, the reveal transition and invariant 12 (`testReveal`).
-  A walk ends at a made node by its occupancy grid, as `firstVisibleAlong`
-  does already. `firstAlong` no longer returns "the first certain solid".
-- **What changes:** invariant 14 ("a node is installed when each of its
-  non-empty sub-cubes is") counts a probe as installed; invariants 15 and
-  17 and the held-parent rule (the parent is held until its seen children
-  are drawn, the others get probes) accept a made, meshed child whose
-  sub-cubes stand at probe.
-- **Not decided:** which made nodes start at `Probe` and which install at
-  once (buried or behind terrain against near the viewpoint: no above-ground
-  scenario shows the difference); whether a coarse sub-cube goes back to a
-  probe after a long unseen time (as fine goes back to coarse), for GPU
-  memory.
+  `signal` and `sweep`, the reveal transition, and the old invariant 12
+  (`testReveal`). A walk by `firstAlong` ends Blocked at a certain solid
+  chunk (it hides what is behind it); `firstVisibleAlong` ends at any made
+  node by its occupancy grid.
+- **Changed:** `plannedAt` answers Drawn for a certain solid chunk. The
+  node is `uniform()` and `certain()` as before, and drawn (the view's
+  `cover3` treats it as covering its area at once, as before).
+- **Not decided:** which other made nodes start at `Probe` and which
+  install at once (buried or behind terrain against near the viewpoint);
+  whether a coarse sub-cube goes back to a probe after a long unseen time,
+  for GPU memory; probes at the frontier of made terrain.
+- **Debugging:** in the gaps view, the samples that led to an action (a
+  sample on a probe, on the in-reach 2D that requested, or on a 3D item
+  whose walk requested) are painted yellow with the gap picks, for about
+  half a second (30 readbacks).
 
 ## The draw rule
 
@@ -487,14 +482,14 @@ of rules spread through the view, and is tested case by case.
 
 ## Naming
 
-(Octree, owner 2026-12-12) The flag `seen` becomes `revealed`; "seen" is
-the sampled-pixel signal.
+(Octree, owner 2026-12-12) The flag `seen` became `revealed` ("seen" is
+the sampled-pixel signal); `revealed` has since gone with reveal (step 6e).
 
 Two of today's names change (owner, 2026-12-09):
 - "coarse leaf" and `atLeafRung()` become a **draw node** and
   `atDrawSize()`;
 - `drawable()` ("at its draw size and not uniform") goes, since a uniform
-  node can be drawn (a water box, a revealed solid chunk). Where the meaning is
+  node can be drawn (a water box, a certain solid chunk). Where the meaning is
   "a draw node that may still need making", that is written out, or given
   a name for it once the states are settled.
 
@@ -570,7 +565,7 @@ if it starts to hold, so it is made a plain check there.
 | 9 and 19. 3D near the viewpoint released by moving away: the ground it drew drawn at once, and back again | `testStatesTileBack` | holds (octree 6a: 480 points, none undrawn at once, away or back; b4: tiles given back) |
 | 10. Retiring across the 2D and 3D: no gap | `testStatesRetiring` | holds (b4; before, 336 of 676 points drawn by nobody the frame after moving) |
 | 11. The two point queries: in a downgrade, the plan's answer the coarse node, the drawn one a retiring chunk; outside every root, neither | `testStatesPointQuery` | holds (b7: 225 of 225 ground points; before, a retiring node and a point outside every root both answered Outside) |
-| 12. A certain solid chunk reached by a ray | `testReveal` | holds |
+| 12. (Octree step 6e) A certain solid chunk is made like any node (a Brick, an occupancy, the plan's answer Drawn), its sub-cubes at probes until a seen sample lands on one, which installs that sub-cube alone; always fine ones at fine | `testSolidChunks`, `testSolidProbes` | holds (49 solid chunks, all with a Brick and an occupancy; 232 sub-cubes at probes, 160 always fine at fine) |
 | 13. Open sea's water box | `testWaterBoxes` | holds |
 | 14. A column leaf beyond the view radius | `testView` | holds |
 | 15. No node both eager and not wanted; detail None only under None | `testStatesIntent` | holds |

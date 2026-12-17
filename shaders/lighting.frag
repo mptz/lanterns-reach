@@ -48,6 +48,7 @@ layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapPick[kGapTiles];
     uint gapShown[kGapTiles];
     uint64_t gapSeen[kGapTiles * kSamplesPerTile];
+    uint gapShownSeen[kGapTiles * kSamplesPerTile];  // the samples that led to an action (a pixel, as gapShown)
 };
 
 uint hashPixel(uvec2 p, uint seed) {
@@ -98,13 +99,19 @@ void offerSample(ivec2 px, float depth) {
     }
 }
 
-// Whether a shown pick lies within a pixel of px (the gaps view's yellow).
-bool nearShownPick(ivec2 px) {
-    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
-    uint s = gapShown[tile.y * kGapTilesX + tile.x];
+// Whether a shown pick, or a shown sample that led to an action, lies within
+// a pixel of px (the gaps view's yellow).
+bool nearShown(uint s, ivec2 px) {
     if (s == 0u) return false;
     ivec2 p = ivec2(int(s & 0xFFFFu) - 1, int(s >> 16));
     return max(abs(px.x - p.x), abs(px.y - p.y)) <= 1;
+}
+bool nearShownPick(ivec2 px) {
+    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
+    uint t = tile.y * kGapTilesX + tile.x;
+    bool near = nearShown(gapShown[t], px);
+    for (uint k = 0u; k < kSamplesPerTile; ++k) near = near || nearShown(gapShownSeen[t * kSamplesPerTile + k], px);
+    return near;
 }
 
 
