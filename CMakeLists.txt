@@ -305,6 +305,7 @@ add_library(beacon_core STATIC
   src/surveyor.cpp
   src/terrain_mesh.cpp
   src/surface_mesh.cpp
+  src/occupancy.cpp
   src/far_tolerance.cpp
   src/slope_normal.cpp
   src/terrain_view.cpp

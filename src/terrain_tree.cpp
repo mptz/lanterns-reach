@@ -6,10 +6,12 @@
 #include <cstdio>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <variant>
 
 #include "cartographer/terra_toy.h"
 #include "fatal.h"
+#include "occupancy.h"
 #include "profiling.h"
 
 using namespace cartographer;
@@ -190,6 +192,7 @@ TerrainNodeId Terrain::addCubeRoot(const NodeBox& cube) {
     nodes_[id].box = cube;
     cubeRoots_.push_back(id);
     idle_ = false;
+    requestsStale_ = true;
     return id;
 }
 
@@ -231,12 +234,14 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     }
     nodes_[id].children = set;
     idle_ = false;
+    requestsStale_ = true;
     return set;
 }
 
 void Terrain::merge(TerrainNodeId id) {
     const SiblingSetId set = nodes_[id].children;
     if (set == kNoSiblingSet) return;
+    requestsStale_ = true;
     for (TerrainNodeId c : sets_[set].nodes) {
         merge(c);
         freeNode(c);
@@ -257,6 +262,7 @@ void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager, bool always
     FATAL_UNLESS(detail == Detail::None || n.isRoot() || nodes_[n.parent].detail != Detail::None,
                  "invariant 4: a wanted node under one not wanted");
     if (detail == Detail::None && n.detail != Detail::None) retiring_ = true;
+    if (n.detail != detail) requestsStale_ = true;
     n.detail = detail;
     n.eager = eager;
     n.alwaysFine = alwaysFine;
@@ -360,6 +366,7 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     n.content = cartographer::Content::Mixed;
     n.proven = false;  // invariant 2: proven only while classified uniform (v0.2.16 b8)
     n.surface = {};
+    n.occupancy.reset();
     n.seenOctants = 0;  // invariant 15: only while meshed
 }
 
@@ -519,6 +526,82 @@ std::optional<WalkEnd> Terrain::firstAlong(const WorldPos& from, const glm::dvec
     });
 }
 
+void Terrain::resolveRequests() {
+    requestsStale_ = false;
+    std::map<Key, MakeRequest> next;
+    for (const auto& [k, r] : requests_) {
+        const PlannedAt p = plannedAt(r.point[0], r.point[1], r.point[2]);
+        if (p.answer != PlannedAnswer::Pending) continue;  // made since, or the plan no longer wants it
+        auto [it, fresh] = next.try_emplace(key(p.box), r);
+        if (fresh) continue;
+        // Two wants for the node the plan now has: the stronger reason, the later renewal.
+        MakeRequest& m = it->second;
+        if (m.why == Why::Sweep && r.why != Why::Sweep) m.why = r.why;
+        m.seen = std::max(m.seen, r.seen);
+    }
+    requests_ = std::move(next);
+}
+
+std::optional<WalkEnd> Terrain::firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const {
+    const double len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    if (len <= 0.0) return std::nullopt;
+    const glm::dvec3 u = dir / len, o(from.x, from.y, from.z);
+    auto chunk = [&](const glm::dvec3& p) {
+        return ChunkMin{static_cast<std::int64_t>(std::floor(p.x / 64.0)) * 64, static_cast<std::int64_t>(std::floor(p.y / 64.0)) * 64,
+                        static_cast<std::int64_t>(std::floor(p.z / 64.0)) * 64};
+    };
+    // Where the ray leaves a box, past it by a hair so the next point is in the next one.
+    auto exitOf = [&](const glm::dvec3& lo, double size) {
+        double e = std::numeric_limits<double>::infinity();
+        for (int a = 0; a < 3; ++a)
+            if (u[a] != 0.0) e = std::min(e, ((u[a] > 0.0 ? lo[a] + size : lo[a]) - o[a]) / u[a]);
+        return e;
+    };
+    constexpr double kNudge = 1.0e-3;
+    double t = 0.0;
+    bool clear = true;
+    for (int guard = 0; t <= reach && guard < 4096; ++guard) {
+        const glm::dvec3 p = o + u * t;
+        const std::int64_t x = static_cast<std::int64_t>(std::floor(p.x)), y = static_cast<std::int64_t>(std::floor(p.y)),
+                           z = static_cast<std::int64_t>(std::floor(p.z));
+        const PlannedAt pa = plannedAt(x, y, z);
+        switch (pa.answer) {
+            case PlannedAnswer::Pending: return WalkEnd{chunk(p), CellPass::Want, clear};
+            case PlannedAnswer::Solid: return WalkEnd{chunk(p), CellPass::Solid, clear && t > 0.0};  // not the camera's own
+            default: break;
+        }
+        // The node the ray is in, and whether it holds something drawn.
+        TerrainNodeId id = kNoTerrainNode;
+        if (pa.answer == PlannedAnswer::Drawn) id = pa.node;
+        else if (pa.answer != PlannedAnswer::Empty) id = drawnAt(x, y, z);
+        const bool hasBox = pa.box.kind == NodeKind::Cube && pa.answer != PlannedAnswer::NotPlanned;
+        const NodeBox box = id != kNoTerrainNode ? nodes_[id].box : pa.box;
+        const bool boxed = id != kNoTerrainNode || hasBox;
+        double tExit;
+        if (boxed) {
+            tExit = exitOf({static_cast<double>(box.min.x), static_cast<double>(box.min.y), static_cast<double>(box.min.z)},
+                           static_cast<double>(std::int64_t{1} << box.log2Size));
+        } else {  // outside what the plan knows: a 64-unit cell at a time
+            const ChunkMin c = chunk(p);
+            tExit = exitOf({static_cast<double>(c.x), static_cast<double>(c.y), static_cast<double>(c.z)}, 64.0);
+            clear = false;
+        }
+        if (!(tExit > t)) tExit = t;  // a ray grazing the box's edge
+        if (id != kNoTerrainNode) {
+            const TerrainNode& n = nodes_[id];
+            if (!n.occupancy) return WalkEnd{chunk(p), CellPass::Blocked, clear};  // drawn, nothing to look through
+            const double scale = occupancy::kSide / static_cast<double>(std::int64_t{1} << n.box.log2Size);
+            const glm::dvec3 lo(static_cast<double>(n.box.min.x), static_cast<double>(n.box.min.y), static_cast<double>(n.box.min.z));
+            if (occupancy::blocked(*n.occupancy, (p - lo) * scale, (o + u * std::min(tExit, reach + 64.0) - lo) * scale))
+                return WalkEnd{chunk(p), CellPass::Blocked, clear};
+        } else if (pa.answer != PlannedAnswer::Empty) {
+            clear = false;  // something unknown here
+        }
+        t = tExit + kNudge;
+    }
+    return std::nullopt;
+}
+
 bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
     const PlannedAt p = plannedAt(x, y, z);
     if (p.answer != PlannedAnswer::Pending) return false;
@@ -534,7 +617,7 @@ bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, d
         for (const auto& [key, r] : requests_) sweeping += r.why == Why::Sweep ? 1 : 0;
         if (sweeping >= kMaxSweepRequests) return false;
     }
-    requests_.emplace(k, MakeRequest{why, now});
+    requests_.emplace(k, MakeRequest{why, now, {x, y, z}});
     idle_ = false;  // something to make
     return true;
 }
@@ -552,7 +635,7 @@ bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, do
     madeEver_.erase(key(box));
     discard(id);
     idle_ = false;
-    if (requests_.size() < kMaxRequests) requests_[key(box)] = MakeRequest{why, now};
+    if (requests_.size() < kMaxRequests) requests_[key(box)] = MakeRequest{why, now, {x, y, z}};
     return true;
 }
 
@@ -644,6 +727,9 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     FATAL_UNLESS(!n.proven || n.content != cartographer::Content::Mixed, "invariant 2: a proven node that isn't uniform");
     if (n.revealed && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
     n.surface = d.surface();
+    // Its occupancy, for the sweep (octree step 6d): a draw node's Brick, as a
+    // node's cells at its own size.
+    if (n.box.kind == NodeKind::Cube && n.atRungSize() && d.brick()) n.occupancy = std::make_shared<const occupancy::Grid>(occupancy::build(*d.brick()));
     // Invariant 7 (v0.2.16 b8): nothing solid above the surface, so a cube
     // node wholly above its footprint's surface (as its own samples have
     // it) is air or water.
@@ -867,6 +953,7 @@ bool Terrain::makeLeaf(TerrainNodeId leaf, BuildStats& stats) {
 
 BuildStats Terrain::build(double budgetMs, double budget3DMs) {
     ZoneScopedN("terrain.build");
+    if (requestsStale_) resolveRequests();
     BuildStats stats;
     bool more2D = true, more3D = true;
     for (;;) {

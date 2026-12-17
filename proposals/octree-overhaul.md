@@ -1215,6 +1215,31 @@ them, noted in brackets.
      +15 to +25 ms. `gaps_check` runs with the sweep off (its measure,
      the signals going quiet, never holds while the sweep has ground left
      to ask for). Tests: `testSweep`.
+   - **The sweep stops at what is made** (2026-12-12; owner's algorithm, the
+     CPU's, over a GPU draw of the rays: that would need a probe drawn for
+     every unmade node it should stop at). The first sweep passed through
+     drawn ground (`firstAlong` treats a drawn cell as seen-through, right
+     for a pixel's ray): of 281 asks over 300 rays, 12 were buried and
+     most others behind made ground. Now `Terrain::firstVisibleAlong`,
+     node by node: an unmade node on the ray is asked for and ends it
+     (`Want`); a made node is passed only where the ray has line-of-sight
+     to its exit through its occupancy, one bit per 2×2×2 block of its
+     Brick set where any cell is solid (`occupancy.h`, 32³ bits, 4 KB, built
+     with the Brick at install, kept on the node; water and air don't
+     block), else it ends there (`Blocked`); a certain solid node ends it
+     (`Solid`, revealed when the ray was clear to it); a node with no
+     occupancy blocks. Over the same 300 rays at the seed: 52 asks, none
+     buried, 248 ended by what is made. A ground-height stand-in
+     (`heightAt`, the node's surface range) was tried and dropped: 20 to
+     27 µs a call, 0.6 to 1.1 ms a frame, and wrong in caves. A want is
+     now stored as the point it was asked at, and the build asks the plan
+     again which node holds it when the plan's shape has changed (a split
+     or merge, `resolveRequests`), so a want survives its node being
+     split (tested; the box key it replaces was stranded by a split).
+     HD 620, six ground views, two runs, against the sweep passing through
+     made ground: the sweep 21 to 31 µs a frame, 59 to 82 chunks made in
+     20 s (39 to 49 before), 3D items in view 5 to 47 fewer, the GPU's
+     total −0.61 to +0.14 ms, p99 within noise; the walks within noise.
    - **Face picks removed** (2026-12-12; owner: the sweep first, the probes
      to replace them later). The boundary face's flag in gb2's alpha and
      its per-fragment computation in the G-buffer pass, the lighting pass's

@@ -23,6 +23,7 @@
 #include "packed_quad.h"
 #include "staging.h"
 #include "bitmask_mesh.h"
+#include "occupancy.h"
 #include "slope_normal.h"
 #include "surface_mesh.h"
 #include "surveyor.h"
@@ -3424,6 +3425,126 @@ void testSweep() {
                 rays, found, made, 100 * low / kRays);
 }
 
+// The sweep's line-of-sight (octree step 6d; owner, 2026-12-12). A node's
+// occupancy: one bit per 2×2×2 block of its Brick, set where any cell is
+// solid (water and air don't count), a uniform Brick all or none; a segment
+// through it blocked exactly where it crosses a set block. Then in a view:
+// the walk down from the camera is blocked by the ground it stands on (the
+// plain walk passes into what lies under it), the walk up reaches the first
+// unmade cell, none of the cells it asks for lie buried, and a want survives
+// the plan splitting its node (a want is a point, resolved against the plan
+// when the build looks).
+void testSweepWalk() {
+    namespace terra = cartographer::terra;
+    // The grid: a stone wall two blocks thick across a Brick (cells 20 to 23
+    // in x), a pool of water beside it.
+    auto brick = makePaletteBrick<cartographer::WorldgenMaterial>(2);
+    const std::uint32_t air = brick->append(cartographer::kWorldgenAir), stone = brick->append(terra::kStone), water = brick->append(terra::kWater);
+    for (int z = 0; z < 64; ++z)
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                brick->setIndex(static_cast<std::uint32_t>(brickCellIndex(x, y, z)), x >= 20 && x < 24 ? stone : (x >= 40 && x < 48 ? water : air));
+    const occupancy::Grid g = occupancy::build(*brick);
+    int solidBlocks = 0;
+    for (int z = 0; z < 32; ++z)
+        for (int y = 0; y < 32; ++y)
+            for (int x = 0; x < 32; ++x) solidBlocks += g.solid(x, y, z) ? 1 : 0;
+    CHECK(solidBlocks == 2 * 32 * 32 && g.solid(10, 3, 3) && g.solid(11, 31, 0) && !g.solid(9, 3, 3) && !g.solid(12, 3, 3) && !g.solid(21, 3, 3));
+    // A segment across the wall is blocked; one short of it, past it, along it or inside the water isn't.
+    CHECK(occupancy::blocked(g, {0.5, 5.5, 5.5}, {31.5, 5.5, 5.5}));
+    CHECK(!occupancy::blocked(g, {0.5, 5.5, 5.5}, {9.9, 5.5, 5.5}));
+    CHECK(!occupancy::blocked(g, {12.1, 5.5, 5.5}, {31.5, 5.5, 5.5}));
+    CHECK(!occupancy::blocked(g, {5.5, 0.0, 5.5}, {5.5, 32.0, 5.5}));
+    CHECK(occupancy::blocked(g, {5.5, 5.5, 5.5}, {16.5, 20.5, 25.5}));   // slanting through it
+    CHECK(!occupancy::blocked(g, {-10.0, 5.5, 5.5}, {-1.0, 5.5, 5.5}));  // wholly outside the box
+    CHECK(occupancy::blocked(g, {-10.0, 5.5, 5.5}, {40.0, 5.5, 5.5}));   // clipped to it first
+    occupancy::Grid none, all;
+    all.bits.fill(~std::uint64_t{0});
+    CHECK(!occupancy::blocked(none, {0, 0, 0}, {32, 32, 32}) && occupancy::blocked(all, {0, 0, 0}, {1, 1, 1}) && !none.any() && all.any());
+    const UniformBrick<cartographer::WorldgenMaterial> sea(terra::kWater), rock(terra::kStone), sky(cartographer::kWorldgenAir);
+    CHECK(!occupancy::build(sea).any() && !occupancy::build(sky).any() && occupancy::build(rock).solid(31, 31, 31));
+    // In a view.
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("signal test", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("signal test");
+    (void)view.update(vp);
+    Terrain& tr = const_cast<Terrain&>(view.terrain());
+    // Every drawn chunk has an occupancy; a node with no Brick has none.
+    int drawnWith = 0, drawnWithout = 0;
+    {
+        std::vector<TerrainNodeId> stack(tr.cubeRoots().begin(), tr.cubeRoots().end());
+        while (!stack.empty()) {
+            const TerrainNode& n = tr.node(stack.back());
+            stack.pop_back();
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : tr.siblings(n.children).nodes) stack.push_back(c);
+            } else if (n.classified && n.meshed && n.box.kind == NodeKind::Cube) {
+                (n.occupancy ? drawnWith : drawnWithout) += 1;
+            }
+        }
+    }
+    CHECK(drawnWith > 0);
+    std::printf("  sweep walk: %d made nodes with an occupancy, %d without (uniform bricks)\n", drawnWith, drawnWithout);
+    const std::optional<WalkEnd> down = tr.firstVisibleAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
+    CHECK(down && down->state == CellPass::Blocked);
+    const std::optional<WalkEnd> plain = tr.firstAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
+    CHECK(!plain || plain->state != CellPass::Blocked);
+    const std::optional<WalkEnd> up = tr.firstVisibleAlong(vp, {0.0, 0.0, 1.0}, 1024.0);
+    CHECK(up && up->state == CellPass::Want && static_cast<double>(up->at.z) > vp.z - 64.0);
+    // Over the sweep's own rays: the cells asked for, the ground's height below them.
+    {
+        std::uint64_t rng = 2024;
+        int plainBuried = 0, plainAsks = 0, visBuried = 0, visAsks = 0, blockedEnds = 0;
+        auto buried = [&](const ChunkMin& c) { return static_cast<double>(c.z) + 64.0 < tr.heightAt(static_cast<double>(c.x) + 32.0, static_cast<double>(c.y) + 32.0) - 64.0; };
+        for (int i = 0; i < 300; ++i) {
+            const glm::dvec3 d = TerrainView::sweepDirection(rng, {0.0, 0.0, 0.0});
+            if (const auto e = tr.firstAlong(vp, d, 1024.0); e && e->state == CellPass::Want) ++plainAsks, plainBuried += buried(e->at) ? 1 : 0;
+            if (const auto e = tr.firstVisibleAlong(vp, d, 1024.0)) {
+                if (e->state == CellPass::Want) ++visAsks, visBuried += buried(e->at) ? 1 : 0;
+                blockedEnds += e->state == CellPass::Blocked ? 1 : 0;
+            }
+        }
+        std::printf("  sweep walks, 300 rays: plain %d asks (%d buried); stopping at what is made %d (%d buried), %d blocked\n", plainAsks,
+                    plainBuried, visAsks, visBuried, blockedEnds);
+        CHECK(visBuried == 0 && blockedEnds > 0 && visAsks < plainAsks);
+    }
+    // A want survives its node being split: a coarse unmade leaf wanted at a
+    // point, then split as the Surveyor would, and the build makes the child
+    // holding the point, tagged as asked.
+    std::optional<std::array<std::int64_t, 3>> point;
+    for (std::int64_t dz = -768; dz <= 768 && !point; dz += 128)
+        for (std::int64_t dy = -768; dy <= 768 && !point; dy += 128)
+            for (std::int64_t dx = -768; dx <= 768 && !point; dx += 128) {
+                const std::int64_t x = static_cast<std::int64_t>(vp.x) + dx, y = static_cast<std::int64_t>(vp.y) + dy, z = static_cast<std::int64_t>(vp.z) + dz;
+                const PlannedAt l = tr.plannedAt(x, y, z);
+                if (l.answer == PlannedAnswer::Pending && l.box.log2Size >= 7 && l.box.log2Size <= 9 && isCoarse(tr.node(l.node).detail))
+                    point = std::array<std::int64_t, 3>{x, y, z};
+            }
+    CHECK(point.has_value());
+    if (point) {
+        const auto [x, y, z] = *point;
+        const PlannedAt before = tr.plannedAt(x, y, z);
+        CHECK(tr.request(x, y, z, Why::Gap, 0.0) && tr.requestCount() == 1);
+        // The plan splits it (a rung nearer): the node an inner one (Full), each
+        // child's detail its size's.
+        const SiblingSetId set = tr.addChildren(before.node);
+        tr.setIntent(before.node, Detail::Full, false);
+        for (TerrainNodeId c : tr.siblings(set).nodes) {
+            const int l2 = tr.node(c).box.log2Size;
+            tr.setIntent(c, l2 == cartographer::kChunkLog2 ? Detail::Full : l2 == 7 ? Detail::Coarse2 : l2 == 8 ? Detail::Coarse4 : Detail::Coarse8, false);
+        }
+        const PlannedAt after = tr.plannedAt(x, y, z);
+        CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
+        const int gapsBefore = tr.madeBy()[static_cast<std::size_t>(Why::Gap)];
+        for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)tr.build(1e-9, 1e-9);
+        CHECK(tr.plannedAt(x, y, z).answer != PlannedAnswer::Pending);
+        CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+        std::printf("  sweep walk: a want at a point in a %lld-unit leaf survived its split: the %lld-unit child made, tagged by the want\n",
+                    static_cast<long long>(std::int64_t{1} << before.box.log2Size), static_cast<long long>(std::int64_t{1} << after.box.log2Size));
+    }
+}
+
 // Seam caps (octree step 5; design/terrain-states.md, "Sub-cubes"): on a
 // made-up Brick whose ground is 20 cells deep except in the upper half
 // along one axis, where it is 9, and the same turned onto each axis: caps
@@ -3599,6 +3720,7 @@ void runTerrainTreeTests() {
     testBelow2D();
     testSignals();
     testSweep();
+    testSweepWalk();
     testProbes();
     testRungs();
     testHighAbove();

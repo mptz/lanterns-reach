@@ -37,6 +37,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -47,6 +48,10 @@
 #include "cartographer/cartographer.h"
 #include "coords.h"
 #include "fatal.h"
+
+namespace occupancy {
+struct Grid;
+}
 
 using TerrainNodeId = std::uint32_t;
 inline constexpr TerrainNodeId kNoTerrainNode = std::numeric_limits<TerrainNodeId>::max();
@@ -103,6 +108,10 @@ struct TerrainNode {
     // (Octree) the octants a seen sample landed on since it was meshed (the
     // view's report, Terrain::reportSeen; bit x + 2y + 4z).
     std::uint8_t seenOctants = 0;
+    // (Octree step 6d) a draw node's occupancy, one bit per 2×2×2 block of
+    // its Brick (occupancy.h), made with its Brick: the sweep's line-of-sight.
+    // None for a node with no Brick (a uniform node, an inner one).
+    std::shared_ptr<const occupancy::Grid> occupancy;
     TerrainNodeId parent = kNoTerrainNode;
     SiblingSetId children = kNoSiblingSet;  // half-size nodes of its kind
     bool live = false;                      // in the slab's use
@@ -282,6 +291,15 @@ public:
     // there (the ray saw nothing in it); NotPlanned and NotRepresented with
     // nothing drawn are passed, the ray no longer clear.
     std::optional<WalkEnd> firstAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
+    // The same walk for a ray no pixel has seen past (the sweep's; octree
+    // step 6d), node by node: an unmade node on the ray ends it (Want, at
+    // the cell the ray entered it by); a made node with something drawn is
+    // passed only where the ray has line-of-sight to its exit through its
+    // occupancy (occupancy.h), else the walk ends there (Blocked); air and
+    // water nodes are passed; a certain solid node ends it (Solid). A drawn
+    // node with no occupancy blocks. `clear` is whether the ray crossed
+    // nothing unknown.
+    std::optional<WalkEnd> firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
     // Wants the node the plan means at that point made, for `why`, as of
     // `now` (seconds): added to the wanted set, or its time renewed (a
     // sweep's request another source names becomes that source's: the first
@@ -410,11 +428,17 @@ private:
     WorldPos focus_{};
     bool idle_ = false;
     bool retiring_ = false;  // something may be retiring (release has work)
+    // A want, by the node the plan had at its point when asked (the key) and
+    // the point itself: the plan may split or merge that node, so the build
+    // asks again which node holds the point (resolveRequests).
     struct MakeRequest {
         Why why;
         double seen;  // when a signal last named it (seconds)
+        std::array<std::int64_t, 3> point{};
     };
     std::map<Key, MakeRequest> requests_;
+    bool requestsStale_ = false;  // the plan's shape changed since they were resolved
+    void resolveRequests();
     std::array<int, kWhyCount> madeBy_{};
     std::set<Key> swapping_;  // draw nodes wanted to complete a swap (Why::Swap)
     bool sweepStep_ = false;  // the last 3D step made toward only the sweep's wanted

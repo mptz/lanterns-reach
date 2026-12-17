@@ -675,12 +675,14 @@ void TerrainView::sweep(const WorldPos& camera, double now) {
     for (int k = 0; k < rays; ++k) {
         const glm::dvec3 dir = sweepDirection(sweepRng_, sweepVelocity_);
         ++sweepStats_.rays;
-        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
+        // No pixel has seen past what is made: the walk stops at the first
+        // unmade node, and at a made one it has no line-of-sight through.
+        const std::optional<WalkEnd> e = terrain_.firstVisibleAlong(camera, dir, reach);
         if (!e) continue;
         const ChunkMin& c = e->at;
         if (e->state == CellPass::Want) {
             if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) ++sweepStats_.found;
-        } else if (e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) {
+        } else if (e->state == CellPass::Solid && e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) {
             ++sweepStats_.found;
             ++sweepStats_.revealed;
             plannedAt_.reset();

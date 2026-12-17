@@ -9,7 +9,9 @@
 //   - Want: the walk ends there, a cell to make;
 //   - Solid: the walk ends there, a certain solid cell (clear, if the
 //     ray was clear up to it and it isn't the camera's own: from inside a
-//     node its faces don't show).
+//     node its faces don't show);
+//   - Blocked: the walk ends there, the ray stopped by a made node's
+//     geometry (Terrain::firstVisibleAlong, the sweep's).
 
 #include <cmath>
 #include <cstdint>
@@ -24,12 +26,12 @@ struct ChunkMin {
     constexpr bool operator==(const ChunkMin&) const = default;
 };
 
-enum class CellPass : std::uint8_t { Clear, Unclear, Want, Solid };
+enum class CellPass : std::uint8_t { Clear, Unclear, Want, Solid, Blocked };
 
 // Where a walk ended: the first cell wanted, or a certain solid one.
 struct WalkEnd {
     ChunkMin at;
-    CellPass state = CellPass::Want;  // Want or Solid
+    CellPass state = CellPass::Want;  // Want, Solid or Blocked
     bool clear = true;
 };
 
@@ -66,6 +68,7 @@ std::optional<WalkEnd> walkRay(const WorldPos& from, const glm::dvec3& dir, doub
         switch (pass(c)) {
             case CellPass::Want: return WalkEnd{c, CellPass::Want, clear};
             case CellPass::Solid: return WalkEnd{c, CellPass::Solid, clear && t > 0.0};  // not the camera's own
+            case CellPass::Blocked: return WalkEnd{c, CellPass::Blocked, clear};
             case CellPass::Unclear: clear = false; break;
             case CellPass::Clear: break;
         }
