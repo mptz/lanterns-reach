@@ -79,16 +79,24 @@ void offerPick(ivec2 px) {
 void offerSample(ivec2 px, float depth) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
     uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
-    uint item = texelFetch(gb3, px, 0).r >> 16u;  // the item id + 1 (gbuffer.h)
+    uint ids = texelFetch(gb3, px, 0).r;
+    uint item = ids >> 16u;  // the item id + 1 (gbuffer.h)
+    // A visibility probe's pixel (its material's property, octree step 6e): the
+    // only kind eligible for slot 0, and not eligible for slot 1.
+    bool probe = (uint(materials[ids & 0xFFFFu].pbr.w) & 2u) != 0u;
     uint h = (uint(px.x) * 0x9E3779B1u ^ uint(px.y) * 0x85EBCA77u ^ gapSeed) * 0xC2B2AE3Du;
     h ^= h >> 15;
     uint t = tile.y * kGapTilesX + tile.x, first = t * kSamplesPerTile;
     bool oneTile = subgroupAllEqual(t);
     for (uint n = 0u; n < kSamplesPerTile; ++n) {
         uint r = n == 0u ? h >> 16u : h & 0xFFFFu;
-        // The subgroup's winner in 32 bits (its random bits, then its lane,
-        // so no two lanes tie); only it builds the 64-bit key and offers it.
-        bool offer = !oneTile || subgroupMax((r << 16u) | gl_SubgroupInvocationID) == ((r << 16u) | gl_SubgroupInvocationID);
+        // Slot 0 takes probe pixels alone, slot 1 every other drawn pixel, so a
+        // pixel is never offered to both. The subgroup's winner among the eligible
+        // lanes in 32 bits (its random bits, then its lane, so no two lanes tie;
+        // 0 for an ineligible lane); only it builds the 64-bit key and offers it.
+        bool eligible = probe == (n == 0u);
+        uint rank = eligible ? ((r << 16u) | gl_SubgroupInvocationID) : 0u;
+        bool offer = eligible && (!oneTile || subgroupMax(rank) == rank);
         if (!offer) continue;
         // Its view distance, log-encoded (octree step 6a: depth = near / z).
         float z = kSampleNear / depth;

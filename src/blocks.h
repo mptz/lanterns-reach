@@ -104,6 +104,9 @@ struct MaterialParams {
     float metallic = 0.0f;
     float reflectance = 0.5f;
     glm::vec3 emissive{0.0f};  // linear RGB radiance added in the G-buffer pass
+    // A visibility probe's material (octree step 6e): the lighting pass offers
+    // its pixels to each tile's probe sample, and only they are eligible for it.
+    bool probe = false;
 };
 
 // Translucent media (render/transparency). Absent = opaque.

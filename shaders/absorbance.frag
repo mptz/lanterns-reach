@@ -40,7 +40,7 @@ void main() {
     float dOpaque = texelFetch(gbDepth, ivec2(gl_FragCoord.xy), 0).r;
     float rOpaque = dOpaque <= 0.0 ? kOitFar : r * linearDepth(dOpaque) / linearDepth(gl_FragCoord.z);
     Material mat = materials[inMaterial];
-    bool ghost = mat.pbr.w > 0.5;  // preview ghosts: no surface layer
+    bool ghost = (uint(mat.pbr.w) & 1u) != 0u;  // preview ghosts: no surface layer
     vec3 sigma = mat.absorption.rgb;
     float sigmaScalar = (sigma.r + sigma.g + sigma.b) / 3.0;
     OitMoments f = oitAntiderivative(min(r, rOpaque));

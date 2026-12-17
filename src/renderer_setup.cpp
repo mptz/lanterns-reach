@@ -286,7 +286,7 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
 
 // Material table: index 0 is "no material" (GB3 clear value); block type t
 // is at BlockRegistry::materialId(t); then type t's GHOST material at
-// 1 + types + t (shading-model bit 1 in pbr.w). Per-face texture choice is
+// 1 + types + t (shading-model bit 0 in pbr.w). Per-face texture choice is
 // the appearance payloads' and the shaders' (block_texture.glsl), so the
 // table holds only per-material constants.
 std::vector<GpuMaterial> buildMaterials(const BlockRegistry& registry) {
@@ -301,7 +301,9 @@ std::vector<GpuMaterial> buildMaterials(const BlockRegistry& registry) {
     for (std::size_t t = 0; t < registry.defs().size(); ++t) {
         const BlockDef& def = registry.defs()[t];
         GpuMaterial& m = table[BlockRegistry::materialId(static_cast<BlockTypeId>(t))];
-        m.pbr = {def.material.roughness, def.material.metallic, def.material.reflectance, 0.0f};
+        // The shading-model bits (pbr.w, read as an integer): bit 0 the preview
+        // ghost (the ghost materials above), bit 1 a visibility probe.
+        m.pbr = {def.material.roughness, def.material.metallic, def.material.reflectance, def.material.probe ? 2.0f : 0.0f};
         m.emissive = glm::vec4(def.material.emissive, 0.0f);
         if (def.translucency) {
             m.absorption = glm::vec4(def.translucency->absorption, 0.0f);

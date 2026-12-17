@@ -1327,6 +1327,24 @@ them, noted in brackets.
       which I don't explain); the underground capture is the same cave
       passage with no probe box in view. Not yet: coarse back to a probe
       after a long unseen time.
+      - **Probe pixels are a candidate class** (2026-12-12). The seen
+        samples are uniform over every drawn pixel, so a probe's chance is
+        its share of the tile's pixels: a thin sliver at the edge of a probe
+        waits seconds (2 × pixels ÷ 19,200 a frame at 60 fps). As the gap
+        picks work, the probe block's material now carries a property
+        (`"probe": true`, bit 1 of `pbr.w`, the shading-model bits; the
+        ghost is bit 0), which the lighting pass reads from GB3's material
+        id: slot 0 of each tile's samples takes probe pixels alone, slot 1
+        every other drawn pixel, none offered to both. Accepted: the uniform
+        slot is one a tile, so coarse to fine and the 2D-to-3D samples
+        converge more slowly (the 2D-to-3D slower is accepted), and a tile
+        with no probe leaves slot 0 idle (a priority bit would let slot 0
+        fall back to any pixel; not done). Tests: block parsing of
+        `"probe"`; the probe block's material. HD 620, the six runs and the
+        underground: nothing regressed (lighting p50 1.50 to 1.76 ms, frame
+        p99 within noise); but 14 mid-walk and mid-turn captures, with the
+        shader as it was and as it is, show no probe box at all, so the
+        slivers are not reproduced here and the effect is unmeasured.
    3. Probes at the frontier of made terrain, from the Surveyor; then the
       gap picks decided (a count that should stay 0 after start-up, if
       every hole has a probe) and the sweep's place.

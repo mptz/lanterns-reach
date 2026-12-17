@@ -35,6 +35,12 @@ void testParseDefinition() {
     CHECK(log && log->symmetry == Symmetry::Column && log->textures.size() == 2);
     CHECK(log && log->material.roughness == 0.8f && log->material.metallic == 0.0f &&
           log->material.reflectance == 0.5f && log->material.emissive == glm::vec3(0.0f));  // defaults
+    CHECK(log && !log->material.probe);
+    // A visibility probe's material (octree step 6e): a boolean.
+    const auto probe = parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"p","symmetry":"uniform","textures":{"+z":"a.png"},"probe":true})", err);
+    CHECK(probe && probe->material.probe);
+    CHECK(!parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"p","symmetry":"uniform","textures":{"+z":"a.png"},"probe":1})", err));
+    CHECK(err.find("\"probe\" must be true or false") != std::string::npos);
     // Wrong key set: +x is in the side orbit, whose representative is −y.
     CHECK(!parseDefinition(R"({"ulid":"0000000000000000000000TEST","name":"log","symmetry":"column","textures":{"+z":"e.png","+x":"s.png"}})", err));
     CHECK(err.find("orbit representatives") != std::string::npos);

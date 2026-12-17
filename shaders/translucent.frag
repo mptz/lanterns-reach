@@ -50,7 +50,7 @@ void main() {
     // undefined in non-uniform control flow, i.e. after a discard. Lavapipe
     // tolerated it; Intel showed the face's triangle diagonal (v0.1.9).
     Material m = materials[inMaterial];
-    bool ghost = m.pbr.w > 0.5;
+    bool ghost = (uint(m.pbr.w) & 1u) != 0u;
     vec4 surface = translucentSurface(inMeshPos, inNormal, inLayer, inTexInfo, inQuad, inCell, ghost);
     if (gl_FragCoord.z < texelFetch(gbDepth, px, 0).r) discard;  // behind opaque geometry (reverse-Z: smaller is farther)
 

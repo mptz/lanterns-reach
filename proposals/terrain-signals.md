@@ -334,6 +334,11 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
   Surveyor reads none. Revisit when the sweep's place (Surveyor or tree) and
   its rate per unit time are replanned.
 
+- Probe pixels are a candidate class: the probe block's material has a
+  property the lighting pass reads, slot 0 of each tile's samples takes
+  probe pixels alone, slot 1 every other drawn pixel. The 2D-to-3D samples
+  and coarse to fine converge more slowly (one uniform sample a tile); that
+  is accepted.
 - Which made nodes start at a probe is decided by why they were made, not
   by content: only a node made for no sighting (the sweep's) starts at
   probes; one made because something was seen installs coarse at once; an

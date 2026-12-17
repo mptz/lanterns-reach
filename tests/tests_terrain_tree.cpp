@@ -2212,6 +2212,7 @@ void testUnseenProbes() {
         t.accrueSweepCredit(50.0);  // the sweep's builds wait on a credit
         (void)view.update(deep);
     }
+    CHECK(registry().defs()[*registry().find("probe")].material.probe);  // the probe block is the probe material (its pixels fill the probe sample)
     int unseenNodes = 0, seenNodes = 0, fineSeed = 0, probes = 0, wrong = 0, solidUnseen = 0, solidSeen = 0;
     TerrainNodeId target = kNoTerrainNode;
     std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());

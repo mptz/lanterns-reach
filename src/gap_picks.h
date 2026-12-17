@@ -17,10 +17,13 @@
 //
 // Seen samples (proposals/octree-overhaul.md, plan steps 2 and 4; owner,
 // 2026-12-12: a trickle, like the picks): per tile and frame
-// kSamplesPerTile 64-bit keys, the largest a drawn pixel offers winning, as
-// the picks are chosen among their candidates, so a tile with anything
-// drawn always yields a sample and an item's chance is its share of the
-// tile's drawn pixels. A key, from bit 0: the item id + 1 the pixel shows
+// kSamplesPerTile 64-bit keys, the largest a pixel offers winning, as the
+// picks are chosen among their candidates. Slot 0 is the probes' (octree step
+// 6e): only pixels of a probe's material (BlockDef: "probe") are eligible, so
+// a tile with a probe in view always yields one, and a lone sliver is found at
+// once. Slot 1 is every other drawn pixel, so a tile with anything drawn
+// always yields one and an item's chance is its share of the tile's drawn,
+// non-probe pixels. No pixel is offered to both. A key, from bit 0: the item id + 1 the pixel shows
 // (GB3's high bits; 16 bits), the pixel's index in its tile XOR the frame's
 // scramble (kIndexBits), the pixel's view distance (kSampleDepthBits, from
 // bit 34: log2 from kSampleDepthLog2Lo to Hi; octree step 6a: each sample

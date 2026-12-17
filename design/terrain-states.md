@@ -433,11 +433,21 @@ sample its noise again for a Brick; it is gone.
 - **An unmade node keeps one probe for the node** (as an upgrade's unmade
   child has today). Not yet changed: when a node is made it would be
   replaced by its sub-cubes' items.
-- **Detection is statistical:** the seen samples, as for coarse to fine,
-  so a probe is drawn into the item-ID target and is opaque while it
-  stands (magenta). A buried node's probe is hidden behind the surface;
-  an exposed one shows until its mesh installs. A sample on a probe-state
-  sub-cube also walks for unmade cells in front, like any 3D sample.
+- **Detection is a candidate class, like the gap picks:** the probe block's
+  material has a property (`"probe": true` in its JSON, bit 1 of the
+  material table's shading-model value, `pbr.w`), which the lighting pass
+  reads for each drawn pixel (GB3's material id). Slot 0 of each tile's
+  seen samples takes probe pixels alone and slot 1 every other drawn pixel,
+  so no pixel is offered to both. A tile with a probe in view then yields a
+  probe sample every frame, a lone sliver included; only the probes in the
+  tile compete for it. The cost: the uniform slot is one per tile, not two,
+  for everything else (coarse to fine, the 2D-to-3D samples), and tiles
+  with no probe leave slot 0 idle. The sample reaches the CPU as any other
+  (`noteSamples`); a probe is drawn into the item-ID target, so it is opaque
+  while it stands (magenta). A buried node's probe is hidden behind the
+  surface; an exposed one shows until its mesh installs. A sample on a
+  probe-state sub-cube also walks for unmade cells in front, like any 3D
+  sample.
 - **Gone:** `Terrain::reveal`, `makeRevealed`, `TerrainNode::revealed`,
   `PlannedAnswer::Solid` and `CellPass::Solid`, the reveal branches of
   `signal` and `sweep`, the reveal transition, and the old invariant 12

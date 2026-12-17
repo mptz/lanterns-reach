@@ -119,7 +119,7 @@ std::optional<ParsedDefinition> parseDefinition(std::string_view text, std::stri
         if (key != "ulid" && key != "name" && key != "symmetry" && key != "properties" && key != "initial" && key != "textures" &&
             key != "roughness" &&
             key != "metallic" && key != "reflectance" && key != "emissive" && key != "translucency" &&
-            key != "cutout") {
+            key != "cutout" && key != "probe") {
             error = "unknown field \"" + key + "\"";
             return std::nullopt;
         }
@@ -327,6 +327,13 @@ std::optional<ParsedDefinition> parseDefinition(std::string_view text, std::stri
     if (!unit("roughness", def.material.roughness) || !unit("metallic", def.material.metallic) ||
         !unit("reflectance", def.material.reflectance))
         return std::nullopt;
+    if (j.contains("probe")) {
+        if (!j["probe"].is_boolean()) {
+            error = "\"probe\" must be true or false";
+            return std::nullopt;
+        }
+        def.material.probe = j["probe"].get<bool>();
+    }
     if (j.contains("emissive")) {
         const nlohmann::json& e = j["emissive"];
         bool ok = e.is_array() && e.size() == 3;
