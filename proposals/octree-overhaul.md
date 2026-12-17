@@ -1277,7 +1277,13 @@ them, noted in brackets.
    1. Solid chunks made as ordinary nodes with sub-cube probes; reveal,
       `revealed`, the Solid answer and `CellPass::Solid` removed; tests for
       a solid chunk made, its probes standing, a seen sample installing
-      coarse, and the sweep ending at it by its occupancy. Above ground
+      coarse, and the sweep ending at it by its occupancy. The gaps
+      view's yellow dots extended from the gap picks to the samples that
+      lead to an action (a sample on a probe, on the in-reach 2D, or a 3D
+      sample whose walk requested a cell): a second `shown` array of 2
+      entries a tile beside the picks', filled from the pixels the CPU
+      decides on, painted yellow in `lighting.frag`; one colour, a
+      debugging aid. Above ground
       this changes little (3 to 8% of the chunks made are solid); an
       underground scenario is needed to see an effect, and doesn't exist.
    2. Which other made nodes start at a probe (buried or behind terrain),
