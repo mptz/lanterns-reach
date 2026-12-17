@@ -1,10 +1,10 @@
 # Terrain Signals: a survey, and one framework
 
-Status: a draft for the owner's review (2026-12-12), the first deliverable
-of `octree-overhaul.md` step 6d. It surveys every mechanism that detects
-missing terrain or changes what is drawn, says which are needed (as a
-proposal), and sketches one framework to hold them. Nothing is built from
-it yet. Measured figures are from the branch `octree` at 7fc758a, Release,
+Status: reviewed (2026-12-12); the decisions are in "Decisions" at the end,
+and one question is open. The first deliverable of `octree-overhaul.md`
+step 6d. It surveys every mechanism that detects missing terrain or
+changes what is drawn, says which are needed, and sketches one framework
+to hold them. Only the sweep (D1) and the face picks' removal are built. Measured figures are from the branch `octree` at 7fc758a, Release,
 on the HD 620 unless said otherwise; "walk" is the matrix's walk scenarios
 (`attic/prototypes/verdict-matrix/`), "standing" the ground views
 (`ground-*-s*-*`, 1,200 frames).
@@ -209,11 +209,12 @@ A SeenItem is offered to both; which acts is decided by who owns the item
 ### One queue, with classes
 
 `Terrain::request` stays, with a class in each request: **Eager** (A2),
-**Screen** (gap, face, samples, probes: something is in view),
-**Transition** (swap candidates), **Sweep**. The build takes classes in
-that order, each with a share of the frame's budget so a lower class is
-served when a higher one is idle and never starves. Expiry and the cap stay.
-A request's Why stays for telemetry and `made_by`.
+**Screen** (gap, samples, probes: something is in view), **Transition**
+(swap candidates), **Sweep**. The classes are an ordering. The sweep keeps
+its credit (`terrain.sweepBuildShare`) as the only share; the other classes
+get none until a measurement (7 in section 6) shows one being starved, and
+then not static shares: a priority queue or a QoS approach. Expiry and the
+cap stay. A request's Why stays for telemetry and `made_by`.
 
 ### One rate controller
 
@@ -239,8 +240,8 @@ ProbeSeen sightings from their own flags, not through the sampling.
 | B1 gap picks | Keep; becomes a source of Gap sightings | The only detector of the 2D missing at the horizon; D1 may cover most of what remains |
 | B2 face picks, B2a | Removed (octree 6d, 2026-12-12) | Probes to cover a boundary's neighbour; until then the samples and the sweep |
 | B3a to B3d | Keep as SeenItem handlers | Fold B3c and B3d into `fill` |
-| B4 readback | Drop, or keep behind a flag | Unused except one metric; D2's stage 3 would bring it back |
-| C1 swap, C2 probes (stage 1) | Measure first | Rare; see finding 8 |
+| B4 readback | Drop | Unused except one metric (`render.seen.delay`, dropped with it); D2's stage 3 would bring it back if it wants it |
+| C1 swap, C2 probes (stage 1) | Keep | Rare (finding 8), but likely to survive; no measurement planned |
 | C3 coarsening | Keep; part of `refine` | Memory and quads |
 | C4 reveal | Keep; part of `fill` | |
 | C5 to C8 | Keep | State and housekeeping |
@@ -256,8 +257,8 @@ Each is cheap, and none is done.
 2. `signalFlags`'s time, over item counts 400 to 2,000.
 3. The picks' GPU cost: the lighting pass with the gap and face picks off,
    on a view with many gap candidates (far-field's walk).
-4. Hole pixels at an upgrade (a walk across a rung boundary) with probes
-   and held meshes on and off; chunks made by Swap and Probe in that walk.
+4. ~~Hole pixels at an upgrade with probes and held meshes on and off~~
+   (not planned: probes and swaps stay).
 5. ~~What lies under far-field's persistent gap pixels~~ (done: cracks
    between far surfaces, closed by skirts; finding 9).
 6. The latency from a sighting to the node installed, per source, so the
@@ -265,25 +266,32 @@ Each is cheap, and none is done.
 7. The build's order on a walk: whether the nearest-first rule starves
    any source's requests (the wanted set's age at its make).
 
-## 7. Order of work, proposed
+## 7. Order of work
 
-1. Measurements 1, 2, 3 and 5 (they change what the rest would be).
-2. The subgroup gating for B3 (a contained change, measured already).
-3. `fill` and `refine` extracted from `signal`, `requestFromSamples` and
+1. Measurements 1, 2, 3 and 5 (they change what the rest would be); 5 is
+   done.
+2. Drop B4's readback and `render.seen.delay`.
+3. The subgroup gating for B3 (a contained change, measured already).
+4. `fill` and `refine` extracted from `signal`, `requestFromSamples` and
    `noteSamples`, with the existing cases and `gaps_check` as the check,
-   and no change to what is requested.
-4. Classes in the request queue; the shared rate control.
-5. The sweep (D1) as a source, then probes stage 2 and 3 (D2), each
-   measured against the picks.
+   and no change to what is requested. First verify that every current
+   seen-item case has exactly one owner.
+5. Classes in the request queue (ordering, with the sweep's credit).
+6. Probes stage 2 and 3 (D2), measured against the picks.
 
-## Questions for the owner
+## Decisions
 
-1. Are presence and detail the right two outputs, with one `fill` and one
-   `refine`, as in section 5?
-2. A class and a budget share per request class: is that the right place
-   for the sweep's "lowest priority"?
-3. Is B4's readback worth keeping unused for stage 3, or dropped now and
-   added back with it?
-4. Should the probes and swaps (C1, C2) wait for measurement 4 before we
-   decide to keep them?
-5. A rate controller shared by every source, or one per source as today?
+- Presence and detail are the two outputs: one `fill`, one `refine`; which
+  acts on a seen item is decided by who owns it.
+- Request classes are an ordering. Only the sweep has a share (its credit).
+  Screen stays one class.
+- B4's readback and its metric are dropped.
+- Swaps and probes (C1, C2) stay.
+- The sweep's wants stay in `Terrain::requests_` with their `Why`; the
+  Surveyor reads none. Revisit when the sweep's place (Surveyor or tree) and
+  its rate per unit time are replanned.
+
+## Open
+
+- One rate controller shared by every source, or one per source. Left until
+  it is clear which sources survive (the gap picks, the probe stages).
