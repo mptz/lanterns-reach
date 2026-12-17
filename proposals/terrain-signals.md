@@ -1,11 +1,13 @@
 # Terrain Signals: a survey, and one framework
 
-Status: reviewed (2026-12-12); the decisions are in "Decisions" at the end,
-and one question is open. The first deliverable of `octree-overhaul.md`
-step 6d. It surveys every mechanism that detects missing terrain or
-changes what is drawn, says which are needed, and sketches one framework
-to hold them. Only the sweep (D1) and the face picks' removal are built. Measured figures are from the branch `octree` at 7fc758a, Release,
-on the HD 620 unless said otherwise; "walk" is the matrix's walk scenarios
+Status: under review (2026-12-12), brought up to date with the sweep built
+and the face picks and B4's readback removed; the decisions so far are in
+"Decisions" at the end, and questions are open. The first deliverable of
+`octree-overhaul.md` step 6d. It surveys every mechanism that detects
+missing terrain or changes what is drawn, says which are needed, and
+sketches one framework to hold them. Built from it: the sweep (D1), the
+face picks' removal, B4's readback's removal. Measured figures are from the
+branch `octree` at 20df369, Release, on the HD 620 unless said otherwise; "walk" is the matrix's walk scenarios
 (`attic/prototypes/verdict-matrix/`), "standing" the ground views
 (`ground-*-s*-*`, 1,200 frames).
 
@@ -33,7 +35,7 @@ from one sample, which is where the framework below earns its keep.
 ## 2. The inventory
 
 Costs are per frame unless stated. "Why" is `Terrain`'s tag for what made
-a node (`Why::Eager, Gap, Face, Swap, Probe, Sample2D, Sample3D`).
+a node (`Why::Eager, Gap, Swap, Probe, Sample2D, Sample3D, Sweep`; `Face` was removed).
 
 ### A. The plan (question 1; the CPU, no pixels)
 
@@ -52,7 +54,7 @@ readback.
 
 | # | Mechanism | What it detects | GPU side | CPU side | Output | Rate, limits |
 |---|---|---|---|---|---|---|
-| B1 | **Gap picks** | A sky pixel whose ray points below the horizon steeply enough to reach terrain within the view radius (`TerrainView::gapSlope`): the 2D should be there | Per candidate pixel an `atomicAdd` (count, telemetry only) and an `atomicMax` of a 32-bit key (random bits, kind, scrambled pixel index) into the tile's pick; 48 tiles (8 × 6), exact over all candidates | `TerrainView::signal`: the pick's ray walked by `firstAlong` to the first cell the plan wants made, out to the outermost rung (2,048); `request(Why::Gap)`, or `reveal` if the ray reached a certain solid node through empty cells | `Why::Gap` requests; reveals | 16 walks a batch, rotating through the 48 picks; a batch that finds nothing doubles the wait, up to 64 frames; back to every frame when the camera moves 4 units or a chunk is made |
+| B1 | **Gap picks** | A sky pixel whose ray points below the horizon steeply enough to reach terrain within the view radius (`TerrainView::gapSlope`): the 2D should be there | Per candidate pixel an `atomicAdd` (count, telemetry only) and an `atomicMax` of a 32-bit key (random bits, kind, scrambled pixel index) into the tile's pick; 48 tiles (8 × 6), exact over all candidates | `TerrainView::signal`: the pick's ray walked by `firstAlong` to the first cell the plan wants made, out to the outermost rung (2,048); `request(Why::Gap)`, or `reveal` if the ray reached a certain solid node through empty cells | `Why::Gap` requests; reveals | 16 walks a batch, rotating through the 48 picks; a batch that finds nothing doubles the wait, up to 64 frames; back to every frame when the camera moves 4 units or a chunk is made. Since the skirts, no candidate pixels after the first 120 frames in six runs (section 3) |
 | B2 | **Face picks** (removed, octree 6d, 2026-12-12) | A drawn face of a 3D chunk on its boundary (cell 0 or 63, facing out) whose neighbour across it is unmade: something is missing behind it | The G-buffer writes the face's direction + 1 (gb2's alpha); the lighting pass offers the pixel to the same per-tile pick (kind bit) | The same walk, reach + 512√3, so the neighbour before the face is found; `request(Why::Face)` | `Why::Face` | With B1 |
 | B2a | **Neighbour masks** (removed with B2) (`TerrainView::signalFlags`) | Which of a chunk's six faces have a Pending cell across their centre; the other faces write no boundary flag | None | Per 3D item, six `plannedAt` queries, recomputed over every item when anything changed | An item flag | On any change to the trees or items; not measured |
 | B3 | **Seen samples** | Which item a random drawn pixel shows, and how far away | 2 per tile (96 a frame): each drawn pixel offers a 64-bit key (random bits, 14 bits of log distance, pixel index, item id + 1); each subgroup's winner reads the stored key and does an `atomicMax` only if larger; an item's chance is its share of the tile's drawn pixels | `noteSamples`, `requestFromSamples` | Four consumers, B3a to B3d | Every readback, all samples |
@@ -60,7 +62,7 @@ readback.
 | B3b | Probe seen | A probe's item was drawn | as B3 | Its unmade child requested (`Why::Probe`) | A made node | Every sample |
 | B3c | Sample on in-reach 2D | The 2D is drawn where the 3D should be | as B3 | The node containing the sample's point P requested (`Why::Sample2D`) | A made node | Every such sample, no walk |
 | B3d | Sample on 3D | A 2D hill hidden by the stencil behind drawn 3D | as B3 | `firstAlong` from the camera to just before P; the first unmade cell requested (`Why::Sample3D`); air in front may be made first (a slow fix, owner 2026-12-12) | A made node | 16 walks a readback, rotating |
-| B4 | **Visibility bits** | Which items the depth pyramid left unoccluded | `occlusion.comp` sets a bit per item; the draw list reads the state on the GPU the next frame | The bits (2 KiB) are read back every frame; **used by the CPU for telemetry only** (`render.seen.delay`) | None | Readback 2 KiB a frame |
+| B4 | **Visibility bits** (readback removed, 20df369) | Which items the depth pyramid left unoccluded | `occlusion.comp` sets a bit per item in the item-state buffer; the draw list reads it on the GPU the next frame | None (the host copy and its `render.seen.delay` are gone) | None | None |
 
 ### C. State-driven mechanisms (the CPU, no new pixels)
 
@@ -69,89 +71,104 @@ readback.
 | C1 | **Upgrade and swap** | A node that splits keeps drawing its meshes ("held") until every child that is seen or eager is drawn; the rest of its children get probes (C2) | A plan splitting a drawn node | `Why::Swap` requests for seen children; the parent's drawn flag drops when its replacements are in |
 | C2 | **Probes, stage 1** | An opaque magenta box over each unmade child whose octant had quads; a seen probe requests its child (B3b) | An upgrade | `Why::Probe`; the item stands until the child's meshes are installed |
 | C3 | **Coarsening** | A sub-cube is fine while seen within its timeout T (4 s; doubled to 60 s when seen again within 2T of coarsening) and inside its band's fine reach (√2 × r/2, with the rungs' hysteresis), else coarse | Every seen-sample batch | A new version of the same item |
-| C4 | **Reveal** | A gap's ray that reached a certain solid chunk through empty cells: it is drawn from now on | B1 | The node classified again as Mixed and wanted |
+| C4 | **Reveal** | A gap's or a sweep's ray that reached a certain solid chunk through empty cells: it is drawn from now on (replaced by D2) | B1, D1 | The node classified again as Mixed and wanted |
 | C5 | **Held meshes** | An upgraded parent's sub-cube meshes stay in the view off the GPU, so merging back reinstalls them with no request | A merge | `Terrain::reinstall` |
 | C6 | **Water boxes** | An unsplit certain-water cube node is drawn as one box of water | After a plan or build | One item |
 | C7 | **Request intake and build** | `Terrain::request` puts a point's node in the wanted set (expires after 3 s unless renewed, at most 256); the build makes the eager nodes first, else the wanted node nearest the focus, within a 4 ms budget a frame (2D first, then 3D); swap candidates one request each | Each frame | Nodes made, meshed, installed |
 | C8 | **Release** | Retiring nodes (detail None) go once nothing under them is drawn or eager | Each update | Nodes released |
 
-### D. Planned in 6d
+### D. 6d: built and planned
 
 | # | Mechanism | Sketch (`octree-overhaul.md`, 6d) |
 |---|---|---|
-| D1 | **Background sweep** | Built (octree 6d): 4 CPU rays a frame (owner, 2026-12-12), weighted toward the horizon and the player's movement, walked as the picks are, out to 1,024; requests at the lowest priority, built against a credit of 10% of the frame thread (`terrain.sweepBuildShare`); stops at the first unmade node or where a made node's occupancy (one bit per 2×2×2 block) blocks the ray; measured in `octree-overhaul.md`. A base that makes "nothing lingers" hold; "seen" keeps meaning drawn in the frustum. |
-| D2 | **Invisible probes, stages 2 and 3** | Probes drawn with depth test only and no colour (stage 2), then tested against the depth pyramid as items with no mesh (stage 3), their result in a per-probe flag; adopted if false positives stay low. They may take over much of what the gap and face picks do. |
+| D1 | **Background sweep** | Built (octree 6d): 4 CPU rays a frame (owner, 2026-12-12), weighted toward the horizon and the player's movement, walked by `Terrain::firstVisibleAlong` (not the picks' `firstAlong`: it stops where a made node's occupancy, one bit per 2×2×2 block, blocks the ray) out to 1,024; requests at the lowest priority, built against a credit of 10% of the frame thread (`terrain.sweepBuildShare`), at most 32 outstanding; measured in `octree-overhaul.md`. A base that makes "nothing lingers" hold; "seen" keeps meaning drawn in the frustum. |
+| D2 | **Probes for made and unmade nodes** (planned; octree step 6e) | Replaces reveal and the invisible stages. One probe per sub-cube of a made node whose mesh isn't installed yet, one box per unmade node; a seen sample on a probe installs the sub-cube's coarse mesh, or requests the node. Opaque while they stand; detection is the seen samples. Stages 2 and 3 (depth-only probes, the depth-pyramid box test, per-probe flags) are not planned. |
 
 ## 3. What each source has made, and what it costs
 
-(Re-measured after far surfaces got skirts, which closed the cracks the gap
-picks had been chasing; finding 9. Before, in the walks: gap 11, 4 and 80,
-Sample3D 6, 4 and 22 for mountains, ground-3d and far-field.)
+(Re-measured at 20df369 for this review: with the sweep built, the face
+picks and B4's readback removed, and far surfaces with skirts, which closed
+the cracks the gap picks had been chasing; finding 9. The earlier table had
+a Face column, no Sweep column, and no sweep: gap 11, 4 and 80 in the walks
+before the skirts.)
 
-Chunks made by each source, since the run began (`terrain.made_by.*`):
+Chunks made by each source, since the run began (`terrain.made_by.*`;
+`untagged` 0 in all):
 
-| Run | Eager | Gap | Face | Swap | Probe | Sample2D | Sample3D |
+| Run | Eager | Gap | Swap | Probe | Sample2D | Sample3D | Sweep |
 |---|---|---|---|---|---|---|---|
-| Standing, mountains s0-180 | 27 | 0 | 25 | 0 | 0 | 45 | 20 |
-| Standing, far-field s3-135 | 28 | 8 | 15 | 0 | 0 | 14 | 17 |
-| Standing, ground-3d s2-270 | 27 | 3 | 11 | 0 | 0 | 20 | 29 |
-| Walk, mountains | 40 | 1 | 23 | 5 | 1 | 17 | 5 |
-| Walk, ground-3d | 33 | 3 | 22 | 5 | 1 | 18 | 3 |
-| Walk, far-field | 36 | 4 | 0 | 0 | 1 | 5 | 62 |
+| Standing, mountains s0-180 | 27 | 0 | 0 | 0 | 45 | 30 | 70 |
+| Standing, far-field s3-135 | 28 | 7 | 0 | 0 | 15 | 23 | 60 |
+| Standing, ground-3d s2-270 | 27 | 3 | 0 | 0 | 20 | 37 | 77 |
+| Walk, mountains | 36 | 1 | 5 | 1 | 18 | 11 | 59 |
+| Walk, ground-3d | 30 | 3 | 6 | 2 | 19 | 11 | 75 |
+| Walk, far-field | 31 | 4 | 0 | 1 | 5 | 53 | 57 |
 
-CPU time of the signals over the six runs above (`terrain.signal_us`, a
-batch of walks, none in far-field where the picks are quiet;
-`terrain.sample_requests_us`, a readback): the gap and face walks p50 0–121 µs
-and p99 97–439 µs; the sample requests p50 46–97 µs and p99 155–279 µs. Both
-are small beside the build (cube requests 17 ms p50 at mountains,
-`worldgen.request.cube_us`).
+The gap picks are idle after start-up: `render.gap_candidates_frame` is 0
+(p50, p99 and max) over every frame the histograms cover, and
+`terrain.signal_us` has no values, in all six runs. The telemetry's
+histograms start after the first 120 frames (1,080 of 1,200; 840 of 960),
+so the 0 to 7 chunks the gap picks made were made in those. The sweep
+makes 57 to 77 chunks in a run, the most after the eager seed.
 
-GPU time: the seen samples cost 0.32–0.56 ms of the lighting pass on the
-HD 620 (1.70–2.03 ms in all), the largest single piece of it. The gap and
-face picks run on sky and boundary pixels only and weren't separated. The
-occlusion pass is 0.04 ms; the depth pyramid (0.6 ms) is for drawing, not a
-signal.
+CPU time of the sources (the six runs above): the sweep's four rays
+(`terrain.sweep_us`) p50 23–36 µs, p99 89–139 µs; the sample requests
+(`terrain.sample_requests_us`, a readback) p50 38–81 µs, p99 147–263 µs
+(one 3.5 ms in far-field's walk). Both are small beside the build (cube
+requests 17 to 50 ms p50, `worldgen.request.cube_us`; one is 20 to 180 ms on
+the frame thread, so a frame with one has a long tail: frame time p99 58–87
+ms in these runs, p50 16.6 ms). The sweep's build share (10%) bounds it; at
+30% p99 was 93 to 126 ms (`octree-overhaul.md`).
 
-Other counts, in the walks: sub-cube switches 7–105, coarsenings 27–62;
-`terrain.probes_seen` 1–2 (0 standing).
+GPU time: the lighting pass is p50 1.63–1.95 ms in these runs. The seen
+samples were 0.32–0.56 ms of it in the earlier measurement (not repeated),
+the largest single piece. The gap picks run on sky pixels only and weren't
+separated. The occlusion pass is 0.03–0.04 ms; the depth pyramid (0.6 ms) is
+for drawing, not a signal.
+
+Other counts, in the walks: `terrain.probes_seen` 1–2 (0 standing). Sub-cube
+switches and coarsenings were not re-measured here.
 
 ## 4. What the survey found
 
-1. **The seen samples are the busiest source after the eager seed.**
-   Standing, Sample2D and Sample3D together make 65, 31 and 49 chunks,
-   more than the gap and face picks together (25, 23, 14). Sample2D and
+1. **The sweep and the seen samples are the busiest sources after the
+   eager seed.** Standing, the sweep makes 60, 70 and 77 chunks;
+   Sample2D and Sample3D together 75, 38 and 57; the gap picks 0 to 7. In
+   the walks the sweep makes 57 to 75, the samples 23 to 58. Sample2D and
    Sample3D are 6a's; they ask for the 3D where it shows through or is
    missing in front of the 2D.
-2. **Four requesters share one question.** `signal` (B1, B2),
-   `requestFromSamples` (B3c, B3d) and `noteSamples` (B3b) each decide a
-   cell and call `Terrain::request`; B3d and the picks both call
-   `firstAlong`, with different limits (a distance, or the reach) and
-   different stops (`CellPass::Want`, a certain solid). B3c is a walk of
-   length zero: the cell is P's. One function could take a sighting and
-   fill from it.
+2. **Four requesters share one question.** `signal` (B1), `requestFromSamples`
+   (B3c, B3d), `noteSamples` (B3b) and `sweep` (D1) each decide a cell and
+   call `Terrain::request`. Two walks exist: `firstAlong` (the picks and
+   B3d), which passes drawn cells because a pixel's ray has seen through
+   them, and `firstVisibleAlong` (the sweep), which stops at a made node it
+   has no line-of-sight through, because no pixel has seen. They differ in
+   limits (a distance, or the reach) and stops (`CellPass::Want`, a certain
+   solid, `Blocked`). B3c is a walk of length zero: the cell is P's. One
+   function could take a sighting and fill from it.
 3. **Presence and detail are two outputs of one stream.** A seen sample
    says "this item is on the screen": for a made octant that means fine
    (B3a, C3); for a probe, a hole to fill (B3b); on the 2D, a missing 3D
    (B3c); on the 3D, perhaps a hidden hill (B3d). The decision is made by
    who owns the item, not by the sample.
-4. **Rate control differs by source.** B1 and B2 back off exponentially
-   to 64 frames and reset on movement or a chunk made; B3 requests on
-   every readback with no backoff; probes and swaps are driven by the
-   build. There is no common budget: the wanted set is capped at 256 and
-   expires after 3 s, and nothing says how the sources share the build's
-   4 ms.
-5. **Priority is nearly flat.** The build takes the eager nodes first,
-   then the wanted node nearest the focus, whatever made it. The sweep
-   (D1) needs a lowest class, so requests will need a class.
-6. **The visibility bits are read back and not used.** B4's readback
-   feeds one telemetry histogram. The draw list reads the same state on
-   the GPU. D2's stage 3 would use the bits (a probe's result); until then
-   2 KiB a frame is read for a metric.
-7. **The neighbour masks (B2a) are recomputed over every item** on any
-   change, six `plannedAt` queries each. Not measured; at 400–800 items it
-   is probably small, and it grows with the item count.
-8. **The probe and swap machinery serves a rare event.** Swaps made 0–5
-   chunks and probes 1 in the three walks; standing, none. They matter
+4. **Rate control differs by source.** B1 backs off exponentially to 64
+   frames and resets on movement or a chunk made; B3 requests on every
+   readback with no backoff; the sweep is a fixed 4 rays a frame (23–36 µs)
+   and its builds are throttled by a credit; probes and swaps are driven
+   by the build. The common limits are the wanted set (capped at 256,
+   expiring after 3 s, at most 32 of them the sweep's) and the build's 4 ms
+   a frame.
+5. **Priority is nearly flat, except for the sweep.** The build takes the
+   eager nodes first, then the wanted node nearest the focus, whatever
+   made it; the sweep's requests come last (`sweepOnly`, `kMaxSweepRequests`)
+   and cost against their credit. A signal naming a sweep node takes it
+   over.
+6. **The visibility bits' readback was unused and is removed** (20df369).
+   It fed one telemetry histogram; the draw list reads the same state on
+   the GPU. D2's stage 3 would use bits of its own.
+7. **The neighbour masks (B2a) are gone** with the face picks (6d).
+8. **The probe and swap machinery serves a rare event.** Swaps made 0–6
+   chunks and probes 1–2 in the three walks; standing, none. They matter
    when an upgrade completes (a rung boundary crossed), and their price is
    held meshes (memory, with the sub-cubes' both meshes: 4.9 MB at
    mountains) and a path through the build and view. Whether they are
@@ -174,6 +191,28 @@ Other counts, in the walks: sub-cube switches 7–105, coarsenings 27–62;
     ms, with the same seen items (6c's survey, in 6d's entry in
     `octree-overhaul.md`). It changes who offers a sample, not what a
     sample is, so it fits any framework below.
+12. **The gap picks are idle once the world is staged.** No candidate
+    pixel in any frame after the first 120 in six runs (section 3); the
+    chunks they made (0 to 7) were made in those. The sweep and the picks
+    do the same thing, walk a ray to the first unmade cell and ask for it:
+    the picks from a pixel that shows sky, out to 2,048, the sweep from the
+    viewpoint in a random direction, out to 1,024. The picks stay as they are
+    for now (Decisions).
+13. **A reveal is a second full request.** `Terrain::reveal` discards the
+    certain solid chunk and `makeRevealed` asks the Cartographer for it
+    again as a `Produce::Node` request, which samples both grids over the
+    chunk's box and builds the Brick: 20 to 50 ms for a node whose noise
+    was sampled when it was classified. The Cartographer keeps no sampled
+    values between requests. Replaced by D2.
+14. **Most of what the sweep makes is air.** Counted once, over five runs
+    (the counters are not kept): of the chunks the sweep made, 19 to 31
+    were mixed and 27 to 59 air. A cube request that yields air costs about
+    half a mixed one at the same size (pooled: 24 against 54 ms at 128
+    units, 28 against 49 at 256), and air requests were 10 to 25% of the
+    cube requests' time. Reducing it was considered (a surface-bounds guess
+    for air cells, cheaper air requests) and left: the basic algorithm
+    stays, and a guess that holds only while nothing is generated above the
+    surface would fail as trees and structures arrive.
 
 ## 5. A framework, as a proposal
 
@@ -186,7 +225,6 @@ A sighting is where the screen showed something a handler can act on:
 | Kind | From | Carries |
 |---|---|---|
 | Gap | B1 | pixel ray, no distance |
-| Face | B2 | pixel ray, no distance; the face |
 | SeenItem | B3 | pixel ray, distance, item |
 | Sweep | D1 | a ray, no distance |
 | ProbeSeen | B3 / D2 | the probe's item |
@@ -228,7 +266,7 @@ whole, and the same would hold for the sweep.
 ### The GPU side
 
 The lighting pass keeps one sampling site: the picks exact (they run on
-sky and boundary pixels only and must find small holes), the seen samples
+sky pixels only and must find small holes), the seen samples
 statistical and gated by subgroup. Stage 2 or 3 probes (D2) would produce
 ProbeSeen sightings from their own flags, not through the sampling.
 
@@ -237,26 +275,27 @@ ProbeSeen sightings from their own flags, not through the sampling.
 | Mechanism | Verdict (a proposal) | Reason |
 |---|---|---|
 | A1, A2, A3, A4 | Keep | The plan, unchanged |
-| B1 gap picks | Keep; becomes a source of Gap sightings | The only detector of the 2D missing at the horizon; D1 may cover most of what remains |
+| B1 gap picks | Keep as they are for now | The only pixel detector of a hole no probe covers; idle once the world is staged (finding 12). After the frontier probes exist, decide: a diagnostic count that should stay 0 |
 | B2 face picks, B2a | Removed (octree 6d, 2026-12-12) | Probes to cover a boundary's neighbour; until then the samples and the sweep |
 | B3a to B3d | Keep as SeenItem handlers | Fold B3c and B3d into `fill` |
 | B4 readback | Drop | Unused except one metric (`render.seen.delay`, dropped with it); D2's stage 3 would bring it back if it wants it |
 | C1 swap, C2 probes (stage 1) | Keep | Rare (finding 8), but likely to survive; no measurement planned |
 | C3 coarsening | Keep; part of `refine` | Memory and quads |
-| C4 reveal | Keep; part of `fill` | |
+| C4 reveal | Replaced by sub-cube probes (D2) | A second full request for a node already sampled |
 | C5 to C8 | Keep | State and housekeeping |
-| D1 sweep | Build as a source in the framework | |
+| D1 sweep | Built; a source in the framework | Its place (Surveyor or tree) and its rate per unit time are for the replan |
 | D2 probes | Build as a source; compare stages as planned | |
 
 ## 6. To measure before deciding
 
-Each is cheap, and none is done.
+Still to measure: 1, 6 and 7. The others are done, moot or not planned.
 
 1. The Surveyor plan's time a plan and how often plans run (a registered
    metric, not only a debug log).
-2. `signalFlags`'s time, over item counts 400 to 2,000.
-3. The picks' GPU cost: the lighting pass with the gap and face picks off,
-   on a view with many gap candidates (far-field's walk).
+2. ~~`signalFlags`'s time~~ (moot: the neighbour masks are gone; it now
+   sets one bit an item).
+3. ~~The picks' GPU cost on a view with many gap candidates~~ (no view has
+   candidates now, so the cost is moot until one does).
 4. ~~Hole pixels at an upgrade with probes and held meshes on and off~~
    (not planned: probes and swaps stay).
 5. ~~What lies under far-field's persistent gap pixels~~ (done: cracks
@@ -268,16 +307,18 @@ Each is cheap, and none is done.
 
 ## 7. Order of work
 
-1. Measurements 1, 2, 3 and 5 (they change what the rest would be); 5 is
-   done.
-2. Drop B4's readback and `render.seen.delay`.
+1. Measurement 1 (the Surveyor plan's time); 2, 3 and 5 are done or moot,
+   4 is not planned.
+2. ~~Drop B4's readback and `render.seen.delay`~~ (done, 20df369).
 3. The subgroup gating for B3 (a contained change, measured already).
 4. `fill` and `refine` extracted from `signal`, `requestFromSamples` and
    `noteSamples`, with the existing cases and `gaps_check` as the check,
    and no change to what is requested. First verify that every current
    seen-item case has exactly one owner.
 5. Classes in the request queue (ordering, with the sweep's credit).
-6. Probes stage 2 and 3 (D2), measured against the picks.
+6. Probes for made nodes (D2, octree step 6e), in its steps: solid chunks
+   as ordinary nodes with sub-cube probes, replacing reveal; which other
+   nodes start at a probe; the frontier probes and the gap picks' fate.
 
 ## Decisions
 
@@ -291,7 +332,33 @@ Each is cheap, and none is done.
   Surveyor reads none. Revisit when the sweep's place (Surveyor or tree) and
   its rate per unit time are replanned.
 
+- Reveal is replaced by probes (octree step 6e). A solid chunk is made like
+  any node (Brick from the cells already sampled, meshes made together,
+  occupancy kept), so nothing is sampled twice. Each sub-cube of a made
+  node whose mesh isn't installed stands at a probe (a small box in its own
+  item) until a seen sample lands on it; then its coarse mesh installs, and
+  fine as today. A probe per sub-cube, not per node, so only the seen
+  octants install. An unmade node keeps one probe for the node, replaced
+  by its sub-cubes' when it is made. Detection is the seen samples
+  (statistical); a probe is opaque while it stands, so the depth-only
+  probes and the per-probe flag (D2's stages 2 and 3) are not planned. The
+  walks end at a made node by its occupancy; the Solid answer, `reveal`
+  and `revealed` go.
+- The gap picks stay as they are for now. A hole with no probe is found
+  only by them (and the sweep); once the frontier probes exist they may
+  become a count that should stay 0 after start-up.
+
 ## Open
+
+- Which made nodes start at a probe and which install at once; decided
+  with an underground scenario (above ground, 3 to 8% of the chunks made
+  are solid and nothing shows the difference).
+- Whether a coarse sub-cube goes back to a probe after a long unseen time.
+- A probe's look while it stands: magenta today, which is useful for
+  debugging and is acceptable. If an invisible probe doesn't work later, it
+  is black by default and magenta with Alt+G (the seen samples read the
+  item-ID target, so it stays opaque either way).
+- The gap picks, after the frontier probes exist (above).
 
 - One rate controller shared by every source, or one per source. Left until
   it is clear which sources survive (the gap picks, the probe stages).

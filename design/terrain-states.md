@@ -408,6 +408,52 @@ children's guesses and the rules built on them):
 - **Made one per request,** nearest first, so a frame's budget spreads
   them.
 
+## Planned: probes for made nodes, replacing reveal (octree)
+
+Not built; the plan is step 6e of `proposals/octree-overhaul.md` and the
+decisions in `proposals/terrain-signals.md`.
+
+A certain solid chunk is not drawn today, and a ray that reaches it
+through clear cells reveals it (the **reveal** transition): the node is
+discarded and made again by a request of its own, which samples its noise
+a second time to build the Brick. The plan replaces that with the rule
+that whether a node has been *seen* decides what is on the GPU, whatever
+its content:
+- **A solid chunk is made like any node:** classified, its Brick built
+  from the cells already sampled for the classification, its 8 sub-cubes'
+  fine and coarse meshes made together and held in the view, and its
+  occupancy grid kept (all bits set). Nothing is sampled twice. (A
+  uniform Brick has storage width 0.) Certain Air and Water are as today:
+  nothing to mesh, no probe.
+- **A sub-cube has a fourth state, `Probe`:** its item holds a small box
+  (its mesh bounds, as an upgrade's probe does) in place of a mesh. The
+  states of a sub-cube are probe, coarse and fine, entered in that order
+  by a seen sample landing on its item (the same path as coarse to fine:
+  `noteSamples`, the node's `seenOctants`). Only the seen sub-cubes
+  install.
+- **An unmade node keeps one probe for the node** (as an upgrade's unmade
+  child has today). When the node is made, that probe is replaced by its
+  sub-cubes' items, each starting at `Probe`.
+- **Detection is statistical:** the seen samples, as for coarse to fine.
+  A probe in the item-ID target is drawn, so it is opaque while it
+  stands (magenta today). A buried node's probe is hidden behind the
+  surface; an exposed one shows until its mesh installs.
+- **What goes:** `Terrain::reveal`, `makeRevealed`, `TerrainNode::revealed`,
+  `PlannedAnswer::Solid` and `CellPass::Solid`, the reveal branches of
+  `signal` and `sweep`, the reveal transition and invariant 12 (`testReveal`).
+  A walk ends at a made node by its occupancy grid, as `firstVisibleAlong`
+  does already. `firstAlong` no longer returns "the first certain solid".
+- **What changes:** invariant 14 ("a node is installed when each of its
+  non-empty sub-cubes is") counts a probe as installed; invariants 15 and
+  17 and the held-parent rule (the parent is held until its seen children
+  are drawn, the others get probes) accept a made, meshed child whose
+  sub-cubes stand at probe.
+- **Not decided:** which made nodes start at `Probe` and which install at
+  once (buried or behind terrain against near the viewpoint: no above-ground
+  scenario shows the difference); whether a coarse sub-cube goes back to a
+  probe after a long unseen time (as fine goes back to coarse), for GPU
+  memory.
+
 ## The draw rule
 
 One function of the two trees' states answers "who draws this", in place

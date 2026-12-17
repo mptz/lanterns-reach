@@ -216,7 +216,9 @@ may take over much of what the gap candidates and face picks do today
 - **Read back** as the visibility bits are: a per-probe flag, cleared
   each frame, read after the frame's fence (a frame or two late).
 
-A progression, each stage seen working before the next:
+A progression, each stage seen working before the next. (Revised: stages 2
+and 3 are not planned; probes stay opaque and are detected by the seen
+samples, step 6e.)
 
 1. **Fully visible.** Probes drawn as opaque magenta boxes (the colour of
    the infinite-floor pixels) in the G-buffer pass, like any geometry:
@@ -1260,6 +1262,29 @@ them, noted in brackets.
      three views: the same ground, the same walls filled, by other sources
      by then; how long a wall lingers is what the interim costs, not
      measured here (the probes' coverage measurement). No validation errors.
+6e. **Probes for made nodes, replacing reveal** (planned; decisions in
+   `terrain-signals.md`, states in `design/terrain-states.md`, "Planned:
+   probes for made nodes"). A reveal makes a certain solid chunk again, a
+   second full request (the noise sampled twice: 20 to 50 ms). Instead a
+   solid chunk is made like any node, meshed at make time (both meshes per
+   sub-cube, the occupancy grid kept), and each of its sub-cubes stands at
+   a probe until a seen sample lands on it, when its coarse mesh installs;
+   then fine as today. One probe per sub-cube of a made node; one box per
+   unmade node. Detection is the seen samples, statistical; probes stay
+   opaque while they stand, so stages 2 and 3 of "Visibility Probes" (the
+   invisible probe and the box test) are not planned. The gap picks stay as
+   they are for now. In steps, each accepted before the next:
+   1. Solid chunks made as ordinary nodes with sub-cube probes; reveal,
+      `revealed`, the Solid answer and `CellPass::Solid` removed; tests for
+      a solid chunk made, its probes standing, a seen sample installing
+      coarse, and the sweep ending at it by its occupancy. Above ground
+      this changes little (3 to 8% of the chunks made are solid); an
+      underground scenario is needed to see an effect, and doesn't exist.
+   2. Which other made nodes start at a probe (buried or behind terrain),
+      decided with that scenario; optionally coarse back to a probe.
+   3. Probes at the frontier of made terrain, from the Surveyor; then the
+      gap picks decided (a count that should stay 0 after start-up, if
+      every hole has a probe) and the sweep's place.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].
