@@ -2260,7 +2260,6 @@ void testUnseenProbes() {
     gap::Sample sample;
     sample.item = sc[static_cast<std::size_t>(octant)].item + 1;
     view.noteSamples({sample}, 1, 1.0);
-    CHECK(view.actedSamples().size() == 1 && view.actedSamples()[0].item == sample.item);  // shown yellow
     int left = 0;
     for (const TerrainView::SubCube& c : *view.subCubes(target)) left += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
     CHECK(left == before - 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != TerrainView::SubMesh::Probe);

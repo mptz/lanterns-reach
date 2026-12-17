@@ -48,7 +48,7 @@ layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapPick[kGapTiles];
     uint gapShown[kGapTiles];
     uint64_t gapSeen[kGapTiles * kSamplesPerTile];
-    uint gapShownSeen[kGapTiles * kSamplesPerTile];  // the samples that led to an action (a pixel, as gapShown)
+    uint gapShownSeen[kGapTiles * kSamplesPerTile];  // the latest samples' pixels, by slot (as gapShown)
 };
 
 uint hashPixel(uvec2 p, uint seed) {
@@ -107,19 +107,24 @@ void offerSample(ivec2 px, float depth) {
     }
 }
 
-// Whether a shown pick, or a shown sample that led to an action, lies within
-// a pixel of px (the gaps view's yellow).
+// Whether a shown pixel lies within a pixel of px (the gaps view's dots).
 bool nearShown(uint s, ivec2 px) {
     if (s == 0u) return false;
     ivec2 p = ivec2(int(s & 0xFFFFu) - 1, int(s >> 16));
     return max(abs(px.x - p.x), abs(px.y - p.y)) <= 1;
 }
-bool nearShownPick(ivec2 px) {
+// The latest readback's picks and samples (two frames late): a gap pick and a
+// slot 0 sample (the probes') yellow, a slot 1 sample (every other drawn
+// pixel) cyan. False where there is none.
+bool shownDot(ivec2 px, out vec3 dot) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
     uint t = tile.y * kGapTilesX + tile.x;
-    bool near = nearShown(gapShown[t], px);
-    for (uint k = 0u; k < kSamplesPerTile; ++k) near = near || nearShown(gapShownSeen[t * kSamplesPerTile + k], px);
-    return near;
+    dot = vec3(1.0, 1.0, 0.0);
+    if (nearShown(gapShown[t], px) || nearShown(gapShownSeen[t * kSamplesPerTile], px)) return true;
+    dot = vec3(0.0, 1.0, 1.0);
+    for (uint k = 1u; k < kSamplesPerTile; ++k)
+        if (nearShown(gapShownSeen[t * kSamplesPerTile + k], px)) return true;
+    return false;
 }
 
 
@@ -160,7 +165,8 @@ void main() {
         vec3 c = pc.background.rgb;
         if ((pc.flags & 1u) != 0u) {
             if (gap) c = vec3(1.0, 0.0, 1.0);
-            if (nearShownPick(px)) c = vec3(1.0, 1.0, 0.0);  // the latest picks, two frames late
+            vec3 dot;
+            if (shownDot(px, dot)) c = dot;
         }
         outHDR = vec4(c, 1.0);
         return;
@@ -189,7 +195,8 @@ void main() {
                  lightFalloff(1.0, dist, r);
     }
     if ((pc.flags & 1u) != 0u) {
-        if (nearShownPick(px)) color = vec3(1.0, 1.0, 0.0);
+        vec3 dot;
+        if (shownDot(px, dot)) color = dot;
     }
     if ((pc.flags & 2u) != 0u && covered > 0.5) color = mix(color, heat(clamp(covered / kMaxLights, 0.0, 1.0)), 0.6);
     outHDR = vec4(color, 1.0);

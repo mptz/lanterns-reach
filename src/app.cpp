@@ -583,7 +583,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         terrainView->noteSamples(gp->samples, gp->frame, glfwGetTime());
                         // Their requests (octree step 6a).
                         terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, glfwGetTime());
-                        renderer.showSamples(terrainView->actedSamples());
                         reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
                         if (terrainView->signalStats().ran)
                             reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));

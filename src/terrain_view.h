@@ -289,11 +289,7 @@ public:
     void requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
                             const std::vector<gap::Sample>& samples, double now);
     static constexpr int kSampleWalks = 16;  // placeholder, as kWalksPerFrame
-    // The samples of the last readback that led to an action: a sample on a
-    // probe (an unmade node's, or a sub-cube's), on the in-reach 2D that
-    // requested, or on a 3D item whose walk requested (octree step 6e). The
-    // gaps view paints them yellow.
-    const std::vector<gap::Sample>& actedSamples() const { return acted_; }
+
     struct SampleStats {
         int twoD = 0, threeD = 0;  // samples seen on each, last call
         int walks = 0;             // 3D samples' walks
@@ -344,7 +340,6 @@ private:
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
     std::map<TerrainNodeId, SubCubes> subCubes_;
-    std::vector<gap::Sample> acted_;  // actedSamples()
     std::map<std::uint32_t, TerrainNodeId> itemNode_;   // each live item's node
     std::map<std::uint32_t, std::uint8_t> itemOctant_;  // and a sub-cube's item, its octant
     // (Octree step 5) uploads made outside update (switches to fine,

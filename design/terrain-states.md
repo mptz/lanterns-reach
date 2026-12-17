@@ -459,10 +459,10 @@ sample its noise again for a Brick; it is gone.
   `cover3` treats it as covering its area at once, as before).
 - **Not decided:** whether a coarse sub-cube goes back to a probe after a
   long unseen time, for GPU memory; probes at the frontier of made terrain.
-- **Debugging:** in the gaps view, the samples that led to an action (a
-  sample on a probe, on the in-reach 2D that requested, or on a 3D item
-  whose walk requested) are painted yellow with the gap picks, for about
-  half a second (30 readbacks).
+- **Debugging:** in the gaps view, each readback's seen samples are painted
+  at their pixels, for that readback only, whatever they led to: the probe
+  sample (slot 0) yellow, like the gap picks, and the uniform sample (slot
+  1) cyan.
 
 ## The draw rule
 

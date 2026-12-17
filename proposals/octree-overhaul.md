@@ -1278,12 +1278,13 @@ them, noted in brackets.
       `revealed`, the Solid answer and `CellPass::Solid` removed; tests for
       a solid chunk made, its probes standing, a seen sample installing
       coarse, and the sweep ending at it by its occupancy. The gaps
-      view's yellow dots extended from the gap picks to the samples that
-      lead to an action (a sample on a probe, on the in-reach 2D, or a 3D
-      sample whose walk requested a cell): a second `shown` array of 2
-      entries a tile beside the picks', filled from the pixels the CPU
-      decides on, painted yellow in `lighting.frag`; one colour, a
-      debugging aid. Above ground
+      view's dots extended from the gap picks to the seen samples: a
+      second `shown` array of 2 entries a tile beside the picks', filled
+      from the latest readback's samples by slot and painted in
+      `lighting.frag`; a debugging aid. First built as the samples that led
+      to an action, held 30 readbacks; changed after trying it to every
+      sample for one readback, slot 0 (the probes') yellow and slot 1 cyan,
+      so the dots show where the sampling lands whatever the terrain does. Above ground
       this changes little (3 to 8% of the chunks made are solid); an
       underground scenario is needed to see an effect.
       - **Built** (2026-12-12): `contentOf` keeps a certain solid chunk's
@@ -1295,8 +1296,7 @@ them, noted in brackets.
         also walks for unmade cells in front, as any 3D sample does;
         `Terrain::reveal`, `makeRevealed`, `revealed`,
         `PlannedAnswer::Solid` and `CellPass::Solid` are gone, and
-        `firstAlong` ends Blocked at a certain solid chunk. The yellow dots
-        hold for 30 readbacks (an action is rare). Gauge
+        `firstAlong` ends Blocked at a certain solid chunk. Gauge
         `terrain.subcubes.probe`; new `scenarios/terrain/underground.json`.
         Tests: `testSolidChunks` (49 solid chunks, each with a Brick and an
         occupancy, all answering Drawn), `testSolidProbes` (232 sub-cubes
@@ -1345,6 +1345,12 @@ them, noted in brackets.
         p99 within noise); but 14 mid-walk and mid-turn captures, with the
         shader as it was and as it is, show no probe box at all, so the
         slivers are not reproduced here and the effect is unmeasured.
+        Looked at by the owner (live, 2026-12-12): probes disappear much
+        faster, so fast that they are hard to confirm by eye though possible
+        when watching continuously; the dots (slot 0 yellow, slot 1 cyan,
+        the latest readback's, whatever the samples led to) are mostly absent,
+        appear briefly on probes, and are more useful as a diagnostic than the
+        held dots of acted samples; the terrain looks right.
    3. Probes at the frontier of made terrain, from the Surveyor; then the
       gap picks decided (a count that should stay 0 after start-up, if
       every hole has a probe) and the sweep's place.

@@ -340,33 +340,6 @@ void Renderer::readFragments(Frame& f) {
     f.fragmentQueries = 0;
 }
 
-void Renderer::showSamples(const std::vector<gap::Sample>& samples) {
-    for (ShownSample& s : shownList_) ++s.age;
-    std::erase_if(shownList_, [](const ShownSample& s) { return s.age > kShowSamplesFor; });
-    for (const gap::Sample& s : samples) {
-        const auto same = std::find_if(shownList_.begin(), shownList_.end(), [&](const ShownSample& o) { return o.x == s.x && o.y == s.y; });
-        if (same != shownList_.end()) same->age = 0;  // the same pixel again (a probe's sample that also walked)
-        else shownList_.push_back({s.x, s.y, 0});
-    }
-    shownSamples_.fill(0);
-    const vk::Extent2D e = ctx_.swapchain.extent;
-    const std::uint32_t tw = gap::tileWidth(e.width), th = gap::tileHeight(e.height);
-    if (tw == 0 || th == 0) return;
-    // The newest first, two to a tile.
-    std::vector<const ShownSample*> order;
-    for (const ShownSample& s : shownList_) order.push_back(&s);
-    std::sort(order.begin(), order.end(), [](const ShownSample* a, const ShownSample* b) { return a->age < b->age; });
-    for (const ShownSample* s : order) {
-        const std::uint32_t tile = std::min(s->y / th, gap::kGapTilesY - 1) * gap::kGapTilesX + std::min(s->x / tw, gap::kGapTilesX - 1);
-        for (std::uint32_t k = 0; k < gap::kSamplesPerTile; ++k) {
-            std::uint32_t& slot = shownSamples_[tile * gap::kSamplesPerTile + k];
-            if (slot != 0) continue;
-            slot = (s->x + 1) | (s->y << 16);
-            break;
-        }
-    }
-}
-
 void Renderer::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame) {
     lastSeen_.resize(kMaxItems, 0);
     auto& reg = telemetry::registry();
@@ -522,8 +495,14 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
                 picks.picks.push_back(p);
                 gapShown_[t] = (p.x + 1) | (p.y << 16);  // the view's form: a pixel, 0 none
             }
+            // The latest readback's samples, each shown at its pixel in the slot it was
+            // taken in (the gaps view: slot 0, the probes', yellow; slot 1 cyan).
+            shownSamples_.fill(0);
             for (std::uint32_t s = 0; tw > 0 && th > 0 && s < gap::kSamples; ++s)
-                if (seen[s] != 0) picks.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
+                if (seen[s] != 0) {
+                    picks.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
+                    shownSamples_[s] = (picks.samples.back().x + 1) | (picks.samples.back().y << 16);
+                }
             noteSamples(picks.samples, f.value);
             picks.frame = f.value;
             telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));

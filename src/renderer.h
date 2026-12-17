@@ -250,10 +250,6 @@ public:
         std::uint64_t frame = 0;           // that frame's timeline value
     };
     std::optional<GapPicks> takeGapPicks() { return std::exchange(gapPicks_, std::nullopt); }
-    // The seen samples that led to an action (a request, an install), shown
-    // yellow in the gaps view from the next frame's buffer on, with the picks
-    // (octree step 6e), and for a while after (kShowSamplesFor calls).
-    void showSamples(const std::vector<gap::Sample>& samples);
     vk::Extent2D extent() const { return ctx_.swapchain.extent; }
 
     DevUi& devUi() { return *devUi_; }
@@ -594,15 +590,7 @@ private:
     std::optional<Capture> capture_;
     std::optional<glm::vec4> probe_;
     std::optional<GapPicks> gapPicks_;
-    // The samples that led to an action stay shown for kShowSamplesFor calls of
-    // showSamples (about half a second: an action is rare, a frame's dot would
-    // be missed): by tile slot, (x + 1) | y << 16, 0 none.
-    static constexpr int kShowSamplesFor = 30;
-    struct ShownSample {
-        std::uint32_t x, y;
-        int age;
-    };
-    std::vector<ShownSample> shownList_;
+    // The latest samples, by slot (tile × kSamplesPerTile + slot): (x + 1) | y << 16, 0 none.
     std::array<std::uint32_t, gap::kSamples> shownSamples_{};
     std::array<std::uint32_t, gap::kGapTiles> gapShown_{};  // the latest picks, by tile: (x + 1) | y << 16, 0 none
     std::uint32_t gapSeed_ = 0;
