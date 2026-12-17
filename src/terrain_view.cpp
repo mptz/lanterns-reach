@@ -46,7 +46,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             SubCube& c = sc[static_cast<std::size_t>(o)];
             c.item = 0;
             if (c.quads == 0) continue;
-            meshes.push_back(c.mesh == SubMesh::Fine ? c.fine : c.coarse);
+            meshes.push_back(c.mesh == SubMesh::Fine ? c.fine : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
             which.push_back(o);
         }
         addItems(id, meshes);
@@ -122,9 +122,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
         terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
-        // A uniform Brick (a water box, a revealed solid chunk): one item, no
-        // sub-cubes (design/terrain-states.md: water boxes stay one item).
-        if (dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(brick)) {
+        // A uniform Brick (a water box): one item, no sub-cubes
+        // (design/terrain-states.md: water boxes stay one item). A certain solid
+        // chunk has sub-cubes like any node (octree step 6e), at probes.
+        if (node.content != cartographer::Content::Solid && dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(brick)) {
             subCubes_.erase(id);
             std::vector<WorldMesh> one;
             one.push_back(std::move(m));
@@ -156,6 +157,9 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance, coarseNormal);
         std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(coarseWhole, 16);
         const bool fineNow = node.alwaysFine;
+        // A certain solid chunk stands at probes until seen (octree step 6e), unless
+        // it is always fine (next to the viewpoint: installed fine at once).
+        const bool probe = node.content == cartographer::Content::Solid && !fineNow && probeState_.value != 0;
         SubCubes& sc = subCubes_[id];
         std::vector<WorldMesh> meshes;
         std::vector<int> which;
@@ -167,9 +171,9 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             c.coarse = std::move(coarse[static_cast<std::size_t>(o)]);
             if (c.quads == 0) continue;
             c.fine = f;
-            c.mesh = fineNow || c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse;
+            c.mesh = probe ? SubMesh::Probe : fineNow || c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse;
             c.locked = !fineNow && subCubeDistance(node, o) > fineReach(node);  // step 5b
-            meshes.push_back(c.mesh == SubMesh::Fine ? std::move(f) : c.coarse);
+            meshes.push_back(c.mesh == SubMesh::Fine ? std::move(f) : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
             which.push_back(o);
         }
         stats_.subCubeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
@@ -325,6 +329,10 @@ void TerrainView::refreshSubCubes(double now) {
         const double reach = n.alwaysFine ? 0.0 : fineReach(n);
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
             SubCube& c = sc[static_cast<std::size_t>(o)];
+            if (c.mesh == SubMesh::Probe) {  // a seen sample brings the real mesh
+                if (std::isfinite(c.seenAt)) switchMesh(c, c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse);
+                continue;
+            }
             if (c.mesh == SubMesh::None || c.coarse.empty()) continue;  // nothing, or fine for want of a coarse mesh
             if (n.alwaysFine) {
                 c.locked = false;
@@ -367,6 +375,8 @@ TerrainView::SubCubeStats TerrainView::subCubeStats() const {
         for (const auto& [id, sc] : *map)
             for (const SubCube& c : sc) st.bytes += bytes(c.fine) + bytes(c.coarse);
     st.probes = static_cast<int>(probes_.size());
+    for (const auto& [id, sc] : subCubes_)
+        for (const SubCube& c : sc) st.subProbes += c.mesh == SubMesh::Probe ? 1 : 0;
     st.held = static_cast<int>(held_.size());
     st.switches = switches_;
     st.coarsened = coarsened_;
@@ -608,12 +618,6 @@ void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, s
         const ChunkMin& c = e->at;
         if (e->state == CellPass::Want) {
             if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) ++signalStats_.found;
-        } else if (e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) {
-            // A gap's ray saw a solid node through empty cells alone: drawn
-            // from now on, split by the next plan where it is large.
-            ++signalStats_.found;
-            ++signalStats_.revealed;
-            plannedAt_.reset();
         }
     }
     rotate_ += n;
@@ -682,10 +686,6 @@ void TerrainView::sweep(const WorldPos& camera, double now) {
         const ChunkMin& c = e->at;
         if (e->state == CellPass::Want) {
             if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) ++sweepStats_.found;
-        } else if (e->state == CellPass::Solid && e->clear && terrain_.reveal(c.x + 32, c.y + 32, c.z + 32, Why::Sweep, now)) {
-            ++sweepStats_.found;
-            ++sweepStats_.revealed;
-            plannedAt_.reset();
         }
     }
     sweepStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

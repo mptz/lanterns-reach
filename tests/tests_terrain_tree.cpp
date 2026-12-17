@@ -1763,7 +1763,7 @@ void testCoarseSignals() {
                 const PlannedAnswer st = t.plannedAt(static_cast<std::int64_t>(std::floor(p.x)), static_cast<std::int64_t>(std::floor(p.y)),
                                                static_cast<std::int64_t>(std::floor(p.z)))
                                           .answer;
-                first = first && st != PlannedAnswer::Pending && st != PlannedAnswer::Solid;
+                first = first && st != PlannedAnswer::Pending;
             }
         }
     CHECK(unmade && first && rays > 0);
@@ -1914,7 +1914,9 @@ void testMotion() {
         std::vector<TerrainNodeId> drawn;
         (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); }, &drawn);
         for (TerrainNodeId id : drawn)
-            if (t.node(id).box.kind == NodeKind::Cube && !(t.node(id).atDrawSize() && !t.node(id).uniform())) drawnOff = true;
+            if (t.node(id).box.kind == NodeKind::Cube &&
+                !(t.node(id).atDrawSize() && (!t.node(id).uniform() || t.node(id).content == cartographer::Content::Solid)))  // a certain solid chunk is drawn (octree step 6e)
+                drawnOff = true;
         for (TerrainNodeId r : t.cubeRoots()) {
             std::vector<TerrainNodeId> stack{r};
             while (!stack.empty()) {
@@ -2121,16 +2123,17 @@ void testUnderground() {
             CHECK(t.request(fx, fy, fz, Why::Gap, 0.0));
             (void)t.build();
             const PlannedAnswer now = t.plannedAt(fx, fy, fz).answer;
-            CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Solid || now == PlannedAnswer::Empty);
+            CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Empty);
         }
         std::printf("  underground: 1,500 down, %d leaves planned beyond the handover; one %.0f away wanted and made\n", under, farDist);
     }
 }
 
-// A certain solid chunk a ray sees (v0.2.15; owner, 2026-12-05): reclassified,
-// it is made again with a Brick and drawn; nothing counts as a remake.
-// Nothing larger than a chunk is certain solid (cartographer::classify).
-void testReveal() {
+// A certain solid chunk (octree step 6e) is made like any node, with a Brick
+// and its occupancy, and answers Drawn: nothing is revealed, nothing sampled
+// again, and a ray that reaches it stops there. Nothing larger than a chunk
+// is certain solid (cartographer::classify).
+void testSolidChunks() {
     SurveyorRules rules;
     rules.realBlocks = 96.0;
     // 478 below the ground at the column of the cave view where rays were
@@ -2152,9 +2155,10 @@ void testReveal() {
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
             for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
     (void)t.build();
-    // Certain solid: chunks only, and one of them in the block.
-    int solidChunks = 0;
-    bool onlyChunks = true;
+    // Certain solid: chunks only; each made with a Brick, an occupancy with
+    // every block solid where its cells are, drawn by the plan's answer.
+    int solidChunks = 0, withBrick = 0, withOccupancy = 0;
+    bool onlyChunks = true, allDrawn = true;
     {
         std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
         while (!stack.empty()) {
@@ -2164,6 +2168,11 @@ void testReveal() {
                 if (n.content == cartographer::Content::Solid) {
                     onlyChunks = onlyChunks && n.box.log2Size == cartographer::kChunkLog2;
                     ++solidChunks;
+                    const auto it = bricks.find({n.box.min.x, n.box.min.y, n.box.min.z, n.box.log2Size});
+                    withBrick += it != bricks.end() && it->second ? 1 : 0;
+                    withOccupancy += n.occupancy && n.occupancy->any() ? 1 : 0;
+                    const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
+                    allDrawn = allDrawn && t.plannedAt(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h).answer == PlannedAnswer::Drawn;
                 }
                 continue;
             }
@@ -2172,28 +2181,83 @@ void testReveal() {
         }
     }
     CHECK(onlyChunks);
-    std::optional<std::array<std::int64_t, 3>> chunkAt;
-    for (std::int64_t dz = -kReach; dz <= kReach && !chunkAt; dz += 64)
-        for (std::int64_t dy = -kReach; dy <= kReach && !chunkAt; dy += 64)
-            for (std::int64_t dx = -kReach; dx <= kReach && !chunkAt; dx += 64)
-                if (t.plannedAt(x0 + dx, y0 + dy, z0 + dz).answer == PlannedAnswer::Solid) chunkAt = {x0 + dx, y0 + dy, z0 + dz};
-    CHECK(chunkAt.has_value());
-    if (!chunkAt) return;
-    auto at = [&](const std::array<std::int64_t, 3>& p) { return t.plannedAt(p[0], p[1], p[2]); };
-    auto brickOf = [&](const PlannedAt& l) {
-        const auto it = bricks.find({l.box.min.x, l.box.min.y, l.box.min.z, l.box.log2Size});
-        return it != bricks.end() && it->second;
-    };
-    // Revealed: wanted at once, made with a Brick; then nothing to reveal.
-    const auto [cx, cy, cz] = *chunkAt;
-    CHECK(at(*chunkAt).box.log2Size == cartographer::kChunkLog2);
-    CHECK(t.reveal(cx, cy, cz, Why::Gap, 0.0));
-    CHECK(at(*chunkAt).answer == PlannedAnswer::Pending);
-    (void)t.build();
-    CHECK(at(*chunkAt).answer == PlannedAnswer::Drawn && brickOf(at(*chunkAt)));
-    CHECK(!t.reveal(cx, cy, cz, Why::Gap, 0.0));  // made: nothing to reveal
+    CHECK(solidChunks > 0);
+    CHECK(withBrick == solidChunks && withOccupancy == solidChunks && allDrawn);
     CHECK(t.remade() == 0);
-    std::printf("  reveal: %d certain solid nodes, all chunks; one revealed and made with its Brick\n", solidChunks);
+    CHECK(t.validate().empty());
+    std::printf("  solid chunks: %d certain solid nodes, all chunks, %d with a Brick, %d with an occupancy; all answer Drawn\n", solidChunks, withBrick,
+                withOccupancy);
+}
+
+// A certain solid chunk's sub-cubes stand at probes until a seen sample lands
+// on one (octree step 6e): that sub-cube alone installs its coarse mesh. A
+// solid chunk of the viewpoint's own seed (always fine) is installed fine.
+void testSolidProbes() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("lantern", registry(), 1, rules);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const WorldPos deep{63598.0, 69632.0, t.heightAt(63598.0, 69632.0) - 478.0};
+    (void)view.update(deep);
+    const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
+                       z0 = static_cast<std::int64_t>(std::floor(deep.z));
+    constexpr std::int64_t kReach = 256;
+    for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
+        for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
+    for (int i = 0; i < 60 && !view.settled(); ++i) (void)view.update(deep);
+    // The certain solid chunks with sub-cubes: at probes, unless always fine.
+    int standing = 0, fineSeed = 0, wrong = 0;
+    TerrainNodeId target = kNoTerrainNode;
+    std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        const TerrainNode& n = t.node(id);
+        stack.pop_back();
+        if (!n.isLeaf()) {
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+            continue;
+        }
+        if (n.content != cartographer::Content::Solid || !n.meshed) continue;
+        const TerrainView::SubCubes* sc = view.subCubes(id);
+        CHECK(sc != nullptr);
+        if (!sc) continue;
+        for (const TerrainView::SubCube& c : *sc) {
+            if (c.quads == 0) continue;
+            if (n.alwaysFine) {
+                fineSeed += c.mesh == TerrainView::SubMesh::Fine ? 1 : 0;
+                wrong += c.mesh != TerrainView::SubMesh::Fine ? 1 : 0;
+            } else {
+                standing += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
+                wrong += c.mesh != TerrainView::SubMesh::Probe ? 1 : 0;
+                if (target == kNoTerrainNode) target = id;
+            }
+        }
+    }
+    CHECK(standing > 0 && wrong == 0);
+    CHECK(view.subCubeStats().subProbes == standing);
+    CHECK(view.validate().empty());
+    // A sample on one probe's item: that sub-cube alone installs coarse.
+    CHECK(target != kNoTerrainNode);
+    if (target == kNoTerrainNode) return;
+    const TerrainView::SubCubes& sc = *view.subCubes(target);
+    int octant = -1;
+    for (int o = 0; o < 8 && octant < 0; ++o)
+        if (sc[static_cast<std::size_t>(o)].quads > 0) octant = o;
+    const std::uint32_t item = sc[static_cast<std::size_t>(octant)].item;
+    gap::Sample sample;
+    sample.item = item + 1;
+    view.noteSamples({sample}, 1, 1.0);
+    int coarse = 0, probes = 0;
+    for (const TerrainView::SubCube& c : *view.subCubes(target)) {
+        coarse += c.mesh == TerrainView::SubMesh::Coarse || c.mesh == TerrainView::SubMesh::Fine ? 1 : 0;
+        probes += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
+    }
+    CHECK(coarse == 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != TerrainView::SubMesh::Probe);
+    CHECK(view.subCubeStats().subProbes == standing - 1);
+    CHECK(view.validate().empty());
+    std::printf("  solid probes: %d sub-cubes standing at probes, %d always-fine at fine; a sample on one installed it (%d probes left on its node)\n",
+                standing, fineSeed, probes);
 }
 
 // --- v0.2.16 step b: the trees' states, case by case ---------------------------
@@ -3489,7 +3553,10 @@ void testSweepWalk() {
     const std::optional<WalkEnd> down = tr.firstVisibleAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
     CHECK(down && down->state == CellPass::Blocked);
     const std::optional<WalkEnd> plain = tr.firstAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
-    CHECK(!plain || plain->state != CellPass::Blocked);
+    // The picks' walk passes made ground (a pixel's ray has seen through it); it ends Blocked
+    // only at a certain solid chunk, which hides what is behind it.
+    CHECK(!plain || plain->state != CellPass::Blocked ||
+          tr.node(tr.plannedAt(plain->at.x + 32, plain->at.y + 32, plain->at.z + 32).node).content == cartographer::Content::Solid);
     const std::optional<WalkEnd> up = tr.firstVisibleAlong(vp, {0.0, 0.0, 1.0}, 1024.0);
     CHECK(up && up->state == CellPass::Want && static_cast<double>(up->at.z) > vp.z - 64.0);
     // Over the sweep's own rays: the cells asked for, the ground's height below them.
@@ -3675,7 +3742,7 @@ void testStatesAirAbove() {
 }
 
 void runTerrainStatesTests() {
-    // Covered elsewhere: 12 by testReveal; 13 by testWaterBoxes; 14 by
+    // Covered elsewhere: 12 (reveal) retired in octree step 6e, testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).
     testStatesTiles();
     testStatesBoth();
@@ -3729,7 +3796,8 @@ void runTerrainTreeTests() {
     testMotion();
     testWaterBoxes();
     testUnderground();
-    testReveal();
+    testSolidChunks();
+    testSolidProbes();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

@@ -104,7 +104,7 @@ void testGapKeys() {
 }
 
 // The ray walk (chunk_walk.h): through clear cells to the first wanted one;
-// stopped by solid and by its reach.
+// stopped by a blocked cell and by its reach.
 void testChunkWalk() {
     // A row of cells along +x from the origin's: clear, clear, wanted, ...
     auto row = [](std::initializer_list<CellPass> passes) {
@@ -119,17 +119,14 @@ void testChunkWalk() {
     const glm::dvec3 east{1, 0, 0};
     CHECK(walkToWanted(from, east, 256, row({S::Clear, S::Clear, S::Want, S::Want})) == (ChunkMin{128, 0, 0}));
     CHECK(walkToWanted(from, east, 256, row({S::Want})) == (ChunkMin{0, 0, 0}));      // the camera's own cell
-    CHECK(!walkToWanted(from, east, 256, row({S::Clear, S::Solid, S::Want})));        // solid hides what's behind
+    CHECK(!walkToWanted(from, east, 256, row({S::Clear, S::Blocked, S::Want})));      // a blocked cell hides what's behind
     CHECK(!walkToWanted(from, east, 100, row({S::Clear, S::Clear, S::Want})));        // 128 is past its reach
     CHECK(!walkToWanted(from, glm::dvec3{-1, 0, 0}, 256, row({S::Clear, S::Want})));  // the other way: nothing known
-    // Where it ends, and whether the ray was empty up to there (v0.2.15:
-    // a solid node seen through clear cells is revealed).
-    const auto solid = walkRay(from, east, 256, row({S::Clear, S::Clear, S::Solid}));
-    CHECK(solid && solid->state == S::Solid && solid->clear && solid->at == (ChunkMin{128, 0, 0}));
-    const auto hidden = walkRay(from, east, 256, row({S::Clear, S::Unclear, S::Solid}));
-    CHECK(hidden && hidden->state == S::Solid && !hidden->clear);  // not known empty through the unclear cell
-    const auto inside = walkRay(from, east, 256, row({S::Solid}));
-    CHECK(inside && inside->state == S::Solid && !inside->clear);  // the camera's own node: not seen from outside
+    // Where it ends, and whether the ray was empty up to there.
+    const auto blocked = walkRay(from, east, 256, row({S::Clear, S::Clear, S::Blocked}));
+    CHECK(blocked && blocked->state == S::Blocked && blocked->clear && blocked->at == (ChunkMin{128, 0, 0}));
+    const auto hidden = walkRay(from, east, 256, row({S::Clear, S::Unclear, S::Blocked}));
+    CHECK(hidden && hidden->state == S::Blocked && !hidden->clear);  // not known empty through the unclear cell
     // Diagonally down: every cell the ray crosses, in order.
     std::vector<ChunkMin> seen;
     (void)walkToWanted(WorldPos{1, 1, 127}, glm::dvec3{1, 1, -1}, 200, [&](const ChunkMin& c) {

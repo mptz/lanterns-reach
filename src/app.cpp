@@ -73,7 +73,7 @@ struct EngineMetrics {
     // The sub-cubes and probes (octree step 5): drawn coarse, drawn fine,
     // probes standing, nodes' meshes held; switches to fine and probes seen
     // since the start.
-    telemetry::GaugeId subCoarse, subFine, subLocked, subBytes, probes, held, switches, coarsened, backoffs, probesSeen;
+    telemetry::GaugeId subCoarse, subFine, subLocked, subBytes, probes, subProbes, held, switches, coarsened, backoffs, probesSeen;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
         using telemetry::kMicrosecondsMax;
@@ -105,6 +105,7 @@ struct EngineMetrics {
                 .subLocked = r.gauge("terrain.subcubes.locked", "sub-cubes"),
                 .subBytes = r.gauge("terrain.subcubes.bytes", "bytes"),
                 .probes = r.gauge("terrain.probes", "probes"),
+                .subProbes = r.gauge("terrain.subcubes.probe", "sub-cubes"),
                 .held = r.gauge("terrain.held", "nodes"),
                 .switches = r.gauge("terrain.switches", "sub-cubes"),
                 .coarsened = r.gauge("terrain.coarsened", "sub-cubes"),
@@ -601,6 +602,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         reg.set(metrics.subCoarse, st.coarse);
                         reg.set(metrics.subFine, st.fine);
                         reg.set(metrics.subLocked, st.locked);
+                        reg.set(metrics.subProbes, st.subProbes);
                         reg.set(metrics.subBytes, static_cast<double>(st.bytes));
                         reg.set(metrics.probes, st.probes);
                         reg.set(metrics.held, st.held);

@@ -285,9 +285,8 @@ std::vector<std::string> Terrain::validate() const {
             const bool cube = n.box.kind == NodeKind::Cube;
             // 1. drawn => installed => meshed => classified.
             if ((n.drawn && !n.installed) || (n.installed && !n.meshed) || (n.meshed && !n.classified)) fail("1: drawn, installed, meshed, classified", n);
-            // 2. proven => uniform; revealed => a chunk-sized leaf.
+            // 2. proven => uniform.
             if (n.proven && !n.uniform()) fail("2: proven but not uniform", n);
-            if (n.revealed && !(n.isLeaf() && n.box.log2Size == kChunkLog2)) fail("2: revealed but not a chunk-sized leaf", n);
             // 3. a split node isn't chunk-sized. A split node the build finds
             // certain is a valid state (owner, 2026-12-09): nothing under it
             // is made or drawn, the point query answers from it, and the
@@ -468,8 +467,11 @@ PlannedAt Terrain::plannedAt(std::int64_t x, std::int64_t y, std::int64_t z) con
             // Down the wanted path only: a node not wanted (retiring, or
             // beyond the rungs) and whatever lies under it isn't the plan's.
             if (n.detail == Detail::None) return {PlannedAnswer::NotPlanned, n.box, id};
-            if (n.uniform()) {
-                const PlannedAt g{n.content == cartographer::Content::Solid ? PlannedAnswer::Solid : PlannedAnswer::Empty, n.box, id};
+            // Air or water: nothing to draw. A certain solid chunk is a draw
+            // node like any other (octree step 6e): meshed, its sub-cubes at
+            // probes until seen.
+            if (n.uniform() && n.content != cartographer::Content::Solid) {
+                const PlannedAt g{PlannedAnswer::Empty, n.box, id};
                 if (n.certain() || n.isLeaf() || n.atRungSize()) return g;
                 guess = g;
             } else if (n.atRungSize()) {
@@ -513,11 +515,13 @@ std::optional<WalkEnd> Terrain::firstAlong(const WorldPos& from, const glm::dvec
     // the nodes may replace it if its cost shows (owner, 2026-12-09).
     return walkRay(from, dir, reach, [&](const ChunkMin& c) {
         const std::int64_t cx = c.x + 32, cy = c.y + 32, cz = c.z + 32;
-        switch (plannedAt(cx, cy, cz).answer) {
+        const PlannedAt p = plannedAt(cx, cy, cz);
+        switch (p.answer) {
             case PlannedAnswer::Pending: return CellPass::Want;
-            case PlannedAnswer::Solid: return CellPass::Solid;
-            case PlannedAnswer::Empty:
-            case PlannedAnswer::Drawn: return CellPass::Clear;
+            case PlannedAnswer::Drawn:
+                // A certain solid chunk hides what is behind it.
+                return nodes_[p.node].content == cartographer::Content::Solid ? CellPass::Blocked : CellPass::Clear;
+            case PlannedAnswer::Empty: return CellPass::Clear;
             case PlannedAnswer::NotRepresented:
             case PlannedAnswer::NotPlanned: break;
         }
@@ -567,7 +571,6 @@ std::optional<WalkEnd> Terrain::firstVisibleAlong(const WorldPos& from, const gl
         const PlannedAt pa = plannedAt(x, y, z);
         switch (pa.answer) {
             case PlannedAnswer::Pending: return WalkEnd{chunk(p), CellPass::Want, clear};
-            case PlannedAnswer::Solid: return WalkEnd{chunk(p), CellPass::Solid, clear && t > 0.0};  // not the camera's own
             default: break;
         }
         // The node the ray is in, and whether it holds something drawn.
@@ -622,23 +625,6 @@ bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, d
     return true;
 }
 
-bool Terrain::reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now) {
-    const PlannedAt p = plannedAt(x, y, z);
-    if (p.answer != PlannedAnswer::Solid) return false;
-    const TerrainNodeId id = p.node;
-    const NodeBox box = p.box;
-    // Only chunks are ever certain solid (cartographer::classify), and a
-    // chunk is a drawable leaf: made again by a request of its own.
-    FATAL_UNLESS(nodes_[id].box.log2Size == kChunkLog2 && nodes_[id].isLeaf(), "invariant 2: revealed, but not a chunk-sized leaf");
-    nodes_[id].revealed = true;
-    // Its flag wasn't a drawn leaf: made again, it isn't a remake.
-    madeEver_.erase(key(box));
-    discard(id);
-    idle_ = false;
-    if (requests_.size() < kMaxRequests) requests_[key(box)] = MakeRequest{why, now, {x, y, z}};
-    return true;
-}
-
 void Terrain::expireRequests(double now) {
     for (auto it = requests_.begin(); it != requests_.end();)
         it = now - it->second.seen > kRequestExpiry ? requests_.erase(it) : std::next(it);
@@ -658,17 +644,6 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
         std::vector<NodeData> data = generate({Dimension::Terra, box}).release();
         install(id, data[0], stats);
     }
-    countRequest(stats, box, t0);
-}
-
-void Terrain::makeRevealed(TerrainNodeId id, BuildStats& stats) {
-    ZoneScopedN("terrain.makeRevealed");
-    const auto t0 = std::chrono::steady_clock::now();
-    const NodeBox box = nodes_[id].box;
-    // A Node request builds a chunk's Brick whatever its certainty (only
-    // chunks are seen: reveal).
-    std::vector<NodeData> data = generate({Dimension::Terra, box, Produce::Node}).release();
-    install(id, data[0], stats);
     countRequest(stats, box, t0);
 }
 
@@ -725,7 +700,6 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
     n.content = d.content();
     n.proven = d.certain();
     FATAL_UNLESS(!n.proven || n.content != cartographer::Content::Mixed, "invariant 2: a proven node that isn't uniform");
-    if (n.revealed && n.content == cartographer::Content::Solid) n.content = cartographer::Content::Mixed, n.proven = false;
     n.surface = d.surface();
     // Its occupancy, for the sweep (octree step 6d): a draw node's Brick, as a
     // node's cells at its own size.
@@ -920,15 +894,11 @@ void Terrain::makeToward(TerrainNodeId leaf, const std::vector<TerrainNodeId>& w
         makeRoot(a, stats);
         return;
     }
-    if (nodes_[a].revealed) {
-        makeRevealed(a, stats);
-        return;
-    }
     const TerrainNodeId p = nodes_[a].parent;
     const std::vector<TerrainNodeId>& kids = sets_[nodes_[p].children].nodes;
     std::uint32_t mask = 0;
     for (std::size_t k = 0; k < kids.size(); ++k) {
-        if (nodes_[kids[k]].classified || nodes_[kids[k]].revealed) continue;
+        if (nodes_[kids[k]].classified) continue;
         if (kids[k] == a) mask |= 1u << k;
         for (TerrainNodeId w : wanted)
             if (cubeContains(nodes_[kids[k]].box, nodes_[w].box)) {

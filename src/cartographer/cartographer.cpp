@@ -191,13 +191,17 @@ NodeContent contentOf(const Request& request, const NodeBox& b, const std::vecto
             c = classify(in, cells);
         } else {
             c = classify(in);
-            if (brick && c.content == Content::Mixed) cells = cellMaterials(in);
+            // A certain solid chunk keeps its Brick too (octree step 6e): it is
+            // meshed like any node and its sub-cubes stand at probes until seen,
+            // so nothing is sampled again to reveal it. The grids are sampled
+            // already; this is one more pass over them for the cells.
+            if (brick && (c.content == Content::Mixed || c.content == Content::Solid)) cells = cellMaterials(in);
         }
         content.content = c.content;
         content.certain = c.certain;
     }
-    if (request.produce != Produce::Node && content.content != Content::Mixed) {
-        flagOnly = true;  // the flag is its data
+    if (request.produce != Produce::Node && content.content != Content::Mixed && content.content != Content::Solid) {
+        flagOnly = true;  // the flag is its data (air and water)
         return content;
     }
     if (brick) content.brick = buildBrick(cells);

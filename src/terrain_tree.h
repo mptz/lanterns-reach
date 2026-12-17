@@ -86,12 +86,6 @@ struct TerrainNode {
     // node that becomes a draw node is discarded, to be classified and
     // meshed again as one (until b4).
     bool meshed = false;
-    // Revealed: reached by a ray though its content says there is nothing
-    // to draw (a certain solid chunk, today; Terrain::reveal, v0.2.15): kept
-    // Mixed when classified again, and made by a request of its own so it
-    // gets its Brick (a chunk: only chunks are certain solid). (Named `seen`
-    // until the octree overhaul; "seen" is now a sampled pixel's.)
-    bool revealed = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (a priority: make it first; today the chunks around the
     // viewpoint's).
@@ -154,10 +148,12 @@ struct SiblingSet {
 // the node the current plan means to draw there and its state, by intent
 // and classification alone (nodes below it, retiring or made ahead, never
 // change it): Drawn (meshed: drawn, or installing), Pending (not made, or
-// classified without meshes), Empty (air or water at its level), Solid
-// (certain solid, not seen), NotRepresented (the plan stops above draw size
-// there, nothing uniform above), NotPlanned (no wanted node holds it).
-enum class PlannedAnswer : std::uint8_t { Drawn, Pending, Empty, Solid, NotRepresented, NotPlanned };
+// classified without meshes), Empty (air or water at its level),
+// NotRepresented (the plan stops above draw size there, nothing uniform
+// above), NotPlanned (no wanted node holds it). (A certain solid chunk is
+// Drawn: meshed like any node, its sub-cubes at probes until seen, octree
+// step 6e; Solid and the reveal that went with it are gone.)
+enum class PlannedAnswer : std::uint8_t { Drawn, Pending, Empty, NotRepresented, NotPlanned };
 struct PlannedAt {
     PlannedAnswer answer = PlannedAnswer::NotPlanned;
     cartographer::NodeBox box{};              // the node that answers (none: NotPlanned outside every root)
@@ -328,12 +324,6 @@ public:
     // costly ones, and the cheap ones again): what is broken, each as a
     // line naming the invariant and the node. Tests and dev views call it.
     std::vector<std::string> validate() const;
-    // A gap's ray reached the certain solid node holding the point through
-    // made and air cells alone: it is seen, so it must be drawn. It is
-    // reclassified (TerrainNode::revealed), unmade and wanted, for `why`, as of
-    // `now` (only chunks are certain solid, and a chunk is a drawable leaf).
-    // False unless such a node holds the point.
-    bool reveal(std::int64_t x, std::int64_t y, std::int64_t z, Why why, double now);
     // Drops what no signal has named for kRequestExpiry (owner, 2026-12-04).
     void expireRequests(double now);
     std::size_t requestCount() const { return requests_.size(); }
@@ -383,7 +373,6 @@ private:
     cartographer::Result generate(const cartographer::Request& q);
     // One request: a root by itself, or `mask` of a made node's children.
     void makeRoot(TerrainNodeId id, BuildStats& stats);
-    void makeRevealed(TerrainNodeId id, BuildStats& stats);
     // A classified node at its rung's size meshed again (a Node request for
     // its Brick; v0.2.16 b4): merged back to its draw size, or a
     // downgrade's replacement while its children retire.

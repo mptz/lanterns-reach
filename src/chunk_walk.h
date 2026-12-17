@@ -7,11 +7,9 @@
 //   - Clear: passed, the ray known to be empty there;
 //   - Unclear: passed, but nothing known there (the ray isn't clear after);
 //   - Want: the walk ends there, a cell to make;
-//   - Solid: the walk ends there, a certain solid cell (clear, if the
-//     ray was clear up to it and it isn't the camera's own: from inside a
-//     node its faces don't show);
 //   - Blocked: the walk ends there, the ray stopped by a made node's
-//     geometry (Terrain::firstVisibleAlong, the sweep's).
+//     geometry (Terrain::firstVisibleAlong, the sweep's) or by a certain
+//     solid chunk (Terrain::firstAlong: it hides what is behind it).
 
 #include <cmath>
 #include <cstdint>
@@ -26,12 +24,12 @@ struct ChunkMin {
     constexpr bool operator==(const ChunkMin&) const = default;
 };
 
-enum class CellPass : std::uint8_t { Clear, Unclear, Want, Solid, Blocked };
+enum class CellPass : std::uint8_t { Clear, Unclear, Want, Blocked };
 
-// Where a walk ended: the first cell wanted, or a certain solid one.
+// Where a walk ended: the first cell wanted, or one that stops the ray.
 struct WalkEnd {
     ChunkMin at;
-    CellPass state = CellPass::Want;  // Want, Solid or Blocked
+    CellPass state = CellPass::Want;  // Want or Blocked
     bool clear = true;
 };
 
@@ -67,7 +65,6 @@ std::optional<WalkEnd> walkRay(const WorldPos& from, const glm::dvec3& dir, doub
                          static_cast<std::int64_t>(cell.z) * 64};
         switch (pass(c)) {
             case CellPass::Want: return WalkEnd{c, CellPass::Want, clear};
-            case CellPass::Solid: return WalkEnd{c, CellPass::Solid, clear && t > 0.0};  // not the camera's own
             case CellPass::Blocked: return WalkEnd{c, CellPass::Blocked, clear};
             case CellPass::Unclear: clear = false; break;
             case CellPass::Clear: break;

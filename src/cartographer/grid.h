@@ -119,8 +119,9 @@ struct NodeContent {
 // A node's sampled fields and content. A root holds its 2D field at a
 // spacing of 1,024; a node below holds the 2D field at its spacing on its
 // footprint, and a cube node the 3D noise on its box too. A uniform (air,
-// water or solid) child of a sibling set holds no grids and no Brick: its
-// flag is its data.
+// water) child of a sibling set holds no grids and no Brick: its flag is its
+// data. A certain solid chunk keeps its Brick (octree step 6e): it is meshed
+// like any node.
 class NodeData {
 public:
     NodeData(NodeBox box, std::vector<FieldGrid> fields, NodeContent content = {})

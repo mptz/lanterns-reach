@@ -120,7 +120,6 @@ public:
         bool ran = false;     // walked this call (not backed off)
         bool noPicks = false; // due this call, but no gap candidates to walk
         int walks = 0, found = 0;
-        int revealed = 0;     // certain solid nodes a gap's ray saw (Terrain::reveal)
         int interval = 1;     // frames between batches now
         double milliseconds = 0;
     };
@@ -134,18 +133,17 @@ public:
                 const std::vector<gap::Pick>& picks, double now);
     const SignalStats& signalStats() const { return signalStats_; }
     // The background sweep (octree step 6d; owner, 2026-12-12): each call
-    // casts SurveyorRules::sweepRays rays from `camera`, walked as the picks
-    // are (Terrain::firstAlong) out to the handover; the first unmade cell on
+    // casts SurveyorRules::sweepRays rays from `camera`, walked by
+    // Terrain::firstVisibleAlong out to the handover; the first unmade cell on
     // a ray is requested (Why::Sweep, the lowest priority: built only when
-    // nothing else is wanted), a certain solid node it reached through empty
-    // cells alone revealed. Directions follow a seeded sequence (runs
+    // nothing else is wanted). Directions follow a seeded sequence (runs
     // reproduce): mostly spread over the sphere but weighted toward the
     // horizon, and with the player's speed increasingly toward where they
     // are going (placeholders; kSweepCone, kSweepSpeed). Not a detector of
     // detail: "seen" keeps meaning a pixel showed it.
     void sweep(const WorldPos& camera, double now);
     struct SweepStats {
-        int rays = 0, found = 0, revealed = 0;
+        int rays = 0, found = 0;
         double milliseconds = 0;
     };
     const SweepStats& sweepStats() const { return sweepStats_; }
@@ -252,7 +250,9 @@ public:
     // when its timeout last coarsened it (none: negative), and whether the
     // fine reach locks it coarse. A uniform Brick's node (a water box) has
     // none: one item.
-    enum class SubMesh : std::uint8_t { None, Coarse, Fine };
+    // Probe (octree step 6e): a small box in place of a mesh, until a seen sample
+    // lands on the item, when its coarse mesh installs.
+    enum class SubMesh : std::uint8_t { None, Coarse, Fine, Probe };
     struct SubCube {
         WorldMesh fine, coarse;
         SubMesh mesh = SubMesh::None;
@@ -302,7 +302,7 @@ public:
     // timeout, timeouts doubled, and probes seen; the bytes of quads the
     // view holds for sub-cubes (both meshes of each, and held nodes').
     struct SubCubeStats {
-        int coarse = 0, fine = 0, locked = 0, probes = 0, held = 0;
+        int coarse = 0, fine = 0, locked = 0, probes = 0, subProbes = 0, held = 0;
         long switches = 0, coarsened = 0, backoffs = 0, probesSeen = 0;
         std::size_t bytes = 0;
     };
