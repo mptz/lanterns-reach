@@ -362,7 +362,6 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);
     metrics_.seenRecent = reg.gauge("render.seen.recent", "items");
     metrics_.seenNew = reg.histogram("render.seen.new", "items", 1ull << 14, 4);
-    metrics_.seenDelay = reg.histogram("render.seen.delay", "frames", 1ull << 14, 4);
     // The GPU's passes, together and in the frame's order (owner,
     // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
     // listed (a capture's, a probe's) is added after them when first seen.
@@ -665,8 +664,6 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         f.cullFrame = std::make_unique<HostBuffer>(ctx_, sizeof(CullFrame),
                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
                                                    HostAccess::SequentialWrite);
-        f.visibility = std::make_unique<HostBuffer>(ctx_, kVisibilityBytes,
-                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress);
         f.drawStats = std::make_unique<HostBuffer>(ctx_, sizeof(std::uint32_t) * kDrawStats,
                                                    vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress |
                                                        vk::BufferUsageFlagBits::eIndirectBuffer);

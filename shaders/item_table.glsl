@@ -52,8 +52,6 @@ uint region(uint array, uint band) {
 // the first pass (written by draw_list.comp).
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer States { uint s[]; };
 const uint kVisible = 1u, kInView = 2u, kDrawnFirst = 4u;
-// The visibility bits read back (Renderer::itemVisible).
-layout(buffer_reference, std430, buffer_reference_align = 4) buffer Visible { uint bits[]; };
 // The frame's view, for both compute passes (src/renderer_internal.h
 // CullFrame): positions relative to the camera's cell.
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer CullFrame {
@@ -72,7 +70,6 @@ layout(push_constant) uniform Push {
     Commands commands;
     Stats stats;
     States states;
-    Visible visible;
     uint itemCount;    // the ids in use
     uint poolBuffers;  // the surface arrays, one per pool buffer
 } pc;

@@ -340,48 +340,20 @@ void Renderer::readFragments(Frame& f) {
     f.fragmentQueries = 0;
 }
 
-void Renderer::readVisibility(Frame& f) {
-    if (!f.visibilityWritten) return;
-    visible_.resize(kMaxItems / 32);
-    f.visibility->read(visible_.data(), kVisibilityBytes);  // the slot's fence has signalled
-    visibleSubmission_ = f.value;
-    f.visibilityWritten = false;
-}
-
 void Renderer::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame) {
     lastSeen_.resize(kMaxItems, 0);
-    visibleSince_.resize(kMaxItems, 0);
-    delayRecorded_.resize(kMaxItems, 0);
     auto& reg = telemetry::registry();
-    // The box test's visible set this frame (the same frame's bits, read
-    // just before): when each item turned visible.
-    if (visibleSubmission_ == frame)
-        for (std::uint32_t item = 0; item < kMaxItems; ++item) {
-            const bool on = (visible_[item >> 5] >> (item & 31u) & 1u) != 0;
-            if (!on) visibleSince_[item] = 0, delayRecorded_[item] = 0;
-            else if (visibleSince_[item] == 0) visibleSince_[item] = frame;
-        }
     std::uint64_t fresh = 0;
     for (const gap::Sample& s : samples) {
         if (s.item == 0 || s.item > kMaxItems) continue;
         const std::uint32_t item = s.item - 1;
         if (lastSeen_[item] == 0 || frame - lastSeen_[item] > 60) ++fresh;
         lastSeen_[item] = frame;
-        if (visibleSince_[item] != 0 && !delayRecorded_[item]) {
-            reg.record(metrics_.seenDelay, frame - visibleSince_[item]);
-            delayRecorded_[item] = 1;
-        }
     }
     reg.record(metrics_.seenNew, fresh);
     std::uint64_t recent = 0;
     for (const std::uint64_t at : lastSeen_) recent += at != 0 && frame - at <= 60 ? 1 : 0;
     reg.set(metrics_.seenRecent, static_cast<double>(recent));
-}
-
-bool Renderer::itemVisible(std::uint32_t item) const {
-    FATAL_UNLESS(visibleSubmission_ != 0, "visibility bits: read before any frame's were read back");
-    FATAL_UNLESS(item < kMaxItems, "visibility bits: an item id past the table");
-    return (visible_[item >> 5] >> (item & 31u) & 1u) != 0;
 }
 
 void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, bool lines) {
@@ -491,7 +463,6 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
     readTimestamps(f);
     readDrawStats(f);
     readFragments(f);
-    readVisibility(f);
     // Readbacks recorded into this frame are complete now.
     if (f.captureBuffer) {
         const vk::Extent2D e = f.captureExtent;
@@ -801,9 +772,6 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     // has signalled, and the submit makes the write visible).
     std::memset(frame.drawStats->mapped(), 0, sizeof(std::uint32_t) * kDrawStats);
     frame.drawStats->flush(sizeof(std::uint32_t) * kDrawStats);
-    // And the occlusion test's visibility bits (v0.2.16 c4a), likewise.
-    std::memset(frame.visibility->mapped(), 0, kVisibilityBytes);
-    frame.visibility->flush(kVisibilityBytes);
     // The draw list (v0.2.16 c2; compacted, octree tuning): each array's
     // commands appended by the compute passes in no fixed order, drawn by
     // one indirect draw with its count from the counters (far surfaces: one
@@ -888,7 +856,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     }
     const CullPush cullPush{.frame = frame.cullFrame->address(), .items = itemTable_->address(),
                             .commands = drawCommands_->address(), .stats = frame.drawStats->address(),
-                            .states = itemStates_->address(), .visible = frame.visibility->address(),
+                            .states = itemStates_->address(),
                             .itemCount = itemCount, .poolBuffers = static_cast<std::uint32_t>(poolBuffers_.size())};
 
     // The first draw list (v0.2.16 c2-c4b): the table's changes copied in,
@@ -1052,13 +1020,12 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
     });
     // The occlusion test and the second draw list (v0.2.16 c4b): each item
     // in the frustum, its box against the pyramid; the visible set for next
-    // frame (and the bits read back), the second pass's commands for those
+    // frame, the second pass's commands for those
     // not drawn in the first, and the translucent commands.
     graph.addPass(PassDesc{
         .name = "occlusion",
         .computeStorage = {hiZ},
         .record = [&](vk::CommandBuffer c) {
-            frame.visibilityWritten = itemCount > 0;
             if (itemCount == 0) return;
             // The first G-buffer pass's reads of the commands and their
             // counts before they are rewritten.
@@ -1071,15 +1038,14 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
             c.pushConstants(*occlusionPipelineLayout_, vk::ShaderStageFlagBits::eCompute, 0, sizeof(CullPush), &cullPush);
             c.dispatch((itemCount + 63) / 64, 1, 1);
             // The commands to the second G-buffer pass and the translucency
-            // passes; the counters and the bits to the host. (The states:
-            // next frame's barrier.)
-            const vk::BufferMemoryBarrier2 after[3] = {
+            // passes; the counters to the host. (The states: next frame's
+            // barrier.)
+            const vk::BufferMemoryBarrier2 after[2] = {
                 barrier(drawCommands_->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eDrawIndirect, A2::eIndirectCommandRead),
                 barrier(frame.drawStats->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost | S2::eDrawIndirect,
                         A2::eHostRead | A2::eIndirectCommandRead),
-                barrier(frame.visibility->get(), S2::eComputeShader, A2::eShaderStorageWrite, S2::eHost, A2::eHostRead),
             };
-            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 3, .pBufferMemoryBarriers = after});
+            c.pipelineBarrier2(vk::DependencyInfo{.bufferMemoryBarrierCount = 2, .pBufferMemoryBarriers = after});
         },
     });
     // The second G-buffer pass: the items newly visible, over the first's

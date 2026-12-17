@@ -78,7 +78,6 @@ void main() {
     if (second) appendGBufferCommands(1u, i, it);
     if (visible) appendTranslucentCommand(i, it);
     pc.states.s[i] = visible ? kVisible : 0u;
-    if (visible) atomicOr(pc.visible.bits[i >> 5], 1u << (i & 31u));
     const uint q = it.counts.x + it.counts.y + it.counts.z;
     if (!first && !second) {
         if (inView) {

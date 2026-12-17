@@ -93,7 +93,7 @@ static_assert(sizeof(CullFrame) == 176, "shaders/item_table.glsl's CullFrame (st
 // Both compute passes' push constants (shaders/item_table.glsl); each
 // array's length is their specialization constant 0.
 struct CullPush {
-    std::uint64_t frame = 0, items = 0, commands = 0, stats = 0, states = 0, visible = 0;
+    std::uint64_t frame = 0, items = 0, commands = 0, stats = 0, states = 0;
     std::uint32_t itemCount = 0, poolBuffers = 0;
 };
 static_assert(sizeof(CullPush) <= 128, "push constants must fit the guaranteed minimum");

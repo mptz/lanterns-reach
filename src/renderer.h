@@ -160,18 +160,9 @@ public:
     // (--count-fragments): render.fragments.*, fragments shaded per 1,000
     // screen pixels. A no-op without the device feature.
     void countFragments();
-    // The visibility bits (v0.2.16 c4a; owner, 2026-12-11): an item is
-    // visible if the draw list drew it and the depth pyramid's test found it
-    // not occluded. Read back once that frame's fence has signalled, so a
-    // frame or two late: visibilitySubmission() is the timeline value of the
-    // frame they describe, 0 until the first is read back; itemVisible is a
-    // fatal check before then. (Unused by the Terrain until b6's "faces air"
-    // is replaced.)
-    std::uint64_t visibilitySubmission() const { return visibleSubmission_; }
-    bool itemVisible(std::uint32_t item) const;
     // The seen samples (gap_picks.h; octree plan step 2): the timeline value
     // of the latest frame in which a sample landed on the item (0: never),
-    // a frame or two late, like the visibility bits.
+    // a frame or two late.
     std::uint64_t itemLastSeen(std::uint32_t item) const { return item < lastSeen_.size() ? lastSeen_[item] : 0; }
     // Tests only (--inject-fault timeline-wait): waits for a value no
     // submission signals, which the wait's timeout turns into a fatal report.
@@ -308,7 +299,6 @@ private:
     // GB3 holds the item id + 1 in 16 bits (gbuffer.h; octree plan step 2):
     // past this, the seen samples need a target of their own.
     static_assert(kMaxItems < (std::size_t{1} << 16), "item ids beyond GB3's 16 bits");
-    static constexpr std::size_t kVisibilityBytes = kMaxItems / 8;  // a bit an item id
     // --gpu-report's fragment counts (overdraw, octree tuning): fragment
     // shader invocations per G-buffer pass and draw group (the 3D's opaque
     // and cutout quads, the 2D's, the far surfaces).
@@ -336,8 +326,6 @@ private:
         std::unique_ptr<HostBuffer> ghostItem;    // the preview ghosts' origin, an item of its own
         std::unique_ptr<HostBuffer> drawStats;    // draw_list.comp's counters, read back once the frame's fence signals
         bool drawStatsWritten = false;
-        std::unique_ptr<HostBuffer> visibility;   // occlusion.comp's bits, one per item id, read back once the frame's fence signals
-        bool visibilityWritten = false;
         std::unique_ptr<HostBuffer> cullFrame;    // the compute passes' view (CullFrame), rewritten each frame
         // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
         // b, c): read, then reset with the latest picks as `shown`, once the
@@ -425,7 +413,7 @@ private:
         // 60 frames; items first seen per read-back; frames from an item's
         // box test turning visible to its first sample.
         telemetry::GaugeId seenRecent;
-        telemetry::HistogramId seenNew, seenDelay;
+        telemetry::HistogramId seenNew;
         telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
@@ -460,14 +448,10 @@ private:
     // by the first frame.
     std::unique_ptr<DeviceBuffer> itemStates_;
     bool statesCleared_ = false;
-    std::vector<std::uint32_t> visible_;      // the last bits read back
     // The seen samples, per item (octree plan step 2): the latest frame a
-    // sample landed on it, the frame its box test last turned visible (0:
-    // not visible), and whether its delay (visible to seen) was recorded.
-    std::vector<std::uint64_t> lastSeen_, visibleSince_;
-    std::vector<std::uint8_t> delayRecorded_;
+    // sample landed on it.
+    std::vector<std::uint64_t> lastSeen_;
     void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame);
-    std::uint64_t visibleSubmission_ = 0;     // the frame they describe (its timeline value)
     void markItem(std::uint32_t id) {
         if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);
         if (!itemDirty_[id]) dirtyItems_.push_back(id);
@@ -483,7 +467,6 @@ private:
     void recordTableChanges(Frame& frame, vk::CommandBuffer cmd);
     void readDrawStats(Frame& f);
     void readFragments(Frame& f);
-    void readVisibility(Frame& f);
     std::unique_ptr<MeshPool> pool_;
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items
