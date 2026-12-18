@@ -111,6 +111,18 @@ void Terrain::recordExtremes(const NodeBox& b, const cartographer::SurfaceBounds
     }
 }
 
+namespace {
+// A certain-water cube leaf is drawn as one box of water, whatever its size
+// against its rung's, so it counts as meshed (invariant 1: installed means
+// meshed). It becomes a leaf by being proven or by a merge after it was
+// made as a split node, which `meshed` (set at install, from the rung's size)
+// didn't know then.
+void meshAsWaterBox(TerrainNode& n) {
+    if (n.box.kind == cartographer::NodeKind::Cube && n.classified && n.certain() && n.content == cartographer::Content::Water && n.isLeaf())
+        n.meshed = true;
+}
+}  // namespace
+
 void Terrain::certify(TerrainNodeId id) {
     TerrainNode& n = nodes_[id];
     if (!n.uniform() || n.proven || n.box.kind != NodeKind::Cube || !cartographer::terra::kNothingSolidAboveSurface) return;
@@ -127,6 +139,7 @@ void Terrain::certify(TerrainNodeId id) {
     else if (z1 <= cartographer::terra::kSeaLevel) n.content = cartographer::Content::Water;
     else return;
     n.proven = true;  // uniform by the branch above (invariant 2)
+    meshAsWaterBox(n);
 }
 
 
@@ -265,7 +278,9 @@ void Terrain::merge(TerrainNodeId id) {
     --liveSets_;
     nodes_[id].children = kNoSiblingSet;
     // A draw node again: it keeps its classification (v0.2.16 b4); if it
-    // has no meshes, the build meshes it (makeMesh).
+    // has no meshes, the build meshes it (makeMesh). A certain-water node is
+    // a water box again.
+    meshAsWaterBox(nodes_[id]);
 }
 
 void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine) {
@@ -725,6 +740,7 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
                  "invariant 7: a cube node above the surface that isn't air or water");
     recordExtremes(n.box, n.surface);
     certify(c);
+    meshAsWaterBox(n);
     // Found certain: nothing under it is made, so no want under it can be
     // served (plannedAt reads it now). Dropped, not left to expire.
     if (n.certain())

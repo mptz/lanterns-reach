@@ -192,7 +192,7 @@ The named states are combinations of shape, intent and flags.
 | Held | drawn, being replaced | yes, until the replacement is drawn |
 | Empty | classified Air, nothing to mesh | nothing to draw |
 | Uniform | content Air, Water or Solid at its level, not proven | still splits by distance |
-| Certain | uniform and proven | water: a water box if unsplit at Full; solid (a chunk): a draw node like any, meshed, its sub-cubes at probes until seen (octree step 6e) |
+| Certain | uniform and proven | water: a water box if unsplit at Full (counted meshed whatever its size, so it may be installed: `meshAsWaterBox`, on proving, on a merge and at install); solid (a chunk): a draw node like any, meshed, its sub-cubes at probes until seen (octree step 6e) |
 | Retiring | detail None, something under it drawn | no, except held |
 | Eager | a chunk at Full, eager | yes once drawn; never released |
 

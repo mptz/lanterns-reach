@@ -2041,6 +2041,77 @@ void testWaterBoxes() {
     std::printf("  water boxes: %d over deep sea, translucent at their cell size; none kept 6,000 units away (%d there)\n", near, boxes);
 }
 
+// Diving into deep sea (found live: FATAL "invariant 1: installed but not
+// meshed"): a certain-water leaf larger than a chunk, made while its detail
+// was Full, is drawn as a water box, so the tree must call it meshed. The
+// viewpoint dives from the surface to 150 down with the sweep asking for what
+// it passes; the view's reports meet the tree's invariants all the way, and no
+// installed node is left unmeshed.
+void testSeaDive() {
+    // The world and place where it was found: open sea, diving from eye height.
+    TerrainView view("01MA3SPVADRW97K0HZCS1SY0W7", registry(), 1);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const WorldPos vp{544429215.4, -842456055.9, 5.0};
+    double now = 0;
+    int boxes = 0, bigBoxes = 0;
+    for (double z = 5.0; z > -150.0; z -= 0.5) {
+        const WorldPos p{vp.x, vp.y, z};
+        for (int i = 0; i < 40; ++i) {
+            now += 0.05;
+            view.sweep(p, now);
+            // What a diver's seen samples would ask for: the water about the viewpoint.
+            for (double dx = -192.0; dx <= 192.0; dx += 64.0)
+                for (double dz = -192.0; dz <= 0.0; dz += 64.0) t.request(static_cast<std::int64_t>(p.x + dx), static_cast<std::int64_t>(p.y), static_cast<std::int64_t>(p.z + dz), Why::Sample3D, now);
+            (void)view.update(p, 4.0, 4.0, now);
+        }
+    }
+    std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+    int unmeshed = 0;
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (n.installed && !n.meshed) ++unmeshed;
+        if (n.waterBox() && !view.itemsOf(id).empty()) {
+            ++boxes;
+            bigBoxes += n.box.log2Size > cartographer::kChunkLog2 ? 1 : 0;
+        }
+        if (!n.isLeaf())
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+    }
+    CHECK(unmeshed == 0 && boxes > 0);
+    // The sequence found live, made direct: a classified uniform-water node
+    // made above its rung's size as a split node (unproven, unmeshed), then
+    // found certain, then merged by the plan, is a water box and must be
+    // meshed. Made from the water boxes larger than a chunk.
+    int merged = 0, bad = 0;
+    stack.assign(t.cubeRoots().begin(), t.cubeRoots().end());
+    std::vector<TerrainNodeId> bigBoxLeaves;
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (!n.isLeaf()) {
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        } else if (n.waterBox() && n.box.log2Size > cartographer::kChunkLog2) {
+            bigBoxLeaves.push_back(id);
+        }
+    }
+    for (TerrainNodeId id : bigBoxLeaves) {
+        auto& made = const_cast<TerrainNode&>(t.node(id));
+        made.proven = false;
+        (void)t.addChildren(id);
+        made.meshed = false;
+        t.certify(id);
+        if (!t.node(id).proven) continue;  // the surface's extremes don't prove it
+        t.merge(id);
+        ++merged;
+        bad += t.node(id).waterBox() && !t.node(id).meshed ? 1 : 0;
+    }
+    CHECK(merged > 0 && bad == 0);
+    std::printf("  sea dive: no installed node unmeshed; %d water boxes drawn, %d of them larger than a chunk; %d split water nodes certified and merged, all meshed as boxes\n", boxes, bigBoxes, merged);
+}
+
 // Underground (v0.2.15 step g): under 2D tiles the 3D is planned by
 // distance, knowing nothing of the surface (owner, 2026-12-05; where both
 // exist both are drawn, the glitches deferred), and made when seen. Deep in
@@ -3953,6 +4024,7 @@ void runTerrainTreeTests() {
     testCoarseSignals();
     testMotion();
     testWaterBoxes();
+    testSeaDive();
     testUnderground();
     testSolidChunks();
     testUnseenProbes();
