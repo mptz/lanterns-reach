@@ -161,7 +161,23 @@ struct PipelineDesc {
     bool additive = false;  // blend ONE + ONE onto every attachment (OIT accumulation)
     std::optional<vk::CullModeFlags> cull;  // default: back for Mesh, none otherwise
     Stencil stencil = Stencil::None;
+    // The per-item attribute locations the vertex shader reads (Mesh): one bit
+    // a location, as itemLocations(). An attribute it doesn't read is left out
+    // (the validation layer warns of one declared and not consumed).
+    std::uint32_t itemLocations = 0;
 };
+
+constexpr std::uint32_t itemLocations(std::initializer_list<std::uint32_t> locations) {
+    std::uint32_t mask = 0;
+    for (std::uint32_t l : locations) mask |= 1u << l;
+    return mask;
+}
+// Each vertex shader's item attributes: the cell and fraction (8, 9), then its
+// quad addresses (gbuffer.vert 12 and 13, translucent.vert 10) or the surface
+// appearances (surface.vert 11).
+constexpr std::uint32_t kGBufferItemLocations = itemLocations({8, 9, 12, 13});
+constexpr std::uint32_t kSurfaceItemLocations = itemLocations({8, 9, 11});
+constexpr std::uint32_t kTranslucentItemLocations = itemLocations({8, 9, 10});
 
 bool hasStencil(vk::Format f) {
     return f == vk::Format::eD32SfloatS8Uint || f == vk::Format::eD24UnormS8Uint || f == vk::Format::eD16UnormS8Uint;
@@ -205,9 +221,12 @@ vk::raii::Pipeline makePipeline(const vk::raii::Device& device, const PipelineDe
         {.location = 13, .binding = 0, .format = F::eR32G32Uint, .offset = offsetof(GpuItem, address) + 2 * 8},  // cutout quads
     };
     vk::PipelineVertexInputStateCreateInfo vertexInput{};
+    std::vector<vk::VertexInputAttributeDescription> usedItemAttrs;
     if (d.geometry == Geometry::Mesh) {
+        for (const vk::VertexInputAttributeDescription& a : itemAttrs)
+            if ((d.itemLocations >> a.location & 1u) != 0) usedItemAttrs.push_back(a);
         vertexInput.setVertexBindingDescriptions(itemBinding);
-        vertexInput.setVertexAttributeDescriptions(itemAttrs);
+        vertexInput.setVertexAttributeDescriptions(usedItemAttrs);
     } else if (d.geometry == Geometry::Ghost) {
         vertexInput.setVertexBindingDescriptions(meshBinding);
         vertexInput.setVertexAttributeDescriptions(meshAttrs);
@@ -518,7 +537,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         return makePipeline(dev, {.vert = kGBufferVert, .frag = frag,
                                   .layout = *gbufferPipelineLayout_,
                                   .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
-                                  .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh, .stencil = stencil});
+                                  .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh, .stencil = stencil,
+                                  .itemLocations = kGBufferItemLocations});
     };
     gbufferPipeline_ = gbufferMesh(kGBufferFrag, Stencil::Write);
     cutoutPipeline_ = gbufferMesh(kGBufferCutoutFrag, Stencil::Write);
@@ -529,7 +549,8 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
         dev, {.vert = kSurfaceVert, .frag = kSurfaceFrag,
               .layout = *surfacePipelineLayout_,
               .colorFormats = {GBuffer::kGB0, GBuffer::kGB1, GBuffer::kGB2, GBuffer::kGB3},
-              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh, .stencil = Stencil::Clear});
+              .depthFormat = GBuffer::kDepth, .geometry = Geometry::Mesh, .stencil = Stencil::Clear,
+              .itemLocations = kSurfaceItemLocations});
     // The draw list (v0.2.16 c2): its compute pipeline, the resident item
     // table and the command arrays it writes.
     {
@@ -581,12 +602,14 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                              .layout = *absorbancePipelineLayout_,
                                              .colorFormats = {GBuffer::kOitB0, GBuffer::kOitMoments},
                                              .geometry = Geometry::Mesh, .additive = true,
-                                             .cull = vk::CullModeFlagBits::eNone});
+                                             .cull = vk::CullModeFlagBits::eNone,
+                                             .itemLocations = kTranslucentItemLocations});
     translucentPipeline_ = makePipeline(dev, {.vert = kTranslucentVert, .frag = kTranslucentFrag,
                                               .layout = *translucentPipelineLayout_,
                                               .colorFormats = {GBuffer::kOitAccum},
                                               .geometry = Geometry::Mesh, .additive = true,
-                                              .cull = vk::CullModeFlagBits::eBack});
+                                              .cull = vk::CullModeFlagBits::eBack,
+                                              .itemLocations = kTranslucentItemLocations});
     // Preview ghosts: the same passes from their own vertex format.
     ghostAbsorbancePipeline_ = makePipeline(dev, {.vert = kGhostVert, .frag = kAbsorbanceFrag,
                                                   .layout = *absorbancePipelineLayout_,
