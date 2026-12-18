@@ -249,6 +249,18 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
   with only water surface stays coarse, and its surface is still drawn (a node
   made for a sighting installs coarse at once, a probe makes an unmade child).
   Revisit only if a seam between coarse and fine water shows.
+- **The parent's fine mesh as the child's coarse mesh** (under evaluation). A
+  child's coarse cells are the size of its parent's fine cells over the same
+  volume, so between the child's fine reach (√2 × r / 2 of its band, plus a
+  lead) and the split radius the child shows only what the parent's fine
+  octant already shows. Two ways to build it: move the plan's split radius in
+  to that fine reach (a draw-size node, 128 to 512, splits within
+  `splitReach` × its radius; the experiment knob `terrain.splitReach`, 1 by
+  default), or keep the plan and hold each parent octant until its child is
+  installed (a per-octant draw rule: a larger change). The roots (1,024) keep
+  their radius, since they aren't drawn. If built, re-baseline the radii to
+  spread the subdivisions evenly. The lead is its own setting, not the fine
+  reach's hysteresis; set it from the request-to-made wait.
 - **Holes after a turn.** The aim is that lag shows as coarseness, never a
   hole. Turning toward an unseen octant shows a probe on a new line of sight,
   briefly; accepted for now.

@@ -108,6 +108,12 @@ struct SurveyorRules {
     // coarse: coarsenAfter seconds, doubled (to coarsenAfterMax) each time
     // it is seen again within twice its timeout of coarsening.
     double fineReach = std::numbers::sqrt2;
+    // (Experiment, octree: a node that is a draw size splits within this
+    // fraction of its size's radius, 1 as before. Its children's coarse meshes
+    // equal its own fine ones, so they are wanted only where they can be fine:
+    // fineReach / 2 of the radius, plus a lead. The root size (the 1,024s)
+    // isn't drawn, so it keeps the whole radius. terrain.splitReach.)
+    double splitReach = 1.0;
     double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
     // The background sweep (octree step 6d; owner, 2026-12-12): rays a frame
     // from the viewpoint, out to the handover (terrain.sweepRays; 0: none).

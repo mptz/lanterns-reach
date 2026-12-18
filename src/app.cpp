@@ -313,6 +313,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             }
             if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
             if (sc.fineReach) terrainRules.fineReach = *sc.fineReach;
+            if (sc.splitReach) terrainRules.splitReach = *sc.splitReach;
             if (sc.levelKFar) terrainRules.levelKFar = *sc.levelKFar;
             if (sc.sweepRays) terrainRules.sweepRays = *sc.sweepRays;
             if (sc.sweepBuildShare) terrainRules.sweepBuildShare = *sc.sweepBuildShare;
