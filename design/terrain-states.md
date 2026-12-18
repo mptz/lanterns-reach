@@ -403,7 +403,7 @@ children's guesses and the rules built on them):
 ## Probes for made nodes, replacing reveal (octree step 6e)
 
 Built (steps 1 to 3); the plan's record is in
-`proposals/octree-overhaul.md` (step 6e), and what feeds the terrain is in
+`attic/octree-overhaul-history.md` (step 6e), and what feeds the terrain is in
 "What feeds the terrain" below.
 
 Whether a node has been *seen* decides what is on the GPU, whatever its
