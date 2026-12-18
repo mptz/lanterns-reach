@@ -38,6 +38,7 @@ layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[
 const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
 const uint kSamplesPerTile = 3u;
+const uint kDotsPerTile = 3u;  // the dots, one a slot (gap_picks.h)
 const uint kSampleDepthShift = 34u, kSampleDepthMax = (1u << 14u) - 1u, kSampleRandomShift = 48u;
 const float kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0, kSampleNear = 0.05;
 layout(set = 1, binding = 2, std430) buffer Gaps {
@@ -45,7 +46,7 @@ layout(set = 1, binding = 2, std430) buffer Gaps {
     uint gapTileW, gapTileH;  // pixels
     uint gapSpare;
     uint64_t gapSeen[kGapTiles * kSamplesPerTile];
-    uint gapShownSeen[kGapTiles * kSamplesPerTile];  // the latest samples' pixels, by slot
+    uint gapShownSeen[kGapTiles * kDotsPerTile];  // the latest samples' pixels, by slot
 };
 
 uint gapScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
@@ -109,11 +110,11 @@ bool shownDot(ivec2 px, out vec3 dot) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
     uint t = tile.y * kGapTilesX + tile.x;
     dot = vec3(1.0, 1.0, 0.0);
-    if (nearShown(gapShownSeen[t * kSamplesPerTile], px)) return true;
+    if (nearShown(gapShownSeen[t * kDotsPerTile], px)) return true;
     dot = vec3(0.0, 1.0, 0.0);
-    if (nearShown(gapShownSeen[t * kSamplesPerTile + 1u], px)) return true;
+    if (nearShown(gapShownSeen[t * kDotsPerTile + 1u], px)) return true;
     dot = vec3(0.0, 1.0, 1.0);
-    return nearShown(gapShownSeen[t * kSamplesPerTile + 2u], px);
+    return nearShown(gapShownSeen[t * kDotsPerTile + 2u], px);
 }
 
 

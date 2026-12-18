@@ -488,12 +488,15 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             const std::uint32_t tw = words[1], th = words[2], scramble = gap::scramble(words[0]);
             SampleBatch batch{f.gapCamera, f.gapInvViewProj, f.gapWidth, f.gapHeight, {}};
             // Each sample shown at its pixel in the slot it was taken in (the gaps
-            // view: slot 0, the probes', yellow; slot 1 cyan), for one readback.
+            // view: slot 0, the probes', yellow; slot 1 green; slot 2 cyan), for one readback.
             shownSamples_.fill(0);
             for (std::uint32_t s = 0; tw > 0 && th > 0 && s < gap::kSamples; ++s)
                 if (seen[s] != 0) {
                     batch.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
-                    shownSamples_[s] = (batch.samples.back().x + 1) | (batch.samples.back().y << 16);
+                    const std::uint32_t slot = s % gap::kSamplesPerTile;
+                    if (slot < gap::kDotsPerTile)
+                        shownSamples_[s / gap::kSamplesPerTile * gap::kDotsPerTile + slot] =
+                            (batch.samples.back().x + 1) | (batch.samples.back().y << 16);
                 }
             noteSamples(batch.samples, f.value);
             batch.frame = f.value;
@@ -503,7 +506,8 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         words[0] = ++gapSeed_;
         words[1] = gap::tileWidth(e.width);
         words[2] = gap::tileHeight(e.height);
-        for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0, shownSeen[s] = shownSamples_[s];  // none until a drawn pixel offers a key
+        for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0;  // none until a drawn pixel offers a key
+        for (std::uint32_t d = 0; d < gap::kDots; ++d) shownSeen[d] = shownSamples_[d];
         f.gaps->flush(gap::kBufferBytes);
         f.gapsWritten = true;
         f.gapCamera = camera.position;

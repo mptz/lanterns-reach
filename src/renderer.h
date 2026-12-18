@@ -81,7 +81,7 @@ struct FrameOptions {
     bool wireframe = false;    // the wireframe feature: outlines of every face of the world mesh
     bool lightGizmos = false;  // the light-gizmo feature: light positions and radius spheres
     bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
-    bool gaps = false;         // the gaps feature: the seen samples' dots (slot 0 yellow, slot 1 cyan)
+    bool gaps = false;         // the gaps feature: the seen samples' dots (slot 0 yellow, slot 1 green, slot 2 cyan)
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
     bool cull = true;      // false: no view-frustum culling (the A/B and the capture comparison, v0.2.13 step a)
@@ -588,8 +588,8 @@ private:
     std::optional<Capture> capture_;
     std::optional<glm::vec4> probe_;
     std::optional<SampleBatch> samples_;
-    // The latest samples, by slot (tile × kSamplesPerTile + slot): (x + 1) | y << 16, 0 none.
-    std::array<std::uint32_t, gap::kSamples> shownSamples_{};
+    // The latest samples, by slot (tile × kDotsPerTile + slot): (x + 1) | y << 16, 0 none.
+    std::array<std::uint32_t, gap::kDots> shownSamples_{};
     std::uint32_t gapSeed_ = 0;
 
     // Last member: shut down (after ~Renderer's waitIdle) before any Vulkan

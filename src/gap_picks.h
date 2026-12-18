@@ -51,10 +51,13 @@ inline constexpr std::uint32_t kSamples = kGapTiles * kSamplesPerTile;
 inline constexpr std::uint64_t kSampleOffset = 4ull * kHeaderWords;  // bytes: the keys, 8-aligned
 static_assert(kSampleOffset % 8 == 0, "the seen samples' 64-bit keys must be 8-aligned (std430)");
 // The latest samples' pixels (the gaps view's dots, octree step 6e): per tile
-// kSamplesPerTile of them, by slot, (x + 1) | y << 16, 0 none, written by the
-// CPU; slot 0 yellow, slot 1 green, slot 2 cyan.
+// kDotsPerTile of them, by slot, (x + 1) | y << 16, 0 none, written by the
+// CPU; slot 0 yellow, slot 1 green, slot 2 cyan. Its own constant: the dots
+// are one a slot, and a slot past kDotsPerTile is not shown.
+inline constexpr std::uint32_t kDotsPerTile = 3;
+inline constexpr std::uint32_t kDots = kGapTiles * kDotsPerTile;
 inline constexpr std::uint64_t kShownSampleOffset = kSampleOffset + 8ull * kSamples;
-inline constexpr std::uint64_t kBufferBytes = kShownSampleOffset + 4ull * kSamples;
+inline constexpr std::uint64_t kBufferBytes = kShownSampleOffset + 4ull * kDots;
 
 // A seen sample, as read back.
 struct Sample {
