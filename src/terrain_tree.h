@@ -35,6 +35,7 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <limits>
 #include <map>
@@ -111,9 +112,15 @@ struct TerrainNode {
     // all installed at their latest version, and whether it is drawn.
     bool installed = false;
     bool drawn = false;
-    // (Octree) the octants a seen sample landed on since it was meshed (the
-    // view's report, Terrain::reportSeen; bit x + 2y + 4z).
-    std::uint8_t seenOctants = 0;
+    // (Octree, unified nodes stage 1) An octant node: one of a meshed cube node's 8
+    // octants (Terrain::octantsOf), the node its sub-cube's state belongs to.
+    // It is in no sibling set and no plan walk (a node's `children` are the
+    // plan's), so every walk of the tree is as before. `octantIndex` is x + 2y +
+    // 4z; `seen`, the view's report that a seen sample landed on its sub-cube
+    // since its parent was meshed (Terrain::reportSeen).
+    bool octant = false;
+    bool seen = false;
+    std::uint8_t octantIndex = 0;
     // (Octree step 6d) a draw node's occupancy, one bit per 2×2×2 block of
     // its Brick (occupancy.h), made with its Brick: the sweep's line-of-sight.
     // None for a node with no Brick (a uniform node, an inner one).
@@ -238,7 +245,7 @@ public:
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
-        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false, nodes_[id].seenOctants = 0;  // invariant 15
+        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false, clearSeen(id);  // invariant 15
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
@@ -323,13 +330,36 @@ public:
         nodes_[id].installed = installed;
         nodes_[id].drawn = drawn;
     }
-    // (Octree) the view's report of the octants seen samples landed on
-    // (invariant 15: only a meshed cube node: at its rung's size, or held).
-    void reportSeen(TerrainNodeId id, std::uint8_t octants) {
-        if (id >= nodes_.size() || !nodes_[id].live) return;
-        FATAL_UNLESS(octants == 0 || (nodes_[id].meshed && nodes_[id].box.kind == cartographer::NodeKind::Cube),
-                     "invariant 15: seen octants on a node not a meshed cube node");
-        nodes_[id].seenOctants = octants;
+    // (Octree, unified nodes stage 1) A meshed cube node's 8 octant nodes,
+    // made on the first call (box and index set, the node's own box halved), in
+    // the Cartographer's child order (x, then y, then z: index x + 2y + 4z). They
+    // live until the node is freed; the view keys its sub-cube state by them.
+    const std::array<TerrainNodeId, 8>& octantsOf(TerrainNodeId id);
+    // The same, or null if none were made.
+    const std::array<TerrainNodeId, 8>* octantsIfAny(TerrainNodeId id) const {
+        const auto it = octants_.find(id);
+        return it == octants_.end() ? nullptr : &it->second;
+    }
+    // The node's seen octants as a mask (bit x + 2y + 4z).
+    std::uint8_t seenOctants(TerrainNodeId id) const {
+        std::uint8_t mask = 0;
+        if (const auto* o = octantsIfAny(id))
+            for (std::size_t k = 0; k < 8; ++k) mask = static_cast<std::uint8_t>(mask | (nodes_[(*o)[k]].seen ? 1u << k : 0u));
+        return mask;
+    }
+    // The view's report that a seen sample landed on an octant's sub-cube
+    // (invariant 15: only on a meshed cube node: at its rung's size, or held).
+    void reportSeen(TerrainNodeId octant) {
+        if (octant >= nodes_.size() || !nodes_[octant].live) return;
+        FATAL_UNLESS(nodes_[octant].octant && nodes_[nodes_[octant].parent].meshed &&
+                         nodes_[nodes_[octant].parent].box.kind == cartographer::NodeKind::Cube,
+                     "invariant 15: a seen octant on a node not a meshed cube node");
+        nodes_[octant].seen = true;
+    }
+    // Nothing of the node seen (it was meshed anew, or unmeshed).
+    void clearSeen(TerrainNodeId id) {
+        if (const auto* o = octantsIfAny(id))
+            for (TerrainNodeId k : *o) nodes_[k].seen = false;
     }
     // The trees' invariants over every node (design/terrain-states.md; the
     // costly ones, and the cheap ones again): what is broken, each as a
@@ -463,11 +493,14 @@ private:
     std::set<Key> madeEver_;
     int remade_ = 0;
 
-    std::vector<TerrainNode> nodes_;
+    // A deque: a node's address holds when others are made (an octant's, while
+    // a build holds a reference to the node it is making).
+    std::deque<TerrainNode> nodes_;
     std::vector<SiblingSet> sets_;
     std::vector<TerrainNodeId> freeNodes_;
     std::vector<SiblingSetId> freeSets_;
     std::size_t liveNodes_ = 0, liveSets_ = 0;
+    std::map<TerrainNodeId, std::array<TerrainNodeId, 8>> octants_;  // octantsOf
     std::vector<TerrainNodeId> roots_, cubeRoots_;
 };
 

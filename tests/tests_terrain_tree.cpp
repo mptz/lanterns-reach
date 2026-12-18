@@ -2296,7 +2296,7 @@ void testUnseenProbes() {
             for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
             continue;
         }
-        const TerrainView::SubCubes* sc = view.subCubes(id);
+        const auto sc = view.subCubes(id);
         if (!n.meshed || !sc) continue;
         const bool solid = n.content == cartographer::Content::Solid;
         (n.unseen ? unseenNodes : seenNodes) += 1;
@@ -2322,7 +2322,7 @@ void testUnseenProbes() {
     // A sample on one probe's item: that sub-cube alone installs coarse.
     CHECK(target != kNoTerrainNode);
     if (target == kNoTerrainNode) return;
-    const TerrainView::SubCubes& sc = *view.subCubes(target);
+    const auto sc = *view.subCubes(target);
     int octant = -1, before = 0;
     for (int o = 0; o < 8; ++o) {
         if (sc[static_cast<std::size_t>(o)].quads == 0) continue;
@@ -2563,7 +2563,7 @@ struct Rig {
     // `octants` (as the renderer's read-back would report them).
     std::uint64_t seenFrame = 0;
     void see(TerrainNodeId id, std::uint8_t octants) {
-        const TerrainView::SubCubes* sc = view.subCubes(id);
+        const auto sc = view.subCubes(id);
         if (!sc) return;
         std::vector<seen::Sample> samples;
         for (int o = 0; o < 8; ++o)
@@ -2896,7 +2896,7 @@ std::optional<Upgrade> upgradeBySwapAlone(Rig& rig, const WorldPos& vp, WorldPos
     u.parent = *coarse;
     u.box = rig.view.terrain().node(*coarse).box;
     u.near = from(u.box);
-    const TerrainView::SubCubes* sc = rig.view.subCubes(u.parent);
+    const auto sc = rig.view.subCubes(u.parent);
     if (!sc) return std::nullopt;
     std::uint8_t withQuads = 0;
     for (int o = 0; o < 8; ++o) withQuads = static_cast<std::uint8_t>(withQuads | ((*sc)[static_cast<std::size_t>(o)].quads > 0 ? 1u << o : 0u));
@@ -3230,7 +3230,7 @@ void testStatesSeenOctants() {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t.node(id);
-            if (const TerrainView::SubCubes* sc = rig.view.subCubes(id); sc && n.meshed && n.atRungSize()) {
+            if (const auto sc = rig.view.subCubes(id); sc && n.meshed && n.atRungSize()) {
                 nodes.push_back(id);
                 ++nodesChecked;
                 // one item per octant with quads, and the node's items those
@@ -3250,14 +3250,14 @@ void testStatesSeenOctants() {
     }
     for (std::size_t k = 0; k < nodes.size() && tried < 6; ++k) {
         const TerrainNodeId id = nodes[k];
-        const TerrainView::SubCubes& sc = *rig.view.subCubes(id);
+        const auto sc = *rig.view.subCubes(id);
         int o = 0;
         while (o < 8 && sc[static_cast<std::size_t>(o)].quads == 0) ++o;
         if (o == 8) continue;
         ++tried;
-        const std::uint8_t before = t.node(id).seenOctants;
+        const std::uint8_t before = t.seenOctants(id);
         rig.view.noteSamples({seen::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 7.0);
-        const std::uint8_t after = t.node(id).seenOctants;
+        const std::uint8_t after = t.seenOctants(id);
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
         CHECK(rig.view.subCubes(id)->at(static_cast<std::size_t>(o)).seenAt == 7.0);
@@ -3289,7 +3289,7 @@ void testStatesCoarseFirst() {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             const TerrainNode& n = t.node(id);
-            if (const TerrainView::SubCubes* sc = rig.view.subCubes(id))
+            if (const auto sc = rig.view.subCubes(id))
                 for (int o = 0; o < 8; ++o) {
                     const TerrainView::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
                     if (c.quads == 0) continue;
@@ -3349,7 +3349,7 @@ std::optional<std::pair<TerrainNodeId, int>> coarseSubCube(Rig& rig, const World
     rig.settle(vp);
     const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
     if (!made) return std::nullopt;
-    const TerrainView::SubCubes* sc = rig.view.subCubes(*made);
+    const auto sc = rig.view.subCubes(*made);
     if (!sc) return std::nullopt;
     for (int o = 0; o < 8; ++o) {
         const TerrainView::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
@@ -3407,7 +3407,7 @@ void testStatesCoarsen() {
             const TerrainNodeId n = stack.back();
             stack.pop_back();
             const TerrainNode& node = t.node(n);
-            if (const TerrainView::SubCubes* sc = rig.view.subCubes(n); sc && node.alwaysFine)
+            if (const auto sc = rig.view.subCubes(n); sc && node.alwaysFine)
                 for (const TerrainView::SubCube& c : *sc) {
                     if (c.quads == 0) continue;
                     ++alwaysFine;

@@ -173,9 +173,39 @@ SiblingSetId Terrain::allocSet() {
     return id;
 }
 
+const std::array<TerrainNodeId, 8>& Terrain::octantsOf(TerrainNodeId id) {
+    if (const auto it = octants_.find(id); it != octants_.end()) return it->second;
+    FATAL_UNLESS(nodes_[id].live && nodes_[id].box.kind == NodeKind::Cube && nodes_[id].box.log2Size >= kChunkLog2,
+                 "octants of a node that isn't a live cube node of a chunk's size or more");
+    const NodeBox parentBox = nodes_[id].box;
+    const std::int64_t half = std::int64_t{1} << (parentBox.log2Size - 1);
+    std::array<TerrainNodeId, 8> ids{};
+    for (int k = 0; k < 8; ++k) {
+        const TerrainNodeId o = allocNode();
+        --liveNodes_;  // an octant isn't a planned node: liveNodes counts those
+        nodes_[o].box = {NodeKind::Cube,
+                         {parentBox.min.x + ((k & 1) != 0 ? half : 0), parentBox.min.y + ((k & 2) != 0 ? half : 0),
+                          parentBox.min.z + ((k & 4) != 0 ? half : 0)},
+                         parentBox.log2Size - 1};
+        nodes_[o].parent = id;
+        nodes_[o].octant = true;
+        nodes_[o].octantIndex = static_cast<std::uint8_t>(k);
+        nodes_[o].detail = Detail::None;
+        ids[static_cast<std::size_t>(k)] = o;
+    }
+    return octants_.emplace(id, ids).first->second;
+}
+
 void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     if (evicted_) evicted_(id);
+    if (const auto it = octants_.find(id); it != octants_.end()) {
+        for (TerrainNodeId o : it->second) {
+            nodes_[o].live = false;
+            freeNodes_.push_back(o);
+        }
+        octants_.erase(it);
+    }
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
@@ -348,9 +378,9 @@ std::vector<std::string> Terrain::validate() const {
                 if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
                 // 15 (octree). seen octants only on a meshed cube node (at its
                 // rung's size, or held).
-                if (n.seenOctants != 0 && !n.meshed) fail("15: seen octants on a cube node not meshed", n);
-            } else if (n.seenOctants != 0) {
-                fail("15: seen octants on a column node", n);
+                if (seenOctants(id) != 0 && !n.meshed) fail("15: seen octants on a cube node not meshed", n);
+            } else if (octantsIfAny(id) != nullptr) {
+                fail("15: octants on a column node", n);
             }
             if (!n.isLeaf())
                 for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back({c, noneAbove || n.detail == Detail::None});
@@ -394,7 +424,7 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     n.proven = false;  // invariant 2: proven only while classified uniform (v0.2.16 b8)
     n.surface = {};
     n.occupancy.reset();
-    n.seenOctants = 0;  // invariant 15: only while meshed
+    clearSeen(chunk);  // invariant 15: only while meshed
 }
 
 int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
@@ -815,7 +845,7 @@ bool Terrain::seenChild(TerrainNodeId id) const {
     if (!p.meshed) return false;  // not under a held node: no swap waits
     const std::vector<TerrainNodeId>& kids = sets_[p.children].nodes;
     const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), id) - kids.begin());
-    return k < 8 && (p.seenOctants >> k & 1u) != 0;
+    return k < 8 && (seenOctants(n.parent) >> k & 1u) != 0;
 }
 
 bool Terrain::step3D(BuildStats& stats) {
@@ -991,7 +1021,7 @@ BuildStats Terrain::build(double budgetMs, double budget3DMs) {
 }
 
 std::size_t Terrain::bytes() const {
-    std::size_t b = nodes_.capacity() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
+    std::size_t b = nodes_.size() * sizeof(TerrainNode) + sets_.capacity() * sizeof(SiblingSet);
     for (const SiblingSet& s : sets_) b += s.nodes.capacity() * sizeof(TerrainNodeId);
     return b;
 }

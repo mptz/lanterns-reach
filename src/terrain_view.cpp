@@ -34,12 +34,10 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
     // Held meshes reinstalled (octree step 5): a downgrade's replacement,
     // or a node merged back, whose sub-cubes the view holds.
     terrain_.setReinstall([this](TerrainNodeId id) {
-        const auto h = held_.find(id);
-        if (h == held_.end()) return false;
-        SubCubes sc = std::move(h->second);
-        held_.erase(h);
+        if (heldNodes_.count(id) == 0) return false;
+        SubCubes sc = takeCubes(held_, heldNodes_, id);
         const TerrainNode& n = terrain_.node(id);
-        terrain_.reportSeen(id, 0);
+        terrain_.clearSeen(id);
         std::vector<WorldMesh> meshes;
         std::vector<int> which;
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
@@ -54,10 +52,9 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         for (std::size_t k = 0; k < which.size(); ++k) {
             const std::uint32_t item = items[items.size() - which.size() + k];
             sc[static_cast<std::size_t>(which[k])].item = item;
-            itemOctant_[item] = static_cast<std::uint8_t>(which[k]);
         }
-        subCubes_[id] = std::move(sc);
         chunks_[{n.box.min.x, n.box.min.y}].insert(id);
+        putCubes(subCubes_, subCubeNodes_, id, std::move(sc));
         return true;
     });
     terrain_.setVisitor([this](TerrainNodeId id, const cartographer::NodeData& d) {
@@ -121,12 +118,12 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         ++stats_.chunks;
         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
-        terrain_.reportSeen(id, 0);  // meshed anew: nothing of it seen yet
+        terrain_.clearSeen(id);  // meshed anew: nothing of it seen yet
         // A uniform Brick (a water box): one item, no sub-cubes
         // (design/terrain-states.md: water boxes stay one item). A certain solid
         // chunk has sub-cubes like any node (octree step 6e), at probes.
         if (node.content != cartographer::Content::Solid && dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(brick)) {
-            subCubes_.erase(id);
+            eraseCubes(subCubes_, subCubeNodes_, id);
             std::vector<WorldMesh> one;
             one.push_back(std::move(m));
             addItems(id, one);
@@ -139,7 +136,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         // cell size), each with its seam caps, made together and held; an item per
         // octant with fine quads, installed coarse (fine for an always fine
         // node, or where the coarse mesh is empty) until it is seen.
-        held_.erase(id);  // meshed anew: nothing held supersedes it
+        eraseCubes(held_, heldNodes_, id);  // meshed anew: nothing held supersedes it
         const auto t1 = std::chrono::steady_clock::now();  // the sub-cubes' meshing (Stats::subCubeMs)
         const std::vector<cartographer::WorldgenMaterial> coarseCells = sub_cubes::downsample(*brick);
         const auto appearance = [&](cartographer::WorldgenMaterial mat, int face) {
@@ -165,7 +162,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const std::int64_t half = (std::int64_t{1} << d.box().log2Size) / 2;
         const bool probe = node.unseen && !fineNow && probeState_.value != 0 &&
                            terrain_.drawnAt(d.box().min.x + half, d.box().min.y + half, d.box().min.z + half) == kNoTerrainNode;
-        SubCubes& sc = subCubes_[id];
+        SubCubes sc;
         std::vector<WorldMesh> meshes;
         std::vector<int> which;
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
@@ -187,8 +184,8 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         for (std::size_t k = 0; k < which.size(); ++k) {
             const std::uint32_t item = items[items.size() - which.size() + k];
             sc[static_cast<std::size_t>(which[k])].item = item;
-            itemOctant_[item] = static_cast<std::uint8_t>(which[k]);
         }
+        putCubes(subCubes_, subCubeNodes_, id, std::move(sc));
         chunks_[{d.box().min.x, d.box().min.y}].insert(id);
     });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {
@@ -200,8 +197,8 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                 if (c->second.empty()) chunks_.erase(c);
             }
         }
-        subCubes_.erase(id);
-        held_.erase(id);
+        eraseCubes(subCubes_, subCubeNodes_, id);
+        eraseCubes(held_, heldNodes_, id);
         retireProbe(id);  // a probe standing for it
         for (auto p = probes_.begin(); p != probes_.end();) {  // probes under it
             const TerrainNodeId child = p->first;
@@ -210,7 +207,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         }
         const auto it = items_.find(id);
         if (it == items_.end()) return;
-        for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item), itemOctant_.erase(item);
+        for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
         items_.erase(it);
         // Its meshes gone: neither installed nor drawn (v0.2.16 b8,
         // invariant 1; the view writes these).
@@ -233,6 +230,39 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     drawDirty_ = true;
 }
 
+TerrainView::SubCubes TerrainView::takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
+    SubCubes out;
+    if (nodes.erase(node) == 0) return out;
+    const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(node);
+    for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) {
+        const auto it = map.find(octants[k]);
+        out[k] = std::move(it->second);
+        map.erase(it);
+    }
+    return out;
+}
+
+void TerrainView::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes) {
+    const std::array<TerrainNodeId, 8>& octants = terrain_.octantsOf(node);
+    for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) map[octants[k]] = std::move(cubes[k]);
+    nodes.insert(node);
+}
+
+void TerrainView::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
+    if (nodes.erase(node) == 0) return;
+    for (TerrainNodeId octant : *terrain_.octantsIfAny(node)) map.erase(octant);
+}
+
+TerrainNodeId TerrainView::octantOfItem(std::uint32_t item) const {
+    const auto node = itemNode_.find(item);
+    if (node == itemNode_.end() || subCubeNodes_.count(node->second) == 0) return kNoTerrainNode;
+    for (TerrainNodeId octant : *terrain_.octantsIfAny(node->second)) {
+        const SubCube& c = subCubes_.at(octant);
+        if (c.quads > 0 && c.item == item) return octant;
+    }
+    return kNoTerrainNode;
+}
+
 void TerrainView::noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame, double now) {
     for (const seen::Sample& s : samples) {
         if (s.item == 0) continue;
@@ -246,15 +276,11 @@ void TerrainView::noteSamples(const std::vector<seen::Sample>& samples, std::uin
             if (c.live && !c.classified) (void)terrain_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
             continue;
         }
-        const auto octant = itemOctant_.find(item);
-        if (octant == itemOctant_.end()) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
-        const TerrainNodeId id = itemNode_.at(item);
-        const TerrainNode& n = terrain_.node(id);
-        if (!n.meshed) continue;
-        SubCube& c = subCubes_.at(id)[octant->second];
-        c.seenAt = now;
-        const auto bit = static_cast<std::uint8_t>(1u << octant->second);
-        if ((n.seenOctants & bit) == 0) terrain_.reportSeen(id, static_cast<std::uint8_t>(n.seenOctants | bit));
+        const TerrainNodeId octant = octantOfItem(item);
+        if (octant == kNoTerrainNode) continue;  // not a sub-cube's (a column node's, a water box's), or retired since
+        if (!terrain_.node(terrain_.node(octant).parent).meshed) continue;
+        subCubes_.at(octant).seenAt = now;
+        if (!terrain_.node(octant).seen) terrain_.reportSeen(octant);
     }
     (void)frame;
     refreshSubCubes(now);
@@ -332,12 +358,13 @@ void TerrainView::switchMesh(SubCube& c, SubMesh to) {
 
 void TerrainView::refreshSubCubes(double now) {
     const SurveyorRules& rules = surveyor_.rules();
-    for (auto& [id, sc] : subCubes_) {
+    for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
         if (!n.meshed) continue;
+        const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(id);
         const double reach = n.alwaysFine ? 0.0 : fineReach(n);
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
-            SubCube& c = sc[static_cast<std::size_t>(o)];
+            SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
             if (c.mesh == SubMesh::Probe) {  // a seen sample brings the real mesh
                 if (std::isfinite(c.seenAt)) switchMesh(c, c.coarse.empty() ? SubMesh::Fine : SubMesh::Coarse);
                 continue;
@@ -372,21 +399,18 @@ void TerrainView::refreshSubCubes(double now) {
 
 TerrainView::SubCubeStats TerrainView::subCubeStats() const {
     SubCubeStats st;
-    for (const auto& [id, sc] : subCubes_)
-        for (const SubCube& c : sc) {
-            st.coarse += c.mesh == SubMesh::Coarse ? 1 : 0, st.fine += c.mesh == SubMesh::Fine ? 1 : 0;
-            st.locked += c.mesh == SubMesh::Coarse && c.locked ? 1 : 0;
-        }
+    for (const auto& [octant, c] : subCubes_) {
+        st.coarse += c.mesh == SubMesh::Coarse ? 1 : 0, st.fine += c.mesh == SubMesh::Fine ? 1 : 0;
+        st.locked += c.mesh == SubMesh::Coarse && c.locked ? 1 : 0;
+    }
     // The meshes held off the GPU (both of every sub-cube, and held nodes'),
     // by their quads' bytes.
     auto bytes = [](const WorldMesh& m) { return 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()); };
     for (const auto* map : {&subCubes_, &held_})
-        for (const auto& [id, sc] : *map)
-            for (const SubCube& c : sc) st.bytes += bytes(c.fine) + bytes(c.coarse);
+        for (const auto& [octant, c] : *map) st.bytes += bytes(c.fine) + bytes(c.coarse);
     st.probes = static_cast<int>(probes_.size());
-    for (const auto& [id, sc] : subCubes_)
-        for (const SubCube& c : sc) st.subProbes += c.mesh == SubMesh::Probe ? 1 : 0;
-    st.held = static_cast<int>(held_.size());
+    for (const auto& [octant, c] : subCubes_) st.subProbes += c.mesh == SubMesh::Probe ? 1 : 0;
+    st.held = static_cast<int>(heldNodes_.size());
     st.switches = switches_;
     st.coarsened = coarsened_;
     st.backoffs = backoffs_;
@@ -464,14 +488,14 @@ void TerrainView::syncFrontierProbes() {
 }
 
 void TerrainView::addProbes(TerrainNodeId parent) {
-    const auto h = held_.find(parent);
     const TerrainNode& p = terrain_.node(parent);
-    if (h == held_.end() || p.isLeaf() || probeState_.value == 0) return;
+    if (heldNodes_.count(parent) == 0 || p.isLeaf() || probeState_.value == 0) return;
+    const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(parent);
     const std::vector<TerrainNodeId>& kids = terrain_.siblings(p.children).nodes;
     for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
         const TerrainNodeId child = kids[k];
         const TerrainNode& c = terrain_.node(child);
-        const SubCube& sc = h->second[k];
+        const SubCube& sc = held_.at(octants[k]);
         if (c.classified || c.detail == Detail::None || sc.quads == 0 || probes_.count(child)) continue;
         WorldMesh mesh = probeMesh(parent, sc);
         if (mesh.empty()) continue;
@@ -520,17 +544,18 @@ std::vector<std::string> TerrainView::validate() const {
                       static_cast<long long>(b.min.y), static_cast<long long>(b.min.z));
         out.emplace_back(line);
     };
-    for (const auto& [id, sc] : subCubes_) {
+    for (TerrainNodeId id : subCubeNodes_) {
         const TerrainNode& n = terrain_.node(id);
+        const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(id);
         std::uint8_t nonEmpty = 0;
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
-            const SubCube& c = sc[static_cast<std::size_t>(o)];
+            const SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
             // 14. a sub-cube holds a mesh only if its node is meshed.
             if (c.mesh != SubMesh::None && !n.meshed) fail("14: a sub-cube with a mesh on a node not meshed", id);
             if (c.quads > 0) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
         }
         // 15. seen octants among its non-empty sub-cubes.
-        if ((n.seenOctants & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
+        if ((terrain_.seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
     // 17 (step 5). a probe stands for a live child of a split node whose
     // sub-cube meshes the view holds, the child's octant with quads; or (octree
@@ -541,12 +566,11 @@ std::vector<std::string> TerrainView::validate() const {
         if (ok && p.frontier) {
             ok = c.isLeaf();  // wanted by the Surveyor, or made and awaiting its meshes (sweepProbes)
         } else if (ok) {
-            const auto h = held_.find(p.parent);
-            ok = h != held_.end();
+            ok = heldNodes_.count(p.parent) != 0;
             if (ok) {
                 const std::vector<TerrainNodeId>& kids = terrain_.siblings(terrain_.node(p.parent).children).nodes;
                 const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), child) - kids.begin());
-                ok = k < 8 && h->second[k].quads > 0;
+                ok = k < 8 && held_.at((*terrain_.octantsIfAny(p.parent))[k]).quads > 0;
             }
         }
         if (!ok) fail("17: a probe for no unmade child of a held node's octant with quads, or a frontier one for no leaf", child);
@@ -819,16 +843,16 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Install
                 if (c->second.empty()) chunks_.erase(c);
             }
             if (const auto it = items_.find(id); it != items_.end()) {
-                for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item), itemOctant_.erase(item);
+                for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
                 items_.erase(it);
             }
             // Its sub-cube meshes held off the GPU, for retreating (octree
             // step 5), and probes for its unmade children whose octants had
             // quads.
-            if (auto sc = subCubes_.find(id); sc != subCubes_.end()) {
-                for (SubCube& c : sc->second) c.item = 0;
-                held_[id] = std::move(sc->second);
-                subCubes_.erase(sc);  // invariant 14: no installed sub-cube on a node not meshed
+            if (subCubeNodes_.count(id) != 0) {
+                SubCubes sc = takeCubes(subCubes_, subCubeNodes_, id);  // invariant 14: no installed sub-cube on a node not meshed
+                for (SubCube& c : sc) c.item = 0;
+                putCubes(held_, heldNodes_, id, std::move(sc));
             }
             terrain_.reportDraw(id, false, false);  // invariant 1: its meshes gone
             reported_.erase(id);

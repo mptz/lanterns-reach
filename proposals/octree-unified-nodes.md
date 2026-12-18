@@ -162,9 +162,19 @@ chunks made by each source vary by a few (the sweep's credit runs on the clock)
 and are summarized, not compared. The stage 0 baseline is kept outside the
 repo (`/tmp/baseline-stage0`, at the commit before stage 1).
 
-1. **Identity.** Create the 8 child nodes of every sampled node, and key the
-   sub-cube state by the child's node id. Remove the `seenOctants` mask and the
-   item-to-octant map. No behaviour change: the captures match exactly.
+1. **Identity.** Built. Octant nodes, kept beside the tree: a meshed cube
+   node's 8 octants are real nodes (`Terrain::octantsOf`, made when its sub-cubes
+   are, freed with it), in a side map and in no sibling set, so no walk of the
+   tree sees them (the plan's `children` are unchanged; the chunk's octants are
+   32-unit nodes, below the tree's minimum, and only they exist there). The
+   view keys its sub-cube state (`subCubes_`, `held_`) by octant node; the
+   `seenOctants` mask is each octant node's `seen` flag, and `itemOctant_` is
+   gone (an item's octant is found among its node's 8). `nodes_` became a
+   deque, so a node's address holds when octants are made during a build.
+   The five baseline captures are identical to stage 0; both suites pass.
+   Left for stage 3: adopting the octant nodes as the plan's children, so the
+   two nodes covering one octant (an octant node and the plan's child) become
+   one.
 2. **One probe.** Merge the sub-cube probe and the unmade-child probe, and
    drop `seenChild` and `swapWants`.
 3. **The draw rule per node.** The swap per octant, with the held state moved

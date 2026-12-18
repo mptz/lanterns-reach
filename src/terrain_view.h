@@ -241,9 +241,41 @@ public:
         bool locked = false;
     };
     using SubCubes = std::array<SubCube, sub_cubes::kOctants>;
-    const SubCubes* subCubes(TerrainNodeId id) const {
-        const auto it = subCubes_.find(id);
-        return it == subCubes_.end() ? nullptr : &it->second;
+    // A node's 8 sub-cubes as the view holds them (their state is keyed by the
+    // octant nodes, Terrain::octantsOf): read-only, by octant index. Empty
+    // (false) if the node has none.
+    class SubCubeSet {
+    public:
+        SubCubeSet() = default;
+        explicit operator bool() const { return p_[0] != nullptr; }
+        const SubCubeSet* operator->() const { return this; }
+        SubCubeSet operator*() const { return *this; }
+        const SubCube& at(std::size_t o) const { return *p_.at(o); }
+        const SubCube& operator[](std::size_t o) const { return *p_[o]; }
+        class Iterator {
+        public:
+            const SubCube& operator*() const { return **at_; }
+            Iterator& operator++() { return ++at_, *this; }
+            bool operator!=(const Iterator& o) const { return at_ != o.at_; }
+
+        private:
+            friend class SubCubeSet;
+            explicit Iterator(const SubCube* const* at) : at_(at) {}
+            const SubCube* const* at_;
+        };
+        Iterator begin() const { return Iterator(p_.data()); }
+        Iterator end() const { return Iterator(p_.data() + p_.size()); }
+
+    private:
+        friend class TerrainView;
+        std::array<const SubCube*, sub_cubes::kOctants> p_{};
+    };
+    SubCubeSet subCubes(TerrainNodeId id) const {
+        SubCubeSet set;
+        const auto* octants = terrain_.octantsIfAny(id);
+        if (octants == nullptr || subCubeNodes_.count(id) == 0) return set;
+        for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) set.p_[k] = &subCubes_.at((*octants)[k]);
+        return set;
     }
     // The seen samples of a read-back (seen_samples.h; octree plan steps 2, 4
     // and 5), from `frame` (the renderer's timeline value) at `now`
@@ -291,7 +323,7 @@ public:
         return it == probes_.end() ? std::nullopt : std::optional<std::uint32_t>(it->second.item);
     }
     // Whether the view holds a node's sub-cube meshes off the GPU.
-    bool holds(TerrainNodeId id) const { return held_.count(id) != 0; }
+    bool holds(TerrainNodeId id) const { return heldNodes_.count(id) != 0; }
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
     std::vector<std::string> validate() const;
@@ -304,6 +336,14 @@ private:
     // and released where it no longer does (after a plan or a build).
     void syncWaterBoxes();
     void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes);
+    // A node's sub-cubes, moved out of one of the two maps (leaving none), put
+    // in one, or dropped; by octant node, in index order.
+    using CubeMap = std::map<TerrainNodeId, SubCube>;
+    SubCubes takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node);
+    void putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node, SubCubes&& cubes);
+    void eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node);
+    // A sub-cube item's octant node, or none: the sub-cube whose item it is.
+    TerrainNodeId octantOfItem(std::uint32_t item) const;
 
     const BlockRegistry& registry_;
     StateTable& states_;
@@ -316,9 +356,11 @@ private:
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
     std::vector<Upload> made_;
-    std::map<TerrainNodeId, SubCubes> subCubes_;
+    // The sub-cubes' state, keyed by octant node (Terrain::octantsOf), with the
+    // nodes that have some, in order (unified nodes stage 1).
+    std::map<TerrainNodeId, SubCube> subCubes_;
+    std::set<TerrainNodeId> subCubeNodes_;
     std::map<std::uint32_t, TerrainNodeId> itemNode_;   // each live item's node
-    std::map<std::uint32_t, std::uint8_t> itemOctant_;  // and a sub-cube's item, its octant
     // (Octree step 5) uploads made outside update (switches to fine,
     // probes), handed out by the next; each item's first version (a node is
     // ready once each item has a mesh installed, so a switch never hides
@@ -326,7 +368,8 @@ private:
     // retreating); the probes by the child they stand for.
     std::vector<Upload> pending_;
     std::map<std::uint32_t, std::uint64_t> firstVersion_;
-    std::map<TerrainNodeId, SubCubes> held_;
+    std::map<TerrainNodeId, SubCube> held_;  // the same, held off the GPU, for retreat
+    std::set<TerrainNodeId> heldNodes_;
     struct Probe {
         std::uint32_t item;
         TerrainNodeId parent;
