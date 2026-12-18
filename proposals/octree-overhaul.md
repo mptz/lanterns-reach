@@ -249,7 +249,9 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
   with only water surface stays coarse, and its surface is still drawn (a node
   made for a sighting installs coarse at once, a probe makes an unmade child).
   Revisit only if a seam between coarse and fine water shows.
-- **The parent's fine mesh as the child's coarse mesh** (under evaluation). A
+- **The parent's fine mesh as the child's coarse mesh** (under evaluation; see
+  `proposals/octree-unified-nodes.md`, which treats octants as nodes and
+  replaces this with one ratio for the plan). A
   child's coarse cells are the size of its parent's fine cells over the same
   volume, so between the child's fine reach (√2 × r / 2 of its band, plus a
   lead) and the split radius the child shows only what the parent's fine
