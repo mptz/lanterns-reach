@@ -17,50 +17,51 @@ The code models "a cube split into 8 cubes" twice.
   tree sees only an 8-bit `seenOctants` mask.
 
 Sub-cube k of a node and its child k cover the same volume, and a sub-cube's
-fine mesh is the child's stand-in: the child's own coarse cells are the size of
-the parent's fine cells. The two models are joined by bridges (`seenOctants`,
-`seenChild`, `swapWants`, the item-to-octant map) and doubled mechanisms (a
-sub-cube probe and an unmade child's probe; held sub-cubes and held nodes).
-The doubling has a cost beyond the code: a parent whose children aren't made
-can't show its detail until it is split, and children get made in a band
-(between a child's fine reach and its parent's split radius) where they show
-only what the parent's fine octant already shows.
+fine mesh is the child's mesh before the child has data of its own: the child's
+own coarse cells are the size of the parent's fine cells. The two models are
+joined by bridges (`seenOctants`, `seenChild`, `swapWants`, the item-to-octant
+map) and doubled mechanisms (a sub-cube probe and an unmade child's probe; held
+sub-cubes and held nodes). The doubling has a cost beyond the code: a parent
+whose children aren't made can't show its detail until it is split, and children
+get made in a band (between a child's fine reach and its parent's split radius)
+where they show only what the parent's fine octant already shows.
 
 ## The model
 
-An octant is a node. Nothing else represents it.
+An octant is a node. Nothing else represents it. (Terms: a node's *mesh* is what
+it draws, and its *data* is its own Brick. A node's mesh is built from its
+*parent's* data until the node is sampled and has data of its own.)
 
-- **A node has a stand-in:** a fine and a coarse mesh of its own volume,
-  built from its parent's Brick together with the parent's other children's
-  (the 16 meshes made at one meshing, as now). It has one item, a mesh state
-  (None, Probe, Coarse, Fine), and the seen, timeout and locked state the
-  sub-cubes have today.
-- **A node is sampled** (made) when it gets its own Brick, at half its
-  parent's cell size. Sampling a node meshes the stand-ins of its 8 children.
-  This is the Cartographer request as now. "Made" today means the sampled
-  node, and each stand-in is today's sub-cube of its parent.
-- **A drawn node need not be a leaf.** Any node with an installed stand-in can
-  be drawn, whether or not it is sampled, and whether or not it has children.
-  The 8 children of a sampled node exist as nodes with their stand-ins.
-- **The draw rule is per node.** A node's stand-in is drawn unless the node
-  is *refined*: its own children's stand-ins are installed and cover it. A
-  parent's stand-in stays until its children's replace it, per node, so the
-  swap is per octant. A parent's held meshes stay off the GPU for retreat, as
-  now.
-- **A sample names a node.** A seen sample on a stand-in marks that node seen.
-  A probe is a node's mesh state, so the upgrade probe and the sub-cube probe
-  are one thing. Requesting a child is requesting that node's sampling.
-- **A uniform node** (certain water, air) has no stand-in meshes; certain water
-  draws one box of its size, as the water box does now.
+- **A node has a mesh:** a fine and a coarse mesh of its own volume, built from
+  its parent's Brick together with the parent's other children's (the 16 meshes
+  made at one meshing, as now). It has one item, a mesh state (None, Probe,
+  Coarse, Fine), and the seen, timeout and locked state the sub-cubes have today.
+- **A node is sampled** (made) when it gets its own data, at half its parent's
+  cell size. Sampling a node meshes its 8 children. This is the Cartographer
+  request as now. "Made" today means the sampled node, and each child's mesh is
+  today's sub-cube of its parent.
+- **A drawn node need not be a leaf.** Any node with an installed mesh can be
+  drawn, whether or not it is sampled, and whether or not it has children. The
+  8 children of a sampled node exist as nodes with their meshes.
+- **The draw rule is per node.** A node's mesh is drawn unless the node is
+  *refined*: its own children's meshes are installed and cover it. A parent's
+  mesh stays until its children's replace it, per node, so the swap is per
+  octant. A parent's held meshes stay off the GPU for retreat, as now.
+- **A sample names a node.** A seen sample on a node's mesh marks that node
+  seen. A probe is a node's mesh state, so the upgrade probe and the sub-cube
+  probe are one thing. Requesting a child is requesting that node's sampling.
+- **A uniform node** (certain water, air) has no meshes; certain water draws one
+  box of its size, as the water box does now.
 
 ### What goes away
 
 `subCubes_` as an array per node, `itemOctant_`, `seenOctants` and
 `reportSeen`, `seenChild` and `swapWants`, the separate upgrade probes
 (`probes_` for unmade children, `addProbes`), and the whole-node "held" notion
-at the tree level (a node's stand-in is held until its children's cover it).
-The Terrain flags change meaning: `classified` and `meshed` today are about the
-sampled node. A stand-in has its own `standIn` state, and "sampled" is the data.
+at the tree level (a node's mesh is held until its children's cover it). The
+Terrain flags change meaning: `classified` and `meshed` today are about the
+sampled node. The node's mesh gets its own state (`meshed`), and "sampled" is the
+data (`classified`).
 
 ## The plan: fewer distinct radii
 
@@ -74,7 +75,7 @@ so 181, 362, 724 and 1,448 for cells 1, 2, 4 and 8.
 
 With octants as nodes the plan has one input, **R** (256, the outer radius of
 the finest cell size), and the design's fixed √2 (`fineReach`, the midpoint of a
-band in on-screen size, still a quality knob from 1 to 2). A node's stand-in is
+band in on-screen size, still a quality knob from 1 to 2). A node's mesh is
 the drawn representation while its nearest distance d lies in the range of its
 fine mesh, (R × c / √2 / 2, R × c / √2]; and the node is refined into its
 children when d falls below the lower bound. The parameters left are:
@@ -83,12 +84,17 @@ children when d falls below the lower bound. The parameters left are:
   (`levelK` 128, then d / 64√2 past the handover); whether the two should share
   one is a separate question, not proposed here.
 - **The hysteresis**, to stop flapping at the boundary.
-- **The lead**, optional and zero to start: a prefetch distance, so a node's own
-  data is requested before the viewer reaches the distance where its detail is
-  wanted. It exists because the request takes time (the sample, the queue, the
-  meshing and the install), during which the viewer moves; without it the detail
-  arrives late, which shows only as coarseness. Not the same as hysteresis. Add
-  it only if late detail is seen, and set it from the request-to-made wait.
+- **The lead**, a prefetch distance, so a node's own data is requested before the
+  viewer reaches the distance where its detail is wanted. It exists because
+  the request takes time (the sample, the queue, the meshing and the install),
+  during which the viewer moves; without it the detail arrives late, which shows
+  only as coarseness. Not the same as hysteresis. Set as the distance the
+  player can move in a fixed time: `leadSeconds` (200 ms to start) × the
+  movement mode's top speed, a constant per mode, not the measured velocity and
+  not directional. At today's free-fly 4 units a second that is 0.8 units, so
+  it matters once sprinting and flight arrive (arc 4). Check 200 ms against the
+  request-to-made wait for signal requests, which can be longer: a request is
+  20 to 180 ms of frame thread, one at a time.
 - **R3**, the outer reach of the 3D (2,048 today), and the eager chunks (3×3×3,
   always fine).
 
@@ -97,23 +103,23 @@ eager chunks are the only always-fine nodes). `handover` keeps its 2D-side
 meanings (where the 2D's level rule changes, the cap spacing, the sweep's reach)
 and leaves the 3D plan. The `rungs` scenario option would become R and R3.
 
-The Surveyor marks, per node, whether it wants its stand-in drawn, wants it
+The Surveyor marks, per node, whether it wants its mesh drawn, wants it
 refined (its children wanted), or doesn't want it (retiring). It never needs
 the children to be sampled: it knows a refined node's children are nodes that
-may not be made, drawn from their parent's stand-ins until a seen sample
+may not be made, drawn from their parent's mesh until a seen sample
 requests them. The sweep and the signals request sampling as now.
 
 ## What it does to behaviour
 
 - **Sampling is requested later**, when a node's detail is wanted (its fine
-  range, plus a lead if one is needed), not when it is seen anywhere in its band. The measurement with
+  range, plus the lead), not when it is seen anywhere in its band. The measurement with
   `splitReach` (octree-overhaul's open question) gave the size: at 0.795, 10
   to 20% fewer chunks made standing, 7 to 30% fewer 3D items drawn, the GPU's
   total unchanged to 0.25 ms lower, and the picture looked right to the
   owner (that setting included a 12.5% lead). This proposal makes the rule
   part of the model, not a knob.
-- **No black probe for an unmade child** when the parent has a stand-in for it.
-  Probes remain for nodes with no parent stand-in (the sweep's nodes, the
+- **No black probe for an unmade child** when the parent has a mesh for it.
+  Probes remain for nodes with no parent mesh (the sweep's nodes, the
   frontier).
 - **The swap per octant** replaces the swap per node, with no new
   rules in the draw code.
@@ -123,7 +129,7 @@ requests them. The sweep and the signals request sampling as now.
 - **Node count.** Every sampled node has 8 child nodes at once, whether or not
   the plan split it. A node is small (a few hundred bytes), and today an unmade
   child exists as a node after every split anyway.
-- **Seams** between a parent's stand-in beside a child's stand-ins (different
+- **Seams** between a parent's mesh beside a child's meshes (different
   cell sizes). The same case as coarse beside fine sub-cubes now; the caps
   already handle it inside a node; across nodes the band edges already show the
   behaviour. To check.
@@ -132,9 +138,9 @@ requests them. The sweep and the signals request sampling as now.
   the 512 nodes' coarse meshes). The Cartographer needs a rung at 16-unit cells
   (today's detail enum stops at `Coarse8`); to check that its requests support
   it.
-- **Coarsening.** A fine stand-in goes back to coarse by timeout, to bound
-  quads and memory. In the new model a node's coarse stand-in equals its
-  parent's fine stand-in (cell size 2c over the same volume). Whether to keep
+- **Coarsening.** A fine mesh goes back to coarse by timeout, to bound
+  quads and memory. In the new model a node's coarse mesh equals its
+  parent's fine mesh (cell size 2c over the same volume). Whether to keep
   per-node coarse meshes (as now) or fall back to the parent's, by merging a
   whole sibling set, is an open choice; keep them first.
 - **Tests.** The states tests (`terrain_states`, cases 6, 20, 22, 24 to 29),
@@ -156,18 +162,18 @@ before the next. Before the first: a baseline of the matrix and its captures
 2. **One probe.** Merge the sub-cube probe and the unmade-child probe, and
    drop `seenChild` and `swapWants`.
 3. **The draw rule per node.** The swap per octant, with the held state moved
-   from the node to its stand-in.
+   from the node to its mesh.
 4. **The plan by one input.** Replace the band radii, split radii, fine reach
    and `splitReach` with R and R3, sample the roots at 16-unit cells, with defaults that reproduce
    today's fine reaches. Then compare against the baseline: chunks made, 3D
    items, GPU time and the captures.
-5. **Decide:** per-node coarse meshes, and a lead if late detail shows. The
+5. **Decide:** per-node coarse meshes, and the lead's length. The
    roots are sampled from stage 4 on.
 
 Then update `design/terrain-states.md` and `octree-overhaul.md`.
 
 ## Open questions
 
-- The hysteresis, and whether a lead is needed (and if so, whether it scales with speed).
+- The hysteresis, and whether 200 ms is the right lead (against the signal requests' wait).
 - Whether R should be shared with the 2D's level rule.
 - Per-node coarse meshes, or merging a sibling set.
