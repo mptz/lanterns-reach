@@ -153,8 +153,14 @@ requests them. The sweep and the signals request sampling as now.
 ## Stages
 
 Each stage keeps behaviour except the last, and each is tested and measured
-before the next. Before the first: a baseline of the matrix and its captures
-(as in the splitReach measurement).
+before the next. Before the first: a baseline, from `tools/terrain_baseline.sh`:
+five scenarios (`scenarios/terrain/baseline/`: three standing views, the
+ocean horizon and the underground one) run to 1,200 frames on one machine,
+captured and their telemetry dumped. The captures repeat exactly run to run
+(checked twice), so `tools/compare_captures.sh` says what a change moved; the
+chunks made by each source vary by a few (the sweep's credit runs on the clock)
+and are summarized, not compared. The stage 0 baseline is kept outside the
+repo (`/tmp/baseline-stage0`, at the commit before stage 1).
 
 1. **Identity.** Create the 8 child nodes of every sampled node, and key the
    sub-cube state by the child's node id. Remove the `seenOctants` mask and the
