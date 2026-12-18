@@ -1144,7 +1144,7 @@ ends with Operations and Cleanup.
       timeout coarsening (steps 1–5b), the stencil between trees (6a), the
       far 2D level rule, R11G11B10F targets, distance bands and skirts (6b),
       a lighting survey (6c).
-    - Remaining: step 7 (water refinement), and releases.md's h
+    - Remaining: water refinement, and releases.md's h
       (near-water cost options, a report), i (Cartographer material
       selection audit), j (claim check, transition-table audit, cutting
       `design/terrain-states.md` to intent).

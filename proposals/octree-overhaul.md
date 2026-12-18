@@ -243,7 +243,7 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
 - **Water and refinement.** The item-ID buffer never sees translucent water,
   so "seen" can't gate water's refinement. Proposed: a node known to be water
   always refines. To inspect: nodes guessed water, and whether mixed
-  water/land nodes need a signal from the translucent passes. (Step 7.)
+  water/land nodes need a signal from the translucent passes. (The water step.)
 - **Holes after a turn.** The aim is that lag shows as coarseness, never a
   hole. Turning toward an unseen octant shows a probe on a new line of sight,
   briefly; accepted for now.
@@ -264,7 +264,7 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
 
 ## Plan from here
 
-1. **Water (step 7).** A node known to be water refines regardless of being
+1. **Water.** A node known to be water refines regardless of being
    seen, or by a signal from the translucent passes; decide with the coast
    scenario in view.
 2. **v0.2.16 h, i and j** (`versions.md`): h, near water's cost (where the
