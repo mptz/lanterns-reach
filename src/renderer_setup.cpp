@@ -670,17 +670,17 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
                                                        vk::BufferUsageFlagBits::eIndirectBuffer);
         f.translucentFrame = std::make_unique<HostBuffer>(ctx_, sizeof(TranslucentFrame),
                                                           vk::BufferUsageFlagBits::eUniformBuffer);
-        f.gaps = std::make_unique<HostBuffer>(ctx_, gap::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);
+        f.seenSamples = std::make_unique<HostBuffer>(ctx_, seen::kBufferBytes, vk::BufferUsageFlagBits::eStorageBuffer);
         const vk::DescriptorBufferInfo lightInfo{.buffer = f.lights->get(), .offset = 0, .range = VK_WHOLE_SIZE};
         const vk::DescriptorBufferInfo frameInfo{.buffer = f.translucentFrame->get(), .offset = 0, .range = VK_WHOLE_SIZE};
-        const vk::DescriptorBufferInfo gapsInfo{.buffer = f.gaps->get(), .offset = 0, .range = VK_WHOLE_SIZE};
+        const vk::DescriptorBufferInfo seenInfo{.buffer = f.seenSamples->get(), .offset = 0, .range = VK_WHOLE_SIZE};
         const vk::WriteDescriptorSet writes[] = {
             {.dstSet = *f.lightSet, .dstBinding = 0, .descriptorCount = 1, .descriptorType = T::eStorageBuffer,
              .pBufferInfo = &lightInfo},
             {.dstSet = *f.lightSet, .dstBinding = 1, .descriptorCount = 1, .descriptorType = T::eUniformBuffer,
              .pBufferInfo = &frameInfo},
             {.dstSet = *f.lightSet, .dstBinding = 2, .descriptorCount = 1, .descriptorType = T::eStorageBuffer,
-             .pBufferInfo = &gapsInfo},
+             .pBufferInfo = &seenInfo},
         };
         dev.updateDescriptorSets(writes, {});
     }

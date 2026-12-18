@@ -124,7 +124,7 @@ struct PlanStats {
     int childrenAdded = 0;  // sibling sets added as boxes
     int merges = 0;
     int rootsAdded = 0, rootsRemoved = 0;  // column roots
-    int probes = 0, probeHits = 0;          // tile centres probed, and found in the probe cache
+    int heightLookups = 0, heightHits = 0;  // tile centres looked up, and found in the height cache
     // Drawn cube nodes refined this plan, and of their new children, those
     // the distance would split too, left to a later plan (v0.2.16 b6: one
     // rung at a time).
@@ -181,9 +181,9 @@ private:
         auto operator<=>(const Tile&) const = default;
     };
     double distanceTo2D(std::int64_t x, std::int64_t y, int log2) const;  // to the square at z = 0
-    double distanceToGround(std::int64_t x, std::int64_t y, int log2) const;  // to the square at its centre's probed height
-    // The probed height at a tile's centre (Terrain::heightAt), through the
-    // probe cache: per tile size, an N×N array wrapped around the
+    double distanceToGround(std::int64_t x, std::int64_t y, int log2) const;  // to the square at its centre's sampled height
+    // The sampled height at a tile's centre (Terrain::heightAt), through the
+    // height cache: per tile size, an N×N array wrapped around the
     // viewpoint's neighbourhood by the tile coordinates modulo N (a
     // clipmap), each slot tagged with its tile. A pure function's results,
     // so plans don't change; as the viewpoint moves, new tiles overwrite
@@ -205,14 +205,14 @@ private:
     template <class Wanted>
     void mark(const std::vector<TerrainNodeId>& roots, Wanted wanted, PlanStats& stats);
 
-    static constexpr int kProbeLog2N = 6;  // N = 64 tiles a side, per tile size
-    static constexpr int kProbeLevels = cartographer::kRootLog2 - cartographer::kChunkLog2;  // tile sizes 2^7 to 2^17
-    struct ProbeSlot {
+    static constexpr int kHeightLog2N = 6;  // N = 64 tiles a side, per tile size
+    static constexpr int kHeightLevels = cartographer::kRootLog2 - cartographer::kChunkLog2;  // tile sizes 2^7 to 2^17
+    struct HeightSlot {
         std::int64_t tx = std::numeric_limits<std::int64_t>::min(), ty = 0;  // the tile it holds (none yet)
         double z = 0.0;
     };
-    mutable std::array<std::vector<ProbeSlot>, kProbeLevels> probes_;
-    mutable int probeCount_ = 0, probeHits_ = 0;
+    mutable std::array<std::vector<HeightSlot>, kHeightLevels> heightSamples_;
+    mutable int heightLookups_ = 0, heightHits_ = 0;
 
     Terrain& t_;
     bool refinementLeft_ = false;

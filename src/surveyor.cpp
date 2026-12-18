@@ -44,20 +44,20 @@ double Surveyor::distanceTo2D(std::int64_t x, std::int64_t y, int log2) const {
 
 double Surveyor::groundAt(std::int64_t x, std::int64_t y, int log2) const {
     const double s = static_cast<double>(std::int64_t{1} << log2);
-    auto probe = [&] { return t_.heightAt(static_cast<double>(x) + s / 2, static_cast<double>(y) + s / 2); };
+    auto height = [&] { return t_.heightAt(static_cast<double>(x) + s / 2, static_cast<double>(y) + s / 2); };
     const int level = log2 - cartographer::kChunkLog2 - 1;
-    ++probeCount_;
-    if (level < 0 || level >= kProbeLevels) return probe();  // not a cached size
-    constexpr std::int64_t kN = std::int64_t{1} << kProbeLog2N, kMask = kN - 1;
-    std::vector<ProbeSlot>& slots = probes_[static_cast<std::size_t>(level)];
+    ++heightLookups_;
+    if (level < 0 || level >= kHeightLevels) return height();  // not a cached size
+    constexpr std::int64_t kN = std::int64_t{1} << kHeightLog2N, kMask = kN - 1;
+    std::vector<HeightSlot>& slots = heightSamples_[static_cast<std::size_t>(level)];
     if (slots.empty()) slots.resize(static_cast<std::size_t>(kN * kN));
     const std::int64_t tx = x >> log2, ty = y >> log2;  // floor division (arithmetic shift)
-    ProbeSlot& slot = slots[static_cast<std::size_t>((tx & kMask) + kN * (ty & kMask))];
+    HeightSlot& slot = slots[static_cast<std::size_t>((tx & kMask) + kN * (ty & kMask))];
     if (slot.tx == tx && slot.ty == ty) {
-        ++probeHits_;
+        ++heightHits_;
         return slot.z;
     }
-    slot = {tx, ty, probe()};
+    slot = {tx, ty, height()};
     return slot.z;
 }
 
@@ -467,7 +467,7 @@ PlanStats Surveyor::plan() {
     ZoneScopedN("surveyor.plan");
     const auto start = std::chrono::steady_clock::now();
     PlanStats stats;
-    probeCount_ = probeHits_ = 0;  // this plan's (tests may probe between plans)
+    heightLookups_ = heightHits_ = 0;  // this plan's (tests may probe between plans)
     t_.setFocus(viewpoint_);  // nearest-first is around it
     const std::vector<NodeBox> cubes = markRoots(stats);
     const std::vector<Tile> tiles = plan2D();
@@ -475,9 +475,9 @@ PlanStats Surveyor::plan() {
     mark(t_.roots(), [&](const NodeBox& b) { return split.count({b.min.x, b.min.y, b.log2Size}) > 0; }, stats);
     markCubes(cubes, stats);
     refinementLeft_ = stats.refinementLeft > 0;
-    stats.probes = probeCount_;
-    stats.probeHits = probeHits_;
-    probeCount_ = probeHits_ = 0;
+    stats.heightLookups = heightLookups_;
+    stats.heightHits = heightHits_;
+    heightLookups_ = heightHits_ = 0;
     stats.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     return stats;
 }

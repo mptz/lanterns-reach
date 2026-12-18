@@ -252,7 +252,7 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     const RenderItem& it = items_[id];
     if (!it.range.valid() || (id < hidden_.size() && hidden_[id])) return e;  // not drawable
     const WorldPos origin = it.origin;
-    const std::uint8_t signal = id < signal_.size() ? signal_[id] : std::uint8_t{0};
+    const std::uint8_t chunkFlag = id < chunkFlag_.size() ? chunkFlag_[id] : std::uint8_t{0};
     const int slopes = quad::slopeNormals(it.cellLog2) ? 1 << 9 : 0;  // the quads carry slope normals (packed_quad.h)
     const std::uint8_t itemKind = id < kind_.size() ? kind_[id] : std::uint8_t{0};
     const int standsAsProbe = (itemKind & kTerrain2DProbe) != 0 ? 1 << 10 : 0;  // GB3's bit 15 (a 2D node standing as a probe)
@@ -272,7 +272,7 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     e.surfaceVertexOffset = static_cast<std::int32_t>((info.offset + words[4] * 8) / 8);
     e.buffer = info.buffer;
     const std::uint8_t kind = id < kind_.size() ? kind_[id] : std::uint8_t{0};
-    e.flags = 1u | ((signal & 1u) != 0 ? 2u : 0u) | (static_cast<std::uint32_t>(kind) << 2);
+    e.flags = 1u | ((chunkFlag & 1u) != 0 ? 2u : 0u) | (static_cast<std::uint32_t>(kind) << 2);
     const MeshBounds box = cullBox(it);  // as the wireframe's test (buildRecords)
     e.boxLo = glm::vec4(box.lo, 0.0f);
     e.boxHi = glm::vec4(box.hi, 0.0f);
@@ -342,11 +342,11 @@ void Renderer::readFragments(Frame& f) {
     f.fragmentQueries = 0;
 }
 
-void Renderer::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame) {
+void Renderer::noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame) {
     lastSeen_.resize(kMaxItems, 0);
     auto& reg = telemetry::registry();
     std::uint64_t fresh = 0;
-    for (const gap::Sample& s : samples) {
+    for (const seen::Sample& s : samples) {
         if (s.item == 0 || s.item > kMaxItems) continue;
         const std::uint32_t item = s.item - 1;
         if (lastSeen_[item] == 0 || frame - lastSeen_[item] > 60) ++fresh;
@@ -388,7 +388,7 @@ void Renderer::buildRecords(bool spotCheck, const Camera& camera, bool cull, boo
         const std::array<std::uint64_t, 7> words = meshWordOffsets(it.counts);
         DrawRecord r{.counts = it.counts, .buffer = info.buffer, .indexOffset = info.offset + words[5] * 8,
                      .origin = origin, .cellLog2 = it.cellLog2,
-                     .signal = id < signal_.size() ? signal_[id] : std::uint8_t{0}};
+                     .chunkFlag = id < chunkFlag_.size() ? chunkFlag_[id] : std::uint8_t{0}};
         for (std::size_t a = 0; a < 6; ++a) r.address[a] = base + words[a] * 8;
         if (records_.size() < kMaxRecords) records_.push_back(r);
     }
@@ -478,24 +478,24 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         f.captureBuffer.reset();
     }
     {
-        // The seen samples its last frame took (gap_picks.h), then the buffer
+        // The seen samples its last frame took (seen_samples.h), then the buffer
         // reset for this one: a new seed, no samples, and the latest to show.
-        auto* words = static_cast<std::uint32_t*>(f.gaps->mapped());
-        auto* seen = reinterpret_cast<std::uint64_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kSampleOffset);
-        auto* shownSeen = reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kShownSampleOffset);
-        if (f.gapsWritten) {
-            f.gaps->invalidate(gap::kBufferBytes);
-            const std::uint32_t tw = words[1], th = words[2], scramble = gap::scramble(words[0]);
-            SampleBatch batch{f.gapCamera, f.gapInvViewProj, f.gapWidth, f.gapHeight, {}};
-            // Each sample shown at its pixel in the slot it was taken in (the gaps
+        auto* words = static_cast<std::uint32_t*>(f.seenSamples->mapped());
+        auto* seen = reinterpret_cast<std::uint64_t*>(static_cast<std::uint8_t*>(f.seenSamples->mapped()) + seen::kSampleOffset);
+        auto* shownSeen = reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(f.seenSamples->mapped()) + seen::kShownSampleOffset);
+        if (f.seenWritten) {
+            f.seenSamples->invalidate(seen::kBufferBytes);
+            const std::uint32_t tw = words[1], th = words[2], scramble = seen::scramble(words[0]);
+            SampleBatch batch{f.seenCamera, f.seenInvViewProj, f.seenWidth, f.seenHeight, {}};
+            // Each sample shown at its pixel in the slot it was taken in (the seen-samples
             // view: slot 0, the probes', yellow; slot 1 green; slot 2 cyan), for one readback.
             shownSamples_.fill(0);
-            for (std::uint32_t s = 0; tw > 0 && th > 0 && s < gap::kSamples; ++s)
+            for (std::uint32_t s = 0; tw > 0 && th > 0 && s < seen::kSamples; ++s)
                 if (seen[s] != 0) {
-                    batch.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
-                    const std::uint32_t slot = s % gap::kSamplesPerTile;
-                    if (slot < gap::kDotsPerTile)
-                        shownSamples_[s / gap::kSamplesPerTile * gap::kDotsPerTile + slot] =
+                    batch.samples.push_back(seen::unpackSample(seen[s], s / seen::kSamplesPerTile, tw, th, scramble));
+                    const std::uint32_t slot = s % seen::kSamplesPerTile;
+                    if (slot < seen::kDotsPerTile)
+                        shownSamples_[s / seen::kSamplesPerTile * seen::kDotsPerTile + slot] =
                             (batch.samples.back().x + 1) | (batch.samples.back().y << 16);
                 }
             noteSamples(batch.samples, f.value);
@@ -503,17 +503,17 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             samples_ = std::move(batch);
         }
         const vk::Extent2D e = ctx_.swapchain.extent;
-        words[0] = ++gapSeed_;
-        words[1] = gap::tileWidth(e.width);
-        words[2] = gap::tileHeight(e.height);
-        for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0;  // none until a drawn pixel offers a key
-        for (std::uint32_t d = 0; d < gap::kDots; ++d) shownSeen[d] = shownSamples_[d];
-        f.gaps->flush(gap::kBufferBytes);
-        f.gapsWritten = true;
-        f.gapCamera = camera.position;
-        f.gapInvViewProj = glm::inverse(viewProjection(camera));
-        f.gapWidth = e.width;
-        f.gapHeight = e.height;
+        words[0] = ++seenSeed_;
+        words[1] = seen::tileWidth(e.width);
+        words[2] = seen::tileHeight(e.height);
+        for (std::uint32_t s = 0; s < seen::kSamples; ++s) seen[s] = 0;  // none until a drawn pixel offers a key
+        for (std::uint32_t d = 0; d < seen::kDots; ++d) shownSeen[d] = shownSamples_[d];
+        f.seenSamples->flush(seen::kBufferBytes);
+        f.seenWritten = true;
+        f.seenCamera = camera.position;
+        f.seenInvViewProj = glm::inverse(viewProjection(camera));
+        f.seenWidth = e.width;
+        f.seenHeight = e.height;
     }
     if (f.probeBuffer) {
         glm::vec4 texel;
@@ -701,7 +701,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size()),
-                                 (options.gaps ? 1u : 0u) | (options.heatmap ? 2u : 0u)};
+                                 (options.seenSamples ? 1u : 0u) | (options.heatmap ? 2u : 0u)};
     const HazeSettings& haze = options.haze;
     const float tanHalfY = std::tan(0.5f * Camera::kFovY);
     const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);

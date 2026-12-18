@@ -25,7 +25,7 @@
 
 #include "camera.h"
 #include "dev_ui.h"
-#include "gap_picks.h"
+#include "seen_samples.h"
 #include "gbuffer.h"
 #include "gpu_buffer.h"
 #include "release_queue.h"
@@ -81,7 +81,7 @@ struct FrameOptions {
     bool wireframe = false;    // the wireframe feature: outlines of every face of the world mesh
     bool lightGizmos = false;  // the light-gizmo feature: light positions and radius spheres
     bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
-    bool gaps = false;         // the gaps feature: the seen samples' dots (slot 0 yellow, slot 1 green, slot 2 cyan)
+    bool seenSamples = false;         // the seen-samples feature: the seen samples' dots (slot 0 yellow, slot 1 green, slot 2 cyan)
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
     bool cull = true;      // false: no view-frustum culling (the A/B and the capture comparison, v0.2.13 step a)
@@ -159,7 +159,7 @@ public:
     // (--count-fragments): render.fragments.*, fragments shaded per 1,000
     // screen pixels. A no-op without the device feature.
     void countFragments();
-    // The seen samples (gap_picks.h; octree plan step 2): the timeline value
+    // The seen samples (seen_samples.h; octree plan step 2): the timeline value
     // of the latest frame in which a sample landed on the item (0: never),
     // a frame or two late.
     std::uint64_t itemLastSeen(std::uint32_t item) const { return item < lastSeen_.size() ? lastSeen_[item] : 0; }
@@ -190,10 +190,10 @@ public:
     // A render item's chunk flag: bit 0 a 3D terrain chunk (the other bits
     // were the boundary-face picks' neighbour masks, gone in octree step
     // 6d). 0 (the default): not a chunk.
-    void setSignal(std::uint32_t item, std::uint8_t flags) {
-        if (item >= signal_.size()) signal_.resize(item + 1, 0);
-        if (signal_[item] != flags) markItem(item);
-        signal_[item] = flags;
+    void setChunkFlag(std::uint32_t item, std::uint8_t flags) {
+        if (item >= chunkFlag_.size()) chunkFlag_.resize(item + 1, 0);
+        if (chunkFlag_[item] != flags) markItem(item);
+        chunkFlag_[item] = flags;
     }
     // A render item's terrain kind (octree step 6a; GpuItem::flags):
     // kTerrain2D for the 2D's items, drawn after the 3D in each G-buffer
@@ -240,13 +240,13 @@ public:
     std::optional<Capture> takeCapture() { return std::exchange(capture_, std::nullopt); }
     void requestAbsorbanceProbe(glm::ivec2 pixel) { wantProbe_ = pixel; }
     std::optional<glm::vec4> takeAbsorbanceProbe() { return std::exchange(probe_, std::nullopt); }  // OIT B0 texel
-    // The seen samples (gap_picks.h) of the latest completed frame, with the
+    // The seen samples (seen_samples.h) of the latest completed frame, with the
     // camera they were drawn from (a newer readback replaces one not taken).
     struct SampleBatch {
         WorldPos camera;
         glm::mat4 invViewProj{1.0f};  // clip → camera-relative position, at that frame
         std::uint32_t width = 0, height = 0;
-        std::vector<gap::Sample> samples;  // the seen samples that frame (pixel set)
+        std::vector<seen::Sample> samples;  // the seen samples that frame (pixel set)
         std::uint64_t frame = 0;           // that frame's timeline value
     };
     std::optional<SampleBatch> takeSamples() { return std::exchange(samples_, std::nullopt); }
@@ -288,7 +288,7 @@ private:
         std::uint64_t indexOffset = 0;  // a far surface's indices, bytes into its pool buffer
         WorldPos origin;
         int cellLog2 = 0;
-        std::uint8_t signal = 0;  // setSignal's flags
+        std::uint8_t chunkFlag = 0;  // setChunkFlag's flags
     };
     static constexpr std::size_t kMaxRecords = 4096;  // the debug lines' list, per frame (a placeholder)
     // The resident item table and the draw list (v0.2.16 c2): render-item
@@ -327,14 +327,14 @@ private:
         std::unique_ptr<HostBuffer> drawStats;    // draw_list.comp's counters, read back once the frame's fence signals
         bool drawStatsWritten = false;
         std::unique_ptr<HostBuffer> cullFrame;    // the compute passes' view (CullFrame), rewritten each frame
-        // The lighting pass's seen samples (gap_picks.h): read, then reset with
+        // The lighting pass's seen samples (seen_samples.h): read, then reset with
         // the latest as dots, once the slot's last frame has completed; and what
         // they were drawn from.
-        std::unique_ptr<HostBuffer> gaps;
-        bool gapsWritten = false;
-        WorldPos gapCamera;
-        glm::mat4 gapInvViewProj{1.0f};
-        std::uint32_t gapWidth = 0, gapHeight = 0;
+        std::unique_ptr<HostBuffer> seenSamples;
+        bool seenWritten = false;
+        WorldPos seenCamera;
+        glm::mat4 seenInvViewProj{1.0f};
+        std::uint32_t seenWidth = 0, seenHeight = 0;
         vk::Extent2D captureExtent{};
         vk::Format captureFormat = vk::Format::eUndefined;
     };
@@ -401,7 +401,7 @@ private:
         telemetry::GaugeId occludedItems, occludedQuads, occludedSurfaceTriangles;  // what the occlusion test culled (c4)
         telemetry::GaugeId itemsSecondPass;  // drawn in the second G-buffer pass: newly visible (c4b)
         // What this frame draws, by kind (v0.2.16): items and quads of the 3D
-        // terrain (setSignal's chunk bit), of other quad meshes (in a terrain
+        // terrain (setChunkFlag's chunk bit), of other quad meshes (in a terrain
         // view, the 2D's block-spacing column nodes), and far surfaces' items,
         // triangles and vertices.
         telemetry::GaugeId items3D, quads3D, itemsOther, quadsOther, itemsSurface, surfaceTriangles, surfaceVertices;
@@ -449,7 +449,7 @@ private:
     // The seen samples, per item (octree plan step 2): the latest frame a
     // sample landed on it.
     std::vector<std::uint64_t> lastSeen_;
-    void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame);
+    void noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame);
     void markItem(std::uint32_t id) {
         if (id >= itemDirty_.size()) itemDirty_.resize(id + 1, 0);
         if (!itemDirty_[id]) dirtyItems_.push_back(id);
@@ -469,7 +469,7 @@ private:
     std::vector<RenderItem> items_;          // the render table, by render item
     std::vector<DrawRecord> records_;        // this frame's drawable items
     std::vector<char> hidden_;               // by render item: resident but not drawn
-    std::vector<std::uint8_t> signal_;       // by render item: setSignal's flags
+    std::vector<std::uint8_t> chunkFlag_;       // by render item: setChunkFlag's flags
     std::vector<std::uint8_t> kind_;         // by render item: setTerrainKind's
     std::vector<std::uint32_t> moveRequests_;
     struct MoveCopy {
@@ -589,8 +589,8 @@ private:
     std::optional<glm::vec4> probe_;
     std::optional<SampleBatch> samples_;
     // The latest samples, by slot (tile × kDotsPerTile + slot): (x + 1) | y << 16, 0 none.
-    std::array<std::uint32_t, gap::kDots> shownSamples_{};
-    std::uint32_t gapSeed_ = 0;
+    std::array<std::uint32_t, seen::kDots> shownSamples_{};
+    std::uint32_t seenSeed_ = 0;
 
     // Last member: shut down (after ~Renderer's waitIdle) before any Vulkan
     // object above is destroyed.

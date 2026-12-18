@@ -31,27 +31,27 @@ struct PointLight {
     vec4 color;      // rgb = linear color × intensity
 };
 layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[]; };
-// The seen samples (src/gap_picks.h, mirrored here): per tile of a fixed 8 × 6
+// The seen samples (src/seen_samples.h, mirrored here): per tile of a fixed 8 × 6
 // grid, kSamplesPerTile keys, the largest winning, random above the scrambled
 // pixel index; and the latest readback's samples as pixels ((x + 1) | y << 16),
-// for the gaps view.
-const uint kGapTilesX = 8u, kGapTiles = 48u;
+// for the seen-samples view.
+const uint kSeenTilesX = 8u, kSeenTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
 const uint kSamplesPerTile = 3u;
-const uint kDotsPerTile = 3u;  // the dots, one a slot (gap_picks.h)
+const uint kDotsPerTile = 3u;  // the dots, one a slot (seen_samples.h)
 const uint kSampleDepthShift = 34u, kSampleDepthMax = (1u << 14u) - 1u, kSampleRandomShift = 48u;
 const float kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0, kSampleNear = 0.05;
-layout(set = 1, binding = 2, std430) buffer Gaps {
-    uint gapSeed;
-    uint gapTileW, gapTileH;  // pixels
-    uint gapSpare;
-    uint64_t gapSeen[kGapTiles * kSamplesPerTile];
-    uint gapShownSeen[kGapTiles * kDotsPerTile];  // the latest samples' pixels, by slot
+layout(set = 1, binding = 2, std430) buffer SeenSamples {
+    uint seenSeed;
+    uint seenTileW, seenTileH;  // pixels
+    uint seenSpare;
+    uint64_t seenKeys[kSeenTiles * kSamplesPerTile];
+    uint seenDots[kSeenTiles * kDotsPerTile];  // the latest samples' pixels, by slot
 };
 
-uint gapScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
+uint seenScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
 
-// The seen samples (gap_picks.h): a drawn pixel is in exactly one class and
+// The seen samples (seen_samples.h): a drawn pixel is in exactly one class and
 // offers its key to that class's slot, the largest winning: slot 0 the probes'
 // pixels, slot 1 the 2D standing as a probe for the missing 3D (GB3's bit 15),
 // slot 2 every other drawn pixel. A subgroup whose pixels share a tile takes
@@ -65,12 +65,12 @@ void offerKey(uint slot, uint first, uint r, uint idx, uint item, float depth) {
     uint q = uint(clamp(round((log2(z) - kSampleDepthLog2Lo) / (kSampleDepthLog2Hi - kSampleDepthLog2Lo) * float(kSampleDepthMax)),
                         0.0, float(kSampleDepthMax)));
     uint64_t key = (uint64_t(r) << kSampleRandomShift) | (uint64_t(q) << kSampleDepthShift) | (uint64_t(idx) << 16) | uint64_t(item);
-    if (key > gapSeen[first + slot]) atomicMax(gapSeen[first + slot], key);
+    if (key > seenKeys[first + slot]) atomicMax(seenKeys[first + slot], key);
 }
 
 void offerSample(ivec2 px, float depth) {
-    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
-    uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
+    uvec2 tile = uvec2(px) / uvec2(seenTileW, seenTileH), local = uvec2(px) % uvec2(seenTileW, seenTileH);
+    uint idx = ((local.y * seenTileW + local.x) ^ seenScramble(seenSeed)) & kIndexMask;
     uint ids = texelFetch(gb3, px, 0).r;
     uint item = ids >> 16u;  // the item id + 1 (gbuffer.h)
     // The pixel's class: a visibility probe (its material's property), or the 2D
@@ -78,10 +78,10 @@ void offerSample(ivec2 px, float depth) {
     // or any other drawn pixel.
     bool probe = (uint(materials[ids & 0x7FFFu].pbr.w) & 2u) != 0u;
     uint slot = probe ? 0u : (ids & 0x8000u) != 0u ? 1u : 2u;
-    uint h = (uint(px.x) * 0x9E3779B1u ^ uint(px.y) * 0x85EBCA77u ^ gapSeed) * 0xC2B2AE3Du;
+    uint h = (uint(px.x) * 0x9E3779B1u ^ uint(px.y) * 0x85EBCA77u ^ seenSeed) * 0xC2B2AE3Du;
     h ^= h >> 15;
     uint r = h >> 16u;
-    uint t = tile.y * kGapTilesX + tile.x, first = t * kSamplesPerTile;
+    uint t = tile.y * kSeenTilesX + tile.x, first = t * kSamplesPerTile;
     bool oneTile = subgroupAllEqual(t);
     // The subgroup's winner in 32 bits (its random bits, then its lane, so no two
     // lanes tie); only it builds the 64-bit key and offers it.
@@ -97,7 +97,7 @@ void offerSample(ivec2 px, float depth) {
     }
 }
 
-// Whether a shown pixel lies within a pixel of px (the gaps view's dots).
+// Whether a shown pixel lies within a pixel of px (the seen-samples view's dots).
 bool nearShown(uint s, ivec2 px) {
     if (s == 0u) return false;
     ivec2 p = ivec2(int(s & 0xFFFFu) - 1, int(s >> 16));
@@ -107,14 +107,14 @@ bool nearShown(uint s, ivec2 px) {
 // yellow, a slot 1 sample (the 2D standing as a probe) green, a slot 2 sample
 // (every other drawn pixel) cyan. False where there is none.
 bool shownDot(ivec2 px, out vec3 dot) {
-    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
-    uint t = tile.y * kGapTilesX + tile.x;
+    uvec2 tile = uvec2(px) / uvec2(seenTileW, seenTileH);
+    uint t = tile.y * kSeenTilesX + tile.x;
     dot = vec3(1.0, 1.0, 0.0);
-    if (nearShown(gapShownSeen[t * kDotsPerTile], px)) return true;
+    if (nearShown(seenDots[t * kDotsPerTile], px)) return true;
     dot = vec3(0.0, 1.0, 0.0);
-    if (nearShown(gapShownSeen[t * kDotsPerTile + 1u], px)) return true;
+    if (nearShown(seenDots[t * kDotsPerTile + 1u], px)) return true;
     dot = vec3(0.0, 1.0, 1.0);
-    return nearShown(gapShownSeen[t * kDotsPerTile + 2u], px);
+    return nearShown(seenDots[t * kDotsPerTile + 2u], px);
 }
 
 
@@ -125,7 +125,7 @@ layout(push_constant) uniform Push {
     vec4 background;   // rgb = linear background color
     float ambient;
     uint lightCount;
-    uint flags;  // bit 0: the gaps view (the seen samples' dots); bit 1: the heatmap
+    uint flags;  // bit 0: the seen-samples view (the seen samples' dots); bit 1: the heatmap
 } pc;
 
 layout(location = 0) out vec4 outHDR;
@@ -138,7 +138,7 @@ void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     float d = texelFetch(gbDepth, px, 0).r;
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
-    if (d > 0.0 && gapTileW > 0u && gapTileH > 0u) offerSample(px, d);
+    if (d > 0.0 && seenTileW > 0u && seenTileH > 0u) offerSample(px, d);
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
         vec3 c = pc.background.rgb;
         if ((pc.flags & 1u) != 0u) {
@@ -149,7 +149,7 @@ void main() {
         return;
     }
     // A visibility probe (its material's property) is black, and magenta only with
-    // the gaps view on (Right Alt+G): it stands in for what isn't installed yet.
+    // the seen-samples view on (Right Alt+S): it stands in for what isn't installed yet.
     if ((pc.flags & 1u) == 0u && (uint(materials[texelFetch(gb3, px, 0).r & 0x7FFFu].pbr.w) & 2u) != 0u) {
         outHDR = vec4(0.0, 0.0, 0.0, 1.0);
         return;

@@ -102,7 +102,7 @@ int AbsorbanceCheck::result(int rc) const {
     return failures_ ? 1 : rc;
 }
 
-void GapsCheck::frame(const TerrainView& view, double now) {
+void SeenCheck::frame(const TerrainView& view, double now) {
     if (done()) return;
     if (!startAt_) {
         startAt_ = now;
@@ -121,9 +121,9 @@ void GapsCheck::frame(const TerrainView& view, double now) {
     if (now - *startAt_ > kWithin) timedOut_ = true;
 }
 
-int GapsCheck::result(int rc, const TerrainView* view) const {
+int SeenCheck::result(int rc, const TerrainView* view) const {
     if (!view) {
-        LOG_INFO(World, "FAIL gaps check: the scenario has no terrain");
+        LOG_INFO(World, "FAIL seen check: the scenario has no terrain");
         return 1;
     }
     const Terrain& t = view->terrain();
@@ -131,7 +131,7 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
     auto n = [&](Why w) { return by[static_cast<std::size_t>(w)]; };
     const double quietAt = quietAt_ && startAt_ ? *quietAt_ - *startAt_ : -1.0;
     const double lastFoundAt = startAt_ ? lastFound_ - *startAt_ : -1.0;
-    LOG_INFO(World, "gaps check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d 3D requests); chunks made: %d eager, "
+    LOG_INFO(World, "seen check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d 3D requests); chunks made: %d eager, "
              "%d swap, %d probe, %d 2D sample, %d 3D sample, %d sweep, %d untagged; %d made twice",
              lastFoundAt, quietAt, cubeRequests_, n(Why::Eager), n(Why::Swap), n(Why::Probe), n(Why::Sample2D),
              n(Why::Sample3D), n(Why::Sweep), n(Why::Untagged), t.remade());
@@ -148,21 +148,21 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
             }
             if (nd.classified && (nd.atDrawSize() && !nd.uniform())) ++byRung[static_cast<std::size_t>(nd.detail)];
         }
-        LOG_INFO(World, "gaps check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit",
+        LOG_INFO(World, "seen check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit",
                  byRung[static_cast<std::size_t>(Detail::Full)], byRung[static_cast<std::size_t>(Detail::Coarse2)],
                  byRung[static_cast<std::size_t>(Detail::Coarse4)], byRung[static_cast<std::size_t>(Detail::Coarse8)]);
     }
     bool ok = true;
     if (!quietAt_) {
-        LOG_INFO(World, "FAIL gaps check: the terrain didn't go quiet within %.0f s", kWithin);
+        LOG_INFO(World, "FAIL seen check: the terrain didn't go quiet within %.0f s", kWithin);
         ok = false;
     }
     if (n(Why::Untagged) > 0) {
-        LOG_INFO(World, "FAIL gaps check: %d chunks made with no reason", n(Why::Untagged));
+        LOG_INFO(World, "FAIL seen check: %d chunks made with no reason", n(Why::Untagged));
         ok = false;
     }
     if (t.remade() > 0) {
-        LOG_INFO(World, "FAIL gaps check: %d chunks made twice", t.remade());
+        LOG_INFO(World, "FAIL seen check: %d chunks made twice", t.remade());
         ok = false;
     }
     return ok ? rc : 1;

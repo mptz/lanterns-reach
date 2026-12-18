@@ -21,7 +21,7 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   6,150 up, looking across them.
 - `gaps.json` (v0.2.13): its own place since v0.2.16 (owner,
   2026-12-11), on a slope about 1,100 up, looking down across it, at
-  640×360, for `--check-gaps` (ctest `gaps_check`, Release, under Xvfb
+  640×360, for `--check-seen` (ctest `seen_check`, Release, under Xvfb
   and lavapipe): the foreground gap that the seed leaves is filled by the
   seen samples and the probes (the gap picks went in octree step 6e), and the
   terrain must then go quiet. The haze's blur is off (v0.2.15): on lavapipe it

@@ -1448,8 +1448,8 @@ void testSignals() {
     // Each item of a 3D node is flagged a chunk (octree step 6d: the neighbour
     // masks of the boundary-face picks are gone), the rest not.
     std::map<std::uint32_t, std::uint8_t> flags;
-    for (const auto& [item, f] : view.signalFlags()) flags[item] = f;
-    CHECK(view.signalFlags().empty());  // nothing changed since
+    for (const auto& [item, f] : view.chunkFlags()) flags[item] = f;
+    CHECK(view.chunkFlags().empty());  // nothing changed since
     int checked = 0, odd = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
@@ -2258,7 +2258,7 @@ void testUnseenProbes() {
         if (octant < 0) octant = o;
         before += sc[static_cast<std::size_t>(o)].mesh == TerrainView::SubMesh::Probe ? 1 : 0;
     }
-    gap::Sample sample;
+    seen::Sample sample;
     sample.item = sc[static_cast<std::size_t>(octant)].item + 1;
     view.noteSamples({sample}, 1, 1.0);
     int left = 0;
@@ -2494,7 +2494,7 @@ struct Rig {
     void see(TerrainNodeId id, std::uint8_t octants) {
         const TerrainView::SubCubes* sc = view.subCubes(id);
         if (!sc) return;
-        std::vector<gap::Sample> samples;
+        std::vector<seen::Sample> samples;
         for (int o = 0; o < 8; ++o)
             if ((octants >> o & 1u) != 0 && (*sc)[static_cast<std::size_t>(o)].quads > 0)
                 samples.push_back({0, 0, (*sc)[static_cast<std::size_t>(o)].item + 1});
@@ -2911,7 +2911,7 @@ void testStatesLeftToFeedback() {
     if (!left) return;
     const std::uint32_t probe = *rig.view.probeOf(*left);
     const int probesBefore = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Probe)];
-    rig.view.noteSamples({gap::Sample{0, 0, probe + 1}}, ++rig.seenFrame, rig.now);
+    rig.view.noteSamples({seen::Sample{0, 0, probe + 1}}, ++rig.seenFrame, rig.now);
     rig.settle(u->near);
     const bool made = rig.view.terrain().node(*left).classified;
     const bool retired = !rig.view.probeOf(*left).has_value();
@@ -3185,7 +3185,7 @@ void testStatesSeenOctants() {
         if (o == 8) continue;
         ++tried;
         const std::uint8_t before = t.node(id).seenOctants;
-        rig.view.noteSamples({gap::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 7.0);
+        rig.view.noteSamples({seen::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 7.0);
         const std::uint8_t after = t.node(id).seenOctants;
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
@@ -3458,7 +3458,7 @@ void testStatesFineReach() {
 // the near plane at dir × near (as the renderer's invViewProj gives it).
 glm::mat4 oneRay(const glm::dvec3& dir) {
     glm::mat4 m(0.0f);
-    m[3] = glm::vec4(glm::vec3(dir * gap::kSampleNear), 1.0f);
+    m[3] = glm::vec4(glm::vec3(dir * seen::kSampleNear), 1.0f);
     return m;
 }
 
@@ -3490,7 +3490,7 @@ void testStatesSample2D() {
             ++tried;
             const glm::dvec3 d = glm::dvec3(x, y, z) - glm::dvec3(vp.x, vp.y, vp.z);
             const double dist = glm::length(d);
-            rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {gap::Sample{0, 0, rig.view.itemsOf(*col).front() + 1, dist}}, rig.now);
+            rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {seen::Sample{0, 0, rig.view.itemsOf(*col).front() + 1, dist}}, rig.now);
             took += rig.view.sampleStats().found2D;
             rig.settle(vp);
             made += t.plannedAt(cell(x), cell(y), cell(z)).answer != PlannedAnswer::Pending ? 1 : 0;
@@ -3530,7 +3530,7 @@ void testStatesSample3D() {
         const std::optional<WalkEnd> e = t.firstAlong(vp, d, dist - 1.0);
         if (!e || e->state != CellPass::Want) continue;  // nothing unmade in front
         ++candidates;
-        rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {gap::Sample{0, 0, rig.view.itemsOf(id).front() + 1, dist}}, rig.now);
+        rig.view.requestFromSamples(vp, oneRay(d / dist), 1, 1, {seen::Sample{0, 0, rig.view.itemsOf(id).front() + 1, dist}}, rig.now);
         took += rig.view.sampleStats().found3D;
         rig.settle(vp);
     }
@@ -4002,8 +4002,8 @@ void timeFarField() {
                     static_cast<double>(t.bytes()) / 1024.0, sizeof(TerrainNode));
         // The same plan again: every probe from the cache.
         const PlanStats again = s.plan();
-        std::printf("  probes: %d, %d from the cache (again: %d, %d from the cache, marking out %.2f ms)\n", st.probes, st.probeHits,
-                    again.probes, again.probeHits, again.milliseconds);
+        std::printf("  height lookups: %d, %d from the cache (again: %d, %d from the cache, marking out %.2f ms)\n", st.heightLookups, st.heightHits,
+                    again.heightLookups, again.heightHits, again.milliseconds);
         std::printf("  node size  requests  ms/request\n");
         for (auto it = b.bySize.rbegin(); it != b.bySize.rend(); ++it)
             std::printf("  %9lld  %8d  %10.2f\n", static_cast<long long>(std::int64_t{1} << it->first), it->second.requests,
@@ -4482,7 +4482,7 @@ void timeReplan() {
         int busy = 0, plans = 0, requests = 0, merges = 0, unsettled = 0;
         std::size_t meshes = 0, retired = 0;
         double total = 0, worst = 0, worstPlan = 0, planMs = 0;
-        long probes = 0, probeHits = 0;
+        long lookups = 0, hits = 0;
         std::vector<double> times;
         for (int f = 0; f < frames; ++f) {
             vp.x += sp.unitsPerSecond / 60.0;
@@ -4507,8 +4507,8 @@ void timeReplan() {
             if (st.planned) {
                 worstPlan = std::max(worstPlan, st.plan.milliseconds);
                 planMs += st.plan.milliseconds;
-                probes += st.plan.probes;
-                probeHits += st.plan.probeHits;
+                lookups += st.plan.heightLookups;
+                hits += st.plan.heightHits;
             }
             times.push_back(ms);
         }
@@ -4519,8 +4519,8 @@ void timeReplan() {
                     busy, plans, unsettled, requests, merges, meshes, retired);
         std::printf("  update(): median %.2f ms, worst %.2f ms, mean over all frames %.3f ms; marking out at worst %.2f ms\n", median,
                     worst, total / frames, worstPlan);
-        std::printf("  marking out: %.2f ms a plan on average; probes %ld, %ld from the cache (%.1f%%)\n", plans > 0 ? planMs / plans : 0.0,
-                    probes, probeHits, probes > 0 ? 100.0 * static_cast<double>(probeHits) / static_cast<double>(probes) : 0.0);
+        std::printf("  marking out: %.2f ms a plan on average; height lookups %ld, %ld from the cache (%.1f%%)\n", plans > 0 ? planMs / plans : 0.0,
+                    lookups, hits, lookups > 0 ? 100.0 * static_cast<double>(hits) / static_cast<double>(lookups) : 0.0);
     }
 }
 

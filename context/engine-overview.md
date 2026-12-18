@@ -1128,7 +1128,7 @@ ends with Operations and Cleanup.
     pyramid (composition bit-identical to the root recursion; include
     boundary); .12 two trees (quadtree plus octree, reverse-Z); .13
     visibility feedback (eager seed, GPU gap picks, CPU frustum culling,
-    `--check-gaps`); .14 coarse 3D to the handover (2-, 4-, 8-unit rungs,
+    `--check-seen`); .14 coarse 3D to the handover (2-, 4-, 8-unit rungs,
     water); .15 far surfaces (haze, triangle far field, FastNoise2 terrain,
     direct sampling, ridged mountains and terraces, no formula bounds; on the
     HD 620 GPU totals ~9–11 ms on land views, 23.8 ms at the coast).
@@ -1234,7 +1234,7 @@ in for the body; edit latency of 2–4 frames accepted from v0.2.31.
   rule), `terrain_tree.*` (both trees in one store), `surveyor.*` (the
   planner, rungs, hysteresis), `terrain_view.*` (meshes as render items, the
   draw rule and flags), `sub_cubes.*`, `chunk_walk.h` (Amanatides–Woo),
-  `gap_picks.h`, `terrain_dump.*`.
+  `seen_samples.h`, `terrain_dump.*`.
 - **`src/cartographer/`:** `cartographer.*` (API, requests), `request.h`,
   `seed_keys.*` (seed, tier keys, `requiredKeys`, octave seeds),
   `key_cache.*`, `grid.h`, `compose.*` (field sampling, coarsest band first),

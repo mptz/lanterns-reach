@@ -33,6 +33,7 @@
 // the Cartographer asks for, as the server would.
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -42,6 +43,7 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "chunk_walk.h"
@@ -337,6 +339,7 @@ public:
     void expireRequests(double now);
     std::size_t requestCount() const { return requests_.size(); }
     static constexpr double kRequestExpiry = 3.0;      // seconds (a placeholder)
+    static constexpr std::size_t kMaxMadeWaits = 4096;  // left undrained (tests), the oldest stay
     static constexpr std::size_t kMaxRequests = 256;    // a placeholder
     // At most this many of them the sweep's (a placeholder), so it can't
     // crowd out the signals' when the build is busy.
@@ -354,6 +357,12 @@ public:
     // Drawable leaves made where the same leaf was made before (the claim
     // check: none while the viewpoint stays put).
     int remade() const { return remade_; }
+    // The wait of each drawable leaf made for a request (signal or sweep), from
+    // the request first made to the leaf made, in microseconds; handed over
+    // and cleared (telemetry: terrain.request_to_made_us). Eager and swap
+    // makes have no request. A request that expired and was asked again
+    // counts from the later ask.
+    std::vector<std::uint64_t> takeMadeWaits() { return std::exchange(madeWaits_, {}); }
 
     // ---- Visitors.
     using Visitor = std::function<void(TerrainNodeId, const cartographer::NodeData&)>;
@@ -440,8 +449,10 @@ private:
         Why why;
         double seen;  // when a signal last named it (seconds)
         std::array<std::int64_t, 3> point{};
+        std::chrono::steady_clock::time_point first = std::chrono::steady_clock::now();  // when first asked
     };
     std::map<Key, MakeRequest> requests_;
+    std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
     bool requestsStale_ = false;  // the plan's shape changed since they were resolved
     void resolveRequests();
     std::array<int, kWhyCount> madeBy_{};

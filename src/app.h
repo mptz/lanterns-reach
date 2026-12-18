@@ -14,7 +14,7 @@ struct RunOptions {
     bool gpuReport = false;       // --gpu-report: per-pass mean GPU times at exit
     bool countFragments = false;  // --count-fragments: the G-buffer's fragments per pixel, by draw group
     bool checkAbsorbance = false; // --check-absorbance: run the scenario's checks
-    bool checkGaps = false;       // --check-gaps: the signals go quiet (versions.md v0.2.13 acceptance 7)
+    bool checkSeen = false;       // --check-seen: the signals go quiet (versions.md v0.2.13 acceptance 7)
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)
     std::string dumpTelemetry;    // --dump-telemetry FILE: every metric as JSON at exit

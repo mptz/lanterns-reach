@@ -1,8 +1,8 @@
-"""ctest gaps_check (versions.md v0.2.13 acceptance 7): runs
-`beacon --scenario scenarios/terrain/gaps.json --check-gaps` under Xvfb on
+"""ctest seen_check (versions.md v0.2.13 acceptance 7): runs
+`beacon --scenario scenarios/terrain/gaps.json --check-seen` under Xvfb on
 Mesa's lavapipe. Exits 77 (ctest: skipped) without Xvfb or lavapipe.
 
-Usage: check_gaps.py BEACON SCENARIO
+Usage: check_seen.py BEACON SCENARIO
 """
 import os
 import shutil
@@ -18,7 +18,7 @@ LAVAPIPE = os.environ.get("VK_DRIVER_FILES", "/usr/share/vulkan/icd.d/lvp_icd.js
 def main():
     beacon, scenario = sys.argv[1], sys.argv[2]
     if not shutil.which("Xvfb") or not os.path.exists(LAVAPIPE):
-        print("gaps_check: skipped (needs Xvfb and lavapipe at %s)" % LAVAPIPE)
+        print("seen_check: skipped (needs Xvfb and lavapipe at %s)" % LAVAPIPE)
         return SKIP
     # A display no one else uses: Xvfb picks one and writes its number.
     read_fd, write_fd = os.pipe()
@@ -29,23 +29,23 @@ def main():
         number = os.read(read_fd, 16).decode().strip()
         os.close(read_fd)
         if not number:
-            print("gaps_check: Xvfb didn't start")
+            print("seen_check: Xvfb didn't start")
             return 1
         env = dict(os.environ, DISPLAY=":" + number, BEACON_GLFW_PLATFORM="x11", VK_DRIVER_FILES=LAVAPIPE)
         with tempfile.TemporaryDirectory() as tmp:
-            log = os.path.join(tmp, "gaps.log")
+            log = os.path.join(tmp, "seen.log")
             start = time.monotonic()
-            run = subprocess.run([beacon, "--scenario", scenario, "--check-gaps", "--log", log], env=env,
+            run = subprocess.run([beacon, "--scenario", scenario, "--check-seen", "--log", log], env=env,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             rc = run.returncode
             lines = open(log).read().splitlines() if os.path.exists(log) else []
             for line in lines:
-                if "gaps check" in line:
+                if "seen check" in line:
                     print(line.rstrip())
             if rc != 0:  # what went wrong, for the ctest log
                 print("\n".join(lines[-20:]))
                 print(run.stdout.decode(errors="replace")[-2000:])
-            print("gaps_check: exit %d after %.1f s" % (rc, time.monotonic() - start))
+            print("seen_check: exit %d after %.1f s" % (rc, time.monotonic() - start))
             return rc
     finally:
         xvfb.terminate()

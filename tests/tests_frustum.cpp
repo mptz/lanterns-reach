@@ -11,7 +11,7 @@
 #include "camera.h"
 #include "frustum.h"
 #include "chunk_walk.h"
-#include "gap_picks.h"
+#include "seen_samples.h"
 
 #include <glm/common.hpp>
 
@@ -66,11 +66,11 @@ void testStraddling() {
     CHECK(!outside(f, {100, 190, -32}, {164, 254, 32}));
 }
 
-// The seen samples' keys (gap_picks.h): the pixel, the item and the view
+// The seen samples' keys (seen_samples.h): the pixel, the item and the view
 // distance recovered whatever the random bits and scramble, and the random bits
 // rank keys.
 void testSampleKeys() {
-    using namespace gap;
+    using namespace seen;
     const std::uint32_t tw = tileWidth(1280), th = tileHeight(720);
     CHECK(tw == 160 && th == 120 && tileWidth(3840) * tileHeight(2160) <= kIndexMask + 1);
     // The seen samples' keys (octree step 6a): the pixel, the item and the

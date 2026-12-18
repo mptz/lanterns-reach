@@ -66,6 +66,8 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
     telemetry::HistogramId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs;
+    telemetry::HistogramId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
+    telemetry::CounterId plans;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted;                           // the terrain's wanted set
@@ -82,6 +84,10 @@ struct EngineMetrics {
                 .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
                 .sampleUs = r.histogram("terrain.sample_requests_us", "us", kMicrosecondsMax, 16),
                 .sweepUs = r.histogram("terrain.sweep_us", "us", kMicrosecondsMax, 16),
+                .planUs = r.histogram("terrain.plan_us", "us", kMicrosecondsMax, 16),
+                .requestToMadeUs = r.histogram("terrain.request_to_made_us", "us", kMicrosecondsMax, 16),
+                .frontierScanUs = r.histogram("terrain.frontier_scan_us", "us", kMicrosecondsMax, 16),
+                .plans = r.counter("terrain.plans", "count"),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
                 .growths = r.counter("mesh.alloc.growth", "count"),
@@ -197,8 +203,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
     bool captureRequested = false;
     int rc = 0;
     AbsorbanceCheck check(opt.checkAbsorbance ? sc.absorbance : std::vector<AbsorbanceCase>{});
-    GapsCheck gapsCheck;
-    int gapsRc = 0;
+    SeenCheck seenCheck;
+    int seenRc = 0;
     if (opt.checkAbsorbance) {
         frameOpts.oit.glassFrames = false;  // this checks the VOLUME integral; frames add surface absorbance
         if (sc.absorbance.empty()) {
@@ -290,6 +296,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs + terrainView->stats().subCubeMs;
             terrainTotals.subCubeMs += terrainView->stats().subCubeMs;
+            const TerrainView::Stats& st = terrainView->stats();
+            if (st.planned) {
+                reg.add(metrics.plans);
+                reg.record(metrics.planUs, telemetry::microseconds(st.plan.milliseconds / 1000.0));
+            }
+            if (st.frontierScanned) reg.record(metrics.frontierScanUs, telemetry::microseconds(st.frontierMs / 1000.0));
+            for (std::uint64_t us : terrainView->takeMadeWaits()) reg.record(metrics.requestToMadeUs, us);
         };
         if (sc.generator == "toy") {
             if (sc.rungs) {
@@ -391,7 +404,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         break;
                     }
                 }
-                if (opt.checkGaps && gapsCheck.done()) break;
+                if (opt.checkSeen && seenCheck.done()) break;
                 if (opt.checkAbsorbance) {
                     if (check.done()) break;
                     check.aim(camera);
@@ -573,7 +586,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
                              views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
                         renderer.setDrawn(item, drawn);
-                    // The seen samples (gap_picks.h): the latest readback's.
+                    // The seen samples (seen_samples.h): the latest readback's.
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples()) {
                         // Each 3D node's seen octants (octree plan step 3), and a probe's node asked for.
                         terrainView->noteSamples(gp->samples, gp->frame, glfwGetTime());
@@ -585,9 +598,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     terrainView->sweep(camera.position, glfwGetTime());
                     if (terrainView->sweepStats().rays > 0)
                         reg.record(metrics.sweepUs, telemetry::microseconds(terrainView->sweepStats().milliseconds / 1000.0));
-                    for (const auto& [item, flags] : terrainView->signalFlags()) renderer.setSignal(item, flags);
+                    for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
-                    if (opt.checkGaps) gapsCheck.frame(*terrainView, glfwGetTime());
+                    if (opt.checkSeen) seenCheck.frame(*terrainView, glfwGetTime());
                     reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                     {
@@ -650,8 +663,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 frameOpts.wireframe = views.on(Feature::Wireframe);
                 frameOpts.lightGizmos = views.on(Feature::LightGizmos);
                 frameOpts.heatmap = views.on(Feature::Heatmap);
-                frameOpts.gaps = views.on(Feature::Gaps);
-                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Gaps, Feature::No2D, Feature::No3D})
+                frameOpts.seenSamples = views.on(Feature::SeenSamples);
+                for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::SeenSamples, Feature::No2D, Feature::No3D})
                     if (views.on(f)) views.drawn(f);  // the renderer draws them (the last two: the terrain's draw flags)
                 if (views.on(Feature::Orientation) && target) {
                     orientationOverlay(*target, registry, renderer, camera, lines);
@@ -739,7 +752,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             fatal("device lost (VK_ERROR_DEVICE_LOST)");
         }
         if (soak && !soak->report(renderer)) rc = 1;
-        if (opt.checkGaps) gapsRc = gapsCheck.result(0, terrainView ? &*terrainView : nullptr);
+        if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView ? &*terrainView : nullptr);
         if (opt.gpuReport) gpuReport();
         LOG_INFO(Engine, "telemetry: %u metrics, %.0f KiB; merging took %.1f us a frame on average", reg.size(),
                  static_cast<double>(reg.bytes()) / 1024.0, reg.window(metrics.mergeUs, telemetry::Window::Run).mean());
@@ -790,6 +803,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         return 1;
     }
     if (opt.checkAbsorbance) return check.result(rc);
-    if (opt.checkGaps) return gapsRc ? gapsRc : rc;
+    if (opt.checkSeen) return seenRc ? seenRc : rc;
     return rc;
 }

@@ -31,7 +31,7 @@
 //     downgrade retires the finer leaves, and the coarse leaf is made as
 //     one when the signals want it. The gap either leaves lies inside
 //     marked 3D, so the samples, the probes and the sweep refill it.
-//   - Signals (octree step 6e): the seen samples (gap_picks.h), the
+//   - Signals (octree step 6e): the seen samples (seen_samples.h), the
 //     background sweep and the probes. The gap picks (versions.md v0.2.13
 //     step d: sky pixels walked to the first unmade leaf, with a back-off)
 //     were removed in step 6e; the boundary faces' picks and each item's
@@ -62,7 +62,7 @@
 #include "blocks.h"
 #include "cartographer/terra_toy.h"
 #include "coords.h"
-#include "gap_picks.h"
+#include "seen_samples.h"
 #include "state_table.h"
 #include "sub_cubes.h"
 #include "surveyor.h"
@@ -96,6 +96,8 @@ public:
     };
     struct Stats {
         bool planned = false;  // the Surveyor marked out this call
+        bool frontierScanned = false;  // markFrontierProbes ran this call
+        double frontierMs = 0;         // its time
         PlanStats plan;
         BuildStats build;
         double meshMs = 0;
@@ -127,10 +129,10 @@ public:
     static constexpr double kSweepSpeed = 8.0;                // units a second at which half the rays follow it
     static constexpr double kSweepMotionMax = 0.7;            // at most this share of the rays follow the motion
     static glm::dvec3 sweepDirection(std::uint64_t& rng, const glm::dvec3& velocity);
-    // Each 3D chunk item's flag (1; 0 for the rest: Renderer::setSignal), when
+    // Each 3D chunk item's flag (1; 0 for the rest: Renderer::setChunkFlag), when
     // the tree or the items have changed since the last call; else nothing.
-    std::vector<std::pair<std::uint32_t, std::uint8_t>> signalFlags();
-    // Each item's terrain kind as of the last signalFlags call that changed
+    std::vector<std::pair<std::uint32_t, std::uint8_t>> chunkFlags();
+    // Each item's terrain kind as of the last chunkFlags call that changed
     // anything (octree step 6a; Renderer::setTerrainKind): kTerrain2D for a
     // column node's items, with kTerrainInReach where its footprint meets a
     // cube root's (the 3D's extent), 0 for the rest; then nothing until the
@@ -173,6 +175,8 @@ public:
                                                               std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
+    // Terrain::takeMadeWaits, for the telemetry.
+    std::vector<std::uint64_t> takeMadeWaits() { return terrain_.takeMadeWaits(); }
     const Surveyor& surveyor() const { return surveyor_; }
     // Makes one drawable leaf now, with no budget, and returns the meshes
     // made (tests and timing tools; Terrain::makeLeaf).
@@ -241,13 +245,13 @@ public:
         const auto it = subCubes_.find(id);
         return it == subCubes_.end() ? nullptr : &it->second;
     }
-    // The seen samples of a read-back (gap_picks.h; octree plan steps 2, 4
+    // The seen samples of a read-back (seen_samples.h; octree plan steps 2, 4
     // and 5), from `frame` (the renderer's timeline value) at `now`
     // (seconds): a sample on a sub-cube's item marks it seen (its node's
     // seen octants to the tree, Terrain::reportSeen); a sample on a probe
     // requests its child (Why::Probe). Then every sub-cube's mesh is
     // brought to what it wants (step 5b: refreshSubCubes).
-    void noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame, double now);
+    void noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame, double now);
     // The 3D the seen samples ask for (octree step 6a), the frame's
     // samples drawn from `camera` with `invViewProj` (clip → camera-relative)
     // at width × height pixels, as of `now`: each sample a world point (its
@@ -260,7 +264,7 @@ public:
     // for now), at most kSampleWalks a call, rotating. No sample carries a
     // guarantee; the stream does.
     void requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
-                            const std::vector<gap::Sample>& samples, double now);
+                            const std::vector<seen::Sample>& samples, double now);
     static constexpr int kSampleWalks = 16;  // placeholder
 
     struct SampleStats {
@@ -371,7 +375,7 @@ private:
     double sweepTime_ = 0.0;
     glm::dvec3 sweepVelocity_{0.0};
     // Signals.
-    bool signalDirty_ = true;    // the tree or the items changed since signalFlags
+    bool chunkFlagsDirty_ = true;    // the tree or the items changed since chunkFlags
     std::vector<std::pair<std::uint32_t, std::uint8_t>> kindsChanged_;  // terrainKinds' (octree step 6a)
     // The kept draw state (step b3).
     struct NodeDraw {

@@ -461,7 +461,7 @@ sample its noise again for a Brick; it is gone.
   leave slots 0 and 1 idle. Sample3D requests only where the 2D-probe flag
   is set over the sample's cell. The sample reaches the CPU as any other
   (`noteSamples`); a probe is drawn into the item-ID target, so it is opaque
-  while it stands: black, magenta with the gaps view on (Right Alt+G; the
+  while it stands: black, magenta with the seen-samples view on (Right Alt+S; the
   lighting pass shades the probe material). A buried node's probe is hidden behind the
   surface; an exposed one shows until its mesh installs. A sample on a
   probe-state sub-cube also walks for unmade cells in front, like any 3D
@@ -477,7 +477,7 @@ sample its noise again for a Brick; it is gone.
   `cover3` treats it as covering its area at once, as before).
 - **Not decided:** whether a coarse sub-cube goes back to a probe after a
   long unseen time, for GPU memory; probes at the frontier of made terrain.
-- **Debugging:** in the gaps view, each readback's seen samples are painted
+- **Debugging:** in the seen-samples view, each readback's seen samples are painted
   at their pixels, for that readback only, whatever they led to: the probe
   sample (slot 0) yellow, the 2D-probe sample (slot 1) green and the uniform
   sample (slot 2) cyan.

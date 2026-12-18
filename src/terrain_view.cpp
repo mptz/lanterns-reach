@@ -233,8 +233,8 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
     drawDirty_ = true;
 }
 
-void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint64_t frame, double now) {
-    for (const gap::Sample& s : samples) {
+void TerrainView::noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame, double now) {
+    for (const seen::Sample& s : samples) {
         if (s.item == 0) continue;
         const std::uint32_t item = s.item - 1;
         // A probe seen: its child requested (octree step 5).
@@ -261,22 +261,22 @@ void TerrainView::noteSamples(const std::vector<gap::Sample>& samples, std::uint
 }
 
 void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
-                                     const std::vector<gap::Sample>& samples, double now) {
+                                     const std::vector<seen::Sample>& samples, double now) {
     ZoneScopedN("terrain.view.requestFromSamples");
     sampleStats_ = {};
     if (width == 0 || height == 0) return;
     const auto t0 = std::chrono::steady_clock::now();
     // A sample's world point: its pixel's ray through the near plane (view
     // z = near, camera-relative), scaled out to its view distance.
-    auto ray = [&](const gap::Sample& s) {
+    auto ray = [&](const seen::Sample& s) {
         const glm::vec2 ndc{(static_cast<float>(s.x) + 0.5f) / static_cast<float>(width) * 2.0f - 1.0f,
                             (static_cast<float>(s.y) + 0.5f) / static_cast<float>(height) * 2.0f - 1.0f};
         const glm::vec4 q = invViewProj * glm::vec4(ndc, 1.0f, 1.0f);
         return glm::dvec3(glm::vec3(q) / q.w);
     };
     auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
-    std::vector<const gap::Sample*> threeD;
-    for (const gap::Sample& s : samples) {
+    std::vector<const seen::Sample*> threeD;
+    for (const seen::Sample& s : samples) {
         if (s.item == 0 || s.distance <= 0.0) continue;
         const auto node = itemNode_.find(s.item - 1);
         if (node == itemNode_.end()) continue;  // a probe's, or retired since
@@ -284,7 +284,7 @@ void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& in
         if (n.box.kind == cartographer::NodeKind::Column) {
             ++sampleStats_.twoD;
             if ((terrainKind(node->second) & (kTerrain2D | kTerrainInReach)) != (kTerrain2D | kTerrainInReach)) continue;
-            const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + ray(s) * (s.distance / gap::kSampleNear);
+            const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + ray(s) * (s.distance / seen::kSampleNear);
             if (terrain_.request(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D;
         } else {
             ++sampleStats_.threeD;
@@ -293,9 +293,9 @@ void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& in
     }
     const std::size_t n = std::min<std::size_t>(kSampleWalks, threeD.size());
     for (std::size_t k = 0; k < n; ++k) {
-        const gap::Sample& s = *threeD[(sampleRotate_ + k) % threeD.size()];
+        const seen::Sample& s = *threeD[(sampleRotate_ + k) % threeD.size()];
         const glm::dvec3 dir = ray(s);
-        const double reach = glm::length(dir) * (s.distance / gap::kSampleNear) - 1.0;  // to just before its point
+        const double reach = glm::length(dir) * (s.distance / seen::kSampleNear) - 1.0;  // to just before its point
         if (reach <= 0.0) continue;
         ++sampleStats_.walks;
         const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
@@ -622,12 +622,15 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     // The frontier probes (octree step 6e): the Surveyor's intent after a plan or
     // after nodes are made (the frontier moves), the view's items from it.
     if (stats_.planned || stats_.build.nodesMade > 0) {
+        const auto scanStart = std::chrono::steady_clock::now();
         surveyor_.markFrontierProbes();
+        stats_.frontierMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - scanStart).count();
+        stats_.frontierScanned = true;
         syncFrontierProbes();
     }
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.released > 0) syncWaterBoxes();
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0) {
-        signalDirty_ = true;
+        chunkFlagsDirty_ = true;
         drawDirty_ = true;  // the view radius and "within rung8" follow the viewpoint as it plans
     }
     if (stats_.build.requests > 0 || stats_.plan.merges > 0)
@@ -753,10 +756,10 @@ std::uint8_t TerrainView::terrainKind(TerrainNodeId id) const {
     return kTerrain2D;
 }
 
-std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::signalFlags() {
+std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::chunkFlags() {
     std::vector<std::pair<std::uint32_t, std::uint8_t>> out;
-    if (!signalDirty_) return out;
-    signalDirty_ = false;
+    if (!chunkFlagsDirty_) return out;
+    chunkFlagsDirty_ = false;
     kindsChanged_.clear();
     for (const auto& [id, items] : items_) {
         const TerrainNode& n = terrain_.node(id);

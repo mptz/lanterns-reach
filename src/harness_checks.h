@@ -17,14 +17,14 @@
 
 class TerrainView;
 
-// --check-gaps (versions.md v0.2.13 acceptance 7; reworked in octree step 6e,
+// --check-seen (versions.md v0.2.13 acceptance 7; reworked in octree step 6e,
 // the gap picks gone): from the first frame, the terrain must go quiet within
 // kWithin seconds: a second with nothing made, nothing wanted and the tree
 // idle. (The seen samples and the probes start while the eager chunks are
 // still being made, so the tree's first idle comes after them: the clock starts
 // at the first frame.) Every chunk made must have a reason, and none may be
 // made twice.
-class GapsCheck {
+class SeenCheck {
 public:
     static constexpr double kWithin = 22.0;  // seconds from the first frame (lavapipe at 640×360, alone; v0.2.14 step g: quiet at 17.5–17.9 s in 4 runs)
     static constexpr double kQuiet = 1.0;

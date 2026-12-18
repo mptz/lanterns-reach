@@ -555,6 +555,7 @@ void Terrain::resolveRequests() {
         MakeRequest& m = it->second;
         if (m.why == Why::Sweep && r.why != Why::Sweep) m.why = r.why;
         m.seen = std::max(m.seen, r.seen);
+        m.first = std::min(m.first, r.first);
     }
     requests_ = std::move(next);
 }
@@ -744,7 +745,12 @@ void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {
         n.unseen = why == Why::Sweep;
         ++madeBy_[static_cast<std::size_t>(why)];
         if (!madeEver_.insert(key(n.box)).second) ++remade_;
-        if (w != requests_.end()) requests_.erase(w);
+        if (w != requests_.end()) {
+            if (madeWaits_.size() < kMaxMadeWaits)
+                madeWaits_.push_back(static_cast<std::uint64_t>(
+                    std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - w->second.first).count()));
+            requests_.erase(w);
+        }
     }
     if (visitor_) visitor_(c, d);
 }

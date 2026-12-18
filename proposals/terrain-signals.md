@@ -46,7 +46,7 @@ Sample2D, Sample3D, Sweep` (and `Untagged`, which should never occur).
 | **Surveyor plan** (`Surveyor::plan`) | The quadtree: a column node splits while its spacing exceeds the level rule's (d / 128 within the handover, d / (64√2) beyond), never finer than the cap (about 8), 2:1 balanced, view radius 2¹⁷. The octree: a cube node splits while its centre is within its children's band radius (256, 512, 1,024, 2,048 for sizes 128 to 1,024); a leaf's detail is its rung's (64 Full within 256, 128 Coarse2 within 512, 256 Coarse4 within 1,024, 512 Coarse8 within 2,048: the draw sizes). Intent, not teardown: a node no longer wanted retires. Viewpoint and the tree's metadata only; no noise. | When the viewpoint has moved 16 units, or 0.5 s after a plan that left refinement (one rung a plan). Time not registered as a metric. |
 | **Eager chunks** | The 3×3×3 chunks around the viewpoint: made first, never released, always fine | Each plan; the top of the build's order |
 | **Certify** (`Terrain::certify`) | A made uniform node is proven air or water where the surface's exact extremes over its footprint say nothing solid lies there; it stops splitting | Before a split |
-| **Height cache** (`Surveyor::groundAt`, the `probes_` array: "ground probes" in the code, not to be confused with visibility probes) | The 2D's detail distance uses the ground's height at a node's centre (`Terrain::heightAt`, 20–27 µs a call), in a toroidal cache: 64 × 64 tiles for each tile size | In the plan |
+| **Height cache** (`Surveyor::groundAt`, the `heightSamples_` array; named "ground probes" until 6e, which collided with the visibility probes) | The 2D's detail distance uses the ground's height at a node's centre (`Terrain::heightAt`, 20–27 µs a call), in a toroidal cache: 64 × 64 tiles for each tile size | In the plan |
 | **Frontier intent** (`Surveyor::markFrontierProbes`) | Which unmade leaves want a probe (2.3) | After a plan and after nodes are made |
 
 ### 2.2 The seen samples (questions 2 and 3; the GPU's pixels, read back)
@@ -80,7 +80,7 @@ What the CPU does with a sample depends on what the item id gives it:
 Sample2D and Sample3D are the same hole seen from two sides. The GPU casts
 no rays; the walk is the CPU going along the plan.
 
-The **gaps view** (Right Alt+G) paints each readback's samples as dots at
+The **seen-samples view** (Right Alt+S) paints each readback's samples as dots at
 their pixels for that readback only, whatever they led to: slot 0 yellow,
 slot 1 green, slot 2 cyan, and the probes magenta (otherwise black, 2.3).
 
@@ -106,7 +106,7 @@ is sampled twice; it replaced reveal.
 
 Frontier probes are underground only: above ground the 2D shows through a
 hole in the 3D, and the seen samples ask for it. A probe's look: black, and
-magenta with the gaps view on, opaque either way.
+magenta with the seen-samples view on, opaque either way.
 
 ### 2.4 The background sweep
 
@@ -283,11 +283,18 @@ these views, so GPU memory isn't under pressure above ground.
 - Which nodes start at a probe is decided by why they were made (2.3).
 - A solid chunk is an ordinary node; reveal is gone.
 - Frontier probes: underground only, to the handover, whole-leaf boxes.
-- A probe's look: black, magenta with the gaps view on, opaque either way for
+- A probe's look: black, magenta with the seen-samples view on, opaque either way for
   now. Invisible with the view off is the aim (6).
 
 **Removals.** Face picks, neighbour masks, the visibility bits' readback,
 reveal and the gap picks (2.6).
+
+**Names** (reconciled to the design): the seen samples are `seen_samples.h`,
+the `seen::` namespace, `Feature::SeenSamples` (the view, Right Alt+S),
+`seenScramble`, `--check-seen` and ctest `seen_check`; the Surveyor's
+"ground probes" are the `heightSamples_` array; `Renderer::setSignal` and
+`signalFlags` are `setChunkFlag` and `chunkFlags` (the one bit marking a 3D
+chunk item, beside the terrain kinds).
 
 **The sweep's sky cost** is left: the basic algorithm stays (finding 10).
 
@@ -341,31 +348,29 @@ Grouped; each says what depends on it.
     for it. Not measured.
 
 **D. To measure**
-11. The Surveyor plan's time, and how often plans run (a registered metric).
-12. The latency from a sighting to the node installed, per source, so shares
-    of the build could be set from data.
-13. Whether nearest-first starves any source's requests (the wanted set's
-    age at its make).
-14. **Holes above ground with no probe** (frontier probes are underground only):
+11. **The Surveyor plan's time and how often plans run**: registered
+    (`terrain.plan_us`, `terrain.plans`), not yet read.
+12. **The wait from request to made**, one histogram over every source
+    (`terrain.request_to_made_us`): registered, not yet read. It runs from
+    the request first made to the leaf made, not to its mesh installed (the
+    upload has its own latency, `mesh.upload.latency_frames`); a request that
+    expired and was asked again counts from the later ask. Per source is an
+    array of the same, if the aggregate looks odd. Whether nearest-first
+    starves a source is read off its tail; no separate measure.
+13. **Holes above ground with no probe** (frontier probes are underground only):
     a mesh not installed, an evicted node, start-up and jumps. The 2D is
     expected to backstop them through Sample2D; not checked. Measure the frames
     until the hole closes, and which source closes it.
-15. **Frontier probes** (`markFrontierProbes`): the scan's cost after a plan and
-    after nodes are made, and the look of a large probe (whole-leaf boxes, up
+14. **Frontier probes** (`markFrontierProbes`): the scan's cost
+    (`terrain.frontier_scan_us`, registered, not yet read) and the look of a large probe (whole-leaf boxes, up
     to 256 units within the handover).
 
-**E. Naming and cleanup**
-16. `gap_picks.h`, the `gap::` namespace, `Feature::Gaps` and the
-    `gapScramble` name describe the sample machinery now. "Ground probes" in
-    the Surveyor collide with visibility probes. `signalFlags` sets one bit
-    an item.
-
-**F. Next to this survey, not part of it**
-17. **Water** (octree step 7): the item-ID buffer never sees translucent
+**E. Next to this survey, not part of it**
+15. **Water** (octree step 7): the item-ID buffer never sees translucent
     water, so "seen" can't gate its refinement; proposed: a node known to be
     water always refines.
-18. **Holes after a turn**: the aim is that lag shows as coarseness, never a
+16. **Holes after a turn**: the aim is that lag shows as coarseness, never a
     hole. Turning toward an unseen octant now shows a probe on a new line of
     sight, brief, which has been accepted for now.
-19. **Non-visible loading** (a section of `octree-overhaul.md` still to be
+17. **Non-visible loading** (a section of `octree-overhaul.md` still to be
     written).

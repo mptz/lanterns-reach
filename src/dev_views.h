@@ -17,7 +17,7 @@ enum class Screen : std::uint8_t { Stats, Tuning, Inspector, Launcher };
 inline constexpr std::size_t kScreenCount = 4;
 
 enum class Feature : std::uint8_t {
-    Wireframe, Orientation, LightGizmos, Heatmap, Targeting, Input, EditSet, Bounds, TerrainNodes, Gaps, No2D, No3D
+    Wireframe, Orientation, LightGizmos, Heatmap, Targeting, Input, EditSet, Bounds, TerrainNodes, SeenSamples, No2D, No3D
 };
 inline constexpr std::size_t kFeatureCount = 12;
 
