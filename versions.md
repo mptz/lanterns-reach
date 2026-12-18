@@ -1643,8 +1643,11 @@ per node; far CPU bytes; option 2's assessment (e); triangles against
 blocks between 1,024 and 2,048.
 
 ## v0.2.16 — Motion
-- Status: **specified 2026-12-09** (with the owner), not yet built; each
-  step agreed with the owner before it is built.
+- Status: **in progress.** Specified 2026-12-09 (with the owner), each step
+  agreed before it is built. Built and recorded in `releases.md`: a to d, and
+  e, f and g as the octree overhaul (`proposals/octree-overhaul.md`, branch
+  `octree`; the history in `attic/octree-overhaul-history.md`). Left: h, i and
+  j, and the release's acceptance criteria and measurements.
 - **The aim** (owner, 2026-12-09): moving through the terrain shows no
   mesh swapping, no gaps and no half-applied swaps. Coarser terrain
   stays drawn until the finer terrain that replaces it is ready, and the
