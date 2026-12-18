@@ -240,10 +240,15 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
 
 ## Open Questions
 
-- **Water and refinement.** The item-ID buffer never sees translucent water,
-  so "seen" can't gate water's refinement. Proposed: a node known to be water
-  always refines. To inspect: nodes guessed water, and whether mixed
-  water/land nodes need a signal from the translucent passes. (The water step.)
+- **Water and the seen signal** (no work planned). The item-ID buffer never
+  sees translucent water, but water needs no refinement. The open sea is a
+  flat surface at sea level, on a cell boundary at every level, so a coarse
+  and a fine mesh draw it identically, and certain water is one box at any
+  size. Where water meets terrain (shores, the seabed) its boundary comes from
+  the terrain's opaque quads, which are seen and refine as usual. An octant
+  with only water surface stays coarse, and its surface is still drawn (a node
+  made for a sighting installs coarse at once, a probe makes an unmade child).
+  Revisit only if a seam between coarse and fine water shows.
 - **Holes after a turn.** The aim is that lag shows as coarseness, never a
   hole. Turning toward an unseen octant shows a probe on a new line of sight,
   briefly; accepted for now.
@@ -264,24 +269,21 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
 
 ## Plan from here
 
-1. **Water.** A node known to be water refines regardless of being
-   seen, or by a signal from the translucent passes; decide with the coast
-   scenario in view.
-2. **v0.2.16 h, i and j** (`versions.md`): h, near water's cost (where the
+1. **v0.2.16 h, i and j** (`versions.md`): h, near water's cost (where the
    absorbance and translucent passes spend 13.4 of 23.8 ms at `coast.json`, and
    the options to measure: a single-layer water pass, reduced resolution, a
    nearer translucency limit, fewer larger quads), a short report; i, the
    Cartographer's material selection audited and proposed as a module; j, the
    claim check, the transition-table audit and `terrain-states.md` cut down to
    design intent.
-3. **Read the metrics already registered** (`terrain.plan_us`, `terrain.plans`,
+2. **Read the metrics already registered** (`terrain.plan_us`, `terrain.plans`,
    `terrain.request_to_made_us`, `terrain.frontier_scan_us`), and check an
    above-ground hole closes quickly through the 2D (a scenario with a jump or a
    forced eviction).
-4. **Not planned, no current need:** an invisible probe pass; coarse back to a
+3. **Not planned, no current need:** an invisible probe pass; coarse back to a
    probe for GPU memory; `fill` and `refine` extracted from
    `requestFromSamples` and `noteSamples` (check each seen item has one owner
    first); moving the sweep into the Surveyor; subgroup gating of the seen
    samples; a different tile grid or samples per tile.
-5. **Then:** the non-visible loading section, and moving the settled design
+4. **Then:** the non-visible loading section, and moving the settled design
    into `design/` (this document is to be installed in design.md once settled).
