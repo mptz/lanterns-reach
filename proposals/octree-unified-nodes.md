@@ -67,33 +67,35 @@ sampled node. A stand-in has its own `standIn` state, and "sampled" is the data.
 Today the plan has four band radii (`realBlocks` 256, `rung2` 512, `handover`
 1,024, `rung8` 2,048), a split radius per node size read from them, a fine
 reach (`fineReach` × r / 2 of the node's own band), their hysteresis, and a
-sub-cube hysteresis. They are one number in disguise. A fine mesh of cell size
-c is shown out to √2 × (band radius) / 2, which is 181 × c for every band
-(181, 362, 724, 1,448 for cells 1, 2, 4, 8). The band radii are 256 × 2ⁿ, a
-geometric series.
+sub-cube hysteresis. They are one number in disguise: the band radii are
+R × 2ⁿ for R = 256, and a fine mesh of cell size c is shown out to
+`fineReach` × (R × c) / 2, which is R × c / √2 at the default `fineReach` of √2,
+so 181, 362, 724 and 1,448 for cells 1, 2, 4 and 8.
 
-With octants as nodes the rule is one ratio, q (181 at the defaults): a node's
-stand-in is the drawn representation while its nearest distance d satisfies
-q × (its cell size / 2) < d ≤ q × (its cell size), the fine mesh's range, and
-the node is refined into its children when d falls below the lower bound
-(plus a lead, so the children are sampled before they are needed). The
-parameters left are:
+With octants as nodes the plan has one input, **R** (256, the outer radius of
+the finest cell size), and the design's fixed √2 (`fineReach`, the midpoint of a
+band in on-screen size, still a quality knob from 1 to 2). A node's stand-in is
+the drawn representation while its nearest distance d lies in the range of its
+fine mesh, (R × c / √2 / 2, R × c / √2]; and the node is refined into its
+children when d falls below the lower bound. The parameters left are:
 
-- **q**, the distance in cells at which a fine mesh stops being fine (angular
-  density). The 2D's level rule is the same kind of number (`levelK` 128, then
-  d / 64√2 past the handover); whether the two should share one is a separate
-  question, not proposed here.
-- **The lead**, a separate setting from the hysteresis, set from the
-  request-to-made wait (`terrain.request_to_made_us`, split by source).
-- **The hysteresis**, to stop flapping.
+- **R**, 256 at the defaults. The 2D's level rule is the same kind of number
+  (`levelK` 128, then d / 64√2 past the handover); whether the two should share
+  one is a separate question, not proposed here.
+- **The hysteresis**, to stop flapping at the boundary.
+- **The lead**, optional and zero to start: a prefetch distance, so a node's own
+  data is requested before the viewer reaches the distance where its detail is
+  wanted. It exists because the request takes time (the sample, the queue, the
+  meshing and the install), during which the viewer moves; without it the detail
+  arrives late, which shows only as coarseness. Not the same as hysteresis. Add
+  it only if late detail is seen, and set it from the request-to-made wait.
 - **R3**, the outer reach of the 3D (2,048 today), and the eager chunks (3×3×3,
   always fine).
 
-`realBlocks` today means the Full rung's radius, not editable real blocks;
-real blocks are the eager chunks. If an edit radius is wanted it is its own
-setting. `handover` keeps its 2D-side meanings (where the 2D's level rule
-changes, the cap spacing, the sweep's reach) and leaves the 3D plan. The
-`rungs` scenario option would become q and R3.
+`realBlocks` today names the Full band's radius; it isn't an editable region (the
+eager chunks are the only always-fine nodes). `handover` keeps its 2D-side
+meanings (where the 2D's level rule changes, the cap spacing, the sweep's reach)
+and leaves the 3D plan. The `rungs` scenario option would become R and R3.
 
 The Surveyor marks, per node, whether it wants its stand-in drawn, wants it
 refined (its children wanted), or doesn't want it (retiring). It never needs
@@ -103,12 +105,13 @@ requests them. The sweep and the signals request sampling as now.
 
 ## What it does to behaviour
 
-- **Sampling is requested later**, when a node's detail is wanted (q plus the
-  lead), not when it is seen anywhere in its band. The measurement with
+- **Sampling is requested later**, when a node's detail is wanted (its fine
+  range, plus a lead if one is needed), not when it is seen anywhere in its band. The measurement with
   `splitReach` (octree-overhaul's open question) gave the size: at 0.795, 10
   to 20% fewer chunks made standing, 7 to 30% fewer 3D items drawn, the GPU's
   total unchanged to 0.25 ms lower, and the picture looked right to the
-  owner. This proposal makes that choice the rule, not a knob.
+  owner (that setting included a 12.5% lead). This proposal makes the rule
+  part of the model, not a knob.
 - **No black probe for an unmade child** when the parent has a stand-in for it.
   Probes remain for nodes with no parent stand-in (the sweep's nodes, the
   frontier).
@@ -124,18 +127,16 @@ requests them. The sweep and the signals request sampling as now.
   cell sizes). The same case as coarse beside fine sub-cubes now; the caps
   already handle it inside a node; across nodes the band edges already show the
   behaviour. To check.
-- **The outer edge.** The outermost stand-ins today are the 512 nodes' coarse
-  meshes (16-unit cells) out to 2,048. Roots (1,024) are not sampled. Either
-  roots become sampled nodes at 16-unit cells, or the outermost level keeps its
-  coarse stand-ins as the drawn representation. Decide at that stage.
+- **The outer edge.** Decided: the roots (1,024) are sampled nodes, so the
+  outermost drawn meshes are the 512 octants' fine meshes at 16-unit cells (today
+  the 512 nodes' coarse meshes). The Cartographer needs a rung at 16-unit cells
+  (today's detail enum stops at `Coarse8`); to check that its requests support
+  it.
 - **Coarsening.** A fine stand-in goes back to coarse by timeout, to bound
   quads and memory. In the new model a node's coarse stand-in equals its
   parent's fine stand-in (cell size 2c over the same volume). Whether to keep
   per-node coarse meshes (as now) or fall back to the parent's, by merging a
   whole sibling set, is an open choice; keep them first.
-- **Edits.** Remaking a node must discard its ancestors' held meshes, as
-  already planned; stand-ins make the dependency explicit (a Brick edit
-  invalidates its children's stand-ins).
 - **Tests.** The states tests (`terrain_states`, cases 6, 20, 22, 24 to 29),
   invariants 1, 9, 14, 15 and 17, and `testSeaDive`'s water box all assume the
   current meaning of meshed and drawn. The design doc's tables are rewritten
@@ -156,18 +157,17 @@ before the next. Before the first: a baseline of the matrix and its captures
    drop `seenChild` and `swapWants`.
 3. **The draw rule per node.** The swap per octant, with the held state moved
    from the node to its stand-in.
-4. **The plan by one ratio.** Replace the band radii, split radii, fine reach
-   and `splitReach` with q, the lead and R3, with defaults that reproduce
+4. **The plan by one input.** Replace the band radii, split radii, fine reach
+   and `splitReach` with R and R3, sample the roots at 16-unit cells, with defaults that reproduce
    today's fine reaches. Then compare against the baseline: chunks made, 3D
    items, GPU time and the captures.
-5. **Decide:** the outer edge, and per-node coarse meshes.
+5. **Decide:** per-node coarse meshes, and a lead if late detail shows. The
+   roots are sampled from stage 4 on.
 
 Then update `design/terrain-states.md` and `octree-overhaul.md`.
 
 ## Open questions
 
-- The lead and the hysteresis: how large, and whether the lead scales with speed.
-- Whether q should be shared with the 2D's level rule.
-- Roots as sampled nodes, or the outermost level at coarse.
+- The hysteresis, and whether a lead is needed (and if so, whether it scales with speed).
+- Whether R should be shared with the 2D's level rule.
 - Per-node coarse meshes, or merging a sibling set.
-- Whether an edit radius is wanted, and what it is called.
