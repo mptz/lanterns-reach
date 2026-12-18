@@ -459,7 +459,8 @@ sample its noise again for a Brick; it is gone.
   for everything else (coarse to fine, the 2D-to-3D samples), and tiles
   with no probe leave slot 0 idle. The sample reaches the CPU as any other
   (`noteSamples`); a probe is drawn into the item-ID target, so it is opaque
-  while it stands (magenta). A buried node's probe is hidden behind the
+  while it stands: black, magenta with the gaps view on (Right Alt+G; the
+  lighting pass shades the probe material). A buried node's probe is hidden behind the
   surface; an exposed one shows until its mesh installs. A sample on a
   probe-state sub-cube also walks for unmade cells in front, like any 3D
   sample.

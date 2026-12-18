@@ -82,7 +82,7 @@ readback.
 | # | Mechanism | Sketch (`octree-overhaul.md`, 6d) |
 |---|---|---|
 | D1 | **Background sweep** | Built (octree 6d): 4 CPU rays a frame (owner, 2026-12-12), weighted toward the horizon and the player's movement, walked by `Terrain::firstVisibleAlong` (not the picks' `firstAlong`: it stops where a made node's occupancy, one bit per 2×2×2 block, blocks the ray) out to 1,024; requests at the lowest priority, built against a credit of 10% of the frame thread (`terrain.sweepBuildShare`), at most 32 outstanding; measured in `octree-overhaul.md`. A base that makes "nothing lingers" hold; "seen" keeps meaning drawn in the frustum. |
-| D2 | **Probes for made and unmade nodes** (octree step 6e; step 1 built: solid chunks) | Replaces reveal and the invisible stages. One probe per sub-cube of a made node whose mesh isn't installed yet, one box per unmade node; a seen sample on a probe installs the sub-cube's coarse mesh, or requests the node. Opaque while they stand; detection is the seen samples. Stages 2 and 3 (depth-only probes, the depth-pyramid box test, per-probe flags) are not planned. |
+| D2 | **Probes for made and unmade nodes** (octree step 6e; step 1 built: solid chunks) | Replaces reveal and the invisible stages. One probe per sub-cube of a made node whose mesh isn't installed yet, one box per unmade node; a seen sample on a probe installs the sub-cube's coarse mesh, or requests the node. Black while they stand, magenta with the gaps view on (Right Alt+G), opaque either way for now; detection is the seen samples. The aim is invisible with the view off: a separate probe pass, depth-tested against the final depth, no G-buffer write, the per-tile pick done in its fragment shader, magenta into the HDR target with the view on (not scoped). Stage 3 (the depth-pyramid box test) is not planned. |
 
 ## 3. What each source has made, and what it costs
 
@@ -351,8 +351,9 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
   fine as today. A probe per sub-cube, not per node, so only the seen
   octants install. An unmade node keeps one probe for the node, replaced
   by its sub-cubes' when it is made. Detection is the seen samples
-  (statistical); a probe is opaque while it stands, so the depth-only
-  probes and the per-probe flag (D2's stages 2 and 3) are not planned. The
+  (statistical); a probe is drawn into the item-ID target, so it is opaque
+  while it stands (black, magenta with the gaps view on); invisible probes
+  would need a separate pass (D2's stage 2, reworked), not scoped. The
   walks end at a made node by its occupancy; the Solid answer, `reveal`
   and `revealed` go.
 - Frontier probes (octree step 6e, step 3): the Surveyor wants a probe for
@@ -368,10 +369,12 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
 ## Open
 
 - Whether a coarse sub-cube goes back to a probe after a long unseen time.
-- A probe's look while it stands: magenta today, which is useful for
-  debugging and is acceptable. If an invisible probe doesn't work later, it
-  is black by default and magenta with Alt+G (the seen samples read the
-  item-ID target, so it stays opaque either way).
+- A probe's look while it stands: black, and magenta with the gaps view on
+  (Right Alt+G); the lighting pass shades the probe material black unless the
+  view is on. The aim is invisible with the view off, which needs a separate
+  pass for the probes (depth-tested against the final depth, no G-buffer write,
+  the pick in its fragment shader, magenta into the HDR target with the view
+  on; probes then a list of boxes, not mesh items). Not scoped.
 
 - One rate controller shared by every source, or one per source. Left until
   it is clear which sources survive (the gap picks, the probe stages).

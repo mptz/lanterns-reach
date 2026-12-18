@@ -137,6 +137,12 @@ void main() {
         outHDR = vec4(c, 1.0);
         return;
     }
+    // A visibility probe (its material's property) is black, and magenta only with
+    // the gaps view on (Right Alt+G): it stands in for what isn't installed yet.
+    if ((pc.flags & 1u) == 0u && (uint(materials[texelFetch(gb3, px, 0).r & 0xFFFFu].pbr.w) & 2u) != 0u) {
+        outHDR = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
     vec3 albedo = texelFetch(gb0, px, 0).rgb;
     vec3 n = octDecode(texelFetch(gb1, px, 0).rg);
     vec4 m = texelFetch(gb2, px, 0);  // roughness, metallic, reflectance

@@ -159,8 +159,12 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         const bool fineNow = node.alwaysFine;
         // A node made for no sighting (the sweep's) stands at probes until seen
         // (octree step 6e), unless it is always fine (next to the viewpoint:
-        // installed fine at once).
-        const bool probe = node.unseen && !fineNow && probeState_.value != 0;
+        // installed fine at once), or something is drawn over it already (a held
+        // parent's mesh, in an upgrade): that area is on screen, and a probe would
+        // replace visible terrain.
+        const std::int64_t half = (std::int64_t{1} << d.box().log2Size) / 2;
+        const bool probe = node.unseen && !fineNow && probeState_.value != 0 &&
+                           terrain_.drawnAt(d.box().min.x + half, d.box().min.y + half, d.box().min.z + half) == kNoTerrainNode;
         SubCubes& sc = subCubes_[id];
         std::vector<WorldMesh> meshes;
         std::vector<int> which;

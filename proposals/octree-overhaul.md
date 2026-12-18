@@ -216,9 +216,12 @@ may take over much of what the gap candidates and face picks do today
 - **Read back** as the visibility bits are: a per-probe flag, cleared
   each frame, read after the frame's fence (a frame or two late).
 
-A progression, each stage seen working before the next. (Revised: stages 2
-and 3 are not planned; probes stay opaque and are detected by the seen
-samples, step 6e.)
+A progression, each stage seen working before the next. (Revised, step 6e:
+probes are drawn into the item-ID target and detected by the seen samples, so
+they are opaque while they stand, black, and magenta with the gaps view on.
+Stage 2 would return as a separate probe pass doing the per-tile pick itself,
+so that they are invisible with the view off; not scoped. Stage 3 is not
+planned.)
 
 1. **Fully visible.** Probes drawn as opaque magenta boxes (the colour of
    the infinite-floor pixels) in the G-buffer pass, like any geometry:
@@ -1271,8 +1274,9 @@ them, noted in brackets.
    a probe until a seen sample lands on it, when its coarse mesh installs;
    then fine as today. One probe per sub-cube of a made node; one box per
    unmade node. Detection is the seen samples, statistical; probes stay
-   opaque while they stand, so stages 2 and 3 of "Visibility Probes" (the
-   invisible probe and the box test) are not planned. The gap picks stay as
+   opaque while they stand (black, magenta with the gaps view on), so stage 3
+   of "Visibility Probes" (the box test) is not planned and stage 2 (invisible)
+   would need a separate probe pass, not scoped. The gap picks stay as
    they are for now. In steps, each accepted before the next:
    1. Solid chunks made as ordinary nodes with sub-cube probes; reveal,
       `revealed`, the Solid answer and `CellPass::Solid` removed; tests for
@@ -1367,15 +1371,23 @@ them, noted in brackets.
         flagged, each with a probe, none beyond the handover; one made and its
         probe retired). Not measured: the scan's cost (about a hundred leaves
         in reach, six point queries each), nor the look of a 512-unit probe.
-        Seen live (owner, below ground): chunk-sized probes appear briefly
+        Seen live (owner, below ground): chunk-sized probes appeared briefly
         (under a second, every few seconds of flying, never standing still)
-        over cave walls already built, around terrain refinement. A leaf with
-        anything drawn over its centre is no longer flagged (a held parent's
-        mesh), but that did not stop it, and the test cannot show it (it has
-        no samples, so no parent is ever held). A temporary log of every probe
-        whose node box overlapped a drawn node's box printed nothing during
-        the flying, so the overlap is not between node boxes; unexplained, left
-        for the refactor of this area.
+        over cave walls already built, around terrain refinement. Found with
+        a temporary log of every held parent dropped while a child's
+        sub-cubes were at probes: in an upgrade the sweep's rays do not stop
+        at a held parent's drawn mesh, so the sweep made a child under it; it
+        was made unseen, so its sub-cubes started at probes, its probe items
+        counted as installed, the child covered its area and the parent was
+        dropped, leaving a probe where visible terrain had been until a
+        sample landed. Two fixes: a node made for no sighting starts at
+        probes only if nothing is drawn over its centre (a held parent's
+        mesh), and `firstVisibleAlong` treats a drawn node over an unmade
+        leaf as the made node the ray meets (line of sight through its
+        occupancy), not a cell to ask for. The owner saw no more flicker,
+        and probes only on new lines of sight. (The frontier probes' own
+        check against drawn terrain, `drawnAt` at the leaf's centre, did not
+        address this; the sub-cube probes were not in the diagnostic.)
       - **Gap picks removed** (2026-12-12; the owner's call: niche, and
         anisotropic, a sky pixel pointing up from a cave is never a
         candidate). `TerrainView::signal` with its walks and back-off,

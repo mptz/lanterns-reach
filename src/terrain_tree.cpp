@@ -582,10 +582,9 @@ std::optional<WalkEnd> Terrain::firstVisibleAlong(const WorldPos& from, const gl
         const std::int64_t x = static_cast<std::int64_t>(std::floor(p.x)), y = static_cast<std::int64_t>(std::floor(p.y)),
                            z = static_cast<std::int64_t>(std::floor(p.z));
         const PlannedAt pa = plannedAt(x, y, z);
-        switch (pa.answer) {
-            case PlannedAnswer::Pending: return WalkEnd{chunk(p), CellPass::Want, clear};
-            default: break;
-        }
+        // An unmade leaf under a drawn node (a held parent, in an upgrade) is on
+        // screen already: that node is the made one the ray meets, below.
+        if (pa.answer == PlannedAnswer::Pending && drawnAt(x, y, z) == kNoTerrainNode) return WalkEnd{chunk(p), CellPass::Want, clear};
         // The node the ray is in, and whether it holds something drawn.
         TerrainNodeId id = kNoTerrainNode;
         if (pa.answer == PlannedAnswer::Drawn) id = pa.node;
