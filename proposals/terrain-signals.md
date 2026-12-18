@@ -3,7 +3,7 @@
 Status: reviewed (2026-12-12). The survey this began as (octree step 6d's
 first deliverable) led to most of what it proposed being built or removed;
 sections 2 and 5 say what the system is and what was decided, section 6 what
-is left. Measured figures are from the branch `octree` at 20df369, Release,
+is left. Measured figures are from the branch `octree` at 161f414, Release,
 on the HD 620 unless said otherwise; "walk" is the matrix's walk scenarios
 (`attic/prototypes/verdict-matrix/`), "standing" the ground views
 (`ground-*-s*-*`, 1,200 frames). Mechanisms are named as they are in the
@@ -157,48 +157,57 @@ shown.
 ## 3. What each source has made, and what it costs
 
 Chunks made by each source, since the run began (`terrain.made_by.*`;
-`untagged` 0 in all), at 20df369, before the probes' steps 2 and 3 and the
-removal of the gap picks:
+`untagged` 0 in all), at 161f414 (the probes, the gap picks' removal and the
+2D standing as a probe all built). Two runs each; a range is the two runs:
 
-| Run | Eager | Gap | Swap | Probe | Sample2D | Sample3D | Sweep |
-|---|---|---|---|---|---|---|---|
-| Standing, mountains s0-180 | 27 | 0 | 0 | 0 | 45 | 30 | 70 |
-| Standing, far-field s3-135 | 28 | 7 | 0 | 0 | 15 | 23 | 60 |
-| Standing, ground-3d s2-270 | 27 | 3 | 0 | 0 | 20 | 37 | 77 |
-| Walk, mountains | 36 | 1 | 5 | 1 | 18 | 11 | 59 |
-| Walk, ground-3d | 30 | 3 | 6 | 2 | 19 | 11 | 75 |
-| Walk, far-field | 31 | 4 | 0 | 1 | 5 | 53 | 57 |
+| Run | Eager | Swap | Probe | Sample2D | Sample3D | Sweep |
+|---|---|---|---|---|---|---|
+| Standing, mountains s0-180 | 27 | 0 | 1 | 46 | 27 | 73–75 |
+| Standing, far-field s3-135 | 27 | 0 | 0 | 16 | 27 | 61–64 |
+| Standing, ground-3d s2-270 | 27 | 0 | 0 | 21 | 37 | 82–85 |
+| Walk, mountains | 36 | 5 | 4 | 20 | 13 | 60–65 |
+| Walk, ground-3d | 30 | 5 | 2–3 | 23 | 13 | 70–75 |
+| Walk, far-field | 31 | 0 | 1–2 | 5 | 50–51 | 60–63 |
+| Underground (1,200 frames) | 27 | 0 | 66 | 0 | 1 | 8 |
 
-The gap picks' 0 to 7 chunks were made in the first 120 frames: from then no
-frame had a candidate pixel in any of the six runs (the telemetry's histograms
-start after those frames). In the underground scenario (`underground.json`,
-1,200 frames) they made 56 chunks, the one place they did real work, and the
-frontier probes were built to replace that: at its camera 40 to 50 leaves are
-flagged. After step 2 (nodes made for no sighting at probes), at the end of a
-run 63 to 152 sub-cubes still stand at probes, the coarse count 100 to 140
-lower; the chunks made by each source stayed within a few of the table.
+The gap picks, before they went, made 0 to 7 chunks in the six runs above
+(in the first 120 frames only) and 56 in the underground scenario
+(`underground.json`), the one place they did real work; the frontier probes
+replaced that (at its camera 40 to 50 leaves are flagged), and the probes now
+make 66 there. After step 2 (nodes made for no sighting at probes), at the
+end of a run 63 to 152 sub-cubes still stand at probes.
 
-CPU time (the six runs): the sweep's four rays (`terrain.sweep_us`) p50 23–36
-µs, p99 89–139 µs; the sample requests (`terrain.sample_requests_us`, a
-readback) p50 38–81 µs, p99 147–263 µs (one 3.5 ms in far-field's walk). Both
-are small beside the build (cube requests 17 to 50 ms p50,
-`worldgen.request.cube_us`; one is 20 to 180 ms on the frame thread, so a
-frame with one has a long tail: frame time p99 58–87 ms in these runs, p50
-16.6 ms). The sweep's share bounds it; at 30% p99 was 93 to 126 ms. The
-frontier scan (about a hundred leaves in reach, six point queries each) is
-not measured.
+The 2D standing as a probe against the build before it (d7be31e, same
+scenarios, two runs each): Sample2D made 4 to 7 more chunks in the three
+walks and the mountains view, Sample3D 4 to 6 fewer in walk-ground-3d and
+mountains standing, the rest within 1, and the sweep a few more (5 to 10 in
+three runs, inside the 7 that two runs of one build differ by).
 
-GPU: the lighting pass is p50 1.50–1.95 ms; the seen samples were 0.32–0.56 ms
-of it (measured before the slots, not repeated), the largest single piece. The
-occlusion pass is 0.03–0.04 ms; the depth pyramid (0.6 ms) is for drawing,
-not a signal. The pool is 14–19% occupied in these views, so GPU memory isn't
-under pressure above ground.
+CPU time (the seven runs): the sweep's four rays (`terrain.sweep_us`) p50
+25–36 µs, p99 101–139 µs (underground 16 and 62–69); the sample requests
+(`terrain.sample_requests_us`, a readback) p50 36–77 µs, p99 131–279 µs.
+The 2D-as-probe build's p99 was 0 to 50 µs above the one before it in
+several runs and its p50 within 8 µs. Both are small beside the build (cube
+requests 31 to 48 ms p50, `worldgen.request.cube_us`, underground 58 to 72;
+one is 20 to 180 ms on the frame thread, so a frame with one has a long tail:
+frame time p99 57 to 89 ms, p50 16.6 ms, the vsync). Two runs of one build
+differ by 2 to 8 ms in p99, more than the builds differ by, so no change in
+frame time is claimed. The sweep's share bounds the tail; at 30% p99 was 93
+to 126 ms. The frontier scan (about a hundred leaves in reach, six point
+queries each) is not measured.
+
+GPU: the lighting pass is p50 1.57–1.76 ms (underground 1.89), 0.06 to 0.13
+ms below the build before the three slots in every scenario (repeats agree
+within 0.06 ms). Before the slots the seen samples were 0.32–0.56 ms of it,
+the largest single piece. The occlusion pass is 0.03–0.04 ms; the depth
+pyramid (0.6 ms) is for drawing, not a signal. The pool is 14–19% occupied in
+these views, so GPU memory isn't under pressure above ground.
 
 ## 4. What the survey found
 
 1. **The sweep and the seen samples are the busiest sources after the eager
-   seed.** Standing, the sweep makes 60 to 77 chunks and Sample2D and
-   Sample3D together 38 to 75; in the walks 57 to 75 and 23 to 58.
+   seed.** Standing, the sweep makes 61 to 85 chunks and Sample2D and
+   Sample3D together 43 to 73; in the walks 60 to 75 and 28 to 56.
 2. **Two ray walks exist.** `firstAlong` (Sample3D) passes drawn cells,
    because a pixel's ray has seen through them; `firstVisibleAlong` (the
    sweep) stops at a made node it has no line of sight through, because no
@@ -221,8 +230,9 @@ under pressure above ground.
 6. **Priority is nearly flat, except for the sweep.** Eager first, then the
    wanted node nearest the focus, whatever made it; the sweep's last. A
    signal naming a sweep node takes it over.
-7. **The probe and swap machinery serves a rare event.** Swaps made 0–6
-   chunks and probes 1–2 in the walks; standing, none. They matter when an
+7. **The probe and swap machinery serves a rare event.** Swaps made 0–5
+   chunks and probes 1–4 in the walks; standing, at most 1. (Underground the
+   probes made 66, the frontier probes' work.) They matter when an
    upgrade completes. Their price is held meshes (4.9 MB at mountains) and a
    path through the build and view.
 8. **A persistent hole in far-field was cracks between far surfaces** (closed
