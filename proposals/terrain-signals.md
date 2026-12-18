@@ -1,6 +1,6 @@
 # Terrain Signals: what feeds the terrain, what was decided, what is left
 
-Status: reviewed (2026-12-12). The survey this began as (octree step 6d's
+Status: reviewed (2026-12-17). The survey this began as (octree step 6d's
 first deliverable) led to most of what it proposed being built or removed;
 sections 2 and 5 say what the system is and what was decided, section 6 what
 is left. Measured figures are from the branch `octree` at 161f414, Release,
@@ -289,6 +289,22 @@ these views, so GPU memory isn't under pressure above ground.
 **Removals.** Face picks, neighbour masks, the visibility bits' readback,
 reveal and the gap picks (2.6).
 
+**The review's decisions**
+- The seen samples have no back-off, to keep a rapid response to signals. (The
+  gap picks' back-off doubled its interval, to 64 frames, after a batch found
+  nothing, and reset it when the camera moved 4 units or a chunk was made; its
+  signal came free from the walks.) One rate controller per source stays as
+  it is.
+- The sweep's place and rate: no change. Sample3D: kept, aligned to the flagged
+  region.
+- `fill` and `refine` are not extracted for now; nothing waits on it.
+- The probes stay black with the view off.
+- The tile grid and three slots stay as starting values. The dots' array has
+  its own constant, `kDotsPerTile`, not `kSamplesPerTile`. No slowness was
+  seen with slots 0 and 1 idle in tiles that have no probe or flagged 2D.
+- Above-ground holes with no probe, and the frontier probes' cost, are
+  measurements (section 6), not work.
+
 **Names** (reconciled to the design): the seen samples are `seen_samples.h`,
 the `seen::` namespace, `Feature::SeenSamples` (the view, Right Alt+S),
 `seenScramble`, `--check-seen` and ctest `seen_check`; the Surveyor's
@@ -300,77 +316,54 @@ chunk item, beside the terrain kinds).
 
 ## 6. What is left
 
-Grouped; each says what depends on it.
+Nothing here is a decision this survey still owes; section 5 records them.
 
-**A. Decisions this survey owes**
-1. **One rate controller or one per source.** One source (the seen samples)
-   has no back-off, one (the sweep) a fixed rate, and the gap picks' back-off
-   is gone, so a shared controller would be modelling less than before.
-   Leaning: per source, as it is.
-2. **The sweep's place and its rate.** Whether it moves into the Surveyor
-   (it would then be the requester of its own wants, and the three
-   `Why::Sweep` special cases in `request`, `resolveRequests` and `sweepOnly`
-   could go); whether its rate is per unit time and not per frame; whether it
-   is multithreaded (single writer). Its reach is the handover (1,024), where
-   the 3D reaches 2,048.
-3. **Sample3D: kept, aligned to the flagged region.** It requests only where
-   the 2D-probe flag is set, so it reaches about 1,024 to 1,600 and not the
-   whole 2,048. It builds at normal priority, where the sweep waits on its
-   credit. Removing it would delete `firstAlong`, the cell-by-cell `walkRay`
-   in `chunk_walk.h` and `kSampleWalks`. Not yet measured: how much of its
-   work is plain air in front of a surface.
-4. **`fill` and `refine` extracted** from `requestFromSamples` and
-   `noteSamples`, with no change to what is requested; first verify that every
-   seen-item case has exactly one owner. Request classes as an ordering
-   follow it.
+**Not planned.** Each has a reason to look again, and none has a current need.
+- An invisible probe with the view off: a separate probe pass, depth-tested
+  against the final depth with no G-buffer write, the per-tile pick done in
+  its fragment shader, magenta into the HDR target with the view on. Probes
+  would become a list of boxes, not mesh items, removing their item, version
+  and install bookkeeping. Not scoped. Until then a probe is black and hides
+  what is behind it.
+- Coarse back to a probe after a long unseen time, for GPU memory (the pool
+  is 14–19% full).
+- `fill` and `refine` extracted from `requestFromSamples` and `noteSamples`
+  with no change to what is requested. Check first that every seen-item case
+  has exactly one owner; the 2D-as-probe change added a flag and a Sample3D
+  condition since it was last checked.
+- The sweep moving into the Surveyor (it would then request its own wants,
+  and the three `Why::Sweep` special cases in `request`, `resolveRequests`
+  and `sweepOnly` could go), a per-unit-time rate, a multithreaded sweep.
+- The subgroup gating for the seen samples (finding 9): a contained change,
+  measured before the slots, not built.
+- A different tile grid or samples per tile (8 × 6 and 3): at equal total
+  samples more samples per tile and smaller tiles detect equally well, and
+  smaller tiles cost less in the shader and cut competition between probes.
 
-**B. The probes**
-5. **Invisible with the view off**: a separate probe pass, depth-tested
-   against the final depth with no G-buffer write, the per-tile pick done in
-   its fragment shader, magenta into the HDR target with the view on. Probes
-   become a list of boxes, not mesh items, which also removes their item,
-   version and install bookkeeping. Not scoped. Without it, a probe hides what
-   is behind it; it would show a hole for a frame or two instead.
-6. **Coarse back to a probe** after a long unseen time, for GPU memory. No
-   current need (the pool is 14–19% full).
-
-**C. The sampling**
-7. **Tile grid and samples per tile** (8 × 6 and 3). At equal total samples,
-    more samples per tile and smaller tiles detect equally well; smaller
-    tiles cost less in the shader (each pixel loops over its tile's slots)
-    and cut competition between probes. Chosen as starting values; the picks
-    shared the grid.
-8. **The subgroup gating** for the seen samples (finding 9): a contained
-    change, measured, not built.
-9. **The dots' array size** follows `kSamplesPerTile`; it need not.
-10. **Watch:** slots 0 and 1 sit idle in tiles with no probe and no flagged
-    2D, leaving one uniform sample there; whether coarse-to-fine feels slower
-    for it. Not measured.
-
-**D. To measure**
-11. **The Surveyor plan's time and how often plans run**: registered
+**To measure**
+1. **The Surveyor plan's time and how often plans run**: registered
     (`terrain.plan_us`, `terrain.plans`), not yet read.
-12. **The wait from request to made**, one histogram over every source
+2. **The wait from request to made**, one histogram over every source
     (`terrain.request_to_made_us`): registered, not yet read. It runs from
     the request first made to the leaf made, not to its mesh installed (the
     upload has its own latency, `mesh.upload.latency_frames`); a request that
     expired and was asked again counts from the later ask. Per source is an
     array of the same, if the aggregate looks odd. Whether nearest-first
     starves a source is read off its tail; no separate measure.
-13. **Holes above ground with no probe** (frontier probes are underground only):
+3. **Holes above ground with no probe** (frontier probes are underground only):
     a mesh not installed, an evicted node, start-up and jumps. The 2D is
     expected to backstop them through Sample2D; not checked. Measure the frames
     until the hole closes, and which source closes it.
-14. **Frontier probes** (`markFrontierProbes`): the scan's cost
+4. **Frontier probes** (`markFrontierProbes`): the scan's cost
     (`terrain.frontier_scan_us`, registered, not yet read) and the look of a large probe (whole-leaf boxes, up
     to 256 units within the handover).
 
-**E. Next to this survey, not part of it**
-15. **Water** (octree step 7): the item-ID buffer never sees translucent
+**Adjacent work, not part of this survey**
+5. **Water** (octree step 7): the item-ID buffer never sees translucent
     water, so "seen" can't gate its refinement; proposed: a node known to be
     water always refines.
-16. **Holes after a turn**: the aim is that lag shows as coarseness, never a
+6. **Holes after a turn**: the aim is that lag shows as coarseness, never a
     hole. Turning toward an unseen octant now shows a probe on a new line of
     sight, brief, which has been accepted for now.
-17. **Non-visible loading** (a section of `octree-overhaul.md` still to be
+7. **Non-visible loading** (a section of `octree-overhaul.md` still to be
     written).
