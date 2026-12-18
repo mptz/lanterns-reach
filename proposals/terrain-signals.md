@@ -326,31 +326,33 @@ Grouped; each says what depends on it.
    is behind it; it would show a hole for a frame or two instead.
 6. **Coarse back to a probe** after a long unseen time, for GPU memory. No
    current need (the pool is 14–19% full).
-7. **Holes above ground with no probe** (frontier probes are underground
-   only): a mesh not installed, an evicted node, start-up and jumps. The
-   2D backstops them; whether that is enough is unchecked.
-8. **Frontier probes: unmeasured.** The scan's cost after a plan and after
-   nodes are made, and the look of a large probe (whole-leaf boxes, up to 256 units within the handover).
 
 **C. The sampling**
-9. **Tile grid and samples per tile** (8 × 6 and 3). At equal total samples,
+7. **Tile grid and samples per tile** (8 × 6 and 3). At equal total samples,
     more samples per tile and smaller tiles detect equally well; smaller
     tiles cost less in the shader (each pixel loops over its tile's slots)
     and cut competition between probes. Chosen as starting values; the picks
     shared the grid.
-10. **The subgroup gating** for the seen samples (finding 9): a contained
+8. **The subgroup gating** for the seen samples (finding 9): a contained
     change, measured, not built.
-11. **The dots' array size** follows `kSamplesPerTile`; it need not.
-12. **Watch:** slots 0 and 1 sit idle in tiles with no probe and no flagged
+9. **The dots' array size** follows `kSamplesPerTile`; it need not.
+10. **Watch:** slots 0 and 1 sit idle in tiles with no probe and no flagged
     2D, leaving one uniform sample there; whether coarse-to-fine feels slower
     for it. Not measured.
 
 **D. To measure**
-13. The Surveyor plan's time, and how often plans run (a registered metric).
-14. The latency from a sighting to the node installed, per source, so shares
+11. The Surveyor plan's time, and how often plans run (a registered metric).
+12. The latency from a sighting to the node installed, per source, so shares
     of the build could be set from data.
-15. Whether nearest-first starves any source's requests (the wanted set's
+13. Whether nearest-first starves any source's requests (the wanted set's
     age at its make).
+14. **Holes above ground with no probe** (frontier probes are underground only):
+    a mesh not installed, an evicted node, start-up and jumps. The 2D is
+    expected to backstop them through Sample2D; not checked. Measure the frames
+    until the hole closes, and which source closes it.
+15. **Frontier probes** (`markFrontierProbes`): the scan's cost after a plan and
+    after nodes are made, and the look of a large probe (whole-leaf boxes, up
+    to 256 units within the handover).
 
 **E. Naming and cleanup**
 16. `gap_picks.h`, the `gap::` namespace, `Feature::Gaps` and the
