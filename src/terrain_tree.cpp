@@ -179,14 +179,31 @@ const std::array<TerrainNodeId, 8>& Terrain::octantsOf(TerrainNodeId id) {
                  "octants of a node that isn't a live cube node of a chunk's size or more");
     const NodeBox parentBox = nodes_[id].box;
     const std::int64_t half = std::int64_t{1} << (parentBox.log2Size - 1);
+    auto octantBox = [&](int k) {
+        return NodeBox{NodeKind::Cube,
+                       {parentBox.min.x + ((k & 1) != 0 ? half : 0), parentBox.min.y + ((k & 2) != 0 ? half : 0),
+                        parentBox.min.z + ((k & 4) != 0 ? half : 0)},
+                       parentBox.log2Size - 1};
+    };
     std::array<TerrainNodeId, 8> ids{};
+    if (!nodes_[id].isLeaf()) {
+        // Split: the plan's children are its octants (a node covering each
+        // octant is one node).
+        const std::vector<TerrainNodeId>& kids = sets_[nodes_[id].children].nodes;
+        FATAL_UNLESS(kids.size() == 8, "a split cube node without 8 children");
+        for (int k = 0; k < 8; ++k) {
+            const TerrainNodeId o = kids[static_cast<std::size_t>(k)];
+            FATAL_UNLESS(nodes_[o].box == octantBox(k), "a child not in octant order");
+            nodes_[o].octant = true;
+            nodes_[o].octantIndex = static_cast<std::uint8_t>(k);
+            ids[static_cast<std::size_t>(k)] = o;
+        }
+        return octants_.emplace(id, ids).first->second;
+    }
     for (int k = 0; k < 8; ++k) {
         const TerrainNodeId o = allocNode();
-        --liveNodes_;  // an octant isn't a planned node: liveNodes counts those
-        nodes_[o].box = {NodeKind::Cube,
-                         {parentBox.min.x + ((k & 1) != 0 ? half : 0), parentBox.min.y + ((k & 2) != 0 ? half : 0),
-                          parentBox.min.z + ((k & 4) != 0 ? half : 0)},
-                         parentBox.log2Size - 1};
+        --liveNodes_;  // an unsplit node's octant isn't a planned node: liveNodes counts those
+        nodes_[o].box = octantBox(k);
         nodes_[o].parent = id;
         nodes_[o].octant = true;
         nodes_[o].octantIndex = static_cast<std::uint8_t>(k);
@@ -194,6 +211,34 @@ const std::array<TerrainNodeId, 8>& Terrain::octantsOf(TerrainNodeId id) {
         ids[static_cast<std::size_t>(k)] = o;
     }
     return octants_.emplace(id, ids).first->second;
+}
+
+void Terrain::unadopt(TerrainNodeId id) {
+    // A child that is its parent's octant node goes back to being only that:
+    // evicted as a node (its meshes, its own octants), not freed.
+    FATAL_UNLESS(nodes_[id].live && nodes_[id].octant && nodes_[id].isLeaf(), "unadopting a node that isn't a leaf octant");
+    if (evicted_) evicted_(id);
+    if (const auto it = octants_.find(id); it != octants_.end()) {
+        for (TerrainNodeId o : it->second) {
+            nodes_[o].live = false;
+            freeNodes_.push_back(o);
+        }
+        octants_.erase(it);
+    }
+    TerrainNode& n = nodes_[id];
+    const NodeBox box = n.box;
+    const TerrainNodeId parent = n.parent;
+    const std::uint8_t index = n.octantIndex;
+    const bool seen = n.seen;
+    n = TerrainNode{};
+    n.live = true;
+    n.box = box;
+    n.parent = parent;
+    n.octant = true;
+    n.octantIndex = index;
+    n.seen = seen;
+    n.detail = Detail::None;
+    --liveNodes_;
 }
 
 void Terrain::freeNode(TerrainNodeId id) {
@@ -282,11 +327,29 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
     // children cover its area, then drops them (reportUnmeshed).
     const SiblingSetId set = allocSet();
     sets_[set].parent = id;
+    const auto octants = octants_.find(id);  // its octant nodes, if it was meshed: they become the children
+    std::size_t k = 0;
     for (const NodeBox& b : outputBoxes({Dimension::Terra, box, Produce::Children})) {
-        const TerrainNodeId c = allocNode();
+        TerrainNodeId c;
+        if (octants != octants_.end()) {
+            c = octants->second[k];
+            FATAL_UNLESS(nodes_[c].box == b, "a child not in octant order");
+            // A fresh child but for the octant's identity and what the view reported of it.
+            const bool seen = nodes_[c].seen;
+            const std::uint8_t index = nodes_[c].octantIndex;
+            nodes_[c] = TerrainNode{};
+            nodes_[c].live = true;
+            nodes_[c].octant = true;
+            nodes_[c].octantIndex = index;
+            nodes_[c].seen = seen;
+            ++liveNodes_;
+        } else {
+            c = allocNode();
+        }
         nodes_[c].box = b;
         nodes_[c].parent = id;
         sets_[set].nodes.push_back(c);
+        ++k;
     }
     nodes_[id].children = set;
     idle_ = false;
@@ -300,7 +363,8 @@ void Terrain::merge(TerrainNodeId id) {
     requestsStale_ = true;
     for (TerrainNodeId c : sets_[set].nodes) {
         merge(c);
-        freeNode(c);
+        if (nodes_[c].octant) unadopt(c);
+        else freeNode(c);
     }
     sets_[set].live = false;
     sets_[set].nodes.clear();
@@ -379,6 +443,10 @@ std::vector<std::string> Terrain::validate() const {
                 // 15 (octree). seen octants only on a meshed cube node (at its
                 // rung's size, or held).
                 if (seenOctants(id) != 0 && !n.meshed) fail("15: seen octants on a cube node not meshed", n);
+                // 18 (octree, unified nodes). A split node that has octant nodes has them
+                // as its children, one node covering each octant.
+                if (const auto* o = octantsIfAny(id); o != nullptr && !n.isLeaf() && !std::equal(o->begin(), o->end(), sets_[n.children].nodes.begin(), sets_[n.children].nodes.end()))
+                    fail("18: a split node's children are not its octant nodes", n);
             } else if (octantsIfAny(id) != nullptr) {
                 fail("15: octants on a column node", n);
             }
@@ -841,11 +909,8 @@ bool Terrain::step2D(BuildStats& stats) {
 bool Terrain::seenChild(TerrainNodeId id) const {
     const TerrainNode& n = nodes_[id];
     if (n.isRoot() || n.classified || !n.atDrawSize() || n.detail == Detail::None) return false;
-    const TerrainNode& p = nodes_[n.parent];
-    if (!p.meshed) return false;  // not under a held node: no swap waits
-    const std::vector<TerrainNodeId>& kids = sets_[p.children].nodes;
-    const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), id) - kids.begin());
-    return k < 8 && (seenOctants(n.parent) >> k & 1u) != 0;
+    if (!nodes_[n.parent].meshed) return false;  // not under a held node: no swap waits
+    return n.octant && n.seen;
 }
 
 bool Terrain::step3D(BuildStats& stats) {

@@ -172,13 +172,24 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
    gone (an item's octant is found among its node's 8). `nodes_` became a
    deque, so a node's address holds when octants are made during a build.
    The five baseline captures are identical to stage 0; both suites pass.
-   Left for stage 3: adopting the octant nodes as the plan's children, so the
-   two nodes covering one octant (an octant node and the plan's child) become
-   one.
-2. **One probe.** Merge the sub-cube probe and the unmade-child probe, and
-   drop `seenChild` and `swapWants`.
-3. **The draw rule per node.** The swap per octant, with the held state moved
-   from the node to its mesh.
+   The octant nodes became the plan's children in stage 2.
+2. **Adoption.** Built. A split node's children are its octant nodes: when the
+   plan splits a meshed node, `addChildren` takes its octant nodes as the
+   children (fresh but for their identity and `seen`); when the plan splits a
+   node that is meshed later, `octantsOf` flags the existing children as its
+   octants. A merge puts an octant child back to a bare octant node (evicted and
+   reset, `Terrain::unadopt`), not freed; a child that was never an octant is
+   freed as before. `liveNodes()` still counts only planned nodes. `seenChild`
+   is now the child's own `seen` flag, with no index search (the mask is gone);
+   `swapWants` stays as a one-line wrapper. Invariant 18: a split node that has
+   octant nodes has them as its children. The baseline captures are identical
+   and both suites pass.
+3. **One probe, and the draw rule per node.** The sub-cube probe, the
+   unmade child's probe and the frontier probe become one mechanism, and the swap
+   per octant, together: a probe is a node's mesh state, and a node's mesh is one
+   of its own items, which needs the draw flags to be per node (today they are
+   per planned node, over its `items_`). Merging the probes alone would put an
+   item on a node that is not a draw node.
 4. **The plan by one input.** Replace the band radii, split radii, fine reach
    and `splitReach` with R and R3, sample the roots at 16-unit cells, with defaults that reproduce
    today's fine reaches. Then compare against the baseline: chunks made, 3D

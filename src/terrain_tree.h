@@ -232,7 +232,7 @@ public:
     // Adds all the node's children as boxes (unmade); fatal if it has
     // children, is chunk-sized or is certain. A drawable leaf's meshes go at
     // once (v0.2.14 step d: an upgrade releases the old leaf).
-    SiblingSetId addChildren(TerrainNodeId id);
+    SiblingSetId addChildren(TerrainNodeId id);  // a meshed node's octant nodes become its children (octantsOf)
     // Evicts the node's descendants, deepest first. A cube node left a
     // drawable leaf that wasn't made as one is unmade (v0.2.14 step d).
     void merge(TerrainNodeId id);
@@ -417,6 +417,7 @@ private:
     TerrainNodeId allocNode();
     SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
+    void unadopt(TerrainNodeId id);  // a leaf octant node, evicted and reset, not freed (merge)
     TerrainNodeId columnRootOver(const cartographer::NodeBox& b) const;  // the column root under a box
 public:
     // The finest classified column node whose footprint holds the box (none: no
