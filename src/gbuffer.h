@@ -6,8 +6,9 @@
 //   GB0   R8G8B8A8_SRGB        albedo RGB, A = 1
 //   GB1   R16G16_UNORM         octahedral-encoded world-space normal
 //   GB2   R8G8B8A8_UNORM       roughness, metallic, reflectance, A = 0
-//   GB3   R32_UINT             material id (0 = none) → material table, low 16
-//                              bits; the item id + 1 (0 = none), high 16
+//   GB3   R32_UINT             material id (0 = none) → material table, low 15
+//                              bits (bit 15: a 2D node standing as a probe, octree
+//                              step 6e); the item id + 1 (0 = none), high 16
 //                              (octree plan step 2: the seen samples)
 //   Depth D32_SFLOAT_S8_UINT   reverse-Z depth (cleared to 0.0 = background, infinitely far);
 //                              stencil bit 0: the 3D drew here (octree step 6a: the 2D

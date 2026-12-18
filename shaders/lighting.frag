@@ -37,7 +37,7 @@ layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[
 // for the gaps view.
 const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
-const uint kSamplesPerTile = 2u;
+const uint kSamplesPerTile = 3u;
 const uint kSampleDepthShift = 34u, kSampleDepthMax = (1u << 14u) - 1u, kSampleRandomShift = 48u;
 const float kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0, kSampleNear = 0.05;
 layout(set = 1, binding = 2, std430) buffer Gaps {
@@ -50,39 +50,49 @@ layout(set = 1, binding = 2, std430) buffer Gaps {
 
 uint gapScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
 
-// The seen samples (gap_picks.h): a drawn pixel offers a key to each of its
-// tile's samples, the largest winning. A subgroup whose drawn pixels share
-// a tile takes its largest key first, so one lane reads the stored key and
-// does the atomic only if its own is larger; a subgroup across tiles offers
-// lane by lane. The random bits need no quality (owner): one multiply.
+// The seen samples (gap_picks.h): a drawn pixel is in exactly one class and
+// offers its key to that class's slot, the largest winning: slot 0 the probes'
+// pixels, slot 1 the 2D standing as a probe for the missing 3D (GB3's bit 15),
+// slot 2 every other drawn pixel. A subgroup whose pixels share a tile takes
+// its largest key first, so one lane reads the stored key and does the atomic
+// only if its own is larger; when they also share a class, one reduction does
+// it. A subgroup across tiles offers lane by lane. The random bits need no
+// quality (owner): one multiply.
+void offerKey(uint slot, uint first, uint r, uint idx, uint item, float depth) {
+    // Its view distance, log-encoded (octree step 6a: depth = near / z).
+    float z = kSampleNear / depth;
+    uint q = uint(clamp(round((log2(z) - kSampleDepthLog2Lo) / (kSampleDepthLog2Hi - kSampleDepthLog2Lo) * float(kSampleDepthMax)),
+                        0.0, float(kSampleDepthMax)));
+    uint64_t key = (uint64_t(r) << kSampleRandomShift) | (uint64_t(q) << kSampleDepthShift) | (uint64_t(idx) << 16) | uint64_t(item);
+    if (key > gapSeen[first + slot]) atomicMax(gapSeen[first + slot], key);
+}
+
 void offerSample(ivec2 px, float depth) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
     uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
     uint ids = texelFetch(gb3, px, 0).r;
     uint item = ids >> 16u;  // the item id + 1 (gbuffer.h)
-    // A visibility probe's pixel (its material's property, octree step 6e): the
-    // only kind eligible for slot 0, and not eligible for slot 1.
-    bool probe = (uint(materials[ids & 0xFFFFu].pbr.w) & 2u) != 0u;
+    // The pixel's class: a visibility probe (its material's property), or the 2D
+    // standing as a probe for the missing 3D (the item's flag, in GB3's bit 15),
+    // or any other drawn pixel.
+    bool probe = (uint(materials[ids & 0x7FFFu].pbr.w) & 2u) != 0u;
+    uint slot = probe ? 0u : (ids & 0x8000u) != 0u ? 1u : 2u;
     uint h = (uint(px.x) * 0x9E3779B1u ^ uint(px.y) * 0x85EBCA77u ^ gapSeed) * 0xC2B2AE3Du;
     h ^= h >> 15;
+    uint r = h >> 16u;
     uint t = tile.y * kGapTilesX + tile.x, first = t * kSamplesPerTile;
     bool oneTile = subgroupAllEqual(t);
+    // The subgroup's winner in 32 bits (its random bits, then its lane, so no two
+    // lanes tie); only it builds the 64-bit key and offers it.
+    uint rank = (r << 16u) | gl_SubgroupInvocationID;
+    if (oneTile && subgroupAllEqual(slot)) {
+        if (subgroupMax(rank) == rank) offerKey(slot, first, r, idx, item, depth);
+        return;
+    }
     for (uint n = 0u; n < kSamplesPerTile; ++n) {
-        uint r = n == 0u ? h >> 16u : h & 0xFFFFu;
-        // Slot 0 takes probe pixels alone, slot 1 every other drawn pixel, so a
-        // pixel is never offered to both. The subgroup's winner among the eligible
-        // lanes in 32 bits (its random bits, then its lane, so no two lanes tie;
-        // 0 for an ineligible lane); only it builds the 64-bit key and offers it.
-        bool eligible = probe == (n == 0u);
-        uint rank = eligible ? ((r << 16u) | gl_SubgroupInvocationID) : 0u;
-        bool offer = eligible && (!oneTile || subgroupMax(rank) == rank);
-        if (!offer) continue;
-        // Its view distance, log-encoded (octree step 6a: depth = near / z).
-        float z = kSampleNear / depth;
-        uint q = uint(clamp(round((log2(z) - kSampleDepthLog2Lo) / (kSampleDepthLog2Hi - kSampleDepthLog2Lo) * float(kSampleDepthMax)),
-                            0.0, float(kSampleDepthMax)));
-        uint64_t key = (uint64_t(r) << kSampleRandomShift) | (uint64_t(q) << kSampleDepthShift) | (uint64_t(idx) << 16) | uint64_t(item);
-        if (key > gapSeen[first + n]) atomicMax(gapSeen[first + n], key);
+        bool eligible = slot == n;
+        uint rankN = eligible ? rank : 0u;
+        if (eligible && (!oneTile || subgroupMax(rankN) == rankN)) offerKey(n, first, r, idx, item, depth);
     }
 }
 
@@ -93,17 +103,17 @@ bool nearShown(uint s, ivec2 px) {
     return max(abs(px.x - p.x), abs(px.y - p.y)) <= 1;
 }
 // The latest readback's samples (two frames late): a slot 0 sample (the probes')
-// yellow, a slot 1 sample (every other drawn pixel) cyan. False where there is
-// none.
+// yellow, a slot 1 sample (the 2D standing as a probe) green, a slot 2 sample
+// (every other drawn pixel) cyan. False where there is none.
 bool shownDot(ivec2 px, out vec3 dot) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
     uint t = tile.y * kGapTilesX + tile.x;
     dot = vec3(1.0, 1.0, 0.0);
     if (nearShown(gapShownSeen[t * kSamplesPerTile], px)) return true;
+    dot = vec3(0.0, 1.0, 0.0);
+    if (nearShown(gapShownSeen[t * kSamplesPerTile + 1u], px)) return true;
     dot = vec3(0.0, 1.0, 1.0);
-    for (uint k = 1u; k < kSamplesPerTile; ++k)
-        if (nearShown(gapShownSeen[t * kSamplesPerTile + k], px)) return true;
-    return false;
+    return nearShown(gapShownSeen[t * kSamplesPerTile + 2u], px);
 }
 
 
@@ -139,7 +149,7 @@ void main() {
     }
     // A visibility probe (its material's property) is black, and magenta only with
     // the gaps view on (Right Alt+G): it stands in for what isn't installed yet.
-    if ((pc.flags & 1u) == 0u && (uint(materials[texelFetch(gb3, px, 0).r & 0xFFFFu].pbr.w) & 2u) != 0u) {
+    if ((pc.flags & 1u) == 0u && (uint(materials[texelFetch(gb3, px, 0).r & 0x7FFFu].pbr.w) & 2u) != 0u) {
         outHDR = vec4(0.0, 0.0, 0.0, 1.0);
         return;
     }
@@ -152,7 +162,7 @@ void main() {
 
     // Ambient: a crude stand-in for image-based light (none until IBL) —
     // diffuse color plus F0 as the specular response.
-    vec3 color = materials[texelFetch(gb3, px, 0).r & 0xFFFFu].emissive.rgb * albedo;  // the material id (gbuffer.h)
+    vec3 color = materials[texelFetch(gb3, px, 0).r & 0x7FFFu].emissive.rgb * albedo;  // the material id (gbuffer.h)
     color += pc.ambient * (albedo * (1.0 - m.g) + fresnelF0(albedo, m.g, m.b));
     color += shadePbr(n, v, pc.toLight.xyz, albedo, m.r, m.g, m.b) * pc.sun.rgb;
 

@@ -254,7 +254,9 @@ GpuItem Renderer::tableEntry(std::uint32_t id) const {
     const WorldPos origin = it.origin;
     const std::uint8_t signal = id < signal_.size() ? signal_[id] : std::uint8_t{0};
     const int slopes = quad::slopeNormals(it.cellLog2) ? 1 << 9 : 0;  // the quads carry slope normals (packed_quad.h)
-    const CameraCell o = splitIntoCell(origin, slopes, std::ldexp(1.0f, it.cellLog2));
+    const std::uint8_t itemKind = id < kind_.size() ? kind_[id] : std::uint8_t{0};
+    const int standsAsProbe = (itemKind & kTerrain2DProbe) != 0 ? 1 << 10 : 0;  // GB3's bit 15 (a 2D node standing as a probe)
+    const CameraCell o = splitIntoCell(origin, slopes | standsAsProbe, std::ldexp(1.0f, it.cellLog2));
     e.cell = o.cell;
     e.frac = o.frac;
     const RangeInfo& info = pool_->info(it.range);

@@ -9,12 +9,15 @@
 // their pixels for the gaps view (the dots).
 //
 // Seen samples (owner, 2026-12-12: a trickle): per tile and frame
-// kSamplesPerTile 64-bit keys, the largest a pixel offers winning. Slot 0 is
-// the probes' (octree step 6e): only pixels of a probe's material (BlockDef:
-// "probe") are eligible, so a tile with a probe in view always yields one, and
-// a lone sliver is found at once. Slot 1 is every other drawn pixel, so a tile
-// with anything drawn always yields one and an item's chance is its share of
-// the tile's drawn, non-probe pixels. No pixel is offered to both. A key, from
+// kSamplesPerTile 64-bit keys, the largest a pixel offers winning. Each drawn
+// pixel is in exactly one class (octree step 6e) and offers its key to that
+// class's slot. Slot 0 is the probes': only pixels of a probe's material
+// (BlockDef: "probe") are eligible, so a tile with a probe in view always
+// yields one, and a lone sliver is found at once. Slot 1 is the 2D standing as
+// a probe for the missing 3D: pixels of an item the CPU flagged (a column node
+// of the quadtree's finest size, in the 3D's reach; GB3's bit 15), which are
+// visible only where the 3D drew nothing. Slot 2 is every other drawn pixel, so
+// an item's chance is its share of the tile's other pixels. A key, from
 // bit 0: the item id + 1 the pixel shows (GB3's high bits; 16 bits), the
 // pixel's index in its tile XOR the frame's scramble (kIndexBits), the pixel's
 // view distance (kSampleDepthBits, from bit 34: log2 from kSampleDepthLog2Lo
@@ -26,7 +29,7 @@
 //
 // The dots (the gaps view, Right Alt+G): the latest readback's samples at their
 // pixels, (x + 1) | y << 16, 0 none, by slot, written by the CPU; slot 0
-// yellow, slot 1 cyan.
+// yellow, slot 1 green, slot 2 cyan.
 
 #include <cmath>
 #include <cstdint>
@@ -37,7 +40,7 @@ inline constexpr std::uint32_t kGapTilesX = 8, kGapTilesY = 6, kGapTiles = kGapT
 inline constexpr std::uint32_t kIndexBits = 18;  // a tile's pixels: 480 × 360 at 3840 × 2160 fits
 inline constexpr std::uint32_t kIndexMask = (1u << kIndexBits) - 1u;
 inline constexpr std::uint32_t kHeaderWords = 4;  // seed, tile width, tile height, a spare (the 64-bit keys follow, 8-aligned)
-inline constexpr std::uint32_t kSamplesPerTile = 2;
+inline constexpr std::uint32_t kSamplesPerTile = 3;  // slot 0 the probes', 1 the 2D standing as a probe, 2 every other drawn pixel
 inline constexpr std::uint32_t kSampleDepthShift = 34, kSampleDepthBits = 14, kSampleRandomShift = 48;
 inline constexpr std::uint32_t kSampleDepthMax = (1u << kSampleDepthBits) - 1u;
 // The encoded distance's range (units, log2): the near plane (Camera::kNear,
@@ -49,7 +52,7 @@ inline constexpr std::uint64_t kSampleOffset = 4ull * kHeaderWords;  // bytes: t
 static_assert(kSampleOffset % 8 == 0, "the seen samples' 64-bit keys must be 8-aligned (std430)");
 // The latest samples' pixels (the gaps view's dots, octree step 6e): per tile
 // kSamplesPerTile of them, by slot, (x + 1) | y << 16, 0 none, written by the
-// CPU like shown[]; slot 0 yellow, slot 1 cyan.
+// CPU; slot 0 yellow, slot 1 green, slot 2 cyan.
 inline constexpr std::uint64_t kShownSampleOffset = kSampleOffset + 8ull * kSamples;
 inline constexpr std::uint64_t kBufferBytes = kShownSampleOffset + 4ull * kSamples;
 

@@ -135,7 +135,7 @@ public:
     // column node's items, with kTerrainInReach where its footprint meets a
     // cube root's (the 3D's extent), 0 for the rest; then nothing until the
     // next change.
-    static constexpr std::uint8_t kTerrain2D = 1, kTerrainInReach = 2;  // Renderer's
+    static constexpr std::uint8_t kTerrain2D = 1, kTerrainInReach = 2, kTerrain2DProbe = 4;  // Renderer's
     std::vector<std::pair<std::uint32_t, std::uint8_t>> terrainKinds() { return std::exchange(kindsChanged_, {}); }
     // A node's items' terrain kind, as terrainKinds gives it.
     std::uint8_t terrainKind(TerrainNodeId id) const;

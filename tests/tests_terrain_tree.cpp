@@ -2368,6 +2368,56 @@ void testFrontierProbes() {
                 flagged, probed, candidates, suppressed);
 }
 
+// The 2D standing as a probe for the missing 3D (octree step 6e): a column node in the
+// 3D's reach at the quadtree's finest size (the cap, spacing 8, 512 units with 3D on)
+// carries kTerrain2DProbe, and no other does; with 3D off, none.
+void testTwoDProbeKind() {
+    SurveyorRules rules;
+    rules.realBlocks = 96.0;
+    TerrainView view("lantern", registry(), 1, rules);
+    const WorldPos vp = groundViewpoint("lantern");
+    for (int i = 0; i < 60; ++i) {
+        (void)view.update(vp);
+        (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
+        if (i > 3 && view.settled()) break;
+    }
+    const Terrain& t = view.terrain();
+    const double cap = view.surveyor().capSpacing();
+    int flagged = 0, inReachOther = 0, wrong = 0;
+    std::set<int> sizes;
+    std::vector<TerrainNodeId> stack(t.roots().begin(), t.roots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (!n.isLeaf())
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        const std::uint8_t kind = view.terrainKind(id);
+        const bool inReach = (kind & TerrainView::kTerrainInReach) != 0, probe = (kind & TerrainView::kTerrain2DProbe) != 0;
+        const bool finest = static_cast<double>(std::int64_t{1} << n.box.log2Size) / cartographer::kGridSamples <= cap;
+        if (probe) ++flagged, sizes.insert(n.box.log2Size);
+        else if (inReach) ++inReachOther;
+        wrong += probe != (inReach && finest) ? 1 : 0;
+    }
+    CHECK(cap == 8.0 && flagged > 0 && inReachOther > 0 && wrong == 0 && sizes == std::set<int>{9});
+    rules.threeD = false;
+    TerrainView flat("lantern", registry(), 1, rules);
+    for (int i = 0; i < 20; ++i) (void)flat.update(vp);
+    bool none = true;
+    std::vector<TerrainNodeId> st(flat.terrain().roots().begin(), flat.terrain().roots().end());
+    while (!st.empty()) {
+        const TerrainNodeId id = st.back();
+        st.pop_back();
+        const TerrainNode& n = flat.terrain().node(id);
+        if (!n.isLeaf())
+            for (TerrainNodeId c : flat.terrain().siblings(n.children).nodes) st.push_back(c);
+        none = none && (flat.terrainKind(id) & TerrainView::kTerrain2DProbe) == 0;
+    }
+    CHECK(none);
+    std::printf("  2D probe kind: %d column nodes flagged, all of size 512 (the cap); %d other in-reach nodes not; none with 3D off\n", flagged,
+                inReachOther);
+}
+
 // --- v0.2.16 step b: the trees' states, case by case ---------------------------
 // The cases of design/terrain-states.md, each the behaviour wanted: those
 // that don't hold yet are EXPECT_UNTIL the sub-step that fixes them (b4
@@ -2647,7 +2697,7 @@ void testStatesBoth() {
             const TerrainNode& n = rig.view.terrain().node(id);
             const double x0 = static_cast<double>(n.box.min.x), y0 = static_cast<double>(n.box.min.y);
             if (n.box.kind == NodeKind::Column && p[0] >= x0 && p[0] < x0 + sizeOf(n) && p[1] >= y0 && p[1] < y0 + sizeOf(n) &&
-                rig.view.terrainKind(id) != kInReach2D)
+                (rig.view.terrainKind(id) & kInReach2D) != kInReach2D)
                 ++notInReach;
         }
     }
@@ -3436,7 +3486,7 @@ void testStatesSample2D() {
                 const double x0 = static_cast<double>(n.box.min.x), y0 = static_cast<double>(n.box.min.y);
                 if (n.box.kind == NodeKind::Column && x >= x0 && x < x0 + sizeOf(n) && y >= y0 && y < y0 + sizeOf(n)) col = id;
             }
-            if (!col || rig.view.terrainKind(*col) != kInReach2D || rig.view.itemsOf(*col).empty()) continue;
+            if (!col || (rig.view.terrainKind(*col) & kInReach2D) != kInReach2D || rig.view.itemsOf(*col).empty()) continue;
             ++tried;
             const glm::dvec3 d = glm::dvec3(x, y, z) - glm::dvec3(vp.x, vp.y, vp.z);
             const double dist = glm::length(d);
@@ -3907,6 +3957,7 @@ void runTerrainTreeTests() {
     testSolidChunks();
     testUnseenProbes();
     testFrontierProbes();
+    testTwoDProbeKind();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

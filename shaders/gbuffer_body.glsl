@@ -29,7 +29,8 @@ layout(location = 3) flat in uint inMaterial;
 layout(location = 4) flat in uint inTexInfo;
 layout(location = 5) flat in uvec2 inQuad;
 // xyz: the mesh origin's cell; w: bit 0 texture-variant view, bit 1 variants
-// off, bit 9 the quads' bits 33–40 are slope normals (v0.2.15 d2). (Bits 2–8,
+// off, bit 9 the quads' bits 33–40 are slope normals (v0.2.15 d2), bit 10 a 2D
+// node standing as a probe (octree step 6e). (Bits 2–8,
 // a terrain chunk and its faces' neighbours known, were the boundary-face
 // picks', gone in octree step 6d.)
 layout(location = 6) flat in ivec4 inCell;
@@ -80,7 +81,9 @@ void main() {
     }
     outGB1 = octEncode(normalize(normal));
     outGB2 = vec4(m.pbr.xyz, 0.0);
-    outGB3 = inMaterial | ((inItem + 1u) << 16u);  // the item id + 1 above (gbuffer.h)
+    // Bit 15 of the material half: a 2D node standing as a probe for the missing 3D
+    // (the item's flag, octree step 6e); the item id + 1 above (gbuffer.h).
+    outGB3 = inMaterial | ((inCell.w & (1 << 10)) != 0 ? 0x8000u : 0u) | ((inItem + 1u) << 16u);
     // No emission here: the lighting pass computes it from the material id
     // and this albedo (render/gbuffer-layout).
 }

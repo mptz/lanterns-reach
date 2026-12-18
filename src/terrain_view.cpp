@@ -283,7 +283,7 @@ void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& in
         const TerrainNode& n = terrain_.node(node->second);
         if (n.box.kind == cartographer::NodeKind::Column) {
             ++sampleStats_.twoD;
-            if (terrainKind(node->second) != (kTerrain2D | kTerrainInReach)) continue;
+            if ((terrainKind(node->second) & (kTerrain2D | kTerrainInReach)) != (kTerrain2D | kTerrainInReach)) continue;
             const glm::dvec3 p = glm::dvec3(camera.x, camera.y, camera.z) + ray(s) * (s.distance / gap::kSampleNear);
             if (terrain_.request(cell(p.x), cell(p.y), cell(p.z), Why::Sample2D, now)) ++sampleStats_.found2D;
         } else {
@@ -299,8 +299,12 @@ void TerrainView::requestFromSamples(const WorldPos& camera, const glm::mat4& in
         if (reach <= 0.0) continue;
         ++sampleStats_.walks;
         const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
-        if (e && e->state == CellPass::Want && terrain_.request(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now))
-            ++sampleStats_.found3D;
+        if (!e || e->state != CellPass::Want) continue;
+        // Only where the 2D stands as a probe for the missing 3D (the quadtree's finest nodes in
+        // reach), the same boundary as Sample2D's exact slot: beyond it the 2D is the blend.
+        const TerrainNodeId col = terrain_.columnOver(cartographer::NodeBox{cartographer::NodeKind::Cube, {e->at.x, e->at.y, e->at.z}, cartographer::kChunkLog2});
+        if (col == kNoTerrainNode || (terrainKind(col) & kTerrain2DProbe) == 0) continue;
+        if (terrain_.request(e->at.x + 32, e->at.y + 32, e->at.z + 32, Why::Sample3D, now)) ++sampleStats_.found3D;
     }
     sampleRotate_ += n;
     sampleStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -739,8 +743,12 @@ std::uint8_t TerrainView::terrainKind(TerrainNodeId id) const {
     for (TerrainNodeId r : terrain_.cubeRoots()) {
         const cartographer::NodeBox& rb = terrain_.node(r).box;
         const std::int64_t rs = std::int64_t{1} << rb.log2Size;
-        if (rb.min.x < b.min.x + s && b.min.x < rb.min.x + rs && rb.min.y < b.min.y + s && b.min.y < rb.min.y + rs)
-            return kTerrain2D | kTerrainInReach;
+        if (rb.min.x < b.min.x + s && b.min.x < rb.min.x + rs && rb.min.y < b.min.y + s && b.min.y < rb.min.y + rs) {
+            // The quadtree's finest size (the cap, with 3D on: spacing 8, 512 units) stands as a
+            // probe for the missing 3D: it is visible only where the 3D drew nothing (octree step 6e).
+            const bool finest = surveyor_.capSpacing() > 0.0 && static_cast<double>(s) / cartographer::kGridSamples <= surveyor_.capSpacing();
+            return static_cast<std::uint8_t>(kTerrain2D | kTerrainInReach | (finest ? kTerrain2DProbe : 0));
+        }
     }
     return kTerrain2D;
 }

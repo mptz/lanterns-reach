@@ -35,6 +35,7 @@ layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec3 outAlbedo;
 layout(location = 2) flat out uint outMaterial;
 layout(location = 3) flat out uint outItem;  // its render item id (GB3's high bits)
+layout(location = 4) flat out uint outFlags;  // the item's flags (its cell's w; bit 10: a 2D node standing as a probe)
 
 void main() {
     const ivec4 cell = inItemCell;
@@ -46,5 +47,6 @@ void main() {
     outAlbedo = textureLod(blockTextures, vec3(0.5, 0.5, float(p.x)), 32.0).rgb;
     outMaterial = p.y;
     outItem = uint(gl_InstanceIndex);  // firstInstance names the item (draw_items.glsl)
+    outFlags = uint(inItemCell.w);
     gl_Position = pc.viewProj * vec4(itemOrigin(cell, frac, pc.cameraCell, pc.cameraFrac) + v.pos, 1.0);
 }

@@ -1403,6 +1403,20 @@ them, noted in brackets.
         5.2 s, 34 3D requests, 27 eager, 24 from 2D samples, 5 from 3D
         samples. Tests: the pick-key checks out of `testSampleKeys`; the
         generic request reason in the tree tests is `Why::Sample3D`.
+      - **Built, to try** (2026-12-12): the 2D standing as a probe. The
+        quadtree's finest column nodes (spacing at most `capSpacing()`, 8, so
+        512 units with the 3D on) carry `kTerrain2DProbe`, set in
+        `TerrainView::terrainKind` on in-reach column nodes; `cell.w` bit 10
+        carries it into GB3 bit 15 (the material id is masked `0x7FFF`).
+        `kSamplesPerTile` is 3, one class per pixel: slot 0 probes, slot 1
+        the flagged 2D, slot 2 every other pixel (refinement, `seenOctants`,
+        Sample3D). Sample2D needs the in-reach bits; Sample3D stays and
+        requests only where `Terrain::columnOver` of its cell has the flag,
+        so it ends near 1,400 to 1,600 and picks up the skyline band. Dots:
+        yellow, green, cyan. `testTwoDProbeKind` (48 flagged nodes, all 512
+        units, none with the 3D off); `gaps_check` quiet at 7.4 s, 26 chunks
+        from 2D samples, 5 from 3D. Not yet run: the full suites, the
+        HD 620.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].

@@ -452,12 +452,14 @@ sample its noise again for a Brick; it is gone.
   material has a property (`"probe": true` in its JSON, bit 1 of the
   material table's shading-model value, `pbr.w`), which the lighting pass
   reads for each drawn pixel (GB3's material id). Slot 0 of each tile's
-  seen samples takes probe pixels alone and slot 1 every other drawn pixel,
-  so no pixel is offered to both. A tile with a probe in view then yields a
+  seen samples takes probe pixels alone, slot 1 the 2D standing as a probe
+  (a quadtree column node of 512 units or less, flagged in GB3 bit 15), and
+  slot 2 every other drawn pixel, so no pixel is offered to more than one. A tile with a probe in view then yields a
   probe sample every frame, a lone sliver included; only the probes in the
-  tile compete for it. The cost: the uniform slot is one per tile, not two,
-  for everything else (coarse to fine, the 2D-to-3D samples), and tiles
-  with no probe leave slot 0 idle. The sample reaches the CPU as any other
+  tile compete for it. The cost: the uniform slot is one per tile for
+  everything else (coarse to fine), and tiles with no probe or flagged 2D
+  leave slots 0 and 1 idle. Sample3D requests only where the 2D-probe flag
+  is set over the sample's cell. The sample reaches the CPU as any other
   (`noteSamples`); a probe is drawn into the item-ID target, so it is opaque
   while it stands: black, magenta with the gaps view on (Right Alt+G; the
   lighting pass shades the probe material). A buried node's probe is hidden behind the
@@ -477,8 +479,8 @@ sample its noise again for a Brick; it is gone.
   long unseen time, for GPU memory; probes at the frontier of made terrain.
 - **Debugging:** in the gaps view, each readback's seen samples are painted
   at their pixels, for that readback only, whatever they led to: the probe
-  sample (slot 0) yellow, and the uniform sample (slot
-  1) cyan.
+  sample (slot 0) yellow, the 2D-probe sample (slot 1) green and the uniform
+  sample (slot 2) cyan.
 
 ## The draw rule
 

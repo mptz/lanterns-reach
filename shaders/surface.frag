@@ -13,6 +13,7 @@ layout(location = 0) in vec3 inNormal;
 layout(location = 1) in vec3 inAlbedo;
 layout(location = 2) flat in uint inMaterial;
 layout(location = 3) flat in uint inItem;
+layout(location = 4) flat in uint inFlags;
 
 layout(location = 0) out vec4 outGB0;  // albedo (sRGB target), A = 1
 layout(location = 1) out vec2 outGB1;  // octahedral normal
@@ -24,5 +25,6 @@ void main() {
     outGB0 = vec4(inAlbedo, 1.0);
     outGB1 = octEncode(normalize(inNormal));
     outGB2 = vec4(m.pbr.xyz, 0.0);
-    outGB3 = inMaterial | ((inItem + 1u) << 16u);
+    // Bit 15 of the material half: a 2D node standing as a probe for the missing 3D.
+    outGB3 = inMaterial | ((inFlags & (1u << 10)) != 0u ? 0x8000u : 0u) | ((inItem + 1u) << 16u);
 }

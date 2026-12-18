@@ -15,8 +15,8 @@ section 6, not guessed. The design of the node states and probes is in
 Terms. A **seen sample** is a drawn pixel the lighting pass picked, with its
 item id and view distance. A **probe** is a stand-in drawn where a node's
 real mesh isn't on the GPU yet: it asks, when a sample lands on it, for the
-real thing. A **slot** is one of a tile's sample picks (0: probes, 1: every
-other drawn pixel). A **sighting** is anything a handler can act on: a
+real thing. A **slot** is one of a tile's sample picks (0: probes, 1: the 2D
+standing as a probe, 2: every other drawn pixel). A **sighting** is anything a handler can act on: a
 sample, a sweep ray.
 
 ## 1. The questions the terrain system keeps answering
@@ -52,7 +52,7 @@ Sample2D, Sample3D, Sweep` (and `Untagged`, which should never occur).
 ### 2.2 The seen samples (questions 2 and 3; the GPU's pixels, read back)
 
 The screen is a fixed grid of 8 × 6 tiles. Per tile and frame the lighting
-pass keeps two keys by `atomicMax`, so 96 samples a frame, read back a frame
+pass keeps three keys by `atomicMax`, so 144 samples a frame, read back a frame
 or two late (two frames in flight). A key is random bits (the rank), the
 pixel's log view distance, its index in the tile (scrambled each frame) and
 its item id + 1 (GB3's high bits).
@@ -60,8 +60,13 @@ its item id + 1 (GB3's high bits).
   eligible (`"probe": true` in its JSON; bit 1 of the material table's
   shading-model value, `pbr.w`; the ghost is bit 0). A tile with a probe in
   view yields one every frame, and a lone sliver is found at once.
-- **Slot 1 is every other drawn pixel.** An item's chance is its share of the
-  tile's non-probe drawn pixels. No pixel is offered to both slots.
+- **Slot 1 is the 2D standing as a probe.** The quadtree's finest column
+  nodes (spacing at most `Surveyor::capSpacing()`, 512 units with the 3D on)
+  carry the flag `kTerrain2DProbe`, set in `TerrainView::terrainKind`, which
+  the item's `cell.w` bit 10 carries into GB3 bit 15. None with the 3D off.
+- **Slot 2 is every other drawn pixel.** An item's chance is its share of the
+  tile's remaining drawn pixels. Each pixel is offered to one slot only. This
+  is the slot that feeds refinement, `seenOctants` and Sample3D.
 
 What the CPU does with a sample depends on what the item id gives it:
 
@@ -69,15 +74,15 @@ What the CPU does with a sample depends on what the item id gives it:
 |---|---|---|
 | A **probe** (an unmade node's, or a sub-cube at probe) | The id alone | The node is requested (`Why::Probe`); a sub-cube's coarse mesh installs |
 | A **sub-cube** drawn coarse or fine | The id alone | Marked seen (`seenAt`, the node's `seenOctants`); it refines to fine, and an upgrade's swap candidates follow |
-| The **2D in the 3D's reach** (Sample2D) | The id and a point | The pixel's world position is rebuilt from its screen position and distance; the node containing it is requested (`Why::Sample2D`). The 2D is shown only where the 3D drew nothing, so the 3D is missing there |
-| A **3D** node (Sample3D) | The id and a walk | The 3D is drawn, but something nearer on the same line of sight may be missing (a 2D hill hidden by the stencil). `firstAlong` walks the ray from the camera to just before the point, cell by cell, and requests the first unmade cell (`Why::Sample3D`); at most 16 walks a readback, rotating. It can ask for air in front first (the slow fix) |
+| The **2D standing as a probe** (Sample2D) | The id and a point | The pixel's world position is rebuilt from its screen position and distance; the node containing it is requested (`Why::Sample2D`). The 2D is shown only where the 3D drew nothing, so the 3D is missing there |
+| A **3D** node (Sample3D) | The id and a walk | Only where `columnOver` the sample's cell has the 2D-probe flag, so the walk is aligned with Sample2D's region. The 3D is drawn, but something nearer on the same line of sight may be missing (a 2D hill hidden by the stencil). `firstAlong` walks the ray from the camera to just before the point, cell by cell, and requests the first unmade cell (`Why::Sample3D`); at most 16 walks a readback, rotating. It can ask for air in front first (the slow fix) |
 
 Sample2D and Sample3D are the same hole seen from two sides. The GPU casts
 no rays; the walk is the CPU going along the plan.
 
 The **gaps view** (Right Alt+G) paints each readback's samples as dots at
 their pixels for that readback only, whatever they led to: slot 0 yellow,
-slot 1 cyan, and the probes magenta (otherwise black, 2.3).
+slot 1 green, slot 2 cyan, and the probes magenta (otherwise black, 2.3).
 
 ### 2.3 Probes
 
@@ -257,8 +262,12 @@ under pressure above ground.
 **The probes**
 - Detection is the seen samples, through a candidate class like the gap
   picks' sky pixels: the probe material's property, slot 0. The uniform slot
-  is one a tile, so coarse to fine and the 2D-to-3D samples converge more
-  slowly; that is accepted.
+  is one a tile, so coarse to fine converges more slowly; that is accepted.
+- The 2D in reach of the 3D is a probe too: nodes of 512 units or less carry
+  a flag into GB3, and their pixels have their own slot (1). Three slots,
+  disjoint, so each pixel offers once. Sample3D stays and requests only where
+  the 2D-probe flag is set over its cell. Rejected: duplicated probe-material
+  2D meshes, a distance cutoff, removing Sample3D.
 - One probe per sub-cube of a made node, so only the seen octants install;
   one box per unmade node.
 - Which nodes start at a probe is decided by why they were made (2.3).
@@ -287,12 +296,12 @@ Grouped; each says what depends on it.
    could go); whether its rate is per unit time and not per frame; whether it
    is multithreaded (single writer). Its reach is the handover (1,024), where
    the 3D reaches 2,048.
-3. **Sample3D: keep, remove, or remove and extend the sweep to 2,048.** It
-   reaches the 1,024 to 2,048 band that the sweep never asks for, and it
-   builds at normal priority, where the sweep waits on its credit. Removing
-   it deletes `firstAlong`, the cell-by-cell `walkRay` in `chunk_walk.h` and
-   `kSampleWalks`. Not yet measured: how much of its work is plain air in
-   front of a surface.
+3. **Sample3D: kept, aligned to the flagged region.** It requests only where
+   the 2D-probe flag is set, so it reaches about 1,024 to 1,600 and not the
+   whole 2,048. It builds at normal priority, where the sweep waits on its
+   credit. Removing it would delete `firstAlong`, the cell-by-cell `walkRay`
+   in `chunk_walk.h` and `kSampleWalks`. Not yet measured: how much of its
+   work is plain air in front of a surface.
 4. **`fill` and `refine` extracted** from `requestFromSamples` and
    `noteSamples`, with no change to what is requested; first verify that every
    seen-item case has exactly one owner. Request classes as an ordering
@@ -314,42 +323,37 @@ Grouped; each says what depends on it.
    nodes are made, and the look of a large probe (whole-leaf boxes, up to 256 units within the handover).
 
 **C. The sampling**
-9. **Tile grid and samples per tile** (8 × 6 and 2). At equal total samples,
+9. **Tile grid and samples per tile** (8 × 6 and 3). At equal total samples,
     more samples per tile and smaller tiles detect equally well; smaller
     tiles cost less in the shader (each pixel loops over its tile's slots)
     and cut competition between probes. Chosen as starting values; the picks
     shared the grid.
-10. **Slot 0 is idle in tiles with no probe.** A priority bit on probe keys
-    would let it fall back to any pixel, restoring the second uniform sample
-    in most tiles.
-11. **The in-reach 2D as its own candidate class** (a slot, as the probes
-    have). Its materials are ordinary, so the lighting pass would need the
-    item table (or its flags) bound, or a bit written into the G-buffer.
-12. **The subgroup gating** for the seen samples (finding 9): a contained
+10. **The subgroup gating** for the seen samples (finding 9): a contained
     change, measured, not built.
-13. **The dots' array size** follows `kSamplesPerTile`; it need not.
-14. **Watch:** whether coarse-to-fine feels slower with one uniform sample a
-    tile. Not measured.
+11. **The dots' array size** follows `kSamplesPerTile`; it need not.
+12. **Watch:** slots 0 and 1 sit idle in tiles with no probe and no flagged
+    2D, leaving one uniform sample there; whether coarse-to-fine feels slower
+    for it. Not measured.
 
 **D. To measure**
-15. The Surveyor plan's time, and how often plans run (a registered metric).
-16. The latency from a sighting to the node installed, per source, so shares
+13. The Surveyor plan's time, and how often plans run (a registered metric).
+14. The latency from a sighting to the node installed, per source, so shares
     of the build could be set from data.
-17. Whether nearest-first starves any source's requests (the wanted set's
+15. Whether nearest-first starves any source's requests (the wanted set's
     age at its make).
 
 **E. Naming and cleanup**
-18. `gap_picks.h`, the `gap::` namespace, `Feature::Gaps` and the
+16. `gap_picks.h`, the `gap::` namespace, `Feature::Gaps` and the
     `gapScramble` name describe the sample machinery now. "Ground probes" in
     the Surveyor collide with visibility probes. `signalFlags` sets one bit
     an item.
 
 **F. Next to this survey, not part of it**
-19. **Water** (octree step 7): the item-ID buffer never sees translucent
+17. **Water** (octree step 7): the item-ID buffer never sees translucent
     water, so "seen" can't gate its refinement; proposed: a node known to be
     water always refines.
-20. **Holes after a turn**: the aim is that lag shows as coarseness, never a
+18. **Holes after a turn**: the aim is that lag shows as coarseness, never a
     hole. Turning toward an unseen octant now shows a probe on a new line of
     sight, brief, which has been accepted for now.
-21. **Non-visible loading** (a section of `octree-overhaul.md` still to be
+19. **Non-visible loading** (a section of `octree-overhaul.md` still to be
     written).

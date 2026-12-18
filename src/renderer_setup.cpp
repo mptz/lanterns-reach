@@ -310,6 +310,8 @@ std::vector<GpuMaterial> buildMaterials(const BlockRegistry& registry) {
             m.translucentEmission = glm::vec4(def.translucency->emission, 0.0f);
         }
     }
+    // GB3's bit 15 is a flag, so a material id has 15 bits (gbuffer.h).
+    FATAL_UNLESS(table.size() <= 0x8000, "more materials than GB3's 15 bits hold");
     return table;
 }
 

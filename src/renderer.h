@@ -201,7 +201,10 @@ public:
     // kTerrainInReach too, the 2D within the 3D's reach, drawn in the
     // second pass only, so the occlusion pyramid holds none of it. 0, the
     // default: 3D (terrain or not).
-    static constexpr std::uint8_t kTerrain2D = 1, kTerrainInReach = 2;
+    // kTerrain2DProbe (octree step 6e): a 2D node standing as a probe for the
+    // missing 3D (the quadtree's finest size, in reach); its pixels are the seen
+    // samples' slot 1 (GB3's bit 15, from the item's cell.w bit 10).
+    static constexpr std::uint8_t kTerrain2D = 1, kTerrainInReach = 2, kTerrain2DProbe = 4;
     void setTerrainKind(std::uint32_t item, std::uint8_t kind) {
         if (item >= kind_.size()) kind_.resize(item + 1, 0);
         if (kind_[item] != kind) markItem(item);
