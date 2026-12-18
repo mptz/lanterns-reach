@@ -433,6 +433,20 @@ sample its noise again for a Brick; it is gone.
 - **An unmade node keeps one probe for the node** (as an upgrade's unmade
   child has today). Not yet changed: when a node is made it would be
   replaced by its sub-cubes' items.
+- **Frontier probes (step 3):** the Surveyor sets `TerrainNode::probeWanted`
+  (`Surveyor::markFrontierProbes`, after a plan and after nodes are made) on
+  an unmade draw leaf that is not eager, lies within the handover, lies
+  wholly below the ground (its top at or below `surface.low` of the finest
+  classified column node over its footprint, less 3 of that node's spacings:
+  above it the 2D shows through a hole), and is beside a made node that is
+  not certain solid (the plan's answer Drawn, or Empty from a classified
+  uniform node, at a point just outside each of its six faces). The view
+  stands a probe for it over the node's whole box, the same block and slot as
+  any probe; a sample on it requests the node (`Why::Probe`), and the probe
+  is retired once the node's meshes are installed, or at once if it has none.
+  The Surveyor reads the 2D's bounds from the column quadtree
+  (`Terrain::columnOver`); the cube work already waits for the column root, and
+  an ancestor's looser bounds are conservative.
 - **Detection is a candidate class, like the gap picks:** the probe block's
   material has a property (`"probe": true` in its JSON, bit 1 of the
   material table's shading-model value, `pbr.w`), which the lighting pass

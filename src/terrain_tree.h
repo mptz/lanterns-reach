@@ -91,6 +91,11 @@ struct TerrainNode {
     // sample lands on them; a node made for a sighting (a sample, a gap, a
     // probe, a swap) or meshed again as a replacement installs at once.
     bool unseen = false;
+    // The Surveyor's intent (octree step 6e, cube leaves): an unmade draw node
+    // below the ground beside a made one, which the view stands a probe for until
+    // it is made (Surveyor::markFrontierProbes). Recomputed after a plan and
+    // after nodes are made.
+    bool probeWanted = false;
     // The Surveyor's intent (cube nodes): its detail, and whether it is
     // eager (a priority: make it first; today the chunks around the
     // viewpoint's).
@@ -375,6 +380,13 @@ private:
     SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
     TerrainNodeId columnRootOver(const cartographer::NodeBox& b) const;  // the column root under a box
+public:
+    // The finest classified column node whose footprint holds the box (none: no
+    // column root over it is classified yet), for the 2D's surface bounds over
+    // the box's footprint, as sampled at that node's spacing (octree step 6e).
+    TerrainNodeId columnOver(const cartographer::NodeBox& b) const;
+    void setProbeWanted(TerrainNodeId id, bool wanted) { nodes_[id].probeWanted = wanted; }
+private:
     cartographer::Result generate(const cartographer::Request& q);
     // One request: a root by itself, or `mask` of a made node's children.
     void makeRoot(TerrainNodeId id, BuildStats& stats);

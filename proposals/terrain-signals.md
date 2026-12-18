@@ -355,6 +355,11 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
   probes and the per-probe flag (D2's stages 2 and 3) are not planned. The
   walks end at a made node by its occupancy; the Solid answer, `reveal`
   and `revealed` go.
+- Frontier probes (octree step 6e, step 3): the Surveyor wants a probe for
+  an unmade draw leaf below the ground beside a made node that isn't certain
+  solid, out to the handover (1,024); the view stands a probe over the node's
+  whole box. Built; the gap picks stay as they are until it has been looked
+  at.
 - The gap picks stay as they are for now. A hole with no probe is found
   only by them (and the sweep); once the frontier probes exist they may
   become a count that should stay 0 after start-up.

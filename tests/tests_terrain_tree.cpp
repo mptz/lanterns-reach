@@ -1313,6 +1313,7 @@ void testView() {
             const TerrainNodeId id = stack.back();
             stack.pop_back();
             for (std::uint32_t i : view.itemsOf(id)) live.insert(i);
+            if (const auto probe = view.probeOf(id)) live.insert(*probe);  // a probe's item (an upgrade's, or a frontier one)
             const TerrainNode& n = t.node(id);
             if (!n.isLeaf())
                 for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
@@ -2268,6 +2269,103 @@ void testUnseenProbes() {
     std::printf("  unseen probes: %d nodes made for the sweep (%d solid) at %d sub-cube probes, %d for a sighting (%d solid) installed, %d always fine at fine; "
                 "a sample on one installed it alone\n",
                 unseenNodes, solidUnseen, probes, seenNodes, solidSeen, fineSeed);
+}
+
+// The Surveyor's frontier probes (octree step 6e), at the underground
+// scenario's camera: a probe for each unmade draw leaf within the handover that
+// lies wholly below its column's lowest sampled surface (less the margin), beside
+// a made node that isn't certain solid, and for no other; one retired once its
+// node is made and installed.
+void testFrontierProbes() {
+    SurveyorRules rules;
+    TerrainView view("01MA16P7R3Z35V2EECHCB2WC8P", registry(), 1, rules);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    const WorldPos cave{-871766501.5, -783496808.3, 4098.6};
+    // The renderer installs and draws what the view gives it: drawFlags reports it back.
+    auto frame = [&](const WorldPos& at) {
+        t.accrueSweepCredit(50.0);
+        (void)view.update(at);
+        (void)view.drawFlags([](std::uint32_t) { return std::numeric_limits<std::uint64_t>::max(); });
+    };
+    for (int i = 0; i < 80; ++i) {
+        frame(cave);
+        if (i > 3 && view.settled()) break;
+    }
+    // Every flagged leaf meets the rule, and every unmade leaf that meets it is flagged.
+    auto madeBeside = [&](const TerrainNode& n) {
+        const std::int64_t x = n.box.min.x, y = n.box.min.y, z = n.box.min.z, s = std::int64_t{1} << n.box.log2Size, h = s / 2;
+        const std::int64_t sides[6][3] = {{x - 1, y + h, z + h}, {x + s, y + h, z + h}, {x + h, y - 1, z + h},
+                                          {x + h, y + s, z + h}, {x + h, y + h, z - 1}, {x + h, y + h, z + s}};
+        for (const auto& p : sides) {
+            const PlannedAt at = t.plannedAt(p[0], p[1], p[2]);
+            if (at.answer == PlannedAnswer::Empty || (at.answer == PlannedAnswer::Drawn && t.node(at.node).content != cartographer::Content::Solid))
+                return true;
+        }
+        return false;
+    };
+    int flagged = 0, probed = 0, wrong = 0, candidates = 0, suppressed = 0, worstWrong = 0;
+    TerrainNodeId first = kNoTerrainNode;
+    auto scan = [&] {
+        flagged = probed = wrong = candidates = 0;
+        first = kNoTerrainNode;
+        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        while (!stack.empty()) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                continue;
+            }
+            const double size = static_cast<double>(std::int64_t{1} << n.box.log2Size);
+            bool rule = false;
+            const std::int64_t half = (std::int64_t{1} << n.box.log2Size) / 2;
+            const bool drawnOver = t.drawnAt(n.box.min.x + half, n.box.min.y + half, n.box.min.z + half) != kNoTerrainNode;
+            if (n.detail != Detail::None && n.atDrawSize() && !n.classified && !n.eager) {
+                const TerrainNodeId col = t.columnOver(n.box);
+                if (col != kNoTerrainNode) {
+                    const double spacing = static_cast<double>(std::int64_t{1} << t.node(col).box.log2Size) / cartographer::kGridSamples;
+                    rule = static_cast<double>(n.box.min.z) + size <= t.node(col).surface.low - Surveyor::kProbeMarginSpacings * spacing &&
+                           madeBeside(n);
+                }
+            }
+            // (The distance limit is the Surveyor's; a leaf past it is flagged for no one.)
+            if (rule && drawnOver) ++suppressed;  // over drawn terrain (a held parent's): never flagged
+            if (n.probeWanted) {
+                ++flagged;
+                wrong += rule && !drawnOver && !n.classified ? 0 : 1;
+                probed += view.probeOf(id).has_value() ? 1 : 0;
+                if (first == kNoTerrainNode) first = id;
+            } else if (rule && !drawnOver) {
+                ++candidates;  // meets the rule, not flagged: only past the handover
+                wrong += view.surveyor().distanceTo(n.box) <= view.surveyor().rules().handover ? 1 : 0;
+            }
+        }
+        worstWrong = std::max(worstWrong, wrong);
+    };
+    scan();
+    CHECK(flagged > 0 && wrong == 0 && probed == flagged);
+    // Moving, so the plan upgrades and downgrades with parents held: no flagged leaf lies over drawn terrain, at any step.
+    WorldPos last = cave;
+    for (int step = 1; step <= 8; ++step) {
+        last = WorldPos{cave.x + 40.0 * step, cave.y, cave.z};
+        for (int i = 0; i < 6; ++i) frame(last);
+        scan();
+    }
+    CHECK(worstWrong == 0);
+    CHECK(view.validate().empty());
+    // A flagged node asked for is made, flagged no more, and its probe retired once installed.
+    CHECK(first != kNoTerrainNode);
+    if (first == kNoTerrainNode) return;
+    const NodeBox box = t.node(first).box;
+    const std::int64_t h = (std::int64_t{1} << box.log2Size) / 2;
+    CHECK(t.request(box.min.x + h, box.min.y + h, box.min.z + h, Why::Probe, 0.0));
+    for (int i = 0; i < 80 && (view.probeOf(first).has_value() || !t.node(first).classified); ++i) frame(last);
+    CHECK(t.node(first).classified && !t.node(first).probeWanted && !view.probeOf(first).has_value());
+    CHECK(view.validate().empty());
+    std::printf("  frontier probes: %d leaves flagged, %d with a probe, %d rule-meeting leaves beyond the handover, %d over drawn terrain never flagged (over 8 moves); "
+                "one made and its probe retired\n",
+                flagged, probed, candidates, suppressed);
 }
 
 // --- v0.2.16 step b: the trees' states, case by case ---------------------------
@@ -3808,6 +3906,7 @@ void runTerrainTreeTests() {
     testUnderground();
     testSolidChunks();
     testUnseenProbes();
+    testFrontierProbes();
 }
 
 // beacon_tests --time-far-field (Release): the quadtree alone (no 3D, no

@@ -386,19 +386,10 @@ TerrainView::SubCubeStats TerrainView::subCubeStats() const {
     return st;
 }
 
-WorldMesh TerrainView::probeMesh(TerrainNodeId parent, const SubCube& c) const {
-    const cartographer::NodeBox& b = terrain_.node(parent).box;
+WorldMesh TerrainView::boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states) {
     WorldMesh m;
     m.origin = {static_cast<double>(b.min.x), static_cast<double>(b.min.y), static_cast<double>(b.min.z)};
     m.cellLog2 = b.log2Size - cartographer::kChunkLog2;
-    const MeshBounds bounds = meshBounds(c.fine);
-    if (bounds.empty()) return m;
-    const double cell = static_cast<double>(std::int64_t{1} << m.cellLog2);
-    int lo[3], hi[3];
-    for (int a = 0; a < 3; ++a) {
-        lo[a] = std::clamp(static_cast<int>(std::floor(static_cast<double>(bounds.lo[a]) / cell)), 0, 63);
-        hi[a] = std::clamp(static_cast<int>(std::ceil(static_cast<double>(bounds.hi[a]) / cell)), lo[a] + 1, 64);
-    }
     for (int face = 0; face < 6; ++face) {
         const int a = face / 2, bit = quad::kBitAxis[face], row = quad::kRowAxis[face];
         quad::Quad q;
@@ -408,10 +399,60 @@ WorldMesh TerrainView::probeMesh(TerrainNodeId parent, const SubCube& c) const {
         q.cell[row] = lo[row];
         q.w = hi[bit] - lo[bit];
         q.h = hi[row] - lo[row];
-        q.appearance = states_.appearance(probeState_, q.face);
+        q.appearance = states.appearance(state, q.face);
         m.quads.push_back(quad::pack(q));
     }
     return m;
+}
+
+WorldMesh TerrainView::probeMesh(TerrainNodeId parent, const SubCube& c) const {
+    const cartographer::NodeBox& b = terrain_.node(parent).box;
+    const MeshBounds bounds = meshBounds(c.fine);
+    if (bounds.empty()) {
+        WorldMesh m;
+        m.origin = {static_cast<double>(b.min.x), static_cast<double>(b.min.y), static_cast<double>(b.min.z)};
+        m.cellLog2 = b.log2Size - cartographer::kChunkLog2;
+        return m;
+    }
+    const double cell = static_cast<double>(std::int64_t{1} << (b.log2Size - cartographer::kChunkLog2));
+    int lo[3], hi[3];
+    for (int a = 0; a < 3; ++a) {
+        lo[a] = std::clamp(static_cast<int>(std::floor(static_cast<double>(bounds.lo[a]) / cell)), 0, 63);
+        hi[a] = std::clamp(static_cast<int>(std::ceil(static_cast<double>(bounds.hi[a]) / cell)), lo[a] + 1, 64);
+    }
+    return boxMesh(b, lo, hi, probeState_, states_);
+}
+
+void TerrainView::syncFrontierProbes() {
+    if (probeState_.value == 0) return;
+    // Retired where the Surveyor no longer wants one (a made node's is retired by
+    // sweepProbes once its meshes are installed).
+    std::vector<TerrainNodeId> drop;
+    for (const auto& [child, p] : probes_) {
+        if (!p.frontier) continue;
+        const TerrainNode& n = terrain_.node(child);
+        if (!n.live || (!n.probeWanted && !n.classified)) drop.push_back(child);  // a made node's stands until installed
+    }
+    for (TerrainNodeId child : drop) retireProbe(child);
+    // Made where it does, over the node's whole box.
+    static constexpr int kLo[3] = {0, 0, 0}, kHi[3] = {64, 64, 64};
+    std::vector<TerrainNodeId> stack(terrain_.cubeRoots().begin(), terrain_.cubeRoots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = terrain_.node(id);
+        if (!n.isLeaf()) {
+            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
+            continue;
+        }
+        if (!n.probeWanted || n.classified || probes_.count(id)) continue;
+        const std::uint32_t item = takeItem();
+        probes_[id] = {item, n.parent, false, true};
+        probeChild_[item] = id;
+        firstVersion_[item] = ++versions_[item];
+        pending_.push_back({item, versions_[item], boxMesh(n.box, kLo, kHi, probeState_, states_)});
+        drawDirty_ = true;
+    }
 }
 
 void TerrainView::addProbes(TerrainNodeId parent) {
@@ -484,17 +525,23 @@ std::vector<std::string> TerrainView::validate() const {
         if ((n.seenOctants & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
     // 17 (step 5). a probe stands for a live child of a split node whose
-    // sub-cube meshes the view holds, the child's octant with quads.
+    // sub-cube meshes the view holds, the child's octant with quads; or (octree
+    // step 6e, a frontier probe) for a live leaf the Surveyor wants one for.
     for (const auto& [child, p] : probes_) {
         const TerrainNode& c = terrain_.node(child);
-        const auto h = held_.find(p.parent);
-        bool ok = c.live && c.parent == p.parent && h != held_.end();
-        if (ok) {
-            const std::vector<TerrainNodeId>& kids = terrain_.siblings(terrain_.node(p.parent).children).nodes;
-            const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), child) - kids.begin());
-            ok = k < 8 && h->second[k].quads > 0;
+        bool ok = c.live && c.parent == p.parent;
+        if (ok && p.frontier) {
+            ok = c.isLeaf();  // wanted by the Surveyor, or made and awaiting its meshes (sweepProbes)
+        } else if (ok) {
+            const auto h = held_.find(p.parent);
+            ok = h != held_.end();
+            if (ok) {
+                const std::vector<TerrainNodeId>& kids = terrain_.siblings(terrain_.node(p.parent).children).nodes;
+                const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), child) - kids.begin());
+                ok = k < 8 && h->second[k].quads > 0;
+            }
         }
-        if (!ok) fail("17: a probe for no unmade child of a held node's octant with quads", child);
+        if (!ok) fail("17: a probe for no unmade child of a held node's octant with quads, or a frontier one for no leaf", child);
     }
     return out;
 }
@@ -566,6 +613,12 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         stats_.build = terrain_.build(budgetMs, budget3DMs);
     } else {
         stats_.build.idle = true;
+    }
+    // The frontier probes (octree step 6e): the Surveyor's intent after a plan or
+    // after nodes are made (the frontier moves), the view's items from it.
+    if (stats_.planned || stats_.build.nodesMade > 0) {
+        surveyor_.markFrontierProbes();
+        syncFrontierProbes();
     }
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.released > 0) syncWaterBoxes();
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0) {

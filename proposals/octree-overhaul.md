@@ -1354,6 +1354,28 @@ them, noted in brackets.
    3. Probes at the frontier of made terrain, from the Surveyor; then the
       gap picks decided (a count that should stay 0 after start-up, if
       every hole has a probe) and the sweep's place.
+      - **Built, to look at** (2026-12-12; the gap picks stay for now): the
+        Surveyor marks `TerrainNode::probeWanted` on an unmade draw leaf
+        within the handover (1,024) that lies wholly below the ground (its
+        top at or below the covering column's `surface.low` less 3 of that
+        column's spacings) and beside a made node that isn't certain solid;
+        the view stands a probe over its whole box, retired once the node is
+        made and installed. Underground only: above it the 2D backstops a
+        hole. `Terrain::columnOver` (the finest classified column node over a
+        box), `Surveyor::markFrontierProbes`, `TerrainView::syncFrontierProbes`;
+        `testFrontierProbes` at the underground scenario's camera (40 leaves
+        flagged, each with a probe, none beyond the handover; one made and its
+        probe retired). Not measured: the scan's cost (about a hundred leaves
+        in reach, six point queries each), nor the look of a 512-unit probe.
+        Seen live (owner, below ground): chunk-sized probes appear briefly
+        (under a second, every few seconds of flying, never standing still)
+        over cave walls already built, around terrain refinement. A leaf with
+        anything drawn over its centre is no longer flagged (a held parent's
+        mesh), but that did not stop it, and the test cannot show it (it has
+        no samples, so no parent is ever held). A temporary log of every probe
+        whose node box overlapped a drawn node's box printed nothing during
+        the flying, so the overlap is not between node boxes; unexplained, left
+        for the refactor of this area.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].

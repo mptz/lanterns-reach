@@ -354,6 +354,7 @@ private:
         std::uint32_t item;
         TerrainNodeId parent;
         bool seen = false;
+        bool frontier = false;  // the Surveyor's (TerrainNode::probeWanted), the node's whole box; else an upgrade's, tight
     };
     std::map<TerrainNodeId, Probe> probes_;
     std::map<std::uint32_t, TerrainNodeId> probeChild_;
@@ -376,6 +377,10 @@ private:
     WorldMesh probeMesh(TerrainNodeId parent, const SubCube& c) const;
     // Probes for an upgrade done: each unmade child whose octant had quads.
     void addProbes(TerrainNodeId parent);
+    // The frontier probes (octree step 6e): a probe for every node the Surveyor wants one
+    // for (TerrainNode::probeWanted), retired where it no longer does.
+    void syncFrontierProbes();
+    static WorldMesh boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states);
     void retireProbe(TerrainNodeId child);
     // Probes whose child is drawn, gone or empty: retired.
     void sweepProbes(const Installed& installed);

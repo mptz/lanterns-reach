@@ -202,6 +202,19 @@ TerrainNodeId Terrain::columnRootOver(const NodeBox& b) const {
     return kNoTerrainNode;
 }
 
+TerrainNodeId Terrain::columnOver(const NodeBox& b) const {
+    TerrainNodeId best = kNoTerrainNode;
+    for (TerrainNodeId id = columnRootOver(b); id != kNoTerrainNode && nodes_[id].classified;) {
+        best = id;
+        if (nodes_[id].isLeaf()) break;
+        TerrainNodeId next = kNoTerrainNode;
+        for (TerrainNodeId c : sets_[nodes_[id].children].nodes)
+            if (footprintContains(nodes_[c].box, b)) next = c;
+        id = next;
+    }
+    return best;
+}
+
 void Terrain::removeRoot(TerrainNodeId root) {
     TerrainNode& n = nodes_[root];
     FATAL_UNLESS(n.live && n.isRoot(), "removing a node that isn't a root");
