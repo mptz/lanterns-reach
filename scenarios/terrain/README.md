@@ -23,8 +23,9 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   2026-12-11), on a slope about 1,100 up, looking down across it, at
   640×360, for `--check-gaps` (ctest `gaps_check`, Release, under Xvfb
   and lavapipe): the foreground gap that the seed leaves is filled by the
-  signals, which must then go quiet. The haze's blur is off (v0.2.15): on lavapipe it
-  shares the CPU with generation, and the check times the signals. The
+  seen samples and the probes (the gap picks went in octree step 6e), and the
+  terrain must then go quiet. The haze's blur is off (v0.2.15): on lavapipe it
+  shares the CPU with generation, and the check times the terrain. The
   background sweep is off too (`terrain.sweepRays` 0; octree step 6d): it
   keeps requesting until the 3D within the handover is whole, so it never
   goes quiet by this check's measure.
@@ -32,5 +33,5 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   the 3D filling the foreground.
 - `walk.json` (v0.2.14 step g): `ground-3d.json` at 640×360, W held from
   frame 120 to 720 (about 550 units on lavapipe), through every rung
-  boundary. Headless; run with `--dump-telemetry` for the gaps while
-  walking (`render.gap_candidates_frame`), and in Debug for validation.
+  boundary. Headless; run with `--dump-telemetry` for the chunks made by
+  each source while walking (`terrain.made_by.*`), and in Debug for validation.

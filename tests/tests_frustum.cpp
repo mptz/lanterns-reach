@@ -66,21 +66,13 @@ void testStraddling() {
     CHECK(!outside(f, {100, 190, -32}, {164, 254, 32}));
 }
 
-// The gap picks' key (gap_picks.h, v0.2.13 steps c, d): never 0, its pixel
-// recovered whatever the random bits and scramble, and the random bits rank
-// keys.
-void testGapKeys() {
+// The seen samples' keys (gap_picks.h): the pixel, the item and the view
+// distance recovered whatever the random bits and scramble, and the random bits
+// rank keys.
+void testSampleKeys() {
     using namespace gap;
     const std::uint32_t tw = tileWidth(1280), th = tileHeight(720);
     CHECK(tw == 160 && th == 120 && tileWidth(3840) * tileHeight(2160) <= kIndexMask + 1);
-    CHECK(key(0, 0, tw, 0, 0) != 0);
-    for (const std::uint32_t seed : {1u, 77u, 123456u})
-        for (const auto& [lx, ly] : {std::pair{0u, 0u}, {159u, 119u}, {17u, 3u}}) {
-            const std::uint32_t sc = scramble(seed);
-            const Pick p = unpack(key(lx, ly, tw, 0x1FFFu, sc), 13, tw, th, sc);  // tile 13: column 5, row 1
-            CHECK(p == (Pick{5 * tw + lx, 1 * th + ly}));
-        }
-    CHECK(key(159, 119, tw, 1, 0) > key(0, 0, tw, 0, 0) && key(0, 0, tw, 2, 0) > key(159, 119, tw, 1, 0));
     // The seen samples' keys (octree step 6a): the pixel, the item and the
     // view distance recovered (the distance to about 0.1%, from the near
     // plane to past the view radius); the random bits on top rank keys
@@ -100,7 +92,7 @@ void testGapKeys() {
         ranked = ranked && sampleKey(2u, 0.05, 0u, 1u) > sampleKey(1u, z, kIndexMask, 0xFFFFu);
     }
     CHECK(distances && ranked && worst < 0.0006);
-    std::printf("  gap keys: the seen samples' distance within %.3f%% from 0.05 to 131,072 units\n", 100.0 * worst);
+    std::printf("  sample keys: the seen samples' distance within %.3f%% from 0.05 to 131,072 units\n", 100.0 * worst);
 }
 
 // The ray walk (chunk_walk.h): through clear cells to the first wanted one;
@@ -177,7 +169,7 @@ void testHiZFootprints() {
 
 void runFrustumTests() {
     testHiZFootprints();
-    testGapKeys();
+    testSampleKeys();
     testChunkWalk();
     testPlanes();
     testInsideAndOutside();

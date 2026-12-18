@@ -1426,22 +1426,22 @@ void testSignals() {
     CHECK(target.has_value());
     if (!target) return;
     const auto [x, y, z] = *target;
-    CHECK(!t.request(cx, cy, cz, Why::Gap, 0.0));  // made (or certain): not wanted
-    CHECK(t.request(x, y, z, Why::Gap, 0.0) && t.requestCount() == 1);
+    CHECK(!t.request(cx, cy, cz, Why::Sample3D, 0.0));  // made (or certain): not wanted
+    CHECK(t.request(x, y, z, Why::Sample3D, 0.0) && t.requestCount() == 1);
     CHECK(t.request(x, y, z, Why::Sample2D, 1.0) && t.requestCount() == 1);  // renewed, not added
     t.expireRequests(3.5);  // seen at 1.0: kept
     CHECK(t.requestCount() == 1);
-    const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
+    const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.requestCount() == 0);
     // Made (or found certain air or solid: a wanted chunk may be).
     CHECK(chunkState(x, y, z) != PlannedAnswer::Pending && !outsidePlan(chunkState(x, y, z)));
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1);  // tagged by the first reason
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1);  // tagged by the first reason
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Expiry: a chunk wanted and not renewed for more than kRequestExpiry.
     const std::optional<std::array<std::int64_t, 3>> other = unmadeNear(target);
     if (other) {
-        CHECK(t.request((*other)[0], (*other)[1], (*other)[2], Why::Gap, 10.0) && t.requestCount() == 1);
+        CHECK(t.request((*other)[0], (*other)[1], (*other)[2], Why::Sample3D, 10.0) && t.requestCount() == 1);
         t.expireRequests(10.0 + Terrain::kRequestExpiry + 0.1);
         CHECK(t.requestCount() == 0);
     }
@@ -1786,14 +1786,14 @@ void testCoarseSignals() {
         const NodeBox b = t.node(id).box;
         const std::int64_t bs = std::int64_t{1} << b.log2Size;
         if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
-        CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Gap, 0.0) && t.requestCount() == 1);
+        CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Sample3D, 0.0) && t.requestCount() == 1);
         CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
-        const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
+        const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
         CHECK(t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending);  // made, or found certain
         if (t.node(id).classified) {
-            CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 &&
+            CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1 &&
                   t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
             target = id;
         } else {
@@ -1889,7 +1889,7 @@ void testMotion() {
         now += 0.1;
         for (const NodeBox& box : nearest(p, 1)) {
             const std::int64_t h = (std::int64_t{1} << box.log2Size) / 2;
-            (void)t.request(box.min.x + h, box.min.y + h, box.min.z + h, Why::Gap, now);
+            (void)t.request(box.min.x + h, box.min.y + h, box.min.z + h, Why::Sample3D, now);
         }
         settle(vp);
     };
@@ -2121,7 +2121,7 @@ void testUnderground() {
         CHECK(far.has_value());
         if (far) {
             const auto fx = static_cast<std::int64_t>(far->x), fy = static_cast<std::int64_t>(far->y), fz = static_cast<std::int64_t>(far->z);
-            CHECK(t.request(fx, fy, fz, Why::Gap, 0.0));
+            CHECK(t.request(fx, fy, fz, Why::Sample3D, 0.0));
             (void)t.build();
             const PlannedAnswer now = t.plannedAt(fx, fy, fz).answer;
             CHECK(now == PlannedAnswer::Drawn || now == PlannedAnswer::Empty);
@@ -2154,7 +2154,7 @@ void testSolidChunks() {
     constexpr std::int64_t kReach = 256;
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
-            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Gap, 0.0);
+            for (std::int64_t dx = -kReach; dx <= kReach; dx += 64) (void)t.request(x0 + dx, y0 + dy, z0 + dz, Why::Sample3D, 0.0);
     (void)t.build();
     // Certain solid: chunks only; each made with a Brick, an occupancy with
     // every block solid where its cells are, drawn by the plan's answer.
@@ -2208,7 +2208,7 @@ void testUnseenProbes() {
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
             for (std::int64_t dx = -kReach; dx <= kReach; dx += 64)
-                (void)t.request(x0 + dx, y0 + dy, z0 + dz, dx < 0 ? Why::Sweep : Why::Gap, 0.0);
+                (void)t.request(x0 + dx, y0 + dy, z0 + dz, dx < 0 ? Why::Sweep : Why::Sample3D, 0.0);
     for (int i = 0; i < 400 && !(view.settled() && t.requestCount() == 0); ++i) {
         t.accrueSweepCredit(50.0);  // the sweep's builds wait on a credit
         (void)view.update(deep);
@@ -2466,7 +2466,7 @@ struct Rig {
             int asked = 0;
             for (const auto& p : asks) {
                 if (terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
-                                   static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, now))
+                                   static_cast<std::int64_t>(std::floor(p[2])), Why::Sample3D, now))
                     ++asked;
                 if (asked >= 200) break;
             }
@@ -2480,7 +2480,7 @@ struct Rig {
         for (std::size_t k = 0; k < points.size(); k += 200) {
             for (std::size_t i = k; i < std::min(points.size(), k + 200); ++i)
                 (void)terrain().request(static_cast<std::int64_t>(std::floor(points[i][0])), static_cast<std::int64_t>(std::floor(points[i][1])),
-                                     static_cast<std::int64_t>(std::floor(points[i][2])), Why::Gap, now);
+                                     static_cast<std::int64_t>(std::floor(points[i][2])), Why::Sample3D, now);
             settle(vp);
         }
     }
@@ -2529,7 +2529,7 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
         const double x = vp.x + d, y = vp.y;
         const double z = rig.view.standingHeight(x, y) - 0.5;
         (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
-                                 static_cast<std::int64_t>(std::floor(z)), Why::Gap, rig.now);
+                                 static_cast<std::int64_t>(std::floor(z)), Why::Sample3D, rig.now);
         rig.settle(vp);
         for (TerrainNodeId id : rig.drawnNodes) {
             const TerrainNode& n = rig.view.terrain().node(id);
@@ -2726,7 +2726,7 @@ void testStatesUpgradeDowngrade() {
     // Every chunk under it made (the signals' work), then drawn.
     for (const auto& p : points)
         (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
-                                 static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, rig.now);
+                                 static_cast<std::int64_t>(std::floor(p[2])), Why::Sample3D, rig.now);
     rig.settle(near);
     CHECK(rig.undrawn(points) == 0);
     rig.update(vp);  // back: past 96 × 9/8 from its chunks, they retire for it
@@ -3027,7 +3027,7 @@ void testStatesPointQuery() {
     rig.settle(near);
     for (const auto& p : points)
         (void)t.request(static_cast<std::int64_t>(std::floor(p[0])), static_cast<std::int64_t>(std::floor(p[1])),
-                        static_cast<std::int64_t>(std::floor(p[2])), Why::Gap, rig.now);
+                        static_cast<std::int64_t>(std::floor(p[2])), Why::Sample3D, rig.now);
     rig.settle(near);
     rig.update(vp);  // back: the chunks retire for it
     rig.flags();
@@ -3463,7 +3463,7 @@ void testStatesSample3D() {
     for (int a = 0; a < 8; ++a) {
         const double ang = a * 3.14159265358979 / 4.0, x = vp.x + 500.0 * std::cos(ang), y = vp.y + 500.0 * std::sin(ang);
         (void)rig.terrain().request(static_cast<std::int64_t>(std::floor(x)), static_cast<std::int64_t>(std::floor(y)),
-                                    static_cast<std::int64_t>(std::floor(rig.view.standingHeight(x, y) - 0.5)), Why::Gap, rig.now);
+                                    static_cast<std::int64_t>(std::floor(rig.view.standingHeight(x, y) - 0.5)), Why::Sample3D, rig.now);
     }
     rig.settle(vp);
     const Terrain& t = rig.view.terrain();
@@ -3556,10 +3556,10 @@ void testSweep() {
         if (d > farthest) farthest = d, farOne = p;
     }
     CHECK(t.request(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32, Why::Sweep, 0.0));
-    CHECK(t.request(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Gap, 0.0));
-    const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Gap)];
-    for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
+    CHECK(t.request(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Sample3D, 0.0));
+    const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
     CHECK(t.plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
     for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
@@ -3661,7 +3661,7 @@ void testSweepWalk() {
     const std::optional<WalkEnd> down = tr.firstVisibleAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
     CHECK(down && down->state == CellPass::Blocked);
     const std::optional<WalkEnd> plain = tr.firstAlong(vp, {0.0, 0.0, -1.0}, 1024.0);
-    // The picks' walk passes made ground (a pixel's ray has seen through it); it ends Blocked
+    // The samples' walk passes made ground (a pixel's ray has seen through it); it ends Blocked
     // only at a certain solid chunk, which hides what is behind it.
     CHECK(!plain || plain->state != CellPass::Blocked ||
           tr.node(tr.plannedAt(plain->at.x + 32, plain->at.y + 32, plain->at.z + 32).node).content == cartographer::Content::Solid);
@@ -3700,7 +3700,7 @@ void testSweepWalk() {
     if (point) {
         const auto [x, y, z] = *point;
         const PlannedAt before = tr.plannedAt(x, y, z);
-        CHECK(tr.request(x, y, z, Why::Gap, 0.0) && tr.requestCount() == 1);
+        CHECK(tr.request(x, y, z, Why::Sample3D, 0.0) && tr.requestCount() == 1);
         // The plan splits it (a rung nearer): the node an inner one (Full), each
         // child's detail its size's.
         const SiblingSetId set = tr.addChildren(before.node);
@@ -3711,10 +3711,10 @@ void testSweepWalk() {
         }
         const PlannedAt after = tr.plannedAt(x, y, z);
         CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
-        const int gapsBefore = tr.madeBy()[static_cast<std::size_t>(Why::Gap)];
+        const int gapsBefore = tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)tr.build(1e-9, 1e-9);
         CHECK(tr.plannedAt(x, y, z).answer != PlannedAnswer::Pending);
-        CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Gap)] == gapsBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+        CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
         std::printf("  sweep walk: a want at a point in a %lld-unit leaf survived its split: the %lld-unit child made, tagged by the want\n",
                     static_cast<long long>(std::int64_t{1} << before.box.log2Size), static_cast<long long>(std::int64_t{1} << after.box.log2Size));
     }
@@ -3817,7 +3817,7 @@ void testStatesAirAbove() {
             if (!n.certain() || n.content != Content::Air) continue;
             const auto& [x, y, z, l] = key;
             const std::int64_t h = std::int64_t{1} << (l - 1);
-            (void)rig.terrain().request(x + h, y + h, z + 3 * h, Why::Gap, rig.now);
+            (void)rig.terrain().request(x + h, y + h, z + 3 * h, Why::Sample3D, rig.now);
         }
         rig.settle(vp);
         byBox.clear();

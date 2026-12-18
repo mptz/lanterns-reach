@@ -30,17 +30,12 @@
 //     upgrade releases the old coarse leaf's meshes as it splits; a
 //     downgrade retires the finer leaves, and the coarse leaf is made as
 //     one when the signals want it. The gap either leaves lies inside
-//     marked 3D, so the signals refill it.
-//   - Signals (versions.md v0.2.13 step d; v0.2.14 step c across the
-//     rungs): the GPU's gap picks, each walked on the CPU to the first
-//     unmade drawable leaf on its ray out to the outermost rung
-//     (chunk_walk.h, asking for the leaf at each 64-unit cell's centre),
-//     which the tree then wants. At most kWalksPerFrame a frame, rotating through
-//     the picks; when a batch finds nothing, the next comes after twice as
-//     many frames, up to kMaxSkip (owner, 2026-12-04: exponential backoff
-//     with a cap), and back to every frame when the camera moves or a chunk
-//     is made. (The boundary faces' picks and each item's neighbour masks
-//     were removed in octree step 6d.)
+//     marked 3D, so the samples, the probes and the sweep refill it.
+//   - Signals (octree step 6e): the seen samples (gap_picks.h), the
+//     background sweep and the probes. The gap picks (versions.md v0.2.13
+//     step d: sky pixels walked to the first unmade leaf, with a back-off)
+//     were removed in step 6e; the boundary faces' picks and each item's
+//     neighbour masks in step 6d.
 //   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
 //     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
 //     node is drawn, by that global bound alone (no test of the terrain at
@@ -88,11 +83,6 @@ public:
     // (terra::kSurfaceFloor, declared), less half the coarsest column spacing (a top
     // is rounded to its node's spacing; a root's is 2¹⁷ / 64).
     static double lowest2DTop();
-    // The slope (drop per unit across) below which a view ray from `z` is a
-    // gap candidate (versions.md v0.2.13 step b): a steeper ray reaches the
-    // 2D's lowest top within the view radius, so it meets terrain if the 2D
-    // is whole; a shallower one may pass the far edge. 0 below that top.
-    static double gapSlope(double z);
 
     // Render items from `firstItem` up (the chunk world's are below it).
     // `rules`: the Surveyor's (tests: a smaller 3D sphere).
@@ -115,23 +105,6 @@ public:
         double chunkMeshMs = 0;
         double subCubeMs = 0;  // (octree) of it after the fine mesh: the split, the downsample, the coarse mesh, the caps
     };
-    // The signals' own numbers (signal()).
-    struct SignalStats {
-        bool ran = false;     // walked this call (not backed off)
-        bool noPicks = false; // due this call, but no gap candidates to walk
-        int walks = 0, found = 0;
-        int interval = 1;     // frames between batches now
-        double milliseconds = 0;
-    };
-    static constexpr int kWalksPerFrame = 16;  // placeholders (owner, 2026-12-04)
-    static constexpr int kMaxSkip = 64;        // frames: about a second at 60 fps
-    static constexpr double kResetMove = 4.0;  // units the camera moves to reset the backoff
-    // The latest picks (gap_picks.h), drawn from `camera` with `invViewProj`
-    // (clip → camera-relative) at width × height pixels, as of `now`
-    // (seconds): walked and wanted, within the backoff.
-    void signal(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
-                const std::vector<gap::Pick>& picks, double now);
-    const SignalStats& signalStats() const { return signalStats_; }
     // The background sweep (octree step 6d; owner, 2026-12-12): each call
     // casts SurveyorRules::sweepRays rays from `camera`, walked by
     // Terrain::firstVisibleAlong out to the handover; the first unmade cell on
@@ -288,7 +261,7 @@ public:
     // guarantee; the stream does.
     void requestFromSamples(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
                             const std::vector<gap::Sample>& samples, double now);
-    static constexpr int kSampleWalks = 16;  // placeholder, as kWalksPerFrame
+    static constexpr int kSampleWalks = 16;  // placeholder
 
     struct SampleStats {
         int twoD = 0, threeD = 0;  // samples seen on each, last call
@@ -398,11 +371,6 @@ private:
     double sweepTime_ = 0.0;
     glm::dvec3 sweepVelocity_{0.0};
     // Signals.
-    SignalStats signalStats_;
-    int interval_ = 1, skip_ = 0;
-    std::size_t rotate_ = 0;
-    std::optional<WorldPos> signalledAt_;
-    int madeSeen_ = 0;           // chunks made when last signalled
     bool signalDirty_ = true;    // the tree or the items changed since signalFlags
     std::vector<std::pair<std::uint32_t, std::uint8_t>> kindsChanged_;  // terrainKinds' (octree step 6a)
     // The kept draw state (step b3).

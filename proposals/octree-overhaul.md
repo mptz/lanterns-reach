@@ -1376,6 +1376,21 @@ them, noted in brackets.
         whose node box overlapped a drawn node's box printed nothing during
         the flying, so the overlap is not between node boxes; unexplained, left
         for the refactor of this area.
+      - **Gap picks removed** (2026-12-12; the owner's call: niche, and
+        anisotropic, a sky pixel pointing up from a cave is never a
+        candidate). `TerrainView::signal` with its walks and back-off,
+        `Why::Gap` (`kWhyCount` 7), the pick arrays and their dots, `gap::Pick`
+        and the pick key, the sky-candidate count (`render.gap_candidates*`,
+        `render.gap_picks`), the candidates' magenta tint and `gapSlope`, and
+        `terrain.signal_us`, `terrain.signal_interval` and
+        `terrain.made_by.gap` are gone. The request expiry that `signal` ran
+        each frame is in `TerrainView::update`. The buffer is the header, the
+        samples and their dots; `Renderer::GapPicks` became `SampleBatch`. The
+        gaps view (Right Alt+G) shows the seen samples only. `--check-gaps`
+        waits for the terrain to go quiet; at the gaps scenario: quiet at
+        5.2 s, 34 3D requests, 27 eager, 24 from 2D samples, 5 from 3D
+        samples. Tests: the pick-key checks out of `testSampleKeys`; the
+        generic request reason in the tree tests is `Why::Sample3D`.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].

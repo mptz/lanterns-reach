@@ -81,8 +81,7 @@ struct FrameOptions {
     bool wireframe = false;    // the wireframe feature: outlines of every face of the world mesh
     bool lightGizmos = false;  // the light-gizmo feature: light positions and radius spheres
     bool heatmap = false;      // the heatmap feature: per-pixel light-count tint
-    bool gaps = false;         // the gaps feature: gap candidates in magenta (v0.2.13 step b)
-    float gapSlope = 0.0f;     // a candidate's ray drops more than this per unit across (TerrainView::gapSlope)
+    bool gaps = false;         // the gaps feature: the seen samples' dots (slot 0 yellow, slot 1 cyan)
     LightingSettings light;
     bool variants = true;  // false: random/matched faces show tile 0, skipping the per-fragment hash (timing A/B)
     bool cull = true;      // false: no view-frustum culling (the A/B and the capture comparison, v0.2.13 step a)
@@ -238,18 +237,16 @@ public:
     std::optional<Capture> takeCapture() { return std::exchange(capture_, std::nullopt); }
     void requestAbsorbanceProbe(glm::ivec2 pixel) { wantProbe_ = pixel; }
     std::optional<glm::vec4> takeAbsorbanceProbe() { return std::exchange(probe_, std::nullopt); }  // OIT B0 texel
-    // The gap picks (gap_picks.h; versions.md v0.2.13 step c) of the latest
-    // completed frame, with the camera they were drawn from (a newer
-    // readback replaces one not taken).
-    struct GapPicks {
+    // The seen samples (gap_picks.h) of the latest completed frame, with the
+    // camera they were drawn from (a newer readback replaces one not taken).
+    struct SampleBatch {
         WorldPos camera;
         glm::mat4 invViewProj{1.0f};  // clip → camera-relative position, at that frame
         std::uint32_t width = 0, height = 0;
-        std::vector<gap::Pick> picks;
         std::vector<gap::Sample> samples;  // the seen samples that frame (pixel set)
         std::uint64_t frame = 0;           // that frame's timeline value
     };
-    std::optional<GapPicks> takeGapPicks() { return std::exchange(gapPicks_, std::nullopt); }
+    std::optional<SampleBatch> takeSamples() { return std::exchange(samples_, std::nullopt); }
     vk::Extent2D extent() const { return ctx_.swapchain.extent; }
 
     DevUi& devUi() { return *devUi_; }
@@ -327,9 +324,9 @@ private:
         std::unique_ptr<HostBuffer> drawStats;    // draw_list.comp's counters, read back once the frame's fence signals
         bool drawStatsWritten = false;
         std::unique_ptr<HostBuffer> cullFrame;    // the compute passes' view (CullFrame), rewritten each frame
-        // The lighting pass's gap count and picks (gap_picks.h; v0.2.13 steps
-        // b, c): read, then reset with the latest picks as `shown`, once the
-        // slot's last frame has completed; and what its picks were drawn from.
+        // The lighting pass's seen samples (gap_picks.h): read, then reset with
+        // the latest as dots, once the slot's last frame has completed; and what
+        // they were drawn from.
         std::unique_ptr<HostBuffer> gaps;
         bool gapsWritten = false;
         WorldPos gapCamera;
@@ -405,7 +402,6 @@ private:
         // view, the 2D's block-spacing column nodes), and far surfaces' items,
         // triangles and vertices.
         telemetry::GaugeId items3D, quads3D, itemsOther, quadsOther, itemsSurface, surfaceTriangles, surfaceVertices;
-        telemetry::HistogramId gapCandidatesFrame;  // gap candidates per frame (v0.2.14 step d: gaps while moving)
         // Fragments shaded per 1,000 screen pixels, by pass and draw group.
         std::array<telemetry::HistogramId, kFragmentQueries> fragments;
         telemetry::HistogramId gpuTotal, gpuBlur;  // every timed pass; the haze's blur passes, as one (render.gpu.blur_us)
@@ -414,7 +410,6 @@ private:
         // box test turning visible to its first sample.
         telemetry::GaugeId seenRecent;
         telemetry::HistogramId seenNew;
-        telemetry::GaugeId gapCandidates, gapPicks;  // pixels; tiles with a pick               // pixels, as the lighting pass counted them (a frame slot ago)
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;
@@ -589,10 +584,9 @@ private:
     std::optional<glm::ivec2> wantProbe_;
     std::optional<Capture> capture_;
     std::optional<glm::vec4> probe_;
-    std::optional<GapPicks> gapPicks_;
+    std::optional<SampleBatch> samples_;
     // The latest samples, by slot (tile × kSamplesPerTile + slot): (x + 1) | y << 16, 0 none.
     std::array<std::uint32_t, gap::kSamples> shownSamples_{};
-    std::array<std::uint32_t, gap::kGapTiles> gapShown_{};  // the latest picks, by tile: (x + 1) | y << 16, 0 none
     std::uint32_t gapSeed_ = 0;
 
     // Last member: shut down (after ~Renderer's waitIdle) before any Vulkan

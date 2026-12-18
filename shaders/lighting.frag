@@ -31,45 +31,24 @@ struct PointLight {
     vec4 color;      // rgb = linear color × intensity
 };
 layout(set = 1, binding = 0, std430) readonly buffer Lights { PointLight lights[]; };
-// Gap candidates, counted, and the picks (versions.md v0.2.13 steps b-d;
-// src/gap_picks.h, mirrored here): per tile of a fixed 8 × 6 grid, the
-// largest key, random above its scrambled pixel index; `shown`,
-// the latest readback's picks as pixels ((x + 1) | y << 16), for the view.
+// The seen samples (src/gap_picks.h, mirrored here): per tile of a fixed 8 × 6
+// grid, kSamplesPerTile keys, the largest winning, random above the scrambled
+// pixel index; and the latest readback's samples as pixels ((x + 1) | y << 16),
+// for the gaps view.
 const uint kGapTilesX = 8u, kGapTiles = 48u;
 const uint kIndexBits = 18u, kIndexMask = (1u << kIndexBits) - 1u;
-const uint kValidBit = 1u << kIndexBits, kRandomShift = kIndexBits + 1u;
-const uint kSamplesPerTile = 2u;  // the seen samples (gap_picks.h)
+const uint kSamplesPerTile = 2u;
 const uint kSampleDepthShift = 34u, kSampleDepthMax = (1u << 14u) - 1u, kSampleRandomShift = 48u;
 const float kSampleDepthLog2Lo = -5.0, kSampleDepthLog2Hi = 18.0, kSampleNear = 0.05;
 layout(set = 1, binding = 2, std430) buffer Gaps {
-    uint gapCount;
     uint gapSeed;
     uint gapTileW, gapTileH;  // pixels
-    uint gapPick[kGapTiles];
-    uint gapShown[kGapTiles];
+    uint gapSpare;
     uint64_t gapSeen[kGapTiles * kSamplesPerTile];
-    uint gapShownSeen[kGapTiles * kSamplesPerTile];  // the latest samples' pixels, by slot (as gapShown)
+    uint gapShownSeen[kGapTiles * kSamplesPerTile];  // the latest samples' pixels, by slot
 };
 
-uint hashPixel(uvec2 p, uint seed) {
-    uint h = p.x * 1973u + p.y * 9277u + seed * 26699u;
-    h ^= h >> 16;
-    h *= 0x7feb352du;
-    h ^= h >> 15;
-    h *= 0x846ca68bu;
-    h ^= h >> 16;
-    return h;
-}
-
 uint gapScramble(uint seed) { return ((seed * 2654435761u) >> 7u) & kIndexMask; }
-
-// Offers this pixel as its tile's pick.
-void offerPick(ivec2 px) {
-    uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH), local = uvec2(px) % uvec2(gapTileW, gapTileH);
-    uint idx = ((local.y * gapTileW + local.x) ^ gapScramble(gapSeed)) & kIndexMask;
-    uint k = (hashPixel(uvec2(px), gapSeed) << kRandomShift) | kValidBit | idx;
-    atomicMax(gapPick[tile.y * kGapTilesX + tile.x], k);
-}
 
 // The seen samples (gap_picks.h): a drawn pixel offers a key to each of its
 // tile's samples, the largest winning. A subgroup whose drawn pixels share
@@ -113,14 +92,14 @@ bool nearShown(uint s, ivec2 px) {
     ivec2 p = ivec2(int(s & 0xFFFFu) - 1, int(s >> 16));
     return max(abs(px.x - p.x), abs(px.y - p.y)) <= 1;
 }
-// The latest readback's picks and samples (two frames late): a gap pick and a
-// slot 0 sample (the probes') yellow, a slot 1 sample (every other drawn
-// pixel) cyan. False where there is none.
+// The latest readback's samples (two frames late): a slot 0 sample (the probes')
+// yellow, a slot 1 sample (every other drawn pixel) cyan. False where there is
+// none.
 bool shownDot(ivec2 px, out vec3 dot) {
     uvec2 tile = uvec2(px) / uvec2(gapTileW, gapTileH);
     uint t = tile.y * kGapTilesX + tile.x;
     dot = vec3(1.0, 1.0, 0.0);
-    if (nearShown(gapShown[t], px) || nearShown(gapShownSeen[t * kSamplesPerTile], px)) return true;
+    if (nearShown(gapShownSeen[t * kSamplesPerTile], px)) return true;
     dot = vec3(0.0, 1.0, 1.0);
     for (uint k = 1u; k < kSamplesPerTile; ++k)
         if (nearShown(gapShownSeen[t * kSamplesPerTile + k], px)) return true;
@@ -135,8 +114,7 @@ layout(push_constant) uniform Push {
     vec4 background;   // rgb = linear background color
     float ambient;
     uint lightCount;
-    uint flags;  // bit 0: the gaps view; bit 1: the heatmap
-    float gapSlope;  // a gap candidate's ray drops more than this per unit across
+    uint flags;  // bit 0: the gaps view (the seen samples' dots); bit 1: the heatmap
 } pc;
 
 layout(location = 0) out vec4 outHDR;
@@ -151,20 +129,8 @@ void main() {
     vec2 ndc = (vec2(px) + 0.5) / vec2(textureSize(gbDepth, 0)) * 2.0 - 1.0;
     if (d > 0.0 && gapTileW > 0u && gapTileH > 0u) offerSample(px, d);
     if (d <= 0.0) {  // reverse-Z: nothing drawn (cleared to 0)
-        // A gap candidate: nothing drawn and the view ray below the horizon,
-        // steeply enough to reach the 2D's lowest top within the view radius
-        // (TerrainView::gapSlope; shallower, it may pass the far edge). The
-        // ray through the near plane, camera-relative, z up.
-        vec4 nearP = pc.invViewProj * vec4(ndc, 1.0, 1.0);
-        vec3 ray = nearP.xyz / nearP.w;
-        bool gap = -ray.z > pc.gapSlope * length(ray.xy);
-        if (gap) {
-            atomicAdd(gapCount, 1u);
-            offerPick(px);
-        }
         vec3 c = pc.background.rgb;
         if ((pc.flags & 1u) != 0u) {
-            if (gap) c = vec3(1.0, 0.0, 1.0);
             vec3 dot;
             if (shownDot(px, dot)) c = dot;
         }

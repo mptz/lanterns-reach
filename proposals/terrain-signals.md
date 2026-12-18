@@ -54,7 +54,7 @@ readback.
 
 | # | Mechanism | What it detects | GPU side | CPU side | Output | Rate, limits |
 |---|---|---|---|---|---|---|
-| B1 | **Gap picks** | A sky pixel whose ray points below the horizon steeply enough to reach terrain within the view radius (`TerrainView::gapSlope`): the 2D should be there | Per candidate pixel an `atomicAdd` (count, telemetry only) and an `atomicMax` of a 32-bit key (random bits, kind, scrambled pixel index) into the tile's pick; 48 tiles (8 × 6), exact over all candidates | `TerrainView::signal`: the pick's ray walked by `firstAlong` to the first cell the plan wants made, out to the outermost rung (2,048); `request(Why::Gap)`, or `reveal` if the ray reached a certain solid node through empty cells | `Why::Gap` requests; reveals | 16 walks a batch, rotating through the 48 picks; a batch that finds nothing doubles the wait, up to 64 frames; back to every frame when the camera moves 4 units or a chunk is made. Since the skirts, no candidate pixels after the first 120 frames in six runs (section 3) |
+| B1 | **Gap picks** (removed, octree 6e, 2026-12-12) | A sky pixel whose ray points below the horizon steeply enough to reach terrain within the view radius: the 2D should be there | Per candidate pixel an atomicMax of a key into the tile's pick | The pick's ray walked by `firstAlong` to the first cell the plan wants made; `request(Why::Gap)`, or `reveal` | `Why::Gap` | 16 walks a batch with an exponential back-off. Anisotropic (a ray from deep underground that points up is never a candidate) and idle once the world is staged; replaced by the frontier probes, the seen samples and the sweep |
 | B2 | **Face picks** (removed, octree 6d, 2026-12-12) | A drawn face of a 3D chunk on its boundary (cell 0 or 63, facing out) whose neighbour across it is unmade: something is missing behind it | The G-buffer writes the face's direction + 1 (gb2's alpha); the lighting pass offers the pixel to the same per-tile pick (kind bit) | The same walk, reach + 512√3, so the neighbour before the face is found; `request(Why::Face)` | `Why::Face` | With B1 |
 | B2a | **Neighbour masks** (removed with B2) (`TerrainView::signalFlags`) | Which of a chunk's six faces have a Pending cell across their centre; the other faces write no boundary flag | None | Per 3D item, six `plannedAt` queries, recomputed over every item when anything changed | An item flag | On any change to the trees or items; not measured |
 | B3 | **Seen samples** | Which item a random drawn pixel shows, and how far away | 2 per tile (96 a frame): each drawn pixel offers a 64-bit key (random bits, 14 bits of log distance, pixel index, item id + 1); each subgroup's winner reads the stored key and does an `atomicMax` only if larger; an item's chance is its share of the tile's drawn pixels | `noteSamples`, `requestFromSamples` | Four consumers, B3a to B3d | Every readback, all samples |
@@ -276,7 +276,7 @@ ProbeSeen sightings from their own flags, not through the sampling.
 | Mechanism | Verdict (a proposal) | Reason |
 |---|---|---|
 | A1, A2, A3, A4 | Keep | The plan, unchanged |
-| B1 gap picks | Keep as they are for now | The only pixel detector of a hole no probe covers; idle once the world is staged (finding 12). After the frontier probes exist, decide: a diagnostic count that should stay 0 |
+| B1 gap picks | Removed (octree 6e) | Idle once the world is staged (finding 12) and blind looking up; the frontier probes, the seen samples and the sweep cover it. The candidate count went with them |
 | B2 face picks, B2a | Removed (octree 6d, 2026-12-12) | Probes to cover a boundary's neighbour; until then the samples and the sweep |
 | B3a to B3d | Keep as SeenItem handlers | Fold B3c and B3d into `fill` |
 | B4 readback | Drop | Unused except one metric (`render.seen.delay`, dropped with it); D2's stage 3 would bring it back if it wants it |
@@ -358,11 +358,12 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
 - Frontier probes (octree step 6e, step 3): the Surveyor wants a probe for
   an unmade draw leaf below the ground beside a made node that isn't certain
   solid, out to the handover (1,024); the view stands a probe over the node's
-  whole box. Built; the gap picks stay as they are until it has been looked
-  at.
-- The gap picks stay as they are for now. A hole with no probe is found
-  only by them (and the sweep); once the frontier probes exist they may
-  become a count that should stay 0 after start-up.
+  whole box. Built.
+- The gap picks are removed (octree step 6e), with `Why::Gap`, the walks and
+  their back-off, the pick arrays and dots, and the sky-candidate count and its
+  tint. A hole with no probe is found by the seen samples (a 2D in reach where
+  the 3D should be) and the sweep. `--check-gaps` now waits for the terrain to
+  go quiet (nothing made, nothing wanted, the plan built, for a second).
 
 ## Open
 
@@ -371,7 +372,6 @@ Still to measure: 1, 6 and 7. The others are done, moot or not planned.
   debugging and is acceptable. If an invisible probe doesn't work later, it
   is black by default and magenta with Alt+G (the seen samples read the
   item-ID target, so it stays opaque either way).
-- The gap picks, after the frontier probes exist (above).
 
 - One rate controller shared by every source, or one per source. Left until
   it is clear which sources survive (the gap picks, the probe stages).

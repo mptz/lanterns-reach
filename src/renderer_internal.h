@@ -62,8 +62,7 @@ struct LightingPush {
     glm::vec4 background;
     float ambient;
     std::uint32_t lightCount;
-    std::uint32_t flags;  // bit 0: the gaps view (gap candidates in magenta); bit 1: the heatmap
-    float gapSlope;       // a gap candidate's ray drops more than this per unit across
+    std::uint32_t flags;  // bit 0: the gaps view (the seen samples' dots); bit 1: the heatmap
 };
 // Every push-constant block fits the guaranteed minimum, 128 bytes (lavapipe
 // allows more, so this is checked here, not left to the driver — REVIEW L1).

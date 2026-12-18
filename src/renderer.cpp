@@ -476,49 +476,31 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
         f.captureBuffer.reset();
     }
     {
-        // The gap candidates and picks its last frame made (gap_picks.h;
-        // v0.2.13 steps b, c), then the buffer reset for this one: a new
-        // seed, no picks, and the latest picks to show.
+        // The seen samples its last frame took (gap_picks.h), then the buffer
+        // reset for this one: a new seed, no samples, and the latest to show.
         auto* words = static_cast<std::uint32_t*>(f.gaps->mapped());
-        std::uint32_t* pick = words + gap::kHeaderWords;
-        std::uint32_t* shown = pick + gap::kGapTiles;
         auto* seen = reinterpret_cast<std::uint64_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kSampleOffset);
         auto* shownSeen = reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(f.gaps->mapped()) + gap::kShownSampleOffset);
         if (f.gapsWritten) {
             f.gaps->invalidate(gap::kBufferBytes);
-            const std::uint32_t tw = words[2], th = words[3], scramble = gap::scramble(words[1]);
-            GapPicks picks{f.gapCamera, f.gapInvViewProj, f.gapWidth, f.gapHeight, {}};
-            for (std::uint32_t t = 0; tw > 0 && th > 0 && t < gap::kGapTiles; ++t) {
-                gapShown_[t] = 0;
-                if (!pick[t]) continue;
-                const gap::Pick p = gap::unpack(pick[t], t, tw, th, scramble);
-                picks.picks.push_back(p);
-                gapShown_[t] = (p.x + 1) | (p.y << 16);  // the view's form: a pixel, 0 none
-            }
-            // The latest readback's samples, each shown at its pixel in the slot it was
-            // taken in (the gaps view: slot 0, the probes', yellow; slot 1 cyan).
+            const std::uint32_t tw = words[1], th = words[2], scramble = gap::scramble(words[0]);
+            SampleBatch batch{f.gapCamera, f.gapInvViewProj, f.gapWidth, f.gapHeight, {}};
+            // Each sample shown at its pixel in the slot it was taken in (the gaps
+            // view: slot 0, the probes', yellow; slot 1 cyan), for one readback.
             shownSamples_.fill(0);
             for (std::uint32_t s = 0; tw > 0 && th > 0 && s < gap::kSamples; ++s)
                 if (seen[s] != 0) {
-                    picks.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
-                    shownSamples_[s] = (picks.samples.back().x + 1) | (picks.samples.back().y << 16);
+                    batch.samples.push_back(gap::unpackSample(seen[s], s / gap::kSamplesPerTile, tw, th, scramble));
+                    shownSamples_[s] = (batch.samples.back().x + 1) | (batch.samples.back().y << 16);
                 }
-            noteSamples(picks.samples, f.value);
-            picks.frame = f.value;
-            telemetry::registry().set(metrics_.gapCandidates, static_cast<double>(words[0]));
-            telemetry::registry().record(metrics_.gapCandidatesFrame, words[0]);
-            telemetry::registry().set(metrics_.gapPicks, static_cast<double>(picks.picks.size()));
-            gapPicks_ = std::move(picks);
+            noteSamples(batch.samples, f.value);
+            batch.frame = f.value;
+            samples_ = std::move(batch);
         }
         const vk::Extent2D e = ctx_.swapchain.extent;
-        words[0] = 0;
-        words[1] = ++gapSeed_;
-        words[2] = gap::tileWidth(e.width);
-        words[3] = gap::tileHeight(e.height);
-        for (std::uint32_t t = 0; t < gap::kGapTiles; ++t) {
-            pick[t] = 0;
-            shown[t] = gapShown_[t];
-        }
+        words[0] = ++gapSeed_;
+        words[1] = gap::tileWidth(e.width);
+        words[2] = gap::tileHeight(e.height);
         for (std::uint32_t s = 0; s < gap::kSamples; ++s) seen[s] = 0, shownSeen[s] = shownSamples_[s];  // none until a drawn pixel offers a key
         f.gaps->flush(gap::kBufferBytes);
         f.gapsWritten = true;
@@ -713,8 +695,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
                                  static_cast<std::uint32_t>(gpuLights.size()),
-                                 (options.gaps ? 1u : 0u) | (options.heatmap ? 2u : 0u),
-                                 options.gapSlope};
+                                 (options.gaps ? 1u : 0u) | (options.heatmap ? 2u : 0u)};
     const HazeSettings& haze = options.haze;
     const float tanHalfY = std::tan(0.5f * Camera::kFovY);
     const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);

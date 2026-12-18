@@ -426,7 +426,7 @@ sample its noise again for a Brick; it is gone.
   no sighting, that is, one only the sweep's rays asked for
   (`TerrainNode::unseen`, set in `install` from the request's `Why`), starts
   its sub-cubes at probes, whatever its content. Every other node was made
-  because something was seen (a sample, a gap pick, a probe, a swap) or is
+  because something was seen (a sample, a probe, a swap) or is
   wanted drawn (a replacement meshed again), and installs coarse at once.
   An always fine node (the Surveyor's, next to the viewpoint) installs fine
   at once. The sweep is the only case where nothing has shown the node.
@@ -447,7 +447,8 @@ sample its noise again for a Brick; it is gone.
   The Surveyor reads the 2D's bounds from the column quadtree
   (`Terrain::columnOver`); the cube work already waits for the column root, and
   an ancestor's looser bounds are conservative.
-- **Detection is a candidate class, like the gap picks:** the probe block's
+- **Detection is a candidate class** (as the gap picks were, until they went in
+  step 6e): the probe block's
   material has a property (`"probe": true` in its JSON, bit 1 of the
   material table's shading-model value, `pbr.w`), which the lighting pass
   reads for each drawn pixel (GB3's material id). Slot 0 of each tile's
@@ -475,7 +476,7 @@ sample its noise again for a Brick; it is gone.
   long unseen time, for GPU memory; probes at the frontier of made terrain.
 - **Debugging:** in the gaps view, each readback's seen samples are painted
   at their pixels, for that readback only, whatever they led to: the probe
-  sample (slot 0) yellow, like the gap picks, and the uniform sample (slot
+  sample (slot 0) yellow, and the uniform sample (slot
   1) cyan.
 
 ## The draw rule

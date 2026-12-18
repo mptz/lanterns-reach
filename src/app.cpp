@@ -65,10 +65,10 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::HistogramId frameUs, rebuildUs, mergeUs, signalUs, sampleUs, sweepUs;
+    telemetry::HistogramId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
-    telemetry::GaugeId wanted, signalInterval;           // the terrain's signals (v0.2.13 step d)
+    telemetry::GaugeId wanted;                           // the terrain's wanted set
     std::array<telemetry::GaugeId, kWhyCount> madeBy;    // chunks made, by what wanted them
     // The sub-cubes and probes (octree step 5): drawn coarse, drawn fine,
     // probes standing, nodes' meshes held; switches to fine and probes seen
@@ -80,7 +80,6 @@ struct EngineMetrics {
         return {.frameUs = r.histogram("engine.frame_us", "us", kMicrosecondsMax, 32),
                 .rebuildUs = r.histogram("mesh.rebuild_us", "us", kMicrosecondsMax, 16),
                 .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
-                .signalUs = r.histogram("terrain.signal_us", "us", kMicrosecondsMax, 16),
                 .sampleUs = r.histogram("terrain.sample_requests_us", "us", kMicrosecondsMax, 16),
                 .sweepUs = r.histogram("terrain.sweep_us", "us", kMicrosecondsMax, 16),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
@@ -94,8 +93,7 @@ struct EngineMetrics {
                 .memoryUsage = r.gauge("render.memory.device_usage", "bytes"),
                 .memoryBudget = r.gauge("render.memory.device_budget", "bytes"),
                 .wanted = r.gauge("terrain.wanted", "chunks"),
-                .signalInterval = r.gauge("terrain.signal_interval", "frames"),
-                .madeBy = {r.gauge("terrain.made_by.eager", "chunks"), r.gauge("terrain.made_by.gap", "chunks"),
+                .madeBy = {r.gauge("terrain.made_by.eager", "chunks"),
                            r.gauge("terrain.made_by.swap", "chunks"),
                            r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.sample2d", "chunks"),
                            r.gauge("terrain.made_by.sample3d", "chunks"), r.gauge("terrain.made_by.sweep", "chunks"),
@@ -575,18 +573,13 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                              [&](std::uint32_t item) { return renderer.installedVersion(item); },
                              views.on(Feature::TerrainNodes) ? &terrainDrawn : nullptr))
                         renderer.setDrawn(item, drawn);
-                    // The signals (v0.2.13 step d): the latest gap picks walked
-                    // and wanted (within the backoff), and the chunks' masks.
-                    if (std::optional<Renderer::GapPicks> gp = renderer.takeGapPicks()) {
-                        terrainView->signal(gp->camera, gp->invViewProj, gp->width, gp->height, gp->picks, glfwGetTime());
-                        // The seen samples (octree plan step 3): each 3D node's seen octants.
+                    // The seen samples (gap_picks.h): the latest readback's.
+                    if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples()) {
+                        // Each 3D node's seen octants (octree plan step 3), and a probe's node asked for.
                         terrainView->noteSamples(gp->samples, gp->frame, glfwGetTime());
                         // Their requests (octree step 6a).
                         terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, glfwGetTime());
                         reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
-                        if (terrainView->signalStats().ran)
-                            reg.record(metrics.signalUs, telemetry::microseconds(terrainView->signalStats().milliseconds / 1000.0));
-                        reg.set(metrics.signalInterval, terrainView->signalStats().interval);
                     }
                     // The background sweep (octree step 6d).
                     terrainView->sweep(camera.position, glfwGetTime());
@@ -658,12 +651,6 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 frameOpts.lightGizmos = views.on(Feature::LightGizmos);
                 frameOpts.heatmap = views.on(Feature::Heatmap);
                 frameOpts.gaps = views.on(Feature::Gaps);
-                frameOpts.gapSlope = terrainView ? static_cast<float>(TerrainView::gapSlope(camera.position.z)) : 0.0f;
-                // With either tree hidden (the dev features), sky shows below
-                // the horizon by design: no gap candidates (their atomics would
-                // load the lighting pass, and the signals would ask for what is
-                // hidden, not missing).
-                if (views.on(Feature::No2D) || views.on(Feature::No3D)) frameOpts.gapSlope = 1e30f;
                 for (Feature f : {Feature::Wireframe, Feature::LightGizmos, Feature::Heatmap, Feature::Gaps, Feature::No2D, Feature::No3D})
                     if (views.on(f)) views.drawn(f);  // the renderer draws them (the last two: the terrain's draw flags)
                 if (views.on(Feature::Orientation) && target) {

@@ -109,21 +109,12 @@ void GapsCheck::frame(const TerrainView& view, double now) {
         lastFound_ = now;
     }
     cubeRequests_ += view.stats().build.cubeRequests;
-    const TerrainView::SignalStats& s = view.signalStats();
-    if (s.ran) {
-        ++batches_;
-        if (s.found > 0) {
-            lastFound_ = now;
-            quietBatches_ = 0;
-        } else {
-            ++quietBatches_;
-        }
-    } else if (s.noPicks) {
-        // Nothing on screen to walk is as quiet as walking and finding
-        // nothing (owner, 2026-12-11: else the check needs pinholes left).
-        ++quietBatches_;
-    }
-    if (quietBatches_ > 0 && now - lastFound_ >= kQuiet && view.terrain().requestCount() == 0 && view.settled()) {
+    // Quiet: nothing wanted, nothing made, the plan built, for kQuiet seconds
+    // (octree step 6e: the gap picks, whose walks finding nothing it counted,
+    // are gone; the seen samples and the probes keep asking until the 3D covers
+    // what is shown).
+    if (view.stats().build.nodesMade > 0 || view.terrain().requestCount() > 0 || !view.settled()) lastFound_ = now;
+    if (now - lastFound_ >= kQuiet) {
         quietAt_ = now;
         return;
     }
@@ -140,9 +131,9 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
     auto n = [&](Why w) { return by[static_cast<std::size_t>(w)]; };
     const double quietAt = quietAt_ && startAt_ ? *quietAt_ - *startAt_ : -1.0;
     const double lastFoundAt = startAt_ ? lastFound_ - *startAt_ : -1.0;
-    LOG_INFO(World, "gaps check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d batches, %d 3D requests); chunks made: %d eager, %d gap, "
+    LOG_INFO(World, "gaps check: the last chunk wanted %.1f s after the first frame, quiet at %.1f s (%d 3D requests); chunks made: %d eager, "
              "%d swap, %d probe, %d 2D sample, %d 3D sample, %d sweep, %d untagged; %d made twice",
-             lastFoundAt, quietAt, batches_, cubeRequests_, n(Why::Eager), n(Why::Gap), n(Why::Swap), n(Why::Probe), n(Why::Sample2D),
+             lastFoundAt, quietAt, cubeRequests_, n(Why::Eager), n(Why::Swap), n(Why::Probe), n(Why::Sample2D),
              n(Why::Sample3D), n(Why::Sweep), n(Why::Untagged), t.remade());
     // The made drawable leaves by rung (v0.2.14 step g's measurements).
     {
@@ -163,7 +154,7 @@ int GapsCheck::result(int rc, const TerrainView* view) const {
     }
     bool ok = true;
     if (!quietAt_) {
-        LOG_INFO(World, "FAIL gaps check: the signals didn't go quiet within %.0f s", kWithin);
+        LOG_INFO(World, "FAIL gaps check: the terrain didn't go quiet within %.0f s", kWithin);
         ok = false;
     }
     if (n(Why::Untagged) > 0) {

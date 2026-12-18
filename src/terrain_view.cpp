@@ -569,10 +569,6 @@ double TerrainView::lowest2DTop() {
     return top;
 }
 
-double TerrainView::gapSlope(double z) {
-    return std::max(0.0, (z - lowest2DTop()) / static_cast<double>(std::int64_t{1} << cartographer::kRootLog2));
-}
-
 std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, double budgetMs, double budget3DMs,
                                                     std::optional<double> now) {
     ZoneScopedN("terrain.view.update");
@@ -580,6 +576,7 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     if (below != below2D_) drawDirty_ = true;
     below2D_ = below;
     viewpoint_ = viewpoint;
+    if (now) terrain_.expireRequests(*now);  // what no sample or sweep has renewed
     made_.clear();
     for (Upload& u : pending_) made_.push_back(std::move(u));  // switches and probes since the last
     pending_.clear();
@@ -630,56 +627,6 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
                   stats_.build.requests, stats_.build.nodesMade, stats_.build.chunksMade, stats_.plan.merges, stats_.items,
                   stats_.retired, stats_.build.milliseconds, stats_.build.idle ? "" : " (more to build)");
     return std::move(made_);
-}
-
-void TerrainView::signal(const WorldPos& camera, const glm::mat4& invViewProj, std::uint32_t width, std::uint32_t height,
-                         const std::vector<gap::Pick>& picks, double now) {
-    ZoneScopedN("terrain.view.signal");
-    const auto t0 = std::chrono::steady_clock::now();
-    signalStats_ = {};
-    terrain_.expireRequests(now);
-    // Back to every frame when the camera has moved or a chunk was made.
-    int made = 0;
-    for (int n : terrain_.madeBy()) made += n;
-    bool reset = made != madeSeen_;
-    if (signalledAt_) {
-        const glm::dvec3 d = camera - *signalledAt_;
-        reset = reset || std::sqrt(glm::dot(d, d)) >= kResetMove;
-    }
-    if (reset) interval_ = 1, skip_ = 0;
-    signalStats_.interval = interval_;
-    if (skip_ > 0 || picks.empty() || width == 0 || height == 0) {
-        if (skip_ > 0) --skip_;
-        else signalStats_.noPicks = picks.empty() && width > 0 && height > 0;
-        return;
-    }
-    signalStats_.ran = true;
-    madeSeen_ = made;
-    signalledAt_ = camera;
-    // Out to the outermost rung (v0.2.14 step c); the tree walks the ray
-    // (Terrain::firstAlong, v0.2.16 b7).
-    const double reach = surveyor_.rules().rung8;
-    const std::size_t n = std::min<std::size_t>(kWalksPerFrame, picks.size());
-    for (std::size_t k = 0; k < n; ++k) {
-        const gap::Pick& p = picks[(rotate_ + k) % picks.size()];
-        const glm::vec2 ndc{(static_cast<float>(p.x) + 0.5f) / static_cast<float>(width) * 2.0f - 1.0f,
-                            (static_cast<float>(p.y) + 0.5f) / static_cast<float>(height) * 2.0f - 1.0f};
-        const glm::vec4 q = invViewProj * glm::vec4(ndc, 1.0f, 1.0f);  // on the near plane
-        const glm::dvec3 dir = glm::dvec3(glm::vec3(q) / q.w);
-        ++signalStats_.walks;
-        const std::optional<WalkEnd> e = terrain_.firstAlong(camera, dir, reach);
-        if (!e) continue;
-        const ChunkMin& c = e->at;
-        if (e->state == CellPass::Want) {
-            if (terrain_.request(c.x + 32, c.y + 32, c.z + 32, Why::Gap, now)) ++signalStats_.found;
-        }
-    }
-    rotate_ += n;
-    // Found nothing: wait twice as long before the next batch.
-    interval_ = signalStats_.found > 0 ? 1 : std::min(2 * interval_, kMaxSkip);
-    skip_ = interval_ - 1;
-    signalStats_.interval = interval_;
-    signalStats_.milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
 namespace {

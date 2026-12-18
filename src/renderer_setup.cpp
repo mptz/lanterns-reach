@@ -359,9 +359,6 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.itemsSurface = reg.gauge("render.drawn.items_surface", "items");
     metrics_.surfaceTriangles = reg.gauge("render.drawn.surface_triangles", "triangles");
     metrics_.surfaceVertices = reg.gauge("render.drawn.surface_vertices", "vertices");
-    metrics_.gapCandidates = reg.gauge("render.gap_candidates", "pixels");
-    metrics_.gapPicks = reg.gauge("render.gap_picks", "tiles");
-    metrics_.gapCandidatesFrame = reg.histogram("render.gap_candidates_frame", "pixels", 1ull << 24, 4);
     metrics_.seenRecent = reg.gauge("render.seen.recent", "items");
     metrics_.seenNew = reg.histogram("render.seen.new", "items", 1ull << 14, 4);
     // The GPU's passes, together and in the frame's order (owner,
