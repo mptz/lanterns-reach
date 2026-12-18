@@ -1113,8 +1113,8 @@ them, noted in brackets.
    or changes what is drawn, deciding which are needed and how they fit
    one framework (what each detects, its source on the GPU or CPU, the
    request or switch it makes, its priority, its cost), written down
-   before anything is built (drafted in `proposals/terrain-signals.md`,
-   for the owner's review). The inventory to start from:
+   before anything is built (written up in `design/terrain-states.md`,
+   "What feeds the terrain"; the survey itself is `attic/terrain-signals.md`). The inventory to start from:
    - *planned:* the Surveyor's plan by distance (rung radii, splits and
      merges, one rung at a time, hysteresis); the eager chunks; tiles (to
      retire in 6a stage 3); the 2D's level rule and cap;
@@ -1265,9 +1265,8 @@ them, noted in brackets.
      three views: the same ground, the same walls filled, by other sources
      by then; how long a wall lingers is what the interim costs, not
      measured here (the probes' coverage measurement). No validation errors.
-6e. **Probes for made nodes, replacing reveal** (step 1 built, 2026-12-12; decisions in
-   `terrain-signals.md`, states in `design/terrain-states.md`, "Planned:
-   probes for made nodes"). A reveal makes a certain solid chunk again, a
+6e. **Probes for made nodes, replacing reveal** (step 1 built, 2026-12-12; decisions and states in
+   `design/terrain-states.md`). A reveal makes a certain solid chunk again, a
    second full request (the noise sampled twice: 20 to 50 ms). Instead a
    solid chunk is made like any node, meshed at make time (both meshes per
    sub-cube, the occupancy grid kept), and each of its sub-cubes stands at
@@ -1306,7 +1305,7 @@ them, noted in brackets.
         occupancy, all answering Drawn), `testSolidProbes` (232 sub-cubes
         at probes, 160 always fine at fine; a sample installed one alone);
         `testReveal` retired.
-        HD 620, the six runs of `terrain-signals.md` section 3 against
+        HD 620, the six runs of `attic/terrain-signals.md` section 3 against
         before: chunks made by each source the same within a few (the sweep
         70 → 67, 60 → 63, 77 → 76; Sample3D 11 → 14 at one walk), 3D items
         in view 318 → 318, 212 → 214, 299 → 297, 135 → 136, 216 → 230,
@@ -1417,6 +1416,18 @@ them, noted in brackets.
         units, none with the 3D off); `gaps_check` quiet at 7.4 s, 26 chunks
         from 2D samples, 5 from 3D. Not yet run: the full suites, the
         HD 620.
+   - **Left from the terrain-signals review** (closed; the survey is in
+     `attic/terrain-signals.md`). Not planned, no current need: an invisible
+     probe pass (probes stay black; magenta with the seen-samples view), coarse
+     back to a probe for GPU memory, `fill` and `refine` extracted from
+     `requestFromSamples` and `noteSamples` (check first that each seen item
+     has one owner), the sweep moved into the Surveyor, the subgroup gating of
+     the seen samples, a different tile grid or samples per tile. To measure
+     (metrics registered, not yet read: `terrain.plan_us`, `terrain.plans`,
+     `terrain.request_to_made_us`, `terrain.frontier_scan_us`): the plan's
+     time and rate, the request-to-made wait, the frontier scan, and whether
+     an above-ground hole (a mesh not installed, an eviction, a jump) closes
+     quickly through the 2D.
 7. **Water.** A node known to be water refines regardless of being seen,
    or by a signal from the translucent passes, as step 2's telemetry and
    a look at the coast suggest [water and refinement].

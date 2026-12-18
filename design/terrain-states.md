@@ -34,7 +34,7 @@ The work will become multithreaded, so no field has two writers (owner,
 Every other input is a request to the owner of what it changes:
 - a **release** (a retiring subtree is no longer drawn) goes to the Surveyor,
   since it changes shape;
-- a **request** (a gap walk found a node to generate; `want` in the code
+- a **request** (a sample's or the sweep's walk found a node to generate; `want` in the code
   today) goes to the maker's queue.
 
 The draw pass only reads.
@@ -238,7 +238,7 @@ or by the Surveyor ahead of need, don't change an answer):
   plan's node, a held parent, a downgrade's replacement, or a retiring
   node still held. Retiring is no answer of its own: it is the plan
   wanting nothing (or another node) where something is still drawn.
-- **Along a ray** (`Terrain::firstAlong`, for the gap walks; callers pass
+- **Along a ray** (`Terrain::firstAlong`, for Sample3D's walks; callers pass
   the ray, owner 2026-12-09): the first cell on it the plan wants made
   (Pending), or a certain solid chunk (Blocked: it hides what is behind it),
   and whether the ray was clear up to it. A cell keeps the ray clear if the plan's answer is Empty or Drawn,
@@ -377,17 +377,16 @@ and makes nodes that may never be seen, so only the seen ones are made
 children's guesses and the rules built on them):
 - **A seen child:** child k of a node is its octant k (the Cartographer's
   child order, x then y then z, is the octant index), and it is made for
-  the upgrade if its parent reports octant k seen. Eager, gap, face and
-  probe requests make others, as before.
+  the upgrade if its parent reports octant k seen. Eager, probe, sample and
+  sweep requests make others, as before.
 - **The swap, per node:** once every seen child is ready (each of its
   items has a mesh installed), the parent's items are no longer drawn and
   the seen children and the probes take over at once. The parent's
   sub-cube meshes stay in the view, off the GPU, for retreating.
 - **A probe:** each unmade child whose octant had quads in the parent gets
   one: a box over the parent's mesh bounds in that octant, quantized to
-  the parent's cells, drawn as an ordinary item. Stage 1 (this step)
-  draws it opaque magenta; stages 2 and 3 make it invisible
-  (`proposals/octree-overhaul.md`). A seen sample on it requests its
+  the parent's cells, drawn as an ordinary item. It is drawn opaque,
+  black, and magenta with the seen-samples view on. A seen sample on it requests its
   child (`Why::Probe`); the probe is retired once the child's meshes are
   installed. An octant with no quads (all air or all solid at the parent's
   resolution) gets none.
@@ -403,9 +402,9 @@ children's guesses and the rules built on them):
 
 ## Probes for made nodes, replacing reveal (octree step 6e)
 
-Built (steps 1 and 2); the rest of the plan is in
-`proposals/octree-overhaul.md` (step 6e) and the decisions in
-`proposals/terrain-signals.md`.
+Built (steps 1 to 3); the plan's record is in
+`proposals/octree-overhaul.md` (step 6e), and what feeds the terrain is in
+"What feeds the terrain" below.
 
 Whether a node has been *seen* decides what is on the GPU, whatever its
 content. Reveal was a second full request for a certain solid chunk, to
@@ -431,8 +430,7 @@ sample its noise again for a Brick; it is gone.
   An always fine node (the Surveyor's, next to the viewpoint) installs fine
   at once. The sweep is the only case where nothing has shown the node.
 - **An unmade node keeps one probe for the node** (as an upgrade's unmade
-  child has today). Not yet changed: when a node is made it would be
-  replaced by its sub-cubes' items.
+  child does); once it is made, its sub-cubes' items replace it.
 - **Frontier probes (step 3):** the Surveyor sets `TerrainNode::probeWanted`
   (`Surveyor::markFrontierProbes`, after a plan and after nodes are made) on
   an unmade draw leaf that is not eager, lies within the handover, lies
@@ -447,8 +445,8 @@ sample its noise again for a Brick; it is gone.
   The Surveyor reads the 2D's bounds from the column quadtree
   (`Terrain::columnOver`); the cube work already waits for the column root, and
   an ancestor's looser bounds are conservative.
-- **Detection is a candidate class** (as the gap picks were, until they went in
-  step 6e): the probe block's
+- **Detection is a candidate class** (the gap picks were one, until they went
+  in step 6e): the probe block's
   material has a property (`"probe": true` in its JSON, bit 1 of the
   material table's shading-model value, `pbr.w`), which the lighting pass
   reads for each drawn pixel (GB3's material id). Slot 0 of each tile's
@@ -481,6 +479,73 @@ sample its noise again for a Brick; it is gone.
   at their pixels, for that readback only, whatever they led to: the probe
   sample (slot 0) yellow, the 2D-probe sample (slot 1) green and the uniform
   sample (slot 2) cyan.
+
+## What feeds the terrain: the signals (octree steps 6d and 6e)
+
+Four questions, answered by different things. What should exist (the plan),
+what is missing that someone is looking at (presence), how detailed what is
+drawn should be (detail) and what may be released (retention). Pixels answer
+presence and detail, geometry and state the other two, and one sample often
+answers both. `Why` tags what made a node: `Eager, Swap, Probe, Sample2D,
+Sample3D, Sweep` (`Untagged` must never occur).
+
+**The seen samples** (`seen_samples.h`, the lighting pass). The screen is a
+fixed 8 × 6 grid of tiles; per tile and frame three keys are kept by
+`atomicMax` (144 samples a frame, read back a frame or two late). A key is
+random bits, the pixel's log view distance, its index in the tile and its item
+id + 1. Each pixel is offered to one slot only:
+- slot 0, probe pixels (the probe material's `"probe": true`, bit 1 of
+  `pbr.w`), so a tile with a probe in view yields one every frame;
+- slot 1, the 2D standing as a probe: the quadtree's finest column nodes
+  (spacing at most `Surveyor::capSpacing()`, 512 units with the 3D on), flagged
+  `kTerrain2DProbe` by `TerrainView::terrainKind` and carried to GB3 bit 15;
+- slot 2, every other drawn pixel: the uniform sample that feeds refinement,
+  `seenOctants` and Sample3D.
+
+What the CPU does with a sample follows from its item:
+
+| Item | Action |
+|---|---|
+| A probe (an unmade node's, a sub-cube at probe) | The node is requested (`Why::Probe`); a sub-cube's coarse mesh installs |
+| A sub-cube, coarse or fine | Marked seen (`seenOctants`); it refines to fine, and an upgrade's swap candidates follow |
+| The flagged 2D (Sample2D) | The pixel's world position is rebuilt from its screen position and distance, and the node containing it is requested (`Why::Sample2D`): the 2D shows only where the 3D drew nothing |
+| A 3D node (Sample3D), only where the 2D over its cell is flagged | `Terrain::firstAlong` walks the ray from the camera to just before the point, cell by cell, and requests the first unmade cell (`Why::Sample3D`); at most 16 walks a readback |
+
+The seen-samples view (Right Alt+S) paints each readback's samples as dots at
+their pixels for that readback: slot 0 yellow, slot 1 green, slot 2 cyan.
+
+**The background sweep** is the only source that asks for what no pixel has
+shown. Four CPU rays a frame from the viewpoint, to the handover, directions
+from a seeded sequence weighted toward the horizon and, while moving, toward
+the motion. A ray walks `Terrain::firstVisibleAlong`: it asks for the first
+unmade node, and at a made node needs line of sight to the exit through the
+node's occupancy grid, else it ends there. Requests are `Why::Sweep`, built
+last and charged to a credit of 10% of the frame thread
+(`terrain.sweepBuildShare`, capped at 50 ms), at most 32 outstanding.
+Unthrottled it made 460 to 630 chunks in 20 s and frame p99 reached 145 to
+235 ms.
+
+**Intake and rate.** `Terrain::request` puts a node in the wanted set (stored
+as the point and re-resolved against the plan; expires after 3 s unless
+renewed; at most 256). The build makes the eager nodes first, then the wanted
+node nearest the focus, within a 4 ms budget a frame; the sweep's last.
+Request classes are an ordering (Eager, Screen, Transition, Sweep) and only the
+sweep has a share, its credit. The seen samples have no back-off, so signals
+get a fast response; the sweep's rate is fixed; probes and swaps are driven
+by the build. (The gap picks had a back-off that doubled up to 64 frames; it
+went with them.)
+
+**What each source makes** (chunks, 20 s standing and a walk of 550 units, at
+the end of octree step 6e): eager 27 to 36, Sample2D 5 to 46, Sample3D 13 to 51,
+the sweep 60 to 85, swaps 0 to 5, probes 0 to 4 (66 in the underground
+scenario, where the frontier probes replaced the gap picks' 56). The sample
+requests cost 36 to 77 µs a frame at p50, the sweep's rays 25 to 36 µs, and
+a cube request 31 to 48 ms.
+
+**Removed:** face picks and the neighbour masks, the visibility bits'
+readback, reveal (a second full request for a solid chunk) and the gap picks
+(a sky pixel walked to the first unmade cell: idle once the world was staged,
+and blind looking up from a cave).
 
 ## The draw rule
 
@@ -557,8 +622,8 @@ How the code at step a differs from the above:
   of 150 to 250 ms in Release (up to 370 in Debug). b6 makes the
   candidates only, one per request.
 - **The view writes the tree.** `release`, called by the view each update,
-  merges and unmakes retiring subtrees; `reveal`, from the gap signals,
-  sets `seen` and unmakes a node. Both become requests to their owners.
+  merges and unmakes retiring subtrees; `reveal` (gone since step 6e) set
+  `seen` and unmade a node. Both were to become requests to their owners.
 - **Outside meant four things** (fixed in b7). `leafAt` answered Outside
   for a point outside every root, a node with detail None, an unsplit
   node above its draw size with no uniform ancestor, and a child missing

@@ -1,6 +1,6 @@
 # Terrain Signals: what feeds the terrain, what was decided, what is left
 
-Status: reviewed (2026-12-17). The survey this began as (octree step 6d's
+Status: closed (2026-12-17); the key information moved to `design/terrain-states.md` ("What feeds the terrain") and `proposals/octree-overhaul.md` (step 6e). Kept for the survey and its measurements. File names and symbols are as of 209fbf2. The survey this began as (octree step 6d's
 first deliverable) led to most of what it proposed being built or removed;
 sections 2 and 5 say what the system is and what was decided, section 6 what
 is left. Measured figures are from the branch `octree` at 161f414, Release,

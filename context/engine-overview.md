@@ -334,15 +334,15 @@ node's border to close cracks.
   (`Terrain::validate`, `TerrainView::validate`) run in tests. Cases 1–33
   under `beacon_tests --only-terrain-states` (ctest `terrain_states`).
 
-### Terrain signals (`proposals/terrain-signals.md`, draft, nothing built)
-A survey of every mechanism that decides what should exist (plan), what is
-missing in view (presence), how detailed (detail) and what may be released
-(retention): Surveyor replans (every 16 units or 0.5 s), eager 3×3×3 chunks,
-GPU gap picks (48 tiles), face picks, seen samples (96 a frame, the busiest
-source), probes, coarsening, the request queue (3 s expiry, cap 256, 4 ms a
-frame). Proposal: "sightings in, requests and switches out": two handlers
-(`fill`, `refine`), one request queue with classes Eager > Screen >
-Transition > Sweep and budget shares, one shared rate controller.
+### Terrain signals (`design/terrain-states.md`, "What feeds the terrain"; built)
+What decides what should exist (the Surveyor's plan, every 16 units or 0.5 s;
+eager 3×3×3 chunks), what is missing in view and how detailed (the seen
+samples: 8 × 6 tiles, three slots, 144 a frame; sub-cube, upgrade and frontier
+probes; Sample2D and Sample3D requests), what no pixel has shown (a four-ray
+background sweep on a 10% credit) and what may be released. One request queue
+(3 s expiry, cap 256, 4 ms a frame), classes as an ordering with only the sweep
+sharing; no back-off on the samples. The survey and its measurements are in
+`attic/terrain-signals.md`.
 
 ### The Surveyor (`world/surveyor`, draft, partly superseded)
 The World's planning component (turn-only state in the World actor; also on
@@ -1144,8 +1144,7 @@ ends with Operations and Cleanup.
       timeout coarsening (steps 1–5b), the stencil between trees (6a), the
       far 2D level rule, R11G11B10F targets, distance bands and skirts (6b),
       a lighting survey (6c).
-    - Remaining: 6d (terrain-signals framework, invisible probes, a
-      background sweep), step 7 (water refinement), and releases.md's h
+    - Remaining: step 7 (water refinement), and releases.md's h
       (near-water cost options, a report), i (Cartographer material
       selection audit), j (claim check, transition-table audit, cutting
       `design/terrain-states.md` to intent).

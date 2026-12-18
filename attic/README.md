@@ -13,7 +13,9 @@ step/reconcile plan with the approaches weighed for cross-chunk execution
 the 2026-11-16 design-doc consistency audit (`audit-2026-11-16.md`, its
 line numbers against commit `c15ff0d`), and the tree catalogue's region
 reviewers' notes, since applied (`trees-review-notes.md`), and the
-octree overhaul's sub-cube study (`prototypes/subcube-study/`).
+octree overhaul's sub-cube study (`prototypes/subcube-study/`), and the
+terrain-signals survey of what feeds the terrain, with its decisions and
+measurements (`terrain-signals.md`; octree steps 6d and 6e).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and
