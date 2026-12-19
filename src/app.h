@@ -14,6 +14,10 @@ struct RunOptions {
     bool gpuReport = false;       // --gpu-report: per-pass mean GPU times at exit
     bool countFragments = false;  // --count-fragments: the G-buffer's fragments per pixel, by draw group
     bool checkAbsorbance = false; // --check-absorbance: run the scenario's checks
+    // --fixed-clock: the terrain's time is the frame count at 60 a second and each
+    // request costs a fixed 40 ms of the build's budget, so the terrain a run
+    // makes, and its captures, repeat whatever the machine's load.
+    bool fixedClock = false;
     bool checkSeen = false;       // --check-seen: the signals go quiet (versions.md v0.2.13 acceptance 7)
     bool checkQuads = false;      // --check-quads: the shaders' quad unpacking against the C++ (no frames)
     std::string fault;            // --inject-fault NAME: drive a built-in check's mistake (tests only)

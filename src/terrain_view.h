@@ -169,6 +169,7 @@ public:
                                                               std::vector<TerrainNodeId>* drawnNodes = nullptr) const;
 
     const Stats& stats() const { return stats_; }
+    void setFixedRequestMs(std::optional<double> ms) { terrain_.setFixedRequestMs(ms); }  // --fixed-clock (Terrain::setFixedRequestMs)
     // Terrain::takeMadeWaits, for the telemetry.
     std::vector<std::uint64_t> takeMadeWaits() { return terrain_.takeMadeWaits(); }
     const Surveyor& surveyor() const { return surveyor_; }

@@ -268,6 +268,10 @@ public:
     // this whether the view can reinstall what it holds; if so the node is
     // meshed without a request.
     void setReinstall(std::function<bool(TerrainNodeId)> reinstall) { reinstall_ = std::move(reinstall); }
+    // A fixed cost for every request, in place of the time it takes (--fixed-clock:
+    // the build's budget and the sweep's credit then count requests, so a run
+    // makes the same nodes in the same frames whatever the machine's load).
+    void setFixedRequestMs(std::optional<double> ms) { fixedRequestMs_ = ms; }
     // Makes what is marked out: the 2D first (within `budgetMs` of
     // requests), then the 3D (within what is left, and `budget3DMs`). A
     // request is never cut short, so a call may overrun by one.
@@ -486,6 +490,7 @@ private:
     };
     std::map<Key, MakeRequest> requests_;
     std::vector<std::uint64_t> madeWaits_;  // takeMadeWaits
+    std::optional<double> fixedRequestMs_;   // setFixedRequestMs
     bool requestsStale_ = false;  // the plan's shape changed since they were resolved
     void resolveRequests();
     std::array<int, kWhyCount> madeBy_{};

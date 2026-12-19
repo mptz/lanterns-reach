@@ -41,9 +41,10 @@ double boxDistance(const WorldPos& p, const NodeBox& b, bool flat) {
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
-// One request's cost, by its node's kind and size.
-void countRequest(BuildStats& stats, const NodeBox& box, std::chrono::steady_clock::time_point t0) {
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+// One request's cost, by its node's kind and size: the time it took, or a
+// fixed cost (a run on a fixed clock, Terrain::setFixedRequestMs).
+void countRequest(BuildStats& stats, const NodeBox& box, std::chrono::steady_clock::time_point t0, std::optional<double> fixedMs) {
+    const double ms = fixedMs ? *fixedMs : std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     stats.milliseconds += ms;
     stats.bySize[box.log2Size].requests++;
     stats.bySize[box.log2Size].milliseconds += ms;
@@ -773,7 +774,7 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
         std::vector<NodeData> data = generate(q).release();
         install(id, data[0], stats);
     }
-    countRequest(stats, box, t0);
+    countRequest(stats, box, t0, fixedRequestMs_);
 }
 
 void Terrain::makeMesh(TerrainNodeId id, BuildStats& stats) {
@@ -785,7 +786,7 @@ void Terrain::makeMesh(TerrainNodeId id, BuildStats& stats) {
     q.coarseBricks = isCoarse(nodes_[id].detail);
     std::vector<NodeData> data = generate(q).release();
     install(id, data[0], stats);
-    countRequest(stats, box, t0);
+    countRequest(stats, box, t0, fixedRequestMs_);
 }
 
 void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& stats) {
@@ -815,7 +816,7 @@ void Terrain::makeChildren(TerrainNodeId id, std::uint32_t mask, BuildStats& sta
                      "a request's data not in its children's order, or a child made twice");
         install(kids[k], data[next++], stats);
     }
-    countRequest(stats, box, t0);
+    countRequest(stats, box, t0, fixedRequestMs_);
 }
 
 void Terrain::install(TerrainNodeId c, NodeData& d, BuildStats& stats) {

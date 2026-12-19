@@ -290,8 +290,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
+        // The terrain's clock: the time, or (--fixed-clock) the frame count at 60 a second.
+        long terrainFrame = 0;
+        auto terrainNow = [&] { return opt.fixedClock ? static_cast<double>(terrainFrame) / 60.0 : glfwGetTime(); };
         auto updateTerrain = [&](double budgetMs, double budget3DMs) {
-            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, glfwGetTime()))
+            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, terrainNow()))
                 terrainQueue.push_back(std::move(u));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
@@ -358,6 +361,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             const std::string& seed = worldSeed = sc.randomSeed ? ulid() : sc.seed;
             LOG_INFO(World, "terrain seed \"%s\"", seed.c_str());
             terrainView.emplace(seed, registry, 1, terrainRules);  // render item 0 is the chunk world's
+            if (opt.fixedClock) terrainView->setFixedRequestMs(40.0);  // about a cube request's mean (31 to 48 ms on the HD 620)
             // Without camera.pos, a random start, standing on it, as ? does
             // (owner, 2026-12-05). Logged either way.
             if (!sc.cameraPosSet) {
@@ -375,6 +379,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         try {
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
                 logging::logger().setFrame(frame);
+                terrainFrame = frame;
                 logging::logger().pump();  // between frames: the file sink, and sites whose drops are over
                 // A capture of the terrain waits for it to be whole: built and
                 // staged (its 3D fills in over frames), up to
@@ -588,18 +593,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     // The seen samples (seen_samples.h): the latest readback's.
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples()) {
                         // Each 3D node's seen octants (octree plan step 3), and a probe's node asked for.
-                        terrainView->noteSamples(gp->samples, glfwGetTime());
+                        terrainView->noteSamples(gp->samples, terrainNow());
                         // Their requests (octree step 6a).
-                        terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, glfwGetTime());
+                        terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, terrainNow());
                         reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
                     }
                     // The background sweep (octree step 6d).
-                    terrainView->sweep(camera.position, glfwGetTime());
+                    terrainView->sweep(camera.position, terrainNow());
                     if (terrainView->sweepStats().rays > 0)
                         reg.record(metrics.sweepUs, telemetry::microseconds(terrainView->sweepStats().milliseconds / 1000.0));
                     for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
-                    if (opt.checkSeen) seenCheck.frame(*terrainView, glfwGetTime());
+                    if (opt.checkSeen) seenCheck.frame(*terrainView, terrainNow());
                     reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                     {

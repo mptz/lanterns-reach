@@ -23,6 +23,9 @@
 //                        statistics queries, which may perturb the timings)
 //   --check-absorbance   run the scenario's checks.absorbance cases; exits
 //                        non-zero on any failure (glass frames are off for it)
+//   --fixed-clock        the terrain's time the frame count (60 a second),
+//                        each request a fixed 40 ms of the build's budget:
+//                        the terrain made, and captures, repeat exactly
 //   --check-seen         a terrain scenario: after it settles, the terrain
 //                        must go quiet within 22 s, every chunk made
 //                        with a reason, none twice (SeenCheck); exits
@@ -110,6 +113,7 @@ CommandLine parseCommandLine(int argc, char** argv) {
         else if (a == "--count-fragments") c.run.countFragments = true;
         else if (a == "--check-absorbance") c.run.checkAbsorbance = true;
         else if (a == "--check-seen") c.run.checkSeen = true;
+        else if (a == "--fixed-clock") c.run.fixedClock = true;
         else if (a == "--check-quads") c.run.checkQuads = true;
         else if (a == "--inject-fault") c.run.fault = value();
         else if (a == "--blocks") c.blocksDir = value();

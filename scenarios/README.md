@@ -16,7 +16,7 @@ seed each run (a ULID, logged as `terrain seed "…"`; put it in `world.seed`
 to go back), teleported to a random spot and standing on it (logged as
 `started at x y z`). The remaining flags
 are `--scenario`, `--capture`, `--gpu-report`, `--check-absorbance`,
-`--check-quads`, `--log FILE`, `--dump-telemetry FILE`, `--inject-fault NAME` (tests), `--blocks`
+`--check-quads`, `--check-seen`, `--fixed-clock` (the terrain on a frame clock, for repeatable captures), `--log FILE`, `--dump-telemetry FILE`, `--inject-fault NAME` (tests), `--blocks`
 and `--check-blocks` (`src/main.cpp` describes each); every older flag is rejected with the name
 of the field below that replaced it.
 
