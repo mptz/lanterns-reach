@@ -230,11 +230,23 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
      and checks both (it fails without the fix), and the states tests pass
      uncapped. The stage 4 baseline is `/tmp/baseline-stage4`;
      two runs of it are identical but for ground-3d (343 pixels).
+   - **4c, built: roots drawn whole.** A cube root (1,024) takes the split rule
+     too, and unsplit it is a draw node, `Detail::Coarse16`, meshed from the Brick
+     it is sampled at (16-unit cells; `makeRoot` asks for it), its band 2 × `rung8`
+     so its sub-cubes are fine (16-unit) out to the 3D's edge. Its octants are then
+     the 512 nodes' meshes until those are wanted, the same as any unsplit node's
+     (with 4a, an unsplit node already stands for children not yet wanted). At
+     the five views against the stage 4 baseline: chunks made within 3, 3D items
+     drawn 132 → 124 and 213 → 190 at two views, the rest within 2; two captures
+     identical, one with 23 pixels within 5/255, two with 2,215 and 6,225 pixels
+     (the same terrain drawn by other nodes, no hole). Under `--check-seen`'s
+     count, one and two roots were drawn whole at mountains and ground-3d, and the
+     512 nodes made there were 11 and 6. The reduction is small: in these views the
+     outer band was mostly not made as 3D before either (the 2D showed there).
    - **4b, not built: the radii from R.** `realBlocks`, `rung2`, `handover` and
-     `rung8` as R × 2ⁿ with R = 256, and the roots sampled at 16-unit cells. It
-     is a change of parameters, not of behaviour at the defaults (they are
-     already 256 × 2ⁿ), except the roots, which need a 16-unit rung in the
-     Cartographer.
+     `rung8` as R × 2ⁿ with R = 256. A change of parameters, not of behaviour at
+     the defaults (they are already 256 × 2ⁿ); about 30 code sites and 29 test
+     and scenario uses, some of which set one radius alone.
 5. **Decide:** per-node coarse meshes, and the lead's length. The
    roots are sampled from stage 4 on.
 

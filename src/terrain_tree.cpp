@@ -767,7 +767,11 @@ void Terrain::makeRoot(TerrainNodeId id, BuildStats& stats) {
         n.surface = data.nodes()[0].surface();
         if (visitor_) visitor_(id, data.nodes()[0]);
     } else {
-        std::vector<NodeData> data = generate({Dimension::Terra, box}).release();
+        // A root drawn whole (unsplit, at its rung's size: octree, unified nodes) is
+        // meshed from its own Brick, so the request builds one.
+        Request q{Dimension::Terra, box};
+        q.coarseBricks = nodes_[id].isLeaf() && isCoarse(nodes_[id].detail);
+        std::vector<NodeData> data = generate(q).release();
         install(id, data[0], stats);
     }
     countRequest(stats, box, t0);

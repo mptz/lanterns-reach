@@ -1545,10 +1545,11 @@ void testRungs() {
     Surveyor s(t, rules);
     s.setViewpoint(vp);
     (void)s.plan();
-    // A draw-size node splits within its children's fine reach, fineReach / 2 of
-    // its size's radius (octree, unified nodes stage 4); the roots (1,024) within it.
+    // A node splits within its children's fine reach, fineReach / 2 of its size's
+    // radius (octree, unified nodes stage 4), the roots (1,024) too: unsplit, a
+    // root is drawn whole (Coarse16).
     auto radius = [&](int log2) {
-        const double fraction = log2 <= 9 ? std::min(1.0, rules.fineReach / 2 * (1 + rules.splitLead)) : 1.0;
+        const double fraction = std::min(1.0, rules.fineReach / 2 * (1 + rules.splitLead));
         switch (log2) {
             case 7: return rules.realBlocks * fraction;
             case 8: return rules.rung2 * fraction;
@@ -1557,9 +1558,9 @@ void testRungs() {
             default: return 0.0;
         }
     };
-    const Detail kLeaf[] = {Detail::Full, Detail::Coarse2, Detail::Coarse4, Detail::Coarse8};
+    const Detail kLeaf[] = {Detail::Full, Detail::Coarse2, Detail::Coarse4, Detail::Coarse8, Detail::Coarse16};
     bool splitsRight = true, leavesRight = true;
-    int leaves[4] = {0, 0, 0, 0}, eager = 0, none = 0;
+    int leaves[5] = {0, 0, 0, 0, 0}, eager = 0, none = 0;
     for (TerrainNodeId r : t.cubeRoots()) {
         std::vector<TerrainNodeId> stack{r};
         while (!stack.empty()) {
@@ -1577,8 +1578,8 @@ void testRungs() {
                 continue;
             }
             const int rung = n.box.log2Size - 6;
-            leavesRight = leavesRight && rung >= 0 && rung < 4 && n.detail == kLeaf[rung] && !within;
-            if (rung >= 0 && rung < 4) ++leaves[rung];
+            leavesRight = leavesRight && rung >= 0 && rung < 5 && n.detail == kLeaf[rung] && !within;
+            if (rung >= 0 && rung < 5) ++leaves[rung];
             if (n.eager) {
                 ++eager;
                 leavesRight = leavesRight && n.detail == Detail::Full;
@@ -1589,7 +1590,7 @@ void testRungs() {
     // Nothing is dropped (owner, 2026-12-05: planned by distance
     // everywhere, knowing nothing of the surface).
     CHECK(eager == 27 && leaves[0] >= 27 && leaves[1] > 0 && leaves[2] > 0 && leaves[3] > 0 && none == 0);
-    std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit leaves, %d None\n", leaves[0], leaves[1], leaves[2], leaves[3], none);
+    std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit, %d 16-unit (roots drawn whole) leaves, %d None\n", leaves[0], leaves[1], leaves[2], leaves[3], leaves[4], none);
     // A radius change re-plans to a fresh plan's shape.
     SurveyorRules other = rules;
     other.rung2 = 400.0;

@@ -137,7 +137,7 @@ int SeenCheck::result(int rc, const TerrainView* view) const {
              n(Why::Sample3D), n(Why::Sweep), n(Why::Untagged), t.remade());
     // The made drawable leaves by rung (v0.2.14 step g's measurements).
     {
-        std::array<int, 5> byRung{};
+        std::array<int, 6> byRung{};
         std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
         while (!stack.empty()) {
             const TerrainNode& nd = t.node(stack.back());
@@ -148,9 +148,10 @@ int SeenCheck::result(int rc, const TerrainView* view) const {
             }
             if (nd.classified && (nd.atDrawSize() && !nd.uniform())) ++byRung[static_cast<std::size_t>(nd.detail)];
         }
-        LOG_INFO(World, "seen check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit",
+        LOG_INFO(World, "seen check: drawable leaves made by rung: %d full, %d 2-unit, %d 4-unit, %d 8-unit, %d 16-unit",
                  byRung[static_cast<std::size_t>(Detail::Full)], byRung[static_cast<std::size_t>(Detail::Coarse2)],
-                 byRung[static_cast<std::size_t>(Detail::Coarse4)], byRung[static_cast<std::size_t>(Detail::Coarse8)]);
+                 byRung[static_cast<std::size_t>(Detail::Coarse4)], byRung[static_cast<std::size_t>(Detail::Coarse8)],
+                 byRung[static_cast<std::size_t>(Detail::Coarse16)]);
     }
     bool ok = true;
     if (!quietAt_) {

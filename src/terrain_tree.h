@@ -67,10 +67,14 @@ inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>:
 // rung's leaf (v0.2.14); None, nothing 3D (a made node with None is
 // retiring: the tree releases it). A column node: Full, or None when no
 // longer wanted.
-enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8 };
-// A rung's cell size (log2): Full 0, Coarse2 1, Coarse4 2, Coarse8 3.
-inline int detailCellLog2(Detail d) { return d == Detail::Coarse2 ? 1 : d == Detail::Coarse4 ? 2 : d == Detail::Coarse8 ? 3 : 0; }
-inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coarse4 || d == Detail::Coarse8; }
+// Coarse16 (octree, unified nodes): a cube root (1,024) drawn whole, from the
+// Brick it is sampled at (16-unit cells), until its children's detail is wanted.
+enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8, Coarse16 };
+// A rung's cell size (log2): Full 0, Coarse2 1, Coarse4 2, Coarse8 3, Coarse16 4.
+inline int detailCellLog2(Detail d) {
+    return d == Detail::Coarse2 ? 1 : d == Detail::Coarse4 ? 2 : d == Detail::Coarse8 ? 3 : d == Detail::Coarse16 ? 4 : 0;
+}
+inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coarse4 || d == Detail::Coarse8 || d == Detail::Coarse16; }
 
 struct TerrainNode {
     cartographer::NodeBox box;

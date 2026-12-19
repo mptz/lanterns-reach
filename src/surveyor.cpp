@@ -144,7 +144,8 @@ double Surveyor::bandRadius(int leafLog2) const {
         case 0: return rules_.realBlocks;
         case 1: return rules_.rung2;
         case 2: return rules_.handover;
-        default: return rules_.rung8;
+        case 3: return rules_.rung8;
+        default: return 2 * rules_.rung8;  // a cube root drawn whole (16-unit cells): the series' next band
     }
 }
 
@@ -331,6 +332,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             case 1: return Detail::Coarse2;
             case 2: return Detail::Coarse4;
             case 3: return Detail::Coarse8;
+            case 4: return Detail::Coarse16;  // a cube root drawn whole
             default: return Detail::None;
         }
     };
@@ -408,7 +410,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             // Splits while its centre is within its size's radius (kept to
             // (1 + h) × the radius once split), or toward the eager chunks.
             const double d = centreDistance(n.box);
-            const double reachFraction = n.box.log2Size - kChunkLog2 <= 3 ? std::min(1.0, rules_.fineReach / 2 * (1 + rules_.splitLead)) : 1.0;  // not the 1,024 roots' size; never past the band
+            const double reachFraction = std::min(1.0, rules_.fineReach / 2 * (1 + rules_.splitLead));  // never past the band
             const double rad = radius(n.box.log2Size) * reachFraction * (n.isLeaf() ? 1.0 : 1.0 + rules_.hysteresis);
             const bool byDistance = !n.certain() && n.box.log2Size > kChunkLog2 && d < rad;
             const bool held = refinedAbove && byDistance && !eagerHere;
