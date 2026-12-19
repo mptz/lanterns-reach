@@ -1,9 +1,11 @@
 # proposals — designs being worked out
 
-A proposal is a working document for a change too large or too open to plan
-inside `versions.md`: the options, the decisions as they are made, the stages
-and what each measured. It keeps the roadmap short: `versions.md` names the
-step and points here.
+A proposal is a working document for a design too large or too open to settle
+in place: a deep dive on the approaches to something (often a planning
+agent's, for the owner's review), or a change worked through in stages, with
+the options, the decisions as they are made, and what each stage measured.
+It also keeps the roadmap short: `versions.md` names the step and points
+here.
 
 **Lifecycle.**
 - A proposal starts when a step needs more than a few paragraphs of design, or

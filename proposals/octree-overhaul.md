@@ -269,8 +269,9 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
 - **Above-ground holes with no probe** (a mesh not installed, an evicted node,
   start-up, a jump): the 2D is expected to backstop them through its samples;
   not checked.
-- **Non-visible loading.** Not yet written: what loads beyond the view (behind
-  the player, under the ground) and for what.
+- **Non-visible loading** (addressed, owner 2026-12-17): a placeholder from an
+  earlier planning cycle for a loading path outside the view frustum, which the
+  background sweep became.
 - **Edits.** Remaking a child must discard its ancestors' held meshes. The
   downsampling rule may want another rule for player builds, often a block
   thick, once terrain is editable.
@@ -299,5 +300,5 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
    `requestFromSamples` and `noteSamples` (check each seen item has one owner
    first); moving the sweep into the Surveyor; subgroup gating of the seen
    samples; a different tile grid or samples per tile.
-4. **Then:** the non-visible loading section, and moving the settled design
-   into `design/` (this document is to be installed in design.md once settled).
+4. **Then:** the design intent here moved into `design/` (a terrain-trees doc),
+   and the settled decisions and implementation detail to `attic/`.
