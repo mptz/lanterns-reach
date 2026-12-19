@@ -420,6 +420,7 @@ public:
     const TerrainNode& node(TerrainNodeId id) const { return nodes_[id]; }
     const SiblingSet& siblings(SiblingSetId id) const { return sets_[id]; }
     std::size_t liveNodes() const { return liveNodes_; }
+    std::size_t nodeSlots() const { return nodes_.size(); }  // node ids are below this (tests' walks over every node)
     std::size_t liveSets() const { return liveSets_; }
     // The tree's own memory: its slabs.
     std::size_t bytes() const;

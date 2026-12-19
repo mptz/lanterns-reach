@@ -359,6 +359,34 @@ void testTree() {
     CHECK(t.roots().empty() && t.liveNodes() == 0 && t.liveSets() == 0);
 }
 
+// The fatal checks at the transitions (the transition audit, v0.2.16 j): each
+// one reachable through the tree's public calls fires on the state it guards
+// against, so removing one fails this. (Invariants 2 and 7, at install, need a
+// Cartographer result that breaks them; discard's is private.)
+void testFatalChecks() {
+    Terrain t("fatal test");
+    const TerrainNodeId col = t.addColumnRoot(0, 0);
+    (void)t.build();
+    const TerrainNodeId cr = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
+    const SiblingSetId kids = t.addChildren(cr);
+    const TerrainNodeId c = t.siblings(kids).nodes.front();
+    // 1, at reportDraw: drawn but not installed; installed but not meshed.
+    CHECK(fires([&] { t.reportDraw(c, false, true); }));
+    CHECK(fires([&] { t.reportDraw(c, true, false); }));
+    // 5, at setIntent: eager, or always fine, but not wanted.
+    CHECK(fires([&] { t.setIntent(c, Detail::None, true); }));
+    CHECK(fires([&] { t.setIntent(c, Detail::None, false, true); }));
+    // 4, at setIntent: a wanted node under one not wanted.
+    t.setIntent(cr, Detail::None, false);
+    CHECK(fires([&] { t.setIntent(c, Detail::Full, false); }));
+    // A column node retired (release walks only the cube trees).
+    CHECK(fires([&] { t.setIntent(col, Detail::None, false); }));
+    // 15, at reportSeen: a seen octant on a node not meshed.
+    const std::array<TerrainNodeId, 8> octants = t.octantsOf(c);
+    CHECK(fires([&] { t.reportSeen(octants[0]); }));
+    std::printf("  fatal checks: invariants 1, 4, 5 and 15 and a column node retired, each fired on its bad state\n");
+}
+
 // The quadtree: every root covered exactly once by column leaves, none
 // coarser than its distance and the cap ask, none split at or below the cap,
 // neighbours within one level.
@@ -2771,6 +2799,16 @@ struct Rig {
                 const std::vector<std::string> broken = r.view.validate();
                 for (std::size_t i = 0; i < broken.size() && i < 3; ++i) std::printf("  view invariant broken: %s\n", broken[i].c_str());
                 r.violations += static_cast<int>(broken.size());
+                // 14's second half, against what the renderer has: a node
+                // reported installed has a mesh installed for each item.
+                int early = 0;
+                for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(r.view.terrain().nodeSlots()); ++id) {
+                    const TerrainNode& n = r.view.terrain().node(id);
+                    if (!n.live || !n.installed) continue;
+                    for (std::uint32_t item : r.view.itemsOf(id)) early += r.installed[item] == 0 ? 1 : 0;
+                }
+                if (early > 0) std::printf("  invariant broken: 14: %d items of nodes reported installed have no mesh installed\n", early);
+                r.violations += early;
             }
         } check{*this};
         (void)view.drawFlags(
@@ -4424,6 +4462,7 @@ void runTerrainStatesTests() {
 
 void runTerrainTreeTests() {
     testTree();
+    testFatalChecks();
     testQuadtree();
     testColumnMesh();
     testColumnSurface();

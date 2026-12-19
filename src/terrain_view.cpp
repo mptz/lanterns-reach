@@ -368,6 +368,20 @@ void TerrainView::switchMesh(SubCube& c, SubMesh to) {
     if (to == SubMesh::Fine) ++switches_;
 }
 
+void TerrainView::dropUnseenFine() {
+    // A node no longer always fine (the plan moved its eager chunks): its
+    // sub-cubes fine only for that, never seen, go coarse now (invariant 16),
+    // not at the next readback, and it counts as no timeout.
+    for (TerrainNodeId id : subCubeNodes_) {
+        const TerrainNode& n = terrain_.node(id);
+        if (n.alwaysFine || !n.meshed) continue;
+        for (TerrainNodeId octant : *terrain_.octantsIfAny(id)) {
+            SubCube& c = subCubes_.at(octant);
+            if (c.mesh == SubMesh::Fine && !c.coarse.empty() && !std::isfinite(c.seenAt)) switchMesh(c, SubMesh::Coarse);
+        }
+    }
+}
+
 void TerrainView::refreshSubCubes(double now) {
     const SurveyorRules& rules = surveyor_.rules();
     for (TerrainNodeId id : subCubeNodes_) {
@@ -583,6 +597,12 @@ std::vector<std::string> TerrainView::validate() const {
             if (c.mesh != SubMesh::None && !n.meshed) fail("14: a sub-cube with a mesh on a node not meshed", id);
             if (c.quads > 0) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
         }
+        // 16. fine only if seen, or its node always fine, or for want of a
+        // coarse mesh (how recently is refreshSubCubes's, by the clock).
+        for (int o = 0; o < sub_cubes::kOctants; ++o) {
+            const SubCube& c = subCubes_.at(octants[static_cast<std::size_t>(o)]);
+            if (c.mesh == SubMesh::Fine && !n.alwaysFine && !c.coarse.empty() && !std::isfinite(c.seenAt)) fail("16: fine, never seen, not always fine", id);
+        }
         // 15. seen octants among its non-empty sub-cubes.
         if ((terrain_.seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
@@ -593,6 +613,7 @@ std::vector<std::string> TerrainView::validate() const {
     for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& c = terrain_.node(child);
         if (!(c.live && c.parent == p.parent && c.isLeaf())) fail("17: a frontier probe for no leaf", child);
+        else if (c.detail == Detail::None || c.installed) fail("17: a frontier probe for a node not wanted, or installed", child);
     }
     for (const auto& [octant, sc] : held_) {
         if (sc.probeItem == 0) continue;
@@ -600,6 +621,7 @@ std::vector<std::string> TerrainView::validate() const {
         const bool ok = c.live && heldNodes_.count(c.parent) != 0 && !terrain_.node(c.parent).isLeaf() && sc.quads > 0 &&
                         probeChild_.count(sc.probeItem) != 0 && probeChild_.at(sc.probeItem) == octant;
         if (!ok) fail("17: a held octant's probe for no live child of a held node, or with no quads", octant);
+        else if (c.detail == Detail::None || c.installed) fail("17: a held octant's probe for a node not wanted, or installed", octant);
     }
     // The view's own bookkeeping: what it holds is for live nodes, each record
     // in one place (eviction leaves nothing behind).
@@ -679,6 +701,7 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         stats_.planned = true;
         planViewpoint_ = viewpoint;
         plannedTime_ = now;
+        dropUnseenFine();
     }
     // The sweep's requests are built against a credit that accrues at its
     // share of each frame (Terrain::accrueSweepCredit).

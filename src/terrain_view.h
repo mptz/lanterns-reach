@@ -402,6 +402,7 @@ private:
     // (an always fine node's regardless; never coarse where the coarse mesh
     // is empty), else coarse; each switch a new version of the same item.
     void refreshSubCubes(double now);
+    void dropUnseenFine();
     // A sub-cube's distance from the viewpoint, by its centre, and the fine
     // reach of its node's band.
     double subCubeDistance(const TerrainNode& n, int octant) const;
