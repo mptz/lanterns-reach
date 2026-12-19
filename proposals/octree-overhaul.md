@@ -153,9 +153,10 @@ process, options weighed and measurements of each step are in
 
 - **Rungs.** Each rung gives a node a draw size and two cell sizes: Full
   (64 units, cells of 1) within 256 of the viewpoint, Coarse2 (128) within 512,
-  Coarse4 (256) within 1,024 (the handover to the 2D) and Coarse8 (512) within
-  2,048 (the 3D's reach). A cube node splits while its centre is within its
-  children's band radius. Resolution 0, the 3×3×3 chunks around the viewpoint,
+  Coarse4 (256) within 1,024 (the handover to the 2D), Coarse8 (512) within
+  2,048 (the 3D's reach) and Coarse16 (a 1,024 root drawn whole), all from one
+  radius (`rungRadius` × cell size). A cube node splits within its children's
+  fine reach plus a lead. Resolution 0, the 3×3×3 chunks around the viewpoint,
   is always fine and never released.
 - **Sub-cubes.** A node's 64³ sample grid becomes 16 meshes together: per
   octant, a fine mesh (32³) and a coarse mesh (16³ by point sampling: each
@@ -166,8 +167,9 @@ process, options weighed and measurements of each step are in
   its first seen sample. A fine octant goes back to coarse once unseen for T
   seconds (4, doubled up to 60 when it is seen again within 2T, so toggling is
   bounded) or beyond the band's fine reach (√2 × r / 2, with hysteresis).
-- **Refinement makes only what is seen.** A node that splits keeps drawing its
-  meshes until each seen or eager child is installed; the unmade children get
+- **Refinement makes only what is seen.** A node splits only where its
+  children's detail is wanted, and keeps drawing its mesh for each octant until
+  that child is installed (the swap per octant); the unmade children get
   probes. The parent's sub-cube meshes stay in the view, off the GPU, so a
   retreat reinstalls them with no request.
 - **Result against the tree before** (HD 620, ground views): 3D quads 37 to
@@ -249,20 +251,13 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
   with only water surface stays coarse, and its surface is still drawn (a node
   made for a sighting installs coarse at once, a probe makes an unmade child).
   Revisit only if a seam between coarse and fine water shows.
-- **The parent's fine mesh as the child's coarse mesh** (under evaluation; see
-  `proposals/octree-unified-nodes.md`, which treats octants as nodes and
-  replaces this with one input for the plan). A
-  child's coarse cells are the size of its parent's fine cells over the same
-  volume, so between the child's fine reach (√2 × r / 2 of its band, plus a
-  lead) and the split radius the child shows only what the parent's fine
-  octant already shows. Two ways to build it: move the plan's split radius in
-  to that fine reach (a draw-size node, 128 to 512, splits within
-  `splitReach` × its radius; now `terrain.splitLead`, the stage 4a
-  rule), or keep the plan and hold each parent octant until its child is
-  installed (a per-octant draw rule: a larger change). The roots (1,024) keep
-  their radius, since they aren't drawn. If built, re-baseline the radii to
-  spread the subdivisions evenly. The lead is its own setting, not the fine
-  reach's hysteresis; set it from the request-to-made wait.
+- **Octants as nodes** (built; `proposals/octree-unified-nodes.md`). An octant
+  of a node is one node, keyed for its sub-cube state; a node splits only where
+  its children's detail is wanted (its children's fine reach plus a 12.5%
+  lead, `terrain.splitLead`), the swap is per octant, a cube root unsplit is
+  drawn whole at 16-unit cells, and the rungs come from one radius
+  (`terrain.rungRadius`, 256). Per-node coarse meshes stay (stage 5). The
+  coarse mesh is 58 to 65% of 3D meshing time, the next thing to look at.
 - **Holes after a turn.** The aim is that lag shows as coarseness, never a
   hole. Turning toward an unseen octant shows a probe on a new line of sight,
   briefly; accepted for now.

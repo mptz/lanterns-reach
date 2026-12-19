@@ -8,16 +8,16 @@ especially, has been a main source of bugs (owner, 2026-12-09). This file
 sets out the model those parts are to share, so states, transitions and
 the draw rule can be checked one by one (`versions.md` v0.2.16 step b).
 
-**Status:** a working draft for v0.2.16, for the owner's review. The
-octree overhaul (`proposals/octree-overhaul.md`, branch `octree`) adds
-sub-cubes, the always-fine mark and the seen signal (plan step 3,
-2026-12-12): marked "(octree)" below, for the owner's review before they
-are built. The first
-part is the proposal; "Today, and what changes" compares it with the code
-at step a. Nothing has changed in the code yet. Design docs record intent,
-not implementation (owner, 2026-12-09): before v0.2.16 closes, this file is
-cut down to the design, and the implementation detail moves into the
-code's own comments.
+**Status:** a working draft for v0.2.16, built: v0.2.16 b, the octree
+overhaul (`proposals/octree-overhaul.md`: sub-cubes, the always-fine mark,
+the seen signal, probes; marked "(octree)") and octants as nodes
+(`proposals/octree-unified-nodes.md`: octant nodes, the swap per octant, the
+split rule, roots drawn whole, the rungs from one radius; marked "(unified
+nodes)"). "Today, and what changes" compares the proposal with the code at
+step a, and is history now. Design docs record intent, not implementation
+(owner, 2026-12-09): before v0.2.16 closes (its step j), this file is cut
+down to the design, and the implementation detail moves into the code's own
+comments.
 
 ## Owners
 
@@ -54,8 +54,9 @@ A node's state is its **shape** (its parent, and its children if it is
 split), the Surveyor's **intent**, and a few **flags**.
 
 - **Intent:**
-  - **detail:** the rung it is drawn at (Full, or 2-, 4- or 8-unit cells),
-    or None (not wanted: retiring, to be released);
+  - **detail:** the rung it is drawn at (Full, or 2-, 4-, 8- or 16-unit
+    cells; 16, `Coarse16`, is a cube root drawn whole), or None (not wanted:
+    retiring, to be released);
   - **hidden** (column nodes; owner, 2026-12-09): wanted, but the 3D draws
     its area instead, so it keeps its mesh, not drawn, and is drawn again
     at once when the 3D gives the area back (unlike None, which releases
@@ -87,9 +88,15 @@ split), the Surveyor's **intent**, and a few **flags**.
   - **certain:** uniform and proven;
   - a **draw node:** a cube node not split further whose size is the one
     its rung draws as one mesh: a chunk (64) with 1-unit cells, 128 with
-    2-unit cells, 256 with 4-unit, 512 with 8-unit. There is one octree:
-    the same 512 node is split when the viewer is near and a draw node
-    with 8-unit cells when far;
+    2-unit cells, 256 with 4-unit, 512 with 8-unit, a cube root (1,024)
+    with 16-unit. There is one octree: the same 512 node is split when the
+    viewer is near and a draw node with 8-unit cells when far;
+  - an **octant node** (unified nodes): each of a meshed cube node's 8
+    octants is a node of its own (`Terrain::octantsOf`), in the Cartographer's
+    child order (x, then y, then z: index x + 2y + 4z). A split node's
+    octant nodes are its children (invariant 18); an unsplit node's live
+    beside the tree, in no sibling set, so no walk of the plan sees them.
+    The sub-cubes below are keyed by octant node;
   - a **water box:** an unsplit certain-water cube node at Full, drawn as
     a box of water;
   - **held:** drawn, but its intent says it is being replaced (split, with
@@ -98,27 +105,33 @@ split), the Surveyor's **intent**, and a few **flags**.
 
 ## Sub-cubes (octree)
 
-A 3D node at its rung's size is drawn as its 8 octants, its **sub-cubes**
-(`proposals/octree-overhaul.md`), each with two meshes: **fine**, at the
-node's cell size (32³ cells), and **coarse**, at twice it (16³; the node's
-Brick downsampled by point sampling, below). The rung (`detail`) names the fine cell size, so the coarse
-one follows: Full draws 1 and 2, Coarse2 2 and 4, Coarse4 4 and 8, Coarse8
-8 and 16. Distances and node sizes stay as they are.
+A 3D node at its rung's size is drawn as its 8 octants, its **sub-cubes**,
+each with two meshes: **fine**, at the node's cell size (32³ cells), and
+**coarse**, at twice it (16³; the node's Brick downsampled by point sampling,
+below). The rung (`detail`) names the fine cell size, so the coarse one
+follows: Full draws 1 and 2, Coarse2 2 and 4, Coarse4 4 and 8, Coarse8 8 and
+16, Coarse16 16 and 32. Each sub-cube's state belongs to its octant node: an
+octant has one model, and a sub-cube is what the octant node draws from its
+parent's data until it has data of its own.
 
-The view holds, per sub-cube:
+The view holds, per sub-cube (keyed by octant node):
 - both meshes, off the GPU until installed (owner, 2026-12-12: made
-  together; meshing time matters far less than GPU time);
+  together). Each node keeps its own coarse mesh (owner, 2026-12-17), though a
+  node's coarse mesh covers what its parent's fine mesh does: a node often
+  wants both (some sub-cubes coarse, some fine), so going coarse stays per
+  sub-cube;
 - **installed:** none, probe, coarse or fine (one at a time, under one item; a
-  probe is a small box in place of a mesh, until a seen sample lands on it,
-  below);
+  probe is a box in place of a mesh, until a seen sample lands on it, below);
 - **seen:** when (seconds) a seen sample (a sampled pixel's item id,
   read back a frame or two late) last landed on it;
 - its **timeout** (step 5b), and whether the **fine reach** locks it
-  coarse.
+  coarse;
+- while its node's meshes are held (an upgrade done, the octant node unmade):
+  the probe standing for the octant node (below).
 
-It reports to the tree each node's **seen octants**, 8 bits, the
-Surveyor's input for refining only what is seen. Water boxes stay one item.
-Column nodes don't change: one mesh each, as today.
+It reports to the tree which octant nodes are **seen** (each octant node's
+`seen` flag), the input for refining only what is seen. Water boxes stay one
+item. Column nodes don't change: one mesh each, as today.
 
 - **Coarse first** (step 5): a node's sub-cubes install coarse, an always
   fine node's fine; the first seen sample on a coarse sub-cube switches it
@@ -132,11 +145,18 @@ Column nodes don't change: one mesh each, as today.
   are new versions of the same item, as above.
   - *Timeout:* T seconds unseen, from 4; seen again within 2T of a timeout
     coarsening it, T doubles (to 60 at most), later, back to 4.
-  - *Fine reach:* a leaf's band runs from half its rung's radius r to r;
-    beyond `fineReach` × r/2 (√2 by default: 181, 362, 724 and 1,448
+  - *Fine reach:* the band of cell size c reaches r = `rungRadius` × c
+    (256 by default: 256, 512, 1,024, 2,048 and 4,096 for cells 1 to 16);
+    beyond `fineReach` × r/2 (√2 by default: 181, 362, 724, 1,448 and 2,896
     feet) from the viewpoint, by its centre, a sub-cube is coarse, seen or
     not; locked past (1 + hysteresis) times that, unlocked inside it.
     Distance switches don't count toward the timeout's backoff.
+  - *Splitting:* a node splits within its children's fine reach,
+    `fineReach` / 2 of its own band's radius, times (1 + `splitLead`, 12.5%),
+    never past its radius. A child's coarse mesh shows what the parent's fine
+    one already does, so a child is made only where its own detail is wanted;
+    until then the unsplit node draws the octant. A cube root takes the same
+    rule, and unsplit is drawn whole at 16-unit cells.
   - The seen octants the tree hears don't change with either.
 - **Downsampling** (owner, 2026-12-12: point sampling, for natural
   terrain): each 2×2×2 block takes its minimum corner's kind (air, water,
@@ -174,7 +194,7 @@ Column nodes don't change: one mesh each, as today.
 | Coarse | coarse (first; unseen past its timeout; or beyond the fine reach) | yes, while its node is drawn |
 | Fine | fine | yes, while its node is drawn |
 | Empty | none (neither mesh has quads) | nothing to draw |
-| Probe | a box over its parent's mesh bounds in the octant (an unmade child's) | yes, magenta (stage 1), until the child's meshes are installed |
+| Probe | a box over the sub-cube's fine-mesh bounds (a node made for no sighting), until a seen sample lands on it | yes: black, magenta with the seen-samples view on |
 
 ## The states
 
@@ -327,14 +347,19 @@ also fatal at `Terrain::reportSeen`.
 14. A sub-cube is installed (coarse or fine) only if its node is meshed;
     the node is installed when each of its non-empty sub-cubes is, at
     its latest version.
-15. Seen octants only on a meshed cube node (at its rung's size, or held
-    while split); a node's seen octants are among its non-empty sub-cubes.
+15. Seen octant nodes only under a meshed cube node (at its rung's size, or
+    held while split); a node's seen octants are among its non-empty
+    sub-cubes.
 16. From plan step 5: a sub-cube is installed fine only if it is seen or
     its node is always fine (and, with coarsening in the next step, seen
     recently enough by its hysteresis).
-17. From plan step 5: a probe stands for a child that is unmade, under a
-    split node whose own octant had quads; it is gone once that child's
-    meshes are installed.
+17. From plan step 5: a probe stands for a live node. An upgrade's is on
+    a held sub-cube with quads whose octant node is a live, unmade child of
+    the held node; a frontier one is for a live leaf the Surveyor wants one
+    for (or made and awaiting its meshes). Each is gone once its node's
+    meshes are installed, the node is not wanted, or the held mesh leaves.
+18. (Unified nodes) A split cube node that has octant nodes has them as its
+    children, one node covering each octant.
 
 ## Transitions
 
@@ -379,13 +404,17 @@ children's guesses and the rules built on them):
   child order, x then y then z, is the octant index), and it is made for
   the upgrade if its parent reports octant k seen. Eager, probe, sample and
   sweep requests make others, as before.
-- **The swap, per node:** once every seen child is ready (each of its
-  items has a mesh installed), the parent's items are no longer drawn and
-  the seen children and the probes take over at once. The parent's
-  sub-cube meshes stay in the view, off the GPU, for retreating.
+- **The swap, per octant** (unified nodes): a child that covers its octant
+  by drawing (its items installed, or nothing to draw) is shown, and the
+  held parent's sub-cube for that octant is not; the parent shows its mesh
+  for the octants not yet covered. Once every seen child is ready, the
+  parent's items are dropped and the probes take over the unmade ones. The
+  parent's sub-cube meshes stay in the view, off the GPU, for retreating.
 - **A probe:** each unmade child whose octant had quads in the parent gets
   one: a box over the parent's mesh bounds in that octant, quantized to
-  the parent's cells, drawn as an ordinary item. It is drawn opaque,
+  the parent's cells, drawn as an ordinary item. It is the held sub-cube's
+  (keyed by the child's octant node, `SubCube::probeItem`), not a record of
+  its own; a held mesh that leaves takes its probes with it. It is drawn opaque,
   black, and magenta with the seen-samples view on. A seen sample on it requests its
   child (`Why::Probe`); the probe is retired once the child's meshes are
   installed. An octant with no quads (all air or all solid at the parent's

@@ -1,6 +1,7 @@
 # Octree: octants as nodes (one containment model)
 
-Status: proposal, for review. Nothing built. It follows from the octree
+Status: built in stages 1 to 4 (branch `octree`); stage 5 decided. The design
+is now in `design/terrain-states.md`; this records how it got there. It follows from the octree
 overhaul (`proposals/octree-overhaul.md`; history in
 `attic/octree-overhaul-history.md`) and replaces the experiment knob
 `terrain.splitReach`, which this makes unnecessary.
@@ -259,13 +260,25 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
      changes. Tests that shrank the 1-unit band alone (`realBlocks` 96 or 200)
      now shrink every band (`rungRadius` 96), or, the states and upgrade cases,
      which were placed in the default bands, keep the default.
-5. **Decide:** per-node coarse meshes, and the lead's length. The
-   roots are sampled from stage 4 on.
+5. **Decided: per-node coarse meshes stay.** A node's coarse mesh could be its
+   parent's fine mesh over the same volume, at the same cell size, already held
+   for retreat; falling back to it would make a node go coarse as a whole (its
+   sibling set merging back). Measured (Release, HD 620; the five baseline views
+   and the three matrix walks, one run each): 43 to 67% of node-refreshes standing
+   found a node with some sub-cubes coarse and some fine (44 to 48% in two walks,
+   14% at far-field's), a third to a half of them with one locked coarse by the
+   fine reach. So a node often wants both, and the per-sub-cube granularity is
+   kept. The same runs found the coarse mesh 58 to 65% of all 3D meshing time
+   (218 to 399 ms a run, against 98 to 183 for the fine mesh): building the coarse
+   Brick from the downsampled cells 116 to 133 ms and meshing it 184 to 206 ms,
+   caps and split 15 to 19. That is a meshing cost to reduce, not a reason to drop
+   the meshes. The lead stays 12.5% (`splitLead`) until it becomes a distance in
+   time at the movement mode's top speed.
 
-Then update `design/terrain-states.md` and `octree-overhaul.md`.
+The design is written up in `design/terrain-states.md`; `octree-overhaul.md`
+points here.
 
 ## Open questions
 
 - The hysteresis, and whether 200 ms is the right lead (against the signal requests' wait).
 - Whether R should be shared with the 2D's level rule.
-- Per-node coarse meshes, or merging a sibling set.
