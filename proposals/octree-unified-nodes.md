@@ -184,12 +184,31 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
    `swapWants` stays as a one-line wrapper. Invariant 18: a split node that has
    octant nodes has them as its children. The baseline captures are identical
    and both suites pass.
-3. **One probe, and the draw rule per node.** The sub-cube probe, the
-   unmade child's probe and the frontier probe become one mechanism, and the swap
-   per octant, together: a probe is a node's mesh state, and a node's mesh is one
-   of its own items, which needs the draw flags to be per node (today they are
-   per planned node, over its `items_`). Merging the probes alone would put an
-   item on a node that is not a draw node.
+3. **The draw rule per octant (3a), and one probe (3b).**
+   - **3a, built.** The swap per octant: a held node (an upgrade) shows its mesh
+     only for the octants whose child doesn't yet cover its octant by drawing,
+     and a child that does is shown, so children replace the held node one by one
+     instead of together. `cover3` returns both `all` (covered, or left to the
+     visibility feedback, as the swap counts it) and `real` (covered by drawing
+     or by having nothing to draw); a child left to the feedback has nothing
+     drawn, so only `real` hides the held mesh. The held node's items are still
+     dropped together once every child covers (as before), so the drop, the held
+     sub-cubes and the probes are unchanged. `testStatesSwapPerOctant`: of 31
+     steps of an upgrade built a child at a time, 7 had some of the held node's
+     items on and some off, with no ground point drawn by nobody (it fails
+     without the change). Four of the five baseline captures are identical to
+     stage 0 and one standing view differs in 457 pixels (a block 45 × 10 pixels,
+     at frame 1,200, 98 sub-cube probes against 100 and 183,652 3D quads against
+     183,978): a different end state from different transitions, not a hole.
+   - **3b, not built.** One probe: the sub-cube probe (a state of a sub-cube
+     whose item is among its node's items), the unmade child's probe and the
+     frontier probe (their own items, always drawn, retired when the node's
+     meshes install) become one mechanism. It needs the draw flags and the items
+     to be owned per octant node (today `items_` is per planned node, over its
+     octants), and the three have different draw lifecycles (the sub-cube probe
+     follows its node's flags; the other two are always on), so a merged record
+     would carry a kind. The gain is less code, not behaviour. Deferred: decide
+     after stage 4, which is where the fewer-nodes payoff is.
 4. **The plan by one input.** Replace the band radii, split radii, fine reach
    and `splitReach` with R and R3, sample the roots at 16-unit cells, with defaults that reproduce
    today's fine reaches. Then compare against the baseline: chunks made, 3D
