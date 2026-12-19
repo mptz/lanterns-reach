@@ -2067,11 +2067,11 @@ near water's options (h); the material audit (i).
   Cartographer API, and completing level of detail
   (`world/progressive-lod`'s stage ladder for materials and features) on
   the octree v0.2.11–v0.2.17 established.
-  - **To visit: neighbour cells past a node's edge** (owner, 2026-12-17). A
-    3D node's Brick ends at its box, so its slope normals clamp at the edge
-    (they bend there and disagree with the neighbour's) and its edge blocks
-    miss the fast coarse-normal path (18 to 28 ms a run of real surface near
-    node edges, `proposals/octree-unified-nodes.md`, stage 5). The Cartographer
+  - **To visit: neighbour cells past a node's faces** (owner, 2026-12-17). A
+    3D node's Brick ends at its box, so its slope normals clamp at its faces
+    (they bend there and disagree with the neighbour's) and the blocks near
+    its faces miss the fast coarse-normal path (18 to 28 ms a run of real
+    surface near node faces, `proposals/octree-unified-nodes.md`, stage 5). The Cartographer
     already samples an apron (`kApronSamples`, 2) that stops at the Brick: one
     sample deeper (3) covers the normals' box reach. With it, the question of
     a Brick of any m × n × p (the coarse meshes' 32³ in a 64³ array; a halo
