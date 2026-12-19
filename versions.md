@@ -2007,15 +2007,26 @@ blocks between 1,024 and 2,048.
   implementation detail moved into code comments (owner, 2026-12-09).
   - **Done, 2026-12-17:** `terrain-states.md` cut down (its history to
     `attic/terrain-states-history.md`), and the octree overhaul's design
-    intent written as `design/world-trees.md`. Left: the claim check, the
-    transition-table audit, and the design docs brought up to date with the
-    trees (`surveyor.md`, `render.md`, `world.md` and others; a review's
-    findings, to apply keeping intent not yet reached).
+    intent written as `design/world-trees.md`, and the design docs brought
+    up to date with the trees (intent not yet reached kept and marked).
+    Left: the claim check and the transition-table audit.
 - **The overhaul's measurement pass** (from its plan): read the metrics
   registered for it (`terrain.plan_us`, `terrain.plans`,
   `terrain.request_to_made_us`, `terrain.frontier_scan_us`), and check that an
   above-ground hole (a mesh not installed, an eviction, a jump) closes quickly
   through the 2D.
+  - **Done, 2026-12-17.** On the wall clock, the baseline scenarios and the
+    walks: plans 1 standing, 4–7 walking; `plan_us` p50 0.9–3.3 ms, max
+    3.5 ms; the frontier scan p50 0.1–0.2 ms, p99 1.2 ms or less; request to
+    made p50 0.9–5.6 s, p99 11–17 s, mostly the sweep waiting on its credit
+    (underground p50 88 ms). A jump (? at frame 600, from three baseline
+    scenarios, landing at sea): no sky-coloured hole from 3 to 600 frames
+    after it. At start-up `standing-ground-3d` shows about 100 sky pixels on
+    the skyline until frame 400–800, then closes; the others show none.
+  - Seen and left with the water (owner: the water is a placeholder, its
+    appearance a later deep dive): after the jump one 3D water node next to
+    the viewer stays missing, and the 2D's sea shows through as a dark box
+    (its samples land on the 2D standing as a probe).
 - **Not planned, no current need** (from the overhaul): an invisible probe
   pass; coarse back to a probe for GPU memory; `fill` and `refine` extracted
   from `requestFromSamples` and `noteSamples` (check first that each seen item
