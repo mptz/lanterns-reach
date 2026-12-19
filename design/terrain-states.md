@@ -53,10 +53,6 @@ split), the Surveyor's **intent**, and a few **flags**.
   - **detail:** the rung it is drawn at (Full, or 2-, 4-, 8- or 16-unit
     cells; 16, `Coarse16`, is a cube root drawn whole), or None (not wanted:
     retiring, to be released);
-  - **hidden** (column nodes; owner, 2026-12-09): wanted, but the 3D draws
-    its area instead, so it keeps its mesh, not drawn, and is drawn again
-    at once when the 3D gives the area back (unlike None, which releases
-    it);
   - **eager:** a priority, make it first (owner, 2026-12-09); any node may
     be eager, though today only the chunks around the viewpoint are. Their
     full detail comes separately, from the Surveyor splitting toward them.
@@ -220,15 +216,20 @@ The named states are combinations of shape, intent and flags.
 | Meshed | classified; meshed; not installed | no |
 | Drawn | installed, drawn | yes, if in view, not hidden by the developer features (where the 3D draws too, the stencil keeps it off the 3D's pixels) |
 | Held | split; drawn until all its children are drawn | yes |
-| Hidden | wanted; the 3D draws its area | no; keeps its mesh, drawn again at once when the 3D gives the area back |
-| Not wanted | detail None | no; released |
 | Beyond the view radius | a leaf | no; counts as covered, so its parent can give way |
 | Root | classified, never meshed | no |
+
+Column nodes never take detail None (fatal in `setIntent`): the Surveyor merges a column node's
+children into it at once when the plan stops splitting it (the parent kept its
+mesh), and removes a column root, with its subtree, once it leaves the wanted
+area and no cube root lies over it. Since octree step 6a nothing hides a
+column node where the 3D draws: the stencil keeps the 2D off the 3D's pixels
+(the draw rule, below).
 
 **Kept per node, not worked out each frame** (owner, 2026-12-09: the draw
 pass at 60 fps stays cheap). Each node's drawn flag, and whether its area
 is covered, are updated by the events that change them: an install, a
-retire, a split, a merge, the 3D taking an area or giving it back. The
+retire, a split, a merge. The
 draw pass still runs every frame, making the draw list (and installing
 whatever has arrived), but it checks flags rather than computing them.
 
@@ -329,10 +330,9 @@ also fatal at `Terrain::reportSeen`.
     once nothing is held.
 11. The 3D: only draw nodes and water boxes are drawn, and held nodes
     while their replacement isn't.
-12. Between the trees: no column node is drawn whose whole footprint the
-    3D's drawn nodes cover where they draw the surface (partly covered, both
-    are drawn, and the 3D wins every pixel it draws by the stencil; the draw
-    rule, below).
+12. Retired in octree step 6a: no column node is hidden where the 3D draws;
+    both trees are drawn and the stencil decides each pixel (the draw rule,
+    below). The number is kept so the others keep theirs.
 13. **The claim:** during a swap every point that was drawn stays drawn by
     some node, and once the swap is done, by exactly one; for an upgrade,
     every point in a seen or eager child (below; owner, 2026-12-09).
@@ -342,8 +342,9 @@ also fatal at `Terrain::reportSeen`.
 **Sub-cubes (octree)**
 
 14. A sub-cube is installed (coarse or fine) only if its node is meshed;
-    the node is installed when each of its non-empty sub-cubes is, at
-    its latest version.
+    the node is installed when each of its non-empty sub-cubes has a mesh
+    installed (its first version or later: a switch between coarse and fine
+    never makes it uninstalled).
 15. Seen octant nodes only under a meshed cube node (at its rung's size, or
     held while split); a node's seen octants are among its non-empty
     sub-cubes.
@@ -360,25 +361,54 @@ also fatal at `Terrain::reportSeen`.
 
 ## Transitions
 
+Each row is a change of state the code makes, by who makes it. Where the
+view and the tree both write a flag, the row names the one that decides.
+
+**Shape and intent (the Surveyor, through `Terrain`)**
+
 | Transition | Owner | From → to |
 |---|---|---|
-| plan | Surveyor | a node created with its intent; or its intent changed |
-| split (upgrade) | Surveyor | a draw node gets children; it is held, drawn, until every seen child (octree: below) is drawn, then it stops being drawn and its meshes leave the GPU (held in the view); the other children get probes |
-| merge (downgrade) | Surveyor | children no longer wanted; they are held until their parent is drawn as a draw node (meshed from its own data, regenerated only if that is gone), then freed |
-| retire | Surveyor | detail None; held while drawn and not yet replaced, released once nothing under it is drawn |
-| release | Surveyor, at the view's request | a retiring subtree that is no longer drawn is freed |
-| classify | maker | planned → classified (and proven, if so) |
-| certify | maker | uniform → certain, from the surface's recorded extremes |
-| see a probe (octree step 6e) | view, from the seen samples | a sub-cube at probe → its coarse mesh installed (fine for an always fine node), on a sample landing on its item |
-| mesh | view | classified draw node → meshed (octree: its 8 sub-cubes' fine and coarse meshes made together; coarse installed, fine where always fine) |
-| see (octree) | view, from the seen samples | a sub-cube a sample landed on → seen; the node's seen octants reported to the tree |
-| refine a sub-cube (octree, step 5) | view | coarse → fine once seen |
-| coarsen a sub-cube (octree, the step after 5) | view | fine → coarse once unseen long enough (the hysteresis) |
-| probe (octree, step 5) | view | an upgrade's unmade child whose octant had quads → a probe drawn; seen → its child requested; the child installed → the probe retired |
-| reinstall (octree, step 5) | view | a downgrade's replacement with held sub-cube meshes → installed from them, not meshed again |
-| install | view, from the renderer | meshed → installed |
-| draw, undraw | view | installed → drawn, and back; reported to the owner |
-| hide, show | Surveyor | the 3D takes a column node's area (hidden, its mesh kept) or gives it back (drawn again) |
+| add a root | Surveyor | a column root for each wanted root square (`addColumnRoot`); a cube root over a loaded column root (`addCubeRoot`) |
+| remove a root | Surveyor | a column root out of the wanted area with no cube root over it, or a cube root no longer wanted with nothing made under it: its subtree merged and freed at once (`removeRoot`) |
+| plan | Surveyor | a node created with its intent; or its intent changed (detail, eager, always fine) |
+| split (upgrade) | Surveyor | a draw node gets children; its octant nodes become those children, keeping their `seen` (`addChildren`); the node is held, drawn, until every seen child (below) is drawn |
+| merge, 2D | Surveyor | a column node the plan no longer splits: its children freed at once, the node drawn again from the mesh it kept |
+| merge (downgrade), 3D | Surveyor | children no longer wanted: retired, held until their parent is drawn as a draw node (reinstalled from held meshes, meshed again only if they are gone), then freed; octant children go back beside the tree (`unadopt`), not freed. With nothing made under them, merged at once |
+| retire | Surveyor | a cube subtree to detail None (eager cleared); held while drawn and not yet replaced |
+| release | Surveyor, at the view's report | a retiring cube subtree no longer drawn: a leaf's data discarded (`discard`), its box kept until its parent merges; an inner node's children merged; a root removed; a coarse node whose retiring children are all released merged |
+| certify | maker; the Surveyor also asks, each plan, for every cube node | uniform → certain, from the surface's recorded extremes |
+| frontier probe wanted | Surveyor (`markFrontierProbes`) | an unmade draw leaf meeting the frontier rule (Probes, below) → `probeWanted`; cleared once it no longer does, or splits |
+
+**Generation (the maker, `Terrain`'s build)**
+
+| Transition | Owner | From → to |
+|---|---|---|
+| request | any source, to the maker | a node put in the wanted set by its point and `Why`, or renewed; a sweep request taken over by a signal's; at most 256, 32 the sweep's |
+| expire, resolve | maker | a request not renewed for 3 s dropped; after a plan, each re-resolved to the node the plan has there, dropped if no longer Pending |
+| classify | maker | planned → classified (and proven, if so); its own request, and any under a node now certain, dropped |
+| mesh | maker, on handing the node to the view | classified draw node → meshed (`install`; the view builds the meshes, below); a classified draw node without meshes (merged back) requested again and meshed |
+| water box | maker | a certain-water leaf at Full → meshed with no Brick (`meshAsWaterBox`: on proving, on a merge and at install) |
+| discard | maker | a node's data gone: unclassified, unmeshed, its seen octants cleared, the view told (eviction) |
+
+**Meshes and drawing (the view)**
+
+| Transition | Owner | From → to |
+|---|---|---|
+| mesh (sub-cubes) | view | a meshed cube node's 8 sub-cubes, fine and coarse made together; each with quads installed at a probe if the node was made for no sighting and nothing is drawn over its centre, else fine if always fine or its coarse mesh is empty, else coarse; one with no quads has no item. A uniform water Brick is one item, no sub-cubes |
+| see | view, from the seen samples | a sub-cube a sample landed on → seen (when), its octant node `seen` reported to the tree; on a split node still held, the child octant's (an upgrade's seen children) |
+| see a probe | view, from the seen samples | a sub-cube at probe → coarse (fine if its coarse mesh is empty); an upgrade's or a frontier probe → its node requested (`Why::Probe`) |
+| refine a sub-cube | view | coarse → fine once seen within its timeout and inside the fine reach; at once for an always fine node |
+| coarsen a sub-cube | view | fine → coarse once unseen past its timeout (the backoff), or locked by distance past the fine reach (not counted toward the backoff) |
+| lock, unlock | view | a sub-cube locked coarse past (1 + hysteresis) × the fine reach, unlocked inside it |
+| upgrade probe | view | an upgrade's unmade child whose octant had quads → a probe on the held sub-cube; retired once the child's meshes are installed (or it has none), it is no longer live or wanted, or the held mesh leaves |
+| frontier probe | view | a `probeWanted` leaf → a probe over its box; retired once its meshes are installed, at once if it has none, or when it is no longer wanted or no longer a leaf |
+| hold (an upgrade done) | view | a split node whose seen children all draw → its items dropped, its sub-cube meshes held off the GPU, unmeshed reported to the tree |
+| reinstall | the tree decides, the view acts | a downgrade's replacement with held sub-cube meshes → installed from them, each sub-cube at the state it was held in, its probes retired, seen octants cleared, no request; meshed again only if nothing is held |
+| install | view, from the renderer | meshed → installed, once each item has a mesh installed |
+| draw, undraw | view | installed → drawn, and back; per octant while a split node is held; reported to the tree |
+| water boxes | view | an item for each meshed water box, dropped when the node stops being one |
+| evict | view, from the tree | a node freed or discarded → its sub-cubes, held meshes, probes and items gone; neither installed nor drawn reported |
+| retire an item | view | an item no longer wanted → an empty mesh sent to the renderer, its id free for reuse |
 
 The 2D already behaves like this: a column node stays drawn until all its
 children are drawn. And it keeps its mesh while they are (owner,
@@ -386,8 +416,8 @@ children are drawn. And it keeps its mesh while they are (owner,
 about a third more than the drawn 2D (a column node's grid is the same at
 every size, and a quadtree has about one inner node for three leaves),
 for a computation already done; memory is watched far more closely in the
-3D, which drops a split node's meshes once its children cover it. The proposal gives the 3D the same rule, and makes the
-rule across the 2D and 3D boundary the same too.
+3D, which takes a split node's meshes off the GPU once its children cover
+it, holding them in the view for a retreat.
 
 ## The upgrade: seen children and probes (octree)
 
@@ -448,7 +478,10 @@ content.
   because something was seen (a sample, a probe, a swap) or is
   wanted drawn (a replacement meshed again), and installs coarse at once.
   An always fine node (the Surveyor's, next to the viewpoint) installs fine
-  at once. The sweep is the only case where nothing has shown the node.
+  at once. The sweep is the only case where nothing has shown the node. One
+  exception: a sweep's node with something already drawn over its centre (a
+  held parent's mesh, in an upgrade) installs coarse, since that area is on
+  screen and a probe would replace visible terrain.
 - **An unmade node keeps one probe for the node** (as an upgrade's unmade
   child does); once it is made, its sub-cubes' items replace it.
 - **Frontier probes (step 3):** the Surveyor sets `TerrainNode::probeWanted`
@@ -584,7 +617,8 @@ isn't (Owners, above).
 ## Cases to test
 
 Each is a test of the behaviour wanted (`beacon_tests
---only-terrain-states`, ctest `terrain_states`); one that doesn't hold yet
+--only-terrain-states`, ctest `terrain_states`; cases 12 to 14 run with the
+tree's tests, `--only-terrain-tree`); one that doesn't hold yet
 is an expected failure until the sub-step that fixes it, and fails the run
 if it starts to hold, so it is made a plain check there.
 

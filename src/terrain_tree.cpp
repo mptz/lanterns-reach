@@ -379,6 +379,8 @@ void Terrain::merge(TerrainNodeId id) {
 
 void Terrain::setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine) {
     TerrainNode& n = nodes_[id];
+    FATAL_UNLESS(n.box.kind == NodeKind::Cube || detail != Detail::None,
+                 "a column node retired (the Surveyor merges column nodes at once; release walks only the cube trees)");
     FATAL_UNLESS(!eager || detail != Detail::None, "invariant 5: eager but not wanted");
     FATAL_UNLESS(!alwaysFine || detail != Detail::None, "invariant 5: always fine but not wanted");
     FATAL_UNLESS(detail == Detail::None || n.isRoot() || nodes_[n.parent].detail != Detail::None,
@@ -512,25 +514,7 @@ int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {
         }
         return false;
     };
-    // Column nodes no longer wanted (detail None): released at once, nothing held.
-    for (TerrainNodeId r : roots_) {
-        std::vector<TerrainNodeId> stack{r};
-        while (!stack.empty()) {
-            const TerrainNodeId id = stack.back();
-            stack.pop_back();
-            const TerrainNode& n = nodes_[id];
-            if (n.detail == Detail::None) {
-                if (n.classified && !n.isRoot()) {
-                    if (!n.isLeaf()) merge(id);
-                    discard(id);
-                    ++released;
-                }
-                continue;
-            }
-            if (!n.isLeaf())
-                for (TerrainNodeId c : sets_[n.children].nodes) stack.push_back(c);
-        }
-    }
+    // Column nodes never retire (setIntent): only the cube trees are walked.
     const std::vector<TerrainNodeId> roots = cubeRoots_;
     std::vector<TerrainNodeId> downgraded;  // coarse nodes whose retiring children were released
     for (TerrainNodeId r : roots) {
