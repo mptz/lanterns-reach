@@ -628,7 +628,8 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     below2D_ = below;
     viewpoint_ = viewpoint;
     if (now) terrain_.expireRequests(*now);  // what no sample or sweep has renewed
-    made_.clear();
+    // made_ already holds what was retired since the last update (the draw
+    // flags' drops, the samples' probes): kept, so the renderer frees them.
     for (Upload& u : pending_) made_.push_back(std::move(u));  // switches and probes since the last
     pending_.clear();
     stats_ = {};
@@ -680,7 +681,7 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
         LOG_DEBUG(World, "terrain: %d requests (%d nodes, %d chunks), %d merges, %zu meshes made, %zu retired, %.1f ms%s",
                   stats_.build.requests, stats_.build.nodesMade, stats_.build.chunksMade, stats_.plan.merges, stats_.items,
                   stats_.retired, stats_.build.milliseconds, stats_.build.idle ? "" : " (more to build)");
-    return std::move(made_);
+    return std::exchange(made_, {});
 }
 
 namespace {

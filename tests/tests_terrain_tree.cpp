@@ -2671,7 +2671,31 @@ struct Rig {
     Rig(const std::string& seed, const SurveyorRules& rules) : view(seed, registry(), 1, rules) {}
     Terrain& terrain() { return const_cast<Terrain&>(view.terrain()); }
     int violations = 0;  // the trees' invariants broken, over every update (b8)
-    ~Rig() { CHECK(violations == 0); }
+    ~Rig() { CHECK(violations == 0); CHECK(leaks == 0); }
+    // The renderer's model: each item's latest version handed out and whether
+    // that mesh draws anything. An item the view no longer owns must have been
+    // handed an empty mesh, else its old one stays on the GPU (retiring an
+    // item reaches the renderer).
+    std::map<std::uint32_t, std::pair<std::uint64_t, bool>> latest;
+    int leaks = 0;
+    // An update's uploads, into the renderer's queue and its model.
+    void receive(std::vector<TerrainView::Upload>&& ups) {
+        for (TerrainView::Upload& u : ups) {
+            auto& l = latest[u.item];
+            if (u.version >= l.first) l = {u.version, !u.mesh.empty()};
+            pending.push_back(std::move(u));
+        }
+        checkLeaks();
+    }
+    void checkLeaks() {
+        const std::set<std::uint32_t> live = view.liveItems();
+        int n = 0;
+        for (const auto& [item, l] : latest)
+            if (l.second && live.count(item) == 0) {
+                if (n++ < 3) std::printf("  item %u: retired, its mesh (v%llu) never cleared\n", item, static_cast<unsigned long long>(l.first));
+            }
+        leaks += n;
+    }
     // The renderer's per-item flags as the view sets them (chunkFlags,
     // terrainKinds), kept across calls as the renderer keeps them.
     std::map<std::uint32_t, std::uint8_t> chunkFlag, terrainKind;
@@ -2681,7 +2705,7 @@ struct Rig {
     }
     void update(const WorldPos& vp) {
         syncFlags();
-        for (TerrainView::Upload& u : view.update(vp)) pending.push_back(std::move(u));
+        receive(view.update(vp));
         requests += view.stats().build.requests;
         reinstalled += view.stats().build.reinstalled;
         now += 1.0 / 60.0;
@@ -3062,7 +3086,7 @@ std::optional<Upgrade> upgradeBySwapAlone(Rig& rig, const WorldPos& vp, WorldPos
     rig.see(u.parent, seenMask);
     // Plans (it splits) and builds nothing yet, so its seen children are
     // judged as the build will judge them.
-    for (TerrainView::Upload& up : rig.view.update(u.near, 0.0)) rig.pending.push_back(std::move(up));
+    rig.receive(rig.view.update(u.near, 0.0));
     rig.now += 1.0 / 60.0;
     const TerrainNode& n = rig.view.terrain().node(u.parent);
     if (n.isLeaf()) return std::nullopt;
@@ -3154,7 +3178,7 @@ void testStatesSwapPerOctant() {
         return it == rig.installed.end() ? std::uint64_t{0} : it->second;
     };
     for (int i = 0; i < 2000; ++i) {
-        for (TerrainView::Upload& up : rig.view.update(near, 4.0, 1.0)) rig.pending.push_back(std::move(up));
+        rig.receive(rig.view.update(near, 4.0, 1.0));
         rig.now += 1.0 / 60.0;
         rig.install();
         rig.flags();

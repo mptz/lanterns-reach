@@ -176,10 +176,9 @@ public:
     // Makes one drawable leaf now, with no budget, and returns the meshes
     // made (tests and timing tools; Terrain::makeLeaf).
     std::vector<Upload> makeLeaf(TerrainNodeId leaf) {
-        made_.clear();
         stats_ = {};
         (void)terrain_.makeLeaf(leaf, stats_.build);
-        return std::move(made_);
+        return std::exchange(made_, {});
     }
     // New rules (the rung radii, v0.2.14): marked out again at the next
     // update, as a move does.
@@ -327,6 +326,15 @@ public:
     // The view's invariants (design/terrain-states.md, 14 and 15's second
     // half): what is broken, a line each. Tests and dev views call it.
     std::vector<std::string> validate() const;
+    // The items the view owns: each node's, and the probes'. Any other item's
+    // latest upload is an empty mesh (tests: retiring an item reaches the
+    // renderer).
+    std::set<std::uint32_t> liveItems() const {
+        std::set<std::uint32_t> out;
+        for (const auto& [item, node] : itemNode_) out.insert(item);
+        for (const auto& [item, node] : probeChild_) out.insert(item);
+        return out;
+    }
 
 private:
     using Column = std::pair<std::int64_t, std::int64_t>;
@@ -361,7 +369,7 @@ private:
     std::map<std::uint32_t, std::uint64_t> versions_;  // each item's latest version
     std::map<TerrainNodeId, std::vector<std::uint32_t>> items_;  // a live node's render items
     std::map<Column, std::set<TerrainNodeId>> chunks_;  // chunks with items, by chunk column
-    std::vector<Upload> made_;
+    std::vector<Upload> made_;  // handed out by the next update (or makeLeaf), retirements since the last included
     // The sub-cubes' state, keyed by octant node (Terrain::octantsOf), with the
     // nodes that have some, in order (unified nodes stage 1).
     std::map<TerrainNodeId, SubCube> subCubes_;
