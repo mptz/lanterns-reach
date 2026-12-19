@@ -37,8 +37,8 @@ bandwidth where it buys material richness and image quality.
      of a lighting pass of about 1.6 to 1.9 ms on the HD 620.
   4. **Translucency** — MBOIT, two passes over translucent geometry only.
   5. **Water surface** — single-layer forward pass (tint/absorption + SSR).
-     *[not reached: water is drawn through the translucency passes; v0.2.16 h
-     measures the options.]*
+     *[not reached: water is drawn through the translucency passes; near water's
+     cost is noted for later with the water's deep dive, v0.2.16.]*
   6. **Resolve** — haze (`render/haze`), TAA (`render/anti-aliasing`), then
      tonemap → swapchain. Built in v0.2.15: the haze runs in the present
      pass after translucency and before tonemapping; TAA is not built.
