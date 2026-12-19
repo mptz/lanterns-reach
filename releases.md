@@ -15,6 +15,13 @@ here. Documentation commits after it aren't tagged. The tag message is the
 release's title and claim from `versions.md`. Tags are pushed only when the
 owner says so.
 
+## Retired branches
+A branch whose work is done is merged into `main` (a fast-forward where it
+can be), tagged `archive/<branch>` (annotated) on its tip, and deleted with
+`git branch -d`. The tag message says what the branch was for and where its
+record is. `git tag -l 'archive/*'` lists them apart from the `v*` releases.
+Pushed, like release tags, only when the owner says so.
+
 ## v0.1 (closed 2026-11-04)
 The build notes for v0.1 through v0.1.9 are history in
 `attic/build-notes-v0.1.md`.
