@@ -594,6 +594,29 @@ std::vector<std::string> TerrainView::validate() const {
                         probeChild_.count(sc.probeItem) != 0 && probeChild_.at(sc.probeItem) == octant;
         if (!ok) fail("17: a held octant's probe for no live child of a held node, or with no quads", octant);
     }
+    // The view's own bookkeeping: what it holds is for live nodes, each record
+    // in one place (eviction leaves nothing behind).
+    for (const std::set<TerrainNodeId>* nodes : {&subCubeNodes_, &heldNodes_})
+        for (TerrainNodeId id : *nodes)
+            if (!terrain_.node(id).live || !terrain_.octantsIfAny(id)) fail("view: sub-cubes for a node not live, or with no octant nodes", id);
+    if (subCubes_.size() != 8 * subCubeNodes_.size() || held_.size() != 8 * heldNodes_.size())
+        out.emplace_back("view: sub-cubes keyed by an octant of no node with them");
+    for (TerrainNodeId id : heldNodes_) {
+        if (subCubeNodes_.count(id) != 0) fail("view: a node's sub-cubes both installed and held", id);
+        if (items_.count(id) != 0) fail("view: a held node with items", id);
+    }
+    for (const auto& [id, items] : items_) {
+        if (!terrain_.node(id).live) fail("view: items for a node not live", id);
+        for (std::uint32_t item : items)
+            if (const auto it = itemNode_.find(item); it == itemNode_.end() || it->second != id) fail("view: an item not mapped to its node", id);
+    }
+    if (itemNode_.size() != [&] { std::size_t n = 0; for (const auto& [id, items] : items_) n += items.size(); return n; }())
+        out.emplace_back("view: an item mapped to a node that doesn't hold it");
+    std::size_t owned = frontierProbes_.size();
+    for (const auto& [child, p] : frontierProbes_)
+        if (const auto it = probeChild_.find(p.item); it == probeChild_.end() || it->second != child) fail("view: a frontier probe's item not mapped to it", child);
+    for (const auto& [octant, sc] : held_) owned += sc.probeItem != 0 ? 1 : 0;
+    if (probeChild_.size() != owned) out.emplace_back("view: a probe item no frontier probe or held octant owns");
     return out;
 }
 

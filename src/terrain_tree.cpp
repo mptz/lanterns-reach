@@ -495,6 +495,7 @@ void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
     n.surface = {};
     n.occupancy.reset();
     clearSeen(chunk);  // invariant 15: only while meshed
+    FATAL_UNLESS(!n.installed && !n.drawn, "invariant 1: a discarded node still reported installed or drawn (the view's evict visitor reports neither)");
 }
 
 int Terrain::release(const std::function<bool(TerrainNodeId)>& held) {

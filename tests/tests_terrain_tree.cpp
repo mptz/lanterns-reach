@@ -337,6 +337,20 @@ void testTree() {
     (void)t.addChildren(cr);
     b = t.build();
     CHECK(b.requests == 0 && !t.node(cr).classified && t.idle());
+    // No children for a chunk-sized leaf, nor for a node not wanted.
+    {
+        TerrainNodeId c = cr;
+        while (t.node(c).box.log2Size > cartographer::kChunkLog2) {
+            if (t.node(c).isLeaf()) (void)t.addChildren(c);
+            c = t.siblings(t.node(c).children).nodes.front();
+        }
+        CHECK(fires([&] { (void)t.addChildren(c); }));  // a chunk
+        // A sibling of the chunk's parent: a leaf of 128.
+        const TerrainNodeId leaf = t.siblings(t.node(t.node(t.node(c).parent).parent).children).nodes.back();
+        CHECK(t.node(leaf).isLeaf() && t.node(leaf).box.log2Size > cartographer::kChunkLog2);
+        t.setIntent(leaf, Detail::None, false);
+        CHECK(fires([&] { (void)t.addChildren(leaf); }));  // not wanted (invariant 4)
+    }
     CHECK(fires([&] { t.removeRoot(r); }));  // a cube root still over it
     t.removeRoot(cr);
     t.merge(r);
@@ -1486,6 +1500,34 @@ void testSignals() {
                 static_cast<long long>(y), static_cast<long long>(z), checked);
 }
 
+// The request cap (the transition audit, v0.2.16 j): every unmade draw leaf
+// of a plan asked for at once, at most kMaxRequests are taken; then all left
+// to expire.
+void testRequestCap() {
+    TerrainView view("signal test", registry(), 1, SurveyorRules{});
+    (void)view.update(groundViewpoint("signal test"), 0.0);
+    Terrain& t = const_cast<Terrain&>(view.terrain());
+    int candidates = 0, accepted = 0;
+    std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+    while (!stack.empty()) {
+        const TerrainNodeId id = stack.back();
+        stack.pop_back();
+        const TerrainNode& n = t.node(id);
+        if (!n.isLeaf()) {
+            for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+        } else if (n.atDrawSize() && !n.classified) {
+            ++candidates;
+            const std::int64_t h = (std::int64_t{1} << n.box.log2Size) / 2;
+            accepted += t.request(n.box.min.x + h, n.box.min.y + h, n.box.min.z + h, Why::Sample3D, 20.0) ? 1 : 0;
+        }
+    }
+    CHECK(candidates > static_cast<int>(Terrain::kMaxRequests) && accepted == static_cast<int>(Terrain::kMaxRequests) &&
+          t.requestCount() == Terrain::kMaxRequests);
+    t.expireRequests(20.0 + Terrain::kRequestExpiry + 0.1);
+    CHECK(t.requestCount() == 0);
+    std::printf("  request cap: of %d unmade draw leaves asked for at once, %d taken (the cap)\n", candidates, accepted);
+}
+
 // The height probe (versions.md v0.2.14 step a, acceptance 4): against a
 // made 512-unit column node's tops (8-unit spacing, rounded to it), within
 // a placeholder tolerance; and its cost.
@@ -2541,14 +2583,17 @@ void testFrontierProbes() {
     }
     CHECK(worstWrong == 0);
     CHECK(view.validate().empty());
-    // A flagged node asked for is made, flagged no more, and its probe retired once installed.
-    CHECK(first != kNoTerrainNode);
-    if (first == kNoTerrainNode) return;
-    const NodeBox box = t.node(first).box;
-    const std::int64_t h = (std::int64_t{1} << box.log2Size) / 2;
-    CHECK(t.request(box.min.x + h, box.min.y + h, box.min.z + h, Why::Probe, 0.0));
+    // A seen sample on a flagged node's probe asks for the node (Why::Probe),
+    // which is made, flagged no more, and its probe retired once installed.
+    CHECK(first != kNoTerrainNode && view.probeOf(first).has_value());
+    if (first == kNoTerrainNode || !view.probeOf(first)) return;
+    const int byProbeBefore = t.madeBy()[static_cast<std::size_t>(Why::Probe)];
+    const std::size_t requestsBefore = t.requestCount();
+    view.noteSamples({seen::Sample{0, 0, *view.probeOf(first) + 1}}, 0.0);
+    CHECK(t.requestCount() == requestsBefore + 1);
     for (int i = 0; i < 80 && (view.probeOf(first).has_value() || !t.node(first).classified); ++i) frame(last);
     CHECK(t.node(first).classified && !t.node(first).probeWanted && !view.probeOf(first).has_value());
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Probe)] == byProbeBefore + 1);
     CHECK(view.validate().empty());
     // A flagged leaf the plan splits (the viewpoint moved to it) is flagged no
     // more and its probe retired: the flag was left set on the split node, and
@@ -3222,6 +3267,83 @@ void testStatesLeftToFeedback() {
                 retired ? "retired" : "standing");
 }
 
+// Eviction (the transition audit, v0.2.16 j): an upgrade done, its parent's
+// meshes held off the GPU with probes for its unmade children, then the
+// viewpoint moved far enough for every root there to go. The held meshes,
+// the probes and the items go with the nodes: the view holds nothing for a
+// node not live (TerrainView::validate, each frame), and every item it gave
+// up was handed an empty mesh (the rig's renderer model).
+void testStatesEvictHeld() {
+    Rig rig("states test", upgradeRules());
+    const auto u = upgradeBySwapAlone(rig, groundViewpoint("states test"));
+    CHECK(u.has_value());
+    if (!u) return;
+    int probes = 0;
+    for (TerrainNodeId c : u->unseen) probes += rig.view.probeOf(c) ? 1 : 0;
+    const TerrainView::SubCubeStats before = rig.view.subCubeStats();
+    CHECK(rig.view.holds(u->parent) && probes > 0 && before.held > 0);
+    const WorldPos far{u->near.x + 400000.0, u->near.y, u->near.z};
+    rig.settle(far);
+    // settle stops once nothing is left to make; what retired is released at
+    // the start of the next updates (release runs each update in the game).
+    for (int i = 0; i < 10; ++i) rig.update(far), rig.install(), rig.flags();
+    const TerrainView::SubCubeStats after = rig.view.subCubeStats();
+    const TerrainNode& p = rig.view.terrain().node(u->parent);
+    const bool gone = !p.live || !(p.box.min == u->box.min && p.box.log2Size == u->box.log2Size);
+    CHECK(gone && after.held == 0 && rig.leaks == 0 && rig.violations == 0);
+    std::printf("  states, eviction: a held node with %d probes and %d held nodes in all, moved 400,000 away: %d held after, %d leaked items\n",
+                probes, before.held, after.held, rig.leaks);
+}
+
+// The octant nodes (unified nodes; the transition audit, v0.2.16 j): an
+// unsplit meshed node's 8 are made once, beside the tree (not planned nodes,
+// detail None), in octant order; a seen report marks one. Split, they become
+// its children, the same nodes, the seen flag kept; merged, they go back
+// beside the tree, the same nodes again, and an adopted child's own octant
+// nodes are freed with it.
+void testStatesOctantNodes() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    CHECK(made.has_value());
+    if (!made) return;
+    Terrain& t = rig.terrain();
+    const TerrainNodeId id = *made;
+    const NodeBox box = t.node(id).box;
+    const std::size_t live = t.liveNodes();
+    const std::array<TerrainNodeId, 8> octants = t.octantsOf(id);
+    const std::int64_t half = std::int64_t{1} << (box.log2Size - 1);
+    bool shaped = &t.octantsOf(id) == t.octantsIfAny(id) && t.octantsOf(id) == octants && t.liveNodes() == live && t.node(id).isLeaf();
+    for (int k = 0; k < 8; ++k) {
+        const TerrainNode& o = t.node(octants[static_cast<std::size_t>(k)]);
+        const glm::i64vec3 at{box.min.x + ((k & 1) != 0 ? half : 0), box.min.y + ((k & 2) != 0 ? half : 0), box.min.z + ((k & 4) != 0 ? half : 0)};
+        shaped = shaped && o.live && o.octant && o.octantIndex == k && o.parent == id && o.detail == Detail::None && o.isLeaf() &&
+                 o.box.log2Size == box.log2Size - 1 && o.box.min.x == at.x && o.box.min.y == at.y && o.box.min.z == at.z;
+    }
+    t.reportSeen(octants[5]);
+    const bool seen = t.seenOctants(id) == (1u << 5);
+    // Split: the same nodes, in order, the seen flag kept.
+    const SiblingSetId set = t.addChildren(id);
+    const std::vector<TerrainNodeId>& kids = t.siblings(set).nodes;
+    const bool adopted = kids.size() == 8 && std::equal(kids.begin(), kids.end(), octants.begin()) && t.liveNodes() == live + 8 &&
+                         t.node(octants[5]).seen && !t.node(octants[4]).seen && t.seenOctants(id) == (1u << 5);
+    // A child's own octant nodes, then merged: the children back beside the
+    // tree, that child's octants freed.
+    const std::array<TerrainNodeId, 8> grand = t.octantsOf(octants[0]);
+    t.merge(id);
+    bool back = t.node(id).isLeaf() && t.octantsIfAny(id) && *t.octantsIfAny(id) == octants && t.liveNodes() == live &&
+                t.seenOctants(id) == (1u << 5) && t.octantsIfAny(octants[0]) == nullptr;
+    for (TerrainNodeId o : octants) back = back && t.node(o).live && t.node(o).octant && t.node(o).detail == Detail::None && t.node(o).isLeaf();
+    int freed = 0;
+    for (TerrainNodeId g : grand) freed += t.node(g).live ? 0 : 1;
+    CHECK(shaped && seen && adopted && back && freed == 8);
+    CHECK(t.validate().empty());
+    std::printf("  states, octant nodes: made beside the tree %s, a seen report %s, adopted on a split %s, back beside it on a merge %s, "
+                "%d of 8 of a child's own freed\n",
+                shaped ? "yes" : "no", seen ? "marked" : "lost", adopted ? "yes" : "no", back ? "yes" : "no", freed);
+}
+
 // Case 21 (b6): refinement one rung at a time. A drawn 4-unit draw node
 // (256) the viewpoint moves over splits one level by the plan, its children
 // not split by distance until the next plan (toward the eager chunks they
@@ -3569,8 +3691,29 @@ void testStatesRetreat() {
     rig.settle(vp);
     const int reinstalled = rig.reinstalled - before;
     CHECK(reinstalled >= 1 && !rig.view.holds(u->parent) && rig.drawn(u->parent));
-    std::printf("  states, retreat: %d node(s) reinstalled from held meshes; the parent drawn %s\n", reinstalled,
-                rig.drawn(u->parent) ? "yes" : "no");
+    // What a reinstall keeps and clears (the transition audit, v0.2.16 j): not
+    // made again; each sub-cube with quads installed under an item of its own;
+    // the tree's seen octants cleared (seen again only by a new sample); the
+    // probes for the children gone with them.
+    const auto sc = rig.view.subCubes(u->parent);
+    int withItems = 0, withQuads = 0, keptSeen = 0;
+    if (sc)
+        for (TerrainNodeId c : u->seen) {
+            const int o = rig.view.terrain().node(c).octantIndex;
+            keptSeen += o < 8 && std::isfinite((*sc)[static_cast<std::size_t>(o)].seenAt) ? 1 : 0;
+        }
+    if (sc)
+        for (int o = 0; o < 8; ++o) {
+            const TerrainView::SubCube& c = (*sc)[static_cast<std::size_t>(o)];
+            if (c.quads == 0) continue;
+            ++withQuads;
+            withItems += c.item != 0 && c.mesh != TerrainView::SubMesh::None && rig.installed[c.item] > 0 ? 1 : 0;
+        }
+    const bool seenCleared = rig.view.terrain().seenOctants(u->parent) == 0;
+    CHECK(sc && withQuads > 0 && withItems == withQuads && seenCleared && !u->seen.empty() && keptSeen == static_cast<int>(u->seen.size()));
+    std::printf("  states, retreat: %d node(s) reinstalled from held meshes; the parent drawn %s, %d of %d sub-cubes with quads installed, "
+                "%d of %zu seen sub-cubes kept as seen (not made again), the tree's seen octants cleared %s\n",
+                reinstalled, rig.drawn(u->parent) ? "yes" : "no", withItems, withQuads, keptSeen, u->seen.size(), seenCleared ? "yes" : "no");
 }
 
 // (Octree step 5b) a coarse sub-cube, not locked by the fine reach, of a
@@ -4212,6 +4355,8 @@ void runTerrainStatesTests() {
     testStatesUpgradeCandidates();
     testStatesSwapPerOctant();
     testStatesLeftToFeedback();
+    testStatesEvictHeld();
+    testStatesOctantNodes();
     testStatesOneRung();
     testStatesMergeBack();
     testStatesTileBack();
@@ -4247,6 +4392,7 @@ void runTerrainTreeTests() {
     testGroundAlong();
     testBelow2D();
     testSignals();
+    testRequestCap();
     testSweep();
     testSweepWalk();
     testProbes();
