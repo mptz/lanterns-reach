@@ -243,10 +243,17 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
      count, one and two roots were drawn whole at mountains and ground-3d, and the
      512 nodes made there were 11 and 6. The reduction is small: in these views the
      outer band was mostly not made as 3D before either (the 2D showed there).
-   - **4b, not built: the radii from R.** `realBlocks`, `rung2`, `handover` and
-     `rung8` as R × 2ⁿ with R = 256. A change of parameters, not of behaviour at
-     the defaults (they are already 256 × 2ⁿ); about 30 code sites and 29 test
-     and scenario uses, some of which set one radius alone.
+   - **4b, built: the radii from one input.** `realBlocks`, `rung2` and `rung8`
+     are gone: `SurveyorRules::rungRadius` (256) gives every band,
+     `rungBand(c)` = `rungRadius` × 2^c for cell sizes 1 to 16, and the plan, the
+     fine reach and the 2D's spacing inside the handover read it. `handover` stays
+     on its own (the 2D's level rule and cap, the sweep's and frontier probes'
+     reach) and `reach3D` (2,048) is the 3D's reach, the cube roots wanted. The
+     scenario keys are `terrain.rungRadius`, `handover` and `reach3D` (replacing
+     `terrain.rungs`); F3's Terrain tab has the three. At the defaults nothing
+     changes. Tests that shrank the 1-unit band alone (`realBlocks` 96 or 200)
+     now shrink every band (`rungRadius` 96), or, the states and upgrade cases,
+     which were placed in the default bands, keep the default.
 5. **Decide:** per-node coarse meshes, and the lead's length. The
    roots are sampled from stage 4 on.
 

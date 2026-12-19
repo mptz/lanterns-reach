@@ -64,10 +64,10 @@ void testScenarioParse() {
     const auto def = parseScenario("{}", ".", err);
     CHECK(def && def->mesher == Mesher::Greedy);
     // terrain.rungs (v0.2.14): four radii, each at least the one before.
-    const auto rungs = parseScenario(R"({"terrain": {"rungs": [200, 400, 900, 1800]}})", ".", err);
-    CHECK(rungs && rungs->rungs && (*rungs->rungs)[2] == 900.0 && !def->rungs);
-    CHECK(!parseScenario(R"({"terrain": {"rungs": [200, 400, 900]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
-    CHECK(!parseScenario(R"({"terrain": {"rungs": [400, 200, 900, 1800]}})", ".", err) && err.find("terrain.rungs") != std::string::npos);
+    const auto rungs = parseScenario(R"({"terrain": {"rungRadius": 200, "handover": 900, "reach3D": 1800}})", ".", err);
+    CHECK(rungs && rungs->rungRadius == 200.0 && rungs->handover == 900.0 && rungs->reach3D == 1800.0 && !def->rungRadius);
+    CHECK(!parseScenario(R"({"terrain": {"rungRadius": -1}})", ".", err) && err.find("terrain.rungRadius") != std::string::npos);
+    CHECK(!parseScenario(R"({"terrain": {"rungs": [200, 400, 900, 1800]}})", ".", err));
     // render.slopeNormals (v0.2.15 step d2): [start, end], ordered.
     const auto sn = parseScenario(R"({"render": {"slopeNormals": [100, 900]}})", ".", err);
     CHECK(sn && sn->slopeNormals && (*sn->slopeNormals)[1] == 900.0f && !def->slopeNormals);

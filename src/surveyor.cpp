@@ -141,17 +141,14 @@ double Surveyor::distanceTo(const NodeBox& b) const {
 
 double Surveyor::bandRadius(int leafLog2) const {
     switch (leafLog2 - kChunkLog2) {
-        case 0: return rules_.realBlocks;
-        case 1: return rules_.rung2;
-        case 2: return rules_.handover;
-        case 3: return rules_.rung8;
-        default: return 2 * rules_.rung8;  // a cube root drawn whole (16-unit cells): the series' next band
+        case 0: case 1: case 2: case 3: return rules_.rungBand(leafLog2 - kChunkLog2);
+        default: return rules_.rungBand(4);  // a cube root drawn whole (16-unit cells)
     }
 }
 
 double Surveyor::allowedSpacing(double d) const {
-    if (d < rules_.realBlocks) return 1.0;
-    if (d < rules_.rung2) return 2.0;
+    if (d < rules_.rungBand(0)) return 1.0;
+    if (d < rules_.rungBand(1)) return 2.0;
     if (d < rules_.handover) return 4.0;
     return d / rules_.levelKFar;
 }
@@ -259,7 +256,7 @@ std::vector<NodeBox> Surveyor::cubeRootsWanted() const {
     // Roots whose centres are within the outermost rung (they split); a
     // root there now, within (1 + h) times it.
     const std::int64_t c = std::int64_t{1} << rules_.cubeRootLog2;
-    const double r = rules_.rung8, kept = r * (1.0 + rules_.hysteresis);
+    const double r = rules_.reach3D, kept = r * (1.0 + rules_.hysteresis);
     std::set<std::tuple<std::int64_t, std::int64_t, std::int64_t>> loaded;
     for (TerrainNodeId id : t_.cubeRoots()) {
         const NodeBox& b = t_.node(id).box;
@@ -319,10 +316,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
     // The radius a node of size 2^log2 splits within, and a leaf's rung.
     auto radius = [&](int log2) {
         switch (log2 - kChunkLog2) {
-            case 1: return rules_.realBlocks;
-            case 2: return rules_.rung2;
-            case 3: return rules_.handover;
-            case 4: return rules_.rung8;
+            case 1: case 2: case 3: case 4: return rules_.rungBand(log2 - kChunkLog2 - 1);
             default: return 0.0;
         }
     };
@@ -339,9 +333,9 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
     // The rung at a distance (a certain node's; the outermost beyond it,
     // inside a wanted root: never None, which would retire it).
     auto rungAt = [&](double d) {
-        return d < rules_.realBlocks ? Detail::Full
-               : d < rules_.rung2    ? Detail::Coarse2
-               : d < rules_.handover ? Detail::Coarse4
+        return d < rules_.rungBand(0) ? Detail::Full
+               : d < rules_.rungBand(1) ? Detail::Coarse2
+               : d < rules_.rungBand(2) ? Detail::Coarse4
                                      : Detail::Coarse8;
     };
     // Whether a box meets the eager 3×3×3 chunks.

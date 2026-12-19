@@ -655,7 +655,7 @@ std::vector<TerrainView::Upload> TerrainView::update(const WorldPos& viewpoint, 
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.released > 0) syncWaterBoxes();
     if (stats_.planned || stats_.build.nodesMade > 0 || stats_.items > 0 || stats_.retired > 0 || stats_.released > 0) {
         chunkFlagsDirty_ = true;
-        drawDirty_ = true;  // the view radius and "within rung8" follow the viewpoint as it plans
+        drawDirty_ = true;  // the view radius and "within reach3D" follow the viewpoint as it plans
     }
     if (stats_.build.requests > 0 || stats_.plan.merges > 0)
         LOG_DEBUG(World, "terrain: %d requests (%d nodes, %d chunks), %d merges, %zu meshes made, %zu retired, %.1f ms%s",

@@ -289,8 +289,8 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
 
 ### Rungs and the draw (`render/terrain`)
 Real 1-unit blocks near; coarse cube rungs doubling outward; simplified
-surfaces beyond. As configured: `terrain.rungs` [256, 512, 1024, 2048] for
-node sizes 128–1,024; the 3D reaches 2,048; the handover to 2D is about
+surfaces beyond. As configured: `terrain.rungRadius` 256, so bands of 1, 2,
+4, 8 and 16-unit cells to 256, 512, 1,024, 2,048 and 4,096; `reach3D` 2,048; the handover to 2D is about
 1,000. A coarse block takes the material of its topmost visible cell. Rungs
 cut columns drawn inside 1,000 units ~6× (3.1M → 0.5M). The real-block
 radius is at least the **simulation distance** (128 / 256 default / 512).

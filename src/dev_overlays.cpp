@@ -437,23 +437,19 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
             if (ImGui::Button("re-sort from here")) reorder = true;
             ImGui::EndTabItem();
         }
-        // The rung radii (versions.md v0.2.14 step a): a cube node of 128,
-        // 256, 512 or 1,024 units splits while its centre is within the
-        // matching radius. Applied on release (a re-plan), each kept at least
-        // the one inside it.
+        // The rungs (octree stage 4b): one radius, each coarser band twice the
+        // one inside it; the 2D's handover and the 3D's reach on their own.
+        // Applied on release (a re-plan).
         if (terrain && tabItem(views, Screen::Tuning, "terrain")) {
-            double* radii[] = {&terrain->realBlocks, &terrain->rung2, &terrain->handover, &terrain->rung8};
-            const char* labels[] = {"real blocks (1 unit)", "2-unit rung", "handover (4-unit)", "8-unit rung"};
+            double* values[] = {&terrain->rungRadius, &terrain->handover, &terrain->reach3D};
+            const char* labels[] = {"rung radius (1-unit band)", "handover (the 2D's)", "3D reach"};
             const double lo = 32.0, hi = 8192.0;
-            for (int i = 0; i < 4; ++i) {
-                ImGui::SliderScalar(labels[i], ImGuiDataType_Double, radii[i], &lo, &hi, "%.0f", ImGuiSliderFlags_Logarithmic);
-                if (ImGui::IsItemDeactivatedAfterEdit()) {
-                    for (int k = i + 1; k < 4; ++k) *radii[k] = std::max(*radii[k], *radii[k - 1]);
-                    for (int k = i - 1; k >= 0; --k) *radii[k] = std::min(*radii[k], *radii[k + 1]);
-                    terrainChanged = true;
-                }
+            for (int i = 0; i < 3; ++i) {
+                ImGui::SliderScalar(labels[i], ImGuiDataType_Double, values[i], &lo, &hi, "%.0f", ImGuiSliderFlags_Logarithmic);
+                if (ImGui::IsItemDeactivatedAfterEdit()) terrainChanged = true;
             }
-            ImGui::TextUnformatted("blocks: 1, 2, 4, 8 units within these; the 2D beyond");
+            ImGui::Text("bands: 1, 2, 4, 8, 16 units to %.0f, %.0f, %.0f, %.0f, %.0f", terrain->rungBand(0), terrain->rungBand(1),
+                        terrain->rungBand(2), terrain->rungBand(3), terrain->rungBand(4));
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();

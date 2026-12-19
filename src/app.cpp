@@ -284,7 +284,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         constexpr double kTerrainBudgetMs = 4.0;
         std::optional<TerrainView> terrainView;
         std::string worldSeed;  // the terrain's (world.seed, or the run's random one)
-        SurveyorRules terrainRules;  // terrain.rungs, then the F3 Terrain tab
+        SurveyorRules terrainRules;  // terrain.rungRadius, handover and reach3D, then the F3 Terrain tab
         std::deque<TerrainView::Upload> terrainQueue;
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
@@ -305,12 +305,9 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
             for (std::uint64_t us : terrainView->takeMadeWaits()) reg.record(metrics.requestToMadeUs, us);
         };
         if (sc.generator == "toy") {
-            if (sc.rungs) {
-                terrainRules.realBlocks = (*sc.rungs)[0];
-                terrainRules.rung2 = (*sc.rungs)[1];
-                terrainRules.handover = (*sc.rungs)[2];
-                terrainRules.rung8 = (*sc.rungs)[3];
-            }
+            if (sc.rungRadius) terrainRules.rungRadius = *sc.rungRadius;
+            if (sc.handover) terrainRules.handover = *sc.handover;
+            if (sc.reach3D) terrainRules.reach3D = *sc.reach3D;
             if (sc.farPixels) terrainRules.farPixels = *sc.farPixels;
             if (sc.fineReach) terrainRules.fineReach = *sc.fineReach;
             if (sc.splitLead) terrainRules.splitLead = *sc.splitLead;

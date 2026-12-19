@@ -17,21 +17,22 @@
 //   - The quadtree, 2D everywhere: a column node splits while its spacing
 //     (its size / 64) is more than the spacing allowed at its nearest
 //     point, but never finer than the 2D's cap. Within the rungs
-//     (render/terrain): 1 unit within realBlocks, 2 within rung2, 4 within
-//     the handover; beyond it, the level rule d / K. The cap, with 3D on:
+//     (render/terrain): 1 unit within the 1-unit band, 2 within the 2-unit
+//     band, 4 within the handover; beyond it, the level rule d / K. The cap, with 3D on:
 //     the spacing allowed at the handover (about 8: 512-unit nodes), the
 //     edge of the 3D region once coarse 3D reaches it. Until then, the 2D
-//     between realBlocks and the handover is coarser than its rungs
+//     between the 1-unit band and the handover is coarser than its rungs
 //     (owner, 2026-12-04).
 //   - Neighbouring column nodes differ by at most one level (2:1 balance).
 //   - Distance, for column nodes' detail (v0.2.14; owner, 2026-12-04): to
 //     the node's square at the ground's height at its centre (a probe,
 //     Terrain::heightAt). The view radius (inView2D) stays at z = 0.
 //   - The octree, geometric, by node centres (owner, 2026-12-04): cube
-//     roots of 2^cubeRootLog2 whose centres are within rung8; a cube node
-//     splits while its centre is within its size's radius (128 realBlocks,
-//     256 rung2, 512 handover, 1,024 rung8); a leaf's detail is its size's
-//     rung (64 Full, 128 Coarse2, 256 Coarse4, 512 Coarse8). Every cube
+//     roots of 2^cubeRootLog2 whose centres are within reach3D; a cube node
+//     splits while its centre is within its children's fine reach in the band
+//     of its own cell size (SurveyorRules::rungBand, splitLead; octree, unified
+//     nodes stage 4); a leaf's detail is its size's rung (64 Full, 128 Coarse2,
+//     256 Coarse4, 512 Coarse8, a root drawn whole Coarse16). Every cube
 //     node is planned by distance alike; its leaves are made only where
 //     something asks (the eager chunks, the signals, the seen samples).
 //     Where the 2D and the 3D both draw, the stencil keeps the 2D off the
@@ -40,7 +41,7 @@
 //   - A made node that is certain (air, water, solid) gets no children.
 //   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
 //     detail (TerrainNode::detail) is Full while it meets the sphere (kept
-//     to realBlocks × (1 + hysteresis)), else None; a node no longer wanted is
+//     to its radius × (1 + hysteresis)), else None; a node no longer wanted is
 //     merged at once only if no chunk under it is made, else marked None
 //     (retiring) for the tree to release once nothing under it is drawn.
 //     Coming back into range restores Full with nothing remade.
@@ -73,18 +74,24 @@ struct SurveyorRules {
     // terrain.levelKFar).
     double levelKFar = 64.0 * std::numbers::sqrt2;
     far_tolerance::LevelRule levelRule() const { return {levelK, levelKFar, handover}; }
-    // render/terrain's rungs (placeholders, owner 2026-12-04): a cube node of
-    // 128, 256, 512 or 1,024 units splits while its centre is within
-    // realBlocks, rung2, handover or rung8 (Full, 2-, 4-, 8-unit leaves).
-    double realBlocks = 256.0;
-    double rung2 = 512.0;
+    // The rungs (octree, unified nodes stage 4b; owner, 2026-12-17: one input,
+    // exact): the band of cell size c (1, 2, 4, 8, 16 units) reaches
+    // rungRadius × c, so 256, 512, 1,024, 2,048, 4,096 at the default, and a
+    // node splits within its children's band's fine reach (splitLead). The 3D's
+    // own reach is reach3D: cube roots whose centres are within it are wanted.
+    // The handover is the 2D's: where its level rule changes, its cap spacing,
+    // and the sweep's and frontier probes' reach (1,024, the 4-unit band's edge
+    // at the defaults, but set on its own).
+    double rungRadius = 256.0;
     double handover = 1024.0;
-    double rung8 = 2048.0;
+    double reach3D = 2048.0;
+    // The band of cell size 2^cellLog2 (0 to 4): its outer radius.
+    double rungBand(int cellLog2) const { return rungRadius * static_cast<double>(std::int64_t{1} << cellLog2); }
     bool threeD = true;         // false: the quadtree alone, uncapped
     int cubeRootLog2 = 10;      // the octree's roots: 1,024 (placeholder)
     // Hysteresis (v0.2.16 step a): a node that split stays split until the
     // viewpoint is (1 + hysteresis) times the distance it split at: cube
-    // nodes at each rung's radius, cube roots at rung8, column nodes under
+    // nodes at each rung's radius, cube roots at reach3D, column nodes under
     // the level rule (and its early stop). So
     // a viewer moving back and forth across a boundary doesn't swap meshes
     // each time. The plan then depends on what is split, not on the

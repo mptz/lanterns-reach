@@ -69,9 +69,9 @@ struct Scenario {
     // logged at the start so the run can be repeated with it; the default
     // start).
     bool randomSeed = false;
-    // terrain.rungs (v0.2.14): the rung radii, [realBlocks, rung2, handover,
-    // rung8] (surveyor.h), each at least the one before; unset: the defaults
-    std::optional<std::array<double, 4>> rungs;
+    // The rungs (surveyor.h; octree stage 4b, replacing v0.2.14's terrain.rungs):
+    // terrain.rungRadius (every band from it), handover (the 2D's), reach3D.
+    std::optional<double> rungRadius, handover, reach3D;  // terrain.rungRadius, handover, reach3D (octree stage 4b)
     // terrain.farPixels (v0.2.15 step d): SurveyorRules::farPixels.
     std::optional<double> farPixels;
     // terrain.fineReach (octree step 5b): SurveyorRules::fineReach.

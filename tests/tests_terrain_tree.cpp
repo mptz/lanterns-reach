@@ -1005,7 +1005,7 @@ WorldPos groundViewpoint(const std::string& seed) {
 // removes the octree.
 void testOctree() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;  // a small sphere: the test's cost
+    rules.rungRadius = 96.0;  // a small sphere: the test's cost
     Terrain t("3d test");
     const WorldPos vp = groundViewpoint("3d test");
     Surveyor s(t, rules);
@@ -1042,7 +1042,7 @@ void testOctree() {
     // The old roots held made chunks: retiring, until released (nothing drawn here).
     CHECK(t.release([](TerrainNodeId) { return false; }) > 0);
     CHECK(!t.cubeRoots().empty());  // all near the new viewpoint (below), so the old ones went
-    for (TerrainNodeId r : t.cubeRoots()) CHECK(centreDistance(t.node(r).box, {vp.x + static_cast<double>(kRoot), vp.y, vp.z}) < rules.rung8);
+    for (TerrainNodeId r : t.cubeRoots()) CHECK(centreDistance(t.node(r).box, {vp.x + static_cast<double>(kRoot), vp.y, vp.z}) < rules.reach3D);
 }
 
 // Hysteresis (v0.2.16 step a; acceptance 2): a viewpoint moved back and
@@ -1098,7 +1098,7 @@ void testHysteresis() {
 void testView() {
     const std::string seed = "replan test";
     SurveyorRules rules;
-    rules.realBlocks = 96.0;  // a small sphere: the test's cost
+    rules.rungRadius = 96.0;  // a small sphere: the test's cost
     // No hysteresis: the shape at the end is compared with a fresh plan's,
     // which only a plan that is a pure function of the viewpoint matches
     // (the hysteresis's own test is testHysteresis).
@@ -1365,7 +1365,7 @@ void testGroundAlong() {
 
 void testBelow2D() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("below test", registry(), 1, rules);
     const double z = TerrainView::lowest2DTop();
     CHECK(z < -600.0);
@@ -1396,7 +1396,7 @@ void testBelow2D() {
 // expiry, and nothing wanted that isn't unmade; the chunks' flags.
 void testSignals() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("signal test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
@@ -1551,10 +1551,7 @@ void testRungs() {
     auto radius = [&](int log2) {
         const double fraction = std::min(1.0, rules.fineReach / 2 * (1 + rules.splitLead));
         switch (log2) {
-            case 7: return rules.realBlocks * fraction;
-            case 8: return rules.rung2 * fraction;
-            case 9: return rules.handover * fraction;
-            case 10: return rules.rung8 * fraction;
+            case 7: case 8: case 9: case 10: return rules.rungBand(log2 - 7) * fraction;
             default: return 0.0;
         }
     };
@@ -1593,7 +1590,7 @@ void testRungs() {
     std::printf("  rungs: %d Full, %d 2-unit, %d 4-unit, %d 8-unit, %d 16-unit (roots drawn whole) leaves, %d None\n", leaves[0], leaves[1], leaves[2], leaves[3], leaves[4], none);
     // A radius change re-plans to a fresh plan's shape.
     SurveyorRules other = rules;
-    other.rung2 = 400.0;
+    other.rungRadius = 200.0;
     Surveyor s2(t, other);
     s2.setViewpoint(vp);
     (void)s2.plan();
@@ -1608,7 +1605,7 @@ void testRungs() {
 // of tiles): from 3,000 above, nothing 3D is made.
 void testHighAbove() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;  // the eager chunks are what is made: a small sphere
+    rules.rungRadius = 96.0;  // the eager chunks are what is made: a small sphere
     TerrainView view("tile test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("tile test");
     (void)view.update(vp);
@@ -1660,7 +1657,7 @@ std::array<std::vector<TerrainNodeId>, 3> coarseLeaves(const Terrain& t, const W
 // the cell (grass at the surface, at most one grass cell a column).
 void testCoarseBricks() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("coarse test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("coarse test");
     (void)view.update(vp);
@@ -1729,13 +1726,13 @@ void testCoarseBricks() {
 // coarse leaf touches that face.
 void testCoarseSignals() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("coarse signal test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("coarse signal test");
     (void)view.update(vp);
     CHECK(view.settled());  // the eager chunks and nothing else
     Terrain& t = const_cast<Terrain&>(view.terrain());
-    const double reach = rules.rung8;
+    const double reach = rules.reach3D;
     // Rays toward the nearest unmade coarse leaves of each rung.
     const auto leaves = coarseLeaves(t, vp, 4);
     std::set<int> foundSizes;
@@ -1848,7 +1845,7 @@ void testCoarseSignals() {
 // leaf was made as one; only drawable leaves are drawn.
 void testMotion() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("motion test", registry(), 1, rules);
     const WorldPos a = groundViewpoint("motion test");
     const WorldPos b{a.x + 256.0, a.y, a.z};
@@ -2124,7 +2121,7 @@ void testSeaDive() {
 // tiles, and nothing new is made.
 void testUnderground() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;  // a small sphere: the test's cost
+    rules.rungRadius = 96.0;  // a small sphere: the test's cost
     const WorldPos ground = groundViewpoint("cave test");
     // The drawable cube leaves planned beyond the handover from `at` (not the
     // eager ones): planned by distance there too, as everywhere.
@@ -2211,7 +2208,7 @@ void testUnderground() {
 // is certain solid (cartographer::classify).
 void testSolidChunks() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     // 478 below the ground at the column of the cave view where rays were
     // seen to stop at solid chunks: the leaves of a block around it, wanted
     // as gaps' walks would and made (certain siblings with them).
@@ -2271,7 +2268,7 @@ void testSolidChunks() {
 // and an always fine one (the viewpoint's own seed) fine, whatever its content.
 void testUnseenProbes() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("lantern", registry(), 1, rules);
     Terrain& t = const_cast<Terrain&>(view.terrain());
     const WorldPos deep{63598.0, 69632.0, t.heightAt(63598.0, 69632.0) - 478.0};
@@ -2476,7 +2473,7 @@ void testFrontierProbes() {
 // carries kTerrain2DProbe, and no other does; with 3D off, none.
 void testTwoDProbeKind() {
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("lantern", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("lantern");
     for (int i = 0; i < 60; ++i) {
@@ -2671,7 +2668,8 @@ struct Rig {
 
 SurveyorRules stateRules() {
     SurveyorRules r;
-    r.realBlocks = 96.0;  // a small sphere: the tests' cost
+    // (The rungs at their default: one radius scales every band now, octree
+    // stage 4b, and these cases were placed in the default bands.)
     // A node splits within its size's whole radius here, not within its
     // children's fine reach (fineReach / 2 of it): these cases were written to
     // the radii (octree, unified nodes stage 4; testRungs and the fine-reach
@@ -2743,12 +2741,12 @@ void testStatesTiles() {
                 columns == without ? "yes" : "no", points.size(), none);
 }
 
-// Case 17: ground the 3D doesn't reach (with the 3D's reach, rung8, cut to
+// Case 17: ground the 3D doesn't reach (with the 3D's reach, reach3D, cut to
 // the handover, among steep mountains): the 2D draws what the 3D doesn't
 // (b5; before, v0.2.14's 3D tiles left it drawn by nobody).
 void testStatesBeyondReach() {
     SurveyorRules rules = stateRules();
-    rules.rung8 = rules.handover;
+    rules.reach3D = rules.handover;
     // Among steep mountains: mountains.json's camera and seed.
     Rig rig(kMountainsSeed, rules);
     const WorldPos vp = kMountainsCamera;
@@ -2757,7 +2755,7 @@ void testStatesBeyondReach() {
     // Ground out to half again the 3D's reach, outside every cube root (no
     // 3D planned there): a steep slope rising out of the octree.
     std::vector<std::array<double, 3>> beyond;
-    for (const auto& p : groundWithin(rig.view, vp, rules.rung8 * 1.5)) {
+    for (const auto& p : groundWithin(rig.view, vp, rules.reach3D * 1.5)) {
         const auto cell = [](double v) { return static_cast<std::int64_t>(std::floor(v)); };
         bool inRoot = false;
         for (TerrainNodeId r : rig.view.terrain().cubeRoots()) {
@@ -2909,11 +2907,9 @@ struct Upgrade {
     WorldPos near;
     int made = 0;  // children classified once settled
 };
-// The real blocks out to 200 (the states tests' 96 is less than a 128 node's
-// reach from above its eager chunks).
+// The upgrade cases' rules (the states tests' own, at the default rungs).
 SurveyorRules upgradeRules() {
     SurveyorRules r = stateRules();
-    r.realBlocks = 200.0;
     return r;
 }
 // Just above a node's top: within its children's split radius, clear of
@@ -3724,7 +3720,7 @@ void testSweep() {
     CHECK(follows > 0.6 * kRays);  // at 30 units a second, 0.7 follow the motion (and a few others fall in the cone)
     // The requests.
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("signal test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
@@ -3839,7 +3835,7 @@ void testSweepWalk() {
     CHECK(!occupancy::build(sea).any() && !occupancy::build(sky).any() && occupancy::build(rock).solid(31, 31, 31));
     // In a view.
     SurveyorRules rules;
-    rules.realBlocks = 96.0;
+    rules.rungRadius = 96.0;
     TerrainView view("signal test", registry(), 1, rules);
     const WorldPos vp = groundViewpoint("signal test");
     (void)view.update(vp);
