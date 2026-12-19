@@ -2076,8 +2076,13 @@ near water's options (h); the material audit (i).
     sample deeper (3) covers the normals' box reach. With it, the question of
     a Brick of any m × n × p (the coarse meshes' 32³ in a 64³ array; a halo
     of 66³ or 70³), and one option to explore (owner): a **fringe** class
-    packing a Brick's 6 face and 8 corner fringes (up to 8 or 9 cells deep)
-    beside it, with lookups so callers don't know the arrangement. The
+    packing a Brick's 26 neighbouring regions (6 faces, 12 edges, 8 corners)
+    into one 64³ Brick beside it, with lookups so callers don't know the
+    arrangement. Up to 8 cells deep: 196,608 + 49,152 + 4,096 = 249,856 cells
+    (95% of a Brick; 9 deep needs 110%), as plain boxes: the six 64 × 64 × 8
+    face slabs in 48 of the 64 layers, the twelve 64 × 8 × 8 edges (those
+    along y and z turned to lie along x) and the eight 8³ corners in the
+    remaining 16. The
     mesher still treats outside a node as air (a neighbour's drawn
     resolution isn't known at meshing): the fringe is for the normals and
     the like.
