@@ -370,8 +370,7 @@ docs.
   show a gap or a half-applied swap, and terrain keeps up at walking speed
   single-threaded* (sprinting and flight are arc 4's). `world/surveyor`,
   `engine/frame-thread`. Specified 2026-12-09 (below): also the 2D and
-  3D's overlap, the cost of near water, and the Cartographer's material
-  selection given a structure of its own.
+  3D's overlap (near water's cost and the material selection moved out).
 - **v0.2.17 The sky and joining** (was .15): the sky tier chosen from the
   viewpoint and one coarse sample (in Terra, black below `surface`), haze
   (v0.2.15) reconciled with the sky, the joining cascade the player waits for.
@@ -389,7 +388,12 @@ docs.
   library for the shared, worldgen-safe pieces (`beacon_uid` and the
   headers the Cartographer may include), leaving `beacon_core` its name
   (owner, 2026-11-29); the root data in its own cache, if the octree's
-  link to the quadtree's roots gets in the way.
+  link to the quadtree's roots gets in the way; the Cartographer's
+  material selection given a structure of its own (moved from v0.2.16 i:
+  the block type each cell and column top gets, today `terra::material`
+  and the water bands in `terra_toy`; an audit of where it is chosen and
+  a module proposal, built once the owner agrees it; with it the column
+  node's four arrays per sample where a mesher reads two).
 - **Moved out of arc 2** (owner, 2026-12-04): far from origin and render
   residency (was .16) and GPU-driven draws (was .17), to be placed when
   arc 3 and arc 4 are prepared; GPU culling fits arc 4's priorities. The
@@ -1646,8 +1650,7 @@ blocks between 1,024 and 2,048.
 - Status: **in progress.** Specified 2026-12-09 (with the owner), each step
   agreed before it is built. Built and recorded in `releases.md`: a to d, and
   e, f and g as the octree overhaul (`design/world-trees.md`; the record in `attic/octree-overhaul.md`, branch
-  `octree`; the history in `attic/octree-overhaul-history.md`). Left: h, i and
-  j, and the release's acceptance criteria and measurements.
+  `octree`; the history in `attic/octree-overhaul-history.md`). Left: j (h and i moved out), and the release's acceptance criteria and measurements.
 - **The aim** (owner, 2026-12-09): moving through the terrain shows no
   mesh swapping, no gaps and no half-applied swaps. Coarser terrain
   stays drawn until the finer terrain that replaces it is ready, and the
@@ -1975,31 +1978,9 @@ blocks between 1,024 and 2,048.
   for the 2D and the 3D: the cases written down and tested one by one.
   Planned as the octree proposal's step 6a (owner, 2026-12-12:
   `design/world-trees.md`, "2D and 3D").
-- **h. Near water's cost, evaluated** (owner, 2026-12-09: not a
-  commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
-  translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
-  geometry through the moment-based OIT's two passes, not the
-  single-layer water pass `render/deferred-pipeline` plans.
-  - Measure where the time goes (fragments, overdraw, quads).
-  - Options to measure, not to build yet: the single-layer water pass;
-    water at reduced resolution; a nearer translucency limit for water
-    than `kOitFar`; fewer, larger water quads. A short report with each
-    option's cost and look, for the owner to choose.
-- **i. The Cartographer's material selection, structured** (owner,
-  2026-12-09: material selection stays in the Cartographer, whose job is
-  to build the world; more of it is coming, and it should be carefully
-  and deliberately intermingled with the noise code, not haphazardly).
-  Today `terra::material` and the water bands sit in `terra_toy` beside
-  the noise and shaping, and `columnTop` and the Brick build call them.
-  - An audit of where materials are chosen, and a proposal for a module
-    of its own: what it takes in (the surface, depth, fields), what it
-    gives (a material per cell or column top), and where it is allowed
-    to reach into the noise.
-  - Considered with it: each column node stores four arrays per sample
-    (tops, materials, the materials beneath and the unrounded surface)
-    while a mesher reads two, and the unrounded surface copies the
-    `landmass` grid the node already holds.
-  - Built only once the owner agrees the proposal.
+- **h. Near water's cost** and **i. the Cartographer's material
+  selection**: moved out, as not about motion. h waits for the water's
+  deep dive (below, "Noted for later"); i went to v0.2.19.
 - **j. The claim check and measurements** (below), with an audit of
   the state transition table: every transition in the code is in the
   table and every one in the table is tested (owner, 2026-12-09); and
@@ -2032,6 +2013,19 @@ blocks between 1,024 and 2,048.
   from `requestFromSamples` and `noteSamples` (check first that each seen item
   has one owner); the sweep moved into the Surveyor; whole-subgroup gating of
   the seen samples; a different tile grid or samples per tile.
+
+### Noted for later (not being solved now)
+- **Near water's cost, evaluated** (was h; owner, 2026-12-09: not a
+  commitment to 60 fps; moved out of v0.2.16: the water is a placeholder
+  whose appearance needs a deep dive first, this with it). At `coast.json` on the HD 620 the absorbance and
+  translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
+  geometry through the moment-based OIT's two passes, not the
+  single-layer water pass `render/deferred-pipeline` plans.
+  - Measure where the time goes (fragments, overdraw, quads).
+  - Options to measure, not to build yet: the single-layer water pass;
+    water at reduced resolution; a nearer translucency limit for water
+    than `kOitFar`; fewer, larger water quads. A short report with each
+    option's cost and look, for the owner to choose.
 
 ### Out of scope
 Sprinting and flight (arc 4); the generation off the frame thread (the
@@ -2067,7 +2061,7 @@ Recorded in `releases.md`: swaps per 100 units walked before and after;
 the memory held during swaps; frame time while walking on the HD 620;
 the recording and GPU cost per frame before and after each of GPU-driven
 draws' steps (c);
-near water's options (h); the material audit (i).
+the claim check and the transition-table audit (j).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
