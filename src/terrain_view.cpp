@@ -918,8 +918,15 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         if (!n.isLeaf())
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) self(c, self);
     };
+    // What a node's area has: `all`, covered or left to the visibility feedback
+    // (as the swap counts it); `real`, covered by drawn meshes or by having
+    // nothing to draw (octree, unified nodes stage 3: the swap per octant needs
+    // the difference, since a child left to the feedback has nothing drawn yet).
+    struct Cover {
+        bool all, real;
+    };
     // `heldAbove`: under a split node still holding its meshes (an upgrade held).
-    auto cover3 = [&](TerrainNodeId id, bool replacementAbove, bool heldAbove, auto&& self) -> bool {
+    auto cover3 = [&](TerrainNodeId id, bool replacementAbove, bool heldAbove, auto&& self) -> Cover {
         const TerrainNode& n = terrain_.node(id);
         const auto* items = itemsOf(id);
         const bool has = items && !items->empty();
@@ -931,7 +938,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
             // for (v0.2.16 b6: neither eager nor a candidate) is left to the
             // visibility feedback: it doesn't keep the held node drawn.
             const bool left = heldAbove && !n.classified && n.detail != Detail::None && n.atDrawSize() && !terrain_.swapWants(id);
-            return on || nothing || left;
+            return {on || nothing || left, on || nothing};
         }
         bool retiringBelow = true;
         for (TerrainNodeId c : terrain_.siblings(n.children).nodes) retiringBelow = retiringBelow && terrain_.node(c).detail == Detail::None;
@@ -939,27 +946,51 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
         if (replacement && ready(id)) {  // a downgrade's replacement, drawn
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
             set3(id, true);
-            return true;
+            return {true, true};
         }
         const bool pending = replacementAbove || (replacement && !n.uniform());
-        bool all = true;
-        for (TerrainNodeId c : terrain_.siblings(n.children).nodes) all = self(c, pending, heldAbove || n.meshed, self) && all;
+        const std::vector<TerrainNodeId>& kids = terrain_.siblings(n.children).nodes;
+        std::array<Cover, 8> covers{};
+        bool all = true, real = true;
+        for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
+            covers[k] = self(kids[k], pending, heldAbove || n.meshed, self);
+            all = all && covers[k].all;
+            real = real && covers[k].real;
+        }
         if (all) {
             if (items) set3(id, false);
             if (has && !replacement && drop) drop->push_back(id);  // an upgrade done
-            return true;
+            return {true, real};
         }
         // An upgrade held: drawn until its children cover it. Retiring, only
         // as a retiring leaf is, under a replacement still to come (owner,
         // 2026-12-11: else, with nothing above to replace it, as after a
         // teleport, it stayed drawn and release never freed it).
         if (ready(id) && !replacement && (n.detail != Detail::None || replacementAbove)) {
-            for (TerrainNodeId c : terrain_.siblings(n.children).nodes) hide3(c, hide3);
-            set3(id, true);
-            return true;
+            // The swap per octant (unified nodes stage 3): a child that covers its
+            // octant by drawing is shown and the held node's mesh for that octant
+            // is not; a child that doesn't is hidden and the held node's mesh shows.
+            const auto* octants = terrain_.octantsIfAny(id);
+            bool anyOn = false;
+            for (std::size_t k = 0; k < kids.size() && k < 8; ++k)
+                if (!covers[k].real) hide3(kids[k], hide3);
+            if (items) {
+                for (std::uint32_t item : *items) {
+                    bool on = true;  // an item not found among the octants (none expected) stays drawn
+                    if (octants)
+                        for (std::size_t k = 0; k < 8; ++k) {
+                            const auto sc = subCubes_.find((*octants)[k]);
+                            if (sc != subCubes_.end() && sc->second.quads > 0 && sc->second.item == item) on = !covers[k].real;
+                        }
+                    anyOn = anyOn || on;
+                    out.emplace_back(item, on && shown3D_);
+                }
+            }
+            nodeOn[id] = {ready(id), anyOn || !items};
+            return {true, true};
         }
         if (items) set3(id, false);
-        return false;
+        return {false, false};
     };
     for (TerrainNodeId r : terrain_.cubeRoots()) (void)cover3(r, false, false, cover3);
     // Sets a column node's items drawn or not. Where the 3D draws too, the

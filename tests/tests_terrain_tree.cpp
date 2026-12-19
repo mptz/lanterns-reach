@@ -2967,6 +2967,50 @@ void testStatesUpgradeCandidates() {
                 u->children.size(), u->eager.size(), u->seen.size(), u->unseen.size(), probed, u->made, points, undrawn);
 }
 
+// The swap per octant (octree, unified nodes stage 3): an upgrade whose
+// children are made one at a time, a little building a frame. While some
+// children cover their octants and others don't, the held node shows its mesh
+// only for the octants not yet covered (some of its items on, some off), and
+// no ground point in it is drawn by nobody at any step.
+void testStatesSwapPerOctant() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);
+    CHECK(coarse.has_value());
+    if (!coarse) return;
+    const NodeBox box = rig.view.terrain().node(*coarse).box;
+    const WorldPos near = overTop(box);
+    const auto points = groundIn(rig, box);
+    std::uint8_t withQuads = 0;
+    const auto sc = rig.view.subCubes(*coarse);
+    for (int o = 0; o < 8; ++o) withQuads = static_cast<std::uint8_t>(withQuads | ((*sc)[static_cast<std::size_t>(o)].quads > 0 ? 1u << o : 0u));
+    rig.see(*coarse, withQuads);  // every octant with quads seen: the swap waits for all their children
+    int partial = 0, worst = 0, steps = 0;
+    const auto installed = [&](std::uint32_t item) {
+        const auto it = rig.installed.find(item);
+        return it == rig.installed.end() ? std::uint64_t{0} : it->second;
+    };
+    for (int i = 0; i < 2000; ++i) {
+        for (TerrainView::Upload& up : rig.view.update(near, 4.0, 1.0)) rig.pending.push_back(std::move(up));
+        rig.now += 1.0 / 60.0;
+        rig.install();
+        rig.flags();
+        const std::vector<std::uint32_t> items = rig.view.itemsOf(*coarse);
+        if (items.empty()) break;  // the swap is done: its meshes dropped
+        std::map<std::uint32_t, bool> on;
+        for (const auto& [item, flag] : rig.view.drawFlagsFull(installed)) on[item] = flag;
+        int shown = 0;
+        for (std::uint32_t item : items) shown += on[item] ? 1 : 0;
+        partial += shown > 0 && shown < static_cast<int>(items.size()) ? 1 : 0;
+        worst = std::max(worst, rig.undrawn(points));
+        ++steps;
+    }
+    CHECK(partial > 0 && worst == 0);
+    std::printf("  states, swap per octant: %d of %d steps had the held node's mesh shown for some octants only; at most %d of %zu ground points drawn by nobody\n",
+                partial, steps, worst, points.size());
+}
+
 // Case 20 (b6; octree step 5): a child the upgrade left unmade has a probe;
 // a seen sample on the probe requests the child (Why::Probe), which is made
 // and drawn, and the probe retired.
@@ -3980,6 +4024,7 @@ void runTerrainStatesTests() {
     testStatesBelow2D();
     testStatesUpgradeDowngrade();
     testStatesUpgradeCandidates();
+    testStatesSwapPerOctant();
     testStatesLeftToFeedback();
     testStatesOneRung();
     testStatesMergeBack();
