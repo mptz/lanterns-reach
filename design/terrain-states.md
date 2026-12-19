@@ -122,8 +122,11 @@ The view holds, per sub-cube (keyed by octant node):
   the probe standing for the octant node (below).
 
 It reports to the tree which octant nodes are **seen** (each octant node's
-`seen` flag), the input for refining only what is seen. Water boxes stay one
-item. Column nodes don't change: one mesh each, as today.
+`seen` flag), the input for refining only what is seen. What was seen stays
+seen while the node's data lasts (owner, 2026-12-19): through a hold, a
+retreat and a merge, and an octant counts as seen if any part of the child
+covering it was, so moving back toward terrain just seen makes it again rather
+than standing probes over it. Water boxes stay one item. Column nodes don't change: one mesh each, as today.
 
 - **Coarse first** (step 5): a node's sub-cubes install coarse, an always
   fine node's fine; the first seen sample on a coarse sub-cube switches it
@@ -345,9 +348,8 @@ also fatal at `Terrain::reportSeen`.
     the node is installed when each of its non-empty sub-cubes has a mesh
     installed (its first version or later: a switch between coarse and fine
     never makes it uninstalled).
-15. Seen octant nodes only under a meshed cube node (at its rung's size, or
-    held while split); a node's seen octants are among its non-empty
-    sub-cubes.
+15. Seen octant nodes only under a cube node with its data (classified); a
+    node's seen octants are among its non-empty sub-cubes.
 16. From plan step 5: a sub-cube is installed fine only if it is seen or
     its node is always fine (and, with coarsening in the next step, seen
     recently enough by its hysteresis).
@@ -373,7 +375,7 @@ view and the tree both write a flag, the row names the one that decides.
 | plan | Surveyor | a node created with its intent; or its intent changed (detail, eager, always fine) |
 | split (upgrade) | Surveyor | a draw node gets children; its octant nodes become those children, keeping their `seen` (`addChildren`); the node is held, drawn, until every seen child (below) is drawn |
 | merge, 2D | Surveyor | a column node the plan no longer splits: its children freed at once, the node drawn again from the mesh it kept |
-| merge (downgrade), 3D | Surveyor | children no longer wanted: retired, held until their parent is drawn as a draw node (reinstalled from held meshes, meshed again only if they are gone), then freed; octant children go back beside the tree (`unadopt`), not freed. With nothing made under them, merged at once |
+| merge (downgrade), 3D | Surveyor | children no longer wanted: retired, held until their parent is drawn as a draw node (reinstalled from held meshes, meshed again only if they are gone), then freed; octant children go back beside the tree (`unadopt`), not freed, each seen if any of it was. With nothing made under them, merged at once |
 | retire | Surveyor | a cube subtree to detail None (eager cleared); held while drawn and not yet replaced |
 | release | Surveyor, at the view's report | a retiring cube subtree no longer drawn: a leaf's data discarded (`discard`), its box kept until its parent merges; an inner node's children merged; a root removed; a coarse node whose retiring children are all released merged |
 | certify | maker; the Surveyor also asks, each plan, for every cube node | uniform → certain, from the surface's recorded extremes |
@@ -388,7 +390,7 @@ view and the tree both write a flag, the row names the one that decides.
 | classify | maker | planned → classified (and proven, if so); its own request, and any under a node now certain, dropped |
 | mesh | maker, on handing the node to the view | classified draw node → meshed (`install`; the view builds the meshes, below); a classified draw node without meshes (merged back) requested again and meshed |
 | water box | maker | a certain-water leaf at Full → meshed with no Brick (`meshAsWaterBox`: on proving, on a merge and at install) |
-| discard | maker | a node's data gone: unclassified, unmeshed, its seen octants cleared, the view told (eviction) |
+| discard | maker | a node's data gone: unclassified, unmeshed, its seen octants folded into its own `seen` (as its parent's octant) and cleared, the view told (eviction) |
 
 **Meshes and drawing (the view)**
 
@@ -403,7 +405,7 @@ view and the tree both write a flag, the row names the one that decides.
 | upgrade probe | view | an upgrade's unmade child whose octant had quads → a probe on the held sub-cube; retired once the child's meshes are installed (or it has none), it is no longer live or wanted, or the held mesh leaves |
 | frontier probe | view | a `probeWanted` leaf → a probe over its box; retired once its meshes are installed, at once if it has none, or when it is no longer wanted or no longer a leaf |
 | hold (an upgrade done) | view | a split node whose seen children all draw → its items dropped, its sub-cube meshes held off the GPU, unmeshed reported to the tree |
-| reinstall | the tree decides, the view acts | a downgrade's replacement with held sub-cube meshes → installed from them, each sub-cube at the state it was held in, its probes retired, seen octants cleared, no request; meshed again only if nothing is held |
+| reinstall | the tree decides, the view acts | a downgrade's replacement with held sub-cube meshes → installed from them, each sub-cube at the state it was held in, its seen octants kept, its probes retired, no request; meshed again only if nothing is held |
 | install | view, from the renderer | meshed → installed, once each item has a mesh installed |
 | draw, undraw | view | installed → drawn, and back; per octant while a split node is held; reported to the tree |
 | water boxes | view | an item for each meshed water box, dropped when the node stops being one |

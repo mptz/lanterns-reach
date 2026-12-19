@@ -247,6 +247,7 @@ void Terrain::unadopt(TerrainNodeId id) {
     // A child that is its parent's octant node goes back to being only that:
     // evicted as a node (its meshes, its own octants), not freed.
     FATAL_UNLESS(nodes_[id].live && nodes_[id].octant && nodes_[id].isLeaf(), "unadopting a node that isn't a leaf octant");
+    foldSeen(id);
     if (evicted_) evicted_(id);
     freeOctants(id);
     resetOctantNode(id);
@@ -442,9 +443,10 @@ std::vector<std::string> Terrain::validate() const {
                 // 9. meshed only at its rung's size (a draw node or a
                 // replacement), a water box, held (split), or retiring.
                 if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
-                // 15 (octree). seen octants only on a meshed cube node (at its
-                // rung's size, or held).
-                if (seenOctants(id) != 0 && !n.meshed) fail("15: seen octants on a cube node not meshed", n);
+                // 15 (octree). seen octants only on a cube node with its data
+                // (what was seen of it stays seen while it is held, merged
+                // back or meshed again; owner, 2026-12-19).
+                if (seenOctants(id) != 0 && !n.classified) fail("15: seen octants on a cube node with no data", n);
                 // 18 (octree, unified nodes). A split node that has octant nodes has them
                 // as its children, one node covering each octant.
                 if (const auto* o = octantsIfAny(id); o != nullptr && !n.isLeaf() && !std::equal(o->begin(), o->end(), sets_[n.children].nodes.begin(), sets_[n.children].nodes.end()))
@@ -486,6 +488,7 @@ bool Terrain::anyLeafMade(TerrainNodeId id) const {
 }
 
 void Terrain::discard(TerrainNodeId chunk) {  // any made leaf
+    foldSeen(chunk);
     if (evicted_) evicted_(chunk);  // its meshes go (the view's visitor)
     TerrainNode& n = nodes_[chunk];
     n.classified = false;

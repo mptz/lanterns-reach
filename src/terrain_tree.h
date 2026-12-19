@@ -245,7 +245,8 @@ public:
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
-        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false, clearSeen(id);  // invariant 15
+        // Its seen octants stay (owner, 2026-12-19): what was seen of it still was.
+        if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false;
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
@@ -360,10 +361,19 @@ public:
                      "invariant 15: a seen octant on a node not a meshed cube node");
         nodes_[octant].seen = true;
     }
-    // Nothing of the node seen (it was meshed anew, or unmeshed).
-    void clearSeen(TerrainNodeId id) {
+    // Nothing of the node seen (its data gone, or nothing of it to draw), or
+    // only its octants in `keep` still seen (meshed anew: an octant with
+    // nothing to draw can't have been seen; invariant 15).
+    // An octant node seen if any of it was (owner, 2026-12-19): before its own
+    // octants go (its data discarded, or merged back into its parent), what was
+    // seen of it counts for its parent's octant.
+    void foldSeen(TerrainNodeId id) {
+        if (nodes_[id].octant && seenOctants(id) != 0) nodes_[id].seen = true;
+    }
+    void clearSeen(TerrainNodeId id, std::uint8_t keep = 0) {
         if (const auto* o = octantsIfAny(id))
-            for (TerrainNodeId k : *o) nodes_[k].seen = false;
+            for (std::size_t k = 0; k < 8; ++k)
+                if ((keep >> k & 1u) == 0) nodes_[(*o)[k]].seen = false;
     }
     // The trees' invariants over every node (design/terrain-states.md; the
     // costly ones, and the cheap ones again): what is broken, each as a

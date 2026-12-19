@@ -35,8 +35,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
     // or a node merged back, whose sub-cubes the view holds.
     terrain_.setReinstall([this](TerrainNodeId id) {
         if (heldNodes_.count(id) == 0) return false;
-        SubCubes sc = takeCubes(held_, heldNodes_, id);
-        terrain_.clearSeen(id);
+        SubCubes sc = takeCubes(held_, heldNodes_, id);  // its seen octants kept: the same meshes were seen
         std::vector<WorldMesh> meshes;
         std::vector<int> which;
         for (int o = 0; o < sub_cubes::kOctants; ++o) {
@@ -46,6 +45,9 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             meshes.push_back(c.mesh == SubMesh::Fine ? c.fine : c.mesh == SubMesh::Probe ? probeMesh(id, c) : c.coarse);
             which.push_back(o);
         }
+        std::uint8_t nonEmpty = 0;  // a child's seen folded in where the parent's octant draws nothing: not kept
+        for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
+        terrain_.clearSeen(id, nonEmpty);
         installSubCubes(id, std::move(sc), meshes, which);
         return true;
     });
@@ -111,11 +113,11 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         ++stats_.chunks;
         stats_.chunkQuads += m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size();
         if (m.quads.empty() && m.translucentQuads.empty() && m.cutoutQuads.empty()) return;  // nothing to draw
-        terrain_.clearSeen(id);  // meshed anew: nothing of it seen yet
         // A uniform Brick (a water box): one item, no sub-cubes
         // (design/terrain-states.md: water boxes stay one item). A certain solid
         // chunk has sub-cubes like any node (octree step 6e), at probes.
         if (node.content != cartographer::Content::Solid && dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(brick)) {
+            terrain_.clearSeen(id);  // no sub-cubes for a sample to land on
             eraseCubes(subCubes_, subCubeNodes_, id);
             std::vector<WorldMesh> one;
             one.push_back(std::move(m));
@@ -172,6 +174,11 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
             which.push_back(o);
         }
         stats_.subCubeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
+        // Meshed anew (merged back with no held meshes): what was seen of it
+        // stays seen where there is still something to draw (owner, 2026-12-19).
+        std::uint8_t nonEmpty = 0;
+        for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
+        terrain_.clearSeen(id, nonEmpty);
         installSubCubes(id, std::move(sc), meshes, which);
     });
     terrain_.setEvictVisitor([this](TerrainNodeId id) {

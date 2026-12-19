@@ -3295,6 +3295,49 @@ void testStatesEvictHeld() {
                 probes, before.held, after.held, rig.leaks);
 }
 
+// Seen survives a retreat (owner, 2026-12-19): an upgrade done, one child
+// pulled in by its probe and seen once made, then the viewpoint backed away
+// (the parent reinstalled from its held meshes) and brought back with no
+// sample in between. An octant counts as seen if any of it was: the children
+// seen before the split and the one seen after it are wanted by the new swap
+// and get no probe, so no visible terrain is replaced by one.
+void testStatesSeenAfterRetreat() {
+    Rig rig("states test", upgradeRules());
+    const WorldPos vp = groundViewpoint("states test");
+    const auto u = upgradeBySwapAlone(rig, vp);
+    CHECK(u.has_value());
+    if (!u) return;
+    // An unseen child pulled in by its probe, then seen.
+    std::optional<TerrainNodeId> late;
+    for (TerrainNodeId c : u->unseen)
+        if (!late && rig.view.probeOf(c)) late = c;
+    CHECK(late.has_value());
+    if (!late) return;
+    rig.view.noteSamples({seen::Sample{0, 0, *rig.view.probeOf(*late) + 1}}, rig.now);
+    rig.settle(u->near);
+    CHECK(rig.view.terrain().node(*late).classified && !rig.view.terrain().node(*late).seen);
+    rig.see(*late, 0xFF);
+    CHECK(rig.view.terrain().seenOctants(*late) != 0);
+    // Back away: merged back, the parent reinstalled.
+    const int before = rig.reinstalled;
+    rig.settle(vp);
+    for (int i = 0; i < 10; ++i) rig.update(vp), rig.install(), rig.flags();  // the retired children released
+    CHECK(rig.reinstalled > before && rig.view.terrain().node(u->parent).isLeaf());
+    // Back again, no sample: the plan splits it, and the build runs.
+    std::vector<TerrainNodeId> wanted(u->seen);
+    wanted.push_back(*late);
+    rig.receive(rig.view.update(u->near, 0.0));
+    rig.now += 1.0 / 60.0;
+    int seenNow = 0;
+    for (TerrainNodeId c : wanted) seenNow += rig.view.terrain().seenChild(c) ? 1 : 0;
+    rig.settle(u->near);
+    int probed = 0;
+    for (TerrainNodeId c : wanted) probed += rig.view.probeOf(c) ? 1 : 0;
+    CHECK(seenNow == static_cast<int>(wanted.size()) && probed == 0);
+    std::printf("  states, seen after a retreat: of %zu children seen (%zu before the split, 1 after it), %d still seen on the next split, %d probed\n",
+                wanted.size(), u->seen.size(), seenNow, probed);
+}
+
 // The octant nodes (unified nodes; the transition audit, v0.2.16 j): an
 // unsplit meshed node's 8 are made once, beside the tree (not planned nodes,
 // detail None), in octant order; a seen report marks one. Split, they become
@@ -3693,8 +3736,8 @@ void testStatesRetreat() {
     CHECK(reinstalled >= 1 && !rig.view.holds(u->parent) && rig.drawn(u->parent));
     // What a reinstall keeps and clears (the transition audit, v0.2.16 j): not
     // made again; each sub-cube with quads installed under an item of its own;
-    // the tree's seen octants cleared (seen again only by a new sample); the
-    // probes for the children gone with them.
+    // the tree's seen octants kept (the same meshes were seen; owner,
+    // 2026-12-19); the probes for the children gone with them.
     const auto sc = rig.view.subCubes(u->parent);
     int withItems = 0, withQuads = 0, keptSeen = 0;
     if (sc)
@@ -3709,11 +3752,13 @@ void testStatesRetreat() {
             ++withQuads;
             withItems += c.item != 0 && c.mesh != TerrainView::SubMesh::None && rig.installed[c.item] > 0 ? 1 : 0;
         }
-    const bool seenCleared = rig.view.terrain().seenOctants(u->parent) == 0;
-    CHECK(sc && withQuads > 0 && withItems == withQuads && seenCleared && !u->seen.empty() && keptSeen == static_cast<int>(u->seen.size()));
+    std::uint8_t seenMask = 0;
+    for (TerrainNodeId c : u->seen) seenMask = static_cast<std::uint8_t>(seenMask | (1u << rig.view.terrain().node(c).octantIndex));
+    const bool seenKept = (rig.view.terrain().seenOctants(u->parent) & seenMask) == seenMask;
+    CHECK(sc && withQuads > 0 && withItems == withQuads && seenKept && !u->seen.empty() && keptSeen == static_cast<int>(u->seen.size()));
     std::printf("  states, retreat: %d node(s) reinstalled from held meshes; the parent drawn %s, %d of %d sub-cubes with quads installed, "
-                "%d of %zu seen sub-cubes kept as seen (not made again), the tree's seen octants cleared %s\n",
-                reinstalled, rig.drawn(u->parent) ? "yes" : "no", withItems, withQuads, keptSeen, u->seen.size(), seenCleared ? "yes" : "no");
+                "%d of %zu seen sub-cubes kept as seen (not made again), the tree's seen octants kept %s\n",
+                reinstalled, rig.drawn(u->parent) ? "yes" : "no", withItems, withQuads, keptSeen, u->seen.size(), seenKept ? "yes" : "no");
 }
 
 // (Octree step 5b) a coarse sub-cube, not locked by the fine reach, of a
@@ -4357,6 +4402,7 @@ void runTerrainStatesTests() {
     testStatesLeftToFeedback();
     testStatesEvictHeld();
     testStatesOctantNodes();
+    testStatesSeenAfterRetreat();
     testStatesOneRung();
     testStatesMergeBack();
     testStatesTileBack();
