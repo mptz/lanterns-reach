@@ -334,7 +334,7 @@ node's border to close cracks.
   (`Terrain::validate`, `TerrainView::validate`) run in tests. Cases 1–33
   under `beacon_tests --only-terrain-states` (ctest `terrain_states`).
 
-### Terrain signals (`design/terrain-states.md`, "What feeds the terrain"; built)
+### Terrain signals (`design/world-trees.md`, "What feeds the trees"; mechanics in `design/terrain-states.md`; built)
 What decides what should exist (the Surveyor's plan, every 16 units or 0.5 s;
 eager 3×3×3 chunks), what is missing in view and how detailed (the seen
 samples: 8 × 6 tiles, three slots, 144 a frame; sub-cube, upgrade and frontier
