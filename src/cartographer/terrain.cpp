@@ -219,24 +219,29 @@ Classification classify(const TerrainInputs& in, const std::vector<WorldgenMater
 
 std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells) {
     FATAL_UNLESS(cells.size() == kBrickCells, "a Brick from other than a Brick's cells");
-    // The palette in order of first appearance (a handful of materials).
+    // The palette in order of first appearance (a handful of materials), each
+    // cell's index found by a table on the material's value, then written in
+    // one pass (importIndices).
+    thread_local std::vector<std::int32_t> slot(std::size_t{1} << 16, -1);
+    thread_local std::vector<std::uint32_t> index(kBrickCells);
     std::vector<WorldgenMaterial> palette;
-    for (const WorldgenMaterial m : cells)
-        if (std::find(palette.begin(), palette.end(), m) == palette.end()) palette.push_back(m);
+    for (std::uint32_t cell = 0; cell < kBrickCells; ++cell) {
+        std::int32_t& s = slot[cells[cell].value];
+        if (s < 0) {
+            s = static_cast<std::int32_t>(palette.size());
+            palette.push_back(cells[cell]);
+        }
+        index[cell] = static_cast<std::uint32_t>(s);
+    }
+    for (const WorldgenMaterial m : palette) slot[m.value] = -1;  // the table clean for the next
     if (palette.size() == 1) return std::make_unique<UniformBrick<WorldgenMaterial>>(palette[0]);
     unsigned width = 1;
     while (brickIndexLimit(width) < palette.size()) width *= 2;
     auto b = makePaletteBrick<WorldgenMaterial>(width, static_cast<std::uint32_t>(palette.size()));
     for (const WorldgenMaterial m : palette) (void)b->append(m);
-    WorldgenMaterial last = palette[0];
-    std::uint32_t lastIndex = 0;
-    for (std::uint32_t cell = 0; cell < kBrickCells; ++cell) {
-        if (cells[cell] != last) {
-            last = cells[cell];
-            lastIndex = static_cast<std::uint32_t>(std::find(palette.begin(), palette.end(), last) - palette.begin());
-        }
-        b->setIndex(cell, lastIndex);
-    }
+    std::vector<std::uint32_t> identity(palette.size());
+    for (std::uint32_t k = 0; k < identity.size(); ++k) identity[k] = k;
+    b->importIndices(index.data(), identity.data());
     return b;
 }
 
