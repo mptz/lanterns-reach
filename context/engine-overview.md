@@ -257,7 +257,7 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
   world-aligned 2¹⁷ roots (at most 3×3 loaded), and a separate **octree of
   cube nodes** laid out by geometry around the viewpoint, down to chunk-sized
   leaves holding Bricks. The Surveyor marks out structure; the tree builds it.
-  `proposals/octree-overhaul.md` (adopted 2026-12-12) puts cube roots on a
+  `design/world-trees.md` (the octree overhaul, adopted 2026-12-12) puts cube roots on a
   2¹⁰ lattice; surveyor.md still says a 2¹³ cube ceiling (§17).
 - **Direct sampling** (v0.2.15 step f, superseding `world/octave-pyramid`'s
   recursion Pₖ = Iₖ(Pₖ₋₁) + bin): every node samples its own grid (N = 64 per
@@ -1139,7 +1139,7 @@ ends with Operations and Cleanup.
       GPU-driven draws (indirect draws, resident item table, GPU-built list,
       frustum culling, Hi-Z and two-pass occlusion; also exact mesh bounds,
       the F1 GPU tab, column roots keeping no data); **d** the worldwide
-      noise field. Through `proposals/octree-overhaul.md` (per git log, ahead
+      noise field. Through the octree overhaul (`design/world-trees.md`) (per git log, ahead
       of releases.md): sub-cube meshing with seen-driven refinement and
       timeout coarsening (steps 1–5b), the stencil between trees (6a), the
       far 2D level rule, R11G11B10F targets, distance bands and skirts (6b),

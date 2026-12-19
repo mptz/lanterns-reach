@@ -1,4 +1,4 @@
-# world/terrain-states (draft) — The terrain trees' states, invariants, transitions and draw rule
+# world/terrain-states — The trees' states, invariants, transitions and draw rule
 
 Three parts work on the quadtree (column nodes, the 2D) and the octree
 (cube nodes, the 3D): `Terrain` holds the trees, the `Surveyor` decides
@@ -8,16 +8,13 @@ especially, has been a main source of bugs (owner, 2026-12-09). This file
 sets out the model those parts are to share, so states, transitions and
 the draw rule can be checked one by one (`versions.md` v0.2.16 step b).
 
-**Status:** a working draft for v0.2.16, built: v0.2.16 b, the octree
-overhaul (`proposals/octree-overhaul.md`: sub-cubes, the always-fine mark,
-the seen signal, probes; marked "(octree)") and octants as nodes
-(`attic/octree-unified-nodes.md`: octant nodes, the swap per octant, the
-split rule, roots drawn whole, the rungs from one radius; marked "(unified
-nodes)"). "Today, and what changes" compares the proposal with the code at
-step a, and is history now. Design docs record intent, not implementation
-(owner, 2026-12-09): before v0.2.16 closes (its step j), this file is cut
-down to the design, and the implementation detail moves into the code's own
-comments.
+**Status:** the state model of the world's spatial trees, whose purpose and
+design are in `design/world-trees.md`. Built through v0.2.16: its step b,
+the octree overhaul (marked "(octree)") and octants as nodes (marked
+"(unified nodes)"). What the code was before, and how it changed, is in
+`attic/terrain-states-history.md`; the overhaul's record in `attic/`
+(`octree-overhaul-history.md`, `octree-overhaul.md`,
+`octree-unified-nodes.md`).
 
 ## Owners
 
@@ -44,8 +41,7 @@ answered later; a call that does the work then and there is `make(…)`
 (the Cartographer's call, done synchronously today, is a `make`). Where
 requests need telling apart, the name says what is asked:
 `requestMake`, `requestMesh`. A flag names a status, a transition an
-action ("seen" means a sampled pixel showed the node, below; the flag
-`revealed` and the transition `reveal` went in octree step 6e). Invariants
+action ("seen" means a sampled pixel showed the node, below). Invariants
 that span two owners' fields are checked where they hand over.
 
 ## The state of a node
@@ -335,12 +331,13 @@ also fatal at `Terrain::reportSeen`.
     while their replacement isn't.
 12. Between the trees: no column node is drawn whose whole footprint the
     3D's drawn nodes cover where they draw the surface (partly covered, both
-    are drawn, and the 3D wins by depth; the draw rule, below).
+    are drawn, and the 3D wins every pixel it draws by the stencil; the draw
+    rule, below).
 13. **The claim:** during a swap every point that was drawn stays drawn by
     some node, and once the swap is done, by exactly one; for an upgrade,
-    every point in a candidate child (below; owner, 2026-12-09).
-    Elsewhere a child seen once the parent is dropped shows as a gap until
-    the visibility feedback pulls it in.
+    every point in a seen or eager child (below; owner, 2026-12-09).
+    Elsewhere a child seen once the parent is dropped shows its probe until
+    a sample on it pulls the child in.
 
 **Sub-cubes (octree)**
 
@@ -395,11 +392,10 @@ rule across the 2D and 3D boundary the same too.
 ## The upgrade: seen children and probes (octree)
 
 An upgrade swaps finer meshes in for a coarser one without a seam; it
-doesn't defeat the visibility feedback, which pulls in what is seen
-(owner, 2026-12-09). Making every child of a split node stalls the frame
-and makes nodes that may never be seen, so only the seen ones are made
-(octree plan step 5, owner 2026-12-12; this replaces b6's candidates, the
-children's guesses and the rules built on them):
+doesn't defeat the seen samples, which pull in what is seen (owner,
+2026-12-09). Making every child of a split node stalls the frame and makes
+nodes that may never be seen, so only the seen ones are made (octree plan
+step 5, owner 2026-12-12):
 - **A seen child:** child k of a node is its octant k (the Cartographer's
   child order, x then y then z, is the octant index), and it is made for
   the upgrade if its parent reports octant k seen. Eager, probe, sample and
@@ -429,15 +425,10 @@ children's guesses and the rules built on them):
 - **Made one per request,** nearest first, so a frame's budget spreads
   them.
 
-## Probes for made nodes, replacing reveal (octree step 6e)
-
-Built (steps 1 to 3); the plan's record is in
-`attic/octree-overhaul-history.md` (step 6e), and what feeds the terrain is in
-"What feeds the terrain" below.
+## Probes (octree step 6e)
 
 Whether a node has been *seen* decides what is on the GPU, whatever its
-content. Reveal was a second full request for a certain solid chunk, to
-sample its noise again for a Brick; it is gone.
+content.
 - **A solid chunk is made like any node:** classified, its Brick built
   from the grids already sampled for the classification (one more pass
   over them for the cells, no new sampling), its 8 sub-cubes' fine and
@@ -448,7 +439,7 @@ sample its noise again for a Brick; it is gone.
   (its fine mesh's bounds, as an upgrade's probe does) in place of a mesh.
   The states of a sub-cube are probe, coarse and fine, entered in that
   order by a seen sample landing on its item (the same path as coarse to
-  fine: `noteSamples`, the node's `seenOctants`). Only the seen sub-cubes
+  fine: `noteSamples`, its octant node's `seen`). Only the seen sub-cubes
   install.
 - **Which nodes start at a probe (the rule, by reason):** a node made for
   no sighting, that is, one only the sweep's rays asked for
@@ -474,8 +465,7 @@ sample its noise again for a Brick; it is gone.
   The Surveyor reads the 2D's bounds from the column quadtree
   (`Terrain::columnOver`); the cube work already waits for the column root, and
   an ancestor's looser bounds are conservative.
-- **Detection is a candidate class** (the gap picks were one, until they went
-  in step 6e): the probe block's
+- **Detection is a candidate class:** the probe block's
   material has a property (`"probe": true` in its JSON, bit 1 of the
   material table's shading-model value, `pbr.w`), which the lighting pass
   reads for each drawn pixel (GB3's material id). Slot 0 of each tile's
@@ -493,29 +483,18 @@ sample its noise again for a Brick; it is gone.
   surface; an exposed one shows until its mesh installs. A sample on a
   probe-state sub-cube also walks for unmade cells in front, like any 3D
   sample.
-- **Gone:** `Terrain::reveal`, `makeRevealed`, `TerrainNode::revealed`,
-  `PlannedAnswer::Solid` and `CellPass::Solid`, the reveal branches of
-  `signal` and `sweep`, the reveal transition, and the old invariant 12
-  (`testReveal`). A walk by `firstAlong` ends Blocked at a certain solid
-  chunk (it hides what is behind it); `firstVisibleAlong` ends at any made
-  node by its occupancy grid.
-- **Changed:** `plannedAt` answers Drawn for a certain solid chunk. The
-  node is `uniform()` and `certain()` as before, and drawn (the view's
-  `cover3` treats it as covering its area at once, as before).
 - **Not decided:** whether a coarse sub-cube goes back to a probe after a
-  long unseen time, for GPU memory; probes at the frontier of made terrain.
+  long unseen time, for GPU memory (no current need).
 - **Debugging:** in the seen-samples view, each readback's seen samples are painted
   at their pixels, for that readback only, whatever they led to: the probe
   sample (slot 0) yellow, the 2D-probe sample (slot 1) green and the uniform
   sample (slot 2) cyan.
 
-## What feeds the terrain: the signals (octree steps 6d and 6e)
+## The signals' mechanics (octree steps 6d and 6e)
 
-Four questions, answered by different things. What should exist (the plan),
-what is missing that someone is looking at (presence), how detailed what is
-drawn should be (detail) and what may be released (retention). Pixels answer
-presence and detail, geometry and state the other two, and one sample often
-answers both. `Why` tags what made a node: `Eager, Swap, Probe, Sample2D,
+What the signals are for, and the four questions they answer, is in
+`design/world-trees.md` ("What feeds the trees"); this is how they work.
+`Why` tags what made a node: `Eager, Swap, Probe, Sample2D,
 Sample3D, Sweep` (`Untagged` must never occur).
 
 **The seen samples** (`seen_samples.h`, the lighting pass). The screen is a
@@ -528,15 +507,15 @@ id + 1. Each pixel is offered to one slot only:
 - slot 1, the 2D standing as a probe: the quadtree's finest column nodes
   (spacing at most `Surveyor::capSpacing()`, 512 units with the 3D on), flagged
   `kTerrain2DProbe` by `TerrainView::terrainKind` and carried to GB3 bit 15;
-- slot 2, every other drawn pixel: the uniform sample that feeds refinement,
-  `seenOctants` and Sample3D.
+- slot 2, every other drawn pixel: the uniform sample that feeds refinement
+  (the octant nodes' `seen`) and Sample3D.
 
 What the CPU does with a sample follows from its item:
 
 | Item | Action |
 |---|---|
 | A probe (an unmade node's, a sub-cube at probe) | The node is requested (`Why::Probe`); a sub-cube's coarse mesh installs |
-| A sub-cube, coarse or fine | Marked seen (`seenOctants`); it refines to fine, and an upgrade's swap candidates follow |
+| A sub-cube, coarse or fine | Its octant node marked seen; it refines to fine, and an upgrade's seen children follow |
 | The flagged 2D (Sample2D) | The pixel's world position is rebuilt from its screen position and distance, and the node containing it is requested (`Why::Sample2D`): the 2D shows only where the 3D drew nothing |
 | A 3D node (Sample3D), only where the 2D over its cell is flagged | `Terrain::firstAlong` walks the ray from the camera to just before the point, cell by cell, and requests the first unmade cell (`Why::Sample3D`); at most 16 walks a readback |
 
@@ -561,20 +540,7 @@ node nearest the focus, within a 4 ms budget a frame; the sweep's last.
 Request classes are an ordering (Eager, Screen, Transition, Sweep) and only the
 sweep has a share, its credit. The seen samples have no back-off, so signals
 get a fast response; the sweep's rate is fixed; probes and swaps are driven
-by the build. (The gap picks had a back-off that doubled up to 64 frames; it
-went with them.)
-
-**What each source makes** (chunks, 20 s standing and a walk of 550 units, at
-the end of octree step 6e): eager 27 to 36, Sample2D 5 to 46, Sample3D 13 to 51,
-the sweep 60 to 85, swaps 0 to 5, probes 0 to 4 (66 in the underground
-scenario, where the frontier probes replaced the gap picks' 56). The sample
-requests cost 36 to 77 µs a frame at p50, the sweep's rays 25 to 36 µs, and
-a cube request 31 to 48 ms.
-
-**Removed:** face picks and the neighbour masks, the visibility bits'
-readback, reveal (a second full request for a solid chunk) and the gap picks
-(a sky pixel walked to the first unmade cell: idle once the world was staged,
-and blind looking up from a cave).
+by the build.
 
 ## The draw rule
 
@@ -588,8 +554,8 @@ of rules spread through the view, and is tested case by case.
 - **Between them** (octree step 6a; owner, 2026-12-12; the octree
   proposal's "2D vs 3D"): both are drawn wherever they exist, and the
   renderer decides per pixel. Each G-buffer pass draws the 3D strictly
-  before the 2D; the 3D writes the stencil where it draws, and the 2D,
-  unsunk, draws only where the stencil is clear, so it never lands on a
+  before the 2D; the 3D writes the stencil where it draws, and the 2D
+  draws only where the stencil is clear, so it never lands on a
   pixel the 3D drew, whatever the depths. The 2D within the 3D's reach
   (a column node whose footprint meets a cube root's) is drawn only in
   the second pass, so the occlusion pyramid holds none of it.
@@ -600,77 +566,20 @@ of rules spread through the view, and is tested case by case.
   - Accepted: far 3D behind a 2D hill whose own 3D isn't made shows
     through it until that 3D is made (owner, 2026-12-12); a 3D node's
     boundary faces below the ground likewise show through the 2D ground
-    in front of them, until the 3D toward the camera is made (once by face
-    picks, since 6d by the samples and the sweep); a thin band of 2D above the 3D's skyline where the 2D lies
-    above it.
+    in front of them, until the 3D toward the camera is made (by the
+    samples and the sweep); a thin band of 2D above the 3D's skyline where
+    the 2D lies above it.
   - Where the 2D shows within the reach, its seen samples request the 3D
     there (the node containing each sample's point); samples on the 3D
     walk their rays for unmade cells in front.
 
 ## Naming
 
-(Octree, owner 2026-12-12) The flag `seen` became `revealed` ("seen" is
-the sampled-pixel signal); `revealed` has since gone with reveal (step 6e).
-
-Two of today's names change (owner, 2026-12-09):
-- "coarse leaf" and `atLeafRung()` become a **draw node** and
-  `atDrawSize()`;
-- `drawable()` ("at its draw size and not uniform") goes, since a uniform
-  node can be drawn (a water box, a certain solid chunk). Where the meaning is
-  "a draw node that may still need making", that is written out, or given
-  a name for it once the states are settled.
-
-## Today, and what changes
-
-How the code at step a differs from the above:
-- **"Made" bundled two things** (renamed in b2, behaviour unchanged):
-  `made` became `classified` and `leafData` became `meshed`, `Certainty`
-  became `Content`, `atLeafRung` became `atDrawSize`, `drawable()` was
-  written out as `atDrawSize() && !uniform()`, `want` became `request`, and
-  `unmake` became `discard`. A discard still throws away both the
-  classification and the meshes, so a node that only needs meshing again
-  (merged back to its draw size, case 8) is regenerated in full, until
-  b4.
-- **No back channel.** Nothing tells the Surveyor or `Terrain` what is
-  installed or drawn: `Terrain::release` takes a "held" callback from the
-  view, which always answers "not held". Holding needs those reports, and
-  so does the per-node drawn flag.
-- **The gaps** (fixed in b4). A split evicted a 3D draw node's meshes
-  before its children were drawn (the upgrade gap); a downgrade released
-  the finer nodes before the coarse one was made (the downgrade gap). Now
-  the 3D holds as the 2D does: a split node keeps its meshes and is drawn,
-  its descendants hidden, until its children cover its area, then its
-  meshes go; a downgrade's replacement (a node at its rung's size whose
-  children retire) is meshed while they are still drawn, and release frees
-  them only once they aren't. Since a held node draws its area, no signal
-  finds a gap there, so the build itself makes what completes a swap (the
-  draw nodes under a held node, and a replacement): `Why::Swap`.
-- **An upgrade made every child** (b4, fixed in b6). The draw nodes
-  under a held node were all wanted, seen or not, and `makeToward` puts
-  every wanted sibling into one Cartographer request: on the walk, stalls
-  of 150 to 250 ms in Release (up to 370 in Debug). b6 makes the
-  candidates only, one per request.
-- **The view writes the tree.** `release`, called by the view each update,
-  merges and unmakes retiring subtrees; `reveal` (gone since step 6e) set
-  `seen` and unmade a node. Both were to become requests to their owners.
-- **Outside meant four things** (fixed in b7). `leafAt` answered Outside
-  for a point outside every root, a node with detail None, an unsplit
-  node above its draw size with no uniform ancestor, and a child missing
-  on the way down; and it took the deepest node holding the point, so
-  inside a drawn downgrade's replacement it answered Outside (from a
-  retiring child). It is replaced by `plannedAt` and `drawnAt` (above),
-  and the gap walk by `firstAlong`; a child missing on the way down is a
-  fatal check (it can't happen: a node's children tile it).
-- **The draw pass walked both trees every frame** (`TerrainView::drawFlags`),
-  building a set and a map as it went. Since b3 the state is kept: only
-  the items in flight are checked for installs, the state is worked out
-  again only after an event that changes it, only changes go to the
-  renderer, and each node's installed and drawn go back to the tree
-  (`Terrain::reportDraw`). The working-out is still a walk of both trees
-  when it happens; making it local to what changed can follow if it
-  shows.
-- **The content is called a certainty** (`Certainty`), though a node's
-  Air may be wrong below its level; only proven is certain.
+A **draw node** is a cube node at the size its rung draws as one mesh
+(`atDrawSize()` for a leaf; `atRungSize()` for a downgrade's replacement too),
+whatever its content: a uniform one can be drawn (a water box, a certain
+solid chunk). "Request" is kept for what is asynchronous; `make` for what
+isn't (Owners, above).
 
 ## Cases to test
 
@@ -699,7 +608,7 @@ if it starts to hold, so it is made a plain check there.
 | 16. Nothing solid above Certain Air | `testStatesAirAbove` | holds (4 pairs checked) |
 | 17. Ground the 3D doesn't reach (outside every cube root) | `testStatesBeyondReach` | holds (octree 6a: 3,216 points among mountains, the reach cut to the handover, all drawn; b5; before, drawn by nobody in 3D tiles) |
 | 18. A 3D object high above the ground: it and the ground under it drawn | `testStatesAboveGround` | holds (b5; nothing floats today, so a cliff's chunks: 199 chunk columns with a drawn 3D node above their ground, every ground drawn) |
-| 20. A child an upgrade left unmade, seen after the swap, is pulled in by the visibility feedback | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after; octree step 5: its probe seen, the child made by the probe's request, the probe retired) |
+| 20. A child an upgrade left unmade, seen after the swap, is pulled in by its probe | `testStatesLeftToFeedback` | holds (b6: 256 ground points not drawn by the 3D until a gap's request, all after; octree step 5: its probe seen, the child made by the probe's request, the probe retired) |
 | 21. Refinement one rung at a time: a drawn node split by distance goes one level per plan | `testStatesOneRung` | holds (b6: no child split by distance in the first plan, 4 in the next) |
 | 22. A cube node above chunk size, made, holds its children's guesses | `testStatesGuesses` | retired in octree step 5 (the guesses gone; b6: 141 nodes, all guessed; of 9 made children guessed air or water, 9 are; of 20 guessed buried, none air) |
 | 23. (Octree) a seen sample marks the sub-cube whose item it landed on, and the tree hears the node's seen octants | `testStatesSeenOctants` | holds (step 3: 6 of 6 made-up samples marked their octant, none another; step 4: an item per octant with quads, 18 of 18 nodes) |
@@ -716,8 +625,6 @@ if it starts to hold, so it is made a plain check there.
 
 ## Open
 
-- Whether the 3D can hold the way the 2D does (a parent kept drawn), or
-  needs the coarse mesh kept beside its children's.
 - Which invariants are cheap enough for a fatal check at every
   transition, and which run only in tests.
 - The memory held while a held node and its replacement both exist.

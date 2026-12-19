@@ -1,6 +1,6 @@
 #pragma once
 // A 3D node's sub-cubes (design/terrain-states.md, "Sub-cubes"; the octree
-// overhaul, proposals/octree-overhaul.md): its 8 octants, each drawn with
+// overhaul; design/world-trees.md): its 8 octants, each drawn with
 // a fine mesh at the node's cell size and a coarse one at twice it.
 // Octant index x + 2y + 4z, by the half of the node each axis lies in.
 

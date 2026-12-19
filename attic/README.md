@@ -15,9 +15,11 @@ line numbers against commit `c15ff0d`), and the tree catalogue's region
 reviewers' notes, since applied (`trees-review-notes.md`), and the
 octree overhaul's sub-cube study (`prototypes/subcube-study/`), and the
 terrain-signals survey of what feeds the terrain, with its decisions and
-measurements (`terrain-signals.md`; octree steps 6d and 6e), and octants as
-nodes, the octree's one containment model, stage by stage with its
-measurements (`octree-unified-nodes.md`).
+measurements (`terrain-signals.md`; octree steps 6d and 6e), octants as nodes,
+the octree's one containment model, stage by stage with its measurements
+(`octree-unified-nodes.md`), the octree overhaul's cut-down design and plan
+as it closed (`octree-overhaul.md`), and what `design/terrain-states.md` was
+before its cut-down (`terrain-states-history.md`).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and

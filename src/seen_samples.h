@@ -1,6 +1,6 @@
 #pragma once
 // The seen samples' layout and keys (versions.md v0.2.13 steps c, d: the gap
-// picks, removed in octree step 6e; proposals/octree-overhaul.md, plan steps 2
+// picks, removed in octree step 6e; attic/octree-overhaul-history.md, plan steps 2
 // and 4): the screen in a fixed grid of kSeenTilesX × kSeenTilesY tiles (the
 // grid the picks used). shaders/lighting.frag mirrors this file.
 //

@@ -1645,7 +1645,7 @@ blocks between 1,024 and 2,048.
 ## v0.2.16 — Motion
 - Status: **in progress.** Specified 2026-12-09 (with the owner), each step
   agreed before it is built. Built and recorded in `releases.md`: a to d, and
-  e, f and g as the octree overhaul (`proposals/octree-overhaul.md`, branch
+  e, f and g as the octree overhaul (`design/world-trees.md`; the record in `attic/octree-overhaul.md`, branch
   `octree`; the history in `attic/octree-overhaul-history.md`). Left: h, i and
   j, and the release's acceptance criteria and measurements.
 - **The aim** (owner, 2026-12-09): moving through the terrain shows no
@@ -1974,7 +1974,7 @@ blocks between 1,024 and 2,048.
   expected failure (`EXPECT_UNTIL` in `tests_terrain_tree.cpp`) until g. With the care asked above
   for the 2D and the 3D: the cases written down and tested one by one.
   Planned as the octree proposal's step 6a (owner, 2026-12-12:
-  `proposals/octree-overhaul.md`, "2D vs 3D").
+  `design/world-trees.md`, "2D and 3D").
 - **h. Near water's cost, evaluated** (owner, 2026-12-09: not a
   commitment to 60 fps). At `coast.json` on the HD 620 the absorbance and
   translucent passes take 13.4 ms of 23.8. Water is drawn as translucent
@@ -2005,6 +2005,22 @@ blocks between 1,024 and 2,048.
   table and every one in the table is tested (owner, 2026-12-09); and
   `design/terrain-states.md` cut down to design intent, its
   implementation detail moved into code comments (owner, 2026-12-09).
+  - **Done, 2026-12-17:** `terrain-states.md` cut down (its history to
+    `attic/terrain-states-history.md`), and the octree overhaul's design
+    intent written as `design/world-trees.md`. Left: the claim check, the
+    transition-table audit, and the design docs brought up to date with the
+    trees (`surveyor.md`, `render.md`, `world.md` and others; a review's
+    findings, to apply keeping intent not yet reached).
+- **The overhaul's measurement pass** (from its plan): read the metrics
+  registered for it (`terrain.plan_us`, `terrain.plans`,
+  `terrain.request_to_made_us`, `terrain.frontier_scan_us`), and check that an
+  above-ground hole (a mesh not installed, an eviction, a jump) closes quickly
+  through the 2D.
+- **Not planned, no current need** (from the overhaul): an invisible probe
+  pass; coarse back to a probe for GPU memory; `fill` and `refine` extracted
+  from `requestFromSamples` and `noteSamples` (check first that each seen item
+  has one owner); the sweep moved into the Surveyor; whole-subgroup gating of
+  the seen samples; a different tile grid or samples per tile.
 
 ### Out of scope
 Sprinting and flight (arc 4); the generation off the frame thread (the

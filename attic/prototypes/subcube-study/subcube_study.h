@@ -1,5 +1,5 @@
 #pragma once
-// The sub-cube study (proposals/octree-overhaul.md, plan step 1: measure
+// The sub-cube study (attic/octree-overhaul-history.md, plan step 1: measure
 // the gamble first; branch `octree`): no change to the game unless
 // `terrain.subcubeStudy` asks. Each 3D node's mesh is drawn as 8 items, one
 // per octant (its quads split at the octant boundaries, so close to what

@@ -1,7 +1,7 @@
 # The verdict matrix (octree overhaul, after plan step 5b; 2026-12-12)
 
 `main` against `octree` on the HD 620, Release, one run per view, the two
-builds alternating. Results in `proposals/octree-overhaul.md`, "Verdict
+builds alternating. Results in `attic/octree-overhaul-history.md`, "Verdict
 matrix".
 
 - `spots.py`: the views (owner, 2026-12-12: near the ground, as in play):

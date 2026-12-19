@@ -1,4 +1,10 @@
-# Octree Design
+# Octree Design (closed)
+
+Closed 2026-12-17: the design intent is in `design/world-trees.md` and the
+state model in `design/terrain-states.md`; the plan's remaining items went to
+`versions.md` (v0.2.16). Kept for the record: the design as it stood, the
+measured results and the rendering settings reached on the way. Some names
+here are old (`terrain-signals` sections, the proposal's own references).
 
 [Ed. note: To be installed in design.md once settled. Before install
 we'll remove blow-by-blow content and focus on capturing design intent

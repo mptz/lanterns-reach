@@ -22,9 +22,5 @@ here.
 those win. Current behaviour is in the code and `releases.md`.
 
 Today:
-- `octree-overhaul.md`: the octree's design as built, its decisions, open
-  questions and plan (v0.2.16 e, f and g); to be installed in `design/`. Its
-  history is `attic/octree-overhaul-history.md`, and octants as nodes
-  `attic/octree-unified-nodes.md`.
 - `global-noise-field.md`: the key regions' shape for one worldwide noise field
   (v0.2.16 d).
