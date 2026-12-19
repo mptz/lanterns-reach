@@ -126,7 +126,9 @@ and persistence; then the components built on the model.
   - **Surveyor**: no longer an actor of its own but a
     component of the World (`world/surveyor`, `engine/world`); work best
     done asynchronously (the LoD visibility flood fill) runs as World-owned
-    sub-actors that only read chunks through validated reads.
+    sub-actors that only read chunks through validated reads. *[not reached:
+    no flood fill is built; terrain refinement uses the GPU's seen samples,
+    probes and the sweep, `world/world-trees`.]*
   - **Function actors** (`engine/dispenser`): one turn each, inputs and
     results as members, results reached afterwards through any-thread
     methods; one-turn work that neither has dependencies nor is one (the
@@ -1171,7 +1173,9 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     (in a player's vicinity), and **not render-resident** (zero). The
     **Surveyor** sets occupied, soon visible and near when viewpoints move;
     the **frame thread** raises chunks it drew to visible (its connectivity
-    flood fill). A headless server never sets it.
+    flood fill). A headless server never sets it. *[not reached: `visibleUntil`
+    and the flood fill are not built. For terrain, "visible" is the seen
+    samples' readback, a frame or two late (`world/world-trees`).]*
   - **The combination, in the chunk,** at the end of a turn that changed it:
     occupied or visible → **mesh now, in the same turn** (keeping
     mutation and re-meshing coupled keeps incremental re-meshing simple and
@@ -1201,7 +1205,8 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     descriptor vector; the frame thread frees the pool range and record
     entry after the frame fence. Distant terrain is drawn per box from the
     World's terrain nodes (`world/octave-pyramid`), so its render items are
-    keyed by box, not chunk, have no chunk record, and retire the same way.
+    keyed by box, not chunk, have no chunk record, and retire the same way
+    (a cube node's box is several items: octant sub-cubes and probes).
   - **The mesher:** a process-wide mesher (a no-op `NoOpMesher` when
     headless), with per-chunk decisions made from the render
     priority, since render residency changes per chunk as players move.
@@ -1297,8 +1302,9 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     faces from the camera's chunk, as Minecraft's "advanced cave culling")
     runs on this table, not on chunk storage, so it works for terrain
     nodes, which have no chunk records, and on a multiplayer
-    client alike;
-    GPU depth-pyramid occlusion is a later step.
+    client alike. *[not reached: the CPU flood fill is not built. GPU
+    two-pass depth-pyramid (Hi-Z) occlusion is built (v0.2.16), and the
+    terrain's visibility signal is the seen samples.]*
   - returns blocks to the pool (one `try_lock` batch) after their copy's
     timeline value completes; frees an old pool range after the frames that
     might draw it.
@@ -1326,7 +1332,12 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
     into the record list only once its upload completed, so graphics
     submissions never wait on transfers (one late upload can't stall a
     frame); concurrent sharing between the two queue families to start.
-- **The record list: the GPU's input for drawing**. One
+- **The record list: the GPU's input for drawing**. *[current: a resident
+  item table of 160-byte entries (`GpuItem`, `renderer.h`), written only when
+  an item changes, and a GPU-built draw list in 16 distance bands drawn
+  nearest first, with frustum culling and two-pass Hi-Z occlusion
+  (`shaders/draw_list.comp`, `render/gpu-driven`). The per-frame rewrite below
+  is not built.]* One
   fixed-size entry (~32–48 bytes) per drawable chunk mesh: offset in the
   device mesh pool, quad counts per face direction, chunk coordinate
   relative to a camera-near origin, LoD, flags (such as the result of the
@@ -1337,14 +1348,14 @@ pooled meshes, GPU culling, indirect draws) and `engine/reference-hardware`.
   directions that can face the camera), appends indirect draw commands and
   a count, and one indirect-count draw per pass draws them. "Only completed
   uploads enter the list" is the whole synchronization rule for drawing.
-  - **First implementation: rewrite it every frame**: the main
+  - **Superseded, not built: rewrite it every frame**: the main
     thread writes the whole list into a host-visible buffer, one copy per
     frame in flight, so the GPU never reads a buffer being written. A few
     thousand chunks is about 100 KB; with distant LoD perhaps a megabyte.
     Its cost is O(drawable chunks) CPU work per frame, an accepted
     exception to `render/gpu-driven`'s O(changes) goal, to optimize if
     needed.
-  - **Later, if needed: persistent records with deltas.** Device-local
+  - **Persistent records with deltas (built, as the item table).** Device-local
     list indexed by a stable slot; entries are fixed-size, so the main
     thread alone keeps a free list of slots (a bitset with find-first-set
     hands out the lowest free slot, keeping the high-water mark low;
@@ -1599,6 +1610,7 @@ only, independent of rendering.
     `engine/frame-thread`; still open are the entity scope, control
     accelerations per situation and the input window's length;
   - **the LoD flood fill:** a World-owned sub-actor that lags; not started.
+    *[Terrain refinement uses the seen samples, probes and the sweep today.]*
 - **Open in the entity docs:**
   - `world/surveyor`: its and the World's invariants, how membership is
     computed, the budget into priorities and fairness, the perception

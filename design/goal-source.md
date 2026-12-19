@@ -206,7 +206,9 @@ Transitions, all under GoalSource's mutex:
   including goal actors a cascade abandoned.
 - **`when()` is for prompt nudges,** and never blocks: the World asks for
   a follow-up turn once a sibling set's meshes have completed (to swap the
-  mosaic), and a Vicinity once a join's data is ready; otherwise the client
+  mosaic) *[not reached: the view swaps today, the 2D when all four children
+  are installed and the 3D per octant for the seen children,
+  `world/world-trees`]*, and a Vicinity once a join's data is ready; otherwise the client
   just looks on its next turn.
 - **GoalSource's own edges are not conditions.** A condition's waiter list
   is consumed when it fires, so a completed dependency would no longer
@@ -374,8 +376,8 @@ private:
 ## Clients
 | Client | Goal actor | Its dependencies |
 |---|---|---|
-| terrain | a mesh per node of the desired mosaic | the sibling set holding the node |
-| refinement | a node's children at once (four or eight), as a sibling set (`world/octave-pyramid`) | the sibling set holding the parent |
+| terrain | a mesh per node of the desired mosaic (the 2D's; a cube node is its octants' sub-cubes, `world/world-trees`) | the sibling set holding the node |
+| refinement | a node's children (four, or the seen ones of eight), as a sibling set (`world/octave-pyramid`, `world/world-trees`) | the sibling set holding the parent |
 | seed keys | a key region, made once and shared, owned by the World | none, or coarser regions |
 | joining | chunk C as an actor in Vicinity V | its full-detail data, from its chunk blob or its leaf |
 | saves | a chunk-blob write per changed chunk, owning that chunk's captured data, built by the halted Vicinity's turn and sent to the Registrar, which registers, withdraws and frees them; then the commit | the commit depends on every chunk-blob write |

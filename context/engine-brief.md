@@ -77,8 +77,9 @@ assistants.
   **quadtree of column nodes** (2D height data) over the whole view, and an
   **octree of cube nodes** (3D) near the viewer, down to chunk-sized leaves
   holding a **Brick** (64³ cells, uniform or palette of block states,
-  `world/brick`). The **mosaic** of drawn nodes covers the view once, fine
-  near and coarse far.
+  `world/brick`). The 3D is drawn over the 2D (a stencil
+  decides), fine near and coarse far, and a split node's octants are replaced
+  one by one as their children are ready (`design/world-trees.md`).
 - **Cartographer** (`worldgen/cartographer`): the stateless, pure
   generation service; never reads the world, never waits; requests are
   (dimension, box, level). Seeds are UTF-8 strings hashed to a root; noise
@@ -114,11 +115,13 @@ assistants.
   row; SQLite as the single commit point via the Registrar.
 - **Rendering** (`design/render.md`): deferred (G-buffer → lighting → MBOIT
   translucency → water → TAA → tonemap); GPU-driven, resident pooled meshes,
-  compute culling and indirect draws, per-frame CPU cost O(changes). Binary
+  resident item table, a GPU-built distance-banded draw list with two-pass
+  Hi-Z occlusion, per-frame CPU cost O(changes). Binary
   greedy meshing per chunk, a quad one packed 64-bit word
-  (`world/chunk-meshing`). Real blocks near, coarse 2- and 4-unit blocks to
-  a handover at about 1,000 units, simplified surfaces beyond
-  (`render/terrain`). Dear ImGui is the developer UI.
+  (`world/chunk-meshing`). The octree's 3D (sub-cubes) draws 1-unit blocks near
+  and coarser rungs (2, 4, 8 units, a 16-unit root) out to 2,048 units,
+  winning by stencil over the quadtree's 2D, whose smooth-shaded triangles
+  take over from about 1,000 units (`render/terrain`, `design/world-trees.md`). Dear ImGui is the developer UI.
 - **Data** (`design/data.md`, `world/block-states`): ULIDs on every
   definition; block states identified by a BLAKE3 state hash, interned to
   32-bit `StateId`s in a process-wide table; cheap always-on invariants;
@@ -148,8 +151,8 @@ assistants.
 
 - **Done (v0.1–v0.2.15):** the v0.1 harness (hands, hotbars, tools,
   preview, containers stub); the chunk payload (Bricks, block states,
-  meshing); the Cartographer API with a toy generator; the two trees; GPU
-  visibility feedback; coarse 3D to the handover; far surfaces with haze.
+  meshing); the Cartographer API with a toy generator; the two trees; the
+  GPU's seen samples (visibility feedback); coarse 3D to 2,048 units; far surfaces with haze.
 - **In progress, v0.2.16 Motion:** no mesh swapping or gaps while moving.
   Hysteresis done; the trees' states and the draw rule between 2D and 3D
   (`design/terrain-states.md`, steps b1–b8); GPU-built draw lists with

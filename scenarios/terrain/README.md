@@ -1,7 +1,9 @@
-# Terrain scenarios (v0.2.12)
+# Terrain scenarios
 
-Terra's toy terrain (`world.generator: "toy"`), planned once around the
-camera, 2D everywhere, drawn as blocks at each tile's spacing.
+Terra's toy terrain (`world.generator: "toy"`), drawn as the two trees do
+(`design/world-trees.md`): the quadtree's 2D out to the view radius
+(triangles from the handover), and the octree's 3D, drawn as sub-cubes,
+out to `reach3D`, with the 3D winning where it draws.
 
 Each place has its own seed (owner, 2026-12-11, chosen on v0.2.16's
 worldwide noise field; viewpoints found with `.`), far from the origin
@@ -19,7 +21,7 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   far edge of the world.
 - `mountains.json` (v0.2.15 step k): on a ridge among mountains about
   6,150 up, looking across them.
-- `seen.json` (v0.2.13): its own place since v0.2.16 (owner,
+- `seen.json` (v0.2.13, `gaps.json` until the gap picks went): its own place since v0.2.16 (owner,
   2026-12-11), on a slope about 1,100 up, looking down across it, at
   640×360, for `--check-seen` (ctest `seen_check`, Release, under Xvfb
   and lavapipe): the foreground gap that the seed leaves is filled by the
@@ -35,3 +37,14 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   frame 120 to 720 (about 550 units on lavapipe), through every rung
   boundary. Headless; run with `--dump-telemetry` for the chunks made by
   each source while walking (`terrain.made_by.*`), and in Debug for validation.
+- `underground.json`: the camera inside the ground (the frontier probes' and
+  certain-solid chunks' case: much of what is wanted is solid or unseen).
+  Interactive; the baseline's `underground.json` includes it.
+- `baseline/`: the places above, standing still (each includes one), each run to 1,200
+  frames (`ocean-horizon`, `standing-far-field`, `standing-ground-3d`,
+  `standing-mountains`, `underground`). `tools/terrain_baseline.sh OUT_DIR`
+  captures each one's last frame and telemetry, on `--fixed-clock` (the
+  terrain's time the frame count, each request a fixed cost), so that on
+  one machine and build a change that should move nothing can be checked
+  with `tools/compare_captures.sh REF_DIR NEW_DIR`. They need a display and
+  the GPU; they are not ctest cases.

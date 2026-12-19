@@ -258,7 +258,7 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
   cube nodes** laid out by geometry around the viewpoint, down to chunk-sized
   leaves holding Bricks. The Surveyor marks out structure; the tree builds it.
   `design/world-trees.md` (the octree overhaul, adopted 2026-12-12) puts cube roots on a
-  2¹⁰ lattice; surveyor.md still says a 2¹³ cube ceiling (§17).
+  2¹⁰ lattice; 2¹³ is only the Cartographer's cube ceiling (`kCubeCeilingLog2`).
 - **Direct sampling** (v0.2.15 step f, superseding `world/octave-pyramid`'s
   recursion Pₖ = Iₖ(Pₖ₋₁) + bin): every node samples its own grid (N = 64 per
   axis plus a far edge and apron) with every octave whose wavelength is at
@@ -280,9 +280,14 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
   (octree step 6b). Distance is Euclidean to the nearest point of a box; a
   column node's to its square at z = 0, so the 2D plan depends on viewpoints
   alone.
-- **The mosaic:** drawn nodes cover the view exactly once; refinement
-  replaces a node by all its children at once (a **sibling set**, one goal
-  actor later), swapped in one frame once uploads complete; 2:1 balance.
+- **Refinement swap:** the 2D swaps a node for its four children once all
+  are installed, and only the quadtree is 2:1 balanced (`Surveyor::plan2D`).
+  The 3D swaps per octant: each octant of a held parent is replaced when its
+  child is ready; only seen children are made and unmade ones get probes; no
+  balance. A split 3D node's meshes leave the GPU once its children cover it
+  (held off it for a retreat); the 2D keeps a parent drawn until its children
+  cover it. A request's children are a **sibling set** (one goal actor later).
+  Roots keep no data. Detail: `design/world-trees.md`.
 - **Hysteresis** (v0.2.16 a): `SurveyorRules::hysteresis` h = 1/8: a split
   node stays split until the viewer is (1 + h)× its split distance; round-trip
   churn on a 96-unit walk fell 34 → 10 for 3–12% more live nodes.
@@ -291,7 +296,8 @@ target GPU has mesh shaders, hence compute culling and indirect-count draws.
 Real 1-unit blocks near; coarse cube rungs doubling outward; simplified
 surfaces beyond. As configured: `terrain.rungRadius` 256, so bands of 1, 2,
 4, 8 and 16-unit cells to 256, 512, 1,024, 2,048 and 4,096; `reach3D` 2,048; the handover to 2D is about
-1,000. A coarse block takes the material of its topmost visible cell. Rungs
+1,000. A coarse block (2×2×2 cells) takes its minimum corner's kind (a solid
+block, the topmost solid cell of that corner's column in the block). Rungs
 cut columns drawn inside 1,000 units ~6× (3.1M → 0.5M). The real-block
 radius is at least the **simulation distance** (128 / 256 default / 512).
 Beyond the handover, column nodes are smooth-shaded triangle meshes
@@ -305,15 +311,18 @@ node's border to close cracks.
   state. Cross-owner inputs are requests; the draw pass only reads. Naming:
   "request" is asynchronous, "make" synchronous.
 - **State:** intent (detail Full / 2 / 4 / 8-unit / None, eager, always-fine);
-  flags classified, proven, meshed, installed, drawn, revealed (later
-  Brick-kept, edited). A **draw node** is an unsplit cube at its rung's size
-  (64, 128, 256, 512); "held" means drawn while being replaced.
+  flags classified, proven, meshed, installed, drawn, seen on octant nodes
+  (later Brick-kept, edited). A **draw node** is an unsplit cube at its rung's
+  size (64, 128, 256, 512, or a cube root 1,024 drawn whole as `Coarse16`);
+  a split node's children are its 8 **octant nodes** (`Terrain::octantsOf`);
+  "held" means drawn while being replaced.
 - **Sub-cubes** (octree overhaul): a draw node is drawn as 8 octants, each
   with a fine mesh (32³ at the node's cell size) and a coarse mesh (16³ at
   twice it). Coarse installs first; fine on the first **seen** sample (a GPU
   item-id readback); coarsening by a seen-timeout (4 s, doubling to 60 s) and
-  a fine reach of √2 × r/2 (181, 362, 724, 1,448 ft). Downsampling is point
-  sampling (under 2% of cells differ from native).
+  a fine reach of √2 × r/2 (181, 362, 724, 1,448, 2,896 ft). Downsampling is
+  point sampling (under 2% of cells differ from native). A node splits within
+  its children's fine reach plus `splitLead` (12.5%), never past the radius.
 - **Upgrade:** only seen children are made; each unmade child whose octant had
   quads gets a **probe** box, which requests its child when seen; the swap
   happens once every seen child is ready; one rung per plan.
@@ -322,15 +331,15 @@ node's border to close cracks.
   first in each G-buffer pass and writes stencil 1; the 2D draws only where
   stencil is 0. Accepted artifacts: far 3D through an un-3D'd 2D hill, 3D
   walls showing through 2D ground, a thin 2D band over the 3D skyline.
-- **Queries:** `plannedAt` (Drawn, Pending, Empty, Solid, NotRepresented,
+- **Queries:** `plannedAt` (Drawn, Pending, Empty, NotRepresented,
   NotPlanned), `drawnAt`, `firstAlong(ray)` (first Pending cell or certain
   solid, 64 units a step).
-- **Invariants** (17 numbered): e.g. drawn ⇒ installed ⇒ meshed ⇒
-  classified; proven ⇒ uniform; revealed ⇒ chunk-sized leaf; nothing solid
+- **Invariants** (18 numbered): e.g. drawn ⇒ installed ⇒ meshed ⇒
+  classified; proven ⇒ uniform; a split node's octant nodes are its children; nothing solid
   above the surface; cube roots over loaded column roots; and the claim:
   during a swap every drawn point stays drawn, afterwards exactly once. Cheap
   ones are fatal O(1) at transitions in every build (`reportDraw`,
-  `install`, `reveal`, `addChildren`, `setIntent`…); whole-tree walks
+  `install`, `addChildren`, `setIntent`…); whole-tree walks
   (`Terrain::validate`, `TerrainView::validate`) run in tests. Cases 1–33
   under `beacon_tests --only-terrain-states` (ctest `terrain_states`).
 
@@ -474,10 +483,10 @@ vary by platform or quality. Desktop GPUs only.
   is occluded from ground views), compacted into distance bands; one
   indirect-count draw per pass. Per-frame CPU cost O(changes). No render
   thread split unless profiling demands it.
-- **`render/gbuffer-layout`:** ~18 B/px: D32F reverse-Z with infinite far
-  plane; GB0 RGBA8 sRGB albedo + AO; GB1 RG16 octahedral normal; GB2 RGBA8
-  roughness, metallic, reflectance, shading-model bits; GB3 R16UI material
-  id; velocity RG16F (moving entities only); HDR (now R11G11B10F). A bindless
+- **`render/gbuffer-layout`:** the old ~18 B/px plus GB3's two extra bytes and the stencil: D32F+S8 reverse-Z
+  with infinite far plane (stencil bit 0: the 3D drew here); GB0 RGBA8 sRGB albedo + AO; GB1 RG16 octahedral normal; GB2 RGBA8
+  roughness, metallic, reflectance, shading-model bits; GB3 R32UI material
+  id (low 15 bits; bit 15 flags a 2D standing as a probe) and item id + 1 (high 16, read by the seen samples); velocity RG16F (moving entities only); HDR (now R11G11B10F). A bindless
   material table keyed by material id (glTF metallic-roughness), so
   user-authored materials extend the table, not the targets.
 - **`render/transparency`:** no sorting or peeling: cutout in the G-buffer,
@@ -1288,17 +1297,11 @@ Check the code and `releases.md` before relying on these:
 - **Composition:** `world/octave-pyramid`'s recursive composition (and
   glossary terms such as "composed field") describe the v0.2.11 design;
   v0.2.15 f switched to direct sampling.
-- **Cube ceiling:** surveyor.md says 2¹³; the octree overhaul uses 2¹⁰ cube
-  roots ("not tuned").
-- **Draw rule:** render.md and releases.md describe b5's "covered"/sunk-2D
-  rule; octree step 6a replaced it with the stencil. releases.md doesn't yet
-  record octree steps 1–6c; versions.md's v0.2.16 entry still says "not yet
-  built".
-- **Render targets and roots:** render.md lists RGBA16F HDR (now
-  R11G11B10F) and roots keeping fields (they no longer do).
-- **Surveyor:** its "one tree / convert" and "tree is a store" text is
-  superseded by the two trees; the Dispenser doc still names the Surveyor as
-  a pull source, whereas the World and GoalSource are.
+- **Releases:** releases.md describes b5's "covered"/sunk-2D draw rule and
+  doesn't yet record the octree overhaul (steps 1 onward, octants as nodes);
+  `design/world-trees.md` and `design/terrain-states.md` are current.
+- **Dispenser:** its doc still names the Surveyor as a pull source, whereas
+  the World and GoalSource are.
 - **Entity locations:** `data/entity-ledger` and the Vicinity invariants
   enumerate an entity's possible locations differently.
 - **QSBR participants:** the model covers workers and the frame thread, not

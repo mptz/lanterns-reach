@@ -65,9 +65,12 @@ role, loop, invariants and open questions.
    below).
 6. **Cull and hint:** run the visibility flood fill over the render table
    (not chunk storage), and write `visibleUntil = frame + N` for render
-   items it drew, refreshing every few frames.
-7. **Build the frame:** rewrite the record list (first implementation),
-   record uploads first with their barrier, then the passes
+   items it drew, refreshing every few frames. *[not reached: neither is
+   built. The GPU builds the draw list (frustum culling, two-pass Hi-Z
+   occlusion), and the frame reads back the seen samples, a frame or two
+   late, as the terrain's visibility signal (`world/world-trees`).]*
+7. **Build the frame:** update the resident item table (only changed items
+   are written; the draw list is built on the GPU), record uploads first with their barrier, then the passes
    (`render/deferred-pipeline`), the GPU culling and indirect draws
    (`render/gpu-driven`), shadows within their budget (`render/shadows`),
    and the developer UI (`render/dev-ui`); submit on the single graphics
@@ -299,8 +302,8 @@ role, loop, invariants and open questions.
   intentions and events in the input slot, and scheduling hints
   (`visibleUntil`), none of which are chunk content.
 - **Its per-frame CPU cost is bounded:** O(changes) for meshes (the upload
-  budget) and O(drawable chunks) for the record list rewrite, an accepted
-  exception until persistent records are needed.
+  budget) and for the item table, whose entries are written only when an
+  item changes.
 
 ## Lockstep mode
 The reference configuration for tests and reproducing bugs is **one worker
@@ -364,10 +367,11 @@ These mechanisms check the invariants below; each invariant's
     `NoUseAfterFree`.
 - **`invariant/frame-thread/only-completed-uploads-drawn`** — A record
   enters the list only once its copy is recorded ahead of it in the same
-  frame or completed earlier. A swap (`world/surveyor`: a parent's render
-  item for its children's) is applied as a group: its records enter, and
-  the retired one leaves, in one frame, once every upload in the group is
-  complete.
+  frame or completed earlier. The 2D's swap (`world/surveyor`: a parent's
+  render item for its children's) is applied as a group: its records enter,
+  and the retired one leaves, in one frame, once every upload in the group is
+  complete. The 3D swaps per octant: a parent's sub-cube meshes stay drawn
+  until each child covering its octant is installed (`world/world-trees`).
   - **Enforced:** fatal check, in every build: at most once a second,
     every record names a live range whose upload is recorded
     (`--inject-fault dead-record`; `invariant/concurrency/record-buffer-not-shared`);

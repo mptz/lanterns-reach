@@ -32,8 +32,9 @@ Every operation belongs to exactly one contract (the actor convention,
 - **Outside every Vicinity a chunk is World state, not an object:** a
   terrain node (`world/surveyor`). Loaded,
   visible and distant chunks are World-owned state, not chunk actors:
-  terrain shape as TerrainNodes in the Surveyor's octree (completed
-  generator actors holding const grids, `world/octave-pyramid`), plus
+  terrain shape as TerrainNodes in the World's terrain trees (`Terrain`; the
+  Surveyor only plans; nodes keep metadata, and the const grids of
+  completed generator actors are the intent, `world/octave-pyramid`), plus
   per-region tables (bitmaps for stage and flags, say, with mesh handles),
   so thousands of visible chunks cost tree nodes and table entries, not
   chunk actors. Their generation, loading, refinement and meshing are goal

@@ -19,13 +19,26 @@ bandwidth where it buys material richness and image quality.
   The frame has a **fixed pass structure** independent of scene content:
   1. **G-buffer pass** — opaque + alpha-tested (cutout) geometry, as two
      draws: opaque with no `discard`, so early depth testing holds for the
-     bulk of the world, then cutout with its alpha test (v0.2.5). Emission is
-     written directly into the HDR light target here.
+     bulk of the world, then cutout with its alpha test (v0.2.5). Within each
+     draw the 3D terrain is drawn before the 2D, and writes stencil bit 0; the
+     2D draws only where it is clear (`render/terrain`). The pass is done
+     twice (`render/gpu-driven`): first the items drawn last frame, then,
+     once the Hi-Z pyramid has been built from that, the rest that survive
+     the occlusion test. *[current: emission is computed in the lighting
+     pass from the material id and albedo, not written here
+     (`render/gbuffer-layout`).]*
   2. *(later)* screen-space passes reading the G-buffer — SSAO, SSR.
   3. **Lighting pass** — ambient + directional + many dynamic point lights,
-     accumulated into the HDR target.
+     accumulated into the HDR target. It also takes the seen samples: a few
+     drawn pixels per screen tile, each read from GB3's item id and depth and
+     offered by an atomic max to one slot of its tile, which the CPU reads
+     back a frame or two later to decide what terrain to make
+     (`design/world-trees.md`, "What feeds the trees"). Cost: 0.3 to 0.55 ms
+     of a lighting pass of about 1.6 to 1.9 ms on the HD 620.
   4. **Translucency** — MBOIT, two passes over translucent geometry only.
   5. **Water surface** — single-layer forward pass (tint/absorption + SSR).
+     *[not reached: water is drawn through the translucency passes; v0.2.16 h
+     measures the options.]*
   6. **Resolve** — haze (`render/haze`), TAA (`render/anti-aliasing`), then
      tonemap → swapchain. Built in v0.2.15: the haze runs in the present
      pass after translucency and before tonemapping; TAA is not built.
@@ -67,9 +80,20 @@ bandwidth where it buys material richness and image quality.
 
 - Decision: every terrain mesh (chunk meshes near the player, terrain
   nodes' meshes and ray-march proxies further out, `render/terrain`)
-  stays resident in a few large pooled device-local buffers. Each frame a compute shader culls them (frustum,
-  distance and LoD, later occlusion) and writes an indirect draw list, and
-  one indirect-count draw per pass draws everything. The CPU's per-frame cost
+  stays resident in a few large pooled device-local buffers. Built in v0.2.16
+  (c1 to c4b): each mesh is a **render item** with a 160-byte record in a
+  resident item table (`GpuItem`, `renderer.h`), written only when the item
+  changes (installed, moved, shown or hidden, flagged). Each frame a compute
+  shader (`draw_list.comp`), one thread per item, culls them by frustum and
+  appends the item's commands to the arrays the G-buffer draws; the arrays
+  are compacted in **16 distance bands**, half an octave each from 16 feet,
+  and drawn band by band, nearest first. Occlusion is two-pass: the first
+  G-buffer pass draws only the items visible last frame, so nothing is
+  missing for a frame; a Hi-Z pyramid is built from its depth;
+  `occlusion.comp` tests every item in the frustum against it and writes
+  the second pass's commands, unbanded. The 2D within the 3D's reach is
+  drawn only in the second pass, so the pyramid holds none of it and can't
+  hide 3D just below it. Distance LoD is the plan's, not the shader's. The CPU's per-frame cost
   is **O(changes), not O(chunks):** it uploads new meshes and retires old
   ones (the frame thread picks up finished meshes from the descriptor vector, `sim/concurrency-model`),
   updates moving entities' transforms (read lock-free from published
@@ -89,6 +113,10 @@ bandwidth where it buys material richness and image quality.
   thread is the limit, since it adds a frame of input latency against the
   jump path. Parallel command recording on workers isn't needed while the
   pass count stays near-constant.
+- **Settled and not pursued** (octree overhaul, `attic/octree-overhaul.md`):
+  moving GB2's fields to the material table (no gain), 8-bit normals, a
+  cheaper sun BRDF, and light clustering until a scene has more than about 8
+  lights. The seen samples' cost is under `render/deferred-pipeline`.
 - The likely limits at higher frame rates are GPU fill and shading
   (deferred lighting, translucency, shadows) and upload bandwidth during
   fast travel; measure those.
@@ -96,9 +124,12 @@ bandwidth where it buys material richness and image quality.
 ## render/terrain — Terrain is drawn from the one tree: real blocks near, coarse blocks to the handover, a block-shaded surface beyond
 
 - Decision: terrain is drawn from the one tree of terrain nodes that spans
-  the view (`world/surveyor`): each node of the mosaic is a render item in
-  the mesh pool (`render/gpu-driven`), drawn as blocks (real or coarse) or as a block-shaded surface by its distance
-  (the rungs and the handover, below). Geometry is
+  the view (`world/surveyor`, `world/world-trees`): each node of the
+  mosaic is drawn from the mesh pool through render items
+  (`render/gpu-driven`), as blocks (real or coarse) or as a surface by its
+  distance (the rungs and the handover, below). A column node is one item;
+  a cube node is several (per octant, a sub-cube with a fine and a coarse
+  mesh, or a probe box, under one item: "The 3D", below). Geometry is
   extracted per level from `world/octave-pyramid`'s partial sums (density
   is additive, meshes are not, since terrain is a threshold of density),
   not decimated from full detail; extracted geometry is preferred over
@@ -112,9 +143,12 @@ bandwidth where it buys material richness and image quality.
   1-unit blocks, then 2-, 4- and 8-unit coarse blocks, and beyond a
   **handover radius** the 2D (column nodes) is drawn as a surface. The 3D
   (cube nodes) stays blocks out to the 8-unit rung's edge (v0.2.14), past
-  the handover. **Placeholders, tuned by eye:** real blocks to about 250
-  units, 2-unit blocks to about 500, 4-unit blocks to about 1,000 (the
-  handover), 8-unit blocks to about 2,048. Since v0.2.15 the surface is
+  the handover. The rung radii come from one
+  setting: a band of cell size c reaches `rungRadius` × c (256 by default),
+  so real blocks to 256 units, 2-unit blocks to 512, 4-unit blocks to
+  1,024, 8-unit blocks to 2,048 (the 3D's reach, `reach3D`), and 16-unit
+  blocks to 4,096 for a cube root drawn whole. The handover (1,024) is the
+  2D's and set separately (`world/surveyor`). Since v0.2.15 the surface is
   plainly smooth-shaded triangles from the handover on; face-weighted
   shading (below) is not built. A block of width w at distance d covers about 1,600 w / d
   pixels at 2560 px across 90° (1,200 at 1920 px, 2,400 at 3840 px), so
@@ -140,8 +174,10 @@ bandwidth where it buys material richness and image quality.
     64 cells, so one-block steps, thin walls, trees and paths vanish or
     bloat in it, and its block is a superclass where the stage ladder
     hasn't resolved one (`world/progressive-lod`). **A coarse block's
-    material is that of its topmost visible cell,** not the majority, so
-    grassy hills stay green at 4 units. Refinement
+    material comes from the point-sampled downsample:** each 2×2×2 block takes
+    its minimum corner's kind (air, water or solid), and a solid block the
+    material of the topmost solid cell of that corner's column within the
+    block (`sub_cubes.h`), so grassy hills stay green at 4 units. Refinement
     from 2- to 1-unit and 4- to 2-unit blocks happens in front of a moving
     viewer all the time (a sprint crosses 250 units in about 12 seconds),
     so the steps need hysteresis (below).
@@ -169,25 +205,28 @@ bandwidth where it buys material richness and image quality.
   | Band | Node | Resident on the CPU | Drawn as |
   |---|---|---|---|
   | The Vicinity | chunk-sized leaf | its Brick, authoritative | real blocks, packed quads (`world/chunk-meshing`) |
-  | Real blocks, to about 250 units | chunk-sized leaf (cube node), where there is 3D | metadata; its Brick only while it is meshed | real blocks, packed quads |
+  | Real blocks, to 256 units | chunk-sized leaf (cube node), where there is 3D | metadata; its Brick only while it is meshed | real blocks, packed quads |
   | | column node elsewhere, at 1-unit spacing | metadata | real blocks from 1-unit heights (top faces, and side faces where a neighbour column is lower) |
-  | Coarse blocks, to about 500 and 1,000 units | cube node at 2- or 4-unit spacing, where there is 3D | metadata; a coarse Brick only while it is meshed | 2- or 4-unit blocks, packed quads |
+  | Coarse blocks, to 512 and 1,024 units (2,048 for 8-unit blocks) | cube node at 2-, 4- or 8-unit spacing, where there is 3D | metadata; a coarse Brick only while it is meshed | 2-, 4- or 8-unit blocks, packed quads |
   | | column node elsewhere, at 2- or 4-unit spacing | metadata | 2- or 4-unit blocks from its heights |
-  | Beyond the handover (in Terra cube nodes stop at 2¹³ units, about 5 miles) | column node, or a cube node placed by content (a structure, weird terrain) | metadata (about 1 MB for the whole far field) | a simplified surface with face-weighted shading (below), from the topmost-solid height field for cube nodes too in v0.2 (an isosurface deferred, owner 2026-11-29) |
+  | Beyond the handover (the 3D ends at `reach3D`, 2,048; a cube root unsplit is drawn whole at 16-unit cells to 4,096) | column node | metadata (about 1 MB for the whole far field) | a simplified surface (smooth triangles; face-weighted shading, below, is not built), from the topmost-solid height field. *[not reached: a cube node placed by content (a structure, weird terrain) drawn as a simplified surface; cube nodes are always drawn as blocks.]* |
 
   **Outside the Vicinity every node keeps metadata only**: level, bounds and
   flags on the CPU and its mesh in VRAM.
   Fields, Bricks and coarse Bricks exist during the generation turn that
-  meshes them and are then dropped (`world/surveyor`). Every node keeps
-  its mesh while it exists, ancestors of the mosaic included, so
-  coarsening is instant and an ancestor is drawn while its children
-  generate. The exceptions are the roots, which keep their fields, the
-  Vicinity's Bricks, edited chunks (their blob is kept, and their
-  Brick rebuilt from it to remesh), and a sibling set while it is being
-  refined.
+  meshes them and are then dropped (`world/surveyor`); the roots keep none
+  either. Every column node keeps its mesh while it exists, ancestors of
+  the mosaic included, so coarsening is instant and an ancestor is drawn
+  while its children generate. A split cube node's meshes are different:
+  its octants stay drawn until each child replaces them, then the view
+  keeps them off the GPU so that a retreat reinstalls them at once
+  (`design/terrain-states.md`, "Sub-cubes"). The other exceptions are the
+  Vicinity's Bricks and edited chunks (their blob is kept, and their Brick
+  rebuilt from it to remesh).
   | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
 
-- **Far: a simplified surface with face-weighted shading**. A column node's
+- **Far: a simplified surface with face-weighted shading** *[not reached:
+  far surfaces are smooth triangles today, below]*. A column node's
   topmost-solid height field is meshed and
   simplified to about a pixel of error (for instance by right-triangle
   simplification of its grid), so flat ocean and plains are a handful of
@@ -228,8 +267,8 @@ bandwidth where it buys material richness and image quality.
     ordinary, a smooth normal through the lighting pass; face-weighted
     shading is not built, since the owner found the smooth shading good
     (owner, 2026-12-05), and stays the intent if the plain look stops
-    serving. The CPU keeps only the column roots' data; the far field's
-    own metadata is about 0.2 MiB.
+    serving. The CPU keeps no node's data since v0.2.16 (the roots'
+    included); the far field's own metadata is about 0.2 MiB.
   - **Slope normals for coarse blocks** (v0.2.15, owner, 2026-12-05):
     coarse blocks darkened as they coarsened, since their big side faces
     were lit by axis normals, and met the triangles' smooth shading
@@ -237,7 +276,10 @@ bandwidth where it buys material richness and image quality.
     low-resolution normal of the terrain's slope, and the G-buffer pass
     blends the lighting normal from the face's axis toward it over a
     distance ramp (runtime settings, 256 to 1,024 units by default);
-    textures keep the face's axes. Normals never split a merge. Chosen over
+    textures keep the face's axes. Normals never split a merge. Fine meshes and
+    the seam caps carry them too, computed from the fine Brick's occupancy
+    (`slope::Field`), so that a step from fine to coarse doesn't show in the
+    lighting (`design/terrain-states.md`, "Seam lighting"). Chosen over
     rebuilding the slope from the depth buffer, since shadows and more
     lights are coming and every lighting term should see one stable
     normal. Full-detail blocks keep their own.
@@ -256,20 +298,23 @@ bandwidth where it buys material richness and image quality.
   experiment for when the rungs' quads cost too much or the handover wants
   to move out.
 - **Transitions:**
-  - **Between levels,** the mosaic refines by replacing a parent with all
-    its children in one frame, coarsens the reverse, and keeps neighbours
-    within one level (2:1 balance, `world/surveyor`). **Skirts** (flaps
+  - **Between levels,** the quadtree refines by replacing a parent with
+    all its children in one frame, coarsens the reverse, and keeps
+    neighbours within one level (2:1 balance, `world/surveyor`). The octree
+    swaps per octant and isn't balanced ("The 3D", below). **Skirts** (flaps
     hanging from each smooth node's edges) hide the cracks between smooth
     nodes: each node simplifies its own border, so neighbours' borders
     disagree, and a flap hangs by the larger of twice the node's tolerance
     and twice its edge's steepest step between samples (what a coarser
     neighbour's polyline can't know; built for far surfaces, 2026-12-12).
     The steps between levels being sub-pixel by the level rule did not
-    suffice: the cracks showed the sky. Block meshes at one spacing and
-    ray-marched nodes don't crack; where two rungs meet, each block mesh
-    emits the side faces its coarser or finer neighbour leaves open
-    (meshing against the neighbour's heights, or a skirt of side faces).
-    Transvoxel is not needed.
+    suffice: the cracks showed the sky. Skirts are for the far surfaces only. The 3D's cube
+    nodes meet each other without any: outside a node reads as air, so a
+    node's boundary faces are always meshed, and the cracks between
+    sub-cubes of different detail are closed by caps ("The 3D", below).
+    Transvoxel is not needed. *[not reached: the 2D's own block meshes
+    emit no side faces against a coarser neighbour's heights; a crack
+    there is handled as it shows.]*
   - **Between rungs,** where block size doubles (about 6.5 px to 13 px
     at the placeholder radii), with hysteresis; the pop as a viewer
     approaches is the risk Distant Horizons shows. v0.2 has no TAA
@@ -282,16 +327,47 @@ bandwidth where it buys material richness and image quality.
     including sky exposure (`render/shadows`), so the transitions between
     them don't show.
 - **Open:**
-  - The rung radii and the handover, tuned by eye against A; whether
-    option B is wanted.
+  - The rung radius and the handover, tuned by eye against A; whether
+    option B is wanted; whether `rungRadius` should be shared with the 2D's
+    level rule.
   - Quads out to the handover: block meshes don't merge on slopes (about
     a quad per column), so roughly 0.5 million columns' worth, perhaps
     2–5 MB of VRAM (unmeasured, against about 10–25 MB for A);
     height-field ray-marching if it is too high.
   - Each coarse block's material: the stage ladder's coarse materials and
     superclasses at 2- and 4-unit spacing (`world/progressive-lod`).
-  - The joint between a column node and a cube node beside it (skirts, or
-    a matched edge).
+  - *(Answered: the joint between the 2D and the 3D is the stencil, with
+    the accepted artifacts listed in `design/terrain-states.md`, "The draw
+    rule".)*
+
+### The 3D, and the 2D beside it (v0.2.16)
+
+How the octree's terrain is drawn and why is in `design/world-trees.md`; the
+state model, mechanics and invariants are in `design/terrain-states.md`. In
+short, for the renderer:
+
+- **Sub-cubes.** A drawn cube node is its eight octants, each a sub-cube with
+  a fine mesh at the node's cell size and a coarse mesh at twice it. A
+  sub-cube is drawn coarse first, fine once a seen sample lands on it, and
+  coarse again when unseen past a timeout or beyond the node's fine reach
+  (`fineReach` × r / 2: 181, 362, 724, 1,448, 2,896 units for the rungs). The
+  coarse mesh is the node's Brick downsampled by point sampling (above).
+- **Seams** between a coarse and a fine sub-cube are closed by caps on the
+  meshes (`sub_cubes.h`), isotropic across the octant planes. **Slope
+  normals** come from the fine Brick on both meshes and the caps, so the
+  lighting doesn't show the step in detail.
+- **Probes** are opaque boxes drawn where a node's mesh isn't on the GPU
+  yet, so that a seen sample can land on them. They are black, and magenta
+  with the seen-samples view on. *[not reached: invisible with that view
+  off; today a probe hides what is behind it.]*
+- **2D versus 3D is a stencil.** The 3D is drawn first and writes stencil bit
+  0; the 2D draws only where it is clear. No sinking, coverage bookkeeping
+  or tiles. The finest column nodes in the 3D's reach are drawn flagged
+  (GB3 bit 15, "standing as a probe") and their pixels ask for the 3D at
+  their point.
+- **The 2D's density** is its level rule: a column node's spacing is at
+  most d / 128 within the handover and d / (64√2) beyond, never finer than
+  the cap (`world/surveyor`).
 
 ## render/haze — Distance haze: tint toward the sky and blur, from the depth buffer
 
@@ -308,7 +384,8 @@ bandwidth where it buys material richness and image quality.
     Sky pixels are left alone, being the haze colour already. Water and glass
     are hazed by the opaque depth behind them; translucency only draws up
     close, where h is near 0, so the blur is of the opaque lit image.
-  - **The blur is dual-Kawase**: down to half and quarter resolution and back
+  - **The blur is dual-Kawase**: down to half and quarter resolution (the
+    HAZE1 and HAZE2 targets, R11G11B10F, like the HDR target) and back
     up to half, never a per-pixel depth-of-field blur, and no passes run when
     its strength is 0.
   - **F and L**: F a bit beyond the view radius (1.25 times, 163,840) and L
@@ -343,16 +420,19 @@ bandwidth where it buys material richness and image quality.
 
   | Target | Format | Contents |
   |---|---|---|
-  | Depth | D32F | depth, reverse-Z with an infinite far plane; world position reconstructed from it (never stored) |
+  | Depth | D32S8 (`D32_SFLOAT_S8_UINT`) | depth, reverse-Z with an infinite far plane; world position reconstructed from it (never stored). Stencil bit 0: the 3D drew here (the 2D draws only where it is clear) |
   | GB0 | RGBA8 sRGB | base color RGB + material AO |
   | GB1 | RG16 unorm | normal, octahedral-encoded (16 bits/axis keeps normal-map detail) |
   | GB2 | RGBA8 | roughness, metallic, reflectance/specular, shading-model ID bits |
-  | GB3 | R16 uint | material ID → material table |
+  | GB3 | R32 uint | material ID → material table, low 15 bits; bit 15: a 2D node standing as a probe; item ID + 1 (0 = none), high 16 bits: what the seen samples read |
   | Velocity | RG16F | motion vectors — written ONLY by moving entities (`render/anti-aliasing`) |
-  | HDR light | RGBA16F | not G-buffer proper: written by the lighting pass, emission included (below) |
+  | HDR light | B10G11R11 (R11G11B10F) | not G-buffer proper: written by the lighting pass, emission included (below); no alpha |
+  | Hi-Z | R32F pyramid | not G-buffer proper: the depth pyramid for the occlusion test, built between the two G-buffer passes; each texel the farthest depth below it |
 
-  ≈ 18 bytes/pixel of G-buffer (≈ 66 MB at 1440p, ≈ 150 MB at 4K) — comfortable
-  on desktop GPUs.
+  ≈ 21 bytes/pixel of G-buffer (4 + 4 + 4 + 4 + 5 for depth and stencil; a GPU
+  may pad the depth-stencil format to 8): ≈ 77 MB at 1440p, ≈ 174 MB at 4K —
+  comfortable on desktop GPUs. The HDR target is half the size of RGBA16F
+  (0.2 to 0.5 ms saved on the HD 620).
 
 - **Depth is reverse-Z with an infinite far plane** (what v0.2.12 uses,
   likely durable): depth = near / view-space depth, cleared to 0 and tested

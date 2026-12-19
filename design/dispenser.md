@@ -28,7 +28,8 @@ that `deps/parallelism` chose over TBB and Taskflow.
 ## Requirements
 - **Runs work with dependencies natively,** such as the Surveyor's
   (`world/surveyor`: a terrain-tree level depends on the level above it, a
-  render swap on its children's meshes), with dedicated support for:
+  render swap on its children's meshes: the 2D's on all four, the 3D's per
+  octant on the seen children, `world/world-trees`), with dedicated support for:
   - **replanning:** new work added and old work abandoned cheaply, as the
     client's wants change;
   - **cleanup** that frees shared results only once nothing still running

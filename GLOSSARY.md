@@ -90,6 +90,10 @@ chunk actors. `world/chunk`
 takes all its work from pull sources and holds no world state.
 `engine/dispenser`
 
+**draw node** — An unsplit cube node, drawn whole as its octants' sub-cubes
+at its rung's cell size; a cube root unsplit is drawn at 16-unit cells.
+`design/terrain-states.md`
+
 **equity** — The ledger's location for consumed instances: consuming moves
 an instance to equity rather than deleting it. `data/entity-ledger`
 
@@ -172,10 +176,12 @@ with the frame thread, for reproducible runs. `engine/dispenser`
 of both: one absorbs the other (`absorb`), and only the absorbed members'
 actors move. The inverse of a cleave. `sim/vicinity`
 
-**mosaic** — The set of terrain nodes currently drawn, covering the view
-exactly once, fine near the viewer and coarse far away; refinement replaces
-a node in the mosaic with its children (four or eight). Desired residency is a mosaic
-plus its nodes' ancestors. `world/surveyor`
+**mosaic** — The set of terrain nodes drawn, fine near the viewer and coarse
+far away. Today the quadtree's 2D covers the view and is replaced by its four
+children once all are installed; the octree's 3D is drawn over it (a stencil
+decides) and swaps per octant, so the two overlap while a swap is under way
+and the set is not exactly-once. Desired residency is a mosaic plus its
+nodes' ancestors. `world/world-trees`, `world/surveyor`
 
 **mover** — An object in motion, owned and simulated by its Vicinity until it
 comes to rest in a chunk and becomes settled, part of the chunk's own state.
@@ -188,6 +194,10 @@ with a hint of where; losing or repeating one is harmless.
 **Observer** — An in-world object that keeps part of the world simulated
 without a player present, with a diegetic cost; it is a viewpoint that draws
 no frames. `sim/residency-levels`
+
+**octant node** — One of the 8 octants of a cube node, itself a node; a split
+node's children are its octant nodes, and the node's sub-cubes belong to them.
+A chunk's octants are drawn, never sampled. `design/world-trees.md`
 
 **octave pyramid** — Terrain as a stack of levels, each adding a band of
 noise octaves to the one above, so the same structure serves generation,
@@ -228,6 +238,10 @@ shape, ordinary blocks, soft simulation state. It is saved in each chunk's
 chunk blob, not tracked by the ledger, and a crash or bug may duplicate or
 lose some of it, which is accepted. `sim/concurrency-model`
 
+**probe** — An opaque box drawn where a node's mesh isn't on the GPU yet, so a
+seen sample can land on it and ask for the node it stands for; black, or magenta
+with the seen-samples view on. `design/world-trees.md`
+
 **pull source** — An object the Dispenser pulls work from (implementing
 `DispenserSource`): a Vicinity for its own and its chunks' turns, a World's
 GoalSource, the World for work outside every Vicinity. Every actor's turns
@@ -241,9 +255,10 @@ as the end of a turn or frame; grace periods are counted in them.
 **quiet** — A halted subtree with no work in flight, which is when its
 parent's continuation may run. `engine/dispenser`
 
-**refinement** — Replacing a terrain-tree node with its children (four column
-nodes or eight cube nodes) at the next level of detail, generated from the
-parent; see also split and convert. `world/surveyor`
+**refinement** — Replacing a terrain-tree node with its children at the next
+level of detail: four column nodes, replaced together once all are installed;
+for a cube node, only its seen octants' children, each swapped in per octant
+(see octant node); see also split. `world/world-trees`, `world/surveyor`
 
 **Registrar** — The World's persistence actor and its single committer to
 the save. `engine/world`
@@ -267,6 +282,11 @@ retired the same way, with the GPU as the reader. `engine/dispenser`
 few states carry worldgen's choices for that tree, and its coordinates the
 rest of the tree's variety. `worldgen/tree-generation`
 
+**rung** — A band of the 3D by cell size c (1, 2, 4, 8, 16 units), drawn within
+`rungRadius` × c of the viewpoint (256, 512, 1,024, 2,048, 4,096). The fine
+mesh is used within the band's fine reach, the coarse beyond.
+`design/world-trees.md`
+
 **scarce** — Conserved and tracked by the ledger: items, mobs, pets,
 vehicles and valuable blocks once minted. Each scarce instance has a ULID
 and its own row in the scarce table, so it can be rolled back but never
@@ -278,10 +298,16 @@ instance, keyed by its ULID. `data/entity-ledger`
 **seed key** — A key derived one way from the world's seed that unlocks
 generation of one key region in one release tier. `worldgen/seed-keys`
 
+**seen sample** — A drawn pixel the lighting pass picks, a few per screen tile
+a frame, and reads back as the item it shows and its distance; what it asks
+for depends on the item (a probe's node, a sub-cube's fine mesh, the 3D at a
+flagged 2D point). `design/world-trees.md`, `design/terrain-states.md`
+
 **sibling set** (`SiblingSet`) — The children of a terrain node (eight cube
-nodes or four column nodes, made by a split) or the cube nodes a column
-node converts to, made and released together as one goal actor; later stages
-are per node. `world/surveyor`
+nodes or four column nodes, made by a split), made and released together as
+one goal actor; later stages are per node. A request can make all of them
+(`childMask` a subset), but the 3D's upgrade makes only the seen ones.
+`world/surveyor`, `world/world-trees`
 
 **soft simulation** — Everything outside the hard simulation: simulation
 that publishes state and reacts at its own checks, sending no messages. It
@@ -309,6 +335,11 @@ process, used in palettes and resolved ahead of time, never saved.
 **state table** — The process-wide table of block states and what systems
 need to know about each, indexed by state id. `world/block-states`
 
+**sub-cube** — One octant of a drawn cube node as drawn: a fine mesh at the
+node's cell size and a coarse one at twice it, shown coarse first and fine once
+seen, or a probe box while neither is installed. `design/world-trees.md`,
+`design/terrain-states.md`
+
 **superclass** — A placeholder block that coarse terrain holds where the
 stage ladder hasn't yet chosen a specific block (generic stone, a soil, a
 canopy): a block definition like any other, which refinement replaces by a
@@ -319,18 +350,24 @@ member before the terrain is playable, and which is never obtainable.
 should be resident where, at what detail, and issues the work to get
 there. `world/surveyor`
 
+**sweep** — The background source of requests for what no pixel has shown: a few
+rays a frame from the viewpoint, weighted toward the horizon and the motion,
+stopping at what is made and has no line of sight through it. The only request
+class with a share (a credit) of the build. `design/world-trees.md`
+
 **System** — The root actor of the Dispenser's hierarchy, one per process;
 from outside, worlds are loaded, paused and shut down through it.
 `engine/dispenser`
 
-**split** and **convert** — The terrain tree's two refinement operations,
-kept apart: a split makes a node's half-size children (four columns from a
-column, eight cubes from a cube); a convert turns a column node into cube
-nodes of its own size, over its surface band. `world/surveyor`
+**split** — The terrain trees' refinement operation: a node's half-size
+children (four columns from a column, eight cubes from a cube). There is no
+convert: a column node never becomes cube nodes, since the quadtree and the
+octree are separate trees. `world/world-trees`, `world/surveyor`
 
-**Terrain** — The World's sparse tree of column and cube nodes (a quadtree
-above an octree) of everything outside every
-Vicinity, from 2¹⁷-unit roots down to chunk-sized leaves. `world/surveyor`
+**Terrain** — The World's two sparse trees of everything outside every
+Vicinity: a quadtree of column nodes from 2¹⁷-unit roots, and a separate
+octree of cube nodes from 1,024-unit roots (wanted within the 3D's reach),
+both down to chunk-sized leaves. `world/world-trees`, `world/surveyor`
 
 **terrain node** (`TerrainNode`) — One node of the terrain: a region held
 at its level of detail, with no actor of its own; at full detail it owns
@@ -339,11 +376,12 @@ one chunk's Brick and last-materialized time at rest. `world/surveyor`
 **column node** and **cube node** — The two kinds of terrain node. A column
 node covers its footprint at every height, holds 2D data only (its 2D
 fields and the height of the topmost solid block in each column) and has
-four children; it is the default, and every root is one. A cube node holds
-3D fields too and has eight children, down to chunk-sized leaves; a column
-node converts to cube nodes near viewers, where players have built and
-(deferred) where `overhang` is high. Names provisional.
-`world/surveyor`
+four children; it is the default, and every root of the quadtree is one. A
+cube node, in the octree, holds 3D fields too and has eight children, down to
+chunk-sized leaves; cube roots lie over loaded column roots near viewers
+(where players have built and, deferred, where `overhang` is high). A
+node's data is not kept: roots keep no fields. Names provisional.
+`world/world-trees`, `world/surveyor`
 
 **time block** — A span of world time in `sim/random-ticks`'s hierarchy,
 with its own key derived from its parent's; clients hold only current and

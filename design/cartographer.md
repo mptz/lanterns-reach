@@ -66,23 +66,25 @@ it generates lives in `design/worldgen.md` (fields), `design/regions.md`
   data, if any).** (v0.2.15 step f: no request carries ancestor data yet.
   Every node samples its own grid points with all the octaves its spacing
   allows, so regenerating a node and refining one are the same request,
-  and only the roots' fields stay resident. Neither direct sampling nor
+  and no fields stay resident (the roots' stopped being kept in v0.2.16; every request samples its own grid). Neither direct sampling nor
   the ancestor path below is committed long-term (owner, 2026-12-09):
   whichever performs better, possibly both by level, is the intent.) The ancestor's data is the Cartographer's own earlier
   output, const and opaque to callers, from which refinement starts: a
   root's fields, which stay resident (`world/surveyor`, owner
-  2026-11-29), when one request composes every level from the root down,
+  2026-11-29; *[not reached: the roots keep no data now]*), when one request composes every level from the root down,
   or a node's data produced earlier in the same turn; none at a root.
-  Nodes below the roots keep only metadata between turns, so
-  regeneration and refinement are the same request, from the root. The box is a chunk,
+  Nodes keep only metadata between turns, so
+  regeneration and refinement are the same request. The box is a chunk,
   or a world-aligned power-of-two volume no larger than the key region of
   its coarsest octave (`worldgen/seed-keys`). The result is the content of
   the box at that level: cells at full detail; at a coarse level, its
   composed fields on the node's sample grid, for each field with an
   octave at that level, rather than cells. **Refinement is one request for
-  a node's children** (four column nodes or eight cube nodes; a column
+  up to a node's children**, masked to those wanted (`Request::childMask`:
+  four column nodes or up to eight cube nodes; the octree's upgrade asks
+  only for seen children, `world/world-trees`; a column
   never converts to cubes, owner 2026-12-04: two trees), given the node's
-  data as the ancestor, and returns the sibling set (`world/octave-pyramid`,
+  data as the ancestor if any, and returns the sibling set (`world/octave-pyramid`,
   `world/chunk`). Requests for coarse nodes are first-class, not
   an optimization.
 - **`requiredKeys(request) → KeySet`** (pure, cheap): the Cartographer's
@@ -281,7 +283,7 @@ commutative so the untouched world stays order-independent.
   classification, so coarse detail is never regenerated for each
   descendant within a request, and no cache of composed fields is
   needed: below the roots nodes keep only metadata, so a later request
-  regenerates the chain from the root's resident fields (`world/surveyor`). Purity holds
+  regenerates the chain from the root (no fields are resident now; `world/surveyor`). Purity holds
   (`invariant/cartographer/pure-function`): the ancestor's data is itself a
   function of keys and specification, and sampled regeneration regenerates
   from the root with a cold cache.

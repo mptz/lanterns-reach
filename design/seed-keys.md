@@ -106,7 +106,7 @@ only the keys for what it may generate.
   | far | 262,144 (the top, owner: continents about 25 miles across) down to 1,024 | the view radius | 2²⁰ |
 
   Near is 2¹³ because a 2¹³ cube node samples the 512 octave (the caves'
-  coarsest), and a box may be no larger than the key spacing of the
+  coarsest; 2¹³ is the Cartographer's ceiling, the octree's roots are 2¹⁰), and a box may be no larger than the key spacing of the
   coarsest tier it holds. Far is 2²⁰ for blending (4 top wavelengths a
   region), wider than its release radius: a far key lets a client compute
   the far band, from 1,024 up, over a 200-mile square (owner: accepted;

@@ -127,7 +127,11 @@ chunk voxel data.
   the one place data flows up.
 - **What decides refinement:** distance, **visibility hints** and **bound
   classification**:
-  - **visibility:** each stage records the face-connectivity table of its
+  - **visibility:** *[not reached: terrain refinement today is driven by the
+    plan's distances plus what pixels have shown (the seen samples), the
+    probes and the sweep, not by a flood fill (`world/world-trees`,
+    `design/terrain-states.md`, "The signals' mechanics"). The fill below stays
+    the intent for what is loaded or simulated out of sight.]* Each stage records the face-connectivity table of its
     chunk or box
     (`world/chunk-meshing` layer 3, `core/opaque-chunk-queries`), and a flood
     fill from the camera's chunk through connected faces gives the chunks the
@@ -263,12 +267,14 @@ declared surface range and sampled extremes, not octave amplitudes.)
   2D data on N² over its footprint (its 2D fields and the topmost-solid
   height field, found by evaluating density down each column from the
   surface, usually a sample or two) and splits into four; where 3D is
-  needed it converts into **cube nodes** of its own size, which hold 3D
-  fields as well and split into eight. So far terrain costs 2D grids only,
+  needed, cube nodes (the octree's, which hold 3D
+  fields as well and split into eight) lie over it: the two are separate
+  trees, and the octree's roots (2¹⁰ units) lie over loaded column roots
+  (`world/world-trees`). So far terrain costs 2D grids only,
   and 3D grids are kept near viewers, where players have built and
   (deferred) where `overhang` is high.
 - **The ends of the tree:** nodes halve strictly from the roots to the
-  chunks (a convert keeps the size), one bin per level.
+  chunks, one bin per level.
   - **The chunk** (64 units, full detail) holds only its own, finest bin
     (octaves of about 2 units, sampled per voxel) plus the non-octave
     per-voxel work: hash noise for speckle and material variation, and the
@@ -284,11 +290,10 @@ declared surface range and sampled extremes, not octave amplitudes.)
     128, 256, 512-unit nodes): although every octave below about 16 units is
     visible only within the full-detail radius, keeping them as levels lets
     terrain degrade gracefully. When generation falls behind (fast flight,
-    a weak CPU, a burst of new terrain), the mosaic draws the best level
+    a weak CPU, a burst of new terrain), the drawing uses the best level
     already generated and refines it level by level, so terrain sharpens
-    in rounds, drawn for a moment as the next rung's coarser blocks, or
-    beyond 4-unit blocks as the parent's surface (`render/terrain`), so
-    giant blocks never show, rather than leaving gaps. Only a Vicinity's chunks
+    in rounds. The lag shows as a held parent, a probe or a coarse sub-cube
+    (`world/world-trees`), never a hole. Only a Vicinity's chunks
     need full detail, for the simulation; terrain beyond can lag visually.
   - The exact assignment of octaves to levels (with lacunarity not
     exactly 2) is to settle; levels just below the roots may hold none.
@@ -299,14 +304,14 @@ declared surface range and sampled extremes, not octave amplitudes.)
   per level, keeping level-of-detail transitions smooth and pops small.
   With capacity, one turn generates a chunk with its missing fine
   ancestors, at no more latency than folding them would give; when
-  behind, the planner generates one level at a time and the mosaic draws
+  behind, the planner generates one level at a time and the drawing uses
   whatever is ready.
-- **Refinement makes all of a node's children at once** (eight cube
-  nodes or four column nodes by a split, or a column's cube nodes by a
-  convert); for
-  cube nodes, the unit of
-  refinement is a node's eight children, since the mosaic only ever swaps a
-  parent for all of them. One operation evaluates one contiguous grid at
+- **A request can make all of a node's children at once** (eight cube
+  nodes or four column nodes by a split; `Request::childMask` lets it make
+  a subset). Refinement as built makes only the seen children of a cube
+  node, and the 3D swaps per octant (`world/world-trees`); the 2D swaps when
+  all four children are installed. The argument for the request is the
+  shared aprons. One operation evaluates one contiguous grid at
   the children's spacing over the parent's box (2N per axis plus one far
   edge and one apron around the whole), interpolates the parent's composed
   field onto it in one pass, and runs one bulk call per key; each child's
@@ -314,8 +319,8 @@ declared surface range and sampled extremes, not octave amplitudes.)
   are shared samples rather than separate evaluations (for N = 64, about
   11% fewer samples in 3D and 7% in 2D). A 2D field is evaluated once per
   footprint, shared by the upper and lower children above it, halving its
-  work. The children are created, stored and released together, as one
-  sibling set; certainly solid or air children carry a flag and no data.
+  work. A request's children are created together, as one
+  sibling set (the built view keeps only the seen ones); certainly solid or air children carry a flag and no data.
 - **What is stateless, and what is stored.** The noise function is
   stateless: evaluating an octave at a point is a pure function of position
   and seed, holding nothing between calls, and a lattice corner's value is
@@ -369,8 +374,8 @@ declared surface range and sampled extremes, not octave amplitudes.)
   generated fresh, added to the parent's composed field, and dropped. A
   field with no octave in the level's bin is not copied: the node's turns
   read it from the nearest ancestor holding it, interpolating as needed
-  (for the coarse regional fields, a root, whose fields stay resident
-  whenever it is loaded, `world/surveyor`).
+  (for the coarse regional fields, a root's; no node keeps fields
+  resident now, so a request samples its own grid, `world/cartographer`).
   Meshing, `surface`, bounds, materials and replication all consume
   composed fields, never a single band, and a node needs only its own
   grids and those ancestors', so it can be drawn, sent or evicted on its
@@ -452,7 +457,7 @@ declared surface range and sampled extremes, not octave amplitudes.)
      −8,192 to 8,192), and whether anything solid may lie above the
      surface (Terra: no; a height field whose caves only carve). Whatever
      needs "below everything" or "above everything" (the view's gap walk,
-     the 2D tiles' lowest top, the 3D's sky) reads the declared values.
+     the 2D's lowest top, the 3D's sky) reads the declared values.
   2. **3D classification from samples, relative to the level.** A cube
      node is Air (or Water) when its own samples find nothing else there:
      a statement about its level, not a promise about full detail. It
@@ -496,7 +501,9 @@ declared surface range and sampled extremes, not octave amplitudes.)
   above 2¹³ hold no 3D data, so a cube node's 3D chain starts at the 2¹³
   cube containing it, its parent field there taken as zero; Terra's 3D
   density octaves are all binned at or below 2¹³, so nothing is lost. The
-  cube nodes a column node converts to start the same way.
+  cube nodes are the octree's, whose roots are 2¹⁰; the ceiling is the
+  Cartographer's bound (`kCubeCeilingLog2`), and each request samples
+  directly (v0.2.15).
 - **Reconstruction:** trilinear for coarse levels; cubic for levels drawn
   near the player, where trilinear's creases and periodic variance banding
   would show. Each octave keeps its own lattice offset, so lattice points
@@ -518,13 +525,12 @@ declared surface range and sampled extremes, not octave amplitudes.)
 - **Open:**
   - **What a node stores at each distance** (to settle in v0.2.10). Column
     nodes: metadata on the CPU and a simplified mesh in VRAM, their fields
-    regenerated from the root when they refine (`world/surveyor`, decided
-    2026-11-29). Cube nodes: metadata too (decided 2026-11-29); their 3D
+    regenerated when they refine, from no resident fields (decided
+    2026-11-29; the roots keep none now, `world/surveyor`). Cube nodes: metadata too (decided 2026-11-29); their 3D
     fields (about 1.1 MB a field on 66³ as 32-bit floats) and the Brick or
     coarse Brick at 1-, 2- or 4-unit spacing they are meshed from
     (`world/brick`, `render/terrain`'s rungs) exist only during the turn
-    that builds the mesh. Kept: the roots' fields (so regeneration starts
-    at a root), the Vicinity's Bricks, which are
+    that builds the mesh. Kept: the Vicinity's Bricks, which are
     authoritative, edited chunks' blobs, and a sibling set's data while it
     is refined. Refinable later if memory or regeneration time asks; v0.2.12
     measures peak scratch memory during generation.
@@ -691,7 +697,7 @@ declared surface range and sampled extremes, not octave amplitudes.)
   representation. Private to the representation.
 
 ## world/chunk-meshing — Meshing is a per-representation chunk query, isolated per chunk; seams belong to the LoD design
-- **Open:** occlusion culling and AO (later layers); whole-chunk remesh cost
+- **Open:** CPU flood-fill occlusion (GPU Hi-Z occlusion is built) and AO (later layers); whole-chunk remesh cost
   and seam cost, to measure in v0.2.
 
 - **Scope:** chunks at full detail (actors in a Vicinity, and full-detail
@@ -710,8 +716,10 @@ declared surface range and sampled extremes, not octave amplitudes.)
      by the frame thread over its render table (`engine/frame-thread`),
      from v0.2.17. It decides what is drawn; the visibility hints that
      decide what is refined (`world/progressive-lod`) are a separate,
-     World-side fill that may reuse the same connectivity data, not yet
-     scheduled. GPU depth-pyramid occlusion is a later step.
+     World-side fill that may reuse the same connectivity data.
+     *[not reached: the CPU flood fill is not built. GPU two-pass depth-pyramid
+     (Hi-Z) occlusion is built (v0.2.16), and the terrain's refinement
+     signal is the seen samples, `world/world-trees`.]*
 - **Face rule (who owns a boundary face):** a chunk emits faces only for **its
   own cells**, treating cells outside it as air (isolated meshing, below). A face between two cells is drawn on the side whose cell is not
   covered by the other: opaque next to non-opaque → the opaque side's face;

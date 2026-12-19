@@ -68,7 +68,9 @@ questions. Its residency and membership planning is specified in
   portals (so membership is decided per world anyway), and the one thing
   that must not stall planning, storage I/O, has its own actor, the
   Registrar. More actors can be split out later if a turn grows too long
-  (the LoD flood fill is already a World-owned sub-actor).
+  (the LoD flood fill is already a World-owned sub-actor *[not reached: it is
+  not built; terrain refinement uses the seen samples, probes and the sweep,
+  `world/world-trees`]*).
 
 ## The Registrar: the world's persistence actor
 - **One per World, a child of it.** It owns the world's store: the SQLite

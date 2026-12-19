@@ -103,8 +103,41 @@ contracts, invariants and open questions.
   laid out geometrically around the viewpoint; the Surveyor marks out
   structure only and the tree builds it, deciding with the data what to
   make and whether the 2D shows. Convert is no longer used. The bullets
-  below on one tree, convert and "the tree is a store" describe the
-  earlier design until this document is revised.
+  below describe an older and wider design (one tree, convert, "the tree
+  is a store", the sky and the residency tiers). Where that is outdated it
+  is corrected; where it is intent for later it stays, marked *[not
+  reached: …]*; the plan as built follows.
+- **The plan as built (v0.2.16)** (`src/surveyor.h`; why it is so,
+  `design/world-trees.md`; the mechanics, `design/terrain-states.md`). The
+  Surveyor marks out structure from the viewpoint and the trees' metadata,
+  with no noise; the trees build it.
+  - **Intent per cube node:** its `detail` (Full, Coarse2, Coarse4, Coarse8,
+    or Coarse16 for a root drawn whole; None if no longer wanted), `eager`
+    (make it first, and never release it) and `alwaysFine` (its sub-cubes
+    are drawn fine at once). Today the eager and always-fine nodes are the
+    3×3×3 chunks around the viewpoint's.
+  - **The rungs come from one radius:** `rungRadius` (256) times the cell
+    size, so the bands of 1-, 2-, 4-, 8- and 16-unit cells reach 256, 512,
+    1,024, 2,048 and 4,096. The 3D's own reach is `reach3D` (2,048): cube
+    roots (1,024 apart) whose centres are within it are wanted. The
+    handover (1,024) is the 2D's: where its level rule changes, its cap, and
+    the reach of the sweep and the frontier probes.
+  - **The split rule:** a cube node splits while its centre is within its
+    children's fine reach (`fineReach` / 2 of the band's radius) plus
+    `splitLead` (12.5%, a placeholder), never past its own radius. A root
+    that is not split is drawn whole, as `Coarse16`. Detail is by distance
+    alone, so the plan doesn't depend on the terrain.
+  - **Hysteresis (1/8):** a node that split stays split until the viewpoint
+    is 1.125 times as far as it split at. So the plan depends on what is
+    split, not on the viewpoint alone.
+  - **One rung per plan:** a plan that leaves refinement for later is
+    repeated after 0.5 s, so the tree is never asked for several rungs at
+    once.
+  - **Frontier probes:** `Surveyor::markFrontierProbes` marks the unmade
+    leaves within the handover that lie below the ground beside a made node
+    that isn't solid, so the view stands a probe for each until it is made.
+  - **The quadtree** is planned separately and is 2:1 balanced
+    (`Surveyor::plan2D`); the octree is not.
 - **One tree spans the whole view, its shape following the data**: there is
   no separate structure for far terrain; every node
   from the 2¹⁷-unit roots (the view radius) down to chunk-sized leaves is
@@ -120,23 +153,21 @@ contracts, invariants and open questions.
     is hidden from above: the undersides of shelves, arches and floating
     islands, and the walls of openings under their rims. A **cube node**
     holds 3D fields as well, and splits into eight.
-  - **Two operations, kept apart** (v0.2.12): **split**
-    (a column into four half-size columns, a cube into eight half-size
-    cubes) and **convert** (a column into cube nodes of its own size,
-    stacked over its surface band; the rest of its height is certainly
-    solid or air and gets none). So any column node, at any size, becomes
-    3D by itself, and 2D and 3D mix freely at every level, down to a single
-    chunk-sized 3D node among 2D ones.
+  - **One operation, split** (a column into four half-size columns, a cube
+    into eight half-size cubes). A column node is never converted to cube
+    nodes (owner, 2026-12-04): the quadtree and the octree are separate
+    trees, and the octree's roots lie over the loaded column roots
+    (`design/world-trees.md`).
   - **The tree is a store; the Surveyor decides** (v0.2.12): the tree
-    loads and evicts roots and splits, converts and merges nodes when
-    told; the Surveyor, which alone knows the viewpoints, decides which.
+    loads and evicts roots and splits and merges nodes when told; the
+    Surveyor, which alone knows the viewpoints, decides which.
   - **What a column node keeps: metadata only**. Far
     terrain changes rarely (a player crosses miles over hours, and sits
     for hours where terrain 10 miles away doesn't change), so memory
     counts and regeneration speed hardly does. A column node generates its
     fields, builds its mesh, uploads it and keeps only its level, bounds
-    and flags; refining regenerates its fields from the root (cheap in 2D,
-    one node's footprint per level) as low-priority work. A small cache of
+    and flags; refining regenerates its fields by a request that samples
+    the node's own grid (cheap in 2D) as low-priority work. A small cache of
     recent nodes' fields with a fixed budget is the fallback if back and
     forth movement makes regeneration show. Target: the far field in about
     1 MB of CPU memory.
@@ -144,49 +175,54 @@ contracts, invariants and open questions.
     the Vicinity every node, column or cube, keeps its level, bounds and
     flags on the CPU and its mesh in VRAM; its fields, and the Brick or
     coarse Brick it is meshed from, exist only during the turn that builds
-    the mesh. Ancestors drop their fields as well (but keep their meshes,
-    so coarsening is instant and an ancestor is the fallback while its
-    children generate, for perhaps 15–30% more VRAM), so nothing 3D is kept
+    the mesh. Ancestors drop their fields as well. The quadtree's column nodes keep
+    their meshes, so coarsening is instant and an ancestor is the fallback
+    while its children generate, for perhaps 15–30% more VRAM. The octree
+    holds a split node's meshes differently: the view keeps them off the GPU
+    once its children cover it, and reinstalls them on a retreat
+    (`design/terrain-states.md`, "Sub-cubes"). So nothing 3D is kept
     outside the Vicinity (keeping near cube nodes' Bricks would be about
     1,500 chunks at about 64 KB, roughly 100 MB; their 3D fields about
     1.1 MB a field per 66³ node), and sparse storage near the surface isn't
-    needed for now. The exceptions: **the roots keep their fields**
-    (at most 9 roots, a few MB: about 64 KB per 2D
-    field on 128², about 144 KB per regional 3D field on 33³), so
-    regenerating any node is one Cartographer request from its root
-    (`worldgen/cartographer`); the Vicinity's chunks keep their
-    authoritative Bricks, edited chunks keep their blob (the Brick is
-    rebuilt from it to remesh), and a sibling set keeps its data while it
-    is being refined. The cost is regeneration: entering a region
-    regenerates each chunk's chain of ancestors, background work at a
-    walk, and measured on the low-spec machine from v0.2.12.
+    needed for now. The exceptions: the Vicinity's chunks keep their
+    authoritative Bricks, and edited chunks keep their blob (the Brick is
+    rebuilt from it to remesh). *[current: since v0.2.16 the roots keep no
+    fields either (`terrain_tree.h`, owner, 2026-12-11): regenerating any
+    node is one Cartographer request that samples its own grid
+    (`worldgen/cartographer`).]* The cost is regeneration, background work
+    at a walk; the earlier design's chain of ancestors per chunk is not
+    built.
   - **A ceiling on cube nodes: 2¹³ units** (about 1.6
-    miles). Above it the tree is column nodes only. It is where Terra's
+    miles), a bound of the Cartographer (`kCubeCeilingLog2`). *[current:
+    the octree's roots are 2¹⁰ units (`cubeRootLog2`), wanted only within
+    `reach3D` (2,048, about 0.4 mile), so the 3D reaches 2,048 and the
+    ceiling is not met.]* Above it the tree is column nodes only. It is where Terra's
     coarsest 3D density octaves (about 256 units) are binned (a node holds
     octaves down to about 1/32 of its size, and 2¹³ / 32 = 256), so a
     larger cube node would hold no 3D octave of its own and the ceiling
-    costs no detail. At most eight cube levels (2⁶ to 2¹³), and 3D at most
-    about 5 miles out. Beyond that only what is visible from above is drawn: overhangs
+    costs no detail. At most eight cube levels (2⁶ to 2¹³) under that bound. Beyond the 3D's reach only what is visible from above is drawn: overhangs
     and arches are sub-pixel there, and a large floating island shows as a
     mesa down to the ground, wrong only side-on from miles away, accepted
     for Terra's naturalistic terrain and probably engine-wide.
   - **Constants for now, not per dimension**: the view
-    radius and root size (2¹⁷), the cube-node ceiling (2¹³) and vertical
+    radius and root size (2¹⁷), the Cartographer's cube-node ceiling (2¹³) and vertical
     columns are Terra's and are hard-coded until another dimension needs
     otherwise (Enigma is Terra tilted; what Aether can see from afar is
     unknown). If it
     ever matters, a column node could hold a second height (the bottom of
     a gap) in the regions that need it.
   - **When a node is 3D: simple rules first** (no
-    sampling heuristics in the first version): column nodes by default; a
+    sampling heuristics in the first version). *[current: the octree is
+    laid out by distance alone (the plan as built, above), and nothing is
+    converted; rule 1 holds in that form, rules 2 and 3 are not reached.]*
+    Column nodes by default; a
     column node is converted only if it is small (at most 1,024 units
     across, a placeholder) and
     1. its own terrain (its footprint over its surface band) comes within
        a fixed radius of each viewer (a placeholder of about 1,000 units,
-       the handover to a surface; inside it they are drawn as real blocks
-       to about 250 units and as 2- and 4-unit coarse blocks beyond,
-       `render/terrain`; v0.2.14 added the 8-unit rung out to 2,048, and
-       v0.2.15 draws the 2D as triangles from the handover, 1,024). Larger nodes near a viewer keep splitting in 2D,
+       the handover to a surface; inside it they are drawn as blocks in the
+       rungs, one radius times the cell size (256, 512, 1,024, 2,048),
+       `render/terrain`; the 2D is triangles from the handover, 1,024). Larger nodes near a viewer keep splitting in 2D,
        so 3D covers only the nodes that need it. Later, also the space a
        viewer can see (the cavity a viewer underground is in), not a solid
        ball: deep rock no one can see stays absent;
@@ -198,10 +234,12 @@ contracts, invariants and open questions.
        ancestors' footprints), and later structures with 3D form;
     Bounding each node's hidden structure (the ramp's width, the size of
     cave mouths) could later replace the fixed radii.
-    (v0.2.15, owner, 2026-12-05: cube nodes under 2D tiles are planned by
-    distance alone, knowing nothing of the surface, so the plan stays a
-    pure function of the viewpoint. Where a 3D leaf and a 2D mesh both
-    exist, both are drawn; the visual glitches are deferred.)
+    (v0.2.15, owner, 2026-12-05: cube nodes are planned by distance
+    alone, knowing nothing of the surface, so the plan stays a pure
+    function of the viewpoint. Where the 3D and the 2D both exist, the
+    3D is drawn first and writes a stencil, and the 2D draws only where it
+    is clear: `design/terrain-states.md`, "The draw rule", which also lists
+    the accepted artifacts.)
   - **Why not a separate far height field** (a quadtree or clipmap beyond
     an octree, the usual choice of terrain engines): it would be two
     structures with a handover band whose joint must never show, no fit
@@ -215,7 +253,7 @@ contracts, invariants and open questions.
     chunk's chain of ancestors.
 - **`Terrain` is a sparse tree of terrain nodes,** owned by the World.
   Roots are world-aligned 2¹⁷ units
-  boxes (the view radius); **they never move:** the Terrain is a forest of
+  boxes (the view radius; the octree's roots are 2¹⁰, `world/world-trees`); **they never move:** the Terrain is a forest of
   roots on a fixed grid at multiples of 2¹⁷ in world coordinates, and every
   node below them has a fixed, aligned place, so a node's content depends
   only on its position and the keys, never on where a viewer is. The roots
@@ -226,15 +264,14 @@ contracts, invariants and open questions.
   are needed, with hysteresis, so a root changes only after miles of
   travel. The roots are column nodes, covering every height, so where the
   surface falls never matters; each node splits into half-size children
-  (four column nodes, or eight cube nodes, above), strictly (a convert
-  keeps the size), down to chunk-sized leaves at full detail
+  (four column nodes, or eight cube nodes, above), strictly, down to chunk-sized leaves at full detail
   (`world/octave-pyramid`: one bin of scale per level, the roots folding
   in the coarsest octaves). A node's content is its **composed field**:
   its parent's composed field interpolated onto its own grid, plus the
   octaves of its own bin, and refining adds children without touching the
   parent (`world/octave-pyramid`). Below the roots nodes keep only
-  metadata and their mesh (above), so refinement regenerates the chain
-  from the root's resident fields in one request. **A node is never evicted while it
+  metadata and their mesh (above), so refinement is one request that samples the
+  node's own grid, with no resident fields (`terrain_tree.h`). **A node is never evicted while it
   has resident descendants:** coarsening evicts children before parents,
   so the resident tree stays connected to its roots and needs plain
   pointers only, and refining again always starts from a resident parent.
@@ -249,6 +286,9 @@ contracts, invariants and open questions.
   grids by a chain request from the root (`worldgen/cartographer`), and tree
   readers use a node only once its sibling set has completed. **Shape
   refinement makes all of a node's children at once** (four or eight), by one sibling set per parent
+  *[current: the Cartographer can (`Request::childMask` lets it make a subset);
+  the view makes only the seen children of an octree node on an upgrade,
+  `design/terrain-states.md`, "The upgrade"]*
   (`world/octave-pyramid`), since siblings share internal aprons and
   evaluate 2D fields once per footprint; the mosaic needs all of them whenever
   a parent is refined for drawing, and where only a chain is needed (a
@@ -284,19 +324,25 @@ contracts, invariants and open questions.
 - **Residency centres on the mosaic.** The **mosaic** is the set of tree
   nodes currently drawn: a boundary across the tree such that every
   point in view is covered by exactly one node, fine near the viewer and
-  coarse far away, each node drawn at its own level. Desired residency is a
+  coarse far away, each node drawn at its own level (in the 3D, as eight
+  sub-cubes, each fine or coarse). Desired residency is a
   mosaic plus the ancestors of its nodes (a node is never evicted while it
   has resident descendants), and the delta is how the mosaic changes
   between planning turns; as a viewpoint moves, the mosaic refines ahead of
   it and coarsens behind it. **Refine by
-  replacing, never by carving out:** all its children (four or eight, trivial ones
-  included) are generated while the parent is still drawn, then the parent's
-  render item is swapped for the children's in one change, applied by the
-  frame thread in one frame once all their uploads are complete
-  (`invariant/frame-thread/only-completed-uploads-drawn`), and coarsening is
-  the reverse (the "chunked LOD" approach). Neighbouring nodes in the mosaic
-  differ by at most one level (2:1 balance), keeping the seams skirts cover
-  small.
+  replacing, never by carving out** (the "chunked LOD" approach), and
+  coarsening is the reverse. For the quadtree all its four children are
+  generated while the parent is still drawn, then the parent's render item
+  is swapped for the children's in one change, applied by the frame thread
+  once all their uploads are complete
+  (`invariant/frame-thread/only-completed-uploads-drawn`), and neighbouring
+  column nodes differ by at most one level (2:1 balance, `Surveyor::plan2D`),
+  keeping the seams skirts cover small. For the octree the swap is per
+  octant: each octant of the held parent is replaced when its child is
+  ready, only the seen children are made, and the unmade ones get probes
+  (`design/terrain-states.md`, "The upgrade"). Nothing balances the octree:
+  its neighbours differ by whatever the split rule gives, and the seams
+  between sub-cubes are closed by caps.
 - **Edited chunks in the tree:** ancestors covering an edited chunk keep a
   small override grid, downsampled from its content, that replaces the
   synthesised composed field inside its footprint.
@@ -437,7 +483,8 @@ contracts, invariants and open questions.
   raises visible through `visibleUntil`), and when an item leaves the plan
   it pushes a retire descriptor to the frame thread ("Meshes and the GPU" in
   `design/concurrency.md`). Render items are chunk meshes near the player,
-  terrain nodes further out, each drawn at its level, and the sky; what
+  terrain nodes further out, each drawn at its level (a cube node as eight
+  sub-cubes, each fine or coarse), and the sky; what
   each is drawn as, band by band, is `render/terrain`.
 
 ## Generation and loading work
@@ -446,10 +493,15 @@ contracts, invariants and open questions.
   priority, `world/progressive-lod`'s stages); the delta against the
   recorded level becomes goals, each with a priority (distance rings
   around each viewpoint, updated when a viewpoint enters a new chunk).
-  As built (v0.2.15, `world/octave-pyramid`): beyond the handover a
-  column node's sample spacing is at most d / 128 (`levelK`, a power of
-  two), and its early stop depends on that density and the haze's
-  contrast alone.
+  *[current: for terrain, what is wanted in the 3D is driven by distance
+  (the plan) plus what pixels have shown (the seen samples, the probes and
+  the sweep), as request classes Eager, Screen, Transition and Sweep; see
+  `design/world-trees.md`, "What feeds the trees".]*
+  As built (`surveyor.h`, `world/octave-pyramid`): a column node's sample
+  spacing is at most d / 128 (`levelK`, a power of two) within the
+  handover and d / (64√2) beyond it (`levelKFar`), never finer than the cap,
+  and its early stop depends on that density and the haze's contrast
+  alone.
 - **Generate, load or downsample:** a chunk with a manifest entry is loaded
   from its chunk blob; one without is generated by the Cartographer, in function
   actors offered by the World (`worldgen/cartographer`,
@@ -461,10 +513,11 @@ contracts, invariants and open questions.
   out twice; if viewpoints move on meanwhile, its result still lands
   (generation is monotonic) and is kept or withdrawn.
 - **Meshing is a goal of its own,** whose rule needs its TerrainNode, so it
-  runs as soon as the node is done, while the data is warm. **The first
-  implementation meshes and draws every level,** so progressive refinement
-  can be seen as it happens; meshing only what the mosaic will draw comes
-  later (`Open`).
+  runs as soon as the node is done, while the data is warm. *[current:
+  only draw nodes (an octree leaf at its rung's size, or a cube root
+  drawn whole) and water boxes are meshed, not every level (invariant 9,
+  `design/terrain-states.md`); the quadtree meshes each column node it
+  draws.]*
 
 ## The simulation budget
 - **Demand** comes from viewpoints (every sense may ask for distant places
@@ -539,7 +592,8 @@ contracts, invariants and open questions.
     of a needed deep chunk is its chain of cube ancestors from the 2¹³
     level down, each refinement making all eight children, computed though
     not necessarily drawn or kept (outside the Vicinity cube nodes keep
-    metadata only, above).
+    metadata only, above). *[current: the octree's roots are 2¹⁰, and a
+    request samples its own grid, so there is no chain of ancestors.]*
 - **Simulation effort tails off with distance, not at a cliff:** closed
   forms make a process's state correct whenever it is next checked, so
   far running chunks are checked less often rather than stopped, then
@@ -676,9 +730,12 @@ These mechanisms check the invariants below; each invariant's
   difference between desired and current residency in that turn.
   - **Enforced:** fatal check: asserts and counters.
 - **`invariant/surveyor/ancestors-first`** — No terrain-node node is
-  generated or installed unless its parent exists, and the mosaic covers the
-  view with no overlaps, each node's neighbours in the mosaic within one level
-  of it (2:1).
+  generated or installed unless its parent exists, and the quadtree's
+  nodes in the mosaic cover the 2D view with no overlaps, each node's
+  neighbours within one level of it (2:1). The octree's mosaic overlaps by
+  design (the 2D and the 3D both draw, the stencil decides; a held parent
+  overlaps its children while a swap is in progress); its rules are
+  invariants 10 to 13 of `design/terrain-states.md`.
   - **Enforced:** fatal check: asserts and counters.
 
 ## Open
@@ -688,22 +745,12 @@ These mechanisms check the invariants below; each invariant's
   changes, ranked by screen-space error removed per unit of work plus hard
   needs (a Vicinity's chunks, a body waiting at the edge); joining is a
   fixed cascade and needs none of this.
-- **Which levels are meshed, after the first implementation:** meshing
-  only what the mosaic will draw saves work and the per-frame upload budget
-  when generation is ahead; when it is behind, the best level ready needs
-  a mesh in time to be drawn. The likely shape is a **delayed fallback
-  mesh step** for each intermediate level, runnable only after a delay
-  (perhaps a frame count since the request), which abandons itself if
-  finer meshes covering its box already exist; this needs a Dispenser
-  feature for delayed steps (`engine/dispenser`). A prediction from
-  measured throughput is the alternative. Multi-level swaps (a node replaced by a complete
-  covering of its descendants several levels down, under 2:1 balance)
-  would let the mosaic skip unmeshed levels.
-- **Managing the tree:** enforcing 2:1 balance (one refinement can force
-  neighbours to refine), the latency of replace-on-refine needing all
-  its children (prefetching one level ahead), hysteresis bands per
-  level, and the memory budget and eviction order for terrain nodes,
-  full detail included.
+- **The 3D's open questions** are in `design/world-trees.md`, "Open".
+  The delayed fallback mesh step, multi-level swaps and the latency of
+  replace-on-refine, listed here earlier, are answered for the octree by
+  held parents, the per-octant swap and making only seen children.
+- **Managing the tree:** the memory budget and eviction order for
+  terrain nodes, full detail included; 2:1 balance is the quadtree's only.
 - **Fast-flight streaming:** velocity-led read-ahead for the tree as well
   as for chunks, the swap rate, and the cleave halt rate a fast mover
   causes.
