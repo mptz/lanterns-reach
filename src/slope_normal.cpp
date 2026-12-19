@@ -176,9 +176,18 @@ std::vector<std::uint8_t> ofBrick(const Field& field) {
 }
 
 std::vector<std::uint8_t> ofCoarse(const Field& fine, const PaletteBrick<StateId>& coarse, const StateTable& states) {
-    const std::vector<std::uint64_t> rows = filledRows(coarse, states, E / 2);
+    std::vector<std::uint64_t> rows = filledRows(coarse, states, E / 2);
     std::vector<std::uint8_t> out(kBrickCells, 0);
     constexpr int H = E / 2, R = kRadius;
+    // The corner's far side counts as filled, as the Brick's edge does
+    // (exposedRow): a cell exposed only toward a neighbouring node (a boundary
+    // wall) has no slope on any of the six sides, as in the fine mesh; before,
+    // the air past the corner lit the three far sides' walls and not the near.
+    for (int z = 0; z < E; ++z)
+        for (int y = 0; y < E; ++y) {
+            std::uint64_t& r = rows[static_cast<std::size_t>(y + E * z)];
+            r = (y >= H || z >= H) ? ~std::uint64_t{0} : (r | ~((std::uint64_t{1} << H) - 1));
+        }
     // A block's code is its 8 fine cells' gradients summed (Field::blockCode).
     // Away from the Brick's edges (no box clamped) the 8 boxes per side differ
     // only by the cell's offset in the block, with the same volume and the same

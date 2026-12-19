@@ -291,7 +291,13 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
    corner (37 coarse meshes, real terrain and water); `testSeamNormals` the
    block sums against the block code. The five captures are unchanged. Left:
    the other blocks at the Brick's edges (half to two thirds of the exposed
-   coarse cells were edge blocks) keep the 8 clamped gradients. A whole-Brick table of the 2×2×2 sums, and keeping them as computed, were
+   coarse cells were edge blocks) keep the 8 clamped gradients. The corner's far side now counts as filled, as the
+   Brick's edge does, so a boundary wall has no slope normal on all six sides (it
+   lit the three far sides' walls only, from the air past the corner): about a
+   quarter of the edge blocks' remaining cost (6 to 13 ms a run); 645 pixels
+   change at far-field, 7 at mountains and underground. The rest, real surface
+   near a node's edge (18 to 28 ms a run), needs a halo of neighbour cells for
+   `slope::Field`, from a Cartographer apron one sample deeper (3): not built. A whole-Brick table of the 2×2×2 sums, and keeping them as computed, were
    tried and measured no faster.
 
 The design is written up in `design/terrain-states.md`; `octree-overhaul.md`
