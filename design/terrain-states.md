@@ -11,7 +11,7 @@ the draw rule can be checked one by one (`versions.md` v0.2.16 step b).
 **Status:** a working draft for v0.2.16, built: v0.2.16 b, the octree
 overhaul (`proposals/octree-overhaul.md`: sub-cubes, the always-fine mark,
 the seen signal, probes; marked "(octree)") and octants as nodes
-(`proposals/octree-unified-nodes.md`: octant nodes, the swap per octant, the
+(`attic/octree-unified-nodes.md`: octant nodes, the swap per octant, the
 split rule, roots drawn whole, the rungs from one radius; marked "(unified
 nodes)"). "Today, and what changes" compares the proposal with the code at
 step a, and is history now. Design docs record intent, not implementation

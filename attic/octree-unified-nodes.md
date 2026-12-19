@@ -1,7 +1,8 @@
 # Octree: octants as nodes (one containment model)
 
-Status: built in stages 1 to 4 (branch `octree`); stage 5 decided. The design
-is now in `design/terrain-states.md`; this records how it got there. It follows from the octree
+Status: closed (2026-12-17): built in stages 1 to 4, stage 5 decided. The design
+is in `design/terrain-states.md` and its open questions in
+`proposals/octree-overhaul.md`; this records how it got there. It follows from the octree
 overhaul (`proposals/octree-overhaul.md`; history in
 `attic/octree-overhaul-history.md`) and replaces the experiment knob
 `terrain.splitReach`, which this makes unnecessary.

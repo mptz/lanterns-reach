@@ -251,13 +251,18 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
   with only water surface stays coarse, and its surface is still drawn (a node
   made for a sighting installs coarse at once, a probe makes an unmade child).
   Revisit only if a seam between coarse and fine water shows.
-- **Octants as nodes** (built; `proposals/octree-unified-nodes.md`). An octant
+- **Octants as nodes** (built; the record in `attic/octree-unified-nodes.md`, the design in `design/terrain-states.md`). An octant
   of a node is one node, keyed for its sub-cube state; a node splits only where
   its children's detail is wanted (its children's fine reach plus a 12.5%
   lead, `terrain.splitLead`), the swap is per octant, a cube root unsplit is
   drawn whole at 16-unit cells, and the rungs come from one radius
   (`terrain.rungRadius`, 256). Per-node coarse meshes stay (stage 5). The
   coarse mesh is 58 to 65% of 3D meshing time, the next thing to look at.
+- **The split lead and the rungs.** The lead (`terrain.splitLead`, 12.5%) is a
+  placeholder that works (owner, 2026-12-17: left as is); it was meant to become
+  the distance moved in a fixed time at the movement mode's top speed. Whether
+  the rungs' radius (`terrain.rungRadius`) should be shared with the 2D's level
+  rule (`levelK`) is open.
 - **Holes after a turn.** The aim is that lag shows as coarseness, never a
   hole. Turning toward an unseen octant shows a probe on a new line of sight,
   briefly; accepted for now.

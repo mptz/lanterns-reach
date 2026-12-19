@@ -2071,7 +2071,7 @@ near water's options (h); the material audit (i).
     3D node's Brick ends at its box, so its slope normals clamp at its faces
     (they bend there and disagree with the neighbour's) and the blocks near
     its faces miss the fast coarse-normal path (18 to 28 ms a run of real
-    surface near node faces, `proposals/octree-unified-nodes.md`, stage 5). The Cartographer
+    surface near node faces, `attic/octree-unified-nodes.md`, stage 5). The Cartographer
     already samples an apron (`kApronSamples`, 2) that stops at the Brick: one
     sample deeper (3) covers the normals' box reach. With it, the question of
     a Brick of any m × n × p (the coarse meshes' 32³ in a 64³ array; a halo
