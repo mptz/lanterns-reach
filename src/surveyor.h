@@ -34,17 +34,17 @@
 //     nodes stage 4); a leaf's detail is its size's rung (64 Full, 128 Coarse2,
 //     256 Coarse4, 512 Coarse8, a root drawn whole Coarse16). Every cube
 //     node is planned by distance alike; its leaves are made only where
-//     something asks (the eager chunks, the signals, the seen samples).
+//     something asks (the eager chunks, the seen samples, the probes, the sweep).
 //     Where the 2D and the 3D both draw, the stencil keeps the 2D off the
 //     3D's pixels (octree step 6a), so nothing here divides the ground
 //     between them.
 //   - A made node that is certain (air, water, solid) gets no children.
 //   - Intent, not teardown (owner, 2026-12-04): each cube node's intended
-//     detail (TerrainNode::detail) is Full while it meets the sphere (kept
-//     to its radius × (1 + hysteresis)), else None; a node no longer wanted is
+//     detail (TerrainNode::detail) is its size's rung (Full, Coarse2 ... Coarse16)
+//     while it meets the sphere (kept to its radius × (1 + hysteresis)), else None; a node no longer wanted is
 //     merged at once only if no chunk under it is made, else marked None
 //     (retiring) for the tree to release once nothing under it is drawn.
-//     Coming back into range restores Full with nothing remade.
+//     Coming back into range restores the rung with nothing remade.
 //   - Eager (owner, 2026-12-04: what must be loaded as soon as possible is
 //     the Surveyor's to say): the 3×3×3 chunks around the viewpoint's,
 //     recomputed each plan; the tree makes them first and never releases
@@ -56,7 +56,6 @@
 #include <cstdint>
 #include <limits>
 #include <numbers>
-#include <set>
 #include <utility>
 #include <vector>
 
@@ -88,7 +87,11 @@ struct SurveyorRules {
     // The band of cell size 2^cellLog2 (0 to 4): its outer radius.
     double rungBand(int cellLog2) const { return rungRadius * static_cast<double>(std::int64_t{1} << cellLog2); }
     bool threeD = true;         // false: the quadtree alone, uncapped
-    int cubeRootLog2 = 10;      // the octree's roots: 1,024 (placeholder)
+    // The octree's roots: 1,024 (placeholder). A constant: the plan's radii and
+    // leaf details are written for roots of this size (a root of 2^11 or more
+    // would get no radius and no detail).
+    static constexpr int cubeRootLog2 = 10;
+    static_assert(cubeRootLog2 == cartographer::kChunkLog2 + 4, "the rungs and Coarse16 assume roots of 1,024");
     // Hysteresis (v0.2.16 step a): a node that split stays split until the
     // viewpoint is (1 + hysteresis) times the distance it split at: cube
     // nodes at each rung's radius, cube roots at reach3D, column nodes under
@@ -120,9 +123,8 @@ struct SurveyorRules {
     // meshes equal its own fine ones, so that is within the children's fine reach,
     // fineReach / 2 of its size's radius, plus a lead as a fraction of that
     // (splitLead: the distance the viewer moves while the children are made, so
-    // their detail arrives as it is wanted; 12.5% as a placeholder, the setting looked at
-    // (owner, 2026-12-17) in the splitReach measurement, to become the distance moved in a
-    // fixed time at the movement mode's top speed). The roots (1,024) aren't
+    // their detail arrives as it is wanted; 12.5% is a placeholder (owner, 2026-12-17), to become the
+    // distance moved in a fixed time at the movement mode's top speed). The roots (1,024) aren't
     // drawn, so they keep the whole radius. Never past the node's own radius (a
     // child's detail beyond its band isn't wanted). terrain.splitLead.
     double splitLead = 0.125;
@@ -143,10 +145,9 @@ struct PlanStats {
     int merges = 0;
     int rootsAdded = 0, rootsRemoved = 0;  // column roots
     int heightLookups = 0, heightHits = 0;  // tile centres looked up, and found in the height cache
-    // Drawn cube nodes refined this plan, and of their new children, those
-    // the distance would split too, left to a later plan (v0.2.16 b6: one
-    // rung at a time).
-    int refined = 0, refinementLeft = 0;
+    // Of a refined node's new children, those the distance would split too,
+    // left to a later plan (v0.2.16 b6: one rung at a time).
+    int refinementLeft = 0;
     double milliseconds = 0;
 };
 

@@ -1,5 +1,5 @@
 """ctest seen_check (versions.md v0.2.13 acceptance 7): runs
-`beacon --scenario scenarios/terrain/gaps.json --check-seen` under Xvfb on
+`beacon --scenario scenarios/terrain/seen.json --check-seen` under Xvfb on
 Mesa's lavapipe. Exits 77 (ctest: skipped) without Xvfb or lavapipe.
 
 Usage: check_seen.py BEACON SCENARIO

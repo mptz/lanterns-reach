@@ -23,8 +23,8 @@
 //                        statistics queries, which may perturb the timings)
 //   --check-absorbance   run the scenario's checks.absorbance cases; exits
 //                        non-zero on any failure (glass frames are off for it)
-//   --check-seen         a terrain scenario: after it settles, the gap and face
-//                        signals must go quiet within 10 s, every chunk made
+//   --check-seen         a terrain scenario: after it settles, the terrain
+//                        must go quiet within 22 s, every chunk made
 //                        with a reason, none twice (SeenCheck); exits
 //                        non-zero otherwise
 //   --check-quads        run the shaders' packed-quad unpacking over pinned

@@ -2,7 +2,7 @@
 // (versions.md v0.2.12, "Two trees"): the store (roots, children as boxes,
 // building, merges, what is kept), the Surveyor's quadtree (coverage, detail
 // by distance and the cap, 2:1 balance), the octree (only what may show
-// the surface is made: the eager seed), and the view (the mosaic, the 2D hidden
+// the surface is made: the eager seed), and the view (the mosaic, the 2D stencilled
 // under 3D). Its own ctest entry (terrain_tree). Registered through
 // beacon_tests.cpp.
 
@@ -1444,12 +1444,12 @@ void testSignals() {
     CHECK(t.request(x, y, z, Why::Sample2D, 1.0) && t.requestCount() == 1);  // renewed, not added
     t.expireRequests(3.5);  // seen at 1.0: kept
     CHECK(t.requestCount() == 1);
-    const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    const int sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
     for (int i = 0; i < 20 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(view.settled() && t.requestCount() == 0);
     // Made (or found certain air or solid: a wanted chunk may be).
     CHECK(chunkState(x, y, z) != PlannedAnswer::Pending && !outsidePlan(chunkState(x, y, z)));
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1);  // tagged by the first reason
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1);  // tagged by the first reason
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
     // Expiry: a chunk wanted and not renewed for more than kRequestExpiry.
     const std::optional<std::array<std::int64_t, 3>> other = unmadeNear(target);
@@ -1802,12 +1802,12 @@ void testCoarseSignals() {
         if (t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending) continue;
         CHECK(t.request(b.min.x + 1, b.min.y + 1, b.min.z + 1, Why::Sample3D, 0.0) && t.requestCount() == 1);
         CHECK(t.request(b.min.x + bs - 1, b.min.y + bs - 1, b.min.z + bs - 1, Why::Sample2D, 0.5) && t.requestCount() == 1);  // the same leaf
-        const int gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+        const int sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
         CHECK(view.settled() && t.requestCount() == 0);
         CHECK(t.plannedAt(b.min.x + 1, b.min.y + 1, b.min.z + 1).answer != PlannedAnswer::Pending);  // made, or found certain
         if (t.node(id).classified) {
-            CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1 &&
+            CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 &&
                   t.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
             target = id;
         } else {
@@ -2318,7 +2318,7 @@ void testUnderground() {
 }
 
 // A certain solid chunk (octree step 6e) is made like any node, with a Brick
-// and its occupancy, and answers Drawn: nothing is revealed, nothing sampled
+// and its occupancy, and answers Drawn: nothing is sampled
 // again, and a ray that reaches it stops there. Nothing larger than a chunk
 // is certain solid (cartographer::classify).
 void testSolidChunks() {
@@ -2326,7 +2326,7 @@ void testSolidChunks() {
     rules.rungRadius = 96.0;
     // 478 below the ground at the column of the cave view where rays were
     // seen to stop at solid chunks: the leaves of a block around it, wanted
-    // as gaps' walks would and made (certain siblings with them).
+    // as the sweep's walks would and made (certain siblings with them).
     Terrain t("lantern");
     const WorldPos deep{63598.0, 69632.0, t.heightAt(63598.0, 69632.0) - 478.0};
     Surveyor s(t, rules);
@@ -2391,7 +2391,7 @@ void testUnseenProbes() {
     const std::int64_t x0 = static_cast<std::int64_t>(std::floor(deep.x)), y0 = static_cast<std::int64_t>(std::floor(deep.y)),
                        z0 = static_cast<std::int64_t>(std::floor(deep.z));
     constexpr std::int64_t kReach = 256;
-    // The west half asked for as the sweep would, the rest as a gap would.
+    // The west half asked for as the sweep would, the rest as a sample would.
     for (std::int64_t dz = -kReach; dz <= kReach; dz += 64)
         for (std::int64_t dy = -kReach; dy <= kReach; dy += 64)
             for (std::int64_t dx = -kReach; dx <= kReach; dx += 64)
@@ -2447,7 +2447,7 @@ void testUnseenProbes() {
     }
     seen::Sample sample;
     sample.item = sc[static_cast<std::size_t>(octant)].item + 1;
-    view.noteSamples({sample}, 1, 1.0);
+    view.noteSamples({sample}, 1.0);
     int left = 0;
     for (const TerrainView::SubCube& c : *view.subCubes(target)) left += c.mesh == TerrainView::SubMesh::Probe ? 1 : 0;
     CHECK(left == before - 1 && view.subCubes(target)->at(static_cast<std::size_t>(octant)).mesh != TerrainView::SubMesh::Probe);
@@ -2672,7 +2672,15 @@ struct Rig {
     Terrain& terrain() { return const_cast<Terrain&>(view.terrain()); }
     int violations = 0;  // the trees' invariants broken, over every update (b8)
     ~Rig() { CHECK(violations == 0); }
+    // The renderer's per-item flags as the view sets them (chunkFlags,
+    // terrainKinds), kept across calls as the renderer keeps them.
+    std::map<std::uint32_t, std::uint8_t> chunkFlag, terrainKind;
+    void syncFlags() {
+        for (const auto& [item, f] : view.chunkFlags()) chunkFlag[item] = f;
+        for (const auto& [item, k] : view.terrainKinds()) terrainKind[item] = k;
+    }
     void update(const WorldPos& vp) {
+        syncFlags();
         for (TerrainView::Upload& u : view.update(vp)) pending.push_back(std::move(u));
         requests += view.stats().build.requests;
         reinstalled += view.stats().build.reinstalled;
@@ -2705,7 +2713,6 @@ struct Rig {
     }
     // (Octree step 5) seen samples on a node's sub-cubes, the octants in
     // `octants` (as the renderer's read-back would report them).
-    std::uint64_t seenFrame = 0;
     void see(TerrainNodeId id, std::uint8_t octants) {
         const auto sc = view.subCubes(id);
         if (!sc) return;
@@ -2713,7 +2720,7 @@ struct Rig {
         for (int o = 0; o < 8; ++o)
             if ((octants >> o & 1u) != 0 && (*sc)[static_cast<std::size_t>(o)].quads > 0)
                 samples.push_back({0, 0, (*sc)[static_cast<std::size_t>(o)].item + 1});
-        view.noteSamples(samples, ++seenFrame, now);
+        view.noteSamples(samples, now);
     }
     void settle(const WorldPos& vp) {
         for (int i = 0; i < 4000; ++i) {
@@ -2818,7 +2825,7 @@ std::optional<TerrainNodeId> drawnCubeNode(Rig& rig, const WorldPos& vp, int log
 // Cases 1 and 3 (the 2D and the 3D): with the 3D made over the ground
 // within the handover, the ground near the viewpoint is drawn everywhere,
 // and the 3D never changes which 2D is drawn (octree step 6a).
-void testStatesTiles() {
+void testStatesTwoDAndThreeD() {
     Rig rig("states test", stateRules());
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
@@ -2973,7 +2980,7 @@ void testStatesBelow2D() {
 }
 
 // Cases 6 and 7: an upgrade and a downgrade in the 3D leave no gap. A drawn
-// 2-unit draw node (128) beyond the real blocks; the viewpoint moved to it,
+// 2-unit draw node (128) beyond the 1-unit cells' range; the viewpoint moved to it,
 // so it splits into chunks, and the frame after the plan (nothing new
 // installed yet) still draws its ground; then moved back past the margin,
 // so the chunks retire for it again.
@@ -3011,9 +3018,9 @@ void testStatesUpgradeDowngrade() {
 }
 
 // An upgrade's setting for cases 6 (restated in b6) and 20: a drawn 2-unit
-// draw node (128) beyond the real blocks, the viewpoint moved over it, so
+// draw node (128) beyond the 1-unit cells' range, the viewpoint moved over it, so
 // it splits into chunks; then built with no signal asking, so only what the
-// swap wants is made (the eager chunks and the candidates).
+// swap wants is made (the eager chunks and the seen children).
 namespace {
 struct Upgrade {
     NodeBox box;
@@ -3101,6 +3108,13 @@ void testStatesUpgradeCandidates() {
     int probed = 0;
     for (TerrainNodeId c : u->unseen) probed += rig.view.probeOf(c) || rig.view.terrain().node(c).classified ? 1 : 0;
     CHECK(probed == static_cast<int>(u->unseen.size()) && !u->unseen.empty());
+    // A probe is no terrain chunk and no 2D (its item may be one another node
+    // just retired): flags and kind 0, as the renderer has them.
+    rig.syncFlags();
+    int stale = 0;
+    for (TerrainNodeId c : u->unseen)
+        if (const auto probe = rig.view.probeOf(c)) stale += rig.chunkFlag[*probe] != 0 || rig.terrainKind[*probe] != 0 ? 1 : 0;
+    CHECK(stale == 0);
     int points = 0, undrawn = 0;
     for (const std::vector<TerrainNodeId>* set : {&u->seen, &u->eager})
         for (TerrainNodeId c : *set)
@@ -3174,7 +3188,7 @@ void testStatesLeftToFeedback() {
     if (!left) return;
     const std::uint32_t probe = *rig.view.probeOf(*left);
     const int probesBefore = rig.view.terrain().madeBy()[static_cast<std::size_t>(Why::Probe)];
-    rig.view.noteSamples({seen::Sample{0, 0, probe + 1}}, ++rig.seenFrame, rig.now);
+    rig.view.noteSamples({seen::Sample{0, 0, probe + 1}}, rig.now);
     rig.settle(u->near);
     const bool made = rig.view.terrain().node(*left).classified;
     const bool retired = !rig.view.probeOf(*left).has_value();
@@ -3316,7 +3330,7 @@ void testStatesRetiring() {
 }
 
 // Case 11 (b7): the trees answer two questions about a point, what the plan
-// wants there and what is drawn there now, and a gap walk needs both. In a
+// wants there and what is drawn there now, and a sweep walk needs both. In a
 // downgrade, while the finer nodes retire still drawn (held until the
 // coarser one is): the plan's answer is the coarser node, what is drawn a
 // retiring one. Outside every root: nothing planned and nothing drawn.
@@ -3328,7 +3342,7 @@ void testStatesPointQuery() {
     const auto ix = static_cast<std::int64_t>(vp.x), iy = static_cast<std::int64_t>(vp.y);
     const PlannedAt outside = t.plannedAt(ix + 100000, iy, 0);
     CHECK(outside.answer == PlannedAnswer::NotPlanned && t.drawnAt(ix + 100000, iy, 0) == kNoTerrainNode);
-    // A 2-unit draw node beyond the real blocks: the viewpoint moved over it
+    // A 2-unit draw node beyond the 1-unit cells' range: the viewpoint moved over it
     // (it splits, its chunks made), then back (they retire, held).
     const auto coarse = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 200.0);
     CHECK(coarse.has_value());
@@ -3448,7 +3462,7 @@ void testStatesSeenOctants() {
         if (o == 8) continue;
         ++tried;
         const std::uint8_t before = t.seenOctants(id);
-        rig.view.noteSamples({seen::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7, 7.0);
+        rig.view.noteSamples({seen::Sample{0, 0, sc[static_cast<std::size_t>(o)].item + 1}}, 7.0);
         const std::uint8_t after = t.seenOctants(id);
         marked += (after & (1u << o)) != 0 ? 1 : 0;
         others += (after & ~(before | (1u << o))) != 0 ? 1 : 0;
@@ -3469,7 +3483,7 @@ void testStatesCoarseFirst() {
     Rig rig("states test", upgradeRules());  // coarse nodes beyond the eager chunks
     const WorldPos vp = groundViewpoint("states test");
     rig.settle(vp);
-    const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);  // a coarse node, by a gap's request
+    const auto made = drawnCubeNode(rig, vp, cartographer::kChunkLog2 + 1, 260.0);  // a coarse node, by a sample's request
     CHECK(made.has_value());
     if (!made) return;
     const Terrain& t = rig.view.terrain();
@@ -3554,7 +3568,7 @@ std::optional<std::pair<TerrainNodeId, int>> coarseSubCube(Rig& rig, const World
 const TerrainView::SubCube& subCube(const Rig& rig, TerrainNodeId id, int o) { return rig.view.subCubes(id)->at(static_cast<std::size_t>(o)); }
 void quietAt(Rig& rig, double now) {
     rig.now = now;
-    rig.view.noteSamples({}, ++rig.seenFrame, now);
+    rig.view.noteSamples({}, now);
 }
 bool isFine(const Rig& rig, TerrainNodeId id, int o) { return subCube(rig, id, o).mesh == TerrainView::SubMesh::Fine; }
 
@@ -3858,9 +3872,9 @@ void testSweep() {
     CHECK(taken == static_cast<int>(Terrain::kMaxSweepRequests) && t.requestCount() == Terrain::kMaxSweepRequests);
     t.expireRequests(Terrain::kRequestExpiry + 1.0);
     CHECK(t.requestCount() == 0);
-    // Lowest priority: two chunks far apart, the nearer the sweep's, the farther a gap's;
-    // one build step makes the gap's first. Then a sweep's node a signal names too is
-    // made for the signal.
+    // Lowest priority: two chunks far apart, the nearer the sweep's, the farther a seen sample's;
+    // one build step makes the sample's first. Then a sweep's node a request names too is
+    // made for that request.
     std::array<std::int64_t, 3> nearOne = unmade.front(), farOne = unmade.front();
     double nearest = 1e30, farthest = -1.0;
     for (const auto& p : unmade) {
@@ -3870,9 +3884,9 @@ void testSweep() {
     }
     CHECK(t.request(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32, Why::Sweep, 0.0));
     CHECK(t.request(farOne[0] + 32, farOne[1] + 32, farOne[2] + 32, Why::Sample3D, 0.0));
-    const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], gapsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
-    for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
-    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
+    const int sweepsBefore = t.madeBy()[static_cast<std::size_t>(Why::Sweep)], sample3DBefore = t.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+    for (int i = 0; i < 40 && t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore; ++i) (void)view.update(vp, 1e-9, 1e-9);
+    CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore);
     CHECK(t.plannedAt(nearOne[0] + 32, nearOne[1] + 32, nearOne[2] + 32).answer == PlannedAnswer::Pending);  // still waiting
     for (int i = 0; i < 40 && !view.settled(); ++i) (void)view.update(vp);
     CHECK(t.madeBy()[static_cast<std::size_t>(Why::Sweep)] == sweepsBefore + 1);  // and then made
@@ -4024,10 +4038,10 @@ void testSweepWalk() {
         }
         const PlannedAt after = tr.plannedAt(x, y, z);
         CHECK(after.answer == PlannedAnswer::Pending && after.box.log2Size == before.box.log2Size - 1);
-        const int gapsBefore = tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
+        const int sample3DBefore = tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)];
         for (int i = 0; i < 200 && tr.plannedAt(x, y, z).answer == PlannedAnswer::Pending; ++i) (void)tr.build(1e-9, 1e-9);
         CHECK(tr.plannedAt(x, y, z).answer != PlannedAnswer::Pending);
-        CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == gapsBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
+        CHECK(tr.madeBy()[static_cast<std::size_t>(Why::Sample3D)] == sample3DBefore + 1 && tr.madeBy()[static_cast<std::size_t>(Why::Untagged)] == 0);
         std::printf("  sweep walk: a want at a point in a %lld-unit leaf survived its split: the %lld-unit child made, tagged by the want\n",
                     static_cast<long long>(std::int64_t{1} << before.box.log2Size), static_cast<long long>(std::int64_t{1} << after.box.log2Size));
     }
@@ -4163,9 +4177,9 @@ void testStatesAirAbove() {
 }
 
 void runTerrainStatesTests() {
-    // Covered elsewhere: 12 (reveal) retired in octree step 6e, testSolidChunks; 13 by testWaterBoxes; 14 by
+    // Covered elsewhere: 12 by testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).
-    testStatesTiles();
+    testStatesTwoDAndThreeD();
     testStatesBoth();
     testStatesAboveGround();
     testStatesBeyondReach();
@@ -5053,10 +5067,6 @@ void time3D() {
     }
 }
 
-// beacon_tests --diag-3d (Release): the view's trees at far-field.json's and
-// ground-3d.json's cameras, built in full, the chunks read back: per made
-// chunk, its cell columns with nothing but air or water (the surface below
-// it), and its mean top against the 2D's over the same chunk column.
 // The standing height (TerrainView::standingHeight: the ground, or the
 // sea's top) at each point, a line each: for placing scenario cameras.
 void printStandingHeights(const std::string& seed, const std::vector<std::pair<double, double>>& points) {
@@ -5064,6 +5074,10 @@ void printStandingHeights(const std::string& seed, const std::vector<std::pair<d
     for (const auto& [x, y] : points) std::printf("%.1f %.1f %.1f\n", x, y, view.standingHeight(x, y));
 }
 
+// beacon_tests --diag-3d (Release): the view's trees at far-field.json's and
+// ground-3d.json's cameras, built in full, the chunks read back: per made
+// chunk, its cell columns with nothing but air or water (the surface below
+// it), and its mean top against the 2D's over the same chunk column.
 void diag3D() {
     for (const auto& [seed, vp] : {std::pair<const char*, WorldPos>{kFarFieldSeed, kFarFieldCamera},
                                    std::pair<const char*, WorldPos>{kGround3dSeed, kGround3dCamera}}) {

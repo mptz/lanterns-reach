@@ -110,9 +110,8 @@ void SeenCheck::frame(const TerrainView& view, double now) {
     }
     cubeRequests_ += view.stats().build.cubeRequests;
     // Quiet: nothing wanted, nothing made, the plan built, for kQuiet seconds
-    // (octree step 6e: the gap picks, whose walks finding nothing it counted,
-    // are gone; the seen samples and the probes keep asking until the 3D covers
-    // what is shown).
+    // (the seen samples and the probes keep asking until the 3D covers what is
+    // shown).
     if (view.stats().build.nodesMade > 0 || view.terrain().requestCount() > 0 || !view.settled()) lastFound_ = now;
     if (now - lastFound_ >= kQuiet) {
         quietAt_ = now;

@@ -118,7 +118,8 @@ struct EngineMetrics {
     }
 };
 
-static_assert(TerrainView::kTerrain2D == Renderer::kTerrain2D && TerrainView::kTerrainInReach == Renderer::kTerrainInReach,
+static_assert(TerrainView::kTerrain2D == Renderer::kTerrain2D && TerrainView::kTerrainInReach == Renderer::kTerrainInReach &&
+                  TerrainView::kTerrain2DProbe == Renderer::kTerrain2DProbe,
               "the terrain kinds' bits (octree step 6a)");
 
 // --gpu-report: each timed pass's mean over the run window (after the warm-up).
@@ -587,7 +588,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     // The seen samples (seen_samples.h): the latest readback's.
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples()) {
                         // Each 3D node's seen octants (octree plan step 3), and a probe's node asked for.
-                        terrainView->noteSamples(gp->samples, gp->frame, glfwGetTime());
+                        terrainView->noteSamples(gp->samples, glfwGetTime());
                         // Their requests (octree step 6a).
                         terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, glfwGetTime());
                         reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));

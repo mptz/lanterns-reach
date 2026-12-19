@@ -63,7 +63,7 @@ void testScenarioParse() {
     CHECK(!parseScenario(R"({"render": {"mesher": "voxel"}})", ".", err) && err.find("render.mesher") != std::string::npos);
     const auto def = parseScenario("{}", ".", err);
     CHECK(def && def->mesher == Mesher::Greedy);
-    // terrain.rungs (v0.2.14): four radii, each at least the one before.
+    // terrain.rungRadius, handover, reach3D (octree stage 4b): positive numbers; terrain.rungs is rejected.
     const auto rungs = parseScenario(R"({"terrain": {"rungRadius": 200, "handover": 900, "reach3D": 1800}})", ".", err);
     CHECK(rungs && rungs->rungRadius == 200.0 && rungs->handover == 900.0 && rungs->reach3D == 1800.0 && !def->rungRadius);
     CHECK(!parseScenario(R"({"terrain": {"rungRadius": -1}})", ".", err) && err.find("terrain.rungRadius") != std::string::npos);

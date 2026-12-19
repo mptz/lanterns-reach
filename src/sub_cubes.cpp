@@ -76,23 +76,6 @@ std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer:
     return cells;
 }
 
-std::array<int, kOctants> quadsByOctant(const WorldMesh& m, int half) {
-    const std::array<WorldMesh, kOctants> split = splitByOctant(m, half);
-    std::array<int, kOctants> out{};
-    for (int o = 0; o < kOctants; ++o) {
-        const WorldMesh& s = split[static_cast<std::size_t>(o)];
-        out[static_cast<std::size_t>(o)] = static_cast<int>(s.quads.size() + s.translucentQuads.size() + s.cutoutQuads.size());
-    }
-    return out;
-}
-
-int octantAt(const cartographer::NodeBox& box, const glm::dvec3& p) {
-    const double half = static_cast<double>(std::int64_t{1} << box.log2Size) / 2.0;
-    const double mid[3] = {static_cast<double>(box.min.x) + half, static_cast<double>(box.min.y) + half,
-                           static_cast<double>(box.min.z) + half};
-    return (p.x >= mid[0] ? 1 : 0) + (p.y >= mid[1] ? 2 : 0) + (p.z >= mid[2] ? 4 : 0);
-}
-
 void addCaps(WorldMesh& coarse, const Brick<cartographer::WorldgenMaterial>& fine, const std::vector<cartographer::WorldgenMaterial>& coarseCells,
              const std::function<std::uint32_t(cartographer::WorldgenMaterial, int face)>& appearance, const CapNormal& normal) {
     using cartographer::WorldgenMaterial;

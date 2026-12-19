@@ -105,7 +105,7 @@ struct DebugLine {
 
 // A render item as the GPU reads it (v0.2.16 c1, c2): an entry of the
 // resident item table, kept across frames and written only when the item
-// changes (installed, moved, shown or hidden, sunk, signalled). The draw
+// changes (installed, moved, shown or hidden, flagged). The draw
 // list's compute pass (shaders/draw_list.comp) makes each id's commands from
 // it; the mesh pipelines take its first fields as per-instance vertex
 // attributes (renderer_setup.cpp), each command's firstInstance its id. Its
@@ -113,7 +113,7 @@ struct DebugLine {
 // the camera's cell is subtracted in integers on the GPU, so no f64 reaches
 // it and no f32 holds a large coordinate.
 struct GpuItem {
-    glm::ivec4 cell{0};   // xyz: the origin's cell; w: the item's flags (gbuffer_body.glsl, bits 2-9)
+    glm::ivec4 cell{0};   // xyz: the origin's cell; w: the item's flags (gbuffer_body.glsl, bits 2-10)
     glm::vec4 frac{0.0f}; // xyz: the origin's offset within its cell; w: its cell size, units
     std::uint64_t address[6] = {0, 0, 0, 0, 0, 0};  // opaque, translucent, cutout quads; surface appearances, vertices, indices
     std::uint32_t counts[4] = {0, 0, 0, 0};         // opaque, translucent, cutout quads; surface indices

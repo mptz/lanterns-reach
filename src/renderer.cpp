@@ -571,7 +571,7 @@ void Renderer::drawFrame(const Camera& camera, const FrameOptions& options, cons
             recordCopies(cmd);
         }
         record(f, imageIndex, camera, options, lights, debugLines, ghosts);
-        // Shader writes the host reads after the fence (the gap count).
+        // Shader writes the host reads after the fence (the seen samples).
         const vk::MemoryBarrier2 toHost{.srcStageMask = vk::PipelineStageFlagBits2::eFragmentShader,
                                         .srcAccessMask = vk::AccessFlagBits2::eShaderStorageWrite,
                                         .dstStageMask = vk::PipelineStageFlagBits2::eHost,

@@ -439,7 +439,7 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     const Bindings lightsB = {
         {.binding = 0, .descriptorType = T::eStorageBuffer, .descriptorCount = 1, .stageFlags = S::eFragment},
         {.binding = 1, .descriptorType = T::eUniformBuffer, .descriptorCount = 1, .stageFlags = S::eVertex | S::eFragment},
-        {.binding = 2, .descriptorType = T::eStorageBuffer, .descriptorCount = 1, .stageFlags = S::eFragment},  // gap count
+        {.binding = 2, .descriptorType = T::eStorageBuffer, .descriptorCount = 1, .stageFlags = S::eFragment},  // the seen samples
     };
     // OIT: absorbance = depth + materials (+ block textures at binding 4, as
     // in the shading pass: frame coverage); shading = depth, B0, moments +

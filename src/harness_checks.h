@@ -17,8 +17,8 @@
 
 class TerrainView;
 
-// --check-seen (versions.md v0.2.13 acceptance 7; reworked in octree step 6e,
-// the gap picks gone): from the first frame, the terrain must go quiet within
+// --check-seen (versions.md v0.2.13 acceptance 7; reworked in octree step 6e):
+// from the first frame, the terrain must go quiet within
 // kWithin seconds: a second with nothing made, nothing wanted and the tree
 // idle. (The seen samples and the probes start while the eager chunks are
 // still being made, so the tree's first idle comes after them: the clock starts

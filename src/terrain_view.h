@@ -27,22 +27,16 @@
 //     tree releases it at the next update, before the plan
 //     (Terrain::release, nothing held). Between rungs (v0.2.14 step d;
 //     owner, 2026-12-04: no holding until the replacement is drawn): an
-//     upgrade releases the old coarse leaf's meshes as it splits; a
+//     upgrade holds the old leaf's meshes until its seen children are drawn (b4); a
 //     downgrade retires the finer leaves, and the coarse leaf is made as
-//     one when the signals want it. The gap either leaves lies inside
-//     marked 3D, so the samples, the probes and the sweep refill it.
-//   - Signals (octree step 6e): the seen samples (seen_samples.h), the
-//     background sweep and the probes. The gap picks (versions.md v0.2.13
-//     step d: sky pixels walked to the first unmade leaf, with a back-off)
-//     were removed in step 6e; the boundary faces' picks and each item's
-//     neighbour masks in step 6d.
+//     one when a seen sample, a probe or the sweep asks for it. The gap either
+//     leaves lies inside marked 3D, so those refill it.
+//   - Requests come from three sources: the seen samples (seen_samples.h),
+//     the probes, and the background sweep.
 //   - No 2D below the surface's lowest point (versions.md v0.2.13 step b;
 //     owner, 2026-12-04): from a viewpoint below kLowest2DTop no column
 //     node is drawn, by that global bound alone (no test of the terrain at
 //     the viewpoint: a cave can look out at distant terrain).
-//
-// Stand-ins (versions.md): column nodes drawn as blocks at their spacing
-// (until v0.2.13); no hysteresis between levels yet (v0.2.14).
 
 #include <algorithm>
 #include <array>
@@ -190,7 +184,7 @@ public:
     // update, as a move does.
     void setRules(const SurveyorRules& rules) {
         surveyor_.setRules(rules);
-        plannedAt_.reset();
+        planViewpoint_.reset();
     }
     const Terrain& terrain() const { return terrain_; }
     // Where to stand at (x, y): the surface (Terrain::heightAt, all of
@@ -283,12 +277,11 @@ public:
         return set;
     }
     // The seen samples of a read-back (seen_samples.h; octree plan steps 2, 4
-    // and 5), from `frame` (the renderer's timeline value) at `now`
-    // (seconds): a sample on a sub-cube's item marks it seen (its node's
-    // seen octants to the tree, Terrain::reportSeen); a sample on a probe
-    // requests its child (Why::Probe). Then every sub-cube's mesh is
+    // and 5), at `now` (seconds): a sample on a sub-cube's item marks it seen
+    // (its octant node, Terrain::reportSeen); a sample on a probe requests the
+    // node it stands for (Why::Probe). Then every sub-cube's mesh is
     // brought to what it wants (step 5b: refreshSubCubes).
-    void noteSamples(const std::vector<seen::Sample>& samples, std::uint64_t frame, double now);
+    void noteSamples(const std::vector<seen::Sample>& samples, double now);
     // The 3D the seen samples ask for (octree step 6a), the frame's
     // samples drawn from `camera` with `invViewProj` (clip → camera-relative)
     // at width × height pixels, as of `now`: each sample a world point (its
@@ -342,6 +335,12 @@ private:
     // and released where it no longer does (after a plan or a build).
     void syncWaterBoxes();
     void addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes);
+    // A node's sub-cubes installed: an item each of `meshes`, which[k] the
+    // octant of meshes[k], and the node in its chunk column.
+    void installSubCubes(TerrainNodeId id, SubCubes&& sc, std::vector<WorldMesh>& meshes, const std::vector<int>& which);
+    // A node's items retired and the node out of its chunk column; false if it
+    // had none.
+    bool dropItems(TerrainNodeId id);
     // A node's sub-cubes, moved out of one of the two maps (leaving none), put
     // in one, or dropped; by octant node, in index order.
     using CubeMap = std::map<TerrainNodeId, SubCube>;
@@ -414,7 +413,7 @@ private:
     // Probes whose child is drawn, gone or empty: retired.
     void sweepProbes(const Installed& installed);
     Stats stats_;
-    std::optional<WorldPos> plannedAt_;
+    std::optional<WorldPos> planViewpoint_;  // the viewpoint the Surveyor last planned at
     std::optional<double> plannedTime_;  // when, if the update was given the time
     bool below2D_ = false;  // the last viewpoint is below lowest2DTop
     WorldPos viewpoint_{};  // the last update's
@@ -426,7 +425,7 @@ private:
     std::optional<double> lastUpdateAt_;  // update()'s last `now`, for the sweep's credit
     double sweepTime_ = 0.0;
     glm::dvec3 sweepVelocity_{0.0};
-    // Signals.
+    // chunkFlags / terrainKinds.
     bool chunkFlagsDirty_ = true;    // the tree or the items changed since chunkFlags
     std::vector<std::pair<std::uint32_t, std::uint8_t>> kindsChanged_;  // terrainKinds' (octree step 6a)
     // The kept draw state (step b3).

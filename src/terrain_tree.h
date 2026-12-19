@@ -14,14 +14,15 @@
 //       - 2D: every column node marked out, a node's unmade children
 //         together by one request once it is made.
 //       - 3D: the drawable leaves of any rung (chunks, and the coarse
-//         rungs' leaves; v0.2.14) that are eager or wanted by a signal,
-//         eager first, then nearest; one request at a time, no separate
+//         rungs' leaves; v0.2.14) that are eager or requested
+//         (Terrain::request) or a swap's, eager first, then nearest; one request at a time, no separate
 //         share for coarse ones. A wanted leaf's
 //         unmade ancestors are made first, each sibling set's request
 //         masked to the children leading to wanted leaves. The rest of the
 //         octree stays boxes.
 //   - A node is metadata only (box, kind, certainty, surface bounds, links).
-//     Its data is handed to a visitor and dropped, a root's too (v0.2.16;
+//     Its data is handed to a visitor and dropped (a draw node keeps its
+//     occupancy, for the sweep), a root's too (v0.2.16;
 //     owner, 2026-12-11: nothing read a root's kept fields since each
 //     request samples its own, v0.2.15 step f). No request needs another
 //     node's data.
@@ -62,18 +63,14 @@ using SiblingSetId = std::uint32_t;
 inline constexpr SiblingSetId kNoSiblingSet = std::numeric_limits<SiblingSetId>::max();
 
 // The detail the Surveyor intends for a node (owner, 2026-12-04: the
-// intended level of detail is part of a node's state). A cube node: Full,
-// real blocks (and every node above the drawn ones); Coarse2/4/8, a coarse
+// intended level of detail is part of a node's state). A cube node: Full, a
+// chunk's 1-unit cells (and every node above the drawn ones); Coarse2/4/8, a coarse
 // rung's leaf (v0.2.14); None, nothing 3D (a made node with None is
 // retiring: the tree releases it). A column node: Full, or None when no
 // longer wanted.
 // Coarse16 (octree, unified nodes): a cube root (1,024) drawn whole, from the
 // Brick it is sampled at (16-unit cells), until its children's detail is wanted.
 enum class Detail : std::uint8_t { None, Full, Coarse2, Coarse4, Coarse8, Coarse16 };
-// A rung's cell size (log2): Full 0, Coarse2 1, Coarse4 2, Coarse8 3, Coarse16 4.
-inline int detailCellLog2(Detail d) {
-    return d == Detail::Coarse2 ? 1 : d == Detail::Coarse4 ? 2 : d == Detail::Coarse8 ? 3 : d == Detail::Coarse16 ? 4 : 0;
-}
 inline bool isCoarse(Detail d) { return d == Detail::Coarse2 || d == Detail::Coarse4 || d == Detail::Coarse8 || d == Detail::Coarse16; }
 
 struct TerrainNode {
@@ -89,14 +86,13 @@ struct TerrainNode {
     bool proven = false;
     cartographer::SurfaceBounds surface;
     // Its data went to the view's visitor at its draw size, so the view may
-    // hold meshes for it (v0.2.14 step d). A node classified as an inner
-    // node that becomes a draw node is discarded, to be classified and
-    // meshed again as one (until b4).
+    // hold meshes for it (v0.2.14 step d).
     bool meshed = false;
-    // Made for no sighting (octree step 6e): only the sweep's rays asked for
-    // it, so no pixel has shown it. Its sub-cubes stand at probes until a seen
-    // sample lands on them; a node made for a sighting (a sample, a gap, a
-    // probe, a swap) or meshed again as a replacement installs at once.
+    // Made for no sighting (octree step 6e): only the sweep asked for it, so
+    // no pixel has shown it. Its sub-cubes stand at probes until a seen sample
+    // lands on them; a node made for a sample, a probe or a swap, or meshed
+    // again as a replacement, installs at once. Not the opposite of `seen`,
+    // which is about an octant node.
     bool unseen = false;
     // The Surveyor's intent (octree step 6e, cube leaves): an unmade draw node
     // below the ground beside a made one, which the view stands a probe for until
@@ -120,8 +116,9 @@ struct TerrainNode {
     // octants (Terrain::octantsOf), the node its sub-cube's state belongs to.
     // It is in no sibling set and no plan walk (a node's `children` are the
     // plan's), so every walk of the tree is as before. `octantIndex` is x + 2y +
-    // 4z; `seen`, the view's report that a seen sample landed on its sub-cube
-    // since its parent was meshed (Terrain::reportSeen).
+    // 4z; `seen` (on an octant node only): a seen sample landed on its
+    // sub-cube since its parent was meshed (Terrain::reportSeen). Not the
+    // opposite of `unseen`, which is about how a node was made.
     bool octant = false;
     bool seen = false;
     std::uint8_t octantIndex = 0;
@@ -175,7 +172,7 @@ struct SiblingSet {
 // NotRepresented (the plan stops above draw size there, nothing uniform
 // above), NotPlanned (no wanted node holds it). (A certain solid chunk is
 // Drawn: meshed like any node, its sub-cubes at probes until seen, octree
-// step 6e; Solid and the reveal that went with it are gone.)
+// step 6e.)
 enum class PlannedAnswer : std::uint8_t { Drawn, Pending, Empty, NotRepresented, NotPlanned };
 struct PlannedAt {
     PlannedAnswer answer = PlannedAnswer::NotPlanned;
@@ -185,10 +182,9 @@ struct PlannedAt {
 
 // What wanted a drawable leaf made (versions.md v0.2.13): the Surveyor's eager
 // marking (the 3×3×3 seed); Untagged, none (the claim check counts these:
-// there should be none). (The boundary-face pick, Why::Face, was removed in
-// octree step 6d, and the gap pick, Why::Gap, in step 6e: a hole is found by a
-// probe, a seen sample or the sweep.)
-// Swap: an upgrade's seen child (octree step 5; b6's candidates before);
+// there should be none). A hole is found by a probe, a seen sample or the
+// sweep.
+// Swap: an upgrade's seen child (octree step 5);
 // Probe: a seen probe's child (octree step 5).
 // Sample2D, Sample3D (octree step 6a): a seen sample's point on the 2D in
 // the 3D's reach; the first unmade cell on a seen 3D sample's ray, before
@@ -234,17 +230,17 @@ public:
     const std::vector<TerrainNodeId>& roots() const { return roots_; }          // column roots
     const std::vector<TerrainNodeId>& cubeRoots() const { return cubeRoots_; }
     // Adds all the node's children as boxes (unmade); fatal if it has
-    // children, is chunk-sized or is certain. A drawable leaf's meshes go at
-    // once (v0.2.14 step d: an upgrade releases the old leaf).
+    // children, is chunk-sized or is certain. The node's meshes stay held
+    // (v0.2.16 b4); the view drops them later (reportUnmeshed).
     SiblingSetId addChildren(TerrainNodeId id);  // a meshed node's octant nodes become its children (octantsOf)
-    // Evicts the node's descendants, deepest first. A cube node left a
-    // drawable leaf that wasn't made as one is unmade (v0.2.14 step d).
+    // Evicts the node's descendants, deepest first. The node is a draw node
+    // again, keeping its classification (v0.2.16 b4).
     void merge(TerrainNodeId id);
-    // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
     // Proves a made, unproven uniform cube node air or water by the
     // surface's exact extremes, where they cover its footprint (the
     // Surveyor asks before deciding whether it splits).
     void certify(TerrainNodeId id);
+    // The Surveyor's intent for a cube node (TerrainNode::detail, eager).
     void setIntent(TerrainNodeId id, Detail detail, bool eager, bool alwaysFine = false);
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
@@ -290,11 +286,11 @@ public:
     int release(const std::function<bool(TerrainNodeId)>& held);
     // ---- Planning (versions.md v0.2.14 step a).
     // An estimate of the ground's height at (x, y) for planning: the
-    // surface's octaves down to the finest the 2D draws (kProbeWavelength),
+    // surface's octaves down to the finest the 2D draws (kHeightWavelength),
     // summed at the point (Cartographer::estimateSurface). Synchronous, not
     // memoized (owner, 2026-12-04: a placeholder; it runs inside the plan).
     double heightAt(double x, double y);
-    static constexpr double kProbeWavelength = 16.0;  // 8-unit 2D blocks sample it twice
+    static constexpr double kHeightWavelength = 16.0;  // 8-unit 2D blocks sample it twice
     // ---- Signals (versions.md v0.2.13 step d; v0.2.14 step c: leaves of
     // any rung).
     // The 3D at the point (x, y, z), two questions (v0.2.16 b7): what the
@@ -314,7 +310,7 @@ public:
     // the cell the ray entered it by); a made node with something drawn is
     // passed only where the ray has line-of-sight to its exit through its
     // occupancy (occupancy.h), else the walk ends there (Blocked); air and
-    // water nodes are passed; a certain solid node ends it (Solid). A drawn
+    // water nodes are passed; a certain solid node ends it (Blocked). A drawn
     // node with no occupancy blocks. `clear` is whether the ray crossed
     // nothing unknown.
     std::optional<WalkEnd> firstVisibleAlong(const WorldPos& from, const glm::dvec3& dir, double reach) const;
@@ -422,6 +418,8 @@ private:
     SiblingSetId allocSet();
     void freeNode(TerrainNodeId id);
     void unadopt(TerrainNodeId id);  // a leaf octant node, evicted and reset, not freed (merge)
+    void freeOctants(TerrainNodeId id);      // a leaf's octant nodes freed (freeNode, unadopt)
+    void resetOctantNode(TerrainNodeId id);  // fresh but for its box, parent, octant identity and seen flag
     TerrainNodeId columnRootOver(const cartographer::NodeBox& b) const;  // the column root under a box
 public:
     // The finest classified column node whose footprint holds the box (none: no

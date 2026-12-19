@@ -81,7 +81,7 @@ Result Terrain::generate(const Request& q) {
 double Terrain::heightAt(double x, double y) {
     const EntryScope turn;
     for (int attempt = 0; attempt < 2; ++attempt) {
-        auto out = cart_.estimateSurface(x, y, kProbeWavelength);
+        auto out = cart_.estimateSurface(x, y, kHeightWavelength);
         if (const double* h = std::get_if<double>(&out)) return *h;
         for (const KeyId& k : std::get<NeedsKeys>(out).keys) cart_.giveKey(k, deriver_.derive(k));
     }
@@ -213,11 +213,9 @@ const std::array<TerrainNodeId, 8>& Terrain::octantsOf(TerrainNodeId id) {
     return octants_.emplace(id, ids).first->second;
 }
 
-void Terrain::unadopt(TerrainNodeId id) {
-    // A child that is its parent's octant node goes back to being only that:
-    // evicted as a node (its meshes, its own octants), not freed.
-    FATAL_UNLESS(nodes_[id].live && nodes_[id].octant && nodes_[id].isLeaf(), "unadopting a node that isn't a leaf octant");
-    if (evicted_) evicted_(id);
+void Terrain::freeOctants(TerrainNodeId id) {
+    // A leaf's octant nodes, which no sibling set holds (its callers free or
+    // unadopt only leaves).
     if (const auto it = octants_.find(id); it != octants_.end()) {
         for (TerrainNodeId o : it->second) {
             nodes_[o].live = false;
@@ -225,6 +223,11 @@ void Terrain::unadopt(TerrainNodeId id) {
         }
         octants_.erase(it);
     }
+}
+
+void Terrain::resetOctantNode(TerrainNodeId id) {
+    // Fresh but for its place and its identity as an octant, and what the
+    // view reported of it (seen).
     TerrainNode& n = nodes_[id];
     const NodeBox box = n.box;
     const TerrainNodeId parent = n.parent;
@@ -237,20 +240,23 @@ void Terrain::unadopt(TerrainNodeId id) {
     n.octant = true;
     n.octantIndex = index;
     n.seen = seen;
-    n.detail = Detail::None;
+}
+
+void Terrain::unadopt(TerrainNodeId id) {
+    // A child that is its parent's octant node goes back to being only that:
+    // evicted as a node (its meshes, its own octants), not freed.
+    FATAL_UNLESS(nodes_[id].live && nodes_[id].octant && nodes_[id].isLeaf(), "unadopting a node that isn't a leaf octant");
+    if (evicted_) evicted_(id);
+    freeOctants(id);
+    resetOctantNode(id);
+    nodes_[id].detail = Detail::None;
     --liveNodes_;
 }
 
 void Terrain::freeNode(TerrainNodeId id) {
     FATAL_UNLESS(nodes_[id].live && nodes_[id].isLeaf(), "evicting a node that has children");
     if (evicted_) evicted_(id);
-    if (const auto it = octants_.find(id); it != octants_.end()) {
-        for (TerrainNodeId o : it->second) {
-            nodes_[o].live = false;
-            freeNodes_.push_back(o);
-        }
-        octants_.erase(it);
-    }
+    freeOctants(id);
     nodes_[id].live = false;
     freeNodes_.push_back(id);
     --liveNodes_;
@@ -334,14 +340,7 @@ SiblingSetId Terrain::addChildren(TerrainNodeId id) {
         if (octants != octants_.end()) {
             c = octants->second[k];
             FATAL_UNLESS(nodes_[c].box == b, "a child not in octant order");
-            // A fresh child but for the octant's identity and what the view reported of it.
-            const bool seen = nodes_[c].seen;
-            const std::uint8_t index = nodes_[c].octantIndex;
-            nodes_[c] = TerrainNode{};
-            nodes_[c].live = true;
-            nodes_[c].octant = true;
-            nodes_[c].octantIndex = index;
-            nodes_[c].seen = seen;
+            resetOctantNode(c);  // a fresh child but for the octant's identity and what the view reported of it
             ++liveNodes_;
         } else {
             c = allocNode();
@@ -743,7 +742,7 @@ bool Terrain::request(std::int64_t x, std::int64_t y, std::int64_t z, Why why, d
     if (requests_.size() >= kMaxRequests) return false;
     if (why == Why::Sweep) {
         std::size_t sweeping = 0;
-        for (const auto& [key, r] : requests_) sweeping += r.why == Why::Sweep ? 1 : 0;
+        for (const auto& [k2, r] : requests_) sweeping += r.why == Why::Sweep ? 1 : 0;
         if (sweeping >= kMaxSweepRequests) return false;
     }
     requests_.emplace(k, MakeRequest{why, now, {x, y, z}});
@@ -919,14 +918,17 @@ bool Terrain::seenChild(TerrainNodeId id) const {
 
 bool Terrain::step3D(BuildStats& stats) {
     // The leaves wanted: unmade drawable leaves of any rung that are eager,
-    // or that a guess or a signal wants, not under a certain node; the
+    // or that a request (sample, probe, sweep) wants, not under a certain node; the
     // eager ones first (owner, 2026-12-04: the Surveyor's must-load).
     // Also wanted (v0.2.16 b4): what completes a swap, since a held node
-    // draws its area, so no signal finds a gap there: the unmade draw nodes
+    // draws its area, so no request lands there: the unmade draw nodes
     // under a split node still holding its meshes (an upgrade), and a
     // downgrade's replacement (below).
     std::vector<TerrainNodeId> wanted;
     bool anyEager = false;
+    // The swap's wants are found again each call (a swap abandoned, its parent
+    // merged or retiring, leaves none behind to tag a later node of that box).
+    swapping_.clear();
     std::vector<std::pair<TerrainNodeId, bool>> stack;  // and whether a split node above holds its meshes
     for (TerrainNodeId r : cubeRoots_) {
         const TerrainNodeId col = columnRootOver(nodes_[r].box);
@@ -987,8 +989,8 @@ bool Terrain::step3D(BuildStats& stats) {
         const double d = boxDistance(focus_, nodes_[id].box, false);
         if (d < bestD) best = id, bestD = d;
     }
-    // A swap's candidate is made alone (one request each, nearest first, so
-    // the frame's budget spreads them); the eager and the signals' leaves
+    // A swap's child is made alone (one request each, nearest first, so
+    // the frame's budget spreads them); the eager and requested leaves
     // with the siblings that lead to other wanted ones.
     const bool swapOnly = swapping_.count(key(nodes_[best].box)) > 0;
     // The sweep's, one request a build call (octree step 6d): the build's

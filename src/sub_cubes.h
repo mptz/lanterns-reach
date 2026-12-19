@@ -25,10 +25,6 @@ inline constexpr int kOctants = 8;
 // there (so close to what meshing each 32³ sub-cube alone gives).
 std::array<WorldMesh, kOctants> splitByOctant(const WorldMesh& m, int half = 32);
 
-// How many quads each octant's split mesh holds (splitByOctant's counts,
-// without the meshes).
-std::array<int, kOctants> quadsByOctant(const WorldMesh& m, int half = 32);
-
 // A Brick's cells downsampled 2× by point sampling (owner, 2026-12-12: each
 // 2×2×2 block takes its minimum corner's kind (air, water, solid; a solid
 // one, the material of the corner's column's topmost solid cell in the
@@ -41,9 +37,6 @@ std::array<int, kOctants> quadsByOctant(const WorldMesh& m, int half = 32);
 // The coarse 32³ in the low corner of a 64³ cell array (index
 // brickCellIndex), the rest air.
 std::vector<cartographer::WorldgenMaterial> downsample(const Brick<cartographer::WorldgenMaterial>& b);
-
-// The octant of a node's box holding a point (clamped to the box).
-int octantAt(const cartographer::NodeBox& box, const glm::dvec3& p);
 
 // Seam caps (design/terrain-states.md, "Sub-cubes"; owner, 2026-12-12:
 // isotropic), across an internal octant plane (fine 32, coarse 16, on every

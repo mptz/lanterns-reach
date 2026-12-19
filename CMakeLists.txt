@@ -515,7 +515,7 @@ add_test(NAME gen_block_texture
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
   add_test(NAME seen_check
     COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_seen.py
-            $<TARGET_FILE:beacon> ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/terrain/gaps.json)
+            $<TARGET_FILE:beacon> ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/terrain/seen.json)
   # Alone: lavapipe shares the CPU, and the check is timed.
   set_tests_properties(seen_check PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60 RUN_SERIAL TRUE)
 endif()

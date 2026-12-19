@@ -313,7 +313,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
     constexpr std::int64_t kChunk = std::int64_t{1} << kChunkLog2;
     auto chunkOf = [](double v) { return static_cast<std::int64_t>(std::floor(v / static_cast<double>(kChunk))) * kChunk; };
     const std::int64_t ex = chunkOf(viewpoint_.x), ey = chunkOf(viewpoint_.y), ez = chunkOf(viewpoint_.z);
-    // The radius a node of size 2^log2 splits within, and a leaf's rung.
+    // The radius a node of size 2^log2 splits within.
     auto radius = [&](int log2) {
         switch (log2 - kChunkLog2) {
             case 1: case 2: case 3: case 4: return rules_.rungBand(log2 - kChunkLog2 - 1);
@@ -356,23 +356,22 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
                 for (TerrainNodeId k : t_.siblings(n.children).nodes) stack.push_back(k);
         }
     };
-    // A node no longer wanted: gone at once if no leaf under it is made,
-    // else retiring. False if it was removed (a root).
+    // A node no longer wanted: gone at once if no leaf under it is made (a
+    // root removed), else retiring.
     auto unwant = [&](TerrainNodeId id) {
         if (t_.anyLeafMade(id)) {
             retire(id);
-            return true;
+            return;
         }
         if (t_.node(id).isRoot()) {
             t_.removeRoot(id);
-            return false;
+            return;
         }
         if (!t_.node(id).isLeaf()) {
             t_.merge(id);
             ++stats.merges;
         }
         t_.setIntent(id, Detail::None, false);
-        return true;
     };
     // Refinement one rung at a time (v0.2.16 b6; owner, 2026-12-09): a
     // drawn node split by distance goes one level this plan, its new
@@ -388,17 +387,16 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             t_.certify(id);  // proven air or water by the surface's known extremes: it stops splitting
             const TerrainNode& n = t_.node(id);
             const bool eagerHere = meetsEager(n.box);
-            // Under 2D tiles too, a node is planned by distance like any
-            // other, knowing nothing of the surface (owner, 2026-12-05: the
-            // plan a pure function of the viewpoint): its leaves are made
-            // only when seen (a gap or a face signal walks to them), like
-            // every leaf but the eager ones, so a cave's walls fill in. Where
-            // both a 2D mesh and a 3D leaf exist, both are drawn (owner: the
-            // glitches deferred; versions.md v0.2.15, noted for later).
+            // A node is planned by distance like any other, knowing nothing
+            // of the surface (owner, 2026-12-05: the plan a pure function of
+            // the viewpoint and what is split): its leaves are made only when
+            // asked for (a seen sample, a probe or the sweep), like every leaf
+            // but the eager ones, so a cave's walls fill in. Where the 2D and
+            // the 3D both draw, the stencil keeps the 2D off the 3D's pixels.
             bool wanted = rules_.threeD;
             if (n.isRoot()) wanted = wanted && std::find(wantedRoots.begin(), wantedRoots.end(), n.box) != wantedRoots.end();
             if (!wanted) {
-                (void)unwant(id);
+                unwant(id);
                 continue;
             }
             // Splits while its centre is within its size's radius (kept to
@@ -432,7 +430,6 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             bool refining = false;
             if (n.isLeaf()) {
                 refining = n.meshed && !eagerHere;  // a drawn node refined
-                stats.refined += refining ? 1 : 0;
                 (void)t_.addChildren(id);
                 ++stats.childrenAdded;
             }

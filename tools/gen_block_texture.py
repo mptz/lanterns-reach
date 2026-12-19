@@ -155,7 +155,7 @@ def gold(seed):
 
 def probe(seed):
     # The octree's visibility probes (proposals/octree-overhaul.md, stage 1):
-    # flat magenta, as the gaps view's infinite-floor pixels.
+    # flat magenta, so a probe stands out.
     def px(x, y):
         return (255, 0, 255)
     return px
