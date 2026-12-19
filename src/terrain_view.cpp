@@ -105,7 +105,8 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
                 std::vector<std::uint8_t> normals;
                 if (quad::slopeNormals(out.cellLog2))
                     normals = !coarse ? slope::ofBrick(*fineField) : fineField ? slope::ofCoarse(*fineField, *palette, states_) : slope::ofBrick(*palette, states_);
-                bitmaskMeshPalette(*palette, context, true, out, normals.empty() ? nullptr : normals.data());
+                // A coarse Brick's cells are its low 32³ (sub_cubes::downsample): the mesher reads that corner alone.
+                bitmaskMeshPalette(*palette, context, true, out, normals.empty() ? nullptr : normals.data(), coarse ? kChunkSize / 2 : kChunkSize);
             }
             return out;
         };
@@ -149,7 +150,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         }
         sub_cubes::addFineCaps(m, *brick, coarseCells, appearance, fineNormal);
         std::array<WorldMesh, sub_cubes::kOctants> fine = sub_cubes::splitByOctant(m);
-        const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells);
+        const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarseBrick = cartographer::buildBrick(coarseCells, kChunkSize / 2);
         WorldMesh coarseWhole = meshBrick(*coarseBrick, m.cellLog2 + 1, true);
         sub_cubes::addCaps(coarseWhole, *brick, coarseCells, appearance, coarseNormal);
         std::array<WorldMesh, sub_cubes::kOctants> coarse = sub_cubes::splitByOctant(coarseWhole, 16);

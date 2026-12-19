@@ -26,8 +26,11 @@
 // (v0.2.15 step d2): per cell index, the slope normal code its opaque and
 // cutout faces carry (slope_normal.h); a merged quad carries its cells'
 // average, so normals never split a merge.
+// `extent` (1 to 64): the Brick holds cells only in its low extent³ corner,
+// the rest air (a coarse mesh's 32³, sub_cubes::downsample), so the opaque and
+// cutout passes read and scan that corner alone. The mesh is the same.
 void bitmaskMeshPalette(const PaletteBrick<StateId>& brick, const MeshContext& context, bool merge, WorldMesh& out,
-                        const std::uint8_t* normals = nullptr);
+                        const std::uint8_t* normals = nullptr, int extent = kChunkSize);
 // A uniform chunk: no masks for an opaque state (six sides, each one merged
 // quad), and a translucent state through the translucent pass with its group
 // mask set to all ones.

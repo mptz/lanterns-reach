@@ -217,21 +217,43 @@ Classification classify(const TerrainInputs& in, const std::vector<WorldgenMater
     return classifyKinds(in.box, k);
 }
 
-std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells) {
+std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells, int extent) {
     FATAL_UNLESS(cells.size() == kBrickCells, "a Brick from other than a Brick's cells");
+    FATAL_UNLESS(extent >= 1 && extent <= kChunkSize, "a Brick extent outside 1 to 64");
     // The palette in order of first appearance (a handful of materials), each
     // cell's index found by a table on the material's value, then written in
     // one pass (importIndices).
     thread_local std::vector<std::int32_t> slot(std::size_t{1} << 16, -1);
     thread_local std::vector<std::uint32_t> index(kBrickCells);
     std::vector<WorldgenMaterial> palette;
-    for (std::uint32_t cell = 0; cell < kBrickCells; ++cell) {
-        std::int32_t& s = slot[cells[cell].value];
+    auto see = [&](WorldgenMaterial m) {
+        std::int32_t& s = slot[m.value];
         if (s < 0) {
             s = static_cast<std::int32_t>(palette.size());
-            palette.push_back(cells[cell]);
+            palette.push_back(m);
         }
-        index[cell] = static_cast<std::uint32_t>(s);
+        return static_cast<std::uint32_t>(s);
+    };
+    if (extent == kChunkSize) {
+        for (std::uint32_t cell = 0; cell < kBrickCells; ++cell) index[cell] = see(cells[cell]);
+    } else {
+        // Row by row in cell order, as the whole scan would meet them: the
+        // corner's cells, then the row's air past it; rows past the corner all
+        // air. So the palette's order, and the Brick, are the whole scan's.
+        constexpr int E = kChunkSize;
+        std::uint32_t air = 0;
+        bool airSeen = false;
+        for (int z = 0; z < E; ++z)
+            for (int y = 0; y < E; ++y) {
+                const auto base = static_cast<std::uint32_t>((y + E * z) * E);
+                int x = 0;
+                if (y < extent && z < extent)
+                    for (; x < extent; ++x) index[base + static_cast<std::uint32_t>(x)] = see(cells[base + static_cast<std::uint32_t>(x)]);
+                if (x < E) {
+                    if (!airSeen) air = see(kWorldgenAir), airSeen = true;
+                    std::fill(index.begin() + base + x, index.begin() + base + E, air);
+                }
+            }
     }
     for (const WorldgenMaterial m : palette) slot[m.value] = -1;  // the table clean for the next
     if (palette.size() == 1) return std::make_unique<UniformBrick<WorldgenMaterial>>(palette[0]);

@@ -60,6 +60,7 @@ public:
     const std::vector<std::uint64_t>& rows() const { return rows_; }  // filled cells: bit x of rows[y + 64·z]
 
 private:
+    friend std::vector<std::uint8_t> ofCoarse(const Field& fine, const PaletteBrick<StateId>& coarse, const StateTable& states);
     std::vector<std::uint64_t> rows_;
     std::vector<std::int32_t> sum_;
     std::int32_t& S(int x, int y, int z) { return sum_[static_cast<std::size_t>(x + 65 * (y + 65 * z))]; }

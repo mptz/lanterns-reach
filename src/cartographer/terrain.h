@@ -57,6 +57,9 @@ Classification classify(const TerrainInputs& in, const std::vector<WorldgenMater
 Classification classify(const TerrainInputs& in);
 ColumnTop columnTop(const TerrainInputs& in);
 // The node's Brick from its cells (cellMaterials).
-std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells);
+// `extent` (1 to 64): the cells hold materials only in their low extent³ corner,
+// the rest air (sub_cubes::downsample's coarse cells); the corner alone is read,
+// and the Brick is the same as from every cell.
+std::unique_ptr<Brick<WorldgenMaterial>> buildBrick(const std::vector<WorldgenMaterial>& cells, int extent = kChunkSize);
 
 }  // namespace cartographer

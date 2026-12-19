@@ -898,6 +898,18 @@ void testSeamNormals() {
             ++n;
         }
     const double meanBefore = sumBefore / std::max(n, 1), meanAfter = sumAfter / std::max(n, 1);
+    // ofCoarse's fast block sums against the field's block code, cell by cell
+    // (the same gradient up to the order of a floating-point sum).
+    int exposedCoarse = 0, codeDiffers = 0;
+    for (int z = 0; z < 32; ++z)
+        for (int y = 0; y < 32; ++y)
+            for (int x = 0; x < 32; ++x) {
+                const std::uint8_t got = after[brickCellIndex(x, y, z)];
+                if (got == slope::kNone) continue;
+                ++exposedCoarse;
+                codeDiffers += got != field.blockCode({x, y, z}) ? 1 : 0;
+            }
+    CHECK(exposedCoarse > 500 && codeDiffers * 200 <= exposedCoarse);  // a rounding flips one now and then
     // Caps with the field's codes.
     WorldMesh fc, cc;
     auto appearance = [](cartographer::WorldgenMaterial, int face) { return static_cast<std::uint32_t>(face); };
@@ -907,8 +919,9 @@ void testSeamNormals() {
     for (const WorldMesh* m : {&fc, &cc})
         for (std::uint64_t raw : m->quads) ++caps, coded += quad::normalCode(quad::unpack(raw)) != slope::kNone ? 1 : 0;
     CHECK(n > 500 && meanAfter < 0.6 * meanBefore && caps > 0 && coded == caps);
-    std::printf("  seam normals, %s: %d coarse tops, mean angle to the fine normals %.1f deg from the coarse Brick, %.1f from the fine field (worst %.1f); %d caps, %d with a slope normal\n",
-                g.name, n, meanBefore, meanAfter, worstAfter, caps, coded);
+    std::printf("  seam normals, %s: %d coarse tops, mean angle to the fine normals %.1f deg from the coarse Brick, %.1f from the fine field (worst %.1f); %d caps, %d with a slope normal; "
+                "block sums against the block code: %d of %d codes differ\n",
+                g.name, n, meanBefore, meanAfter, worstAfter, caps, coded, codeDiffers, exposedCoarse);
     }
 }
 
@@ -2111,6 +2124,108 @@ void testSeaDive() {
     }
     CHECK(merged > 0 && bad == 0);
     std::printf("  sea dive: no installed node unmeshed; %d water boxes drawn, %d of them larger than a chunk; %d split water nodes certified and merged, all meshed as boxes\n", boxes, bigBoxes, merged);
+}
+
+// The mesher bounded to a corner (the coarse meshes' 32³; bitmaskMeshPalette's
+// extent): a Brick whose cells lie in its low 32³ meshes the same at extent 32
+// as at 64, quad for quad, opaque, cutout and translucent, with normals or not.
+// The Bricks: real terrain, drawable leaves of 128 to 512 over the ground (and
+// the sea) made by the tree, downsampled as the view does.
+void testMeshExtent() {
+    namespace terra = cartographer::terra;
+    const WorldgenTranslation tr(terra::palette(), testStates());
+    const MeshContext ctx{registry(), testStates()};
+    int meshes = 0, quads = 0, differ = 0, translucent = 0, bricksDiffer = 0;
+    struct Place {
+        const char* seed;
+        std::optional<WorldPos> at;  // none: the seed's ground viewpoint
+    };
+    for (const Place& place : {Place{"lantern", {}}, Place{"states test", {}},
+                               Place{"01MA3SPVADRW97K0HZCS1SY0W7", WorldPos{544429215.4, -842456055.9, 5.0}}}) {  // open sea (testSeaDive's)
+        const char* seed = place.seed;
+        Terrain t(seed);
+        std::vector<std::unique_ptr<Brick<cartographer::WorldgenMaterial>>> bricks;
+        t.setVisitor([&](TerrainNodeId, const cartographer::NodeData& d) {
+            if (d.box().kind == NodeKind::Cube && d.box().log2Size > cartographer::kChunkLog2 && d.brick() &&
+                !dynamic_cast<const UniformBrick<cartographer::WorldgenMaterial>*>(d.brick()))
+                bricks.push_back(d.brick()->clone());
+        });
+        Surveyor s(t, SurveyorRules{});
+        const WorldPos vp = place.at ? *place.at : groundViewpoint(seed);
+        s.setViewpoint(vp);
+        (void)s.plan();
+        int made = 0;
+        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        while (!stack.empty() && made < 6) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+                continue;
+            }
+            const double half = static_cast<double>(std::int64_t{1} << n.box.log2Size) / 2;
+            const double g = t.heightAt(static_cast<double>(n.box.min.x) + half, static_cast<double>(n.box.min.y) + half);
+            // Over the ground, or (at sea) holding the sea level and the floor below.
+            const double z0 = static_cast<double>(n.box.min.z), z1 = z0 + 2 * half;
+            const bool ground = g >= z0 && g < z1, sea = g < 0.0 && z0 <= g && z1 > -8.0;
+            if (!n.atDrawSize() || n.box.log2Size == cartographer::kChunkLog2 || !(ground || sea)) continue;
+            BuildStats stats;
+            (void)t.makeLeaf(id, stats);
+            ++made;
+        }
+        for (const auto& brick : bricks) {
+            const std::vector<cartographer::WorldgenMaterial> cells = sub_cubes::downsample(*brick);
+            const std::unique_ptr<Brick<cartographer::WorldgenMaterial>> coarse = cartographer::buildBrick(cells), fromCorner = cartographer::buildBrick(cells, 32);
+            // The same Brick from the corner alone: its palette in the same order, every cell.
+            const auto* pa = dynamic_cast<const PaletteBrick<cartographer::WorldgenMaterial>*>(coarse.get());
+            const auto* pb = dynamic_cast<const PaletteBrick<cartographer::WorldgenMaterial>*>(fromCorner.get());
+            bool sameBrick = (pa == nullptr) == (pb == nullptr);
+            if (sameBrick && pa) {
+                sameBrick = pa->entries() == pb->entries() && pa->width() == pb->width();
+                for (std::uint32_t e = 0; sameBrick && e < pa->entries(); ++e) sameBrick = pa->entry(e) == pb->entry(e);
+                for (std::uint32_t c = 0; sameBrick && c < kBrickCells; ++c) sameBrick = pa->indexAt(c) == pb->indexAt(c);
+            }
+            for (std::uint32_t c = 0; sameBrick && c < kBrickCells; ++c) sameBrick = coarse->at(c) == fromCorner->at(c);
+            bricksDiffer += sameBrick ? 0 : 1;
+            const std::unique_ptr<Brick<StateId>> states = tr.translate(coarse->clone());
+            const auto* palette = dynamic_cast<const PaletteBrick<StateId>*>(states.get());
+            if (!palette) continue;
+            const std::vector<std::uint8_t> normals = slope::ofBrick(*palette, testStates());
+            for (const std::uint8_t* nm : {static_cast<const std::uint8_t*>(nullptr), normals.data()}) {
+                WorldMesh full, corner;
+                bitmaskMeshPalette(*palette, ctx, true, full, nm);
+                bitmaskMeshPalette(*palette, ctx, true, corner, nm, 32);
+                ++meshes;
+                quads += static_cast<int>(full.quads.size() + full.cutoutQuads.size() + full.translucentQuads.size());
+                translucent += static_cast<int>(full.translucentQuads.size());
+                differ += full.quads != corner.quads || full.cutoutQuads != corner.cutoutQuads || full.translucentQuads != corner.translucentQuads ? 1 : 0;
+            }
+        }
+    }
+    {
+        // Made-up ground under water in the corner, for the translucent pass.
+        auto b = makePaletteBrick<StateId>(2);
+        b->append(kAirState);
+        b->append(tr.state(terra::kStone));
+        b->append(tr.state(terra::kWater));
+        for (int z = 0; z < 32; ++z)
+            for (int y = 0; y < 32; ++y)
+                for (int x = 0; x < 32; ++x) {
+                    const int floor = 6 + (x * 3 + y * 5) % 9;
+                    b->setIndex(static_cast<std::uint32_t>(brickCellIndex(x, y, z)), z < floor ? 1u : z < 20 ? 2u : 0u);
+                }
+        WorldMesh full, corner;
+        bitmaskMeshPalette(*b, ctx, true, full);
+        bitmaskMeshPalette(*b, ctx, true, corner, nullptr, 32);
+        ++meshes;
+        quads += static_cast<int>(full.quads.size() + full.translucentQuads.size());
+        translucent += static_cast<int>(full.translucentQuads.size());
+        differ += full.quads != corner.quads || full.translucentQuads != corner.translucentQuads ? 1 : 0;
+    }
+    CHECK(meshes >= 4 && quads > 0 && translucent > 0 && differ == 0 && bricksDiffer == 0);
+    std::printf("  mesh extent: %d coarse meshes (%d quads, %d translucent) the same at extent 32 as at 64: %s; their Bricks the same from the corner: %s\n", meshes, quads,
+                translucent, differ == 0 ? "yes" : "no", bricksDiffer == 0 ? "yes" : "no");
 }
 
 // Underground (v0.2.15 step g): under 2D tiles the 3D is planned by
@@ -4087,6 +4202,7 @@ void runTerrainTreeTests() {
     testFarTolerance();
     testSlopeNormals();
     testSeamNormals();
+    testMeshExtent();
     testOctree();
     testHysteresis();
     testView();

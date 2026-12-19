@@ -45,6 +45,7 @@ struct Work {
     bool busy = false;
     std::size_t allocations = 0;
     MeshTimings* timings = nullptr;
+    int extent = kEdge;  // the low corner holding cells (the rest air): the opaque and cutout passes' bound
 };
 thread_local Work gWork;
 
@@ -136,9 +137,9 @@ void appendQuad(std::vector<std::uint64_t>& out, int face, const glm::ivec3& cel
 // there (its cells' average: normals never split a merge).
 template <class RowsFn, class IdFn, class NormalFn>
 void greedyDirection(Phases& phases, int d, bool merge, std::vector<std::uint64_t>& out, RowsFn&& rowsFor,
-                     IdFn&& idAt, NormalFn&& normalOf) {
+                     IdFn&& idAt, NormalFn&& normalOf, int slices = kEdge) {
     std::uint64_t rows[kEdge];
-    for (int slice = 0; slice < kEdge; ++slice) {
+    for (int slice = 0; slice < slices; ++slice) {
         if (!rowsFor(slice, rows)) continue;
         phases.lap(&MeshTimings::culling);
         for (int r = 0; r < kEdge; ++r) {
@@ -384,47 +385,59 @@ std::int16_t slotFor(Work& w, BlockTypeId type, bool cutout) {
 template <class IdAt, class NormalOf>
 void solidFaces(Work& w, Phases& phases, const std::uint64_t* solid, const std::uint64_t* occluder, bool merge,
                 std::vector<std::uint64_t>& out, IdAt&& idAt, NormalOf&& normalOf) {
+    // Cells only in the low extent³ corner: slices and rows past it hold no
+    // faces (a face at the corner's far side is in the last slice inside it).
+    const int e = w.extent;
     for (int d = 0; d < 6; ++d) {
         if (d < 2) {  // ±x: each z-layer of the face masks (rows y, bits x) is transposed (rows x, bits y)
             sizeAtLeast(w, w.planeX, kRows);
-            for (int z = 0; z < kEdge; ++z) {
+            for (int z = 0; z < e; ++z) {
                 std::uint64_t a[kEdge];
-                for (int y = 0; y < kEdge; ++y) a[y] = solid[z * kEdge + y] & ~neighbourWord(occluder, d, z, y, false);
+                for (int y = 0; y < e; ++y) a[y] = solid[z * kEdge + y] & ~neighbourWord(occluder, d, z, y, false);
+                for (int y = e; y < kEdge; ++y) a[y] = 0;
                 phases.lap(&MeshTimings::culling);
                 transpose64(a);
                 phases.lap(&MeshTimings::transposes);
-                for (int x = 0; x < kEdge; ++x) w.planeX[static_cast<std::size_t>(x * kEdge + z)] = a[x];
+                for (int x = 0; x < e; ++x) w.planeX[static_cast<std::size_t>(x * kEdge + z)] = a[x];
             }
             greedyDirection(
                 phases, d, merge, out,
                 [&](int slice, std::uint64_t* rows) {
                     std::uint64_t any = 0;
-                    for (int r = 0; r < kEdge; ++r) any |= rows[r] = w.planeX[static_cast<std::size_t>(slice * kEdge + r)];
+                    for (int r = 0; r < e; ++r) any |= rows[r] = w.planeX[static_cast<std::size_t>(slice * kEdge + r)];
+                    for (int r = e; r < kEdge; ++r) rows[r] = 0;
                     return any != 0;
                 },
-                idAt(d), normalOf(d));
+                idAt(d), normalOf(d), e);
         } else {
             greedyDirection(
                 phases, d, merge, out,
                 [&](int slice, std::uint64_t* rows) {
                     // Rows of the plane for ±y and ±z.
                     std::uint64_t any = 0;
-                    for (int r = 0; r < kEdge; ++r) {
+                    for (int r = 0; r < e; ++r) {
                         const int z = d >= 4 ? slice : r, y = d >= 4 ? r : slice;
                         any |= rows[r] = solid[z * kEdge + y] & ~neighbourWord(occluder, d, z, y, false);
                     }
+                    for (int r = e; r < kEdge; ++r) rows[r] = 0;
                     return any != 0;
                 },
-                idAt(d), normalOf(d));
+                idAt(d), normalOf(d), e);
         }
     }
 }
 
 template <unsigned B>
 void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, bool merge,
-            WorldMesh& out, const std::uint8_t* normals) {
+            WorldMesh& out, const std::uint8_t* normals, int extent) {
     Work& w = gWork;
     Guard guard(w);
+    FATAL_UNLESS(extent >= 1 && extent <= kEdge, "a mesh extent outside 1 to 64");
+    w.extent = extent;
+    struct ExtentReset {
+        Work& w;
+        ~ExtentReset() { w.extent = kEdge; }
+    } extentReset{w};
     Phases phases(w.timings);
     ZoneScopedN("mesh a palette brick");
     TracyCZoneN(zoneMasks, "masks", 1);
@@ -458,11 +471,12 @@ void meshAt(const PaletteBrickAt<StateId, B>& brick, const MeshContext& ctx, boo
     // row and a mask per translucent group, recording which groups occur
     // (presence is taken from the cells; dead palette entries count for nothing).
     bool anyOpaque = false, anyCutout = false, anyTranslucent = false;
-    for (int z = 0; z < kEdge; ++z)
-        for (int y = 0; y < kEdge; ++y) {
+    if (extent < kEdge) std::fill_n(w.opaque.begin(), kRows, std::uint64_t{0});  // the rows past the corner are air
+    for (int z = 0; z < extent; ++z)
+        for (int y = 0; y < extent; ++y) {
             const auto row = static_cast<std::uint32_t>(z * kEdge + y);
             std::uint64_t o = 0;
-            for (int x = 0; x < kEdge; ++x) {
+            for (int x = 0; x < extent; ++x) {
                 const std::uint32_t index = brick.indexAt(row * kEdge + static_cast<std::uint32_t>(x));
                 const std::uint8_t k = w.kind[index];
                 if (k == kOpaque) {
@@ -542,14 +556,14 @@ void transpose64(std::uint64_t a[64]) {
 }
 
 void bitmaskMeshPalette(const PaletteBrick<StateId>& brick, const MeshContext& context, bool merge, WorldMesh& out,
-                        const std::uint8_t* normals) {
+                        const std::uint8_t* normals, int extent) {
     switch (brick.width()) {
-        case 1: meshAt<1>(static_cast<const PaletteBrickAt<StateId, 1>&>(brick), context, merge, out, normals); break;
-        case 2: meshAt<2>(static_cast<const PaletteBrickAt<StateId, 2>&>(brick), context, merge, out, normals); break;
-        case 4: meshAt<4>(static_cast<const PaletteBrickAt<StateId, 4>&>(brick), context, merge, out, normals); break;
-        case 8: meshAt<8>(static_cast<const PaletteBrickAt<StateId, 8>&>(brick), context, merge, out, normals); break;
-        case 16: meshAt<16>(static_cast<const PaletteBrickAt<StateId, 16>&>(brick), context, merge, out, normals); break;
-        default: meshAt<32>(static_cast<const PaletteBrickAt<StateId, 32>&>(brick), context, merge, out, normals); break;
+        case 1: meshAt<1>(static_cast<const PaletteBrickAt<StateId, 1>&>(brick), context, merge, out, normals, extent); break;
+        case 2: meshAt<2>(static_cast<const PaletteBrickAt<StateId, 2>&>(brick), context, merge, out, normals, extent); break;
+        case 4: meshAt<4>(static_cast<const PaletteBrickAt<StateId, 4>&>(brick), context, merge, out, normals, extent); break;
+        case 8: meshAt<8>(static_cast<const PaletteBrickAt<StateId, 8>&>(brick), context, merge, out, normals, extent); break;
+        case 16: meshAt<16>(static_cast<const PaletteBrickAt<StateId, 16>&>(brick), context, merge, out, normals, extent); break;
+        default: meshAt<32>(static_cast<const PaletteBrickAt<StateId, 32>&>(brick), context, merge, out, normals, extent); break;
     }
 }
 

@@ -275,6 +275,26 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
    the meshes. The lead stays 12.5% (`splitLead`) until it becomes a distance in
    time at the movement mode's top speed.
 
+   **The coarse meshing reduced** (2026-12-17, the same output). The coarse
+   cells are the low 32³ of a 64³ array, the rest air, and every step after the
+   downsample ran over all 64³. Now: `buildBrick` finds the palette by a table
+   and writes the indices in one pass, and reads the corner alone
+   (`buildBrick(cells, 32)`, the same Brick: 82 to 133 → 22 to 32 ms a run); the
+   bitmask mesher takes an extent and reads and scans the corner alone for the
+   opaque and cutout faces (`bitmaskMeshPalette(…, 32)`, the same quads: 35 to
+   56 → 18 to 27 ms); and the coarse normals read the coarse occupancy over the
+   corner alone and, for a block clear of the Brick's edges, sum its 8 fine
+   gradients as one difference of summed box counts (integer, one division an
+   axis; 121 to 149 → 79 to 144 ms; a code in about 2,000 to 3,000 differs by
+   rounding). `testMeshExtent` checks the meshes and Bricks the same from the
+   corner (37 coarse meshes, real terrain and water); `testSeamNormals` the
+   block sums against the block code. The five captures are unchanged. Left:
+   blocks at the Brick's edges (half to two thirds of the exposed coarse cells:
+   a node's far faces at its corner's edge are drawn and lit) keep the 8
+   clamped gradients, 57 to 115 ms a run, now most of the coarse normals' cost.
+   A whole-Brick table of the 2×2×2 sums, and keeping them as computed, were
+   tried and measured no faster.
+
 The design is written up in `design/terrain-states.md`; `octree-overhaul.md`
 points here.
 
