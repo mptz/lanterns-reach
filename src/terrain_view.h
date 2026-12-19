@@ -239,6 +239,11 @@ public:
         double timeout = 0.0;
         double coarsenedAt = -1.0;
         bool locked = false;
+        // (Octree, unified nodes stage 3b) While held (an upgrade done, its
+        // octant node unmade): the probe standing for the octant node's own
+        // data, an item of its own (0 none), and whether a sample landed on it.
+        std::uint32_t probeItem = 0;
+        bool probeSeen = false;
     };
     using SubCubes = std::array<SubCube, sub_cubes::kOctants>;
     // A node's 8 sub-cubes as the view holds them (their state is keyed by the
@@ -319,8 +324,9 @@ public:
     SubCubeStats subCubeStats() const;
     // A probe's item for an unmade child (none: nullopt).
     std::optional<std::uint32_t> probeOf(TerrainNodeId child) const {
-        const auto it = probes_.find(child);
-        return it == probes_.end() ? std::nullopt : std::optional<std::uint32_t>(it->second.item);
+        if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) return it->second.item;
+        if (const auto h = held_.find(child); h != held_.end() && h->second.probeItem != 0) return h->second.probeItem;
+        return std::nullopt;
     }
     // Whether the view holds a node's sub-cube meshes off the GPU.
     bool holds(TerrainNodeId id) const { return heldNodes_.count(id) != 0; }
@@ -370,14 +376,16 @@ private:
     std::map<std::uint32_t, std::uint64_t> firstVersion_;
     std::map<TerrainNodeId, SubCube> held_;  // the same, held off the GPU, for retreat
     std::set<TerrainNodeId> heldNodes_;
+    // A frontier probe (the Surveyor's, TerrainNode::probeWanted): over a leaf's
+    // whole box, for a node no held mesh stands for. An upgrade's probe is a held
+    // sub-cube's probeItem; a made node's, a sub-cube's Probe state.
     struct Probe {
         std::uint32_t item;
         TerrainNodeId parent;
         bool seen = false;
-        bool frontier = false;  // the Surveyor's (TerrainNode::probeWanted), the node's whole box; else an upgrade's, tight
     };
-    std::map<TerrainNodeId, Probe> probes_;
-    std::map<std::uint32_t, TerrainNodeId> probeChild_;
+    std::map<TerrainNodeId, Probe> frontierProbes_;
+    std::map<std::uint32_t, TerrainNodeId> probeChild_;  // a probe's item (frontier or held), the node it stands for
     long switches_ = 0, coarsened_ = 0, backoffs_ = 0, probesSeen_ = 0;
     SampleStats sampleStats_;
     std::size_t sampleRotate_ = 0;
@@ -401,7 +409,8 @@ private:
     // for (TerrainNode::probeWanted), retired where it no longer does.
     void syncFrontierProbes();
     static WorldMesh boxMesh(const cartographer::NodeBox& b, const int lo[3], const int hi[3], StateId state, const StateTable& states);
-    void retireProbe(TerrainNodeId child);
+    void retireProbe(TerrainNodeId child);  // its frontier probe or its held octant's
+    void retireHeldProbe(TerrainNodeId octant);
     // Probes whose child is drawn, gone or empty: retired.
     void sweepProbes(const Installed& installed);
     Stats stats_;

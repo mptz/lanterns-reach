@@ -199,12 +199,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         }
         eraseCubes(subCubes_, subCubeNodes_, id);
         eraseCubes(held_, heldNodes_, id);
-        retireProbe(id);  // a probe standing for it
-        for (auto p = probes_.begin(); p != probes_.end();) {  // probes under it
-            const TerrainNodeId child = p->first;
-            ++p;
-            if (probes_.at(child).parent == id) retireProbe(child);
-        }
+        retireProbe(id);  // a probe standing for it (its held parent's octant probes went with eraseCubes)
         const auto it = items_.find(id);
         if (it == items_.end()) return;
         for (std::uint32_t item : it->second) retire(item), itemNode_.erase(item);
@@ -232,8 +227,11 @@ void TerrainView::addItems(TerrainNodeId id, std::vector<WorldMesh>& meshes) {
 
 TerrainView::SubCubes TerrainView::takeCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
     SubCubes out;
-    if (nodes.erase(node) == 0) return out;
+    if (nodes.count(node) == 0) return out;
     const std::array<TerrainNodeId, 8>& octants = *terrain_.octantsIfAny(node);
+    if (&map == &held_)
+        for (TerrainNodeId octant : octants) retireHeldProbe(octant);  // the held mesh leaves: its octants' probes with it
+    nodes.erase(node);
     for (std::size_t k = 0; k < sub_cubes::kOctants; ++k) {
         const auto it = map.find(octants[k]);
         out[k] = std::move(it->second);
@@ -249,7 +247,10 @@ void TerrainView::putCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, Terrain
 }
 
 void TerrainView::eraseCubes(CubeMap& map, std::set<TerrainNodeId>& nodes, TerrainNodeId node) {
-    if (nodes.erase(node) == 0) return;
+    if (nodes.count(node) == 0) return;
+    if (&map == &held_)
+        for (TerrainNodeId octant : *terrain_.octantsIfAny(node)) retireHeldProbe(octant);
+    nodes.erase(node);
     for (TerrainNodeId octant : *terrain_.octantsIfAny(node)) map.erase(octant);
 }
 
@@ -269,8 +270,8 @@ void TerrainView::noteSamples(const std::vector<seen::Sample>& samples, std::uin
         const std::uint32_t item = s.item - 1;
         // A probe seen: its child requested (octree step 5).
         if (const auto p = probeChild_.find(item); p != probeChild_.end()) {
-            Probe& probe = probes_.at(p->second);
-            if (!probe.seen) probe.seen = true, ++probesSeen_;
+            bool& seen = frontierProbes_.count(p->second) ? frontierProbes_.at(p->second).seen : held_.at(p->second).probeSeen;
+            if (!seen) seen = true, ++probesSeen_;
             const TerrainNode& c = terrain_.node(p->second);
             const std::int64_t h = (std::int64_t{1} << c.box.log2Size) / 2;
             if (c.live && !c.classified) (void)terrain_.request(c.box.min.x + h, c.box.min.y + h, c.box.min.z + h, Why::Probe, now);
@@ -408,7 +409,8 @@ TerrainView::SubCubeStats TerrainView::subCubeStats() const {
     auto bytes = [](const WorldMesh& m) { return 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()); };
     for (const auto* map : {&subCubes_, &held_})
         for (const auto& [octant, c] : *map) st.bytes += bytes(c.fine) + bytes(c.coarse);
-    st.probes = static_cast<int>(probes_.size());
+    st.probes = static_cast<int>(frontierProbes_.size());
+    for (const auto& [octant, c] : held_) st.probes += c.probeItem != 0 ? 1 : 0;
     for (const auto& [octant, c] : subCubes_) st.subProbes += c.mesh == SubMesh::Probe ? 1 : 0;
     st.held = static_cast<int>(heldNodes_.size());
     st.switches = switches_;
@@ -460,8 +462,7 @@ void TerrainView::syncFrontierProbes() {
     // Retired where the Surveyor no longer wants one (a made node's is retired by
     // sweepProbes once its meshes are installed).
     std::vector<TerrainNodeId> drop;
-    for (const auto& [child, p] : probes_) {
-        if (!p.frontier) continue;
+    for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& n = terrain_.node(child);
         if (!n.live || !n.isLeaf() || (!n.probeWanted && !n.classified)) drop.push_back(child);  // a made node's stands until installed; a split one's goes
     }
@@ -477,9 +478,9 @@ void TerrainView::syncFrontierProbes() {
             for (TerrainNodeId c : terrain_.siblings(n.children).nodes) stack.push_back(c);
             continue;
         }
-        if (!n.probeWanted || n.classified || probes_.count(id)) continue;
+        if (!n.probeWanted || n.classified || probeOf(id)) continue;
         const std::uint32_t item = takeItem();
-        probes_[id] = {item, n.parent, false, true};
+        frontierProbes_[id] = {item, n.parent, false};
         probeChild_[item] = id;
         firstVersion_[item] = ++versions_[item];
         pending_.push_back({item, versions_[item], boxMesh(n.box, kLo, kHi, probeState_, states_)});
@@ -494,13 +495,14 @@ void TerrainView::addProbes(TerrainNodeId parent) {
     const std::vector<TerrainNodeId>& kids = terrain_.siblings(p.children).nodes;
     for (std::size_t k = 0; k < kids.size() && k < 8; ++k) {
         const TerrainNodeId child = kids[k];
+        FATAL_UNLESS(child == octants[k], "invariant 18: a held node's child not its octant node");
         const TerrainNode& c = terrain_.node(child);
-        const SubCube& sc = held_.at(octants[k]);
-        if (c.classified || c.detail == Detail::None || sc.quads == 0 || probes_.count(child)) continue;
+        SubCube& sc = held_.at(child);
+        if (c.classified || c.detail == Detail::None || sc.quads == 0 || probeOf(child)) continue;
         WorldMesh mesh = probeMesh(parent, sc);
         if (mesh.empty()) continue;
         const std::uint32_t item = takeItem();
-        probes_[child] = {item, parent};
+        sc.probeItem = item;
         probeChild_[item] = child;
         firstVersion_[item] = ++versions_[item];
         pending_.push_back({item, versions_[item], std::move(mesh)});
@@ -509,18 +511,32 @@ void TerrainView::addProbes(TerrainNodeId parent) {
 }
 
 void TerrainView::retireProbe(TerrainNodeId child) {
-    const auto it = probes_.find(child);
-    if (it == probes_.end()) return;
-    probeChild_.erase(it->second.item);
-    retire(it->second.item);
-    probes_.erase(it);
+    if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) {
+        probeChild_.erase(it->second.item);
+        retire(it->second.item);
+        frontierProbes_.erase(it);
+    }
+    retireHeldProbe(child);
+}
+
+void TerrainView::retireHeldProbe(TerrainNodeId octant) {
+    if (const auto h = held_.find(octant); h != held_.end() && h->second.probeItem != 0) {
+        probeChild_.erase(h->second.probeItem);
+        retire(h->second.probeItem);
+        h->second.probeItem = 0;
+        h->second.probeSeen = false;
+    }
 }
 
 void TerrainView::sweepProbes(const Installed& installed) {
     std::vector<TerrainNodeId> done;
-    for (const auto& [child, p] : probes_) {
+    std::vector<std::pair<TerrainNodeId, TerrainNodeId>> standing;  // (node, the node its probe's mesh is held under, or none)
+    for (const auto& [child, p] : frontierProbes_) standing.emplace_back(child, p.parent);
+    for (const auto& [octant, sc] : held_)
+        if (sc.probeItem != 0) standing.emplace_back(octant, terrain_.node(octant).parent);
+    for (const auto& [child, parent] : standing) {
         const TerrainNode& c = terrain_.node(child);
-        bool gone = !c.live || c.detail == Detail::None || c.parent != p.parent;
+        bool gone = !c.live || c.detail == Detail::None || c.parent != parent;
         if (!gone && c.classified) {
             // Made: retired once its meshes are installed, or at once if it
             // has none (air, or meshed empty).
@@ -557,23 +573,20 @@ std::vector<std::string> TerrainView::validate() const {
         // 15. seen octants among its non-empty sub-cubes.
         if ((terrain_.seenOctants(id) & ~nonEmpty) != 0) fail("15: a seen octant with nothing to draw", id);
     }
-    // 17 (step 5). a probe stands for a live child of a split node whose
-    // sub-cube meshes the view holds, the child's octant with quads; or (octree
-    // step 6e, a frontier probe) for a live leaf the Surveyor wants one for.
-    for (const auto& [child, p] : probes_) {
+    // 17 (step 5; unified nodes stage 3b). A probe stands for a live node: an
+    // upgrade's, on a held sub-cube with quads whose octant node is a live child
+    // of the held node (invariant 18); a frontier one (octree step 6e) for a live
+    // leaf the Surveyor wants one for, or made and awaiting its meshes.
+    for (const auto& [child, p] : frontierProbes_) {
         const TerrainNode& c = terrain_.node(child);
-        bool ok = c.live && c.parent == p.parent;
-        if (ok && p.frontier) {
-            ok = c.isLeaf();  // wanted by the Surveyor, or made and awaiting its meshes (sweepProbes)
-        } else if (ok) {
-            ok = heldNodes_.count(p.parent) != 0;
-            if (ok) {
-                const std::vector<TerrainNodeId>& kids = terrain_.siblings(terrain_.node(p.parent).children).nodes;
-                const auto k = static_cast<std::size_t>(std::find(kids.begin(), kids.end(), child) - kids.begin());
-                ok = k < 8 && held_.at((*terrain_.octantsIfAny(p.parent))[k]).quads > 0;
-            }
-        }
-        if (!ok) fail("17: a probe for no unmade child of a held node's octant with quads, or a frontier one for no leaf", child);
+        if (!(c.live && c.parent == p.parent && c.isLeaf())) fail("17: a frontier probe for no leaf", child);
+    }
+    for (const auto& [octant, sc] : held_) {
+        if (sc.probeItem == 0) continue;
+        const TerrainNode& c = terrain_.node(octant);
+        const bool ok = c.live && heldNodes_.count(c.parent) != 0 && !terrain_.node(c.parent).isLeaf() && sc.quads > 0 &&
+                        probeChild_.count(sc.probeItem) != 0 && probeChild_.at(sc.probeItem) == octant;
+        if (!ok) fail("17: a held octant's probe for no live child of a held node, or with no quads", octant);
     }
     return out;
 }
@@ -798,10 +811,10 @@ std::vector<std::pair<std::uint32_t, std::uint8_t>> TerrainView::chunkFlags() {
 
 std::vector<std::pair<std::uint32_t, bool>> TerrainView::drawFlags(const Installed& installed, std::vector<TerrainNodeId>* drawnNodes) {
     ZoneScopedN("terrain.view.drawFlags");
-    if (!probes_.empty()) {
-        const std::size_t before = probes_.size();
+    if (!probeChild_.empty()) {
+        const std::size_t before = probeChild_.size();
         sweepProbes(installed);
-        if (probes_.size() != before) drawDirty_ = true;
+        if (probeChild_.size() != before) drawDirty_ = true;
     }
     // Installs: only the items in flight.
     for (auto it = inFlight_.begin(); it != inFlight_.end();) {
@@ -1043,7 +1056,7 @@ std::vector<std::pair<std::uint32_t, bool>> TerrainView::computeDrawFlags(const 
     // Retired items are hidden at once, before their empty meshes install.
     for (std::uint32_t item : freeItems_) out.emplace_back(item, false);
     // Probes (octree step 5): drawn while they stand (a hidden 3D draws none).
-    for (const auto& [child, p] : probes_) out.emplace_back(p.item, shown3D_);
+    for (const auto& [item, node] : probeChild_) out.emplace_back(item, shown3D_);
     for (TerrainNodeId r : terrain_.roots()) (void)cover(r, cover);
     return out;
 }

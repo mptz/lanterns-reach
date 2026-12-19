@@ -200,15 +200,20 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
      stage 0 and one standing view differs in 457 pixels (a block 45 × 10 pixels,
      at frame 1,200, 98 sub-cube probes against 100 and 183,652 3D quads against
      183,978): a different end state from different transitions, not a hole.
-   - **3b, not built.** One probe: the sub-cube probe (a state of a sub-cube
-     whose item is among its node's items), the unmade child's probe and the
-     frontier probe (their own items, always drawn, retired when the node's
-     meshes install) become one mechanism. It needs the draw flags and the items
-     to be owned per octant node (today `items_` is per planned node, over its
-     octants), and the three have different draw lifecycles (the sub-cube probe
-     follows its node's flags; the other two are always on), so a merged record
-     would carry a kind. The gain is less code, not behaviour. Deferred: decide
-     after stage 4, which is where the fewer-nodes payoff is.
+   - **3b, built: the probes keyed by the node they stand for.** Since stage 1
+     the sub-cube state is keyed by octant node, and since stage 2 an octant node
+     is the child, so the re-keying of items planned as a first step was not
+     needed. An upgrade's probe for unmade child k is now the held sub-cube of
+     octant node k (`SubCube::probeItem`, with `probeSeen`), not a record of its
+     own; a made node's probe is a sub-cube's Probe state, as before; only the
+     frontier probe, which no held mesh stands behind, keeps a record
+     (`frontierProbes_`). One draw path (every probe item in `probeChild_` is
+     drawn while it stands), one retirement rule (`sweepProbes`, over frontier
+     probes and held octants alike: the node gone, not wanted, re-parented, or
+     made and installed), and a held mesh that leaves (reinstalled, meshed anew,
+     evicted) takes its octants' probes with it. Invariant 17 is two checks, one
+     a kind. The five captures are identical to stage 4's, the probe counts too
+     (standing, seen and sub-cube probes), and both suites pass.
 4. **The plan by one input.**
    - **4a, built: splitting where the children's detail is wanted.** A
      draw-size node (128 to 512) splits within its children's fine reach,
