@@ -76,8 +76,8 @@ struct Scenario {
     std::optional<double> farPixels;
     // terrain.fineReach (octree step 5b): SurveyorRules::fineReach.
     std::optional<double> fineReach;
-    // terrain.splitReach (octree experiment): SurveyorRules::splitReach.
-    std::optional<double> splitReach;
+    // terrain.splitLead (octree, unified nodes stage 4): SurveyorRules::splitLead.
+    std::optional<double> splitLead;
     // terrain.levelKFar (octree step 6b): SurveyorRules::levelKFar.
     std::optional<double> levelKFar;
     // terrain.sweepRays (octree step 6d): SurveyorRules::sweepRays.

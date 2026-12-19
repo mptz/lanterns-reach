@@ -108,12 +108,19 @@ struct SurveyorRules {
     // coarse: coarsenAfter seconds, doubled (to coarsenAfterMax) each time
     // it is seen again within twice its timeout of coarsening.
     double fineReach = std::numbers::sqrt2;
-    // (Experiment, octree: a node that is a draw size splits within this
-    // fraction of its size's radius, 1 as before. Its children's coarse meshes
-    // equal its own fine ones, so they are wanted only where they can be fine:
-    // fineReach / 2 of the radius, plus a lead. The root size (the 1,024s)
-    // isn't drawn, so it keeps the whole radius. terrain.splitReach.)
-    double splitReach = 1.0;
+    // Splitting (octree, unified nodes stage 4): a draw-size node (128 to 512)
+    // splits when its children's fine meshes are wanted. Its children's coarse
+    // meshes equal its own fine ones, so that is within the children's fine reach,
+    // fineReach / 2 of its size's radius, plus a lead as a fraction of that
+    // (splitLead: the distance the viewer moves while the children are made, so
+    // their detail arrives as it is wanted; 12.5% as a placeholder, the setting looked at
+    // (owner, 2026-12-17) in the splitReach measurement, to become the distance moved in a
+    // fixed time at the movement mode's top speed). The roots (1,024) aren't
+    // drawn, so they keep the whole radius. Never past the node's own radius (a split
+    // radius past the band left a probe for a child of a node no longer held,
+    // invariant 17, in the states tests at fineReach 2 with a lead; found before
+    // this rule, at stage 1, so not from the octant nodes). terrain.splitLead.
+    double splitLead = 0.125;
     double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
     // The background sweep (octree step 6d; owner, 2026-12-12): rays a frame
     // from the viewpoint, out to the handover (terrain.sweepRays; 0: none).

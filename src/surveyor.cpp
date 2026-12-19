@@ -405,7 +405,7 @@ void Surveyor::markCubes(const std::vector<NodeBox>& wantedRoots, PlanStats& sta
             // Splits while its centre is within its size's radius (kept to
             // (1 + h) × the radius once split), or toward the eager chunks.
             const double d = centreDistance(n.box);
-            const double reachFraction = n.box.log2Size - kChunkLog2 <= 3 ? rules_.splitReach : 1.0;  // not the 1,024 roots' size
+            const double reachFraction = n.box.log2Size - kChunkLog2 <= 3 ? std::min(1.0, rules_.fineReach / 2 * (1 + rules_.splitLead)) : 1.0;  // not the 1,024 roots' size; never past the band
             const double rad = radius(n.box.log2Size) * reachFraction * (n.isLeaf() ? 1.0 : 1.0 + rules_.hysteresis);
             const bool byDistance = !n.certain() && n.box.log2Size > kChunkLog2 && d < rad;
             const bool held = refinedAbove && byDistance && !eagerHere;

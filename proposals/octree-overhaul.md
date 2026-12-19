@@ -257,8 +257,8 @@ borders leave no open crack. The view radius is 2¹⁷; the haze's scale 100,000
   lead) and the split radius the child shows only what the parent's fine
   octant already shows. Two ways to build it: move the plan's split radius in
   to that fine reach (a draw-size node, 128 to 512, splits within
-  `splitReach` × its radius; the experiment knob `terrain.splitReach`, 1 by
-  default), or keep the plan and hold each parent octant until its child is
+  `splitReach` × its radius; now `terrain.splitLead`, the stage 4a
+  rule), or keep the plan and hold each parent octant until its child is
   installed (a per-octant draw rule: a larger change). The roots (1,024) keep
   their radius, since they aren't drawn. If built, re-baseline the radii to
   spread the subdivisions evenly. The lead is its own setting, not the fine

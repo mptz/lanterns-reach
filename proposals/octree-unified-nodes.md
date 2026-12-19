@@ -209,10 +209,29 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
      follows its node's flags; the other two are always on), so a merged record
      would carry a kind. The gain is less code, not behaviour. Deferred: decide
      after stage 4, which is where the fewer-nodes payoff is.
-4. **The plan by one input.** Replace the band radii, split radii, fine reach
-   and `splitReach` with R and R3, sample the roots at 16-unit cells, with defaults that reproduce
-   today's fine reaches. Then compare against the baseline: chunks made, 3D
-   items, GPU time and the captures.
+4. **The plan by one input.**
+   - **4a, built: splitting where the children's detail is wanted.** A
+     draw-size node (128 to 512) splits within its children's fine reach,
+     `fineReach` / 2 of its size's radius, times (1 + `splitLead`), never past its
+     own radius; the roots keep their whole radius. `splitLead` (12.5%, the
+     setting looked at with `splitReach` 0.795; `terrain.splitLead`) replaces the
+     `splitReach` knob, as a placeholder for the distance moved in a fixed time at
+     the movement mode's top speed. At the five baseline views against stage 0:
+     chunks made 146 → 128, 134 → 122, 166 → 144, 172 → 159, 102 → 96; 3D items
+     drawn 180 → 132, 206 → 198, 295 → 213, 317 → 259, 414 → 374; 3D quads down
+     except at far-field (+1%). The states tests keep the old radii
+     (`stateRules`: `fineReach` 2, so the fraction is 1), and `testRungs` checks
+     the new split radius. Capping the fraction at 1 was needed: with `fineReach`
+     2 and a lead, the states tests broke invariant 17 (a probe for a child of a
+     node no longer held); the same happens at stage 1 with `splitReach` 1.125,
+     so it is older than the octant nodes, and is noted as a latent bug in the
+     probe retirement, not chased. The stage 4 baseline is `/tmp/baseline-stage4`;
+     two runs of it are identical but for ground-3d (343 pixels).
+   - **4b, not built: the radii from R.** `realBlocks`, `rung2`, `handover` and
+     `rung8` as R × 2ⁿ with R = 256, and the roots sampled at 16-unit cells. It
+     is a change of parameters, not of behaviour at the defaults (they are
+     already 256 × 2ⁿ), except the roots, which need a 16-unit rung in the
+     Cartographer.
 5. **Decide:** per-node coarse meshes, and the lead's length. The
    roots are sampled from stage 4 on.
 

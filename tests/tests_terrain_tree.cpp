@@ -1545,12 +1545,15 @@ void testRungs() {
     Surveyor s(t, rules);
     s.setViewpoint(vp);
     (void)s.plan();
+    // A draw-size node splits within its children's fine reach, fineReach / 2 of
+    // its size's radius (octree, unified nodes stage 4); the roots (1,024) within it.
     auto radius = [&](int log2) {
+        const double fraction = log2 <= 9 ? std::min(1.0, rules.fineReach / 2 * (1 + rules.splitLead)) : 1.0;
         switch (log2) {
-            case 7: return rules.realBlocks;
-            case 8: return rules.rung2;
-            case 9: return rules.handover;
-            case 10: return rules.rung8;
+            case 7: return rules.realBlocks * fraction;
+            case 8: return rules.rung2 * fraction;
+            case 9: return rules.handover * fraction;
+            case 10: return rules.rung8 * fraction;
             default: return 0.0;
         }
     };
@@ -2640,6 +2643,11 @@ struct Rig {
 SurveyorRules stateRules() {
     SurveyorRules r;
     r.realBlocks = 96.0;  // a small sphere: the tests' cost
+    // A node splits within its size's whole radius here, not within its
+    // children's fine reach (fineReach / 2 of it): these cases were written to
+    // the radii (octree, unified nodes stage 4; testRungs and the fine-reach
+    // cases set their own).
+    r.fineReach = 2.0;
     return r;
 }
 
