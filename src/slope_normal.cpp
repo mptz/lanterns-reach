@@ -207,7 +207,12 @@ std::vector<std::uint8_t> ofCoarse(const Field& fine, const PaletteBrick<StateId
                 const glm::ivec3 first = 2 * c;
                 const bool interior = glm::all(glm::greaterThanEqual(first, glm::ivec3(R))) && glm::all(glm::lessThanEqual(first + 1, glm::ivec3(E - 1 - R)));
                 if (!interior) {
-                    out[brickCellIndex(c.x, c.y, c.z)] = static_cast<std::uint8_t>(fine.blockCode(c));
+                    // Every box of the 8 cells' gradients lies in the block's
+                    // reach; all of it filled (a buried node's wall at the
+                    // Brick's edge, drawn), each gradient is 0, the code none.
+                    double v = 0.0;
+                    const double filled = fine.box(first - glm::ivec3(R), first + glm::ivec3(R + 2), v);
+                    out[brickCellIndex(c.x, c.y, c.z)] = static_cast<std::uint8_t>(filled == v ? kNone : fine.blockCode(c));
                     continue;
                 }
                 glm::dvec3 g(0.0);

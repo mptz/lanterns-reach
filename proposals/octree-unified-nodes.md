@@ -285,14 +285,13 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
    56 → 18 to 27 ms); and the coarse normals read the coarse occupancy over the
    corner alone and, for a block clear of the Brick's edges, sum its 8 fine
    gradients as one difference of summed box counts (integer, one division an
-   axis; 121 to 149 → 79 to 144 ms; a code in about 2,000 to 3,000 differs by
-   rounding). `testMeshExtent` checks the meshes and Bricks the same from the
+   axis), and an edge block whose whole reach is filled (a buried node's drawn
+   wall) has no slope at all, found by one box query (121 to 149 → 53 to 76 ms a
+   run; a code in about 2,000 to 3,000 differs by rounding). `testMeshExtent` checks the meshes and Bricks the same from the
    corner (37 coarse meshes, real terrain and water); `testSeamNormals` the
    block sums against the block code. The five captures are unchanged. Left:
-   blocks at the Brick's edges (half to two thirds of the exposed coarse cells:
-   a node's far faces at its corner's edge are drawn and lit) keep the 8
-   clamped gradients, 57 to 115 ms a run, now most of the coarse normals' cost.
-   A whole-Brick table of the 2×2×2 sums, and keeping them as computed, were
+   the other blocks at the Brick's edges (half to two thirds of the exposed
+   coarse cells were edge blocks) keep the 8 clamped gradients. A whole-Brick table of the 2×2×2 sums, and keeping them as computed, were
    tried and measured no faster.
 
 The design is written up in `design/terrain-states.md`; `octree-overhaul.md`
