@@ -71,6 +71,9 @@ int Surveyor::markFrontierProbes() {
         stack.pop_back();
         const TerrainNode& n = t_.node(id);
         if (!n.isLeaf()) {
+            // Split since it was flagged: a probe is for a leaf only (its children
+            // are judged on their own).
+            if (n.probeWanted) t_.setProbeWanted(id, false);
             for (TerrainNodeId c : t_.siblings(n.children).nodes) stack.push_back(c);
             continue;
         }

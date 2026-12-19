@@ -463,7 +463,7 @@ void TerrainView::syncFrontierProbes() {
     for (const auto& [child, p] : probes_) {
         if (!p.frontier) continue;
         const TerrainNode& n = terrain_.node(child);
-        if (!n.live || (!n.probeWanted && !n.classified)) drop.push_back(child);  // a made node's stands until installed
+        if (!n.live || !n.isLeaf() || (!n.probeWanted && !n.classified)) drop.push_back(child);  // a made node's stands until installed; a split one's goes
     }
     for (TerrainNodeId child : drop) retireProbe(child);
     // Made where it does, over the node's whole box.

@@ -221,11 +221,14 @@ repo (`/tmp/baseline-stage0`, at the commit before stage 1).
      drawn 180 → 132, 206 → 198, 295 → 213, 317 → 259, 414 → 374; 3D quads down
      except at far-field (+1%). The states tests keep the old radii
      (`stateRules`: `fineReach` 2, so the fraction is 1), and `testRungs` checks
-     the new split radius. Capping the fraction at 1 was needed: with `fineReach`
-     2 and a lead, the states tests broke invariant 17 (a probe for a child of a
-     node no longer held); the same happens at stage 1 with `splitReach` 1.125,
-     so it is older than the octant nodes, and is noted as a latent bug in the
-     probe retirement, not chased. The stage 4 baseline is `/tmp/baseline-stage4`;
+     the new split radius. The fraction is capped at 1. With `fineReach` 2 and a
+     lead the states tests broke invariant 17, which exposed an older bug (it
+     happened at stage 1 too): a frontier probe's leaf that the plan split kept
+     its `probeWanted` flag (`markFrontierProbes` only visited leaves) and its
+     probe. Fixed: the flag is cleared on a split node and `syncFrontierProbes`
+     retires a split node's probe; `testFrontierProbes` splits a flagged leaf
+     and checks both (it fails without the fix), and the states tests pass
+     uncapped. The stage 4 baseline is `/tmp/baseline-stage4`;
      two runs of it are identical but for ground-3d (343 pixels).
    - **4b, not built: the radii from R.** `realBlocks`, `rung2`, `handover` and
      `rung8` as R × 2ⁿ with R = 256, and the roots sampled at 16-unit cells. It

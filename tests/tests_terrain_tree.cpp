@@ -2437,9 +2437,37 @@ void testFrontierProbes() {
     for (int i = 0; i < 80 && (view.probeOf(first).has_value() || !t.node(first).classified); ++i) frame(last);
     CHECK(t.node(first).classified && !t.node(first).probeWanted && !view.probeOf(first).has_value());
     CHECK(view.validate().empty());
+    // A flagged leaf the plan splits (the viewpoint moved to it) is flagged no
+    // more and its probe retired: the flag was left set on the split node, and
+    // its probe stood over it (invariant 17).
+    TerrainNodeId big = kNoTerrainNode;
+    {
+        std::vector<TerrainNodeId> stack(t.cubeRoots().begin(), t.cubeRoots().end());
+        while (!stack.empty() && big == kNoTerrainNode) {
+            const TerrainNodeId id = stack.back();
+            stack.pop_back();
+            const TerrainNode& n = t.node(id);
+            if (!n.isLeaf()) {
+                for (TerrainNodeId c : t.siblings(n.children).nodes) stack.push_back(c);
+            } else if (n.probeWanted && view.probeOf(id) && n.box.log2Size > cartographer::kChunkLog2) {
+                big = id;
+            }
+        }
+    }
+    CHECK(big != kNoTerrainNode);
+    bool splitClean = false;
+    if (big != kNoTerrainNode) {
+        const NodeBox b = t.node(big).box;
+        const double s2 = static_cast<double>(std::int64_t{1} << b.log2Size) / 2;
+        const WorldPos at{static_cast<double>(b.min.x) + s2, static_cast<double>(b.min.y) + s2, static_cast<double>(b.min.z) + s2};
+        for (int i = 0; i < 6; ++i) frame(at);
+        splitClean = !t.node(big).isLeaf() && !t.node(big).probeWanted && !view.probeOf(big).has_value();
+        CHECK(splitClean);
+        CHECK(view.validate().empty());
+    }
     std::printf("  frontier probes: %d leaves flagged, %d with a probe, %d rule-meeting leaves beyond the handover, %d over drawn terrain never flagged (over 8 moves); "
-                "one made and its probe retired\n",
-                flagged, probed, candidates, suppressed);
+                "one made and its probe retired; one split, its flag cleared and probe retired: %s\n",
+                flagged, probed, candidates, suppressed, splitClean ? "yes" : "no");
 }
 
 // The 2D standing as a probe for the missing 3D (octree step 6e): a column node in the

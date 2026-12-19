@@ -116,10 +116,8 @@ struct SurveyorRules {
     // their detail arrives as it is wanted; 12.5% as a placeholder, the setting looked at
     // (owner, 2026-12-17) in the splitReach measurement, to become the distance moved in a
     // fixed time at the movement mode's top speed). The roots (1,024) aren't
-    // drawn, so they keep the whole radius. Never past the node's own radius (a split
-    // radius past the band left a probe for a child of a node no longer held,
-    // invariant 17, in the states tests at fineReach 2 with a lead; found before
-    // this rule, at stage 1, so not from the octant nodes). terrain.splitLead.
+    // drawn, so they keep the whole radius. Never past the node's own radius (a
+    // child's detail beyond its band isn't wanted). terrain.splitLead.
     double splitLead = 0.125;
     double coarsenAfter = 4.0, coarsenAfterMax = 60.0;
     // The background sweep (octree step 6d; owner, 2026-12-12): rays a frame
