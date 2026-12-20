@@ -31,7 +31,7 @@ thread_local int tEntryDepth = 0;
 // once on the engine's registry (worldgen.request.*).
 struct Metrics {
     std::array<telemetry::CounterId, 2> byKind;
-    std::array<telemetry::HistogramId, 2> timeByKind;
+    std::array<telemetry::StatId, 2> timeByKind;
     std::array<telemetry::CounterId, kRootLog2 - kChunkLog2 + 1> bySize;
 
     Metrics() {
@@ -40,7 +40,7 @@ struct Metrics {
             const auto i = static_cast<std::size_t>(k);
             const std::string base = std::string("worldgen.request.") + kindName(k);
             byKind[i] = r.counter(base.c_str(), "count");
-            timeByKind[i] = r.histogram((base + "_us").c_str(), "us", telemetry::kMicrosecondsMax, 16);
+            timeByKind[i] = r.stat((base + "_us").c_str(), "us");
         }
         for (int s = kChunkLog2; s <= kRootLog2; ++s) {
             const std::string name = "worldgen.request.size" + std::to_string(std::int64_t{1} << s);

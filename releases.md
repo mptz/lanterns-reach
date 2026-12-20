@@ -3231,3 +3231,50 @@ holds at the close:
   before the change (a first run differed in `ocean-horizon` and
   `standing-far-field`: the mouse moved during it).
 - **Acceptance 4:** the owner judged the moving sun good.
+
+## v0.2.18: operations: terrain inspectors and capture curation (in progress)
+- **b. Lightweight statistics in place of histograms** (owner,
+  2026-12-19; `proposals/stats.md`).
+  - **`telemetry::Summary`** in place of `Histogram`, and the stat kind
+    (`Registry::stat`, `StatId`) in place of the histogram kind: per
+    window, count, sum, min, max and a 128-bit sum of squares, so mean
+    and standard deviation exactly (population σ, from n·Σx² − (Σx)²).
+    A thread's records are single-writer running totals, merged by
+    difference each frame; min and max are compare-exchanged by the
+    writer and exchanged back by the merger, so a value recorded during
+    a merge can put its extreme in one frame and its count in the next
+    (the run window is exact). A frame's sum of squares must stay under
+    2⁶⁴ per thread (65,536 values of 2²⁴).
+  - **Windows:** frame, last second, run; the minute window, its
+    5-second blocks and ring are gone (nothing read them).
+  - **Limits:** up to 4 per stat, given at registration. Now:
+    `engine.frame_us` over 16,667 and 33,333 µs,
+    `mesh.upload.latency_fit_frames` over 1 frame.
+  - **Smoothing:** the merger keeps each stat's exponentially weighted
+    count, sum and sum of squares, decayed by e^(−Δt/τ) each merge
+    (τ = 0.5 s, `kNowTauSeconds`), giving a smoothed mean and sd
+    (`Registry::now`, `nowStddev`), not dumped. Every value counts at its
+    own weight; with no values both stay put. A first version smoothed
+    each frame's mean (an EWMA), which weighted frames, not values.
+  - **F1:** columns now (the smoothed mean), sd (smoothed), max and over
+    (each limit's count in the last second), unit. The smoothed columns,
+    and every metric's "now", refresh 6 times a second. The header: fps
+    from the smoothed frame time, the last second's worst frame and
+    frames over 16.7 ms (in place of the "1% low" from p99). The τ and
+    refresh sliders used to judge them on the HD 620 are gone (owner:
+    6 Hz good; τ 0.5 s, about the 1-second mean's information, smoothly).
+  - **Dumps** (version 2): a stat's count, sum, min, max, mean, stddev and
+    `over` (limit and count). `telemetry_dump.py --verify` checks each
+    stat's consistency; `--soak` reports frame time mean, sd, max and the
+    count over 16.7 ms. The soak's own report likewise; its criterion
+    (`latency_fit_frames` max ≤ 1, no allocations) is unchanged.
+  - **Measured** (`ocean-horizon` baseline run, Release, 1,200 frames):
+    99 metrics, 32 of them stats, **64 KiB** (1,217 KiB with
+    histograms; the threads' slots now dominate); the merge 34.3 µs a
+    frame (44.3), its capture identical to the reference.
+    `beacon_tests --time-telemetry`: a summary record 3.5 ns; through the
+    registry 12 to 14 ns (8 ns with histograms at v0.2.7: the writer now
+    updates sum, sum of squares, min and max); a frame's records and merge
+    for 20 stats, 10 counters and 10 gauges 0.9 µs (4 µs); 31 KiB for
+    them.
+  - **Release and Debug 37/37.**

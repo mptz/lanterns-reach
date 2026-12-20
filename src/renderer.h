@@ -396,9 +396,9 @@ private:
     Fault fault_ = Fault::None;
     struct Metrics {
         telemetry::CounterId installs, overBudget, fragmentationRefusals;
-        telemetry::HistogramId latency, latencyFit;  // frames from a descriptor's arrival to its upload (fit: never held back)
-        telemetry::HistogramId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
-        telemetry::HistogramId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
+        telemetry::StatId latency, latencyFit;  // frames from a descriptor's arrival to its upload (fit: never held back)
+        telemetry::StatId uploadBytes, waiting, stagingInUse;  // per frame: copy bytes, descriptors waiting, blocks not free
+        telemetry::StatId waitUs, installUs;  // the frames-in-flight wait; installing and the record list
         telemetry::GaugeId recordsDrawn, recordsCulled;  // this frame's record list: items drawn, items culled
         telemetry::GaugeId occludedItems, occludedQuads, occludedSurfaceTriangles;  // what the occlusion test culled (c4)
         telemetry::GaugeId itemsSecondPass;  // drawn in the second G-buffer pass: newly visible (c4b)
@@ -408,19 +408,19 @@ private:
         // triangles and vertices.
         telemetry::GaugeId items3D, quads3D, itemsOther, quadsOther, itemsSurface, surfaceTriangles, surfaceVertices;
         // Fragments shaded per 1,000 screen pixels, by pass and draw group.
-        std::array<telemetry::HistogramId, kFragmentQueries> fragments;
-        telemetry::HistogramId gpuTotal, gpuBlur;  // every timed pass; the haze's blur passes, as one (render.gpu.blur_us)
+        std::array<telemetry::StatId, kFragmentQueries> fragments;
+        telemetry::StatId gpuTotal, gpuBlur;  // every timed pass; the haze's blur passes, as one (render.gpu.blur_us)
         // The seen samples (octree plan step 2): items seen within the last
         // 60 frames; items first seen per read-back; frames from an item's
         // box test turning visible to its first sample.
         telemetry::GaugeId seenRecent;
-        telemetry::HistogramId seenNew;
+        telemetry::StatId seenNew;
         std::array<telemetry::GaugeId, kBlockStates> staging;  // blocks by state
         std::uint64_t fragmentationSeen = 0;
     } metrics_;
     GpuProfiler gpuProfiler_ = nullptr;  // Tracy's GPU zones (profiling builds)
-    std::vector<std::pair<std::string, telemetry::HistogramId>> gpuPassMetrics_;  // by timed pass, registered on first sight
-    telemetry::HistogramId gpuPassMetric(const std::string& pass);
+    std::vector<std::pair<std::string, telemetry::StatId>> gpuPassMetrics_;  // by timed pass, registered on first sight
+    telemetry::StatId gpuPassMetric(const std::string& pass);
     // The resident item table (v0.2.16 c2): on the GPU, and its CPU copy;
     // the ids changed since the last frame's upload; and, of the drawable
     // items, how many have each kind (opaque, translucent, cutout quads,

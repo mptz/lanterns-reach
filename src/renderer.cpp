@@ -418,12 +418,12 @@ void Renderer::waitTimeline(std::uint64_t value) {
     fatal(what);
 }
 
-telemetry::HistogramId Renderer::gpuPassMetric(const std::string& pass) {
+telemetry::StatId Renderer::gpuPassMetric(const std::string& pass) {
     for (const auto& [name, id] : gpuPassMetrics_)
         if (name == pass) return id;
     // A pass seen for the first time (the first frames; registering allocates).
     const std::string metric = "render.gpu." + pass + "_us";
-    gpuPassMetrics_.emplace_back(pass, telemetry::registry().histogram(metric.c_str(), "us", telemetry::kMicrosecondsMax, 16));
+    gpuPassMetrics_.emplace_back(pass, telemetry::registry().stat(metric.c_str(), "us"));
     return gpuPassMetrics_.back().second;
 }
 

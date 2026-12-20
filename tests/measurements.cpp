@@ -465,10 +465,10 @@ void timeLog() {
 }
 
 // `beacon_tests --time-telemetry` (versions.md v0.2.7, measurements): the
-// cost of recording into a histogram (alone, and through the registry), and
+// cost of recording into a stat (alone, and through the registry), and
 // of the frame thread's merge with as many metrics as the engine registers
-// (20 histograms of timings, 20 counters and gauges), each
-// histogram given one value a frame. Medians of seven runs. Release.
+// (20 stats of timings, 20 counters and gauges), each
+// stat given one value a frame. Medians of seven runs. Release.
 void timeTelemetry() {
     auto median = [](auto&& body, int n) {
         std::vector<double> ns;
@@ -482,7 +482,7 @@ void timeTelemetry() {
         return ns[ns.size() / 2];
     };
     std::uint64_t sink = 0;
-    telemetry::Histogram local(telemetry::Layout::make(telemetry::kMicrosecondsMax, 32));
+    telemetry::Summary local;
     std::mt19937_64 rng(1);
     std::vector<std::uint64_t> values(1 << 16);
     for (auto& v : values) v = rng() % 50'000;  // up to 50 ms
@@ -492,10 +492,10 @@ void timeTelemetry() {
     }, 10'000'000);
     auto reg = std::make_unique<telemetry::Registry>();
     reg->attachThread();
-    std::vector<telemetry::HistogramId> hs;
+    std::vector<telemetry::StatId> hs;
     for (int i = 0; i < 20; ++i) {
-        const std::string name = "m.histogram" + std::to_string(i);
-        hs.push_back(reg->histogram(name.c_str(), "us", telemetry::kMicrosecondsMax, i == 0 ? 32 : 16));
+        const std::string name = "m.stat" + std::to_string(i);
+        hs.push_back(i == 0 ? reg->stat(name.c_str(), "us", {16'667, 33'333}) : reg->stat(name.c_str(), "us"));
     }
     std::vector<telemetry::CounterId> cs;
     for (int i = 0; i < 10; ++i) cs.push_back(reg->counter(("m.counter" + std::to_string(i)).c_str(), "count"));
@@ -510,9 +510,9 @@ void timeTelemetry() {
             reg->mergeFrame();
         }
     }, 2000);
-    std::printf("telemetry: a histogram record                %8.1f ns\n", plain);
+    std::printf("telemetry: a stat record                     %8.1f ns\n", plain);
     std::printf("telemetry: a record through the registry      %8.1f ns\n", viaRegistry);
-    std::printf("telemetry: a frame's records and merge        %8.1f us (20 histograms, 10 counters, 10 gauges)\n", merge / 1000.0);
+    std::printf("telemetry: a frame's records and merge        %8.1f us (20 stats, 10 counters, 10 gauges)\n", merge / 1000.0);
     std::printf("telemetry: memory                             %8.0f KiB (these metrics, one thread)\n",
                 static_cast<double>(reg->bytes()) / 1024.0);
     if (sink == 1) std::printf("\n");  // keeps the plain records from being optimized away

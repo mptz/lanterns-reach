@@ -1,10 +1,12 @@
 #include "dev_overlays.h"
 
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cmath>
 #include <cstdio>
 #include <numbers>
+#include <string>
 
 #include <imgui.h>
 
@@ -205,9 +207,45 @@ bool tabItem(DevViews& views, Screen screen, const char* name) {
     return open;
 }
 
-// A metric's row in the F1 dashboard: its value now (a histogram's mean this
-// frame, a counter's total, a gauge's value) and, for histograms, the last
-// second's p50, p90 and p99. Microseconds are shown in milliseconds.
+// F1's smoothed columns, refreshed kNowRefreshHz times a second rather than
+// every frame (owner, 2026-12-19: a value redrawn every frame can't be
+// read, and 6 Hz reads well; proposals/stats.md, section 6): each metric's
+// value as of the last refresh. A stat's is its exponentially weighted mean
+// and standard deviation (Registry::now, nowStddev), a counter's its total,
+// a gauge's its value.
+constexpr double kNowRefreshHz = 6.0;
+std::array<double, telemetry::kMaxMetrics> gShownNow{}, gShownSd{};
+std::array<bool, telemetry::kMaxMetrics> gShownHas{};
+double gShownAt = -1.0;
+
+void refreshShownNow(const telemetry::Registry& reg) {
+    const double t = ImGui::GetTime();
+    if (gShownAt >= 0.0 && t - gShownAt < 1.0 / kNowRefreshHz) return;
+    gShownAt = t;
+    using telemetry::Kind;
+    for (std::uint32_t i = 0; i < reg.size(); ++i) switch (reg.kind(i)) {
+            case Kind::Counter:
+                gShownNow[i] = static_cast<double>(reg.total(telemetry::CounterId{i}));
+                gShownHas[i] = true;
+                break;
+            case Kind::Gauge:
+                gShownNow[i] = reg.value(telemetry::GaugeId{i});
+                gShownHas[i] = true;
+                break;
+            case Kind::Stat:
+                gShownNow[i] = reg.now(telemetry::StatId{i});
+                gShownSd[i] = reg.nowStddev(telemetry::StatId{i});
+                gShownHas[i] = reg.hasNow(telemetry::StatId{i});
+                break;
+        }
+}
+
+constexpr int kColumns = 6;  // metric, now, sd, max, over, unit
+
+// A metric's row in the F1 dashboard: its value now (refreshShownNow) and,
+// for stats, the smoothed standard deviation, then the last second's max
+// and its values over each limit in that second (exact, so a window).
+// Microseconds are shown in milliseconds.
 void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
     using telemetry::Kind;
     using telemetry::Window;
@@ -221,30 +259,34 @@ void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
     ImGui::TableNextColumn();
     // Numbers right-aligned at a fixed width (the font is monospace), so a
     // column stays put as magnitudes change (owner, 2026-12-11).
+    const double now = gShownNow[i];
     switch (reg.kind(i)) {
-        case Kind::Counter: ImGui::Text("%*llu", kNumberChars, static_cast<unsigned long long>(reg.total(telemetry::CounterId{i}))); break;
-        case Kind::Gauge: {
+        case Kind::Counter: ImGui::Text("%*.0f", kNumberChars, now); break;
+        case Kind::Gauge:
             // Whole values (counts, bytes) in full while they fit; others in
             // four significant digits.
-            const double v = reg.value(telemetry::GaugeId{i});
-            if (v == std::floor(v) && std::abs(v) < 1e9) ImGui::Text("%*.0f", kNumberChars, v);
-            else ImGui::Text("%*.4g", kNumberChars, v);
+            if (now == std::floor(now) && std::abs(now) < 1e9) ImGui::Text("%*.0f", kNumberChars, now);
+            else ImGui::Text("%*.4g", kNumberChars, now);
             break;
-        }
-        case Kind::Histogram: {
-            const telemetry::Histogram& f = reg.window(telemetry::HistogramId{i}, Window::Frame);
-            if (f.count() > 0) ImGui::Text("%*.3f", kNumberChars, f.mean() * scale);
-            else ImGui::TextDisabled("%*s", kNumberChars, "-");
-            const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, Window::Second);
-            for (double q : {0.5, 0.9, 0.99}) {
-                ImGui::TableNextColumn();
-                if (h.count() > 0) ImGui::Text("%*.3f", kNumberChars, static_cast<double>(h.valueAt(q)) * scale);
+        case Kind::Stat: {
+            const telemetry::StatId id{i};
+            for (double v : {now, gShownSd[i]}) {
+                if (gShownHas[i]) ImGui::Text("%*.3f", kNumberChars, v * scale);
                 else ImGui::TextDisabled("%*s", kNumberChars, "-");
+                ImGui::TableNextColumn();
             }
+            const telemetry::Summary& h = reg.window(id, Window::Second);
+            if (h.count() > 0) ImGui::Text("%*.3f", kNumberChars, static_cast<double>(h.max()) * scale);
+            else ImGui::TextDisabled("%*s", kNumberChars, "-");
+            ImGui::TableNextColumn();
+            const telemetry::Limits& limits = reg.limits(id);
+            std::string over;
+            for (std::uint32_t k = 0; k < limits.size; ++k) over += (k ? " / " : "") + std::to_string(h.over(k));
+            ImGui::TextUnformatted(over.c_str());
             break;
         }
     }
-    ImGui::TableSetColumnIndex(5);
+    ImGui::TableSetColumnIndex(kColumns - 1);
     ImGui::TextUnformatted(shown);
 }
 
@@ -254,14 +296,15 @@ void metricRow(const telemetry::Registry& reg, std::uint32_t i) {
 void metricTable(const char* id, std::initializer_list<const char*> prefixes, std::initializer_list<const char*> excluded = {},
                  std::initializer_list<const char*> kept = {}) {
     const telemetry::Registry& reg = telemetry::registry();
-    if (!ImGui::BeginTable(id, 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) return;
+    if (!ImGui::BeginTable(id, kColumns, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) return;
     const float number = ImGui::CalcTextSize(std::string(static_cast<std::size_t>(kNumberChars), '0').c_str()).x;
     // The names' column as wide as the longest name registered, so every
     // table's columns line up, in every tab.
     float names = 0.0f;
     for (std::uint32_t i = 0; i < reg.size(); ++i) names = std::max(names, ImGui::CalcTextSize(reg.name(i).c_str()).x);
     ImGui::TableSetupColumn("metric", ImGuiTableColumnFlags_WidthFixed, names);
-    for (const char* h : {"now", "p50", "p90", "p99"}) ImGui::TableSetupColumn(h, ImGuiTableColumnFlags_WidthFixed, number);
+    for (const char* h : {"now", "sd", "max"}) ImGui::TableSetupColumn(h, ImGuiTableColumnFlags_WidthFixed, number);
+    ImGui::TableSetupColumn("over");
     ImGui::TableSetupColumn("unit");
     ImGui::TableHeadersRow();
     auto starts = [&](std::uint32_t i, std::initializer_list<const char*> list) {
@@ -290,16 +333,19 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
     ImGui::SetNextWindowBgAlpha(0.75f);
     if (ImGui::Begin(info(Screen::Stats).title, nullptr, kPanelFlags)) {
         ImGui::Text("Beacon %s  |  GPU %s  |  validation %s", BEACON_VERSION, ctx.gpuName.c_str(), ctx.validation ? "on" : "off");
-        // The frame rate over the last second: 1 / the mean frame time, and
-        // the rate at the p99 frame time (the "1% low").
+        // The frame rate (1 / the smoothed frame time), and the last
+        // second's worst frame and frames over 16.7 ms (engine.frame_us's
+        // first limit; proposals/stats.md).
         const telemetry::Registry& reg = telemetry::registry();
+        refreshShownNow(reg);
         if (const auto id = reg.find("engine.frame_us")) {
-            const telemetry::Histogram& s = reg.window(telemetry::HistogramId{*id}, telemetry::Window::Second);
-            if (s.count() > 0 && s.mean() > 0.0)
-                ImGui::Text("%.0f fps  (1%% low %.0f)", 1e6 / s.mean(),
-                            1e6 / std::max(1.0, static_cast<double>(s.valueAt(0.99))));
+            const telemetry::Summary& s = reg.window(telemetry::StatId{*id}, telemetry::Window::Second);
+            if (gShownHas[*id] && gShownNow[*id] > 0.0)
+                ImGui::Text("%.0f fps  (last second: worst frame %.1f ms; %llu over 16.7 ms)", 1e6 / gShownNow[*id],
+                            static_cast<double>(s.max()) * 1e-3, static_cast<unsigned long long>(s.over(0)));
         }
-        ImGui::TextDisabled("now: this frame; p50, p90, p99: the last second");
+        ImGui::TextDisabled("now, sd: smoothed (time constant %.1f s), shown %.0f times a second; max, over (each limit): the last second",
+                            telemetry::kNowTauSeconds, kNowRefreshHz);
         if (ImGui::BeginTabBar("stats tabs")) {
             if (tabItem(views, Screen::Stats, "frame")) {
                 // The GPU's total here; its passes in the next tab.

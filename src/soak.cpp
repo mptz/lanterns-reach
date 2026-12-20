@@ -16,10 +16,10 @@ Soak::Soak(const SoakParams& params) : params_(params), rng_(params.seed), items
     m_.retries = reg.counter("soak.staging_retries", "count");
     m_.moves = reg.counter("soak.moves_requested", "count");
     m_.stagedBytes = reg.counter("soak.staged_bytes", "bytes");
-    m_.stageUs = reg.histogram("soak.stage_us", "us", telemetry::kMicrosecondsMax, 16);
-    m_.contiguity = reg.histogram("pool.contiguity_worst_permille", "per mille", 1000, 64);
-    m_.occupancy = reg.histogram("pool.occupancy_permille", "per mille", 1000, 64);
-    m_.buffers = reg.histogram("pool.buffers_sampled", "count", 64, 16);
+    m_.stageUs = reg.stat("soak.stage_us", "us");
+    m_.contiguity = reg.stat("pool.contiguity_worst_permille", "per mille");
+    m_.occupancy = reg.stat("pool.occupancy_permille", "per mille");
+    m_.buffers = reg.stat("pool.buffers_sampled", "count");
 }
 
 void Soak::build(Item& item, std::uint32_t index, const WorldMesh& world) {
@@ -108,9 +108,9 @@ void Soak::frame(Renderer& renderer, const WorldMesh& world, long frame) {
 
 namespace {
 // A metric of the engine's or the renderer's, by name (the report runs once).
-telemetry::HistogramId histogramNamed(const char* name) {
+telemetry::StatId statNamed(const char* name) {
     const auto i = telemetry::registry().find(name);
-    FATAL_UNLESS(i && telemetry::registry().kind(*i) == telemetry::Kind::Histogram, "soak report: a histogram isn't registered");
+    FATAL_UNLESS(i && telemetry::registry().kind(*i) == telemetry::Kind::Stat, "soak report: a stat isn't registered");
     return {*i};
 }
 telemetry::CounterId counterNamed(const char* name) {
@@ -125,25 +125,26 @@ unsigned long long ull(std::uint64_t v) { return static_cast<unsigned long long>
 bool Soak::report(const Renderer& renderer) const {
     using telemetry::Window;
     const telemetry::Registry& reg = telemetry::registry();
-    const telemetry::Histogram& frame = reg.window(histogramNamed("engine.frame_us"), Window::Run);
-    const telemetry::Histogram& latency = reg.window(histogramNamed("mesh.upload.latency_frames"), Window::Run);
-    const telemetry::Histogram& latencyFit = reg.window(histogramNamed("mesh.upload.latency_fit_frames"), Window::Run);
-    const telemetry::Histogram& bytes = reg.window(histogramNamed("mesh.upload.bytes"), Window::Run);
-    const telemetry::Histogram& waiting = reg.window(histogramNamed("mesh.upload.waiting"), Window::Run);
-    const telemetry::Histogram& wait = reg.window(histogramNamed("render.wait_us"), Window::Run);
-    const telemetry::Histogram& inUse = reg.window(histogramNamed("mesh.staging.in_use_blocks"), Window::Run);
-    const telemetry::Histogram& install = reg.window(histogramNamed("render.install_us"), Window::Run);
-    const telemetry::Histogram& stage = reg.window(m_.stageUs, Window::Run);
-    const telemetry::Histogram& contiguity = reg.window(m_.contiguity, Window::Run);
-    const telemetry::Histogram& occupancy = reg.window(m_.occupancy, Window::Run);
-    const telemetry::Histogram& buffers = reg.window(m_.buffers, Window::Run);
+    const telemetry::Summary& frame = reg.window(statNamed("engine.frame_us"), Window::Run);
+    const telemetry::Summary& latency = reg.window(statNamed("mesh.upload.latency_frames"), Window::Run);
+    const telemetry::Summary& latencyFit = reg.window(statNamed("mesh.upload.latency_fit_frames"), Window::Run);
+    const telemetry::Summary& bytes = reg.window(statNamed("mesh.upload.bytes"), Window::Run);
+    const telemetry::Summary& waiting = reg.window(statNamed("mesh.upload.waiting"), Window::Run);
+    const telemetry::Summary& wait = reg.window(statNamed("render.wait_us"), Window::Run);
+    const telemetry::Summary& inUse = reg.window(statNamed("mesh.staging.in_use_blocks"), Window::Run);
+    const telemetry::Summary& install = reg.window(statNamed("render.install_us"), Window::Run);
+    const telemetry::Summary& stage = reg.window(m_.stageUs, Window::Run);
+    const telemetry::Summary& contiguity = reg.window(m_.contiguity, Window::Run);
+    const telemetry::Summary& occupancy = reg.window(m_.occupancy, Window::Run);
+    const telemetry::Summary& buffers = reg.window(m_.buffers, Window::Run);
     const std::uint64_t allocs = reg.value(counterNamed("mesh.alloc.count")), growths = reg.value(counterNamed("mesh.alloc.growth"));
     const std::uint64_t stagedBytes = reg.value(m_.stagedBytes);
     const MeshPool::Health h = renderer.poolHealth();
     LOG_INFO(Mesh, "soak: %d items, churn %.2f a frame, seed %llu, compact %s", params_.copies, params_.churn,
              ull(params_.seed), params_.compact ? "on" : "off");
-    LOG_INFO(Mesh, "soak: frames %llu after a %ld-frame warm-up; frame time p50 %.2f ms, p99 %.2f ms, max %.2f ms",
-             ull(frame.count()), telemetry::kRunWarmupFrames, ms(frame.valueAt(0.5)), ms(frame.valueAt(0.99)), ms(frame.max()));
+    LOG_INFO(Mesh, "soak: frames %llu after a %ld-frame warm-up; frame time mean %.2f ms, sd %.2f ms, max %.2f ms; %llu over 16.7 ms, %llu over 33.3 ms",
+             ull(frame.count()), telemetry::kRunWarmupFrames, frame.mean() * 1e-3, frame.stddev() * 1e-3, ms(frame.max()), ull(frame.over(0)),
+             ull(frame.over(1)));
     LOG_INFO(Mesh, "soak: %llu meshes staged (%llu retries for staging), %llu installed, upload latency mean %.2f max %llu frames",
              ull(reg.value(m_.staged)), ull(reg.value(m_.retries)), ull(latency.count()), latency.mean(), ull(latency.max()));
     LOG_INFO(Mesh, "soak: uploads mean %.1f KiB, max %.1f KiB a frame; %llu frame(s) over the budget (one oversize mesh each); %llu waiting at most",

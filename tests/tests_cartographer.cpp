@@ -137,7 +137,7 @@ void testMetrics() {
     CHECK(total(*column) == column0 + 2);
     CHECK(total(*size64) == size0 + 2);
     CHECK(total(*root) == root0 + 1);
-    CHECK(r.kind(*cubeTime) == telemetry::Kind::Histogram);
+    CHECK(r.kind(*cubeTime) == telemetry::Kind::Stat);
 }
 
 // A palette for the translation tests: the toy's materials, by ULID.

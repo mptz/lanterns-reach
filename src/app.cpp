@@ -66,8 +66,8 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::HistogramId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs;
-    telemetry::HistogramId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
+    telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs;
+    telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::CounterId plans;
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
@@ -79,15 +79,15 @@ struct EngineMetrics {
     telemetry::GaugeId subCoarse, subFine, subLocked, subBytes, probes, subProbes, held, switches, coarsened, backoffs, probesSeen;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
-        using telemetry::kMicrosecondsMax;
-        return {.frameUs = r.histogram("engine.frame_us", "us", kMicrosecondsMax, 32),
-                .rebuildUs = r.histogram("mesh.rebuild_us", "us", kMicrosecondsMax, 16),
-                .mergeUs = r.histogram("telemetry.merge_us", "us", kMicrosecondsMax, 16),
-                .sampleUs = r.histogram("terrain.sample_requests_us", "us", kMicrosecondsMax, 16),
-                .sweepUs = r.histogram("terrain.sweep_us", "us", kMicrosecondsMax, 16),
-                .planUs = r.histogram("terrain.plan_us", "us", kMicrosecondsMax, 16),
-                .requestToMadeUs = r.histogram("terrain.request_to_made_us", "us", kMicrosecondsMax, 16),
-                .frontierScanUs = r.histogram("terrain.frontier_scan_us", "us", kMicrosecondsMax, 16),
+        // Frame time over 60 and 30 fps (proposals/stats.md).
+        return {.frameUs = r.stat("engine.frame_us", "us", {16'667, 33'333}),
+                .rebuildUs = r.stat("mesh.rebuild_us", "us"),
+                .mergeUs = r.stat("telemetry.merge_us", "us"),
+                .sampleUs = r.stat("terrain.sample_requests_us", "us"),
+                .sweepUs = r.stat("terrain.sweep_us", "us"),
+                .planUs = r.stat("terrain.plan_us", "us"),
+                .requestToMadeUs = r.stat("terrain.request_to_made_us", "us"),
+                .frontierScanUs = r.stat("terrain.frontier_scan_us", "us"),
                 .plans = r.counter("terrain.plans", "count"),
                 .rebuilds = r.counter("mesh.rebuilds", "count"),
                 .allocs = r.counter("mesh.alloc.count", "count"),
@@ -137,7 +137,7 @@ void gpuReport() {
         // Each pass (the blur's as one), summed; not the sum the renderer
         // also records (render.gpu.all_passes_us), which would count twice.
         if (name.rfind("render.gpu.", 0) != 0 || name == "render.gpu.all_passes_us") continue;
-        const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, telemetry::Window::Run);
+        const telemetry::Summary& h = reg.window(telemetry::StatId{i}, telemetry::Window::Run);
         if (h.count() == 0) continue;  // a pass this run didn't have (lines without wireframe)
         if (first) LOG_INFO(Render, "gpu report: mean over %llu frames (after %ld warm-up)", static_cast<unsigned long long>(h.count()),
                             telemetry::kRunWarmupFrames);
@@ -154,7 +154,7 @@ void gpuReport() {
     for (std::uint32_t i = 0; i < reg.size(); ++i) {
         const std::string& name = reg.name(i);
         if (name.rfind("render.fragments.", 0) != 0) continue;
-        const telemetry::Histogram& h = reg.window(telemetry::HistogramId{i}, telemetry::Window::Run);
+        const telemetry::Summary& h = reg.window(telemetry::StatId{i}, telemetry::Window::Run);
         if (h.count() == 0) continue;
         if (fragments == 0.0) LOG_INFO(Render, "fragments shaded per pixel, mean:");
         const double perPixel = std::max(h.mean() * 1e-3, 1e-9);
@@ -248,7 +248,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         telemetry::Registry& reg = telemetry::registry();
         const EngineMetrics metrics = EngineMetrics::registerAll();
         std::uint64_t allocsSeen = alloc_count::count(), growthsSeen = alloc_count::growths();
-        [[maybe_unused]] const telemetry::HistogramId uploadBytes{*reg.find("mesh.upload.bytes")};  // the renderer's (a Tracy plot)
+        [[maybe_unused]] const telemetry::StatId uploadBytes{*reg.find("mesh.upload.bytes")};  // the renderer's (a Tracy plot)
         state.renderer = &renderer;
         DevUi::setMouseEnabled(!state.captured);
 

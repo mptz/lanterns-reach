@@ -133,7 +133,7 @@ else echo "FAIL soak (see $OUT/soak.log)"; fail=1; fi
 # percentiles recomputed offline.
 if python3 -I "$(dirname "$0")/telemetry_dump.py" "$OUT/soak.json" --soak >"$OUT/soak_dump.log" 2>&1 &&
    python3 -I "$(dirname "$0")/telemetry_dump.py" "$OUT/soak.json" --verify >>"$OUT/soak_dump.log" 2>&1; then
-    echo "PASS soak from the dump ($(grep -o '[0-9]* of [0-9]* histograms' "$OUT/soak_dump.log"))"
+    echo "PASS soak from the dump ($(grep -o '[0-9]* of [0-9]* stats' "$OUT/soak_dump.log"))"
 else echo "FAIL soak from the dump (see $OUT/soak_dump.log)"; fail=1; fi
 
 # Built-in checks fire (each run makes the mistake its check guards against;

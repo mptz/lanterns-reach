@@ -48,9 +48,9 @@ private:
     std::uint64_t nextVersion_ = 1;
     struct Metrics {
         telemetry::CounterId staged, retries, moves, stagedBytes;
-        telemetry::HistogramId stageUs;                    // producer time staging one mesh
-        telemetry::HistogramId contiguity, occupancy;      // per mille, sampled every 30 frames
-        telemetry::HistogramId buffers;                    // pool buffers, sampled with them
+        telemetry::StatId stageUs;                    // producer time staging one mesh
+        telemetry::StatId contiguity, occupancy;      // per mille, sampled every 30 frames
+        telemetry::StatId buffers;                    // pool buffers, sampled with them
     } m_;
     std::size_t compactCursor_ = 0;
     bool started_ = false;

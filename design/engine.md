@@ -257,45 +257,40 @@ Language, rendering backend, and target platform.
   Tracy. Not shown in the developer UI (a screen is a
   poor place to read a log). Logging never allocates and never blocks for
   long (`engine/dispenser`'s compute items).
-- **A counter registry:** named counters, gauges and histograms that every
+- **A counter registry:** named counters, gauges and stats that every
   subsystem registers (the scattered "F1 overlay" counters of the
   simulation and concurrency docs, `data/cheap-invariants`'s totals,
   `engine/goal-source`'s counts of goal actors abandoned by cascade), accumulated per
   thread and merged once a frame, readable by the developer UI and dumped
   by headless runs. Measurements recorded in `releases.md` come from it.
-- **Histograms are log-linear and fixed-size** (the HdrHistogram scheme),
-  so percentiles (p50, p90, p99 and beyond) come without keeping samples:
-  - **Buckets:** each power of two is split into S linear sub-buckets, so
-    every bucket is at most about 1/S of its value wide; a percentile read
-    from the counts is accurate to that relative error at every
-    percentile, the far tail included.
-  - **Fixed memory per metric,** set by its range and precision, never by
-    sample count: one microsecond to 17 seconds at S = 16 is 352 counters,
-    about 3 KB per histogram per thread (each window holds as many).
-  - **Recording** is a count-leading-zeros, a shift and an increment: no
-    allocation, no comparison, a few nanoseconds.
-  - **Integer inputs** (nanoseconds, counts; floating-point values scaled
-    first), so bucket indices are deterministic and a scenario's histograms
-    of anything but timings are identical across machines.
-  - **Merging is adding counts,** exact, which makes the per-thread merge
-    once a frame and every window cheap: per-frame histograms for the
-    dashboard, and rolling windows (the last second, the last minute) summed
-    from short ones, so p50, p90 and p99 don't jump about. Headless runs
-    dump the counts, so reports compute exact-to-the-bucket percentiles
-    offline.
-  - **Precision and range per metric** (v0.2.7, owner): timings in
-    microseconds up to 2^24 µs (17 s), S = 32 (about 3%) for frame and turn
-    times and S = 16 (about 6%) for the rest; per-mille samples S = 64.
-    Percentiles are read at a bucket's middle, so their error is half a
-    bucket; means are exact (the sum is kept). A timing histogram is then
-    350 to 670 buckets, and the range, not the precision, set the count:
-    nanoseconds to a minute was 36 powers of two for data that spans about
-    14. S and the ranges are placeholders.
-  - **Rejected as the default:** t-digest (order-dependent, allocates,
-    merges less simply), P² and similar single-quantile estimators (one
-    instance per percentile, not mergeable), reservoir sampling (noisy
-    tails). DDSketch is the same idea with another bucket layout, worth it
-    only for an unbounded range.
+- **Stats are summaries, not distributions** (v0.2.18 b, owner
+  2026-12-19; `proposals/stats.md`): basic statistics without storing or
+  bucketing values, so adding a few more metrics costs nothing worth
+  weighing.
+  - **Per window,** a stat keeps the count, sum, min, max and sum of
+    squares of its values, so their mean and standard deviation, exactly:
+    inputs are integers (microseconds, bytes, counts; fractions scaled
+    first), and the sum of squares is 128-bit. Merging is adding (min and
+    max by comparing), so the per-thread merge once a frame is exact.
+  - **Windows:** this frame, the last second, the run (after the
+    warm-up). Nothing read a minute window, so there is none.
+  - **Thresholds,** opt-in at registration (up to 4): each counts the
+    values over a limit, in every window. Budget questions ("frames over
+    16.7 ms", "uploads later than a frame") are answered exactly by these.
+  - **No percentiles** (owner, 2026-12-19: try without). If one is missed,
+    it comes back for that metric alone, on the run window.
+  - **F1's "now" and sd are smoothed:** the merger keeps each stat's
+    exponentially weighted count, sum and sum of squares, decayed by
+    e^(−Δt/τ) each frame (τ 0.5 s), so every value counts at weight
+    e^(−age/τ), by time, and it costs the recording threads nothing. F1
+    shows them 6 times a second, with the last second's exact max and
+    threshold counts beside them.
+  - **Memory:** about 250 bytes a stat and a few hundred bytes a metric
+    per attached thread; on `ocean-horizon`, 99 metrics take 64 KiB (the
+    histograms they replaced took 1,217 KiB).
+  - **Replaced** (v0.2.18 b): log-linear histograms (the HdrHistogram
+    scheme), 350 to 670 buckets a timing, about 40 KB each with their
+    windows, kept for percentiles that only F1 and a few measurements read.
 - **Fatal-check reports:** a failed invariant logs the check, the actor and
   the turn before terminating (`sim/concurrency-model`'s pointer rules).
   Until actors exist (v0.2.23), the report names the check, its source

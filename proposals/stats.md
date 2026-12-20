@@ -1,7 +1,6 @@
 # Lightweight statistics in place of histograms (proposal)
 
-Status: **decided** (owner, 2026-12-19); τ and the refresh to be
-judged by eye (section 6). Step: v0.2.18 b (`versions.md`). The owner
+Status: **decided and built** (owner, 2026-12-19; section 6 as built). Step: v0.2.18 b (`versions.md`). The owner
 asked for it on 2026-12-19, before the terrain tab (c) adds metrics.
 Once decided, the design goes to `design/engine.md` (`engine/telemetry`,
 whose histogram bullets it replaces), and this file to `attic/`.
@@ -115,15 +114,17 @@ Some notes on these:
 - **No percentiles** (owner: try going without). Nothing computes or
   dumps them. If one is missed, it comes back for that metric alone,
   on the run window.
-- **F1's "now" is an EWMA, shown at 6 Hz** (section 6). The merger
-  updates it every frame from that frame's summary, so it costs the
-  threads nothing; F1 shows it refreshed 6 times a second (owner,
-  2026-12-19: a value redrawn every frame isn't readable). It is for
-  reading live, not dumped.
-- **F1's columns:** now (the EWMA), mean, σ and max of the last second,
-  and the threshold counts where a metric has them. The header's fps
-  stays (from the mean). The "1% low" becomes the worst frame of the last
-  second (from the max), and frames over 16.7 ms in it.
+- **F1's "now" and sd are smoothed, shown at 6 Hz** (section 6). The
+  merger keeps them, so they cost the threads nothing; F1 shows them
+  refreshed 6 times a second (owner, 2026-12-19: a value redrawn every
+  frame isn't readable; 6 Hz judged good). For reading live, not dumped.
+- **F1's columns:** now (the smoothed mean), sd (smoothed), max and the
+  threshold counts of the last second. The smoothed mean and sd replace
+  the last second's (owner, 2026-12-19: with τ near half a second they
+  carry the same). Max and the counts stay windowed: they are exact,
+  which an exponential version of them wouldn't be. The header's fps is
+  from the smoothed frame time; the "1% low" becomes the last second's
+  worst frame, and its frames over 16.7 ms.
 - **The dump:** each metric's run summary and threshold counts.
   `--verify` becomes a check of consistency (min ≤ mean ≤ max, σ ≥ 0,
   threshold counts ≤ count), the dump against the engine's own report.
@@ -146,43 +147,37 @@ threshold tests, plus merge exactness across threads);
 `design/engine.md`'s `engine/telemetry`, whose histogram bullets and
 "Rejected as the default" list go with it.
 
-## 6. The EWMA's decay
+## 6. The smoothing (as built, owner 2026-12-19)
 
-**By time, not by frames,** so it behaves the same at 30 and 144 fps.
-Each frame the merger folds in that frame's mean with weight
-α = 1 − e^(−Δt/τ), Δt the time since the last update and τ the time
-constant. Seeded with the first value.
+**Exponentially weighted summaries.** Each merge, the merger multiplies
+each stat's weighted count W, sum S and sum of squares Q by
+d = e^(−Δt/τ), Δt the time since the last merge, and adds that frame's
+count, sum and sum of squares. Mean = S/W, sd = √(Q/W − mean²). So:
 
-**Frames with no values** (a request timing with no request that frame):
-the EWMA is left alone, and the next value's Δt counts from the last one.
-After a long gap α is near 1, so "now" jumps to the new value. That
-reads right for something that happens now and then: "now" is the latest
-behaviour, not a value decayed toward zero.
+- **Every value counts** at its own weight e^(−age/τ): a frame with ten
+  Cartographer requests outweighs a frame with one. (An EWMA of each
+  frame's mean, tried first, weighted frames instead.)
+- **By time, not frames,** so it reads the same at 30 and 144 fps.
+- **Frames with no values** need no rule: S and W decay together, so the
+  mean and sd stay put, and when values return they dominate. After about
+  six minutes with none, the weights underflow and F1 shows "-".
+- **Precision:** doubles; frame times of 16,667 ± 50 µs leave a variance
+  about 10⁻⁵ of mean², far inside a double's 10⁻¹⁶.
 
-**τ, the choice.** A step change reaches 63% of its new value after τ,
-and 95% after 3τ. For noise independent from frame to frame, the EWMA's
-spread is that of a mean of about 2τ × fps frames.
+**τ = 0.5 s** (`telemetry::kNowTauSeconds`): a value's weight halves
+after τ · ln 2 ≈ 0.35 s and falls to 5% after 1.5 s; about what the
+1-second window's mean carried, but changing smoothly (owner,
+2026-12-19).
 
-| τ | at 60 fps, like a mean of | 95% of a step after | for F1 |
+| τ | half-life | at 60 fps, like a mean of | 95% of a step after |
 |---|---|---|---|
-| 0.1 s | 12 frames | 0.3 s | still visibly jumpy |
-| 0.25 s | 30 frames | 0.75 s | steady to read, follows a change within a second |
-| 0.5 s | 60 frames | 1.5 s | about the last second's mean, which F1 already shows |
-| 1 s | 120 frames | 3 s | slower than the mean beside it |
+| 0.25 s | 0.17 s | 30 frames | 0.75 s |
+| 0.5 s | 0.35 s | 60 frames | 1.5 s |
+| 1 s | 0.69 s | 120 frames | 3 s |
 
-**Proposed:** τ = 0.25 s for every metric.
+**The refresh:** F1's smoothed columns, and every metric's "now", change
+6 times a second (`kNowRefreshHz` in `dev_overlays.cpp`), judged good by
+the owner; the sliders used to judge it are gone.
 
-**The display's refresh** (owner, 2026-12-19): the EWMA updates every
-frame, but F1's "now" text changes only 6 times a second, to start;
-the last-second columns keep stepping once a second. With τ a little
-longer than the refresh interval (0.17 s), each value shown has settled
-from the one before rather than caught a single frame.
-
-**Both on F3's tuning screen at first:** τ (0.05 to 2 s) and the
-refresh (1 to 30 Hz), judged by eye on the HD 620 with F1 open. Then
-both are fixed as constants and the sliders go. One τ for all, unless a
-metric reads badly with it.
-
-**Gauges and counters keep what F1 shows today:** a gauge's last value
-(its states, such as nodes held, are better read exact) and a counter's
-total.
+**Gauges and counters** show their last value and total, at the same
+refresh.

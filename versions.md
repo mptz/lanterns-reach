@@ -2135,8 +2135,7 @@ Display-required:
 
 ## v0.2.18 — Operations: terrain inspectors and capture curation
 - Status: **BEING SPECIFIED**. a is decided (`proposals/test-scene.md`);
-  b is decided (`proposals/stats.md`; τ and F1's refresh judged by
-  eye); c is specified, its timings waiting on b.
+  b is built (`proposals/stats.md`); c is specified.
 - **The aim** (owner, 2026-12-19): the reference captures exist to catch
   unexpected regressions in what the player sees, and are kept few,
   since they will grow again; the planner's state is readable live

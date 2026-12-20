@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Read a --dump-telemetry file (src/telemetry.h): metrics by name, and
-histograms' percentiles recomputed from their bucket counts with the
-engine's layout (each power of two split into S linear buckets).
+"""Read a --dump-telemetry file (src/telemetry.h): metrics by name; a
+stat's run summary (count, sum, min, max, mean, standard deviation) and its
+values over each limit.
 
 usage:
   telemetry_dump.py DUMP                 list every metric
@@ -10,51 +10,15 @@ usage:
                                          after the warm-up, and every mesh the
                                          budget had room for drawn within a
                                          frame; exit 1 if either fails
-  telemetry_dump.py DUMP --verify        recompute every histogram's p50, p90,
-                                         p99 and max from its buckets and
-                                         compare with the engine's; exit 1 on
-                                         any difference
+  telemetry_dump.py DUMP --verify        check every stat is consistent
+                                         (min <= mean <= max, the mean the
+                                         sum over the count, sd >= 0, each
+                                         limit's count at most the count);
+                                         exit 1 on any that isn't
 Standard library only.
 """
 import json
-import math
 import sys
-
-
-class Histogram:
-    def __init__(self, entry):
-        self.s = entry["sub_buckets"]
-        self.sub_bits = self.s.bit_length() - 1
-        self.counts = {i: c for i, c in entry["buckets"]}
-        self.count = sum(self.counts.values())
-        self.sum = entry["sum"]
-
-    def low(self, i):
-        if i < self.s:
-            return i
-        group, sub = divmod(i, self.s)
-        return (self.s + sub) << (group - 1)
-
-    def width(self, i):
-        return 1 if i < self.s else 1 << (i // self.s - 1)
-
-    def value_at(self, q):
-        """The middle of the bucket holding the ceil(q * count)-th smallest value."""
-        if self.count == 0:
-            return 0
-        rank = min(max(math.ceil(q * self.count), 1), self.count)
-        seen = 0
-        for i in sorted(self.counts):
-            seen += self.counts[i]
-            if seen >= rank:
-                return self.low(i) + (self.width(i) - 1) // 2
-        return 0
-
-    def max(self):
-        if not self.counts:
-            return 0
-        i = max(self.counts)
-        return self.low(i) + self.width(i) - 1
 
 
 def load(path):
@@ -63,28 +27,41 @@ def load(path):
     return dump, {m["name"]: m for m in dump["metrics"]}
 
 
+def over(m, limit):
+    for o in m["over"]:
+        if o["limit"] == limit:
+            return o["count"]
+    return None
+
+
 def check_soak(metrics):
     allocs = metrics["mesh.alloc.count"]["value"]
-    fit = Histogram(metrics["mesh.upload.latency_fit_frames"])
-    frame = Histogram(metrics["engine.frame_us"])
-    ok = allocs == 0 and fit.max() <= 1
-    print(f"soak (from the dump): {allocs} allocation(s) after the warm-up; latency max {fit.max()} frame(s) "
-          f"for meshes not held back; frame time p50 {frame.value_at(0.5) / 1e3:.2f} ms, "
-          f"p99 {frame.value_at(0.99) / 1e3:.2f} ms over {frame.count} frames: {'PASS' if ok else 'FAIL'}")
+    fit = metrics["mesh.upload.latency_fit_frames"]
+    frame = metrics["engine.frame_us"]
+    ok = allocs == 0 and fit["max"] <= 1
+    print(f"soak (from the dump): {allocs} allocation(s) after the warm-up; latency max {fit['max']} frame(s) "
+          f"for meshes not held back; frame time mean {frame['mean'] / 1e3:.2f} ms, sd {frame['stddev'] / 1e3:.2f} ms, "
+          f"max {frame['max'] / 1e3:.2f} ms, {over(frame, 16667)} over 16.7 ms over {frame['count']} frames: "
+          f"{'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 
+def consistent(m):
+    n = m["count"]
+    if n == 0:
+        return m["sum"] == 0 and m["max"] == 0 and all(o["count"] == 0 for o in m["over"])
+    mean = m["sum"] / n
+    return (m["min"] <= m["mean"] * (1 + 1e-12) and m["mean"] <= m["max"] * (1 + 1e-12)
+            and abs(m["mean"] - mean) <= 1e-9 * max(1.0, mean) and m["stddev"] >= 0
+            and all(0 <= o["count"] <= n for o in m["over"]))
+
+
 def verify(metrics):
-    bad = 0
-    histograms = [(n, m) for n, m in metrics.items() if m["kind"] == "histogram"]
-    for name, m in histograms:
-        h = Histogram(m)
-        got = (h.value_at(0.5), h.value_at(0.9), h.value_at(0.99), h.max(), h.count)
-        want = (m["p50"], m["p90"], m["p99"], m["max"], m["count"])
-        if got != want:
-            print(f"{name}: recomputed {got}, the engine's {want}")
-            bad += 1
-    print(f"{'FAIL' if bad else 'OK'}: {len(histograms) - bad} of {len(histograms)} histograms recompute the engine's percentiles")
+    stats = [(n, m) for n, m in metrics.items() if m["kind"] == "stat"]
+    bad = [n for n, m in stats if not consistent(m)]
+    for name in bad:
+        print(f"{name}: inconsistent: {metrics[name]}")
+    print(f"{'FAIL' if bad else 'OK'}: {len(stats) - len(bad)} of {len(stats)} stats consistent")
     return 1 if bad else 0
 
 
@@ -97,9 +74,9 @@ def main(argv):
         return check_soak(metrics) if argv[1] == "--soak" else verify(metrics)
     print(f"{dump['frames']} frames; the run window starts after frame {dump['run_since_frame']}")
     for name, m in metrics.items():
-        if m["kind"] == "histogram":
-            h = Histogram(m)
-            print(f"{name:40} {h.count:8} values  p50 {h.value_at(0.5)}  p99 {h.value_at(0.99)}  max {h.max()} {m['unit']}")
+        if m["kind"] == "stat":
+            limits = "".join(f"  over {o['limit']}: {o['count']}" for o in m["over"])
+            print(f"{name:40} {m['count']:8} values  mean {m['mean']:.1f}  sd {m['stddev']:.1f}  max {m['max']}{limits} {m['unit']}")
         else:
             print(f"{name:40} {m['value']} {m['unit']}")
     return 0

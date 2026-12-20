@@ -360,13 +360,13 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.installs = reg.counter("mesh.upload.installs", "count");
     metrics_.overBudget = reg.counter("mesh.upload.over_budget_frames", "frames");
     metrics_.fragmentationRefusals = reg.counter("pool.fragmentation_refusals", "count");
-    metrics_.latency = reg.histogram("mesh.upload.latency_frames", "frames", 1u << 12, 16);
-    metrics_.latencyFit = reg.histogram("mesh.upload.latency_fit_frames", "frames", 1u << 12, 16);
-    metrics_.uploadBytes = reg.histogram("mesh.upload.bytes", "bytes", 1ull << 32, 16);
-    metrics_.waiting = reg.histogram("mesh.upload.waiting", "count", 1u << 16, 16);
-    metrics_.stagingInUse = reg.histogram("mesh.staging.in_use_blocks", "blocks", 1u << 16, 16);
-    metrics_.waitUs = reg.histogram("render.wait_us", "us", telemetry::kMicrosecondsMax, 16);
-    metrics_.installUs = reg.histogram("render.install_us", "us", telemetry::kMicrosecondsMax, 16);
+    metrics_.latency = reg.stat("mesh.upload.latency_frames", "frames");
+    metrics_.latencyFit = reg.stat("mesh.upload.latency_fit_frames", "frames", {1});  // over 1: the soak's criterion
+    metrics_.uploadBytes = reg.stat("mesh.upload.bytes", "bytes");
+    metrics_.waiting = reg.stat("mesh.upload.waiting", "count");
+    metrics_.stagingInUse = reg.stat("mesh.staging.in_use_blocks", "blocks");
+    metrics_.waitUs = reg.stat("render.wait_us", "us");
+    metrics_.installUs = reg.stat("render.install_us", "us");
     metrics_.recordsDrawn = reg.gauge("render.records_drawn", "items");
     metrics_.recordsCulled = reg.gauge("render.records_culled", "items");
     metrics_.occludedItems = reg.gauge("render.occluded.items", "items");
@@ -381,17 +381,16 @@ Renderer::Renderer(VkContext& ctx, const BlockRegistry& registry)
     metrics_.surfaceTriangles = reg.gauge("render.drawn.surface_triangles", "triangles");
     metrics_.surfaceVertices = reg.gauge("render.drawn.surface_vertices", "vertices");
     metrics_.seenRecent = reg.gauge("render.seen.recent", "items");
-    metrics_.seenNew = reg.histogram("render.seen.new", "items", 1ull << 14, 4);
+    metrics_.seenNew = reg.stat("render.seen.new", "items");
     // The GPU's passes, together and in the frame's order (owner,
     // 2026-12-09), the haze's blur passes as one, then their sum; a pass not
     // listed (a capture's, a probe's) is added after them when first seen.
     for (const char* pass : {"draws", "gbuffer", "hiz", "occlusion", "gbuffer2", "lighting", "absorbance", "translucent", "blur", "present", "lines", "ui"}) {
-        const telemetry::HistogramId id =
-            reg.histogram(("render.gpu." + std::string(pass) + "_us").c_str(), "us", telemetry::kMicrosecondsMax, 16);
+        const telemetry::StatId id = reg.stat(("render.gpu." + std::string(pass) + "_us").c_str(), "us");
         if (std::string(pass) == "blur") metrics_.gpuBlur = id;
         else gpuPassMetrics_.emplace_back(pass, id);
     }
-    metrics_.gpuTotal = reg.histogram("render.gpu.all_passes_us", "us", telemetry::kMicrosecondsMax, 16);
+    metrics_.gpuTotal = reg.stat("render.gpu.all_passes_us", "us");
     metrics_.staging = {reg.gauge("mesh.staging.free_blocks", "blocks"), reg.gauge("mesh.staging.filling_blocks", "blocks"),
                         reg.gauge("mesh.staging.handed_blocks", "blocks"), reg.gauge("mesh.staging.in_flight_blocks", "blocks")};
     // Host writes before the first submit need no barrier (submission makes
@@ -779,7 +778,7 @@ void Renderer::countFragments() {
     for (std::size_t q = 0; q < kFragmentQueries; ++q) {
         const std::string name =
             std::string("render.fragments.") + (q < kFragmentGroups ? "gbuffer." : "gbuffer2.") + kGroups[q % kFragmentGroups];
-        metrics_.fragments[q] = reg.histogram(name.c_str(), "per 1000 pixels", 1u << 20, 16);
+        metrics_.fragments[q] = reg.stat(name.c_str(), "per 1000 pixels");
     }
     for (Frame& f : frames_)
         f.fragments = vk::raii::QueryPool(ctx_.device, vk::QueryPoolCreateInfo{

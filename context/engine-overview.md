@@ -1109,8 +1109,9 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
 - **Telemetry** (`engine/telemetry`, mostly built v0.2.7): structured
   logging (levels, channels, rate-limited per call site, a ring written to
   `--log` between frames; no direct stdout/stderr outside `log.cpp`, checked
-  by CTest), a counter registry with log-linear fixed-size histograms
-  (percentiles without samples, merged by adding counts), fatal-check reports
+  by CTest), a counter registry whose stats are exact summaries (count,
+  sum, min, max, sum of squares; opt-in threshold counts; no percentiles;
+  v0.2.18 b), fatal-check reports
   naming check, location, frame and thread.
 - **Developer views** (`input/debug-keys`): F1 stats (with a GPU performance
   tab), F2 buffer views, F3 tuning, F4 inspector, F5 launcher, F6–F10

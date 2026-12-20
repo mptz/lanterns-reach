@@ -716,7 +716,7 @@ These mechanisms check the invariants below; each invariant's
   short critical section, such as resolving a goal source's best goal, is
   allowed).
   - **Enforced:** review: `pullBatch` and `returnRemainder` bodies;
-    telemetry or watchdog: a duration histogram per source
+    telemetry or watchdog: a duration stat per source
     (`engine/telemetry`).
 - **`invariant/dispenser/every-source-served`** — Every ready source is
   eventually served, urgent first, then priority with ageing.
