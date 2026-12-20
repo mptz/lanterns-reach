@@ -1,5 +1,5 @@
 {
-  "include": "v0.1-scene.json",
+  "include": "test-scene.json",
   "window": {"size": [1920, 1080]},
   "frames": 1500
 }

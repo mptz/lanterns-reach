@@ -172,20 +172,28 @@ void testPaletteNeverMoves() {
 }
 
 // After a bulk fill the chunk is uniform if one state remains, else a
-// palette at the narrowest width; the v0.1 scene's fill included.
+// palette at the narrowest width, compacted: a fill sequence of its own
+// whose overwritten states (grass, then the first glass) leave dead entries
+// before compaction, so the live count is known exactly.
 void testBulkFill() {
     ChunkWorld w(registry());
     CHECK(TA::isUniform(ChunkWorldTestAccess::chunk(w)));  // the empty generator
     std::string err;
-    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = parseScenario(R"({"scene": [
+        {"fill": "stone", "from": [0, 0, 0], "to": [63, 63, 30]},
+        {"fill": "grass", "from": [0, 0, 31], "to": [63, 63, 31]},
+        {"fill": "dirt", "from": [0, 0, 31], "to": [63, 63, 31]},
+        {"place": "glass_red", "at": [5, 5, 32]},
+        {"place": "glass_blue", "at": [5, 5, 32]}]})", ".", err);
     CHECK(scene.has_value());
     if (!scene) return;
     std::vector<std::string> warnings;
     w.applyBulk(sceneEdits(*scene, registry(), warnings));
     const Chunk& d = ChunkWorldTestAccess::chunk(w);
     const std::uint32_t live = TA::liveEntries(d);
+    CHECK(live == 4);  // air, stone, dirt, glass_blue
     CHECK(!TA::isUniform(d) && TA::paletteSize(d) == live);  // compacted: no dead entries
-    CHECK(TA::width(d) == brickCompactedWidth(live) && live > 1);
+    CHECK(TA::width(d) == brickCompactedWidth(live));
     // One state remains: uniform.
     Cells all(kBrickCells, testState(3));
     Chunk f(testStates());

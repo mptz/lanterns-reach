@@ -191,10 +191,10 @@ void timeChunkRepresentations() {
         std::printf("  uniform: %zu bytes\n", TA::paletteBytes(u));
     }
 
-    std::printf("\nThe v0.1 scene chunk after its bulk fill:\n");
+    std::printf("\nThe test scene chunk after its bulk fill:\n");
     {
         std::string err;
-        const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
+        const auto scene = loadScenario(BEACON_SCENARIO_DIR "/test-scene.json", err);
         if (scene) {
             ChunkWorld w(registry());
             std::vector<std::string> warnings;
@@ -208,7 +208,7 @@ void timeChunkRepresentations() {
 // `beacon_tests --time-meshers` (versions.md v0.2.3, measurements): for each
 // case and mesher, the median time per mesh and, for the bitmask path, where
 // it went; quads, vertices and bytes; the merge ratio (unit faces per quad);
-// the working state's size; and, in the v0.1 scene, how many coplanar
+// the working state's size; and, in the test scene, how many coplanar
 // neighbouring faces could not merge because of orientation or material.
 void timeMeshers() {
     struct Shape {
@@ -219,7 +219,7 @@ void timeMeshers() {
     std::mt19937_64 rng(77);
     {
         std::string err;
-        const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
+        const auto scene = loadScenario(BEACON_SCENARIO_DIR "/test-scene.json", err);
         ChunkWorld w(registry());
         if (scene) {
             std::vector<std::string> warnings;
@@ -227,7 +227,7 @@ void timeMeshers() {
         }
         Cells c(kBrickCells);
         for (std::uint32_t i = 0; i < kBrickCells; ++i) c[i] = ChunkWorldTestAccess::chunk(w).get(localOfIndex(i));
-        shapes.push_back({"v0.1 scene", c});
+        shapes.push_back({"test scene", c});
     }
     shapes.push_back({"uniform solid", Cells(kBrickCells, solidState())});
     {
@@ -327,7 +327,7 @@ void timeMeshers() {
     std::printf("Appearance table: %zu payloads (largest id %zu), %zu bytes on the GPU\n", testStates().payloads().size(),
                 testStates().payloads().size() - 1, testStates().payloads().size() * 16);
 
-    // Merges split by orientation or material in the v0.1 scene: coplanar
+    // Merges split by orientation or material in the test scene: coplanar
     // neighbouring opaque faces (the next cell along either in-plane axis has
     // a face in the same direction) whose payloads differ.
     {
@@ -354,7 +354,7 @@ void timeMeshers() {
                 else ++other;
             }
         }
-        std::printf("\nv0.1 scene, coplanar neighbouring opaque faces: %zu with equal payload (mergeable), %zu split by "
+        std::printf("\ntest scene, coplanar neighbouring opaque faces: %zu with equal payload (mergeable), %zu split by "
                     "orientation (same layer and material, different turn or set), %zu by material only, %zu different textures\n",
                     same, byTurn, byMaterial, other);
     }

@@ -1084,9 +1084,11 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   Esc quits; Tab toggles mouse capture.
 - **Environment:** `BEACON_GPU=<name part>`, `BEACON_GLFW_PLATFORM=x11|wayland`,
   `BEACON_NOISE_SIMD=sse2|sse41|avx2|avx512` (every level the same bits).
-- **Scenarios shipped:** `start.json`, `v0.1-scene.json`, `perf-1080p.json`,
-  soaks (`soak-short`, `soak-long`, `soak-1080p[-host]`), 57
-  `headless/*.json` captures, `views/all_views.json`, and terrain places near
+- **Scenarios shipped:** `start.json`, `test-scene.json` (the 64³ capture
+  scene) with its seven stored `captures/*.json` and 22 unstored
+  `headless/*.json` runs at them, `perf-1080p.json` (the test scene), `one-frame.json`,
+  soaks (`soak-short`, its own scene; `soak-long`, `soak-1080p[-host]`),
+  `views/all_views.json`, and terrain places near
   ±10⁹ with their own seeds: `far-field`, `coast`, `ocean-horizon`,
   `mountains`, `gaps`, `ground-3d`, `walk` (W held ~550 units, for
   `--dump-telemetry`).

@@ -1,4 +1,6 @@
 {
-  "include": "v0.1-scene.json",
+  "world": {"generator": "empty"},
+  "camera": {"pos": [3.5, 0.5, 2.5], "look": [0.5, 0.5, 0.5]},
+  "scene": [{"place": "stone", "at": [0, 0, 0]}],
   "frames": 1
 }

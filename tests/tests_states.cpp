@@ -232,36 +232,49 @@ void testFatalChecks() {
 }
 
 // Digests are functions of content alone now: the same in every process and
-// run, so they are pinned.
+// run, so they are pinned, on a small frozen scene of their own (v0.2.19:
+// nothing else edits it).
 void testPinnedDigests() {
     std::string err;
-    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = parseScenario(R"({"scene": [
+        {"fill": "stone", "from": [0, 0, 0], "to": [63, 63, 9]},
+        {"fill": "grass", "from": [0, 0, 10], "to": [63, 63, 10]},
+        {"fill": "dirt", "from": [8, 8, 10], "to": [15, 15, 12]},
+        {"place": "log", "at": [20, 20, 11], "rotation": 16},
+        {"place": "furnace", "at": [22, 20, 11], "rotation": 3},
+        {"fill": "glass_blue", "from": [30, 30, 11], "to": [32, 30, 11]},
+        {"place": "air", "at": [40, 40, 10]}]})", ".", err);
     CHECK(scene.has_value());
     if (!scene) return;
     ChunkWorld w(registry());
     std::vector<std::string> warnings;
     w.applyBulk(sceneEdits(*scene, registry(), warnings));
+    CHECK(warnings.empty());
     Chunk stone(testStates());
     fillChunk(stone, Cells(kBrickCells, solidState()), true);
-    CHECK(ChunkWorldTestAccess::chunk(w).digest() == 1243621874014904966ull);
+    CHECK(ChunkWorldTestAccess::chunk(w).digest() == 1470303258590204361ull);
     CHECK(stone.digest() == 1879917277027827065ull);
     CHECK(stone.digest() == mulMod(testStates().digestTerm(solidState()), digestK()));
 }
 
 // Nothing per cell, per face or per frame interns: after load, applying the
-// v0.1 scene, meshing it every way, raycasting and planning every tool leave
-// the count of interned states where it was.
+// test scene (every block type players see), meshing it every way,
+// raycasting and planning every tool leave the count of interned states
+// where it was.
 void testNoInterningAfterLoad() {
     StateTable& t = testStates();
     const std::uint64_t before = t.interned();
     std::string err;
-    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
+    const auto scene = loadScenario(BEACON_SCENARIO_DIR "/test-scene.json", err);
+    CHECK(scene.has_value());
     ChunkWorld w(registry());
     std::vector<std::string> warnings;
     if (scene) w.applyBulk(sceneEdits(*scene, registry(), warnings));
     for (Mesher m : {Mesher::Greedy, Mesher::Unmerged, Mesher::PerCell}) (void)meshWith(w, m);
     (void)w.emitters();
-    const auto target = aim(w, {10.0, 10.0, 19.0}, {16.0, 16.0, 15.0});
+    // Straight down onto the middle of the chunk: whatever the scene puts
+    // there, the ground stops the ray (no coordinate of the scene's).
+    const auto target = aim(w, {32.5, 32.5, 63.5}, {32.5, 32.5, 0.0});
     CHECK(target.has_value());
     ToolSettings settings;
     OrientationLatch latch;

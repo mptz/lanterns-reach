@@ -647,7 +647,7 @@ std::optional<Scenario> loadScenario(const std::string& path, std::string& error
     text << in.rdbuf();
     auto s = parseScenario(text.str(), fs::path(path).parent_path().string(), error);
     if (s && s->generator == "empty" && !s->cameraPosSet) {
-        error = "camera.pos: the chunk world has no default view; give camera.pos (and look), or include v0.1-scene.json";
+        error = "camera.pos: the chunk world has no default view; give camera.pos (and look), or include test-scene.json";
         s.reset();
     }
     if (!s) error = path + ": " + error;

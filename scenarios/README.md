@@ -5,7 +5,7 @@ and its scene, the camera, the window, what is shown, render and tool
 settings, a timed input script, how long to run, and checks.
 
 ```
-build-debug/beacon --scenario scenarios/v0.1-scene.json        # interactive, in that state
+build-debug/beacon --scenario scenarios/test-scene.json        # interactive, in that state
 build-debug/beacon --scenario scenarios/captures/overview.json --capture overview.png
 build-debug/beacon --scenario scenarios/perf-1080p.json --gpu-report
 build-debug/beacon --scenario scenarios/test-scene.json --check-absorbance
@@ -20,14 +20,14 @@ are `--scenario`, `--capture`, `--gpu-report`, `--check-absorbance`,
 and `--check-blocks` (`src/main.cpp` describes each); every older flag is rejected with the name
 of the field below that replaced it.
 
+Unit-test fixtures (scenes for one mechanism each) are inline in the
+tests or in `tests/fixtures/`, not here (v0.2.19).
+
 **Unknown fields are errors**, at every level, with the field's path in the
 message (`events[3].key: unknown key "Q1"`), as in block definitions.
 
 ## Files
 - `start.json`: the default start (`world.randomSeed`, no camera: a random start).
-- `v0.1-scene.json`: the v0.1 test world (was `src/scene.cpp`), the start
-  view, and the `--check-absorbance` cases. The unit tests and the
-  performance scenarios still use it.
 - `test-scene.json`: the capture scene (v0.2.18 a), described below, with
   the overview camera and the `--check-absorbance` cases on the garden's
   glass. Written once by a generator script (baked noise, fixed seeds),
@@ -40,8 +40,7 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
   store, each an `include` of a capture: the comparison sets (`order_*`,
   `ghost_order_*`, `variant_run`, `quad_*`, `move_overview`), compared
   against each other, and the buffer views and overlays (`view_*`), run
-  validation-clean and thrown away. `xghost.json` is the exception: the
-  v0.1 scene, loaded by a unit test.
+  validation-clean and thrown away.
   None opens a screen or a text feature (`input`, `editSet`), so the
   captures show no text panels (v0.2.7).
 - `views/all_views.json`: every screen and feature, with Right Alt held for
@@ -49,11 +48,14 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
   capture to `views/` for looking at, not for comparison.
   `views/terrain_tab.json`: F1's terrain tab over `terrain/seen.json`'s
   view, opened by name the same way (v0.2.18 c).
-- `one-frame.json`: runs one frame (the missing-validation-layer test).
-- `perf-1080p.json`: the v0.1 scene at 1920×1080 for 1,500 frames, for
-  `--gpu-report` (the v0.1.9 baseline's setup).
+- `one-frame.json`: one block, one frame (the missing-validation-layer
+  test and the timeline-wait fault).
+- `perf-1080p.json`: the test scene at 1920×1080 for 1,500 frames, for
+  `--gpu-report` (v0.2.19; the v0.1.9 baseline measured the v0.1 scene).
 - `soak-short.json`: the mesh pool soak, 100 items for 400 frames in 1 MiB
-  pool buffers (`tools/headless_check.sh` runs it); `soak-long.json`: 400
+  pool buffers (`tools/headless_check.sh` runs it), on a scene of its own
+  sized as the v0.1 scene's mesh was (v0.2.19), which the other soaks
+  include; `soak-long.json`: 400
   items for 20,000 frames, by hand; `soak-1080p.json`: 400 items at
   1920×1080 for 1,500 frames, for `--gpu-report` (the placement A/B, with
   `render.poolMemory` `host` against `device`); `soak-1080p-host.json`:
@@ -115,7 +117,7 @@ All optional. Coordinates are world cells or positions (z up).
 | `terrain.mountains` | the toy terrain's ridged ranges (v0.2.15 steps h and j): `height` [0, 20000] (0: none), `talus` [0, 5000], `strength` [0, 1], `triggerHeight` [0, 20000], `triggerLevel` [−1, 1], `continentGain` [0, 20], `continentLevel` [−20000, 20000], `lift` an integer 0 to 9; each optional | 5500, 300, 0.25, 6000, 0.9, 4, 2000, 2 |
 | `terrain.terraces` | the toy terrain's per-octave terracing (being tuned): `k` [0, 4] (0: none), `riser` (0, 1], `atF` [−8, 8], `spreadF` (0, 8], `atR` [−1, 2], `spreadR` (0, 2], `decay` [0, 0.999], `top` [4, 262144], `windingF` three integers in [0, 3], `windingR` two, `blend` (0, 1]; each optional | 0.5, 0.1, 0.7, 0.5, 0.75, 0.2, 0.6, 65536, [0, 2, 3], [0, 1], 0.1 |
 | `scene` | a list of operations, applied in order as one edit set: `{"fill": type, "from": [x,y,z], "to": [x,y,z]}` (inclusive box) or `{"place": type, "at": [x,y,z], "rotation": r}` (`r` the rotation index 0–23, canonicalized; default 0). Type `"air"` clears. A missing block type is skipped with one warning | empty |
-| `camera.pos`, `camera.look` | eye position and look-at point. No default view: the chunk world requires `pos` (a file without it fails to load; `v0.1-scene.json` gives the v0.1 start view, (10, 10, 19) looking at (16, 16, 15)); on the toy terrain without `pos` the start is random, as `?` teleports (x and y within ±10⁹, standing on the surface at eye height). Without `look`, east and level. On terrain the start position is logged as `started at x y z` | — |
+| `camera.pos`, `camera.look` | eye position and look-at point. No default view: the chunk world requires `pos` (a file without it fails to load; `test-scene.json` gives its overview); on the toy terrain without `pos` the start is random, as `?` teleports (x and y within ±10⁹, standing on the surface at eye height). Without `look`, east and level. On terrain the start position is logged as `started at x y z` | — |
 | `window.size` | `[width, height]` at start | [1280, 720] |
 | `window.resize` | `{"frame": n, "size": [w, h]}`: resize at frame n | — |
 | `view.buffer` | the F2 view: `lit`, `albedo`, `normal`, `depth`, `roughmetal`, `material`, `variant` | `lit` |

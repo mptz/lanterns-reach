@@ -121,8 +121,8 @@ struct Scenario {
     // scene: applied in order as one edit set
     std::vector<SceneOp> scene;
     // camera: no default view (owner, 2026-12-05). The chunk world needs
-    // `camera.pos` (loadScenario fails without it; v0.1-scene.json gives
-    // the v0.1 start view); on the toy terrain without it the start is
+    // `camera.pos` (loadScenario fails without it; test-scene.json gives
+    // its overview); on the toy terrain without it the start is
     // random, teleported as ? does (a random x and y within
     // Camera::kTeleportReach, standing on the surface at eye height).
     // Without `look`, it faces east, level.

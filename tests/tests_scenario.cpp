@@ -180,35 +180,46 @@ void testScenarioParse() {
 void testScenarioIncludeAndScene() {
     std::string err;
     // Include: the included file's fields are the defaults; scene appends,
-    // sections override field by field, events replace.
-    const auto s = loadScenario(BEACON_SCENARIO_DIR "/headless/xghost.json", err);
+    // sections override field by field, events replace (tests/fixtures/
+    // include_base.json, a scene of its own: v0.2.19).
+    const auto base = loadScenario(BEACON_TEST_DIR "/fixtures/include_base.json", err);
+    CHECK(base.has_value());
+    const auto s = parseScenario(R"({"include": "include_base.json",
+                                     "camera": {"pos": [2.5, 2.5, 6.0]},
+                                     "view": {"features": ["orientation"]},
+                                     "events": [{"frame": 5, "key": "6"}],
+                                     "scene": [{"place": "gravel", "at": [7, 7, 2]}]})",
+                                 BEACON_TEST_DIR "/fixtures", err);
     CHECK(s.has_value());
-    if (!s) return;
-    const auto base = loadScenario(BEACON_SCENARIO_DIR "/v0.1-scene.json", err);
-    CHECK(base && s->scene.size() == base->scene.size() && s->absorbance.size() == base->absorbance.size());
-    CHECK(s->camera.x == 12.5 && s->features.test(static_cast<std::size_t>(Feature::Orientation)) && s->events.size() == 5);
-    // The v0.1 scene: the ground, the mound, the walls and the placements,
-    // applied as one edit set (later operations overwrite earlier ones).
+    if (!base || !s) return;
+    CHECK(s->scene.size() == base->scene.size() + 1 && s->absorbance.size() == 1 && base->absorbance.size() == 1);
+    CHECK(s->camera.x == 2.5 && s->look && s->look->x == 4.0);  // pos overridden, look kept
+    CHECK(s->features.test(static_cast<std::size_t>(Feature::Orientation)) &&
+          !s->features.test(static_cast<std::size_t>(Feature::Targeting)));  // features replaced
+    CHECK(base->events.size() == 4 && s->events.size() == 2);  // a key: its press and its release
+    // The scene applied as one edit set: later operations overwrite earlier
+    // ones, rotations land, the include's scene first.
     ChunkWorld g(registry());
     std::vector<std::string> warnings;
-    g.apply(sceneEdits(*base, registry(), warnings));
+    g.apply(sceneEdits(*s, registry(), warnings));
     CHECK(warnings.empty());
-    CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone") && testStates().type(g.probe({25, 25, 15})) == typeOf("grass"));
-    CHECK(g.probe({24, 6, 15}) == kAirState && testStates().type(g.probe({27, 5, 18})) == typeOf("stone"));  // the mound's dip and rock
-    CHECK(testStates().type(g.probe({16, 31, 16})) == typeOf("dirt") && testStates().type(g.probe({0, 15, 18})) == typeOf("stone_brick"));
-    CHECK(g.probe({12, 14, 16}) == registry().state(typeOf("log"), rotationAbout({0, 1, 0}, 90)));
-    CHECK(base->absorbance.size() == 5);
+    CHECK(testStates().type(g.probe({0, 0, 0})) == typeOf("stone") && testStates().type(g.probe({6, 6, 1})) == typeOf("stone"));
+    CHECK(testStates().type(g.probe({2, 2, 1})) == typeOf("dirt") && g.probe({3, 3, 1}) == kAirState);
+    CHECK(g.probe({0, 0, 2}) == registry().state(typeOf("log"), rotationAbout({0, 1, 0}, 90)));
+    CHECK(testStates().type(g.probe({6, 6, 2})) == typeOf("glass_blue") && testStates().type(g.probe({7, 7, 2})) == typeOf("gravel"));
+    CHECK(g.probe({0, 0, 8}) == kAirState);
     // A missing block type is skipped with one warning.
     const auto missing = parseScenario(R"({"scene": [{"place": "unobtainium", "at": [0,0,0]},
                                                      {"place": "unobtainium", "at": [1,0,0]}]})", ".", err);
     warnings.clear();
     CHECK(missing && sceneEdits(*missing, registry(), warnings).edits.empty() && warnings.size() == 1);
-    // Every shipped scenario loads.
-    for (const auto& e : std::filesystem::directory_iterator(BEACON_SCENARIO_DIR "/headless")) {
-        const bool ok = loadScenario(e.path().string(), err).has_value();
-        CHECK(ok);
-        if (!ok) std::printf("  %s\n", err.c_str());
-    }
+    // Every shipped scenario loads (the stored captures and the runs at them).
+    for (const char* dir : {BEACON_SCENARIO_DIR "/headless", BEACON_SCENARIO_DIR "/captures"})
+        for (const auto& e : std::filesystem::directory_iterator(dir)) {
+            const bool ok = loadScenario(e.path().string(), err).has_value();
+            CHECK(ok);
+            if (!ok) std::printf("  %s\n", err.c_str());
+        }
 }
 
 

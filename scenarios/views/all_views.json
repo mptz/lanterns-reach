@@ -1,5 +1,6 @@
 {
-  "include": "../v0.1-scene.json",
+  "include": "../test-scene.json",
+  "camera": {"pos": [33.0, 46.6, 27.0], "look": [37.6, 45.0, 24.5]},
   "view": {
     "screens": ["stats", "tuning", "inspector", "launcher"],
     "features": ["wireframe", "orientation", "lightGizmos", "heatmap", "targeting", "input", "editSet", "bounds", "terrainNodes"]

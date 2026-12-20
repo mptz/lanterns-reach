@@ -1,6 +1,6 @@
 #pragma once
 // The point lights derived from the world's emitters. (The v0.1 test world
-// itself is data since v0.2.0: scenarios/v0.1-scene.json.)
+// became data in v0.2.0 and was retired in v0.2.19.)
 
 #include <vector>
 
