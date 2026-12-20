@@ -290,7 +290,19 @@ connectivity flood fill is dropped (visibility instead).
 
 **Arc 3 — Goals and the Dispenser** (v0.2.20–v0.2.26), goals
 single-threaded, then turns in lockstep:
-- **v0.2.20 Preparation for goals:** contents decided when it starts.
+- **Direction** (owner, 2026-12-20): concurrency is built for worldgen
+  first, not everywhere at once. Arc 3 validates the baton and the actor
+  model between today's planning and the Cartographer only (not the World
+  or the rest as actors yet), single-threaded; arc 4 brings real worker
+  threads and parallelises more, step by step. Mechanisms usable without
+  simulation are taken as they help; what is purely for simulation goes
+  to arc 5. The entries below predate this and are rewritten by v0.2.20.
+- **v0.2.20 Preparation for goals** (detailed below): design and
+  specification only, and a baseline: arcs 3 and 4 re-aimed at worldgen,
+  where the Surveyor runs, what cancelling intended work means, terrain's
+  retirement and reclamation, determinism under concurrency, v0.2.21 and
+  v0.2.22 detailed. *Claim: arcs 3 and 4 are specified against today's
+  terrain code, with a measured frame-time baseline to beat.*
 - **v0.2.21 GoalSource on an inline executor:** goal actors owned and
   registered by their clients, dependency pointers, the four-state table
   with the withdrawn flag, `withdraw` with its cascade, cleanup after it, `done()` for outside
@@ -440,6 +452,82 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 (`render/terrain`'s option); override grids for edited chunks.
 
 ---
+
+## v0.2.20 — Preparation for goals
+- Status: **SPECIFIED** (owner, 2026-12-20).
+- **The aim** (owner, 2026-12-20): concurrency built for worldgen first,
+  a much easier case than simulation (which doesn't exist yet): a
+  Cartographer request is pure, owns its result and never waits. The
+  Surveyor's interaction with worldgen is where scheduling and cancelling
+  intended work are explored. Retirement and reclamation are validated by
+  worldgen's own cases. Design and specification, as v0.2.10 was for arc
+  2, plus a baseline.
+
+### Scope
+- **a. Arcs 3 and 4 re-aimed** (owner, 2026-12-20). Arc 3: the baton
+  and the actor model between today's planning and the Cartographer only,
+  single-threaded (lockstep); the World and the rest don't become actors
+  yet. Arc 4: real worker threads, then more parallelised step by step.
+  Each piece of `engine/goal-source`, `engine/dispenser` and
+  `sim/concurrency-model` is sorted: used in arc 3, used in arc 4, taken
+  later as it helps, or purely for simulation (to arc 5). System as the
+  root actor is not simulation-only (owner); halts, continuations,
+  passkeys and the rest are judged one by one, by whether worldgen can
+  use them. Output: the arc 3 and arc 4 entries rewritten, each release
+  with a claim about terrain.
+- **b. Where the Surveyor runs:** planning on the frame thread with only
+  generation and meshing as goal actors; planning as a turn of its own on
+  the worker; or the first, then the second. Weighed by frame-time tail,
+  complexity and what each exercises (the second exercises published
+  state and level-triggered replanning against work in flight). Decided
+  with the owner, who is open to moving it.
+- **c. Cancelling intended work.** The Cartographer has no cancellation
+  (`invariant/cartographer/no-cancellation`) and a request is never cut
+  short (a cube request takes 20 to 180 ms, `design/world-trees.md`). Settled
+  here: what withdrawing means before a request starts, between requests
+  and after one finishes (its result discarded or kept); whether a sibling
+  set's one request should split so withdrawal bites within a set; how
+  withdrawal meets hysteresis, held meshes and probes (their invariants in
+  `design/terrain-states.md`).
+- **d. Retirement and reclamation in terrain:** what terrain retires (node
+  records, sibling sets, meshes and their pool ranges, probes, key-cache
+  entries), what each one's grace period protects and from whom, and the
+  debug generation checks and stress tests that would catch a use after
+  free.
+- **e. Determinism under concurrency:** the claim for terrain, e.g. for a
+  viewpoint path on `--fixed-clock`, once quiet, the same mosaic and mesh
+  digests in lockstep and with N workers; withdrawing everything leaves
+  only what the tree keeps. What makes it checkable (the terrain
+  baselines, digests).
+- **f. The baseline** (owner, 2026-12-20): today's cost of generation on
+  the frame thread, measured before anything moves: frame time (mean, p99,
+  max, frames over 16.7 and 33.3 ms) and request times by kind and node
+  size at `walk.json`, `far-field.json` and a jump, Release, on the HD
+  620. Arc 3's single-threaded infrastructure is expected to cost a
+  little, not to speed anything up (owner): its overhead against this
+  baseline is measured and bounded, and arc 4's true concurrency is what
+  competes with it.
+- **g. The designs reviewed against arc 2's code:** `engine/goal-source`,
+  `engine/dispenser`, `sim/concurrency-model` ("The Surveyor", "The
+  Cartographer", "Meshes and the GPU"), `engine/frame-thread` and
+  `design/world-trees.md`'s open items, against what exists:
+  `Terrain::build` a synchronous loop within a budget, `makeChildren` one
+  request per sibling set, `TerrainView::update` returning uploads. What
+  still fits is kept, what doesn't is corrected (intent kept where the
+  code is a stand-in).
+- **h. v0.2.21 and v0.2.22 detailed** in their re-aimed form.
+
+### Acceptance criteria
+1. The arc 3 and arc 4 entries rewritten (a), with b to e decided by the
+   owner and recorded in the design docs or here.
+2. The baseline (f) measured and recorded in `releases.md`.
+3. v0.2.21 and v0.2.22 specified (h); the owner agrees them.
+4. No code changes beyond what the baseline needs (a scenario or a
+   measurement flag).
+
+### Out of scope
+Building any of it (v0.2.21 on); moving simulation-only machinery into
+arc 3 or 4.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
