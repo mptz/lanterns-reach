@@ -7,7 +7,7 @@
 // the run (since the warm-up). Headless runs dump everything as JSON
 // (--dump-telemetry FILE).
 //
-// A stat (proposals/stats.md, v0.2.18 b) keeps, per window, the count, sum,
+// A stat (attic/stats.md, v0.2.18 b) keeps, per window, the count, sum,
 // min, max and sum of squares of its values, so their mean and standard
 // deviation, exactly: values are integers (microseconds, bytes, counts;
 // fractions scaled first, e.g. per mille), and the sum of squares is 128-bit.
@@ -73,7 +73,7 @@ inline std::uint64_t microseconds(double seconds) {
 constexpr std::size_t kMaxMetrics = 256;
 constexpr std::size_t kMaxThreads = 16;
 constexpr long kRunWarmupFrames = 120;  // the run window starts after these (the soak's and --gpu-report's warm-up)
-// The exponential weights' time constant (proposals/stats.md, section 6):
+// The exponential weights' time constant (attic/stats.md, section 6):
 // a value's weight falls to 1/e after it, to half after 0.35 s; about what
 // a 1-second window's mean carries, updated smoothly (owner, 2026-12-19).
 constexpr double kNowTauSeconds = 0.5;

@@ -209,7 +209,7 @@ bool tabItem(DevViews& views, Screen screen, const char* name) {
 
 // F1's smoothed columns, refreshed kNowRefreshHz times a second rather than
 // every frame (owner, 2026-12-19: a value redrawn every frame can't be
-// read, and 6 Hz reads well; proposals/stats.md, section 6): each metric's
+// read, and 6 Hz reads well; attic/stats.md, section 6): each metric's
 // value as of the last refresh. A stat's is its exponentially weighted mean
 // and standard deviation (Registry::now, nowStddev), a counter's its total,
 // a gauge's its value.
@@ -437,7 +437,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
         ImGui::Text("Beacon %s  |  GPU %s  |  validation %s", BEACON_VERSION, ctx.gpuName.c_str(), ctx.validation ? "on" : "off");
         // The frame rate (1 / the smoothed frame time), and the last
         // second's worst frame and frames over 16.7 ms (engine.frame_us's
-        // first limit; proposals/stats.md).
+        // first limit; attic/stats.md).
         const telemetry::Registry& reg = telemetry::registry();
         refreshShownNow(reg);
         if (const auto id = reg.find("engine.frame_us")) {

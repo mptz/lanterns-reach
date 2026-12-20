@@ -1,5 +1,5 @@
 // Tests: the telemetry registry and its stats (telemetry.h; versions.md
-// v0.2.7 step b, v0.2.18 b; proposals/stats.md). Registered through
+// v0.2.7 step b, v0.2.18 b; attic/stats.md). Registered through
 // beacon_tests.cpp.
 
 #include <algorithm>

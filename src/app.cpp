@@ -79,7 +79,7 @@ struct EngineMetrics {
     telemetry::GaugeId subCoarse, subFine, subLocked, subBytes, probes, subProbes, held, switches, coarsened, backoffs, probesSeen;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
-        // Frame time over 60 and 30 fps (proposals/stats.md).
+        // Frame time over 60 and 30 fps (attic/stats.md).
         return {.frameUs = r.stat("engine.frame_us", "us", {16'667, 33'333}),
                 .rebuildUs = r.stat("mesh.rebuild_us", "us"),
                 .mergeUs = r.stat("telemetry.merge_us", "us"),

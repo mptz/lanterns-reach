@@ -65,7 +65,7 @@ visible() {  # label, a, b: no visible difference (tolerant, clustered)
     else echo "FAIL $1: $(cat "$OUT/diff.txt")"; fail=1; fi
 }
 
-# The stored captures (proposals/test-scene.md, v0.2.18): the overview, the
+# The stored captures (attic/test-scene.md, v0.2.18): the overview, the
 # gallery at a grazing angle, the glass garden, the lamp hall after a
 # resize, a ghost under glass, a ghost in front of glass, and the cave at
 # the chunk's south face.

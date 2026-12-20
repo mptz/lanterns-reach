@@ -19,7 +19,9 @@ measurements (`terrain-signals.md`; octree steps 6d and 6e), octants as nodes,
 the octree's one containment model, stage by stage with its measurements
 (`octree-unified-nodes.md`), the octree overhaul's cut-down design and plan
 as it closed (`octree-overhaul.md`), and what `design/terrain-states.md` was
-before its cut-down (`terrain-states-history.md`).
+before its cut-down (`terrain-states-history.md`), and v0.2.18's two
+proposals: the 64³ test scene and its captures (`test-scene.md`) and
+lightweight statistics in place of histograms (`stats.md`).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and

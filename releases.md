@@ -3232,9 +3232,41 @@ holds at the close:
   `standing-far-field`: the mouse moved during it).
 - **Acceptance 4:** the owner judged the moving sun good.
 
-## v0.2.18: operations: terrain inspectors and capture curation (in progress)
+## v0.2.18: operations: terrain inspectors and capture curation (closed 2026-12-20)
+- **a. Capture curation** (owner, 2026-12-19 and 20; `attic/test-scene.md`).
+  - **`scenarios/test-scene.json`:** the whole 64³ chunk, sun fixed,
+    every block type players see but `probe`: the gallery, the glass
+    garden, the lamp hall, noise hills and a cave (`scenarios/README.md`
+    has the layout). Written once by a generator script, not kept: value
+    noise with fixed seeds baked into fills, not the engine's terrain
+    generator (retuned often). The hills run from 4 below the ground to
+    about 11 above, flat at their region's edges and on the ghost's pad;
+    the cave is blobs along a winding path, their surface roughened by 3D
+    noise, open only at its mouth in the south face (checked by flood
+    fill), never through the hall's floor. The absorbance cases moved
+    here, on the garden's glass. A first draft's flat ground and box cave
+    were replaced at the owner's review, and its workbench and the
+    scripted placements capture dropped (the captures are for rendering).
+  - **Seven stored captures** (`scenarios/captures/`): overview, gallery,
+    garden, hall (resized at frame 60), ghost under glass, ghost on
+    glass, cave. Each 2.77 MB uncompressed, 19 MB a set.
+  - **`scenarios/headless/` rebuilt:** 22 unstored runs, each including a
+    capture: the order, ghost order, variant and quad comparisons, the
+    mesh moved every frame, and the buffer views and overlays (the
+    overlays at ghost on glass, where the orientation overlay has a block
+    in reach). The old 57-capture set on the v0.1 scene is gone but
+    `xghost.json` (a unit test loads it).
+  - **The camera event** (`{"frame", "camera": {"pos", "look"}}`), parsed
+    and tested in `testScenarioParse`.
+  - **`tools/capture_baseline.sh`:** the newest `baseline/captures-N` (or
+    a given tag) in a detached worktree under `build-capture/worktrees/`,
+    built in Release, its own captures run into `build-capture/<tag>/`;
+    `provenance.txt` (tag, commit, clang, Mesa) skips the rebuild when
+    nothing changed. Its Xvfb picks a free display (`-displayfd`).
+  - **`baseline/captures-1`** on `a0d2847`: clang 19.1.7, Mesa
+    25.0.7-2+deb13u1 (lavapipe), Release.
 - **b. Lightweight statistics in place of histograms** (owner,
-  2026-12-19; `proposals/stats.md`).
+  2026-12-19; `attic/stats.md`).
   - **`telemetry::Summary`** in place of `Histogram`, and the stat kind
     (`Registry::stat`, `StatId`) in place of the histogram kind: per
     window, count, sum, min, max and a 128-bit sum of squares, so mean
@@ -3309,3 +3341,15 @@ holds at the close:
     (a stand-in renderer counting 1 byte an item; 15 rows, 91 probes,
     1,311 items); `headless_check.sh` opens the tab by name over
     `scenarios/views/terrain_tab.json`.
+- **Acceptance 1:** Clang, `-Werror`, no warnings; Release and Debug
+  37/37.
+- **Acceptance 2:** `tools/headless_check.sh` passes, Release and Debug
+  (a first Debug run started its Xvfb before the Release run's had gone,
+  and failed to open a window: rerun, 51 passes); `tools/capture_baseline.sh`
+  built `baseline/captures-1` and all seven captures are identical to the
+  Release check's. The absorbance check passes on the new scene.
+- **Acceptance 3 and 4:** statistics as `attic/stats.md` decides (b);
+  `testTerrainMemory` and the tab opened by name (c).
+- **Acceptance 5:** the owner judged the scene and captures good ("a
+  microcosm of the game in its v0.2 state") and the terrain tab on the
+  HD 620.

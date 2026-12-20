@@ -1,6 +1,6 @@
 # A 64³ test scene and at most ten lavapipe captures (proposal)
 
-Status: **decided** (owner, 2026-12-19), to be built. Step: v0.2.18,
+Status: **decided and built** (owner, 2026-12-19; closed with v0.2.18, 2026-12-20). Step: v0.2.18,
 capture curation (`versions.md`). The owner asked first to shrink what a
 reference set is, and decided the references are rebuilt from a tagged
 commit rather than stored (section 5). Once built, the scene's layout

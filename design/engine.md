@@ -264,7 +264,7 @@ Language, rendering backend, and target platform.
   thread and merged once a frame, readable by the developer UI and dumped
   by headless runs. Measurements recorded in `releases.md` come from it.
 - **Stats are summaries, not distributions** (v0.2.18 b, owner
-  2026-12-19; `proposals/stats.md`): basic statistics without storing or
+  2026-12-19; `attic/stats.md`): basic statistics without storing or
   bucketing values, so adding a few more metrics costs nothing worth
   weighing.
   - **Per window,** a stat keeps the count, sum, min, max and sum of

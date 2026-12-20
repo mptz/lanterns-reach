@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the reference captures from a baseline tag (versions.md v0.2.18 a,
-# proposals/test-scene.md section 5). References aren't stored: an
+# attic/test-scene.md section 5). References aren't stored: an
 # annotated tag baseline/captures-N names the commit whose captures are the
 # reference, and the newest such tag is the one compared against.
 #

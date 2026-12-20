@@ -377,15 +377,14 @@ docs.
   for tests and captures. *Claim: the sun's direction depends on world
   time alone, and a fixed sun changes no capture.* `render/shadows`.
 - **v0.2.18 Operations: terrain inspectors and capture curation**
-  (detailed below): a terrain tab on F1 (memory per tree and level, CPU
+  (**CLOSED 2026-12-20**; detailed below): a terrain tab on F1 (memory per tree and level, CPU
   and VRAM; Cartographer request timings); lightweight statistics in
-  place of the telemetry's histograms; a 64³ test scene and at most ten lavapipe reference captures, rebuilt
+  place of the telemetry's histograms; a 64³ test scene and seven lavapipe reference captures (at most ten), rebuilt
   from a `baseline/captures-N` tag rather than stored. *Claim: the
   planner's state can be inspected live, and a capture rebaseline is one
   reviewed step.* `engine/telemetry`, `world/surveyor`.
 - **v0.2.19 Cleanup of arc 2:** contents decided when it starts. Noted so
-  far: the headless check streamlined (fewer captures, more in each; run
-  only by agreement until then, owner 2026-12-04); a `beacon_util`
+  far: a `beacon_util`
   library for the shared, worldgen-safe pieces (`beacon_uid` and the
   headers the Cartographer may include), leaving `beacon_core` its name
   (owner, 2026-11-29); the root data in its own cache, if the octree's
@@ -2134,16 +2133,17 @@ Display-required:
 4. The owner judges the moving sun.
 
 ## v0.2.18 — Operations: terrain inspectors and capture curation
-- Status: **IN PROGRESS**. a is built, its scene and captures judged by
-  the owner (2026-12-20), waiting on the `baseline/captures-1` tag; b
-  and c are built, c waiting on the owner's look on the HD 620.
+- Status: **CLOSED 2026-12-20** (criteria 1–4 pass; 5 judged by the
+  owner: the scene and captures good, the terrain tab good on the
+  HD 620). The references are `baseline/captures-1`. The choices and
+  measurements are in `releases.md`.
 - **The aim** (owner, 2026-12-19): the reference captures exist to catch
   unexpected regressions in what the player sees, and are kept few,
   since they will grow again; the planner's state is readable live
   without adding telemetry cost.
 
 ### Scope
-- **a. Capture curation** (`proposals/test-scene.md`, decided
+- **a. Capture curation** (`attic/test-scene.md`, decided
   2026-12-19).
   - **A 64³ test scene** (`scenarios/test-scene.json`), the whole chunk,
     every block type players see (not `probe`), in five districts: a
@@ -2176,7 +2176,7 @@ Display-required:
     captures come from Release too. A rebaseline: the changed images
     reviewed, then a new tag.
 - **b. Lightweight statistics in place of histograms**
-  (`proposals/stats.md`; owner, 2026-12-19: fixed now). The telemetry's
+  (`attic/stats.md`; owner, 2026-12-19: fixed now). The telemetry's
   log-linear histograms (`engine/telemetry`) don't meet the owner's
   original requirement: basic statistics (threshold counters, Welford's,
   EWMA, t-digest and the like) without the cost of bucketing samples for
@@ -2217,7 +2217,7 @@ Display-required:
 2. **The scene and captures** (a): `tools/headless_check.sh` passes
    with the new captures; `tools/capture_baseline.sh` builds
    `baseline/captures-1` and the comparison against it is identical.
-3. **Statistics** (b): as `proposals/stats.md` decides.
+3. **Statistics** (b): as `attic/stats.md` decides.
 4. **The terrain tab** (c): a unit test checks the memory table against
    an independent walk of the trees; a headless run opens the tab by
    name.
