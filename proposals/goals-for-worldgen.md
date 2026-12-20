@@ -52,8 +52,28 @@ There are no locks or atomics in the tree, the view or the Surveyor.
 
 ## 2. The baseline (v0.2.20 f)
 
-`tools/frame_baseline.sh` on lavapipe (Release, this machine; frame times
-are lavapipe's rendering, not meaningful; the HD 620's run is the record):
+**The record:** `tools/frame_baseline.sh` on the HD 620 (owner,
+2026-12-20, Release; times in ms; each stat from frame 120):
+
+| Case | Frames | Frame mean | Frame max | > 16.7 | > 33.3 | > 66.7 | > 100 | Terrain update mean / max | Cube requests: n, mean, max | Column requests: n, mean, max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| walk | 640 | 16.7 | 86.3 | 299 | 11 | 4 | 0 | 1.0 / 84.8 | 13, 47.5, 78.9 | 0 |
+| standing | 1,080 | 16.9 | 195.8 | 478 | 30 | 10 | 2 | 1.8 / 194.1 | 34, 54.2, 185.5 | 0 |
+| jump | 1,080 | 17.9 | 158.8 | 521 | 42 | 22 | 8 | 3.8 / 157.2 | 60, 52.7, 141.4 | 39, 15.2, 18.4 |
+
+- Each case's worst frame is its worst terrain update (86.3 against 84.8,
+  195.8 against 194.1, 158.8 against 157.2): the tail is generation on the
+  frame thread.
+- The mean sits at the 60 Hz frame, so "over 16.7" is mostly pacing; the
+  stalls are the frames over 33.3, 66.7 and 100 ms.
+- `walk.json` moves by wall time (W held, `dt`): about 10 s of walking at
+  60 fps here, two minutes at lavapipe's 5 fps, so here it covers about a
+  tenth of the distance (13 cube requests against 147). A walk moved by
+  frame (camera events along a fixed path) would compare across machines
+  and arcs; see e.
+
+`tools/frame_baseline.sh` on lavapipe (this machine; its frame times are
+lavapipe's rendering, not meaningful), the CPU side only:
 
 | Case | Terrain update a frame, mean / max (ms) | Cube requests: n, mean, max (ms) | Column requests: n, mean, max (ms) |
 |---|---|---|---|

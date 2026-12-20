@@ -78,3 +78,22 @@ What still holds from them:
   (`engine/telemetry`); F1 has render and terrain tabs.
 - **The octree overhaul's branch** is the tag `archive/octree`; its record
   is in `attic/octree-overhaul.md` and `attic/octree-overhaul-history.md`.
+
+## v0.2.20: preparation for goals (in progress)
+- **f. The baseline** (owner, 2026-12-20; HD 620, Release,
+  `tools/frame_baseline.sh`; each stat from frame 120; ms):
+
+  | Case | Frames | Frame mean | Frame max | > 16.7 | > 33.3 | > 66.7 | > 100 | Terrain update mean / max | Cube requests: n, mean, max | Column requests: n, mean, max |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | walk | 640 | 16.7 | 86.3 | 299 | 11 | 4 | 0 | 1.0 / 84.8 | 13, 47.5, 78.9 | 0 |
+  | standing | 1,080 | 16.9 | 195.8 | 478 | 30 | 10 | 2 | 1.8 / 194.1 | 34, 54.2, 185.5 | 0 |
+  | jump | 1,080 | 17.9 | 158.8 | 521 | 42 | 22 | 8 | 3.8 / 157.2 | 60, 52.7, 141.4 | 39, 15.2, 18.4 |
+
+  Each worst frame is its worst terrain update (generation on the frame
+  thread). The mean sits at the 60 Hz frame, so the stalls are the frames
+  over 33.3 ms and more. `walk.json` moves by wall time, so on the HD 620 it
+  covers about a tenth of lavapipe's distance; a walk moved by frame is
+  proposed (`proposals/goals-for-worldgen.md`, section 2).
+  - Tooling: `engine.frame_us` limits at 66.7 and 100 ms too,
+    `terrain.update_us` (the frame thread's time in the terrain's update),
+    `scenarios/terrain/jump.json`, `tools/frame_baseline.sh`.
