@@ -1647,10 +1647,13 @@ per node; far CPU bytes; option 2's assessment (e); triangles against
 blocks between 1,024 and 2,048.
 
 ## v0.2.16 — Motion
-- Status: **in progress.** Specified 2026-12-09 (with the owner), each step
-  agreed before it is built. Built and recorded in `releases.md`: a to d, and
-  e, f and g as the octree overhaul (`design/world-trees.md`; the record in `attic/octree-overhaul.md`, the branch
-  `octree`, now the tag `archive/octree`; the history in `attic/octree-overhaul-history.md`). Left: the owner's acceptance criteria 6 and 7 (h and i moved out).
+- Status: **CLOSED 2026-12-19** (criteria 1–5 pass; 6 and 7 judged by
+  the owner: Debug playable, the motion good on the HD 620). Built: a to
+  d, e to g as the octree overhaul (`design/world-trees.md`; the record in
+  `attic/octree-overhaul.md` and `attic/octree-overhaul-history.md`, the
+  branch now the tag `archive/octree`), and j, the transition-table audit
+  and the claim check; h moved to the water's deep dive, i to v0.2.19. The
+  choices and measurements are in `releases.md`.
 - **The aim** (owner, 2026-12-09): moving through the terrain shows no
   mesh swapping, no gaps and no half-applied swaps. Coarser terrain
   stays drawn until the finer terrain that replaces it is ready, and the

@@ -2246,7 +2246,7 @@ holds at the close:
   - **Closed** (owner, 2026-12-09): `project(beacon VERSION 0.2.15)`;
     the spire from ridged terracing deferred (versions.md).
 
-## v0.2.16: motion (in progress)
+## v0.2.16: motion (closed 2026-12-19)
 - **a. Hysteresis** (owner, 2026-12-09: first, while the swapping is
   plain to see).
   - **`SurveyorRules::hysteresis`** (h, a fraction, replacing the absolute
@@ -3190,3 +3190,5 @@ holds at the close:
     1.5 to 2.9 ms; request to made p50 2.7 to 3.9 s, p99 6.7 to 13.4 s.
     Held during the walks: 0 to 4 nodes; the sub-cubes' meshes off the GPU
     1.0 to 3.7 MB; device memory 292 to 302 MiB.
+- **Closed** 2026-12-19, criteria 6 and 7 met on the owner's side:
+  `project(beacon VERSION 0.2.16)`.
