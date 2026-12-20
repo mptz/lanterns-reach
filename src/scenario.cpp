@@ -500,7 +500,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         if (r.is_object() && r.contains("mergedQuad"))
             fail("render.mergedQuad", "removed in v0.2.3 (the mesher merges quads itself); use render.mesher");
         onlyFields(r, "render", {"anisotropy", "variants", "cull", "glassFrames", "momentBias", "faceOrder", "oitView",
-                                 "mesher", "moveEvery", "soak", "poolMemory", "haze", "slopeNormals"});
+                                 "mesher", "moveEvery", "soak", "poolMemory", "haze", "slopeNormals", "sun"});
         if (r.contains("slopeNormals")) {
             const json& v = r["slopeNormals"];
             if (!v.is_array() || v.size() != 2 || !v[0].is_number() || !v[1].is_number() || v[0].get<double>() < 0.0 ||
@@ -527,6 +527,27 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
             unit("tint", z.tint);
             unit("blur", z.blur);
             s.haze = z;
+        }
+        if (r.contains("sun")) {
+            const json& u = r["sun"];
+            onlyFields(u, "render.sun", {"mode", "cycleMinutes", "latitude", "low"});
+            SunSettings z = s.sun.value_or(SunSettings{});
+            if (u.contains("mode")) {
+                if (!u["mode"].is_string() || (u["mode"] != "fixed" && u["mode"] != "moving"))
+                    fail("render.sun.mode", "must be \"fixed\" or \"moving\"");
+                z.mode = u["mode"] == "fixed" ? SunSettings::Mode::Fixed : SunSettings::Mode::Moving;
+            }
+            auto within = [&](const char* key, double lo, double hi, double& v) {
+                if (!u.contains(key)) return;
+                v = number(u[key], std::string("render.sun.") + key);
+                if (!(v >= lo && v <= hi)) fail(std::string("render.sun.") + key, "out of range");
+            };
+            double minutes = z.cycleSeconds / 60.0;
+            within("cycleMinutes", 0.1, 1440.0, minutes);
+            z.cycleSeconds = minutes * 60.0;
+            within("latitude", 0.0, 85.0, z.latitude);
+            within("low", -45.0, 45.0, z.low);
+            s.sun = z;
         }
         if (r.contains("soak")) {
             const json& k = r["soak"];

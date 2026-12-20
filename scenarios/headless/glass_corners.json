@@ -1,4 +1,5 @@
 {
+  "render": {"sun": {"mode": "fixed"}},
   "scene": [
     {"fill": "stone", "from": [0, 0, 0], "to": [30, 30, 0]},
     {"place": "glass_red", "at": [4, 4, 1]},

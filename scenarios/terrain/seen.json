@@ -3,5 +3,5 @@
   "camera": {"pos": [-602731009.9, 449561509.6, 1094.9], "look": [-602730931.3, 449561514.2, 1033.2]},
   "window": {"size": [640, 360]},
   "terrain": {"sweepRays": 0},
-  "render": {"haze": {"blur": 0}}
+  "render": {"haze": {"blur": 0}, "sun": {"mode": "fixed"}}
 }

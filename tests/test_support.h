@@ -117,6 +117,7 @@ void runChunkTests();
 void runOrientationTests();
 void runBlocksTests();
 void runShadingTests();
+void runSunTests();
 void runWorldTests();
 void runMeshingTests();
 void runMeshEquivalenceTests(bool longRun, int onlyCase = -1);  // onlyCase: a fixed case's seed

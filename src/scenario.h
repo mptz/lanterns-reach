@@ -17,6 +17,7 @@
 #include "dev_views.h"
 #include "blocks.h"
 #include "haze_settings.h"
+#include "sun.h"
 #include "coords.h"
 #include "mesher.h"
 
@@ -151,6 +152,9 @@ struct Scenario {
     // slopeStart and slopeEnd.
     std::optional<std::array<float, 2>> slopeNormals;
     std::optional<HazeSettings> haze;  // render.haze: {full, scale, tint, blur}, each optional (v0.2.15)
+    // render.sun (v0.2.17): {mode "fixed" or "moving", cycleMinutes, latitude, low}, each
+    // optional (sun.h); unset, the sun moves.
+    std::optional<SunSettings> sun;
     Mesher mesher = Mesher::Greedy;
     std::optional<SoakParams> soak;  // render.soak (v0.2.6)
     bool poolInHost = false;         // render.poolMemory "host": pool buffers in host-visible memory (the A/B)

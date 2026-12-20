@@ -163,6 +163,7 @@ int main(int argc, char** argv) {
         runOrientationTests();
         runBlocksTests();
         runShadingTests();
+        runSunTests();
         runWorldTests();
         runMeshingTests();
         runPlacementTests();

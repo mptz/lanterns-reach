@@ -13,11 +13,6 @@
 
 namespace renderer_detail {
 
-// The directional light (versions.md v0.1): L is the direction light
-// travels, down and off to one side, with no zero component so no face is
-// exactly head-on or edge-on to it. Its strength and the ambient level are
-// LightingSettings (the F3 tuning screen's lighting tab).
-inline const glm::vec3 kLightDir = glm::normalize(glm::vec3(0.187f, 0.463f, -0.867f));
 // Chosen by eye unless noted: the background (the sky, below), the depth
 // view's white point (blocks; about the test scene's depth), the debug-line pull toward the eye (a fraction of distance: enough
 // to win the depth test on the face a line lies on, small enough not to show

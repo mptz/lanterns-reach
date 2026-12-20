@@ -1,4 +1,5 @@
 {
+  "render": {"sun": {"mode": "fixed"}},
   "world": {"generator": "toy", "seed": "01MA16P7R3Z35V2EECHCB2WC8P"},
   "camera": {"pos": [-871766501.5, -783496808.3, 4098.6], "look": [-871766517.8, -783496712.4, 4075.3]},
   "window": {"size": [1280, 720]},

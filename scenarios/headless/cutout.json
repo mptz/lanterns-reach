@@ -1,4 +1,5 @@
 {
+  "render": {"sun": {"mode": "fixed"}},
   "scene": [
     {"fill": "grass", "from": [0, 0, 0], "to": [30, 30, 0]},
     {"fill": "stone", "from": [2, 8, 1], "to": [6, 8, 4]},

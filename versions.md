@@ -371,11 +371,11 @@ docs.
   single-threaded* (sprinting and flight are arc 4's). `world/surveyor`,
   `engine/frame-thread`. Specified 2026-12-09 (below): also the 2D and
   3D's overlap (near water's cost and the material selection moved out).
-- **v0.2.17 The sky and joining** (was .15): the sky tier chosen from the
-  viewpoint and one coarse sample (in Terra, black below `surface`), haze
-  (v0.2.15) reconciled with the sky, the joining cascade the player waits for.
-  *Claim: joining always completes coarse to fine, and the sky is right
-  above and below the surface.* `world/surveyor`, `world/octave-pyramid`.
+- **v0.2.17 The moving sun** (**CLOSED 2026-12-19**; detailed below;
+  replaces the sky and joining planned earlier, owner 2026-12-19): the sun
+  moves round the sky with world time, in closed form, or stands fixed
+  for tests and captures. *Claim: the sun's direction depends on world
+  time alone, and a fixed sun changes no capture.* `render/shadows`.
 - **v0.2.18 Operations: terrain inspectors and capture curation:** memory
   per kind and level (CPU and VRAM), Cartographer request timings, the
   hole count over time; tooling to curate scenarios and captures (naming,
@@ -2085,6 +2085,52 @@ the memory held during swaps; frame time while walking on the HD 620;
 the recording and GPU cost per frame before and after each of GPU-driven
 draws' steps (c);
 the claim check and the transition-table audit (j).
+
+## v0.2.17 — The moving sun
+- Status: **CLOSED 2026-12-19** (criteria 1–3 pass; 4 judged by the
+  owner: the moving sun looks good). This replaces the earlier v0.2.17
+  plan, the sky and joining (owner, 2026-12-19). The choices and
+  measurements are in `releases.md`.
+
+### Scope
+- **The moving sun** (`src/sun.h`; `render/shadows` for the sun as
+  the one directional caster). The fixed light direction the renderer
+  used since v0.1 becomes the sun's, set by the app each frame.
+  - **World time:** seconds since the run began, or (`--fixed-clock`) the
+    frame count at 60 a second. One clock for the terrain and the sun
+    (one world per engine for now).
+  - **The path,** in closed form from world time, so a frame's sun
+    depends on the time alone: once round a circle on the sky each cycle,
+    the sun's path at a latitude, tipped so its lowest point stands `low`
+    above the northern horizon. It never sets and goes all the way round,
+    east, south, west, north. Defaults: a 10-minute cycle, latitude 32.5°,
+    `low` 5°, so it peaks 60° high over the south.
+  - **Fixed,** it stands where the light always stood (about 60° high,
+    south by a little west). Every scenario whose captures are compared
+    fixes it, so no capture changes with time.
+  - **Settings:** `render.sun` in a scenario (`mode` `"fixed"` or
+    `"moving"`, `cycleMinutes`, `latitude`, `low`, each optional; unset,
+    the sun moves). In the F3 Lighting tab: moving or fixed, the cycle,
+    latitude and lowest point, and the sun's height and bearing. A change
+    keeps the sun's place on its circle, so it doesn't jump.
+
+### Out of scope
+The sun's colour or strength changing with its height; the moon;
+shadows (`render/shadows`).
+
+### Acceptance criteria
+Headless:
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings.
+2. **The path** (unit tests): unit length; lowest 5° over the north and
+   highest 60° over the south at the defaults; east before south before
+   west; the same time gives the same direction; new settings don't move
+   the sun; fixed, it never moves.
+3. **Captures:** the terrain baseline (`tools/terrain_baseline.sh`) is
+   identical to before the change.
+
+Display-required:
+4. The owner judges the moving sun.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate

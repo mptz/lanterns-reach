@@ -30,6 +30,7 @@
 #include "gpu_buffer.h"
 #include "release_queue.h"
 #include "haze_settings.h"
+#include "sun.h"
 #include "mesh_pool.h"
 #include "staging.h"
 #include "telemetry.h"
@@ -53,6 +54,7 @@ struct LightingSettings {
     // 0 EV (v0.1.4); placeholders until sky and shadows (render/shadows).
     float sun = 0.25f;
     float ambient = 0.04f;
+    glm::vec3 toLight = Sun::kFixedToLight;  // toward the sun, unit (sun.h: the app's Sun, each frame)
     float pointScale = 1.0f;  // multiplies every point light's intensity
     // Coarse blocks' lighting normal blended from each face's axis toward
     // the slope's (v0.2.15 step d2), from none at the start distance to

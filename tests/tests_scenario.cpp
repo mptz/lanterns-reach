@@ -130,6 +130,16 @@ void testScenarioParse() {
                          Bad{R"({"terrain": {"terraces": {"blend": 0}}})", "terrain.terraces.blend"},
                          Bad{R"({"terrain": {"terraces": {"winding": 2}}})", "terrain.terraces"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
+    // render.sun (v0.2.17): each field optional; unset, the sun moves.
+    const auto su = parseScenario(R"({"render": {"sun": {"mode": "fixed", "cycleMinutes": 2, "latitude": 40, "low": 3}}})", ".", err);
+    CHECK(su && su->sun && su->sun->mode == SunSettings::Mode::Fixed && su->sun->cycleSeconds == 120.0 && su->sun->latitude == 40.0 &&
+          su->sun->low == 3.0);
+    CHECK(!def->sun && st && !st->sun);
+    for (const Bad& b : {Bad{R"({"render": {"sun": {"mode": "spinning"}}})", "render.sun.mode"},
+                         Bad{R"({"render": {"sun": {"cycleMinutes": 0}}})", "render.sun.cycleMinutes"},
+                         Bad{R"({"render": {"sun": {"latitude": 90}}})", "render.sun.latitude"},
+                         Bad{R"({"render": {"sun": {"tilt": 1}}})", "render.sun"}})
+        CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},
                          Bad{R"({"bogus": 1})", "bogus"},

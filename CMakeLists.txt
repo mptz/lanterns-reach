@@ -307,6 +307,7 @@ add_library(beacon_core STATIC
   src/surface_mesh.cpp
   src/occupancy.cpp
   src/far_tolerance.cpp
+  src/sun.cpp
   src/slope_normal.cpp
   src/terrain_view.cpp
   src/sub_cubes.cpp
@@ -404,6 +405,7 @@ add_executable(beacon_tests
   tests/tests_orientation.cpp
   tests/tests_blocks.cpp
   tests/tests_shading.cpp
+  tests/tests_sun.cpp
   tests/tests_world.cpp
   tests/tests_meshing.cpp
   tests/tests_placement.cpp

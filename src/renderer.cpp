@@ -696,7 +696,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
 
     // Sun radiance π·E, so a white Lambert face facing it reflects exactly E.
     const LightingPush lightPush{glm::inverse(viewProj),
-                                 glm::vec4(-kLightDir, 0.0f),
+                                 glm::vec4(ls.toLight, 0.0f),
                                  glm::vec4(glm::vec3(kPi * ls.sun), 0.0f),
                                  glm::vec4(kBackground, 1.0f),
                                  ls.ambient,
@@ -717,7 +717,7 @@ void Renderer::record(Frame& frame, std::uint32_t imageIndex, const Camera& came
                                   haze.blur,
                                   glm::vec2(tanHalfY * aspectRatio, tanHalfY)};
     const OitSettings& oit = options.oit;
-    const TranslucentFrame translucentFrame{glm::vec4(-kLightDir, oit.momentBias),
+    const TranslucentFrame translucentFrame{glm::vec4(ls.toLight, oit.momentBias),
                                             glm::vec4(glm::vec3(kPi * ls.sun), oit.overestimation),
                                             glm::vec4(Camera::kNear, 0.0f, static_cast<float>(gpuLights.size()),
                                                       oit.glassFrames ? 1.0f : 0.0f)};

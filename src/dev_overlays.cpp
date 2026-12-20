@@ -4,6 +4,7 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdio>
+#include <numbers>
 
 #include <imgui.h>
 
@@ -357,7 +358,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
 }
 
 // F3: tuning panels in tabs (release the mouse with Esc to use them).
-void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
+void tuningScreen(DevViews& views, LightingSettings& ls, Sun& sun, double now, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
                   FaceOrder& order, bool& reorder, SurveyorRules* terrain, bool& terrainChanged) {
     views.drawn(Screen::Tuning);
     ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, 10.0f), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
@@ -371,6 +372,28 @@ void tuningScreen(DevViews& views, LightingSettings& ls, std::size_t lightCount,
             ImGui::SliderFloat("exposure (EV)", &ls.exposureEv, -6.0f, 6.0f, "%+.2f");
             ImGui::SliderFloat("sun", &ls.sun, 0.0f, 3.0f, "%.2f");
             ImGui::SliderFloat("ambient", &ls.ambient, 0.0f, 0.5f, "%.3f");
+            {
+                // The sun (sun.h): fixed, or moving round the sky with world time.
+                SunSettings ss = sun.settings();
+                bool moving = ss.mode == SunSettings::Mode::Moving;
+                float minutes = static_cast<float>(ss.cycleSeconds / 60.0);
+                float latitude = static_cast<float>(ss.latitude), low = static_cast<float>(ss.low);
+                bool changed = ImGui::Checkbox("sun moving", &moving);
+                changed |= ImGui::SliderFloat("sun's cycle (minutes)", &minutes, 0.1f, 120.0f, "%.1f", ImGuiSliderFlags_Logarithmic);
+                changed |= ImGui::SliderFloat("sun's latitude", &latitude, 0.0f, 85.0f, "%.1f°");
+                changed |= ImGui::SliderFloat("sun's lowest", &low, -30.0f, 30.0f, "%.1f°");
+                if (changed) {
+                    ss.mode = moving ? SunSettings::Mode::Moving : SunSettings::Mode::Fixed;
+                    ss.cycleSeconds = std::max(6.0, static_cast<double>(minutes) * 60.0);
+                    ss.latitude = latitude;
+                    ss.low = low;
+                    sun.set(ss, now);
+                }
+                const glm::vec3 l = sun.toLight(now);
+                const double degrees = 180.0 / std::numbers::pi;
+                const double azimuth = std::fmod(std::atan2(l.x, l.y) * degrees + 360.0, 360.0);
+                ImGui::Text("sun %.1f° high, bearing %.0f° (0 north, 90 east)", std::asin(std::clamp(l.z, -1.0f, 1.0f)) * degrees, azimuth);
+            }
             ImGui::SliderFloat("point lights ×", &ls.pointScale, 0.0f, 4.0f, "%.2f");
             // v0.2.15 step d2: coarse blocks lit toward their slope with distance.
             ImGui::SliderFloat("slope normals from", &ls.slopeStart, 0.0f, 4096.0f, "%.0f", ImGuiSliderFlags_Logarithmic);

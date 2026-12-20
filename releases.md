@@ -3192,3 +3192,42 @@ holds at the close:
     1.0 to 3.7 MB; device memory 292 to 302 MiB.
 - **Closed** 2026-12-19, criteria 6 and 7 met on the owner's side:
   `project(beacon VERSION 0.2.16)`.
+
+## v0.2.17: the moving sun (closed 2026-12-19)
+- **Replaces the sky and joining** planned for v0.2.17 earlier (owner,
+  2026-12-19).
+- **`Sun`** (`src/sun.h`, `src/sun.cpp`): fixed or moving. Moving, its
+  place on its circle is an angle growing at 2π a cycle from an anchor,
+  so the direction depends on world time alone, not on frames before. The
+  circle is the sun's path at a latitude (radius 90° − latitude), its
+  centre raised over the north so the lowest point stands `low` above the
+  horizon: it never sets and goes round east, south, west, north.
+  Defaults (placeholders, chosen by eye): a 10-minute cycle, latitude
+  32.5°, `low` 5°, a 60° peak over the south. New settings re-anchor at
+  the current angle, so the sun doesn't jump. Fixed, it is the light the
+  renderer always had (`kLightDir`, removed from `renderer_internal.h`;
+  now `Sun::kFixedToLight`, about 60° high).
+- **World time:** the terrain's clock renamed and shared: seconds since
+  the run began (it was GLFW's time since start-up), or the frame count
+  at 60 a second on `--fixed-clock`. The app sets
+  `LightingSettings::toLight` each frame; the lighting and translucent
+  passes take it in place of the constant.
+- **Settings:** `render.sun` (`mode`, `cycleMinutes` 0.1 to 1,440,
+  `latitude` 0 to 85, `low` −45 to 45; unset, the sun moves). Every
+  scenario with compared captures or checks fixes it: the headless
+  `cutout` and `glass_corners`, `v0.1-scene`, and the terrain scenarios
+  (`coast`, `far-field`, `ground-3d`, `mountains`, `ocean-horizon`,
+  `seen`, `underground`). F3's Lighting tab: moving, the cycle, latitude
+  and lowest point, and the sun's height and bearing.
+- **Acceptance 1:** Clang, `-Werror`, no warnings; Release and Debug
+  37/37.
+- **Acceptance 2:** `testSunPath` (unit; lowest 5° over the north and
+  highest 60° over the south at the defaults, within 0.01°; east and west
+  either side of the peak; the same time the same direction) and `testSunSettings` (no jump on new
+  settings, a quarter of a new 60 s cycle in 15 s, fixed never moves and
+  stands 60.1° high); `render.sun` parsed and its errors named
+  (`testScenarioParse`).
+- **Acceptance 3:** the five terrain baseline captures identical to
+  before the change (a first run differed in `ocean-horizon` and
+  `standing-far-field`: the mouse moved during it).
+- **Acceptance 4:** the owner judged the moving sun good.

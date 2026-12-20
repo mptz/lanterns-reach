@@ -28,6 +28,7 @@
 #include "log.h"
 #include "quad_check.h"
 #include "soak.h"
+#include "sun.h"
 #include "png_write.h"
 #include "profiling.h"
 #include "renderer.h"
@@ -290,11 +291,15 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         bool terrainStaged = false;  // logged once, when the first whole plan's meshes are all staged
         TerrainView::Stats terrainTotals;  // 3D chunks meshed, over every pass
         std::vector<TerrainNodeId> terrainDrawn;  // the drawn nodes, for Right Alt+N
-        // The terrain's clock: the time, or (--fixed-clock) the frame count at 60 a second.
-        long terrainFrame = 0;
-        auto terrainNow = [&] { return opt.fixedClock ? static_cast<double>(terrainFrame) / 60.0 : glfwGetTime(); };
+        // World time (one world per engine for now): seconds since the run
+        // began, or (--fixed-clock) the frame count at 60 a second. The terrain
+        // and the sun run on it.
+        long worldFrame = 0;
+        const double worldStart = glfwGetTime();
+        auto worldNow = [&] { return opt.fixedClock ? static_cast<double>(worldFrame) / 60.0 : glfwGetTime() - worldStart; };
+        Sun sun(sc.sun.value_or(SunSettings{}));  // render.sun; moving unless a scenario fixes it
         auto updateTerrain = [&](double budgetMs, double budget3DMs) {
-            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, terrainNow()))
+            for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, worldNow()))
                 terrainQueue.push_back(std::move(u));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
@@ -379,7 +384,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         try {
             for (long frame = 0; !glfwWindowShouldClose(window); ++frame) {
                 logging::logger().setFrame(frame);
-                terrainFrame = frame;
+                worldFrame = frame;
                 logging::logger().pump();  // between frames: the file sink, and sites whose drops are over
                 // A capture of the terrain waits for it to be whole: built and
                 // staged (its 3D fills in over frames), up to
@@ -593,18 +598,18 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     // The seen samples (seen_samples.h): the latest readback's.
                     if (std::optional<Renderer::SampleBatch> gp = renderer.takeSamples()) {
                         // Each 3D node's seen octants (octree plan step 3), and a probe's node asked for.
-                        terrainView->noteSamples(gp->samples, terrainNow());
+                        terrainView->noteSamples(gp->samples, worldNow());
                         // Their requests (octree step 6a).
-                        terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, terrainNow());
+                        terrainView->requestFromSamples(gp->camera, gp->invViewProj, gp->width, gp->height, gp->samples, worldNow());
                         reg.record(metrics.sampleUs, telemetry::microseconds(terrainView->sampleStats().milliseconds / 1000.0));
                     }
                     // The background sweep (octree step 6d).
-                    terrainView->sweep(camera.position, terrainNow());
+                    terrainView->sweep(camera.position, worldNow());
                     if (terrainView->sweepStats().rays > 0)
                         reg.record(metrics.sweepUs, telemetry::microseconds(terrainView->sweepStats().milliseconds / 1000.0));
                     for (const auto& [item, flags] : terrainView->chunkFlags()) renderer.setChunkFlag(item, flags);
                     for (const auto& [item, kind] : terrainView->terrainKinds()) renderer.setTerrainKind(item, kind);
-                    if (opt.checkSeen) seenCheck.frame(*terrainView, terrainNow());
+                    if (opt.checkSeen) seenCheck.frame(*terrainView, worldNow());
                     reg.set(metrics.wanted, static_cast<double>(terrainView->terrain().requestCount()));
                     for (std::size_t w = 0; w < kWhyCount; ++w) reg.set(metrics.madeBy[w], terrainView->terrain().madeBy()[w]);
                     {
@@ -694,8 +699,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 if (views.shown(Screen::Stats)) statsScreen(views, ctx, camera, frameOpts, in);
                 if (views.shown(Screen::Tuning)) {
                     bool terrainChanged = false;
-                    tuningScreen(views, frameOpts.light, lights.size(), frameOpts.oit, frameOpts.haze, order, reorder, terrainView ? &terrainRules : nullptr,
-                                 terrainChanged);
+                    tuningScreen(views, frameOpts.light, sun, worldNow(), lights.size(), frameOpts.oit, frameOpts.haze, order, reorder,
+                                 terrainView ? &terrainRules : nullptr, terrainChanged);
                     if (terrainChanged && terrainView) terrainView->setRules(terrainRules);
                 }
                 if (views.shown(Screen::Inspector)) inspectorScreen(views, target, registry);
@@ -704,6 +709,7 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
 
                 TracyCZoneEnd(zoneUi);
                 if (opt.checkAbsorbance) check.frame(renderer, camera, registry);
+                frameOpts.light.toLight = sun.toLight(worldNow());
                 if (lampOn) {  // first, so the renderer's limit never drops it
                     std::vector<PointLight> lit;
                     lit.reserve(lights.size() + 1);
