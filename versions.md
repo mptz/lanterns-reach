@@ -1998,7 +1998,7 @@ blocks between 1,024 and 2,048.
     and fixed: retirements between updates never reached the renderer, so
     dropped meshes stayed on the GPU until their item was reused; seen was
     forgotten on a retreat, so moving back toward terrain just seen stood
-    probes over it (owner: an octant is seen if any of it was); a node no
+    probes over it (now an octant is seen if any of it was); a node no
     longer always fine kept never-seen sub-cubes fine until the next
     readback. Tests added for each untested transition likely to break
     (eviction of held and probed nodes, the octant nodes, reinstall, a
