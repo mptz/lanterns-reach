@@ -3155,3 +3155,38 @@ holds at the close:
       before), quiet at 6.1 s (5.8). The draw pass's full working-out
       294 µs, kept 3.6 walking (unchanged). `walk.json` on lavapipe in
       Debug, validation clean. Release and Debug 37/37.
+- **j. The transition-table audit and the claim check** (2026-12-19).
+  - **The audit:** recorded in `versions.md` (j). Three bugs found and
+    fixed: retirements between updates never reached the renderer (dropped
+    meshes stayed on the GPU until their item was reused); seen was
+    forgotten on a retreat, so moving back toward terrain just seen stood
+    probes over it (an octant now counts as seen if any of it was:
+    `testStatesSeenAfterRetreat`, 0 of 8 seen children kept before, 8
+    after); a node no longer always fine kept never-seen sub-cubes fine
+    until the next readback. `design/terrain-states.md` trimmed to the
+    model.
+  - **Acceptance 1:** Clang 19, `-Werror`, no warnings; Release and Debug
+    37/37.
+  - **Acceptance 2 to 4:** `testHysteresis`; the transition table, each
+    transition likely to break tested, the invariants checked every update
+    (the view's bookkeeping, 14, 16 and 17 added) and each fatal check
+    reachable through the tree's calls made to fire (`testFatalChecks`);
+    the draw-rule cases 1 to 36, all holding.
+  - **Acceptance 5:** `seen_check` passes (6.2 s). The gap telemetry went
+    with the gap picks (octree 6e), so holes while walking were counted
+    on captures instead: `walk.json` and `walk-mountains` (the mountains'
+    viewpoint walked, speeding up), every 30 frames from 150 to 750 on the
+    fixed clock, a pixel of the sky's colour below terrain in its column
+    and below the horizon: none in 42 frames. (Sky between tree canopy
+    overhead, and below mid-screen from a summit, are not holes.)
+  - **Swaps** (`--time-swaps`, merges and splits per round trip, h 1/8):
+    span 24, 0 (0 at the start of v0.2.16); 48, 0 (1 and 1); 96, 4 and 6
+    (10 and 10); 192, 13 and 21 (32 and 32). Per 100 units walked, about
+    5 at span 96 and 9 at 192 (10 and 17 at v0.2.16's start, 35 with no
+    hysteresis). None standing (`testHysteresis`).
+  - **Walking on the HD 620** (wall clock, `walk.json`, `walk-mountains`,
+    `walk-ground-3d`): frame p50 16.6 ms (vsync), p99 47 to 69 ms, max
+    86 to 221 ms, as before the audit's changes (p99 63 to 87); the plan
+    1.5 to 2.9 ms; request to made p50 2.7 to 3.9 s, p99 6.7 to 13.4 s.
+    Held during the walks: 0 to 4 nodes; the sub-cubes' meshes off the GPU
+    1.0 to 3.7 MB; device memory 292 to 302 MiB.

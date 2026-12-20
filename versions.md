@@ -1650,7 +1650,7 @@ blocks between 1,024 and 2,048.
 - Status: **in progress.** Specified 2026-12-09 (with the owner), each step
   agreed before it is built. Built and recorded in `releases.md`: a to d, and
   e, f and g as the octree overhaul (`design/world-trees.md`; the record in `attic/octree-overhaul.md`, the branch
-  `octree`, now the tag `archive/octree`; the history in `attic/octree-overhaul-history.md`). Left: j (h and i moved out), and the release's acceptance criteria and measurements.
+  `octree`, now the tag `archive/octree`; the history in `attic/octree-overhaul-history.md`). Left: the owner's acceptance criteria 6 and 7 (h and i moved out).
 - **The aim** (owner, 2026-12-09): moving through the terrain shows no
   mesh swapping, no gaps and no half-applied swaps. Coarser terrain
   stays drawn until the finer terrain that replaces it is ready, and the
@@ -2006,7 +2006,11 @@ blocks between 1,024 and 2,048.
     invariants 14, 16 and 17 checked every update, and each fatal check
     reachable through the tree's calls made to fire. `terrain-states.md`
     then trimmed to the model (its mechanics and numbers in the code's
-    comments). Left: the claim check.
+    comments).
+  - **Done, 2026-12-19: the claim check** (`releases.md`, j): headless
+    criteria 1 to 5 hold; no hole on captures every 30 frames of two walks.
+    Left: the owner's criteria 6 and 7 (Debug playable; the motion judged
+    on the HD 620).
 - **The overhaul's measurement pass** (from its plan): read the metrics
   registered for it (`terrain.plan_us`, `terrain.plans`,
   `terrain.request_to_made_us`, `terrain.frontier_scan_us`), and check that an
