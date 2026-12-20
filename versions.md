@@ -383,17 +383,15 @@ docs.
   from a `baseline/captures-N` tag rather than stored. *Claim: the
   planner's state can be inspected live, and a capture rebaseline is one
   reviewed step.* `engine/telemetry`, `world/surveyor`.
-- **v0.2.19 Cleanup of arc 2:** contents decided when it starts. Noted so
-  far: a `beacon_util`
-  library for the shared, worldgen-safe pieces (`beacon_uid` and the
-  headers the Cartographer may include), leaving `beacon_core` its name
-  (owner, 2026-11-29); the root data in its own cache, if the octree's
-  link to the quadtree's roots gets in the way; the Cartographer's
-  material selection given a structure of its own (moved from v0.2.16 i:
-  the block type each cell and column top gets, today `terra::material`
-  and the water bands in `terra_toy`; an audit of where it is chosen and
-  a module proposal, built once the owner agrees it; with it the column
-  node's four arrays per sample where a mesher reads two).
+- **v0.2.19 Cleanup of arc 2** (detailed below): the unit tests and the
+  performance scenarios moved off `v0.1-scene.json`: those wanting a
+  realistic pocket of the game to the test scene, those about one
+  mechanism to narrow fixtures of their own; the v0.1 scene deleted.
+  *Claim: no test depends on a scene that changes for other reasons.* The earlier notes (a `beacon_util` library,
+  the root data in its own cache, the Cartographer's material selection)
+  are dropped (owner, 2026-12-20): the include boundary is already
+  checked and `beacon_uid` is already its own library; roots keep no
+  fields since v0.2.16.
 - **Moved out of arc 2** (owner, 2026-12-04): far from origin and render
   residency (was .16) and GPU-driven draws (was .17), to be placed when
   arc 3 and arc 4 are prepared; GPU culling fits arc 4's priorities. The
@@ -1652,7 +1650,8 @@ blocks between 1,024 and 2,048.
   d, e to g as the octree overhaul (`design/world-trees.md`; the record in
   `attic/octree-overhaul.md` and `attic/octree-overhaul-history.md`, the
   branch now the tag `archive/octree`), and j, the transition-table audit
-  and the claim check; h moved to the water's deep dive, i to v0.2.19. The
+  and the claim check; h moved to the water's deep dive, i to v0.2.19 and
+  then dropped (owner, 2026-12-20). The
   choices and measurements are in `releases.md`.
 - **The aim** (owner, 2026-12-09): moving through the terrain shows no
   mesh swapping, no gaps and no half-applied swaps. Coarser terrain
@@ -1983,7 +1982,8 @@ blocks between 1,024 and 2,048.
   `design/world-trees.md`, "2D and 3D").
 - **h. Near water's cost** and **i. the Cartographer's material
   selection**: moved out, as not about motion. h waits for the water's
-  deep dive (below, "Noted for later"); i went to v0.2.19.
+  deep dive (below, "Noted for later"); i went to v0.2.19 and was
+  dropped there (owner, 2026-12-20).
 - **j. The claim check and measurements** (below), with an audit of
   the state transition table: every transition in the code is in the
   table and every one in the table is tested (owner, 2026-12-09); and
@@ -2227,7 +2227,83 @@ Display-required:
 ### Out of scope
 Moving the unit tests and the performance baseline off
 `v0.1-scene.json` (once the new scene and its captures are settled,
-owner 2026-12-19); the GPU terrain captures (`tools/terrain_baseline.sh`).
+owner 2026-12-19; v0.2.19); the GPU terrain captures
+(`tools/terrain_baseline.sh`).
+
+## v0.2.19 — Cleanup of arc 2
+- Status: **SPECIFIED** (owner, 2026-12-20).
+- **The aim** (owner, 2026-12-20): no test coupled to a scene that
+  changes for other reasons, so no later migration like this one. Planned
+  for v0.2.18 by the owner but written out of its scope; moved here rather
+  than reopening it (owner, 2026-12-20).
+- **The split** (owner, 2026-12-20): a test or scenario that wants a
+  realistic pocket of the game, a measurement or a view tolerant of
+  content, uses `scenarios/test-scene.json`. It changes only at a
+  reviewed `baseline/captures-N`. A test about one mechanism, material or
+  characteristic gets a narrow scene of its own that nothing else edits:
+  inline in the test when it is a few lines (`parseScenario` takes inline
+  JSON), else in `tests/fixtures/*.json`, out of `scenarios/` so it isn't
+  taken for a shipped scenario.
+
+### Scope
+- **a. To the test scene** (realistic):
+  - `perf-1080p.json` (`--gpu-report` at 1920 × 1080 for 1,500 frames): a
+    new performance baseline on the HD 620, not comparable with the
+    v0.1.9 baseline's; `releases.md` records both, and the
+    `baseline/captures-N` whose scene each baseline measured.
+  - `views/all_views.json` (every screen and feature opened by name; not
+    compared).
+  - `measurements.cpp`: the bulk-fill report and `--time-meshers`'s
+    "v0.1 scene" case become the test scene's, their numbers recorded
+    fresh.
+  - `testNoInterningAfterLoad` (`tests_states.cpp`): applies, meshes,
+    raycasts and plans every tool in the test scene. Its aim, hard-coded
+    at (16, 16, 15) today, comes from something that survives scene
+    edits (a raycast down from above the scene, or a capture camera with
+    a block in reach), not from a coordinate.
+- **b. Tailored fixtures** (one mechanism each):
+  - `testScenarioIncludeAndScene` (`tests_scenario.cpp`): `include`
+    semantics and scene edits applied in order (later ones overwrite,
+    rotations land), on inline fills and placements whose cells it
+    checks (it keeps loading every shipped scenario).
+    `headless/xghost.json`, used by nothing else, is deleted, and its
+    exception in `scenarios/README.md` with it.
+  - `testPinnedDigests` (`tests_states.cpp`): a small frozen fill inline,
+    its digest pinned anew.
+  - `testFrameBitsFromMasks` (`tests_meshing.cpp`): glass shapes only,
+    beside the blob with holes it has: inner corners, colours touching,
+    glass against opaque blocks.
+  - `testBulkFill` (`tests_representation.cpp`): a fill sequence that
+    leaves known dead entries, so the palette's size is checked exactly.
+  - `soak-short.json` (the mesh pool soak in `headless_check.sh` and its
+    upload-over-budget fault): a fixed scene of its own, sized so 100
+    copies of its mesh still churn 1 MiB pool buffers as the v0.1 scene's
+    did; the soak's criterion unchanged (`latency_fit_frames` max ≤ 1,
+    no allocations).
+  - `one-frame.json` (the missing-validation-layer test in ctest and
+    `headless_check.sh`, and the timeline-wait fault): an empty world or
+    one block, inline.
+- **c. `v0.1-scene.json` deleted** once nothing uses it (owner,
+  2026-12-20; git keeps it), and the references to it updated: the chunk
+  world's missing-`camera.pos` error (`scenario.cpp`), its comment
+  (`scenario.h`), `scene.h`'s header comment, `scenarios/README.md` and
+  `context/engine-overview.md`.
+
+### Acceptance criteria
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings.
+2. Nothing in the tree includes or loads `v0.1-scene.json` (outside
+   `attic/`, `releases.md` and this file's history), and no test in b
+   reads `test-scene.json`.
+3. `tools/headless_check.sh` passes, Debug and Release (the soak
+   included); the stored captures are identical to `baseline/captures-1`
+   (`tools/capture_baseline.sh`, `tools/compare_captures.sh`).
+4. A new `perf-1080p` baseline measured on the HD 620 by the owner, and
+   `--time-meshers` run, both recorded in `releases.md`.
+
+### Out of scope
+The GPU terrain captures (`tools/terrain_baseline.sh`); new captures in
+the three spare slots.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
