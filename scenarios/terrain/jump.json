@@ -1,0 +1,5 @@
+{
+  "include": "far-field.json",
+  "events": [{"frame": 300, "key": "j"}],
+  "frames": 1200
+}

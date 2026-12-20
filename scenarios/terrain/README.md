@@ -37,6 +37,12 @@ worldwide noise field; viewpoints found with `.`), far from the origin
   frame 120 to 720 (about 550 units on lavapipe), through every rung
   boundary. Headless; run with `--dump-telemetry` for the chunks made by
   each source while walking (`terrain.made_by.*`), and in Debug for validation.
+- `jump.json` (v0.2.20 f): `far-field.json`, J at frame 300 (about 7,100
+  units across the valley, into unmade terrain), to frame 1,200. With
+  `walk.json` and `baseline/standing-far-field.json`, the cases of
+  `tools/frame_baseline.sh OUT_DIR [beacon]`: frame time, the frame
+  thread's time in the terrain's update (`terrain.update_us`) and the
+  Cartographer's request times, on the wall clock.
 - `underground.json`: the camera inside the ground (the frontier probes' and
   certain-solid chunks' case: much of what is wanted is solid or unseen).
   Interactive; the baseline's `underground.json` includes it.

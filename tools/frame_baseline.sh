@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# The frame-time baseline for generation on the frame thread (versions.md
+# v0.2.20 f): what arc 4's workers compete with. Runs three terrain cases on
+# the wall clock (not --fixed-clock: the time is the measurement), each with
+# --dump-telemetry, and prints frame time, the frame thread's time in the
+# terrain's update (planning, generation and meshing) and the Cartographer's
+# request times:
+#   walk         scenarios/terrain/walk.json (W held through every rung)
+#   standing     scenarios/terrain/baseline/standing-far-field.json
+#                (standing still at the start: the 3D filling in; the 2D is
+#                made within the first 120 frames, before the run window)
+#   jump         scenarios/terrain/jump.json (J at frame 300, thousands of
+#                units across the valley, into unmade terrain)
+# Every stat's run window starts at frame 120 (telemetry::kRunWarmupFrames).
+# Frame times mean something only on a real GPU (the HD 620 for the
+# record); on lavapipe the rendering swamps them, though the terrain's and
+# the requests' times (CPU) still hold.
+#
+# usage: tools/frame_baseline.sh OUT_DIR [beacon]
+set -euo pipefail
+OUT="${1:?usage: tools/frame_baseline.sh OUT_DIR [beacon]}"
+BIN="${2:-build-release/beacon}"
+SCN="$(dirname "$0")/../scenarios/terrain"
+mkdir -p "$OUT"
+fail=0
+for c in walk:walk.json standing:baseline/standing-far-field.json jump:jump.json; do
+    name="${c%%:*}"
+    if "$BIN" --scenario "$SCN/${c#*:}" --dump-telemetry "$OUT/$name.json" >"$OUT/$name.log" 2>&1; then echo "ran $name"
+    else echo "FAIL $name (see $OUT/$name.log)"; fail=1; fi
+done
+[ "$fail" -eq 0 ] || exit 1
+grep -h "^\[beacon\] GPU:" "$OUT/walk.log" || true
+python3 -I - "$OUT" <<'EOF'
+import json, sys
+out = sys.argv[1]
+def stat(m, name):
+    s = m[name]
+    return s
+def ms(us): return f"{us / 1000:.1f}"
+print(f"{'case':9} {'frames':>6} {'mean':>6} {'max':>6} {'>16.7':>6} {'>33.3':>6} {'>66.7':>6} {'>100':>6} | "
+      f"{'terrain mean':>12} {'max':>6} | {'cube n':>6} {'mean':>6} {'max':>6} | {'column n':>8} {'mean':>6} {'max':>6}   (ms)")
+for name in ("walk", "standing", "jump"):
+    with open(f"{out}/{name}.json", encoding="utf-8") as f:
+        m = {x["name"]: x for x in json.load(f)["metrics"]}
+    fr, tu = m["engine.frame_us"], m["terrain.update_us"]
+    cu, co = m["worldgen.request.cube_us"], m["worldgen.request.column_us"]
+    over = {o["limit"]: o["count"] for o in fr["over"]}
+    print(f"{name:9} {fr['count']:>6} {ms(fr['mean']):>6} {ms(fr['max']):>6} "
+          + " ".join(f"{over.get(l, 0):>6}" for l in (16667, 33333, 66667, 100000))
+          + f" | {ms(tu['mean']):>12} {ms(tu['max']):>6} | {cu['count']:>6} {ms(cu['mean']):>6} {ms(cu['max']):>6}"
+          + f" | {co['count']:>8} {ms(co['mean']):>6} {ms(co['max']):>6}")
+EOF

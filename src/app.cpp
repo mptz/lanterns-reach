@@ -66,7 +66,7 @@ constexpr double kMouseSensitivity = 0.0025;  // radians per pixel; chosen by ey
 
 // The engine loop's metrics (the renderer and the soak register their own).
 struct EngineMetrics {
-    telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs;
+    telemetry::StatId frameUs, rebuildUs, mergeUs, sampleUs, sweepUs, terrainUpdateUs;
     telemetry::StatId planUs, requestToMadeUs, frontierScanUs;  // the terrain's plans, requests and frontier scans
     telemetry::CounterId plans;
     telemetry::CounterId rebuilds, allocs, growths;
@@ -79,12 +79,16 @@ struct EngineMetrics {
     telemetry::GaugeId subCoarse, subFine, subLocked, subBytes, probes, subProbes, held, switches, coarsened, backoffs, probesSeen;
     static EngineMetrics registerAll() {
         telemetry::Registry& r = telemetry::registry();
-        // Frame time over 60 and 30 fps (attic/stats.md).
-        return {.frameUs = r.stat("engine.frame_us", "us", {16'667, 33'333}),
+        // Frame time over 60, 30, 15 and 10 fps (attic/stats.md; the last
+        // two for generation's stalls, v0.2.20 f).
+        return {.frameUs = r.stat("engine.frame_us", "us", {16'667, 33'333, 66'667, 100'000}),
                 .rebuildUs = r.stat("mesh.rebuild_us", "us"),
                 .mergeUs = r.stat("telemetry.merge_us", "us"),
                 .sampleUs = r.stat("terrain.sample_requests_us", "us"),
                 .sweepUs = r.stat("terrain.sweep_us", "us"),
+                // The frame thread's time in the terrain's update a frame
+                // (planning, generation and meshing; v0.2.20 f).
+                .terrainUpdateUs = r.stat("terrain.update_us", "us"),
                 .planUs = r.stat("terrain.plan_us", "us"),
                 .requestToMadeUs = r.stat("terrain.request_to_made_us", "us"),
                 .frontierScanUs = r.stat("terrain.frontier_scan_us", "us"),
@@ -299,8 +303,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         auto worldNow = [&] { return opt.fixedClock ? static_cast<double>(worldFrame) / 60.0 : glfwGetTime() - worldStart; };
         Sun sun(sc.sun.value_or(SunSettings{}));  // render.sun; moving unless a scenario fixes it
         auto updateTerrain = [&](double budgetMs, double budget3DMs) {
+            const double t0 = glfwGetTime();
             for (TerrainView::Upload& u : terrainView->update(camera.position, budgetMs, budget3DMs, worldNow()))
                 terrainQueue.push_back(std::move(u));
+            reg.record(metrics.terrainUpdateUs, telemetry::microseconds(glfwGetTime() - t0));
             terrainTotals.chunks += terrainView->stats().chunks;
             terrainTotals.chunkQuads += terrainView->stats().chunkQuads;
             terrainTotals.chunkMeshMs += terrainView->stats().chunkMeshMs + terrainView->stats().subCubeMs;

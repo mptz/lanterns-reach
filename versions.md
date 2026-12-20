@@ -464,6 +464,7 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
   2, plus a baseline.
 
 ### Scope
+- **Working document:** `proposals/goals-for-worldgen.md` (a to e, g).
 - **a. Arcs 3 and 4 re-aimed** (owner, 2026-12-20). Arc 3: the baton
   and the actor model between today's planning and the Cartographer only,
   single-threaded (lockstep); the World and the rest don't become actors
