@@ -1,25 +1,29 @@
 #!/usr/bin/env bash
 # Headless smoke test on a software Vulkan driver (Mesa lavapipe) + Xvfb
 # (a window still needs a display; images come from the engine's --capture).
-# Runs every scenario under scenarios/headless/ (the buffer views, the
-# world-space developer features, scripted interaction, translucency,
-# previews, tools, textures, a resize), every developer view opened by name,
-# the order-invariance, determinism and merged-quad comparisons, the
-# Beer–Lambert check, and (Debug) the
-# missing-validation-layer check, screenshotting the window mid-run. Every
-# run must exit 0 (no validation errors, incl. sync validation).
+# Runs the stored captures (scenarios/captures/, seven lit views of
+# scenarios/test-scene.json, v0.2.18), the property comparisons at those
+# views (order invariance, the variant runs, merged against per-cell quads,
+# the moved mesh), the buffer views and overlays (run, not stored), every
+# developer view opened by name, the Beer–Lambert check, the soak, the
+# fault reports and (Debug) the missing-validation-layer check. Every run
+# must exit 0 (no validation errors, incl. sync validation).
 #
 # usage: tools/headless_check.sh [build-dir] [out-dir] [mesher]
 #
-# With a mesher (greedy | unmerged | per-cell), every scenario runs under it
-# through a small wrapper that includes the real one and sets render.mesher;
-# the comparisons that fix their own mesher (the quad_* pairs) are skipped.
-# Without, scenarios run as written (greedy unless they say otherwise).
+# The stored captures go in OUT itself, for tools/compare_captures.sh; the
+# comparison runs and the unstored views go in OUT/runs/, which it doesn't
+# compare. With a mesher (greedy | unmerged | per-cell), every scenario runs
+# under it through a small wrapper that includes the real one and sets
+# render.mesher; the comparisons that fix their own mesher (the quad_* pairs)
+# are skipped. Without, scenarios run as written (greedy unless they say
+# otherwise).
 set -euo pipefail
 BIN="${1:-build-debug}/beacon"
 OUT="${2:-build-debug/headless}"
 MESHER="${3:-}"
-mkdir -p "$OUT"
+RUNS="$OUT/runs"
+mkdir -p "$OUT" "$RUNS"
 export VK_DRIVER_FILES="${VK_DRIVER_FILES:-/usr/share/vulkan/icd.d/lvp_icd.json}"
 
 DISP=:97
@@ -34,10 +38,10 @@ export BEACON_GLFW_PLATFORM=x11
 fail=0
 SCN="$(dirname "$0")/../scenarios"
 
-# One shot: a scenario (scenarios/headless/NAME.json) run until its last
-# event settles (the engine's rule: 20 frames past the last event, 60 past a
-# resize, at least 60; or the scenario's `frames`), writing its own final
-# image (--capture, UI included). Validation covers every frame that runs.
+# One run: a scenario run until its last event settles (the engine's rule:
+# 20 frames past the last event, 60 past a resize, at least 60; or the
+# scenario's `frames`), writing its own final image (--capture, UI
+# included). Validation covers every frame that runs.
 scenario_for() {  # path: the scenario to run, wrapped when a mesher is forced
     if [ -z "$MESHER" ]; then echo "$1"; return; fi
     mkdir -p "$OUT/wrap"
@@ -45,68 +49,67 @@ scenario_for() {  # path: the scenario to run, wrapped when a mesher is forced
     printf '{"include": "%s", "render": {"mesher": "%s"}}\n' "$(realpath "$1")" "$MESHER" >"$w"
     echo "$w"
 }
-shot() {  # name [capture-name]
-    local name=$1 out=${2:-$1}
-    if "$BIN" --scenario "$(scenario_for "$SCN/headless/$name.json")" --capture "$OUT/$out.png" >"$OUT/$out.log" 2>&1; then echo "PASS $out"
-    else echo "FAIL $out (see $OUT/$out.log)"; fail=1; fi
+run() {  # scenario-path output-png
+    local out=${2%.png}
+    if "$BIN" --scenario "$(scenario_for "$1")" --capture "$2" >"$out.log" 2>&1; then echo "PASS $(basename "$out")"
+    else echo "FAIL $(basename "$out") (see $out.log)"; fail=1; fi
 }
+shot() { run "$SCN/captures/$1.json" "$OUT/$1.png"; }           # a stored capture
+prop() { run "$SCN/headless/$1.json" "$RUNS/${2:-$1}.png"; }    # a run, not stored
 compare() {  # label, a, b, max [allowed pixels over max]
     if python3 -I "$(dirname "$0")/imgdiff.py" "$2" "$3" --max "$4" --allow "${5:-0}" >"$OUT/diff.txt"; then echo "PASS $1: $(cat "$OUT/diff.txt")"
     else echo "FAIL $1: $(cat "$OUT/diff.txt")"; fail=1; fi
 }
-
-# The views, world-space features, scripted interaction (v0.1.5), translucency (v0.1.6),
-# previews and tools (v0.1.7), textures, glass and the container patch
-# (v0.1.8): every scenario under scenarios/headless/ except the comparison
-# sets below, in name order.
 visible() {  # label, a, b: no visible difference (tolerant, clustered)
     if python3 -I "$(dirname "$0")/imgdiff.py" "$2" "$3" --tolerant 1 --cluster 4 >"$OUT/diff.txt"; then echo "PASS $1: $(head -1 "$OUT/diff.txt")"
     else echo "FAIL $1: $(cat "$OUT/diff.txt")"; fail=1; fi
 }
 
-for f in "$SCN"/headless/*.json; do
-    name=$(basename "$f" .json)
-    case "$name" in order_*|ghost_order_*|variant_run|quad_*|move_*) continue ;; esac
-    shot "$name"
-done
+# The stored captures (proposals/test-scene.md, v0.2.18): the overview, the
+# gallery at a grazing angle, the glass garden, the lamp hall after a
+# resize, a ghost under glass, a ghost in front of glass, and the cave at
+# the chunk's south face.
+for f in "$SCN"/captures/*.json; do shot "$(basename "$f" .json)"; done
 
-# Variant choice is deterministic: two runs, identical. Selection is per
-# fragment: one merged quad over 4×4 stone cells looks exactly like the 16
-# faces it replaces.
-# The world's mesh moved to a new pool range every frame (v0.2.6): the image
-# must not change at all.
-shot move_walls
-compare "moved every frame vs walls" "$OUT/walls.png" "$OUT/move_walls.png" 0
+# Run, not stored: each buffer view and the overlays, validation clean and
+# exit 0; their images aren't compared.
+for f in "$SCN"/headless/view_*.json; do prop "$(basename "$f" .json)"; done
 
-shot variant_run variant_run_a
-shot variant_run variant_run_b
-compare "variant runs a vs b" "$OUT/variant_run_a.png" "$OUT/variant_run_b.png" 0
-# The quad_* pairs run the same view under the per-cell rule and under the
+# The world's mesh moved to a new pool range every frame (v0.2.6): the
+# overview must not change at all.
+prop move_overview
+compare "moved every frame vs overview" "$OUT/overview.png" "$RUNS/move_overview.png" 0
+
+# Variant choice is deterministic: two runs at the gallery, identical.
+prop variant_run variant_run_a
+prop variant_run variant_run_b
+compare "variant runs a vs b" "$RUNS/variant_run_a.png" "$RUNS/variant_run_b.png" 0
+# The quad_* pairs run the overview under the per-cell rule and under the
 # greedy mesher: merging is invisible. Isolated pinhole cracks at
 # T-junctions (attic/releases-v0.2-arc1.md, v0.2.3) and texel seams moved by a pixel
 # (v0.2.5) are not perceptible, so the gate is visible difference: no
 # cluster of 4 or more pixels whose colours aren't within a pixel in the
 # other image (imgdiff.py --tolerant).
 if [ -z "$MESHER" ]; then
-    for q in quad_cells_v1 quad_merged_v1 quad_cells_v7 quad_merged_v7; do shot "$q"; done
-    visible "merged quad (variant view)" "$OUT/quad_cells_v7.png" "$OUT/quad_merged_v7.png"
-    visible "merged quad (lit)" "$OUT/quad_cells_v1.png" "$OUT/quad_merged_v1.png"
+    for q in quad_cells_lit quad_merged_lit quad_cells_variant quad_merged_variant; do prop "$q"; done
+    visible "merged quad (variant view)" "$RUNS/quad_cells_variant.png" "$RUNS/quad_merged_variant.png"
+    visible "merged quad (lit)" "$RUNS/quad_cells_lit.png" "$RUNS/quad_merged_lit.png"
 fi
 
 # Order invariance (v0.1.6): forward / reverse / three shuffles of the
-# translucent faces agree to within 1/255 per channel, and with preview
-# ghosts in view (v0.1.7).
-for o in forward reverse shuffle_1 shuffle_2 shuffle_3; do shot "order_$o"; done
-for o in forward reverse; do shot "ghost_order_$o"; done
+# translucent faces at the glass garden agree to within 1/255 per channel,
+# and with a preview ghost under glass (v0.1.7).
+for o in forward reverse shuffle_1 shuffle_2 shuffle_3; do prop "order_$o"; done
+for o in forward reverse; do prop "ghost_order_$o"; done
 # Up to 4 isolated pixels may exceed 1/255 (owner, 2026-11-29): since
-# reverse-Z (v0.2.12) one nearly black pixel, where moment-based
-# translucency is ill-conditioned, shows summation order at 4/255.
-compare "ghost order forward vs reverse" "$OUT/ghost_order_forward.png" "$OUT/ghost_order_reverse.png" 1 4
-for o in reverse shuffle_1 shuffle_2 shuffle_3; do compare "order forward vs $o" "$OUT/order_forward.png" "$OUT/order_$o.png" 1; done
+# reverse-Z (v0.2.12) a nearly black pixel, where moment-based
+# translucency is ill-conditioned, can show summation order at 4/255.
+compare "ghost order forward vs reverse" "$RUNS/ghost_order_forward.png" "$RUNS/ghost_order_reverse.png" 1 4
+for o in reverse shuffle_1 shuffle_2 shuffle_3; do compare "order forward vs $o" "$RUNS/order_forward.png" "$RUNS/order_$o.png" 1; done
 
-# Absorbance matches Beer–Lambert, read back from the GPU: the v0.1 scene's
-# checks.absorbance cases.
-if "$BIN" --scenario "$(scenario_for "$SCN/v0.1-scene.json")" --check-absorbance >"$OUT/absorbance.log" 2>&1; then
+# Absorbance matches Beer–Lambert, read back from the GPU: the test scene's
+# checks.absorbance cases, on the glass garden's runs.
+if "$BIN" --scenario "$(scenario_for "$SCN/test-scene.json")" --check-absorbance >"$OUT/absorbance.log" 2>&1; then
     echo "PASS absorbance ($(grep -c 'PASS' "$OUT/absorbance.log") checks)"
 else echo "FAIL absorbance (see $OUT/absorbance.log)"; fail=1; fi
 
@@ -157,15 +160,15 @@ fault() {  # name scenario expected-text
     else echo "FAIL fault $1 (no full report; see $OUT/fault_$1.log and fault_$1.file.log)"; fail=1; fi
 }
 fault upload-over-budget "$SCN/soak-short.json" "uploads over the frame's budget"
-fault older-descriptor "$SCN/headless/walls.json" "not newer than the installed mesh"
-fault dead-record "$SCN/headless/walls.json" "record naming a dead range"
+fault older-descriptor "$SCN/captures/gallery.json" "not newer than the installed mesh"
+fault dead-record "$SCN/captures/gallery.json" "record naming a dead range"
 # A wait for a value never signalled times out fatally.
 fault timeline-wait "$SCN/one-frame.json" "timeline wait timed out"
 # A device loss (injected) is reported with what VK_EXT_device_fault says.
-fault device-lost "$SCN/headless/walls.json" "device lost"
+fault device-lost "$SCN/captures/gallery.json" "device lost"
 
 # Debug builds must refuse to run without the validation layer.
-if grep -q 'validation: on' "$OUT/lit.log"; then
+if grep -q 'validation: on' "$OUT/overview.log"; then
     if VK_LOADER_LAYERS_DISABLE='~all~' "$BIN" --scenario "$SCN/one-frame.json" >"$OUT/novalidation.log" 2>&1; then
         echo "FAIL novalidation (exited 0 without the layer)"; fail=1
     elif grep -q 'validation: off' "$OUT/novalidation.log"; then echo "PASS novalidation"

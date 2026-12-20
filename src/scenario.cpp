@@ -146,6 +146,7 @@ void parseEvents(const json& j, Scenario& s) {
     if (!j.is_array()) fail("events", "must be a list");
     s.events.clear();
     s.turns.clear();
+    s.cameraMoves.clear();
     for (std::size_t i = 0; i < j.size(); ++i) {
         const std::string path = "events[" + std::to_string(i) + "]";
         const json& e = j[i];
@@ -185,13 +186,19 @@ void parseEvents(const json& j, Scenario& s) {
             if (!e["turn"].is_number()) fail(path + ".turn", "must be degrees a frame");
             if (!e.contains("until")) fail(path, "a turn needs \"until\" (its last frame + 1)");
             s.turns.push_back({frame, integer(e["until"], path + ".until", frame + 1, 1L << 30), e["turn"].get<double>()});
+        } else if (e.contains("camera")) {
+            onlyFields(e, path, {"frame", "camera"});
+            const json& c = e["camera"];
+            if (!c.is_object() || !c.contains("pos") || !c.contains("look")) fail(path + ".camera", "needs \"pos\" and \"look\"");
+            onlyFields(c, path + ".camera", {"pos", "look"});
+            s.cameraMoves.push_back({frame, vec3(c["pos"], path + ".camera.pos"), vec3(c["look"], path + ".camera.look")});
         } else if (e.contains("wheel")) {
             onlyFields(e, path, {"frame", "wheel", "shift"});
             const std::string d = string(e["wheel"], path + ".wheel");
             if (d != "up" && d != "down") fail(path + ".wheel", "must be \"up\" or \"down\"");
             s.events.push_back({frame, {Device::Wheel, d == "up" ? +1 : -1, true, shift}});
         } else {
-            fail(path, "an event has one of \"key\", \"hold\", \"click\", \"wheel\", \"turn\"");
+            fail(path, "an event has one of \"key\", \"hold\", \"click\", \"wheel\", \"turn\", \"camera\"");
         }
     }
     std::stable_sort(s.events.begin(), s.events.end(),
@@ -609,6 +616,7 @@ std::optional<long> Scenario::runFrames(bool capturing) const {
     long last = kMinFrames;
     for (const ScenarioEvent& e : events)
         if (e.event.press) last = std::max(last, e.frame + kSettle);
+    for (const CameraMove& m : cameraMoves) last = std::max(last, m.frame + kSettle);
     if (resizeFrame) last = std::max(last, *resizeFrame + kResizeSettle);
     return last;
 }

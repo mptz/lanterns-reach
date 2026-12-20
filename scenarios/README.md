@@ -6,9 +6,9 @@ settings, a timed input script, how long to run, and checks.
 
 ```
 build-debug/beacon --scenario scenarios/v0.1-scene.json        # interactive, in that state
-build-debug/beacon --scenario scenarios/headless/lit.json --capture lit.png
+build-debug/beacon --scenario scenarios/captures/overview.json --capture overview.png
 build-debug/beacon --scenario scenarios/perf-1080p.json --gpu-report
-build-debug/beacon --scenario scenarios/v0.1-scene.json --check-absorbance
+build-debug/beacon --scenario scenarios/test-scene.json --check-absorbance
 ```
 
 Without `--scenario`, `scenarios/start.json` runs: the terrain from a new
@@ -26,16 +26,24 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
 ## Files
 - `start.json`: the default start (`world.randomSeed`, no camera: a random start).
 - `v0.1-scene.json`: the v0.1 test world (was `src/scene.cpp`), the start
-  view, and the `--check-absorbance` cases.
-- `headless/*.json`: one per `tools/headless_check.sh` shot; each includes
-  the v0.1 scene and adds a camera, a view and events, except
-  `glass_corners` (glass shapes with inner corners) and `cutout` (the grate
-  in front of stone and glass), which build small scenes of their own
-  (v0.2.5). The comparison sets
-  (`order_*`, `ghost_order_*`, `variant_run`, `quad_*`) are run in pairs by
-  the script.
-  They open no screens and no text features (`input`, `editSet`), so the
-  compared captures show no text panels (v0.2.7).
+  view, and the `--check-absorbance` cases. The unit tests and the
+  performance scenarios still use it.
+- `test-scene.json`: the capture scene (v0.2.18 a), described below, with
+  the overview camera and the `--check-absorbance` cases on the garden's
+  glass. Written once by a generator script (baked noise, fixed seeds),
+  not kept: edit the file itself from now on.
+- `captures/*.json`: the stored captures, one lit view each of the test
+  scene, run by `tools/headless_check.sh` into its output directory and
+  compared against a baseline (`tools/capture_baseline.sh`,
+  `tools/compare_captures.sh`). Every file here is a stored capture.
+- `headless/*.json`: runs that `tools/headless_check.sh` makes but doesn't
+  store, each an `include` of a capture: the comparison sets (`order_*`,
+  `ghost_order_*`, `variant_run`, `quad_*`, `move_overview`), compared
+  against each other, and the buffer views and overlays (`view_*`), run
+  validation-clean and thrown away. `xghost.json` is the exception: the
+  v0.1 scene, loaded by a unit test.
+  None opens a screen or a text feature (`input`, `editSet`), so the
+  captures show no text panels (v0.2.7).
 - `views/all_views.json`: every screen and feature, with Right Alt held for
   the legend; `headless_check.sh` checks each was drawn, and writes its
   capture to `views/` for looking at, not for comparison.
@@ -50,6 +58,39 @@ message (`events[3].key: unknown key "Q1"`), as in block definitions.
   1920×1080 for 1,500 frames, for `--gpu-report` (the placement A/B, with
   `render.poolMemory` `host` against `device`); `soak-1080p-host.json`:
   the same with the pool in host-visible memory.
+
+## The test scene
+`test-scene.json` fills the whole 64³ chunk (cells 0 to 63; x east, y
+north, z up), sun fixed: stone to z 22, grass at z 23 (G), open above. It
+has every block type players see except `probe`, in five districts:
+
+- **The gallery** (north edge, y 54 to 63): a panel 2 wide and 6 high for
+  each opaque block along y 62 to 63, a floor strip of each in front, logs
+  along each axis and furnaces in six orientations (x 52 to 62, y 58).
+- **The glass garden** (north-east, about x 34 to 63, y 20 to 50): glass
+  runs of 1, 2 and 3 (the absorbance cases), the red, green and blue
+  overlap, glass on stone and over air, inner corners, the grate in front
+  of stone and glass, glow inside glass, a tall pane against the sky, and
+  a 6 × 6 water pool over gravel with a glass wall.
+- **The lamp hall** (south-east, x 34 to 63, y 0 to 18): stone brick
+  walls, polished floor and roof, open to the west; lamps, glow, gold,
+  grate, a furnace and rough stone inside.
+- **The hills** (south-west, x 0 to 32, y 0 to 48): baked value noise,
+  from 4 below G to about 11 above, grass over dirt, stone on steep
+  steps, a small pond at the west edge; flat at the region's east and
+  north edges and on a pad around (21.5, 9.5), where the ghost under glass
+  is.
+- **The cave**: overlapping blobs along a winding path with noise on their
+  surface, from a mouth in the south face (x 44 to 51, z 5 to 10) up under
+  the garden's edge toward the hills, sealed everywhere but the mouth;
+  lamps, glow, a red glass column and a pool in a side pocket. It never
+  reaches the hall's floor.
+
+The stored captures (`captures/`): `overview` (from above the south-west
+corner, the scene's own camera), `gallery` (grazing, along the wall),
+`garden`, `hall` (resized to 900 × 500 at frame 60), `ghost_under_glass`
+(a container preview through glass), `ghost_on_glass` (the X ghost against
+glass) and `cave` (from outside the south face, into the mouth).
 
 ## Fields
 All optional. Coordinates are world cells or positions (z up).
@@ -108,8 +149,11 @@ All optional. Coordinates are world cells or positions (z up).
 - `"turn": deg, "until": m`: the camera's yaw turned by `deg` a frame (+ to
   the left), from `frame` until `m` (by frame, not time; it doesn't go
   through the intention layer).
+- `"camera": {"pos": p, "look": l}`: the camera moved to `p`, looking at
+  `l`, at `frame` (v0.2.18 a: one run acting at several places; not
+  through the intention layer, and takes no `shift`).
 
-Any event may add `"shift": true`.
+Any event but `camera` may add `"shift": true`.
 
 **Run length:** `frames` if given. Otherwise, with `--capture`, 20 frames past
 the last press (60 past a resize, so the new size settles), at least 60;

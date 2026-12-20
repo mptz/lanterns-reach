@@ -1,0 +1,1 @@
+{"include": "../captures/ghost_on_glass.json", "view": {"buffer": "lit", "features": ["wireframe", "orientation", "lightGizmos", "heatmap", "targeting", "bounds"]}}

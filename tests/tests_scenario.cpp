@@ -140,6 +140,14 @@ void testScenarioParse() {
                          Bad{R"({"render": {"sun": {"latitude": 90}}})", "render.sun.latitude"},
                          Bad{R"({"render": {"sun": {"tilt": 1}}})", "render.sun"}})
         CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
+    // Camera moves (v0.2.18 a): kept by frame, and the run lasts 20 past the last.
+    const auto mv = parseScenario(R"({"events": [{"frame": 70, "camera": {"pos": [1, 2, 3], "look": [4, 5, 6]}}]})", ".", err);
+    CHECK(mv && mv->cameraMoves.size() == 1 && mv->cameraMoves[0].frame == 70 && mv->cameraMoves[0].pos.z == 3.0 &&
+          mv->cameraMoves[0].look.x == 4.0 && mv->runFrames(true) == 90L && mv->events.empty());
+    for (const Bad& b : {Bad{R"({"events": [{"frame": 1, "camera": {"pos": [1, 2, 3]}}]})", "events[0].camera"},
+                         Bad{R"({"events": [{"frame": 1, "camera": {"pos": [1, 2, 3], "look": [1, 2, 4], "up": 1}}]})", "events[0].camera.up"},
+                         Bad{R"({"events": [{"frame": 1, "camera": {"pos": [1, 2, 3], "look": [1, 2, 4]}, "shift": true}]})", "events[0].shift"}})
+        CHECK(!parseScenario(b.text, ".", err) && err.find(b.where) != std::string::npos);
     // Unknown fields, keys and buttons are errors naming the field.
     for (const Bad& b : {Bad{R"({"camera": {"pos": [0,0,0], "zoom": 2}})", "camera.zoom"},
                          Bad{R"({"bogus": 1})", "bogus"},

@@ -7,6 +7,13 @@ commit rather than stored (section 5). Once built, the scene's layout
 goes to `scenarios/README.md`, the capture list to
 `tools/headless_check.sh` and `versions.md`, and this file to `attic/`.
 
+**As built** (2026-12-20; `scenarios/README.md` has the scene): the
+workbench (district D) and the placements capture (image 5) are dropped,
+the captures being for rendering (owner, 2026-12-20), so **seven images**
+are stored and three slots are spare. District D is noise hills instead,
+baked into the scene, and the cave is a winding, noise-roughened tunnel
+rather than a box. Sections 3 and 4 below are the plan as decided.
+
 ## 1. Where things stand
 
 - `tools/headless_check.sh` writes **57 captures** on lavapipe: 43 single

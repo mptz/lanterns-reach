@@ -529,6 +529,11 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                 camera.update(move, dt);
                 for (const Scenario::Turn& t : sc.turns)  // a scenario's turns, by frame (not time)
                     if (frame >= t.frame && frame < t.until) camera.yaw += t.degrees * std::numbers::pi / 180.0;
+                for (const Scenario::CameraMove& m : sc.cameraMoves)  // a scenario's camera moves, by frame
+                    if (frame == m.frame) {
+                        camera.position = m.pos;
+                        camera.lookAt(m.look);
+                    }
 
                 // Uses: fire on press, repeat while held.
                 if (pick) game.pick(camera);

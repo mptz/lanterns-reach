@@ -2134,9 +2134,9 @@ Display-required:
 4. The owner judges the moving sun.
 
 ## v0.2.18 — Operations: terrain inspectors and capture curation
-- Status: **IN PROGRESS**. a is decided (`proposals/test-scene.md`), to
-  be built; b and c are built, c waiting on the owner's look on the
-  HD 620.
+- Status: **IN PROGRESS**. a is built, its scene and captures judged by
+  the owner (2026-12-20), waiting on the `baseline/captures-1` tag; b
+  and c are built, c waiting on the owner's look on the HD 620.
 - **The aim** (owner, 2026-12-19): the reference captures exist to catch
   unexpected regressions in what the player sees, and are kept few,
   since they will grow again; the planner's state is readable live
@@ -2148,11 +2148,18 @@ Display-required:
   - **A 64³ test scene** (`scenarios/test-scene.json`), the whole chunk,
     every block type players see (not `probe`), in five districts: a
     gallery of the opaque blocks, a glass garden with water, a roofed
-    lamp hall, a workbench for interactions, and a cave open through the
-    chunk's south face.
+    lamp hall, noise hills, and a winding cave open through the chunk's
+    south face (`scenarios/README.md`). "A microcosm of the game in its
+    v0.2 state" (owner, 2026-12-20).
+  - **Height variation, no workbench** (owner, 2026-12-20): the scene
+    had flat ground and a box cave; hills of baked noise (fixed seed, not
+    the engine's terrain generator, which is retuned often) and a cave of
+    noisy blobs replace them. The workbench and the scripted placements
+    capture are dropped: the captures are for rendering, and interaction
+    has better tests when it needs them.
   - **At most ten stored lavapipe images**, each a lit view and one
     capture of one run (no stitching), each covering several features;
-    eight are chosen, two slots are spare. Intermediate buffers, developer
+    seven are chosen (`scenarios/captures/`), three slots are spare. Intermediate buffers, developer
     overlays and `probe` are left out; they still run, unstored. The
     property comparisons (order invariance, the variant runs, merged
     against per-cell quads, the moved mesh) run at the stored views and

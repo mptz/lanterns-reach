@@ -1,0 +1,6 @@
+{
+  "include": "../test-scene.json",
+  "camera": {"pos": [19.3, 7.3, 29.0], "look": [22.8, 10.8, 24.0]},
+  "view": {"preview": true},
+  "events": [{"frame": 3, "key": "9"}]
+}

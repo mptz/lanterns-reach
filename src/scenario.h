@@ -171,6 +171,13 @@ struct Scenario {
         double degrees = 0.0;
     };
     std::vector<Turn> turns;
+    // Camera moves (v0.2.18 a): at `frame`, the camera stands at `pos`
+    // looking at `look`, so one run can act at several places.
+    struct CameraMove {
+        long frame = 0;
+        WorldPos pos{}, look{};
+    };
+    std::vector<CameraMove> cameraMoves;
     std::optional<long> frames;
     // checks
     std::vector<AbsorbanceCase> absorbance;

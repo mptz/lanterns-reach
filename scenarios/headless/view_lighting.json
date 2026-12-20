@@ -1,0 +1,1 @@
+{"include": "../captures/hall.json", "view": {"buffer": "lit", "features": ["lightGizmos", "heatmap"]}}

@@ -1,0 +1,4 @@
+{
+  "include": "../test-scene.json",
+  "camera": {"pos": [47.0, -9.0, 5.5], "look": [49.0, 8.0, 8.0]}
+}
