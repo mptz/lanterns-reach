@@ -377,9 +377,9 @@ docs.
   for tests and captures. *Claim: the sun's direction depends on world
   time alone, and a fixed sun changes no capture.* `render/shadows`.
 - **v0.2.18 Operations: terrain inspectors and capture curation**
-  (detailed below): a terrain tab on F1 (memory per kind and level, CPU
-  and VRAM; Cartographer request timings; the hole count as numbers);
-  a 64³ test scene and at most ten lavapipe reference captures, rebuilt
+  (detailed below): a terrain tab on F1 (memory per tree and level, CPU
+  and VRAM; Cartographer request timings); lightweight statistics in
+  place of the telemetry's histograms; a 64³ test scene and at most ten lavapipe reference captures, rebuilt
   from a `baseline/captures-N` tag rather than stored. *Claim: the
   planner's state can be inspected live, and a capture rebaseline is one
   reviewed step.* `engine/telemetry`, `world/surveyor`.
@@ -2135,7 +2135,8 @@ Display-required:
 
 ## v0.2.18 — Operations: terrain inspectors and capture curation
 - Status: **BEING SPECIFIED**. a is decided (`proposals/test-scene.md`);
-  b is to be specified next.
+  b is decided (`proposals/stats.md`; τ and F1's refresh judged by
+  eye); c is specified, its timings waiting on b.
 - **The aim** (owner, 2026-12-19): the reference captures exist to catch
   unexpected regressions in what the player sees, and are kept few,
   since they will grow again; the planner's state is readable live
@@ -2167,10 +2168,53 @@ Display-required:
     that is missing or the compiler or Mesa changed. The compared
     captures come from Release too. A rebaseline: the changed images
     reviewed, then a new tag.
-- **b. The terrain tab on F1** (to be specified). Agreed so far (owner,
-  2026-12-19): memory per kind and level (CPU and VRAM), Cartographer
-  request timings, and the hole count, read live for the tab; numbers,
-  not a graph; no new histograms (they have a cost).
+- **b. Lightweight statistics in place of histograms**
+  (`proposals/stats.md`; owner, 2026-12-19: fixed now). The telemetry's
+  log-linear histograms (`engine/telemetry`) don't meet the owner's
+  original requirement: basic statistics (threshold counters, Welford's,
+  EWMA, t-digest and the like) without the cost of bucketing samples for
+  percentiles. Measured on `ocean-horizon`: 32 histograms of 99 metrics,
+  10,292 buckets, 1,217 KiB for the registry, 44.3 µs a frame merging.
+  The proposal decides what replaces them; the design entry, F1, the
+  dumps and their readers follow it.
+- **c. The terrain tab on F1** (owner, 2026-12-19).
+  - **F1's tabs:** "GPU performance" renamed "render" (the headers are
+    getting wide; `view.tabs` names follow), and a "terrain" tab, which
+    also shows the `terrain.*` metrics already recorded (on no tab
+    today).
+  - **Memory, by tree and level:** column nodes per quadtree level, and
+    cube nodes per cell size (1 to 16): count, record bytes, CPU mesh
+    bytes and VRAM, the cube nodes' sub-cube meshes split fine and coarse,
+    with the sub-cubes standing as probes. One line each for the tree's
+    slabs, the Cartographer's root fields and its key cache. Worked out
+    by walking the tree only while the tab is shown, at most twice a
+    second.
+  - **Cartographer requests:** time to run a `generate` call (not the
+    wait, `terrain.request_to_made_us`). Today `worldgen.request.*`
+    counts requests by kind (column, cube) and by node size, and times
+    them by kind. Added: the time by size too, in the statistics b
+    decides, and a count of requests answered "needs keys"; a reset on
+    the tab.
+  - **No hole count:** nothing cheap and noninvasive measures it (the
+    seen samples see only drawn pixels; a test in the lighting pass is a
+    shader cost; a count from the trees' states is 0 by the draw rule's
+    invariants). The capture-based count of v0.2.16 j stays the way.
+  - **Kept:** the `terrain.subcubes.*` gauges and their neighbours
+    (switches, coarsenings, backoffs, probes seen) describe the current
+    sub-cubes (`design/terrain-states.md`), not an older arrangement.
+
+### Acceptance criteria
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings.
+2. **The scene and captures** (a): `tools/headless_check.sh` passes
+   with the new captures; `tools/capture_baseline.sh` builds
+   `baseline/captures-1` and the comparison against it is identical.
+3. **Statistics** (b): as `proposals/stats.md` decides.
+4. **The terrain tab** (c): a unit test checks the memory table against
+   an independent walk of the trees; a headless run opens the tab by
+   name.
+5. The owner judges the captures (a) and the terrain tab on the HD 620
+   (c).
 
 ### Out of scope
 Moving the unit tests and the performance baseline off
