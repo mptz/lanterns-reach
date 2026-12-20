@@ -26,7 +26,7 @@ constexpr FeatureInfo kFeatures[kFeatureCount] = {
     {"no3D", "no 3D", '3', true, "the 3D isn't drawn"},
 };
 
-constexpr const char* kStatsTabs[] = {"frame", "GPU performance", "meshes & pool", "world", "input"};
+constexpr const char* kStatsTabs[] = {"frame", "render", "meshes & pool", "world", "terrain", "input"};
 constexpr const char* kTuningTabs[] = {"lighting", "haze", "translucency", "terrain"};
 
 }  // namespace

@@ -55,6 +55,7 @@ public:
     // The declared keys not yet given, in order.
     std::vector<KeyId> missing(const KeySet& declared) const;
     std::size_t size() const;
+    std::size_t bytes() const;  // the regions' data and the map's buckets, roughly
 
 private:
     mutable std::mutex mutex_;

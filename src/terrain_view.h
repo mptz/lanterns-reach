@@ -315,6 +315,29 @@ public:
         std::size_t bytes = 0;
     };
     SubCubeStats subCubeStats() const;
+
+    // The terrain's memory, by tree and node size (v0.2.18 c; the F1 terrain
+    // tab), worked out by walking what the view and the tree hold, when
+    // asked. Per row: live nodes (octant nodes counted at their own size),
+    // their records' bytes and their occupancy grids'; the CPU bytes of the
+    // sub-cube meshes the view holds, fine and coarse, under the cube node
+    // they draw (held nodes' too); the mesh pool's bytes for the node's render
+    // items (`itemBytes`, Renderer::itemBytes) and the probes standing for it,
+    // with their VRAM. Then the tree's slabs (every slot, live or free) and
+    // the Cartographer's key cache.
+    struct MemoryRow {
+        cartographer::NodeKind kind = cartographer::NodeKind::Column;
+        int log2Size = 0;
+        int nodes = 0, probes = 0;
+        std::size_t recordBytes = 0, occupancyBytes = 0, fineBytes = 0, coarseBytes = 0;
+        std::uint64_t vram = 0;
+    };
+    struct Memory {
+        std::vector<MemoryRow> rows;  // column nodes, then cube nodes, each by size, largest first
+        std::size_t slabBytes = 0;
+        std::size_t keyRegions = 0, keyBytes = 0;
+    };
+    Memory memory(const std::function<std::uint64_t(std::uint32_t item)>& itemBytes) const;
     // A probe's item for an unmade child (none: nullopt).
     std::optional<std::uint32_t> probeOf(TerrainNodeId child) const {
         if (const auto it = frontierProbes_.find(child); it != frontierProbes_.end()) return it->second.item;

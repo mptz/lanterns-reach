@@ -4426,6 +4426,63 @@ void testStatesAirAbove() {
                 pairs, bad, unproven);
 }
 
+// The F1 terrain tab's memory table (v0.2.18 c; TerrainView::memory)
+// against a walk of its own through the view's public reads: per tree and
+// size, the live nodes, their records and occupancy, the sub-cube meshes
+// under each cube node, fine and coarse, and every render item (counted 1
+// byte each by the stand-in renderer), probes included.
+void testTerrainMemory() {
+    Rig rig("states test", stateRules());
+    const WorldPos vp = groundViewpoint("states test");
+    rig.settle(vp);
+    rig.fill3D(vp);
+    // Some sub-cubes seen, so some are fine.
+    int seenNodes = 0;
+    for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(rig.view.terrain().nodeSlots()) && seenNodes < 20; ++id)
+        if (rig.view.terrain().node(id).live && rig.view.subCubes(id)) rig.see(id, 0xff), ++seenNodes;
+    rig.settle(vp);
+    const TerrainView::SubCubeStats st = rig.view.subCubeStats();
+    CHECK(st.held == 0);  // nothing held: a walk of the drawn sub-cubes sees every mesh
+    const TerrainView::Memory m = rig.view.memory([](std::uint32_t) { return std::uint64_t{1}; });
+    std::map<std::pair<int, int>, TerrainView::MemoryRow> want;
+    auto meshBytes = [](const WorldMesh& w) { return 8 * (w.quads.size() + w.translucentQuads.size() + w.cutoutQuads.size()); };
+    std::uint64_t items = 0;
+    for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(rig.view.terrain().nodeSlots()); ++id) {
+        const TerrainNode& n = rig.view.terrain().node(id);
+        if (!n.live) continue;
+        TerrainView::MemoryRow& r = want[{n.box.kind == NodeKind::Column ? 0 : 1, n.box.log2Size}];
+        ++r.nodes;
+        r.recordBytes += sizeof(TerrainNode);
+        r.occupancyBytes += n.occupancy ? sizeof(*n.occupancy) : 0;
+        if (const auto sc = rig.view.subCubes(id))
+            for (const TerrainView::SubCube& c : sc) r.fineBytes += meshBytes(c.fine), r.coarseBytes += meshBytes(c.coarse);
+        items += rig.view.itemsOf(id).size();
+    }
+    bool rows = m.rows.size() == want.size();
+    std::uint64_t vram = 0, fine = 0;
+    int probes = 0;
+    for (const TerrainView::MemoryRow& r : m.rows) {
+        const auto it = want.find({r.kind == NodeKind::Column ? 0 : 1, r.log2Size});
+        rows = rows && it != want.end() && it->second.nodes == r.nodes && it->second.recordBytes == r.recordBytes &&
+               it->second.occupancyBytes == r.occupancyBytes && it->second.fineBytes == r.fineBytes &&
+               it->second.coarseBytes == r.coarseBytes;
+        vram += r.vram, probes += r.probes, fine += r.fineBytes;
+    }
+    CHECK(rows);
+    CHECK(probes == st.probes && vram == items + static_cast<std::uint64_t>(st.probes));
+    CHECK(fine > 0 && m.slabBytes == rig.view.terrain().bytes() && m.keyRegions > 0 && m.keyBytes > 0);
+    // Largest first within each tree, the 2D's rows before the 3D's.
+    bool ordered = true;
+    for (std::size_t i = 1; i < m.rows.size(); ++i) {
+        const auto& a = m.rows[i - 1];
+        const auto& b = m.rows[i];
+        ordered = ordered && (a.kind == b.kind ? a.log2Size > b.log2Size : a.kind == NodeKind::Column);
+    }
+    CHECK(ordered);
+    std::printf("  memory table: %zu rows, %d probes, %llu items, %.1f KiB of fine meshes\n", m.rows.size(), probes,
+                static_cast<unsigned long long>(items), static_cast<double>(fine) / 1024.0);
+}
+
 void runTerrainStatesTests() {
     // Covered elsewhere: 12 by testSolidChunks; 13 by testWaterBoxes; 14 by
     // testView (beyondDrawn).
@@ -4457,6 +4514,7 @@ void runTerrainStatesTests() {
     testStatesSample3D();
     testSeamCaps();
     testStatesAirAbove();
+    testTerrainMemory();
     std::printf("  states: %d expected failures (each a case still to fix)\n", check::expected());
 }
 

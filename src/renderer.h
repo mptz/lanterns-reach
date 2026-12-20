@@ -178,6 +178,12 @@ public:
     // frame, within the upload budget (the mechanism; nothing calls it
     // automatically: tests and the soak do).
     void requestMove(std::uint32_t item) { moveRequests_.push_back(item); }
+    // The bytes of a render item's installed mesh in the mesh pool (0: none),
+    // as asked, before alignment (the F1 terrain tab's VRAM).
+    std::uint64_t itemBytes(std::uint32_t item) const {
+        if (item >= items_.size() || items_[item].version == 0 || !pool_->live(items_[item].range)) return 0;
+        return pool_->info(items_[item].range).size;
+    }
     // The mesh version installed for a render item (0: none yet).
     std::uint64_t installedVersion(std::uint32_t item) const { return item < items_.size() ? items_[item].version : 0; }
     // Whether a render item is drawn (v0.2.12: terrain nodes' ancestors stay

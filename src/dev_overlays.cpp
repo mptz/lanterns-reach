@@ -322,12 +322,114 @@ void metricTable(const char* id, std::initializer_list<const char*> prefixes, st
     ImGui::EndTable();
 }
 
+std::string kib(std::uint64_t bytes) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%.1f", static_cast<double>(bytes) / 1024.0);
+    return b;
+}
+
+// F1's terrain tab (v0.2.18 c): memory by tree and node size, the
+// Cartographer's requests, then the terrain's metrics.
+void terrainTab(const std::function<TerrainView::Memory()>& terrainMemory) {
+    telemetry::Registry& reg = telemetry::registry();
+    // Memory: worked out by walking the trees, at most twice a second while
+    // the tab shows.
+    static TerrainView::Memory memory;
+    static double memoryAt = -1.0;
+    if (terrainMemory && (memoryAt < 0.0 || ImGui::GetTime() - memoryAt >= 0.5)) {
+        memory = terrainMemory();
+        memoryAt = ImGui::GetTime();
+    }
+    if (!terrainMemory) ImGui::TextDisabled("no terrain in this scenario");
+    ImGui::SeparatorText("memory (KiB; CPU: records, occupancy, sub-cube meshes fine and coarse; GPU: the mesh pool)");
+    if (terrainMemory && ImGui::BeginTable("terrain memory", 10, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) {
+        for (const char* h : {"tree", "size", "cell", "nodes", "records", "occupancy", "fine", "coarse", "probes", "VRAM"})
+            ImGui::TableSetupColumn(h);
+        ImGui::TableHeadersRow();
+        TerrainView::MemoryRow total;
+        for (const TerrainView::MemoryRow& r : memory.rows) {
+            const bool cube = r.kind == cartographer::NodeKind::Cube;
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(cube ? "3D" : "2D");
+            ImGui::TableNextColumn();
+            ImGui::Text("%8lld", static_cast<long long>(std::int64_t{1} << r.log2Size));
+            ImGui::TableNextColumn();
+            if (cube && r.log2Size >= cartographer::kChunkLog2) ImGui::Text("%5lld", static_cast<long long>(std::int64_t{1} << (r.log2Size - cartographer::kChunkLog2)));
+            ImGui::TableNextColumn();
+            ImGui::Text("%6d", r.nodes);
+            for (std::size_t v : {r.recordBytes, r.occupancyBytes, r.fineBytes, r.coarseBytes}) {
+                ImGui::TableNextColumn();
+                ImGui::Text("%9s", kib(v).c_str());
+            }
+            ImGui::TableNextColumn();
+            ImGui::Text("%6d", r.probes);
+            ImGui::TableNextColumn();
+            ImGui::Text("%9s", kib(r.vram).c_str());
+            total.nodes += r.nodes, total.probes += r.probes, total.recordBytes += r.recordBytes, total.occupancyBytes += r.occupancyBytes;
+            total.fineBytes += r.fineBytes, total.coarseBytes += r.coarseBytes, total.vram += r.vram;
+        }
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::TextUnformatted("all");
+        ImGui::TableNextColumn();
+        ImGui::TableNextColumn();
+        ImGui::TableNextColumn();
+        ImGui::Text("%6d", total.nodes);
+        for (std::size_t v : {total.recordBytes, total.occupancyBytes, total.fineBytes, total.coarseBytes}) {
+            ImGui::TableNextColumn();
+            ImGui::Text("%9s", kib(v).c_str());
+        }
+        ImGui::TableNextColumn();
+        ImGui::Text("%6d", total.probes);
+        ImGui::TableNextColumn();
+        ImGui::Text("%9s", kib(total.vram).c_str());
+        ImGui::EndTable();
+        ImGui::Text("the tree's slabs (every slot, live or free): %s KiB", kib(memory.slabBytes).c_str());
+        ImGui::Text("the Cartographer's key cache: %zu regions, %s KiB", memory.keyRegions, kib(memory.keyBytes).c_str());
+    }
+    // The Cartographer's requests over the run window (since the warm-up,
+    // or the reset), by kind and by node size: time to run each generate.
+    ImGui::SeparatorText("Cartographer requests (time to run; since the warm-up or the reset)");
+    if (ImGui::SmallButton("reset")) reg.restartRun();
+    ImGui::SameLine();
+    ImGui::TextDisabled("(restarts every metric's run window)");
+    if (const auto keys = reg.find("worldgen.request.needs_keys"))
+        ImGui::Text("answered \"needs keys\": %llu", static_cast<unsigned long long>(reg.value(telemetry::CounterId{*keys})));
+    bool anyRequests = false;
+    for (std::uint32_t i = 0; i < reg.size() && !anyRequests; ++i)
+        anyRequests = reg.kind(i) == telemetry::Kind::Stat && reg.name(i).rfind("worldgen.request.", 0) == 0 &&
+                      reg.window(telemetry::StatId{i}, telemetry::Window::Run).count() > 0;
+    if (!anyRequests) ImGui::TextDisabled("none since the warm-up or the reset");
+    else if (ImGui::BeginTable("cartographer requests", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) {
+        for (const char* h : {"request", "count", "mean ms", "sd ms", "max ms"}) ImGui::TableSetupColumn(h);
+        ImGui::TableHeadersRow();
+        for (std::uint32_t i = 0; i < reg.size(); ++i) {
+            const std::string& name = reg.name(i);
+            if (reg.kind(i) != telemetry::Kind::Stat || name.rfind("worldgen.request.", 0) != 0) continue;
+            const telemetry::Summary& s = reg.window(telemetry::StatId{i}, telemetry::Window::Run);
+            if (s.count() == 0) continue;
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(name.substr(17, name.size() - 17 - 3).c_str());  // worldgen.request.<what>_us
+            ImGui::TableNextColumn();
+            ImGui::Text("%8llu", static_cast<unsigned long long>(s.count()));
+            for (double v : {s.mean(), s.stddev(), static_cast<double>(s.max())}) {
+                ImGui::TableNextColumn();
+                ImGui::Text("%9.3f", v * 1e-3);
+            }
+        }
+        ImGui::EndTable();
+    }
+    ImGui::SeparatorText("the terrain's metrics");
+    metricTable("terrain", {"terrain."});
+}
 
 }  // namespace
 
 // F1: the stats dashboard over the registry, a tab per subsystem.
 void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
-                 const IntentionFrame& input) {
+                 const IntentionFrame& input, const std::function<TerrainView::Memory()>& terrainMemory) {
     views.drawn(Screen::Stats);
     ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowBgAlpha(0.75f);
@@ -344,8 +446,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
                 ImGui::Text("%.0f fps  (last second: worst frame %.1f ms; %llu over 16.7 ms)", 1e6 / gShownNow[*id],
                             static_cast<double>(s.max()) * 1e-3, static_cast<unsigned long long>(s.over(0)));
         }
-        ImGui::TextDisabled("now, sd: smoothed (time constant %.1f s), shown %.0f times a second; max, over (each limit): the last second",
-                            telemetry::kNowTauSeconds, kNowRefreshHz);
+        ImGui::TextDisabled("tau %.1f s, refresh %.0f Hz, max/over 1 s", telemetry::kNowTauSeconds, kNowRefreshHz);
         if (ImGui::BeginTabBar("stats tabs")) {
             if (tabItem(views, Screen::Stats, "frame")) {
                 // The GPU's total here; its passes in the next tab.
@@ -357,7 +458,7 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
             // out of the frame tab, which keeps their total): each pass's
             // time, in the pipeline's order, and what was drawn, culled and
             // occluded.
-            if (tabItem(views, Screen::Stats, "GPU performance")) {
+            if (tabItem(views, Screen::Stats, "render")) {
                 ImGui::SeparatorText("passes (GPU time, the pipeline's order)");
                 metricTable("gpu passes", {"render.gpu."});
                 ImGui::SeparatorText("draws (items and geometry)");
@@ -388,6 +489,10 @@ void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, co
                 for (std::size_t f = 0; f < kFeatureCount; ++f)
                     if (views.on(static_cast<Feature>(f))) on += std::string(on.empty() ? "" : ", ") + info(static_cast<Feature>(f)).name;
                 ImGui::Text("features on: %s", on.empty() ? "none" : on.c_str());
+                ImGui::EndTabItem();
+            }
+            if (tabItem(views, Screen::Stats, "terrain")) {
+                terrainTab(terrainMemory);
                 ImGui::EndTabItem();
             }
             if (tabItem(views, Screen::Stats, "input")) {

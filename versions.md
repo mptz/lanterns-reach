@@ -2134,8 +2134,9 @@ Display-required:
 4. The owner judges the moving sun.
 
 ## v0.2.18 — Operations: terrain inspectors and capture curation
-- Status: **BEING SPECIFIED**. a is decided (`proposals/test-scene.md`);
-  b is built (`proposals/stats.md`); c is specified.
+- Status: **IN PROGRESS**. a is decided (`proposals/test-scene.md`), to
+  be built; b and c are built, c waiting on the owner's look on the
+  HD 620.
 - **The aim** (owner, 2026-12-19): the reference captures exist to catch
   unexpected regressions in what the player sees, and are kept few,
   since they will grow again; the planner's state is readable live
@@ -2185,7 +2186,8 @@ Display-required:
     cube nodes per cell size (1 to 16): count, record bytes, CPU mesh
     bytes and VRAM, the cube nodes' sub-cube meshes split fine and coarse,
     with the sub-cubes standing as probes. One line each for the tree's
-    slabs, the Cartographer's root fields and its key cache. Worked out
+    slabs and the Cartographer's key cache (roots keep no fields since
+    v0.2.16). Worked out
     by walking the tree only while the tab is shown, at most twice a
     second.
   - **Cartographer requests:** time to run a `generate` call (not the

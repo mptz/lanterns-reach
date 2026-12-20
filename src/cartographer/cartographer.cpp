@@ -27,12 +27,15 @@ namespace {
 
 thread_local int tEntryDepth = 0;
 
-// Request counts by kind and by node size, and timings by kind, registered
-// once on the engine's registry (worldgen.request.*).
+// Request counts by kind and by node size, timings by kind and by size
+// (v0.2.18 c), and requests answered "needs keys", registered once on the
+// engine's registry (worldgen.request.*).
 struct Metrics {
     std::array<telemetry::CounterId, 2> byKind;
     std::array<telemetry::StatId, 2> timeByKind;
     std::array<telemetry::CounterId, kRootLog2 - kChunkLog2 + 1> bySize;
+    std::array<telemetry::StatId, kRootLog2 - kChunkLog2 + 1> timeBySize;
+    telemetry::CounterId needsKeys;
 
     Metrics() {
         telemetry::Registry& r = telemetry::registry();
@@ -45,7 +48,9 @@ struct Metrics {
         for (int s = kChunkLog2; s <= kRootLog2; ++s) {
             const std::string name = "worldgen.request.size" + std::to_string(std::int64_t{1} << s);
             bySize[static_cast<std::size_t>(s - kChunkLog2)] = r.counter(name.c_str(), "count");
+            timeBySize[static_cast<std::size_t>(s - kChunkLog2)] = r.stat((name + "_us").c_str(), "us");
         }
+        needsKeys = r.counter("worldgen.request.needs_keys", "count");
     }
 };
 
@@ -379,7 +384,10 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request) c
     const auto start = std::chrono::steady_clock::now();
 
     const KeySet declared = requiredKeys(request);
-    if (std::vector<KeyId> missing = keys_.missing(declared); !missing.empty()) return NeedsKeys{std::move(missing)};
+    if (std::vector<KeyId> missing = keys_.missing(declared); !missing.empty()) {
+        telemetry::registry().add(metrics().needsKeys);
+        return NeedsKeys{std::move(missing)};
+    }
     const KeyView keys(keys_, declared);  // generation's only access to keys
 
     std::vector<NodeData> nodes = compose(request, keys);
@@ -400,6 +408,7 @@ std::variant<Result, NeedsKeys> Cartographer::generate(const Request& request) c
     r.add(m.bySize[static_cast<std::size_t>(request.box.log2Size - kChunkLog2)]);
     const std::chrono::duration<double> took = std::chrono::steady_clock::now() - start;
     r.record(m.timeByKind[k], telemetry::microseconds(took.count()));
+    r.record(m.timeBySize[static_cast<std::size_t>(request.box.log2Size - kChunkLog2)], telemetry::microseconds(took.count()));
     if (batchFull) (void)checkPending();  // after timing: checks are their own cost
     return result;
 }

@@ -123,6 +123,13 @@ if "$BIN" --scenario "$SCN/views/all_views.json" --capture "$OUT/views/all_views
     echo "PASS every view by name ($(grep -o 'dev views drawn: .*' "$OUT/views/all_views.log" | wc -w | awk '{print $1 - 3}') drawn)"
 else echo "FAIL every view by name (see $OUT/views/all_views.log)"; fail=1; fi
 
+# F1's terrain tab (v0.2.18 c) over a terrain scenario: opened by name (the
+# run fails if it was never drawn), its memory table worked out while it
+# shows. Its capture is for looking at, not compared.
+if "$BIN" --scenario "$SCN/views/terrain_tab.json" --capture "$OUT/views/terrain_tab.png" >"$OUT/views/terrain_tab.log" 2>&1; then
+    echo "PASS the terrain tab"
+else echo "FAIL the terrain tab (see $OUT/views/terrain_tab.log)"; fail=1; fi
+
 # The mesh pool soak (v0.2.6): 100 items churned while frames run; its
 # report says PASS (no allocation on the mesh path, no mesh the budget had
 # room for held back).

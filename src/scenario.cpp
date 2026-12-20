@@ -478,7 +478,7 @@ void parseInto(const json& j, Scenario& s, const std::string& directory, int dep
         // performance"}; the screen must be open.
         if (v.contains("tabs")) {
             const json& t = v["tabs"];
-            if (!t.is_object()) fail("view.tabs", "an object of screen to tab, e.g. {\"stats\": \"GPU performance\"}");
+            if (!t.is_object()) fail("view.tabs", "an object of screen to tab, e.g. {\"stats\": \"render\"}");
             for (const auto& [screenName, tab] : t.items()) {
                 const std::string field = "view.tabs." + screenName;
                 const std::optional<Screen> screen = screenNamed(screenName);

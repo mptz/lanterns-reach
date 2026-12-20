@@ -3278,3 +3278,34 @@ holds at the close:
     for 20 stats, 10 counters and 10 gauges 0.9 µs (4 µs); 31 KiB for
     them.
   - **Release and Debug 37/37.**
+- **c. The terrain tab on F1** (owner, 2026-12-19).
+  - **Tabs:** "GPU performance" renamed "render" (`view.tabs` names it so
+    now); "terrain" added before "input".
+  - **Memory** (`TerrainView::memory`, worked out by walking the trees at
+    most twice a second while the tab shows): a row per tree and node
+    size, largest first, the 2D's then the 3D's (a cube node's cell size
+    beside its size; octant nodes at their own size): live nodes, their
+    records' and occupancy grids' bytes, the sub-cube meshes the view
+    holds under the cube node they draw, fine and coarse (held nodes'
+    too), the probes standing for it, and the mesh pool's bytes for its
+    render items and probes (`Renderer::itemBytes`, as asked, before
+    alignment); then a total, the tree's slabs (every slot) and the
+    Cartographer's key cache (`KeyCache::bytes`, regions and buckets).
+    Roots keep no fields since v0.2.16, so there is no line for them.
+    On `seen.json`'s view on lavapipe after 120 frames: 1,111 nodes in 15
+    rows, 130 KiB of records, 100 KiB of occupancy, 911 KiB fine and
+    232 KiB coarse meshes, 6.5 MiB in the mesh pool; slabs 144 KiB; 157
+    key regions, 184 KiB.
+  - **Cartographer requests:** `worldgen.request.size<N>_us`, time to run
+    by node size, beside the time by kind, and
+    `worldgen.request.needs_keys`, requests answered "needs keys". The tab
+    shows the run window's count, mean, sd and max of each; its "reset"
+    restarts every metric's run window (`Registry::restartRun`).
+  - **The terrain's metrics:** `terrain.*`, on no tab before, below them.
+  - **No hole count** (nothing cheap and noninvasive measures it).
+  - **Checks:** `testTerrainMemory` (the states suite): the table against
+    a walk of the view's public reads, per row (nodes, records,
+    occupancy, fine and coarse bytes), the probes and every item's VRAM
+    (a stand-in renderer counting 1 byte an item; 15 rows, 91 probes,
+    1,311 items); `headless_check.sh` opens the tab by name over
+    `scenarios/views/terrain_tab.json`.

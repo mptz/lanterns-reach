@@ -424,6 +424,8 @@ public:
     std::size_t liveSets() const { return liveSets_; }
     // The tree's own memory: its slabs.
     std::size_t bytes() const;
+    // The Cartographer it asks (the F1 terrain tab: its key cache).
+    const cartographer::Cartographer& cartographer() const { return cart_; }
 
 private:
     // A cube node's place and size.

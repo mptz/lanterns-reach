@@ -19,6 +19,7 @@
 #include "fatal.h"
 #include "cartographer/terra_toy.h"
 #include "log.h"
+#include "occupancy.h"
 #include "profiling.h"
 
 TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry, std::uint32_t firstItem,
@@ -421,6 +422,52 @@ void TerrainView::refreshSubCubes(double now) {
             }
         }
     }
+}
+
+TerrainView::Memory TerrainView::memory(const std::function<std::uint64_t(std::uint32_t item)>& itemBytes) const {
+    using cartographer::NodeKind;
+    // Rows by (kind, size): column then cube, largest first.
+    std::map<std::pair<int, int>, MemoryRow> rows;
+    auto row = [&](const cartographer::NodeBox& b) -> MemoryRow& {
+        MemoryRow& r = rows[{b.kind == NodeKind::Column ? 0 : 1, -b.log2Size}];
+        r.kind = b.kind;
+        r.log2Size = b.log2Size;
+        return r;
+    };
+    for (TerrainNodeId id = 0; id < static_cast<TerrainNodeId>(terrain_.nodeSlots()); ++id) {
+        const TerrainNode& n = terrain_.node(id);
+        if (!n.live) continue;
+        MemoryRow& r = row(n.box);
+        ++r.nodes;
+        r.recordBytes += sizeof(TerrainNode);
+        if (n.occupancy) r.occupancyBytes += sizeof(occupancy::Grid);
+    }
+    auto meshBytes = [](const WorldMesh& m) { return 8 * (m.quads.size() + m.translucentQuads.size() + m.cutoutQuads.size()); };
+    // Sub-cubes are keyed by their octant nodes; they draw their parent.
+    for (const CubeMap* map : {&subCubes_, &held_})
+        for (const auto& [octant, c] : *map) {
+            const TerrainNode& o = terrain_.node(octant);
+            const bool parent = o.live && o.parent != kNoTerrainNode && terrain_.node(o.parent).live;
+            MemoryRow& r = row(parent ? terrain_.node(o.parent).box : o.box);
+            r.fineBytes += meshBytes(c.fine);
+            r.coarseBytes += meshBytes(c.coarse);
+            if (c.probeItem != 0) ++r.probes, r.vram += itemBytes(c.probeItem);
+        }
+    for (const auto& [id, items] : items_) {
+        MemoryRow& r = row(terrain_.node(id).box);
+        for (std::uint32_t item : items) r.vram += itemBytes(item);
+    }
+    for (const auto& [id, p] : frontierProbes_) {
+        MemoryRow& r = row(terrain_.node(id).box);
+        ++r.probes;
+        r.vram += itemBytes(p.item);
+    }
+    Memory out;
+    for (auto& [key, r] : rows) out.rows.push_back(r);
+    out.slabBytes = terrain_.bytes();
+    out.keyRegions = terrain_.cartographer().keys().size();
+    out.keyBytes = terrain_.cartographer().keys().bytes();
+    return out;
 }
 
 TerrainView::SubCubeStats TerrainView::subCubeStats() const {

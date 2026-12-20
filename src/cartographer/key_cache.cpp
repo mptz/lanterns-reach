@@ -71,6 +71,13 @@ std::size_t KeyCache::size() const {
     return regions_.size();
 }
 
+std::size_t KeyCache::bytes() const {
+    std::lock_guard lock(mutex_);
+    // Each entry a node holding the id and the region (and a pointer), plus
+    // a bucket pointer each.
+    return regions_.size() * (sizeof(KeyId) + sizeof(RegionData) + sizeof(void*)) + regions_.bucket_count() * sizeof(void*);
+}
+
 const RegionData& KeyView::region(const KeyId& id) const {
     const bool declared = declared_.contains(id);
     if (kAuditKeyLookups) FATAL_UNLESS(declared, "generation looked up a key outside requiredKeys (the key audit)");

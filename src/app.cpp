@@ -696,7 +696,12 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                     editSetOverlay(game, mainPlan);
                     views.drawn(Feature::EditSet);
                 }
-                if (views.shown(Screen::Stats)) statsScreen(views, ctx, camera, frameOpts, in);
+                if (views.shown(Screen::Stats)) {
+                    std::function<TerrainView::Memory()> terrainMemory;
+                    if (terrainView)
+                        terrainMemory = [&] { return terrainView->memory([&](std::uint32_t item) { return renderer.itemBytes(item); }); };
+                    statsScreen(views, ctx, camera, frameOpts, in, terrainMemory);
+                }
                 if (views.shown(Screen::Tuning)) {
                     bool terrainChanged = false;
                     tuningScreen(views, frameOpts.light, sun, worldNow(), lights.size(), frameOpts.oit, frameOpts.haze, order, reorder,

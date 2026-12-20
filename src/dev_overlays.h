@@ -43,8 +43,10 @@ void hud(const Game& game, const std::optional<RayHit>& target, const std::array
 void crosshair();
 // The screens (F1 stats, F3 tuning, F4 inspector, F5 launcher) and the
 // legend Right Alt draws (dev_views.h). Each marks itself drawn in `views`.
+// `terrainMemory`: the terrain tab's memory table (TerrainView::memory), or
+// none without terrain; asked at most twice a second while the tab shows.
 void statsScreen(DevViews& views, const VkContext& ctx, const Camera& camera, const FrameOptions& frame,
-                 const IntentionFrame& input);
+                 const IntentionFrame& input, const std::function<TerrainView::Memory()>& terrainMemory);
 // `terrain`: the terrain's rules (the Terrain tab's rung radii), or none;
 // `terrainChanged` is set when a radius is changed (on the slider's release).
 void tuningScreen(DevViews& views, LightingSettings& ls, Sun& sun, double now, std::size_t lightCount, OitSettings& oit, HazeSettings& haze,
