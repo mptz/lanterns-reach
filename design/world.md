@@ -130,7 +130,7 @@ chunk voxel data.
   - **visibility:** *[not reached: terrain refinement today is driven by the
     plan's distances plus what pixels have shown (the seen samples), the
     probes and the sweep, not by a flood fill (`world/world-trees`,
-    `design/terrain-states.md`, "The signals' mechanics"). The fill below stays
+    `design/terrain-states.md`, "The signals"). The fill below stays
     the intent for what is loaded or simulated out of sight.]* Each stage records the face-connectivity table of its
     chunk or box
     (`world/chunk-meshing` layer 3, `core/opaque-chunk-queries`), and a flood

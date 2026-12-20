@@ -3333,7 +3333,7 @@ void testStatesEvictHeld() {
                 probes, before.held, after.held, rig.leaks);
 }
 
-// Seen survives a retreat (owner, 2026-12-19): an upgrade done, one child
+// Seen survives a retreat: an upgrade done, one child
 // pulled in by its probe and seen once made, then the viewpoint backed away
 // (the parent reinstalled from its held meshes) and brought back with no
 // sample in between. An octant counts as seen if any of it was: the children
@@ -3774,8 +3774,8 @@ void testStatesRetreat() {
     CHECK(reinstalled >= 1 && !rig.view.holds(u->parent) && rig.drawn(u->parent));
     // What a reinstall keeps and clears (the transition audit, v0.2.16 j): not
     // made again; each sub-cube with quads installed under an item of its own;
-    // the tree's seen octants kept (the same meshes were seen; owner,
-    // 2026-12-19); the probes for the children gone with them.
+    // the tree's seen octants kept (the same meshes were seen); the probes for
+    // the children gone with them.
     const auto sc = rig.view.subCubes(u->parent);
     int withItems = 0, withQuads = 0, keptSeen = 0;
     if (sc)

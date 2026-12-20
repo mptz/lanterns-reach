@@ -1990,7 +1990,23 @@ blocks between 1,024 and 2,048.
     `attic/terrain-states-history.md`), and the octree overhaul's design
     intent written as `design/world-trees.md`, and the design docs brought
     up to date with the trees (intent not yet reached kept and marked).
-    Left: the claim check and the transition-table audit.
+  - **Done, 2026-12-19: the transition-table audit.** Every state change
+    in the tree, the Surveyor and the view compared with the table: rows
+    added for what the code does that the table lacked, wrong rows
+    corrected, and hide/show, the column node's Hidden and Not wanted
+    states and invariant 12 removed (the stencil since octree 6a). Found
+    and fixed: retirements between updates never reached the renderer, so
+    dropped meshes stayed on the GPU until their item was reused; seen was
+    forgotten on a retreat, so moving back toward terrain just seen stood
+    probes over it (owner: an octant is seen if any of it was); a node no
+    longer always fine kept never-seen sub-cubes fine until the next
+    readback. Tests added for each untested transition likely to break
+    (eviction of held and probed nodes, the octant nodes, reinstall, a
+    frontier probe seen, the request cap), the view's bookkeeping and
+    invariants 14, 16 and 17 checked every update, and each fatal check
+    reachable through the tree's calls made to fire. `terrain-states.md`
+    then trimmed to the model (its mechanics and numbers in the code's
+    comments). Left: the claim check.
 - **The overhaul's measurement pass** (from its plan): read the metrics
   registered for it (`terrain.plan_us`, `terrain.plans`,
   `terrain.request_to_made_us`, `terrain.frontier_scan_us`), and check that an

@@ -175,7 +175,7 @@ TerrainView::TerrainView(const std::string& seed, const BlockRegistry& registry,
         }
         stats_.subCubeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
         // Meshed anew (merged back with no held meshes): what was seen of it
-        // stays seen where there is still something to draw (owner, 2026-12-19).
+        // stays seen where there is still something to draw.
         std::uint8_t nonEmpty = 0;
         for (int o : which) nonEmpty = static_cast<std::uint8_t>(nonEmpty | (1u << o));
         terrain_.clearSeen(id, nonEmpty);

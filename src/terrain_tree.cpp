@@ -445,7 +445,7 @@ std::vector<std::string> Terrain::validate() const {
                 if (n.meshed && n.detail != Detail::None && !n.atRungSize() && !n.waterBox() && n.isLeaf()) fail("9: meshed but not drawable", n);
                 // 15 (octree). seen octants only on a cube node with its data
                 // (what was seen of it stays seen while it is held, merged
-                // back or meshed again; owner, 2026-12-19).
+                // back or meshed again).
                 if (seenOctants(id) != 0 && !n.classified) fail("15: seen octants on a cube node with no data", n);
                 // 18 (octree, unified nodes). A split node that has octant nodes has them
                 // as its children, one node covering each octant.

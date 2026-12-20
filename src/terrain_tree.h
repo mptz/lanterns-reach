@@ -245,7 +245,7 @@ public:
     // The view dropped a node's meshes (an upgrade done: its children
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
-        // Its seen octants stay (owner, 2026-12-19): what was seen of it still was.
+        // Its seen octants stay: what was seen of it still was.
         if (id < nodes_.size() && nodes_[id].live) nodes_[id].meshed = false;
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
@@ -364,7 +364,7 @@ public:
     // Nothing of the node seen (its data gone, or nothing of it to draw), or
     // only its octants in `keep` still seen (meshed anew: an octant with
     // nothing to draw can't have been seen; invariant 15).
-    // An octant node seen if any of it was (owner, 2026-12-19): before its own
+    // An octant node seen if any of it was: before its own
     // octants go (its data discarded, or merged back into its parent), what was
     // seen of it counts for its parent's octant.
     void foldSeen(TerrainNodeId id) {
