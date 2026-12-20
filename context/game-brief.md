@@ -1,6 +1,6 @@
 # Lantern's Reach — game brief
 
-> Derived summary, written from commit `60c581e` (2026-12-16). Not
+> Derived summary, written from commit `7712626` (2026-12-20). Not
 > authoritative: the source docs win on any conflict. Slugs (`group/slug`)
 > resolve to headings in `TENETS.md` or `design/*.md`.
 
@@ -136,9 +136,9 @@ game and project are **Lantern's Reach**.
 - **Client-server always**, even in single-player; live play is tens to
   hundreds of players, not planet scale (`net/scale-premise`).
 
-## Status (2026-12-16)
+## Status (2026-12-20)
 
-The engine is at v0.2.16 (terrain level of detail and motion); there is no
+The engine is at v0.2.19 (arc 2, terrain level of detail and motion, closed); there is no
 gameplay simulation yet beyond a v0.1 harness with hands, hotbars, tools and
 preview. Worldgen proper is v0.3, hard simulation (ledger, real inventory)
 v0.4. Most game-design entries are decided direction; those tagged

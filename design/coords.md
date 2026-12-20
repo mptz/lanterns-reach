@@ -191,6 +191,9 @@ into the f32 render/compute pipeline. See also `core/f32-origin-relative`.
   time, used only for presentation, network timeouts and telemetry. There are
   no implicit conversions, and the sim has **no `WallTime` → `WorldTime`
   conversion at all**: pausing makes that relationship not a function.
+  *[current: world time is a plain `double`, the seconds since the run began
+  (under `--fixed-clock`, the frame count at 60 a second), shared by the
+  terrain and the sun. `WorldTime` and `CalendarTime` are not built.]*
 - **`WorldTime` is real time minus pauses, not fictional game days**
  . Durations such as chunk decay (real months), ore
   renewal (6+ real months) and despawn (real days to weeks for death drops)

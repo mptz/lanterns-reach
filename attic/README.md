@@ -4,6 +4,8 @@ Material kept for reference after it stopped being current: the v0.1
 release specifications and build notes, v0.2 arc 1's specifications and
 roadmap entries (`versions-v0.2-arc1.md`), its release notes, summaries
 and the detailed notes for v0.2.0 to v0.2.7 (`releases-v0.2-arc1.md`),
+arc 2's specifications and roadmap entries (`versions-v0.2-arc2.md`) and
+its release notes for v0.2.10 to v0.2.19 (`releases-v0.2-arc2.md`),
 v0.2.12's specification as it evolved and
 its build log (`v0.2.12-history.md`), the v0.1 code review, retired
 concurrency ideas worth revisiting (`concurrency-history.md`), the
@@ -21,7 +23,8 @@ the octree's one containment model, stage by stage with its measurements
 as it closed (`octree-overhaul.md`), and what `design/terrain-states.md` was
 before its cut-down (`terrain-states-history.md`), and v0.2.18's two
 proposals: the 64³ test scene and its captures (`test-scene.md`) and
-lightweight statistics in place of histograms (`stats.md`).
+lightweight statistics in place of histograms (`stats.md`), and the proposal for one
+worldwide noise field, decided and built in v0.2.16 d (`global-noise-field.md`).
 
 **Not authoritative.** Current design decisions live in `DESIGN.md` and
 `design/`; the roadmap in `versions.md`; current behaviour in the code and

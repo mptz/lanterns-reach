@@ -32,6 +32,20 @@ Clear winners, no contest; VMA and Vulkan-Hpp are effectively the standard.
 
 ### deps/noise — procedural noise generation (COMMITTED, added in v0.2.15)
 
+**As integrated since v0.2.16 (step d, owner, 2026-12-11):** the noise is our
+own SIMD kernels in `src/noise` (Simplex 2D, SuperSimplex 2D and Simplex
+3D, ported from FastNoise2's and dispatched by FastSIMD), one worldwide
+field per octave (`worldgen/seed-keys`). Each lattice corner is hashed with
+the seed of the key region that owns it, decided exactly by integer tests,
+so there is no blending. f32 holds only a point's offset within a cell,
+anywhere in ±10⁹, the cell's integer indices being added in the hash. The
+kernels are compiled with strict floating point, and tests check that every
+SIMD level gives the same bits. FastNoise2 stays vendored as the reference
+for the tests and for `--time-noise`; the measured cost is about 1.85× stock
+FastNoise2, weighted by real requests. The text below is the v0.2.15
+integration and the analysis behind the choice; where it describes
+blending or says FastNoise2 is called by the Cartographer, it is superseded.
+
 **As integrated (v0.2.15 step e2, owner, 2026-12-05):** FastNoise2 v1.1.1
 and the FastSIMD commit it pins, vendored unmodified (`third_party/`,
 `deps/acquisition`), with `FASTNOISE2_STRICT_FP` on. The goal is
@@ -43,13 +57,15 @@ checks the levels the CPU has: SSE2, SSE4.1 and AVX2 here), at a few
 percent of build time; that is the current state, not a requirement, and
 may be given up for speed. The toy noise it replaced is gone, with no toggle (owner,
 2026-12-05). SuperSimplex makes every 2D field and Simplex makes `caves`,
-the 3D one (owner), keyed by blending fields as below. Only
-`src/cartographer/noise.cpp` includes FastNoise2's headers. Since step f,
+the 3D one (owner), keyed by blending fields as below. In v0.2.15 only
+`src/cartographer/noise.cpp` included FastNoise2's headers (removed in
+v0.2.16; now only the reference and timing code in `tests/` does). Since step f,
 each tier of a field is one FastNoise2 FBm node (lacunarity 2) per key,
 sampled at the node's grid points. Each octave stays within [−1, 1],
 which FastNoise2 documents and `testNoise` checks.
 
-**Pick: [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
+**Pick (v0.2.15; since v0.2.16 the kernels are our own ports of FastNoise2's,
+above): [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn), unmodified,
 keyed by blending fields** (below; a fork is the fallback) — modular node-graph noise, SIMD-fused across the whole graph (not
 per-pass arrays), modern C++17, permissive (MIT). The older **FastNoise** (single-header) and **libnoise**
 (the historical default, now largely unmaintained) are the alternatives;
@@ -143,7 +159,10 @@ exact gating mechanism is recorded for `worldgen/noise-fields` when worldgen is
 implemented.
 
 **Keyed noise on stock FastNoise2, by blending fields** (`worldgen/seed-keys`).
-FastNoise2's API can't key noise per region directly:
+**Superseded (owner, 2026-12-11):** the blending below was replaced by one
+worldwide field per octave on our own kernels (above); the analysis of why
+stock FastNoise2 can't be keyed per region and the precision bound stay as
+the reasons. FastNoise2's API can't key noise per region directly:
 - **Every generation call takes one `int seed`** (`GenUniformGrid2D/3D/4D`,
   `GenTileable2D`, `GenPositionArray2D/3D/4D` in `Generator.h`), and the
   nodes hash each lattice corner inline as `seed ^ (primed coordinates)`,
@@ -191,7 +210,9 @@ the fields are blended with smooth, warped, variance-normalised weights
   open to us: forking, modifying and shipping are allowed, provided the
   copyright and permission notice stay with every copy or substantial
   portion.
-- **Fallback: a fork** (`worldgen/seed-keys`): if blended transitions show,
+- **Fallback: a fork** (`worldgen/seed-keys`; taken, owner, 2026-12-11,
+  built as our own kernels in `src/noise` rather than a patch to
+  FastNoise2's tree): if blended transitions show,
   or a node type can't be blended (cellular noise), a fork changes two
   things in the nodes we use: each corner takes the 32-bit seed of the
   lattice region that owns it, by a SIMD gather from a 3×3×3 table, and its
@@ -199,8 +220,8 @@ the fields are blended with smooth, warped, variance-normalised weights
   field at 1× cost, at the price of a patch rebased on upstream changes,
   possibly reduced to a build hook if new nodes can be built outside
   FastNoise2's tree.
-- **Open:** how transitions look in practice (a v0.3 prototype settles
-  it); how cellular noise is keyed.
+- **Open:** how cellular noise is keyed (it needs its own kernel with
+  corner ownership). How transitions look is moot, the blending being gone.
 
 **Field notes — how real projects use FastNoise2, and the confirmed sharp edges
 (we are committing to FastNoise2 for now).** The earlier
@@ -565,7 +586,7 @@ Clear winner; the de facto standard for in-engine tool UI.
 | SQL store | **Yes** | SQLite | uncontested for embedded transactional SQL |
 | Windowing/input | **Yes** | GLFW | keyboard+mouse primary; weak/no gamepad fine for Linux/desktop v1 |
 | Bulk store | **Lean** | LMDB *or* own region format | crash-safe; NOT LevelDB (Bedrock's, the fragile one); or SQLite-only to start |
-| Noise | **Yes** | FastNoise2 (full SIMD, whole field) | same-machine determinism is enough (owner); built with exact floating point (v0.2.15), which happens to give the same bits at every SIMD level; fastest SIMD path |
+| Noise | **Yes** | in-house SIMD kernels (`src/noise`) ported from FastNoise2, which stays vendored as the reference (v0.2.16) | same-machine determinism is enough (owner); strict floating point, tested to give the same bits at every SIMD level; one worldwide field keyed by corner ownership; fastest SIMD path |
 | Job scheduler | **Yes** | in-house (the Dispenser) | `sim/concurrency-model`; TBB / Taskflow set aside |
 | Compiler | **Yes** | Clang (`clang-cl` on Windows) | analyses fit the actor convention; one compiler on every platform |
 | Profiler | **Yes** | Tracy | the common choice in games; CPU and Vulkan GPU zones, locks; compiled out when off |

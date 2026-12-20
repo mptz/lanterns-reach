@@ -1,6 +1,6 @@
 # Lantern's Reach — game overview
 
-> Derived summary, written from commit `60c581e` (2026-12-16). Not
+> Derived summary, written from commit `7712626` (2026-12-20). Not
 > authoritative: the source docs win on any conflict. Slugs (`group/slug`)
 > resolve to headings in `TENETS.md` or `design/*.md`; grep for one to read
 > the full entry. Entries are final unless tagged `(draft)`, `(proposal)`,
@@ -774,12 +774,12 @@ What the engine guarantees or forbids, and why it shapes the game:
 
 ## 14. Status and where to look
 
-- **Built (as of 2026-12-16):** a v0.1 harness with hands, hotbars, tools
+- **Built (as of 2026-12-20):** a v0.1 harness with hands, hotbars, tools
   (pick, sledge, shovel, wrench), preview, orientation ghosts, containers and
   an inventory stub; and the v0.2 terrain engine (level of detail to the
   horizon, haze, a toy generator on a worldwide noise field). No mobs,
   survival, decay, peoples, dimensions or real worldgen yet. The engine is at
-  v0.2.16 (smooth motion through terrain).
+  v0.2.19 (arc 2 closed: smooth motion through terrain, a moving sun).
 - **Next arcs:** the work scheduler and concurrency (v0.2.2x–3x), chunks as
   simulation objects with edits and the first soft simulation (a regrowing
   reed, cross-chunk growth; v0.2.4x–5x), real worldgen with fields and

@@ -439,9 +439,7 @@ Cartographer turns its Bricks' entries into interned state ids.
   generator's worldgen palette (materials to blocks). Say "worldgen palette"
   for the second.
 
-- **cascade:** GoalSource's abandonment cascade, versus the Surveyor's joining
-  cascade (the fixed order of generation a player waits for on joining).
-  Prefer "abandonment cascade" and "joining cascade".
+- **cascade:** GoalSource's abandonment cascade. Say "abandonment cascade".
 - **client:** a GoalSource client (the actor that owns and registers goal
   actors), versus a game client (a player's process or a remote connection).
   Prefer "GoalSource client" and "game client" or "remote client".
@@ -449,8 +447,8 @@ Cartographer turns its Bricks' entries into interned state ids.
   fixed span of ticks), versus the superseded snapshot epoch of saves, versus
   the reclamation epoch that grace periods replaced. Prefer "wake counter",
   "random-tick epoch" and "grace period".
-- **join:** a player joining a world (after the joining cascade), versus a
-  chunk joining a Vicinity as a member. Prefer "player join" and "chunk joins".
+- **join:** a player joining a world, versus a chunk joining a Vicinity as a
+  member. Prefer "player join" and "chunk joins".
 - **key:** a seed key (worldgen), versus a chunk key (a chunk's name in the
   manifest), versus a passkey (a turn's capability). Always qualify.
 - **manifest:** the chunk manifest (the save's table of current chunk blobs),

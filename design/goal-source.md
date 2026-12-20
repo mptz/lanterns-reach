@@ -386,8 +386,8 @@ private:
 The World owns every terrain-side goal actor, seed-key regions and
 stronghold plans included, so terrain has one client; the only
 cross-client dependencies are joining's (a Vicinity's join depending on
-the World's leaf or the Registrar's chunk-blob read). The joining cascade and a
-portal's power-up are goal actors their owner waits on with `when()`.
+the World's leaf or the Registrar's chunk-blob read). A portal's power-up
+is a goal actor its owner waits on with `when()`.
 
 ## Invariants (draft)
 - **`invariant/goal-source/registered-once`** — A goal actor is registered

@@ -42,15 +42,16 @@ cmake --build build-debug
 ctest --test-dir build-debug -j8
 ```
 
-The build must stay warning-free (`-Werror`). `ctest` needs no display. A
-build directory configured with another compiler can't be reused: make a
+The build must stay warning-free (`-Werror`). `ctest` needs no display
+except `seen_check` (Release builds only): it runs under Xvfb on lavapipe
+and is skipped (exit 77) where either is missing. A build directory configured with another compiler can't be reused: make a
 fresh one (or set `CC=clang CXX=clang++`).
 
 ## Run
 
 ```
-build-debug/beacon                                   # the v0.1 world, interactive
-build-debug/beacon --scenario scenarios/headless/lit.json --capture lit.png
+build-debug/beacon                                   # scenarios/start.json: terrain from a new random seed and start, interactive
+build-debug/beacon --scenario scenarios/captures/overview.json --capture overview.png
 build-release/beacon --scenario scenarios/perf-1080p.json --gpu-report
 build-debug/beacon --log run.log                     # the log also to a file, with time, frame, thread, level, channel
 build-release/beacon --scenario scenarios/soak-short.json --dump-telemetry soak.json
@@ -72,27 +73,58 @@ Environment variables:
 ## Headless checks
 
 ```
-tools/headless_check.sh build-debug [out-dir] [mesher]   # about 10 minutes
-tools/compare_captures.sh build-debug/cap-REF build-debug/cap-NEW   # about a minute
+tools/headless_check.sh build-release [out-dir] [mesher]   # out-dir defaults to build-debug/headless
 ```
 
-`headless_check.sh` runs every scenario under `scenarios/headless/` on
-lavapipe inside Xvfb (display `:97`, so one at a time), captures each, and
-runs the comparison, soak, fault and readback checks. Every run must exit 0,
-with no validation errors. With a mesher (`greedy`, `unmerged`,
-`per-cell`), every scenario uses it.
+`headless_check.sh` runs on lavapipe inside Xvfb (display `:97`, so one run
+at a time). It runs:
 
-**When to run it** (owner, 2026-12-04): only when the owner and the agent
-explicitly agree to, until further notice. It has never caught a bug and
-costs over ten minutes a run; it gets streamlined in this arc's cleanup
-release. For every step, ctest and captures of the scenarios the step
-concerns (for terrain, `scenarios/terrain/far-field.json` with
-`--capture`), compared with `tools/imgdiff.py`, are enough. (Before: at
-the close of a point release, and for changes to the renderer, the chunk
-world or the scenarios, owner 2026-12-03.) Keep the
-captures of the latest run and the last tagged release only (under
-`build-debug/cap-*`, untracked). Later, the owner would like fewer
-captures with more in each.
+- the seven stored captures (`scenarios/captures/`, lit views of
+  `scenarios/test-scene.json`), written to the out dir itself;
+- the comparison runs (order invariance, the variant runs, merged against
+  per-cell quads, the mesh moved every frame), the buffer views and the
+  overlays, and the Beer-Lambert absorbance check, as unstored runs in
+  `out-dir/runs/`;
+- every developer view opened by name (`scenarios/views/all_views.json`)
+  and F1's terrain tab (`scenarios/views/terrain_tab.json`);
+- the mesh pool soak, the fault reports, and in Debug the
+  missing-validation-layer check.
+
+That is 50 checks in Release and 51 in Debug. Every run must exit 0, with
+no validation errors. With a mesher (`greedy`, `unmerged`, `per-cell`),
+every scenario uses it. The run time with the current suite hasn't been
+measured; the earlier "about 10 minutes" belonged to the suite before
+v0.2.18.
+
+**When to run it** (owner, 2026-12-20): at the end of an arc, or when the
+owner and the agent agree to. For every step, ctest and captures of the
+scenarios the step concerns (for terrain, `scenarios/terrain/far-field.json`
+with `--capture`), compared with `tools/imgdiff.py`, are enough.
+
+**Reference captures** are not stored. An annotated tag
+`baseline/captures-N` names the commit whose captures are the reference.
+`tools/capture_baseline.sh [TAG]` (default: the newest such tag) builds that
+commit in a worktree under `build-capture/worktrees/`, always in Release,
+runs its stored captures, and writes them to `build-capture/<tag>/`. It
+rebuilds only when `provenance.txt` there records a different commit,
+compiler or Mesa. Then compare a Release run with them:
+
+```
+tools/capture_baseline.sh
+tools/headless_check.sh build-release OUT
+tools/compare_captures.sh build-capture/baseline/captures-1 OUT
+```
+
+To rebaseline, review the new images, then create a new `baseline/captures-N`
+tag. Its message records why, which images changed, the version, the
+compiler and the Mesa version.
+
+For a change that should move nothing in the terrain,
+`tools/terrain_baseline.sh OUT_DIR [beacon]` (default `build-release/beacon`)
+runs the five scenarios in `scenarios/terrain/baseline/` on `--fixed-clock`,
+capturing each and dumping its telemetry; two runs of one build repeat
+exactly, so `tools/compare_captures.sh REF_DIR NEW_DIR` shows what a change
+moved. It needs a display and the GPU.
 
 `compare_captures.sh` reports each capture as `identical`, `invisible`
 (each differing pixel's colour is found within a pixel in the other image,
@@ -113,6 +145,12 @@ build-release/beacon_tests --time-telemetry  # the registry: a record, a frame's
 build-release/beacon_tests --long            # the tests with the longer equivalence run
 ```
 
+The terrain's measurements (`--time-cartographer`, `--time-noise`,
+`--time-far-field`, `--time-replan`, `--time-drawn-far-field`, `--time-3d`,
+`--time-held`, `--time-draw-pass`, `--time-swaps`) are listed at the top of
+`tests/beacon_tests.cpp`; `scenarios/terrain/README.md` says which
+scenario's camera each one measures at.
+
 On a display, with no input during the run:
 
 ```
@@ -121,6 +159,10 @@ build-release/beacon --scenario scenarios/soak-long.json                      # 
 build-release/beacon --scenario scenarios/soak-1080p.json --gpu-report        # the soak at 1080p, meshes in VRAM
 build-release/beacon --scenario scenarios/soak-1080p-host.json --gpu-report   # the same, meshes in host memory
 ```
+
+`perf-1080p.json` runs the test scene's overview. Its v0.2.19 baseline
+(10.16 ms a frame on the HD 620) is in `releases.md`; earlier figures came
+from the v0.1 scene and are not comparable.
 
 A soak exits non-zero if its criteria fail. Frame times are capped by
 vsync on most displays; `--gpu-report` gives the GPU's own times. To

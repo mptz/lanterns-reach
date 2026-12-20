@@ -44,8 +44,12 @@ combination or none:
 2. **Meshes:** what makes it drawable. A node holds two, coarse and fine,
    relative to its own cell size.
 3. **Samples:** worldgen's field values, which guide refinement. They aren't
-   kept in the trees; the one cache is the Surveyor's height cache (the ground
-   height at tile centres, per tile size, in a clipmap around the viewpoint).
+   kept in the trees. Two caches hold them: the Surveyor's height cache (the
+   ground height at tile centres, per tile size, in a clipmap around the
+   viewpoint), and Terrain's remembered surface extremes (per 64-unit square,
+   from chunk-sized nodes sampled at full detail, propagated up), which let a
+   node be proven air. So whether a node is proven depends on what was made
+   before (owner, 2026-12-05).
 
 **Client and server.** A server holds no meshes, since it doesn't draw, and its
 fine regions follow several players' needs; a client's follow its own player's.
@@ -215,7 +219,12 @@ Settled, so they aren't reopened by accident.
 - Whether the rungs' radius (`rungRadius`) should be shared with the 2D's
   level rule (`levelK`).
 - Holes above ground with no probe (a mesh not installed, an eviction, a
-  jump): the 2D is expected to backstop them through its samples; not checked.
+  jump): the 2D backstops them through its samples. The 2026-12-17 jump
+  measurement (from three baseline scenarios, landing at sea) found no
+  sky-coloured hole from 3 to 600 frames after it; only a start-up gap of
+  about 100 sky pixels at `standing-ground-3d` until frame 400 to 800.
+- The remembered surface extremes are never evicted and must be invalidated
+  where a chunk is altered (owner, 2026-12-05: remembering is fine).
 - Edits: remaking a node must discard its ancestors' held meshes; player
   builds, often a block thick, may want another downsampling rule.
 - Generation off the frame thread: a cube request takes 20 to 180 ms there, so

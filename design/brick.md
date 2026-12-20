@@ -95,4 +95,9 @@ representation swapping).
     swap path is the only constructor from another Brick.
 
 ## Open
-- Where coarse Bricks are used (the coarse-to-fine pipeline).
+- Coarse Bricks: the Cartographer makes one for a cube node at 2-, 4- or
+  8-unit spacing on request (`Request::coarseBricks`), holding block states
+  sampled at its cell size, each cell's material decided from its depth
+  below the column's `surface` (`worldgen/local-generation`).
+  It lives only for the turn that meshes it (`render/terrain`,
+  `world/surveyor`). Whether any are kept is open.

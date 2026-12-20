@@ -106,25 +106,25 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   spikes at harmonics of the base lattice frequency (gradient noise is
   zero at lattice points, so coincident lattice points stack their zeros);
   a non-integer lacunarity only shifts each octave's band slightly, leaving
-  a smooth spectrum. Keys don't depend on lattices at all
-  (`worldgen/seed-keys` blends whole fields per key region), so nothing
-  needs lattices to nest; sample grids, chunks and volumes stay powers of
-  two, each level's grid set by its node (`world/octave-pyramid`). **A random
-  rotation per key region and octave, isotropic noise only:** Perlin
-  noise's axis bias is invisible at block scale, where blocks are
-  axis-aligned anyway; at map scale, each octave in each key region is
-  rotated by a rotation derived from the key, so the bias points a
-  different way in each region and octave and no mountain ranges line up
-  across the world (`worldgen/seed-keys`).
-  **As built (v0.2.15):** not yet. The noise is FastNoise2 (`deps/noise`),
-  SuperSimplex for the coarse 2D fields and Simplex for the caves, which
-  replaced the first toy noise (its sinusoids showed artifacts at 120° and
-  regular frequency bands). A field's octaves in a key region share one
-  rotation, lacunarity is exactly 2 and there is no offset (owner,
+  a smooth spectrum. Keys depend on the lattice only through corner
+  ownership: a lattice corner is hashed with the seed of the key region its
+  world position lies in (`worldgen/seed-keys`), so nothing needs lattices
+  to nest; sample grids, chunks and volumes stay powers of
+  two, each level's grid set by its node (`world/octave-pyramid`). **No rotation, unrotated
+  Simplex and SuperSimplex** (owner, 2026-12-09): Perlin noise's axis bias
+  is invisible at block scale, where blocks are axis-aligned anyway, and
+  Simplex and SuperSimplex are isotropic enough at map scale that no
+  rotation is needed to keep mountain ranges from lining up across the
+  world.
+  **As built (v0.2.16 d):** our own FastSIMD kernels in `src/noise`, ported
+  from FastNoise2 (SuperSimplex for the coarse 2D fields, Simplex for the
+  others and the caves; `deps/noise`), which replaced the first toy noise
+  (its sinusoids showed artifacts at 120° and regular frequency bands).
+  Lacunarity is exactly 2, with no offset and no rotation, so the lattices
+  nest; a per-octave rotation remains the fix if a grain shows. Whether to
+  offset the lattices so they do not nest is the owner's question (owner,
   2026-12-05: the region offset dropped, since one offset can't separate
-  nesting lattices), so the lattices nest. No offsets (owner,
-  2026-12-09); a per-octave rotation is a possible fix if a grain shows,
-  though not expected to be needed (`worldgen/seed-keys`).
+  nesting lattices; no offsets, owner, 2026-12-09).
 - **The finest octave is where amplitude reaches a voxel:** with gain 0.5
   and spacing roughly halving, an octave's amplitude is about A₀·λ/λ₀, and
   octaves below about one voxel of amplitude flip almost no cells. Fine
@@ -139,7 +139,7 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
 
   | Field | Coarsest | Finest | Octaves | Why it stops there |
   |---|---|---|---|---|
-  | `landmass` | ~64k ft | ~8k ft | ~3 | only continents and coasts |
+  | `landmass` | ~256k ft (262,144) | ~8k ft | ~3 | only continents and coasts |
   | `uplift` | ~32k ft | ~1k ft | ~5 | where mountains rise; finer shape is `surface`'s |
   | `surface` | ~32k ft | ~2–4 ft | ~13–14 | relief larger than the ramp is all `surface`'s (`worldgen/dimension-profiles`) |
   | `erosion` | ~16k ft | ~256 ft | ~6 | smooth versus rugged at mid scales |
@@ -250,8 +250,8 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
       steep continental slope, a shallow and flat continental shelf, the
       coast, and lowland plains rising inland.
     - **Rare drama**: `uplift` is mostly zero and occasionally high;
-      where it rises, a ridged term scaled up to about 10,000 ft raises
-      peaks, and the same below sea level gives rare trenches. `erosion`
+      where it rises, a ridged term raises peaks (mostly 5,000–6,000 ft,
+      rarely up to the 8,192 ft ceiling; Scale, above), and the same below sea level gives rare trenches. `erosion`
       still sets smooth versus rugged at mid scales.
     - **Reaches nearly to block scale**: Terra's bias
       is a cap with a narrow ramp (`worldgen/dimension-profiles`), so the 3D
@@ -678,16 +678,15 @@ structures) are `design/worldgen-features.md`; the seed key hierarchy is
   of the engine is the design): **one per-octave engine for the three.**
   - **The engine:** one pass, coarsest octave first, with no intermediate
     fields and no revisiting, for `landmass` (F), `mountains` (R), the
-    terrace control (C) and `erosion` (E), after the two style fields. Per
-    key region, the octave's positions in the region's frame go through
-    one vectorised loop and one single-octave FastNoise2 call (seed + i, as
-    its fractals do), blended over regions by weight before any nonlinear
-    step; then the running states are updated in vectorised loops. The
-    noise work equals FastNoise2's fractal nodes'; the extra is a pass over
-    the running sums per octave. The grid sample, the point estimate and
+    terrace control (C) and `erosion` (E), after the two style fields. Each
+    octave is one `src/noise` call over the whole grid, the owner of each
+    lattice corner decided per corner (`worldgen/seed-keys`), so there is
+    no blending and no per-region pass; then the running states are updated
+    in vectorised loops. The extra over the noise itself is a pass over the
+    running sums per octave. The grid sample, the point estimate and
     the tests' reference all run the engine, so they stay bit-identical;
     level of detail is where the loop stops. The trigger field and the 3D
-    caves stay on FastNoise2's nodes. Noise tiers: near (octaves 512 down
+    caves use our kernels too. Noise tiers: near (octaves 512 down
     to 4) and far (262,144 down to 1,024), with no continental or mid tier.
   - **F:** F is `landmass`, one series at gain 0.5 from 262,144 (top
     amplitude about 2,800 ft) down to 4 (the near tier's gain is 0.65, so

@@ -1,6 +1,6 @@
 # Beacon — engine overview
 
-> Derived summary, written from commit `60c581e` (2026-12-16). Not
+> Derived summary, written from commit `7712626` (2026-12-20). Not
 > authoritative: the source docs win on any conflict, and where the docs
 > disagree with each other or with the code this file says so (§17).
 > Slugs (`group/slug`) resolve to headings in `TENETS.md` or `design/*.md`;
@@ -356,17 +356,15 @@ sharing; no back-off on the samples. The survey and its measurements are in
 ### The Surveyor (`world/surveyor`, draft, partly superseded)
 The World's planning component (turn-only state in the World actor; also on
 the client without authority): from viewpoints it computes desired residency
-and issues the delta, level-triggered, for three tiers: the sky (per-dimension
-survey profile; flat blue today), terrain nodes, and the running world
-(Vicinities). It never looks inside chunks, plays no part in simulation,
+and issues the delta, level-triggered, for two tiers: terrain nodes and the
+running world (Vicinities). It never looks inside chunks, plays no part in simulation,
 holds the records of full-detail chunks and alone writes the chunk map,
 allocates the simulation budget, decides Vicinity membership, and publishes
 a perception index (regions → viewpoints by sense). API:
 `publishViewpoints` (latest wins), `nudge`, `find`, `plan(WorldTurn&,
 GoalSource&)`; a viewpoint is {WorldPos, facing, velocity, SenseRanges,
-SimulationDemand}. Joining is a fixed coarse-to-fine cascade (sky, roots,
-far → near nodes, the Vicinity's chunks; ~1–3 s, the only full wait); portals
-power up diegetically while the destination generates; fast movers stall at
+SimulationDemand}. Portals power up diegetically while the destination is
+made ready; fast movers stall at
 the Vicinity edge, never the frame. **Simulation rate taper:** ÷8 per
 distance doubling beyond a core (∝ 1/r³), so total work is logarithmic in
 distance; moving bodies keep a 20 Hz floor. Draft invariants include
@@ -449,7 +447,7 @@ StateIds, so the Cartographer never sees the state table.
   columns for 2D fields (3×3). A box may be no larger than the key spacing of
   the coarsest tier it holds. A continental global tier was tried and failed
   f32 precision far from the origin.
-- **Worldwide noise field** (`proposals/global-noise-field.md`, decided
+- **Worldwide noise field** (`attic/global-noise-field.md`, decided
   2026-12-11; built v0.2.16 d in `src/noise`, superseding seed-keys.md's
   weighted blending): per octave, the lattice cell base is found in f64 once
   per box and added as int32 indices in SIMD, so floats stay in [0, 1); **each
@@ -1057,7 +1055,7 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   starting a fix. Exactness that matters is held by its own test (face sets,
   digests, absorbance), not pixels.
 - **Tagging:** an annotated `vX.Y.Z` on the closing commit, which sets
-  `project(beacon VERSION X.Y.Z)` in `CMakeLists.txt` (currently 0.2.15);
+  `project(beacon VERSION X.Y.Z)` in `CMakeLists.txt` (currently 0.2.19);
   tags pushed only on the owner's word. Closed arcs' notes move to `attic/`.
 - In this repo, commits go directly on `main` when the owner asks; pushing is
   a separate request.
@@ -1070,7 +1068,8 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
 - `cmake -S . -B build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug`, likewise
   `build-release`; `build-release-prof` with `-DBEACON_PROFILING=ON`.
   `cmake --build build-debug`; `ctest --test-dir build-debug -j8` (no display
-  needed; 37/37 in both builds). The Cartographer, noise and some meshers are
+  needed except Release's `seen_check`, which runs under Xvfb on lavapipe and
+  skips without them; 37/37 in both builds as of v0.2.17). The Cartographer, noise and some meshers are
   compiled at -O2 even in Debug to keep Debug playable.
 - **Every run is a scenario** (`engine/scenarios`, `scenarios/README.md`):
   JSON with world, scene, camera, window, views, render and terrain settings,
@@ -1079,7 +1078,7 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   composes (up to 8 deep). Flags only choose what to do with a run:
   `--scenario`, `--capture PNG`, `--gpu-report`, `--log FILE`,
   `--dump-telemetry FILE`, `--dump-terrain DIR`, `--inject-fault NAME`,
-  `--check-absorbance|quads|gaps|blocks`, `--count-fragments`. `beacon`
+  `--check-absorbance|quads|seen|blocks`, `--count-fragments`. `beacon`
   alone runs `scenarios/start.json` (random seed and start, both logged).
   Esc quits; Tab toggles mouse capture.
 - **Environment:** `BEACON_GPU=<name part>`, `BEACON_GLFW_PLATFORM=x11|wayland`,
@@ -1090,18 +1089,32 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   soaks (`soak-short`, its own scene; `soak-long`, `soak-1080p[-host]`),
   `views/all_views.json`, and terrain places near
   ±10⁹ with their own seeds: `far-field`, `coast`, `ocean-horizon`,
-  `mountains`, `gaps`, `ground-3d`, `walk` (W held ~550 units, for
-  `--dump-telemetry`).
-- **Headless checks:** `tools/headless_check.sh build-debug [out] [mesher]`
-  (~10+ min, every headless scenario on lavapipe under Xvfb display :97 plus
-  comparison, soak, fault and readback checks). **Run it only when owner and
-  agent explicitly agree** (owner, 2026-12-04: it has never caught a bug);
-  normally ctest plus captures of the affected scenarios compared with
-  `tools/compare_captures.sh` / `tools/imgdiff.py` is enough. Keep only the
-  latest and last-tagged captures under `build-debug/cap-*` (untracked).
+  `mountains`, `seen`, `ground-3d`, `underground`, `walk` (W held ~550
+  units, for `--dump-telemetry`), and `terrain/baseline/` (five scenarios
+  for `tools/terrain_baseline.sh`).
+- **Headless checks:** `tools/headless_check.sh build-release [out] [mesher]`
+  on lavapipe under Xvfb display :97 (default out `build-debug/headless`):
+  the seven stored captures, the comparison runs (order invariance, variant
+  runs, merged against per-cell quads, the moved mesh), buffer views and
+  overlays (run, not stored), the absorbance check, `views/all_views.json`
+  and `views/terrain_tab.json`, the soak, fault checks and, in Debug, the
+  missing-validation-layer check: 50 checks in Release, 51 in Debug. Streamlined
+  in v0.2.18 (it was 57–78 captures); its run time is not measured since.
+  **Run it at the end of an arc, or when owner and agent agree** (owner,
+  2026-12-20); otherwise ctest plus captures of the affected scenarios
+  compared with `tools/imgdiff.py` is enough. Reference captures aren't
+  stored: `tools/capture_baseline.sh` builds the newest annotated
+  `baseline/captures-N` tag in Release into `build-capture/<tag>/`
+  (cached by commit, compiler and Mesa), and `tools/compare_captures.sh REF
+  NEW` compares. A rebaseline is reviewed images, then a new tag whose
+  message records why, which images changed, version, compiler and Mesa.
+  `tools/terrain_baseline.sh OUT_DIR` runs the five terrain baselines on
+  `--fixed-clock` for changes that should move nothing.
 - **Measurements:** `beacon_tests --time-*` routines on Release builds
   (states, meshers, chunk, cartographer, 3d, far-field, swaps, draw-pass,
-  held, noise, replan…) and `--only-*` selectors; `perf-1080p` and soaks with
+  held, noise, replan…) and `--only-*` selectors; `perf-1080p` (the test
+  scene; baseline 10.16 ms on the HD 620 since v0.2.19, in releases.md, not
+  comparable with earlier ones) and soaks with
   `--gpu-report` on a display (vsync caps frame time; alternate runs when
   comparing near noise).
 - **Profiling:** Tracy (CPU zones, a GPU zone per pass, mesh-path locks,
@@ -1115,13 +1128,13 @@ process (`mix64`/SplitMix64 in `src/hash.h`).
   sum, min, max, sum of squares; opt-in threshold counts; no percentiles;
   v0.2.18 b), fatal-check reports
   naming check, location, frame and thread.
-- **Developer views** (`input/debug-keys`): F1 stats (with a GPU performance
-  tab), F2 buffer views, F3 tuning, F4 inspector, F5 launcher, F6–F10
+- **Developer views** (`input/debug-keys`): F1 stats (tabs frame, render, meshes & pool,
+  world, terrain, input; the render tab has the GPU times), F2 buffer views, F3 tuning, F4 inspector, F5 launcher, F6–F10
   favourites; Right Alt + a letter toggles features (W wireframe, B bounds, N
   terrain nodes, G gap candidates, 2 hides 2D, 3 hides 3D…); scenarios open
   them by name.
 
-## 15. Roadmap and status (as of 2026-12-16)
+## 15. Roadmap and status (as of 2026-12-20)
 
 ### Arcs
 Arcs start at multiples of ten; each opens with a Preparation release and
@@ -1135,7 +1148,9 @@ ends with Operations and Cleanup.
   greedy mesher, ULIDs, state hashes and the state table, packed 8-byte quads
   and cutout, the mesh pool and staging, logging, telemetry, Tracy and dev
   views, the Beacon name.
-- **Arc 2, terrain coarse to fine** (v0.2.10–.19, single-threaded):
+- **Arc 2, terrain coarse to fine** (v0.2.10–.19, single-threaded; closed
+  2026-12-20, tags v0.2.17–v0.2.19 and `baseline/captures-1`; specs and notes
+  in `attic/versions-v0.2-arc2.md` and `attic/releases-v0.2-arc2.md`):
   - .10 preparation (design only); .11 the Cartographer API and toy
     pyramid (composition bit-identical to the root recursion; include
     boundary); .12 two trees (quadtree plus octree, reverse-Z); .13
@@ -1144,9 +1159,9 @@ ends with Operations and Cleanup.
     water); .15 far surfaces (haze, triangle far field, FastNoise2 terrain,
     direct sampling, ridged mountains and terraces, no formula bounds; on the
     HD 620 GPU totals ~9–11 ms on land views, 23.8 ms at the coast).
-  - **.16 Motion (in progress)**, aim: no mesh swapping, gaps or half-applied
+  - **.16 Motion** (closed 2026-12-19), aim: no mesh swapping, gaps or half-applied
     swaps while moving; lag shows as coarser terrain, never a hole.
-    - Done: **a** hysteresis; **b1–b8** the trees' states, holding, the draw
+    - Built: **a** hysteresis; **b1–b8** the trees' states, holding, the draw
       rule, point and ray queries, invariants as fatal checks; **c1–c4b**
       GPU-driven draws (indirect draws, resident item table, GPU-built list,
       frustum culling, Hi-Z and two-pass occlusion; also exact mesh bounds,
@@ -1156,14 +1171,21 @@ ends with Operations and Cleanup.
       timeout coarsening (steps 1–5b), the stencil between trees (6a), the
       far 2D level rule, R11G11B10F targets, distance bands and skirts (6b),
       a lighting survey (6c).
-    - Remaining: releases.md's h
-      (near-water cost options, a report), i (Cartographer material
-      selection audit), j (claim check, transition-table audit, cutting
-      `design/terrain-states.md` to intent).
-  - .17 the sky and joining (sky tier from the viewpoint and one coarse
-    sample; the joining cascade); .18 operations (terrain inspectors,
-    capture curation); .19 cleanup (streamline headless_check, a
-    `beacon_util` library).
+    - Moved out or dropped: near water's cost (13.4 ms of 23.8 at the coast
+      on the HD 620; waits for the water's appearance, noted in
+      `versions.md`); the Cartographer's material selection (dropped by the
+      owner). The claim check and the transition-table audit (j) are done.
+  - **.17 the moving sun** (`src/sun.h`; replaced the planned sky and joining,
+    owner 2026-12-19): the sun moves round the sky with world time, in closed
+    form, or stands fixed (`render.sun`); every compared scenario fixes it.
+  - **.18 operations:** F1's tabs renamed (render, terrain added), telemetry
+    summaries in place of histograms, the 64³ test scene, seven stored
+    captures, `baseline/captures-N` tags with `tools/capture_baseline.sh`,
+    the streamlined headless check.
+  - **.19 cleanup:** tests and perf scenarios off the deleted v0.1 scene
+    (the test scene for realistic tests, narrow fixtures for one mechanism),
+    the new `perf-1080p` baseline. A `beacon_util` library, root data in
+    its own cache and the material selection were dropped (owner).
 - **Arc 3, goals and the Dispenser** (v0.2.20–.26): .21 GoalSource on an
   inline executor (claim: run order doesn't change digests); .22 replanning
   (register/withdraw each plan, distance-ring priorities); .23 the
@@ -1269,11 +1291,11 @@ in for the body; edit latency of 2–4 frames accepted from v0.2.31.
   for expected failures that fail once they hold), `test_support.*`,
   `measurements.cpp` (`--time-*`), per-module `tests_*.cpp` (largest:
   terrain tree with Surveyor, states and motion; cartographer), Python checks
-  (gaps under Xvfb, dump terrain, no direct output, validation missing,
+  (seen under Xvfb, dump terrain, no direct output, validation missing,
   ULIDs, textures, imgdiff self-test), fixtures (`blocks_bad/` 12 negative
   definitions, `include_fixture/`).
 - `tools/`: capture checking (`headless_check.sh`, `compare_captures.sh`,
-  `imgdiff.py`), `check_includes.py`, `vendor.py`, `build_tracy_tools.sh`,
+  `capture_baseline.sh`, `terrain_baseline.sh`, `imgdiff.py`), `check_includes.py`, `vendor.py`, `build_tracy_tools.sh`,
   `sample_stacks.sh`, `telemetry_dump.py`, `mint_ulid.py`,
   `gen_block_texture.py`; `fungi_check.py` and `plants_check.py` check the
   flora catalogues (game content).
@@ -1291,18 +1313,19 @@ in for the body; edit latency of 2–4 frames accepted from v0.2.31.
 ## 17. Where the docs lag the code or disagree
 
 Check the code and `releases.md` before relying on these:
-- **Noise:** `deps/noise`, `DESIGN.md`'s index line, the toy-generator
-  stand-in and the v0.3 roadmap still describe stock FastNoise2 with blended
-  key regions, and `design/seed-keys.md` still describes weighted blending;
-  since v0.2.16 d the worldwide per-corner-keyed field in `src/noise` is
-  current (`proposals/global-noise-field.md`). The tier, key-derivation and
-  release material in seed-keys.md is current.
+- **Noise:** the design docs (`design/seed-keys.md`, `design/worldgen.md`,
+  `DESIGN.md`'s index) were revised on 2026-12-20 to describe the worldwide
+  per-corner-keyed field in `src/noise` (our own kernels; FastNoise2 is
+  vendored as a reference only); check them against `src/noise` and
+  `attic/versions-v0.2-arc2.md` if a detail matters. The toy-generator
+  stand-in and the v0.3 roadmap may still mention blended key regions.
 - **Composition:** `world/octave-pyramid`'s recursive composition (and
   glossary terms such as "composed field") describe the v0.2.11 design;
   v0.2.15 f switched to direct sampling.
-- **Releases:** releases.md describes b5's "covered"/sunk-2D draw rule and
-  doesn't yet record the octree overhaul (steps 1 onward, octants as nodes);
-  `design/world-trees.md` and `design/terrain-states.md` are current.
+- **Releases:** releases.md keeps a short summary of arc 2; the octree
+  overhaul's record is in `attic/octree-overhaul.md` (branch tag
+  `archive/octree`). `design/world-trees.md` and `design/terrain-states.md`
+  are current.
 - **Dispenser:** its doc still names the Surveyor as a pull source, whereas
   the World and GoalSource are.
 - **Entity locations:** `data/entity-ledger` and the Vicinity invariants

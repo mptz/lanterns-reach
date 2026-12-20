@@ -1,6 +1,6 @@
 # Beacon — engine brief
 
-> Derived summary, written from commit `60c581e` (2026-12-16). Not
+> Derived summary, written from commit `7712626` (2026-12-20). Not
 > authoritative: the source docs win on any conflict. Slugs (`group/slug`)
 > resolve to headings in `TENETS.md` or `design/*.md`; terms are defined in
 > `GLOSSARY.md`.
@@ -88,7 +88,7 @@ assistants.
   since v0.2.16 the Cartographer runs on in-house SIMD kernels ported from
   it (`src/noise`), which hash each lattice corner with its owning
   region's seed: one worldwide field, identical bits at every SIMD level
-  (`proposals/global-noise-field.md`).
+  (`attic/global-noise-field.md`).
 - **Surveyor** (`world/surveyor`): the World's planner; from viewpoints it
   computes desired residency and issues the delta, level-triggered, with
   hysteresis; it alone decides membership.
@@ -141,23 +141,28 @@ assistants.
   stand-ins named with their expiry; every release ends healthy;
   measurements are deliverables, naming the machine.
 - **Build and test** (`BUILD.md`): CMake + Ninja (`build-debug`,
-  `build-release`), `ctest` (no display needed), `beacon_tests` (in-house
-  `CHECK`, no framework). Every run is a JSON **scenario**
+  `build-release`), `ctest` (no display needed but for Release's
+  `seen_check`, which skips without Xvfb and lavapipe), `beacon_tests`
+  (in-house `CHECK`, no framework). Every run is a JSON **scenario**
   (`engine/scenarios`, `scenarios/README.md`); `tools/headless_check.sh`
-  runs the headless suite on lavapipe under Xvfb with pixel-checked capture
-  comparison. Tracy for profiling.
+  runs the headless suite on lavapipe under Xvfb (seven stored captures,
+  property comparisons, soak, fault checks), at the end of an arc or by
+  agreement; stored captures are compared with a `baseline/captures-N`
+  tag's by `tools/compare_captures.sh`. Tracy for profiling.
 
-## Status (2026-12-16)
+## Status (2026-12-20)
 
-- **Done (v0.1–v0.2.15):** the v0.1 harness (hands, hotbars, tools,
-  preview, containers stub); the chunk payload (Bricks, block states,
-  meshing); the Cartographer API with a toy generator; the two trees; the
-  GPU's seen samples (visibility feedback); coarse 3D to 2,048 units; far surfaces with haze.
-- **In progress, v0.2.16 Motion:** no mesh swapping or gaps while moving.
-  Hysteresis done; the trees' states and the draw rule between 2D and 3D
-  (`design/terrain-states.md`, steps b1–b8); GPU-built draw lists with
-  frustum and occlusion culling; the Cartographer moved onto the
-  worldwide noise field.
+- **Done (v0.1–v0.2.19; arcs 1 and 2 closed, arc 2 on 2026-12-20):** the
+  v0.1 harness (hands, hotbars, tools, preview, containers stub); the chunk
+  payload (Bricks, block states, meshing); the Cartographer API with a toy
+  generator on a worldwide noise field; the two trees; the GPU's seen
+  samples (visibility feedback); coarse 3D to 2,048 units; far surfaces with
+  haze; motion (hysteresis, the trees' states and the draw rule between 2D
+  and 3D, GPU-driven draws with culling); the moving sun (v0.2.17); the
+  test scene, stored captures against `baseline/captures-N` tags, and F1's
+  render and terrain tabs (v0.2.18); tests and perf scenarios off the v0.1
+  scene (v0.2.19).
+- **Next, arc 3 (v0.2.20+):** goals and the Dispenser (`versions.md`).
 - **Not yet built:** GoalSource and the Dispenser (v0.2.21–24, single
   worker first), worker threads (v0.2.31+), the Vicinity and edits on real
   chunk actors (v0.2.41+), simulation rates (v0.2.51+). Then real worldgen

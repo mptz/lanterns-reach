@@ -1,5 +1,9 @@
 # One worldwide noise field: the key regions' shape (proposal)
 
+**Status: decided (owner, 2026-12-11) and built (v0.2.16 d).** Its decisions
+now live in `design/seed-keys.md` and `design/worldgen.md`; this file is kept
+for the record.
+
 Working notes for v0.2.16 step d (`versions.md`): the deep dive on the key
 regions' shape that the owner asked for before anything is measured or
 built (owner, 2026-12-09). Section 1 keeps the scheme as the owner's

@@ -45,8 +45,8 @@ only the keys for what it may generate.
 - **Release tiers, one key per region.** Octaves are grouped by frequency
   band into a few **release tiers** (near, mid, far), each with its own grid
   of key regions in world units, sized to the distance at which the tier's
-  octaves may be released, and one key per region per tier. Each field's
-  seed and rotation in a region are derived one-way from that region's
+  octaves may be released, and one key per region per tier. Each octave's
+  seed in a region is derived one-way from that region's
   tier key (below), so a client holds a handful of tier keys
   rather than one per octave, and a box needs only the keys of the
   tiers whose octaves it uses. This matches information LoD
@@ -72,11 +72,15 @@ only the keys for what it may generate.
   on. All of these assume `surface`-like amplitudes; each field's real
   amplitudes set its own boundaries.
 
-  Each tier's key grid is offset from the others', so their transition
-  lines never coincide.
+  Each tier's key grid is offset from the others', so their region
+  boundaries never coincide.
 
   The tiers above are the long-term placeholders. v0.2.15 built two, near
-  and far (below), and the next paragraphs record how it got there.
+  and far (below), and the next paragraphs record how it got there. They
+  were written for blended key regions; v0.2.16 step d replaced the
+  blending with one worldwide field per octave (below), keeping the two
+  tiers and their spacings (near 2¹³, far 2²⁰), and the blending remarks
+  here are history.
 
   **As built at v0.2.15 step f (owner, 2026-12-05; since superseded, see
   step h below):** near (key spacing
@@ -144,151 +148,81 @@ only the keys for what it may generate.
   are a kilometre or so, far below a far key spacing). Bias-free dimensions (cave
   worlds, an underdark, `worldgen/dimension-profiles`) are dominated by 3D
   noise at large scale, so their far-tier terrain shape is 3D too.
-- **One call per key, field and octave.** For each key point (a key
-  region's centre) and field, a 32-bit **field seed** is derived from the
-  key (v0.2.15: one BLAKE3 per field id, so adding a field changes no
-  other field's seed or rotation); octave j of that field is one FastNoise2 call, a graph of that
-  octave and its domain warps, with seed `field seed + j` (as FastNoise2's
-  own fractal node would seed it internally), and the warp nodes taking
-  seed offsets the same way. One call per octave, rather than one graph
-  summing a field's octaves, keeps each octave separately callable, as
-  `world/octave-pyramid` needs, since a field's octaves fall in different
-  levels and a level evaluates only its own; the cost is a little of
-  FastNoise2's graph fusion. Each octave's
-  spacing and offset are its own (`worldgen/noise-fields`: lattices are
-  not aligned).
-
-  **Superseded in v0.2.15 step f** (owner, 2026-12-05): no level
-  evaluates only its own octaves any more. Every node samples its grid
-  points directly with all octaves of wavelength at least 4 times its
-  spacing, so a tier's octaves are one FastNoise2 FBm call per key
-  (lacunarity 2, the field seed, the region's frame and one random
-  offset), blended over the transitions as below. FBm advances the seed
-  by 1 an octave and offsets nothing, so a tier's sum is 0 at the
-  vertices of its coarsest lattice; the tiers are separate frames, so that
-  shouldn't show, and a per-octave offset is the fix if it does.
-  **v0.2.15 step h (owner, 2026-12-05):** no region offset either (each
-  region's seed and rotation make regions independent, and one offset for
-  all of a band's octaves can't keep their lattices apart: 2ⁱ scaling is
-  exact, so every coarse vertex is a vertex of each finer octave wherever
-  the lattice sits); rotations kept (each region its own grain, none
-  aligned with the voxel grid). No offsets (owner, 2026-12-09); if a grain
-  within a region ever shows, a per-octave rotation is a possible fix,
-  though it is not expected to be needed.
-  The noise is stock FastNoise2 (SuperSimplex for the coarse 2D fields,
-  Simplex for the 3D caves), replacing the earlier hand-written toy
-  noise, with exact floating point, which happens to give the same bits at
-  every SIMD level (same-machine determinism is what is required;
-  `invariant/cartographer/same-machine-determinism`).
-- **Blended fields across key regions.** (As built at v0.2.15: the
-  weight is a linear ramp across a transition band of an eighth of the
-  tier's spacing, centred on the boundary, with no boundary warp. The
-  smooth plateau weights and the boundary warp below are a deferred
-  decision, which may or may not be built; owner, 2026-12-09.) Each key point i has its octave
-  call's output nᵢ and a smooth weight wᵢ with a plateau over its region
-  that falls off in a transition band near the edges; the weights sum to 1
-  everywhere. A weight is a product of 1D weights, one per axis: at q's
-  position in its key interval along that axis, 1 across the plateau with a
-  smooth crossfade to the neighbour near each end, so the product is still
-  a partition of unity. Plateau, edge and corner need no classification:
-  near no edge one weight is nonzero, near one edge two, near a corner four
-  (eight in 3D). With both warps written out, the field is
-
-  `f(p) = Σ wᵢ(q) · nᵢ(p) / √(Σ wᵢ(q)²)`, where `q = p + W(p)`
-
-  - **W, the boundary warp,** decides where transitions lie: the same for
-    every field, public, of small amplitude (below);
-  - **each nᵢ** is one key's octave call, its own terrain warp included,
-    evaluated in its own frame and rotation (below).
-  The two warps never interact: the boundary warp changes only the
-  weights, the terrain warp only what each field outputs.
-
-  Averaging independent fields would shrink their variance (by √2 at an
-  even blend of two); the normalisation restores it exactly, so f has the
-  same statistics everywhere, and since the weights and the denominator are
-  smooth and never zero, f is smooth, with no seams. At any point at most
-  2^d keys (4 in 2D, 8 in 3D) have a nonzero weight. Seeds themselves can't
-  be blended (a hash input has no "between"); fields can.
-- **Local frames and rotations:** (v0.2.15 built one rotation per region
-  and field, not per octave: a tier's octaves share a frame, the point's
-  offset from the region's centre, turned by the region's rotation, over
-  the top wavelength. Per-octave rotation is a possible fix if a shared
-  grain shows, though unlikely to be needed; no offsets, owner,
-  2026-12-09.) Each octave of each field is evaluated in
-  its key point's frame through one affine transform per octave,
-  `fⱼRᵢⱼ · (p − originᵢ) + offsetⱼ`, folding its rotation Rᵢⱼ (derived from
-  the key, per field and octave), its frequency fⱼ and its lattice offset
-  into a single matrix-vector multiply, so coordinates passed to the noise stay within about two
-  key spacings of zero anywhere in the ±10⁹ world, and f32 precision holds
-  (`deps/noise`). The fields are independent, so shifting each one's origin
-  changes nothing about the result's statistics. The rotation (a uniform
-  random 3D rotation from about 96 derived bits, by Shoemake's quaternion
-  method, or an angle for a 2D field) points Perlin's axis bias in a
-  different random direction in each key region and in each octave, so no
-  axis-aligned tendency is shared across the world, and within a region
-  the octaves' biases don't add into a common directional grain (Inigo
-  Quilez's widely used fBm rotates per octave with one rotation-and-scale
-  matrix, the same idea). Since the frequency has to be applied anyway, an
-  independent rotation per octave costs nothing extra; it preserves
-  distances (so precision is unaffected), and applies to isotropic noise
-  only: 2D fields (`landmass`, `uplift`,
-  `surface`'s octaves) rotate about the vertical axis; 3D noise added to a
-  bias may rotate freely, the bias itself (a function of depth below `surface`) not being
-  rotated; a field with a meaningful axis (a vertical gradient, anything a
-  profile shapes by height) rotates only about that axis, or not at all.
-- **Warped boundaries** (a deferred decision: may or may not be built;
-  owner, 2026-12-09): the weights are evaluated at a warped position,
-  wᵢ(p + W(p)), with W a smooth, low-frequency displacement. Every weight
-  is evaluated at the same warped point, so they still sum to 1 exactly and
-  the normalisation still applies. Transition zones then follow no straight
-  grid lines. W may use a public seed: it reveals only where boundaries
-  lie, not terrain. Its amplitude stays well below a plateau's half-width,
-  so a point's nonzero weights remain its own region's and its immediate
-  neighbours'.
-- **The terrain's domain warp lives inside each key's octave call** and is
-  blended with it: warping moves where that key's field is read, never
-  which key's field applies, so it doesn't affect which keys a point needs,
-  and the earlier worry that a strong warp would break the key table is
-  gone. In transition zones two differently warped fields are blended, so a
-  warp feature fades from one field's into another's rather than crossing
-  the boundary coherently; a warp that must stay coherent over long
-  distances would instead be applied once to the blended world, with its
-  amplitude added to `requiredKeys`.
-- **Which keys are called, per box:** the keys whose weight is nonzero
-  somewhere in the box (bounded with the warp amplitude) are found first.
-  For the far tier, each of them is evaluated at every point of the box:
-  coarse octaves are so sparse that multiplying some samples by a zero
-  weight costs nothing that matters. For the near tier, the weights are
-  computed first and each key's call gets only the positions where its
-  weight is nonzero (the position-array API takes any point list); a
-  chunk-sized box usually lies in one plateau, so most chunks need one call
-  per octave.
-- **Cost:** one evaluation per octave in a plateau, 2 to 8 in transitions.
-  For the near tier, with transitions about 32 ft wide in 1024 ft regions,
-  about 18% of voxels need more than one, so the finest octaves cost about
-  1.2× on average; coarse tiers' transitions can be wide (a quarter of the
-  spacing), since coarse octaves are evaluated so sparsely that the
-  multiplier doesn't matter, and wide transitions blend continents gently.
+- **One worldwide field per octave** (owner, 2026-12-11, built in v0.2.16
+  step d; replacing blended key regions on stock FastNoise2). Each octave of
+  each field is one lattice over the whole world, sampled by the
+  Cartographer's own kernels (`deps/noise`), with its corners hashed by the
+  seed of the key region each lies in. There is no blending, no border band,
+  no per-region rotation (owner, 2026-12-09) and no boundary warp (dropped;
+  owner, 2026-12-11), so a field is continuous everywhere with the
+  statistics of one noise, and a region's seed decides nothing outside the
+  corners it owns.
+  - **Ownership:** key regions are axis-aligned, today's grids (3D fields by
+    cell, 2D fields by column), and a lattice corner belongs to the region
+    its world position lies in. It is decided exactly, by integer tests on
+    the corner's indices, for every corner of every box, so every box agrees
+    and there is no seam. Overlapped grids would be a grid at half the
+    spacing, and bands wide enough for any kernel are regions in themselves,
+    so none are used.
+  - **Seeds:** one key per tier and region. Each field's and octave's seed is
+    derived on the client from the region's key, one-way, with a label of
+    the field, the grid and the octave (below), so adding a field changes no
+    other seed. The server sends only what a client can't derive (the keys,
+    from the world seed), batched, and does no per-octave work.
+  - **Octaves stay separate:** one noise call per octave over the whole
+    grid, as `world/octave-pyramid` needs, and a tier's octaves share no
+    frame and no offset: lacunarity is exactly 2, so lattices nest (the
+    nesting-offset question is the owner's, `worldgen/noise-fields`).
+  - **Kinds:** SuperSimplex 2D for the coarse 2D fields, Simplex 2D for the
+    others, Simplex 3D for the caves. Open: cellular noise (a distance to
+    the nearest feature point) would need its own kernel with corner
+    ownership.
+  - **As built (v0.2.16 d):** `src/noise` (kernels ported from FastNoise2's
+    Simplex 2D, SuperSimplex 2D and Simplex 3D, one FastSIMD dispatch, the
+    same bits at every SIMD level); ownership by exact integer tests (3D
+    exactly; 2D against a rational line within 3.3e-4 of a cell of the true
+    boundary, inside `noise::regionPad`'s margin); at most 2 regions an axis
+    to a call, a larger box being split; the octave seed BLAKE3 keyed by
+    the region key over a label of field, grid and octave. The lattice hash
+    is FastNoise2's prime hash.
+- **Which keys a point needs:** a point's value depends only on the keys of
+  the regions owning the corners within the kernel's reach, so a box needs
+  the keys of the regions within that reach of it, and no others.
+  `requiredKeys` and release widen a box by the reach only
+  (`noise::regionPad` at the coarsest octave of the band), with no
+  transition band added. Inside a region's interior a box needs one key a
+  tier; across a boundary, both regions' keys.
+- **Cost** (as measured, v0.2.16 d): about 1.85× stock FastNoise2, weighted
+  by the Cartographer's real requests (1.5 to 2.05× at the finest octave),
+  against a target of under 2×. A box inside a region and one across a
+  boundary cost about the same, since every corner goes through the same
+  ownership tests.
+- **Security consequence:** the lattice hash (FastNoise2's prime hash) is
+  not keyed, so a 32-bit octave seed can be brute-forced from terrain
+  observed in a region. That reveals the octave across that key's region,
+  which a holder of the key already has, and nothing else (below). It also
+  means **the server must never send generated data for places whose keys
+  it withholds**, unless the hash is keyed (then what observation reveals
+  stays within about a kernel's reach of what was seen). A keyed hash
+  (AES-128 measured in the experiment) was dropped as unneeded: fog of war
+  and the key hierarchy are enough (owner, 2026-12-12).
 - **Terrain shape is never public:** its octaves are keyed like everything
   else, and a client gets only the keys for what it may generate.
-- **Cracking a region reveals nothing about any other.** A region's octave
-  seeds are assumed crackable from terrain observed in it (2³² per octave),
-  and that is fine; the requirement is only that what is learnt stops at
-  that region and that octave. It holds because:
+- **Cracking an octave seed reveals nothing about any other octave, field or
+  region.** An octave's seed is assumed crackable from terrain observed in
+  its region (2³² per octave, the lattice hash being unkeyed), and that is
+  fine; the requirement is only that what is learnt stops at that octave in
+  that region. It holds because:
   - tier keys are KDF outputs from the root with their own labels (tier,
     key region), never offsets from a shared seed, so they are independent
     and the root can't be recovered from them;
-  - field seeds are derived one-way from their tier key with their own
-    labels, so a cracked field seed reveals neither the tier key nor the
-    region's other fields or tiers; it does reveal all of that field's
-    octaves in that tier, in that region, since they share the seed, which
-    is acceptable, as they are observed together anyway;
-  - a cracked field nᵢ is unbounded, but it shows only where wᵢ > 0 (its
-    region plus the transition), so it predicts nothing elsewhere: the
-    noise stack cracked influences only a bounded part of the world, which
-    makes this the firmest of the properties;
-  - a plateau shows one field per key, which is what can be cracked;
-    transition zones mix several, which is harder;
+  - each octave's seed is derived one-way from its region's key (BLAKE3
+    keyed by it) with its own label of field, grid and octave, so a cracked
+    octave seed reveals neither the region's key nor the other octaves and
+    fields of that region, nor any other region's;
+  - a point's noise depends only on the keys owning the corners within the
+    kernel's reach, so even a cracked seed predicts nothing past its own
+    region, and nothing past the region's edge by more than that reach;
   - with more regions than 2³² seeds, some regions share a seed by chance,
     but finding which would need the root, so a cracked seed predicts no
     particular region.
@@ -307,40 +241,39 @@ only the keys for what it may generate.
   context label through a proper key-derivation function (HKDF or BLAKE3's
   key derivation): a tier key as "worldgen / tier far / key region (x, y)",
   and from it each purpose as HKDF-Expand with its own label, taking as
-  many bits as it needs ("field surface / seed" for a 32-bit field seed,
-  "field surface / rotation" for about 96 bits). Purposes are derived by
+  many bits as it needs (a label of field, grid and octave for a 32-bit octave seed). Purposes are derived by
   label, never by slicing a key into fixed pieces, so there can be as many
   as needed and adding one later shifts no other. Secrets live on branches no
   client key leads to: ore resolution (`geology/ore-sites`), structure
   plans (`worldgen/structure-plans`), per-world recipes
   (`crafting/per-world-recipes`), Enigma's secrets.
 - **Per-point hashing needn't be cryptographic:** keys and octave seeds are
-  derived once per region with the slow one-way function; lattice points
-  are hashed by FastNoise2's own fast hash with the octave's 32-bit seed
-  (the field seed plus the octave's index).
-  Fast hashes may be invertible from their outputs, which is harmless: the
-  client already holds that region's key, and the security sits in the
-  derivations.
+  derived once per region with the slow one-way function; lattice corners
+  are hashed by FastNoise2's own fast prime hash with the 32-bit seed of the
+  octave and of the region owning the corner. The hash is not keyed, so a
+  seed can be brute-forced from observed terrain. That reveals only that
+  octave in that region, which a holder of the region's key already has, so
+  the security sits in the derivations and in what the server sends (see the
+  security consequence above).
 - **Keys can't be revoked:** a client keeps any key it was given, which is
   fine, since its player was there.
 - **Boxes and keys:** a unit of work (a chunk, or a coarse volume: a
   world-aligned power-of-two box no larger than the key spacing of the
   coarsest tier it holds) touches at most 3 key regions per axis per tier,
-  counting transitions and the boundary warp, so the per-request key table
-  stays at 3×3×3 per tier for key cells and 3×3 for key columns; `requiredKeys` widens each
-  weight's support by the warp amplitude (`worldgen/cartographer`).
+  counting the kernel's reach past the box, so the per-request key table
+  stays at 3×3×3 per tier for key cells and 3×3 for key columns;
+  `requiredKeys` widens the box by that reach only (`worldgen/cartographer`).
 - **Release:** a client receives, per tier, the key cells and key columns
-  touched by its generation radius for that tier, widened by the transition
-  width and the warp amplitude (columns by horizontal distance alone):
+  touched by its generation radius for that tier, widened by the kernel's
+  reach (columns by horizontal distance alone):
   near-tier regions within about 2¹⁴ ft (v0.2.15 step h: two tiers),
-  far-tier across the view radius of 2¹⁷ ft. It can predict at most about one key spacing
-  beyond what it may generate. Secrets stay on server-only branches
+  far-tier across the view radius of 2¹⁷ ft. It can predict at most about a region
+  past what it may generate. Secrets stay on server-only branches
   regardless.
-- **Fallback: the fork** (`deps/noise`): if blended transitions show in
-  practice, or a node type can't be blended (cellular noise, a distance to
-  the nearest feature point, would show doubled cells where fields
-  overlap), the fallback is the fork that hashes each lattice corner with
-  its owner region's seed and region-local index, giving one true field.
-- Open: the number of tiers beyond v0.2.15's two, and their spacings; transition width and
-  plateau shape per tier; how cellular noise is keyed; the derivation
+- **The fork fallback is the scheme itself** (`deps/noise`, owner,
+  2026-12-11): the kernels are our own, each lattice corner hashed with its
+  owner region's seed, giving one true field. Stock FastNoise2 can't do
+  this, and stays vendored as the reference for tests and `--time-noise`.
+- Open: the number of tiers beyond v0.2.15's two, and their spacings; how
+  cellular noise is keyed (it needs its own kernel with corner ownership); the derivation
   function; whether client generation is used at all (`net/replication`).

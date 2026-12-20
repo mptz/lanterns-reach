@@ -327,6 +327,20 @@ file once decided.
   concurrency; recorded as architecturally sound, not planned.
   (`net/client-server-boundary`, `sim/fluids`, `core/chunk-locality`,
   `core/cross-chunk-mechanism`)
+- **render/near-water** — (opened 2026-12-09, owner; moved out of v0.2.16:
+  the water is a placeholder whose appearance needs a deep dive first, this
+  with it; before fluids, `sim/fluids`) near water is expensive on the HD 620:
+  at `coast.json` the translucency passes take 13.4 ms of 23.8, since water is
+  drawn as translucent geometry through the moment-based OIT's two passes, not
+  the single-layer water pass `render/deferred-pipeline` plans. First measure
+  where the time goes (fragments, overdraw, quads). Then report each option's
+  cost and look, for the owner to choose: the single-layer water pass; water
+  at reduced resolution; a nearer translucency limit for water than `kOitFar`;
+  fewer, larger water quads. Also: after a jump one 3D water node next to the
+  viewer can stay missing, and the 2D sea shows through as a dark box; and
+  water under the blue sky looks near-black (a constant ambient and no sky
+  reflection; noted in `render/haze`). Not scheduled. (`render/terrain`,
+  `render/deferred-pipeline`)
 
 ## Resolved
 

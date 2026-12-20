@@ -1,6 +1,6 @@
 #pragma once
 // One worldwide noise field per octave (versions.md v0.2.16 step d, the
-// baseline; proposals/global-noise-field.md). Each octave is one lattice over
+// baseline; attic/global-noise-field.md). Each octave is one lattice over
 // the whole world, its corners hashed with the seed of the key region they
 // lie in, so the field is continuous everywhere with no blending, and a
 // region's seed decides nothing outside the corners it owns.

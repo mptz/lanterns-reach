@@ -21,6 +21,4 @@ here.
 **Not authoritative** once a decision has moved to `design/` or `versions.md`:
 those win. Current behaviour is in the code and `releases.md`.
 
-Today:
-- `global-noise-field.md`: the key regions' shape for one worldwide noise field
-  (v0.2.16 d).
+Today: none.

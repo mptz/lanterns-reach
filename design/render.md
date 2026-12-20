@@ -37,8 +37,9 @@ bandwidth where it buys material richness and image quality.
      of a lighting pass of about 1.6 to 1.9 ms on the HD 620.
   4. **Translucency** — MBOIT, two passes over translucent geometry only.
   5. **Water surface** — single-layer forward pass (tint/absorption + SSR).
-     *[not reached: water is drawn through the translucency passes; near water's
-     cost is noted for later with the water's deep dive, v0.2.16.]*
+     *[not reached: water is drawn through the translucency passes; near water is
+     expensive on the HD 620 (13.4 of 23.8 ms at `coast.json`, the
+     translucency passes); see `design/open-questions.md`; not scheduled.]*
   6. **Resolve** — haze (`render/haze`), TAA (`render/anti-aliasing`), then
      tonemap → swapchain. Built in v0.2.15: the haze runs in the present
      pass after translucency and before tonemapping; TAA is not built.
@@ -190,10 +191,11 @@ bandwidth where it buys material richness and image quality.
     radius with it, and each coarser rung stays at least as far out as the
     one inside it; changing a setting re-plans the mosaic, like a viewer
     moving. The placeholders above suit the default of 256 blocks.
-  - **A is kept as the comparison:** rung radii of zero give real blocks
-    out to the handover (about 1.6 px per block at 1,000 units, the
-    farthest the handover makes sense for real blocks). Both are judged on
-    the same scene from v0.2.12.
+  - **Comparison A, dropped (owner, 2026-12-04):** rung radii of zero would
+    give real blocks out to the handover (about 1.6 px per block at 1,000
+    units, the farthest the handover makes sense for real blocks). Full
+    detail that far is too costly to want, so A is not built; its figures
+    are the rationale for the rungs.
   - **Rungs beyond the handover** (2- and 4-unit blocks kept at about
     1–2 px out to about 6,000 units, keeping blocky silhouettes to about a
     mile) are option B, arc 7 (`versions.md`), built only if the surface
@@ -223,7 +225,6 @@ bandwidth where it buys material richness and image quality.
   (`design/terrain-states.md`, "Sub-cubes"). The other exceptions are the
   Vicinity's Bricks and edited chunks (their blob is kept, and their Brick
   rebuilt from it to remesh).
-  | Beyond the terrain | — | — | the sky (`world/surveyor`'s first tier) |
 
 - **Far: a simplified surface with face-weighted shading** *[not reached:
   far surfaces are smooth triangles today, below]*. A column node's
@@ -327,13 +328,14 @@ bandwidth where it buys material richness and image quality.
     including sky exposure (`render/shadows`), so the transitions between
     them don't show.
 - **Open:**
-  - The rung radius and the handover, tuned by eye against A; whether
+  - The rung radius and the handover, tuned by eye; whether
     option B is wanted; whether `rungRadius` should be shared with the 2D's
     level rule.
   - Quads out to the handover: block meshes don't merge on slopes (about
-    a quad per column), so roughly 0.5 million columns' worth, perhaps
-    2–5 MB of VRAM (unmeasured, against about 10–25 MB for A);
-    height-field ray-marching if it is too high.
+    a quad per column). Measured in v0.2 arc 2 at `far-field.json`'s
+    camera: the 2D's blocks within 2,048 units are 199,870 quads (1.52
+    MiB), and the 3D's 2- and 4-unit rungs are about 0.5 and 0.9 MiB. That
+    is affordable, so height-field ray-marching stays only an option.
   - Each coarse block's material: the stage ladder's coarse materials and
     superclasses at 2- and 4-unit spacing (`world/progressive-lod`).
   - *(Answered: the joint between the 2D and the 3D is the stencil, with
@@ -395,9 +397,8 @@ short, for the renderer:
     them. The far terrain's density doesn't follow them: it follows the
     view radius alone (`far_tolerance.h`: contrast (1 − d / R)², floored at
     5%, within 0.02 of the first haze's 1 − h to a quarter of the radius).
-  - **The haze colour is the sky's.** Until the sky has tiers
-    (`world/surveyor`'s first tier, planned for v0.2.17) it is the one flat
-    daytime blue, and the haze is reconciled with the sky then.
+  - **The haze colour is the sky's:** today the one flat daytime blue,
+    also under the moving sun.
   - **Cost** on the HD 620 is under 1 ms (about 0.7 ms) for the blur. The
     GPU time of the blur and of all the passes are separate counters, so the
     haze's price stays visible.
@@ -687,6 +688,11 @@ short, for the renderer:
   chunk meshes through the render graph; cutout blocks need a discard
   shader.
   - **One directional caster at a time:** the dominant of sun/moon.
+    *[Built in v0.2.17: the sun's direction only. It is a closed form of
+    world time: a circle on the sky at a latitude, tipped so its lowest
+    point stays above the northern horizon. The cycle, latitude and lowest
+    point are settings; it is fixed for tests and captures. No shadows,
+    moon or colour change yet; the 10-minute cycle is a placeholder.]*
   - **Contain far-cascade cost** (our voxels are ~27× denser than
     Minecraft's): far cascades draw LOD meshes, are cached and refreshed in
     rotation (near cascade every frame), and cull chunks per cascade. Edits
