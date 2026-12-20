@@ -3353,3 +3353,74 @@ holds at the close:
 - **Acceptance 5:** the owner judged the scene and captures good ("a
   microcosm of the game in its v0.2 state") and the terrain tab on the
   HD 620.
+
+## v0.2.19: cleanup of arc 2 (closed 2026-12-20)
+- **The split** (owner, 2026-12-20): tests wanting a realistic pocket of
+  the game use `scenarios/test-scene.json`; tests of one mechanism use
+  narrow scenes of their own, inline (`parseScenario` on a string) or in
+  `tests/fixtures/`.
+- **a. To the test scene:** `perf-1080p.json` (the overview camera,
+  1920 × 1080); `views/all_views.json` (the ghost-on-glass camera, which
+  has a block in reach for the orientation and targeting features: 13
+  views drawn, as before); `measurements.cpp`'s bulk-fill report and
+  `--time-meshers` case; `testNoInterningAfterLoad`, aimed straight down
+  at the chunk's middle rather than at a coordinate of the scene's.
+- **b. Fixtures:**
+  - `testScenarioIncludeAndScene`: `tests/fixtures/include_base.json`
+    and an inline scenario including it (scene appended, camera pos
+    overridden with look kept, features and events replaced, the checks
+    inherited; overwrites in order, a rotated log). It also loads every
+    `scenarios/captures/*.json` now, beside `headless/`.
+  - `testPinnedDigests`: an inline fill, digest 1470303258590204361 (the
+    v0.1 scene's was 1243621874014904966).
+  - `testFrameBitsFromMasks`: inline glass shapes (an L, a ring, a box
+    with a hollow, colours touching, glass against dirt, glow under glass,
+    glass beside the grate) beside the random blob.
+  - `testBulkFill`: grass and a first glass overwritten in the fill, so
+    exactly 4 live entries (air, stone, dirt, glass_blue).
+  - `soak-short.json` (and `soak-long`, `soak-1080p[-host]`, which
+    include it): a 32 × 32 scene of its own, 8 × 8 patches of grass and
+    gravel on stone, walls, logs and furnaces in every orientation, glass,
+    a lamp and glow. Sized by measurement against the v0.1 scene's soak
+    (patches of 2, 4, 8 and 16 tried): uploads mean 15.4 KiB a frame
+    (15.3), occupancy max 53.0% (52.6%), worst-buffer contiguity min
+    0.158 (0.167), 2 buffers (2).
+  - `one-frame.json`: one stone block.
+- **c.** `scenarios/v0.1-scene.json` and `headless/xghost.json` deleted;
+  the missing-`camera.pos` error now suggests `test-scene.json`.
+- **`--time-meshers`, the test scene** (Release, lavapipe machine): greedy
+  1.38 ms, 1,914 quads (213 translucent), 16.6 KiB, 9.75 faces a quad;
+  unmerged 1.10 ms and per-cell 8.42 ms, 19,852 quads. Translucent: 808
+  unmerged, 203 merged without the side constraint, 213 with it (+4.9%).
+  Coplanar neighbouring opaque faces: 32,997 mergeable, 2 split by
+  orientation, 8 by material only, 844 different textures.
+- **Acceptance 1:** Clang, `-Werror`, no warnings; Release and Debug
+  37/37.
+- **Acceptance 2:** nothing outside the history loads `v0.1-scene.json`;
+  no fixture test reads `test-scene.json`.
+- **Acceptance 3:** `tools/headless_check.sh` passes, Release (50) and
+  Debug (51, with the validation-layer check); the seven captures are
+  identical to `baseline/captures-1`.
+- **Acceptance 4, the new `perf-1080p` baseline** (owner, 2026-12-20, HD
+  620, Mesa 25.0.7, `--gpu-report`, mean over 1,380 frames after 120 of
+  warm-up; the scene of `baseline/captures-1`, the overview camera):
+
+  | Pass | ms |
+  |---|---|
+  | draws | 0.016 |
+  | gbuffer | 1.451 |
+  | hiz | 1.505 |
+  | occlusion | 0.022 |
+  | gbuffer2 | 0.012 |
+  | lighting | 3.055 |
+  | absorbance | 0.171 |
+  | translucent | 0.120 |
+  | blur | 1.288 |
+  | present | 2.459 |
+  | ui | 0.063 |
+  | **total** | **10.163** |
+
+  Not comparable with the v0.1 scene's: the last recorded on it are
+  v0.2.5's (11.3 ms in all, a pass list without hiz, occlusion or blur;
+  `attic/releases-v0.2-arc1.md`), and the overview sees the whole chunk
+  from outside where the v0.1 view stood inside a 32 × 32 corner.

@@ -383,7 +383,7 @@ docs.
   from a `baseline/captures-N` tag rather than stored. *Claim: the
   planner's state can be inspected live, and a capture rebaseline is one
   reviewed step.* `engine/telemetry`, `world/surveyor`.
-- **v0.2.19 Cleanup of arc 2** (detailed below): the unit tests and the
+- **v0.2.19 Cleanup of arc 2** (**CLOSED 2026-12-20**; detailed below): the unit tests and the
   performance scenarios moved off `v0.1-scene.json`: those wanting a
   realistic pocket of the game to the test scene, those about one
   mechanism to narrow fixtures of their own; the v0.1 scene deleted.
@@ -2231,7 +2231,9 @@ owner 2026-12-19; v0.2.19); the GPU terrain captures
 (`tools/terrain_baseline.sh`).
 
 ## v0.2.19 — Cleanup of arc 2
-- Status: **SPECIFIED** (owner, 2026-12-20).
+- Status: **CLOSED 2026-12-20** (criteria 1–4 pass; 4 measured by the
+  owner on the HD 620). The choices and measurements are in
+  `releases.md`.
 - **The aim** (owner, 2026-12-20): no test coupled to a scene that
   changes for other reasons, so no later migration like this one. Planned
   for v0.2.18 by the owner but written out of its scope; moved here rather
