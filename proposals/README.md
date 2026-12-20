@@ -24,3 +24,5 @@ those win. Current behaviour is in the code and `releases.md`.
 Today:
 - `global-noise-field.md`: the key regions' shape for one worldwide noise field
   (v0.2.16 d).
+- `test-scene.md`: a 64³ test scene replacing the v0.1 scene for captures,
+  and the lavapipe captures it needs, at most ten (v0.2.18).

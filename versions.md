@@ -376,12 +376,13 @@ docs.
   moves round the sky with world time, in closed form, or stands fixed
   for tests and captures. *Claim: the sun's direction depends on world
   time alone, and a fixed sun changes no capture.* `render/shadows`.
-- **v0.2.18 Operations: terrain inspectors and capture curation:** memory
-  per kind and level (CPU and VRAM), Cartographer request timings, the
-  hole count over time; tooling to curate scenarios and captures (naming,
-  pruning, reviewed rebaselines). *Claim: the planner's state can be
-  inspected live, and a capture rebaseline is one reviewed step.*
-  `engine/telemetry`, `world/surveyor`.
+- **v0.2.18 Operations: terrain inspectors and capture curation**
+  (detailed below): a terrain tab on F1 (memory per kind and level, CPU
+  and VRAM; Cartographer request timings; the hole count as numbers);
+  a 64³ test scene and at most ten lavapipe reference captures, rebuilt
+  from a `baseline/captures-N` tag rather than stored. *Claim: the
+  planner's state can be inspected live, and a capture rebaseline is one
+  reviewed step.* `engine/telemetry`, `world/surveyor`.
 - **v0.2.19 Cleanup of arc 2:** contents decided when it starts. Noted so
   far: the headless check streamlined (fewer captures, more in each; run
   only by agreement until then, owner 2026-12-04); a `beacon_util`
@@ -2131,6 +2132,50 @@ Headless:
 
 Display-required:
 4. The owner judges the moving sun.
+
+## v0.2.18 — Operations: terrain inspectors and capture curation
+- Status: **BEING SPECIFIED**. a is decided (`proposals/test-scene.md`);
+  b is to be specified next.
+- **The aim** (owner, 2026-12-19): the reference captures exist to catch
+  unexpected regressions in what the player sees, and are kept few,
+  since they will grow again; the planner's state is readable live
+  without adding telemetry cost.
+
+### Scope
+- **a. Capture curation** (`proposals/test-scene.md`, decided
+  2026-12-19).
+  - **A 64³ test scene** (`scenarios/test-scene.json`), the whole chunk,
+    every block type players see (not `probe`), in five districts: a
+    gallery of the opaque blocks, a glass garden with water, a roofed
+    lamp hall, a workbench for interactions, and a cave open through the
+    chunk's south face.
+  - **At most ten stored lavapipe images**, each a lit view and one
+    capture of one run (no stitching), each covering several features;
+    eight are chosen, two slots are spare. Intermediate buffers, developer
+    overlays and `probe` are left out; they still run, unstored. The
+    property comparisons (order invariance, the variant runs, merged
+    against per-cell quads, the moved mesh) run at the stored views and
+    don't count.
+  - **A camera event** in scenario events, so one run can do the
+    interactions at several places.
+  - **References rebuilt, not stored** (GitHub's free-tier bandwidth): an
+    annotated `baseline/captures-N` tag names the reference commit, its
+    message the provenance (why it moved, the images that changed, the
+    version, compiler and Mesa). `tools/capture_baseline.sh` builds the
+    tag in Release in a worktree under `build-capture/` and runs the
+    tag's own capture set into `build-capture/<tag>/`, rebuilding only if
+    that is missing or the compiler or Mesa changed. The compared
+    captures come from Release too. A rebaseline: the changed images
+    reviewed, then a new tag.
+- **b. The terrain tab on F1** (to be specified). Agreed so far (owner,
+  2026-12-19): memory per kind and level (CPU and VRAM), Cartographer
+  request timings, and the hole count, read live for the tab; numbers,
+  not a graph; no new histograms (they have a cost).
+
+### Out of scope
+Moving the unit tests and the performance baseline off
+`v0.1-scene.json` (once the new scene and its captures are settled,
+owner 2026-12-19); the GPU terrain captures (`tools/terrain_baseline.sh`).
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
