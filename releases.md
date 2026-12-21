@@ -232,8 +232,9 @@ What still holds from them:
 - **Checked on the HD 620** (`tools/terrain_baseline.sh` against v0.2.21's
   g runs): four captures identical, `ocean-horizon` differing faintly under
   the water (8/255, the scenario whose made-by counts already vary with the
-  readback). Every digest differs (the order of making changed, and the
-  runs aren't settled at frame 1,200). Made-by and 3D items drawn at the
+  readback). Every digest differs: a capture waits for the terrain to be
+  whole (`kTerrainWaitFrames`), so these are settled mosaics, and what
+  settles differs with the order of making. Made-by and 3D items drawn at the
   end:
 
   | Scenario | sample2d | sample3d | sweep | 3D items | Cube requests |
@@ -246,11 +247,16 @@ What still holds from them:
 
   Eager and probe counts unchanged (underground's 63 probes). No node
   installed that its plan no longer wants (underground: 423 installs).
-- **A probe's one-frame gap, found, not caused, by a:** the owner saw sky
-  in underground between a black probe's removal and its terrain's install.
-  `sweepProbes` retires a made node's probe once its meshes are on the GPU,
-  but the node is drawn an update later, so for a frame neither covers it.
-  The same in v0.2.21 on `--fixed-clock` (underground: 70 probes retired
-  this way, 66 of their nodes drawn one update later, in both); a changes
-  only the order, so where the gaps fall.
+- **Sky through holes while underground fills in** (the owner saw it on
+  the HD 620): frames captured without the capture's wait (a local change,
+  not kept), sky pixels above the HUD every 2 frames on `--fixed-clock`.
+  v0.2.21 shows holes from frame 30 to 58, peaking at 27,162 pixels at
+  frame 40; after a, from frame 30 to 68, peaking at 19,440 at frame 48.
+  Not a gap between a probe's removal and its node's mesh: `drawFlags`
+  retires the probe and turns the node's items on in the same call (an
+  earlier reading of a one-update gap was this lag in the check, not on
+  screen), and holes hold for several frames. Most likely unmade leaves
+  with no probe: the Surveyor flags one only wholly below the ground and
+  beside a made node that isn't solid (`markFrontierProbes`). a changes
+  which leaves wait, and how long.
 - Release and Debug ctest 37/37, no warnings.
