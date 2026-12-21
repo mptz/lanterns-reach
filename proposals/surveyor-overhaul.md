@@ -163,8 +163,8 @@ coverage exists at runtime in any form.
 
 | Layer | Owns | Doesn't |
 |---|---|---|
-| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep; **the consequences of each mutation** recorded as work lists (below) | Plan, build, keep wants, call the Cartographer, call back into anything; decide budgets, timing or priority |
-| **The Surveyor** | The trees; intent (the plan: what is wanted, at what detail, how eagerly); the wants (signals, expiry); when to plan (the replan score, below); consuming the trees' work lists under budgets, timing and priority: goal actors' registration and withdrawal, installs, the outputs; the sweep's credit; its own threading | Meshes' GPU side, items, uploads; keeping invariants by hand; walking the trees to find work |
+| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep; **secondary indexes** of the states the Surveyor acts on, kept by the transitions (below) | Plan, build, keep wants, call the Cartographer, call back into anything; decide budgets, timing or priority |
+| **The Surveyor** | The trees; intent (the plan: what is wanted, at what detail, how eagerly); when to plan (the replan score, below); acting on the trees' indexes under budgets, timing, priority and heuristics: goal actors' registration and withdrawal, installs, the outputs; the sweep's credit; its own threading | Meshes' GPU side, items, uploads; keeping invariants by hand; walking the trees to find work |
 | **The view** (`TerrainView` today; the output side) | Render items, versions, uploads, held meshes off the GPU, the draw flags as they reach the renderer | Change the trees or the wants; decide what is made or drawn |
 
 The owners in `design/terrain-states.md` ("no field has two writers")
@@ -189,7 +189,7 @@ Grouped by direction; names are placeholders.
   - `setBudgets(...)`, `setRules(...)`, `setClock(fixed or wall)`
 - **The step:** `advance(frame budget)`, the frame thread's call (today's
   `TerrainView::update`): installs what has landed, plans if the replan
-  score says so, consumes the trees' work lists (registering and
+  score says so, reads the trees' indexes (registering and
   withdrawing goal actors, publishing outputs), and runs inline work while
   the executor is inline. With workers, it never waits on them.
 - **When to plan: a score, not either-or** (owner, 2026-12-21). Today the
