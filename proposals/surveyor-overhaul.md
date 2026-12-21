@@ -163,8 +163,8 @@ coverage exists at runtime in any form.
 
 | Layer | Owns | Doesn't |
 |---|---|---|
-| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep | Plan, build, keep wants, call the Cartographer, call back into anything |
-| **The Surveyor** | The trees; intent (the plan: what is wanted, at what detail, how eagerly); the wants (signals, expiry); goal actors' registration, marks, install and drops; the sweep's credit and the budgets; the outputs; its own threading | Meshes' GPU side, items, uploads; keeping invariants by hand |
+| **The trees** (`Terrain` today, renamed: `TerrainTrees`?) | The quadtree and octree: nodes, sibling sets, octant nodes, generations; per-node state grouped by owner (shape and intent; made state; output state); **the invariants**: every mutation is a transition from one valid state to another, and what an invariant implies (a probe owed, a parent held) is derived state the trees keep; **the consequences of each mutation** recorded as work lists (below) | Plan, build, keep wants, call the Cartographer, call back into anything; decide budgets, timing or priority |
+| **The Surveyor** | The trees; intent (the plan: what is wanted, at what detail, how eagerly); the wants (signals, expiry); when to plan (the replan score, below); consuming the trees' work lists under budgets, timing and priority: goal actors' registration and withdrawal, installs, the outputs; the sweep's credit; its own threading | Meshes' GPU side, items, uploads; keeping invariants by hand; walking the trees to find work |
 | **The view** (`TerrainView` today; the output side) | Render items, versions, uploads, held meshes off the GPU, the draw flags as they reach the renderer | Change the trees or the wants; decide what is made or drawn |
 
 The owners in `design/terrain-states.md` ("no field has two writers")
@@ -188,10 +188,22 @@ Grouped by direction; names are placeholders.
     see item ids)
   - `setBudgets(...)`, `setRules(...)`, `setClock(fixed or wall)`
 - **The step:** `advance(frame budget)`, the frame thread's call (today's
-  `TerrainView::update`): installs what has landed, re-establishes the
-  invariants for what changed, plans if due, registers and withdraws goal
-  actors, and runs inline work while the executor is inline. With
-  workers, it never waits on them.
+  `TerrainView::update`): installs what has landed, plans if the replan
+  score says so, consumes the trees' work lists (registering and
+  withdrawing goal actors, publishing outputs), and runs inline work while
+  the executor is inline. With workers, it never waits on them.
+- **When to plan: a score, not either-or** (owner, 2026-12-21). Today the
+  view replans when the viewpoint has moved 16 units, or, if refinement
+  is left, when 0.5 s has passed. In its place, one score that time and
+  movement both add to, the plan running when it crosses a threshold:
+  for example s = d / D + t / T (d the distance moved since the last plan,
+  t the time since it), a plan when s ≥ 1, so 8 units and 0.25 s together
+  replan. Further terms if they earn their place (the view turning, which
+  moves what the screen shows without moving the viewpoint; the planned
+  work left), each with its own scale. Time is the run's clock, so the
+  fixed clock keeps runs repeatable. The scales are the Surveyor's
+  tuning, measured against how often today's rule plans on the walk and
+  `jump.json`.
 - **Outputs** (a delta stream, consumed by the output side):
   meshes to install (node meshes, probe boxes, water boxes) with their
   versions; items to show and hide; items to retire. The output side
@@ -244,6 +256,49 @@ behind it owe probes in the same transition; the output side shows a probe
 box for every leaf that owes one and has none drawn. The rule that today
 runs on a cadence becomes a consequence of each change, whoever made it.
 
+**Consequences as work lists** (owner, 2026-12-21). Besides keeping its
+invariants, each mutation records what it calls for, mechanically, in
+lists the trees keep, so nothing has to walk the trees to find work. For
+example:
+
+- **Wanted and unmade:** a node that became wanted with nothing making
+  it (a split's children, a merge back, an expiry undone). The build
+  today finds these by walking every leaf each pass (`plan2D`, `plan3D`).
+- **Work no longer wanted:** a node that lost its want while marked in
+  flight, so its goal actor can be withdrawn (v0.2.22 b's input).
+- **Probe owed, probe no longer owed:** today found by
+  `markFrontierProbes`' walk over every leaf.
+- **To show, to hide, to retire:** the output side's changes, today found
+  by the draw rule's walk over the whole tree (`computeDrawFlags`).
+- **Released:** nodes whose retirement completed, with what the output
+  side must drop.
+
+The lists hold facts, not decisions: which node, what changed, its
+generation. Whether and when to act, in what order and within what
+budget, is the Surveyor's, as it consumes them. Several mechanisms already
+have this shape: the in-flight list and the settled list of goal actors,
+the wants table, the swap set, the view's pending and made uploads, the
+GPU's release queue.
+
+- **Net change per node:** an entry is keyed by node and kind, so a node
+  that becomes wanted and then unwanted within one edit leaves nothing,
+  and one wanted twice is listed once.
+- **Published at commit:** an edit's entries are appended to the lists
+  as it commits, so a consumer sees the consequences of whole edits only.
+- **Stale entries are skipped, not prevented:** a consumer checks an
+  entry's generation (and, where it matters, that the fact still holds)
+  when it acts, so a list can be consumed later, or elsewhere, without
+  holding the trees still.
+
+*Sharing them under QSBR.* Mostly they don't need it. A batch published
+at commit is immutable, its ownership passes to its consumer (moved, as
+a message, not shared), and its entries name nodes by generation-checked
+ids, so a node freed after the batch was made shows as a stale entry and
+is skipped. Neither the batch nor the nodes it names need a grace period
+on its account. QSBR is still needed where a reader walks the trees
+themselves while a writer can free nodes, which includes a consumer that
+reads a node's data beyond what its entry carries.
+
 **Local invariants at once, neighbourhood invariants at commit.** An
 invariant of one node (drawn ⇒ installed ⇒ meshed ⇒ classified; a split
 node isn't chunk-sized; eager ⇒ wanted) is checked and completed inside
@@ -279,6 +334,7 @@ compile to what a hand-written check would, or to nothing.
 | **Strong, generation-checked ids** (`NodeRef`, `SetRef`, as v0.2.21 e made them; distinct types for column and cube nodes, and for items) | A stored id can't name a freed or reused node unnoticed; a column id can't be passed where a cube id is meant | A generation compare at use (already paid) |
 | **Typed results for state-dependent calls** (a lookup returns `std::optional<UnmadeLeaf>`, a thin handle, and `install` takes one) | An operation that needs a state can only be called with a handle proving it, checked once where the handle is made | A reference and an id; the check once, at the lookup |
 | **Derived state updated inside the trees** (probe owed, held) | The Surveyor can't forget to recompute it | Proportional to the dirty set, against today's full walks per mark |
+| **Work lists filled by the mutations** (net change per node and kind, published at commit) | Every consequence of a change is recorded where the change happens; no consumer needs a walk to find it | An entry per change; replaces the walks of `plan2D`, `plan3D`, `markFrontierProbes` and the draw rule |
 
 What the types can't hold, the edit's commit does (the neighbourhood
 invariants), and what the commit can't cheaply prove the backstop checks
@@ -302,7 +358,8 @@ published view.
 | `reportDraw`, `reportUnmeshed`, `reportSeen`, `clearSeen` | Surveyor inputs, by item |
 | `setMesher`, `setReinstall`, `setEvictVisitor` callbacks | Gone: outputs are deltas; meshing's pure half is a goal actor's turn with its rules copied in |
 | `markFrontierProbes`, `syncFrontierProbes`, `addProbes`, `sweepProbes` | One probe rule in the Surveyor, run on the dirty set; probe boxes as outputs |
-| The view's replan cadence (`kReplanDistance`, `kRefineWait`) | The Surveyor's |
+| The view's replan cadence (`kReplanDistance`, `kRefineWait`) | The Surveyor's replan score |
+| The build's walks for work (`plan2D`, `plan3D`), the probe mark's, the draw rule's | The trees' work lists, consumed by the Surveyor |
 | `Terrain` node and tree operations | `TerrainTrees`, private to the Surveyor |
 | The draw rule (`computeDrawFlags`, `cover`, `cover3`) | The Surveyor decides what is drawn; the output side applies it |
 
@@ -320,13 +377,14 @@ measurements recorded, so the overhaul can pause between any two.
    only through an edit that commits; owner passkeys on the field groups;
    operations in place of field setters; the probe owed and the held
    parent as derived state, completed at commit; make before break as a
-   transition rule. Claim: the uncovered count falls to zero after the
+   transition rule; the work lists, filled by the operations, with the
+   build and the probe mark consuming them in place of their walks. Claim: the uncovered count falls to zero after the
    first frames on all three scenarios (or each remaining case explained),
    and `validate` and the coverage walk pass after every edit in the
    terrain tests.
 3. **One front door.** Signals, budgets, the clock and the renderer's
    feedback go through the Surveyor; the view stops calling `Terrain`'s
-   mutators; the view's replan cadence moves in. The Surveyor owns the
+   mutators; the view's replan cadence moves in as the replan score. The Surveyor owns the
    tree (`TerrainView` holds the Surveyor only). Claim: identical
    behaviour (digests and captures) on `--fixed-clock`.
 4. **The trees private.** Building, goal actor bookkeeping and installs
@@ -389,6 +447,10 @@ worker then runs under a Surveyor that already owns the boundary.
   or kept synchronous inside the Surveyor's turn while it is on one thread.
 - **What the dirty set costs** against today's full walks, measured in
   stage 2.
+- **The replan score's terms and scales,** and whether planned work left
+  (refinement pending) adds to it or only time and movement do.
+- **Which work lists,** and whether the output side's (show, hide, retire)
+  are the trees' lists or computed by the Surveyor from them.
 - **How far typed handles go:** which state-dependent operations take a
   handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only check
   their precondition, where handles would multiply types without catching
@@ -403,3 +465,10 @@ worker then runs under a Surveyor that already owns the boundary.
   another, so the Surveyor focuses on intent; the type system is used
   where its runtime cost is negligible. Recorded as goal (d), with the
   mechanisms above; the API's details are still for review.
+- **2026-12-21 (owner): a replan score.** Time and movement both add to
+  one score, a plan running when it crosses a threshold, in place of
+  today's either-or rule.
+- **2026-12-21 (owner): consequences as work lists.** The trees' mutations
+  record the work they call for in lists, mechanically, so no exhaustive
+  walk is needed to find it; budgets, timing and priority stay in the
+  Surveyor.
