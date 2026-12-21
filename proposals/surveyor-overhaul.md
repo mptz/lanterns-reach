@@ -699,6 +699,32 @@ measurements recorded, so the overhaul can pause between any two.
 - **Checked:** every terrain baseline's digest and capture identical to
   v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
 
+### Stage 2d, built (2026-12-21): secondary indexes
+
+- **The order made explicit first:** the build registered work in its
+  walks' order where rank and distance tied; it now sorts by eager,
+  distance, then box (the 2D's sets by box). Every terrain baseline
+  identical: the walk order decided nothing.
+- **The mechanism:** `TreeIndex` (Make3D, Replace3D, Make2D), each a
+  predicate over the node's own state (`Terrain::inIndex`); a dense
+  vector per index and a back-position per node, kept by `touch`, which
+  every operation that changes a predicate's input calls on the nodes it
+  changed (roots added, split, merge, free, reset, want, retire, install,
+  meshing and unmeshing, discard, certify). `Terrain::validate` checks
+  each index exactly against its predicate over every node.
+- **The build reads them:** `plan3D` takes its candidates from Make3D and
+  Replace3D, `plan2D` its parents from Make2D, in place of walking the
+  trees; the conditions on ancestors (no certain ancestor, the column root
+  made, a held node above, the 2D's made chain) are checked per candidate
+  by walking up.
+- **Tree unit test:** `testIndexes`, 1,200 random splits, merges, wants
+  and retires on a terrain tree and an octree, valid with every index
+  equal to its predicate after each.
+- Not yet: in-flight-but-unwanted (v0.2.22 b's), owes-a-probe and held,
+  which come with 2e's derived state.
+- **Checked:** every terrain baseline's digest and capture identical to
+  v0.2.22 a's on the HD 620; Release and Debug ctest 37/37.
+
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
 can't break them. Stages 3 to 5 are the restructuring; each is a refactor

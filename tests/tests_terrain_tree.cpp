@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cmath>
 #include <numbers>
+#include <random>
 #include <cstdlib>
 #include <limits>
 #include <map>
@@ -357,6 +358,64 @@ void testTree() {
     CHECK(t.liveNodes() == 1 && t.splitNodes() == 0 && t.node(r).isLeaf());
     t.removeRoot(r);
     CHECK(t.roots().empty() && t.liveNodes() == 0 && t.splitNodes() == 0);
+}
+
+// The secondary indexes (proposals/surveyor-overhaul.md stage 2d), a tree
+// unit test: random sequences of the tree's operations (split, merge, want,
+// retire) on a terrain tree and an octree, nothing made; after each, every
+// index equals its predicate over every node (Terrain::validate's exact
+// check) and the tree is valid.
+void testIndexes() {
+    std::mt19937_64 rng(20261221);
+    int ops = 0, bad = 0;
+    std::size_t most3D = 0, most2D = 0;
+    for (int run = 0; run < 4; ++run) {
+        Terrain t("index test");
+        const TerrainNodeId col = t.addColumnRoot(0, 0);
+        const TerrainNodeId cube = t.addCubeRoot({NodeKind::Cube, {0, 0, 1 << 13}, 10});
+        auto nodesOf = [&](TerrainNodeId root) {
+            std::vector<TerrainNodeId> out, stack{root};
+            while (!stack.empty()) {
+                const TerrainNodeId id = stack.back();
+                stack.pop_back();
+                out.push_back(id);
+                for (TerrainNodeId c : t.node(id).children()) stack.push_back(c);
+            }
+            return out;
+        };
+        for (int i = 0; i < 300; ++i) {
+            const std::vector<TerrainNodeId> all = nodesOf(rng() % 2 ? cube : col);
+            const TerrainNodeId id = all[rng() % all.size()];
+            const TerrainNode& n = t.node(id);
+            const bool parentWanted = n.isRoot() || t.node(n.parent).detail() != Detail::None;
+            switch (rng() % 4) {
+                case 0:
+                    if (n.isLeaf() && n.box.log2Size > cartographer::kChunkLog2 + (n.box.kind == NodeKind::Column ? 9 : 0) &&
+                        n.detail() != Detail::None)
+                        (void)t.addChildren(id);
+                    break;
+                case 1:
+                    if (!n.isLeaf()) t.merge(id);
+                    break;
+                case 2:
+                    if (parentWanted) {
+                        static constexpr Detail kDetails[] = {Detail::Full, Detail::Coarse2, Detail::Coarse4, Detail::Coarse8};
+                        t.want(id, kDetails[rng() % 4], rng() % 4 == 0);
+                    }
+                    break;
+                case 3:
+                    if (n.box.kind == NodeKind::Cube) t.retire(id);
+                    break;
+            }
+            ++ops;
+            bad += t.validate().empty() ? 0 : 1;
+            most3D = std::max(most3D, t.indexed(TreeIndex::Make3D).size());
+            most2D = std::max(most2D, t.indexed(TreeIndex::Make2D).size());
+        }
+    }
+    CHECK(bad == 0 && most3D > 0 && most2D > 0);
+    std::printf("  indexes: %d random operations, the tree valid and every index its predicate after each (Make3D up to %zu, Make2D up to %zu)\n",
+                ops, most3D, most2D);
 }
 
 // The fatal checks at the transitions (the transition audit, v0.2.16 j): each
@@ -4630,6 +4689,7 @@ void runTerrainStatesTests() {
 
 void runTerrainTreeTests() {
     testTree();
+    testIndexes();
     testFatalChecks();
     testQuadtree();
     testColumnMesh();

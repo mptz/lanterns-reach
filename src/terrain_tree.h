@@ -147,6 +147,20 @@ private:
 
 class Terrain;
 
+// The trees' secondary indexes (proposals/surveyor-overhaul.md stage 2d):
+// for each state the build acts on, the nodes in it now, kept by the tree's
+// operations, so nothing walks the trees to find work. Each is a predicate
+// over the node's own state (Terrain::inIndex); conditions on ancestors are
+// checked by the reader. Unordered: the reader ranks.
+//   Make3D: a cube leaf at its rung's size, wanted, not uniform, not made
+//     and meshed (the build's 3D candidates: eager, requested or a swap's).
+//   Replace3D: a split cube node at its rung's size, wanted, classified,
+//     unmeshed, not uniform (a downgrade's replacement candidates).
+//   Make2D: a column node, not a root, wanted, not classified (made by its
+//     parent's children request).
+enum class TreeIndex : std::uint8_t { Make3D, Replace3D, Make2D };
+inline constexpr std::size_t kTreeIndexes = 3;
+
 struct TerrainNode {
     cartographer::NodeBox box;
     // Its classification (design/terrain-states.md), held only once made
@@ -248,6 +262,9 @@ private:
     // unsplit too. `splitGen_` moves on at each split and merge, so a request
     // out for one split's children is dropped after another.
     ChildIds kids_;
+    // Its place in each secondary index (kNotIndexed: not in it).
+    static constexpr std::uint32_t kNotIndexed = std::numeric_limits<std::uint32_t>::max();
+    std::array<std::uint32_t, kTreeIndexes> indexPos_{kNotIndexed, kNotIndexed, kNotIndexed};
     bool split_ = false;
     bool octants_ = false;
     std::uint32_t splitGen_ = 0;
@@ -434,7 +451,10 @@ public:
     // cover it; v0.2.16 b4): no longer meshed, still classified.
     void reportUnmeshed(TerrainNodeId id) {
         // Its seen octants stay: what was seen of it still was.
-        if (id < nodes_.size() && nodes_[id].live) nodes_[id].setMeshed(false);
+        if (id < nodes_.size() && nodes_[id].live) {
+            nodes_[id].setMeshed(false);
+            touch(id);
+        }
     }
     // Whether a made drawable leaf (anything meshed) lies in the node's
     // subtree (the node included).
@@ -646,6 +666,8 @@ public:
     std::size_t liveNodes() const { return liveNodes_; }
     std::size_t nodeSlots() const { return nodes_.size(); }  // node ids are below this (tests' walks over every node)
     std::size_t splitNodes() const { return splitNodes_; }  // nodes split by the plan (each with its children)
+    // A secondary index's members (TreeIndex; tests and the build).
+    const std::vector<TerrainNodeId>& indexed(TreeIndex k) const { return indexes_[static_cast<std::size_t>(k)]; }
     // The tree's own memory: its slabs.
     std::size_t bytes() const;
     // The Cartographer it asks (the F1 terrain tab: its key cache).
@@ -705,6 +727,14 @@ private:
     double rankCost(const TerrainRequest& g) const;
     // Whether a children request's parent is still split by its split.
     bool splitAlive(const TerrainRequest& g) const;
+    // The secondary indexes (TreeIndex): a node's predicate for each, and
+    // `touch`, which brings its memberships up to date; every operation that
+    // changes a predicate's inputs touches the nodes it changed. `unindex`
+    // takes a node out of all (before its record is reset).
+    bool inIndex(TreeIndex k, const TerrainNode& n) const;
+    void touch(TerrainNodeId id);
+    void unindex(TerrainNodeId id);
+    std::array<std::vector<TerrainNodeId>, kTreeIndexes> indexes_;
     // The goal actor making a node, if one is in flight.
     SlabHandle makerOf(TerrainNodeId id) const;
     // Runs the best runnable goal actor (the inline executor), a cube
@@ -721,7 +751,7 @@ private:
     void install(TerrainNodeId c, cartographer::NodeData& d, NodeMeshes&& m, std::shared_ptr<const occupancy::Grid> occ,
                  BuildStats& stats);
     void discard(TerrainNodeId chunk);  // a retiring chunk back to a box
-    static void meshAsWaterBox(TerrainNode& n);  // a certain-water leaf counts as meshed (invariant 1)
+    void meshAsWaterBox(TerrainNodeId id);  // a certain-water leaf counts as meshed (invariant 1)
     // The registration pass (v0.2.22 a): everything the plan and the
     // signals want that has no goal actor yet is registered, the 2D's and
     // then the 3D's. True if it registered (or reinstalled) anything.
