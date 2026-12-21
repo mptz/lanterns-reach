@@ -472,14 +472,17 @@ measurements recorded, so the overhaul can pause between any two.
    into `design/terrain-states.md` and checked in the terrain tests.
    Expected to fail where holes are seen; failures listed.
 2. **The edit and the transitions,** around today's `Terrain`: mutation
-   only through an edit that commits; owner passkeys on the field groups;
-   operations in place of field setters; the probe owed and the held
-   parent as derived state, completed at commit; make before break as a
-   transition rule; the secondary indexes, kept by the operations, with
-   the build and the probe mark reading them in place of their walks. Claim: the uncovered count falls to zero after the
-   first frames on all three scenarios (or each remaining case explained),
-   and `validate` and the coverage walk pass after every edit in the
-   terrain tests.
+   only through an edit that commits; the node's state as the stage,
+   made-state and intent types, and the octants as the children, so the
+   flag invariants can't be represented; operations in place of field
+   setters; the probe owed and the held parent as derived state, completed
+   at commit; make before break as a transition rule; the secondary
+   indexes, kept by the operations, with the build and the probe mark
+   reading them in place of their walks. Claim: the uncovered count falls
+   to zero after the first frames on all three scenarios (or each
+   remaining case explained); `validate` and the coverage walk pass after
+   every edit in the terrain tests; the tests for unrepresentable states
+   removed, and listed.
 3. **One front door.** Signals, budgets, the clock and the renderer's
    feedback go through the Surveyor; the view stops calling `Terrain`'s
    mutators; the view's replan cadence moves in as the replan score. The Surveyor owns the
