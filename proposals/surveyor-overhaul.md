@@ -256,48 +256,61 @@ behind it owe probes in the same transition; the output side shows a probe
 box for every leaf that owes one and has none drawn. The rule that today
 runs on a cadence becomes a consequence of each change, whoever made it.
 
-**Consequences as work lists** (owner, 2026-12-21). Besides keeping its
-invariants, each mutation records what it calls for, mechanically, in
-lists the trees keep, so nothing has to walk the trees to find work. For
-example:
+**States of interest as secondary indexes** (owner, 2026-12-21). Besides
+keeping its invariants, the trees keep, for each state the Surveyor acts
+on, the set of nodes currently in it: a secondary index over the trees,
+maintained by the transitions, so nothing has to walk the trees to find
+work. Membership is level-triggered (a node is a member exactly while the
+state holds), not a log of what happened, so an index is never stale and
+never cumulative. Candidates:
 
-- **Wanted and unmade:** a node that became wanted with nothing making
-  it (a split's children, a merge back, an expiry undone). The build
-  today finds these by walking every leaf each pass (`plan2D`, `plan3D`).
-- **Work no longer wanted:** a node that lost its want while marked in
-  flight, so its goal actor can be withdrawn (v0.2.22 b's input).
-- **Probe owed, probe no longer owed:** today found by
-  `markFrontierProbes`' walk over every leaf.
-- **To show, to hide, to retire:** the output side's changes, today found
-  by the draw rule's walk over the whole tree (`computeDrawFlags`).
-- **Released:** nodes whose retirement completed, with what the output
-  side must drop.
+- **Wanted and unmade, with nothing making it** (a split's children, a
+  merge back, a want renewed). Today found by the build walking every
+  leaf each pass (`plan2D`, `plan3D`).
+- **In flight but no longer wanted,** so its goal actor can be withdrawn
+  (v0.2.22 b's input).
+- **Owes a probe,** today found by `markFrontierProbes`' walk over every
+  leaf; and **held** (a parent drawn until its children are).
+- **Output out of date:** the node's drawable state (meshes, probe, shown
+  or hidden) differs from the version last published to the output side.
+  Publishing records the version and the node leaves the index. Today
+  found by the draw rule's walk over the whole tree (`computeDrawFlags`).
+- **Retiring and releasable.**
 
-The lists hold facts, not decisions: which node, what changed, its
-generation. Whether and when to act, in what order and within what
-budget, is the Surveyor's, as it consumes them. Several mechanisms already
-have this shape: the in-flight list and the settled list of goal actors,
-the wants table, the swap set, the view's pending and made uploads, the
-GPU's release queue.
+Each index is a **predicate**, defined once over a node and its face
+neighbours, and the commit updates membership for the edit's dirty nodes.
+The backstop check is then exact: evaluate the predicate over every node
+and compare with the index.
 
-- **Net change per node:** an entry is keyed by node and kind, so a node
-  that becomes wanted and then unwanted within one edit leaves nothing,
-  and one wanted twice is listed once.
-- **Published at commit:** an edit's entries are appended to the lists
-  as it commits, so a consumer sees the consequences of whole edits only.
-- **Stale entries are skipped, not prevented:** a consumer checks an
-  entry's generation (and, where it matters, that the fact still holds)
-  when it acts, so a list can be consumed later, or elsewhere, without
-  holding the trees still.
+**The structure:** a dense vector of node ids per index, with each node
+holding its position in each index it is in. Adding appends and records
+the position; removing moves the last member into the hole and updates
+its position; both O(1). Iteration touches members only, contiguous, with
+no duplicates by construction; membership is the node's own field. About
+4 bytes per node per index. (A bitset over node slots iterates every slot;
+an intrusive linked list chases pointers; an ordered set or heap puts
+priority in the trees, which is the Surveyor's.) Indexes are unordered:
+ranking is the Surveyor's, at consumption.
 
-*Sharing them under QSBR.* Mostly they don't need it. A batch published
-at commit is immutable, its ownership passes to its consumer (moved, as
-a message, not shared), and its entries name nodes by generation-checked
-ids, so a node freed after the batch was made shows as a stale entry and
-is skipped. Neither the batch nor the nodes it names need a grace period
-on its account. QSBR is still needed where a reader walks the trees
-themselves while a writer can free nodes, which includes a consumer that
-reads a node's data beyond what its entry carries.
+**What the Surveyor keeps** (owner, 2026-12-21: minimise authoritative
+persistence there). Intent (what is wanted, at what detail, how eagerly)
+is recorded on the nodes, through the Surveyor's transitions, so the
+indexes can read it; the wants from signals and their expiry times
+included. The Surveyor's own persistent state is timing (when it last
+planned, the replan score's inputs) and caches built on the indexes (a
+priority heap over "wanted and unmade", a budget's carry-over), each of
+which can be dropped and rebuilt from the trees. Heuristics live there,
+and only there: they read the indexes and the time a node entered one
+(stored on the node), and decide.
+
+*Sharing under QSBR.* The indexes live in the trees, so reading one is
+reading the trees: a reader on another thread needs the same committed
+view or grace period as one walking them. What needs no grace period is
+a batch handed over by ownership with generation-checked ids. If anything
+off the Surveyor's thread needs to follow an index, each commit can
+publish a bounded feed of the nodes that entered and left it: owned by
+its consumer, never authoritative (a lost feed is rebuilt from the
+index). Whether anything needs that feed is open.
 
 **Local invariants at once, neighbourhood invariants at commit.** An
 invariant of one node (drawn ⇒ installed ⇒ meshed ⇒ classified; a split
@@ -334,7 +347,7 @@ compile to what a hand-written check would, or to nothing.
 | **Strong, generation-checked ids** (`NodeRef`, `SetRef`, as v0.2.21 e made them; distinct types for column and cube nodes, and for items) | A stored id can't name a freed or reused node unnoticed; a column id can't be passed where a cube id is meant | A generation compare at use (already paid) |
 | **Typed results for state-dependent calls** (a lookup returns `std::optional<UnmadeLeaf>`, a thin handle, and `install` takes one) | An operation that needs a state can only be called with a handle proving it, checked once where the handle is made | A reference and an id; the check once, at the lookup |
 | **Derived state updated inside the trees** (probe owed, held) | The Surveyor can't forget to recompute it | Proportional to the dirty set, against today's full walks per mark |
-| **Work lists filled by the mutations** (net change per node and kind, published at commit) | Every consequence of a change is recorded where the change happens; no consumer needs a walk to find it | An entry per change; replaces the walks of `plan2D`, `plan3D`, `markFrontierProbes` and the draw rule |
+| **Secondary indexes kept by the transitions** (a predicate per state; a dense vector and a back-position per node) | Every node in a state of interest is in its index, and only those; no consumer needs a walk to find work | O(1) per membership change, about 4 bytes per node per index; replaces the walks of `plan2D`, `plan3D`, `markFrontierProbes` and the draw rule |
 
 What the types can't hold, the edit's commit does (the neighbourhood
 invariants), and what the commit can't cheaply prove the backstop checks
@@ -359,7 +372,8 @@ published view.
 | `setMesher`, `setReinstall`, `setEvictVisitor` callbacks | Gone: outputs are deltas; meshing's pure half is a goal actor's turn with its rules copied in |
 | `markFrontierProbes`, `syncFrontierProbes`, `addProbes`, `sweepProbes` | One probe rule in the Surveyor, run on the dirty set; probe boxes as outputs |
 | The view's replan cadence (`kReplanDistance`, `kRefineWait`) | The Surveyor's replan score |
-| The build's walks for work (`plan2D`, `plan3D`), the probe mark's, the draw rule's | The trees' work lists, consumed by the Surveyor |
+| The build's walks for work (`plan2D`, `plan3D`), the probe mark's, the draw rule's | The trees' secondary indexes, read by the Surveyor |
+| The wants table (`requests_`, with times) | Wants recorded on the nodes, through the Surveyor's transitions |
 | `Terrain` node and tree operations | `TerrainTrees`, private to the Surveyor |
 | The draw rule (`computeDrawFlags`, `cover`, `cover3`) | The Surveyor decides what is drawn; the output side applies it |
 
@@ -377,8 +391,8 @@ measurements recorded, so the overhaul can pause between any two.
    only through an edit that commits; owner passkeys on the field groups;
    operations in place of field setters; the probe owed and the held
    parent as derived state, completed at commit; make before break as a
-   transition rule; the work lists, filled by the operations, with the
-   build and the probe mark consuming them in place of their walks. Claim: the uncovered count falls to zero after the
+   transition rule; the secondary indexes, kept by the operations, with
+   the build and the probe mark reading them in place of their walks. Claim: the uncovered count falls to zero after the
    first frames on all three scenarios (or each remaining case explained),
    and `validate` and the coverage walk pass after every edit in the
    terrain tests.
@@ -449,8 +463,10 @@ worker then runs under a Surveyor that already owns the boundary.
   stage 2.
 - **The replan score's terms and scales,** and whether planned work left
   (refinement pending) adds to it or only time and movement do.
-- **Which work lists,** and whether the output side's (show, hide, retire)
-  are the trees' lists or computed by the Surveyor from them.
+- **Which indexes,** each with its predicate; whether "output out of date"
+  is one index or one per kind of output.
+- **Whether anything needs a feed** of an index's changes across threads,
+  or every reader can take a committed view.
 - **How far typed handles go:** which state-dependent operations take a
   handle (`UnmadeLeaf`, `MadeNode`, `HeldParent`) and which only check
   their precondition, where handles would multiply types without catching
@@ -468,7 +484,10 @@ worker then runs under a Surveyor that already owns the boundary.
 - **2026-12-21 (owner): a replan score.** Time and movement both add to
   one score, a plan running when it crosses a threshold, in place of
   today's either-or rule.
-- **2026-12-21 (owner): consequences as work lists.** The trees' mutations
-  record the work they call for in lists, mechanically, so no exhaustive
-  walk is needed to find it; budgets, timing and priority stay in the
+- **2026-12-21 (owner): states of interest as secondary indexes.** The
+  trees keep, mechanically, the set of nodes in each state the Surveyor
+  acts on, so no exhaustive walk is needed to find work. Membership is
+  level-triggered, not cumulative. Persistent Surveyor structures are
+  timing, planning and organisation on top of the indexes (caches, never
+  authoritative); budgets, timing, priority and heuristics stay in the
   Surveyor.
