@@ -273,12 +273,21 @@ every update.
     no probe (every sky pixel traced to a leaf with no probe, frames 30
     and 42 of `underground`); it excludes leaves not wholly below the
     ground with a margin; and a probe reaches the GPU an update after what
-    it replaces is gone. Open: cover by the 2D. The invariant doesn't yet
-    count the 2D's surface as covering a leaf it draws over, so above the
-    ground the count overstates (the walk: at most 129 uncovered, 9 below
-    the ground; `jump.json`: 171, 4 below); "below the ground" (wholly
-    under its finest column node's lowest sample) is the part measured
-    true so far.
+    it replaces is gone.
+
+**Strata** (owner, 2026-12-21). A cube box lies in one of three strata
+against the 2D's surface (`Terrain::stratumOf`), from the finest classified
+column node over its footprint, its sampled bounds widened by three of its
+sample spacings: **underground**, wholly below the lowest sample, so not
+intersecting the surface; **sky**, wholly above the highest, not
+intersecting it; **surface**, otherwise, including when no column node over
+it is classified yet. The invariants are to be stated by stratum, not by a
+two-way "below the ground". Measured (stage 1, the uncovered count's
+maxima: underground, surface, sky): `underground` 28, 19, 0; the walk 7,
+59, 78; `jump.json` 4, 116, 69. Open, for the design: a sky leaf is air by
+invariant 7, so not a hole (whether the stratum's padded bounds are trusted
+as known empty, or only exact extremes as `certify` does today); cover by
+the 2D is the surface stratum's question.
 
 ## Transitions
 

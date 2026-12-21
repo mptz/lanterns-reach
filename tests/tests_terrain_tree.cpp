@@ -2633,8 +2633,8 @@ void testCoverage() {
         for (int i = 0; i < 6; ++i) frame(WorldPos{cave.x + 40.0 * step, cave.y, cave.z});
     const TerrainView::Coverage& c = view.coverage();
     EXPECT_UNTIL("surveyor overhaul stage 2", c.max == 0);
-    std::printf("  coverage: %d leaves uncovered once settled, at most %d (%d below the ground) over %ld updates with any\n", settled, c.max,
-                c.maxBelow, c.updatesWith);
+    std::printf("  coverage: %d leaves uncovered once settled, at most %d (underground %d, surface %d, sky %d) over %ld updates with any\n",
+                settled, c.max, c.maxByStratum[0], c.maxByStratum[1], c.maxByStratum[2], c.updatesWith);
 }
 
 void testFrontierProbes() {

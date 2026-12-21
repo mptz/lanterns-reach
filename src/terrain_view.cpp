@@ -947,7 +947,8 @@ void TerrainView::countUncovered(const Installed& installed) {
         const std::optional<std::uint32_t> item = probeOf(id);
         return item && installed(*item) >= firstVersion_.at(*item);
     };
-    int uncovered = 0, below = 0, full = 0;
+    int uncovered = 0, full = 0;
+    std::array<int, Coverage::kStrata> strata{};
     std::vector<std::pair<TerrainNodeId, bool>> stack;  // and whether an ancestor is drawn
     for (TerrainNodeId r : terrain_.cubeRoots()) stack.push_back({r, false});
     while (!stack.empty()) {
@@ -983,18 +984,18 @@ void TerrainView::countUncovered(const Installed& installed) {
         if (!exposed) continue;
         ++uncovered;
         if (n.detail == Detail::Full) ++full;
-        if (const TerrainNodeId col = terrain_.columnOver(n.box);
-            col != kNoTerrainNode && static_cast<double>(z + s) <= terrain_.node(col).surface.low)
-            ++below;
+        ++strata[static_cast<std::size_t>(terrain_.stratumOf(n.box))];
     }
     Coverage& c = coverage_;
     c.uncovered = uncovered;
-    c.below = below;
     c.full = full;
+    c.byStratum = strata;
     c.max = std::max(c.max, uncovered);
-    c.maxBelow = std::max(c.maxBelow, below);
     c.leafUpdates += uncovered;
-    c.leafUpdatesBelow += below;
+    for (std::size_t k = 0; k < Coverage::kStrata; ++k) {
+        c.maxByStratum[k] = std::max(c.maxByStratum[k], strata[k]);
+        c.leafUpdatesByStratum[k] += strata[k];
+    }
     if (uncovered > 0) {
         ++c.updatesWith;
         c.lastUpdate = updates_;

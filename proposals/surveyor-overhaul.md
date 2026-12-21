@@ -620,10 +620,18 @@ measurements recorded, so the overhaul can pause between any two.
   25 through frames 18 to 90, including leaves open to see-through space
   but hidden from this viewer (a structural count, by design); the walk at
   most 129 (9 below); `jump.json` 171 (4 below).
-- **Open for the invariant:** cover by the 2D. Above the ground the count
-  overstates, since the 2D's surface draws over leaves it doesn't yet
-  count as covered; "below the ground" (wholly under the finest column
-  node's lowest sample) is the part measured true so far.
+- **Three strata, not above and below** (owner, 2026-12-21):
+  `Terrain::stratumOf` classifies a cube box against the 2D's surface, its
+  sampled bounds widened by three sample spacings: underground (can't
+  intersect it), surface (may), sky (can't). The count by stratum (maxima:
+  underground, surface, sky): `underground` 28, 19, 0; the walk 7, 59, 78;
+  `jump.json` 4, 116, 69; the cave test, every install at once, 3, 12, 0.
+  Underground is where the holes seen are, and where probes belong. Sky is
+  air by invariant 7, so not a hole: whether the padded bounds are trusted
+  as known empty (and a sky leaf needs no request), or only exact
+  extremes, is for the design, with the risk of a peak the samples missed
+  by more than the padding. Surface is where cover by the 2D is decided,
+  left for the design (owner), as is the second mechanism.
 
 Stages 1 and 2 fix what was seen and put the invariants into the trees'
 API before anything moves, so the later stages move code that already
@@ -719,6 +727,11 @@ overhaul covers its terrain part, and the rest stays as designed.
   to their predicates); integration tests check the system's overall
   validity through the Surveyor's API, which performs the validation when
   asked, and never reach into the trees.
+- **2026-12-21 (owner): three strata drive the invariants:** underground
+  (below the 2D's surface, definitely not intersecting it), surface (may
+  intersect it, by the 2D's bounds plus padding), sky (above it, definitely
+  not intersecting it), in place of a two-way above and below. Cover by
+  the 2D and the second hole mechanism wait for the new design.
 - **2026-12-21 (owner): placement.** Now, departing from `versions.md`'s
   sequence: v0.2.22 pauses after a; the overhaul's stages drive the work;
   v0.2.22 b to e follow against the Surveyor's API.

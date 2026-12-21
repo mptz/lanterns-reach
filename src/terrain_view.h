@@ -353,14 +353,19 @@ public:
     // covering them (not drawn, no
     // drawn ancestor, no installed probe, not known to have nothing to
     // draw). Counted at each drawFlags while counting is on (it walks every
-    // leaf, as the probe mark does): now, split below the ground (wholly
-    // under its finest column node's lowest sample) and at Full detail
-    // (the chunk rung); and since counting began, the largest count, the sum
-    // over updates (leaf-updates), the updates with any, and the last one.
+    // leaf, as the probe mark does): now, by stratum (Terrain::stratumOf:
+    // underground, surface, sky) and at Full detail (the chunk rung); and
+    // since counting began, the largest count (in all and by stratum), the
+    // sum over updates (leaf-updates, by stratum), the updates with any,
+    // and the last one.
     struct Coverage {
-        int uncovered = 0, below = 0, full = 0;
-        int max = 0, maxBelow = 0;
-        long leafUpdates = 0, leafUpdatesBelow = 0, updatesWith = 0;
+        static constexpr std::size_t kStrata = 3;  // Terrain::Stratum's values
+        int uncovered = 0, full = 0;
+        std::array<int, kStrata> byStratum{};
+        int max = 0;
+        std::array<int, kStrata> maxByStratum{};
+        long leafUpdates = 0, updatesWith = 0;
+        std::array<long, kStrata> leafUpdatesByStratum{};
         std::uint64_t lastUpdate = 0;  // the update count at the last with any (0: none yet)
     };
     void setCountingUncovered(bool on) { countUncovered_ = on; }

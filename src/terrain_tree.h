@@ -543,6 +543,16 @@ public:
     // column root over it is classified yet), for the 2D's surface bounds over
     // the box's footprint, as sampled at that node's spacing (octree step 6e).
     TerrainNodeId columnOver(const cartographer::NodeBox& b) const;
+    // Where a cube box lies against the 2D's surface (proposals/surveyor-
+    // overhaul.md, owner 2026-12-21), from the finest classified column node
+    // over its footprint, its sampled bounds widened by kStratumPadSpacings
+    // of that node's sample spacing: Underground, wholly below the lowest
+    // sample and so not intersecting the surface; Sky, wholly above the
+    // highest and not intersecting it; Surface, otherwise, including when no
+    // column node over it is classified yet (it may intersect).
+    enum class Stratum : std::uint8_t { Underground, Surface, Sky };
+    static constexpr double kStratumPadSpacings = 3.0;  // the probe rule's margin (Surveyor::kProbeMarginSpacings)
+    Stratum stratumOf(const cartographer::NodeBox& b) const;
     void setProbeWanted(TerrainNodeId id, bool wanted) { nodes_[id].probeWanted = wanted; }
 private:
     friend struct TerrainRequest;

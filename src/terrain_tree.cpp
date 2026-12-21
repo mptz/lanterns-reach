@@ -342,6 +342,17 @@ TerrainNodeId Terrain::columnRootOver(const NodeBox& b) const {
     return kNoTerrainNode;
 }
 
+Terrain::Stratum Terrain::stratumOf(const NodeBox& b) const {
+    const TerrainNodeId col = columnOver(b);
+    if (col == kNoTerrainNode) return Stratum::Surface;  // not known: it may intersect
+    const TerrainNode& c = nodes_[col];
+    const double pad = kStratumPadSpacings * static_cast<double>(std::int64_t{1} << c.box.log2Size) / kGridSamples;
+    const double lo = static_cast<double>(b.min.z), hi = lo + static_cast<double>(std::int64_t{1} << b.log2Size);
+    if (hi <= c.surface.low - pad) return Stratum::Underground;
+    if (lo >= c.surface.high + pad) return Stratum::Sky;
+    return Stratum::Surface;
+}
+
 TerrainNodeId Terrain::columnOver(const NodeBox& b) const {
     TerrainNodeId best = kNoTerrainNode;
     for (TerrainNodeId id = columnRootOver(b); id != kNoTerrainNode && nodes_[id].classified;) {

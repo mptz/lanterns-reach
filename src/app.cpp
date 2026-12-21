@@ -72,7 +72,8 @@ struct EngineMetrics {
     telemetry::CounterId rebuilds, allocs, growths;
     telemetry::GaugeId faces, poolRanges, poolBuffers, poolOccupancy, poolContiguity, memoryUsage, memoryBudget;
     telemetry::GaugeId wanted;                           // the terrain's wanted set
-    telemetry::GaugeId uncovered, uncoveredMax, uncoveredMaxBelow, uncoveredLeafUpdates, uncoveredUpdates;  // --count-uncovered
+    telemetry::GaugeId uncovered, uncoveredMax, uncoveredLeafUpdates, uncoveredUpdates;  // --count-uncovered
+    std::array<telemetry::GaugeId, 3> uncoveredMaxByStratum;                         // underground, surface, sky
     std::array<telemetry::GaugeId, kWhyCount> madeBy;    // chunks made, by what wanted them
     // The sub-cubes and probes (octree step 5): drawn coarse, drawn fine,
     // probes standing, nodes' meshes held; switches to fine and probes seen
@@ -107,9 +108,12 @@ struct EngineMetrics {
                 .wanted = r.gauge("terrain.wanted", "chunks"),
                 .uncovered = r.gauge("terrain.uncovered.now", "leaves"),
                 .uncoveredMax = r.gauge("terrain.uncovered.max", "leaves"),
-                .uncoveredMaxBelow = r.gauge("terrain.uncovered.max_below", "leaves"),
+
                 .uncoveredLeafUpdates = r.gauge("terrain.uncovered.leaf_updates", "leaves"),
                 .uncoveredUpdates = r.gauge("terrain.uncovered.updates", "updates"),
+                .uncoveredMaxByStratum = {r.gauge("terrain.uncovered.max_underground", "leaves"),
+                                          r.gauge("terrain.uncovered.max_surface", "leaves"),
+                                          r.gauge("terrain.uncovered.max_sky", "leaves")},
                 .madeBy = {r.gauge("terrain.made_by.eager", "chunks"),
                            r.gauge("terrain.made_by.swap", "chunks"),
                            r.gauge("terrain.made_by.probe", "chunks"), r.gauge("terrain.made_by.sample2d", "chunks"),
@@ -636,7 +640,8 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
                         const TerrainView::Coverage& cov = terrainView->coverage();
                         reg.set(metrics.uncovered, cov.uncovered);
                         reg.set(metrics.uncoveredMax, cov.max);
-                        reg.set(metrics.uncoveredMaxBelow, cov.maxBelow);
+                        for (std::size_t k = 0; k < TerrainView::Coverage::kStrata; ++k)
+                            reg.set(metrics.uncoveredMaxByStratum[k], cov.maxByStratum[k]);
                         reg.set(metrics.uncoveredLeafUpdates, static_cast<double>(cov.leafUpdates));
                         reg.set(metrics.uncoveredUpdates, static_cast<double>(cov.updatesWith));
                         if (cov.uncovered > 0 && uncoveredFirst < 0) uncoveredFirst = frame;
@@ -801,9 +806,10 @@ int run(const RunOptions& opt, const Scenario& sc, bool validation, const BlockR
         if (opt.checkSeen) seenRc = seenCheck.result(0, terrainView ? &*terrainView : nullptr);
         if (opt.countUncovered && terrainView) {  // proposals/surveyor-overhaul.md stage 1
             const TerrainView::Coverage& cov = terrainView->coverage();
-            LOG_INFO(Engine, "terrain holes: at most %d leaves uncovered (%d below the ground), %ld leaf-updates (%ld below), "
-                             "%ld updates with any, frames %ld to %ld",
-                     cov.max, cov.maxBelow, cov.leafUpdates, cov.leafUpdatesBelow, cov.updatesWith, uncoveredFirst, uncoveredLast);
+            LOG_INFO(Engine, "terrain holes: at most %d leaves uncovered (underground %d, surface %d, sky %d), %ld leaf-updates "
+                             "(%ld, %ld, %ld), %ld updates with any, frames %ld to %ld",
+                     cov.max, cov.maxByStratum[0], cov.maxByStratum[1], cov.maxByStratum[2], cov.leafUpdates, cov.leafUpdatesByStratum[0],
+                     cov.leafUpdatesByStratum[1], cov.leafUpdatesByStratum[2], cov.updatesWith, uncoveredFirst, uncoveredLast);
         }
         if (opt.digestTerrain && terrainView)  // at the run's end (v0.2.21 g)
             LOG_INFO(Engine, "terrain digest: mosaic %016llx meshes %016llx", static_cast<unsigned long long>(terrainView->mosaicDigest()),
