@@ -1,6 +1,8 @@
 # Goals for worldgen: arcs 3 and 4 against today's terrain (proposal)
 
-Status: **for review** (2026-12-20). Step: v0.2.20 (`versions.md`), steps
+Status: **decided** (owner, 2026-12-20: the recommendations hold well
+enough to plan arcs 3 and 4; changes are expected in contact with the
+code, and not over-planned). Step: v0.2.20 (`versions.md`), steps
 a to e and g. When decided, the arc 3 and 4 entries are rewritten from it,
 the decisions go to `design/goal-source.md`, `design/dispenser.md`,
 `design/concurrency.md` and `design/world-trees.md`, and this file to
@@ -134,6 +136,13 @@ this; a World actor waits until something needs it.*
 - **Splitting a set's request** so withdrawal bites within it: measured
   first (how wide masks are; one 8-child request against eight 1-child
   ones), not assumed.
+
+**Chains** (owner, 2026-12-20, as planned in v0.2.21): a chain's links are
+dependency edges, mirroring the tree's top-down order (wants are found by
+seeing coarser ancestors, `design/terrain-states.md`, so the chain stays);
+a link's goal actor is retired only once nothing Pending depends on it,
+since withdrawing it abandons its dependents. Installs get a budget a frame
+(v0.2.22), so a burst of results doesn't move the stall.
 
 ### d. Retirement and reclamation
 The GPU side already defers frees by timeline value (`ReleaseQueue`: pool

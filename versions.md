@@ -296,76 +296,82 @@ single-threaded, then turns in lockstep:
   or the rest as actors yet), single-threaded; arc 4 brings real worker
   threads and parallelises more, step by step. Mechanisms usable without
   simulation are taken as they help; what is purely for simulation goes
-  to arc 5. The entries below predate this and are rewritten by v0.2.20.
+  to arc 5. The entries below are planned from
+  `proposals/goals-for-worldgen.md` (owner, 2026-12-20: enough to plan
+  the arcs, expected to change in contact with the code).
 - **v0.2.20 Preparation for goals** (detailed below): design and
   specification only, and a baseline: arcs 3 and 4 re-aimed at worldgen,
   where the Surveyor runs, what cancelling intended work means, terrain's
   retirement and reclamation, determinism under concurrency, v0.2.21 and
   v0.2.22 detailed. *Claim: arcs 3 and 4 are specified against today's
   terrain code, with a measured frame-time baseline to beat.*
-- **v0.2.21 GoalSource on an inline executor:** goal actors owned and
-  registered by their clients, dependency pointers, the four-state table
-  with the withdrawn flag, `withdraw` with its cascade, cleanup after it, `done()` for outside
-  waiters; the Surveyor allocates sibling sets and
-  meshes, links them into the tree and registers them, replacing direct
-  calls. *Claim: results don't depend on the order goal actors run in (a
-  random-order run gives identical digests), and coarse to fine falls out of
-  the dependencies.*
-  `engine/goal-source`.
-- **v0.2.22 Replanning:** registering new goal actors and withdrawing unwanted
-  ones each planning turn, priorities by distance ring, bulk withdrawals
-  under fast flight. *Claim: replanning never redoes completed work it keeps, and
-  withdrawing every goal actor leaves nothing behind but what the tree
-  keeps.* `engine/dispenser`, `world/surveyor`.
+- **v0.2.21 Goal actors for terrain, inline** (detailed below): each
+  Cartographer request (a root, a sibling set with its mask fixed at
+  registration, a re-mesh) a goal actor with the terrain as its client, a
+  chain's links as dependencies; the mesher split into a pure half, run in
+  the goal actor's turn, and an install half on the frame thread; results
+  installed from completed goal actors at the start of the terrain's update,
+  their targets checked by generation; goal actors run by an inline executor
+  within the frame's budget. *Claim: results don't depend on the order
+  runnable goal actors run in (a random-order run gives identical digests),
+  and coarse to fine falls out of the dependencies.* `engine/goal-source`,
+  `world/surveyor`.
+- **v0.2.22 Replanning and cancelling** (detailed below): the plan
+  registers what it wants and withdraws what it no longer does, before a
+  request starts and between a chain's links; finished but unwanted results
+  dropped at install; a budget on installs a frame; the width of masks and
+  the cost of split requests measured. *Claim: replanning never redoes
+  completed work it keeps, and withdrawing every goal actor leaves only
+  what the tree keeps.* `engine/goal-source`, `world/surveyor`.
 - **v0.2.23 The Dispenser with one worker in lockstep:** the baton between
-  the frame thread and the worker, the actor convention types (passkeys,
-  `ActorOwned`), the worker marker, function actors, and GoalSource as a
-  source whose goal actors run as turns; System as the Dispenser's root
-  actor and the World as its child, with halts and continuations for
-  shutdown, pause and resume, reached from outside only through intentions
-  to System. The two threads never overlap, so there is still no
-  concurrency to get wrong. *Claim: the world is
-  identical when built through turns.* `engine/dispenser`,
-  `sim/concurrency-model`.
-- **v0.2.24 Reclamation (global QSBR):** the grace-period counter,
-  quiescent points at every turn's and frame's end, offline and online,
-  `retire` cleanup actors, the ticker source, withdrawn goal actors
-  freed after a grace period. *Claim: nothing is freed
-  while borrowed (debug generation checks, stress tests).*
-  `engine/dispenser`'s reclamation.
-- **v0.2.25 Operations: goal and reclamation inspectors:** a GoalSource
-  inspector (goal actors by state, the runnable set, abandonments by
-  cascade); grace-period age and pending cleanups. *Claim: GoalSource's and
-  reclamation's state can be inspected live.* `engine/telemetry`,
-  `engine/goal-source`, `engine/dispenser`.
+  the frame thread and one worker, GoalSource as its source, System as the
+  root actor owning it, with one level of halts for shutdown and pause (the
+  halts' TLA+ model written first); the worker marker in place of the
+  Cartographer's entry guard; header gates; passkeys and `ActorOwned` as
+  types. The two threads never overlap. *Claim: terrain built through the
+  worker in lockstep is identical to the inline executor's, frame by frame
+  on `--fixed-clock`, and its overhead against the v0.2.20 baseline is
+  measured and small.* `engine/dispenser`.
+- **v0.2.24 Reclamation (global QSBR):** grace periods, quiescent points at
+  the worker's turns' and the frame's ends, `retire` and cleanup actors;
+  goal actors, node records, sibling sets and render item ids freed after a
+  grace period. *Claim: nothing is freed while borrowed (generation checks
+  on every borrow, stress tests).* `engine/dispenser`'s reclamation.
+- **v0.2.25 Operations: goal and reclamation inspectors:** goal actors by
+  state, the runnable set, withdrawals and wasted work (results dropped,
+  requests run then withdrawn); grace-period age and pending cleanups.
+  *Claim: the terrain's goal actors and reclamation can be inspected live.*
+  `engine/telemetry`, `engine/goal-source`, `engine/dispenser`.
 - **v0.2.26 Cleanup of arc 3:** contents decided when it starts.
 
-**Arc 4 — Concurrency** (v0.2.30–v0.2.35):
-- **v0.2.30 Preparation for concurrency:** contents decided when it starts.
+**Arc 4 — Concurrency** (v0.2.30–v0.2.35), real workers, parallelising
+step by step:
+- **v0.2.30 Preparation for concurrency:** contents decided when it starts;
+  whether the Surveyor's planning moves to a worker is decided here
+  (`proposals/goals-for-worldgen.md`, b).
   - **Hi-Z pyramid timing and refinement** (owner, 2026-12-11; placed here
     2026-12-20): the pyramid is 1.51 ms of the 10.16 ms perf-1080p baseline
     on the HD 620, and almost nothing is occluded at ground views; decide
     before arc 4 builds on GPU culling: a coarser level 0 (`kHiZDivisor`),
     building it every other frame, or dropping occlusion where it doesn't
     pay.
-- **v0.2.31 Worker threads:** N workers, the eventcount, wake-one and chain
-  wake, GoalSource's bookkeeping under its mutex, TSan, the header gates.
-  *Claim: lockstep and N workers give identical digests.* `deps/tooling`.
-  Builds on passing TLA+ models of the eventcount (no lost wakeup,
-  wake-one, chain wake) and of halts (no dispatch under a halt, a
-  continuation firing once and only after its children are quiet,
-  bottom-up order), written as design work beforehand, since halts first
-  run alongside other workers here.
-- **v0.2.32 Concurrent meshing to the GPU:** the shared staging pool and the
-  descriptor vector under real concurrency, lock hold-time statistics, sync
-  validation. *Claim: the frame thread never waits behind work.*
-- **v0.2.33 Priorities and ageing:** advertised priorities, render-class
-  meshing urgency, rate caps. *Claim: fast flight keeps frame time steady,
-  and terrain degrades to coarser levels rather than gaps.*
+- **v0.2.31 Worker threads:** N workers, the eventcount, wake-one and
+  chain wake (their TLA+ model first), GoalSource's mutex and batched
+  `withdraw`, `done()` as a condition, TSan. *Claim: generation no longer
+  stalls the frame (the worst frames beat the v0.2.20 baseline's), and
+  once quiet the terrain's digests match lockstep's (tried; narrowed or
+  dropped if keeping it doesn't pay, owner 2026-12-20).* `deps/tooling`.
+- **v0.2.32 Concurrent meshing to the GPU:** goal actors writing meshes
+  straight into staging, the descriptor vector under real concurrency, lock
+  hold-time statistics, sync validation. *Claim: the frame thread never
+  waits behind work.*
+- **v0.2.33 Priorities and ageing:** priorities by distance and render
+  class, ageing, rate caps; splitting requests if v0.2.22's measurements
+  say so. *Claim: fast flight keeps frame time steady, and terrain degrades
+  to coarser levels rather than gaps.*
 - **v0.2.34 Operations: concurrency telemetry:** per-source and per-class
-  wait times, lock hold times and
-  contention (Tracy's lock instrumentation), worker utilisation. *Claim: a
-  stall can be attributed from telemetry alone.* `engine/telemetry`,
+  wait times, lock hold times and contention, worker utilisation. *Claim:
+  a stall can be attributed from telemetry alone.* `engine/telemetry`,
   `engine/dispenser`.
 - **v0.2.35 Cleanup of arc 4:** contents decided when it starts.
 
@@ -529,6 +535,99 @@ mobs; multiple dimensions; multiplayer; height-field ray-marching
 ### Out of scope
 Building any of it (v0.2.21 on); moving simulation-only machinery into
 arc 3 or 4.
+
+## v0.2.21 — Goal actors for terrain, inline
+- Status: **SPECIFIED** (owner, 2026-12-20; from
+  `proposals/goals-for-worldgen.md`, planned lean: expected to change in
+  contact with the code).
+- **The aim:** today's terrain requests become goal actors with the
+  terrain as their client, run by an inline executor on the frame thread,
+  so the request, result, install and stale-target protocol arc 4's
+  workers need is in place and checked before any thread is added.
+
+### Scope
+- **a. GoalSource, single-threaded** (`engine/goal-source`): goal actor
+  records in a slab with generations; Pending, Running, Completed,
+  Abandoned and the withdrawn flag; `registerGoal(deps, priority)`;
+  `state()`; `withdraw(span)` with its cascade; cleanup actors after
+  withdrawal, freeing at once (grace periods are v0.2.24); the fatal
+  checks (a cleanup of a goal actor not withdrawn; a claim of a withdrawn
+  one). Owned by the app for now (System in v0.2.23). No mutex yet;
+  `done()` is a state query.
+- **b. Requests as goal actors:** a root, a sibling set (its mask fixed at
+  registration) or a re-mesh; the target marked in flight, so the build
+  doesn't choose it twice. A chain's next link depends on the link above
+  it while that one is in flight, so coarse to fine is the dependencies'
+  order; a link's goal actor is retired only once nothing Pending depends
+  on it (withdrawing it otherwise abandons its dependents by the cascade).
+- **c. The mesher split:** a pure half in the goal actor's turn (the
+  Cartographer's result to fine and coarse sub-cube meshes, occupancy and
+  column slabs, reading nothing of the tree) and an install half on the
+  frame thread (fine or coarse, probes, items).
+- **d. Install** at the start of the terrain's update, before release and
+  planning: each in-flight record whose goal actor is Completed has its
+  target checked (generation, box, unclassified, still wanted) and is
+  installed, or dropped with its surface extremes recorded; then unlinked,
+  withdrawn and cleaned up.
+- **e. Generations** on `TerrainNodeId`, `SiblingSetId` and render item
+  ids, checked wherever a stored id is used (an in-flight record, a seen
+  sample naming an item).
+- **f. The inline executor:** runnable goal actors run on the frame thread
+  within today's budget, ranked when pulled as today's build chooses
+  (eager, then nearest the viewpoint, the sweep last on its credit).
+- **g. Digests on demand** (owner, 2026-12-20: a check, not a commitment):
+  a mosaic digest (live nodes of both trees in box order, their detail,
+  classification and the drawn set) and a mesh digest (per node box and
+  octant, the held fine and coarse quads), from a flag and in
+  `tools/terrain_baseline.sh`'s output; never computed in play.
+- **h. A walk moved by frame:** `walk.json`'s held W replaced by camera
+  events along a fixed path, so it covers the same ground on every machine
+  (`proposals/goals-for-worldgen.md`, section 2); the HD 620's baseline row
+  for it re-run.
+
+### Acceptance criteria
+1. Build + `ctest` pass, Debug and Release, Clang, `-Werror`, zero
+   warnings; `Terrain::validate` and `TerrainView::validate` after every
+   update in the terrain tests.
+2. On `--fixed-clock`, the standing baselines and the walk give identical
+   digests under three random orders of runnable goal actors.
+3. The stored captures are identical to `baseline/captures-1` (the chunk
+   world is untouched); the terrain baselines' changes (a node now lands a
+   frame later) are listed and judged by the owner.
+4. `tools/frame_baseline.sh` on the HD 620: no worse than the v0.2.20
+   baseline beyond run-to-run noise; the owner judges the motion.
+
+## v0.2.22 — Replanning and cancelling
+- Status: **SPECIFIED** (owner, 2026-12-20; lean, as v0.2.21).
+- **The aim:** the plan registers what it wants and withdraws what it no
+  longer does, so cancelling intended work is exercised while there is
+  still one thread.
+
+### Scope
+- **a. Registration from the plan:** what the plan and the signals want is
+  registered and waits Pending, ranked when pulled against the current
+  viewpoint, in place of choosing at call time.
+- **b. Withdrawal:** by the plan (a merge, a retire, a leaf no longer
+  wanted), before a request starts and between a chain's links (the
+  cascade drops the rest of the chain); wants from signals expire as today
+  and are then withdrawn (a probe still visible renews them).
+- **c. Unwanted results dropped at install,** their surface extremes kept.
+- **d. A budget on installs a frame,** so a burst of results after a jump
+  doesn't move the stall from generation to installation.
+- **e. Measured:** how wide masks are, and one 8-child request against
+  eight 1-child ones, to decide whether requests split (v0.2.33); goal
+  actors registered, pulled, withdrawn before running, and run then
+  dropped, at `jump.json` and the walk.
+
+### Acceptance criteria
+1. Build + `ctest` pass as v0.2.21's.
+2. New state-model cases: a chain withdrawn under a held parent leaves no
+   hole; a result for a merged set is dropped, not installed into a reused
+   id.
+3. Withdrawing every goal actor leaves the mosaic digest of what the tree
+   keeps; replanning never remakes a node it kept (`Terrain::remade`).
+4. The measurements (e) recorded; the owner judges the motion on the HD
+   620.
 
 ## Roadmap beyond v0.2 (direction, 2026-10-30)
 - **Note (2026-11-10):** the v0.4 and v0.5 bullets predate
